@@ -427,7 +427,8 @@ fail=0
 # 679 -> 684, TOOL-dSteadyBar-12: 13b's bytecode assertion, one; section 17's four, its two scope-probe
 # checks counted on a host whose `/proc` has no `winpid` as well. Counted by reading; this pass runs no suite.
 # 684 -> 689, TOOL-aLapsedWaiver-1: arms 1t-f to 1t-j, one each. None gated. The block, cut from here, ran alone.
-FLOOR_ASSERTIONS=689
+# 689 -> 691, TOOL-aLapsedWaiver-1's closing review, M10: arms 1t-k and 1t-l. None gated. The block ran alone.
+FLOOR_ASSERTIONS=691
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -942,19 +943,25 @@ case "$_re_brc:$_re_bar" in
 esac
 rm -rf "$_rt" 2>/dev/null || true
 
-# ---- 1t-f to 1t-j. THE FRESH QUESTION. TOOL-aLapsedWaiver-1 ----------------------------------------
+# ---- 1t-f to 1t-l. THE FRESH QUESTION. TOOL-aLapsedWaiver-1 ----------------------------------------
 #     A scratch repo of three fixture kits at THIS kit's tool root: `own` declares own.txt with a check of
-#     its own, `kitwide` a row that takes the kit's `[check]`, `bare` a row with neither. Its second commit
+#     its own, `kitwide` a row that takes the kit's `[check]`, `bare` a row with neither. A fourth, `when`, has a
+#     row whose `when` does not hold and two rows for one path, the second one's check failing. Its second commit
 #     makes every file `fresh`; its third edits both checked files by hand and swaps `own`'s check for one that passes.
 #     1t-f: over the second commit both checked files are fresh, the one with no check is counted, and one
 #     checkout is made. 1t-g: an undeclared path makes none, by the same observer. 1t-h: over the third the
 #     self-exempting row counts as a changed kit.toml and the other by its failed check. 1t-i: a commit with
 #     no parent declares nothing. 1t-j: under an exported GIT_DIR the answer is 1t-f's and the repo is as it was.
+#     1t-k: a row whose `when` does not hold covers nothing. 1t-l: of two rows for one path each check must pass.
 #     Staged red by the join cut (1t-g), a check that exits 1 (1t-f), the rows read at the graded commit
-#     (1t-h, 1t-i) and git's variables kept (1t-j).
+#     (1t-h, 1t-i), git's variables kept (1t-j), the `when` filter dropped (1t-k) and the first check alone (1t-l).
 #     The checkouts are counted by git's own trace, which sees a git that python starts.
 _rq=$(mktemp -d); _rqt=$(mktemp -d)
-mkdir -p "$_rq/${PFX}own" "$_rq/${PFX}kitwide" "$_rq/${PFX}bare"
+mkdir -p "$_rq/${PFX}own" "$_rq/${PFX}kitwide" "$_rq/${PFX}bare" "$_rq/${PFX}when"
+printf '%s\n' 'id = "when"' '[[generated]]' 'path = "off.txt"' 'when = "exists:gone.txt"' 'write = ["bash", "-c", "exit 0"]' \
+  'check = ["bash", "-c", "exit 0"]' 'stage = 1' '[[generated]]' 'path = "two.txt"' 'write = ["bash", "-c", "exit 0"]' \
+  'check = ["bash", "-c", "exit 0"]' 'stage = 1' '[[generated]]' 'path = "two.txt"' 'write = ["bash", "-c", "exit 0"]' \
+  'check = ["bash", "-c", "exit 3"]' 'stage = 1' > "$_rq/${PFX}when/kit.toml"
 printf '%s\n' 'id = "own"' '[[generated]]' 'path = "own.txt"' 'write = ["bash", "-c", "exit 0"]' \
   'check = ["bash", "-c", "grep -qx fresh own.txt"]' 'stage = 1' > "$_rq/${PFX}own/kit.toml"
 printf '%s\n' 'id = "kitwide"' '[check]' 'argv = ["bash", "-c", "grep -qx fresh kitwide.txt"]' \
@@ -997,6 +1004,18 @@ n=$((n+1))
 if [ "${_rj_out##* · }" != "2 fresh" ] || [ "$_rj_out" != "$_rf_out" ] || [ "$_rj_now" != "$_rj_was" ]; then
   echo "canary: 1t-j under an exported GIT_DIR the fresh question answered otherwise or moved the caller's repository: $_rj_out / $_rj_now"; fail=1
 fi
+_rk_out=$(cd "$_rq" && "$PYBIN" "$KITDIR/regen.py" --fresh HEAD~1 <<< $'off.txt\ntwo.txt' 2>&1); _rk_rc=$?
+n=$((n+1))
+case "$_rk_rc:$_rk_out" in
+  *"off.txt"*) echo "canary: 1t-k a row whose when does not hold gave its path a verdict: $_rk_out"; fail=1 ;;
+  0:*" · 2 asked · 1 declared · "*) ;;
+  *) echo "canary: 1t-k the fresh question over a row whose when does not hold failed (rc $_rk_rc): $_rk_out"; fail=1 ;;
+esac
+n=$((n+1))
+case "$_rk_out" in
+  *"regen: counted · two.txt · check: bash -c "*"(exit 3, "*" · 0 fresh"*) ;;
+  *) echo "canary: 1t-l of two rows for one path the second one's failing check did not count it: $_rk_out"; fail=1 ;;
+esac
 rm -rf "$_rq" "$_rqt" 2>/dev/null || true
 
 # 1a-control: the same predicate over a manifest with NO `impure` key must PASS, and over one with

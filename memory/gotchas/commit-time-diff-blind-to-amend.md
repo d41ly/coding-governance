@@ -72,6 +72,12 @@ that names no specced unit and for no other message. Three amends pass it, and t
 Block F12 of `tools/memory-tree/transition-audit.test.sh` holds the three, each passed by the hook and refused by
 `--grade-commits`.
 
+The same blindness can refuse too much. An amend of a merge reads as a commit with one parent, so its message was
+refused for naming no unit, where no rule grades a merge. The verb now reads a message that keeps the subject of a merge
+at HEAD as that amend, and a refusal under another subject names the two steps that do it. The `mergeamend` arm of
+`tools/memory-tree/routed_commits.py --selftest` holds both. A new commit-time check that grades messages owes it too: an
+amend of a merge, with a change staged that the check grades.
+
 ## Related
 
 [[failed-stage-reads-as-nothing-staged]] — another early verdict that reads an empty staged set as

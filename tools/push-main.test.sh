@@ -305,7 +305,8 @@ fail=0
 # 198 = 138 + the 60 rows of the other side, its 181 less the 121 both sides started from, added at the merge of
 # origin/main at 1416e63c45; no suite ran in the pass.
 # 199 = 198 + TOOL-aLapsedWaiver-2's one row, 68b, counted off the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=199
+# 200 = 199 + its closing review's one row, 28b, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=200
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -1609,6 +1610,34 @@ if [ -n "$_rg_k" ]; then
     *parent=ok*index=restored*tree=clean*) ok "28 --prepare regenerates the stale bug-class index into the prepared merge and leaves a clean tree" ;;
     *) bad "28 the prepared merge carries the stale bug-class index, or the tree was left dirty: $out28" ;;
   esac
+
+  # 28b — TOOL-aLapsedWaiver-2, its closing review's M4: with two remotes and no GOV_REMOTE, --prepare hands the remote it
+  #      chose on the branch to what it starts with HEAD detached. The regeneration files a landed bad commit in the
+  #      debt file of the prepared merge, and the merge's commit-msg hook reads the name. Staged by each hand-over cut.
+  #      The clone drops the deployer, as an adopter has none: beside one the gov-first walk asks for the remote itself,
+  #      and refuses. WHAT THIS DOES NOT CHECK: that walk, and the attended path, whose HEAD is on the branch.
+  _rw28=$(cd "$HERE" && for d in */; do [ -f "$d/routed_commits.py" ] && { printf '%s' "${d%/}"; break; }; done)
+  if [ -z "$_rw28" ] || [ -z "$_py_arms" ]; then
+    skipped=1; echo "  skip — 28b no memory-tree kit beside this lander, or no python launcher, so the two-remote arm did not run"
+  else
+    out28b=$(
+      unset GOV_REMOTE GATE_PUSH_BASE; build_regen_fixture "$tmp/remote28b.git" "$tmp/work28b" || exit 1
+      p28=$(sed -n 's/^ROUTED_PATHS=//p' .memory-tree.conf | tr -d "\"'" | cut -d' ' -f1); echo x > "${p28%/}/fix-28b.txt"
+      [ -z "$_mt_gk" ] || git rm -q -- "${KIT_REL}$_mt_gk/govkit.py"
+      git add -A && git commit -q --no-verify -m "fix: landed with no unit" && git push -q --no-verify origin main || exit 1
+      B28=$(git rev-parse HEAD); git remote add up "$tmp/remote28b.git"
+      git checkout -q -b feat; git config branch.feat.remote origin; git commit -q --no-verify --allow-empty -m "TOOL-tFix-28: work"
+      printf '#!/usr/bin/env bash\necho "$GOV_REMOTE" > "%s/seen28b"\n' "$tmp" > "$(git config core.hooksPath)/commit-msg"
+      chmod +x "$(git config core.hooksPath)/commit-msg"
+      bash "$lander" --prepare --slug tTwoRemotes 2>&1; echo "rc=$?"
+      git show "HEAD:${_mr:-memory}/project/routed-debt.txt" 2>/dev/null | grep -q "^$B28"$'\t' && echo filed=1
+      echo "hook=$(cat "$tmp/seen28b" 2>/dev/null)"
+    )
+    case "$out28b" in
+      *rc=0*filed=1*hook=origin*) ok "28b ALW2 M4 of two remotes --prepare hands the one it chose to the regeneration, which files a landed bad commit, and to the merge" ;;
+      *) bad "28b ALW2 M4 a detached step of --prepare did not learn the remote: $out28b" ;;
+    esac
+  fi
 
   # 29 (AC2) — the attended landing commits the regeneration as `regen: …` with `Pass: none`, and lands it.
   out29=$(

@@ -2152,7 +2152,9 @@ run_regen() {  # -> 0 regenerated or announced-skipped · 1 a write failed or th
     return 0
   fi
   py=${got%%$'\t'*} dir=${got#*$'\t'}
-  out=$("$py" "$top/$dir/regen.py" --write 2>&1); rc=$?
+  # The remote is handed on: `--prepare` runs this with HEAD detached, where a generator that asks for it again has
+  # no branch to read it from and, of two remotes, can choose none (TOOL-aLapsedWaiver-2).
+  out=$(GOV_REMOTE=$remote "$py" "$top/$dir/regen.py" --write 2>&1); rc=$?
   if [ "$rc" -eq 0 ]; then
     printf '%s\n' "$out" | grep -v -e ' · moved: none$' || true
     return 0
@@ -2523,7 +2525,8 @@ write_prepared_merge() {  # -> 0 prepared (or already was) · 1 refused
   fi
   msg="merge: $SLUG — land onto $remote/$def at ${R:0:8}"
   [ -z "$GOV_TRAILERS" ] || msg="$msg"$'\n\n'"$GOV_TRAILERS"
-  if ! said=$(git merge --no-ff "$oldb" -m "$msg" 2>&1); then
+  # GOV_REMOTE for the commit-msg hook, which asks what has landed with HEAD detached, as `run_regen` does.
+  if ! said=$(GOV_REMOTE=$remote git merge --no-ff "$oldb" -m "$msg" 2>&1); then
     # READ BEFORE THE ABORT, which clears it: a merge with no unmerged path was refused by git or by a hook,
     # and reconciling would not help its author (TOOL-aLapsedWaiver-2 S11).
     unmerged=$(git ls-files -u 2>/dev/null) || unmerged=""

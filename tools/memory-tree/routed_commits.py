@@ -23,7 +23,8 @@ naming a commit of this clone that is `$GATE_PUSH_BASE..HEAD` (RANGE), the pushe
 and it blocks even where those have landed by now, since remote CI and a person ask about one landing. With it
 unset, all zeros or naming no commit it is what HEAD holds past the landed tip (UNLANDED), which
 `resolve_landed_tip` answers. Where no tip can be told and no base names a commit, all of HEAD blocks, with the
-reason; a red fix is then admitted whatever the lane key says, because old history is in it.
+reason; a red fix is then admitted whatever the lane key says, because old history is in it. A history whose HEAD and
+tip have several best merge bases, after two branches merged each other, has landed up to each of them.
 
 WHAT HAS LANDED BLOCKS NOTHING. The landed commits past the mark of `<MEMORY_ROOT>/project/routed-debt.txt` are
 graded beside the others and printed under LANDED until a later landing files them, and they never move the exit.
@@ -33,7 +34,8 @@ commit through. The leg reads the file in the working tree, and prints each line
 parse.
 
 THE TWO VERBS OF THE FILE. `--debt-write` starts from the copy at the landed point, the merge base of HEAD and the
-landed tip, whose rows it keeps byte for byte, else from the working tree's, whose rows it judges again. It judges
+landed tip, whose rows it keeps byte for byte, else from the working tree's, whose rows it judges again. Where HEAD
+and the tip have several merge bases none is the end, so it says so and leaves the file alone. It judges
 the landed commits past the mark, or past the cutoff where the file is absent, a line does not parse or the mark
 is missing, doubled or no landed commit; then it adds a row for each violation that has none and moves the mark to
 the landed point. `--debt-check` exits 1 on a line that does not parse, on a mark that is missing, doubled or not
@@ -80,8 +82,11 @@ the command that ends it. Exit 0 no finding, 1 a finding, 2 a refusal, a landed 
 `--grade-commits <rev>` reads commits on standard input and grades each, their specs looked up in the tree of
 `<rev>`: the pre-push hook hands it what a push of `<rev>` publishes for the first time, on every ref. Under the
 local default branch it leaves out the commits that branch holds, so old violations stop no first push to a new
-remote. It exits as the message verb does, a name of no commit being a refusal. Each reads the lane key for a red
+remote. It exits as the message verb does, and 3 where the conf is armed and a listed commit cannot be read, so the
+hook refuses the push and no later push hides that commit. Each reads the lane key for a red
 fix naming no specced unit. They look for a spec in the folder of the build that the id names.
+An amend of a merge reads as a commit on it, so a message that keeps the subject of a merge at HEAD passes with one
+line, a `Red-fix:` one aside; a new commit that repeats that subject passes too, and the push grades it.
 NOT CHECKED before the landing: a commit made and pushed with `--no-verify`; at the commit, an amend against the
 commit it replaces, so one of the message alone, one that adds code to the commit of its spec and one that grows a
 red fix past a limit pass there and are refused at the push; and a merge's own content.
@@ -248,7 +253,9 @@ GIT_SPAWN_LOCK = threading.Lock()
 
 
 class Refusal(Exception):
-    """S7: the leg cannot give an answer worth reading. Exit 2, never a reassuring zero."""
+    """S7: the leg cannot give an answer worth reading. Exit 2, never a reassuring zero. `code` is the exit: 3 where
+    the check is armed and a listed commit cannot be read, which refuses a push (TOOL-aLapsedWaiver-2)."""
+    code = 2
 
 
 def run_git(repo, *args, stdin: bytes | None = None, may_fail: bool = False, index=None):
@@ -1007,26 +1014,27 @@ def check_routed_commits(repo, env) -> tuple:
         limit_lines += render_rule_findings(repo, commits, [], over)
     if tip:
         path = derive_debt_path(rules)
-        point = derive_landed_point(repo, tip)
+        points = derive_landed_points(repo, tip)
+        upto = render_points(points)
         marks, rows, _bad = parse_debt_file(read_debt_copy(repo, path))
-        mark = marks[0] if len(marks) == 1 and point and check_ancestor(repo, marks[0], point) else ""
+        mark = derive_valid_mark(repo, marks, points)
         blocking = {c["sha"] for c in commits}
-        landed = [c for c in (read_records(point, *([f"^{mark}"] if mark else [])) if point else [])
+        landed = [c for c in (read_records(*points, *([f"^{mark}"] if mark else [])) if points else [])
                   if c["sha"] not in blocking]
         violations, over, n = check_commit_rules(repo, rules, landed, id_map, landed=True)
         filed = {row[0] for row in rows}
         violations = [v for v in violations if v[0]["sha"] not in filed]
         over = {sha: found for sha, found in over.items() if sha not in filed}
-        span = f"{mark[:8]}..{point[:8]}" if mark else f"up to {point[:8]}" if point else "· it shares no commit with HEAD"
+        span = f"{mark[:8]}..{upto}" if mark else f"up to {upto}" if points else "· it shares no commit with HEAD"
         lines.append(f"{SAY}: LANDED on {ref} {span} · {render_counts(n)} · "
                      f"{len({v[0]['sha'] for v in violations} | set(over))} not filed · {len(rows)} row(s) in {path}")
         limit_lines.append(f"{SAY}: red-fix limits · graded {n['limited']} · bound {RED_FIX_MAX_LINES} line(s)")
         if violations or over:
             lines.append(f"{SAY}: LANDED — on {ref} and against a rule. It blocks nothing, and a later landing files it:")
             lines += render_rule_findings(repo, landed, violations, over, remedy=False)
-        if point:
-            lines += [f"{SAY}: LANDED — a line of {path} does not parse, and a later landing files its commit again: "
-                      f"{ln[:200]}" for ln in parse_debt_file(read_debt_copy(repo, path, point))[2]]
+        torn = dict.fromkeys(ln for point in points for ln in parse_debt_file(read_debt_copy(repo, path, point))[2])
+        lines += [f"{SAY}: LANDED — a line of {path} does not parse, and a later landing files its commit again: "
+                  f"{ln[:200]}" for ln in torn]
     # TOOL-dTrueNorth-4 S7: the deviation join over the pushed range and the whole history. A chain member lists
     # and never moves the exit; a cutoff build's unrecorded member does (TOOL-dFreeFlow-2 S6).
     read = [("RANGE", label, commits), ("WHOLE", "WHOLE beside RANGE", whole)] if base else [("WHOLE", "WHOLE", whole)]
@@ -1072,32 +1080,51 @@ def parse_debt_file(text) -> tuple:
     return marks, rows, bad
 
 
-def check_ancestor(repo, sha: str, tip: str) -> bool:
-    """True where `sha` is a commit that `tip` holds, `tip` itself included."""
-    return run_git(repo, "merge-base", "--is-ancestor", sha, tip, may_fail=True) is not None
+def check_ancestor(repo, sha: str, *tips) -> bool:
+    """True where `sha` is a commit that one of `tips` holds, the tip itself included."""
+    return any(run_git(repo, "merge-base", "--is-ancestor", sha, tip, may_fail=True) is not None for tip in tips)
 
 
-def derive_landed_point(repo, tip: str) -> str:
-    """The merge base of HEAD and `tip`, up to which the history of HEAD has landed, so a branch that is behind is
-    judged on what it holds; '' where the two share no commit."""
-    return (run_git(repo, "merge-base", "HEAD", tip, may_fail=True) or b"").decode("ascii").strip()
+def derive_landed_points(repo, tip: str) -> list:
+    """Every best merge base of HEAD and `tip`, up to which the history of HEAD has landed, so a branch that is behind
+    is judged on what it holds; empty where the two share no commit. One, but where two branches merged each other:
+    git then has several, none holding another, and a commit has landed where any of them holds it."""
+    return (run_git(repo, "merge-base", "--all", "HEAD", tip, may_fail=True) or b"").decode("ascii").split()
 
 
-def derive_landing(repo, point: str, shas) -> dict:
-    """`{sha: landing}` for each of `shas` that `point` holds: the oldest commit on the first-parent line of `point`
-    that holds it, so the merge that brought it in, or the commit itself where it was made on that line. One git
-    call whatever the count. The algorithm is `build_landing_index`'s of the drift-audit kit, which an adopter may
-    not have."""
+def render_points(points: list) -> str:
+    """The landed points as the lines name them, eight digits each."""
+    return " and ".join(point[:8] for point in points)
+
+
+def derive_valid_mark(repo, marks: list, points: list) -> str:
+    """The one mark of a debt file where one of `points` holds it, else ''."""
+    return marks[0] if len(marks) == 1 and check_ancestor(repo, marks[0], *points) else ""
+
+
+def read_landed_range(repo, points: list, mark: str) -> list:
+    """The non-merge commits that `points` hold past `mark`, oldest first, or `read_whole_range`'s Refusal."""
+    return read_whole_range(repo, ["--reverse", "--no-merges", *points, *([f"^{mark}"] if mark else [])])
+
+
+def derive_landing(repo, points: list, shas) -> dict:
+    """`{sha: landing}` for each of `shas` that one of `points` holds: the oldest commit on the first-parent line of
+    the first such point that holds it, so the merge that brought it in, or the commit itself where it was made on
+    that line. One git call whatever the count. The algorithm is `build_landing_index`'s of the drift-audit kit,
+    which an adopter may not have."""
     owed, got, seen, parents = set(shas), {}, set(), {}
     if not owed:
         return got
-    for line in run_git(repo, "rev-list", "--parents", point).decode("ascii").splitlines():
+    for line in run_git(repo, "rev-list", "--parents", *points).decode("ascii").splitlines():
         sha, *above = line.split()
         parents[sha] = above
-    chain = [point]
-    while parents.get(chain[-1]):
-        chain.append(parents[chain[-1]][0])
-    for link in reversed(chain):
+    links = []
+    for point in points:
+        chain = [point]
+        while parents.get(chain[-1]):
+            chain.append(parents[chain[-1]][0])
+        links += reversed(chain)
+    for link in links:
         if len(got) == len(owed):
             break
         stack = [link]
@@ -1124,7 +1151,7 @@ def render_debt_findings(violations: list, over: dict) -> dict:
 
 
 def read_debt_state(repo) -> tuple:
-    """`(rules, id map, landed point)` for the two verbs of the debt file, or `(None, None, why)` where neither has
+    """`(rules, id map, landed points)` for the two verbs of the debt file, or `(None, None, why)` where neither has
     anything to do: the conf arms no rule, the landed tip is not the remote's own though a remote exists, or HEAD
     holds nothing landed. A local branch can be behind the remote's or ahead of it, so a file written from it could
     lose rows. A history cut short is `read_history_rules`'s Refusal, asked first."""
@@ -1136,29 +1163,35 @@ def read_debt_state(repo) -> tuple:
     tip, ref, reason = resolve_landed_tip(repo)
     if reason:
         return None, None, f"the remote's default branch cannot be read here: {reason}"
-    point = derive_landed_point(repo, tip)
-    return (rules, id_map, point) if point else (None, None, f"HEAD holds no commit of {ref}, so nothing here has landed")
+    points = derive_landed_points(repo, tip)
+    return (rules, id_map, points) if points else (None, None, f"HEAD holds no commit of {ref}, so nothing here has landed")
 
 
 def write_debt_file(repo) -> int:
     """`--debt-write`: file the landed commits that break a rule and have no row, and move the mark to the landed
     point (TOOL-aLapsedWaiver-3 S3, S4, S12). The rows of the copy at that point stay as they are; where it holds
-    none, each row of the working tree's file is judged again. Exit 0 written, unchanged or nothing to do."""
-    rules, id_map, point = read_debt_state(repo)
+    none, each row of the working tree's file is judged again. With several landed points no one copy is the landed
+    one and no one commit the end, so the file stays as it is. Exit 0 written, unchanged or nothing to do."""
+    rules, id_map, points = read_debt_state(repo)
     if rules is None:
-        print(f"{SAY}: debt · nothing written: {point}")
+        print(f"{SAY}: debt · nothing written: {points}")
         return 0
     path = derive_debt_path(rules)
+    if len(points) > 1:
+        print(f"{SAY}: debt · nothing written: HEAD and the landed branch merged each other, so what has landed ends at "
+              f"{render_points(points)}; a later landing writes {path}")
+        return 0
+    point = points[0]
     text = read_debt_copy(repo, path, point)
     settled = text is not None
     marks, rows, bad = parse_debt_file(text if settled else read_debt_copy(repo, path))
     for line in bad:
         print(f"{SAY}: debt · dropped, a line of {path} that does not parse: {line[:200]}")
-    start = marks[0] if len(marks) == 1 and not bad and check_ancestor(repo, marks[0], point) else ""
-    fresh = read_whole_range(repo, ["--reverse", "--no-merges", point, *([f"^{start}"] if start else [])])
+    start = "" if bad else derive_valid_mark(repo, marks, points)
+    fresh = read_landed_range(repo, points, start)
     held = {c["sha"] for c in fresh}
     again = [] if settled else list(dict.fromkeys(row[0] for row in rows))
-    landing = derive_landing(repo, point, again + list(held))
+    landing = derive_landing(repo, points, again + list(held))
     again = [sha for sha in again if sha in landing]
     commits = read_listed_commits(repo, [sha for sha in again if sha not in held]) + fresh
     violations, over, _n = check_commit_rules(repo, rules, commits, id_map, landed=True)
@@ -1179,35 +1212,37 @@ def write_debt_file(repo) -> int:
 
 def check_debt_file(repo) -> int:
     """`--debt-check`: exit 1 naming each line of the working tree's debt file that is no landed violation, or a mark
-    that is missing, doubled or not landed (TOOL-aLapsedWaiver-3 S5). A row that the copy at the landed point holds
-    is not judged. An absent file, a missing row and an older mark exit 0: a later landing files them."""
-    rules, id_map, point = read_debt_state(repo)
+    that is missing, doubled or not landed (TOOL-aLapsedWaiver-3 S5). A row that the copy at a landed point holds
+    is not judged. An absent file, a missing row and an older mark exit 0: a later landing files them. The range that
+    the write would judge is read first, whatever the file holds, so a cut log is a Refusal here as it is there."""
+    rules, id_map, points = read_debt_state(repo)
     if rules is None:
-        print(f"{SAY}: debt · nothing checked: {point}")
+        print(f"{SAY}: debt · nothing checked: {points}")
         return 0
     path = derive_debt_path(rules)
+    marks, rows, bad = parse_debt_file(read_debt_copy(repo, path))
+    read_landed_range(repo, points, derive_valid_mark(repo, marks, points))
     if not (repo / path).is_file():
         print(f"{SAY}: debt · no {path}; a later landing writes it")
         return 0
-    marks, rows, bad = parse_debt_file(read_debt_copy(repo, path))
     wrong = [(line, "it does not parse") for line in bad]
     if not marks:
         wrong.append((DEBT_MARK, "the file holds no mark line"))
     for n, mark in enumerate(marks):
         if n:
             wrong.append((f"{DEBT_MARK}\t{mark}", "the file holds more than one mark line"))
-        elif not check_ancestor(repo, mark, point):
-            wrong.append((f"{DEBT_MARK}\t{mark}", f"it names no commit that has landed, up to {point[:8]}"))
-    settled = {row[3] for row in parse_debt_file(read_debt_copy(repo, path, point))[1]}
+        elif not check_ancestor(repo, mark, *points):
+            wrong.append((f"{DEBT_MARK}\t{mark}", f"it names no commit that has landed, up to {render_points(points)}"))
+    settled = {row[3] for point in points for row in parse_debt_file(read_debt_copy(repo, path, point))[1]}
     new = [row for row in rows if row[3] not in settled]
-    landing = derive_landing(repo, point, [row[0] for row in new])
+    landing = derive_landing(repo, points, [row[0] for row in new])
     commits = read_listed_commits(repo, list(landing))
     violations, over, _n = check_commit_rules(repo, rules, commits, id_map, landed=True)
     found = render_debt_findings(violations, over)
     for sha, brought, finding, line in new:
         if sha not in landing:
             wrong.append((line, "its commit has not landed"))
-        elif brought != landing[sha] and not (check_ancestor(repo, brought, point) and check_ancestor(repo, sha, brought)):
+        elif brought != landing[sha] and not (check_ancestor(repo, brought, *points) and check_ancestor(repo, sha, brought)):
             wrong.append((line, "its landing has not landed, or does not hold the commit"))
         elif found.get(sha) != finding:
             wrong.append((line, f"today's rules say of that commit: {found.get(sha, 'it breaks none')}"))
@@ -1323,11 +1358,22 @@ def check_merge_commits(repo, heads: list) -> int:
 
 def check_published_commits(repo, rev: str, names: list) -> int:
     """`--grade-commits <rev>`: grade the commits `names` lists, which a push of `rev` publishes for the first time
-    (TOOL-aLapsedWaiver-2 S5): exit 0 none breaks a rule, 1 one does; a name of no commit is a Refusal. The list
-    is the caller's and is graded as it stands. Only where the local default branch says what has landed are the
-    commits it holds left out, and their count and that ref are printed. Where no tip can be told every commit is
-    graded, and a red fix whatever the lane key says, since old history is then in the list."""
+    (TOOL-aLapsedWaiver-2 S5): exit 0 none breaks a rule, 1 one does. Exit 2 is a check that is not armed here. A
+    Refusal after that, a name of no commit or a log that does not read, exits 3: one commit that cannot be read
+    leaves every other of the list ungraded, and a published one is never listed again."""
     rules = read_commit_rules(repo)
+    try:
+        return check_listed_commits(repo, rules, rev, names)
+    except Refusal as exc:
+        exc.code = 3
+        raise
+
+
+def check_listed_commits(repo, rules: dict, rev: str, names: list) -> int:
+    """`check_published_commits` once the rules are read: exit 0 or 1, or a Refusal. The list is the caller's and is
+    graded as it stands. Only where the local default branch says what has landed are the commits it holds left out,
+    and their count and that ref are printed. Where no tip can be told every commit is graded, and a red fix
+    whatever the lane key says, since old history is then in the list."""
     end = run_git(repo, "rev-parse", "--verify", "--quiet", "--end-of-options", rev + "^{commit}", may_fail=True)
     if not end:
         raise Refusal(f"--grade-commits {rev} names no commit in this clone")
@@ -1380,6 +1426,8 @@ def check_commit_message(repo, path: str) -> int:
     them under `-m` and `-F`, and no hook is told which, so where the two differ there are two such commits, and only
     both failing refuses. Exit 0 no finding, 1 a finding, 2 a Refusal. A conf that declares no product path, and
     a commit that changes none and carries no `Red-fix:` trailer, print nothing.
+    Where HEAD is a merge, a message with no `Red-fix:` trailer that keeps HEAD's subject is read as an amend of that
+    merge, which no rule grades, and passes with one line. Under another subject it is refused with the way out.
     WHAT IT DOES NOT CHECK: an amend against the commit it replaces, since no hook is told of one."""
     if not (repo / ".memory-tree.conf").is_file():
         return 0
@@ -1406,7 +1454,7 @@ def check_commit_message(repo, path: str) -> int:
     texts = dict.fromkeys(run_git(repo, "stripspace", *flag, stdin=raw) for flag in (["--strip-comments"], []))
 
     def check_text(text) -> tuple:
-        """`(findings, the lines to print)` of the commit that `text` would make."""
+        """`(findings, the lines to print, its record)` of the commit that `text` would make."""
         # Its identity is typed, so a clone that names none is graded too.
         made = run_git(repo, "-c", "user.name=gov", "-c", "user.email=gov@invalid", "commit-tree", tree, "-p", "HEAD",
                        stdin=text).decode("ascii").strip()
@@ -1438,16 +1486,25 @@ def check_commit_message(repo, path: str) -> int:
                   for _c, _ids, why in violations]
         if violations and not over:             # the way out of a limit names the unit already
             found.append(render_unit_remedy(repo))
-        return found, out + found
+        return found, out + found, c
 
-    first = None
+    first, records = None, []
     for text in texts:
-        found, lines = check_text(text)
+        found, lines, c = check_text(text)
         if not found:
             print("\n".join(lines + [f"{SAY}: this commit holds every rule as a new commit on HEAD; an amend is judged "
                                      f"at the push"]))
             return 0
         first = first or lines
+        records.append(c)
+    head = read_routed_commits(repo, ["-1", "HEAD"])[0]
+    if len(head["parents"]) >= 2 and not any(c["red_fix"] for c in records):
+        if any(c["subject"] == head["subject"] for c in records):
+            print(f"{SAY}: HEAD is a merge and this message keeps its subject, so this is read as an amend of that "
+                  f"merge, which no rule grades; a new commit is judged at the push")
+            return 0
+        first.append(f"{SAY}: HEAD is a merge. To amend it and change its subject, run `git commit --amend --no-edit` "
+                     f"first, then `git commit --amend` for the message alone")
     print("\n".join(first))
     return 1
 
@@ -2418,6 +2475,13 @@ def run_selftest() -> int:
         finally:
             globals()["read_lane_state"] = orig_lane
         lane_on = run_message_verb(repo, rf_msgs["m2"], index)
+        # Under `git commit -v` the hook reads the scissors line and the diff below the message. Staged by the cut
+        # at that line taken out: the trailer that stands only in the diff then admits the commit.
+        below = "# ------------------------ >8 ------------------------\n# Do not modify or remove the line above.\ndiff --git a/n b/n\n+n\n"
+        verbose = [run_message_verb(repo, msg, index) for msg in (f"fix: a\n\n{below}\nRed-fix: leg one\n", rf_msgs["m2"] + below)]
+        print_arm(verbose[0][0] == 1 and f"{head}no unit id — names no unit" in verbose[0][1] and verbose[1] == lane_on,
+            "TOOL-aLapsedWaiver-2 S2 of a verbose commit nothing below git's scissors line is read, so a trailer in the diff "
+            "admits nothing and one above it counts", repr(verbose))
         run_git(repo, "read-tree", "HEAD", index=index)
         (repo / "notes.txt").write_bytes(b"1\n")
         run_git(repo, "add", "notes.txt", index=index)
@@ -2432,6 +2496,29 @@ def run_selftest() -> int:
         print_arm(quiet == [(0, "")] * 3, "TOOL-aLapsedWaiver-2 AC2 AC12 a commit changing no product path, and any commit "
             "under a conf with a blank path or cutoff key, prints nothing", repr(quiet))
 
+        # An amend of a merge, with a product path staged. No hook is told of one, so the subject says it: HEAD's own
+        # passes with one line, another is refused with the two steps that do it, and a `Red-fix:` trailer is graded.
+        # The last message is the first one's over the merge's parent. Staged by the branch on a merge at HEAD cut.
+        repo, s = build_fixture(root, "mergeamend", [
+            {"msg": "init", "files": {"legs.json": legs, "src/a.txt": "0\n", SPEC1: "# TOOL-tFix-1 — one\n"}},
+            {"msg": "side", "files": {"side.txt": "0\n"}},
+            {"msg": "Merge branch 'x'", "files": {"notes.txt": "0\n"}, "parent": 1, "merge": [2]}])
+        set_fixture_conf(repo, LEG_MANIFEST="legs.json")
+        index = repo / ".git" / "index"
+        (repo / "src").mkdir()
+        (repo / "src/a.txt").write_bytes(b"1\n")
+        run_git(repo, "read-tree", "HEAD", index=index)
+        run_git(repo, "add", "src/a.txt", index=index)
+        got = [run_message_verb(repo, msg, index) for msg in ("Merge branch 'x'\n\nits body\n", "Merge branch 'x', resolved\n",
+                                                              "Merge branch 'x'\n\nRed-fix: leg nine\n")]
+        run_git(repo, "update-ref", "--no-deref", "HEAD", s[0])
+        got.append(run_message_verb(repo, "Merge branch 'x'\n", index))
+        print_arm([rc for rc, _out in got] == [0, 1, 1, 1] and got[0][1].count("\n") == 1 and "read as an amend of that merge" in got[0][1]
+            and f"{head}no unit id — names no unit" in got[1][1] and "run `git commit --amend --no-edit` first" in got[1][1]
+            and "names no leg of legs.json" in got[2][1] and all("HEAD is a merge" not in out for _rc, out in got[2:]),
+            "TOOL-aLapsedWaiver-2 an amend of a merge that keeps its subject is not refused for naming no unit, one that changes it "
+            "is refused with its way out, and a red fix or a commit on no merge is graded", repr(got))
+
         # ---- TOOL-aLapsedWaiver-2 AC3 AC9 AC11 AC13: what has landed, and the two verbs that ask it. One source
         # history: 1 the spec, 2 an old `fix: a` that landed, 3 a good commit, 4 a new `fix: b` on 3, and 5 to 7 on
         # 2 the lander's mint, the same without its trailer, and a red fix with no unit. Clones of it hold
@@ -2443,7 +2530,7 @@ def run_selftest() -> int:
                 with contextlib.redirect_stdout(said):
                     rc = verb(*args)
             except Refusal as exc:
-                return 2, f"{SAY} REFUSED — {exc}"
+                return exc.code, f"{SAY} REFUSED — {exc}"
             return rc, said.getvalue()
 
         def build_clone(name, *args, src=None) -> pathlib.Path:
@@ -2480,8 +2567,49 @@ def run_selftest() -> int:
                 "TOOL-aLapsedWaiver-2 AC9 the lander's mint is admitted at the push and at a merge, and refused without its "
                 "trailer", repr(mints))
             missing = run_tip_verb(check_published_commits, at, good, ["0" * 39 + "1"])
-            print_arm(missing[0] == 2 and "names no commit in this clone" in missing[1],
-                "TOOL-aLapsedWaiver-2 S5 a listed name that is no commit is a refusal", repr(missing))
+            # One commit that does not read must not let the others of its list out: exit 3 refuses the push, where 2 goes on.
+            # Staged by the exit put back to 2, and by the records split again on a byte that a subject can hold.
+            here, stdin = os.getcwd(), sys.stdin
+            exits = []
+            try:
+                os.chdir(at)
+                for paths in ("src/", ""):
+                    set_fixture_conf(at, LEG_MANIFEST="legs.json", ROUTED_PATHS=paths)
+                    sys.stdin = io.StringIO("0" * 39 + "1\n")
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        exits.append(main(["routed_commits.py", "--grade-commits", good]))
+            finally:
+                os.chdir(here)
+                sys.stdin = stdin
+                set_fixture_conf(at, LEG_MANIFEST="legs.json")
+            real_reader = globals()["read_routed_commits"]
+            globals()["read_routed_commits"] = lambda *a: real_reader(*a)[1:]
+            try:
+                short = run_tip_verb(check_published_commits, at, bad, [good, bad])
+            finally:
+                globals()["read_routed_commits"] = real_reader
+            print_arm(missing[0] == 3 and "names no commit in this clone" in missing[1] and exits == [3, 2]
+                and short[0] == 3 and "parsed 1 of 2 listed commit(s)" in short[1],
+                "TOOL-aLapsedWaiver-2 S5 a listed name that is no commit, and a log that is short, exit 3, and a conf that "
+                "arms no rule exits 2", f"{missing!r}\n{exits!r}\n{short!r}")
+            odd, o = build_fixture(root, "oddbytes", [
+                {"msg": "init", "files": {"legs.json": legs, "src/a.txt": "0\n", SPEC1: "# TOOL-tFix-1 — one\n"}},
+                {"msg": "fix: a", "files": {"src/a.txt": "1\n"}},
+                {"msg": "docs: \x1e, \x1f and \x1d\n\nPass: none", "files": {"a b.md": "x\n", "c.md": "x\n"}},
+                {"msg": "records: no file"}])
+            set_fixture_conf(odd, LEG_MANIFEST="legs.json")
+            try:
+                read, bare = read_routed_commits(odd, ["HEAD"]), read_commits(odd, ["HEAD"], ("Pass",))
+            except (Refusal, ValueError) as exc:
+                read = bare = [{"sha": str(exc)}]
+            with deviation_join.set_env_aside(GOV_DEFAULT_BRANCH="none"):
+                beside = run_tip_verb(check_published_commits, odd, o[3], o[1:])
+            print_arm([c["sha"] for c in read] == [c["sha"] for c in bare] == o[::-1]
+                and [c["subject"] for c in read[:2]] == [c["subject"] for c in bare[:2]] == ["records: no file", "docs: \x1e, \x1f and \x1d"]
+                and read[0]["paths"] == [] and read[1]["paths"] == ["a b.md", "c.md"] and read[1]["trailer"] == "none"
+                and beside[0] == 1 and f"  {o[1][:8]} fix: a — no unit id — names no unit" in beside[1],
+                "TOOL-aLapsedWaiver-2 S5 a subject holding the bytes 0x1d, 0x1e and 0x1f is read whole, and the bad commit beside it "
+                "is refused", f"{read!r}\n{beside!r}")
             # Each cause, with the local branch and without it, then the command that its reason names, and the ask again.
             causes = {"no HEAD of the remote": (("remote", "set-head", "origin", "-d"), (fetch_all, set_head)),
                       "no ref of the named branch": (("update-ref", "-d", "refs/remotes/origin/main"), (set_branches, "git fetch origin"))}
@@ -2671,7 +2799,7 @@ def run_selftest() -> int:
         cost = []
         for shas in ([s[1]], [s[1], s[4]]):
             before = GIT_SPAWNS[0]
-            cost.append((len(derive_landing(at, s[4], shas)), GIT_SPAWNS[0] - before))
+            cost.append((len(derive_landing(at, [s[4]], shas)), GIT_SPAWNS[0] - before))
         print_arm(filed[0] == 0 and read_debt(at) == want and all(again) and cost == [(1, 1), (2, 1)],
             "TOOL-aLapsedWaiver-3 AC3 the merge is the landing of what it brought in and a commit of main its own, a second "
             f"write under any base keeps the bytes, and the landings of one row and of two cost one git call ({cost})",
@@ -2824,6 +2952,39 @@ def run_selftest() -> int:
             "TOOL-aLapsedWaiver-3 AC14 of two remotes GOV_REMOTE names the one that says what has landed, and the write files "
             "the row", f"{chosen!r}\n{filed!r}")
 
+        # Two branches that merged each other: 2 on `work` and 3 on main, 4 and 5 the merges, so HEAD at 4 and the tip at 5
+        # have two best merge bases. What either holds has landed. Staged by one merge base taken for all of them.
+        at, s = build_fixture(root, "cross", [started, {"msg": "fix: work", "files": {"src/w.txt": "1\n"}},
+            {"msg": "fix: main", "files": {"src/m.txt": "1\n"}, "parent": 1},
+            {"msg": "Merge main", "files": {"src/m.txt": "1\n"}, "parent": 2, "merge": [3]},
+            {"msg": "Merge work", "files": {"src/w.txt": "1\n"}, "parent": 3, "merge": [2]}])
+        set_fixture_conf(at, LEG_MANIFEST="legs.json")
+        run_git(at, "remote", "add", "origin", "file:///nowhere")
+        for ref, sha in (("refs/remotes/origin/main", s[4]), ("refs/heads/main", s[4]), ("refs/heads/work", s[3])):
+            run_git(at, "update-ref", ref, sha)
+        run_git(at, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+        run_git(at, "symbolic-ref", "HEAD", "refs/heads/work")
+        (at / debt).parent.mkdir(parents=True)
+        both = [render_row(s[1], s[1]), render_row(s[2], s[2])]
+        crossed = {}
+        for case, mark, rows, listed, clean in (("no file", "", [], {1, 2}, 0), ("a mark on work", s[1], [], {2}, 0), ("a mark on main", s[2], [], {1}, 0),
+                                                ("both rows", s[2], both, set(), 0), ("a row not landed", s[1], [render_row(s[3], s[3])], {2}, 1)):
+            body = "\n".join([DEBT_HEADER, f"{DEBT_MARK}\t{mark}", *rows, ""]).encode("utf-8") if mark else b""
+            if mark:
+                (at / debt).write_bytes(body)
+            seen, checked, wrote = run_leg(at), run_debt(at, check_debt_file), run_debt(at, write_debt_file)
+            if not (seen[0] == 0 and read_listed(seen[1])[0] == [] and set(read_listed(seen[1])[1]) == {s[n][:8] for n in listed}
+                    and checked[0] == clean and wrote[0] == 0 and "nothing written: " in wrote[1]
+                    and all(x[:8] in wrote[1] for x in s[1:3]) and read_body(at) == body):
+                crossed[case] = (seen, checked, wrote)
+        run_git(at, "update-ref", "refs/remotes/origin/main", s[3])
+        (at / debt).unlink()
+        linear = run_debt(at, write_debt_file)
+        print_arm(len(derive_landed_points(at, s[4])) == 2 and not crossed and linear[0] == 0
+            and read_debt(at) == [f"{DEBT_MARK}\t{s[3]}", render_row(s[1], s[1]), render_row(s[2], s[3])],
+            "TOOL-aLapsedWaiver-3 S1 S3 S4 where HEAD and the tip have two merge bases the leg lists what either holds, the check takes a "
+            "mark and a row that either holds, and the write leaves the file until a landing with one", f"{crossed!r}\n{linear!r}\n{read_debt(at)!r}")
+
         # A landed file with a line that does not parse, its sha readable or not; then rows no landed commit holds.
         for case, broken in (("a readable sha", "{} names no unit"), ("no sha", "<<<<<<< HEAD")):
             at, s = build_debt_repo("debt15" + case[0], [{"msg": f"fix: {n}", "files": {"src/a.txt": f"{n}\n"}} for n in "ab"])
@@ -2877,11 +3038,49 @@ def run_selftest() -> int:
             and filed[0] == 0 and read_debt(at) == [f"{DEBT_MARK}\t{docs}", *two[2:]],
             "TOOL-aLapsedWaiver-3 AC16 both verbs refuse a shallow clone, specs that define no id and a cut log, and leave "
             "the file; a landing that names no id moves the mark", f"{got!r}\n{same}\n{filed!r}\n{read_debt(at)!r}")
+        # The same cut log over a debt file that landed, its mark one landing behind, the state of each later run, and
+        # over no file. Staged by the check reading the log of the unsettled rows alone, and by its return for no file first.
+        landed_body = read_body(at)
+        add_commit(at, "the debt file", {debt: landed_body.decode("utf-8")})
+        write_landing(at)
+        cuts = {}
+        for state in ("landed", "no file"):
+            if state == "no file":
+                (at / debt).unlink()
+            full = run_debt(at, check_debt_file)[0]
+            globals()["read_routed_commits"] = lambda *a: real_reader(*a)[1:]
+            try:
+                cuts[state] = (full, [run_debt(at, verb) for verb in (write_debt_file, check_debt_file)], read_body(at))
+            finally:
+                globals()["read_routed_commits"] = real_reader
+        print_arm([(full, [rc for rc, _out in pair], left) for full, pair, left in cuts.values()]
+                  == [(0, [2, 2], landed_body), (0, [2, 2], b"")]
+            and all("truncated stream" in out for _full, pair, _left in cuts.values() for _rc, out in pair),
+            "TOOL-aLapsedWaiver-3 AC16 a cut log is refused by both verbs where every row has landed, and where there is no file", repr(cuts))
+        # Where there is nothing to do: each key blank, no conf, and a HEAD that shares no commit with what landed. Staged
+        # by the loop over the keys cut, by the conf read with no test that it is there, and by no landed point let through.
+        (at / debt).write_bytes(landed_body)
+        idle, conf = {}, at / ".memory-tree.conf"
+        for state, said in (("ROUTED_PATHS", "ROUTED_PATHS is blank or absent"), ("ROUTED_COMMIT_CUTOFF", "ROUTED_COMMIT_CUTOFF is blank or absent"),
+                            ("no conf", "blank or absent"), ("an orphan", "nothing here has landed")):
+            set_fixture_conf(at, LEG_MANIFEST="legs.json", **({state: ""} if state.startswith("ROUTED_") else {}))
+            if state == "no conf":
+                conf.unlink()
+            if state == "an orphan":
+                run_git(at, "checkout", "-q", "--detach", run_git(at, "-c", "user.name=T", "-c", "user.email=t@e", "commit-tree", "HEAD^{tree}",
+                                                                  "-m", "alone").decode("ascii").strip())
+            got = [run_debt(at, verb) for verb in (write_debt_file, check_debt_file)]
+            if not (all(rc == 0 and said in out for rc, out in got) and read_body(at) == landed_body):
+                idle[state] = got
+        print_arm(not idle and SPEC1 in run_git(at, "ls-tree", "-r", "--name-only", "HEAD").decode("utf-8"),
+            "TOOL-aLapsedWaiver-3 S5 both verbs exit 0, say why and leave the file where a key is blank, where there is no conf and "
+            "where HEAD holds nothing that has landed", repr(idle))
 
         # ---- TOOL-aLapsedWaiver-1 AC13: a fix cannot exempt itself. A fixture kit declares src/out.txt as a
         # hundred copies of src/in.txt, its check the kit's `[check]` argv. The first commit is the control: a
         # large FRESH render is left out, so the reds below are not a fixture that never asks. Staged by the rows
-        # read at the graded commit with no rule on a changed kit.toml: the last three pass.
+        # read at the graded commit with no rule on a changed kit.toml: the last three of the first five pass. The two
+        # after them hold L2's half: staged by the fresh paths left in it, and by the question asked over L1 alone.
         from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
         try:
             resolve_kit_dir("run-gates", "regen.py", KIT)
@@ -2898,15 +3097,21 @@ def run_selftest() -> int:
             declared = f'id = "gen"\n\n[check]\nargv = {check}\n' + row.format("src/out.txt")
             own_row = f"write = {passing}\ncheck = {passing}\nstage = 1\n"
             by_hand = "z\n" * 100
+            # A guarded file with a check of its own, in the first parent: `.governance/` is guarded with no policy kit too.
+            policy_json = ".governance/policy.json"
+            same = json.dumps(["python", "-c", f"import sys; sys.exit(open('{policy_json}').read() != open('src/in.txt').read())"])
+            declared += row.format(policy_json) + f"write = {passing}\ncheck = {same}\nstage = 1\n"
             repo, s = build_fixture(root, "freshgen", [
                 {"msg": "init", "date": OLD_EPOCH, "files": {toml: declared, "src/in.txt": "a\n", "src/out.txt": "a\n" * 100,
-                    "src/big.txt": "a\n" * 100, policy_toml: "x = 1\n", SPEC1: "# TOOL-tFix-1 — one\n"}},
+                    "src/big.txt": "a\n" * 100, policy_toml: "x = 1\n", policy_json: "a\n", SPEC1: "# TOOL-tFix-1 — one\n"}},
                 *({"msg": fix_msg.format(n), "parent": 1, "files": files} for n, files in (
                     ("fresh", {"src/in.txt": "b\n", "src/out.txt": "b\n" * 100}),
                     ("by hand", {"src/out.txt": by_hand}),
                     ("own row, guarded", {policy_toml: "x = 2\n", toml: declared + row.format(policy_toml) + own_row}),
                     ("own row over a folder", {"src/big.txt": by_hand, toml: declared + row.format("src") + own_row}),
-                    ("own check", {"src/out.txt": by_hand, toml: declared.replace(check, passing)}))),
+                    ("own check", {"src/out.txt": by_hand, toml: declared.replace(check, passing)}),
+                    ("guarded, fresh", {"src/in.txt": "b\n", policy_json: "b\n"}),
+                    ("guarded, by hand", {policy_json: "z\n"}))),
             ])
             set_fixture_conf(repo, ROUTED_PATHS=f"src/ {home}")
             got = [run_limits_verb(repo, sha) for sha in s[1:]]
@@ -2921,6 +3126,10 @@ def run_selftest() -> int:
                 and got[4][0] == 1 and f"counted, this commit changes {toml}: src/out.txt\n" in got[4][1],
                 "TOOL-aLapsedWaiver-1 AC13 a fix that declares its own guarded file, or its own folder, as generated, and "
                 "one that replaces the kit's check, still count what they changed", said)
+            print_arm(got[5][0] == 0 and "is inside all four" in got[5][1]
+                and got[6][0] == 1 and f"L2 guarded policy file: {policy_json} · counted, its check did not pass: {policy_json}\n" in got[6][1],
+                "TOOL-aLapsedWaiver-1 S3 a small fix that renders a guarded generated file again is left out of L2, and a hand edit "
+                "of it is not", said)
 
         # ---- TOOL-aTemperedLane-1 AC2-AC7: the L3 exemption. Each r commit is one child of one pre-cutoff
         # commit holding two specs. r1 is the one exempt change; every other stands on one test of S1.
@@ -3532,7 +3741,7 @@ def main(argv: list) -> int:
         rc, lines = check_routed_commits(repo, os.environ)
     except Refusal as exc:
         print(f"{SAY} REFUSED — {exc}")
-        return 2
+        return exc.code
     print("\n".join(lines))
     return rc
 

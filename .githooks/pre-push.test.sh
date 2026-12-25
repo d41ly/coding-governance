@@ -990,7 +990,7 @@ rm -f "$_gd30/gate-full-green" "$_gd30/gate-full-green.shared"
 # --- harness could not previously see. Every fixture above is `git init` plus `git init --bare`, and
 # --- neither exports GIT_DIR into a hook — which is exactly why this class went unobserved here
 # --- while an adopter hit it head-on. The fixture had to change for the RED to be observable.
-SCRUB="GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR GIT_NAMESPACE GIT_PREFIX"
+SCRUB="GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_COMMON_DIR GIT_NAMESPACE GIT_PREFIX GIT_LITERAL_PATHSPECS GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_ICASE_PATHSPECS"
 
 # 16 — the hook still CARRIES the scrub. Asserted against the hook's own bytes so that deleting the
 # unset line reds this arm, rather than the arm silently testing its own inlined copy.
@@ -3805,7 +3805,9 @@ esac
 # TOOL-aLapsedWaiver-2 AC6 AC7 AC8: every commit that changes a file is graded, whatever its message says, by one start
 # for the ref. A commit with no unit and a `Red-fix:` line in its body are refused, red with the `Red-fix:` filter back on
 # the listing; one whose change a merge dropped is, red with `--full-history` cut; a claim and a commit that
-# changes nothing start no grader.
+# changes nothing start no grader. A subject holding 0x1e hides no other commit, red with the log split on that byte
+# and its refusal at exit 2; a pathspec mode of git's hides none, red with the four taken out of the hook's `unset`; the
+# pushed remote is asked, red with the `env` prefix cut; and what a local main left out is said, red with its case arm cut.
 rl_mt=$(resolve_kit_dir "$_rkd_py" memory-tree routed_commits.py "$SRC/$KIT_REL") || exit 2
 rl="$tmp/rl"
 git init -q --template= --bare "$rl/remote.git"
@@ -3870,6 +3872,34 @@ case "$SS_RC|$(git ls-remote origin refs/heads/good | cut -f1)|$(grep -c -e '--g
   "0|$(git rev-parse HEAD)|1") ok "TOOL-aLapsedWaiver-2 AC7 three good commits are graded by one start, and the push lands" ;;
   *) bad "TOOL-aLapsedWaiver-2 AC7 expected three good commits to land by one start, got rc $SS_RC: $(<"$rl/starts") $SS_OUT" ;;
 esac
+# A subject holding the byte 0x1e above the fix over a limit, and a pathspec mode of git's own handed to the hook.
+git checkout -q --detach "$rl_over"; echo 1 > note.txt; git add note.txt; git commit -q -m $'docs: a \036 b'
+run_ss_push HEAD:refs/heads/odd PATH="$rl/bin:$PATH"
+case "$SS_RC|$SS_TOK|$(git ls-remote origin refs/heads/odd)|$SS_OUT" in
+  [1-9]*"|routed-commits||"*"${rl_over:0:8} fix: four — L1 size: "*) ok "TOOL-aLapsedWaiver-2 S5 a subject holding 0x1e does not switch the check off for the bad commit beside it" ;;
+  *) bad "TOOL-aLapsedWaiver-2 S5 expected ${rl_over:0:8} refused beside a subject holding 0x1e, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+esac
+run_ss_push "$rl_none:refs/heads/literal" PATH="$rl/bin:$PATH" GIT_LITERAL_PATHSPECS=1
+case "$SS_RC|$SS_TOK|$(git ls-remote origin refs/heads/literal)|$SS_OUT" in
+  [1-9]*"|routed-commits||"*"${rl_none:0:8} fix: a — no unit id"*) ok "TOOL-aLapsedWaiver-2 S5 under GIT_LITERAL_PATHSPECS=1 a bad commit is listed and refused" ;;
+  *) bad "TOOL-aLapsedWaiver-2 S5 expected ${rl_none:0:8} refused under GIT_LITERAL_PATHSPECS=1, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+esac
+# The remote the push goes to is the one asked: with two of them and HEAD detached the ladder alone chooses none, and
+# the local main, which holds the bad commit here, would leave it out. Then the line that says what a local main left out.
+git remote add up "$rl/remote.git"; git branch -q -f main "$rl_none"; git checkout -q --detach "$rl_none"
+run_ss_push HEAD:refs/heads/asked PATH="$rl/bin:$PATH"
+case "$SS_RC|$SS_TOK|$(git ls-remote origin refs/heads/asked)|$SS_OUT" in
+  [1-9]*"|routed-commits||"*"${rl_none:0:8} fix: a — no unit id"*) ok "TOOL-aLapsedWaiver-2 S5 of two remotes the one the push goes to says what has landed" ;;
+  *) bad "TOOL-aLapsedWaiver-2 S5 expected ${rl_none:0:8} refused with two remotes and HEAD detached, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+esac
+git remote remove up; git for-each-ref --format='delete %(refname)' refs/remotes | git update-ref --stdin
+echo 7 > src/a.txt; git commit -q -a -m "TOOL-tFix-1: on it"
+run_ss_push HEAD:refs/heads/left PATH="$rl/bin:$PATH"
+case "$SS_RC|$(git ls-remote origin refs/heads/left | cut -f1)|$SS_OUT" in
+  "0|$(git rev-parse HEAD)|"*"push · 1 commit(s) graded · 3 left out, on refs/heads/main"*) ok "TOOL-aLapsedWaiver-2 AC11 a push that leaves out what the local main holds says how many and why" ;;
+  *) bad "TOOL-aLapsedWaiver-2 AC11 expected the push to land and say what it left out, got rc $SS_RC: $SS_OUT" ;;
+esac
+git push -q --no-verify origin :refs/heads/left; git branch -q -f main "$rl_b"; git fetch -q origin
 git checkout -q --detach "$rl_b"
 # The signer is a stub that prints one line, so no arm starts a real one or makes a key ring.
 printf '#!/usr/bin/env bash\necho "signed by nobody" >&2\n' > "$rl/bin/signer"; chmod +x "$rl/bin/signer"

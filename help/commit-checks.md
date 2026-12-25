@@ -104,8 +104,10 @@ push grades every commit it lists.
 |---|---|---|
 | the kit or python is missing, or the check says that it cannot answer | one line, `the routed-commits check did NOT run`, and the work goes on | the same |
 | the check crashes | the same line with the exit | refused, `the routed-commits check could not judge <sha8> (exit <n>)`: repair the memory-tree kit and push again |
+| a listed commit cannot be read | the same line with exit 2, and the work goes on | refused in the same words, with exit 3: rewrite the commit that the output names, or repair the clone |
 
-A crash refuses the push because a published commit is not listed again.
+Both refuse the push because a published commit is not listed again, and one that cannot be read leaves the others
+of that push ungraded.
 
 ### What only the push catches
 
@@ -113,6 +115,7 @@ A crash refuses the push because a published commit is not listed again.
   a commit is an amend, so the check reads it as a new commit on `HEAD`.
 - An amend that adds product code to the commit that holds the unit's spec.
 - An amend that grows a red fix past a limit.
+- A new commit on top of a merge that repeats the merge's own subject. It reads as an amend of that merge.
 - A fast-forward merge, a rebase, a cherry-pick, a revert and `git am`, which run no `commit-msg` hook.
 - A message typed in an editor with no blank line above git's own comment lines, where one of those names a unit.
 - A commit or a merge where the check could not run.
@@ -121,6 +124,9 @@ A commit pushed with `--no-verify` is found by the next merge of its branch, and
 
 ### Where it refuses more than it should
 
+- **An amend of a merge that changes its subject.** `git commit --amend --no-edit` over a repaired merge passes, with one
+  line that says why. With another subject it reads as a new commit that names no unit. Run
+  `git commit --amend --no-edit` with the repair staged first, then `git commit --amend` for the message alone.
 - **A fork.** What has landed is the default branch of one remote. A merge of `upstream/main` into a fork that tracks
   `origin` is graded for each commit that `origin/main` does not hold, and nobody in the fork can change one.
   `GOV_REMOTE=upstream` on that one merge lets it through. The leg refuses the same commits at the landing, and
@@ -185,6 +191,12 @@ and one on a branch beside it is refused until it is merged.
 Where a remote exists and your clone cannot read its default branch, the local one stands in for the leg, the output
 names `refs/heads/<branch>`, and one more line gives the command that ends it. Until you run it both verbs leave
 the file as it is.
+
+### A branch and the default branch that merged each other
+
+Such a history has landed up to two commits and not one, and neither holds the other. The leg counts what either of
+them holds as landed, and names both. `--debt-write` then says `nothing written` and leaves the file as it is, and the
+next landing with one such commit files the rows.
 
 ### What is no longer caught
 

@@ -58,7 +58,8 @@ esac
 # RAISED 64 -> 69 with F12's five red-fix block assertions (TOOL-dEarlyVerdict-1).
 # RAISED 69 -> 71 with F12's two driver-refusal assertions (TOOL-dFurnishedOrders-63).
 # RAISED 71 -> 82 with F10's blank-cutoff assertion and F12's ten routed-commits ones (TOOL-aLapsedWaiver-2).
-FLOOR_ASSERTIONS=82
+# RAISED 82 -> 84 with F12's two for a missing kit and a missing python (TOOL-aLapsedWaiver-2, its closing review).
+FLOOR_ASSERTIONS=84
 
 TMP=$(mktemp -d) || exit 2
 trap 'rm -rf "$TMP"' EXIT
@@ -680,6 +681,16 @@ if [ -f "$HOOK" ]; then
   write_f12 "$(seq 1 79)"; run_f12 commit --amend --no-edit; check_f12
   { [ "$frc$fmv$grc" = 0moved1 ] && has "$gout" "L1 size: 80 line(s)"; } \
     || bad "TOOL-aLapsedWaiver-2 AC12: an amend growing a red fix past the bound was not passed here and refused at the push ($frc $fmv $grc): $fout $gout"; ok
+  # A tree with no kit, then one where no launcher runs: one line each, and the commit is made. Red with an `exit 1` in
+  # the branch, which every commit of such an adopter meets.
+  git -C "$F12" reset -q --hard "$f12_base"; mv "$F12/$KIT_MT/routed_commits.py" "$TMP/f12-kit"
+  write_f12 7; run_f12 commit -m "fix: a"; mv "$TMP/f12-kit" "$F12/$KIT_MT/routed_commits.py"
+  { [ "$frc$fmv" = 0moved ] && [ "$(grep -c "the memory-tree kit is not under" <<<"$fout")" = 1 ]; } \
+    || bad "TOOL-aLapsedWaiver-2 AC8: a commit with no memory-tree kit was not let through with one line ($frc $fmv): $fout"; ok
+  mkdir -p "$TMP/f12-nopy"; for f12_py in python3 python py; do printf '#!/bin/sh\nexit 1\n' > "$TMP/f12-nopy/$f12_py"; done
+  chmod +x "$TMP/f12-nopy"/*; write_f12 8; PATH="$TMP/f12-nopy:$PATH" GOV_PYTHON='' run_f12 commit -m "fix: a"
+  { [ "$frc$fmv" = 0moved ] && [ "$(grep -c "no python launcher resolves" <<<"$fout")" = 1 ]; } \
+    || bad "TOOL-aLapsedWaiver-2 AC8: a commit with no python was not let through with one line ($frc $fmv): $fout"; ok
   git -C "$F12" reset -q --hard "$f12_base"; git -C "$F12" checkout -q main
   # A REFUSAL BY THE DRIVER'S CHECK, the hook's first refusing exit, reaches the refusal journal
   # (TOOL-dFurnishedOrders-63). Both kits are stand-ins: the driver only exits 1, and `breaker.py` writes its

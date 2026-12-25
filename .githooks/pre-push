@@ -106,7 +106,11 @@ trap 'write_signal_refusal TERM 143' TERM
 #
 # GIT_EXEC_PATH is deliberately NOT scrubbed: it locates git's own helpers, and clearing it breaks git
 # rather than protecting it.
+#
+# The four pathspec modes go too: `git --literal-pathspecs push` hands its mode to this hook, and `:/` then names a
+# file, so the listing of the routed-commits block below found no commit and said nothing (TOOL-aLapsedWaiver-2).
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES       GIT_COMMON_DIR GIT_NAMESPACE GIT_PREFIX
+unset GIT_LITERAL_PATHSPECS GIT_GLOB_PATHSPECS GIT_NOGLOB_PATHSPECS GIT_ICASE_PATHSPECS
 
 # ---- S5: A HOOK THAT CANNOT RESOLVE ITS REPO HAS NOT ESTABLISHED THAT THE PUSH IS SAFE -----------
 # This was `|| exit 0`, and exit 0 from a pre-push hook means ALLOW. Measured end to end: with
@@ -1048,11 +1052,11 @@ fi
 # listing is git's alone, so a push publishing no file change, a run's claim among them, starts no python;
 # `--full-history` keeps a commit whose change a later merge dropped. One process grades one ref. Exit 1 beside a
 # line opening `routed-commits FAILED` refuses as `routed-commits`, once every ref is graded. Any other exit but 0
-# and 2, a crash or a signal's included, refuses as `routed-commits-unjudged`: published, the commit is hidden from
-# this check for good (TOOL-aSingleRefusal-5). Beside a finding both reasons print and the finding's name is
-# written. Exit 2, which an unarmed conf and an older kit answer, a missing kit or python, and a failed listing
-# print one line and refuse nothing. An exit 0 is silent, less the line that says what the local default branch
-# left out, where this clone holds no ref for the remote's.
+# and 2, a crash's, a signal's or the 3 of a listed commit that cannot be read, refuses as
+# `routed-commits-unjudged`: published, the commit is hidden from this check for good (TOOL-aSingleRefusal-5).
+# Beside a finding both reasons print and the finding's name is written. Exit 2, which an unarmed conf and an older
+# kit answer, a missing kit or python, and a failed listing print one line and refuse nothing. An exit 0 is silent,
+# less the line that says what the local default branch left out, where this clone holds no ref for the remote's.
 # WHAT THIS DOES NOT SEE: a push with --no-verify; a merge's own content; a commit another remote-tracking ref
 # already holds. `--decide` runs no push and skips it.
 if [ -z "$DECIDE" ]; then
@@ -1086,7 +1090,7 @@ if [ -z "$DECIDE" ]; then
     esac
   done <<< "$push_refs"
   if [ -n "$_rl_dead" ]; then
-    why="pre-push: REFUSING — the routed-commits check could not judge $_rl_dead, which this push would publish. Its output is above: repair the memory-tree kit and push again (TOOL-aSingleRefusal-5)."
+    why="pre-push: REFUSING — the routed-commits check could not judge $_rl_dead, which this push would publish. Its output is above: repair the memory-tree kit, or the commit it names, and push again (TOOL-aSingleRefusal-5)."
     echo "$why" >&2
     if [ -z "$_rl_bad" ]; then
       write_refusal routed-commits-unjudged "$why"; RUNLOG_CLEAN=1; exit 1

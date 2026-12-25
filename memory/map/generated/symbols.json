@@ -10833,6 +10833,11 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "check_listed_commits",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "check_live_header",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
@@ -19723,7 +19728,7 @@
       "file": "tools/policy/check_policy.py"
     },
     {
-      "id": "derive_landed_point",
+      "id": "derive_landed_points",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
     },
@@ -22996,6 +23001,11 @@
       "id": "derive_utc",
       "kind": "function",
       "file": "tools/runtime/waits.py"
+    },
+    {
+      "id": "derive_valid_mark",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "derive_value_encodings",
@@ -36463,6 +36473,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_landed_range",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "read_landed_revision",
       "kind": "function",
       "file": "tools/run-gates/verdict_backends.py"
@@ -46766,6 +46781,11 @@
       "id": "render_pointers",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "render_points",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "render_policy",
