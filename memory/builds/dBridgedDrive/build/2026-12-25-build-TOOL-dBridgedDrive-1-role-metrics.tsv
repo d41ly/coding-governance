@@ -84,3 +84,11 @@ gov-synthesizer	-	-	a1e2fc1fc5a5634a4	state	3
 gov-synthesizer	-	-	a1e2fc1fc5a5634a4	locate	0
 gov-synthesizer	-	-	a1e2fc1fc5a5634a4	method	0
 gov-synthesizer	-	-	a1e2fc1fc5a5634a4	content	4
+gov-prompt-writer	-	2d9332e8df4e	a889137e7f79f966f	state	1
+gov-prompt-writer	-	2d9332e8df4e	a889137e7f79f966f	locate	0
+gov-prompt-writer	-	2d9332e8df4e	a889137e7f79f966f	method	1
+gov-prompt-writer	-	2d9332e8df4e	a889137e7f79f966f	content	5
+gov-spec-writer	-	7fb2010870b7	a5a8fff07be5aed54	state	2
+gov-spec-writer	-	7fb2010870b7	a5a8fff07be5aed54	locate	0
+gov-spec-writer	-	7fb2010870b7	a5a8fff07be5aed54	method	0
+gov-spec-writer	-	7fb2010870b7	a5a8fff07be5aed54	content	11

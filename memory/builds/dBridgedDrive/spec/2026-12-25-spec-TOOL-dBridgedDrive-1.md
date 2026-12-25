@@ -1,6 +1,6 @@
 # TOOL-dBridgedDrive-1 — a path spelled relative to a root answers when the two sit on different drives
 
-**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base 0561beeb0b · streams tooling
+**Status:** CLOSED · rev-3 · 2026-12-25 · node d · Tier-2 · base 0561beeb0b · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -22,6 +22,8 @@
 | [2026-12-25-prompt-TOOL-dBridgedDrive-1-4-builder.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-4-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-dBridgedDrive-1-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-5-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-dBridgedDrive-1-6-builder.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-6-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-dBridgedDrive-1-7-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-7-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dBridgedDrive-1-8-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-8-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-dBridgedDrive-1-brief.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-brief.md) | research | — |
 | [2026-12-25-prompt-TOOL-dBridgedDrive-1-fix-round1.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-fix-round1.md) | research | — |
 | [2026-12-25-prompt-TOOL-dBridgedDrive-1-fix-round2.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-fix-round2.md) | research | — |
@@ -46,8 +48,8 @@ node d for a reason that is not theirs.
 - **S3** — `tools/playbook/tag_index.py#derive_context` takes the block, so `kit` and `registry` hold the
   absolute path across drives. Observed by AC1 and AC3.
 - **S4** — The other calls that section 4 grades `two drives` take the block. Observed by AC3 and AC4.
-- **S5** — Seven callers refuse or skip a path outside their root, where outside is absolute or `..`-led.
-  Observed by AC3, AC6 and AC7.
+- **S5** — Eight callers refuse or skip a path outside their root, where outside is absolute or `..`-led.
+  Observed by AC3, AC6 and AC7, and for `scan_bare_calls` by part 2u of the suite alone.
 - **S6** — The calls that section 4 grades `one root` keep their bare call and carry the line marker
   `gov:one-root — <reason>`, registered in `tools/memory-tree/marker-words.toml`. Observed by AC4 and AC8.
 - **S7** — `rel_path.py --census` names every bare call by file and line, and exits 1 on any. The suite
@@ -150,7 +152,7 @@ guarded, 1 a line the suite plants, and the 43 below. `two drives` takes the blo
 
 | Call | Where its callers take the two paths | Verdict | Answer when the path is absolute |
 |---|---|---|---|
-| `tools/playbook/tag_index.py#derive_context`, both calls | registry: the kit's own directory, or a caller's; root: the repository read | two drives | `kit` and `registry` absolute; no kit file of that tree matches, as for a `..` path today |
+| `tools/playbook/tag_index.py#derive_context`, both calls | registry: the kit's own directory, or a caller's; root: the repository read | two drives | `kit` and `registry` absolute; no kit file of that tree matches, as for a `..` path today; the conf key names the kit path |
 | `tools/playbook/gov_tag.py#derive_kit_rel` | unresolved `__file__`; git's top level | two drives | absolute, and every `root / kit_rel` join still opens the kit's file; `run_gc` refuses |
 | `tools/playbook/edge_grammar.py#resolve_site_root` | the `--parse` argument; git's top level | two drives | refused with `EdgeError` |
 | `tools/playbook/render_playbook.py#write_charter_lock` | `--charter`, which may be absolute; `--target` | two drives | the lock row names the absolute path |
@@ -196,9 +198,15 @@ guarded, 1 a line the suite plants, and the 43 below. `two drives` takes the blo
 Three verdicts differ from the brief's first reading: `positional.py`, `read_message_sections` and
 `product_tests.py` have no caller that brings a second root.
 
+The tag index's conf key holds the kit path beside `MEMORY_ROOT` and `CHARTER`. `derive_conf_key` of
+`tag_index.py` takes it as `derive_context` spells it, relative or absolute, and `read_live_versions` passes the
+kit path of `--gc` for each worktree. So the rows a kit outside the repository builds are served to that kit
+alone, and the `--gc` of a kit inside collects them. Without it, an index such a kit built would be served to
+every worktree as complete. The `outside-kit` plant of `gov_tag.py --fixture` holds this.
+
 ### The callers that test for outside
 
-Six are Python. Each tests one thing: the answer is absolute, or its first segment is `..`. In Python that is
+Seven are Python. Each tests one thing: the answer is absolute, or its first segment is `..`. In Python that is
 `os.path.isabs(rel) or rel.split("/")[0] == ".."`.
 
 | Caller | What it does with a path outside | On one drive today |
@@ -209,11 +217,15 @@ Six are Python. Each tests one thing: the answer is absolute, or its first segme
 | `scan_census` | raises `OSError`, which `main` prints, exit 2 | git refuses the pathspec, exit 2 |
 | `convert_registry.py#main` | raises `Refusal`, exit 1 | takes the outside home and may write it |
 | `resolve_site_root` | raises `EdgeError`, exit 2 | prints `edges: green · 0 edge(s)` over a file it never matched |
+| `scan_bare_calls` | over the tree, raises `OSError` where its own directory is outside the root; `main` prints it, exit 2 | new with this unit; through a junction it refuses there too |
 
 `run_gc` must refuse. It joins the kit path onto every worktree, and an absolute path joined that way is
 the same file each time. Every other worktree's versions would then read as dead and be deleted.
 
-The seventh is the shell caller. It replaces the `KIT_REL` line and the empty-value test under it with:
+`scan_bare_calls` must refuse, since from outside the root it cannot name the suite it leaves out, and that
+suite's planted lines would read as hits on a clean tree. Over named files it makes no such test.
+
+The last is the shell caller. It replaces the `KIT_REL` line and the empty-value test under it with:
 
 ```bash
 KIT_REL="$("$DA_PY" -c '
@@ -234,18 +246,24 @@ since it plants the banned line. A line that calls `relpath(` under any name but
 hit, code held in a string included. Four things clear it, and each shows in the source being read:
 
 - it is a comment line;
-- it sits inside the `derive_rel_path` block, read through `scan_regions` of `region.py`;
+- it sits inside a `derive_rel_path` block, read through `scan_regions` of `region.py`, whose text between the
+  markers, CR stripped, equals the block of `rel_path.py` itself;
 - in a Python file, it sits in the body of a `try` with a handler for `ValueError`, `Exception` or everything;
 - it carries `gov:one-root — <reason>`, with a reason that is not empty.
 
+A call in any other marked block is a hit that says the block is not the canonical text, whatever else would
+clear it.
+
 A hit prints `<file>:<line>: <text>` and the exit is 1. A clean run exits 0 with one line that counts the
-files, the guarded calls and the marked ones. A run that reads no file, or finds no call at all, exits 2.
+files, the guarded calls, the marked ones and those in the block. A run that reads no file, or finds no call at
+all, exits 2, and so does a run over the tree where the module's own directory is outside the root.
 
 The marker is how the ban tells the two kinds apart. It is an author's claim with its reason beside the
 call, the form `gov:literal-python` already has in the resolver suite. A list kept beside the ban would be a
 second source that drifts from the calls.
 
-**What it does not check**, and the file's docstring says so: whether a marker's reason is true; what a
+**What it does not check**, and the file's docstring says so: whether the block of `rel_path.py` itself is right,
+which the table of AC2 grades; whether a marker's reason is true; what a
 handler does with the error; a `try` in a calling function; a function defined inside a `try` and called
 outside it; a call through an alias, such as `rp = os.path.relpath`; an inline script in a file of another
 type; and whether a caller reads an absolute answer as outside.
@@ -393,8 +411,8 @@ the node's index. AC4 observes the first, and AC7 the second.
 
 - `two-answers-to-one-question` — a second spelling of the derivation beside the block would drift from it.
 - `fixture-passes-by-finding-nothing` — a census that reads no file, or finds no call, must not exit 0.
-- `consumer-armed-against-a-stub-of-its-producer` — the arms replace `relpath` with one that raises, so one
-  arm uses a real second drive letter where the host is Windows.
+- `consumer-armed-against-a-stub-of-its-producer` — the arms replace `relpath` with one that raises,
+  or that answers a `..`-led path, so one arm uses a real second drive letter where the host is Windows.
 - `a-new-leg-trips-a-growing-set-of-meta-gates` — the unit adds a leg, and the table of section 4 is only the
   set known today; the full bar at the close is what enumerates it.
 - `inline-marker-breaks-a-line-continuation` — a marker is appended to a line of a call that spans lines.
@@ -415,7 +433,8 @@ the node's index. AC4 observes the first, and AC7 the second.
 - security — No new write surface. `convert_registry.py` now refuses a home outside the tree, where the
   absolute answer would otherwise have let it write one on another drive.
 - perf / scale — One `try` per call. The census parses only the Python files that spell `relpath(`.
-- error / empty / loading states — The tables of section 4 state each caller's answer. An empty census exits 2.
+- error / empty / loading states — The tables of section 4 state each caller's answer. An empty census exits 2,
+  and so does one over the tree from a module outside the root.
 - observability — Each refusal names the path and the root.
 - risks — The new leg runs on every bar, so an unmarked call that another build lands first reds this one at
   the merge; the remedy is the block or a marker with its reason. The resolver suite's DL43 arm is red at the
@@ -445,13 +464,15 @@ the node's index. AC4 observes the first, and AC7 the second.
   cost: about 35 s on node d, PINNED 2026-12-25 with the changed callers simulated.
 - **AC4** — When `python -c` calls `scan_bare_calls` of `rel_path.py` over the tree, it finds no hit and 20 marked
   calls. `rel_path.py --census <file>` over a scratch file with one bare call exits 1 and prints that file and
-  line. The same call inside
-  the block, inside a `try` that catches `ValueError`, or marked with a reason is clean, and one marked with
-  no reason is a hit. A bare call in a `.sh` file, and one inside a Python string, are hits.
+  line. The same call is clean inside a `try` that catches `ValueError`, marked with a reason, or inside the
+  block where the text between the markers, CR stripped, equals the block of `rel_path.py` itself. In any other
+  marked block it is a hit that says the block is not the canonical text, whatever else would clear it. One
+  marked with no reason is a hit. A bare call in a `.sh` file, and one inside a Python string, are hits.
   Red when: a caller of section 4 is left bare and unmarked, or an exemption clears more than its own line.
   figure: 20 is DERIVED from the census; the table of section 4 lists the same calls.
-- **AC5** — When `git grep -l "^# >>> derive_rel_path"` runs, it lists the canonical and the seven carriers of
-  section 4, and the text between the markers is the same in all eight.
+- **AC5** — When `git grep -l "^# >>> derive_rel_path" -- ':!memory'` runs, it lists the canonical and the seven
+  carriers of section 4, and the text between the markers is the same in all eight. With no pathspec it lists
+  this spec too, whose section 4 shows the block.
   Red when: a copy is edited alone, or a kit has none.
 - **AC6** — When the caller probe runs with `real` in a worktree and a scratch directory on one drive, every row
   but `convert` prints what it prints at the base, and `convert` prints 1 with a refusal that names the home.
@@ -494,8 +515,9 @@ This unit adds the last leg of that line, observed by AC10.
 
 New arm: tools/lib/resolve-python.test.sh · covers AC5 · the `derive_rel_path` row of `PARITY_ROWS`, staged by one byte changed in a scratch copy · none
 New arm: tools/lib/resolve-python.test.sh · covers AC2 · a new part 2u, the block over the table of AC2, its last row on a real second drive letter where the host is Windows, staged by the block with its `try` removed · none
-New arm: tools/lib/resolve-python.test.sh · covers AC3 AC7 · part 2u again, the rows `context`, `command`, `convert`, `edge`, `next` and `region`, `run_gc` and the shell lines, under a `relpath` that raises, staged at the base, where the rows raise the mount error and `run_gc` reaches the index · none
-New arm: tools/lib/resolve-python.test.sh · covers AC4 · a new part 3e, the census over each plant of AC4 and never over the tree, staged by the plants · none
+New arm: tools/lib/resolve-python.test.sh · covers AC3 AC7 · part 2u again, the rows `context`, `command`, `convert`, `edge`, `next`, `region`, `census` and `run_gc`, once under a `relpath` that raises and once under one that answers a `..`-led path; the adopter's lines under one that raises, at `..` and at `../x`; a path inside the root as the positive control; staged at the base, where the rows raise the mount error and `run_gc` reaches the index, and by each half of each caller's test removed · none
+New arm: tools/lib/resolve-python.test.sh · covers AC4 · a new part 3e, the census over each plant of AC4 and never over the tree, staged by the plants, among them the block with its `try` removed, the block edited around its `try`, and a bare call between the two markers alone · none
+New arm: tools/playbook/adopt-playbook.sh · covers none · the row that runs the `outside-kit` plant of `gov_tag.py --fixture`, a kit outside the repository by an absolute path and by a `..`-led one, staged by the conf key without the kit path · none
 
 The region-census part copies `rel_path.py` beside `region.py` in its scratch tree. That changes its fixture
 and adds no arm. That suite's ceiling is not changed.
@@ -510,6 +532,13 @@ none
 - rev-2 · 2026-12-25 · S7 S9 · §3 §4 §5 §7 · AC4 AC10 AC11 · the brief's new item 5: the run over the tree is a leg
   of its own on every bar, with all it owes, and the suite keeps the plants. The risk on the region census is
   corrected: it reds a held leg and not the bar.
+- rev-3 · 2026-12-25 · S5 · §4 The verdicts, The callers that test for outside, The ban, Bug classes · §5 · AC4
+  AC5 · §7 · folds four deviation records, each clause rewritten to the record's After:
+  `2026-12-25-build-TOOL-dBridgedDrive-1-deviation-1` (AC5),
+  `2026-12-25-build-TOOL-dBridgedDrive-1-deviation-2` (The verdicts, §7),
+  `2026-12-25-build-TOOL-dBridgedDrive-1-deviation-3` (The ban, AC4, §7) and
+  `2026-12-25-build-TOOL-dBridgedDrive-1-deviation-4` (S5, The callers that test for outside, The ban, Bug
+  classes, §5, §7).
 
 ## 10. Reuse audit
 
