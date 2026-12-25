@@ -132,6 +132,23 @@ session, the value it was taken under and the unit. It writes nothing, and exits
 a field empty, where no policy kit answers the key, where `--rule` names no practice of the practice
 catalogue and no rule of one, or where a value holds a line break or opens like a field, `**Word:**`.
 
+An override of `practice.bar` or `practice.land` also files what it leaves unproven, as one ask in the same
+build's `BACKLOG.md`. The ask names each leg that is red in the gate ledger, with the commit it was red at,
+and says that the whole bar is owed where no whole bar judged HEAD, or where one that did was not green, whatever
+the ledger still lists. A whole bar ran under `GATE_FULL=1` on a
+clean tree that did not move, reached its verdict before its wall, and still has its run record. A second line, `build-records: owed reds`,
+tells you what happened:
+
+- it names the ask it filed, or the one that already exists for the same commit;
+- it reads `none` where each whole bar at HEAD was green and no leg is red, and nothing is filed;
+- it reads `NOT FILED` with the reason, where the remote did not answer, git could not stage the file, or
+  your asks are kept in shards. The override record stands and the exit is 0, so do not run the override
+  again. The line ends in the whole `gov_record.py new ask` command: cure the reason, then run that command
+  as printed. Where your asks are kept in shards the line holds the ask's text and no command, because that
+  command writes a `BACKLOG.md` your tree does not read. File the text in your own backlog.
+
+Commit the `BACKLOG.md` with the override record. Close the ask when a full bar is green.
+
 ## Levels and envelopes
 
 Every instruction document an agent loads sits at a level, 0 for the charter down to 5 for a role's

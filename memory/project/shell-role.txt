@@ -72,7 +72,7 @@ tools/memory-recall/adopt-memory-recall.sh	240	e5bbc4e3fa1814889739855e3a0a03d37
 tools/memory-recall/recall-opened.test.sh	100	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/adopt-memory-tree.sh	642	31a5a0f7477ed368564e784a9276dabd2d1e27f9	widened:2026-12-22-build-TOOL-cFencedWalk-1-widen-1
 tools/memory-tree/check-memory-hygiene.sh	2295	a1aeec9cc260fbcefac44c05e9d767651844b107	widened:2026-12-19-build-DEPL-dBlankedReceipt-5-widen-7
-tools/memory-tree/check-memory-hygiene.test.sh	4057	d5503fe24baa200da30948426634559299a9b27c	widened:2026-12-23-build-TOOL-dSteadyHold-1-widen-1
+tools/memory-tree/check-memory-hygiene.test.sh	4064	c465acfc581d348f1cc9988da5242763db47450d	widened:2026-12-23-build-TOOL-aQueuedLanding-2-widen-2
 tools/memory-tree/check-method-carriers.sh	223	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/check-method-carriers.test.sh	123	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/memory-tree/check-verdict-epoch.sh	339	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -89,8 +89,8 @@ tools/policy/adopt-policy.test.sh	69	d4f64934ca1b987434214ea8412f2f1950416afa	wi
 tools/policy/policy-shim.sh	205	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/process-monitor/adopt-process-monitor.sh	292	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/process-monitor/adopt-process-monitor.test.sh	433	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/push-main.sh	1772	8b65075e2b8745eee445748292769490c36ca56d	widened:2026-12-23-build-TOOL-dSteadyBar-8-widen-4
-tools/push-main.test.sh	2078	e6d343a88f0cb4c312e71caa8a2d6f308a953b73	widened:2026-12-23-build-TOOL-dSteadyBar-6-widen-2
+tools/push-main.sh	2006	4fe65d1594a82d76cf2acfdc497f76d8f4a2de91	widened:2026-12-24-build-TOOL-aQueuedLanding-1-widen-6
+tools/push-main.test.sh	2569	4fe65d1594a82d76cf2acfdc497f76d8f4a2de91	widened:2026-12-24-build-TOOL-aQueuedLanding-1-widen-6
 tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/roles/adopt-roles.sh	297	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-17-widen-34
 tools/roles/adopt-roles.test.sh	5143	4e4acaa11ca0be70e9fe729dcb0ebadd9482da8f	widened:2026-12-24-build-TOOL-dFurnishedOrders-73-widen-71
@@ -128,7 +128,7 @@ tools/unattended/check-pass-order.test.sh	838	54e521225ac750bbf148ebec4b46a4fc48
 tools/unattended/check-playbook.sh	332	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/unattended/check-playbook.test.sh	553	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/unattended/check-unattended.sh	3874	da96a93f027544c6b3cba7048326cd0478444b42	widened:2026-12-23-build-TOOL-aCountedHours-38-widen-17
-tools/unattended/check-unattended.test.sh	4736	0d0e1e5b89bbc10124408fd4484a76e9b07973f4	widened:2026-12-25-build-TOOL-dRedeemedHarness-3-widen-10
+tools/unattended/check-unattended.test.sh	4768	0d0e1e5b89bbc10124408fd4484a76e9b07973f4	widened:2026-12-25-build-TOOL-dRedeemedHarness-3-widen-10
 tools/unattended/cross-component.test.sh	189	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/runtime/gate-guard.test.sh	826	b264004e43504305095783cd1b412bc84568d9d7	widened:2026-12-21-build-TOOL-dWellOiledMachine-1-widen-110
 tools/unattended/lib-unattended.sh	1866	0d0e1e5b89bbc10124408fd4484a76e9b07973f4	widened:2026-12-25-build-TOOL-dRedeemedHarness-3-widen-10

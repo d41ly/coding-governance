@@ -3888,6 +3888,11 @@
       "file": "tools/push-main.test.sh"
     },
     {
+      "id": "build_carry_branch",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "build_check_commit_fixture",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -5146,6 +5151,11 @@
       "id": "build_overlay",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
+    },
+    {
+      "id": "build_own",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "build_owned_fixture",
@@ -7983,6 +7993,11 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "check_bar_judged",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
       "id": "check_bar_scrub_parity",
       "kind": "function",
       "file": "tools/run-gates/run-gates.gov.test.sh"
@@ -9108,6 +9123,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "check_door_kits",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
       "id": "check_dossier_path",
       "kind": "function",
       "file": "tools/playbook/record_extract.py"
@@ -9606,6 +9626,11 @@
       "id": "check_folder_slots",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "check_foreign_merge",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "check_fragment_arms",
@@ -11013,6 +11038,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "check_merge_content",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "check_merge_head_builds",
       "kind": "function",
       "file": ".githooks/straggler-guard.sh"
@@ -11475,7 +11505,17 @@
     {
       "id": "check_owed_plant",
       "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "check_owed_plant",
+      "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
+      "id": "check_own_merge",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "check_own_record",
@@ -14538,6 +14578,11 @@
       "file": "tools/playbook/gov_code.py"
     },
     {
+      "id": "check_ticket_wait",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "check_time_classes",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -16051,6 +16096,11 @@
       "id": "cmd_registrations",
       "kind": "function",
       "file": "tools/memory-tree/legacy_ledger.py"
+    },
+    {
+      "id": "cmd_release",
+      "kind": "function",
+      "file": "tools/push-main.sh"
     },
     {
       "id": "cmd_relocate",
@@ -30963,6 +31013,11 @@
       "file": "tools/loop/termination.py"
     },
     {
+      "id": "print_ticket_breach",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "print_touched_asks",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -30991,6 +31046,11 @@
       "id": "print_usage",
       "kind": "function",
       "file": "tools/run-gates/run-selftests.sh"
+    },
+    {
+      "id": "print_utc",
+      "kind": "function",
+      "file": "tools/push-main.sh"
     },
     {
       "id": "print_verdict",
@@ -35128,6 +35188,11 @@
       "file": "tools/run-gates/keep_tails.py"
     },
     {
+      "id": "read_git_file",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
       "id": "read_git_grep",
       "kind": "function",
       "file": "tools/playbook/positional.py"
@@ -36338,6 +36403,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "read_landing_ticket",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "read_lane_state",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
@@ -36549,6 +36619,11 @@
     },
     {
       "id": "read_ledger_row",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "read_ledger_rows",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
     },
@@ -41708,6 +41783,11 @@
       "file": "tools/runtime/tickets.py"
     },
     {
+      "id": "read_ticket_line",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "read_ticket_stamp",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -43811,6 +43891,11 @@
       "id": "remove_landed_fixture",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "remove_landing_ticket",
+      "kind": "function",
+      "file": "tools/push-main.sh"
     },
     {
       "id": "remove_leftovers",
@@ -58813,6 +58898,16 @@
       "file": "tools/runtime/resume-tick.test.sh"
     },
     {
+      "id": "run_ticket_land",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "run_ticket_take",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "run_tool",
       "kind": "function",
       "file": "tools/memory-tree/adopt_program.py"
@@ -67838,6 +67933,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "write_landing_ticket",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "write_lane_key",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -68118,6 +68218,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "write_loose_merge",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "write_made_by_bindings",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
@@ -68319,6 +68424,11 @@
     },
     {
       "id": "write_override",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "write_owed_ask",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
     },
@@ -69781,6 +69891,16 @@
       "id": "write_thing",
       "kind": "function",
       "file": "tools/lib/resolve-python.test.sh"
+    },
+    {
+      "id": "write_ticket_fixture",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "write_ticket_plant",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "write_tracked_fixture",
