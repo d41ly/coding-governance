@@ -1844,7 +1844,9 @@ check_arm "arm 30 with the house file deleted and no key set, stage-efforts prin
 
 # ---- arm 31 (TOOL-dBoundRoles-16 AC2 AC3 AC4 AC6): the workflow shapes graded as R9. The fixture gains the
 # ---- playbook kit whole over its layer register, so the unit join reads this kit's instructions.toml through
-# ---- `read_units`; the workflows kit's replay_scorer.py at the home `workflows`; and the policy kit, the limit
+# ---- `read_units`; the workflows kit's replay_scorer.py at the home `workflows`; the memory-tree kit's design_lib.py
+# ---- and the tree_lib.py it imports at the home `memory-tree`, which the unit reader loads (TOOL-dMendedShelf-9
+# ---- S1, after PLAY-dOrderedCharter-12), so the join reads armed; and the policy kit, the limit
 # ---- 6 committed on `main` as arm 30 commits it, beside a tracked case file and a tracked label-key file. Each
 # ---- plant is one R9 line, the file restored after it: the `panel` [[kind]] row's cap raised to 9 (ac2); the
 # ---- `reuse` entry made an experiment naming both scorer and judge, neither, and a reruns key `ghost.medium`
@@ -1879,7 +1881,7 @@ homes = {}
 for home in ("policy", "playbook"):
     homes[home] = tool_root / home
     shutil.copytree(src / home, homes[home], dirs_exist_ok=True, ignore=shutil.ignore_patterns("__pycache__"))
-for home, name in (("workflows", "replay_scorer.py"),):
+for home, name in (("workflows", "replay_scorer.py"), ("memory-tree", "design_lib.py"), ("memory-tree", "tree_lib.py")):
     (tool_root / home).mkdir(exist_ok=True)
     shutil.copy(src / home / name, tool_root / home / name)
 (fx / "fx-cases.json").write_text("[]\n", encoding="utf-8")
@@ -2319,7 +2321,8 @@ mv "$TMP_ROOT/a35-loop" "$FX/$FXL"
 # ---- holds a brief record. The scratch spec quotes, inside a three-backtick fence, a `### input:spec` heading and a
 # ---- fact line keyed to a record that does not exist, then a heading-then-fact pair and a whole marker line of
 # ---- its own. `handoff.py render --stdout` exits 0; the fact lines `read_unfenced_lines` yields are one per handed
-# ---- block, none the spec's; `extract_prompt_marker` reads the render's own marker; and the playbook kit's
+# ---- block, none the spec's: the `reads:` line's seven, and the `### task:reuse` block TOOL-dLinkedLibrary-2 S8
+# ---- hands every role a named unit is rendered for, its fact a `cmd:` key (TOOL-dMendedShelf-9 S2); `extract_prompt_marker` reads the render's own marker; and the playbook kit's
 # ---- `read_handoff_edges` reads one edge, that marker's. `render_handed_fence` sizes its fence one past the
 # ---- longest run, and the walker yields nothing from inside a four-backtick fence holding a three-backtick line.
 # ---- A card whose route opens a fence nothing closes makes the researcher's render exit 1 naming `## Card` and
@@ -2354,8 +2357,8 @@ text = pathlib.Path(sys.argv[1]).read_bytes().decode("utf-8")
 task = text[text.index("\n## Task\n") + 1:]
 lines = [l for _n, l in lib.read_unfenced_lines(task) if l is not None]
 facts = [l for l in lines if lib.FACT_RE.fullmatch(l)]
-heads = [l for l in lines if l.startswith("### ") and l[4:].split(":")[0] in ("brief", "input")]
-print("facts %d" % (len(facts) == len(heads) == 7 and not any("nothing.md" in f for f in facts)))
+heads = [l for l in lines if l.startswith("### ") and l[4:].split(":")[0] in ("brief", "input", "task")]
+print("facts %d" % (len(facts) == len(heads) == 8 and "### task:reuse" in heads and not any("nothing.md" in f for f in facts)))
 own = lib.MARKER_RE.search(text)
 hit = lib.extract_prompt_marker(own.group(0) + "\n\n" + task)
 print("marker %d" % bool(hit and hit.group(0) == own.group(0) and "/prompts/2026-" in hit.group("path")))

@@ -857,6 +857,8 @@ and `LIVE_ROW_PIN` leave `.memory-tree.conf`, and `DOSSIER_DECISIONS_EMPTY_PIN` 
 `.codebase-map.conf`, through one `[[upgrade]]` step each at your next `govkit update`
 (`<kit>/<pin>-pin-to-ledger`). A counted pin's population is seeded at your HEAD first, and only then
 is the key removed and its `conf-scalar-pins` row drained; a seed that fails leaves both in place.
+The three counted pins' steps are the `-2` successors (TOOL-dMendedShelf-5), whose up first creates
+the home's directory, `memory/project`, where a release older than it has none.
 A blank `ORPHAN_ID_PIN` or `DEAD_PATH_PIN` takes its waiver home with it, so checks 13-15 stay off as
 the blank pin left them; a home present arms them. The sections below that name these pins, and
 `row_grammar.py --emit-pin`, which `--list-duplicates` replaced, describe the kit before this step.
