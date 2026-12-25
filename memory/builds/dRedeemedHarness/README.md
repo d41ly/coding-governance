@@ -74,7 +74,7 @@ ids TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL
 | [TOOL-dRedeemedHarness-7 — the driver can be sourced twice, and the driver suite's leftover arms read the driver as it is](spec/2026-12-24-spec-TOOL-dRedeemedHarness-7.md) | 11 | 2 | INPROGRESS | rev-2 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 53 bound to this build, across 3 record folder(s).
+Records: 58 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -115,8 +115,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md`, `2026-12-25-prompt-TOOL-dRedeemedHarness-7-2-spec-writer.md` and 6 more under prompts/ |
-| deviation | `2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-24.md`, `2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-23.md` and 25 more under build/ |
-| widen | `2026-12-25-build-TOOL-dRedeemedHarness-9-widen-6.md`, `2026-12-25-build-TOOL-dRedeemedHarness-8-widen-5.md` and 6 more under build/ |
-| logs | `2026-12-25-build-TOOL-dRedeemedHarness-9-acceptance-ledger.md`, `2026-12-25-build-TOOL-dRedeemedHarness-8-acceptance-ledger.md` and 8 more under build/ |
+| deviation | `2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-24.md`, `2026-12-25-build-TOOL-dRedeemedHarness-9-deviation-23.md` and 28 more under build/ |
+| widen | `2026-12-25-build-TOOL-dRedeemedHarness-9-widen-6.md`, `2026-12-25-build-TOOL-dRedeemedHarness-8-widen-5.md` and 7 more under build/ |
+| logs | `2026-12-25-build-TOOL-dRedeemedHarness-9-acceptance-ledger.md`, `2026-12-25-build-TOOL-dRedeemedHarness-8-acceptance-ledger.md` and 9 more under build/ |
 | card ref | `refs/gov/builds/dRedeemedHarness/card` |
 <!-- /gen:build-routes -->

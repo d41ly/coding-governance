@@ -106,7 +106,11 @@ set -u
 # the `timeout` liveness spawn, which an external clock around the verb counts too. Fork-free, in
 # `write_runlog_start`'s spelling, and readonly so the conf sourced below cannot move it. `SECONDS`
 # is not used: bash imports it from the environment, so an inherited value would shift the figure.
-if [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
+# A SECOND SOURCING KEEPS THE FIRST STAMP (TOOL-dRedeemedHarness-7 S1). A subshell of a shell that sourced
+# this file holds the name read-only, and an assignment to it there ends the subshell. The test is the
+# attribute, which no environment carries, so an inherited value is still replaced.
+if [[ ${DRIVER_T0_US+${DRIVER_T0_US@a}} == *r* ]]; then :
+elif [ -n "${EPOCHREALTIME:-}" ]; then DRIVER_T0_US=${EPOCHREALTIME//[!0-9]/}
 else printf -v DRIVER_T0_US '%(%s)T' -1; DRIVER_T0_US="${DRIVER_T0_US}000000"; fi
 readonly DRIVER_T0_US
 KIT_UNATTENDED_VERSION=1.160 # gov:kit unattended@1.160 — kit identity; set HERE, never from .unattended.conf

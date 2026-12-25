@@ -33383,11 +33383,6 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
-      "id": "read_claim_ref",
-      "kind": "function",
-      "file": "tools/unattended/unattended.test.sh"
-    },
-    {
       "id": "read_claim_replay",
       "kind": "function",
       "file": "tools/memory-tree/gov-claim.sh"
@@ -33401,6 +33396,11 @@
       "id": "read_claim_slugs",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
+    },
+    {
+      "id": "read_claim_tip",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_claims",
@@ -68351,6 +68351,11 @@
       "id": "write_pin_ask",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_pinned_driver",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_pins",

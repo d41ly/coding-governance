@@ -104,10 +104,10 @@ seed_fixture_kits() { # kit dir in the fixture · [--whole] · home... -> 0 seed
   # ignores bytecode: `read_record_keys` runs `python -I`, which writes it, and an untracked directory is a
   # dirty tree to `--preflight`. A caller whose repository sits above the tool root makes it before it calls.
   mkdir -p -- "$kit" && root=$(cd -- "$kit/.." && pwd) \
-    && ( unset GIT_DIR GIT_WORK_TREE; cd -- "$root" || exit 1
-      git rev-parse --git-dir >/dev/null 2>&1 || git init -q -b main . || exit 1
-      ex=$(git rev-parse --git-path info/exclude) && mkdir -p -- "${ex%/*}" || exit 1
-      grep -qxF '__pycache__/' "$ex" 2>/dev/null || printf '__pycache__/\n' >> "$ex" ) \
+    && ( unset GIT_DIR GIT_WORK_TREE; cd -- "$root" \
+      && { git rev-parse --git-dir >/dev/null 2>&1 || git init -q -b main .; } \
+      && ex=$(git rev-parse --git-path info/exclude) && mkdir -p -- "${ex%/*}" \
+      && { grep -qxF '__pycache__/' "$ex" 2>/dev/null || printf '__pycache__/\n' >> "$ex"; } ) \
     && cp -- "$_FXK_HERE/commit_trailers.py" "$kit/" \
     || { print_fixture_refusal "$*" "the fixture's kit directory $kit could not be prepared"; return 1; }
   for home; do
