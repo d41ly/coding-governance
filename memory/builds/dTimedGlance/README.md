@@ -53,7 +53,7 @@ ids TOOL-dTimedGlance-1 TOOL-dTimedGlance-2 TOOL-dTimedGlance-3
 | [TOOL-dTimedGlance-3 — the tree kill words its line from its own kill, and each half of the bounded read has an arm of its own](spec/2026-12-24-spec-TOOL-dTimedGlance-3.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 29 bound to this build, across 4 record folder(s).
+Records: 30 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -84,7 +84,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-25-prompt-TOOL-dTimedGlance-1-restore.md`, `2026-12-25-prompt-TOOL-dTimedGlance-1-fold.md` and 15 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-dTimedGlance-1-diff-review-round1.md` (CLEAN WITH FIXES) |
-| deviation | `2026-12-25-build-TOOL-dTimedGlance-1-deviation-4.md`, `2026-12-24-build-TOOL-dTimedGlance-1-deviation-3.md` and 2 more under build/ |
+| deviation | `2026-12-25-build-TOOL-dTimedGlance-1-deviation-5.md`, `2026-12-25-build-TOOL-dTimedGlance-1-deviation-4.md` and 3 more under build/ |
 | red-fix | `2026-12-25-build-TOOL-dTimedGlance-3-red-fix-1.md` |
 | widen | `2026-12-25-build-TOOL-dTimedGlance-1-widen-3.md`, `2026-12-24-build-TOOL-dTimedGlance-3-widen-2.md` and 1 more under build/ |
 | logs | `2026-12-24-build-TOOL-dTimedGlance-3-acceptance-ledger.md`, `2026-12-24-build-TOOL-dTimedGlance-1-agent-ledger.md` and 1 more under build/ |
