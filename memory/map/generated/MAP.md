@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 213 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 223 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -381,6 +381,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | key | claimant |
 |---|---|
 | `a-cmd-percent-var-in-a-bash-criterion-stays-literal.md` | build-method |
+| `a-combined-diff-read-as-what-a-merge-changed.md` | push-main |
 | `a-folded-field-leaves-its-row-shape-docs-behind.md` | build-method |
 | `a-gate-that-walks-the-repo-root-reads-other-worktrees.md` | gate-lint |
 | `a-grep-for-a-word-is-a-presence-probe.md` | memory-tree-hygiene |
@@ -427,6 +428,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `check-grades-one-layer-of-a-layered-config.md` | policy |
 | `command-guard-reads-one-spelling.md` | agent-cap |
 | `comment-claims-a-check-the-case-does-not-run.md` | memory-tree-hygiene |
+| `comment-claims-a-complete-list.md` | build-method |
 | `commit-time-diff-blind-to-amend.md` | memory-tree-hygiene |
 | `concurrency-is-not-a-budget.md` | baseline |
 | `concurrent-runs-are-announced-not-refused.md` | unattended-mandate |
@@ -470,6 +472,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `hand-named-gate-list-green-while-the-bar-reds.md` | build-method |
 | `hand-typed-count-of-an-enumerated-population.md` | run-gates |
 | `header-rationale-contradicts-the-registration.md` | unattended |
+| `held-now-read-as-held-throughout.md` | push-main |
 | `held-suite-guard-misses-a-sibling-kit.md` | agent-cap |
 | `helper-whose-only-caller-is-its-selftest.md` | memory-tree-hygiene |
 | `heredoc-escape-reaches-the-regex.md` | baseline |
@@ -493,6 +496,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `line-count-reads-empty-capture-as-one.md` | unattended |
 | `line-keyed-registry-reds-on-a-file-that-grew.md` | lexicon |
 | `liveness-negative-from-another-population.md` | unattended-stops |
+| `local-identity-written-to-a-published-ref.md` | push-main |
 | `merge-keeps-both-sides-of-one-derivation.md` | process-monitor |
 | `move-inventory-misses-readers-by-path.md` | build-method |
 | `msys-grep-counts-cr-on-every-line.md` | session-kickoff |
@@ -505,7 +509,9 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `observed-by-claim-no-arm-discharges.md` | review-harnesses |
 | `off-switch-leaves-new-output-standing.md` | policy |
 | `one-crlf-line-sets-the-whole-file-ending.md` | memory-tree-hygiene |
+| `one-failed-poll-ends-a-bounded-wait.md` | push-main |
 | `one-raising-case-ends-the-whole-run.md` | memory-tree-hygiene |
+| `one-row-of-a-partial-run-read-as-the-whole-run.md` | memory-tree-hygiene |
 | `one-run-claim-recorded-as-agreed.md` | build-method |
 | `one-value-field-records-a-mixed-outcome.md` | build-method |
 | `orchestrator-hand-off-owed-a-disposition.md` | unattended-stops |
@@ -526,6 +532,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `predicate-designed-without-a-run-over-the-tree.md` | build-method |
 | `prefix-allowance-guard-speaks-one-shell.md` | runtime |
 | `printed-command-fails-as-spelled.md` | roles |
+| `procedure-omits-a-step-its-gate-demands.md` | build-method |
 | `process-creation-is-the-suite-cost.md` | unattended |
 | `ratchet-migration-ignores-how-each-source-grows.md` | build-method |
 | `rate-quoted-without-its-denominator.md` | build-method |
@@ -542,8 +549,10 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `remedy-offered-before-the-check-that-refuses-it.md` | session-kickoff |
 | `remedy-probe-opens-an-unchecked-path.md` | session-kickoff |
 | `remedy-rewrites-the-sha-a-record-is-keyed-on.md` | unattended |
+| `remembered-state-used-past-its-own-expiry.md` | push-main |
 | `remote-write-without-an-unreachable-outcome.md` | build-method |
 | `reseed-at-a-later-sha-launders-the-base.md` | build-method |
+| `restated-rule-drops-its-other-arms.md` | build-method |
 | `retired-name-reintroduced-by-a-fix-pass.md` | unattended |
 | `retirement-inventory-misses-readers-by-value.md` | runlog |
 | `route-names-an-output-its-actor-never-emits.md` | build-method |
@@ -588,6 +597,7 @@ Inventories: gate-legs: 259 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `vacuous-any-over-an-empty-input.md` | process-monitor |
 | `vacuous-selector-empty-population.md` | baseline |
 | `verdict-printed-before-the-step-that-reverts-it.md` | govkit |
+| `verdict-reads-unpinned-git-settings.md` | push-main |
 | `waiver-row-that-hides-nothing-reds.md` | memory-tree-hygiene |
 | `withheld-value-recovered-from-a-derived-one.md` | runlog |
 | `witness-graded-against-a-fact-written-after-it.md` | unattended |

@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.210 -->
+<!-- gov:kit memory-tree@2.211 -->
 [memory/guides/BUILD-METHOD.md · Level 3 · Read whole before a build of more than one pass; yields to levels 0 to 2]
 # The build method — how a multi-pass build runs
 
@@ -59,6 +59,9 @@ diverge, change the spec first (rev bump + §9 line), then code. **AMEND → RET
 (replacement authored, original retired) or ADD**, when building uncovers what speccing could not; each owes a
 recorded amendment. An id in the units region at the pinned BASE may never LEAVE it, so retiring is a status
 flip.
+
+**Before a spec is rewritten or a unit dispatched, compare the remaining specs with one commit**; a unit with nothing left
+to build closes in an untrailed records commit, which is no pass. The rule is the unattended verbs guide's, "While it runs".
 
 **Hard floor.** Never build a MISSING or THIN unit, nor spec it afterwards. When ACCEPTANCE or GATES cannot be *derived* from the goal, the code or the prior records, the
 disposition is the unattended protocol's §13 exit 5 — read it there. This file does not restate it and must not
@@ -184,8 +187,8 @@ started from an owner's prose has not chosen yet, and M12 is how it does.
 **A PASS is exactly one of:** a spec authored · a spec reviewed · a review's fixes folded in · a unit built · the
 closing diff review. Nothing else is a pass.
 
-**A unit takes two commits**, fix passes aside: its pass commit, the unit id in the subject
-(`passes-committed`), and one RECORDS commit between passes, `Pass: none`,
+**A unit takes two commits**, fix passes and a unit with nothing left to build (M2) aside: its pass commit,
+the unit id in the subject (`passes-committed`), and one RECORDS commit between passes, `Pass: none`,
 holding the last unit's fold and CLOSED status and the next one's specs, dispatch and briefs. Before the
 pass commit the builder checks its change against the classes its spec names, its work order's
 `### bug-classes` block, and fixes what it finds in that commit.

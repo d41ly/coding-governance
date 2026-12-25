@@ -32,7 +32,8 @@ gotcha-classes = ["a-grep-for-a-word-is-a-presence-probe.md",
   "advisory-line-no-caller-relays.md",
   "filter-term-no-fixture-reaches.md", "record-address-trusted-over-its-file-name.md",
   "one-crlf-line-sets-the-whole-file-ending.md", "one-raising-case-ends-the-whole-run.md",
-  "commit-time-diff-blind-to-amend.md", "stray-spacing-edit-rides-along.md"]
+  "commit-time-diff-blind-to-amend.md", "stray-spacing-edit-rides-along.md",
+  "one-row-of-a-partial-run-read-as-the-whole-run.md"]
 guides = []
 backlog-shards = []
 lexicon-verbs = []
