@@ -32728,6 +32728,11 @@
       "file": "tools/unattended/replay.py"
     },
     {
+      "id": "read_block_text",
+      "kind": "function",
+      "file": "tools/lib/rel_path.py"
+    },
+    {
       "id": "read_body_ceiling",
       "kind": "function",
       "file": "tools/playbook/load_sets.py"

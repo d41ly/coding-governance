@@ -65,7 +65,7 @@ tools/lib/python-floor.sh	24	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/lib/refuse-wrong-shell.sh	120	8b65075e2b8745eee445748292769490c36ca56d	widened:2026-12-23-build-TOOL-dSteadyBar-8-widen-4
 tools/lib/render-doc.sh	205	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/lib/resolve-python.sh	133	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
-tools/lib/resolve-python.test.sh	2012	7f2f11e52c71438bf2b770b1c97dd24faacf4336	widened:2026-12-25-build-TOOL-dBridgedDrive-1-widen-1
+tools/lib/resolve-python.test.sh	2036	a6c8aa7a8a5a1a468f3941d6fa6df8eb6d027f3d	widened:2026-12-25-build-TOOL-dBridgedDrive-1-widen-2
 tools/lib/resolve-remote.sh	33	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/loop/adopt-loop.sh	154	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-25-widen-4
 tools/memory-recall/adopt-memory-recall.sh	240	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
@@ -83,7 +83,7 @@ tools/memory-tree/marker-contract.test.sh	483	5d48ce2e2a042c7068cc5fa95ff8055d12
 tools/memory-tree/merge-rows.sh	153	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/merge-rows.test.sh	1731	7bf7ca3ea80436ecff5852b36fba2c27830605ac	widened:2026-12-22-build-TOOL-dSummedRow-2-widen-2
 tools/memory-tree/transition-audit.test.sh	535	a4f97c073009b83d100df356b805a4c76ffa69c4	widened:2026-12-24-build-TOOL-dFurnishedOrders-63-widen-66
-tools/playbook/adopt-playbook.sh	541	09557cdefdb95cdc72b6cdfbcf53fbd42a617482	widened:2026-12-24-build-TOOL-dFurnishedOrders-73-widen-69
+tools/playbook/adopt-playbook.sh	542	a6c8aa7a8a5a1a468f3941d6fa6df8eb6d027f3d	widened:2026-12-25-build-TOOL-dBridgedDrive-1-widen-2
 tools/policy/adopt-policy.sh	238	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/policy/adopt-policy.test.sh	69	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/policy/policy-shim.sh	205	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded

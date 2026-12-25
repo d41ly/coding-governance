@@ -46,9 +46,11 @@ fresh under `tree_built(tree, versions)`, `versions` the digest of that map and 
 plain build collects none.
 
 THE CONF KEYS WHAT A PATH NAMES (PLAY-dOrderedCharter-70 S8). `MEMORY_ROOT` and `CHARTER` decide which
-path is `doc.charter` and which are guides, so `derive_conf_key` folds both into `path_row`'s `conf`, into
-the freshness digest, and into every read through the temp table `view_conf`: a conf edit, committed or
-not, is served the names its own conf gives. `blob_row` is keyed by text alone and needs no key.
+path is `doc.charter` and which are guides, and the kit path which files are the kit's own
+(TOOL-dBridgedDrive-1), so `derive_conf_key` folds the three into `path_row`'s `conf`, into the freshness
+digest, and into every read through the temp table `view_conf`: a conf edit, committed or not, is served the
+names its own conf gives, and a kit outside the repository is served its own short rows and no other kit is.
+`blob_row` is keyed by text alone and needs no key.
 
 AN EXTRACTOR'S VERSION is derived, never typed: the first 12 hex of the SHA-256 over the bytes of the
 module file defining it and of every module of its import closure, in path order, the closure from
@@ -235,9 +237,10 @@ def derive_extractor_versions(namespaces, registry_dir) -> dict:
     return out
 
 
-def derive_conf_key(memory_root, charter) -> str:
-    """The first 12 hex of the SHA-256 of the conf's MEMORY_ROOT and CHARTER: `path_row`'s `conf` key."""
-    return hashlib.sha256(f"{memory_root}\n{charter}".encode("utf-8")).hexdigest()[:12]
+def derive_conf_key(memory_root, charter, kit) -> str:
+    """The first 12 hex of the SHA-256 of the conf's MEMORY_ROOT and CHARTER and of the kit path `kit`, as
+    `derive_context` spells it: `path_row`'s `conf` key."""
+    return hashlib.sha256(f"{memory_root}\n{charter}\n{kit}".encode("utf-8")).hexdigest()[:12]
 
 
 def derive_versions_digest(versions, conf) -> str:
@@ -960,7 +963,8 @@ def load_index(root, reset=False) -> sqlite3.Connection:
 def derive_context(root, registry) -> dict:
     """What every extractor and check reads: the conf's MEMORY_ROOT and CHARTER, the registry and its
     extractors, and the worktree's own top-level path. `kit` and `registry` are relative to `root`, and
-    absolute where the two sit on two drives, so no path of that tree matches them."""
+    absolute where the two sit on two drives, so no path of that tree matches them; `conf` names `kit`, so
+    what such a kit builds is served to no other."""
     _tree_lib, id_grammar = load_memory_tree()
     conf = id_grammar.load_conf(pathlib.Path(root))
     rows = read_namespaces(registry)
@@ -968,13 +972,14 @@ def derive_context(root, registry) -> dict:
     namespaces = [r for r in rows if SEG_RE.fullmatch(r["ns"])]
     versions = derive_extractor_versions(namespaces, pathlib.Path(registry).parent)
     memory_root, charter = (conf.get("MEMORY_ROOT") or "memory").strip("/"), conf.get("CHARTER") or "AGENTS.md"
-    key = derive_conf_key(memory_root, charter)
+    kit = derive_rel_path(pathlib.Path(registry).parent, root)
+    key = derive_conf_key(memory_root, charter, kit)
     return {
         "root": pathlib.Path(root),
         "memory_root": memory_root,
         "charter": charter,
         "conf": key,
-        "kit": derive_rel_path(pathlib.Path(registry).parent, root),
+        "kit": kit,
         "registry": derive_rel_path(registry, root),
         "malformed": [r["ns"] for r in rows if not SEG_RE.fullmatch(r["ns"])],
         "namespaces": namespaces,
@@ -1220,9 +1225,9 @@ def build_overlay(root, ctx, con, stats) -> None:
 def read_live_versions(root, kit_rel) -> tuple[set, set, set, list]:
     """(every (extractor, version) pair, every `versions` digest, every conf key) a live worktree derives,
     and the worktrees skipped: each worktree `git worktree list` names, its map from its own registry and
-    module files under `kit_rel` and its key from its own conf. A worktree with no registry on disk whose
-    HEAD tree holds none either predates it and is skipped, deriving nothing (TOOL-aPrunedIndex-4). Any
-    other whose registry, a module or its conf cannot be read refuses, naming it, rather than having its
+    module files under `kit_rel` and its key from its own conf and `kit_rel`, the path a build in it spells its
+    kit by. A worktree with no registry on disk whose HEAD tree holds none either predates it and is skipped,
+    deriving nothing (TOOL-aPrunedIndex-4). Any other whose registry, a module or its conf cannot be read refuses, naming it, rather than having its
     versions collected (PLAY-dOrderedCharter-51 S5), and so does a set no worktree yields a version to."""
     _tree_lib, id_grammar = load_memory_tree()
     rel = pathlib.PurePosixPath(kit_rel, "namespaces.toml").as_posix()
@@ -1246,7 +1251,8 @@ def read_live_versions(root, kit_rel) -> tuple[set, set, set, list]:
             conf = id_grammar.load_conf(pathlib.Path(top))
         except (TagError, OSError, UnicodeDecodeError) as exc:
             raise TagError(f"--gc: worktree {top} cannot be read, so nothing is collected: {exc}") from None
-        key = derive_conf_key((conf.get("MEMORY_ROOT") or "memory").strip("/"), conf.get("CHARTER") or "AGENTS.md")
+        key = derive_conf_key((conf.get("MEMORY_ROOT") or "memory").strip("/"), conf.get("CHARTER") or "AGENTS.md",
+                              kit_rel)
         pairs |= set(versions.items())
         digests.add(derive_versions_digest(versions, key))
         keys.add(key)

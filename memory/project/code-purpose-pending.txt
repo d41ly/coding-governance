@@ -1911,6 +1911,7 @@ tools/lib/region.py::RegionError.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f2
 tools/lib/region.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lib/region.py::scan_python_sites.read_names	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lib/region.sh::splice	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/lib/rel_path.py::main	none	1	a6c8aa7a8a5a1a468f3941d6fa6df8eb6d027f3d	seeded
 tools/lib/resolve-python.test.sh::add_resolver_layout	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lib/resolve-python.test.sh::add_rr_remote	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lib/resolve-python.test.sh::bad	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1918,6 +1919,7 @@ tools/lib/resolve-python.test.sh::blk	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc
 tools/lib/resolve-python.test.sh::build_ll_ledger	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lib/resolve-python.test.sh::build_ll_seeded	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lib/resolve-python.test.sh::build_ll_table	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/lib/resolve-python.test.sh::check_census	none	1	a6c8aa7a8a5a1a468f3941d6fa6df8eb6d027f3d	seeded
 tools/lib/resolve-python.test.sh::check_feed_copies	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lib/resolve-python.test.sh::check_rb_row	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/lib/resolve-python.test.sh::mkfake	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

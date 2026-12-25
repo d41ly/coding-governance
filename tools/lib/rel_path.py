@@ -15,19 +15,22 @@ THE CENSUS names each line that calls `relpath` under any name but `posixpath`, 
 included, unless the source being read clears it:
 
   * the line is a comment;
-  * it sits inside the `derive_rel_path` block, read through `region.py`'s `scan_regions`;
+  * it sits inside a `derive_rel_path` block, read through `region.py`'s `scan_regions`, whose text is this
+    file's own; a call in a block that differs is a hit, whatever else would clear it;
   * in a Python file, it sits in the body of a `try` with a handler for ValueError, Exception or everything;
   * it carries `# gov:one-root — <reason>`, an author's claim that both paths share a root by construction.
     The marker clears its own line alone, and one with no reason clears nothing.
 
 The tree's run leaves out `resolve-python*` beside this file, the suite that plants the banned line. Exit 0
 clean, with one line of counts; 1 on a bare call, each printed `<file>:<line>: <text>`; 2 where it read no
-file or found no call at all, which is never a pass.
+file or found no call at all, which is never a pass, and where this file sits outside the repository, as
+through a junction, since it cannot name that suite there.
 
-WHAT IT DOES NOT CHECK: whether a marker's reason is true; what a handler does with the error; a `try` in a
-calling function; a function defined inside a `try` and called outside it; code in a string that sits inside
-such a `try`; a call through an alias, such as `rp = os.path.relpath`; an inline script in a file of another
-type; and whether a caller reads an absolute answer as outside its root.
+WHAT IT DOES NOT CHECK: whether this file's own block is right, which that suite's table grades; whether a
+marker's reason is true; what a handler does with the error; a `try` in a calling function; a function
+defined inside a `try` and called outside it; code in a string that sits inside such a `try`; a call through an
+alias, such as `rp = os.path.relpath`; an inline script in a file of another type; and whether a caller reads an
+absolute answer as outside its root.
 """
 import ast
 import os
@@ -58,6 +61,7 @@ def derive_rel_path(path, root):
 SAY = "relative-path census"
 BLOCK = "derive_rel_path"
 CALL_RE = re.compile(r"(?<!\bposixpath\.)(?<!\bdef )\brelpath\s*\(")
+DRIFTED = "   [this `%s` block is not the canonical text]" % BLOCK
 MARKED_RE = re.compile(r"#\s*gov:one-root\s+—\s.*\w")
 CATCHES = ("ValueError", "Exception", "BaseException")
 
@@ -81,17 +85,31 @@ def read_guarded_lines(text):
     return held
 
 
+def read_block_text(lines, pair):
+    """The text between the two marker lines of `pair`, an (open, close) index pair of `scan_regions`, each
+    line's CR stripped."""
+    return "\n".join(ln.rstrip("\r") for ln in lines[pair[0] + 1:pair[1]])
+
+
 def scan_bare_calls(root, files=None):
     """`(hits, counts)` over `files`, or, with none given, over the tracked `*.py` and `*.sh` of the
     repository at `root` outside `memory/`: `hits` each bare call as `(file, line, text)` in file order, and
     `counts` the files read and the calls cleared as `block`, `guarded` and `marked`. OSError where a named
-    file does not read; a tracked file gone from disk is passed over."""
+    file does not read, and over the tree where this file sits outside `root`; a tracked file gone from disk is
+    passed over."""
     named = files is not None
     if not named:
         out = subprocess.run(["git", "-C", root, "ls-files", "-z", "--", "*.py", "*.sh", ":!memory/"],
                              capture_output=True, check=True).stdout.decode("utf-8", "replace")
-        own = derive_rel_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "resolve-python"), root)
+        lib = os.path.dirname(os.path.abspath(__file__))
+        own = derive_rel_path(os.path.join(lib, "resolve-python"), root)
+        if os.path.isabs(own) or own.split("/")[0] == "..":
+            raise OSError("this module's directory %s sits outside the repository %s" % (lib, root))
         files = sorted(p for p in out.split("\0") if p and not p.startswith(own))
+    marks = ("# >>> " + BLOCK, "# <<< " + BLOCK)
+    with open(__file__, encoding="utf-8") as fh:
+        mine = fh.read()
+    canonical = read_block_text(mine.split("\n"), scan_regions(mine, *marks, labelled=True)[0])
     hits, counts = [], {"files": 0, "block": 0, "guarded": 0, "marked": 0}
     for name in files:
         try:
@@ -102,18 +120,22 @@ def scan_bare_calls(root, files=None):
                 raise
             continue
         counts["files"] += 1
-        calls = [(n, ln) for n, ln in enumerate(text.split("\n"), 1)
+        lines = text.split("\n")
+        calls = [(n, ln) for n, ln in enumerate(lines, 1)
                  if CALL_RE.search(ln) and not ln.lstrip().startswith("#")]
         if not calls:
             continue
         try:
-            pairs = scan_regions(text, "# >>> " + BLOCK, "# <<< " + BLOCK, labelled=True)
+            pairs = scan_regions(text, *marks, labelled=True)
         except RegionError:
             pairs = []   # a block nobody can find clears nothing
         guarded = read_guarded_lines(text) if name.endswith(".py") else set()
         for n, ln in calls:
-            if any(o < n - 1 < c for o, c in pairs):
+            block = next((p for p in pairs if p[0] < n - 1 < p[1]), None)
+            if block and read_block_text(lines, block) == canonical:
                 counts["block"] += 1
+            elif block:
+                hits.append((name, n, ln.strip() + DRIFTED))
             elif n in guarded:
                 counts["guarded"] += 1
             elif MARKED_RE.search(ln):

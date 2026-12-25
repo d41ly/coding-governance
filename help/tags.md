@@ -91,7 +91,9 @@ again; past that wait it exits 2 saying the index is locked.
   other worktree's registry or `.memory-tree.conf` cannot be read, or when no worktree holds a registry.
   `--gc` also refuses, exit 2 and nothing collected, when its own kit sits outside the repository, as one reached
   through a link to another drive does: that one kit would be read for every worktree, and the others' rows
-  would be deleted. `python tools/playbook/gov_tag.py --list-positional`
+  would be deleted. Every other command of such a kit answers from rows it builds for itself, which hold none of the
+  kit's own files; no kit inside the repository is served them, and its `--gc` deletes them.
+  `python tools/playbook/gov_tag.py --list-positional`
   prints one `<path>` TAB `<ref>` row per positional reference, the keys
   `memory/project/positional-refs.txt` keeps as ledger rows; and
   `python tools/playbook/gov_tag.py --fixture --plant scope` runs one planted case in a scratch
