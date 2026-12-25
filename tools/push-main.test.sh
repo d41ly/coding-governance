@@ -1631,7 +1631,7 @@ if [ -n "$_rg_k" ]; then
       chmod +x "$(git config core.hooksPath)/commit-msg"
       bash "$lander" --prepare --slug tTwoRemotes 2>&1; echo "rc=$?"
       git show "HEAD:${_mr:-memory}/project/routed-debt.txt" 2>/dev/null | grep -q "^$B28"$'\t' && echo filed=1
-      echo "hook=$(cat "$tmp/seen28b" 2>/dev/null)"
+      echo "hook=$([ ! -f "$tmp/seen28b" ] || echo "$(<"$tmp/seen28b")")"
     )
     case "$out28b" in
       *rc=0*filed=1*hook=origin*) ok "28b ALW2 M4 of two remotes --prepare hands the one it chose to the regeneration, which files a landed bad commit, and to the merge" ;;
