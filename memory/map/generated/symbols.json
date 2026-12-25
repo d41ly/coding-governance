@@ -13928,6 +13928,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_stop_path",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
       "id": "check_stop_replay",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -37851,6 +37856,11 @@
       "id": "read_owner_release",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "read_owner_stop",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "read_pack_lines",

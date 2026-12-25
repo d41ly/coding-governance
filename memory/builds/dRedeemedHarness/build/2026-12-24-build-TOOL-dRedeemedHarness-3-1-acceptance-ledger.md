@@ -30,3 +30,26 @@ to an agent with no opt-in typed by the owner. Each probe is a scratch script th
   resolves answered 0 and printed nothing.
 - AC8 — the grep over `check-unattended.sh` — the header's exception paragraph, the emitting line and the chain
   comment, and no line that says the first row by timestamp answers.
+
+## The fix pass of 2026-12-25
+
+The pass answers items M1, M3, M4, M5 and L1 of
+`2026-12-25-review-TOOL-dRedeemedHarness-1-diff-review-round1`. No bar and no suite ran. A probe cut the new
+lines out of each suite file and ran them over a scratch repository. For the gate suite it lifted check 2's loop
+and check 6's `case` out of the leg, and for the driver suite the three functions out of the driver. Each arm
+passed as shipped and failed with its one mechanism cut:
+
+| Item | Mechanism cut | What failed |
+|---|---|---|
+| M1, an earlier round | `w[2] + 0 == last &&` in `read_owner_stop` | the audited-ids fault of the round 1 stop |
+| M1, a file outside `prompts/` | `check_stop_path` at check 2's call | the audited-ids fault of the round 4 stop |
+| M3 | the `ls-files` test of the stop | the audited-ids fault, and the set-aside line appeared |
+| M4 | `if (k == 0) k = e` in `scan_chain_rounds` | the counts fault |
+| L1 | the predicate's 2 read as landed | the witness fault |
+| L1 | the once-only guard | the count of the UNAVAILABLE line, 2 for 1 |
+| M5 | each of the three `KIT_ROOT` fallbacks in turn | that reader's call and its relayed line |
+
+The verdict's behaviour did not move: the function of the base commit and the new one answered alike in 276
+comparisons, over the seven tracked chain records, fifteen planted ones and no record, each with three live sets,
+both stop modes and two ceilings. Check 2's loop over this tree prints the lines it printed before, `aTetheredBrood`
+set aside among them.

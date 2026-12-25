@@ -17,7 +17,8 @@
 # red. And the closure is the point of the short list: it leaves `gov_record.py`, `build_records.py` and
 # `gen_build_index.py` out, since the driver looks for each and behaves differently where it finds one.
 
-_FXK_HERE="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+case "${BASH_SOURCE[0]}" in */*) _FXK_HERE=${BASH_SOURCE[0]%/*} ;; *) _FXK_HERE=. ;; esac
+_FXK_HERE="$(CDPATH= cd -- "$_FXK_HERE" && pwd)"
 _FXK_PY=""
 declare -A _FXK_SRC=() _FXK_LIST=()   # a home's installed directory and its files, kept once a copy answered
 

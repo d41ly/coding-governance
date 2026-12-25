@@ -3209,6 +3209,25 @@ read_spec_audit_ids() { # build folder -> stdout: ids its tracked spec-audit bin
       /^\*\*Serves:\*\*[ \t]*spec-audit([ \t]|$)/ { print }'
   done | expand_id_runs
 }
+# IS THIS CHAIN STOPPED, asked once for `derive_chain_verdict` and for check 2. Each once read the owner's row by a
+# rule of its own, and a row naming an earlier round was a stop to the check and nothing to the verdict, so a
+# forged audit claim passed under a line saying no verdict read it. ONLY THE HIGHEST ROUND'S ROW ANSWERS, wherever
+# it sits: a round recorded after the stop takes the verdict back. A line outside the row shape is skipped here,
+# and naming one a fault stays the verdict's. WHAT IT DOES NOT CHECK: the cited path, which the next function
+# holds to the folder and the index to git (TOOL-dRedeemedHarness-3).
+CHAIN_PATH_CLASS='[A-Za-z0-9._/-]' # a cited path's class, whole, and no quantifier: a refusal prints it and a regex anchors it
+read_owner_stop() { # chain record, or empty -> the path its highest round's owner-stop row cites, or nothing
+  awk -v pathre="^record $CHAIN_PATH_CLASS+\$" '
+    { sub(/\r$/, ""); k = split($0, f, " · ") }
+    split(f[1], w, " ") != 2 || w[1] != "round" || w[2] !~ /^[1-9][0-9]*$/ { next }
+    w[2] + 0 > last { last = w[2] + 0; stop = "" }
+    w[2] + 0 == last && k == 3 && f[2] == "owner-stop" && f[3] ~ pathre { stop = substr(f[3], 8) }
+    END { if (stop != "") print stop }' "${1:-/dev/null}"
+}
+check_stop_path() { # build folder · cited path -> 0 for a name directly under the folder's prompts/ and inside the class
+  local _sp=${2#"$1/prompts/"}
+  [ "$_sp" != "$2" ] && [ -n "$_sp" ] && [[ $_sp != */* ]] && [[ $2 =~ ^$CHAIN_PATH_CLASS+$ ]]
+}
 # ------------------------------------------------------- the IDLIST reader, ALL OR NOTHING
 # THE `asks:` VALUE IS AN IDLIST, NOT A BINDING LINE, and the expander above is the wrong reader for
 # it (closing diff review of dDerivedDocket, round 1, F2). A binding line carries words, so that

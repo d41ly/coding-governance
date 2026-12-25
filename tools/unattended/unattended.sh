@@ -1283,9 +1283,8 @@ EXHAUSTED_CAUSES="spend-cap"
 # (TOOL-dTotalRecall-5 S7), and every reader below loads it first.
 CHAIN_SEVERITIES='BLOCKER|HIGH|MEDIUM|LOW'
 CHAIN_NATURES='local|new-mechanism'
-# The class of a cited path, whole (TOOL-aCarriedStop-2): the bracket expression and no quantifier, so
-# the writer's refusal prints it and the reader's awk anchors it.
-CHAIN_PATH_CLASS='[A-Za-z0-9._/-]'
+# The class of a cited path, `CHAIN_PATH_CLASS` (TOOL-aCarriedStop-2), is the library's, beside the reader of
+# the row that cites one, because the kit gate reads that row too.
 HALT_CODES_CORE="runaway-ceiling-unclean fork-unresolvable scope-approval-needed external-prerequisite acceptance-underivable repo-state-out-of-mandate gate-red-out-of-scope claim-lost budget-exhausted"
 # THE HOLD VOCABULARY, a SECOND closed set beside the halt one and never an extension of it. Each
 # names a stop the run cannot fix and did not cause; none of them ends the run. A project extends
@@ -19989,8 +19988,7 @@ write_chain_round() { # slug · subject · audited ids · blockers · highs, row
       [ -z "${tok#*:}" ] || mixed="${mixed:+$mixed }${tok%%:*}"
     done
     [ -z "$mixed" ] || { check_chain_fault "--owner-stop records the owner's ruling alone, and a round's flag beside it would mix a ruling with an audit: $mixed"; return 1; }
-    named=${path#"$M/builds/$slug/prompts/"}
-    { [ "$named" != "$path" ] && [ -n "$named" ] && [[ $named != */* ]] && [[ $path =~ ^$CHAIN_PATH_CLASS+$ ]]; } || { check_chain_fault "--owner-stop names no file directly under this build's prompts folder, or its path leaves $CHAIN_PATH_CLASS, so the row would cite nothing a reader can open: $path"; return 1; }
+    check_stop_path "$M/builds/$slug" "$path" || { check_chain_fault "--owner-stop names no file directly under this build's prompts folder, or its path leaves $CHAIN_PATH_CLASS, so the row would cite nothing a reader can open: $path"; return 1; }
     [ "$(git ls-files -- "$path" 2>/dev/null)" = "$path" ] || { check_chain_fault "--owner-stop names a file git does not track, and a ruling no commit holds is one no later run can read: $path"; return 1; }
   else
     [[ $subj =~ ^[A-Za-z0-9-]+$ ]] || { check_chain_fault "--subject is outside [A-Za-z0-9-]+, and a row nothing can parse is prose in a record the verdict reads: $subj"; return 1; }
@@ -20093,9 +20091,9 @@ write_chain_round() { # slug · subject · audited ids · blockers · highs, row
 # S8), only before the first row, so a body row wearing a
 # header's prefix reaches that fault instead of leaving the sets (TOOL-dFoldedAudit-15 S4).
 derive_chain_verdict() { # record or empty · live ids · stop mode · ceiling -> 0 with _cv_* set, else check 118 and 1
-  local out
+  local out ruled
   load_slug_class || return 1
-  out=$(awk -v live="$2" -v stop="$3" -v ceiling="$4" -v idre="^$UNIT_ID_ERE\$" -v sevre="^($CHAIN_SEVERITIES)\$" -v natre="^($CHAIN_NATURES)\$" -v pathre="^record $CHAIN_PATH_CLASS+\$" '
+  ruled=$(read_owner_stop "${1:-}") && out=$(awk -v ruled="$ruled" -v live="$2" -v stop="$3" -v ceiling="$4" -v idre="^$UNIT_ID_ERE\$" -v sevre="^($CHAIN_SEVERITIES)\$" -v natre="^($CHAIN_NATURES)\$" -v pathre="^record $CHAIN_PATH_CLASS+\$" '
     function isid(s) { return s ~ idre }
     function isids(s,   a, k, i) {
       k = split(s, a, " ")
@@ -20134,7 +20132,7 @@ derive_chain_verdict() { # record or empty · live ids · stop mode · ceiling -
       } else if (k == 4 && f[2] == "sibling" && f[3] ~ /^unit / && isid(substr(f[3], 6)) && f[4] ~ /^rev [0-9]+$/) {
         fold[r] = fold[r] " " substr(f[3], 6)
       } else if (k == 3 && f[2] == "owner-stop" && f[3] ~ pathre) {
-        ruled[r] = substr(f[3], 8)
+        # a legal row and no fault; whether it stops the chain came in as `ruled`
       } else if (k == 7 && f[2] ~ /^finding [0-9]+$/ && f[3] ~ sevre &&
                  f[4] ~ natre && f[5] ~ /^specs / && isids(substr(f[5], 7)) &&
                  f[6] ~ /^unit / && isid(substr(f[6], 6)) && f[7] ~ /^rev [0-9]+$/) {
@@ -20148,7 +20146,7 @@ derive_chain_verdict() { # record or empty · live ids · stop mode · ceiling -
     END {
       if (bad != "") { print "BAD|" bad; exit }
       N = last + 0
-      if (ruled[N] != "") { print N "|STOP|owner-stop|||" ruled[N]; exit }
+      if (ruled != "") { print N "|STOP|owner-stop|||" ruled; exit }
       toset(prom[N], P); toset(fold[N], F); toset(prom[N - 1] " " fold[N - 1], prior); toset(audn[N], own)
       c = split(live, L, " ")
       for (i = 1; i <= c; i++) if ((!(L[i] in aud) && !(L[i] in P)) || ((L[i] in prior) && !(L[i] in own))) { U[L[i]] = 1; unreviewed = 1 }

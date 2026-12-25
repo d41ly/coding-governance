@@ -18948,6 +18948,34 @@ unset H9B_STARTS h9b_kit h9b_r h9b_r8 h9b_bl h9b_t h9b_x h9b_m h9b_why
 rm -rf "$h9b_dir"
 . "$SCRIPT"
 
+# TOOL-dRedeemedHarness-10, the closing review's M5 (h9c) - THREE READERS OF THE RUN-GATES KIT, FROM ANOTHER
+# REPOSITORY. `resolve_kit_dir` answers a path relative to the kit's own repository, and the arms above double it
+# with an absolute one, so nothing reached the `$KIT_ROOT` fallback. Here the double answers as the real one does,
+# from a cwd that is a second repository, over stubs that record their argv and print one line the writer relays.
+# RED with any one of the three `|| k=$KIT_ROOT/$k` lines cut: that stub is never called and its line is missing.
+# The calls run in a subshell, so no double outlives them.
+h9c_dir=$(mktemp -d); mkdir -p "$h9c_dir/repo" "$h9c_dir/root/kits/run-gates"
+( cd "$h9c_dir/repo" && git init -q -b main . && git config user.email t@t.test && git config user.name t \
+    && printf 'HELD_CI_WORKFLOW="remote-ci.yml"\n' > .unattended.conf && git add -A && git commit -q -m armed --no-verify ) >/dev/null 2>&1
+h9c_r=$(git -C "$h9c_dir/repo" rev-parse HEAD)
+for h9c_f in verdict_flow.py remote_verdict.py verdict_backends.py; do
+  printf '%s\n' 'import os, sys' 'sys.stdout.reconfigure(encoding="utf-8", newline="\n")' 'me = os.path.basename(__file__)' \
+    'open(os.environ["H9C_CALLS"], "a", encoding="utf-8", newline="\n").write(" ".join([me] + sys.argv[1:4]) + "\n")' \
+    'print({"verdict_flow.py": "release  stub", "remote_verdict.py": "held reader: run 9 at stub · 0 held job(s) read · 0 red",' \
+    '       "verdict_backends.py": "verdict: remote-ci · GREEN · stub"}[me])' > "$h9c_dir/root/kits/run-gates/$h9c_f"
+done
+out=$( ( cd "$h9c_dir/repo" || exit 2; load_slug_class
+  resolve_kit_dir() { [ "$2" = run-gates ] && printf 'kits/run-gates\n'; }
+  export H9C_CALLS="$h9c_dir/calls"; KIT_ROOT="$h9c_dir/root" CONF=.unattended.conf AURL=https://github.com/o/r.git
+  write_flake_releases "$h9c_r"; write_held_asks tRun "$h9c_r" ""; write_pin_ask tRun "$h9c_r" ) 2>&1 )
+same "h9c each reader is called through the fallback" "$(cat "$h9c_dir/calls")" "verdict_flow.py select --rev $h9c_r
+remote_verdict.py held https://github.com/o/r.git remote-ci.yml
+verdict_backends.py read --sha $h9c_r"
+hit "$out" "<ask id>  <reason>, or HEAD does not resolve: release  stub"
+hit "$out" "gates-green: held reader: run 9 at stub · 0 held job(s) read · 0 red"
+hit "$out" "gates-green: verdict slot: remote-ci · GREEN · stub"
+rm -rf "$h9c_dir"; unset h9c_dir h9c_r h9c_f
+
 # AC21 and AC23: under park with the witness set, the rows are staged beside the hold line; commit,
 # push, reap and hold as the line says, and the hold is accepted. Resumed and closed again over the
 # same leg at the same R, the second close REUSES the OPEN ask and stages nothing, and the second
@@ -28113,7 +28141,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # driven wrong-shell exit (4) and its TOPLEVEL_EXITS row (2); 8 region-eight ones, the moved fetch stamp (1) and
 # the `mutate` inside each of the seven `write_pinned_driver` calls; and the tail's shadowed-name arm (1), which
 # every shard pays. Counted off the diff's own lines; no suite ran.
-FLOOR_ASSERTIONS=4898
+# RAISED 4898 -> 4902 by TOOL-dRedeemedHarness-3's fix pass: 4 region-eight assertions, the three readers called
+# from another repository (h9c). COUNTED by a probe that ran the block alone; no suite ran.
+FLOOR_ASSERTIONS=4902
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28495,7 +28525,8 @@ FLOOR_SHARD_7=305
 
 # RAISED 1658 -> 1659 by TOOL-dRedeemedHarness-8: the same 1 region-eight child-beat assertion, see FLOOR_ASSERTIONS.
 # RAISED 1659 -> 1668 by TOOL-dRedeemedHarness-7: the same 8 region-eight assertions and the tail's 1, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1668
+# RAISED 1668 -> 1672 by TOOL-dRedeemedHarness-3's fix pass: the same 4 region-eight h9c assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1672
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

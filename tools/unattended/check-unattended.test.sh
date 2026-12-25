@@ -1983,6 +1983,10 @@ sed -i 's/^phase: .*/phase: LANDED/' "$ROT_R"; write_rot_commit 2026-11-03 lande
 write_rot_archive LANDED RUNNING second 2026-11-20 rotate
 printf '2026-11-02T01:00:00Z %s\n' "$CR_ROW3" >> "$ROT_R"; write_rot_commit 2026-11-20 row
 hit "$(run)" "counts 0 blocker(s) and 3 high(s), and the round disposes 0 and 1"
+# A ROUND RECORDED BEFORE ITS ROW, so every row is stamped after the round's commit. The earliest answers, and the
+# round disposing none is named. RED with `scan_chain_rounds`' `if (k == 0) k = e` line cut: nothing is named.
+write_round_fixture "${CR_ROW1/2026-11-02T/2026-11-20T}" "$CR_BIND" --audited "$CR_ONE" --blockers 0 --highs 0
+hit "$(run)" "$CR_COUNTS"
 reset_tree
 
 # ---- TOOL-dRedeemedHarness-3 AC5 and AC6: A SUBJECT TWO RUNS USED, AND A CHAIN ITS OWNER STOPPED. The first
@@ -2004,7 +2008,23 @@ add_chain_row 2026-11-03 --owner-stop "$CR_STOP"
 out=$(run)
 miss "$out" "UNATTENDED check 2 FAILED"
 hit "$out" "check 2 set aside the audited ids of 1 round(s) in $(git ls-files '*-chain-rounds.md') — the owner stopped this chain, $CR_STOP, so no verdict reads them"
+# The stop cites a file git no longer tracks: the claim is faulted and nothing is set aside. RED with the leg's
+# `ls-files` test of the stop cut. The file is tracked again before the next arm, which grades the round alone.
+git rm -q "$CR_STOP" && write_rot_commit 2026-11-03 "ruling gone"
+out=$(run)
+hit  "$out" "$CR_LOST"
+miss "$out" "set aside the audited ids"
+mkdir -p "${CR_STOP%/*}"; printf 'Stop the chain.\n' > "$CR_STOP"; write_rot_commit 2026-11-03 ruling
 add_chain_row 2026-11-04 --subject S2 --audited FIX-tFix-1 --blockers 0 --highs 0
+hit "$(run)" "$CR_LOST"
+# TWO STOPS BY HAND THAT THE VERDICT OR THE VERB WOULD NOT TAKE, each the record's last row and each citing a
+# tracked file. The first names round 1 below round 3: RED with `w[2] + 0 == last &&` cut from
+# `read_owner_stop`. The second is the highest round and cites the run record: RED with `check_stop_path` cut.
+printf 'round 1 · owner-stop · record %s\n' "$CR_STOP" >> "$(git ls-files '*-chain-rounds.md')"
+write_rot_commit 2026-11-05 "a stop of an earlier round"
+hit "$(run)" "$CR_LOST"
+printf 'round 4 · owner-stop · record %s\n' "$ROT_R" >> "$(git ls-files '*-chain-rounds.md')"
+write_rot_commit 2026-11-05 "a stop citing no prompt"
 hit "$(run)" "$CR_LOST"
 reset_tree
 
@@ -6923,6 +6943,15 @@ out=$(run)
 hit  "$out" "check 6 EXCLUDED memory/builds/tDead/RUN.md — derived LANDED: its landing commit $(git rev-parse HEAD)"
 miss "$out" "resolves to no commit in this history: $c6_dead"
 git push -q -f origin "$ANCHOR0":main
+# No advertised tip resolves, over TWO such records: the line prints once, and the witness is still named. With one
+# record the count is 1 with or without the guard. RED with `check_witness_sha` answering 0 on the predicate's 2.
+write_lg_record tDeadToo LANDING "$c6_dead"
+git add -A >/dev/null && write_lg_commit "tDeadToo closes"
+git --git-dir="$ORIGIN" symbolic-ref HEAD refs/heads/nothing-here
+out=$(run)
+same "check 6 exclusion UNAVAILABLE prints once" "$(grep -c 'check 6 exclusion UNAVAILABLE' <<<"$out")" "1"
+hit  "$out" "a witness looks like a sha and resolves to no commit in this history: $c6_dead in memory/builds/tDead/RUN.md"
+git --git-dir="$ORIGIN" symbolic-ref HEAD refs/heads/main
 
 # ---- AC18: a rotated record's `landed-derived` is TESTED, not trusted. The witness is pinned on the
 # ---- advertised tip, so the witness ancestry test cannot red the record in this arm's place.
@@ -7819,13 +7848,16 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- this pass runs no suite, and their RED-first observation is the close's.
 
 # ---- JOINED at 1195 when dRedeemedHarness merged main: 1215 less that build's net 20 over the shared 1143.
-FLOOR_ASSERTIONS=1195
+# ---- RAISED 1195 -> 1202 by exactly the arms, TOOL-dRedeemedHarness-3's fix pass: a round before its row and three
+# ---- stops the check must not honour, 5 in region 2; the line for no advertised tip, 2 in region 1. FLOOR_SHARD_2
+# ---- and FLOOR_SHARD_1 carry the same. COUNTED by a probe that ran the new lines alone; no suite ran.
+FLOOR_ASSERTIONS=1202
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
 # figure every floor reads is the FLOOR-GRADED count — `$n` at the grade below — never the PASS line.
-FLOOR_SHARD_1=129
-FLOOR_SHARD_2=155
+FLOOR_SHARD_1=131
+FLOOR_SHARD_2=160
 FLOOR_SHARD_3=127
 FLOOR_SHARD_4=101
 FLOOR_SHARD_5=133

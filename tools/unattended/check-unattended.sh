@@ -1517,10 +1517,10 @@ else
   # always compared. The stamps are ISO UTC, so they compare as strings.
   # THE AUDITED JOIN tests each id as a whole key, so `FIX-tFix-31` does not satisfy `FIX-tFix-3`, and only
   # a round with a terminal row is joined. Both routes that write a round leave such a record.
-  # AN OWNER'S STOP SETS THAT JOIN ASIDE (TOOL-dRedeemedHarness-3 S2), where the record's LAST row is the
-  # stop and git tracks the record it cites. The ids feed one reader, the chain verdict, and it answers
-  # STOP from that row before it reads them. A round appended after the stop takes the verdict back, and
-  # then the last row is no stop and the join runs again. The counts join runs either way.
+  # AN OWNER'S STOP SETS THAT JOIN ASIDE (TOOL-dRedeemedHarness-3 S2), where `read_owner_stop`, the verdict's
+  # own reader, answers a path the verb admits: tracked, and directly under the build's `prompts/`. The ids
+  # feed the chain verdict alone, and it answers STOP from that row before it reads them. A round recorded
+  # after the stop takes the verdict back, and the join runs again. The counts join runs either way.
   # WHAT THESE DO NOT CHECK: a round with no terminal row, whether attended or a run that skipped
   # `--review`, which is announced, because an attended round makes no driver call and treating it as
   # forged would red every attended chain. That the terminal row itself is true: the row and the round are
@@ -1552,12 +1552,9 @@ else
       [ ! -f "$rvf" ] || rv_runs+=("$rvf")
     done
     rv_named=$(read_spec_audit_ids "$rv_dir")
-    # THE OWNER'S STOP, read off the record's last line and only where git tracks the record it cites.
-    rv_stop=""; rv_last=${_rv_now##*$'\n'}
-    if [[ $rv_last =~ ^round\ [0-9]+\ ·\ owner-stop\ ·\ record\ ([^\ ]+)$ ]]; then
-      rv_stop=${BASH_REMATCH[1]}
-      [ "$(GIT ls-files -- ":(literal)$rv_stop" 2>/dev/null)" = "$rv_stop" ] || rv_stop=""
-    fi
+    # THE OWNER'S STOP, by the verdict's own reader, and only on a path `--record-round --owner-stop` admits.
+    rv_stop=$(read_owner_stop "$rv_cr")
+    check_stop_path "$rv_dir" "$rv_stop" && [ "$(GIT ls-files -- ":(literal)$rv_stop" 2>/dev/null)" = "$rv_stop" ] || rv_stop=""
     rv_out=$(scan_chain_rounds "$rv_cr" "$rv_named" "$(read_round_dates "$rv_cr")" "$rv_stop" ${rv_runs[@]+"${rv_runs[@]}"})
     rv_head=${rv_out%%$'\n'*}
     rv_bad="$rv_bad${rv_out#"$rv_head"}"
