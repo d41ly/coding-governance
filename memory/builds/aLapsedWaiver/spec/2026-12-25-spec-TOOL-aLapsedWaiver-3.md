@@ -1,6 +1,6 @@
 # TOOL-aLapsedWaiver-3 — a landed commit that breaks a rule is filed once in a debt file, and blocks nobody
 
-**Status:** SPECCED · rev-3 · 2026-12-25 · node a · Tier-2 · base 80f4952025d434d73ffba1311f3482753e5f217a · streams tooling · order 3 · closes TOOL-dLinkedLibrary-128 TOOL-dLinkedLibrary-120 · ratified 2026-12-25
+**Status:** INPROGRESS · rev-3 · 2026-12-25 · node a · Tier-2 · base 80f4952025d434d73ffba1311f3482753e5f217a · streams tooling · order 3 · closes TOOL-dLinkedLibrary-128 TOOL-dLinkedLibrary-120 · ratified 2026-12-25
 
 <!-- gen:spec-records -->
 

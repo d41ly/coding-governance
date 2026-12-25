@@ -495,7 +495,7 @@ printf '%s\n' "$out" | grep 'pre-push:' | grep -vq -e 'the secret scan did NOT r
   && print_failure "AC7: the library-absent block printed a line: $out"; add_arm
 check_contains "$out" "the secret scan did NOT run" \
   || print_failure "AC7: the library-absent push did not say that no secret scan ran: $out"; add_arm
-[ "$(printf '%s\n' "$out" | grep -c 'the routed-commits check did NOT run')" = 1 ] \
+[ "$(grep -c 'the routed-commits check did NOT run' <<< "$out")" = 1 ] \
   || print_failure "TOOL-aLapsedWaiver-2 AC8: the library-absent push did not say once that no routed-commits check ran: $out"; add_arm
 git -C "$N.git" rev-parse --verify --quiet refs/heads/featn >/dev/null \
   || print_failure "AC7: the library-absent feature push did not reach the remote"; add_arm
