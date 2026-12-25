@@ -6068,6 +6068,11 @@
       "file": "tools/memory-tree/annotations.py"
     },
     {
+      "id": "build_scratch_tree",
+      "kind": "function",
+      "file": "tools/run-gates/regen.py"
+    },
+    {
       "id": "build_sel_fixture",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -34983,6 +34988,11 @@
       "file": "tools/runtime/visual_capture.py"
     },
     {
+      "id": "read_fresh_outputs",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
       "id": "read_from_table",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -41758,6 +41768,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "read_token_values",
+      "kind": "function",
+      "file": "tools/run-gates/regen.py"
+    },
+    {
       "id": "read_toml",
       "kind": "function",
       "file": "tools/govkit/steps/reviewer_merge.py"
@@ -46231,6 +46246,11 @@
       "id": "render_limit_seen",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "render_limits_remedy",
+      "kind": "function",
+      "file": "tools/memory-tree/routed_commits.py"
     },
     {
       "id": "render_line",
@@ -54363,6 +54383,11 @@
       "file": "tools/roles/render_agents.py"
     },
     {
+      "id": "run_fresh",
+      "kind": "function",
+      "file": "tools/run-gates/regen.py"
+    },
+    {
       "id": "run_fresh_target",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -54686,6 +54711,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/run-gates/profile_bar.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/run-gates/regen.py"
     },
     {
       "id": "run_git",

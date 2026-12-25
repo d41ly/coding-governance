@@ -262,7 +262,7 @@ file that had one, byte-identically, under the markers `<prefix>/lib/resolve-pyt
 | `run-held-wsl.sh` | the held tier split in two: its Linux-safe legs in WSL2 from an ext4 mirror, the declared Windows-only legs natively, one combined verdict; see below |
 | `held_halves.py` | the split's partition, host resolution, combiner and parity record, with a `--selftest` that builds its own synthetic halves |
 | `windows-only-legs.txt` | gov's declaration of the held legs that run natively, one `<leg> TAB <reason>` row each; withheld from the payload |
-| `regen.py` | the generated-output verb behind `--regen`, `--regen-check` and `--regen-list`: it reads the staged `[[generated]]` and `[[regenerate]]` rows of every tracked kit descriptor and regenerates them in stage order, or proves each fresh without writing; see "Generated outputs" below |
+| `regen.py` | the generated-output verb behind `--regen`, `--regen-check` and `--regen-list`: it reads the staged `[[generated]]` and `[[regenerate]]` rows of every tracked kit descriptor and regenerates them in stage order, or proves each fresh without writing; `regen.py --fresh <rev>` says which of the paths on its standard input are generated files that equal their render in one commit; see "Generated outputs" below |
 | `pass_legs.py` | the pass-leg declaration: derives which legs a unit pass runs from recorded reds per evidenced second and writes `pass_leg` onto their manifest rows; see "The pass legs" below |
 | `pass-legs.sh` | the pass-leg runner: runs the declared pass legs over one pass's diff through `run-gates.sh`, in this tree or with `--at` in a copy of a finished commit, writes a run record and prints an overrun or a held leg as a finding; see "The pass-leg runner" below |
 | `pass-leg-evidence.txt` | gov's recorded reds per leg, written by `pass_legs.py --write`; withheld from the payload |
@@ -345,6 +345,45 @@ holds whatever its children do; a command outliving it is killed with its proces
 `PATH` order, which reaches WSL's first on a default Windows `PATH`. **What it does not check:** that
 a write writes what its row names, or that a check grades it; a check red for a reason a regeneration cannot fix reads as stale, and its output
 tail is printed so a reader can tell.
+
+### `regen.py --fresh <rev>` — is this file, in this commit, its own render?
+
+The memory-tree kit's red-fix limits ask this of a commit over them (TOOL-aLapsedWaiver-1), so a fix whose
+size is a re-rendered file is not refused for it. The paths come on standard input, one per line, relative
+to the repository root:
+
+```bash
+printf '%s\n' <path> <path> | python <prefix>/run-gates/regen.py --fresh <rev>
+```
+
+```text
+regen: fresh · <prefix>/gate-legs.json
+regen: counted · .claude/roles.json · check: bash <prefix>/roles/adopt-roles.sh --check (exit 1, 30s)
+regen: counted · .governance/policy.json · the commit changes <prefix>/policy/kit.toml
+regen: --fresh d1df0f2d · 4 asked · 3 declared · 1 fresh
+```
+
+A path is fresh when all of these hold, and counted otherwise. One that no row covers gets no line:
+
+- the commit's first parent declares it, or a folder above it, in a `[[generated]]` row whose `when` holds.
+  The commit's own rows are not read, since a commit could declare its own hand edit as generated;
+- the commit leaves the `kit.toml` of every covering row alone;
+- the check of every covering row passes in a checkout of the commit: the row's `check`, else its kit's
+  `[check]` argv, both as the parent declares them.
+
+The checkout is a scratch repository that borrows the clone's objects, in an owned temporary folder that the
+next owned program of this repository sweeps after a kill. It is made only where a check has to run. It has no
+remote, and its `main` is the commit, so a check reads the settings in the commit itself and one commit gets one
+answer. The clone gains no ref, config value, worktree entry or file, whatever git variables the verb was
+started with. `GATE_REGEN_JOBS` and `GATE_REGEN_BOUND` bind here too.
+
+| exit | when |
+|---|---|
+| 0 | the question was answered, whatever the answer |
+| 2 | REFUSED: no such commit, a descriptor that does not parse, a malformed row, no bash that can see the checkout, a `held_halves.py` that does not load, a git call that fails |
+
+**What it does not check:** what the declared check does not compare, and whether the generator is honest. The
+checkout runs the commit's own programs, so a commit that changes a generator and its output to match reads fresh.
 
 ### Every bar proves them fresh before it queues
 

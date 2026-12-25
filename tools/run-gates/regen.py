@@ -4,6 +4,7 @@
     python <prefix>/run-gates/regen.py --list    # the resolved items, in the order --write runs them
     python <prefix>/run-gates/regen.py --check   # run every check; writes nothing
     python <prefix>/run-gates/regen.py --write   # run every write, stage by stage
+    python <prefix>/run-gates/regen.py --fresh <rev> < <paths>   # which of the paths, one per line, are fresh at <rev>
     bash <prefix>/run-gates/run-gates.sh --regen | --regen-check | --regen-list   # the same three
 
 TOOL-aPrimedIndex-2. A merge bar graded these outputs at the END of a run, so a session learned an
@@ -21,6 +22,19 @@ git toplevel; the tool root is where this kit sits below its own repository, app
 Rows sharing one write and one check are ONE item. Stage 1 renders from kit templates, stage 2 the
 indexes over the records, stage 3 the codebase map, which reads the output of both; `--write` runs
 the stages in order and the items of one stage concurrently, because one stage's outputs are disjoint.
+
+THE FRESH QUESTION (TOOL-aLapsedWaiver-1). `--fresh <rev>` reads repository-relative paths on standard
+input and says which are generated files that equal their render in that commit. A path is fresh when the
+commit's FIRST PARENT declares it as a `[[generated]]` output, the commit leaves the declaring `kit.toml`
+alone, and the check the parent declares, the row's own or its kit's `[check]` argv, passes in a checkout of
+the commit. Every other declared path is counted, with the reason; an undeclared one gets no line. The rows
+are never read at the commit itself, which could declare its own hand edit as generated. The checkout is a
+scratch repository in an owned temporary folder that borrows the caller's objects, made only where a check
+has to run, so the caller's repository gains no ref, config value, worktree entry or file, whatever git
+variables it was started with. It has no remote and its `main` is the commit, so a check reads the settings
+in the commit itself. Exit 0 the question was answered, whatever the answer; 2 refused, a git call that
+fails, no such commit and no usable bash included. WHAT IT DOES NOT CHECK: that the declared check compares
+the whole file, or that the commit's own generator is honest, since the checkout runs the commit's programs.
 
 EXIT 0 every item fresh, or written · 1 an item stale, failed or timed out · 2 REFUSED: a descriptor
 that does not parse, a malformed row, an unresolved token, or no repository above this kit.
@@ -49,11 +63,33 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 TOKENS = ("kit", "prefix", "memory_root", "map_root")
+#: What a check run by `--fresh` must not inherit: each would point it at another remote, settings file or manifest.
+FRESH_ENV_DROPS = ("GOV_REMOTE", "GOV_SETTINGS_JSON", "GATE_LEGS")
 TAIL_LINES = 8
 DEFAULT_JOBS = 4
 DEFAULT_BOUND = 900
 INTERPRETERS = ("python", "python3", "bash")
 BASH = ""
+
+# >>> git_env_leaks_py -- canonical copy: git_env_leaks.py in the gov lib dir (byte-identical; gated)
+# The eight location variables git EXPORTS to a hook, which reach any subprocess the hook starts and
+# name another tree than the one a reader was pointed at; and the four pathspec-mode variables a
+# caller can carry, which turn a `:(glob)` pathspec into a literal name that matches nothing.
+GIT_ENV_LEAKS = (
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    "GIT_COMMON_DIR",
+    "GIT_NAMESPACE",
+    "GIT_PREFIX",
+    "GIT_LITERAL_PATHSPECS",
+    "GIT_GLOB_PATHSPECS",
+    "GIT_NOGLOB_PATHSPECS",
+    "GIT_ICASE_PATHSPECS",
+)
+# <<< git_env_leaks_py
 
 
 class Refusal(Exception):
@@ -185,18 +221,22 @@ def check_operand(argv, root, where):
     return argv
 
 
+def read_token_values(root, tool_rel):
+    """The descriptor tokens' values in the tree at `root`, all but `kit`, which each descriptor sets."""
+    mapr = read_conf_value(root / ".codebase-map.conf", "MAP_ROOT")
+    return {"prefix": tool_rel or ".", "map_root": "memory/map" if mapr is None else mapr,
+            "memory_root": read_conf_value(root / ".memory-tree.conf", "MEMORY_ROOT") or "memory"}
+
+
 def build_items(root, tool_rel, descriptors, skipped=None):
     """Every declared item, joined by its (write, check) pair, sorted into run order. A `[[regenerate]]`
     row carrying no `stage`, and a `[[generated]]` row whose `when` does not hold, is not an item; when
     `skipped` is a list, each such row is added to it with its own reason."""
-    mem = read_conf_value(root / ".memory-tree.conf", "MEMORY_ROOT") or "memory"
-    mapr = read_conf_value(root / ".codebase-map.conf", "MAP_ROOT")
-    if mapr is None:
-        mapr = "memory/map"
+    tokens = read_token_values(root, tool_rel)
     items = {}
     for kit_rel, d in descriptors:
         kit = str(d.get("id") or Path(kit_rel).name)
-        ctx = {"kit": kit_rel, "prefix": tool_rel or ".", "memory_root": mem, "map_root": mapr}
+        ctx = {"kit": kit_rel, **tokens}
         here = f"{kit_rel}/kit.toml"
         for row in d.get("generated") or []:
             keys = [k for k in ("write", "check", "stage") if k in row]
@@ -467,6 +507,132 @@ def run_writes(items, root, jobs, bound):
     return 0
 
 
+def run_git(cwd, *args, stdin=None):
+    """One git call in `cwd`, its stdout as text, or a Refusal holding git's own words."""
+    r = subprocess.run(["git", "--no-replace-objects", *args], cwd=cwd, input=stdin, capture_output=True,
+                       encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        raise Refusal(f"`git {' '.join(args)}` failed: {r.stderr.strip()}")
+    return r.stdout
+
+
+def build_scratch_tree(top, store, parent, sha, tool_rel):
+    """A scratch repository in the empty folder `top`: its objects borrowed from `store`, its `main` at `sha`,
+    its index that of `parent`, and on disk only the parent's kit descriptors and the two confs their tokens
+    read. No remote, no template and no hook, so nothing of the caller's repository is written or run."""
+    run_git(top, "init", "-q", "--template=", "-b", "main")
+    info = top / ".git" / "objects" / "info"
+    info.mkdir(parents=True, exist_ok=True)
+    (info / "alternates").write_text(f"{store}\n", encoding="utf-8", newline="\n")
+    run_git(top, "config", "core.longpaths", "true")    # the clone's own setting does not reach here
+    run_git(top, "update-ref", "refs/heads/main", sha)
+    run_git(top, "read-tree", parent)
+    wanted = run_git(top, "ls-files", "-z", "--", f":(glob){tool_rel + '/' if tool_rel else ''}*/kit.toml",
+                     ".memory-tree.conf", ".codebase-map.conf")
+    run_git(top, "checkout-index", "-f", "-q", "-z", "--stdin", stdin=wanted)
+
+
+def run_fresh(rev, tool_rel):
+    """`--fresh <rev>`: one line per asked path the first parent of `rev` declares as generated, fresh or
+    counted, then the summary. 0 when the question was answered; a Refusal is `main`'s exit 2."""
+    global BASH
+    asked = list(dict.fromkeys(p for ln in sys.stdin.buffer.read().decode("utf-8", "replace").split("\n")
+                               if (p := ln.rstrip("\r"))))
+    root = read_toplevel()
+    try:
+        sha = run_git(root, "rev-parse", "--verify", "--quiet", "--end-of-options", rev + "^{commit}").strip()
+    except Refusal:
+        raise Refusal(f"--fresh {rev} names no commit in this clone") from None
+    parents = run_git(root, "rev-list", "--parents", "-n", "1", sha).split()[1:]
+    store = run_git(root, "rev-parse", "--path-format=absolute", "--git-path", "objects").strip()
+    jobs = read_knob("GATE_REGEN_JOBS", DEFAULT_JOBS)
+    bound = read_knob("GATE_REGEN_BOUND", DEFAULT_BOUND)
+
+    said = {}       # path: its verdict line's tail, '' for a fresh one
+
+    def print_answer():
+        """The verdict lines in the order asked, then the summary; 0."""
+        for p in asked:
+            if p in said:
+                print(f"regen: counted · {p} · {said[p]}" if said[p] else f"regen: fresh · {p}")
+        print(f"regen: --fresh {sha[:8]} · {len(asked)} asked · {len(said)} declared · "
+              f"{sum(1 for why in said.values() if not why)} fresh")
+        return 0
+
+    if not parents or not asked:
+        return print_answer()       # a commit with no parent declares nothing
+
+    sys.dont_write_bytecode = True  # before the import: no cache folder in the caller's repository
+    here = os.path.dirname(os.path.abspath(__file__))
+    if here not in sys.path:
+        sys.path.insert(0, here)
+    try:
+        from held_halves import build_scratch_dir, init_owned_tempdir
+    except Exception as e:  # noqa: BLE001 - whatever stops the sibling loading is one refusal
+        raise Refusal(f"held_halves.py beside this kit does not load, so there is no owned scratch folder: {e}") from None
+    # OWNED FIRST, THEN CLEAN: the owner line names the caller's repository, which git's variables may name.
+    init_owned_tempdir()
+    for name in (*GIT_ENV_LEAKS, *FRESH_ENV_DROPS):
+        os.environ.pop(name, None)
+    os.environ["GOV_DEFAULT_BRANCH"] = "main"
+
+    with build_scratch_dir("regen-fresh-") as made:
+        top = Path(made).resolve()  # the long spelling: a check compares git's with its own
+        build_scratch_tree(top, store, parents[0], sha, tool_rel)
+        changed = set(run_git(top, "diff-tree", "-r", "-z", "--no-renames", "--name-only", parents[0], sha).split("\0"))
+        tokens, covers = read_token_values(top, tool_rel), {}
+        for kit_rel, d in read_descriptors(top, tool_rel):
+            ctx, toml = {"kit": kit_rel, **tokens}, f"{kit_rel}/kit.toml"
+            rows, kit_check = d.get("generated") or [], d.get("check") or {}
+            if not isinstance(kit_check, dict) or not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+                raise Refusal(f"{toml}: [check] must be a table and [[generated]] a list of tables")
+            for row in rows:
+                if not row.get("path"):
+                    continue
+                where = f"{toml} [[generated]] {row['path']}"
+                output = posixpath.normpath(resolve_argv([row["path"]], ctx, where)[0])
+                hit = [p for p in asked if p == output or p.startswith(output + "/")]
+                if hit:
+                    argv = row.get("check") or kit_check.get("argv")
+                    rule = {"toml": toml, "when": row.get("when"), "ctx": ctx, "where": where,
+                            "check": resolve_argv(argv, ctx, where) if argv else None}
+                    for p in hit:
+                        covers.setdefault(p, []).append(rule)
+        for p, rules in covers.items():
+            moved = sorted({r["toml"] for r in rules if r["toml"] in changed})
+            bare = [r["toml"] for r in rules if not r["check"]]
+            if moved:
+                said[p] = f"the commit changes {', '.join(moved)}"
+            elif bare:
+                said[p] = f"{bare[0]} declares no check for it"
+        if len(said) == len(covers):
+            return print_answer()   # nothing left to check, so no checkout is made
+
+        run_git(top, "-c", "core.hooksPath=/dev/null", "checkout", "-f", "-q", "main")
+        owed = {}                   # path: the checks that must all pass
+        for p, rules in covers.items():
+            if p not in said:
+                held = [r["check"] for r in rules if r["when"] is None or check_when(top, r["when"], r["ctx"], r["where"])]
+                if held:            # a row whose `when` does not hold covers nothing
+                    owed[p] = held
+        checks = list(dict.fromkeys(tuple(argv) for held in owed.values() for argv in held))
+        if any(argv[0] == "bash" for argv in checks):
+            BASH = resolve_bash(top / covers[next(iter(owed))][0]["toml"])
+            if not BASH:
+                raise Refusal("a declared check runs bash and no bash resolved that can see the checkout; "
+                              "set GOV_BASH to Git's bash")
+        with ThreadPoolExecutor(max_workers=jobs) as pool:
+            results = dict(zip(checks, pool.map(lambda argv: run_command(argv, top, bound), checks)))
+        for p, held in owed.items():
+            failed = [(argv, *results[tuple(argv)]) for argv in held if results[tuple(argv)][0] != 0]
+            said[p] = ""
+            if failed:
+                argv, status, _out, secs = failed[0]
+                why = "timed out" if status == "TIMEOUT" else f"exit {status}"
+                said[p] = f"check: {render_argv(argv)} ({why}, {secs}s)"
+    return print_answer()
+
+
 def read_knob(name, default):
     """A positive integer from the environment, or a Refusal naming the knob."""
     raw = os.environ.get(name, "")
@@ -486,14 +652,20 @@ def main(argv):
     except (AttributeError, ValueError):
         pass
     modes = ("--list", "--check", "--write")
-    if len(argv) != 2 or argv[1] not in modes:
-        print(f"usage: {Path(argv[0]).name} {' | '.join(modes)}", file=sys.stderr)
+    fresh = len(argv) == 3 and argv[1] == "--fresh"
+    if not fresh and (len(argv) != 2 or argv[1] not in modes):
+        print(f"usage: {Path(argv[0]).name} {' | '.join(modes)} | --fresh <rev> < <paths>", file=sys.stderr)
         return 2
     try:
         kit_dir = Path(os.path.abspath(os.path.dirname(__file__)))
         tool_rel = Path(os.path.relpath(kit_dir.parent, derive_repo_root(kit_dir))).as_posix()
-        root = read_toplevel()
         tool_rel = "" if tool_rel == "." else tool_rel
+        if fresh:
+            try:
+                return run_fresh(argv[2], tool_rel)
+            except OSError as e:
+                raise Refusal(f"--fresh {argv[2]} could not run: {e}") from None
+        root = read_toplevel()
         descriptors = read_descriptors(root, tool_rel)
         skipped = []
         items = build_items(root, tool_rel, descriptors, skipped)

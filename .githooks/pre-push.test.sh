@@ -3812,21 +3812,23 @@ mkdir -p .githooks "$KIT_REL/${rl_mt##*/}" src
 cp "$SRC/$rl_mt"/*.py "$KIT_REL/${rl_mt##*/}/"
 printf 'GOV_KITROOT=%s\n' "$KIT_REL" > .githooks/gate-env.sh
 printf 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\nROUTED_PATHS="src/"\nROUTED_COMMIT_CUTOFF="2026-01-01"\n' > .memory-tree.conf
+# Twenty lines a file: four of them pass the line bound together, and the one a later arm fixes does not
+# (TOOL-aLapsedWaiver-1, which dropped the file count this fixture used to break with one line each).
 for rl_f in a b c d; do echo 0 > "src/$rl_f.txt"; done
 git add -A >/dev/null 2>&1; git commit -q -m base; git branch -M main
-for rl_f in a b c d; do echo landed > "src/$rl_f.txt"; done; git commit -q -a -m "fix: landed" -m "Red-fix: leg one"
+for rl_f in a b c d; do printf 'landed\n%.0s' {1..20} > "src/$rl_f.txt"; done; git commit -q -a -m "fix: landed" -m "Red-fix: leg one"
 git remote add origin "$rl/remote.git"; git push -q --no-verify origin main
 rl_b=$(git rev-parse HEAD)
 mkdir "$rl/bin"; printf '#!/usr/bin/env bash\ncase "$*" in *sys.executable*) echo "9.9 $0"; exit ;; esac\nprintf "%%s\\n" "${@: -2}" >> "%s/starts"\nexec "%s" "$@"\n' \
   "$rl" "$_rkd_py" > "$rl/bin/python3"; chmod +x "$rl/bin/python3"
-for rl_f in a b c d; do echo 1 > "src/$rl_f.txt"; done
+for rl_f in a b c d; do printf '1\n%.0s' {1..20} > "src/$rl_f.txt"; done
 git commit -q -a -m "fix: four" -m "Red-fix: leg one"; rl_over=$(git rev-parse HEAD)
 git commit -q --allow-empty -m "a commit over it"
 for rl_ref in "$rl_over:refs/heads/over" HEAD:refs/heads/below; do
   : > "$rl/starts"
   run_ss_push "$rl_ref" PATH="$rl/bin:$PATH"
   case "$SS_RC|$SS_TOK|$(git ls-remote origin "${rl_ref#*:}")|$(grep -c 'routed_commits\.py' "$rl/starts")|$SS_OUT" in
-    [1-9]*"|red-fix-limits||"[1-9]*"L1 size: 4 path(s), 8 line(s)"*)
+    [1-9]*"|red-fix-limits||"[1-9]*"L1 size: 160 line(s) over 4 path(s)"*)
       ok "TOOL-aSingleRefusal-2 AC4 a fix over a limit is refused on ${rl_ref#*:} as red-fix-limits, and the branch is absent" ;;
     *) bad "TOOL-aSingleRefusal-2 AC4 expected ${rl_ref#*:} refused as red-fix-limits, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
   esac

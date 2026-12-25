@@ -69,12 +69,19 @@ The commit grader reads the trailer in place of a unit id. Each value must be a 
 manifest in that commit's own tree. A value that names no leg, and a commit whose tree holds no
 manifest, are violations that say so, and the grader's summary line counts the admitted commits as
 `<n> red-fix`. A commit that names a unit as well is routed by its unit as ever, and its trailer is
-still graded against the limits.
+still graded against the limits. An id that no spec defines, such as an ask's, is no unit: the commit is
+graded by its trailer, and with no valid trailer it is refused as `no spec defines it at HEAD`.
 
 The trailer is graded at the commit that writes it, too. Where a message holds a `Red-fix:` line,
 the `commit-msg` hook runs `routed_commits.py --red-fix-message` over it, asking the push's question
-of the message and the index. It grades the trailer's value only where the message names no unit and the
+of the message and the index. It grades the trailer's value only where the message names no unit that a spec defines and the
 index or HEAD's own change writes a path under `ROUTED_PATHS`, and reads the manifest the index holds.
+It looks for the spec in the folder of the build that the id names. Where it finds none it says so:
+
+```text
+routed-commits: red-fix message · names TOOL-dLinkedLibrary-109, which no spec defines, so its trailer is read
+```
+
 It grades [the limits](#the-limits) whether or not the message names a unit.
 A value that names no leg, such as `Red-fix: docs (the stale anchor)`, is refused, and the commit is
 not made:
@@ -109,14 +116,38 @@ Every commit carrying the trailer is graded against four limits, and a finding r
 
 | Limit | Bound |
 |---|---|
-| `L1 size` | at most 3 product paths and at most 69 lines over them, added plus deleted; a binary path is over |
+| `L1 size` | at most 69 changed lines, added plus deleted, over all the product paths of the commit; a binary path is over |
 | `L2 guarded policy file` | no path the policy kit's `guarded-paths.txt` lists at the commit's first parent, as below; with no policy kit, no path under `.governance/` |
 | `L3 spec edit` | no path under any build's `spec/` folder, except a change confined to the spec's `gen:spec-records` region, as below |
 | `L4 new surface` | no product path added; a rename counts as a deletion and an addition |
 
-The two figures of `L1` are the constants `RED_FIX_MAX_PATHS` and `RED_FIX_MAX_LINES` of
-`routed_commits.py`, read on 2026-11-26. A fix that needs more than the limits allow is a unit, and
-takes a spec.
+The figure of `L1` is the constant `RED_FIX_MAX_LINES` of `routed_commits.py`, read on 2026-12-25. The
+number of files does not count. A fix that needs more than the limits allow is a unit, and takes a spec.
+
+### A generated file
+
+A generated file counts toward `L1` and `L2` unless its check passes. The grader leaves it out when all of
+these hold:
+
+- the commit before the fix already declares the file as a `[[generated]]` output in a kit's `kit.toml`;
+- the fix does not change that `kit.toml`;
+- the check declared there passes in a checkout of the fix commit.
+
+So a fix may commit a large render, or the render of a guarded role file, and a hand edit of the same file is
+refused. The check runs only for a commit that is over `L1` or `L2` without it, and takes a checkout, so such a
+commit is slower to grade. A finding says why a generated file was counted:
+
+```text
+L2 guarded policy file: .claude/agents/gov-planner.md · counted, its check did not pass: .claude/agents/gov-planner.md
+L2 guarded policy file: .governance/policy.json · counted, this commit changes tools/policy/kit.toml: .governance/policy.json
+```
+
+The first says to render the file again and commit the result. The second says why the check was not run:
+commit the `kit.toml` change under a unit. Where the run-gates kit is missing or cannot answer, every file
+counts, and one line says so.
+
+What this does not see: a fix that changes a generator and its file to match, since the checkout runs the
+commit's own generator, and a hand edit in a part of the file that the declared check does not compare.
 
 `L2` reads the list that was in force when the commit was made: the one in the tree of its first
 parent, at the path the list has in the working tree. So a line the commit itself removes,
@@ -140,9 +171,13 @@ commit, the `commit-msg` hook grades what the commit adds to `HEAD`, and one ref
 is over beside the trailer's own finding:
 
 ```text
-routed-commits FAILED — this Red-fix commit is outside the inline lane's limits: L1 size: 4 path(s), 4 line(s); the bound is 3 and 69
+routed-commits FAILED — this Red-fix commit is outside the inline lane's limits: L1 size: 92 line(s) over 2 path(s); the bound is 69 line(s)
 routed-commits: the limits read what this commit adds to HEAD; to make an earlier commit smaller, run `git reset --soft HEAD~1` and commit again
+routed-commits: the way out is a smaller commit, or a unit: `python tools/memory-tree/gov_record.py new spec <ID> --tier 1` writes its micro-spec. Commit the spec first, then this change under that id with no `Red-fix:` trailer
 ```
+
+The last line names both ways out, and every refusal over a limit prints it once. Leave the `Red-fix:` trailer off
+the commit you make under the unit: a commit that carries it is held to the limits even when it names a unit.
 
 Git does not say that a commit is an amend. An amend that adds a little to an oversized commit passes
 there, and is refused at the push. An amend that takes much away can be refused there although the result
@@ -174,11 +209,11 @@ Grade one commit yourself with
 1 over one, and 2 when `<rev>` names no commit or the commit carries no trailer:
 
 ```text
-routed-commits: red-fix limits · <sha> is inside all four · bound 3 path(s), 69 line(s)
+routed-commits: red-fix limits · <sha> is inside all four · bound 69 line(s)
 routed-commits FAILED — a Red-fix commit is outside the inline lane's limits:
 ```
 
-Under the second line it prints one line per limit the commit is over. The verb reads no waiver.
+Under the second line it prints one line per limit the commit is over, then the way out. The verb reads no waiver.
 
 ## The record
 

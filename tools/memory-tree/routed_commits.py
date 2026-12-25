@@ -30,18 +30,22 @@ reader, `commit_trailers.py` (TOOL-dDeclaredLoop-23), and deliberately not its `
 decides which commit is a unit's pass, this leg only whether a commit is attributed to any unit.
 Which spec defines an id is `tree_lib.parse_spec_h1` over every spec at HEAD.
 
-THE RED-FIX LANE (TOOL-aNimbleMend-8). A graded commit that names no unit is admitted when it carries
+THE RED-FIX LANE (TOOL-aNimbleMend-8). A graded commit that names no unit, or only ids no spec defines
+(TOOL-aLapsedWaiver-1), an ask's id among them, is admitted when it carries
 at least one `Red-fix: <leg name>` trailer, one leg per trailer line, and every value is a leg name
 of the `LEG_MANIFEST` file in that commit's own tree; the summary line counts them as `<n> red-fix`.
 A blank `LEG_MANIFEST` reads as `gate-legs.json` beside the run-gates kit found beside this one
 (`resolve_leg_manifest`, TOOL-aNimbleMend-15). A value that names no leg, a blank `LEG_MANIFEST`
-with no such kit inside the repository, and a commit holding no manifest are violations that say so. A commit that names a unit is graded as ever and its trailer is not read. The policy
+with no such kit inside the repository, and a commit holding no manifest are violations that say so; one
+that names an undefined id then keeps the line it has with no trailer, `no spec defines it at HEAD`. A
+commit naming an id a spec defines is graded by that spec and its trailer is not read. The policy
 key `bar.inline-red-fixes` gates the pushed RANGE and never the history: off, a `Red-fix:` commit in
 RANGE is `names no unit`, and WHOLE still admits it, so turning the key off reds nothing that
 landed. The key is read once, by `read_lane_state`, and only when a RANGE commit is a candidate; a
 history with no trailer costs no spawn it did not cost before. `--red-fix-message <file>`, which the
 `commit-msg` hook runs where a message holds a `Red-fix:` line, asks the same `check_red_fix_legs` of
-a message not yet committed (TOOL-dEarlyVerdict-1): only where it names no unit and the index or HEAD's
+a message not yet committed (TOOL-dEarlyVerdict-1): only where it names no id a spec of the index
+defines, read from the named builds' own folders, and the index or HEAD's
 own change, `read_head_change`, writes a path under `ROUTED_PATHS`, against the manifest the index
 holds. No hook is told an amend, so HEAD's change is read every time (TOOL-dEarlyVerdict-10 S4): a
 message-only amend of a routed commit is graded, and so is a fresh commit over a routed HEAD, which the
@@ -63,8 +67,8 @@ or what the commit changes: a hand-written commit spelling all three passes.
 
 THE LANE'S LIMITS (TOOL-aNimbleMend-10). Every non-merge commit of each population carrying a
 `Red-fix:` trailer, whether or not it names a unit, is graded against four limits, and a finding
-moves the exit to 1. L1 size: at most RED_FIX_MAX_PATHS paths under `ROUTED_PATHS` and at most
-RED_FIX_MAX_LINES lines over them, added plus deleted, a binary path over the bound. L2: no path the
+moves the exit to 1. L1 size: at most RED_FIX_MAX_LINES lines, added plus deleted, over the paths under
+`ROUTED_PATHS`, however many, a binary path over the bound. L2: no path the
 policy kit's `guarded-paths.txt` lists in the tree of the commit's first parent, at the path the list
 has in the working tree (TOOL-aTemperedLane-2); the working tree's list where that parent holds none,
 the commit has no parent, or the list lies outside the repository; where the working tree's list does
@@ -72,17 +76,30 @@ not resolve, no path under `.governance/`. L3: no path under any build's `spec/`
 modification, its mode unchanged, confined to the spec's one `gen:spec-records` region: each side
 holds exactly one marker pair in order and every byte outside it, both marker lines included, is
 unchanged (TOOL-aTemperedLane-1). L4: no path added under `ROUTED_PATHS`, a rename read as a deletion
-and an addition. `ROUTED_COMMIT_WAIVED` excuses a finding in WHOLE and never in RANGE, and the stale
+and an addition. L1 AND L2 LEAVE OUT A FRESH GENERATED FILE (TOOL-aLapsedWaiver-1): a path the first
+parent declares as a `[[generated]]` output, whose `kit.toml` the commit leaves alone and whose declared
+check passes in a checkout of the commit. The run-gates kit's `regen.py --fresh <rev>` answers, and it is
+asked only for a commit over L1 or L2 without it. Any other path counts: a hand edit, a stale render, a row
+with no check, and every one where that kit is absent or its verb fails, which one line says. A finding
+names each declared file it counted and why, and one line under the findings names both ways out, a
+smaller commit or a unit. `ROUTED_COMMIT_WAIVED` excuses a finding in WHOLE and never in RANGE, and the stale
 rule counts a finding as a violation. One `red-fix limits` line per population says how many were
 graded. A population holding no fix commit costs no git call. Any other costs one log, plus one read
 of the parents' lists where a fix commit has a parent and the list lies inside the repository, plus
 one read of spec blobs where a fix commit plainly modifies a spec: three calls at most, whatever the
-count of fix commits. `--red-fix-limits <rev>` grades the one commit `<rev>` names,
+count of fix commits, plus one `regen.py` process for each commit over L1 or L2, asked one after another,
+which makes a checkout and runs the declared checks only where a counted path is a declared output. `--red-fix-limits <rev>` grades the one commit `<rev>` names,
 merge or not, with no waiver: exit 0 inside the limits, 1 over one, 2 when the rev names no commit
 or the commit carries no trailer. The pre-push hook runs it over each fix commit a push publishes for
 the first time, on every ref, since no waiver excuses one afterwards.
 NOT checked: whether the change is a fix, a new surface made
-inside an existing file, a deleted path, and any record outside `spec/`. L2 does not check a path the
+inside an existing file, a deleted path, any record outside `spec/`, and the number of product files a
+fix touches inside the line bound. Nor, for a generated file whose check passes: the size of its change;
+a generator changed with the file to match, since the graded commit's own programs render the fresh copy,
+the changed program counting where it lies under `ROUTED_PATHS`; a row an earlier commit added; what the
+declared check does not compare; and a hand-made file inside a declared folder that its check does not own.
+A mistyped unit id beside a valid trailer is admitted as a red fix, and only the message verb says that no
+spec defines it; that verb reads an id whose spec lies outside its own build's folder as undefined. L2 does not check a path the
 list gained after the commit or in it, whenever the commit lands; nor a path an earlier commit took
 off the list, so a path unlisted in one commit, fixed in the next and relisted later passes; nor an
 edit of the list alone, since the list does not name itself; nor a list that has moved, a parent
@@ -176,9 +193,8 @@ SAY = "routed-commits"
 LOG_BATCH_BOUND = 500
 #: TOOL-dQuietDisk-4: the hex digits of a commit id that name its bucket, so 256 buckets.
 RECORD_BUCKET_HEX = 2
-#: TOOL-aNimbleMend-10 F1: the most paths under ROUTED_PATHS one `Red-fix:` commit may change.
-RED_FIX_MAX_PATHS = 3
-#: TOOL-aNimbleMend-10 F1: the most lines, added plus deleted, it may change over those paths. Raised from
+#: TOOL-aNimbleMend-10 F1: the most lines, added plus deleted, one `Red-fix:` commit may change over its
+#: paths under ROUTED_PATHS, whatever their number (TOOL-aLapsedWaiver-1). Raised from
 #: 60 on the owner's word, 2026-11-26, to admit d0e02120b's 69 lines rather than rewrite pushed history.
 RED_FIX_MAX_LINES = 69
 #: TOOL-dEarlyVerdict-8 S2: the lander's trailer on its mint, the full sha of the tip it minted onto.
@@ -360,16 +376,17 @@ def read_head_change(repo) -> tuple:
     return parent, {parts[i + 1]: parts[i] for i in range(0, len(parts) - 1, 2) if parts[i] and parts[i + 1]}
 
 
-def load_spec_paths(repo, tracked: list, memory_root: str, families: list) -> tuple:
-    """`({id: [spec paths]}, specs tracked)`: which spec defines each id at HEAD, in ONE read."""
+def load_spec_paths(repo, tracked: list, memory_root: str, families: list, rev: str = "HEAD", index=None) -> tuple:
+    """`({id: [spec paths]}, specs tracked)`: which spec of `tracked` defines each id at `rev`, in ONE read.
+    An empty `rev` reads the index, `index` where given, else the repository's own (TOOL-aLapsedWaiver-1 S7)."""
     spec_re = build_spec_path_re(memory_root)
     specs = [p for p in tracked if spec_re.match(p) and p.endswith(".md")]
     id_map: dict = {}
     if not specs:
         return id_map, 0
-    bodies = read_blob_batch(repo, [f"HEAD:{p}" for p in specs])
+    bodies = read_blob_batch(repo, [f"{rev}:{p}" for p in specs], index=index)
     for path in specs:
-        body = bodies[f"HEAD:{path}"]
+        body = bodies[f"{rev}:{path}"]
         if body is None:
             continue
         hit = parse_spec_h1(path, body.decode("utf-8", "replace").replace("\r\n", "\n"), memory_root, families)
@@ -638,21 +655,70 @@ def extract_outside_records(body):
     return "\n".join(lines[:opens[0] + 1] + lines[closes[-1]:])
 
 
+def read_fresh_outputs(repo, sha: str, paths: list) -> tuple:
+    """`(fresh, counted)` over `paths`, the changed paths of `sha` that L1 or L2 counts: the set of those
+    that are declared generated outputs equal to their render in that commit, and `{path: reason}` for each
+    declared one that is not (TOOL-aLapsedWaiver-1 S3). The run-gates kit's `regen.py --fresh` answers, run
+    in `repo` with `run_git`'s environment. With no such kit, any exit but 0 or a run that cannot start,
+    nothing is fresh, and one line says that the generated files were not checked and why."""
+    from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
+    try:
+        verb = resolve_kit_dir("run-gates", "regen.py", KIT) / "regen.py"
+        got = subprocess.run([sys.executable, str(verb), "--fresh", sha], cwd=repo, capture_output=True,
+                             input="".join(f"{p}\n" for p in paths).encode("utf-8"),
+                             env={k: v for k, v in build_git_env().items() if k not in GIT_ENV_LEAKS})
+        said = got.stdout.decode("utf-8", "replace").splitlines()
+        why = "" if got.returncode == 0 else f"`regen.py --fresh` exited {got.returncode}" + "".join(
+            f": {ln}" for ln in (said or got.stderr.decode("utf-8", "replace").splitlines())[-1:])
+    except (LookupError, OSError) as exc:
+        said, why = [], str(exc)
+    if why:
+        print(f"{SAY}: the generated files of {sha[:8]} were not checked, so each one counts: {why}", flush=True)
+        return set(), {}
+    fresh, counted = set(), {}
+    for ln in said:
+        if ln.startswith("regen: fresh · "):
+            fresh.add(ln[len("regen: fresh · "):])
+        elif ln.startswith("regen: counted · "):
+            path, _, reason = ln[len("regen: counted · "):].partition(" · ")
+            counted[path] = ("its check did not pass" if reason.startswith("check: ")
+                             else reason.replace("the commit changes ", "this commit changes ", 1))
+    return fresh, counted
+
+
+def render_limits_remedy(repo) -> str:
+    """The one line that names both ways out of a refusal over a limit: a smaller commit, or a unit whose
+    micro-spec this kit's own door writes (TOOL-aLapsedWaiver-1 S8). The kit's path is relative to `repo`
+    where it lies inside it."""
+    door = KIT / "gov_record.py"
+    try:
+        door = door.resolve().relative_to(pathlib.Path(repo).resolve())
+    except ValueError:
+        pass                                    # a kit outside the repository keeps its full path
+    return (f"{SAY}: the way out is a smaller commit, or a unit: `python {door.as_posix()} new spec <ID> --tier 1` "
+            f"writes its micro-spec. Commit the spec first, then this change under that id with no "
+            f"`{RED_FIX_TRAILER}:` trailer")
+
+
 def check_red_fix_limits(repo, fixes: list, entries: list, memory_root: str, guarded: list) -> dict:
     """`{sha: [finding]}` over `fixes`, the `Red-fix:` commits of one population: the inline lane's four
     limits (TOOL-aNimbleMend-10), one finding per limit a commit is over, and no key for a commit
     inside all four.
 
-    L1 size: more than RED_FIX_MAX_PATHS paths under ROUTED_PATHS, more than RED_FIX_MAX_LINES lines
-    added plus deleted over them, or a binary one. L2 guarded policy file: a path the policy kit's
+    L1 size: more than RED_FIX_MAX_LINES lines added plus deleted over the paths under ROUTED_PATHS, or a
+    binary one, whatever their number. L2 guarded policy file: a path the policy kit's
     list names in the tree of the commit's first parent, else in the working tree, else any path under
     `.governance/` (TOOL-aTemperedLane-2 S1 S2). L3 spec edit: a path under any build's `spec/` folder, less a plain modification, its
     status `M` and its mode unchanged, whose two blobs are byte-identical outside their one
     `gen:spec-records` region (TOOL-aTemperedLane-1 S1). L4 new surface: a path added under
     ROUTED_PATHS, a rename read as a deletion and an addition.
 
-    No git call where `fixes` is empty, else THREE at most, whatever the commit count: `read_parent_lists`'s
-    batched read where one is owed, a `git log` over those commits alone, the shas on stdin, carrying
+    A commit over L1 or L2 is asked once, by `read_fresh_outputs`, which of the paths those two count are
+    generated files that equal their fresh render. Those leave both limits, and a finding names a declared
+    one that counts and why. A commit inside both is never asked (TOOL-aLapsedWaiver-1 S3, S4).
+
+    No git call of this module's own where `fixes` is empty, else THREE at most, whatever the commit count:
+    `read_parent_lists`'s batched read where one is owed, a `git log` over those commits alone, the shas on stdin, carrying
     the numeric and the raw status form, then, where a fix commit plainly modifies a spec, one batched
     read of those specs' blobs by the ids its raw lines carry. A merge is read against its first parent.
     `guarded` is the caller's one-slot cache of `read_guarded_paths`, filled here on the first fix
@@ -670,7 +736,7 @@ def check_red_fix_limits(repo, fixes: list, entries: list, memory_root: str, gua
     for rec in raw.split("\x1e")[1:]:
         sha, rest = rec.split("\x1f", 1)
         tokens = iter(rest.split("\0"))
-        paths, added, moved, lines, binary = [], [], {}, 0, False
+        paths, added, moved, sizes = [], [], {}, {}     # sizes: a routed path's changed lines, None if binary
         for tok in tokens:
             tok = tok.lstrip("\n")
             stat = re.match(r"(\d+|-)\t(\d+|-)\t(.+)$", tok, re.S)
@@ -683,28 +749,39 @@ def check_red_fix_limits(repo, fixes: list, entries: list, memory_root: str, gua
                 if status == "M" and old_mode == new_mode and spec_re.match(path):
                     moved[path] = (old_id, new_id)
             elif stat and test_routed_path(stat.group(3), entries):
-                if stat.group(1) == "-":
-                    binary = True
-                else:
-                    lines += int(stat.group(1)) + int(stat.group(2))
-        graded.append((sha, paths, added, moved, lines, binary))
-    bodies = read_blob_batch(repo, [i for _s, _p, _a, moved, _l, _b in graded for pair in moved.values() for i in pair])
+                sizes[stat.group(3)] = None if stat.group(1) == "-" else int(stat.group(1)) + int(stat.group(2))
+        graded.append((sha, paths, added, moved, sizes))
+    bodies = read_blob_batch(repo, [i for _s, _p, _a, moved, _z in graded for pair in moved.values() for i in pair])
+
+    def check_size(sizes) -> bool:
+        """True where the paths of `sizes` are over L1."""
+        return None in sizes.values() or sum(sizes.values()) > RED_FIX_MAX_LINES
+
+    def render_counted(counted, paths) -> str:
+        """The tail of a finding: each reason a declared output among `paths` was counted, once."""
+        reasons = dict.fromkeys(counted[p] for p in paths if p in counted)
+        return "".join(f" · counted, {why}: {', '.join(p for p in paths if counted.get(p) == why)}" for why in reasons)
+
     found = {}
-    for sha, paths, added, moved, lines, binary in graded:
+    for sha, paths, added, moved, sizes in graded:
         kept = {}                                   # the spec paths whose change is inside the records region
         for path, pair in moved.items():
             old, new = (extract_outside_records(bodies[i]) for i in pair)
             kept[path] = old is not None and old == new
-        routed_n = sum(1 for p in paths if test_routed_path(p, entries))
         listed = parent_lists.get(sha, guarded[0])
         held = [p for p in paths if (p.startswith(".governance/") if listed is None else p in listed)]
         specs = [p for p in paths if spec_re.match(p) and not kept.get(p)]
-        out = []
-        if routed_n > RED_FIX_MAX_PATHS or lines > RED_FIX_MAX_LINES or binary:
-            out.append(f"L1 size: {routed_n} path(s), {lines} line(s){', a binary one' if binary else ''}; "
-                       f"the bound is {RED_FIX_MAX_PATHS} and {RED_FIX_MAX_LINES}")
+        out, counted = [], {}
+        if held or check_size(sizes):
+            fresh, counted = read_fresh_outputs(repo, sha, [p for p in paths if p in sizes or p in held])
+            sizes = {p: n for p, n in sizes.items() if p not in fresh}
+            held = [p for p in held if p not in fresh]
+        if check_size(sizes):
+            out.append(f"L1 size: {sum(n or 0 for n in sizes.values())} line(s) over {len(sizes)} path(s)"
+                       f"{', a binary one' if None in sizes.values() else ''}; the bound is {RED_FIX_MAX_LINES} line(s)"
+                       f"{render_counted(counted, list(sizes))}")
         if held:
-            out.append(f"L2 guarded policy file: {', '.join(held)}")
+            out.append(f"L2 guarded policy file: {', '.join(held)}{render_counted(counted, held)}")
         if specs:
             out.append(f"L3 spec edit: {', '.join(specs)}")
         if added:
@@ -749,7 +826,8 @@ def check_routed_commits(repo, env) -> tuple:
     routed = " ".join(entries)
     lines, failed, range_shas, read = [], False, set(), []
     # TOOL-aNimbleMend-8 S7: the lane key, read ONCE and only when a RANGE commit carries the trailer and
-    # names no unit. It gates the pushed range, never the history: WHOLE admits whatever the key says.
+    # names no id a spec defines (TOOL-aLapsedWaiver-1 S6). It gates the pushed range, never the history: WHOLE
+    # admits whatever the key says.
     lane = []
     manifest = resolve_leg_manifest(repo, conf)
     # TOOL-aNimbleMend-10: the limits pass's lines, its listed shas, and its one-slot guarded-list cache.
@@ -776,10 +854,10 @@ def check_routed_commits(repo, env) -> tuple:
                 graded += 1
                 ids = derive_attribution(c, "union", id_re)
                 pairs = [(i, p) for i in ids for p in id_map.get(i, [])]
-                if not ids and c["red_fix"] and mode == "RANGE" and not lane:
+                if not pairs and c["red_fix"] and mode == "RANGE" and not lane:
                     lane.append(read_lane_state(repo))
-                if not ids and c["red_fix"] and (mode == "WHOLE" or lane[0][0]):
-                    candidates.append(c)        # a lane candidate: its trailer is graded below
+                if not pairs and c["red_fix"] and (mode == "WHOLE" or lane[0][0]):
+                    candidates.append((c, ids))     # a lane candidate: its trailer is graded below
                 elif not ids and check_lander_mint(c):
                     mint_n += 1                 # TOOL-dEarlyVerdict-8 S3: the lander's id-less mint, in both halves
                 elif not ids:
@@ -801,11 +879,14 @@ def check_routed_commits(repo, env) -> tuple:
         if candidates:
             # TOOL-aNimbleMend-8 S6: each candidate's manifest, in ONE batched read made only when a
             # candidate exists. Every value a leg name at its own commit admits; anything else says so.
-            bodies = read_blob_batch(repo, [f"{c['sha']}:{manifest}" for c in candidates]) if manifest else {}
-            for c in candidates:
+            # TOOL-aLapsedWaiver-1 S6: one that names ids no spec defines keeps the line it has without a trailer.
+            bodies = read_blob_batch(repo, [f"{c['sha']}:{manifest}" for c, _ in candidates]) if manifest else {}
+            for c, ids in candidates:
                 why = check_red_fix_legs(c["red_fix"], bodies.get(f"{c['sha']}:{manifest}"), manifest, "that commit")
+                if why and ids:
+                    why = "no spec defines it at HEAD" if c["parents"] else "no first parent"
                 if why:
-                    violations.append((c, [], why))
+                    violations.append((c, ids, why))
                 else:
                     red_fix_n += 1
         # TOOL-aNimbleMend-10 S1: every non-merge `Red-fix:` commit of the population against the lane's
@@ -826,13 +907,15 @@ def check_routed_commits(repo, env) -> tuple:
             limit_waived = sum(1 for sha in over if any(sha.startswith(w) for w in waived))
             over = {sha: found for sha, found in over.items() if not any(sha.startswith(w) for w in waived)}
         failed = failed or bool(violations or stale or over)
-        limit_lines.append(f"{SAY}: red-fix limits · graded {len(fixes)} · bound {RED_FIX_MAX_PATHS} path(s), "
-                           f"{RED_FIX_MAX_LINES} line(s) · {limit_waived} waived")
+        limit_lines.append(f"{SAY}: red-fix limits · graded {len(fixes)} · bound {RED_FIX_MAX_LINES} line(s) · "
+                           f"{limit_waived} waived")
         # A commit over a limit is listed once: the WHOLE half names only what the RANGE half did not.
         listed = [c for c in fixes if c["sha"] in over and c["sha"] not in limit_shas]
         if listed:
             limit_lines.append(f"{SAY} FAILED — a Red-fix commit is outside the inline lane's limits:")
         limit_lines.extend(f"  {c['sha'][:8]} {c['subject']} — {found}" for c in listed for found in over[c["sha"]])
+        if listed:
+            limit_lines.append(render_limits_remedy(repo))
         limit_shas.update(c["sha"] for c in listed)
         lines.append(f"{SAY}: {label} · graded {graded} · {exempt} exempt by the {cutoff} cutoff · {merges} merge(s) · "
                      f"{not_routed} not routed · {waived_n} waived{f' · {red_fix_n} red-fix' if red_fix_n else ''}"
@@ -1587,7 +1670,8 @@ def run_selftest() -> int:
         # TOOL-dEarlyVerdict-10 S4: a second commit writing only `notes.txt`, so HEAD's own change is unrouted
         # and AC5's unrouted message is still not graded once the verb reads HEAD's change beside the index.
         repo, s = build_fixture(root, "rfmsg", [
-            {"msg": "init", "files": {"README.md": "x\n", "legs.json": '[{"name": "leg one"}]\n', "src/a.txt": "0\n"}},
+            {"msg": "init", "files": {"README.md": "x\n", "legs.json": '[{"name": "leg one"}]\n', "src/a.txt": "0\n",
+                                      SPEC1: "# TOOL-tFix-1 — one\n"}},
             {"msg": "notes", "files": {"notes.txt": "0\n"}}])
         set_fixture_conf(repo, LEG_MANIFEST="legs.json")
         index = repo / ".git" / "index"
@@ -1613,7 +1697,7 @@ def run_selftest() -> int:
         print_arm(got["m5"][0] == 0 and "names TOOL-tFix-1" in got["m5"][1]
             and unrouted[0] == 0 and "neither the index nor HEAD's own change writes a path under ROUTED_PATHS"
             in unrouted[1],
-            "TOOL-dEarlyVerdict-1 AC5 a unit-naming message and one staging no routed path are not graded, as the "
+            "TOOL-dEarlyVerdict-1 AC5 a message naming a specced unit and one staging no routed path are not graded, as the "
             "RANGE half reads neither", said + f"\nunrouted: rc {unrouted[0]} · {unrouted[1].strip()}")
         run_git(repo, "reset", "-q", "HEAD", "--", "notes.txt", index=index)
         run_git(repo, "add", "src/a.txt", index=index)
@@ -1643,27 +1727,33 @@ def run_selftest() -> int:
             "read against its first parent", f"amend: rc {amend[0]} · {amend[1].strip()}")
 
         # ---- TOOL-aSingleRefusal-2 AC1 AC2: the four limits at the commit. HEAD's real index stages one routed
-        # path and `rflim-index` four, so the four are seen only through the index GIT_INDEX_FILE names. Red
+        # path and `rflim-index` four, whose lines are over the bound together and inside it one by one, so the
+        # breach is seen only through the index GIT_INDEX_FILE names. Red
         # with the limits cut from the arm, and with its tree written with no `index`.
         repo, s = build_fixture(root, "rflim", [
             {"msg": "init", "files": {"README.md": "x\n", "legs.json": '[{"name": "leg one"}]\n',
-                                      **{f"src/{k}.txt": "0\n" for k in "abcd"}}}])
+                                      SPEC1: "# TOOL-tFix-1 — one\n", **{f"src/{k}.txt": "0\n" for k in "abcd"}}}])
         set_fixture_conf(repo, LEG_MANIFEST="legs.json")
         index, four = repo / ".git" / "index", root / "rflim-index"
         (repo / "src").mkdir()
+        each = RED_FIX_MAX_LINES // 4 + 1       # the lines each file gains, beside the one it loses
         for k in "abcd":
-            (repo / "src" / f"{k}.txt").write_bytes(b"1\n")
+            (repo / "src" / f"{k}.txt").write_bytes(b"1\n" * each)
         for at, paths in ((index, "a"), (four, "abcd")):
             run_git(repo, "read-tree", "HEAD", index=at)
             run_git(repo, "add", *(f"src/{k}.txt" for k in paths), index=at)
         got = {k: run_message_verb(repo, rf_msgs[k], four) for k in ("m1", "m2", "m5")}
         clean = {k: run_message_verb(repo, rf_msgs[k], index) for k in ("m2", "m5")}
         said = "\n".join(f"{k}: rc {rc} · {out.strip()}" for k, (rc, out) in [*got.items(), *clean.items()])
-        over = "limits: L1 size: 4 path(s), 8 line(s)"
+        over, way_out = f"limits: L1 size: {4 * (each + 1)} line(s) over 4 path(s)", "gov_record.py new spec <ID> --tier 1"
         print_arm(all(rc == 1 and over in out and "git reset --soft HEAD~1" in out for rc, out in got.values())
             and "names no leg of legs.json" in got["m1"][1] and "names TOOL-tFix-1" in got["m5"][1],
-            "TOOL-aSingleRefusal-2 AC1 four routed paths are refused whether or not the message names a unit, "
-            "with the way out and the trailer's own finding in the same run", said)
+            "TOOL-aSingleRefusal-2 AC1 four routed paths over the line bound are refused whether or not the message "
+            "names a unit, with the way out and the trailer's own finding in the same run", said)
+        print_arm(all(out.count(way_out) == 1 and out.count("a smaller commit") == 1 for _rc, out in got.values())
+            and not any("the way out" in out for _rc, out in clean.values()),
+            "TOOL-aLapsedWaiver-1 AC10 the message verb names both ways out once under a limit's finding, and never "
+            "for a fix inside the limits", said)
         print_arm(clean["m2"] == (0, f"{SAY}: red-fix message · 1 value(s), each a leg of legs.json in the index\n")
             and clean["m5"] == (0, f"{SAY}: red-fix message · names TOOL-tFix-1, so its trailer is not read, as the "
                                    f"RANGE half reads it\n"),
@@ -1671,7 +1761,7 @@ def run_selftest() -> int:
             "names and never the real one", said)
 
         # ---- TOOL-aNimbleMend-10 AC1-AC5 AC7: the inline lane's limits. One history, c1 before the cutoff
-        # and trailer-free, c2 inside every limit, c3 to c7 one commit per limit; each fix names the unit,
+        # and trailer-free, c2 and the four files of c3 inside every limit, c4 to c7 one commit per limit; each fix names the unit,
         # so the routing half is green and every red below is the limits pass's. Graded through the verb,
         # then by the leg with the waiver blank, full and one sha too long. Against a grader with no
         # limits pass every arm here reads RED.
@@ -1706,14 +1796,13 @@ def run_selftest() -> int:
         ])
         set_fixture_conf(repo)
         got = [run_limits_verb(repo, sha) for sha in s]
-        bound = f"; the bound is {RED_FIX_MAX_PATHS} and {RED_FIX_MAX_LINES}"
-        print_arm(got[1][0] == 0 and "is inside all four" in got[1][1]
-            and got[2][0] == 1 and f"L1 size: 4 path(s), 4 line(s){bound}" in got[2][1]
-            and got[3][0] == 1 and f"L1 size: 1 path(s), {2 * half + 1} line(s){bound}" in got[3][1]
+        bound = f"; the bound is {RED_FIX_MAX_LINES} line(s)"
+        print_arm(all(got[n][0] == 0 and f"is inside all four · bound {RED_FIX_MAX_LINES} line(s)" in got[n][1] for n in (1, 2))
+            and got[3][0] == 1 and f"L1 size: {2 * half + 1} line(s) over 1 path(s){bound}\n" in got[3][1]
             and "L1" not in got[4][1] + got[5][1] + got[6][1],
-            "TOOL-aNimbleMend-10 AC1 the verb exits 0 for a 3-line fix, and 1 naming L1, both counts and the bound "
-            f"for four routed paths and for {half} lines deleted with {half + 1} added; a path outside ROUTED_PATHS "
-            "counts toward neither", "\n".join(out for _rc, out in got))
+            "TOOL-aNimbleMend-10 AC1 TOOL-aLapsedWaiver-1 AC1 the verb exits 0 for a 3-line fix and for one line in each "
+            f"of four files, and 1 naming L1, both counts and the bound for {half} lines deleted with {half + 1} added",
+            "\n".join(out for _rc, out in got))
         orig_guarded = globals()["read_guarded_paths"]
         try:
             globals()["read_guarded_paths"] = lambda: None
@@ -1739,38 +1828,161 @@ def run_selftest() -> int:
         limits_head = f"{SAY} FAILED — a Red-fix commit is outside the inline lane's limits:"
         rc, out = run_check(repo)
         under = out.split(limits_head)[-1]
-        print_arm(rc == 1 and out.count(limits_head) == 1 and all(f"  {x[:8]} " in under for x in s[2:])
-            and f"  {s[1][:8]} " not in out and f"red-fix limits · graded 6 · bound 3 path(s), {RED_FIX_MAX_LINES} line(s) · 0 waived" in out
+        print_arm(rc == 1 and out.count(limits_head) == 1 and all(f"  {x[:8]} " in under for x in s[3:])
+            and not any(f"  {x[:8]} " in out for x in s[1:3])
+            and f"red-fix limits · graded 6 · bound {RED_FIX_MAX_LINES} line(s) · 0 waived" in out
             and f"{SAY} FAILED — a commit touching" not in out,
-            "TOOL-aNimbleMend-10 AC5 the leg exits 1 listing c3 to c7 under the limits header and not c2, the "
+            "TOOL-aNimbleMend-10 AC5 the leg exits 1 listing c4 to c7 under the limits header and not c2 or c3, the "
             "routing half green", out)
-        set_fixture_conf(repo, ROUTED_COMMIT_WAIVED=" ".join(x[:12] for x in s[2:]))
+        print_arm(all(said.count(way_out) == 1 and said.count("a smaller commit") == 1 for said in (out, got[3][1], got[5][1]))
+            and "the way out" not in got[1][1] + got[2][1],
+            "TOOL-aLapsedWaiver-1 AC10 the leg and the verb each name both ways out once under what is over a limit, "
+            "and the verb never does for a fix inside", out + got[3][1])
+        set_fixture_conf(repo, ROUTED_COMMIT_WAIVED=" ".join(x[:12] for x in s[3:]))
         rc, out = run_check(repo)
-        print_arm(rc == 0 and f"red-fix limits · graded 6 · bound 3 path(s), {RED_FIX_MAX_LINES} line(s) · 5 waived" in out
-            and limits_head not in out and "stale" not in out,
-            "TOOL-aNimbleMend-10 AC5 the five shas waived, the leg exits 0, counts them, and reads none as stale", out)
+        print_arm(rc == 0 and f"red-fix limits · graded 6 · bound {RED_FIX_MAX_LINES} line(s) · 4 waived" in out
+            and limits_head not in out and "stale" not in out and "the way out" not in out,
+            "TOOL-aNimbleMend-10 AC5 the four shas waived, the leg exits 0, counts them, and reads none as stale", out)
         rc, out = run_check(repo, {"GATE_PUSH_BASE": s[0]})
-        print_arm(rc == 1 and out.count(limits_head) == 1 and out.count(f"  {s[2][:8]} ") == 1
-            and "· 0 waived\n" in out + "\n" and "· 5 waived" in out,
+        print_arm(rc == 1 and out.count(limits_head) == 1 and out.count(f"  {s[3][:8]} ") == 1
+            and "· 0 waived\n" in out + "\n" and "· 4 waived" in out,
             "TOOL-aNimbleMend-10 S6 the RANGE half reads no waiver: the waived commits still red there, listed once", out)
-        set_fixture_conf(repo, ROUTED_COMMIT_WAIVED=" ".join(x[:12] for x in s[1:]))
+        set_fixture_conf(repo, ROUTED_COMMIT_WAIVED=" ".join(x[:12] for x in (s[1], *s[3:])))
         rc, out = run_check(repo)
         print_arm(rc == 1 and f"lists {s[1][:12]}" in out and out.count("stale") == 1,
             "TOOL-aNimbleMend-10 AC5 the sha of a fix inside every limit added, the leg reds it alone as stale", out)
-        # The bound split over three paths, the remainder to the first ones: exactly RED_FIX_MAX_LINES lines.
-        third, extra = divmod(RED_FIX_MAX_LINES, 3)
-        added = ["".join(f"n{k}\n" for k in range(third + (1 if i < extra else 0))) for i in range(3)]
+        # The bound split over four paths, the remainder to the first ones: exactly RED_FIX_MAX_LINES lines, then
+        # one line past it, then a binary file. Staged by a file count put back beside the line bound: the first reds.
+        share, extra = divmod(RED_FIX_MAX_LINES, 4)
+        added = ["".join(f"n{k}\n" for k in range(share + (1 if i < extra else 0))) for i in range(4)]
+        at_bound = {f"src/{k}.txt": f"{k}\n" + added[i] for i, k in enumerate("abcd")}
         repo, s = build_fixture(root, "limitbound", [
-            {"msg": "init", "date": OLD_EPOCH, "files": {"src/a.txt": "a\n", "src/b.txt": "b\n", "src/c.txt": "c\n",
+            {"msg": "init", "date": OLD_EPOCH, "files": {**{f"src/{k}.txt": f"{k}\n" for k in "abcd"}, "src/x.bin": b"\x00a",
                                                          SPEC1: "# TOOL-tFix-1 — one\n"}},
-            {"msg": fix_msg.format("at the bound"), "files": {"src/a.txt": "a\n" + added[0], "src/b.txt": "b\n" + added[1],
-                                                              "src/c.txt": "c\n" + added[2], "README.md": "x\n"}},
+            {"msg": fix_msg.format("at the bound"), "files": {**at_bound, "README.md": "x\n"}},
+            {"msg": fix_msg.format("past it"), "parent": 1, "files": {**at_bound, "src/a.txt": at_bound["src/a.txt"] + "more\n"}},
+            {"msg": fix_msg.format("binary"), "parent": 1, "files": {"src/x.bin": b"\x00b"}},
         ])
         set_fixture_conf(repo)
-        rc, out = run_limits_verb(repo, s[1])
-        print_arm(rc == 0 and "is inside all four" in out,
-            f"TOOL-aNimbleMend-10 AC1 three routed paths and {RED_FIX_MAX_LINES} changed lines are at the bound and "
-            "not over it, a fourth path outside ROUTED_PATHS beside them", out)
+        got = [run_limits_verb(repo, sha) for sha in s[1:]]
+        print_arm(got[0][0] == 0 and "is inside all four" in got[0][1]
+            and got[1][0] == 1 and f"L1 size: {RED_FIX_MAX_LINES + 1} line(s) over 4 path(s){bound}\n" in got[1][1]
+            and got[2][0] == 1 and f"L1 size: 0 line(s) over 1 path(s), a binary one{bound}\n" in got[2][1],
+            f"TOOL-aNimbleMend-10 AC1 TOOL-aLapsedWaiver-1 AC1 {RED_FIX_MAX_LINES} changed lines over four routed paths "
+            "are at the bound and not over it, one line more is L1, and so is a changed binary file",
+            "".join(out for _rc, out in got))
+
+        # ---- TOOL-aLapsedWaiver-1 AC6: the freshness question is asked once, for a commit over L1, and never for
+        # one inside the limits; and where the verb exits 2 or no kit holds it, every path counts and one line says
+        # why. Staged by asking for every commit, and by reading a failed verb as fresh.
+        ask, asked = "read_fresh_outputs", []
+        real_ask = globals()[ask]
+        globals()[ask] = lambda _repo, sha, paths: (asked.append((sha, paths)), (set(), {}))[1]
+        try:
+            check_red_fix_limits(repo, [{"sha": x, "parents": [s[0]]} for x in s[1:3]], ["src/"], "memory", [[]])
+        finally:
+            globals()[ask] = real_ask
+        print_arm(asked == [(s[2], [f"src/{k}.txt" for k in "abcd"])],
+            "TOOL-aLapsedWaiver-1 AC6 a commit inside the limits asks nothing of the generated files, and one over L1 "
+            "asks once, naming the paths it counts", repr(asked))
+        stood = []
+        for where, body in (("nokit", None), ("oldkit", b"import sys\nprint('usage: an older verb')\nsys.exit(2)\n")):
+            home = root / f"fresh-{where}"
+            (home / "run-gates").mkdir(parents=True)
+            if body:
+                (home / "run-gates" / "regen.py").write_bytes(body)
+            try:
+                globals()[const] = home / orig_kit.name
+                stood.append(run_limits_verb(repo, s[2]))
+            finally:
+                globals()[const] = orig_kit
+        print_arm(all(rc == 1 and "L1 size: " in out and out.count("were not checked, so each one counts: ") == 1 for rc, out in stood)
+            and "no run-gates kit holding regen.py" in stood[0][1] and "exited 2: usage: an older verb" in stood[1][1],
+            "TOOL-aLapsedWaiver-1 AC6 with no run-gates kit, and with one whose verb exits 2, the commit is graded on "
+            "every path and one line says why", "".join(out for _rc, out in stood))
+
+        # ---- TOOL-aLapsedWaiver-1 AC8 AC9: an id no spec defines does not hide the trailer. Staged by the lane test
+        # reading the ids and not the pairs, and by the verb returning on any id: the first arm of each reds.
+        legs = '[{"name": "leg one"}]\n'
+        repo, s = build_fixture(root, "unknownid", [
+            {"msg": "init", "date": OLD_EPOCH, "files": {"legs.json": legs, "src/a.txt": "0\n", SPEC1: "# TOOL-tFix-1 — one\n"}},
+            {"msg": "TOOL-tFix-9: a\n\nRed-fix: leg one", "files": {"src/a.txt": "1\n"}},
+            {"msg": "TOOL-tFix-9 TOOL-tFix-1: a\n\nRed-fix: leg nine", "files": {"src/a.txt": "2\n"}},
+        ])
+        set_fixture_conf(repo, LEG_MANIFEST="legs.json")
+        rc, out = run_check(repo)
+        print_arm(rc == 0 and "graded 2 " in out and "1 red-fix" in out.split("\n")[0],
+            "TOOL-aLapsedWaiver-1 AC8 a commit whose only id no spec defines is admitted by its valid trailer, and one "
+            "that names a specced unit beside it is graded by the spec, its trailer unread", out)
+        bad_repo, b = build_fixture(root, "unknownbad", [
+            {"msg": "init", "date": OLD_EPOCH, "files": {"legs.json": legs, "src/a.txt": "0\n", SPEC1: "# TOOL-tFix-1 — one\n"}},
+            {"msg": "TOOL-tFix-9: b\n\nRed-fix: leg nine", "files": {"src/a.txt": "1\n"}},
+            {"msg": "TOOL-tFix-9: c", "files": {"src/a.txt": "2\n"}},
+        ])
+        set_fixture_conf(bad_repo, LEG_MANIFEST="legs.json")
+        rc, out = run_check(bad_repo)
+        print_arm(rc == 1 and "red-fix ·" not in out.split("\n")[0] and all(
+                any(f"  {x[:8]} " in ln and ln.endswith("— TOOL-tFix-9 — no spec defines it at HEAD") for ln in out.split("\n"))
+                for x in b[1:]),
+            "TOOL-aLapsedWaiver-1 AC8 the same id with a trailer naming no leg, and with none, is refused by the line it "
+            "had before", out)
+        index = repo / ".git" / "index"
+        (repo / "src").mkdir()
+        (repo / "src" / "a.txt").write_bytes(b"3\n")
+        run_git(repo, "read-tree", "HEAD", index=index)
+        run_git(repo, "add", "src/a.txt", index=index)
+        got = [run_message_verb(repo, f"TOOL-tFix-{n}: a\n\nRed-fix: leg {leg}\n", index)
+               for n, leg in ((9, "one"), (9, "nine"), (1, "nine"))]
+        said = "\n".join(f"rc {rc} · {out.strip()}" for rc, out in got)
+        print_arm(got[0][0] == 0 and "names TOOL-tFix-9, which no spec defines, so its trailer is read" in got[0][1]
+            and got[1][0] == 1 and f"`{RED_FIX_TRAILER}: leg nine` names no leg" in got[1][1]
+            and got[2][0] == 0 and "names TOOL-tFix-1, so its trailer is not read" in got[2][1],
+            "TOOL-aLapsedWaiver-1 AC9 the message verb reads the trailer beside an id no spec defines, refuses a value "
+            "naming no leg there, and leaves the trailer of a specced unit's message unread", said)
+
+        # ---- TOOL-aLapsedWaiver-1 AC13: a fix cannot exempt itself. A fixture kit declares src/out.txt as a
+        # hundred copies of src/in.txt, its check the kit's `[check]` argv. The first commit is the control: a
+        # large FRESH render is left out, so the reds below are not a fixture that never asks. Staged by the rows
+        # read at the graded commit with no rule on a changed kit.toml: the last three pass.
+        from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
+        try:
+            resolve_kit_dir("run-gates", "regen.py", KIT)
+            above = next(d for d in KIT.parents if (d / ".git").exists())
+        except (LookupError, StopIteration):
+            print("  ok   — TOOL-aLapsedWaiver-1 AC13 NOT GRADED: no run-gates kit holds regen.py in a repository beside "
+                  "this kit, so no commit was asked for its fresh files")
+        else:
+            tool_rel = KIT.parent.relative_to(above).as_posix()
+            home = f"{'' if tool_rel == '.' else tool_rel + '/'}gen/"
+            toml, passing = f"{home}kit.toml", '["python", "-c", "pass"]'
+            check = json.dumps(["python", "-c", "import sys; sys.exit(open('src/out.txt').read() != open('src/in.txt').read() * 100)"])
+            row = '\n[[generated]]\npath = "{}"\n'
+            declared = f'id = "gen"\n\n[check]\nargv = {check}\n' + row.format("src/out.txt")
+            own_row = f"write = {passing}\ncheck = {passing}\nstage = 1\n"
+            by_hand = "z\n" * 100
+            repo, s = build_fixture(root, "freshgen", [
+                {"msg": "init", "date": OLD_EPOCH, "files": {toml: declared, "src/in.txt": "a\n", "src/out.txt": "a\n" * 100,
+                    "src/big.txt": "a\n" * 100, policy_toml: "x = 1\n", SPEC1: "# TOOL-tFix-1 — one\n"}},
+                *({"msg": fix_msg.format(n), "parent": 1, "files": files} for n, files in (
+                    ("fresh", {"src/in.txt": "b\n", "src/out.txt": "b\n" * 100}),
+                    ("by hand", {"src/out.txt": by_hand}),
+                    ("own row, guarded", {policy_toml: "x = 2\n", toml: declared + row.format(policy_toml) + own_row}),
+                    ("own row over a folder", {"src/big.txt": by_hand, toml: declared + row.format("src") + own_row}),
+                    ("own check", {"src/out.txt": by_hand, toml: declared.replace(check, passing)}))),
+            ])
+            set_fixture_conf(repo, ROUTED_PATHS=f"src/ {home}")
+            got = [run_limits_verb(repo, sha) for sha in s[1:]]
+            said = "".join(f"rc {rc} · {out}" for rc, out in got)
+            print_arm(got[0][0] == 0 and "is inside all four" in got[0][1]
+                and got[1][0] == 1 and f"L1 size: 200 line(s) over 1 path(s){bound} · counted, its check did not pass: src/out.txt\n"
+                in got[1][1],
+                "TOOL-aLapsedWaiver-1 S3 a large generated file that equals its fresh render is left out of L1, and one "
+                "edited by hand counts, the finding saying that its check did not pass", said)
+            print_arm(got[2][0] == 1 and f"L2 guarded policy file: {policy_toml}\n" in got[2][1]
+                and got[3][0] == 1 and "L1 size: " in got[3][1]
+                and got[4][0] == 1 and f"counted, this commit changes {toml}: src/out.txt\n" in got[4][1],
+                "TOOL-aLapsedWaiver-1 AC13 a fix that declares its own guarded file, or its own folder, as generated, and "
+                "one that replaces the kit's check, still count what they changed", said)
 
         # ---- TOOL-aTemperedLane-1 AC2-AC7: the L3 exemption. Each r commit is one child of one pre-cutoff
         # commit holding two specs. r1 is the one exempt change; every other stands on one test of S1.
@@ -1900,7 +2112,8 @@ def run_selftest() -> int:
                                   (False, population[:30])):
                 globals()[const] = rooted / "kits" / orig_kit.name if inside else orig_kit
                 before = GIT_SPAWNS[0]
-                check_red_fix_limits(rooted, fixes, ["src/"], "memory", [])
+                with contextlib.redirect_stdout(io.StringIO()):     # no run-gates kit is beside this stub: one line each
+                    check_red_fix_limits(rooted, fixes, ["src/"], "memory", [])
                 cost.append(GIT_SPAWNS[0] - before)
             globals()[const] = odd / "kits" / orig_kit.name
             torn, dirred, deleted = (run_limits_verb(odd, h[n - 1]) for n in (3, 5, 7))
@@ -2360,16 +2573,16 @@ def main(argv: list) -> int:
                               f"lane's limits do not grade it")
             over = check_red_fix_limits(repo, [fix], entries, memory_root, []).get(fix["sha"], [])
             if not over:
-                print(f"{SAY}: red-fix limits · {fix['sha'][:8]} is inside all four · bound {RED_FIX_MAX_PATHS} "
-                      f"path(s), {RED_FIX_MAX_LINES} line(s)")
+                print(f"{SAY}: red-fix limits · {fix['sha'][:8]} is inside all four · bound {RED_FIX_MAX_LINES} line(s)")
                 return 0
             print(f"{SAY} FAILED — a Red-fix commit is outside the inline lane's limits:")
             for found in over:
                 print(f"  {fix['sha'][:8]} {fix['subject']} — {found}")
+            print(render_limits_remedy(repo))
             return 1
         if len(args) == 2 and args[0] == "--red-fix-message":
             # TOOL-dEarlyVerdict-1 S3: the RANGE half's own question of a message not yet committed, at
-            # the commit-msg hook: its `Red-fix:` values, graded only where it names no unit and stages a
+            # the commit-msg hook: its `Red-fix:` values, graded only where it names no specced unit and stages a
             # routed path, against the manifest the index holds. Each exit is the first that applies.
             # TOOL-aSingleRefusal-2: a trailer in the block is graded against the four limits first, whatever
             # the message names, and a finding makes each exit 0 below it 1, so one run prints every finding.
@@ -2400,13 +2613,21 @@ def main(argv: list) -> int:
             if over:
                 print(f"{SAY}: the limits read what this commit adds to HEAD; to make an earlier commit smaller, "
                       f"run `git reset --soft HEAD~1` and commit again")
+                print(render_limits_remedy(repo))
             kept = run_git(repo, "stripspace", "--strip-comments", stdin=raw).decode("utf-8", "replace")
             subject = " ".join(ln.strip() for ln in kept.replace("\r\n", "\n").split("\n\n", 1)[0].split("\n") if ln.strip())
             passes = [m.group(1).strip() for ln in said if (m := re.match(r"(?i)^pass[ \t]*:[ \t]*(.*)$", ln.rstrip("\r")))]
             ids = derive_attribution({"subject": subject, "trailers": {"Pass": passes}}, "union", build_id_re(families))
             if ids:
-                print(f"{SAY}: red-fix message · names {' '.join(ids)}, so its trailer is not read, as the RANGE half reads it")
-                return 1 if over else 0
+                # TOOL-aLapsedWaiver-1 S7: the index, since the pushed range reads HEAD, which holds what this commit
+                # adds, and the specs of the named builds alone, since each unit's spec lies in its own build's folder.
+                homes = sorted({f":(literal){memory_root}/builds/{i.split('-')[1]}/spec" for i in ids})
+                near = run_git(repo, "ls-files", "-z", "--", *homes, index=index).decode("utf-8", "replace").split("\0")
+                defined, _ = load_spec_paths(repo, [p for p in near if p], memory_root, families, rev="", index=index)
+                if any(i in defined for i in ids):
+                    print(f"{SAY}: red-fix message · names {' '.join(ids)}, so its trailer is not read, as the RANGE half reads it")
+                    return 1 if over else 0
+                print(f"{SAY}: red-fix message · names {' '.join(ids)}, which no spec defines, so its trailer is read")
             # TOOL-dEarlyVerdict-10 S4: no hook is told an amend, so the routed test reads the index's names and
             # every path HEAD's own change wrote, and a message-only amend of a routed commit is graded.
             staged = run_git(repo, "diff", "--cached", "--name-only", "--no-renames", "-z", index=index)
