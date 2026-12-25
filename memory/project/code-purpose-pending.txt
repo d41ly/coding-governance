@@ -46,6 +46,7 @@
 .githooks/pre-push.test.sh::read_ir_policy.check_reviewed_file	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::read_lin_reused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::read_lin_token	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+.githooks/pre-push.test.sh::read_native_dir	none	1	7fcb017d00a7e958ef02546217ac34de5b50689d	seeded
 .githooks/pre-push.test.sh::read_pm_sums	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::read_rp_line	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::read_sg_tip	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -86,6 +87,7 @@
 .githooks/pre-push.test.sh::write_ir_policy	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::write_ir_stamp	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::write_pm_red	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+.githooks/pre-push.test.sh::write_policy_kit	none	1	7fcb017d00a7e958ef02546217ac34de5b50689d	seeded
 .githooks/pre_push_bar_selftest.py::Fixture.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre_push_bar_selftest.py::Fixture.read_tip	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre_push_bar_selftest.py::check_end	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -697,6 +699,7 @@ memory/builds/dWitnessedBar/build/2026-11-22-build-TOOL-dWitnessedBar-1-replay.p
 memory/builds/dWitnessedBar/build/2026-11-22-build-TOOL-dWitnessedBar-1-replay.py::write_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/card-compaction.fixture.sh::run_claude	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/card-compaction.fixture.sh::write_card	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+skills/session-kickoff/card-store.fixture.sh::refuse_wrong_shell	none	1	ffcfd6a111723edc6f9cafae3fc6a7fe69cd53d8	seeded
 skills/session-kickoff/manifest-check.sh::add_feed_event	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.sh::add_feed_sightings	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 skills/session-kickoff/manifest-check.sh::add_health_event	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3597,7 +3600,6 @@ tools/push-main.test.sh::run_keys_landing	none	1	2a8455a8a737cd33be6609fe7768b7b
 tools/push-main.test.sh::run_lo_land	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::run_pm_case	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::run_wt	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/push-main.test.sh::setup_repo	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::write_fence_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::write_fence_stub	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.test.sh::write_stale_index	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -4462,6 +4464,7 @@ tools/runtime/dispatch.test.sh::run_merge	none	1	2a8455a8a737cd33be6609fe7768b7b
 tools/runtime/dispatch.test.sh::seed_policy	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/dispatch.test.sh::write_guard_pack	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/dispatch.test.sh::write_table	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/driver.sh::refuse_wrong_shell	none	1	ffcfd6a111723edc6f9cafae3fc6a7fe69cd53d8	seeded
 tools/runtime/facts.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/facts.py::measure_clock_offset.build_unmeasured	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/facts.py::read_utc_now	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
@@ -5352,6 +5355,7 @@ tools/unattended/replay.py::run_fixture.run_verb	none	1	915170f0140833c6e007fb5a
 tools/unattended/replay.py::run_fixture.write_signed_head	none	1	915170f0140833c6e007fb5a73ad4a202dabd67c	seeded
 tools/unattended/replay.py::run_replay	none	1	915170f0140833c6e007fb5a73ad4a202dabd67c	seeded
 tools/unattended/replay.py::set_hashes.derive_hash	none	1	915170f0140833c6e007fb5a73ad4a202dabd67c	seeded
+tools/unattended/resume-tick.sh::refuse_wrong_shell	none	1	ffcfd6a111723edc6f9cafae3fc6a7fe69cd53d8	seeded
 tools/unattended/run-unattended-gates.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/run-unattended-gates.sh::run_one	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/runlog-writer.test.sh::build_sandbox	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5796,7 +5800,6 @@ tools/workflows/check-protocol-parity.test.sh::read_lf	none	1	a052fc6b1c3de8f630
 tools/workflows/check-protocol-parity.test.sh::read_policy_token	none	1	435d79e24994ea28cfd48b342d6db627418961c0	seeded
 tools/workflows/check-protocol-parity.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/check-review-join.js::main.printRefusal	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/workflows/check-review-join.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/check-review-join.test.sh::arm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/check-review-join.test.sh::check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/check-review-join.test.sh::check_all	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
