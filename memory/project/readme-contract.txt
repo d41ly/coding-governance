@@ -274,6 +274,8 @@ memory/builds/aScopedCheck/README.md	bound	1	2199c446a025c1c1743a60dfb45e5780cb6
 memory/builds/aUntrackedPacket/README.md	bound	1	36c4a2ea8026c6604eb5d2b62de3635baf98c62a	seeded
 memory/builds/aSharpLatch/README.md	bound	1	54ffc280fea324050e97be4dc00691d08bd9f978	seeded
 memory/builds/aSharedAnswer/README.md	bound	1	f87f5fb747a02fb9407f5bd91a23f6b7194d997f	seeded
+memory/builds/aQueuedLanding/README.md	bound	1	3579b083a93e3102fcb6b38cf43d519920360bb0	seeded
+memory/builds/aProvenMerge/README.md	bound	1	68cdde8da787915e3fdad40a408d5f6d7623167a	seeded
 memory/builds/aBusyIdler/README.md	bound	1	d936222f8b94ae3f5571fc97b5978756af7c5b5a	seeded
 memory/builds/dUncutBrief/README.md	bound	1	de682d1fd09700229b22b59c4d6bcc3cd567607b	seeded
 memory/builds/dRedeemedHarness/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
