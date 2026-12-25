@@ -35,8 +35,8 @@ parse.
 
 THE TWO VERBS OF THE FILE. `--debt-write` starts from the copy at the landed point, the merge base of HEAD and the
 landed tip, whose rows it keeps byte for byte, else from the working tree's, whose rows it judges again. Where HEAD
-and the tip have several merge bases none is the end, so it says so and leaves the file alone. It judges
-the landed commits past the mark, or past the cutoff where the file is absent, a line does not parse or the mark
+and the tip have several merge bases none is the end, so it says so and leaves the file alone, and a refusal of
+`--debt-check` there names the merge that comes before the write. It judges the landed commits past the mark, or past the cutoff where the file is absent, a line does not parse or the mark
 is missing, doubled or no landed commit; then it adds a row for each violation that has none and moves the mark to
 the landed point. `--debt-check` exits 1 on a line that does not parse, on a mark that is missing, doubled or not
 landed, and on a row that the landed copy does not hold and today's rules do not give; a missing row, an older
@@ -1214,7 +1214,8 @@ def check_debt_file(repo) -> int:
     """`--debt-check`: exit 1 naming each line of the working tree's debt file that is no landed violation, or a mark
     that is missing, doubled or not landed (TOOL-aLapsedWaiver-3 S5). A row that the copy at a landed point holds
     is not judged. An absent file, a missing row and an older mark exit 0: a later landing files them. The range that
-    the write would judge is read first, whatever the file holds, so a cut log is a Refusal here as it is there."""
+    the write would judge is read first, whatever the file holds, so a cut log is a Refusal here as it is there. The
+    last line names what ends the refusal: the write, and with several landed points the merge that must come first."""
     rules, id_map, points = read_debt_state(repo)
     if rules is None:
         print(f"{SAY}: debt · nothing checked: {points}")
@@ -1252,7 +1253,11 @@ def check_debt_file(repo) -> int:
     print(f"{SAY} FAILED — {path} holds a line that is no landed violation:")
     for line, why in wrong:
         print(f"  {line[:200]} — {why}")
-    print(f"{SAY}: write the file again with `python {render_kit_path(repo, 'routed_commits.py')} --debt-write`")
+    write = f"write the file again with `python {render_kit_path(repo, 'routed_commits.py')} --debt-write`"
+    if len(points) > 1:
+        ref = resolve_landed_tip(repo)[1]       # merged into HEAD, its tip is the one landed point
+        write = f"HEAD and {ref} merged each other, so run `git merge {ref}` first, and once that merge is committed {write}"
+    print(f"{SAY}: {write}")
     return 1
 
 
@@ -2610,6 +2615,31 @@ def run_selftest() -> int:
                 and beside[0] == 1 and f"  {o[1][:8]} fix: a — no unit id — names no unit" in beside[1],
                 "TOOL-aLapsedWaiver-2 S5 a subject holding the bytes 0x1d, 0x1e and 0x1f is read whole, and the bad commit beside it "
                 "is refused", f"{read!r}\n{beside!r}")
+
+            # A signed commit read through a runner that pins no setting, where git is told to show signatures. The signer is
+            # a stub that prints one line, so no arm needs a key. Staged by `--no-show-signature` cut from the reader's call.
+            def run_plain_git(at, argv) -> bytes:
+                return subprocess.run(["git", "-C", str(at), *argv], capture_output=True, check=True,
+                                      env={k: v for k, v in os.environ.items() if k not in GIT_ENV_LEAKS}).stdout
+
+            signer = root / "signer"
+            signer.write_bytes(b'#!/usr/bin/env bash\necho "signed by nobody" >&2\n')
+            signer.chmod(0o755)
+            for key, value in (("gpg.program", signer.as_posix()), ("log.showSignature", "true")):
+                run_git(odd, "config", key, value)
+            fields, _, body = run_git(odd, "cat-file", "commit", o[2]).partition(b"\n\n")
+            signature = b"\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n iQstub\n -----END PGP SIGNATURE-----\n\n"
+            signed = run_git(odd, "hash-object", "-t", "commit", "-w", "--stdin", stdin=fields + signature + body).decode("ascii").strip()
+            shown = run_plain_git(odd, ["log", "-1", "--format=%H", signed])
+            try:
+                got = [[(c["sha"], c.get("paths")) for c in read_commits(odd, [signed], ("Pass",), files=files, run=run_plain_git)]
+                       for files in (False, True)]
+            except ValueError as exc:
+                got = str(exc)
+            print_arm(b"signed by nobody" in shown and got == [[(signed, None), (o[1], None), (o[0], None)],
+                    [(signed, ["a b.md", "c.md"]), (o[1], ["src/a.txt"]), (o[0], ["legs.json", SPEC1, "src/a.txt"])]],
+                "TOOL-aLapsedWaiver-2 S5 a signed commit is read through a runner that does not pin log.showSignature, with its "
+                "paths and without", f"{shown!r}\n{got!r}")
             # Each cause, with the local branch and without it, then the command that its reason names, and the ask again.
             causes = {"no HEAD of the remote": (("remote", "set-head", "origin", "-d"), (fetch_all, set_head)),
                       "no ref of the named branch": (("update-ref", "-d", "refs/remotes/origin/main"), (set_branches, "git fetch origin"))}
@@ -2984,6 +3014,48 @@ def run_selftest() -> int:
             and read_debt(at) == [f"{DEBT_MARK}\t{s[3]}", render_row(s[1], s[1]), render_row(s[2], s[3])],
             "TOOL-aLapsedWaiver-3 S1 S3 S4 where HEAD and the tip have two merge bases the leg lists what either holds, the check takes a "
             "mark and a row that either holds, and the write leaves the file until a landing with one", f"{crossed!r}\n{linear!r}\n{read_debt(at)!r}")
+        # The way out that a refusal prints there, followed as it is printed: the merge, which leaves one merge base, then the
+        # write. Staged by the write named alone, whatever the number of landed points.
+        run_git(at, "update-ref", "refs/remotes/origin/main", s[4])
+        run_git(at, "reset", "-q", "--hard")
+        (at / debt).write_bytes("\n".join([DEBT_HEADER, f"{DEBT_MARK}\t{s[1]}", render_row(s[3], s[3]), ""]).encode("utf-8"))
+        refused = run_debt(at, check_debt_file)
+        steps = re.findall(r"`(git merge \S+|python [^`]+ --debt-write)`", refused[1].rstrip("\n").split("\n")[-1])
+        if len(steps) == 2 and steps[0].startswith("git "):
+            run_git(at, "-c", "user.name=T", "-c", "user.email=t@e", *steps[0].split()[1:], "--no-edit", "--no-verify")
+        followed = run_debt(at, write_debt_file), run_debt(at, check_debt_file)
+        print_arm(refused[0] == 1 and steps == ["git merge refs/remotes/origin/main",
+                                                f"python {render_kit_path(at, 'routed_commits.py')} --debt-write"]
+            and [rc for rc, _out in followed] == [0, 0] and read_debt(at) == [f"{DEBT_MARK}\t{s[4]}", render_row(s[2], s[2])],
+            "TOOL-aLapsedWaiver-3 S12 where HEAD and the tip have two merge bases a refused file names the merge that comes before "
+            "the write, and the two steps end the refusal", f"{refused!r}\n{steps!r}\n{followed!r}\n{read_debt(at)!r}")
+
+        # The same shape with a debt file committed at each merge base, so each reader of the landed copies must read both: the
+        # rows that no check judges again, the lines that do not parse, and the landing that a row names. Each file holds one
+        # row that today's rules would not give. Staged by each of the three reading the first landed point alone.
+        at, s = build_debt_repo("crossdebt", [{"msg": f"fix: {n}", "files": {"src/a.txt": f"{n}\n"}} for n in "ab"])
+        old_rows = [render_row(sha, sha, "a rule of its day") for sha in s[1:]]
+        torn_lines = ["a torn line of work", "a torn line of main"]
+        ends = []
+        for row, torn_line in zip(old_rows, torn_lines):
+            run_git(at, "checkout", "-q", "--detach", s[2])
+            ends.append(add_commit(at, "docs", {debt: "\n".join([DEBT_HEADER, f"{DEBT_MARK}\t{s[2]}", row, torn_line, ""])}))
+        merges = [run_git(at, "-c", "user.name=T", "-c", "user.email=t@e", "commit-tree", f"{one}^{{tree}}", "-p", one, "-p", two,
+                          "-m", "Merge").decode("ascii").strip() for one, two in (ends, ends[::-1])]
+        run_git(at, "checkout", "-q", "--detach", merges[0])
+        run_git(at, "update-ref", "refs/remotes/origin/main", merges[1])
+        seen, judged = run_leg(at), {}
+        for case, rows in (("the rows of both", old_rows), ("a landing on work", [render_row(s[1], ends[0])]),
+                           ("a landing on main", [render_row(s[1], ends[1])])):
+            (at / debt).write_bytes("\n".join([DEBT_HEADER, f"{DEBT_MARK}\t{s[2]}", *rows, ""]).encode("utf-8"))
+            judged[case] = run_debt(at, check_debt_file)
+        print_arm(sorted(derive_landed_points(at, merges[1])) == sorted(ends) and seen[0] == 0
+            and all(f"{SAY}: LANDED — a line of {debt} does not parse, and a later landing files its commit again: {ln}\n" in seen[1] + "\n"
+                    for ln in torn_lines)
+            and [rc for rc, _out in judged.values()] == [0] * 3 and "2 row(s), 0 judged" in judged["the rows of both"][1]
+            and all("1 row(s), 1 judged" in judged[f"a landing on {end}"][1] for end in ("work", "main")),
+            "TOOL-aLapsedWaiver-3 S1 S5 with a debt file at each of two merge bases the check judges no row of either and takes a "
+            "landing that one of them holds, and the leg prints the line of each that does not parse", f"{seen!r}\n{judged!r}")
 
         # A landed file with a line that does not parse, its sha readable or not; then rows no landed commit holds.
         for case, broken in (("a readable sha", "{} names no unit"), ("no sha", "<<<<<<< HEAD")):

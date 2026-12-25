@@ -235,7 +235,8 @@ def read_commits(repo, revs, keys, files=False, run=None) -> list:
     to the list of its values, by git's own trailer parse. `files` adds `paths`, renames read as a
     deletion plus an addition. `run(repo, argv)` is the consumer's git runner, returning stdout bytes.
     Every field and record ends at a NUL, the one byte no commit and no path can hold, so a subject holding a
-    control character is read like any other (TOOL-aLapsedWaiver-2).
+    control character is read like any other (TOOL-aLapsedWaiver-2). The call itself switches off the text that git
+    prints ahead of a signed commit under `log.showSignature`, so a runner that pins no setting reads one too.
 
     ValueError names a requested key the table does not register, or outside the floor where no table
     registers one, and a stream that ends mid-record."""
@@ -247,7 +248,7 @@ def read_commits(repo, revs, keys, files=False, run=None) -> list:
     fmt = "%x00%H%x00%P%x00%cI%x00%s" + "".join(
         f"%x00%(trailers:key={k},valueonly,unfold,separator=%x1d)" for k in keys) + "%x00"
     argv = ["log", "-z", *(("--root", "--no-renames", "--name-only") if files else ()), "--no-color",
-            f"--format={fmt}", *revs, "--"]
+            "--no-show-signature", f"--format={fmt}", *revs, "--"]
     # One record: an empty token, the fields, an empty token, then with `files` the paths, the first behind a
     # line end. A path is never empty, so the next empty token opens the next record or ends the stream.
     tokens, width, at = (run or run_git)(repo, argv).decode("utf-8", "replace").split("\0"), 4 + len(keys), 0

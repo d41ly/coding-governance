@@ -172,7 +172,7 @@ judged-through	<sha>
 A row is a record and excuses nothing: no check reads it to let a commit through. A landed commit is judged once,
 so a rule that changes later, or a spec that moves, adds no row and takes none away. Do not edit the file.
 `python tools/memory-tree/routed_commits.py --debt-check` refuses a line that is no landed violation, and prints the
-command that repairs it:
+command that repairs it, after a merge where your branch and the default branch merged each other (below):
 
 <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
 ```bash
@@ -197,6 +197,16 @@ the file as it is.
 Such a history has landed up to two commits and not one, and neither holds the other. The leg counts what either of
 them holds as landed, and names both. `--debt-write` then says `nothing written` and leaves the file as it is, and the
 next landing with one such commit files the rows.
+
+So the write alone does not repair a file that `--debt-check` refuses there. The check names the step that comes
+first: merge the default branch into yours, and commit that merge. Its tip is then the one commit up to which your
+history has landed, and the write repairs the file. With the remote `origin` and the default branch `main`:
+
+<!-- run: no — merges a branch and runs a kit by its path in gov's checkout, both absent from a scratch adopter -->
+```bash
+git merge refs/remotes/origin/main
+python tools/memory-tree/routed_commits.py --debt-write
+```
 
 ### What is no longer caught
 

@@ -3939,6 +3939,14 @@ case "$SS_RC|$SS_TOK|$(git ls-remote origin 'refs/heads/rl-*')|$SS_OUT" in
     ok "TOOL-aSingleRefusal-5 AC4 a crash beside a breach prints both reasons and refuses the push as routed-commits" ;;
   *) bad "TOOL-aSingleRefusal-5 AC4 expected both reasons and routed-commits, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
 esac
+# The exit 3 of a listed commit that cannot be read refuses the push; red with the hook's `2:*` widened to `[23]:*`.
+echo 'import sys; print("a commit does not read"); sys.exit(3)' > "$KIT_REL/${rl_mt##*/}/routed_commits.py"
+run_ss_push "$rl_none:refs/heads/unread" PATH="$rl/bin:$PATH"
+case "$SS_RC|$SS_TOK|$(git ls-remote origin refs/heads/unread)|$SS_OUT" in
+  [1-9]*"|routed-commits-unjudged||"*"a commit does not read"*"could not judge ${rl_none:0:8} (exit 3)"*"or the commit it names"*)
+    ok "TOOL-aLapsedWaiver-2 S5 a verb that exits 3 refuses the push as routed-commits-unjudged, and the branch is absent" ;;
+  *) bad "TOOL-aLapsedWaiver-2 S5 expected the exit 3 to refuse the push, got rc $SS_RC token '$SS_TOK': $SS_OUT" ;;
+esac
 echo 'import sys; sys.exit(2)' > "$KIT_REL/${rl_mt##*/}/routed_commits.py"
 run_ss_push "$rl_over:refs/heads/over" PATH="$rl/bin:$PATH"
 case "$SS_RC|$(git ls-remote origin refs/heads/over | cut -f1)|$(grep -c "$rl_line" <<< "$SS_OUT")" in
