@@ -84,7 +84,7 @@ load_fixture_home() { # home · the file only that kit holds -> _FXK_PY and _FXK
   local out
   out=$(unset GIT_DIR GIT_WORK_TREE; bash -c '. "$1/unattended.sh"
     resolve_position_engine loop_lib.py || { echo "no python at the floor, or no loop kit beside this kit"; exit 1; }
-    d=$(resolve_kit_dir "$PE_PY" "$2" "$3" "$1") && top=$(git -C "$1" rev-parse --show-toplevel) \
+    d=$(resolve_kit_dir "$PE_PY" "$2" "$3" "$1") && top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$1" rev-parse --show-toplevel) \
       && printf "%s\n%s/%s\n" "$PE_PY" "$top" "$d"' _ "$_FXK_HERE" "$1" "$2" 2>&1) \
     || { print_fixture_refusal "$1" "the installed kit did not resolve: ${out##*$'\n'}"; return 1; }
   _FXK_SRC[$1]=${out##*$'\n'}; out=${out%$'\n'*}; _FXK_PY=${out##*$'\n'}
