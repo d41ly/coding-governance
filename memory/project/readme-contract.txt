@@ -278,3 +278,4 @@ memory/builds/aProvenMerge/README.md	bound	1	68cdde8da787915e3fdad40a408d5f6d762
 memory/builds/aBusyIdler/README.md	bound	1	d936222f8b94ae3f5571fc97b5978756af7c5b5a	seeded
 memory/builds/dUncutBrief/README.md	bound	1	de682d1fd09700229b22b59c4d6bcc3cd567607b	seeded
 memory/builds/dRedeemedHarness/README.md	bound	1	e0f261ed0881e844cc78e86d48ed93c4bbf94519	seeded
+memory/builds/dBridgedDrive/README.md	bound	1	0561beeb0b4496b55b97662859e754a6f701c355	seeded

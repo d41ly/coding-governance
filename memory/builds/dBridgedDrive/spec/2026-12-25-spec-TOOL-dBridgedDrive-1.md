@@ -17,9 +17,13 @@
 | [2026-12-25-prompt-TOOL-dBridgedDrive-1-2-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-2-spec-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-dBridgedDrive-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-3-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-dBridgedDrive-1-4-builder.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-4-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-dBridgedDrive-1-5-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-5-prompt-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-dBridgedDrive-1-6-builder.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-6-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-dBridgedDrive-1-brief.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-brief.md) | research | — |
 | [2026-12-25-prompt-TOOL-dBridgedDrive-1-fix-round1.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-fix-round1.md) | research | — |
+| [2026-12-25-prompt-TOOL-dBridgedDrive-1-fix-round2.md](../prompts/2026-12-25-prompt-TOOL-dBridgedDrive-1-fix-round2.md) | research | — |
 | [2026-12-25-review-TOOL-dBridgedDrive-1-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-dBridgedDrive-1-diff-review-round1.md) | diff-review | — |
+| [2026-12-25-review-TOOL-dBridgedDrive-1-diff-review-round2.md](../reviews/2026-12-25-review-TOOL-dBridgedDrive-1-diff-review-round2.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 

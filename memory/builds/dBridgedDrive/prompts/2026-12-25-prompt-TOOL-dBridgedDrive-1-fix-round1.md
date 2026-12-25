@@ -16,7 +16,7 @@ The four items of the closing review's round 1, `memory/builds/dBridgedDrive/rev
 5. The bug classes the review names gain what it says to add: `content-key-omits-a-supplied-input` and `path-identity-compared-by-its-spelling` under `memory/gotchas/`.
 
 ### Acceptance
-Item 1: the new fixture case is red on the code of `f8b48c9747` and green on the fix, and every key `--gc` derives for a live worktree is one a build in it writes. Item 2: the block without its `try` exits 1, and the tree reads clean with 8 calls in the block. Item 3: the new row answers `OSError`, where `f8b48c9747` answers two hits. Item 4: each caller's row is red with its two-dot test removed. Item 5: `gotchas.py --write` leaves nothing to render.
+Item 1: the new fixture case is red on the code of `f8b48c9747` and green on the fix, and every key `--gc` derives for a live worktree is one a build in it writes. Item 2: the block without its `try` exits 1, and the tree reads clean with the calls of all eight copies in the block. Item 3: the new row answers `OSError`, where `f8b48c9747` answers two hits. Item 4: each caller's row is red with its two-dot test removed. Item 5: `gotchas.py --write` leaves nothing to render.
 
 ### Gates
 `lexicon naming predicates` is the builder's. The new leg, the full bar and every seen-red line are the main loop's. The held resolver suite is not started: its arms run from their own lines in a scratch file.
