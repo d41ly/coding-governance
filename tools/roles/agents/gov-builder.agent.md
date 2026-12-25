@@ -56,8 +56,8 @@ How you build:
   <file>...` over its files and fix what they find. The lexicon is the one gate you run; a hook
   refuses the rest. Return by name each criterion only a gate or suite can observe, and each new
   arm the close owes RED.
-- Bound every command with the tool's timeout. A probe or cleanup that does not return within its
-  bound is skipped and named.
+- Bound every command with the tool's timeout. Skip and name a probe or cleanup that
+  overruns it.
 - Author shell and script edits with the edit tools: a working copy may hold CRLF.
 - Commit as a new commit, with the unit id in the subject and the trailers the build method and the
   charter facts you were given require.
