@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-1 — the remaining specs are compared with one commit, and a satisfied unit closes in a records commit
 
-**Status:** CLOSED · rev-3 · 2026-12-25 · node a · Tier-2 · base c98353bda3 · streams tooling · order 1
+**Status:** INPROGRESS · rev-3 · 2026-12-25 · node a · Tier-2 · base c98353bda3 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -22,6 +22,8 @@
 | [2026-12-25-prompt-TOOL-aBusyIdler-1-2-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-2-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-3-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-1-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-4-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-1-fix-brief.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-1-fix-brief.md) | research | — |
+| [2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md) | diff-review | TOOL-aBusyIdler-2 TOOL-aBusyIdler-4 |
 
 <!-- /gen:spec-records -->
 

@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-2 — the policy reader keeps each successful read for the life of its process
 
-**Status:** CLOSED · rev-4 · 2026-12-24 · node a · Tier-1 · base c98353bda3 · streams tooling · order 4
+**Status:** INPROGRESS · rev-4 · 2026-12-25 · node a · Tier-1 · base c98353bda3 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -21,7 +21,9 @@
 | [2026-12-24-prompt-TOOL-aBusyIdler-2-2-spec-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-2-2-spec-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-2-3-prompt-writer.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-2-3-prompt-writer.md) | log | — |
 | [2026-12-24-prompt-TOOL-aBusyIdler-2-4-builder.md](../prompts/2026-12-24-prompt-TOOL-aBusyIdler-2-4-builder.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-2-fix-brief.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-2-fix-brief.md) | research | — |
 | [2026-12-24-review-TOOL-aBusyIdler-2-diff-review-round1.md](../reviews/2026-12-24-review-TOOL-aBusyIdler-2-diff-review-round1.md) | diff-review | — |
+| [2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md) | diff-review | TOOL-aBusyIdler-1 TOOL-aBusyIdler-4 |
 
 <!-- /gen:spec-records -->
 
