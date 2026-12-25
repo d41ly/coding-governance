@@ -41,16 +41,16 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 1 unit(s) · node a · opened 2026-12-24 · streams tooling
+**Build status:** INPROGRESS · 1 unit(s) · node a · opened 2026-12-24 · streams tooling
 ids TOOL-aDatedDelegate-1 TOOL-aDatedDelegate-2 TOOL-aDatedDelegate-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aDatedDelegate-1 — the minter owes a version for the delegates the verdict-epoch gate scans](spec/2026-12-24-spec-TOOL-aDatedDelegate-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-24 |
+| [TOOL-aDatedDelegate-1 — the minter owes a version for the delegates the verdict-epoch gate scans](spec/2026-12-24-spec-TOOL-aDatedDelegate-1.md) | 1 | 2 | INPROGRESS | rev-2 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 16 bound to this build, across 4 record folder(s).
+Records: 17 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -78,10 +78,10 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-24-prompt-TOOL-aDatedDelegate-1-fold.md`, `2026-12-24-prompt-TOOL-aDatedDelegate-1-fix-brief.md` and 9 more under prompts/ |
+| briefs | `2026-12-25-prompt-TOOL-aDatedDelegate-1-merge-fix-brief.md`, `2026-12-24-prompt-TOOL-aDatedDelegate-1-fold.md` and 10 more under prompts/ |
 | reviews | `2026-12-24-review-TOOL-aDatedDelegate-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-24-build-TOOL-aDatedDelegate-1-deviation-2.md`, `2026-12-24-build-TOOL-aDatedDelegate-1-deviation-1.md` |
 | logs | `2026-12-24-build-TOOL-aDatedDelegate-1-agent-ledger.md`, `2026-12-24-build-TOOL-aDatedDelegate-1-1-acceptance-ledger.md` |
-| open asks | `BACKLOG.md`, 2 open |
+| open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/aDatedDelegate/card` |
 <!-- /gen:build-routes -->

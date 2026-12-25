@@ -7,5 +7,5 @@
 ## Dispositions
 - SEV · TOOL-aDatedDelegate-2 · LOW · the suite is held and no boundary runs it
 - SEV · TOOL-aDatedDelegate-3 · LOW · text only, no behaviour depends on it
-- KEEP · TOOL-aDatedDelegate-2 · the four misses stood at the base, and no unit of this build answers them
 - KEEP · TOOL-aDatedDelegate-3 · each text is another kit's file, which this build does not hold
+- CLOSED · TOOL-aDatedDelegate-2 · by TOOL-dFurnishedOrders-48 · that unit derives the guard from the registry, and check_selftest_guard_inputs over origin/main at 0561beeb0b names no uncovered input
