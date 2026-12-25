@@ -2,7 +2,6 @@
 slug: aLapsedWaiver
 opened: 2026-12-25
 ids: TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3
-status: OPEN
 spec-audit: 2026-12-25
 ---
 
@@ -46,25 +45,35 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-25 · streams tooling
+**Build status:** SPECCED · 3 unit(s) · node a · opened 2026-12-25 · streams tooling
 ids TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-aLapsedWaiver-1 — the red-fix limits count changed lines, leave a fresh generated file out, and name the way out](spec/2026-12-25-spec-TOOL-aLapsedWaiver-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-25 |
+| [TOOL-aLapsedWaiver-2 — a commit that breaks a rule is refused when it is made, when it is merged and when it is pushed](spec/2026-12-25-spec-TOOL-aLapsedWaiver-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-25 |
+| [TOOL-aLapsedWaiver-3 — a landed commit that breaks a rule is filed once in a debt file, and blocks nobody](spec/2026-12-25-spec-TOOL-aLapsedWaiver-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 3 bound to this build, across 2 record folder(s).
+Records: 8 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-aLapsedWaiver-1 TOOL-aLapsedWaiver-2 TOOL-aLapsedWaiver-3.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-aLapsedWaiver-1` | no |
+| 2 | `TOOL-aLapsedWaiver-2` | no |
+| 3 | `TOOL-aLapsedWaiver-3` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -76,7 +85,8 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
-| briefs | `2026-12-25-prompt-TOOL-aLapsedWaiver-1-brief.md` |
+| the units | the units table above |
+| briefs | `2026-12-25-prompt-TOOL-aLapsedWaiver-3-2-spec-writer.md`, `2026-12-25-prompt-TOOL-aLapsedWaiver-3-1-prompt-writer.md` and 4 more under prompts/ |
 | research | `2026-12-25-build-TOOL-aLapsedWaiver-1-research-history-replay.md`, `2026-12-25-build-TOOL-aLapsedWaiver-1-history-replay-instruments.md` |
 | card ref | `refs/gov/builds/aLapsedWaiver/card` |
 <!-- /gen:build-routes -->
