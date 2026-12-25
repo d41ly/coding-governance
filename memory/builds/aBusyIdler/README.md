@@ -52,20 +52,20 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 5 unit(s) · node a · opened 2026-12-23 · streams tooling
+**Build status:** INPROGRESS · 5 unit(s) · node a · opened 2026-12-23 · streams tooling
 ids TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 TOOL-aBusyIdler-3 TOOL-aBusyIdler-4 TOOL-aBusyIdler-5 TOOL-aBusyIdler-6
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aBusyIdler-1 — the remaining specs are compared with one commit, and a satisfied unit closes in a records commit](spec/2026-12-24-spec-TOOL-aBusyIdler-1.md) | 1 | 2 | CLOSED | rev-4 | 2026-12-25 |
+| [TOOL-aBusyIdler-1 — the remaining specs are compared with one commit, and a satisfied unit closes in a records commit](spec/2026-12-24-spec-TOOL-aBusyIdler-1.md) | 1 | 2 | INPROGRESS | rev-4 | 2026-12-25 |
 | [TOOL-aBusyIdler-3 — a wake renews its own aged claim last, where every other check passed](spec/2026-12-24-spec-TOOL-aBusyIdler-3.md) | 2 | 2 | WONTDO | rev-3 | 2026-12-24 |
-| [TOOL-aBusyIdler-4 — the first-commit reader starts its rename walk at the commits that add the path, not at HEAD](spec/2026-12-24-spec-TOOL-aBusyIdler-4.md) | 3 | 1 | CLOSED | rev-5 | 2026-12-25 |
-| [TOOL-aBusyIdler-2 — the policy reader keeps each successful read for the life of its process](spec/2026-12-24-spec-TOOL-aBusyIdler-2.md) | 4 | 1 | CLOSED | rev-5 | 2026-12-25 |
+| [TOOL-aBusyIdler-4 — the first-commit reader starts its rename walk at the commits that add the path, not at HEAD](spec/2026-12-24-spec-TOOL-aBusyIdler-4.md) | 3 | 1 | INPROGRESS | rev-5 | 2026-12-25 |
+| [TOOL-aBusyIdler-2 — the policy reader keeps each successful read for the life of its process](spec/2026-12-24-spec-TOOL-aBusyIdler-2.md) | 4 | 1 | INPROGRESS | rev-5 | 2026-12-25 |
 | [TOOL-aBusyIdler-5 — retired: sibling pass trees are not merged under one run of the hooks](spec/2026-12-24-spec-TOOL-aBusyIdler-5.md) | 5 | 1 | WONTDO | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 77 bound to this build, across 4 record folder(s).
+Records: 81 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -97,8 +97,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief.md`, `2026-12-25-prompt-TOOL-aBusyIdler-4-4-spec-writer.md` and 42 more under prompts/ |
-| reviews | `2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md` (CLEAN WITH FIXES), `2026-12-24-review-TOOL-aBusyIdler-2-diff-review-round1.md` (CLEAN WITH FIXES) |
+| briefs | `2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief.md`, `2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief-2.md` and 45 more under prompts/ |
+| reviews | `2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-25-build-TOOL-aBusyIdler-4-deviation-9.md`, `2026-12-25-build-TOOL-aBusyIdler-4-deviation-12.md` and 12 more under build/ |
 | widen | `2026-12-25-build-TOOL-aBusyIdler-4-widen-4.md`, `2026-12-24-build-TOOL-aBusyIdler-2-widen-3.md` and 2 more under build/ |
 | research | `2026-12-24-build-TOOL-aBusyIdler-1-research-stage-1-report.md`, `2026-12-23-build-TOOL-aBusyIdler-5-research-merges-and-load.md` and 4 more under build/ |

@@ -1,6 +1,6 @@
 # TOOL-aBusyIdler-4 — the first-commit reader starts its rename walk at the commits that add the path, not at HEAD
 
-**Status:** CLOSED · rev-5 · 2026-12-25 · node a · Tier-1 · base c98353bda3 · streams tooling · order 3 · ratified 2026-12-24
+**Status:** INPROGRESS · rev-5 · 2026-12-25 · node a · Tier-1 · base c98353bda3 · streams tooling · order 3 · ratified 2026-12-24
 
 <!-- gen:spec-records -->
 
@@ -27,8 +27,10 @@
 | [2026-12-25-prompt-TOOL-aBusyIdler-4-2-builder.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-2-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-4-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-3-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-4-4-spec-writer.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-4-spec-writer.md) | log | — |
+| [2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief-2.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief-2.md) | research | — |
 | [2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief.md](../prompts/2026-12-25-prompt-TOOL-aBusyIdler-4-fix-brief.md) | research | — |
 | [2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md) | diff-review | TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 |
+| [2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round2.md](../reviews/2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round2.md) | diff-review | TOOL-aBusyIdler-1 TOOL-aBusyIdler-2 |
 
 <!-- /gen:spec-records -->
 
