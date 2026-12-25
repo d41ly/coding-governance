@@ -184,6 +184,7 @@ Cite ids, never line numbers.
 | [TOOL-aLighterUnit-6](../builds/aLighterUnit/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | AN ATTENDED BUILD STOPS ON A DEFERRED UNIT, OR HANDS IT OUT. The build… |
 | [TOOL-aLighterUnit-7](../builds/aLighterUnit/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | SEVEN ITEMS OF THE SECOND DIFF REVIEW WAIT FOR AFTER THE PUSH: M1, a… |
 | [TOOL-aLoweredFloor-11](../builds/aLoweredFloor/BACKLOG.md) | OPEN | MED | — | 2026-12-03 | Decide which further git forms the path-set trace admits as proof, then… |
+| [TOOL-aMeasuredDrag-13](../builds/aMeasuredDrag/BACKLOG.md) | INPROGRESS | HIGH | TOOL-dRedeemedHarness-3 | 2026-11-15 | held red: suite unattended kit gate red at 846d51d3 on the daily held… |
 | [TOOL-aMeasuredDrag-14](../builds/aMeasuredDrag/BACKLOG.md) | DEFERRED | MED | TOOL-aMeasuredDrag-2 | 2026-11-15 | the stop-guard spawns the driver's --liveness on every Stop of a bound… |
 | [TOOL-aMendedFleet-95](../builds/aMendedFleet/BACKLOG.md) | OPEN | LOW | — | 2026-10-04 | WIRE-INTO-PROJECT.md tells an adopter that the charter's node registry… |
 | [TOOL-aMendedFleet-96](../builds/aMendedFleet/BACKLOG.md) | OPEN | LOW | — | 2026-10-05 | tools/drift-audit/drift_report.py keeps its own _read_defs_at_sha, a… |

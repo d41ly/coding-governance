@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-3 — the kit gate reads each landed record as the run that wrote it left it
 
-**Status:** CLOSED · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 3 · closes TOOL-aMeasuredDrag-13 · ratified 2026-12-24
+**Status:** INPROGRESS · rev-2 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 3 · closes TOOL-aMeasuredDrag-13 · ratified 2026-12-24
 
 <!-- gen:spec-records -->
 
@@ -13,7 +13,9 @@
 | [2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-14.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-3-deviation-14.md) | deviation | — |
 | [2026-12-25-build-TOOL-dRedeemedHarness-3-widen-1.md](../build/2026-12-25-build-TOOL-dRedeemedHarness-3-widen-1.md) | widen | — |
 | [2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md](../prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md) | research | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
+| [2026-12-25-prompt-TOOL-dRedeemedHarness-3-review-fixes.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-3-review-fixes.md) | research | — |
 | [2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md](../prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-7-fold.md) | research | TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
+| [2026-12-25-review-TOOL-dRedeemedHarness-1-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-dRedeemedHarness-1-diff-review-round1.md) | diff-review | TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-4 TOOL-dRedeemedHarness-5 TOOL-dRedeemedHarness-6 TOOL-dRedeemedHarness-7 TOOL-dRedeemedHarness-8 TOOL-dRedeemedHarness-9 TOOL-dRedeemedHarness-10 TOOL-dRedeemedHarness-11 |
 
 <!-- /gen:spec-records -->
 

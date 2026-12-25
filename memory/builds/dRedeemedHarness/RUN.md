@@ -127,3 +127,5 @@ base: ecaffd7ab0f6f4b01e22275fc01065fc13c91bee
 2026-12-25T04:13:23Z brief · item TOOL-dRedeemedHarness-7 · reason 0f7d1cf6d332 memory/builds/dRedeemedHarness/prompts/2026-12-24-prompt-TOOL-dRedeemedHarness-1-spec-brief.md
 
 2026-12-25T04:14:44Z dispatch · item e690c634 TOOL-dRedeemedHarness-7 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/fixture-kits.sh memory/project/shell-role.txt memory/map/generated/symbols.json memory/builds/dRedeemedHarness/spec/2026-12-24-spec-TOOL-dRedeemedHarness-7.md memory/builds/dRedeemedHarness/build/2026-12-25-build-TOOL-dRedeemedHarness-7-acceptance-ledger.md memory/project/untouched-long-blocks.txt memory/project/spawn-idiom-sites.txt
+
+2026-12-25T05:10:01Z brief · item TOOL-dRedeemedHarness-3 · reason 94e04fe9ff71 memory/builds/dRedeemedHarness/prompts/2026-12-25-prompt-TOOL-dRedeemedHarness-3-review-fixes.md
