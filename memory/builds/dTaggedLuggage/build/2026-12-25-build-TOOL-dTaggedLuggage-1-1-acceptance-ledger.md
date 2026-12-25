@@ -24,3 +24,22 @@ the writer of `0561beeb` in place and then with the unit's.
 assertions, none failing with the unit's writer, and `fresh`, `older`, `no-columns`, `empty`, `grown` and `aside`
 failing with the base writer. Its red and green under `render_agents.py --selftest`, and the seen-red record, are owed
 to the main loop. The roles adopter self-test was not run and stays owed to the owner's typed `slow suites:`.
+
+**The fix pass.** One builder pass over `230807b3c6` on 2026-12-25 answers M1 and M2 of the round-1 closing review.
+`check_metrics_file_arm` gained the cases `causeless`, `body-binding` and `serveless` over the metrics writer, and
+`ledger-fresh`, `ledger-grown`, `ledger-causeless` and `ledger-serveless` over `write_agent_ledger`. `handoff.py` did not
+change. The arm was called alone, in process, over a patched copy of `handoff.py` held in memory. With the writers as they
+stand no case fails. Every break below failed no case of the arm as it stood before the pass.
+
+| Break staged in memory | Written for | Cases red |
+|---|---|---|
+| the cause insertion suppressed where a Serves line exists | `causeless` | `causeless`, `ledger-causeless` |
+| the whole text handed to `set_binding_lines` by the metrics writer | `body-binding` | `body-binding` |
+| a cause line inserted whenever the Serves line is absent | `serveless` | `serveless` |
+| `text = old` in the ledger writer | `ledger-grown` | `ledger-grown`, `ledger-causeless`, `ledger-serveless` |
+| an empty string for the ledger's new head | `ledger-fresh` | `ledger-fresh` |
+| the `# ` prefix forced inside `set_binding_lines` | the four ledger cases | those four |
+
+With the writers of `0561beeb` the cases red are `fresh`, `older`, `no-columns`, `empty`, `grown`, `aside`, `causeless`,
+`body-binding`, `serveless` and `ledger-serveless`. The run of `render_agents.py --selftest` over the changed arm is owed
+to the main loop.
