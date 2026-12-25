@@ -114,4 +114,5 @@ merge through where the default branch cannot be determined; remote CI runs only
 Answer: "Accept all four (Recommended)".
 Asked: close the ask TOOL-dLinkedLibrary-120, with all eight commits staying as they are? Answer: "Close it (Recommended)".
 
-The go for code is not given yet. The owner approves the specs first.
+Asked: do you approve the three specs so I can start building? They stood at rev-4, rev-3 and rev-3 in commit 39537b5ebb.
+Answer: "Approve, build it", 2026-12-25.

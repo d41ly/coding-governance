@@ -1,6 +1,6 @@
 # TOOL-aLapsedWaiver-1 — the red-fix limits count changed lines, leave a fresh generated file out, and name the way out
 
-**Status:** SPECCED · rev-4 · 2026-12-25 · node a · Tier-2 · base 80f4952025d434d73ffba1311f3482753e5f217a · streams tooling · order 1
+**Status:** INPROGRESS · rev-4 · 2026-12-25 · node a · Tier-2 · base 80f4952025d434d73ffba1311f3482753e5f217a · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
