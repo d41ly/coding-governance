@@ -621,7 +621,6 @@ Cite ids, never line numbers.
 | [TOOL-dFurnishedOrders-122](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | loosening deviation: record… |
 | [TOOL-dFurnishedOrders-123](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | loosening deviation: record… |
 | [TOOL-dFurnishedOrders-124](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | loosening deviation: record… |
-| [TOOL-dFurnishedOrders-125](../builds/dFurnishedOrders/BACKLOG.md) | INPROGRESS | MED | TOOL-dTaggedLuggage-1 | 2026-12-25 | the role metrics file handoff.py agents --write creates carries no… |
 | [TOOL-dGatedProse-6](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | the join count in memory/map/features/spec-tokens.md is typed prose… |
 | [TOOL-dGatedProse-7](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | tools/template-size-limits.txt lines 69-70 misstate the build method's… |
 | [TOOL-dGatedProse-8](../builds/dGatedProse/BACKLOG.md) | OPEN | — | — | 2026-09-22 | every existing memory-tree adopter keeps the retired guide cap after… |

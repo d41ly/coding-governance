@@ -44,16 +44,16 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 1 unit(s) · node d · opened 2026-12-25 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node d · opened 2026-12-25 · streams tooling
 ids TOOL-dTaggedLuggage-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-dTaggedLuggage-1 — the role metrics file opens with its own Serves and Caused-by lines](spec/2026-12-25-spec-TOOL-dTaggedLuggage-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-25 |
+| [TOOL-dTaggedLuggage-1 — the role metrics file opens with its own Serves and Caused-by lines](spec/2026-12-25-spec-TOOL-dTaggedLuggage-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-25 |
 <!-- /gen:build-units -->
 
-Records: 12 bound to this build, across 4 record folder(s).
+Records: 14 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -81,7 +81,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-25-prompt-TOOL-dTaggedLuggage-1-fix-brief.md`, `2026-12-25-prompt-TOOL-dTaggedLuggage-1-brief.md` and 4 more under prompts/ |
+| briefs | `2026-12-25-prompt-TOOL-dTaggedLuggage-1-fix-brief.md`, `2026-12-25-prompt-TOOL-dTaggedLuggage-1-brief.md` and 6 more under prompts/ |
 | reviews | `2026-12-25-review-TOOL-dTaggedLuggage-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-25-build-TOOL-dTaggedLuggage-1-deviation-1.md` |
 | logs | `2026-12-25-build-TOOL-dTaggedLuggage-1-seen-red.md`, `2026-12-25-build-TOOL-dTaggedLuggage-1-role-metrics.tsv` and 2 more under build/ |

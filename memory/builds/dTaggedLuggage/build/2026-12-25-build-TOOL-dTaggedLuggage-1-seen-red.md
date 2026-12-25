@@ -15,3 +15,9 @@ writer of 0561beeb creates exited 1 and was the one path named. The file this un
 Markdown note with no Serves line, staged beside it, exited 1 and was the one path named.
 
 The roles adopter self-test did not run: it is held for the owner's typed opt-in, so its whole run is owed.
+
+After the fix pass, at `a889cd633bfb0d528e41c813e552ac29c8a7ea35`, the same command read PASS over 242 assertions, and once per break below in a clone of its own:
+
+- seen-red — `roles render selftest` — red `a889cd633bfb0d528e41c813e552ac29c8a7ea35` — green `a889cd633bfb0d528e41c813e552ac29c8a7ea35` — six breaks of `tools/roles/handoff.py`, one run each, over arm 30's seven added cases
+  - Red: the cause insertion suppressed where a Serves line exists failed `causeless` and `ledger-causeless`. The whole text handed to the shared function failed `body-binding`. A cause inserted whenever the Serves line is absent failed `serveless`. `text = old` failed `ledger-grown`, `ledger-causeless` and `ledger-serveless`. An empty head failed `ledger-fresh`. The forced `# ` prefix failed the four ledger cases. No run failed any other assertion.
+  - Green: all seven passed.
