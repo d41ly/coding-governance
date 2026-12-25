@@ -1,6 +1,6 @@
 # TOOL-aLapsedWaiver-2 — a commit that breaks a rule is refused when it is made, when it is merged and when it is pushed
 
-**Status:** SPECCED · rev-3 · 2026-12-25 · node a · Tier-2 · base 80f4952025d434d73ffba1311f3482753e5f217a · streams tooling · order 2 · ratified 2026-12-25
+**Status:** INPROGRESS · rev-3 · 2026-12-25 · node a · Tier-2 · base 80f4952025d434d73ffba1311f3482753e5f217a · streams tooling · order 2 · ratified 2026-12-25
 
 <!-- gen:spec-records -->
 
