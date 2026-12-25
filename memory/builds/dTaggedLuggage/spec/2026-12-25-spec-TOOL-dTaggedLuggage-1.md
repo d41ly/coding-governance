@@ -1,6 +1,6 @@
 # TOOL-dTaggedLuggage-1 — the role metrics file opens with its own Serves and Caused-by lines
 
-**Status:** CLOSED · rev-1 · 2026-12-25 · node d · Tier-2 · base 0561beeb · streams tooling · order 1 · closes TOOL-dFurnishedOrders-125
+**Status:** INPROGRESS · rev-1 · 2026-12-25 · node d · Tier-2 · base 0561beeb · streams tooling · order 1 · closes TOOL-dFurnishedOrders-125
 
 <!-- gen:spec-records -->
 
@@ -16,6 +16,8 @@
 | [2026-12-25-prompt-TOOL-dTaggedLuggage-1-3-prompt-writer.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-3-prompt-writer.md) | log | — |
 | [2026-12-25-prompt-TOOL-dTaggedLuggage-1-4-builder.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-4-builder.md) | log | — |
 | [2026-12-25-prompt-TOOL-dTaggedLuggage-1-brief.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-brief.md) | research | — |
+| [2026-12-25-prompt-TOOL-dTaggedLuggage-1-fix-brief.md](../prompts/2026-12-25-prompt-TOOL-dTaggedLuggage-1-fix-brief.md) | research | — |
+| [2026-12-25-review-TOOL-dTaggedLuggage-1-diff-review-round1.md](../reviews/2026-12-25-review-TOOL-dTaggedLuggage-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
