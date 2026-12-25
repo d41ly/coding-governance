@@ -334,6 +334,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-10-25-build-TOOL-dGroundRules-67-deviation-79.md`, `2026-10-24-build-TOOL-dGroundRules-66-deviation-71.md` and 77 more under build/ |
 | research | `2026-10-25-build-TOOL-dGroundRules-84-research-bar-triage.md` |
 | logs | `2026-10-26-build-TOOL-dGroundRules-1-departures-build.md`, `2026-10-25-build-TOOL-dGroundRules-88-ledger.md` and 71 more under build/ |
-| open asks | `BACKLOG.md`, 12 open |
+| open asks | `BACKLOG.md`, 6 open |
 | card ref | `refs/gov/builds/dGroundRules/card` |
 <!-- /gen:build-routes -->
