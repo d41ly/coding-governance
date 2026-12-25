@@ -69,8 +69,8 @@ ids TOOL-dRedeemedHarness-1 TOOL-dRedeemedHarness-2 TOOL-dRedeemedHarness-3 TOOL
 | [TOOL-dRedeemedHarness-6 — the build-harness suite reads the harness as it is, and the unit harness's failed return leads with its identity](spec/2026-12-24-spec-TOOL-dRedeemedHarness-6.md) | 6 | 2 | CLOSED | rev-2 | 2026-12-25 |
 | [TOOL-dRedeemedHarness-8 — the driver suite's coordination fixtures state their whole writer, so the record door judges the write the arm means](spec/2026-12-24-spec-TOOL-dRedeemedHarness-8.md) | 7 | 2 | CLOSED | rev-1 | 2026-12-25 |
 | [TOOL-dRedeemedHarness-9 — a fixture spec meant READY carries a resolved section 8, from one writer, so `--dispatch` reaches the refusal its arm names](spec/2026-12-24-spec-TOOL-dRedeemedHarness-9.md) | 8 | 2 | CLOSED | rev-1 | 2026-12-25 |
-| [TOOL-dRedeemedHarness-10 — a close reads its sibling kits from the tree its driver sits in, and the gates-green fixtures answer what it asks](spec/2026-12-24-spec-TOOL-dRedeemedHarness-10.md) | 9 | 2 | INPROGRESS | rev-1 | 2026-12-25 |
-| [TOOL-dRedeemedHarness-11 — the settle arms' claims are written by a writer the record door admits](spec/2026-12-24-spec-TOOL-dRedeemedHarness-11.md) | 10 | 2 | SPECCED | rev-1 | 2026-12-24 |
+| [TOOL-dRedeemedHarness-10 — a close reads its sibling kits from the tree its driver sits in, and the gates-green fixtures answer what it asks](spec/2026-12-24-spec-TOOL-dRedeemedHarness-10.md) | 9 | 2 | CLOSED | rev-1 | 2026-12-25 |
+| [TOOL-dRedeemedHarness-11 — the settle arms' claims are written by a writer the record door admits](spec/2026-12-24-spec-TOOL-dRedeemedHarness-11.md) | 10 | 2 | INPROGRESS | rev-1 | 2026-12-25 |
 | [TOOL-dRedeemedHarness-7 — the driver can be sourced twice, and the driver suite's leftover arms read the driver as it is](spec/2026-12-24-spec-TOOL-dRedeemedHarness-7.md) | 11 | 2 | SPECCED | rev-1 | 2026-12-24 |
 <!-- /gen:build-units -->
 

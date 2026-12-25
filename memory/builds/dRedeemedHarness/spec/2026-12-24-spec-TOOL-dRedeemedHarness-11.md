@@ -1,6 +1,6 @@
 # TOOL-dRedeemedHarness-11 — the settle arms' claims are written by a writer the record door admits
 
-**Status:** SPECCED · rev-1 · 2026-12-24 · node d · Tier-2 · base ecaffd7a · streams tooling · order 10 · ratified 2026-12-24 · closes TOOL-dWitnessedBar-1000
+**Status:** INPROGRESS · rev-1 · 2026-12-25 · node d · Tier-2 · base ecaffd7a · streams tooling · order 10 · ratified 2026-12-24 · closes TOOL-dWitnessedBar-1000
 
 <!-- gen:spec-records -->
 
