@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-12 — the structured spec's typed edges: `implements=` and `decides=` read through one spec-site adapter, and `design.seams` reading a tag's bundle
 
-**Status:** INPROGRESS · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 2 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 2 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0394@97e00df6 whole
 
