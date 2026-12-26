@@ -75,3 +75,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T14:10:00Z rescope · item defer TOOL-dIndexedDesign-42 · reason held through TOOL-dIndexedDesign-8 until the owner rules on its fork F5
 
 2026-12-26T14:10:01Z rescope · item defer TOOL-dIndexedDesign-43 · reason held through TOOL-dIndexedDesign-8 until the owner rules on its fork F5
+
+2026-12-26T14:26:02Z dispatch · item a89cc077 TOOL-dIndexedDesign-6 · reason memory/HYGIENE.md memory/TEMPLATE-SPEC.md memory/builds/dIndexedDesign/build memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-6-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-6.md memory/project/date-cutoffs.txt tools/memory-tree/.memory-tree.conf.example tools/memory-tree/HYGIENE.template.md tools/memory-tree/SPEC-TEMPLATE.template.md tools/memory-tree/check-memory-hygiene.sh tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/design_lib.py tools/unattended/unattended.sh tools/unattended/unattended.test.sh .memory-tree.conf
+
+2026-12-26T14:26:03Z brief · item TOOL-dIndexedDesign-6 · reason 55bacc5c17ac memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-6-build-brief.md
