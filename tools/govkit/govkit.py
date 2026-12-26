@@ -14919,16 +14919,126 @@ def check_template_marker(root: pathlib.Path, descs: dict[str, tuple[dict, str]]
             f"<!-- governance-template: vN.N -->"]
 
 
+#: The files that must each carry their own kit's `gov:kit` marker, by entry id, as path patterns under the entry's
+#: home: the docs an adopter renders or keeps, where a deployer reads which version a tree holds.
+MARKED_ARTIFACTS = {
+    "drift-audit": ("README.md",),
+    "lexicon": ("LEXICON.md", "README.md", "canon.py", "lexicon.py"),
+    "memory-recall": ("README.md",),
+    "memory-tree": ("*.template.md",),
+    "pytest-parallel-guardrails": ("README.md", "pyproject-snippet.toml", "aiosqlite-seam-conftest.py",
+                                   "aiosqlite_worker_resilience.test-template.py"),
+    "roles": ("README.md",),
+    "run-gates": ("README.md",),
+    "unattended": ("*.template.md",),
+}
+#: The files that must each hold their kit's version constant with its marker on the same line, by entry id.
+RESTATED_CONSTANTS = {
+    "kickoff-manifest": ("manifest-check.sh",),
+    "review-harness": ("tier2-review.js", "tier2-review.template.js"),
+    "run-gates": ("run-gates.sh",),
+    "unattended": ("check-brief-recorded.sh", "check-pass-order.sh", "check-unattended.sh", "unattended.sh"),
+}
+#: The kickoff manifest seed, its format marker, and the constant its checker demands of that marker.
+MANIFEST_SEED_NAME = "MANIFEST-TEMPLATE.md"
+MANIFEST_SEED_RX = re.compile(r"kickoff-manifest: v([0-9]+(?:\.[0-9]+)+)")
+MANIFEST_FORMAT_RX = re.compile(r'^MANIFEST_FORMAT="([0-9]+(?:\.[0-9]+)+)"', re.M)
+#: A workflow script's opening, and the version field of the `meta` it opens.
+WORKFLOW_META_RX = re.compile(r"^export const meta\b", re.M)
+META_VERSION_RX = re.compile(r"^\s*version: '([0-9]+(?:\.[0-9]+)+)'", re.M)
+
+
+def derive_marker_findings(root: pathlib.Path, descs: dict[str, tuple[dict, str]]) -> list[str]:
+    """DEPL-dShippedRelease-65 S2: the per-file version claims `check_kit_markers` cannot see, since it counts an
+    entry's markers together. Each finding opens with its name, then the file.
+
+    `manifest-format`: the kickoff manifest seed's marker is its checker's `MANIFEST_FORMAT`.
+    `template-no-marker`: every file `MARKED_ARTIFACTS` names carries its kit's marker, and a pattern matching no
+    tracked file is a finding, never an empty pass.
+    `restated-constant`: every file `RESTATED_CONSTANTS` names holds its kit's constant. That line, and any other
+    in the entry's `derive_marker_basis` holding the constant beside the kit's marker, reads the kit's value in
+    the constant and in every marker on it, an alias no entry owns included.
+    `workflow-meta`: every workflow script an entry's `marker_carriers` names states the entry's version as its
+    `meta.version` and carries its marker.
+
+    DOES NOT CHECK: a kit in neither table, whose lost marker is seen only when it was the entry's last; and an
+    entry whose own constant holds no number, which is `check_version_line`'s finding."""
+    import fnmatch
+    basis, out = derive_marker_basis(root, descs), []
+    troot = derive_tool_root(root) if any(d.get("marker_carriers") for d, _dp in descs.values()) else ""
+
+    def read_text(rel: str) -> str:
+        """The file's text, empty where it cannot be read, so a missing file fails every claim it owes."""
+        try:
+            return (root / rel).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            return ""
+
+    for eid, (d, _dp) in sorted(descs.items()):
+        vf = d.get("version_from") or {}
+        want = derive_version_value(d, entry_version(root, d))
+        if not re.fullmatch(r"\d+(?:\.\d+)+", want):
+            continue
+        home = (d.get("home") or "").rstrip("/")
+        files = {posixpath.relpath(f, home or "."): f for f in sorted(basis[eid])}
+
+        fmt = MANIFEST_FORMAT_RX.search(read_text(f"{home}/{vf['file']}" if home else vf["file"]))
+        if fmt or MANIFEST_SEED_NAME in files:
+            seed = MANIFEST_SEED_RX.search(read_text(files.get(MANIFEST_SEED_NAME, MANIFEST_SEED_NAME)))
+            has, owed = (m.group(1) if m else "unreadable" for m in (seed, fmt))
+            if not seed or has != owed:
+                out.append(f"manifest-format: {files.get(MANIFEST_SEED_NAME, MANIFEST_SEED_NAME)} carries format {has} "
+                           f"and MANIFEST_FORMAT in {vf['file']} is {owed}, so an adopter would instantiate a seed "
+                           f"its checker rejects")
+
+        for pat in MARKED_ARTIFACTS.get(eid, ()):
+            hits = [f for rel, f in files.items() if fnmatch.fnmatchcase(rel, pat)]
+            if not hits:
+                out.append(f"template-no-marker: {home}/{pat} matches no tracked file of entry '{eid}', so nothing "
+                           f"here answers for its markers")
+            out += [f"template-no-marker: {f} ships with no gov:kit {eid}@ marker, so an adopter cannot tell which "
+                    f"version it holds" for f in hits
+                    if not any(h.group(1) == eid for h in KIT_MARKER_RX.finditer(read_text(f)))]
+
+        named, rx = RESTATED_CONSTANTS.get(eid, ()), re.compile(vf["pattern"])
+        out += [f"restated-constant: {home}/{rel} is no tracked file, and entry '{eid}' restates its version there"
+                for rel in named if rel not in files]
+        for rel, f in files.items():
+            lines = [ln for ln in read_text(f).splitlines() if rx.search(ln)]
+            if rel in named and not lines:
+                out.append(f"restated-constant: {f} holds no version constant of entry '{eid}', which is {want}")
+            for ln in lines:
+                marks = [(h.group(1), h.group(2)) for h in KIT_MARKER_RX.finditer(ln)]
+                owned = any(i == eid for i, _n in marks)
+                if not owned and rel not in named:
+                    continue
+                has = [derive_version_value(d, ln)] + [n for i, n in marks if i == eid or i not in descs]
+                if not owned or any(n != want for n in has):
+                    out.append(f"restated-constant: {f} reads `{ln.strip()[:90]}`, and entry '{eid}' is {want} in its "
+                               f"constant and in the gov:kit {eid}@ marker that line owes")
+
+        for f in sorted(resolve_prefix_token(c, troot) for c in d.get("marker_carriers") or []):
+            text = read_text(f)
+            if f in basis[eid] and not WORKFLOW_META_RX.search(text):
+                continue   # a tracked carrier that is no workflow script has no `meta` to grade
+            ver = META_VERSION_RX.search(text)
+            has = ver.group(1) if ver else "unreadable"
+            if has != want or not any(h.group(1) == eid for h in KIT_MARKER_RX.finditer(text)):
+                out.append(f"workflow-meta: {f} has meta.version {has}, and entry '{eid}' is {want} there and in the "
+                           f"gov:kit {eid}@ marker the file owes")
+    return out
+
+
 def derive_version_findings(root: pathlib.Path, descs: dict[str, tuple[dict, str]], base: str,
                             boundary: bool) -> tuple[list[str], list[str]]:
     """DEPL-dShippedRelease-10 S8 — every claim a kit makes about its version, in one answer: `(lines,
     findings)`, `lines` one per entry that owes nothing here and `findings` the reds.
 
-    FIVE CHECKS, one function: each entry's version line (`check_version_line`); every marker against its
-    constant (`check_kit_markers`); the epoch over `<base>..HEAD` (`derive_epoch_state`, which `mint` calls
-    too), its paths the entry's shipped sources and its descriptor's `dates`; and the template's marker.
-    Off the push boundary (`boundary` False) a move no bump dates is a line reading `owed at the lander`,
-    since the lander mints it."""
+    One function over every check: each entry's version line (`check_version_line`); every marker against its
+    constant (`check_kit_markers`); the claims a single file owes (`derive_marker_findings`); the epoch over
+    `<base>..HEAD` (`derive_epoch_state`, which `mint` calls too), its paths the entry's shipped sources and its
+    descriptor's `dates`; and the template's marker (`check_template_marker`). Off the push boundary
+    (`boundary` False) a move no bump dates is a line reading `owed at the lander`, since the lander mints it."""
     lines, findings = [], []
     for eid in sorted(descs):
         findings += check_version_line(root, eid, descs[eid][0])
@@ -14937,7 +15047,8 @@ def derive_version_findings(root: pathlib.Path, descs: dict[str, tuple[dict, str
             lines.append(f"{eid} · owed at the lander · moved in {w[:10]} ({n} files)")
         else:
             (findings if kind in ("moved", "broken") else lines).append(f"{eid} · {text}")
-    return lines, findings + check_kit_markers(root, descs) + check_template_marker(root, descs)
+    return lines, (findings + check_kit_markers(root, descs) + derive_marker_findings(root, descs)
+                   + check_template_marker(root, descs))
 
 
 def cmd_version(root: pathlib.Path, base: str | None) -> int:

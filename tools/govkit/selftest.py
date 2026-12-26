@@ -1208,6 +1208,54 @@ def check_not_installable_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
           (out.stdout + out.stderr)[-1500:])
 
 
+def check_marker_findings(gcopy: pathlib.Path) -> None:
+    """DEPL-dShippedRelease-65 AC2 to AC5 — in a COPY of gov, `version` over one shipped file broken at a time.
+
+    Each plant edits the shipped bytes in place: a number moved one value back, or a marker's id cut out. The file
+    is named by exactly one line opening with that plant's finding name, and the copy reads clean before the first
+    and after the last. The failing case is `derive_marker_findings` cut out of `derive_version_findings`, under
+    which each plant loses its line and the ones no other check sees exit 0."""
+    def run_version() -> subprocess.CompletedProcess:
+        """`version` over the copy. `--base HEAD` is an empty range, so the epoch owes nothing and a red is a claim's."""
+        return subprocess.run([sys.executable, str(gcopy / PFX / KIT_NAMES["govkit"] / "govkit.py"), "version",
+                               "--base", "HEAD"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+
+    def derive_prior(m: _re.Match) -> str:
+        """The matched text with the last component of its number one lower."""
+        head, _, last = m.group(2).rpartition(".")
+        return f"{m.group(1)}{head}.{int(last) - 1}"
+
+    p = run_version()
+    check("[dSR-65] LIVENESS the gov copy is clean before a claim is broken", p.returncode == 0, p.stdout[-1500:])
+    num = r"([0-9]+(?:\.[0-9]+)+)"
+    for ac, name, at, pat, new in (
+            ("AC2", "manifest-format", "skills/session-kickoff/MANIFEST-TEMPLATE.md", r"(kickoff-manifest: v)" + num, derive_prior),
+            ("AC3", "template-no-marker", f"{PFX}*/HYGIENE.template.md", r"gov:kit memory-tree@", "memory-tree at "),
+            ("AC3", "template-no-marker", f"{PFX}*/PROTOCOL.template.md", r"gov:kit unattended@", "unattended at "),
+            ("AC3", "template-no-marker", f"{PFX}*/LEXICON.md", r"gov:kit lexicon@", "lexicon at "),
+            ("AC4", "restated-constant", f"{PFX}*/check-unattended.sh", r"(?m)^(KIT_UNATTENDED_VERSION=)" + num, derive_prior),
+            ("AC4", "restated-constant", f"{PFX}*/check-pass-order.sh", r"gov:kit unattended@", "unattended at "),
+            ("AC4", "restated-constant", f"{PFX}*/check-brief-recorded.sh", r"(?m)^KIT_UNATTENDED_VERSION=", "KIT_VERSION="),
+            ("AC4", "restated-constant", f"{PFX}*/tier2-review.js", r"(gov:kit tier2-review@)" + num, derive_prior),
+            ("AC5", "workflow-meta", f"{PFX}*/drift-audit-code.js", r"(?m)^(\s*version: ')" + num, derive_prior),
+            ("AC5", "workflow-meta", f"{PFX}*/drift-audit-state.js", r"gov:kit drift-audit@", "drift-audit at ")):
+        found = sorted(gcopy.glob(at))
+        check(f"[dSR-65 {ac}] LIVENESS {at} names one file of the copy", len(found) == 1, str(found))
+        if len(found) != 1:
+            continue
+        f, rel = found[0], found[0].relative_to(gcopy).as_posix()
+        keep = f.read_bytes()
+        text, n = _re.subn(pat, new, keep.decode("utf-8"), count=1)
+        f.write_bytes(text.encode("utf-8"))
+        p = run_version()
+        f.write_bytes(keep)
+        said = [ln for ln in p.stdout.splitlines() if ln.startswith(f"version: FAILED · {name}: {rel} ")]
+        check(f"[dSR-65 {ac}] {rel} with `{pat}` broken is one `{name}` finding naming it, exit 1",
+              n == 1 and p.returncode == 1 and len(said) == 1, (p.stdout + p.stderr)[-1500:])
+    p = run_version()
+    check("[dSR-65] ...and the gov copy is clean once restored", p.returncode == 0, p.stdout[-1500:])
+
+
 def check_malformed_only_block() -> None:
     """TOOL-dLinkedLibrary-64 AC9 (S12): `find_block` over a text whose only open and close lines carry a
     trailing tab raises `Refusal` naming the rule `malformed`, and `write_block` over it raises too, never
@@ -11332,6 +11380,7 @@ user_skills = "/tmp/gk-fake-skills"
         check_halved_install_arms(gcopy, _run_selfcheck)
         check_descriptor_key_arms(gcopy, _run_selfcheck)
         check_not_installable_arms(gcopy, _run_selfcheck)
+        check_marker_findings(gcopy)
         check_descriptor_catalog_arms(gcopy, _run_selfcheck)
         check_benched_probe_arms(gcopy, _run_selfcheck)
         check_generated_attribute_arms(gcopy, _run_selfcheck)
