@@ -92,7 +92,11 @@ again; past that wait it exits 2 saying the index is locked.
   `--gc` also refuses, exit 2 and nothing collected, when its own kit sits outside the repository, as one reached
   through a link to another drive does: that one kit would be read for every worktree, and the others' rows
   would be deleted. Every other command of such a kit answers from rows it builds for itself, which hold none of the
-  kit's own files; no kit inside the repository is served them, and its `--gc` deletes them.
+  kit's own files; no kit inside the repository is served them, and its `--gc` deletes them, as does a build
+  there that adds an extractor version and collects a dead one. You seldom need `--gc` for old extractor code:
+  the first command after that code changes also deletes the rows no live worktree uses, and says so with the
+  same `collected:` line on stderr. Where a worktree cannot be read it prints
+  `tag-index — collected nothing: <the reason>` and answers as usual.
   `python tools/playbook/gov_tag.py --list-positional`
   prints one `<path>` TAB `<ref>` row per positional reference, the keys
   `memory/project/positional-refs.txt` keeps as ledger rows; and
