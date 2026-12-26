@@ -1597,11 +1597,13 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
     vk.write_text(vkeep, encoding="utf-8", newline="\n")
     const = fx / PFX / "vk" / "vk.sh"
     ckeep = const.read_text(encoding="utf-8")
-    const.write_text("KIT_VK_VERSION=next\n", encoding="utf-8", newline="\n")
-    p = run_gk("version", push_base=base)
-    check("[dSR-10 AC9] a constant with no dotted number is FAILED naming the entry, exit 1",
-          p.returncode == 1 and "entry 'vk' version line in vk.sh holds no dotted number" in p.stdout,
-          p.stdout + p.stderr)
+    for what, text in (("alone on its line", "KIT_VK_VERSION=next\n"),
+                       ("beside its own marker", "KIT_VK_VERSION=next   # gov:kit vk@1.1\n")):
+        const.write_text(text, encoding="utf-8", newline="\n")
+        p = run_gk("version", push_base=base)
+        check(f"[dSR-10 AC9] a constant with no dotted number, {what}, is FAILED naming the entry, exit 1",
+              p.returncode == 1 and "entry 'vk' version line in vk.sh holds no dotted number" in p.stdout,
+              p.stdout + p.stderr)
     const.write_text(ckeep, encoding="utf-8", newline="\n")
     tpl = fx / "coding-governance-agents.template.md"
     nk = fx / PFX / KIT_NAMES["govkit"] / "entries" / "nk.kit.toml"
@@ -4920,6 +4922,9 @@ def check_upgrade_steps(tmp: pathlib.Path) -> None:
         ("a needs-target that is no bool", "demo/kit.toml",
          demo_head + render_row("demo/first").replace("needs-target = false", 'needs-target = "no"'),
          f"{kit} 1 key needs-target"),
+        ("a needs-kits naming no live entry", "demo/kit.toml",
+         demo_head + render_row("demo/first").replace("needs-target = false", 'needs-target = false\nneeds-kits = ["gone"]'),
+         f"{kit} 1 key needs-kits: ['gone'] is not a list of registry entry ids"),
         ("a descriptor that is not TOML", "demo/kit.toml", demo_head + "[[upgrade]\n",
          f"{PFX}demo/kit.toml: not valid TOML"),
         ("a [[retired]] id still live", f"{gkn}/registry.toml",
@@ -7063,9 +7068,7 @@ def check_unattended_dissolve_steps(tmp: pathlib.Path) -> None:
     each down leaves `git diff --exit-code` at 0. U2's up writes nothing, so its witness flips across the
     forwarder's landing, copied in as an update lands it. Its RED is a down staged to skip one path. Then a tick
     that sleeps past a small bound is ended at it (TOOL-dWellOiledMachine-1019 S2), red by its time where the
-    runner waits for what the tick's shell started. Last, a target with no unattended kit is answered as not
-    applicable by U1's up and both witnesses, and one holding it with no runtime kit is refused, no file written
-    either way (DEPL-dShippedRelease-10). WHAT IT DOES NOT CHECK: that no process outlives the bound."""
+    runner waits for what the tick's shell started. WHAT IT DOES NOT CHECK: that no process outlives the bound."""
     prog = HERE / "steps" / "unattended_dissolve.py"
 
     def run_step(*args) -> subprocess.CompletedProcess:
@@ -7105,18 +7108,6 @@ def check_unattended_dissolve_steps(tmp: pathlib.Path) -> None:
     got, took = step_mod.run_tick(tmp, tmp / "slow-tick.sh"), time.monotonic() - began
     check("[dWOM-1019 AC2] a tick that sleeps past its bound answers 124 at the bound, not when its sleep ends",
           got == (124, "") and took < 15, f"{got} after {took:.1f} s")
-    for case, kit, owed, says in (("no-unattended", "runtime/dispatch.js", 0, "does not apply"),
-                                  ("no-runtime", "unattended/unattended.sh", 1, "installs no runtime kit")):
-        bare = tmp / case
-        home, anchor = kit.split("/")
-        only = bare / prefix / KIT_NAMES[home] / anchor
-        only.parent.mkdir(parents=True)
-        only.write_text("", encoding="utf-8")
-        got = [run_step(*verb, bare, prefix) for verb in (("U1", "witness"), ("U1", "up"), ("U2", "witness"))]
-        check(f"[dSR-10 AC11] {case}: U1's up and both witnesses exit {owed}, say so and write no file",
-              all(p.returncode == owed and says in p.stdout + p.stderr for p in got)
-              and [p for p in bare.rglob("*") if p.is_file()] == [only],
-              " | ".join(p.stdout + p.stderr for p in got))
 
 
 def check_kickoff_facts_step() -> None:
@@ -8670,6 +8661,9 @@ def check_step_walk() -> None:
             ("lock", "guard-dead", 0, ("busy, cleared the guard .update.lock.reclaim",
                                        "lock: first take exits 1 · guard cleared · lock unchanged")),
             ("update", None, 0, ("govkit update — steps: 2 pending · 2 applied · 0 skipped · stopped at none",)),
+            # DEPL-dShippedRelease-10 AC11: a step of a kit the target does not claim is neither run nor owed.
+            ("update", "unclaimed", 0, ("govkit update — steps: 2 do not apply, a kit of theirs not claimed here · "
+                                        "demo/d2, other/o1", "step demo/d1 · applied", "step fresh/f1 · applied")),
             ("update", "read-only", 0, ("govkit update —   would walk fx/s1\ngovkit update —   would walk fx/s2",
                                         "update: step canaries none")),
             ("update", "scoped", 0, ("govkit update — steps: not walked — a --kits run walks no step",

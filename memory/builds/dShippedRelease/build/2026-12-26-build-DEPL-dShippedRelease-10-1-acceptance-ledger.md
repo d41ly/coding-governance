@@ -3,9 +3,10 @@
 **Serves:** log DEPL-dShippedRelease-10
 **Caused-by:** DEPL-dShippedRelease-10
 
-Two builder passes on 2026-12-26, node d: the build at `798b75cb79` and the fix pass this record lands with. Unless a line
-says otherwise, the fix pass made each observation again, over its own tree. It ran no merge bar, no self-test suite and
-no gate leg but the naming lexicon. A leg's verdict below is the main loop's pass legs over `724545df24`. OWED names what
+Three builder passes on 2026-12-26, node d: the build at `798b75cb79`, the fix pass at `7f31c0c075`, and the second fix pass,
+which rewrote AC9, AC11 and the last paragraph. Unless a line says otherwise, the first fix pass made each other observation
+again, over its own tree. No pass ran a merge bar, a self-test suite or a gate leg but the naming lexicon.
+A leg's verdict below is the main loop's pass legs over `724545df24`. OWED names what
 the main loop has still to observe; UNMET names what was observed and does not hold.
 
 **Evidences:** DEPL-dShippedRelease-10
@@ -31,18 +32,21 @@ the main loop has still to observe; UNMET names what was observed and does not h
   holding `3`, exits 2 naming the file.
 - AC9 — `--base` — seen through `derive_version_findings` over a scratch clone, one commit per plant. A moved byte of
   `check-line-length.sh` with no bump is one finding naming the entry. A marker behind its constant is one naming the file.
-  A template with no marker is one, and the clean tip has none. PARTLY UNMET: a malformed constant is a finding only where its
-  line holds no other dotted number. `derive_version_value` reads the first one after the pattern, so
-  `KIT_CHECK_LINE_LENGTH_VERSION=one` beside its own `gov:kit check-line-length@1.0` marker passes, and S7 puts that marker on
-  the same line. OWED: `govkit.py version` over the tree, the leg `kit version (one check)`.
+  A template with no marker is one, and the clean tip has none. The malformed half is met by the second fix pass: over a
+  scratch clone, `KIT_CHECK_LINE_LENGTH_VERSION=one` beside its own `gov:kit check-line-length@1.0` marker makes `govkit.py version
+  --base HEAD` exit 1 naming `check-line-length`. The reader before the pass exits 0 over the same clone, and the clean clone exits 0
+  under the new one. Every descriptor's value reads the same under both readers of `tools/govkit/govkit.py#derive_version_value`.
+  OWED: `govkit.py version` over the tree, the leg `kit version (one check)`.
 - AC10 — `dates` — in the same clone, a moved byte of `tools/check-spec-tokens.py`, which only the memory-tree descriptor's
   `dates` names, is one finding naming `memory-tree`.
-- AC11 — `update` — `tools/gate-legs.json` holds none of the four legs, and the leg `govkit selfcheck` read ok. Over a scratch
-  target applied from the commit before the build, claiming `check-kit-versions` and `branch-reconcile`, the update releases
-  the claim through the `[[retired]]` row. UNMET: it exits 1. Before the fix pass it stopped at
-  `runtime/unattended-hooks-to-packs`; that step and `runtime/resume-tick-to-runtime` now pass as not applicable, and it stops
-  at `runtime/node-salt-to-secret-ref`, whose witness and up both refuse a target with no runtime kit. With that step stubbed
-  in the scratch clone alone, the next stop is `kickoff-manifest/card-into-binding`, whose witness does not hold after its up.
+- AC11 — `update` — `tools/gate-legs.json` holds none of the four legs, and the leg `govkit selfcheck` read ok. The update half is
+  met by the second fix pass, over scratch targets applied from the commit before the build. One claiming `check-kit-versions` and
+  `branch-reconcile` alone releases the claim through the `[[retired]]` row, prints one line naming each step that does not apply, and
+  exits 0. One claiming the runtime kit too, and no unattended kit, does the same with `runtime/node-salt-to-secret-ref` still
+  asked. A target holding the unattended kit, applied from the commit before its steps landed, gains the runtime kit in the same
+  update: `runtime/unattended-hooks-to-packs` is still asked and still stops attended, and once its order is run by hand the next
+  update exits 0 with every witness holding. There the step had first refused over a hook file `update` never landed, a file gov moved from
+  one kit to another, and `tools/govkit/govkit.py#_cmd_update` now lands it.
 - AC12 — `[check.gov]` — on a scratch tree of two kits `kit_wiring.py` prints one line per kit and exits 0; with one check
   exiting 1 it exits 1 naming that kit; the gov row is not read with no govkit, and replaces the argv once
   `govkit/govkit.py` sits in the tree. OWED: the run over the tree, the leg `kit wiring (every descriptor's check)`, whose
@@ -55,6 +59,10 @@ the main loop has still to observe; UNMET names what was observed and does not h
 
 **The arms.** None of the four `New arm:` suites of the spec has been run, so each is OWED its red and its green:
 `tools/playbook/adopt-playbook.sh`, `tools/govkit/selftest.py`, `tools/run-gates/adopt-run-gates.test.sh` and
-`tools/loop/loop_lib.py`. The fix pass adds two cases to `check_unattended_dissolve_steps`. Their own lines, cut out and
-run alone, read `no-unattended` red over the step as it stood before the pass and green after it; `no-runtime`, the control,
-reads green over both.
+`tools/loop/loop_lib.py`. The second fix pass adds the `unclaimed` plant of `upgrade_steps.py fixture update`, a row of
+`check_step_walk`. Run alone it reads green, red where every step applies as before the pass, and red again where a renamed
+file's new home is withheld from every kit. It adds a malformed constant beside its marker and a `needs-kits` naming no live
+entry, whose lines no pass has run; the behaviour each asserts was seen by direct CLI over a scratch clone. It takes out the two cases the
+first fix pass added, with the edit to the landed `tools/govkit/steps/unattended_dissolve.py` they graded, which is back at its
+landed bytes. OWED: the leg `step-rows-frozen` over that file, and the held leg `upgrade-walk`, whose walk cases now leave out each step
+release-0 does not claim and which no pass has run.

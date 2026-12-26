@@ -1078,11 +1078,6 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
-      "id": "StepNotApplicable",
-      "kind": "class",
-      "file": "tools/govkit/steps/unattended_dissolve.py"
-    },
-    {
       "id": "StepRefused",
       "kind": "class",
       "file": "tools/runtime/step.py"
@@ -23111,6 +23106,11 @@
       "id": "derive_unarmed_list",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "derive_unclaimed_steps",
+      "kind": "function",
+      "file": "tools/govkit/upgrade_steps.py"
     },
     {
       "id": "derive_unit_class",
@@ -67711,6 +67711,11 @@
       "id": "write_fixture_claim_commit",
       "kind": "function",
       "file": "tools/loop/claim.py"
+    },
+    {
+      "id": "write_fixture_claims",
+      "kind": "function",
+      "file": "tools/govkit/upgrade_steps.py"
     },
     {
       "id": "write_fixture_closed",

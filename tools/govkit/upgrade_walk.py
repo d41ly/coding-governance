@@ -1415,6 +1415,19 @@ def main(argv: list[str]) -> int:
             raise Stop("no step is declared at the tip, so there is nothing to walk")
         if step is not None and step not in {r.id for r in ctx["rows"]} | {r.id for r in ctx["arm_rows"].values()}:
             raise Stop(f"--step {step}: no declared step has that id")
+        # DEPL-dShippedRelease-10: `update` passes over a step whose kit the target does not claim, so the
+        # walk cases read the rest. `isolation` runs a step's argv itself, over every declared step.
+        reg, why = _gk.read_registry_at(ctx["clone"], ctx["tip"])
+        if reg is None:
+            raise Stop(f"the tip's default set is unread: {why}")
+        claims = json.loads((ctx["r0"] / RECEIPT).read_text(encoding="utf-8")).get("kits") or []
+        passed = us.derive_unclaimed_steps(ctx["clone"], ctx["tip"], ctx["rows"], {}, [*claims, *_gk.default_kits(reg)])
+        ctx["declared"], ctx["rows"] = ctx["rows"], [r for r in ctx["rows"] if r.id not in passed]
+        print_line(f"not graded here · {len(passed)} step(s) of kits release-0 does not claim: {', '.join(sorted(passed)) or 'none'}")
+        if not ctx["rows"]:
+            raise Stop("release-0 claims no kit that declares a step, so there is nothing to walk")
+        if step in passed and case != "isolation":
+            raise Stop(f"--step {step}: release-0 does not claim its kits, so `update` never walks it")
         check_inject(ctx, inject)
         ls = run_git(ctx["clone"], "ls-tree", "-r", pin)
         ctx["pin_modes"] = {ln.split("\t", 1)[1]: ln.split()[0] for ln in ls.splitlines() if "\t" in ln}
@@ -1422,7 +1435,7 @@ def main(argv: list[str]) -> int:
         reds, per_case = [], {}
         probe = os.environ.get("FOREIGN_PREFIX_PROBE") == "1"
         for c in ([case] if case else CASES):
-            pool = [r for r in ctx["rows"] + [ctx["arm_rows"][n] for n in inject if n in ctx["arm_rows"]]
+            pool = [r for r in ctx["declared" if c == "isolation" else "rows"] + [ctx["arm_rows"][n] for n in inject if n in ctx["arm_rows"]]
                     if step is None or r.id == step] if c in PER_STEP else None
             got = run_walk_case(ctx, c, pool, tuple(inject))
             per_case[c] = (len(pool) if pool is not None else len(plants) if c == "plants" else 1, got)

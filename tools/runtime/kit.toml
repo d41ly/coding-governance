@@ -630,6 +630,7 @@ guard = [
 # the two settings files byte-identical from the before-image. U2 writes nothing: the forwarder at the old tick path
 # ships as an engine file, and its witness reads the two paths' `--dry-run` lines equal, so its surface is the
 # deprecation window's member the forwarder is deleted by. Both run the target's own code, so both need the target.
+# Both read the unattended kit's files, so `needs-kits` keeps them off a target that never claimed it.
 # The program is gov's, run by its own argv until the walk lands. Once landed these rows are frozen: a correction is
 # a new step, a retirement a `[[retired]]` row in the registry.
 [[upgrade]]
@@ -639,6 +640,7 @@ down = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U1", "down", "{t
 witness = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U1", "witness", "{target}", "{prefix}"]
 surfaces = ["file:.claude/settings.json", "file:.claude/hook-packs.json"]
 needs-target = true
+needs-kits = ["unattended"]
 
 [[upgrade]]
 id = "runtime/resume-tick-to-runtime"
@@ -647,6 +649,7 @@ down = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U2", "down", "{t
 witness = ["python", "{gov}/govkit/steps/unattended_dissolve.py", "U2", "witness", "{target}", "{prefix}"]
 surfaces = ["file:{prefix}/unattended/resume-tick.sh"]
 needs-target = true
+needs-kits = ["unattended"]
 
 # THE NODE SALT'S MOVE (TOOL-dWellOiledMachine-992 S4): TOOL-dWellOiledMachine-79 S7 moved the salt from unit 33's
 # store names to the secret reference `node_salt`; the up copies an old keychain entry to the new name and keeps it,

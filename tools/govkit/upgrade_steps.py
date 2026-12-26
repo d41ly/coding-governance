@@ -38,7 +38,7 @@ FROZEN ROWS. `check_frozen` compares every row present at a base on the default 
 id at the head. A removed `[[upgrade]]` row reds unless a `[[retired]]` row at the head names it; an
 edited `up`, `down`, `witness`, `resume`, `reverted` or `surfaces` reds; an edited byte of a program a landed
 argv names reds; a removed or edited `[[retired]]` row reds. A correction shipped as a new step is
-green, and `needs-target` stays mutable. WHAT IT DOES NOT CHECK: what a step program imports, so a
+green, and `needs-target` and `needs-kits` stay mutable. WHAT IT DOES NOT CHECK: what a step program imports, so a
 landed step can still change through an import; whether a correction step reverses its defect; and
 any row the default branch has not landed.
 
@@ -73,8 +73,14 @@ live, refuses the step before any spawn where it declares a key a `STEP_REFUSED_
 modules and reads `isolated`, `breach`, `needs-target` or `attended`; `fixture isolation` observes
 all of it, a `-stub` plant swapping one half of the contract inside the fixture process only.
 
+WHICH STEPS APPLY (DEPL-dShippedRelease-10). A descriptor's step applies to a target that claims its
+entry and every entry its `needs-kits` names, which is how a step that moves another kit's files
+says so; a `steps.toml` step belongs to no kit and always applies. `derive_unclaimed_steps` is the
+one answer, read from the claims the receipt or the running `update` holds. A step that does not
+apply is not walked, recorded or owed, so it is asked again once its kits are claimed.
+
 THE WALK (TOOL-dSafePassage-2). `update --write` calls `run_step_walk` over `derive_pending_steps`,
-the rows `read_steps` reads at `--to` less those the receipt records applied: each step's witness,
+the applying rows `read_steps` reads at `--to` less those the receipt records applied: each step's witness,
 then for one not holding an `interrupted:` row persisted before its up, its up (or its `resume`
 after a failed record), its witness again, its writes staged, and `applied`; the first failure stops
 the walk and no down runs. A killed run's lock is reclaimed by the next once `check_holder_dead`
@@ -84,7 +90,7 @@ an operator's. `fixture walk|lock|update` observe it in scratch repositories.
 
 THE REVERSE WALK (TOOL-dSafePassage-4). `update --rollback --to <rev> --write`, and nothing else,
 calls `run_reverse_walk` over `derive_reverse_steps`, the rows introduced after `<rev>` that the
-receipt records applied or failed, or records nowhere, newest first: per step its down, a
+receipt records applied or failed, or records nowhere where they apply, newest first: per step its down, a
 `down interrupted:` failure persisted before the spawn where the receipt can hold it, then `derive_down_verdict`'s judge
 (TOOL-dSafePassage-17): the row's `reverted` argv, which must exit 0, or its down's own exit under
 `reverted = "down-exit"` or with no before-image at the spawn on a row the receipt records nowhere or
@@ -174,7 +180,7 @@ if __name__ == "__main__":
 
 INTERPRETERS = ("python", "bash")
 PLACEHOLDER_RE = re.compile(r"\{(?:gov|target|prefix|to)\}")
-STEP_KEYS = ("id", "up", "down", "witness", "resume", "reverted", "surfaces", "needs-target")
+STEP_KEYS = ("id", "up", "down", "witness", "resume", "reverted", "surfaces", "needs-target", "needs-kits")
 RETIRED_KEYS = ("id", "successor", "surfaces")
 FROZEN_FIELDS = ("up", "down", "witness", "resume", "reverted", "surfaces")
 # The `reverted` value under which a down's own exit 0 decides it took effect (TOOL-dSafePassage-17).
@@ -869,7 +875,8 @@ def target_context(target: pathlib.Path, deploy: dict, eid: str, desc: dict) -> 
 class StepRow(NamedTuple):
     """One `[[upgrade]]` row, validated. `introduced` is a commit, `unlanded`, or None where the
     caller asked for no derivation; `file` is repo-relative and `row` 1-based within that file.
-    `reverted` is None, `DOWN_EXIT` or an argv (TOOL-dSafePassage-17)."""
+    `reverted` is None, `DOWN_EXIT` or an argv (TOOL-dSafePassage-17). `needs_kits` holds the entry
+    ids beside its own whose files it moves (DEPL-dShippedRelease-10)."""
     id: str
     up: list
     down: list
@@ -881,6 +888,7 @@ class StepRow(NamedTuple):
     row: int
     introduced: str | None
     reverted: object = None
+    needs_kits: tuple | list = ()
 
 
 class RetiredRow(NamedTuple):
@@ -1054,8 +1062,11 @@ def read_steps(root, rev: str | None, landed_ref: str | None) -> list[StepRow]:
             check_surfaces(d["surfaces"], f"{at} key surfaces")
             if not isinstance(d.get("needs-target"), bool):
                 raise Refusal(f"{at} key needs-target: required, true or false")
+            needs = d.get("needs-kits", [])
+            if not isinstance(needs, list) or not all(isinstance(k, str) and k in entry_ids for k in needs):
+                raise Refusal(f"{at} key needs-kits: {needs!r} is not a list of registry entry ids")
             rows.append(StepRow(sid, d["up"], d["down"], d["witness"], resume, d["surfaces"],
-                                d["needs-target"], rel, n, None, reverted))
+                                d["needs-target"], rel, n, None, reverted, tuple(needs)))
     if landed_ref is None:
         return rows
     if (run_git(root, "rev-parse", "--is-shallow-repository") or b"").strip() == b"true":
@@ -2124,14 +2135,30 @@ def check_needs_target(row: StepRow, tree, gov_root) -> str:
     return "isolated"
 
 
-def derive_pending_steps(gov_root, receipt: dict, to_commit: str) -> list[StepRow]:
-    """The steps `update` walks toward `to_commit` (TOOL-dSafePassage-2 S1): every row `read_steps`
-    reads in that commit's tree, in the order it returns, minus each id the receipt's `steps`
-    records `applied`. A row landed after `to_commit` is not in its tree, so it is not read; a
-    receipt with no `steps` has every row pending. No order is derived here."""
+def derive_unclaimed_steps(gov_root, rev: str, rows: list[StepRow], receipt: dict, kits=None) -> set[str]:
+    """The ids of `rows` that do not apply to a target (DEPL-dShippedRelease-10): each step of a
+    registry entry at `rev` where that entry, or one its `needs-kits` names, is not in `kits`, the
+    claims of the running `update`, else the receipt's own. A step whose id names no entry, a
+    `steps.toml` row's, always applies, and so does every step over a SOURCE-mode receipt, gov's own
+    tree being held to every declared step. It reads claims alone: a kit copied in by hand is unclaimed."""
+    if receipt.get("mode") == "source":
+        return set()
+    held = set(receipt.get("kits") or [] if kits is None else kits)
+    _tr, _rel, _retired, entries = read_registry_at(gov_root, resolve_rev(gov_root, rev))
+    live = {eid for eid, _p in entries}
+    return {r.id for r in rows if (live & {r.id.split("/", 1)[0]} | set(r.needs_kits)) - held}
+
+
+def derive_pending_steps(gov_root, receipt: dict, to_commit: str, kits=None) -> tuple[list[StepRow], list[str]]:
+    """The steps `update` walks toward `to_commit` (TOOL-dSafePassage-2 S1), and the ids it passes
+    over: every row `read_steps` reads in that commit's tree, in the order it returns, minus each id
+    the receipt's `steps` records `applied`, split by `derive_unclaimed_steps` over `kits`. A row
+    landed after `to_commit` is not in its tree, so it is not read; a receipt with no `steps` has
+    every applying row pending. No order is derived here."""
     done = {r["id"] for r in read_step_states(receipt) if r["state"] == "applied"}
-    return [r for r in read_steps(gov_root, to_commit, resolve_landed_ref(gov_root) or "")
-            if r.id not in done]
+    rows = [r for r in read_steps(gov_root, to_commit, resolve_landed_ref(gov_root) or "") if r.id not in done]
+    unclaimed = derive_unclaimed_steps(gov_root, to_commit, rows, receipt, kits)
+    return [r for r in rows if r.id not in unclaimed], [r.id for r in rows if r.id in unclaimed]
 
 
 def write_staging_line(target, path: str, oid: str | None = "worktree") -> None:
@@ -2388,7 +2415,8 @@ def derive_reverse_steps(gov_root, receipt: dict, to_commit: str) -> list[StepRo
     """The steps `update --rollback --to <to_commit>` downs (TOOL-dSafePassage-4 S3): every row
     `read_steps` reads at gov's HEAD whose introducing commit is not an ancestor of `to_commit`, an
     unlanded row included, and which the receipt's `steps` records `applied` or `failed`, or records
-    nowhere; in the reverse of the walk order, so the steps file's first row is downed last. A
+    nowhere though it applies (`derive_unclaimed_steps`: no walk ran one that does not); in the
+    reverse of the walk order, so the steps file's first row is downed last. A
     receipt row whose id HEAD no longer declares is refused before any down: its down is unknown,
     but for an id a `[[retired]]` row of HEAD names (TOOL-dSafePassage-76 S4), which passes where it
     is recorded `rolled-back` or was introduced at an ancestor of `to_commit`, so it owes no down,
@@ -2414,7 +2442,8 @@ def derive_reverse_steps(gov_root, receipt: dict, to_commit: str) -> list[StepRo
     if gone:
         raise Refusal(f"the receipt records the step(s) {', '.join(gone)}, which gov's HEAD no longer "
                       f"declares, so no down argv is known for them; nothing was rolled back")
-    return [r for r in reversed(rows) if recorded.get(r.id) != "rolled-back" and (
+    unasked = derive_unclaimed_steps(gov_root, "HEAD", rows, receipt) - set(recorded)
+    return [r for r in reversed(rows) if recorded.get(r.id) != "rolled-back" and r.id not in unasked and (
         r.introduced == UNLANDED
         or run_git(gov_root, "merge-base", "--is-ancestor", r.introduced, to_commit) is None)]
 
@@ -3855,7 +3884,7 @@ spec.loader.exec_module(us)
 gov, target, to = pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]), sys.argv[4]
 rp = target / ".governance" / "install.json"
 receipt = json.loads(rp.read_text(encoding="utf-8"))
-out = us.run_step_walk(gov, target, rp, receipt, us.derive_pending_steps(gov, receipt, to))
+out = us.run_step_walk(gov, target, rp, receipt, us.derive_pending_steps(gov, receipt, to)[0])
 print(f"walk: {out['pending']} pending · {out['applied']} applied · {out['skipped']} skipped · stopped at {out['stopped'] or 'none'}")
 sys.exit(1 if out["stopped"] else 0)
 '''
@@ -3950,7 +3979,7 @@ LOCK_PLANTS = ("lock-dead", "lock-live", "lock-reused", "lock-foreign-host", "lo
                "lock-foreign-pidns", "lock-no-pidns", "lock-race", "guard-dead", "lock-live-slow-census", "lock-wall-step", "lock-wall-step-no-boot",
                "lock-other-boot", "lock-no-namespace")
 UPDATE_PLANTS = ("read-only", "scoped", "scoped-read-only", "update-fail", "kill-walk", "kill-walk-edit",
-                 "schema-3-update", "needs-target-source")
+                 "schema-3-update", "needs-target-source", "unclaimed")
 ROLLBACK_SCHEMA_PLANTS = ("schema-step", "schema-step-kill", "schema-step-early")  # TOOL-dSafePassage-18
 NODE_WITNESS_PLANTS = ("node-witness", "node-witness-refuses")  # TOOL-dSafePassage-17: s2 is the floor row's shape
 DOWN_KILLED_PLANTS = ("witness-only-down-killed", "unrecorded-witness-down-killed")  # TOOL-dSafePassage-39
@@ -3989,14 +4018,16 @@ def run_fixture_git(cwd, *args: str, date: int | None = None) -> str:
                           encoding="utf-8", errors="replace", env=env).stdout.strip()
 
 
-def render_fixture_row(slug: str, resume: bool = False, needs: bool = False, reverted: str | None = None) -> str:
-    """One `[[upgrade]]` row of the fixture step `fx/<slug>`, its argvs calling `fx.py`, declaring
-    `reverted` where given (TOOL-dSafePassage-17)."""
+def render_fixture_row(slug: str, resume: bool = False, needs: bool = False, reverted: str | None = None,
+                       entry: str = "fx", kits: tuple = ()) -> str:
+    """One `[[upgrade]]` row of the fixture step `<entry>/<slug>`, its argvs calling `fx.py`, declaring
+    `reverted` where given (TOOL-dSafePassage-17) and `needs-kits` where `kits` names any."""
     def render_argv(verb: str) -> str:
         return json.dumps(["python", "{gov}/govkit/steps/fx.py", verb, "{target}", slug])
-    return (f'[[upgrade]]\nid = "fx/{slug}"\nup = {render_argv("up")}\ndown = {render_argv("down")}\n'
+    return (f'[[upgrade]]\nid = "{entry}/{slug}"\nup = {render_argv("up")}\ndown = {render_argv("down")}\n'
             f'witness = {render_argv("witness")}\n' + (f'resume = {render_argv("resume")}\n' if resume else "")
             + (f'reverted = {json.dumps(reverted)}\n' if reverted else "")
+            + (f'needs-kits = {json.dumps(list(kits))}\n' if kits else "")
             + f'surfaces = []\nneeds-target = {"true" if needs else "false"}\n\n')
 
 
@@ -4711,6 +4742,34 @@ def build_update_gov(tmp: pathlib.Path, names, slugs, fails: list[str],
     return gov, targets, sha_a, run_fixture_git(gov, "rev-parse", "HEAD"), env
 
 
+def write_fixture_claims(gov: pathlib.Path) -> str:
+    """The `unclaimed` plant's commit over `build_update_gov`'s B (DEPL-dShippedRelease-10), its sha: `demo`
+    declares `demo/d1`, and `demo/d2` needing `other`; `other`, which no target claims, declares `other/o1`;
+    `fresh`, which joins the default set here, declares `fresh/f1` and takes `one.txt` over from `demo`."""
+    tools = gov / FIXTURE_PREFIX
+    reg = tools / HERE.name / REGISTRY_FILE
+    text = reg.read_text(encoding="utf-8").replace('default = ["demo"]', 'default = ["demo", "fresh"]')
+    for kit, rows in (("demo", render_fixture_row("d1", entry="demo")
+                       + render_fixture_row("d2", entry="demo", kits=("other",))),
+                      ("other", render_fixture_row("o1", entry="other")),
+                      ("fresh", render_fixture_row("f1", entry="fresh"))):
+        desc = tools / kit / "kit.toml"
+        if kit != "demo":
+            desc.parent.mkdir()
+            desc.write_text((tools / "demo" / "kit.toml").read_text(encoding="utf-8").split("[[upgrade]]")[0]
+                            .replace('"demo"', f'"{kit}"'), encoding="utf-8", newline="\n")
+            (desc.parent / f"{kit}.txt").write_text(f"{kit}\n", encoding="utf-8", newline="\n")
+            text += f'\n[[entry]]\nid = "{kit}"\ndescriptor = "{{prefix}}/{kit}/kit.toml"\n'
+        with open(desc, "a", encoding="utf-8", newline="\n") as fh:
+            fh.write("\n" + rows)
+    reg.write_text(text, encoding="utf-8", newline="\n")
+    (tools / "demo" / "one.txt").unlink()
+    (tools / "fresh" / "one.txt").write_text("v1\n", encoding="utf-8", newline="\n")
+    run_fixture_git(gov, "add", "-A")
+    run_fixture_git(gov, "commit", "-qm", "C")
+    return run_fixture_git(gov, "rev-parse", "HEAD")
+
+
 def run_update_fixture(plant: str | None) -> int:
     """`fixture update [--plant <case>]` (S9): AC6 and AC9 through a scratch gov holding copies of
     this checkout's `govkit.py`, `upgrade_steps.py` and the process-monitor census, a `demo` kit, and
@@ -4763,6 +4822,43 @@ def run_update_fixture(plant: str | None) -> int:
             want = {"s1.txt", "s2.txt", ".governance/steps/fx/s1.before.json", ".governance/steps/fx/s2.before.json"}
             print(f"update: staged step writes: {sorted(want & read_staged(t))}")
             check_ok(want <= read_staged(t), "a step's write is left unstaged")
+        elif plant == "unclaimed":
+            # DEPL-dShippedRelease-10 AC11: a step applies where its entry and each of its `needs-kits` is
+            # claimed. Every fixture up writes its slug's file, so a step that ran wrongly leaves one.
+            sha_c = write_fixture_claims(gov)
+            line = "govkit update — steps: 2 do not apply, a kit of theirs not claimed here · demo/d2, other/o1"
+            _rc, seen = run_govkit("update", "--target", str(t), "--to", sha_c)
+            rc, out = run_govkit("update", "--target", str(t), "--to", sha_c, "--write")
+            print(out, end="")
+            check_ok(seen.splitlines().count(line) == 1 and out.splitlines().count(line) == 1,
+                     "the preview and the write run do not each name the two steps that do not apply, once")
+            walked = {r["id"]: r["state"] for r in load_receipt_of(t).get("steps") or []}
+            wrote = sorted(p.stem for p in t.glob("??.txt"))
+            print(f"update: steps {walked} · step files {wrote}")
+            want = ["demo/d1", "fresh/f1", "fx/s1", "fx/s2"]
+            check_ok(rc == 0 and sorted(walked) == want and set(walked.values()) == {"applied"}
+                     and wrote == ["d1", "f1", "s1", "s2"], "the claimed, gained and kitless steps are not the ones that ran")
+            check_ok((t / FIXTURE_PREFIX / "fresh" / "one.txt").is_file(),
+                     "a file gov moved from one claimed kit to another did not land at its new home")
+
+            def read_split(**receipt) -> tuple[list[str], list[str]]:
+                """(pending ids, passed-over ids) of a schema-4 receipt holding `receipt`'s keys."""
+                rows, passed = derive_pending_steps(gov, {"schema": 4, "steps": [], **receipt}, sha_c)
+                return sorted(r.id for r in rows), sorted(passed)
+
+            both, kitless = ["demo/d2", "other/o1"], ["fx/s1", "fx/s2"]
+            dropped = [{"id": "demo/d1", "introduced": None, "state": "failed", "failure": "exit 1: x"}]
+            back = [[r.id for r in derive_reverse_steps(gov, {"schema": 4, "kits": ["demo"], "steps": rows}, sha_b)]
+                    for rows in ([], [{"id": "other/o1", "introduced": None, "state": "applied"}])]
+            print(f"update: rolled back unrecorded {back[0]} · recorded {back[1]}")
+            for what, got, owed in (
+                    ("a kit claimed later", read_split(kits=["demo", "fresh", "other"]), (sorted(want + both), [])),
+                    ("a kit dropped after its step failed", read_split(kits=[], steps=dropped),
+                     (kitless, sorted(["demo/d1", "fresh/f1", *both]))),
+                    ("gov's own source receipt", read_split(mode="source", kits=[]), (sorted(want + both), [])),
+                    ("a rollback", ("other/o1" in back[0], "demo/d2" in back[0], "other/o1" in back[1]),
+                     (False, False, True))):
+                check_ok(got == owed, f"{what} reads {got}, not {owed}")
         elif plant in ("read-only", "scoped", "scoped-read-only"):
             rc, out = run_govkit("update", "--target", str(t), "--to", sha_b,
                              *(("--kits", "demo", "--write") if plant == "scoped"

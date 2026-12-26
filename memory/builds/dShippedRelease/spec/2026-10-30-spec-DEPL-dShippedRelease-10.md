@@ -21,6 +21,8 @@
 | [2026-12-26-build-DEPL-dShippedRelease-10-deviation-786.md](../build/2026-12-26-build-DEPL-dShippedRelease-10-deviation-786.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-10-deviation-787.md](../build/2026-12-26-build-DEPL-dShippedRelease-10-deviation-787.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-10-deviation-788.md](../build/2026-12-26-build-DEPL-dShippedRelease-10-deviation-788.md) | deviation | — |
+| [2026-12-26-build-DEPL-dShippedRelease-10-deviation-789.md](../build/2026-12-26-build-DEPL-dShippedRelease-10-deviation-789.md) | deviation | — |
+| [2026-12-26-build-DEPL-dShippedRelease-10-deviation-790.md](../build/2026-12-26-build-DEPL-dShippedRelease-10-deviation-790.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-10-widen-1.md](../build/2026-12-26-build-DEPL-dShippedRelease-10-widen-1.md) | widen | — |
 | [2026-12-26-build-DEPL-dShippedRelease-10-widen-2.md](../build/2026-12-26-build-DEPL-dShippedRelease-10-widen-2.md) | widen | — |
 | [2026-12-26-build-DEPL-dShippedRelease-10-widen-3.md](../build/2026-12-26-build-DEPL-dShippedRelease-10-widen-3.md) | widen | — |

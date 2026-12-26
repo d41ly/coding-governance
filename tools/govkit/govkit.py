@@ -1103,7 +1103,6 @@ def write_version_carriers(root: pathlib.Path, descs: dict[str, tuple[dict, str]
     file is written only when a byte changed. A file that does not decode is named and skipped.
     """
     mk = re.compile(r"gov:kit ([a-z0-9-]+)@([0-9]+(?:\.[0-9]+)*)")
-    numv = re.compile(r"([0-9]+(?:\.[0-9]+)+)")
     carrier_rxs: dict[str, re.Pattern] = {}   # entry id -> its pattern, an optional quote, a number
     for rid, (d, _dp) in descs.items():
         vf = d.get("version_from") or {}
@@ -1120,10 +1119,9 @@ def write_version_carriers(root: pathlib.Path, descs: dict[str, tuple[dict, str]
         vf = d.get("version_from") or {}
         if "none" in vf or not vf.get("file") or not vf.get("pattern"):
             continue
-        m = numv.search(entry_version(root, d) or "")
-        if not m:
+        want = derive_version_value(d, entry_version(root, d))
+        if not re.fullmatch(r"\d+(?:\.\d+)+", want):
             continue
-        want = m.group(1)
         home = (d.get("home") or "").rstrip("/")
         src = f"{home}/{vf['file']}" if home else vf["file"]
         try:
@@ -10214,7 +10212,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
             raise Refusal(f"--to '{to_rev}' does not resolve in this gov checkout")
         to_commit = out.stdout.strip()
         if not write:
-            _src_pending = upgrade_steps.derive_pending_steps(root, prior or {}, to_commit)
+            _src_pending, _ = upgrade_steps.derive_pending_steps(root, prior or {"mode": "source"}, to_commit)
             print(f"govkit update — source mode on gov's own tree · steps: {len(_src_pending)} pending")
             for _sw_row in _src_pending:
                 print(f"govkit update —   would walk {_sw_row.id}")
@@ -10234,7 +10232,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
             write_atomic(receipt_path, _text)
         print(f"govkit update — source mode on gov's own tree · {len(receipt['files'])} file row(s) "
               f"recorded, never graded · {to_commit[:8]}")
-        _src_pending = upgrade_steps.derive_pending_steps(root, receipt, to_commit)
+        _src_pending, _ = upgrade_steps.derive_pending_steps(root, receipt, to_commit)
         _sw_walk = upgrade_steps.run_step_walk(root, target, receipt_path, receipt, _src_pending)
         print(f"govkit update — steps: {_sw_walk['pending']} pending · {_sw_walk['applied']} applied "
               f"· {_sw_walk['skipped']} skipped · stopped at {_sw_walk['stopped'] or 'none'}")
@@ -10714,6 +10712,16 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
             resolve_rename_dests(_eid_pre)
         except Refusal:
             continue
+    # DEPL-dShippedRelease-10: the destinations the rename walk decides, once, for the preview and the
+    # landing loop. PER KIT: where the old source's rows are another kit's alone, gov handed the file from
+    # one kit to the other. It is the first kit's withdrawal and a plain new source of the second, whose
+    # rows never named it, so excluding it there left it unlanded for good, and the step
+    # `runtime/unattended-hooks-to-packs` refused over hook files `update` never wrote.
+    _source_kits: dict[str, set] = {}
+    for _f in receipt.get("files") or []:
+        _source_kits.setdefault(_f.get("source"), set()).add(_f.get("kit"))
+    _rename_decided = {_dst for _eid_r, _m in rename_dests.items() for _old_src, _new_src in renames.items()
+                       if _eid_r in _source_kits.get(_old_src, {_eid_r}) for _dst in _m.get(_new_src) or []}
 
     def resolve_renamed(row: dict) -> tuple[str, str] | None:
         """gov's new source for this row, and the ONE destination the descriptor puts it at.
@@ -11352,10 +11360,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         # The two copies are still two, and that is recorded rather than hidden: the landing loop
         # below is not yet routed through this function. `[-ST1] AC9` asserts they AGREE, so the
         # next divergence reds instead of shipping.
-        _dec = set(_withdrawn_paths)
-        for _m in rename_dests.values():
-            for _new_src in renames.values():
-                _dec.update(_m.get(_new_src) or [])
+        _dec = set(_withdrawn_paths) | _rename_decided
         _land, _ref = [], []
         for _eid in (kits or claimed):
             _d0 = descs.get(_eid)
@@ -11431,6 +11436,17 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
                     "`update --write` lifts it to 3, and the next one walks them")
         return None
 
+    def read_pending_steps() -> list:
+        """The steps this run owes, by `upgrade_steps.derive_pending_steps` over `claimed`, the kits this
+        run gains included, one line naming those it passes over because a kit of theirs is not claimed
+        (DEPL-dShippedRelease-10). DEFINED ONCE AND CALLED TWICE, as `derive_walk_hold` above, so the
+        preview and the write run name the same steps."""
+        pending, passed = upgrade_steps.derive_pending_steps(root, receipt, to_commit, claimed)
+        if passed:
+            print(f"govkit update — steps: {len(passed)} do not apply, a kit of theirs not claimed here · "
+                  f"{', '.join(passed)}")
+        return pending
+
     # ===================== THE UNCLAIMED-SOURCE PREVIEW, ON THE READ-ONLY PATH ==================
     # THE `would land` BRANCHES WERE DEAD CODE. The landing block sits far below this return, so on
     # a read-only run it never executed: `unclaimed sources` appeared in no output, and the ternaries
@@ -11456,7 +11472,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
         # TOOL-dSafePassage-2 S4, F2. The pending steps are NAMED and nothing is spawned, a witness
         # included: a witness is step code over the target, and this run writes no byte. Under
         # --rollback the steps named are the reverse set's, in down order (TOOL-dSafePassage-4 S5).
-        _sw_pending = [] if rollback else upgrade_steps.derive_pending_steps(root, receipt, to_commit)
+        _sw_pending = [] if rollback else read_pending_steps()
         if rollback:
             print(f"govkit update — steps: {len(_rb_rows)} to roll back")
             for _sw_row in _rb_rows:
@@ -12282,7 +12298,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     # excluding it needs no second opinion about what a move is. Withdrawn rows are excluded for the
     # same reason: this run decided to remove them, and re-landing them in the same run would be the
     # verb arguing with itself.
-    _decided = {str(f.get("path")) for f in withdrawn_rows}
+    _decided = {str(f.get("path")) for f in withdrawn_rows} | _rename_decided
     # DEPL-dSealedTally-2. NARROWED TO ACTUAL RENAME DESTINATIONS, and this is the half the
     # eager fill made mandatory. `rename_dests[eid]` is the kit's FULL source-to-destination
     # map, not a rename-only one, so taking every value made `_decided` the whole declared
@@ -12293,10 +12309,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     #
     # So the set is built from the sources gov actually RENAMED, which is what its name and
     # its comment always claimed. `renames` maps old source to new source; the destination of
-    # a new source is what the rename machinery decided, and nothing else is.
-    for _m in rename_dests.values():
-        for _new_src in renames.values():
-            _decided.update(_m.get(_new_src) or [])
+    # a new source is what the rename machinery decided, and nothing else is: `_rename_decided` above.
     _landed_new: list[str] = []
     _refused_new: list[tuple[str, str]] = []
     # DEPL-aHalvedInstall-5 S3. Which kit, and which gov source, each destination this loop CONSIDERS
@@ -12608,7 +12621,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     # from 3, and the lift to 3 is this run's own stamp below, after the walk, so the next run walks.
     # The condition is `derive_walk_hold`'s, which the preview reads too, with no findings
     # (TOOL-dSafePassage-84). A stopped walk is a finding, so the `gov_commit` stamp below is withheld.
-    _sw_pending = [] if rollback else upgrade_steps.derive_pending_steps(root, receipt, to_commit)
+    _sw_pending = [] if rollback else read_pending_steps()
     if rollback:
         # TOOL-dSafePassage-4 S5: the reverse walk above took the steps back; none walks forward.
         print("govkit update — steps: not walked — a rollback walks no step forward")
@@ -14602,21 +14615,30 @@ def resolve_version_value_at(root: pathlib.Path, desc: dict, commit: str) -> str
     """The VALUE on an entry's version line at a commit, not the line.
 
     `resolve_entry_version_at` returns the whole line, and a line that carries a comment beside its
-    constant changes when the comment does. A comment reflow is not a bump, so the first dotted number
-    after the pattern is the value. A line with none keeps its whole text, which still compares honestly.
+    constant changes when the comment does. A comment reflow is not a bump, so the constant's own dotted
+    number is the value. A line with none keeps its whole text, which still compares honestly.
     """
     return derive_version_value(desc, resolve_entry_version_at(root, desc, commit))
 
 
-def derive_version_value(desc: dict, line: str) -> str:
-    """The first dotted number after an entry's version pattern on `line`, else `line` itself.
+#: The value a version pattern stands before: an optional sign the pattern left out, an optional quote
+#: closed by its own kind, and a dotted number that ends there. Shell, python, JavaScript and marker
+#: carriers all spell it so.
+VERSION_VALUE_RX = re.compile(r"""\s*[=:@]?\s*(["'`]?)(\d+(?:\.\d+)+)\1(?![\w.]|-\w)""")
 
-    ONE reading for the value at a commit and the value in the working tree, which `mint` grades
-    the merge it is about to commit by; two would let the minter and the leg disagree on a number.
+
+def derive_version_value(desc: dict, line: str) -> str:
+    """The dotted number standing where an entry's version pattern ends on `line`, else `line` itself.
+
+    THE CONSTANT'S OWN VALUE AND NOTHING PAST IT: a marker or a comment later on the line is never read
+    for it, so a malformed constant beside its own `gov:kit` marker keeps its whole line and is refused
+    (DEPL-dShippedRelease-10 AC9). ONE reading for the value at a commit and the value in the working
+    tree, which `mint` grades the merge it is about to commit by; two would let the minter and the leg
+    disagree on a number.
     """
     m = re.search((desc.get("version_from") or {}).get("pattern") or "^", line)
-    v = re.search(r"\d+(?:\.\d+)+", line[m.end():] if m else line)
-    return v.group(0) if v else line
+    v = VERSION_VALUE_RX.match(line, m.end()) if m else None
+    return v.group(2) if v else line
 
 
 def derive_home_ctx(root: pathlib.Path, eid: str, desc: dict) -> dict[str, str]:

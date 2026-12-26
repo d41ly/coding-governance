@@ -4,7 +4,8 @@
 holds — a conf key, a file — to where gov keeps it now. Each step is one `[[upgrade]]` row: in the
 descriptor (`kit.toml`) of the kit that owns the surface, or in `tools/govkit/steps.toml` for a
 surface no kit owns. The row names three commands, `up`, `down` and `witness`, the `surfaces` it
-moves, and whether it runs the target's own code (`needs-target`). The commit that introduced a row
+moves, whether it runs the target's own code (`needs-target`), and in `needs-kits` any other kit
+whose files it reads. The commit that introduced a row
 is never written in it: it is the first commit on the default branch's first-parent line that holds
 the row, and a row the default branch has not landed reads `unlanded`. A kit that leaves gov gets a
 `[[retired]]` row in `tools/govkit/registry.toml` naming its `successor`, another kit, or `none`.
@@ -206,6 +207,12 @@ re-renders, so a step meets the new files and the renders meet the moved ones:
 
 - **The order.** Every step row in `--to`'s tree, in the order `list` prints, minus each step the
   receipt's `steps` records `applied`. A step landed after `--to` is not walked.
+- **Which steps apply.** A kit's step applies where your receipt claims that kit and every kit its
+  `needs-kits` names. A kit the same run installs for the first time counts as claimed, and a kit you
+  dropped does not, whatever its step last recorded. A `steps.toml` step belongs to no kit and always
+  applies. A step that does not apply is neither run nor recorded, and one line names them all:
+  `govkit update — steps: <n> do not apply, a kit of theirs not claimed here · <id>, <id>`. Claim
+  the kit later and the next walk asks the step again. A step that applies keeps every refusal it has.
 - **The skip.** Each step's witness runs first. Where it holds, the step is recorded `applied` and
   its up never runs: `step <id> · skipped (witness holds)`. It carries `"via": "witness"` only where
   the receipt held no record of it, or a `rolled-back` one, and no before-image of it exists, so a
@@ -311,7 +318,8 @@ python tools/govkit/govkit.py update --target <repo> --rollback --to <rev> --wri
   commit's tree expects. A rollback further back stays refused, and your working tree never moves.
 - **What runs, in what order.** Every step introduced after `<rev>` that the receipt records
   `applied` or `failed`, or records nowhere, runs its `down`, newest first, so
-  `govkit/receipt-schema-4` comes last. A step recorded nowhere runs its witness first and is
+  `govkit/receipt-schema-4` comes last. A step recorded nowhere that does not apply to your kits was
+  never walked, so it has no down to run. Any other step recorded nowhere runs its witness first and is
   skipped where the witness does not hold: `step <id> · skipped (nothing applied)`. A step the
   receipt already records `rolled-back` when the run starts is not downed again. A step that runs its down is marked `down interrupted: started <utc>, no exit recorded` before it
   starts, where the receipt holds `steps`, and reads `rolled-back` once the down exits 0 and is judged to have taken effect; what
@@ -605,7 +613,9 @@ python tools/govkit/upgrade_walk.py --case kill --step lib/python-floor-3.15
 python tools/govkit/upgrade_walk.py --case down --inject lossy-down   # watch a case go red
 ```
 
-Each case starts from a fresh copy of release-0, and each prints one line per step:
+Each case starts from a fresh copy of release-0, and each prints one line per step. `update` passes
+over a step whose kits release-0 does not claim, so every case but `isolation` leaves it out, and the
+leg names each one it left out on a `not graded here` line:
 
 - `up` — every step reads `applied` in the receipt and its witness exits 0 afterwards. The
   `memory-tree/row-duplicate-pin-to-ledger-2` step's before-image and every path it lists are staged
