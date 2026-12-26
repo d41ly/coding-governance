@@ -7899,12 +7899,12 @@ check_opening_writes() { # slug · base commit · tree-ish, paths on stdin -> 0 
       while IFS= read -r ln; do
         case "$ln" in "$M/builds/$slug/README.md"$'\t'*) own=$((own + 1)); row=$ln ;; *) rest+="$ln"$'\n' ;; esac
       done <<<"$out"
-      ln=${row%$'\tseeded'}; ln=${ln##*$'\t'}
+      ln=${row%$'\tseeded'}; ln=${ln##*$'\t'}; while [[ $rest == *$'\n' ]]; do rest=${rest%$'\n'}; done
       if [ "$own" != 1 ] || [ "$row" != "$M/builds/$slug/README.md"$'\tbound\t1\t'"$ln"$'\tseeded' ] \
          || [[ ! $ln =~ ^[0123456789abcdef]{40}$ ]] || ! GIT cat-file -e "$ln^{commit}" 2>/dev/null; then
         OW_WHY="it does not hold this build's one row as the index generator writes it"; return 1
       fi
-      if [ "$(printf '%s' "$rest")" != "$text" ] || [ "${m/000000/100644}" != "${now["$p"]}" ]; then
+      if [ "$rest" != "$text" ] || [ "${m/000000/100644}" != "${now["$p"]}" ]; then
         OW_WHY="it changes more than this build's one row"; return 1
       fi
       continue
