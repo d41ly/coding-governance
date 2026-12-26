@@ -4730,3 +4730,62 @@ enforced-by = "none — a prompt line the agent reads; the return schema holds w
 help = "Without the names on file nobody can tell a new class from an old one, so the writer is told the form is closed for this run."
 owner = "dWellOiledMachine"
 
+# ---- plan-streams's prompt text (TOOL-dIndexedDesign-15) -----------------------------------------------------------
+# Every fixed line plan-streams.js hands its planner, scoped to the one `message.harness.plan-streams.planner` section
+# of the playbook kit's harness-prompt template. Edit a unit here, then re-render with
+# `render_playbook.py --render-scope messages`; never edit the region.
+
+[[unit]]
+tag = "unit.harness.plan-streams.planner.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.plan-streams.planner"]
+budget = "block"
+text = "`Group` the units of the build {slug} into streams that several node units can take at once. The repository is at {repo}: run every command below from there."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "The planner role answers several questions about a plan, so the message says which one is being asked this time."
+owner = "dIndexedDesign"
+
+[[unit]]
+tag = "unit.harness.plan-streams.planner.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.plan-streams.planner"]
+budget = "block"
+text = "First run `{planner} context {slug}`. It prints a `unit` line per unit, with its declared order and its write set, a `meets` line per pair whose write sets meet, then a `foreign` line per overlap with another build. Your plan cannot sequence another build's unit, so a `foreign` line is no finding, and a list cut short there costs you nothing."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "The command reads every spec of the build, so the planner does not open them one by one and miss a shared file."
+owner = "dIndexedDesign"
+
+[[unit]]
+tag = "unit.harness.plan-streams.planner.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.plan-streams.planner"]
+budget = "block"
+text = "Two units can run at once where they sit in two streams, whatever their orders, or in one stream at one `order`. So put two units a `meets` line names in ONE stream at different orders, and never let a unit whose write set is unknown run at once with another. Inside a stream keep the declared order. Plan every unit exactly once."
+enforced-by = "none — no gate grades the prompt; the write verb it names refuses a plan that breaks one of these"
+help = "Nothing holds one stream back until another is done, so two streams that touch the same file will collide."
+owner = "dIndexedDesign"
+
+[[unit]]
+tag = "unit.harness.plan-streams.planner.p4"
+level = 6
+type = "constraint"
+scope = ["message.harness.plan-streams.planner"]
+budget = "block"
+text = "Write the plan to a scratch file outside the repository, one `[[stream]]` table per stream, holding `name = \"<one lower-case word>\"` and `units = [{ id = \"<unit id>\", order = <n> }]`, an entry per unit. Then run `{planner} write {slug} --from <that file>`. On a finding it writes nothing and prints a line for each: revise the plan and run it again, at most three times in all."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "The command writes the record itself, so a plan with a mistake in it never reaches the build folder."
+owner = "dIndexedDesign"
+
+[[unit]]
+tag = "unit.harness.plan-streams.planner.p5"
+level = 6
+type = "constraint"
+scope = ["message.harness.plan-streams.planner"]
+budget = "block"
+text = "Return `outcome` `grouped` with `record`, the path on the last line a clean `write` printed, and in `reason` why the units group as they do. Where no run was clean, return `outcome` `probe` with no `record`, and in `reason` the lines the last run printed, one per line and unchanged."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "The caller passes the leftover findings on as they are, so a rewritten one could no longer be traced to its units."
+owner = "dIndexedDesign"

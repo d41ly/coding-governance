@@ -84,7 +84,7 @@ id-rule = "<slug>"
 schema = { form = "header", source = "{prefix}/memory-tree/gen_build_index.py:FRONT_MATTER_KEYS", fields = [
   "slug", "opened", "ids", "parents", "depends-on", "patches", "amends", "supersedes", "implements",
   "may", "spec-audit", "authorized-by", "asks", "slug-grammar", "playbook", "pieces", "status", "node",
-  "roster", "streams", "caused-by"] }
+  "roster", "streams", "caused-by", "stream-plan"] }
 writer = "gov_record.py new build-readme"
 readers = []
 readers-none = "an agent reads it as its root under builds.agent-root, through no work-order read key"
@@ -785,7 +785,7 @@ layer = "layer.memory"
 home = "memory/builds/*/build/*-stream-plan-*.md"
 id-rule = "<date>-build-<unit id>-stream-plan-<n>.md"
 schema = { form = "fence", source = "{prefix}/memory-tree/build_records.py:KINDS.stream-plan.required", fields = [], validator = "record_kinds:check_stream_plan" }
-writer = "hand"
+writer = "plan_streams.py write <slug> --from <file>"
 readers = []
 readers-none = "no role's reads: names a stream plan until dWellOiledMachine's pick lands"
 lifecycle = "current-state"

@@ -394,6 +394,7 @@ FRONT_MATTER_KEYS = {
     "implements":     ("authored",             "tags",      False),
     "may":            ("authored",             "ids",       False),
     "spec-audit":     ("authored",             "date",      False),
+    "stream-plan":    ("authored",             "date",      False),   # TOOL-dIndexedDesign-15 S4
     "authorized-by":  ("authored",             "word",      False),
     "asks":           ("authored",             "id-ranges", False),
     "slug-grammar":   ("authored",             "grammar",   False),
@@ -2723,7 +2724,7 @@ def _wrap_ids(roster: list) -> list:
 def derive_parallel_step(units: list) -> str:
     """`yes` where one step's units may run concurrently by M6's first two clauses, else `no`: a step
     of one unit; two units one of which consumes from the other; or two whose write sets meet by
-    `design_lib.check_writes_intersect`, the dispatcher's containment rule, over the words of two or
+    `design_lib.derive_write_meet`, the dispatcher's containment rule over the words of two or
     more segments (TOOL-dGroundRules-25 S37, S38; TOOL-dGroundRules-32 S9). `unknown` for a step of two
     or more units one of which has no Files touched sub-head, whose write set nobody declared
     (TOOL-dGroundRules-32 S13). `yes` says only that the estimates are disjoint; `--dispatch` still
@@ -2732,9 +2733,6 @@ def derive_parallel_step(units: list) -> str:
     # alone. Answered here (TOOL-dDeclaredLoop-75 S24, observed by TOOL-dDeclaredLoop-66): the cell derives
     # from the step's declared write sets and its consumes-from edges, and says `no` or `unknown` wherever
     # it cannot prove the units disjoint.
-    def pathlike(w):
-        parts = w.rstrip("/").split("/")
-        return len(parts) >= 2 and all(parts)
     if len(units) < 2:
         return "no"
     if any(u.get("writes", ()) is None for u in units):
@@ -2742,8 +2740,7 @@ def derive_parallel_step(units: list) -> str:
     for a, b in itertools.combinations(units, 2):
         if b["id"] in a.get("consumes", ()) or a["id"] in b.get("consumes", ()):
             return "no"
-        if design_lib.check_writes_intersect([w for w in a.get("writes", ()) if pathlike(w)],
-                                             [w for w in b.get("writes", ()) if pathlike(w)]):
+        if design_lib.derive_write_meet(a.get("writes"), b.get("writes")):
             return "no"
     return "yes"
 
@@ -11802,6 +11799,17 @@ def cmd_selftest() -> int:
     for case in (None, *library_views.PLANTS):
         arm(f"TOOL-dLinkedLibrary-6 — library_views.py --fixture{' --plant ' + case if case else ''}",
             f"fixture {case or 'none'} · PASS", lambda case=case: "\n".join(library_views.run_fixture(case)[0]))
+    # TOOL-dIndexedDesign-15 — the stream planner's fixture, one arm per case, each reading the case's PASS line; the
+    # `pair-cross-stream` case fails where the pairing arm asks only two units of one order. A harness case where no
+    # review harness is installed is printed `unarmed` and counts as no arm that held.
+    import plan_streams  # noqa: PLC0415 — it imports this module, so never at the top
+    for case in (None, *plan_streams.PLANTS):
+        label = f"TOOL-dIndexedDesign-15 — plan_streams.py --fixture{' --plant ' + case if case else ''}"
+        said, code = plan_streams.run_fixture(case)
+        if code == plan_streams.EXIT_UNARMED:
+            print(f"arm unarmed {label} — {said[-1]}")
+        else:
+            arm(label, f"fixture {case or 'none'} · PASS", lambda said=said: "\n".join(said))
     # TOOL-dSteadyHold-11 AC7 — a branch ref holding garbage beside an unborn one: `git rev-parse --verify --quiet`
     # exits 1 for both, and only the unborn one arms no view. RED, observed at the close, is that exit-1 reading
     # restored in `check_head_born`.

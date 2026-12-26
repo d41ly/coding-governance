@@ -25,6 +25,7 @@ argument is the leg that grades them:
 | `drift-audit-code.js`, beside its template | `drift-audit-code.template.js` | `FANOUT_CAP` |
 | `drift-audit-state.js`, beside its template | `drift-audit-state.template.js` | `FANOUT_CAP` |
 | `experiment.js`, beside its template | `experiment.template.js` | `FANOUT_CAP` |
+| `plan-streams.js`, beside its template | `plan-streams.template.js` | `MEMORY_TREE_DIR` |
 
 **`FANOUT_CAP` is the agent limit** (TOOL-dGroundRules-10, which re-pointed TOOL-aRepatriatedFork-7's
 token from the agent-cap hook): `runtime.agents-in-flight` as the policy kit's reader answers it at
@@ -1381,6 +1382,24 @@ Workflow { scriptPath: '{kit}/experiment.js',
   committed table states: the fan-out gate reads one `agent()` call in this file and not its call sites.
 - **It is not the runtime kit's experiment act.** Its labels are `<slug> · <unit> · <stage>`, since it spawns one agent
   per case, where the act's reconcile reads one `<variant>.<level>#<n>` label per run, and it reads no `args.done`.
+
+## `plan-streams.js` — the planning workflow
+
+One planner groups a build's units into streams several node units can take at once (TOOL-dIndexedDesign-15). It is the
+harness of the `plan` workflow, and the stream planner it drives is `plan_streams.py` of the memory-tree kit.
+
+```
+Workflow { scriptPath: '{kit}/plan-streams.js',
+           args: { repo, slug, when, roles, efforts } }
+```
+
+- **`when`** is the line `plan_streams.py when <slug>` printed. Anything but a line opening `run — ` returns
+  `{ skipped: <when> }` and spawns nothing, so the policy key `design.streams-when` decides and this file does not.
+- **`roles`**, required, is what `handoff.py harness-args plan-streams` of the roles kit prints, its one stage key
+  `planner`. **`efforts`** may be left out, and the agent then runs at its type's own level.
+- **It returns** `{ record: <path> }`, the stream-plan record the planner wrote, or `{ findings: [<line>] }`, what
+  still stood after its last try. `plan_streams.py check <slug>` grades the record again, and is what a caller reads.
+- **Refused before any spawn**: a missing `repo`, `slug` or `roles`, and a stage key other than `planner`.
 
 ## `orient-counterfactual.js` — one stage-2 arm per call
 

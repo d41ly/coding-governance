@@ -1699,8 +1699,9 @@ tag = "item.design.streams"
 step = "step.design"
 actor = "role:gov-planner"
 needs = ["item.design.overlaps"]
+returns = "record-kind.stream-plan"
 outcomes = ["grouped", "probe"]
-witness = { class = "history", by = "the stream plan, each stream's units re-derived against the order and the overlap record" }
+witness = { class = "history", by = "plan_streams.py check <slug>, each stream's units re-derived against the order, the write sets and the overlap record" }
 owner = "dIndexedDesign"
 routes = { grouped = "item.design.unit-spec", probe = "stand-in:{prefix}/loop/probe.py" }
 

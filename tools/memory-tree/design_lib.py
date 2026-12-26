@@ -1150,6 +1150,16 @@ def check_writes_intersect(a, b):
     return any(check_guard_trips(p, q) or check_guard_trips(q, p) for p in a for q in b)
 
 
+def derive_write_meet(a, b):
+    """The first pair `(p, q)`, `p` a word of write set `a` and `q` one of `b`, that meet by `check_writes_intersect`,
+    else None: the one overlap rule of two units of a build (TOOL-dIndexedDesign-15 S1), which the build-order region
+    and the stream planner both ask. Only a word of two or more non-empty segments is read, so prose naming a root
+    declares nothing. WHAT THIS DOES NOT CHECK: a file at the repository root, which has one segment."""
+    def scan_paths(words):
+        return [w for w in words or () if len(w.rstrip("/").split("/")) >= 2 and all(w.rstrip("/").split("/"))]
+    return next(((p, q) for p in scan_paths(a) for q in scan_paths(b) if check_writes_intersect([p], [q])), None)
+
+
 class LiveDesign(NamedTuple):
     """One spec whose status is not terminal, as the design index reads it (TOOL-dIndexedDesign-2 S1): its unit
     id, its build's slug, its path, its status, the paths it declares, None with no Files touched sub-head, and

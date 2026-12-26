@@ -2456,6 +2456,7 @@ tools/memory-tree/coverage_join.py::resolve_compare_base.read	none	1	a052fc6b1c3
 tools/memory-tree/coverage_join.py::resolve_remote.read	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/decision_rubric.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/design_lib.py::DesignRefusal.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/design_lib.py::derive_write_meet.scan_paths	none	1	240f259fe6c11e4c81a4ad4e3bcb0d8fdce62d21	seeded
 tools/memory-tree/design_lib.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/design_lib.py::print_binding	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/design_lib.py::read_agreement_specs.add_spec	none	1	24f1023b51a33a05b4e7c6b46e78719399163ec6	seeded
@@ -2567,7 +2568,6 @@ tools/memory-tree/gen_build_index.py::cmd_selftest.measure_bump_rows	none	1	a052
 tools/memory-tree/gen_build_index.py::cmd_selftest.read_field_heads	none	1	d922732f2126e88968dc59fbc747fbec4fbf6202	seeded
 tools/memory-tree/gen_build_index.py::cmd_selftest.read_skeleton_heads	none	1	e2e0b8f1e93e179b87b52703def7ff5250780600	seeded
 tools/memory-tree/gen_build_index.py::cmd_write	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/memory-tree/gen_build_index.py::derive_parallel_step.pathlike	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::derive_status	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::load_conf	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2803,6 +2803,8 @@ tools/memory-tree/migrate_backlog.py::run_plan	none	1	a052fc6b1c3de8f630a8aa83d1
 tools/memory-tree/migrate_backlog.py::run_plan_in	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/migrate_backlog.py::write_file	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/migrate_backlog.py::write_fixture_records	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/plan_streams.py::main	none	1	240f259fe6c11e4c81a4ad4e3bcb0d8fdce62d21	seeded
+tools/memory-tree/plan_streams.py::run_write.check	none	1	240f259fe6c11e4c81a4ad4e3bcb0d8fdce62d21	seeded
 tools/memory-tree/ratchet.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/ratchet.py::remove_tree.set_writable	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/ratchet.py::run_plant_append_edited	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

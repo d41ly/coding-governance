@@ -368,6 +368,14 @@ What two live specs of different builds declaring one path do while no overlaps 
 design.overlap = "refuse"
 ```
 
+## `design.streams-when`
+<!-- usage: policy:design.streams-when 6c2af703 -->
+Whether Design's planner runs the planning workflow to group a build's units into streams: only where the build asks, on every build, or never.
+
+```text
+design.streams-when = "always"
+```
+
 ## `design.coverage`
 <!-- usage: policy:design.coverage 900c96e8 -->
 What a design clause no spec carries, or a stale or dropped carrier, does at each spec revision and each Design exit: refuses it, warns with an ask to file, or is not read.
@@ -610,7 +618,7 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (187)
+## Not yet summarised (186)
 - `preset`
 - `design.forks`
 - `design.reentry`
@@ -709,7 +717,6 @@ tests.fixture-templates = "per-case"
 - `plan.unplaced`
 - `plan.triage`
 - `plan.kickoff`
-- `design.streams-when`
 - `deviation.gate`
 - `deviation.approval`
 - `help.explanation`
