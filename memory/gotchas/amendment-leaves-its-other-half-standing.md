@@ -6,7 +6,7 @@ universal: false
 cause: method
 language: none
 platform: any
-from: 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#10, 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#15, 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#24, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#5, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#11, 2026-11-05-review-TOOL-dFinishedRecord-1-closing-diff-round1#L2, 2026-11-10-review-TOOL-aProfiledEffort-1-closing-diff-round1#5, 2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit#8, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#4, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#7, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#10, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#13, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round2#2
+from: 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#10, 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#15, 2026-10-22-review-TOOL-dTrueNorth-1-closing-diff-review-round1#24, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#5, 2026-11-05-review-TOOL-dFairHearing-43-47-diff-review#11, 2026-11-05-review-TOOL-dFinishedRecord-1-closing-diff-round1#L2, 2026-11-10-review-TOOL-aProfiledEffort-1-closing-diff-round1#5, 2026-10-27-review-TOOL-dLinkedLibrary-37-spec-audit#8, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#4, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#7, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#10, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#13, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round2#2, 2026-12-26-review-TOOL-aSharedRows-1-diff-review-round1#4
 ---
 
 # The amendment leaves its other half standing
@@ -132,6 +132,12 @@ It bit again in the closing review of aSharpLatch, 2026-12-23
 A red-fix commit rewrote `ASSIGN_LEAD` in `tools/hooks/scratch-guard.js`, added two suite rows and raised the floor, and
 left the unit's acceptance ledger with the counts of the old suite and a deviation record naming a false refusal the
 commit had ended. The check: a red fix that changes a pattern or a suite re-reads the unit's ledger and deviations.
+
+It bit again in the closing review of aSharedRows, 2026-12-26
+(`memory/builds/aSharedRows/reviews/2026-12-26-review-TOOL-aSharedRows-1-diff-review-round1.md`, item 4).
+Two sentences on automatic collection went into the middle of a passage of `help/tags.md`, and the next sentence's
+"such a kit" then followed a worktree. The question to ask: does the sentence after an insertion still point at
+what it pointed at before?
 
 ## The fix
 

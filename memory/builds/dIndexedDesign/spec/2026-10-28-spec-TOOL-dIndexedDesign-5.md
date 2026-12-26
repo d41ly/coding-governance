@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-5 — the research harness: one experiment factory on dBoundRoles' `experiment` shape, the reuse bench its first entry
 
-**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0387@f264e3f3 whole
 **Carries:** node:item.design.research
@@ -16,6 +16,7 @@
 | [2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-build-TOOL-dIndexedDesign-5-deviation-51.md](../build/2026-11-05-build-TOOL-dIndexedDesign-5-deviation-51.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
@@ -26,43 +27,48 @@
 ## 1. Goal
 
 Research has no harness: the `research` workflow runs its researcher with `harness = "none"`
-(`tools/roles/workflows.toml:81-87`), and a test that compares candidates has nowhere to run but by
-hand (gap-design-07, `memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-gap-register.md:355`).
+(`tools/roles/workflows.toml`, its `research` entry), and a test that compares candidates has nowhere to run but by
+hand (gap-design-07, `memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-gap-register.md`, Register).
 The clause asks for "the research harness, built on dBoundRoles' `experiment` shape (night pass, point 2,
 and WK-2)". This unit ships `experiment.js`, the one experiment factory, as the `research` workflow's
 harness. It extracts the factory at its second instance, the charter's `[reuse]` rule, since
-TOOL-dLinkedLibrary-2 S11's `reuse-bench.js` is the first, and it re-points that bench as the
+TOOL-dLinkedLibrary-2 S11's `tools/workflows/reuse-bench.js`, landed, is the first, and it re-points that bench as the
 factory's first entry. The night pass's shape is the acceptance: a corpus with controls, blinding,
 variants on one schema, a bounded fan, a deterministic scorer or a blind judge, and reruns keyed by
-variant and effort (`memory/builds/dClosedLoop/build/2026-10-18-build-PLAY-dClosedLoop-1-night-pass.md:151-155`).
+variant and effort (`memory/builds/dClosedLoop/build/2026-10-18-build-PLAY-dClosedLoop-1-night-pass.md`, point 2).
 
 ## 2. Scope (IN)
 
-Landed at HEAD 418a4dfed, and called here, not built: the `experiment` kind with its
+Landed, and called here, not built: the `experiment` kind with its
 `[workflow.experiment]` table in `tools/roles/workflows.toml`, graded by
-`tools/roles/check_roles.py#check_experiment_table`; the composed workflow rows, read through
-`tools/roles/roles_lib.py#read_kind_composition` (no symbol is named `compose_workflows`), the overlay
-`OVERLAY_FILE`, `.governance/instructions.toml`, and the open workflow registry, `WORKFLOW_NAMES`
-retired; the scorer factory `tools/workflows/replay_scorer.py`, its `INSTANCES`,
-`tools/workflows/replay_scorer.py#check_case_evidence` and `--experiment <manifest>`; and
-`item.design.research`'s `[[item]]` row in `tools/loop/loop.toml`, owner dIndexedDesign.
-Build-run preconditions this unit calls and does not build, each specced and DEFERRED at base:
-`reuse-bench.js` and its committed manifest (TOOL-dLinkedLibrary-2 S11); the `kind: research-return`
-line (TOOL-dLinkedLibrary-13 S1). Every one of those builds is an ancestor of this one, dFairHearing
-through dDeclaredLoop.
+`tools/roles/check_roles.py#check_experiment_table`; the `[[workflow.stages]]` rows an entry holds, read by
+`tools/roles/roles_lib.py#derive_stage_map`; the composed workflow rows, read through
+`tools/roles/roles_lib.py#build_workflows`, the overlay
+`OVERLAY_FILE`, `.governance/instructions.toml`, at HEAD, and the open workflow registry; the scorer factory
+`tools/workflows/replay_scorer.py`, its `INSTANCES`,
+`tools/workflows/replay_scorer.py#check_case_evidence` and `--experiment <manifest>`;
+`item.design.research`'s `[[item]]` row in `tools/loop/loop.toml`, owner dIndexedDesign; the bench
+`tools/workflows/reuse-bench.js` and the trees and house indexes `house_index.py --bench` builds for it
+(TOOL-dLinkedLibrary-2 S10, S11); and the `kind: research-return` line with its reader
+`tools/memory-tree/tree_lib.py#read_declared_kind` and its check
+`tools/memory-tree/research_returns.py#check_research_returns` (TOOL-dLinkedLibrary-13). No run of the bench is
+committed: no manifest and no results of it are tracked, so S10's run is the first of either harness.
 
 - **S1** — The factory. `tools/workflows/experiment.template.js`, rendered to
   `tools/workflows/experiment.js` with the one token `{{FANOUT_CAP}}`: a `rendered` `[[files]]` row in
   `tools/workflows/kit.toml` beside `tier2-review.template.js`'s, and a pair in `PAIRS` of
-  `tools/workflows/check-protocol-parity.test.sh:94-98`. Its fan-out is the inlined `boundedParallel`
-  with its `// gov:bounded-fanout` marker, copied from `tools/workflows/tier2-review.template.js:16-23`
-  as `tools/workflows/unattended-build.template.js:137` copies it, because a workflow script cannot
+  `tools/workflows/check-protocol-parity.test.sh`, whose `--render` writes it. Its fan-out is the inlined
+  `boundedParallel` with its `// gov:bounded-fanout` marker, copied from
+  `tools/workflows/tier2-review.template.js`
+  as `tools/workflows/unattended-build.template.js` copies it, because a workflow script cannot
   import. It takes `mode`, either `research` or `experiment`, and writes nothing: it RETURNS the
   record text, the results and the manifest, and the main loop writes them. Observed by AC1 and AC3.
 - **S2** — Research mode. One `gov-researcher` agent, label `<slug> · <unit> · researcher`, is handed
-  `question` and, when given, `brief`. Its return is the role's `returns:` line verbatim
-  (`tools/roles/agents/gov-researcher.agent.md:10`). The harness returns `record`: a first line
-  `**Serves:** research <ids>`, a second line `kind: research-return`, then a blank line and the
+  `question` and, when given, `brief`. Its return is the role's `return:` keys verbatim
+  (`tools/roles/agents/gov-researcher.agent.md`). The harness returns `record`: a first line
+  `**Serves:** research <ids>`, a second line `**Caused-by:** <unit>`, the cause every new record owes and the
+  writer census asks for beside a Serves literal, a blank line, the line `kind: research-return` in its own
+  paragraph, as `tools/memory-tree/research_returns.py` states it, then a blank line and the
   return. The main loop writes it as
   `memory/builds/<slug>/build/<date>-build-<unit id>-research[-<x>].md`. A return whose losing test is
   an experiment names that experiment's entry, which the caller runs next in experiment mode.
@@ -89,57 +95,75 @@ through dDeclaredLoop.
   `{<case>: {<label>: <arm>}}`, and the judge prompt never names an arm. The arm grammar and its
   bases are §4 "The arms". Observed by AC4 and AC5.
 - **S5** — The table as args. `python tools/roles/handoff.py experiment-args <workflow>`, a verb
-  beside `print_harness_args` (`tools/roles/handoff.py:452-470`) and read through
-  `compose_workflows`, prints one JSON line: the entry's `[workflow.experiment]` table as R9 graded it,
-  its `stages`, and the blocks of its variants file. The variants file sits beside the `cases` file,
-  named `<cases stem>.variants.md`, and holds one `## <variant>` section per listed variant, a
+  beside `tools/roles/handoff.py#print_harness_args` and read through that module's
+  `load_composition`, prints one JSON line: the entry's `[workflow.experiment]` table as R9 graded it,
+  its stage map, and the blocks of its variants file. The variants file sits beside the `cases` file,
+  named `<cases stem>-variants.md`, the one tail hygiene check 5 admits on a record's name, and holds one
+  `## <variant>` section per listed variant, a
   `## Returns` section and a `## Losing` section, which is the losing outcome stated before the run.
+  In a build folder it is a record, so it opens with its `**Serves:**` and `**Caused-by:**` lines.
   The verb refuses, naming the cause: an entry whose `kind` is not `experiment`; a variants file
   that is absent, untracked or modified in the working tree; a missing or extra variant block; and a
   missing `## Returns` or `## Losing`. Observed by AC6.
-- **S6** — The blind inputs. `python tools/workflows/replay_scorer.py --blind <instance> <cases src>`
+- **S6** — The blind inputs. `python tools/workflows/replay_scorer.py --blind <instance> <cases src> [--trees <dir>]`
   prints `[{"id": <id>, "input": <case_input(case)>}]`. `case_input(case)` is a new per-instance
   hook beside `case_evidence` (TOOL-dFairHearing-14 S2). It is an ALLOW-list: it names what an agent
   may see, and everything else is withheld. The `scouted-seam` instance hands every key of a case but
-  `ground_truth` and `control`. The `review-replay` instance declares no hook, so `--blind` refuses
-  it as not dispatchable. A case set with no case whose `control` key is `true` is refused, because
-  the corpus must carry controls. That key is the one aScoutedSeam's cases already spell (blob
-  `921345a50b49d8fb87687b3e411611d1d0b8e740`). `<cases src>` must be tracked and unmodified. Observed
-  by AC7.
+  `ground_truth` and `control`. The `review-replay`, `map-replay` and `code-replay` instances declare no hook,
+  so `--blind` refuses each
+  as not dispatchable. A case set with no case whose `control` key is `true` is refused, because
+  the corpus must carry controls, unless every case's `held_out` key is `true`: the frozen held-out set holds
+  no control, and its controls are the benchmark's (§8 F4). `control` is the key aScoutedSeam's cases already
+  spell (blob `921345a50b49d8fb87687b3e411611d1d0b8e740`). With `--trees <dir>`, the `--out` folder of
+  `house_index.py --bench`, each `input` also holds `tree`, `index` and, where the case carries a
+  `core_point_sha`, `core_tree`, the paths that verb laid out for the case, `<dir>/<short>/<repo>`,
+  `<dir>/<short>/house-index.md` and the folder's other tree, and a path that is absent exits 2 naming it
+  (§8 F5). `<cases src>` must be tracked and unmodified. Observed by AC7.
 - **S7** — The entries.
-  - The `research` entry (`tools/roles/workflows.toml:81-87`) becomes `driver = "workflow"`,
-    `harness = "{prefix}/workflows/experiment.js"` and `stages = { researcher = "gov-researcher" }`.
+  - The `research` entry of `tools/roles/workflows.toml` becomes `driver = "workflow"` and
+    `harness = "{prefix}/workflows/experiment.js"`, with one `[[workflow.stages]]` row, key `researcher`, role
+    `gov-researcher`.
     `render_agents.py --write` re-renders `.claude/roles.json`, whose `harnesses` list then holds
-    `experiment.js`, the admission the agent-cap hook reads.
-  - The reuse bench becomes the factory's first entry: a repository `[[workflow]]` row `reuse-bench`
-    in `.governance/instructions.toml`, of kind `experiment`, with harness
-    `{prefix}/workflows/experiment.js` and `stages = { subject = "gov-reuse-scout" }`. Its table is the
-    one TOOL-dLinkedLibrary-2's committed bench manifest runs: one variant, `house-index`, with
-    `scorer = "scouted-seam"`. Its held-out run is the same entry with the frozen held-out file handed
+    `experiment.js`, the admission the roles kit's `tools/roles/spawn-guard.js` reads, and whose `effort`
+    tables gain the stage key; `check_roles.py --write` re-renders the catalogue region of the kit README.
+  - The reuse bench becomes the factory's first entry: a repository `[[workflow]]` row, tag
+    `workflow.adopter.reuse-bench` and name `reuse-bench`,
+    in `.governance/instructions.toml`, of kind `experiment`, driver `workflow`, with harness
+    `{prefix}/workflows/experiment.js`, roles `["gov-reuse-scout"]`, whose `shapes` declares the kind, and one
+    `[[workflow.stages]]` row, key `subject`, role `gov-reuse-scout`. Its table names the tracked benchmark
+    file as `cases`, one variant, `house-index`, whose block is the prompt text `reuse-bench.js` holds today and
+    whose `## Returns` is that script's schema, and `scorer = "scouted-seam"`. The variants file is
+    `memory/builds/aScoutedSeam/build/2026-10-11-build-TOOL-aScoutedSeam-1-3-cases-variants.md`, beside the
+    cases. Its held-out run is the same entry with the frozen held-out file handed
     to S6 as `<cases src>`. The manifest names that file under `heldOut`.
   - `tools/workflows/reuse-bench.js` is deleted with its `project-owned` row in
     `tools/workflows/kit.toml`, so no second dispatcher exists.
 
-  **Readers:** by name: `tools/workflows/kit.toml`, whose `project-owned` row TOOL-dLinkedLibrary-2
-  S11 adds; READER NOT IN TREE for `help/reuse.md`, TOOL-dLinkedLibrary-2 S12's page, which names the
-  bench and is unbuilt at base · by value: NO VALUE READERS — a workflow script is run by its
+  **Readers:** by name: `tools/workflows/kit.toml`'s `project-owned` row, `tools/govkit/registry.toml` and
+  `tools/gate-legs.json`, which list it in one leg's guard, `memory/map/features/codebase-map.md`, whose
+  `workflow-scripts` claim it is, `memory/project/code-purpose-pending.txt`, and `help/reuse.md` and
+  `tools/codebase-map/README.md`, which name the bench; each takes the factory's name or drops the bench's in
+  this unit · by value: NO VALUE READERS — a workflow script is run by its
   `scriptPath` and nothing compares, counts or derives from the file; `.claude/roles.json` never
   listed it. Observed by AC8.
 - **S8** — The item `design.research` goes live, node `item.design.research`. TOOL-dDeclaredLoop-12 S2
   already transcribes its `[[item]]` row from flow-steps' `[design]` table, so this unit arms that row
-  and mints none: the row's `witness` names "the research record's kind line and Serves binding",
-  TOOL-dLinkedLibrary-13's `read_declared_kind` returning `research-return` on the record S2 shapes,
-  and the item's `[[stand-in]]` row (TOOL-dDeclaredLoop-13 S8) leaves `tools/loop/loop.toml` in the
-  same landing. Its step, actor, needs, outcomes and routes stay as TOOL-dDeclaredLoop-12 transcribed
+  and mints none: the `by` of the row's `witness` names "the research record's kind line and Serves binding",
+  `read_declared_kind` returning `research-return` on the record S2 shapes. The item holds no `[[stand-in]]`
+  row and never did, since those rows stand for the transition tables' items alone. Its step, actor, needs,
+  outcomes and routes stay as TOOL-dDeclaredLoop-12 transcribed
   them. This is the item that TOOL-dLinkedLibrary-13 S2 says
   writes the kind line, and that TOOL-dDeclaredLoop-11 maps the directives `researched` and
-  `solution-tested` onto. Observed by AC9.
+  `solution-tested` onto. `KIT_LOOP_VERSION` moves. Observed by AC9.
 - **S9** — The docs: a new page `help/experiments.md` and its line in `help/README.md`. The page
-  covers the two modes, the variants file, the three commands that turn an entry into a run, and
-  what the factory refuses. `tools/workflows/README.md` names `experiment.js`. Observed by AC11.
-- **S10** — The first live run. The main loop runs the `reuse-bench` entry through the factory at
-  the close, and it reproduces TOOL-dLinkedLibrary-2's bar. Observed by AC10.
-
+  covers the two modes, the variants file, the commands that turn an entry into a run, and
+  what the factory refuses. `tools/workflows/README.md` names `experiment.js`, its row of the rendered table
+  included, and `help/reuse.md`'s benchmark section and `tools/codebase-map/README.md` name the entry in place
+  of `reuse-bench.js`. Observed by AC11.
+- **S10** — The first live run. The main loop runs the `reuse-bench` entry through the factory once the
+  landing that carries it is on the default branch: the roles kit's spawn guard admits a declared harness only
+  at its landed blob, so no `Workflow` call can run `experiment.js` from the run's own branch (§8 F6). It
+  reproduces TOOL-dLinkedLibrary-2's bar. Observed by AC10.
 ## 3. Non-goals (OUT)
 
 - The `experiment` kind, its table and R9: TOOL-dBoundRoles-16's. This unit reads them and adds no
@@ -151,16 +175,16 @@ through dDeclaredLoop.
   this factory.
 - A recorder agent. The agents this factory spawns write nothing (`writes: none` on every role it
   spawns), and the main loop writes the returned text, so no role gains a write class.
-- Recall's bench and union as an experiment entry (TOOL-dLinkedLibrary-30, an open ask of that
-  build): a later entry of this factory, not built here.
+- Recall's bench and union as an experiment entry (TOOL-dLinkedLibrary-30): a later entry of this factory,
+  not built here.
 - The `plan.research` item: dRankedPlan's.
 
 ### Edges
 
 - **hands-off** `TOOL-dIndexedDesign-14` — `experiment.js`, the factory the `bug-class-intent` entry runs on, with `experiment-args` and `--blind` turning that entry into a run
-- **consumes-from** external — dBoundRoles, landed: the `[workflow.experiment]` table in `tools/roles/workflows.toml`, `tools/roles/check_roles.py#check_experiment_table` and the composed rows through `tools/roles/roles_lib.py#read_kind_composition` with the overlay `OVERLAY_FILE`
+- **consumes-from** external — dBoundRoles, landed: the `[workflow.experiment]` table and `[[workflow.stages]]` rows of `tools/roles/workflows.toml`, `tools/roles/check_roles.py#check_experiment_table`, the composed rows through `tools/roles/roles_lib.py#build_workflows` with the overlay `OVERLAY_FILE`, and the harness admission of `tools/roles/spawn-guard.js`
 - **consumes-from** external — dFairHearing, landed: `tools/workflows/replay_scorer.py`, `INSTANCES`, `tools/workflows/replay_scorer.py#check_case_evidence` and `--experiment`
-- **consumes-from** external — dLinkedLibrary: `reuse-bench.js` and its manifest (TOOL-dLinkedLibrary-2 S11), the `kind: research-return` line (TOOL-dLinkedLibrary-13 S1)
+- **consumes-from** external — dLinkedLibrary, landed: `reuse-bench.js` (TOOL-dLinkedLibrary-2 S11), `house_index.py --bench` (its S10), the `kind: research-return` line (TOOL-dLinkedLibrary-13 S1)
 - **consumes-from** external — dDeclaredLoop, landed: `item.design.research`'s `[[item]]` row in `tools/loop/loop.toml`, which S8 arms
 - **hands-off** `TOOL-dIndexedDesign-31` — S6's `scouted-seam` input, which that unit makes a true allow-list, and AC7, which it supersedes (report id 37, BLOCKER)
 
@@ -168,21 +192,31 @@ through dDeclaredLoop.
 
 ### Evidence
 
-- `research` is `driver = "agent"` and `harness = "none"` at base (`tools/roles/workflows.toml:81-87`).
-  `.claude/roles.json`'s `harnesses` lists three scripts, and the agent-cap hook admits a `Workflow`
-  call only by a `scriptPath` that list names (`tools/hooks/agent-cap.js:27`).
+Read at `04fefcde5c`.
+
+- `research` is `driver = "agent"` and `harness = "none"` (`tools/roles/workflows.toml`).
+  `.claude/roles.json`'s `harnesses` lists `tier2-review.js`, `unattended-build.js` and `unattended-unit.js`,
+  and `tools/roles/spawn-guard.js`, which took the retired agent-cap hook's rules, admits a `Workflow`
+  call only by a `scriptPath` that list names, with an `args.roles` of rendered roles, at the harness's
+  landed blob, and, by its rule 8, at the stage efforts `handoff.py stage-efforts <workflow>` prints.
+  `reuse-bench.js` is not in that list, so it cannot be run as a `Workflow` call at all.
+- A stage map is `[[workflow.stages]]` rows, one table per stage, and never an inline `stages` table (R9).
 - A workflow script has no filesystem, so every fact reaches it as an argument
-  (`tools/workflows/unattended-build.template.js:31-35`). This is why S5 and S6 are commands the main
+  (`tools/workflows/unattended-build.template.js`, its header). This is why S5 and S6 are commands the main
   loop runs, and why the factory returns text instead of writing files.
-- `agent()` inside a loop body is refused unless it is the one marked bounded loop
-  (`tools/hooks/agent-cap.js:1185-1190`). Both shipped harnesses fan out through the inlined
-  `boundedParallel`.
-- The stub runner `run_wf` in `tools/workflows/unattended-build.test.sh:157-215` evaluates a workflow
+- A fan-out wave is judged at the bar: `tools/workflows/check-verifier-fanout.js` admits a wave through the
+  one marked bounded loop, and every shipped harness fans out through the inlined `boundedParallel`.
+- The stub runner `tools/workflows/unattended-build.test.sh#run_wf` evaluates a workflow
   script as its runtime does and records each spawn's label, type, effort and prompt. It already
   drives a second script, `unattended-unit.js`, through its third argument.
 - `gov-researcher` and `gov-reuse-scout` both declare `writes: none`.
-- aScoutedSeam's case blob `921345a5` opens with a `// **Serves:**` line and marks its controls
-  `"control": true`.
+- aScoutedSeam's case blob `921345a5` opens with a `// **Serves:**` line and marks two of its 30 cases
+  `"control": true`; the held-out file's 12 cases each hold `"held_out": true` and none a control (PINNED at
+  `04fefcde5c`).
+- `tools/codebase-map/house_index.py#run_bench` builds each tree at the case's `sha`, and its `read_cases`
+  refuses a case with a `core_point_sha` and no `core_repo`, exit 2 naming the case. Nine benchmark cases and
+  three held-out ones are such (PINNED at `04fefcde5c`), so it refuses both tracked files as they stand. The
+  scorer refuses a held-out file with a second commit, so neither file is edited.
 
 ### The arms
 
@@ -204,17 +238,21 @@ base and varies `effort`.
 ### The run, end to end
 
 ```
+# once per machine, over scratch copies of the two case files whose `core_point_sha` cases gain `"core_repo": "incms"`:
+python tools/codebase-map/house_index.py --bench <copy> --src-root <dir> --out <trees>
 python tools/roles/handoff.py experiment-args <workflow>                          # S5 -> table, stages, blocks
-python tools/workflows/replay_scorer.py --blind <instance> <cases src>            # S6 -> blind cases
+python tools/workflows/replay_scorer.py --blind <instance> <cases src> --trees <trees>   # S6 -> blind cases
 Workflow { scriptPath: 'tools/workflows/experiment.js',
-           args: { mode: 'experiment', repo, slug, unit, table, cases, roles } }   # S3, S4
+           args: { mode: 'experiment', repo, slug, unit, table, cases, roles, efforts } }   # S3, S4
 # the main loop writes results.json and manifest.json under memory/builds/<slug>/build/, commits them, then:
 python tools/workflows/replay_scorer.py --experiment <manifest>                   # TOOL-dFairHearing-14
 ```
 
-`roles` is what `handoff.py harness-args experiment` prints. That is the union of the `stages`
-tables of every entry whose harness is `experiment.js`: `researcher`, `subject` and, when an entry
-has a judge, `judge`.
+`roles` is what `handoff.py harness-args experiment` prints. That is the union of the stage maps
+of every entry whose harness is `experiment.js`: `researcher`, `subject` and, when an entry
+has a judge, `judge`. `efforts` is what `handoff.py stage-efforts <workflow>` prints, which the spawn guard
+compares; the level of each `reruns` key still sets each subject spawn. Only `<cases src>` and the frozen file are
+read by the scorer, never a copy.
 
 ### Inventory
 
@@ -222,24 +260,25 @@ has a judge, `judge`.
 |---|---|---|
 | `experiment.template.js`, `experiment.js` | workflow template and its render | none |
 | `experiment-args`, `print_experiment_args` | `handoff.py` verb and function | `py.function` for the function, answered OK by `lexicon.py --suggest`; no verb cell is declared |
-| `--blind`, `print_blind_cases` | `replay_scorer.py` flag and function | `py.function` for the function, answered OK by `lexicon.py --suggest` |
+| `--blind`, `--trees`, `print_blind_cases` | `replay_scorer.py` flags and function | `py.function` for the function, answered OK by `lexicon.py --suggest` |
 | `case_input` | an `INSTANCES` hook key, as `case_evidence` is; each instance's function behind it takes a lexicon verb, `derive_<instance>_input` | none for the key; `py.function` for each function |
 | `researcher`, `subject`, `judge` | harness stage keys | none |
-| `<cases stem>.variants.md`, `## Returns`, `## Losing` | the variants file and its sections | none |
-| `reuse-bench` | repository workflow row | none |
+| `<cases stem>-variants.md`, `## Returns`, `## Losing` | the variants file and its sections | none |
+| `reuse-bench` | repository workflow row, tag `workflow.adopter.reuse-bench` | none |
 | `help/experiments.md` | help page | none |
 
 ### Migration
 
 The `research` entry changes its driver and harness. A caller that spawned `gov-researcher` directly
-still works, because the role and its `workflow` key do not move; only the agent-cap admission list
+still works, because the role and its `workflow` key do not move; only the spawn guard's admission list
 gains `experiment.js`. No record is rewritten. The scout and research records already in the tree
 keep their names.
 
 ### Rollout
 
-The factory, the verbs and the entries land live, in one pass. S10 runs at the close as the main
-loop's Workflow call. The unit's ledger answers AC10 from the scored figures.
+The factory, the verbs and the entries land live, in one pass. S10 runs after the landing, as the main
+loop's Workflow call: the close files it as an ask of this build, and the unit's ledger answers AC10 as owed
+there.
 
 ### Files touched (estimate)
 
@@ -247,20 +286,25 @@ loop's Workflow call. The unit's ledger answers AC10 from the scored figures.
 - `tools/workflows/kit.toml`, `tools/workflows/check-protocol-parity.test.sh`: S1, S7
 - `tools/workflows/replay_scorer.py`: S6
 - `tools/workflows/reuse-bench.js` (deleted): S7
+- `tools/govkit/registry.toml`, `tools/gate-legs.json`: S7, the leg guard that names each workflow script
+- `memory/map/features/codebase-map.md`, `memory/project/code-purpose-pending.txt`: S7, the claim and the
+  drained rows
+- `memory/builds/aScoutedSeam/build/2026-10-11-build-TOOL-aScoutedSeam-1-3-cases-variants.md` (new): S7
 - `tools/workflows/unattended-build.test.sh`: the arm §7 declares
-- `tools/workflows/README.md`: S9
+- `tools/workflows/README.md`, `tools/codebase-map/README.md`: S9
 - `tools/roles/handoff.py`, `tools/roles/adopt-roles.test.sh`: S5
-- `tools/roles/workflows.toml`, `.claude/roles.json` (render): S7
+- `tools/roles/workflows.toml`, `.claude/roles.json` (render), `tools/roles/README.md` (its catalogue region): S7
 - `.governance/instructions.toml`: S7
-- `tools/loop/loop.toml`: S8, the research item's witness and its stand-in row deleted
-- `help/experiments.md` (new), `help/README.md`: S9
+- `tools/loop/loop.toml`: S8, the research item's witness
+- `tools/loop/loop_lib.py`: `KIT_LOOP_VERSION` only
+- `help/experiments.md` (new), `help/README.md`, `help/reuse.md`: S9
 
 ### Alternatives rejected
 
 - a recorder agent writing results — lost to the write-class probe `grep -h "^writes:" tools/roles/agents/*.agent.md`, where every role the factory spawns prints `none`; giving one a write class widens a write surface (M3 veto 3), and the main loop already writes records · `tools/roles/agents/gov-researcher.agent.md`
 - a second harness, `research.js`, beside `experiment.js` — lost to the charter's `[reuse]` rule, read against S2: research mode is one spawn on the same runner, label and args, so a second file copies the factory at its third instance · `tools/workflows/tier2-review.template.js`
 - each experiment's table in a record rather than a workflow row — lost to TOOL-dBoundRoles-16 §4, which homes the table on the entry and grades it with R9; a record copy would be a second home that R9 never reads · `memory/builds/dBoundRoles/spec/2026-10-25-spec-TOOL-dBoundRoles-16.md`
-- a new `experiment.test.sh` suite and leg — lost to the stub runner probe: `run_wf` in `tools/workflows/unattended-build.test.sh:157-215` takes the script as its third argument, and a new leg trips the meta-gates the catalogue class `a-new-leg-trips-a-growing-set-of-meta-gates` names · `memory/gotchas/a-new-leg-trips-a-growing-set-of-meta-gates.md`
+- a new `experiment.test.sh` suite and leg — lost to the stub runner probe: `tools/workflows/unattended-build.test.sh#run_wf` takes the script as its third argument, and a new leg trips the meta-gates the catalogue class `a-new-leg-trips-a-growing-set-of-meta-gates` names · `memory/gotchas/a-new-leg-trips-a-growing-set-of-meta-gates.md`
 
 ## 5. Production-readiness checklist
 
@@ -287,8 +331,9 @@ loop's Workflow call. The unit's ledger answers AC10 from the scored figures.
 
 - **AC1** — When a `node -e` stub run evaluates `experiment.js` as the runtime does, with `mode`
   set to `research`, a `question` and the ids `TOOL-tFix-1`, it spawns exactly one agent typed `gov-researcher`,
-  and the returned `record` opens with `**Serves:** research TOOL-tFix-1` then `kind: research-return`.
-  Red when: the kind line is missing or a second researcher spawns.
+  and the returned `record` opens with `**Serves:** research TOOL-tFix-1` and a `**Caused-by:**` line, then
+  `kind: research-return` alone between two blank lines, which `read_declared_kind` reads.
+  Red when: the kind line or the cause line is missing or a second researcher spawns.
 - **AC2** — When the same `node -e` stub run uses `mode: 'experiment'` with three cases, one of
   them carrying a sentinel `truth` key, it refuses before any spawn and names that key. With the key
   removed, two variants and reruns `{"a.medium": 2, "b.medium": 1}`, it records nine prompts, and
@@ -314,40 +359,45 @@ loop's Workflow call. The unit's ledger answers AC10 from the scored figures.
   Red when: an incomplete or uncommitted pre-registration prints args.
 - **AC7** — When `python replay_scorer.py --blind scouted-seam <cases src>` runs over the blob
   `921345a50b49d8fb87687b3e411611d1d0b8e740`, no printed case holds `ground_truth` or `control`.
-  `--blind review-replay` exits 2 as not dispatchable, and a planted case set with no `control` case
-  exits 2 naming the rule.
-  Red when: a withheld key prints, or a set without controls is accepted.
+  `--blind review-replay` over the same file exits 2 as not dispatchable, and a planted case set with no
+  `control` case exits 2 naming the rule, while the tracked held-out file prints its 12 cases (DERIVED from the
+  file). With `--trees <dir>` over a scratch layout, each `input` holds its `tree` and `index`, and with one
+  index removed it exits 2 naming that path.
+  Red when: a withheld key prints, a set without controls that is not the held-out one is accepted, or a case
+  prints with no tree.
 - **AC8** — When `grep -n "experiment.js" workflows.toml` runs in `tools/roles/`, it prints the
   `research` entry's harness. `python handoff.py experiment-args reuse-bench` prints `scouted-seam`.
   `python render_agents.py --check` passes with `.claude/roles.json` listing `experiment.js`, and
   `git ls-files "*reuse-bench.js"` prints nothing.
   Red when: research keeps `harness = "none"`, or the old dispatcher remains.
 - **AC9** — When a `python -c` `tomllib` read of the loop kit's `loop.toml` runs at this unit's tip,
-  the `[[item]]` row tagged `item.design.research` carries a `witness` naming `read_declared_kind` and
-  `research-return`, and no `[[stand-in]]` row names `item.design.research`.
-  Red when: the witness is the transcribed one TOOL-dDeclaredLoop-12 wrote, or the stand-in survives
-  the witness; either is the state before this unit builds.
-  fixture: `tools/loop/loop.toml`, landed at HEAD 418a4dfed.
+  the `[[item]]` row tagged `item.design.research` carries a `witness` whose `by` names `read_declared_kind` and
+  `research-return`, and no `[[stand-in]]` row names `item.design.research`, as at base.
+  Red when: the witness is the transcribed one TOOL-dDeclaredLoop-12 wrote, "the research record's schema
+  check", which is the state before this unit builds, or a stand-in row for the item appears.
 - **AC10** — When the main loop runs the `reuse-bench` entry through `experiment.js` over the
   benchmark cases and then the held-out cases, and `python replay_scorer.py --experiment <manifest>`
   scores each committed run, the parsed lines print before the figures, and the figures read at least
   16 of 24 positives on the benchmark and at least 8 of 12 on the held-out cases.
   Red when: a figure falls below TOOL-dLinkedLibrary-2's bar, or a figure prints before its parsed line.
   cost: 42 agents, and the case trees' clones.
-  permission: a Workflow run, the main loop's, at the close.
-  fixture: the `incms` and `nicocares` clones under `%TEMP%`; machine-local, not in the tree.
+  permission: a Workflow run, the main loop's, after the landing that carries the harness; owed there and not
+  to the pass that closes the unit (§8 F6).
+  fixture: the `gov`, `incms` and `nicocares` clones under `%TEMP%` and the scratch case copies `--bench` reads;
+  machine-local, not in the tree.
   figure: 16 and 8 are PINNED by TOOL-dLinkedLibrary-2 §4; the solved counts are DERIVED by the scorer.
 - **AC11** — When `grep -n "## Losing" experiments.md` runs in `help/`, it finds the variants-file
-  section. `grep -n "experiments.md" README.md` in `help/` finds its line.
+  section. `grep -n "experiments.md" README.md` in `help/` finds its line, and `grep -rn "reuse-bench.js"` over
+  `help/` and `tools/` prints nothing.
   Red when: the page is absent or omits the pre-registration.
 
 ## 7. Gates
 
-`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `workflow script syntax` · `review-protocol parity (kit vs dogfood)` · `review-replay selftest` · `roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test`
+`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `workflow script syntax` · `review-protocol parity (kit vs dogfood)` · `review-replay selftest` · `roles catalogue` · `roles render wiring` · `roles render selftest` · `roles adopter self-test` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `spawn-guard self-test` · `hook destinations self-test` · `govkit selftest` · `answered-calls self-test` · `verifier fan-out` · `loop definition` · `loop item kind` · `kit version markers` · `codebase-map gate coverage` · `codebase-map coverage + freshness` · `record causes (causes and orphans over the legacy population)` · `recall floor` · `recall floor arms` · `codebase-map kit selftest` · `codebase-map adopter e2e` · `adopt instructions selftest` · `govkit refusal join` · `govkit acceptance matrix` · `run-gates gov canary` · `run-gates canary` · `measure-legs selftest`
 
 New arm: tools/workflows/unattended-build.test.sh · covers AC1 AC2 AC3 AC4 AC5 · `run_wf` pointed at `experiment.js` through its script argument, the failing case a planted `truth` key reaching a prompt, staged by dropping S3's key refusal · none
 New arm: tools/roles/adopt-roles.test.sh · covers AC6 · a fixture copy whose variants file lacks `## Losing`, staged by dropping the section check · none
-New arm: tools/workflows/replay_scorer.py · covers AC7 · `run_selftest`'s arms over a planted case set with no control and a `ground_truth` key, staged by widening `case_input` to every key · none
+New arm: tools/workflows/replay_scorer.py · covers AC7 · `run_selftest`'s arms over a planted case set with no control and a `ground_truth` key, the held-out exemption and a missing tree, staged by widening `case_input` to every key · `ARMS_DECLARED`, one per arm added
 
 ## 8. Open questions
 
@@ -370,6 +420,24 @@ New arm: tools/workflows/replay_scorer.py · covers AC7 · `run_selftest`'s arms
   harness strips a fixed key set. (a) and (c) leak any key nobody listed. RESOLVED (agent,
   2026-10-28, delegated): (b), rung 3: deny by default (the charter's `[security]`), and the control
   key is the measured spelling. widens: none · relaxes: none
+- **F4 — How does the held-out set pass the control rule?** S6 refuses a case set with no control, and the frozen
+  held-out file, which S7 hands to S6, holds none and may not be edited. Options: (a) a set whose every case
+  reads `held_out` true is exempt, its controls being the benchmark's; (b) the rule warns; (c) the held-out run
+  skips `--blind`. (b) loses the rule AC7 holds; (c) hands a scout the answer. RESOLVED (agent, 2026-12-26,
+  delegated): (a). options: (a) > (b) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: the
+  control rule, for a set marked held out on every case
+- **F5 — How does a scout find its tree and its house index?** The landed bench hands each scout both paths, and
+  S3 refuses a case holding any key but `id` and `input`. Options: (a) `--blind` takes `--trees`, the folder
+  `house_index.py --bench` wrote, and adds the paths to `input`; (b) the harness takes a second map of paths by
+  case id; (c) the scout clones the repository itself. (b) splits what one agent sees across two arguments; (c)
+  hands it history past the case's moment and no index. RESOLVED (agent, 2026-12-26, delegated): (a). options:
+  (a) > (b) > (c) · pick: (a) · admitted-by: principle.p18 · widens: none · relaxes: none
+- **F6 — When is AC10 observed, given the spawn guard admits only a landed harness?** Options: (a) after the
+  landing, the close filing the run as an ask of this build and a figure below the bar reopening the unit
+  through a fix pass, the route TOOL-dLinkedLibrary-2 F4 took; (b) at the close, by a guard exemption for the
+  run's own branch; (c) by AC2 and AC4's stub runs alone. (b) loosens a security guard; (c) observes no scout.
+  RESOLVED (agent, 2026-12-26, delegated): (a). options: (a) > (c) · pick: (a) · admitted-by: principle.p18 ·
+  widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -385,19 +453,20 @@ New arm: tools/workflows/replay_scorer.py · covers AC7 · `run_selftest`'s arms
   at base, row 37 of `2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck`, by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-4 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-04 · §2 preamble · §3 Edges · §6 AC9 · the landed preconditions, dBoundRoles', dFairHearing's and dDeclaredLoop's, re-cite `tools/roles/workflows.toml`, `tools/roles/roles_lib.py#read_kind_composition`, `tools/workflows/replay_scorer.py` and `tools/loop/loop.toml` and drop the wait; dLinkedLibrary's stay preconditions, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 8.
+- rev-6 · 2026-12-26 · §1 · §2 preamble, S1, S2, S5 to S10 · §3, its Edges · §4 Evidence, The run, end to end, Inventory, Migration, Rollout, Files touched, Alternatives rejected · AC1, AC7, AC9, AC10, AC11 · §7 · §8 F4, F5, F6 · §10 · `reuse-bench.js`, `house_index.py --bench` and the research-return kind landed, and no bench run is committed; the agent-cap hook is retired and the spawn guard admits a declared harness only at its landed blob, so AC10 runs after the landing; stages are `[[workflow.stages]]` rows; the held-out file holds no control and both case files lack `core_repo`; a scout needs its tree and index paths; the variants file's name must pass hygiene check 5; a record names its cause; the research item holds no stand-in; the leg line gains `hook destinations self-test`, `govkit selftest`, `answered-calls self-test`, `verifier fan-out`, two loop legs, `kit version markers`, four map legs, two recall legs, `adopt instructions selftest`, two govkit legs, `run-gates gov canary`, `run-gates canary`, `measure-legs selftest` and `record causes (causes and orphans over the legacy population)`, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
 
 ## 10. Reuse audit
 
 The seams extended are TOOL-dBoundRoles-16 S4's `[workflow.experiment]` table and R9;
 TOOL-dFairHearing-14's `--experiment` manifest and `case_evidence`, which `case_input` sits beside;
-`print_harness_args` (`tools/roles/handoff.py:452`), which `experiment-args` sits beside;
-`boundedParallel` (`tools/workflows/tier2-review.template.js:18`); and the stub runner `run_wf`
-(`tools/workflows/unattended-build.test.sh:157`). Each line was verified at base. `python
+`tools/roles/handoff.py#print_harness_args`, which `experiment-args` sits beside;
+`boundedParallel` of `tools/workflows/tier2-review.template.js`; and the stub runner `run_wf`
+(`tools/workflows/unattended-build.test.sh#run_wf`); and TOOL-dLinkedLibrary-2's `reuse-bench.js`, the
+first instance, whose prompt and schema become the variants file. Each was verified at `04fefcde5c`. `python
 tools/codebase-map/reuse_lookup.py "dispatch agents over frozen cases and variants then score results
-with a deterministic scorer"` ranked name stems (`frozen`, `score` in `tools/memory-recall/bench.py`,
+with a deterministic scorer"` (retired since by TOOL-dLinkedLibrary-3) ranked name stems (`frozen`, `score` in `tools/memory-recall/bench.py`,
 `renderAgentLabel`). None of them dispatches over cases, so no existing seam fits the dispatcher
-outside the specced parents, and S1 builds it as their factory. Scout B cited
-`tools/roles/workflows.toml:80-87`; the entry spans :81-87 at base, :80 being the table header.
+outside the parents, and S1 builds it as their factory.
 Scout B also proposed that a recorder write `results.json`; F2 refuses that on the write-class probe.
 
 Recall terms used: `python tools/memory-recall/query.py "how does research get a harness that runs an experiment over frozen cases with variants and a scorer" --terms "research harness experiment shape variants frozen cases controls blinding scorer judge reruns fan-out factory"`

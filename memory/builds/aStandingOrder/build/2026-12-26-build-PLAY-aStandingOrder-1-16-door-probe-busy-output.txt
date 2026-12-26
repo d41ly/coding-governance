@@ -1,0 +1,10 @@
+# **Serves:** log PLAY-aStandingOrder-1 PLAY-aStandingOrder-5
+# **Caused-by:** PLAY-aStandingOrder-1
+aSharedAnswer
+  no run record: turn end allowed · question allowed
+  as-opened: --preflight exit 0 in 63 s
+  as-opened: run record: turn end refused, with a background task allowed · question refused
+  door: --preflight exit 0 in 43 s
+  door: run record: turn end refused, with a background task allowed · question refused
+done
+

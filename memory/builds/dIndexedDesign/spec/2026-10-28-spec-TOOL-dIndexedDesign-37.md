@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-37 — one write-set path predicate, `check_meet_path`, that keeps root files, so the stream plan and the build order refuse two writers of one root file
 
-**Status:** DEFERRED · rev-2 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 16 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 16 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,6 +11,7 @@
 | [2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-build-TOOL-dIndexedDesign-31-promoted-fix-return.md](../build/2026-10-28-build-TOOL-dIndexedDesign-31-promoted-fix-return.md) | research | TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-38 |
 | [2026-10-28-build-TOOL-dIndexedDesign-37-deviation-371.md](../build/2026-10-28-build-TOOL-dIndexedDesign-37-deviation-371.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-31-promoted-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-31-promoted-fix-brief.md) | research | TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-38 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-37-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-37-1-spec-writer.md) | journal | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-38 |
@@ -22,9 +23,9 @@
 The round-1 spec audit of this build
 (`memory/builds/dIndexedDesign/reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md`)
 confirmed finding **id 39 at HIGH**, report item **H4**, the item's only id. `TOOL-dIndexedDesign-15`
-S1 lifts `derive_parallel_step`'s inline filter, "words of two or more non-empty segments"
-(`tools/memory-tree/gen_build_index.py:1732-1734`), into `derive_write_meet`. That filter drops every
-root-level file: over this build's specs it removes `.memory-tree.conf` from units 4, 6, 8 and 9,
+S1 lifts the inline filter of `tools/memory-tree/gen_build_index.py#derive_parallel_step`, "words of two
+or more non-empty segments", into `derive_write_meet`. That filter drops every
+root-level file: over this build's specs it removes `.memory-tree.conf` from units 4, 6, 8, 9, 38 and 40,
 though `check_writes_intersect(['.memory-tree.conf'], ['.memory-tree.conf'])` is True. So unit 15's
 arm (c) passes a plan that runs units 6 and 8 in two streams while both write that file.
 `TOOL-dIndexedDesign-2` S1 reads a token as a path when it carries a `/` or an extension, so the set
@@ -39,7 +40,7 @@ builds one step after it, at order 16.
 ## 2. Scope (IN)
 
 - **S1** — The predicate. `check_meet_path(tok)` in `tools/memory-tree/design_lib.py`, beside
-  `check_writes_intersect` (`:601`), returns True when a write-set token names a path two write sets
+  `tools/memory-tree/design_lib.py#check_writes_intersect`, returns True when a write-set token names a path two write sets
   can meet on, else False:
   - a token holding a space, `*` or `?`, or one `NOT_A_TOKEN` matches, is False;
   - a `/`-terminated token is True only when `check_dir_shaped` holds, so a one-segment directory such
@@ -67,7 +68,8 @@ builds one step after it, at order 16.
 - Unit 2's `--overlaps` filter and its F4: report id 23, in `TOOL-dIndexedDesign-38`, which calls this
   predicate.
 - `check_writes_intersect` and `check_guard_trips`: unchanged; S1 filters what reaches them.
-- A dotted token that is not a file, a policy key such as `design.forks` named in a Files touched
+- A dotted token that is not a root file, a policy key such as `design.forks` or a bare basename such as
+  `policy.py` named in a Files touched
   line: S1 reads it as a path, so two specs naming one key meet. That residual is the price of keeping
   root files, and §4 says so.
 - The report's left-shift text, a checklist entry for C33; this unit's AC2 and AC3 are its fixture.
@@ -82,20 +84,21 @@ builds one step after it, at order 16.
 
 ### Evidence
 
-- `tools/memory-tree/gen_build_index.py:1732-1743`, read 2026-10-28: `pathlike` keeps a word only when
-  `len(parts) >= 2 and all(parts)`, then `derive_parallel_step` calls `check_writes_intersect` over
+- `derive_parallel_step`'s nested `pathlike`, read at `04fefcde5c`, keeps a word only when
+  `len(parts) >= 2 and all(parts)`, then the function calls `check_writes_intersect` over
   the filtered sets.
-- `tools/memory-tree/design_lib.py:579-586` `check_dir_shaped` (two or more real segments) and
-  `:601-605` `check_writes_intersect`, read 2026-10-28.
-- A read-only probe on 2026-10-28 ran `read_spec_writes` over every spec named in a `yes` step of every
-  build README's `gen:build-order` region, under the old filter and under S1. One step flips:
-  aRepatriatedFork step 17, where TOOL-aRepatriatedFork-32 and TOOL-aRepatriatedFork-47 both name
-  `WIRE-INTO-PROJECT.md`. PINNED on 2026-10-28; AC4 re-derives the set at the pass.
+- `tools/memory-tree/design_lib.py#check_dir_shaped` asks for two or more real segments.
+- A unit's `writes`, as `tools/memory-tree/gen_build_index.py#parse_spec` reads them, are the Files touched
+  words and each `New arm:` line's suite path, so a suite two units both arm is a meet S1 judges too.
+- A read-only probe on 2026-12-26 read every spec of every build through `parse_spec` and judged each
+  declared step under the old filter and under S1. One step flips:
+  aRepatriatedFork step 17, where TOOL-aRepatriatedFork-32 and TOOL-aRepatriatedFork-47, both CLOSED, name
+  `WIRE-INTO-PROJECT.md`. PINNED at `04fefcde5c`; AC4 re-derives the set at the pass.
 
 ### What it does not check
 
-A dotted token that names no file passes S1, and a file with neither a `/` nor a `.` in its name,
-`Makefile` say, is still dropped. Both are rare in a Files touched estimate; the second is the class
+A dotted token that names no root file passes S1, a bare basename among them, and a file with neither a
+`/` nor a `.` in its name, `Makefile` say, is still dropped. The second is the class
 the old filter dropped wholesale.
 
 ### Inventory
@@ -112,7 +115,7 @@ The build-order regions S3 names re-render; no authored record changes.
 ### Rollout
 
 Live at its pass, order 16, one above unit 15's 15, beside `TOOL-dIndexedDesign-3`, whose write set
-holds neither `design_lib.py` nor `plan_streams.py`.
+meets this unit's on no path.
 
 ### Files touched (estimate)
 
@@ -149,17 +152,17 @@ holds neither `design_lib.py` nor `plan_streams.py`.
   `README.md`, `.gitattributes`, `tools/memory-tree/design_lib.py`, `tools/x/`, `tools/`, `src/*.py`
   and `../x`, it returns True for the first five and False for the last three.
   Red when: a root file reads False, or a one-segment directory reads True.
-- **AC2** — When `python plan_streams.py --fixture <dir> --plant pair-root-file` runs and its `write`
-  verb is called on that plan, it exits 1 naming arm (c), both units and `.memory-tree.conf`.
+- **AC2** — When `python plan_streams.py --fixture --plant pair-root-file` runs, whose case calls the
+  `write` verb on that plan, `write` exits 1 naming arm (c), both units and `.memory-tree.conf`.
   Red when: the plan writes with both units in two streams.
 - **AC3** — When the `parallel-step` plant's root-file step is passed to
   `gen_build_index.derive_parallel_step`, it returns `no`, and `design_lib.derive_write_meet` returns
   the pair on `.memory-tree.conf`.
   Red when: the step reads `yes`.
 - **AC4** — When `python gen_build_index.py --check` runs at this unit's pass tip, it reports no stale
-  `gen:build-order` region, and the aRepatriatedFork README's step 17 reads `no`.
+  `gen:build-order` region, and the aRepatriatedFork README's step 17 reads `no`, where it reads `yes` today.
   Red when: a flipped region is left stale.
-  figure: the flipped set is DERIVED at the pass by the §4 probe; it held one step on 2026-10-28.
+  figure: the flipped set is DERIVED at the pass by the §4 probe.
 - **AC5** — When `grep -n "TOOL-dIndexedDesign-37 S3"` runs over unit 15's acceptance ledger at the
   close, it prints one line holding `check_meet_path`, under the `- AC8` answer.
   Red when: unit 15 AC8 is answered on "verdicts unchanged".
@@ -167,7 +170,7 @@ holds neither `design_lib.py` nor `plan_streams.py`.
 
 ## 7. Gates
 
-`policy fixtures` · `build-index selftest` · `tier2-review self-test` · `memory hygiene` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)`
+`policy fixtures` · `build-index selftest` · `tier2-review self-test` · `memory hygiene` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test` · `govkit selftest`
 
 New arm: tools/memory-tree/gen_build_index.py · covers AC2 AC3 · the `plan_streams.py --fixture` cases `pair-root-file` and the root-file `parallel-step`, staged by restoring the two-segment filter in `derive_write_meet` · none
 
@@ -183,11 +186,13 @@ none
 - rev-2 · 2026-10-28 · §3 · the Edges block gains the hands-off bullet mirroring the consumes-from
   edge of TOOL-dIndexedDesign-46, promoted by the round-1 spec audit of units 31 to 38; nothing else
   moved.
+- rev-3 · 2026-12-26 · §1 · §2 S1 · §3 · §4 Evidence, What it does not check, Rollout · §6 AC2, AC4 · §7 · §10 · code re-cited by symbol; the flip probe re-run over a write set that now holds each `New arm:` suite path, one step still flipping; AC2 takes unit 15's `--fixture --plant <case>` form; the leg line gains `branch-guard self-test` and `govkit selftest`, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
 
 ## 10. Reuse audit
 
-The seams are `design_lib.py`'s `check_dir_shaped` (`:579`), which S1 reuses for a directory token,
-and `check_writes_intersect` (`:601`), which S1 filters for; unit 15's `derive_write_meet` is the one
+The seams are `tools/memory-tree/design_lib.py#check_dir_shaped`, which S1 reuses for a directory token,
+and `tools/memory-tree/design_lib.py#check_writes_intersect`, which S1 filters for; unit 15's
+`derive_write_meet` is the one
 caller S2 changes. The probe
 `python tools/codebase-map/reuse_lookup.py "decide whether a write-set token declares a file path"`
 ranked `write`, `write_text`, `resolve_prefix_token` and `declares`, none a

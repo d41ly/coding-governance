@@ -12,7 +12,7 @@ origin · bytes · path:line`, sorted by build then key, superseded records hidd
 `<total> rows match; narrow with --kind, --build or --paths`. `--all` prints every matching row and no total
 line, for a program reading a whole population, and is refused beside a question (TOOL-dWellOiledMachine-1004).
 Filters read the `record` and `section` rows
-of the served view (the playbook-render kit's `tag_index.load_view` and `VIEW_JOIN`), reached through the
+of the served view (the playbook-render kit's `tag_index.load_view` and its joins), reached through the
 inline `resolve_kit_dir` at call time; a question ranks by the fusion moved here from memory-recall's
 `query.py` (`query_expr` through `run_fusion`, unchanged in ranking) over the FTS tables that kit's
 `load_served_set` fills, then takes the same filters and cap. A filter-only `find` needs no recall kit:
@@ -332,12 +332,12 @@ def read_supersession_map(root) -> tuple:
     return load_served(root)
 
 
-RECORD_ROWS = ("SELECT DISTINCT p.tag, p.path, p.line, p.blob, b.end_line, b.text FROM path_row p "
-               "JOIN view_path v ON p.path=v.path AND p.blob=v.blob "
-               "JOIN view_version w ON p.extractor=w.extractor AND p.version=w.version "
-               "JOIN view_conf c ON p.conf=c.conf "
-               "JOIN blob_row b ON b.blob=p.blob AND b.extractor=p.extractor AND b.version=p.version "
-               "AND b.kind=p.kind AND b.line=p.line WHERE p.kind=?")
+def derive_record_query() -> str:
+    """The served rows of one `kind`, each with its blob row's end line and text; a caller appends its own
+    `AND`. The joins are `tag_index`'s, read at call time, so the layout is spelled in that kit alone."""
+    ti, _rx = load_tag_index()
+    return ("SELECT DISTINCT p.tag, p.path, p.line, p.blob, b.end_line, b.text "
+            f"{ti.POINT_JOIN}{ti.TEXT_JOIN} WHERE p.kind=?")
 
 
 def scan_records(con, ctx, *, kind=None, tag=None, build=None, paths=None) -> list[dict]:
@@ -348,10 +348,10 @@ def scan_records(con, ctx, *, kind=None, tag=None, build=None, paths=None) -> li
     build_re = re.compile(re.escape(mr) + r"/builds/([^/]+)/")
     sections = collections.defaultdict(list)
     if tag and tag.startswith("section."):
-        for _t, path, line, _blob, end, _text in con.execute(RECORD_ROWS + " AND p.tag=?", ("section", tag)):
+        for _t, path, line, _blob, end, _text in con.execute(derive_record_query() + " AND p.tag=?", ("section", tag)):
             sections[path].append(line)
     out = []
-    for rtag, path, line, blob, end, key in con.execute(RECORD_ROWS, ("record",)):
+    for rtag, path, line, blob, end, key in con.execute(derive_record_query(), ("record",)):
         k = rtag[len("record."):] if rtag.startswith("record.") else ""
         m = build_re.match(path)
         b = m.group(1) if m else ""
@@ -560,7 +560,7 @@ def read_section(root, address: str) -> dict:
             rec, secs = rows[0], []
             for cand in rows:
                 held = [(t, line, end) for t, _p, line, _b, end, _x in con.execute(
-                    RECORD_ROWS + " AND p.path=? AND p.blob=?", ("section", cand["path"], cand["blob"]))]
+                    derive_record_query() + " AND p.path=? AND p.blob=?", ("section", cand["path"], cand["blob"]))]
                 if not tag or any(s[0] == tag and cand["line"] <= s[1] <= cand["end_line"] for s in held):
                     rec, secs = cand, held
                     break
@@ -569,12 +569,10 @@ def read_section(root, address: str) -> dict:
             sha, text = read_git_blob(root, blob)
             path = next((r["path"] for r in rows if r["blob"] == sha), "")   # where the served view holds it
             # every row of the key in line order: a file may define it twice (TOOL-dTotalRecall-122 S2)
-            held = con.execute("SELECT DISTINCT b.line, b.end_line FROM blob_row b JOIN view_version w ON "
-                               "b.extractor=w.extractor AND b.version=w.version WHERE b.blob=? AND b.kind='record' "
-                               "AND b.text=? ORDER BY b.line", (sha, key)).fetchall()
+            held = con.execute(f"SELECT DISTINCT b.line, b.end_line {ti.BLOB_JOIN} WHERE l.blob=? AND "
+                               "b.kind='record' AND b.text=? ORDER BY b.line", (sha, key)).fetchall()
             secs = [tuple(x) for x in con.execute(
-                "SELECT b.tag, b.line, b.end_line FROM blob_row b JOIN view_version w ON b.extractor=w.extractor "
-                "AND b.version=w.version WHERE b.blob=? AND b.kind='section'", (sha,))]
+                f"SELECT b.tag, b.line, b.end_line {ti.BLOB_JOIN} WHERE l.blob=? AND b.kind='section'", (sha,))]
             if held and not path:   # a blob another tree of this node holds
                 got = [p for (p,) in con.execute(
                     "SELECT DISTINCT path FROM path_row WHERE blob=? AND kind='record'", (sha,))]

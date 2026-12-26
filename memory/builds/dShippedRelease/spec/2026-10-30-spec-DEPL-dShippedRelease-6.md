@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-6 — the first engine adapter, `compose-systemd`, for signed container images
 
-**Status:** DEFERRED · rev-4 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 13 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0416@7154a42c whole
 
@@ -11,6 +11,7 @@
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md](../build/2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md) | research | DEPL-dShippedRelease-3 DEPL-dShippedRelease-8 DEPL-dShippedRelease-15 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-26 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-78 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-125 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -27,8 +28,9 @@ images on `compose` and `systemd` hosts, with every adopter's value in that adop
 ## 2. Scope (IN)
 
 Build-run precondition: DEPL-dShippedRelease-15 has landed the `integrations` kit, `point.flow.release`,
-`check_adapter_header` and the engine verbs. Before it, TOOL-dWellOiledMachine-20 and -17 land
-`tools/runtime/points.toml` and the grant check, and dGroundRules' `policy.py get` reads the rows of S5.
+`check_adapter_header` and the engine verbs. Landed at `04fefcde5c`: `tools/runtime/points.toml`, its
+`point.flow.release` row included, the grant check (TOOL-dWellOiledMachine-20, -17), and
+`policy.py get`, which reads the rows of S5.
 This unit owns no node. It reads `item.release.promote`, `policy-key.deploy.runs` and
 `policy-key.release.environments`.
 
@@ -59,15 +61,26 @@ This unit owns no node. It reads `item.release.promote`, `policy-key.deploy.runs
 - **S5** — The adopter's values, seven catalogue rows in `tools/policy/catalogue.toml`, each
   `owner = "dShippedRelease"`, each with `summary` and `usage`, named
   `release.engine.compose-systemd.<environment>.<field>` for `host-kind`, `image`, `unit`, `state-dir`,
-  `tag`, `transport` and `verify-signature` (§4 "The values"). `read_engine_values(E)` reads each through a
-  literal `policy.py get` call, so the reader-coverage arm counts it. A value unset that the verb needs
+  `tag`, `transport` and `verify-signature` (§4 "The values"). `read_engine_values(E)` reads each through
+  `policy.py get`, its key an f-string literal passed as a call's first argument, one spelling per field, because
+  `tools/policy/check_policy.py#check_key_read` matches a placeholder row against such a literal alone and
+  `#read_added_keys` there grades a key the branch adds before its owner lands. No clause names the seven, so each
+  also joins the shrink-only `memory/project/unnamed-keys.txt` through
+  `ratchet.py widen unnamed-keys --key <k> --reason <text> --unit DEPL-dShippedRelease-6`, whose record lands in
+  this build's `build/` folder, and `help/reference/policy.md` re-renders from the catalogue. The seven names
+  join the `never` list of `tools/policy/presets.toml`, since `presets.py check` demands of every preset a value
+  for any other row whose default is literal, and no preset names an engine's value. A row whose default is
+  empty carries `or = [""]` in its `allowed`, since `tools/policy/policy.py#check_value` refuses the empty
+  string by the pattern. A value unset that the verb needs
   refuses naming the key. `<environment>` is the same name `release.environments` lists, and gov ships no
   value. Observed by AC7.
 - **S6** — The registration, one `[[adapter]]` row in `tools/runtime/points.toml`, written by
   `python adapters.py new point.flow.release compose-systemd --kind deploy-engine`, the header
   `check_adapter_header` grades: `kind = "deploy-engine"`,
   `grant = { service = "local", scopes = [], secret = "anonymous" }`, `witness-source`, `probe`,
-  `fallback = "no release; the build closes at landing"`, and `cas = "built"`. `probe` is `read-current`,
+  `fallback = "no release; the build closes at landing"`, and `cas = "built"`, beside the three fields
+  `tools/runtime/points.py#check_points` refuses a row without, `tenancy = "project"`, `retention = "none"` and
+  `region = "remote"`. `probe` is `read-current`,
   whose failed read is a dead probe and never green. Observed by AC8.
 - **S7** — The static cross-key rule, `check_engine_runs(row, runs)` in `tools/integrations/adapters.py`: a
   `deploy-engine` row whose `cas` is `none` is refused unless `deploy.runs` reads `operator`, and a `cas`
@@ -99,7 +112,7 @@ This unit owns no node. It reads `item.release.promote`, `policy-key.deploy.runs
 ### Edges
 
 - **consumes-from** `DEPL-dShippedRelease-15` — `check_adapter_header`, which grades this row, and `promote`, the engine verbs this adapter implements and `run_engine_verb` calls
-- **consumes-from** external — TOOL-dWellOiledMachine-20's `points.toml` and -17's grant check, and dGroundRules' `policy.py get`, each specced and unbuilt at base `f4597719`
+- **consumes-from** external — TOOL-dWellOiledMachine-20's `points.toml` and -17's grant check, and dGroundRules' `policy.py get`, each landed at `04fefcde5c`
 - **hands-off** `DEPL-dShippedRelease-77` — the verbs and the host script, which that unit gives `none`, a named service and a failed restart (review id 94)
 - **hands-off** `DEPL-dShippedRelease-78` — S5, S7 and its write set, which the minors batch repairs (review ids 24, 62, 63, 96)
 - **hands-off** `DEPL-dShippedRelease-105` — the exit table, which that unit extends (review id 95)
@@ -110,13 +123,17 @@ This unit owns no node. It reads `item.release.promote`, `policy-key.deploy.runs
 
 ### Evidence
 
-- `check_value` (`tools/policy/policy.py:143`) grades a value, and `read_catalogue_row` (`:219-241`) refuses
+- `tools/policy/policy.py#check_value` grades a value, and `#read_catalogue_row` there refuses
   a key with no row, so "the adopter's values in that adopter's own policy file" needs rows. A `<word>`
-  segment matches one segment (`tools/policy/README.md:50-53`), which `roles.effort.<role>`
-  (`tools/policy/catalogue.toml:296`) already uses.
-- `release.environments` (`tools/policy/catalogue.toml:1101-1105`) admits `[A-Za-z0-9][A-Za-z0-9_.-]*`, so
+  segment matches one segment (`tools/policy/README.md`, "A catalogue row"), which the `roles.effort.<role>` row
+  already uses. `#check_shape` there grades each row's default and `usage` by the row's own `allowed`, so a pattern whose
+  default is empty admits the empty string.
+- `policy.py get` reads the LANDED revision (`#derive_landed_revision` there), never the working tree, and `policy.py
+  check` reads HEAD, so a fixture's planted policy file is one committed in its scratch repository. `check` exits 2 on an
+  invalid file only where no earlier valid revision stands, `policy-file.on-invalid` reading `last-valid` by default.
+- The `release.environments` row admits `[A-Za-z0-9][A-Za-z0-9_.-]*`, so
   `<environment>` is one segment.
-- Arm 10 (`tools/govkit/govkit.py:3731`) bans each `tools/govkit/adopters.toml` name from every shipped
+- Arm 10 of `tools/govkit/govkit.py#selfcheck` bans each `tools/govkit/adopters.toml` name from every shipped
   file, so a name in this kit reds at selfcheck the day the row ships.
 - Measured 2026-10-30 on this node (Docker Compose v5.1.4, PINNED): `docker compose up --help` prints
   `--wait` and no compare, expect or if-match flag, and `git-bash` holds no `flock`. `mkdir` of an existing
@@ -148,7 +165,8 @@ the live digest has moved, and the script exits 3 with nothing swapped.
 | `verify-signature` | `pattern`, the same words plus `{}`, or empty | empty, refused at use | the command checking `{image}` |
 
 A value reaches the host script only as a quoted positional argument after `sh -s --`, and each row's
-pattern admits no shell metacharacter, so `check_value` at the file is the one validation.
+pattern admits no shell metacharacter, so `check_value` at the file is the one validation. "Or empty" is the
+row's `or = [""]`, never a pattern matching nothing.
 
 ### Inventory
 
@@ -173,6 +191,9 @@ Dark: no environment is listed by default, so nothing calls the adapter until an
 - `tools/integrations/kit.toml`: the files and the leg `compose-systemd engine fixtures`
 - `tools/runtime/points.toml`: the `[[adapter]]` row
 - `tools/policy/catalogue.toml`: the seven rows
+- `memory/project/unnamed-keys.txt`: the seven keys, widened by S5's record
+- `tools/policy/presets.toml`: the seven names on `never`
+- `help/reference/policy.md`: rendered from the catalogue by `render_playbook.py --reference`
 - `tools/gate-legs.json`: rendered by `leg_factory.py --write` from the kit's `[[gate_leg]]`
 - `help/release.md`: the section of S9
 
@@ -232,7 +253,8 @@ Dark: no environment is listed by default, so nothing calls the adapter until an
   Red when: an unsigned image is promoted, or an empty value skips the check.
 - **AC7** — When `--case planted-policy` runs, `read_engine_values` returns the seven values a planted
   `.governance/policy.toml` holds for E, and `--case unset-image` exits 2 naming
-  `release.engine.compose-systemd.<E>.image`; `python policy.py check` over a value holding `;` refuses it.
+  `release.engine.compose-systemd.<E>.image`; `python policy.py check` in a scratch repository whose one policy
+  revision holds a `transport` with a `;` exits 2 printing `policy: refused`.
   Red when: a metacharacter passes, or an unset value reaches the script.
 - **AC8** — When `python adapters.py --check` runs, the `compose-systemd` row passes `check_adapter_header`
   and prints `cas built`, and `--case dead-probe` makes `probe` read as failed, never green.
@@ -248,7 +270,7 @@ Dark: no environment is listed by default, so nothing calls the adapter until an
 
 ## 7. Gates
 
-`policy fixtures` · `policy check` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest`
+`policy fixtures` · `policy check` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `recall floor` · `recall floor arms`
 
 New arm: tools/integrations/engines/compose_systemd.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC10 · the fixture's `stale-rollback`, its failing case a compare that reads the env file · none
 New arm: tools/integrations/adapters.py · covers AC8 AC9 · a planted `cas = "none"` row under `landing-node` · none
@@ -284,16 +306,16 @@ New arm: tools/integrations/adapters.py · covers AC8 AC9 · a planted `cas = "n
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 77, 78); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 105, 106); no scope, design or criterion moved.
 - rev-4 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
+- rev-5 · 2026-12-26 · §2, §3, §4, §6 AC7, §7, §10 · re-grounded on HEAD `04fefcde5c`: the parents read as landed, the adapter row gains the three fields the registry's check demands, the seven catalogue rows owe an `unnamed-keys` widening, a reader literal the coverage arm matches and a re-rendered reference page, a planted policy file is a committed one because the reader takes the landed revision, AC7 states the exit `policy.py check` gives, the leg line gains the legs `memory/project/` trips, and line citations become symbols and rows, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §2 S5, §4: the seven rows also owe the presets' `never` list and, where empty, `or = [""]`.
 
 ## 10. Reuse audit
 
-No existing seam fits the engine:
-`python tools/codebase-map/reuse_lookup.py "a deployment adapter comparing the running image digest and swapping it on a host"`
-ranked name-stem hits only (`digest`, `resolve_compare_base`, `read_host_name`), and no engine code exists
-at HEAD, which scout C's row confirms. The seams extended are DEPL-dShippedRelease-15's
-`check_adapter_header` and the `[[adapter]]` row of TOOL-dWellOiledMachine-20 S4, whose "any further field
-the point's own unit declares" is where the header sits. M12 applies, and §4 "Alternatives rejected" records
-each candidate and the test that rejected it. Scout C's row holds at source: `:3731` and `policy.py:143`
+No existing seam fits the engine: the scout's record, `2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md`,
+finds no engine code, and none has landed at `04fefcde5c`. The seams extended are DEPL-dShippedRelease-15's
+`check_adapter_header` and the landed `[[adapter]]` row of `tools/runtime/points.toml`
+(TOOL-dWellOiledMachine-20 S4), whose header admits "any field its point's own unit declares and grades", where this
+row's header sits. M12 applies, and §4 "Alternatives rejected" records
+each candidate and the test that rejected it. Scout C's row holds at source: arm 10 and `check_value`
 read as it says. One recall hit disagrees: the research record's "each adopter's engine adapter"
 (research-integrations-a:85), which WK-8 superseded.
 

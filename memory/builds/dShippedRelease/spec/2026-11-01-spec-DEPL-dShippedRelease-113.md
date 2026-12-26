@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-113 — `record-clean` writes the landing review's record when the harness returned none
 
-**Status:** DEFERRED · rev-3 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,6 +10,7 @@
 |---|---|---|
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-01-build-DEPL-dShippedRelease-108-round3-disposal-return.md](../build/2026-11-01-build-DEPL-dShippedRelease-108-round3-disposal-return.md) | research | DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-122 DEPL-dShippedRelease-125 |
 
 <!-- /gen:spec-records -->
@@ -28,8 +29,9 @@ the one writer of that record, so all four terms still read a landed blob.
   reached as `python deploy_items.py record-clean <sha> <return.json>`, takes a return reading `report`
   null, `exit` `complete` and `pending` empty. It writes
   `memory/builds/<slug>/reviews/<date>-review-<first id of units>-landing-<sha8>.md`. Observed by AC1.
-- **S2** — The bytes, in the order `tools/workflows/tier2-review.js:1853` states: line 1
-  `**Serves:** diff-review <the record's units>`, a title, the range line stating `read_pin_range`'s base
+- **S2** — The bytes, in the order the `harness.tier2-review.synth-record-diff` prompt of
+  `tools/workflows/tier2-review.js` states: line 1 `**Serves:** diff-review <the record's units>`, line 2
+  `**Caused-by:** <the first of them>`, a title, the range line stating `read_pin_range`'s base
   and `<sha>` and the return's `round`, then `## Verdict: CLEAN`, a paragraph quoting the return's `note`,
   and the return's `appendix` when it is non-empty. Observed by AC1, AC2.
 - **S3** — One route. The verb then runs `dispose-landing <sha> <that path>`, so the value is written by
@@ -59,15 +61,17 @@ the one writer of that record, so all four terms still read a landed blob.
 
 ### Evidence
 
-- `tools/workflows/tier2-review.js:1337` and `:1667` return `report: null` on the two paths, and `:1677` says no report is written on that path, so "a caller may write them".
-- `tools/workflows/README.md:334-335` says a run whose every finding is refuted writes no report and the caller writes it down if it wants one.
-- `tools/workflows/unattended-build.js:2566-2578` is the same gap for a spec audit: it names the owed record, line by line, for its caller.
+- `tools/workflows/tier2-review.js` returns `report: null` on the two paths, its `note` reading `clean: 0 findings` or `all findings adjudicated and refuted`, and a comment at the second says no report is written there, so "a caller may write them".
+- `tools/workflows/README.md`, ahead of its lens catalogue section, says a run whose every finding is refuted writes no report and the caller writes it down if it wants one.
+- The clean-round hold of `tools/workflows/unattended-build.js`, its `cleanRound` branch, is the same gap for a spec audit: it names the owed record, line by line, for its caller, the `**Caused-by:**` line second.
+- `tools/memory-tree/record_causes.py#check_causes` reds a new record whose `**Caused-by:**` names no resolving cause, so a record without line 2 reds the bar the records landing runs.
 - Unit 106 S49's `dispose-with-reason` writes `## Verdict: BLOCKED`, so with no writer here a clean review is recorded as a blocked one (report id 22).
 
 ### The record
 
 ```
 **Serves:** diff-review DEPL-dExample-1 DEPL-dExample-2
+**Caused-by:** DEPL-dExample-1
 # Landing review of 1a2b3c4d — no report returned
 **Reviewed range:** `0f0f0f0f...1a2b3c4d`. **ROUND 1.**
 ## Verdict: CLEAN
@@ -97,7 +101,7 @@ The harness returned no report: <note>.
 ### Alternatives rejected
 
 - **`dispose-landing --clean`, with no record.** The field would name no report, so `path`, `verdict` and `landing` would have no blob to read.
-- **The harness writing the record on its clean paths.** It has no filesystem, as `tools/workflows/unattended-build.js:2524` records.
+- **The harness writing the record on its clean paths.** It has no filesystem, as `tools/workflows/unattended-build.js` records at the same branch.
 
 ## 5. Production-readiness checklist
 
@@ -143,14 +147,16 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · a `report` null r
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 3 (HIGH, item H2) of the round-3 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 130, 135, 138); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 142, 144); no scope, design or criterion moved.
+- rev-4 · 2026-12-26 · §2 S2, §4, §10 · re-grounded on HEAD `04fefcde5c`: a new record owes a `**Caused-by:**` line, second in the harness's opening and graded by the landed causes check, so S2 writes it and the sample shows it, and line citations become names; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seam extended is `dispose-landing` (unit 14 S4), and the record's shape is the recipe at `tools/workflows/unattended-build.js:2566-2578`.
-`python tools/codebase-map/reuse_lookup.py "write a minimal review record when the harness returned no report"`
-ranked the name-stem helper `write` and missed that recipe, which a read of the cited lines found, so the
-probe and the source disagree and the source stands. The recall probe surfaced TOOL-aProbedUnit-12, the
-same gap on a spec audit, and TOOL-dTieredTribunal-16, which agree with this reading.
+The seam extended is `dispose-landing` (unit 14 S4), and the record's shape is the recipe the `cleanRound` branch of
+`tools/workflows/unattended-build.js` prints. The scout's record,
+`2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names no writer of a review
+record, and a read of the harness's kit found that recipe, prose for a caller and no function, so no existing
+seam writes one. The recall probe surfaced TOOL-aProbedUnit-12, the same gap on a spec audit, and
+TOOL-dTieredTribunal-16, which agree with this reading.
 
 Recall terms used:
 `python tools/memory-recall/query.py "who writes the record when a clean review returns no report" --terms "report null clean path synthesis skipped appendix caller writes record spec audit binding"`

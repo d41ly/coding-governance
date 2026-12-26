@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-9 — spec sections named by tag across tiers: one heading rule, one reader and its twins, and the tagged canon behind a cutoff
 
-**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 1 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 1 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0391@17b40187 whole
 
@@ -16,11 +16,14 @@
 | [2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-build-TOOL-dIndexedDesign-9-deviation-91.md](../build/2026-11-05-build-TOOL-dIndexedDesign-9-deviation-91.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-fix-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-9-1-spec-reviewer.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-9-1-spec-reviewer.md) | journal | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-9-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-9-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-9-2-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-9-2-spec-writer.md) | log | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
 
 <!-- /gen:spec-records -->
@@ -29,7 +32,7 @@
 
 A spec's section number means a different section on each tier: Tier-1 drops `Production-readiness
 checklist`, so its Acceptance criteria is `## 5.`, its Open questions `## 7.` and its Revision log
-`## 8.` (`memory/TEMPLATE-SPEC.md:172-207`), and two live readers still read the number's value and
+`## 8.` (the Tier-1 skeleton of `memory/TEMPLATE-SPEC.md`), and two live readers still read the number's value and
 misread every Tier-1 spec (gap-design-10). This unit names each section by a tag that survives
 reordering and tier, `## [section.<seg>] <Title>`, gives the memory-tree kit one reader of a section by
 tag, moves every reader of the spec format onto that rule, and lets the canon demand tags from a dated
@@ -39,11 +42,11 @@ cutoff, with both heading forms readable while the corpus migrates (walkthrough 
 ## 2. Scope (IN)
 
 Every reader below accepts BOTH heading forms always; only the canon and the skeleton writer read the
-cutoff. Base line numbers are at `57bc3b91`, where `tools/` and `skills/` are byte-identical to the
-scout's reading at `66934d2d4`.
+cutoff. A code site is named by its symbol, or by its awk variable inside the hygiene engine, as read at
+`04fefcde5c`.
 
 - **S1** — The heading rule and the tag table, in `tools/memory-tree/design_lib.py` beside
-  `read_spec_edges` (:543). `SPEC_SECTION_TAGS`, one row per canonical title: `Goal` `section.goal`,
+  `tools/memory-tree/design_lib.py#read_spec_edges`. `SPEC_SECTION_TAGS`, one row per canonical title: `Goal` `section.goal`,
   `Scope (IN)` `section.scope`, `Non-goals (OUT)` `section.non-goals`, `Design` `section.design`,
   `Production-readiness checklist` `section.readiness`, `Acceptance criteria` `section.acceptance`,
   `Gates` `section.gates`, `Open questions` `section.open-questions`, `Revision log`
@@ -60,49 +63,68 @@ scout's reading at `66934d2d4`.
   prints the table, one `<tag> <title>` line per row. Observed by AC1 and AC2.
 - **S3** — The cutoff, `SPEC_TAGS_CUTOFF` in `.memory-tree.conf`, blank meaning off, declared blank in
   this repo and in `tools/memory-tree/.memory-tree.conf.example` with its comment (§8 F1). At or after
-  it by FILENAME date, check 12's Tier-2 canon compare (`check-memory-hygiene.sh:1901-1919`, compared
-  at :2631-2633, diffed at :2738) wants the TAGGED canon, built once per run from `SPEC_CANON10`
+  it by FILENAME date, check 12's Tier-2 canon compare (`SPEC_CANON` and `SPEC_CANON10` of
+  `check-memory-hygiene.sh`, compared where the awk sets `want` against `got`, diffed by the `_want`
+  post-pass) wants the TAGGED canon, built once per run from `SPEC_CANON10`
   (or `SPEC_CANON` before `SPEC10_CUTOFF`) and the table `design_lib.py --section-table` prints, and
-  the Tier-1 arm (:2479-2495) takes only tagged headings as canonical; before it, both arms are
+  the Tier-1 arm (the `t1cut` block) takes only tagged headings as canonical; before it, both arms are
   byte-for-byte today's. A spec mixing the two forms is red on either side of the date. Observed by AC3.
 - **S4** — The hygiene engine's title-keyed sites accept the tagged form of their own title, each
-  spelling its title and tag pair inside the awk program as a regex literal: :2091, :2156, :2157,
-  :2164, :2275, :2317, :2346, :2347, :2481, :2488, :2490, :2519, :2559, :2613, :3306, and the §10
-  evidence arm at :2698, which today matches `## 10.` alone. Observed by AC4.
-- **S5** — The unattended kit's twins: `plan_state`'s four section matches
-  (`tools/unattended/unattended.sh:4492-4495`) and `read_consumes_from`'s Non-goals match
-  (`tools/unattended/lib-unattended.sh:364`) accept `## [section.<seg>] <Title>` for their titles,
+  spelling its title and tag pair inside the awk program as a regex literal. The sites by the awk
+  variable each sets: `inac` in the witness arm and again in the acceptance-ledger reader, `sj_hasS`,
+  `sj_hasA` and `sj_in` in the scope join, `in9` and `rs_in9` over the Revision log, `inr` opening and
+  closing the §8 range, `t1t`, `t1s` and `t1k` in the Tier-1 arm, `sh_in`, `eg_in3` in `extract_edges`,
+  `rr_in5`, and `in10`, the §10 evidence arm, which today matches `## 10.` alone. Observed by AC4.
+- **S5** — The unattended kit's twins: `tools/unattended/unattended.sh#plan_state`'s four section
+  matches, `tools/unattended/lib-unattended.sh#read_consumes_from`'s Non-goals match and the two
+  readers in the driver whose ordinal is already optional, `check_chain_fold`'s `Revision log` match and
+  `print_owner_writes`' `Scope` match, accept `## [section.<seg>] <Title>` for their titles,
   spelled as regex literals inside the awk so the slice the marker-contract harness lifts carries them
-  (the comment at `unattended.sh:4438-4443`). `plan_state` keeps its one-token contract. Observed by
-  AC5.
+  (the comment above `plan_state` headed "SPELLED AS A REGEX LITERAL"). `plan_state` keeps its one-token
+  contract, its four arguments and its `delegated`, `open` and `state:` modes. Observed by AC5.
 - **S6** — The Python twins outside memory-tree, each a regex keyed on its title and tag pair:
-  `extract_open_questions` (`tools/runlog/model.py:1444-1453`), which reads `## 8.` and so returns a
-  Tier-1 spec's Revision log; `S10_RE` (`tools/memory-recall/check-recall.py:447`). The third twin
-  the base held, `_SEC10` (`tools/codebase-map/replay-phrases.py:139`), is not in the tree when this
-  unit builds: that harness is TOOL-dLinkedLibrary-3 S1's to take out, a parent's landing, as its
-  S1 and §4 Files touched name it. Observed by AC6 and AC8.
-- **S7** — `tools/workflows/review_replay.py` keys a section by tag: `SECTION_REF` (:67) also reads
-  `[section.<seg>]`; `ITEM_SECTIONS` (:70) maps `S`, `AC` and `F` to `section.scope`,
+  `tools/runlog/model.py#extract_open_questions`, which reads `## 8.` and so returns a Tier-1 spec's
+  Revision log, and `S10_RE` in `tools/memory-recall/check-recall.py`. The base's third twin, the
+  codebase-map kit's `_SEC10`, left the tree with its harness when TOOL-dLinkedLibrary-3 S1 landed.
+  Observed by AC6 and AC8.
+- **S7** — `tools/workflows/review_replay.py` keys a section by tag, in its scoring core
+  `tools/workflows/replay_scorer.py`: `SECTION_REF` also reads `[section.<seg>]`, which `TAG_REF` does
+  not match, its tag holding a dot; `ITEM_SECTIONS` maps `S`, `AC` and `F` to `section.scope`,
   `section.acceptance` and `section.open-questions`; a numeric `§<n>` or `section <n>` maps through the
   ordinals of the subject spec at its pinned blob, read from the record's `Reviewed:` line
-  (`extract_subject_pins`), and through the Tier-2 canon only when that blob is unreadable, which the
+  (`tools/workflows/replay_scorer.py#extract_subject_pins`), and through the Tier-2 canon only when that blob is unreadable, which the
   candidate line says. Observed by AC7.
-- **S8** — The memory-tree and repo-root Python readers accept the tagged form: `GATES_HEAD` and
-  `AC_HEAD` (`tools/check-spec-tokens.py:343`, :365) and `read_spec_edges`' Non-goals match
-  (`design_lib.py:557`), each through `read_spec_headings`. Observed by AC8.
-- **S9** — `gen_build_index.py --new-spec`: `render_spec_skeleton` (:8617) writes each skeleton
+- **S8** — The memory-tree and repo-root Python readers accept the tagged form.
+  - In `tools/memory-tree/design_lib.py`: `read_spec_edges`' Non-goals match and `REV_LOG_HEAD`, which
+    `read_rev_log` reads, each through `read_spec_headings`; and `GATES_HEAD`, as a regex literal, because
+    it sits in the inline block `arm_walk`, whose copy in `tools/memory-tree/seen_red.py` moves with it.
+  - `AC_HEAD` in `tools/check-spec-tokens.py`, a regex literal too: it sits in the inline block
+    `acceptance_reader`, whose copy in `tools/unattended/fix_keeps.py` moves with it. The parity table of
+    `tools/lib/resolve-python.test.sh` reds either copy that drifts.
+  - `FOLD_LOG` in `tools/memory-tree/build_records.py`, where a tagged heading captures no number, so a
+    record naming no section keeps today's `no-scope` refusal; and
+    `tools/memory-tree/reuse_entries.py#read_seam_finding`, which reads `## 10.` alone.
+
+  Observed by AC8.
+- **S9** — `gen_build_index.py --new-spec`: `tools/memory-tree/gen_build_index.py#render_spec_skeleton` writes each skeleton
   heading as `## [section.<seg>] <Title>` when today's date is at or after `SPEC_TAGS_CUTOFF`, the tag
   read from `SPEC_SECTION_TAGS`, and refuses a skeleton title the table lacks; blank or before, it
-  writes today's numbered headings. Bodies stay keyed by `SPEC_TITLE_NUMBERS` (:8589). Observed by AC9.
-- **S10** — The prompt texts name sections by tag: the five `SPEC_LENSES` briefs and the finding
-  address example (`tools/workflows/tier2-review.template.js:814-834`, :1206, e.g. "a `[section.scope]`
-  item no `[section.acceptance]` criterion observes", address `[section.scope] S5`) and the three spec
-  writer lines of `tools/workflows/unattended-build.template.js` (:908, :911, :994); the renders
-  `tier2-review.js` and `unattended-build.js` re-rendered. Observed by AC10.
-- **S11** — Contract 3 in `tools/memory-tree/marker-contract.test.sh`, the agreement the twins cannot
-  get by import: one case table of headings, each with the tag it is or `none`, run through
-  `read_spec_section`, the sliced `plan_state` and `read_consumes_from`, the Python twins of S6 and the
-  hygiene engine over a fixture repo, each reader's verdict compared per row. Rows: the ten numbered
+  writes today's numbered headings. Bodies stay keyed by `SPEC_TITLE_NUMBERS`. `cmd_new_spec` hands the
+  skeleton to `tools/memory-tree/record_kinds.py#check_sections`, which refuses a skeleton whose required
+  sections it cannot map, so a tagged one is written only with S13's `read_section_tag`. Observed by AC9.
+- **S10** — The prompt texts name sections by tag, each edited in the source that owns it: the briefs of
+  the `unit-spec` rows of `tools/workflows/lenses.toml`, which render as `SPEC_LENSES` (e.g. "a
+  `[section.scope]` item no `[section.acceptance]` criterion observes"), and four units of
+  `tools/workflows/instructions.toml`: `unit.harness.tier2-review.emit-spec.p1`, the finding address
+  example (`[section.scope] S5`), and the three spec-writer lines
+  `unit.harness.unattended-build.ground.p3`, `unit.harness.unattended-build.spec-template.p1` and
+  `unit.harness.unattended-build.spec-criteria.p1`. `render_playbook.py --render-scope messages` rewrites
+  the harness regions of the two templates, and `tier2-review.js` and `unattended-build.js` re-render.
+  Observed by AC10.
+- **S11** — A fourth contract in `tools/memory-tree/marker-contract.test.sh`, whose third is the
+  review-verdict vocabulary: the agreement the twins cannot get by import, one case table of headings, each with the tag it is or `none`, run through
+  `read_spec_section`, the sliced `plan_state` and `read_consumes_from`, the Python twins of S6, the
+  literals of S8 and the hygiene engine over a fixture repo, each reader's verdict compared per row. Rows: the ten numbered
   titles at Tier-2 ordinals, the Tier-1 ordinals, the ten tagged headings, a tag naming another
   title's section, a tagged heading with an ordinal too, an unknown tag, an indented heading and a
   fenced one. Observed by AC11.
@@ -112,7 +134,10 @@ scout's reading at `66934d2d4`.
   `memory/TEMPLATE-SPEC.md` is its render. Observed by AC12.
 - **S13** — The registry's `spec` row spells the table's tags. Its headings in
   `tools/memory-tree/record-kinds.toml` already carry no ordinal, and
-  `tools/memory-tree/record_kinds.py#read_section_tag` strips a heading's `<n>. ` before it maps it; its
+  `tools/memory-tree/record_kinds.py#read_section_tag` strips a heading's `<n>. ` before it maps it. That
+  function also accepts `[<tag>] <Title>` where the tag is the entry's own, since `check_sections` and the
+  playbook kit's
+  `tools/playbook/record_extract.py#extract_section` map headings through it. The row's
   two tags `section.production-readiness-checklist` and `section.acceptance-criteria` become
   `section.readiness` and `section.acceptance`, S1's spelling. The parity arm
   `tools/memory-tree/record_kinds.py#check_spec_sections` gains a red per entry whose tag is not
@@ -124,16 +149,17 @@ scout's reading at `66934d2d4`.
 
 ## 3. Non-goals (OUT)
 
-- Readers of other documents: the protocol's section 8 and 13 (`check-unattended.sh:3247`, :3447,
-  :3450) and the charter's first section (`tools/roles/roles_lib.py:61`). They belong to P11's wider
+- Readers of other documents: the protocol's section 8 and 13 (the `sec8` and `nex` reads of
+  `check-unattended.sh`) and the charter's first section (`SECTION_ONE_RE` in
+  `tools/roles/roles_lib.py`). They belong to P11's wider
   migration, not to the spec format.
 - Arming `SPEC_TAGS_CUTOFF` in this repo, and any change to the section SET: `TOOL-dIndexedDesign-7`
   redesigns the format, trials it and arms the cutoff (§8 F1).
 - Retagging a landed spec: specs dated before an armed cutoff keep the numbered canon and are never
-  retrofitted (`TEMPLATE-SPEC.md:11-12`).
+  retrofitted (the opening of `memory/TEMPLATE-SPEC.md`).
 - `SPEC_TITLE_NUMBERS`: it keys skeleton bodies by title and reads no spec, and TOOL-dTotalRecall-43
   S25 holds a parity arm against it. Unchanged.
-- The dead `SEC` and `extract_section` (`check-spec-tokens.py:314`, :514), which nothing calls: no
+- The dead `SEC` and `tools/check-spec-tokens.py#extract_section`, which nothing calls: no
   reader, so no misread. Untouched.
 - TOOL-dTotalRecall-9's spec text: never edited here. Its landed `spec` row is S13's (§8 F3).
 - Renaming `§<n>` references in prose records: positional prose is the convergence build's.
@@ -168,11 +194,11 @@ title. `## 6. [section.acceptance] Acceptance criteria` is no heading of either 
 ### Why twins and not one import
 
 The unattended kit grades sections in awk, and the marker-contract harness slices `plan_state` out of
-the shipped bytes (`marker-contract.test.sh:281-284`), so its rule must be a literal inside the slice.
+the shipped bytes (its `_ps_start` and `_ps_end`), so its rule must be a literal inside the slice.
 runlog, memory-recall and workflows are other kits; a kit does not import a sibling
 (PLAY-dOrderedCharter-7 §4, "The policy reads"). Each twin spells its own title and tag pair, so no
-twin carries the table, and contract 3 is the agreement: it is where the rule lives as data, the way
-contract 2 holds the section-8 mark (`marker-contract.test.sh:247-275`).
+twin carries the table, and S11's contract is the agreement: it is where the rule lives as data, the way
+contract 2 holds the section-8 mark.
 
 ### The canon under the cutoff
 
@@ -185,7 +211,7 @@ SPEC_TAGS_CUTOFF at or before the filename date:
 ```
 
 The table reaches the engine through ONE `"$_PY" design_lib.py --section-table` call per run, made
-only when the key is set; the engine already resolves `_PY` (`check-memory-hygiene.sh:492`). A failed
+only when the key is set; the engine already resolves `_PY` in its prologue. A failed
 call with the key set is a refusal naming the key, never a silent fall back to the numbered canon.
 
 ### review_replay's key
@@ -212,7 +238,7 @@ The canon and the skeleton move only when `SPEC_TAGS_CUTOFF` is set, forward fro
 
 ### Rollout
 
-One pass: reader and table, the twins, contract 3, then the canon arm and the skeleton writer behind the
+One pass: reader and table, the twins, S11's contract, then the canon arm and the skeleton writer behind the
 blank key, then the prompts and the template. Each step leaves the tree green, because the key ships
 blank.
 
@@ -223,24 +249,29 @@ blank.
 - `tools/memory-tree/check-memory-hygiene.sh`: S3, S4, and `KIT_MEMORY_TREE_VERSION`
 - `tools/memory-tree/check-memory-hygiene.test.sh`: S3, S4 fixtures, and S13's `missing-section` line
 - `tools/memory-tree/gen_build_index.py`: S9
+- `tools/memory-tree/seen_red.py`, `tools/memory-tree/build_records.py`,
+  `tools/memory-tree/reuse_entries.py`: S8
 - `tools/memory-tree/marker-contract.test.sh`: S11
 - `tools/memory-tree/SPEC-TEMPLATE.template.md`, and `memory/TEMPLATE-SPEC.md` its render: S12
 - `.memory-tree.conf`, `tools/memory-tree/.memory-tree.conf.example`: S3
 - `tools/unattended/unattended.sh`, `tools/unattended/lib-unattended.sh`: S5
+- `tools/unattended/fix_keeps.py`: S8's copy of the `acceptance_reader` block
 - `tools/runlog/model.py`, `tools/runlog/selftest.py`: S6
 - `tools/memory-recall/check-recall.py`: S6
-- `tools/workflows/review_replay.py`: S7
+- `tools/workflows/replay_scorer.py`: S7; `tools/workflows/review_replay.py`: its section-ref cases
 - `tools/check-spec-tokens.py`: S8
-- `tools/workflows/tier2-review.template.js`, `tools/workflows/unattended-build.template.js`: S10;
+- `tools/workflows/lenses.toml`, `tools/workflows/instructions.toml`: S10
+- `tools/workflows/tier2-review.template.js`, `tools/workflows/unattended-build.template.js`: S10's
+  rendered regions;
   `tools/workflows/tier2-review.js` and `tools/workflows/unattended-build.js` their renders
 
 ### Alternatives rejected
 
 - **Key every reader on the tag alone, and refuse a numbered heading.** Lost to the walkthrough's
-  "both formats stay readable while the corpus migrates" (:466-467) and to the 401 landed specs
+  "both formats stay readable while the corpus migrates" (:466-467) and to the landed specs
   TOOL-dBriefedPass-1 counted, none of which carries a tag.
 - **Key every reader on the title alone and make the tag decoration.** Lost to the mismatched-tag row of
-  contract 3: a title-keyed awk reads `## [section.gates] Acceptance criteria` as acceptance while a
+  S11's contract: a title-keyed awk reads `## [section.gates] Acceptance criteria` as acceptance while a
   tag-keyed reader reads it as gates, so two readers disagree on one byte string.
 - **One import of `read_spec_section` in every kit.** Lost to the slice: `plan_state` is graded from
   the driver's shipped bytes, where an import from a second kit does not exist, and to the sibling-import
@@ -257,9 +288,9 @@ blank.
 - error / empty / loading states — a missing section is None and the CLI's named line, never an empty
   string; a failed table read under a set key refuses naming the key; an unreadable subject blob in
   review_replay is named on its candidate line.
-- observability — `--section` and `--section-table` print what each reader sees; contract 3 prints
+- observability — `--section` and `--section-table` print what each reader sees; S11's contract prints
   each disagreeing row with the reader that disagreed.
-- risks — 30 code sites in 10 files move at once; contract 3 and the hygiene fixture pair are the net,
+- risks — the base's 30 code sites in 10 files, and the readers landed since that S5 and S8 name, move at once; S11's contract and the hygiene fixture pair are the net,
   and the key ships blank so no landed spec changes verdict.
 - testing — AC1 to AC12 by a pass, and the arms of §7 at the close.
 - migration — none forced (§4 Migration).
@@ -291,7 +322,7 @@ blank.
   at `CLOSED`, it prints the same five findings for both files.
   Red when: any arm finds the planted break in one form and not the other.
 - **AC5** — When `plan_state`, sliced out of `unattended.sh` from its `plan_state()` line to the first
-  column-0 `}` after it and sourced in `bash`, grades a tagged Tier-1 scratch spec with an unresolved F-item, it prints `FORKED`, and with the F-item
+  column-0 `}` after it and sourced in `bash`, called with the spec path alone, grades a tagged Tier-1 scratch spec with an unresolved F-item, it prints `FORKED`, and with the F-item
   resolved, `READY`; `read_consumes_from` over a tagged spec prints its `consumes-from` ids.
   Red when: a tagged spec grades `THIN`, or its edges read empty.
 - **AC6** — When `python -c "import model; print(model.extract_open_questions(open(p).read()))"` runs
@@ -303,24 +334,28 @@ blank.
   `x.md:AC2` and `x.md:section 5` over a Tier-1 subject both reading `section.acceptance`, and
   `x.md:[section.scope] S5` reading `section.scope`, and they pass.
   Red when: `ITEM_SECTIONS` maps by number, or a numeric ref ignores the subject's own ordinals.
-- **AC8** — When `check-recall.py`, `check-spec-tokens.py` and `read_spec_edges` read
-  the tagged Tier-2 scratch spec of AC1 and its numbered twin, each finds the same Reuse audit, Gates,
-  Acceptance criteria and Edges in both: `check-spec-tokens.py`, run from a scratch repository tracking
+- **AC8** — When `check-recall.py`, `check-spec-tokens.py`, `read_spec_edges`, `read_rev_log` and
+  `read_seam_finding` read the tagged Tier-2 scratch spec of AC1 and its numbered twin, each finds the same Reuse audit, Gates,
+  Acceptance criteria, Edges and revision entries in both: `check-spec-tokens.py`, run from a scratch repository tracking
   the two, prints the same leg-join and witness lines for each, and a `python -c` call of each other
-  reader prints the same section body for each.
-  Red when: a reader keyed on `## 10.` or `^## [0-9]+[.]` misses the tagged section.
+  reader prints the same answer for each; and `diff` prints nothing between the `arm_walk` blocks of
+  `design_lib.py` and `seen_red.py`, and between the `acceptance_reader` blocks of `check-spec-tokens.py`
+  and `fix_keeps.py`.
+  Red when: a reader keyed on `## 10.` or `^## [0-9]+[.]` misses the tagged section, or one copy of an
+  inline block moved alone.
 - **AC9** — When `python tools/memory-tree/gen_build_index.py --new-spec tFix-1 --tier 1` runs in a
   scratch tree whose conf sets `SPEC_TAGS_CUTOFF` to a date at or before today, every `##` heading
   written is `## [section.<seg>] <Title>`, and `--tier 2` writes the ten; with the key blank, both write
   today's numbered headings.
   Red when: the cutoff is ignored, or a title is written with no tag.
-- **AC10** — When `grep -nE "section[- ][0-9]" tools/workflows/tier2-review.template.js` runs over the
-  `SPEC_LENSES` briefs and the address example, it finds no section number, and `grep -c "\[section\."`
-  finds the tags; `unattended-build.template.js` :908, :911 and :994 name `[section.gates]` and
-  `[section.reuse-audit]`; each render is byte-equal to its template's render.
+- **AC10** — When `grep -nE "sections?[- ][0-9]" tools/workflows/lenses.toml` runs, it finds no section
+  number, and `grep -c "\[section\." tools/workflows/lenses.toml` counts the tagged briefs; a `python -c`
+  read of S10's four units of `tools/workflows/instructions.toml` with `tomllib` finds no section number
+  and the tags `[section.scope]`, `[section.gates]` and `[section.reuse-audit]`; and
+  `python tools/playbook/render_playbook.py --render-scope messages`, run again, prints `wrote 0 of`.
   Red when: a lens brief or the address format still names a section by number.
 - **AC11** — When each reader S11 names reads one scratch spec per row of S11's case table
-  (`read_spec_section` and the S6 twins by `python -c`, the AC5 slice of `plan_state`,
+  (`read_spec_section`, the S6 twins and the S8 literals by `python -c`, the AC5 slice of `plan_state`,
   `read_consumes_from`, and `check-memory-hygiene.sh --only 12` over a scratch repository), each prints
   the verdict its row states; with the slice's Open questions literal staged back to an ordinal match,
   the sliced `plan_state` misreads the Tier-1 row.
@@ -332,22 +367,23 @@ blank.
 - **AC13** — When `python tools/memory-tree/record_kinds.py --check` runs at this unit's tip, it prints
   no `sections parity` line, and with the `spec` row's `section.acceptance` staged back to
   `section.acceptance-criteria` it prints one naming that tag; and a `python -c` call of
-  `read_section_tag` over the `spec` row with the heading `5. Acceptance criteria` returns
-  `section.acceptance`.
+  `read_section_tag` over the `spec` row returns `section.acceptance` for the heading
+  `5. Acceptance criteria` and for `[section.acceptance] Acceptance criteria`, and None for
+  `[section.gates] Acceptance criteria`.
   Red when: a tag of the `spec` row differs from `design_lib.py --section-table` and the check is quiet.
   fixture: the staged tag is a scratch copy of the registry; none exists in the tree.
 
 ## 7. Gates
 
-`memory hygiene` · `memory-hygiene self-test` · `marker contracts` · `build-index selftest` · `runlog selftest` · `review-replay selftest` · `recall floor` · `recall floor arms` · `codebase-map kit selftest` · `spec tokens (a spec's own names resolve)` · `spec-tokens self-test` · `tier2-review self-test` · `unattended-build self-test` · `workflow script syntax` · `kit/dogfood doc parity` · `transition-audit arms` · `straggler-guard arms` · `unattended kit gate` · `pass-order history` · `routed-commits selftest` · `pre-push run-log line` · `run-gates run-log line` · `verifier fan-out self-test` · `review-join self-test` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `policy fixtures` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `record-kinds`
+`memory hygiene` · `memory-hygiene self-test` · `marker contracts` · `build-index selftest` · `runlog selftest` · `review-replay selftest` · `recall floor` · `recall floor arms` · `codebase-map kit selftest` · `spec tokens (a spec's own names resolve)` · `spec-tokens self-test` · `tier2-review self-test` · `unattended-build self-test` · `workflow script syntax` · `kit/dogfood doc parity` · `transition-audit arms` · `straggler-guard arms` · `unattended kit gate` · `pass-order history` · `routed-commits selftest` · `pre-push run-log line` · `run-gates run-log line` · `verifier fan-out self-test` · `review-join self-test` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `policy fixtures` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `scratch-guard self-test` · `spawn-guard self-test` · `record-kinds` · `govkit selftest`
 
-New arm: tools/memory-tree/marker-contract.test.sh · covers AC5 AC11 · contract 3's case table, staged by one reader keyed back on an ordinal · none
+New arm: tools/memory-tree/marker-contract.test.sh · covers AC5 AC11 · the fourth contract's case table, staged by one reader keyed back on an ordinal · none
 
 New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC3 AC4 · the tagged canon under a set `SPEC_TAGS_CUTOFF` and the numbered-and-tagged pair, staged by the canon reading one form for every date · none
 
 New arm: tools/runlog/selftest.py · covers AC6 · a Tier-1 spec whose Open questions is `## 7.`, staged by restoring the `## 8.` read · none
 
-New arm: tools/workflows/review_replay.py · covers AC7 · the Tier-1 subject's `AC2` and `section 5` refs, staged by `ITEM_SECTIONS` mapping by number · none
+New arm: tools/workflows/review_replay.py · covers AC7 · the Tier-1 subject's `AC2` and `section 5` refs, staged by `ITEM_SECTIONS` mapping by number · its `ARMS_DECLARED` where a case is added
 
 New arm: tools/memory-tree/gen_build_index.py · covers AC9 · `--new-spec` under a set and a blank `SPEC_TAGS_CUTOFF`, staged by writing numbered headings under the set key · none
 
@@ -396,21 +432,21 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC9 · `--new-spec` unde
   contract reads the twins through S6 and loses that row with it, by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test`, `scratch-guard self-test`, `spawn-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-04 · §2 S13 · §3 non-goal · §4 Inventory, Files touched · §6 AC13 · §7 · §8 F3 · F3's ask is withdrawn and S13 re-spells the `spec` row's two tags in `tools/memory-tree/record-kinds.toml` and adds the tag red to `tools/memory-tree/record_kinds.py#check_spec_sections`, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 14.
+- rev-6 · 2026-12-26 · §1 · §2 S1, S3 to S11, S13 · §3 · §4 Files touched · §5 · §6 AC5, AC8, AC10, AC11, AC13 · §7 · §10 · code sites re-cited by symbol; the readers landed since join S5 and S8 (`REV_LOG_HEAD`, `FOLD_LOG`, `read_seam_finding`, `check_chain_fold` and the copies of `arm_walk` and `acceptance_reader`); S7 moves to `tools/workflows/replay_scorer.py` and S10 to `tools/workflows/lenses.toml` and `tools/workflows/instructions.toml`; the new contract is the fourth; the leg line gains `govkit selftest`, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
 
 ## 10. Reuse audit
 
-The seam extended is `design_lib.py`'s spec readers: `read_spec_edges` (`tools/memory-tree/design_lib.py:543`)
+The seam extended is `design_lib.py`'s spec readers: `tools/memory-tree/design_lib.py#read_spec_edges`
 already walks sections by title, and `read_spec_section` sits beside it on `tree_lib.unfenced_lines`. The
-title-keyed precedent is TOOL-dBriefedPass-1's `plan_state` (`unattended.sh:4467-4495`) and check 12's
-Tier-1 arm (`check-memory-hygiene.sh:2479-2495`); the agreement seam is `marker-contract.test.sh`, whose
+title-keyed precedent is TOOL-dBriefedPass-1's `plan_state` and check 12's Tier-1 arm; the agreement seam is `marker-contract.test.sh`, whose
 contract 2 already holds two kits' section-8 readers to one case table. `python
 tools/codebase-map/reuse_lookup.py "read one spec section by its name whatever its number or tier"` ranked
 name stems (`read`, `read_text`) and `read_spec_revisions` (a SEAM at fan-in 5, which reads revisions,
 not sections) and `parse_spec_h1`; no section reader exists, so `read_spec_section` is new beside its
-siblings. Where the scout and source disagree: the comment at `unattended.sh:4479-4481` cites sibling
-readers at hygiene :880, :939 and :1326, which hold unrelated text at base (they are :2091, :2346 and
-:3306); `SPEC_TITLE_NUMBERS`, which the scout lists in group A, reads no spec heading and is left alone
-(§3); `unattended-build.template.js` :908 and :911 name "section 7", two prompt sites the scout's census
+siblings. Where the scout and source disagree: the comment inside `plan_state` cites its sibling
+readers in the hygiene engine by line number, and those lines hold unrelated text (the readers are `inac`,
+`inr` and the acceptance-ledger's `inac`); `SPEC_TITLE_NUMBERS`, which the scout lists in group A, reads no spec heading and is left alone
+(§3); two spec-writer prompts of `unattended-build` name "section 7", which the scout's census
 did not list, now in S10. The recall query returned scout C's row, TOOL-dBriefedPass-1's decision row
 (the title-keyed classifier, 4 of 401 specs regraded) and TOOL-dTieredTribunal-17's ask, which that unit
 closed.

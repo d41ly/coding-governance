@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-7 — the spec measured, recommendations emitted, and the spec redesigned as a structured, tagged contract
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 5 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 5 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0389@158d7ac4 whole
 **Carries:** node:record-kind.spec
@@ -13,6 +13,7 @@
 | [2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-build-TOOL-dIndexedDesign-1-reuse-scout-c.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-reuse-scout-c.md) | research | TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-1 |
 | [2026-10-28-build-TOOL-dIndexedDesign-1-spec-stage-returns.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-spec-stage-returns.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 |
+| [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
@@ -62,7 +63,8 @@ be trialled against the old before it becomes the default (walkthrough:445-469).
   unit. Observed by AC9.
 - **S8** — The skeleton writer: `gen_build_index.py --new-spec` gains `--fields`, and writes the three
   sub-heads with fill markers when it is passed or when the new spec's date is on or after a set
-  `SPEC_TAGS_CUTOFF`, through `render_spec_skeleton` (`tools/memory-tree/gen_build_index.py:8617`).
+  `SPEC_TAGS_CUTOFF`, through `tools/memory-tree/gen_build_index.py#render_spec_skeleton`; the flag joins
+  `NEW_SPEC_USAGE`.
   Observed by AC8.
 - **S9** — The docs: `tools/memory-tree/README.md` names the `fields` arm, the cutoff and the trial;
   `KIT_MEMORY_TREE_VERSION` moves. NOT OBSERVED by a criterion: prose, graded by `kit/dogfood doc parity`.
@@ -76,8 +78,8 @@ be trialled against the old before it becomes the default (walkthrough:445-469).
 - The feature level and its interface record: TOOL-dIndexedDesign-8 reads S4's `### Interfaces`.
 - Applying a `trim` recommendation to the template: each is an ask S3 files, decided on its own.
 - Setting `SPEC_TAGS_CUTOFF` in this pass: S7's ask arms it once the trial reads `WIN`.
-- The `sections` column of the `spec` row in `record-kinds.toml`: TOOL-dTotalRecall-9 S2 writes it and
-  TOOL-dIndexedDesign-9 files its ask; the fields sit inside sections and need no column.
+- The `sections` column of the `spec` row in `record-kinds.toml`: TOOL-dTotalRecall-9 S2 wrote it and
+  TOOL-dIndexedDesign-9 S13 re-spells its tags; the fields sit inside sections and need no column.
 - Ask PLAY-dClosedLoop-22, the binding-line grammar's template home (§8 F5).
 - The spec-audit lenses of `tier2-review.js`, which the measurement reads and never changes.
 
@@ -85,25 +87,27 @@ be trialled against the old before it becomes the default (walkthrough:445-469).
 
 - **consumes-from** `TOOL-dIndexedDesign-9` — `read_spec_section`, the I1 reader the instrument and the `fields` arm read every section through, with its tag table and `SPEC_TAGS_CUTOFF`, the switch S6 reads and S7's ask arms; without it M1 cannot name a Tier-1 section
 - **hands-off** `TOOL-dIndexedDesign-8` — `record-kind.spec`, the structured spec whose `### Interfaces` field the feature level reads as each unit's half of a feature's interfaces
-- **consumes-from** external — the `spec` row of `tools/memory-tree/record-kinds.toml`, the registry row of `record-kind.spec` with its `sections` table, landed at HEAD 418a4dfed
+- **consumes-from** external — the `spec` row of `tools/memory-tree/record-kinds.toml`, the registry row of `record-kind.spec` with its `sections` table, landed
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 4, 17, 27 and 50, each a scope item of that batch unit
 
 ## 4. Design
 
 ### Evidence
 
-Read at `4bf0f400d`; no product file differs from base `57bc3b91`.
+Read at `04fefcde5c`.
 
-- The canon is ten `##` sections for Tier-2 and eight for Tier-1 (`memory/TEMPLATE-SPEC.md:134-145`),
-  held by check 12's `SPEC_CANON` (`tools/memory-tree/check-memory-hygiene.sh:1901-1919`).
+- The canon is ten `##` sections for Tier-2 and eight for Tier-1 (`memory/TEMPLATE-SPEC.md`, "Tier
+  profiles, sub-specs, and where recurring content lives"), held by check 12's `SPEC_CANON` and
+  `SPEC_CANON10` in `tools/memory-tree/check-memory-hygiene.sh`.
 - Fields already read by a machine: `S<n>` and `AC<n>` joins, `Red when:`, `### Edges`,
   `### Files touched (estimate)`, the F-item, `New arm:`. None states definitions, invariants or the
   interfaces a unit takes and produces.
-- `review_replay.py` SPEC MODE maps a spec-audit finding to a section by `extract_section_ref`
-  (`tools/workflows/review_replay.py:100`) and by item kind through `ITEM_SECTIONS = {"S": 2, "AC": 6,
-  "F": 8}` (`:70`), the Tier-2 numbering, which misreads a Tier-1 spec; TOOL-dIndexedDesign-9 moves it to
-  the tag reader. `parse_record_findings` is at `:185`.
-- `read_spec_revisions` (`tools/memory-tree/design_lib.py:608`) gives every revision of a spec with its
+- `review_replay.py` SPEC MODE maps a spec-audit finding to a section by
+  `tools/workflows/replay_scorer.py#extract_section_ref` and by item kind through that module's
+  `ITEM_SECTIONS = {"S": 2, "AC": 6, "F": 8}`, the Tier-2 numbering, which misreads a Tier-1 spec; TOOL-dIndexedDesign-9 moves it to
+  the tag reader. `tools/workflows/replay_scorer.py#parse_record_findings` reads a record's findings, and in
+  spec-audit mode keys an item on a `[tag]` in its address before its section.
+- `tools/memory-tree/design_lib.py#read_spec_revisions` gives every revision of a spec with its
   text before and after.
 - The prior measurement, `memory/builds/aWeighedCanon/build/2026-09-04-build-TOOL-aWeighedCanon-1-spec-format-measurements.md`,
   counted revisions and sizes over 479 specs at `6c670b02` and mapped no finding to a section.
@@ -201,10 +205,10 @@ until S7's ask is answered.
 
 ### Alternatives rejected
 
-- **Measure by re-running the spec-audit lenses over today's specs.** Lost to cost: 254 past audits
+- **Measure by re-running the spec-audit lenses over today's specs.** Lost to cost: the past audits
   already hold the findings, and re-running them measures today's lenses, not the format's record.
 - **Map a finding's ordinal through a fixed Tier-2 table**, as `ITEM_SECTIONS` does today. Lost to
-  the Tier-1 misread scout C measured (`review_replay.py:67`, `:70`): Tier-1 §5 is Acceptance.
+  the Tier-1 misread scout C measured: Tier-1 §5 is Acceptance.
 - **Fields as structured front matter** (a TOML block per spec). Lost to the house grammar: every
   field the checks read today is a markdown sub-head or bullet, and a second syntax doubles the readers.
 
@@ -273,7 +277,7 @@ until S7's ask is answered.
 
 ## 7. Gates
 
-`build-index selftest` · `kit/dogfood doc parity` · `memory-hygiene self-test` · `memory hygiene` · `policy fixtures` · `recall floor` · `recall floor arms` · `tier2-review self-test` · `kit version markers` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test`
+`build-index selftest` · `kit/dogfood doc parity` · `memory-hygiene self-test` · `memory hygiene` · `policy fixtures` · `recall floor` · `recall floor arms` · `tier2-review self-test` · `kit version markers` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test` · `govkit selftest`
 
 New arm: tools/check-spec-tokens.test.sh · covers AC5 AC6 AC7 · fixture specs opting in by shape and one past a set cutoff, its failing case an Interfaces row with no matching edge · none
 
@@ -283,7 +287,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC8 · the `--selftest` 
 
 - **F1 — Where do the fields live?** Options: (a) sub-heads inside the tagged sections, as `### Edges`
   sits inside Non-goals; (b) three new `##` sections, the canon growing to thirteen. (b) changes every
-  reader of the canon, the 30 code sites and 4 prompt files scout C counted for TOOL-dIndexedDesign-9,
+  reader of the canon, the code sites and prompt files TOOL-dIndexedDesign-9 names,
   check 12's `SPEC_CANON` and the I1 tag list, while (a) changes none. RESOLVED (agent, 2026-10-28,
   delegated): (a), rung 3, both meeting every criterion and (a) leaving fewer questions open and reusing
   the `### Edges` seam. widens: none · relaxes: none
@@ -308,7 +312,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC8 · the `--selftest` 
 - **F5 — Does this unit take ask PLAY-dClosedLoop-22 into `closes`?** Options: (a) take it: S4's rules
   section gains the five binding keys' grammar, pointing at `design_lib.py`; (b) leave it open. The
   binding lines are TOOL-dTrueNorth-1's mechanism, parsed by `parse_binding_lines`
-  (`tools/memory-tree/design_lib.py:348`), and M2 gives a second mechanism its own unit. RESOLVED (agent,
+  (`tools/memory-tree/design_lib.py#parse_binding_lines`), and M2 gives a second mechanism its own unit. RESOLVED (agent,
   2026-10-28, delegated): (b), rung 3: the ask stays open for a unit of its own. widens: none · relaxes: none
 
 ## 9. Revision log
@@ -320,20 +324,21 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC8 · the `--selftest` 
   promoted by the round-1 spec audit of this build; nothing else moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `branch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-04 · §3 Edges · the external edge re-cites the landed `spec` row of `tools/memory-tree/record-kinds.toml` and drops the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 10.
+- rev-5 · 2026-12-26 · §2 S8 · §3, its Edges · §4 Evidence, Alternatives rejected · §7 · §8 F1, F5 · §10 · code re-cited by symbol; the findings readers of M1 moved to `tools/workflows/replay_scorer.py`, which keys an item on its `[tag]` first; two counts of the corpus are reworded away; the leg line gains `govkit selftest`, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
 
 ## 10. Reuse audit
 
 The seams extended are `read_spec_section` (TOOL-dIndexedDesign-9, I1) for every section read;
-`review_replay.py`'s `parse_record_findings` and `extract_section_ref`
-(`tools/workflows/review_replay.py:185`, `:100`) for M1; `read_spec_revisions`
-(`tools/memory-tree/design_lib.py:608`) for M2 and M4; the checker's `read_cutoff_key` and its LIVE
-population (`tools/check-spec-tokens.py:732`, `:331`) for S5 and S6; `read_spec_edges`
-(`design_lib.py:543`) for the Interfaces join; and `render_spec_skeleton` (`gen_build_index.py:8617`)
-for S8. `python tools/codebase-map/reuse_lookup.py "measure which spec sections review findings land
+the scorer factory's `tools/workflows/replay_scorer.py#parse_record_findings` and
+`tools/workflows/replay_scorer.py#extract_section_ref`, which `review_replay.py` imports, for M1;
+`tools/memory-tree/design_lib.py#read_spec_revisions` for M2 and M4;
+`tools/check-spec-tokens.py#read_cutoff_key` and that checker's `LIVE` population for S5 and S6;
+`tools/memory-tree/design_lib.py#read_spec_edges` for the Interfaces join; and
+`tools/memory-tree/gen_build_index.py#render_spec_skeleton` for S8. `python tools/codebase-map/reuse_lookup.py "measure which spec sections review findings land
 in and how often a spec is revised after its first build pass"` ranked `build` helpers and then
 `read_spec_revisions` (fan-in 5, a SEAM) and `parse_spec_h1`; nothing measures findings by section,
 so no existing seam fits the instrument, which composes the readers above. The recall probe found the
 prior measurement `TOOL-aWeighedCanon-1` (sizes and revisions, no section attribution), which S1
-extends rather than repeats. Scout C's row 7 holds against source, its `ITEM_SECTIONS` misread at `review_replay.py:70`.
+extends rather than repeats. Scout C's row 7 holds against source, its `ITEM_SECTIONS` misread now in `replay_scorer.py`.
 
 Recall terms used: `python tools/memory-recall/query.py "how were spec audit findings mapped to spec sections and what did the spec format measurement find" --terms "spec format measure findings section review_replay spec-audit rework divergence structured contract tagged fields"`

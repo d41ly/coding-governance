@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-49 — every cause composed into the `--dispatch` refusal is armed by its own clause text, and the cause list is derived from the code
 
-**Status:** DEFERRED · rev-2 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 19 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 19 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,6 +11,7 @@
 | [2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-build-TOOL-dIndexedDesign-47-promoted-fix-return.md](../build/2026-10-28-build-TOOL-dIndexedDesign-47-promoted-fix-return.md) | research | TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-build-TOOL-dIndexedDesign-49-deviation-491.md](../build/2026-10-28-build-TOOL-dIndexedDesign-49-deviation-491.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-47-promoted-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-47-promoted-fix-brief.md) | research | TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-49-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-49-1-spec-writer.md) | journal | — |
 
@@ -24,8 +25,8 @@ confirmed finding **id 19 at HIGH**, report item **H1**, which it shares with id
 (`TOOL-dIndexedDesign-47` and `TOOL-dIndexedDesign-48`). Its finder graded it blocker and the skeptic
 high. `TOOL-dIndexedDesign-41` S1 routes the design-exit refusal through the THIN site by `_d_why`, and S2
 composes unit 1's two hand-off refusals into `_dx_msg`. `check-arms.py` arms a SITE, by its literal run
-(`tools/memory-tree/check-arms.py:204-221`, `:791`), and interpolated text never enters that run. So any
-fold gives its causes one signature, and no reading of `check-arms.py` can say whether the design-exit
+(`tools/memory-tree/check-arms.py#signature` and `#classify`), and interpolated text never enters that run.
+So any fold gives its causes one signature, and no reading of `check-arms.py` can say whether the design-exit
 cause has an arm.
 
 This unit carries the skeptic's corrected fix. Each cause composed into the site is armed by a test line
@@ -42,7 +43,8 @@ carrying that cause's own clause text, and the list of causes is derived from th
   AC2.
 - **S2** — The derived cause list. A cause is a double-quoted assignment to `_d_why` or `_dx_msg` in
   `tools/unattended/unattended.sh` whose `signature`, by `check-arms.py`'s own function, is 12 characters
-  or longer. A pass-through such as `_d_why="$_dx_msg"` has no such run and is no cause. Each cause's
+  or longer: the THIN clause `check_unit_spec` sets and each message `check_design_exit` composes. A
+  pass-through such as `_d_why="$_dx_msg"` has no such run and is no cause. Each cause's
   signature must sit in at least one non-comment line of `tools/unattended/unattended.test.sh` that is not
   a `miss` assertion. At unit 16's pass commit the list holds the THIN clause and unit 16's coverage
   clause. At unit 1's pass commit it also holds unit 1's two hand-off clauses, which unit 1's own arms
@@ -54,10 +56,11 @@ carrying that cause's own clause text, and the list of causes is derived from th
 
 - The site's literal run: `TOOL-dIndexedDesign-48`, id 10. The staged break on the THIN arm:
   `TOOL-dIndexedDesign-47`, id 1.
-- A site per cause. It takes the census past the ceiling of 323, the defect unit 41 cures.
+- A site per cause. It takes the census past the ceiling it already meets, the defect unit 41 cures.
 - A check-arms mode reading composed causes. It is a separate gate, and §4 Alternatives rejected says why
   it is not this unit's.
-- The `fail 55` composition of unit 3's refusal: report id 18, MEDIUM, in `TOOL-dIndexedDesign-53`.
+- Unit 3's unreadable `review.design` refusal and its own arm: report id 18, MEDIUM, in
+  `TOOL-dIndexedDesign-53`.
 
 ### Edges
 
@@ -70,12 +73,15 @@ carrying that cause's own clause text, and the list of causes is derived from th
 
 ### Evidence
 
-- `tools/memory-tree/check-arms.py:204-221`: `signature` splits a message on `INTERP_RE` and keeps the
-  longest literal part, so a cause held in a variable is invisible to a site's signature.
-- `check-arms.py:791` arms a site on any numbered non-comment test line holding its signature. A negative
-  assertion does not arm, as `TOOL-dRedressedBar-6` records of `armed_signatures`.
-- At base `unattended.sh` holds no `_d_why` and no `_dx_msg`; units 16, 41 and 1 add them. Read
-  2026-10-28.
+Read at `04fefcde5c`.
+
+- `tools/memory-tree/check-arms.py#signature` splits a message on `INTERP_RE` and keeps the longest literal
+  part, so a cause held in a variable is invisible to a site's signature.
+- `tools/memory-tree/check-arms.py#classify` arms a site on any numbered non-comment test line holding its
+  signature. A negative assertion does not arm: `armed_signatures` drops a line `NEGATIVE_RE` matches, a `miss`
+  or an inline `grep -qF … <<< … &&`.
+- `unattended.sh` holds no `_d_why` and no `_dx_msg`; units 16, 41 and 1 add them. `check_unit_spec` holds the
+  THIN clause inside its `fail 49` message, which unit 41 S1 moves into a `_d_why` assignment.
 
 ### Data model
 
@@ -157,13 +163,14 @@ none
   (HIGH, item H1, shared with ids 1 and 10), on the skeptic's corrected fix, repairing
   TOOL-dIndexedDesign-41 S1 and S2.
 - rev-2 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-3 · 2026-12-26 · §1 · §2 S2 · §3 Non-goals · §4 Evidence · §10 · line citations became symbols, the THIN cause is the one `check_unit_spec` sets, the census already meets its ceiling, and unit 3's refusal is landed at a site of its own, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
 
 ## 10. Reuse audit
 
 The seam is `check-arms.py`'s own `signature` function, loaded by path, so the probe measures a cause
 exactly as the gate measures a site. The probe
 `python tools/codebase-map/reuse_lookup.py "assert each composed refusal cause by its own test line when several causes share one fail site"`
-ranked `fail`, `refusal`, `Refusal`, `DesignRefusal` and `check_line`. None enumerates composed causes,
+(retired since by TOOL-dLinkedLibrary-3) ranked `fail`, `refusal`, `Refusal`, `DesignRefusal` and `check_line`. None enumerates composed causes,
 so no existing seam fits beyond `signature`.
 
 Recall terms used: `python tools/memory-recall/query.py "how is a composed fail site armed when several refusals share one message" --terms "check-arms signature composed site armed substring arm line THIN dispatch fail 49 census"`

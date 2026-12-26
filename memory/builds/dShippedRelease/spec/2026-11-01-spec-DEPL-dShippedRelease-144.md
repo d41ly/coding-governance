@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched
 
-**Status:** DEFERRED · rev-1 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 38 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-2 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 38 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -12,6 +12,7 @@
 | [2026-11-01-build-DEPL-dShippedRelease-140-round5-disposal-return.md](../build/2026-11-01-build-DEPL-dShippedRelease-140-round5-disposal-return.md) | research | DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-145 |
 | [2026-11-01-build-DEPL-dShippedRelease-144-token-fix-brief.md](../build/2026-11-01-build-DEPL-dShippedRelease-144-token-fix-brief.md) | research | — |
 | [2026-11-01-build-DEPL-dShippedRelease-144-token-fix-return.md](../build/2026-11-01-build-DEPL-dShippedRelease-144-token-fix-return.md) | research | DEPL-dShippedRelease-140 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-145 |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-78 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-125 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 |
 
 <!-- /gen:spec-records -->
@@ -29,7 +30,7 @@ Every id: M1 1, 18, 30; M2 2; M3 4; M4 5, 36; M5 6; M6 7, 42; M7 8, 51; M8 9, 45
 ## 2. Scope (IN)
 
 - **S1** — id 1, M1, landing on unit 138 S27, §7 and unit 125 S38. Neither leg's name enters a §7, because neither row keeps a guard: `deploy items` by DEPL-dShippedRelease-141, and `deploy items selftest` by S2. Observed by AC1.
-- **S2** — id 18, M1, landing on unit 125 S38, AC27 and unit 131 §7. The `deploy items selftest` row reads `guard = []`, and AC27 reads `[]` for it, so units 131 and 138 owe neither leg. Unit 125's pass writes the row so, by the sentence on its §3 edge. Observed by AC1.
+- **S2** — id 18, M1, landing on unit 125 S38, AC27 and unit 131 §7. The `deploy items selftest` row, an `[[exempt_leg]]` row of `tools/govkit/registry.toml`, holds no guard, with an `unguarded_why` where a bar holds it, and AC27 reads none for it, so units 131 and 138 owe neither leg. Unit 125's pass writes the row so, by the sentence on its §3 edge. Observed by AC1.
 - **S3** — id 30, M1, landing on §7 of units 131, 132 and 137 and unit 66 AC4. With both rows unguarded, the five foreign live specs the report names owe nothing, none of them moves, and `memory/project/spec-token-waivers.txt` gains no row. Observed by AC1.
 - **S4** — id 2, M2, landing on unit 138 AC15 and §8 F4. S27's path list falls away with DEPL-dShippedRelease-141, so `tools/unattended/unattended.sh` selects the leg by the row holding no guard, and F4's "four exact paths" has no reader. Observed by AC1.
 - **S5** — id 4, M3, landing on unit 122 AC1, AC3, unit 125 AC21 and the Supersedes of units 126, 127 and 131. Unit 122 AC1 and AC3 grade at order 31, after unit 126 S1 and S2 land, and unit 125 AC21 grades at order 35, after unit 131 S3 lands. Each sentence rides that unit's §3 edge to this unit. Observed by AC2.
@@ -38,19 +39,19 @@ Every id: M1 1, 18, 30; M2 2; M3 4; M4 5, 36; M5 6; M6 7, 42; M7 8, 51; M8 9, 45
 - **S8** — id 6, M5, landing on unit 131 S2 and unit 130 S2. The writer reads `write_reason_record(sha, reason, ref, root, base)`. `dispose-with-reason` reads the pin, then passes `base` its base or None on a refusal naming a class, and the writer reads no pin. Observed by AC4.
 - **S9** — id 7, M6, landing on unit 130 S3, §5 and unit 131 §5. Ahead of any write the verb reads the pin and the workflows kit, and refuses, exit 2, writing nothing, on a dead pin (`dispose — <sha8> · dead probe`), `no workflows kit`, or a record whose `units` holds no id (`dispose — <sha8> · no unit ids`). Observed by AC5.
 - **S10** — id 42, M6, landing on unit 130 S2, S3 and unit 138 S40. When `dispose-landing` fails after the write, the verb unlinks the file this run created and exits with that failure. Before writing it reads `read_landing_records(sha, root)`, every `*-landing-<sha8>.md`, and refuses, exit 2, on one of another verdict, §8 F5. S40's landing list gains this verb. Observed by AC5.
-- **S11** — id 8, M7, landing on unit 128 S3, §5. `main` in `tools/govkit/matrix.py` calls `check_regenerate_tokens` beside `check_outcome_probes`, one `check` per returned row, under a liveness label failing on an empty population, and `main` fails on any row. Observed by AC6.
-- **S12** — id 51, M7, landing on unit 128 §5, AC3 and §7. The walk runs in a new leg, `mint descriptors`, `python tools/govkit/matrix.py --case mint-descriptors`, with `guard = []`, §8 F4. So a `[[regenerate]]` row in any kit's `kit.toml` reds at its own landing, and unit 128 §5's sentence stands with no limit. Observed by AC6, AC7.
+- **S11** — id 8, M7, landing on unit 128 S3, §5. `main` in `tools/govkit/matrix.py` calls `check_regenerate_tokens` beside `check_outcome_probes`, one `check` there per returned row, under a liveness label failing on an empty population, and `main` fails on any row. Observed by AC6.
+- **S12** — id 51, M7, landing on unit 128 §5, AC3 and §7. The walk runs in a new leg, `mint descriptors`, `python tools/govkit/matrix.py --case mint-descriptors`, an `[[exempt_leg]]` row with no guard, made by `leg_factory.py new --exempt <why>`, §8 F4. So a `[[regenerate]]` row in any kit's `kit.toml` reds at its own landing, and unit 128 §5's sentence stands with no limit. Observed by AC6, AC7.
 - **S13** — id 9, M8, landing on unit 133 §5, S3. §5's sentence reads: a report outside this tree reaches it by S14's copy, ahead of the read, and no landing precedes the disposal. Observed by AC8.
 - **S14** — id 45, M8, landing on unit 133 S2 and units 14 S5, 113 S3, 114 S2. When `--root` differs from the walk's toplevel, the reduced path is absent here and it exists under `--root`, `dispose-landing` copies those bytes to the reduced path, after S28's shape test, and refuses an existing different file, exit 2, printing `dispose — <sha8> · report differs in this tree`. The copy then lands as unit 14 S5 states, §8 F1. Observed by AC8.
 - **S15** — id 14, M9, landing on unit 133 S1, S2, §4, §8 F1. `base_dir` is folded as `report` is, by S16's block, a relative `base_dir` resolves against the walk's toplevel first, and the prefix compares whole and without case on a drive path, on a `/` boundary. Observed by AC9.
-- **S16** — id 26, M9, landing on unit 133 S1, §10. `derive_path_key` becomes the `path_key_py` block: `tools/lib/path_key.py` is canonical, with a row in `tools/lib/resolve-python.test.sh`'s parity table, or the `[[inline]]` table of `tools/lib/kit.toml` after unit 21, and `tools/runlog/model.py:283` and `tools/loop/deploy_items.py` carry it inline, its `os.name` guard kept, §8 F2. Unit 133 §10 names this seam. Observed by AC9.
-- **S17** — id 15, M10, landing on unit 127 S2, §5, AC2 and unit 126 §1. `check_answers_armed` is true on a `Refusal` naming any `answers.` key and prints the key found, and `not armed` prints only when no answer refuses. AC2's plant leaves out every refused answer, the set derived at run time. Nine answers refuse at this base, `stream_ownership` the first, so unit 127 §5's "new plant" reads with that. Observed by AC10.
-- **S18** — id 16, M11, landing on units 127, 128 and 138 AC19 and DEPL-dShippedRelease-145. `build_mint_clone` is called once per `tools/govkit/matrix.py` run, each case resetting the clone to `<rev>` with `git reset --hard` and `git clean -fdq`. Each `cost:` line reads §4's figure, `--case mint-all` runs every case, and `govkit acceptance matrix` keeps its ceiling of 7030. Unit 8 §5's "seconds at most" stands, because DEPL-dShippedRelease-140 moved the clones out of that leg. Observed by AC11.
+- **S16** — id 26, M9, landing on unit 133 S1, §10. `derive_path_key` becomes the `path_key_py` block: `tools/lib/path_key.py` is canonical, with a row in `tools/lib/resolve-python.test.sh`'s parity table, or the `[[inline]]` table of `tools/lib/kit.toml` after unit 21, and `tools/runlog/model.py` and `tools/loop/deploy_items.py` carry it inline, the MSYS arm under a keyword the second passes, §8 F2 and F6. The value is a compare key, so the written path keeps the report's own case. Unit 133 §10 names this seam. Observed by AC9.
+- **S17** — id 15, M10, landing on unit 127 S2, §5, AC2 and unit 126 §1. `target_context` now grades an answer only where the entry's descriptor names it, so the `[mint-plant]` table of unit 126 F2 names every key of `[answers]` in the copy `check_answers_armed` reads. That function is true on a `Refusal` naming any `answers.` key and prints the key found, and `not armed` prints only when no answer refuses. AC2's plant leaves out every refused answer, the set derived at run time. Nine answers refuse at `04fefcde5c` (PINNED), `stream_ownership` the first, so unit 127 §5's "new plant" reads with that. Observed by AC10.
+- **S18** — id 16, M11, landing on units 127, 128 and 138 AC19 and DEPL-dShippedRelease-145. `build_mint_clone` is called once per `tools/govkit/matrix.py` run, each case resetting the clone to `<rev>` with `git reset --hard` and `git clean -fdq`. Each `cost:` line reads §4's figure, `--case mint-all` runs every case, and `govkit acceptance matrix` keeps its ceiling of 7030 (PINNED at `04fefcde5c`). Unit 8 §5's "seconds at most" stands, because DEPL-dShippedRelease-140 moved the clones out of that leg. Observed by AC11.
 - **S19** — id 17, M12, landing on unit 129 AC2, unit 106 AC9 and unit 127 S1. Every shell spawn of `tools/loop/deploy_fixture.py` resolves bash through the block unit 78 S39 states for `deploy_items.py`, unit 106 AC9's grep reads both files, and the moved cases call `resolve_shell_argv`. Observed by AC12.
-- **S20** — id 19, M13, landing on unit 128 AC1 and §7. AC1's count states reach: every listed entry is minted, so each reaches `derive_regenerate_ctx`, and no line reads an exit 0 through `outcome_accepted`. Observed by AC13.
+- **S20** — id 19, M13, landing on unit 128 AC1 and §7. AC1's count states reach: every listed entry is minted, so each reaches the landed `tools/govkit/govkit.py#derive_home_ctx`, and no line reads an exit 0 through `outcome_accepted`. Observed by AC13.
 - **S21** — id 50, M13, landing on unit 128 S1, §7. The four entries `outcome_accepted` could not refuse at rc 0 are no longer classified at rc 0. `mint-regenerate-kits` and `mint-no-outcome-kit` stand as two arms, as DEPL-dShippedRelease-145 §7 states. Observed by AC13.
-- **S22** — id 24, M14, landing on unit 127 S1, AC3, §10 and §7 of units 126 and 127. AC3 is a new arm beside `tools/push-main.test.sh` arm 24, moving a file of the integrations kit, with a named skip where no integrations kit sits beside the lander. `push-main self-test` joins those units' §7 by this spec, and unit 127 §10 reads as citing arm 24. Observed by AC14.
-- **S23** — id 25, M15, landing on unit 128 S3, §10. `scan_entry_argv` gains an optional `ctx_for(eid, desc)`, defaulting to today's `target_context`. `check_regenerate_tokens` passes `derive_regenerate_ctx`, reads the walk's `missing`, and adds only the `[[outcome]]` probe strings. Observed by AC15.
+- **S22** — id 24, M14, landing on unit 127 S1, AC3, §10 and §7 of units 126 and 127. AC3 is a new arm beside `tools/push-main.test.sh` arm 24, its clone taken through that arm's `remove_clone_conf`, moving a file of the integrations kit whose descriptor takes unit 126 F2's plant, with a named skip where no integrations kit sits beside the lander. `push-main self-test` joins those units' §7 by this spec, and unit 127 §10 reads as citing arm 24. Observed by AC14.
+- **S23** — id 25, M15, landing on unit 128 S3, §10. `scan_entry_argv` gains an optional `ctx_for(eid, desc)`, defaulting to today's `target_context`. `check_regenerate_tokens` passes `derive_home_ctx`, reads the walk's `missing`, and adds only the `[[outcome]]` probe strings. Observed by AC15.
 - **S24** — id 27, M16, landing on unit 134 S1, S2, unit 138 S24 and unit 15 S6. `read_first_parent_line` takes its branch from the inline `remote_ladder_py` block, a refusal or an empty branch raising `ReleaseReadDead`, and unit 134's pass carries that block, by the sentence on its §3 edge. Unit 15 S6's walk reads this function, so one read serves walk, stop and floor. Observed by AC16.
 - **S25** — id 31, M17, landing on unit 138 S31, §3 and unit 128 S1. S31's landing list gains unit 128, whose S1 reads the exit-0 path `mint` takes, and DEPL-dShippedRelease-145 S2 builds `ctx` ahead of the loop. Observed by AC17.
 - **S26** — id 32, M18, landing on unit 127 S1, §7, unit 128 S2, AC2 and unit 126. Every case on a clone runs on `build_mint_clone`'s overlay, so its staged break runs uncommitted, and S22's arm applies `git -C "$SRC" diff HEAD --binary` of the kit directory in its clone and commits it. Observed by AC14, AC18.
@@ -69,9 +70,9 @@ Every id: M1 1, 18, 30; M2 2; M3 4; M4 5, 36; M5 6; M6 7, 42; M7 8, 51; M8 9, 45
 - **S38** — id 21, L5, landing on unit 131 S3, §4 and unit 109 S4. The compare reads `test_report_names_landing(facts, verdict, sha, root)`, the shape `check_report_table(facts, verdict)` already has, with `verdict` from unit 84's `read_report_verdict`, at both call sites. Observed by AC4.
 - **S39** — id 22, L6, landing on unit 138 AC34. AC34 reads ``grep -F 'before `deploy.notify`' deploy.md`` and `grep -wF 'position' deploy.md`, each printing a line. Observed by AC27.
 - **S40** — id 37, L7, landing on unit 130 §4, §5. `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`, states `dispose-with-reason`, and `help/deploy.md` gains its line. Observed by AC28.
-- **S41** — id 38, L8, landing on unit 138 S24, §7. S24 writes no parity row: `tools/lib/resolve-python.test.sh:182` already holds `remote_ladder_py`, and its loop finds the copy by its marker. `python resolver (behaviour + inline parity + idiom ban)` joins §7 by this spec. Observed by AC16.
-- **S42** — id 52, L9, landing on §7 of units 132 and 137. `review-replay selftest` joins each list, by the sentence on that unit's §3 edge. Observed by AC2.
-- **S43** — id 53, L10, landing on unit 130 S2, S3. A reason blank after `strip()`, or reading `-`, refuses, exit 2, writing nothing. S2's fold is `tools/workflows/tier2-review.js:1623`'s character class, folded to one space, then `|` to `\|`. Observed by AC29.
+- **S41** — id 38, L8, landing on unit 138 S24, §7. S24 writes no parity row: the table of `tools/lib/resolve-python.test.sh` already holds `remote_ladder_py`, and its loop finds the copy by its marker. `python resolver (behaviour + inline parity + idiom ban)` joins §7 by this spec. Observed by AC16.
+- **S42** — id 52, L9, landing on §7 of units 132 and 137. `review-replay selftest` joins each list, by the sentence on that unit's §3 edge; unit 137's list holds it since its rev-4, so unit 132's is what is left. Observed by AC2.
+- **S43** — id 53, L10, landing on unit 130 S2, S3. A reason blank after `strip()`, or reading `-`, refuses, exit 2, writing nothing. S2's fold is the character class of `tools/workflows/tier2-review.js#renderPromptLine`, folded to one space, then `|` to `\|`. Observed by AC29.
 
 ## 3. Non-goals (OUT)
 
@@ -137,18 +138,18 @@ Each scope item names the unit it lands on and the sentence it restates, and eac
 
 ### Evidence
 
-- `tools/check-spec-tokens.py:589` is `derive_guarded_legs`, and `:362` is `BROAD_LEG_FLOOR`, 5. A row keeping no non-broad guard joins neither list.
+- `tools/check-spec-tokens.py#derive_guarded_legs` reads `BROAD_LEG_FLOOR` there, 5 (PINNED at `04fefcde5c`). A row keeping no non-broad guard, or holding no `guard`, joins neither list.
 - `memory/project/spec-token-waivers.txt` is the waiver file unit 66 AC4 holds at no diff.
-- Among live specs dated at or after `SPEC_GUARD_LEGS_CUTOFF`, one foreign spec, TOOL-dIndexedDesign-12, and six of this build (units 1, 6, 64, 74, 88 and 116) declare a `tools/<kit>/kit.toml` and omit `govkit acceptance matrix`. PINNED at `e4c33972`.
-- `tools/govkit/registry.toml:496-497` is the `[[exempt_leg]]` row `govkit acceptance matrix` takes, the shape `mint descriptors` repeats.
-- A scratch clone at `e4c33972`, under a null global and system config: `git clone --local` took 4.6 s, and `mint --base` over 11 moved kits exited 0 in 13.6 s. PINNED at `e4c33972`.
-- `tools/govkit/govkit.py:4108` is `scan_entry_argv`, whose docstring reads "ONE WALK, three readers", and `:4156` is the one `target_context` read of its entry loop.
-- `.governance/deploy.toml`, read against `tools/govkit/govkit.py:1403`'s `ANSWER_VALUE_RE`, refuses nine of 15 string answers (report id 15). PINNED at the audit.
-- `tools/runlog/model.py:283-292` is `derive_path_key`, and `tools/roles/handoff.py:278` guards the same fold on `os.name`.
-- `tools/workflows/tier2-review.js:180` sets `repo` to `.` when no argument names it, `:491` is `repoFold`, and `:1623` is the fold S43 reads.
-- `tools/push-main.test.sh:736-766` is arm 24, `:62-63` set its identity and line endings through the environment, and `:765` is its named skip.
-- `tools/lib/git_env_leaks.py` is the block S31 reads, and `tools/lib/resolve-python.test.sh:182` the row S41 reads.
-- `aMendedFleet-93-arm-a.json:9` and `:23` hold a `root` in a separate review worktree and a `report` under it (report id 45). PINNED at the audit.
+- Among live specs dated at or after `SPEC_GUARD_LEGS_CUTOFF`, one foreign spec, TOOL-dIndexedDesign-12, and six of this build (units 1, 6, 64, 74, 88 and 116) declare a `tools/<kit>/kit.toml` and omit `govkit acceptance matrix`. PINNED at `e4c33972`. At `04fefcde5c` no spec at a live status does, and 36 foreign and seven of this build do at DEFERRED, PINNED there, each of which §8 F4's option (a) would ask for the leg once its build opens.
+- The `govkit acceptance matrix` row of `tools/govkit/registry.toml` is an `[[exempt_leg]]` one, guarded on `{prefix}/govkit/` and `{prefix}/playbook/` among others and on no other kit's `kit.toml`, the shape `mint descriptors` repeats without the guard.
+- A scratch clone at `e4c33972`, under a null global and system config: `git clone --local` took 4.6 s, and `mint --base` over 11 moved kits exited 0 in 13.6 s. PINNED at `e4c33972`. Unit 145's re-run took 44 s for a plain clone across two volumes and 264 s for `mint` over 12 kits beside other sessions, PINNED at `04fefcde5c`.
+- `tools/govkit/govkit.py#scan_entry_argv` has a docstring reading "ONE WALK, three readers", and one `target_context` read for the kinds an entry owns, its `[adopt]` arm reading the `via` source's apart.
+- `.governance/deploy.toml`, read against `ANSWER_VALUE_RE` in `tools/govkit/upgrade_steps.py`, which `#demand_safe_token` there applies, refuses nine of 15 string answers (report id 15), PINNED at `04fefcde5c`.
+- `tools/runlog/model.py#derive_path_key` folds `/c/` to `c:/` on every platform and lowercases the whole path on Windows, and `tools/runlog/memory_measure.py` reads a transcript's paths by it; the card path read of `tools/roles/handoff.py` guards the same MSYS fold on `os.name`.
+- `tools/workflows/tier2-review.js` sets `repo` to `.` when no argument names it, folds it to `repoFold`, and `#renderPromptLine` there is the fold S43 reads.
+- Arm 24 of `tools/push-main.test.sh` clones this repository, takes the clone's `.process-monitor.conf` out by `remove_clone_conf`, and ends in a named skip; the suite's opening exports set its identity and line endings through the environment.
+- `tools/lib/git_env_leaks.py` is the block S31 reads, and the parity table of `tools/lib/resolve-python.test.sh` holds the row S41 reads.
+- `memory/builds/aMendedFleet/build/2026-10-06-build-TOOL-aMendedFleet-93-arm-a.json` holds a `root` in a separate review worktree and a `report` under it (report id 45). PINNED at the audit.
 
 ### Inventory
 
@@ -156,16 +157,16 @@ Each scope item names the unit it lands on and the sentence it restates, and eac
 |---|---|---|
 | `LANDING_RANGE_LABEL` | constant, `tools/loop/deploy_items.py` | none |
 | `read_landing_records` | function, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at writing |
-| `path_key_py` | inline block, `tools/lib/path_key.py` | none |
+| `path_key_py`, its keyword `msys` | inline block, `tools/lib/path_key.py` | none |
 | `ctx_for` | parameter of `scan_entry_argv` | none |
 | `mint descriptors` | gate leg, `tools/govkit/registry.toml` and `tools/gate-legs.json` | none |
 | `mint-descriptors`, `mint-all` | `--case` names, `tools/govkit/matrix.py` | none |
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`, `tools/loop/deploy_fixture.py`, `tools/loop/kit.toml`
+- `tools/loop/deploy_items.py`, `tools/loop/deploy_fixture.py`
 - `tools/govkit/matrix.py`, `tools/govkit/govkit.py`, `tools/govkit/registry.toml`
-- `tools/gate-legs.json`
+- `tools/gate-legs.json`, `tools/govkit/subject-pins.tsv`, `tools/run-gates/ceiling-evidence.txt`, `memory/map/features/govkit.md`: S12's leg
 - `tools/push-main.test.sh`
 - `tools/integrations/release.py`, `tools/integrations/release_fixture.py`
 - `tools/lib/path_key.py`, `tools/lib/resolve-python.test.sh`
@@ -186,7 +187,7 @@ Each scope item names the unit it lands on and the sentence it restates, and eac
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python -c` loads `tools/check-spec-tokens.py` by path and calls `derive_guarded_legs` over `tools/gate-legs.json`, neither `deploy items` nor `deploy items selftest` is in `joined`, each row's `guard` is empty, and over a scratch copy holding unit 138 S27's row the call lists `deploy items`; `git diff --exit-code <base> -- memory/project/spec-token-waivers.txt` prints nothing.
+- **AC1** — When `python -c` loads `tools/check-spec-tokens.py` by path and calls `derive_guarded_legs` over `tools/gate-legs.json`, neither `deploy items` nor `deploy items selftest` is in `joined`, each row's `guard` is absent or empty, and over a scratch copy holding unit 138 S27's row the call lists `deploy items`; `git diff --exit-code <base> -- memory/project/spec-token-waivers.txt` prints nothing.
   Red when: a guard lands, and each live spec declaring its paths owes a leg no unit pays.
 - **AC2** — When `git grep -n -F -e 'at order 31' -e 'at order 35' -e 'review-replay selftest' -- '*spec-DEPL-dShippedRelease-122.md' '*spec-DEPL-dShippedRelease-125.md' '*spec-DEPL-dShippedRelease-132.md' '*spec-DEPL-dShippedRelease-137.md'` runs, each of the four files prints a §3 `hands-off` line.
   Red when: a sentence a lower order needs sits only in a batch that builds after it.
@@ -198,7 +199,7 @@ Each scope item names the unit it lands on and the sentence it restates, and eac
   Red when: the owner meets a traceback, or an orphan `BLOCKED` record is reused.
 - **AC6** — When `python tools/govkit/matrix.py --case mint-descriptors` runs it exits 0 printing the liveness label; with `{stream_ownership}` planted in a `must_exist` of a kit outside `tools/govkit/` it exits 1 naming that entry and token; and `python -c` walking `main` by `ast` finds the `check_regenerate_tokens` call.
   Red when: the function lands unwired with every criterion green.
-- **AC7** — When `python -c` reads `tools/gate-legs.json`, `mint descriptors` holds an empty `guard` and an `argv` ending in `--case mint-descriptors`, and `derive_guarded_legs` does not list it; `python tools/govkit/matrix.py --case mint-descriptors` prints `check_answers_armed`'s line.
+- **AC7** — When `python -c` reads `tools/gate-legs.json`, `mint descriptors` holds no `guard`, or an empty one, and an `argv` ending in `--case mint-descriptors`, and `derive_guarded_legs` does not list it; `python tools/govkit/matrix.py --case mint-descriptors` prints `check_answers_armed`'s line.
   Red when: a respelled answer or a new row touches no selected leg, or a guard owes a foreign spec a line.
 - **AC8** — When `python deploy_fixture.py --case review-other-worktree` runs a return whose `root` is a second worktree, the report's bytes reach this tree, `read-landing` prints `disposed · <n> finding(s)`, and a different file at the reduced path exits 2 printing `report differs in this tree`.
   Red when: an honest review run elsewhere can only be disposed with its findings lost.
@@ -208,15 +209,15 @@ Each scope item names the unit it lands on and the sentence it restates, and eac
   Red when: the term prints `refuses nothing` on a file that refuses eight more answers.
 - **AC11** — When `python tools/govkit/matrix.py --case mint-all` runs, it prints one `mint clone built` line, and `git status --porcelain` in the clone prints nothing between cases.
   Red when: each case takes its own clone, or a case reads another's edit.
-  cost: a clone of 4.6 s and a `mint` of about 14 s per case, PINNED at `e4c33972`.
+  cost: one clone and a `mint` per case, §4's two readings of each, PINNED there.
 - **AC12** — When `git grep -n -F '["bash",' -- '*deploy_fixture.py'` runs at the close it prints nothing, and with a stub `bash` first on PATH `python deploy_fixture.py --case engine-handover-no-release` prints the same line.
   Red when: a bare argv reaches the WSL launcher, so a case fails for a shell reason.
 - **AC13** — When `python tools/govkit/matrix.py --case mint-regenerate-kits` runs, its count equals the `->` lines of its child, and `python -c` walking `check_mint_population` by `ast` finds no `outcome_accepted` call.
   Red when: a green count reads as coverage the entries cannot fail.
-- **AC14** — When `bash tools/push-main.sh --prepare --slug fx` runs on a clone set up as S22, S26 and S37 state, it exits 0, its branch holds the prepared merge, and it prints one `mint: integrations` line.
+- **AC14** — When `bash tools/push-main.sh --prepare --slug tMint` runs on a clone set up as S22, S26 and S37 state, it exits 0, its branch holds the prepared merge, and it prints one `mint: integrations` line.
   Red when: a refusal in `mint`'s context resets the landing.
   cost: a bare remote and a clone, as arm 24 takes.
-- **AC15** — When `python -c` calls `scan_entry_argv` with no `ctx_for`, it yields today's rows, and with `derive_regenerate_ctx` as `ctx_for` over a planted `{stream_ownership}` argv it yields that token in `missing`.
+- **AC15** — When `python -c` calls `scan_entry_argv` with no `ctx_for`, it yields today's rows, and with `derive_home_ctx` as `ctx_for` over a planted `{stream_ownership}` argv it yields that token in `missing`.
   Red when: a kind or element rule reaches one walk and not the other.
 - **AC16** — When `python release_fixture.py --case pick-other-branch` runs on a clone whose default branch is not named `main`, the tick answers rows; with the ladder refusing it prints `dead probe`; and `git grep -c '^# >>> remote_ladder_py' -- release.py`, run in the `tools/integrations` folder, prints count 1.
   Red when: a read names `main` or `HEAD`, and every record reads off the line.
@@ -238,7 +239,7 @@ Each scope item names the unit it lands on and the sentence it restates, and eac
   Red when: the rule is cut from the term and a disposal-only criterion stays green.
 - **AC25** — When `git grep -c -- '--lease epoch' -- tools/unattended/` runs at the close it prints no line, and `read_lease_epoch` on `lease — none · <tail>` returns `None`.
   Red when: a row or pin unit 125 added survives under another file.
-- **AC26** — When `python -c` calls `render_landing_record` with each writer's title, the record's second line reads that title, and `python review_replay.py --facts` reads each as `kind` `diff-review`.
+- **AC26** — When `python -c` calls `render_landing_record` with each writer's title, the record's third line reads that title, the `**Caused-by:**` line standing second, and `python review_replay.py --facts` reads each as `kind` `diff-review`.
   Red when: a clean record reads "disposed with a reason".
 - **AC27** — When ``grep -F 'before `deploy.notify`' deploy.md`` and `grep -wF 'position' deploy.md` run in the `help` folder, each prints a line.
   Red when: `disposition` satisfies the criterion.
@@ -249,7 +250,7 @@ Each scope item names the unit it lands on and the sentence it restates, and eac
 
 ## 7. Gates
 
-`recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`recall floor` · `recall floor arms` · `govkit selftest` · `adopt instructions selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
 
 New arm: tools/loop/deploy_fixture.py · covers AC4 AC5 AC8 AC12 AC19 AC20 AC22 AC24 · one planted case per criterion, its failing case each item's change cut out in turn · none
 
@@ -257,7 +258,7 @@ New arm: tools/loop/deploy_items.py · covers AC3 AC29 · the scratch copy and t
 
 New arm: tools/govkit/matrix.py · covers AC6 AC10 AC11 AC13 AC17 AC18 AC23 · `mint-descriptors` and `mint-all`, their failing case the planted token, and `HOME` left inherited · none
 
-New arm: tools/push-main.test.sh · covers AC14 · the arm beside 24 moving the integrations kit, its failing case `target_context` restored as an uncommitted edit, with a named skip · none
+New arm: tools/push-main.test.sh · covers AC14 · the arm beside 24 moving the integrations kit, its failing case `target_context` restored as an uncommitted edit over the plant, with a named skip · none
 
 New arm: tools/integrations/release_fixture.py · covers AC16 AC21 · `pick-other-branch` and `pick-shallow`, their failing case a typed `main` · none
 
@@ -283,19 +284,25 @@ New arm: tools/lib/resolve-python.test.sh · covers none · the `path_key_py` ro
 - **F5 — Which record wins when two name one sha8, ids 42 and 43?** Options: (a) refuse, naming them; (b) the newest date
   wins; (c) a `CLEAN` record wins. (b) and (c) let a retry pick over a record an owner wrote. RESOLVED (agent,
   2026-11-01, delegated): (a), rung 3, deny by default, and the report's first fix. widens: none · relaxes: none
+- **F6 — What guards the block's MSYS arm, S16?** S16 kept an `os.name` guard, and since its rev-1 the landed
+  `tools/runlog/model.py#derive_path_key` folds `/c/` on every platform, for a transcript written on another,
+  where AC9 needs a one-letter POSIX top segment to stand. Options: (a) a keyword `msys`, true by default as
+  landed, which `derive_report_path` passes as `os.name == "nt"`; (b) the landed fold whole; (c) the guard in the
+  block. (b) fails AC9, and (c) moves what `tools/runlog/memory_measure.py` reads of a Windows transcript
+  elsewhere. RESOLVED (agent, 2026-12-26, delegated): (a), rung 3, veto 1 on (b). widens: none · relaxes: none
 
 ## 9. Revision log
 
 - rev-1 · 2026-11-01 · initial draft, promoted from the 43 minors, one scope item per raw id of the round-5 spec audit.
+- rev-2 · 2026-12-26 · §2 S2, S12, S16 to S18, S20, S22, S23, S41 to S43, §4, §6 AC1, AC7, AC11, AC14, AC15 and AC26, §7, §8 F6, §10 · re-grounded on HEAD `04fefcde5c`: the three leg rows are registry rows, where an unguarded one holds no `guard` key, the landed path fold reads a drive on every platform, so the block takes a keyword (F6), the regenerate context is the landed `derive_home_ctx` and an answer is graded only where a descriptor names it, so S17's copy names each, a record's title is its third line, unit 137 already names the replay leg, arm 24's clone takes a watcher's conf out, the answers and the descriptor declarers are re-measured, a fixture slug is one the driver admits, line citations become symbols, Files touched and the leg line follow the registry, and the retired reuse lookup gives way to the scouts' records, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
 The seams extended are named per item by the report's fixes, each a seam of the unit it lands on.
-`python tools/codebase-map/reuse_lookup.py "fold a drive letter path to one spelling on windows only"`
-ranked `build_spec_path_re` and no fold, and missed `derive_path_key` at `tools/runlog/model.py:283`, which the
-report's citation found, so the probe and the source disagree and the source stands. `scan_entry_argv`
-(`tools/govkit/govkit.py:4108`), `tools/push-main.test.sh` arm 24, `git_env_leaks_py` and `remote_ladder_py` are read
-from source. The recall probe surfaced unit 134 and this round's report, which agree with this reading.
+The scouts' records, `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md` and
+`2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md` among them, name no path fold; the report's citation
+found `tools/runlog/model.py#derive_path_key`, which S16 extends, and no existing seam fits a second home for any item. `tools/govkit/govkit.py#scan_entry_argv`,
+`tools/push-main.test.sh` arm 24, `git_env_leaks_py` and `remote_ladder_py` are read from source. The recall probe surfaced unit 134 and this round's report, which agree with this reading.
 
 Recall terms used:
 `python tools/memory-recall/query.py "which minors repair the landing disposal the clone cases and the first parent read" --terms "dispose-with-reason record-clean derive_report_path read_first_parent_line shallow clone overlay guard ceiling token walk"`

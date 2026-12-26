@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-78 — the round-1 spec audit's 77 minors, batched: the Readers of what unit 10 retires, the legs and rows each unit owes, honest failure states, and the observations that read the wrong thing
 
-**Status:** DEFERRED · rev-6 · 2026-11-12 · node d · Tier-2 · base f4597719 · streams deployer · order 32 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 32 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,6 +11,7 @@
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-03-build-DEPL-dShippedRelease-78-deviation-781.md](../build/2026-11-03-build-DEPL-dShippedRelease-78-deviation-781.md) | deviation | — |
 | [2026-11-03-build-DEPL-dShippedRelease-78-lease-epoch-returns.md](../build/2026-11-03-build-DEPL-dShippedRelease-78-lease-epoch-returns.md) | research | — |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-125 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
 | [2026-11-03-prompt-DEPL-dShippedRelease-78-1-spec-writer.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-78-1-spec-writer.md) | journal | — |
 | [2026-11-03-prompt-DEPL-dShippedRelease-78-lease-epoch-surface.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-78-lease-epoch-surface.md) | research | — |
@@ -45,16 +46,15 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
 - **S4** — id 50, M2. Unit 7's AC12 reads `python inline_blocks.py --rows` for the stem, and the
   block in `tools/govkit/kit_release.py` and `tools/run-gates/check_currency.py` is held by
   `--check`. Observed by AC2.
-- **S5** — id 9, M3, landing on unit 21. Selfcheck arm 6c (`tools/govkit/govkit.py:2465`) passes a
+- **S5** — id 9, M3, landing on unit 21. Arm 6c of `tools/govkit/govkit.py#selfcheck` passes a
   `[[generated]]` row with `write`, `check` and `stage` and no `path` on a not-installable entry, by
   a planted arm. Observed by AC3.
-- **S6** — id 10, M4, landing on unit 31. AC6 of unit 31 reads each of S5's seven sites by its own
-  text, six paths and seven sites. Observed by AC4.
-- **S7** — id 38, M4. `WIRE-INTO-PROJECT.md`'s node-sense lines, and
-  `tools/govkit/selftest.py:5510`, are kept, and the pinned list of kept lines is what the check
-  compares. Observed by AC4.
-- **S8** — id 101, M4. `tools/codebase-map/map_lib.py:62`, reading the whole fleet, is one of the
-  seven and the pattern reads it. Observed by AC4.
+- **S6** — id 10, M4, landing on unit 31. Served there: unit 31 S5 has six paths, one
+  site each, and its AC6 reads them all. Observed by AC4.
+- **S7** — id 38, M4. `WIRE-INTO-PROJECT.md`'s node-sense lines are kept, and the pinned list of kept lines is what
+  the check compares. The other `tools/govkit/selftest.py` site is unit 31 S7's to rename. Observed by AC4.
+- **S8** — id 101, M4. Served: `tools/codebase-map/map_lib.py` holds one site at `04fefcde5c`, `the fleet`, one of the
+  six, and the pattern reads it. Observed by AC4.
 - **S9** — id 11, M5, landing on units 3, 7, 10, 16 and 17. `kit-schema.toml` gains `[[field]]` rows
   `command`, `upgrade`, `layer` and `optional`, derived from the tree at the pass, and its README
   states that a new top-level key owes a row. Observed by AC5.
@@ -66,7 +66,7 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
   exists. Observed by AC6.
 - **S12** — id 13, M7, landing on units 7, 11, 12, 16, 17, 19, 22 and 26. `deploy items` also runs
   `deploy_items.py --selftest`, and legs `offer selftest`, `kit walk selftest` and
-  `tracker mirror selftest` join by `leg_factory.py new`; units 7, 19 and 26 put their fixture on
+  `tracker mirror selftest` join by `leg_factory.py new`, the first two with `--exempt`; units 7, 19 and 26 put their fixture on
   their own leg's argv. Observed by AC7.
 - **S13** — id 14, M8, landing on unit 27. `run_deploy_items` calls the `carries` write after
   `deploy.record`, so a real landing's `carries` is written. Observed by AC8.
@@ -80,34 +80,36 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
 - **S17** — id 17, M11, landing on units 17, 20 and 28. The two install rows of `KIT_HOOKS` are
   named `adopt-census` and `adopt-declarations`; file and receipt id key on that name. Observed by
   AC11.
-- **S18** — id 18, M12, landing on unit 17. `attend` reads the step's witness first: a holding
-  witness sets `applied`. Observed by AC12.
+- **S18** — id 18, M12, landing on unit 17. `attend` takes the attended step off the receipt's `steps`, as unit 17 S5
+  states, never off `orders`, and reads its witness first: a holding witness sets it `applied`. Observed by AC12.
 - **S19** — id 98, M12. A step whose `up` is a recipe prints it and stops the walk as `attended`,
-  never `step-failed`, and rollback's `down` reads the same way. Observed by AC12.
+  its `steps` row as it stood, never `step-failed`, and rollback's `down` reads the same way. Observed by AC12.
 - **S20** — id 20, M13, landing on units 10, 15 and 21. `core.py new tool-kit` states `--purpose` as
   required, and each spelled command carries it. Observed by AC13.
-- **S21** — id 21, M14, landing on unit 12. The `landing-turn` wait is one row, `on` the turn's ref,
-  and its dead-holder case is planted. Observed by AC14.
+- **S21** — id 21, M14, landing on unit 12. The `landing-turn` wait is one row, `on` the landing
+  ticket's ref (unit 12 S9), and its dead-holder case is planted. Observed by AC14.
 - **S22** — id 22, M15, landing on units 4 and 5. `run_deploy_close` derives the outcome from
   `read_hold_answers` when `closes` is `after-release-verifies`; `--release-outcome` stays an
   override. Observed by AC15.
-- **S23** — id 24, M16, landing on unit 6. `tools/integrations/release.py` joins its write set, and
-  each value reads through a helper whose first argument is the key, `read_policy_value(f"...")`.
+- **S23** — id 24, M16, landing on unit 6. `tools/integrations/release.py` joins its write set. The
+  key as a call's first argument is served by unit 6 S5.
   Observed by AC16.
 - **S24** — id 96, M16, landing on units 6 and 15. `check_environment_name` refuses a dotted name,
   naming the rule. Observed by AC16.
 - **S25** — id 26, M17, landing on unit 27. The `commits.squash` read lives once, the literal in
   `tools/push-main.sh`, passed to `check_squash_landing` as a value, and a lander with no loop kit
   prints the `no loop kit` line. Observed by AC17.
-- **S26** — id 31, M18, landing on unit 10. `memory/guides/SESSION-KICKOFF.md`'s source and
-  `skills/session-kickoff/manifest-check.sh` name `govkit.py version`; no alias of the old verb
-  ships. Observed by AC18.
+- **S26** — id 31, M18, landing on unit 10. Served by unit 10 S8's Readers:
+  `memory/guides/SESSION-KICKOFF.md` and `skills/session-kickoff/manifest-check.sh` name `govkit.py version`; no
+  alias of the old verb ships. Observed by AC18.
 - **S27** — id 60, M18. `tools/run-gates/selftest-budgets.txt` and
-  `memory/map/features/row-grammar.md` hold no name unit 10 ended. Observed by AC18.
-- **S28** — id 61, M18. `tools/push-main.sh`'s header, `WIRE-INTO-PROJECT.md`, `help/roles.md` and
-  `tools/unattended/unattended.sh:3380` name the successors. Observed by AC18.
-- **S29** — id 33, M19, landing on units 10 and 21. Govkit keeps its file row, and unit 10's rule
-  exempts `installable = false` by name with a planted arm. Observed by AC19.
+  `memory/map/features/row-grammar.md` hold no name unit 10 ended, the first by unit 10 S9's
+  Readers. Observed by AC18.
+- **S28** — id 61, M18. `tools/push-main.sh`'s head comment, whose sentence on the epoch legs unit 10 S11 leaves, names
+  the successor. Unit 10 S8 and S10 carry `WIRE-INTO-PROJECT.md` and `help/roles.md`, and
+  `tools/unattended/unattended.sh` names no ended leg at `04fefcde5c`. Observed by AC18.
+- **S29** — id 33, M19, landing on units 10 and 21. Govkit keeps its file row, and the rule's exemption of
+  `installable = false` is stated by unit 21 S2; the planted arm is left. Observed by AC19.
 - **S30** — id 34, M20, landing on unit 4. `deploy.current` finds T as `check_prepared_merge` does,
   compares T^1 with the advertised tip and reads the verdict for T's tree. Observed by AC20.
 - **S31** — id 35, M21, landing on unit 12. The second-node prior tip is `derive_landing_prior_tip`
@@ -119,10 +121,11 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
 - **S34** — id 39, M24, landing on unit 1. AC9 reads the manifest by `json.load`, asserting the
   `deploy items` row's argv ends `deploy_fixture.py`, `--all`. Observed by AC24.
 - **S35** — id 41, M25, landing on unit 13. The `running` ceiling counts from the mtime of the
-  per-SHA log `tools/push-main.sh:454` writes, so a later landing cannot end the clock. Observed by
+  per-SHA log `tools/push-main.sh#run_post_merge` writes, so a later landing cannot end the clock. Observed by
   AC25.
 - **S36** — id 42, M26, landing on unit 13. `run_deploy_core` reads `GATE_POST_MERGE` through a
-  shell-side verb of the lander, `push-main.sh --read-policy-key`, so no third parser exists.
+  shell-side verb of the lander, `push-main.sh --read-policy-key <key>`, the file's text on stdin as the function takes
+  it and no `--slug`, since it writes nothing, so no fifth copy exists.
   Observed by AC26.
 - **S37** — id 47, M27, landing on unit 10. `kit_wiring.py` runs each row through
   `regen.run_command(argv, root, bound)` under `GATE_REGEN_BOUND`, and defines `read_check_rows`.
@@ -134,10 +137,10 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
 - **S40** — id 51, M30, landing on units 19 and 26. `read_job_conclusion` delegates to
   `read_remote_verdict`, step and pin checks off for an imported job, keeping only the walk over
   `JOB_WALK`. Observed by AC30.
-- **S41** — id 52, M31, landing on unit 26. `read_remote_verdict` takes workflow, job, step and pin
-  scope, in `tools/run-gates/remote_verdict.py`. Observed by AC31.
+- **S41** — id 52, M31, landing on unit 26. `tools/run-gates/remote_verdict.py#read_remote_verdict` takes
+  workflow, job and step from its `backend` row, landed; left is the caller's pin scope. Observed by AC31.
 - **S42** — id 53, M32, landing on units 7, 8, 15, 22 and 26. One adapter per kit:
-  `read_policy_value` in run-gates and in integrations, minted once in each, with one stated
+  `read_policy_value`, landed in `tools/run-gates/verdict_backends.py` and minted once in integrations, with one stated
   absent-kit rule. Observed by AC32.
 - **S43** — id 54, M33, landing on units 10 and 26. `kit_factory.py --floor` prints the floor, and
   `ci_emit.py` reaches it through `resolve_kit_dir`. Observed by AC33.
@@ -153,8 +156,8 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
 - **S48** — id 67, M38, landing on units 10 and 21. The dispatch of those units read the enumerated
   `kit.toml` paths, and this unit's ledger names them; each tripped narrow-guard leg ran at the
   close. Observed by AC38.
-- **S49** — id 68, M39, landing on unit 3. Gov's `.claude/settings.json` gains a SessionStart entry
-  for `tools/runtime/session-tick.sh`. Observed by AC39.
+- **S49** — id 68, M39, landing on unit 3. Unit 3 S7 makes the SessionStart entry a hook pack behind the dispatcher;
+  left is gov's own rendered row for `tools/runtime/session-tick.sh` in `.claude/hook-packs.json`. Observed by AC39.
 - **S50** — id 69, M40, landing on units 3, 7 and 31. `record_kinds.py --write` renders
   `tools/memory-tree/HYGIENE.template.md`, and `memory/HYGIENE.md` from it, for their kinds.
   Observed by AC40.
@@ -204,7 +207,7 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
   GREEN, each other conclusion has a state, in-progress is `NONE`, and S3 reads each line and `&&`
   part of `run`. Observed by AC57.
 - **S68** — id 108, M58, landing on unit 24. `help/managed-guards.md` states what a managed hook
-  runs from a repository, with the probe's reading at the pinned harness version. Observed by AC58.
+  runs from a repository, its dispatcher over the joined pack tables (unit 24 F6), with the probe's reading at the pinned harness version. Observed by AC58.
 - **S69** — id 19, L1, landing on units 9 and 21. Both figures read as derived at the pass, no typed
   total. Observed by AC59.
 - **S70** — id 23, L2, landing on unit 15. One line,
@@ -212,18 +215,18 @@ M46 89; M47 90; M48 93; M49 95; M50 97; M51 99; M52 100; M53 102; M54 103; M55 1
   prints the same. Observed by AC60.
 - **S71** — id 25, L3, landing on unit 26. `tools/run-gates/remote_verdict.py` is in this unit's
   write set for S41. Observed by AC31.
-- **S72** — id 32, L4, landing on unit 10. `tools/push-main.sh:805` and `:810` both name the version
-  check. Observed by AC18.
+- **S72** — id 32, L4, landing on unit 10. Served by unit 10 S11: both skips of
+  `tools/push-main.sh#run_minter` name the version check. Observed by AC18.
 - **S73** — id 43, L5, landing on unit 17. The printed recipe holds `--record-as <unit-id>`.
   Observed by AC61.
 - **S74** — id 44, L6, landing on unit 12. The outcome directory is never pruned, and unit 12's
-  Migration sentence is read so: it grows by one small file per attempt. NOT OBSERVED: a stated
+  Migration sentence is read so: it grows by one small file per SHA attempted. NOT OBSERVED: a stated
   non-behaviour, and `help/loop.md` says it.
 - **S75** — id 56, L7, landing on unit 10. AC11's ledger line reads `prints nothing`. Observed by
   AC18.
-- **S76** — id 64, L8, landing on unit 31. `PROTOCOL.template.md`:504 is rewritten byte-neutral or
-  shorter. Observed by AC62.
-- **S77** — id 109, L9, landing on unit 28. A ruling records a value hash, a changed hash proposes
+- **S76** — id 64, L8, landing on unit 31. The `UNDECLARED_WRITE_BUDGET` row of
+  `tools/unattended/PROTOCOL.template.md` is rewritten byte-neutral or shorter: one byte is free, PINNED at `04fefcde5c`. Observed by AC62.
+- **S77** — id 109, L9, landing on unit 28. A ruling records a value hash beside unit 28 F6's word, a changed hash proposes
   the key again, `DIRECTIVES_EXTRA_TABLE` is an input, and the count reads seven. Observed by AC63.
 
 ## 3. Non-goals (OUT)
@@ -277,13 +280,13 @@ M4 admits two batches only when the minors split into two disjoint write sets by
 
 ### Evidence
 
-Each scope item restates its finding's corrected fix, and the report holds each finding's citation and the skeptic's probe. The lines this unit leans on, read at base:
+Each scope item restates its finding's corrected fix, and the report holds each finding's citation and the skeptic's probe. The lines this unit leans on, read at `04fefcde5c`:
 
-- `tools/govkit/check_runbook_parity.py:60` pins `PROBLEM_PIN = 18`; `tools/run-gates/selftest-budgets.txt:147` holds the `verdict-epoch self-test` row.
-- `memory/guides/SESSION-KICKOFF.md:102` and `skills/session-kickoff/manifest-check.sh:48` name the `epoch` verb; `tools/push-main.sh:31`, `:805` and `:810` name the epoch legs.
-- `tools/run-gates/regen.py:270` is `run_command`, and `tools/push-main.sh:404` and `.githooks/pre-push:1306` are the two `read_policy_key` copies.
-- `tools/push-main.sh:454` writes the per-SHA log, and `tools/policy/catalogue.toml:1102` admits a dot in an environment name.
-- `tools/unattended/unattended.sh:13857` refuses a glob in `--writes`.
+- `tools/govkit/check_runbook_parity.py` pins `PROBLEM_PIN`, 17 at `04fefcde5c`; `tools/run-gates/selftest-budgets.txt` holds the `verdict-epoch self-test` row.
+- `memory/guides/SESSION-KICKOFF.md` and `skills/session-kickoff/manifest-check.sh` name the `epoch` verb; `tools/push-main.sh`'s head comment and `#run_minter`'s two skips name the epoch legs.
+- `tools/run-gates/regen.py#run_command` is the bounded runner, and `read_policy_key` has four copies, in `tools/push-main.sh`, `.githooks/pre-push`, `tools/run-gates/post-merge.sh` and `tools/unattended/unattended.sh`.
+- `tools/push-main.sh#run_post_merge` writes the per-SHA log, and the `release.environments` row of `tools/policy/catalogue.toml` admits a dot in an environment name.
+- `tools/unattended/unattended.sh --dispatch` refuses a glob in `--writes`, check 49.
 
 ### Migration
 
@@ -295,10 +298,10 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`, `tools/loop/deploy_fixture.py`, `tools/loop/kit.toml`, `tools/loop/loop.toml`
-- `tools/push-main.sh`, `tools/push-main.test.sh`, `tools/unattended/unattended.sh`, `.claude/settings.json`
+- `tools/loop/deploy_items.py`, `tools/loop/deploy_fixture.py`, `tools/loop/loop.toml`
+- `tools/push-main.sh`, `tools/push-main.test.sh`, `tools/unattended/unattended.sh`, `.claude/hook-packs.json`
 - `tools/runtime/waits.py`, `tools/runtime/points.toml`, `tools/runtime/kits_cut.py`, `tools/runtime/kit.toml`, `tools/playbook/kit-schema.toml`, `tools/playbook/kit_factory.py`, `tools/playbook/adopt_declarations.py`, `tools/playbook/render_playbook.py`
-- `tools/lib/kit.toml`, `tools/govkit/govkit.py`, `tools/govkit/selftest.py`, `tools/govkit/kit_release.py`, `tools/govkit/offer.py`, `tools/govkit/kit_walk.py`, `tools/govkit/adopter_reading.py`
+- `tools/lib/kit.toml`, `tools/govkit/registry.toml`, `tools/govkit/govkit.py`, `tools/govkit/selftest.py`, `tools/govkit/kit_release.py`, `tools/govkit/offer.py`, `tools/govkit/kit_walk.py`, `tools/govkit/adopter_reading.py`
 - `tools/govkit/check_runbook_parity.py`, `tools/govkit/subject-pins.tsv`, `tools/integrations/release.py`, `tools/integrations/release_fixture.py`, `tools/integrations/ci/ci_emit.py`, `tools/integrations/ci_import.py`
 - `tools/integrations/kit.toml`, `tools/integrations/tracker_mirror.py`, `tools/integrations/engines/compose_systemd.py`, `tools/run-gates/kit_wiring.py`, `tools/run-gates/platform_matrix.py`, `tools/run-gates/remote_verdict.py`, `tools/run-gates/check_currency.py`, `tools/run-gates/selftest-budgets.txt`
 - `tools/gate-legs.json`, rendered by `leg_factory.py --write`
@@ -333,9 +336,8 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 - **AC3** — When `python tools/govkit/govkit.py selfcheck` runs on the tree it exits 0, and with arm
   6c's exemption cut from a scratch copy it fails naming lib's row.
   Red when: the row reds selfcheck, or any path-less row passes.
-- **AC4** — When `git grep -n -i "the fleet\b" -- WIRE-INTO-PROJECT.md` runs, its lines equal the
-  kept list of unit 31 §3 and S5's site `:545` is absent; a planted `the fleet` at that site turns
-  it red.
+- **AC4** — When `git grep -n -i "the fleet\b" -- WIRE-INTO-PROJECT.md` runs, its lines equal
+  S7's kept list and S5's site, `never retro-reds the fleet`, is absent; planted back it turns red.
   Red when: the check demands a kept node-sense line go, or misses a renamed site.
 - **AC5** — When `python kit_factory.py --conform` runs at the close it exits 0 over the descriptors
   holding `[[command]]` and `[[upgrade]]`, and a planted unknown key exits 1 naming it.
@@ -367,9 +369,9 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
   Red when: a spelled command cannot exit 0.
 - **AC14** — When `python waits.py sweep` runs on a planted dead holder past `leases.expiry-hours`,
   it raises one owner item, and a second sweep raises none.
-  Red when: a dead holder stops every landing with no signal.
+  Red when: a dead holder's ticket stands with no signal.
 - **AC15** — When `python deploy_fixture.py --case close-unreleased` answers the hold and walks, the
-  T10 transition holds the outcome, on a second node's `--deploy run` too.
+  row T3 transition holds the outcome as `release-outcome`, on a second node's `--deploy run` too.
   Red when: the transition carries nothing.
 - **AC16** — When `python release_fixture.py --case environments` plants `["prod.eu"]`, it exits 2
   naming the dot rule; `check_policy.py` counts each engine value read.
@@ -402,7 +404,7 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 - **AC25** — When `python deploy_fixture.py --case core-ceiling-later-landing` plants a later
   landing's start record, a killed bar still raises one `core-verdict` item.
   Red when: the first SHA loses its clock.
-- **AC26** — When `bash tools/push-main.sh --read-policy-key GATE_POST_MERGE` runs over each row of
+- **AC26** — When `bash tools/push-main.sh --read-policy-key GATE_POST_MERGE` reads on stdin each row of
   a comment, quote, CR and repeated-assignment table, it answers as `read_policy_key` does, and
   `run_deploy_core` calls it.
   Red when: a legal spelling takes the wrong arm.
@@ -420,7 +422,7 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
   no `head_sha`.
   Red when: an imported leg reads green where the reader refuses.
 - **AC31** — When `python platform_matrix.py verify --ci-rows <saved>` reads a `bar-linux` job
-  through the real reader on a planted `gov-bar.yml` row, it answers GREEN.
+  through the real reader on a planted `gov-bar.yml` run in that directory of saved answers, it answers GREEN.
   Red when: the job reads `DEAD PROBE`, and `verify` exits 1 on every release.
 - **AC32** — When `git grep -n 'def read_policy' -- tools/run-gates tools/integrations` runs, each
   kit prints one definition, and `python release_fixture.py --case policy-absent` prints its stated
@@ -444,13 +446,13 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 - **AC38** — When `grep -c 'tools/\*/kit.toml' <this unit's ledger>` runs it prints 0, and the
   ledger lists each path.
   Red when: a glob reaches `--dispatch --writes`.
-- **AC39** — When `python -c` reads `.claude/settings.json`, its `SessionStart` hooks name
+- **AC39** — When `python -c` reads `.claude/hook-packs.json`, its `SessionStart` packs name
   `session-tick.sh`.
   Red when: gov's cadence reads `not ready` and no tag is cut.
 - **AC40** — When `python record_kinds.py --check` runs at the close it exits 0, and the
   `gen:record-kinds` region of `memory/HYGIENE.md` holds each new kind.
   Red when: a kind's row sits outside the rendered region.
-- **AC41** — When `python deploy_items.py admit --slug fy` runs for a direct `--land --slug` with no
+- **AC41** — When `python deploy_items.py admit --slug fixtureTwo` runs for a direct `--land --slug` with no
   entry, it enqueues.
   Red when: an unqueued landing passes the queue.
 - **AC42** — When a planted lander lands and `--land` re-runs in
@@ -525,7 +527,7 @@ Live at this unit's pass, the last of the build. Spec text that a finding correc
 
 ## 7. Gates
 
-`codebase-map coverage + freshness` · `govkit selfcheck` · `kit/dogfood doc parity` · `govkit runbook parity` · `every held leg is budgeted, every budget row resolves` · `dead-path carriers (deleted files still named)` · `unattended protocol size` · `unattended kit gate` · `check-wiring self-test` · `push-main self-test` · `policy fixtures` · `policy check` · `govkit selftest` · `manifest-check self-test` · `scratch-guard self-test` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `playbook render selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test`
+`codebase-map coverage + freshness` · `govkit selfcheck` · `kit/dogfood doc parity` · `govkit runbook parity` · `every held leg is budgeted, every budget row resolves` · `dead-path carriers (deleted files still named)` · `unattended protocol size` · `unattended kit gate` · `check-wiring self-test` · `push-main self-test` · `policy fixtures` · `policy check` · `govkit selftest` · `manifest-check self-test` · `scratch-guard self-test` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `playbook render selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `tier2-review self-test` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `record door fixtures` · `adopt instructions selftest`
 
 New arm: tools/loop/deploy_fixture.py · covers AC8 AC9 AC15 AC20 AC21 AC25 AC41 AC42 AC43 AC55 · one planted case per criterion, its failing case each item's change cut out in turn · none
 
@@ -554,14 +556,14 @@ New arm: tools/integrations/release_fixture.py · covers AC16 AC49 AC60 · the p
 - rev-4 · 2026-11-04 · S20, AC13 · the factory `core.py new kit` becomes `core.py new tool-kit` in those items. Every plain-prose kit stays. Cause: PLAY-dOrderedCharter-65 renamed the kind, and this is an outside write recorded by dOrderedCharter under `2026-11-04-prompt-PLAY-dOrderedCharter-65-kind-rename-fold-brief`; no other meaning moved.
 - rev-5 · 2026-11-12 · S20 S59 AC13 · two rev-4 entries were written in parallel, main's on S59 and dOrderedCharter's on S20 and AC13, and neither moved the other's items; this rev holds both. An outside write recorded by dOrderedCharter under `2026-11-11-prompt-PLAY-dOrderedCharter-83-spec-brief`.
 - rev-6 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` and `tier2-review self-test`, guarding `tools/unattended/unattended.sh`, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
+- rev-7 · 2026-12-26 · §2 S5 to S8, S12, S18, S19, S21, S23, S26 to S29, S35, S36, S41, S42, S49, S68, S72, S76 and S77, §4, §6 AC4, AC14, AC15, AC26, AC31 and AC39, §7, §10 · re-grounded on HEAD `04fefcde5c` and on the siblings re-grounded with it: units 6, 10, 21 and 31 now state S6, S8, S26 and S72 whole and S23, S27, S28 and S29 in part, the attended step is read off the receipt's `steps`, the turn is the landing ticket, row T10 is T3, the session tick is a hook pack, the lander's key verb takes no slug, the remote reader takes its job from the `backend` row and run-gates holds its policy adapter, citations become symbols, the leg line gains what the write set trips, and the retired reuse lookup gives way to the scouts' records, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §2 S74, §4, §6 AC41: the `deploy items` row sits in `tools/govkit/registry.toml` (DEPL-dShippedRelease-1 F5), which Files touched already lists, so `tools/loop/kit.toml` leaves it, the outcome directory holds one file per SHA, and the fixture build `fy`, which the slug grammar refuses, is `fixtureTwo`.
 
 ## 10. Reuse audit
 
 The seams extended are named per item by the report's corrected fixes, each a seam of the unit it
 lands on.
-`python tools/codebase-map/reuse_lookup.py "walk ordered items stopping on the first non-zero exit and resuming by re-running"`
-and the ten other probes of units 49 to 77 ranked name-stem helpers and no second home for any item,
-so no item mints a seam of its own, and S42 and S43 remove a duplicate rather than add one. The
+The scouts' five records, `reuse-scout-a` to `-e` of this build, name no second home for any item,
+nor did the since-retired `reuse_lookup` probes of units 49 to 77, so no item mints a seam of its own, and S42 and S43 remove a duplicate rather than add one. The
 recall probe surfaced the report's items, which this spec follows.
 
 Recall terms used:

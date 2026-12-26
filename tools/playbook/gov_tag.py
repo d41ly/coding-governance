@@ -22,7 +22,7 @@ prints each untagged `##` heading of one file outside fences and generated regio
 own `namespaces.toml` as one JSON list, every row whole and unfiltered, opening no index either
 (TOOL-dFurnishedOrders-29 S32). An address is a tag, `doc.<name>#<seg>`, or a
 positional label `aliases.toml` maps. `--gc` collects the index rows of every extractor version no live
-worktree derives (PLAY-dOrderedCharter-51 S5); it skips, naming it, a worktree that predates the registry,
+worktree derives (PLAY-dOrderedCharter-51 S5), as a build that adds a version does; it skips, naming it, a worktree that predates the registry,
 holding none on disk or in its HEAD tree, and refuses when any other worktree's registry or conf cannot be
 read (TOOL-aPrunedIndex-4). Every line opens `tags:`; `--json` is the only JSON.
 Exit 0 green, 1 red, 2 a refusal (an unreadable registry, a refused policy read, a locked index).
@@ -227,12 +227,8 @@ def run_kit_verb(root, verb, address, *, sets, as_json=False, base=None, kit_rel
 def run_gc(root, kit_rel) -> int:
     """`--gc`: the rows of every extractor version no live worktree derives leave the index, one line
     saying how many, after one line naming each worktree skipped as predating the registry; a worktree whose
-    registry cannot be read refuses it, a TagError (exit 2), and so does a set no worktree yields a version to.
-    A kit outside `root` refuses before the index is opened: its absolute path joined onto each worktree is
-    one file every time, so every other worktree's versions would read as dead."""
-    if os.path.isabs(kit_rel) or kit_rel.split("/")[0] == "..":
-        raise ti.TagError(f"--gc refused: this kit sits at {kit_rel}, outside the repository {root}, so no other "
-                          "worktree's registry can be found through it; nothing was collected")
+    registry cannot be read refuses it, a TagError (exit 2), and so do a set no worktree yields a version to and
+    a kit outside `root`, each in `read_live_versions`."""
     con = ti.load_index(root)
     try:
         rows, versions, skipped = ti.remove_dead_versions(con, root, kit_rel)
@@ -523,7 +519,8 @@ PLANTS = ("none", "rebuild", "two-paths", "dirty", "one-commit", "slice", "retir
           "workflow-rows", "role-rows-adopter", "dead-versions", "named-probe", "released-rows",
           "released-cost", "gc-predates", "held-key", "repeat-heading",
           "memory-records", "hook-member", "point-member", "layer-point", "hook-filename",
-          "edges-annotation", "edges-class-from", "edges-dossier", "edges-decision-row", "outside-kit")
+          "edges-annotation", "edges-class-from", "edges-dossier", "edges-decision-row", "outside-kit",
+          "shared-rows", "dead-on-build")
 #: TOOL-aPrunedIndex-17 S3: the plants `run_fixture` runs inside `set_git_held`; every other asks git each time
 HELD_PLANTS = ("dead-versions", "named-probe", "released-rows", "released-cost", "gc-predates")
 #: S1: the one full object id a held read names, alone or naming its tree, and every flag it may carry before its paths
@@ -694,6 +691,18 @@ HELPED_EXTRACTOR = FIXTURE_EXTRACTOR.replace(
     "\n\n\ndef extract_declared",
     "\nimport os\nimport sys\n\nsys.path.insert(0, os.path.dirname(__file__))\n"
     "import fixture_helper  # noqa: E402,F401  the helper whose edit the version sees\n\n\ndef extract_declared")
+
+
+#: TOOL-aSharedRows-1's `shared-rows`: an extractor that names a path and gives one tag relative to that name, and
+#: the same with its naming half edited alone
+NAMED_EXTRACTOR = '''def extract_named(ctx, path, text=None):
+    if text is None:
+        return "kind.page" if path.endswith(".page") else None
+    return [("", "tag", 1, 1, text)]
+'''
+RENAMED_EXTRACTOR = NAMED_EXTRACTOR.replace("kind.page", "kind.leaf")
+#: the fixture extractor giving each tag, at its line, another end line and another text
+RETOLD_EXTRACTOR = FIXTURE_EXTRACTOR.replace('(word[0], "tag", n, n, line)', '(word[0], "tag", n, n + 1, line + " retold")')
 
 
 def derive_fixture_row(ns, extractor, role="describes", layer="layer.instruction", purpose="AGENTS.md") -> str:
@@ -1010,6 +1019,10 @@ def build_tags_fixture(top: pathlib.Path, plant: str) -> pathlib.Path:
         files[f"{kit}/namespaces.toml"] = files[f"{kit}/namespaces.toml"].replace(
             "fixture_tags:extract_declared", "tag_index:extract_practice", 1)
         files[f"{kit}/practices.toml"] = '[[practice]]\ntag = "practice.portable"\nline = "a"\n'
+    if plant == "shared-rows":  # a third extractor, and a `*.tags` blob every version of the second reads alike
+        files[f"{kit}/namespaces.toml"] += derive_fixture_row("kind", "fixture_named:extract_named")
+        files.update({f"{kit}/fixture_named.py": NAMED_EXTRACTOR, "tools/corekit/one.page": "a page\n",
+                      "tools/corekit/other.tags": "practice.other\n"})
     if plant == "tagless":  # a blob the extractor reads and takes no row from
         files["tools/corekit/none.tags"] = "# declares nothing\n"
     if plant == "queued-writers":  # TOOL-aQueuedIndex-1 S5: a blob holding `pause` parses for 3 s
@@ -1121,6 +1134,16 @@ def remove_index(root) -> None:
     ti.load_index(root, reset=True).close()
 
 
+#: the two ledgers a version is served through (TOOL-aSharedRows-1)
+LEDGERS = ("path_named", "blob_parsed")
+
+
+def read_unnamed_count(con) -> int:
+    """How many `blob_row` and `path_row` rows no ledger names: 0 after every sweep."""
+    return sum(con.execute(f"SELECT COUNT(*) FROM {t} WHERE {k} NOT IN (SELECT {k} FROM {ledger})").fetchone()[0]
+               for t, k, ledger in (("path_row", "named", "path_named"), ("blob_row", "rows", "blob_parsed")))
+
+
 def read_step_count(con, read) -> tuple:
     """(the virtual-machine steps of `read()`, its result), counted on a second run: the progress handler
     fires while a statement compiles too, and the first run takes that cost (TOOL-aPrunedIndex-1)."""
@@ -1213,9 +1236,7 @@ def run_plant(root, top, plant, sets) -> int:
         run_verb(root, "rebuild", None, sets=sets)
         con = ti.load_index(root)
         with con:  # a file of unit 19's shape: no stamp, and a `parsed` sentinel among its blob rows
-            blob = con.execute("SELECT blob FROM tree_path LIMIT 1").fetchone()[0]
-            con.execute("INSERT INTO blob_row VALUES (?,?,?,?,?,?,?,?)",
-                        (blob, ti.CITATIONS, "", "", "parsed", 0, 0, ""))
+            con.execute("INSERT INTO blob_row VALUES (?,?,?,?,?,?)", (b"unit 19", "", "parsed", 0, 0, ""))
             con.execute("PRAGMA user_version = 0")
         con.close()
         run_verb(root, "rebuild", None, sets=sets)
@@ -1340,7 +1361,8 @@ def run_plant(root, top, plant, sets) -> int:
         run_verb(root, "rebuild", None, sets=sets)
         con = ti.load_index(root)
         try:
-            stored = con.execute("SELECT COUNT(*) FROM blob_row WHERE extractor=?", (gone,)).fetchone()[0]
+            stored = con.execute("SELECT COUNT(*) FROM blob_parsed l JOIN blob_row b ON b.rows=l.rows "
+                                 "WHERE l.extractor=?", (gone,)).fetchone()[0]
         finally:
             con.close()
         dump = read_dump(root)
@@ -1403,7 +1425,8 @@ def run_plant(root, top, plant, sets) -> int:
         try:
             left = sum(con.execute(f"SELECT COUNT(*) FROM {t} WHERE extractor=? AND version=?",
                                    (edited, gone["versions"][edited])).fetchone()[0]
-                       for t in ("blob_row", "path_row", "blob_parsed"))
+                       for t in LEDGERS)
+            left += read_unnamed_count(con)
             left += con.execute("SELECT COUNT(*) FROM tree_built WHERE versions=?", (gone["digest"],)).fetchone()[0]
         finally:
             con.close()
@@ -1444,11 +1467,11 @@ def run_plant(root, top, plant, sets) -> int:
             f"the keys --gc derives {'equal' if same else 'DIFFER from'} the inside build's")
         ok = all(shapes) and same
 
-        def measure_build(ctx):  # [the path rows under `ctx`'s conf key, the built trees under its digest]
+        def measure_build(ctx):  # [the named paths under `ctx`'s conf key and any unnamed row, its built trees]
             con = ti.load_index(root)
             try:
-                return [con.execute(f"SELECT COUNT(*) FROM {t} WHERE {c}=?", (key,)).fetchone()[0]
-                        for t, c, key in (("path_row", "conf", ctx["conf"]), ("tree_built", "versions", ctx["digest"]))]
+                return [(read_unnamed_count(con) if t == "path_named" else 0) + con.execute(f"SELECT COUNT(*) FROM {t} WHERE {c}=?", (key,)).fetchone()[0]
+                        for t, c, key in (("path_named", "conf", ctx["conf"]), ("tree_built", "versions", ctx["digest"]))]
             finally:
                 con.close()
         for name, ctx in (("an absolute", far), ("a `..`-led", beside)):
@@ -1465,7 +1488,7 @@ def run_plant(root, top, plant, sets) -> int:
             kept = read_dump(root) == before
             held = found == [0, 1] and min(stored) > 0 and rc == 0 and left == [0, 0] and kept
             say(f"{name} kit built first: {tag} resolves to {found[0]} rows for it and {found[1]} for the kit inside;",
-                f"--gc left {left[0]} of its {stored[0]} path rows and {left[1]} of its {stored[1]} built trees,",
+                f"--gc left {left[0]} of its {stored[0]} named paths and {left[1]} of its {stored[1]} built trees,",
                 f"the inside build {'unchanged' if kept else 'CHANGED'};", "held" if held else "FAILED")
             ok = ok and held
         if ok:
@@ -1479,13 +1502,20 @@ def run_plant(root, top, plant, sets) -> int:
         edited, reg, conf = "fixture_tags:extract_declared", f"{FIXTURE_KIT}/namespaces.toml", ".memory-tree.conf"
         other, third, fourth = top / "wt2", top / "wt3", top / "wt4"
 
-        def measure_version(version=None, key=None):  # the rows of one version in the three tables, or of one conf
+        def measure_version(version=None, key=None):  # one version's rows in the two ledgers, or one conf's
             con = ti.load_index(root)
             try:
                 if key:
-                    return con.execute("SELECT COUNT(*) FROM path_row WHERE conf=?", (key,)).fetchone()[0]
+                    return con.execute("SELECT COUNT(*) FROM path_named WHERE conf=?", (key,)).fetchone()[0]
                 return sum(con.execute(f"SELECT COUNT(*) FROM {t} WHERE extractor=? AND version=?", (edited, version))
-                           .fetchone()[0] for t in ("blob_row", "path_row", "blob_parsed"))
+                           .fetchone()[0] for t in LEDGERS)
+            finally:
+                con.close()
+
+        def measure_unnamed():
+            con = ti.load_index(root)
+            try:
+                return read_unnamed_count(con)
             finally:
                 con.close()
 
@@ -1518,21 +1548,23 @@ def run_plant(root, top, plant, sets) -> int:
         rc, _ = run_collect()
         ok2 = check_refused(rc, "/wt4 cannot be read") and measure_version(dead) == held
         say(f"step 2: {rc}; {measure_version(dead)} dead rows of {held};", "held" if ok2 else "FAILED")
-        run_git(fourth, "checkout", "-q", "--", reg)
         write_files(third, {reg: (root / reg).read_text(encoding="utf-8"),
                             f"{FIXTURE_KIT}/fixture_tags.py": THIRD_EXTRACTOR})
-        run_verb(third, "rebuild", None, sets=sets)
+        run_verb(third, "rebuild", None, sets=sets)  # it adds a version while four cannot be read, so collects nothing
+        ok = ok and measure_version(dead) == held
+        run_git(fourth, "checkout", "-q", "--", reg)
         own = ti.derive_context(third, third / reg)["versions"][edited]
         mine = measure_version(own)
         rc, skipped = run_collect()
-        ok3 = rc == 0 and not skipped and measure_version(dead) == 0 and mine > 0 and measure_version(own) == mine
+        ok3 = (rc == 0 and not skipped and measure_version(dead) == 0 and mine > 0 and measure_version(own) == mine
+               and measure_unnamed() == 0)
         say(f"step 3: rc={rc}, {len(skipped)} skipped, {measure_version(dead)} dead rows,",
             f"{measure_version(own)} rows of three's of {mine};", "held" if ok3 else "FAILED")
         write_files(third, {reg: None})
         rc, skipped = run_collect()
         kept = read_dump(root) == before
         ok4 = (rc == 0 and len(skipped) == 1 and "/wt3 predates" in skipped[0] and measure_version(own) == 0
-               and kept)
+               and measure_unnamed() == 0 and kept)
         say(f"step 4: rc={rc}, {len(skipped)} skipped, {measure_version(own)} rows of three's version;",
             "the live dump unchanged" if kept else "the live dump CHANGED", "held" if ok4 else "FAILED")
         live = ti.derive_context(root, root / reg)["versions"][edited]
@@ -1581,7 +1613,7 @@ def run_plant(root, top, plant, sets) -> int:
     if plant == "dead-versions":
         import contextlib
         import io
-        tag, row = "layer.memory", "INSERT INTO path_row VALUES (?,?,?,?,?,?,?,?)"
+        tag = "layer.memory"
         write_commit(root, {"memory/guides/ALPHA.md": GUIDE + f"\nsee `{tag}`\n"}, "cite a declared tag")
 
         def read_building(act):  # -> (what `act` returns, its stderr's building lines)
@@ -1602,48 +1634,50 @@ def run_plant(root, top, plant, sets) -> int:
                 "span population": lambda: ti.read_population(con, ctx, namespaces=["layer"])[0],
             }
             before = {name: read_step_count(con, read) for name, read in reads.items()}
-            con.execute("DROP INDEX IF EXISTS path_row_version")
-            bare = read_step_count(con, reads["read_defined"])[0]
-            con.executescript(ti.SCHEMA)
-            con.execute("BEGIN IMMEDIATE")  # the dead pad: every stored row under 40 versions nothing derives
-            own = con.execute("SELECT * FROM path_row").fetchall()
-            con.executemany(row, [(p, b, ex, f"dead{n}-{v}", *rest) for n in range(40) for p, b, ex, v, *rest in own])
-            padded = con.execute("SELECT COUNT(*) FROM path_row").fetchone()[0]
+            read_ledger = lambda: con.execute("SELECT path FROM path_named").fetchall()  # noqa: E731
+            bare = read_step_count(con, read_ledger)[0]
+            con.execute("BEGIN IMMEDIATE")  # the dead pad: every named path under 40 versions nothing derives
+            own = con.execute("SELECT * FROM path_named").fetchall()
+            con.executemany("INSERT INTO path_named VALUES (?,?,?,?,?,?)",
+                            [(ex, f"dead{n}-{v}", *rest) for n in range(40) for ex, v, *rest in own])
+            padded = con.execute("SELECT COUNT(*) FROM path_named").fetchone()[0]
             con.execute("COMMIT")
-            say(f"path rows: {len(own)} before the dead pad, {padded} after")
+            say(f"named paths: {len(own)} before the dead pad, {padded} after")
             ok = bool(own) and padded == 41 * len(own)
             after = {name: read_step_count(con, read) for name, read in reads.items()}
             for name, (steps, got) in before.items():
                 held = bool(got) and after[name][1] == got and after[name][0] <= 2 * steps
                 ok = ok and held
                 say(f"{name}: {steps} steps before, {after[name][0]} after;", "held" if held else "FAILED")
-            con.execute("DROP INDEX IF EXISTS path_row_version")
-            scan = read_step_count(con, reads["read_defined"])[0]
+            scan = read_step_count(con, read_ledger)[0]  # the red control: what a read of every version costs
             held = scan > 2 * bare and scan > 2 * after["read_defined"][0]
             ok = ok and held
-            say(f"read_defined with no version index: {bare} steps before the dead pad, {scan} after;",
+            say(f"the ledger read whole: {bare} steps before the dead pad, {scan} after;",
                 "held" if held else "FAILED")
+            con.execute("DROP INDEX path_row_named")
             con.close()
             con, reopened = read_building(lambda: ti.load_index(root))
-            back = con.execute("SELECT 1 FROM sqlite_master WHERE type='index' AND name='path_row_version'").fetchone()
-            rows = con.execute("SELECT COUNT(*) FROM path_row").fetchone()[0]
+            back = con.execute("SELECT 1 FROM sqlite_master WHERE type='index' AND name='path_row_named'").fetchone()
+            rows = con.execute("SELECT COUNT(*) FROM path_named").fetchone()[0]
             stamp = con.execute("PRAGMA user_version").fetchone()[0]
             held = bool(back) and rows == padded and stamp == ti.INDEX_SCHEMA
             ok = ok and held
-            say(f"reopened: the version index {'back' if back else 'MISSING'}, {rows} path rows, stamp {stamp};",
+            say(f"reopened: the named index {'back' if back else 'MISSING'}, {rows} named paths, stamp {stamp};",
                 "held" if held else "FAILED")
             con.close()
             con, again = read_building(lambda: ti.load_index(root))
-            held = [len(first), len(reopened), len(again)] == [0, 1, 0] and "path_row_version" in reopened[0]
+            held = [len(first), len(reopened), len(again)] == [0, 1, 0] and "path_row_named" in reopened[0]
             ok = ok and held
             say(f"building lines: {len(first)} at the first build, {len(reopened)} at the reopen,",
                 f"{len(again)} on the complete file;", "held" if held else "FAILED")
             ti.load_view(con, root, ctx)
             steps, got = read_step_count(con, lambda: ti.read_rows(con, ("tag",), tag=tag))
             _tag, path, line, kind, blob, ex = got[0]
-            con.execute("BEGIN IMMEDIATE")  # last, since these rows alone would carry `scan` past twice `bare`
-            con.executemany(row, [(path, blob, ex, ctx["versions"][ex], ctx["conf"], f"layer.pad-{n}", kind, line)
-                                  for n in range(500)])
+            key, = con.execute("SELECT named FROM path_row WHERE tag=? AND path=? AND blob=? AND extractor=? AND "
+                               "line=?", (tag, path, blob, ex, line)).fetchone()
+            con.execute("BEGIN IMMEDIATE")
+            con.executemany("INSERT INTO path_row VALUES (?,?,?,?,?,?,?)",
+                            [(key, path, blob, ex, f"layer.pad-{n}", kind, line) for n in range(500)])
             con.execute("COMMIT")
             more, same = read_step_count(con, lambda: ti.read_rows(con, ("tag",), tag=tag))
             held = same == got and more <= 2 * steps
@@ -1659,12 +1693,10 @@ def run_plant(root, top, plant, sets) -> int:
     # blob reads no parse ledger. What it does not check: wall time, and a planner holding `sqlite_stat` tables
     if plant == "named-probe":
         import collections
-        row = "INSERT INTO path_row VALUES (?,?,?,?,?,?,?,?)"
         run_verb(root, "rebuild", None, sets=sets)
         ctx = ti.derive_context(root, root / FIXTURE_KIT / "namespaces.toml")
         versions, tree = ctx["versions"], ti.read_git(root, "rev-parse", "HEAD^{tree}").strip()
-        drops = {"": (), "named": ("path_row_named",), "both": ("path_row_named", "path_row_version")}
-        steps, written = {}, {}
+        steps, whole, written = {}, {}, {}
         con = ti.load_index(root)
         try:
             pairs = ti._derive_applicable(ctx, con.execute("SELECT path, blob FROM tree_path WHERE tree=?",
@@ -1672,39 +1704,34 @@ def run_plant(root, top, plant, sets) -> int:
             for pad in ("no", "dead", "own"):
                 if pad != "no":
                     con.execute("BEGIN IMMEDIATE")
-                    stored = con.execute("SELECT * FROM path_row").fetchall()
+                    stored = con.execute("SELECT * FROM path_named").fetchall()
                     if pad == "dead":  # the fixture's own rows under 50 versions nothing derives, on the probed paths
-                        padded = [(p, b, ex, f"dead{n}-{v}", *rest) for n in range(50) for p, b, ex, v, *rest in stored]
-                    else:  # the reading versions' rows at 20 new paths each, which only `path_row_named` hides
-                        padded = [(f"pad{n}/{p}", b, ex, v, *rest) for n in range(20)
-                                  for p, b, ex, v, *rest in stored if versions.get(ex) == v]
-                    con.executemany(row, padded)
+                        padded = [(ex, f"dead{n}-{v}", *rest) for n in range(50) for ex, v, *rest in stored]
+                    else:  # the reading versions' rows at 20 new paths each
+                        padded = [(ex, v, conf, f"pad{n}/{p}", *rest) for n in range(20)
+                                  for ex, v, conf, p, *rest in stored if versions.get(ex) == v]
+                    con.executemany("INSERT INTO path_named VALUES (?,?,?,?,?,?)", padded)
                     con.execute("COMMIT")
                     written[pad] = len(padded)
-                for drop, names in drops.items():  # a count without an index drops it, and SCHEMA puts it back
-                    for name in names:
-                        con.execute(f"DROP INDEX IF EXISTS {name}")
-                    steps[pad, drop] = read_step_count(con, lambda: ti._write_path_rows(con, pairs, versions,
-                                                                                         ctx["conf"]))[0]
-                    con.executescript(ti.SCHEMA)
-                    say(f"{len(pairs)} probes, {pad} pad, without {' and '.join(names) or 'no index'}:",
-                        f"{steps[pad, drop]} steps")
-            first = steps["no", ""]
+                steps[pad] = read_step_count(con, lambda: ti._write_path_rows(con, pairs, versions, ctx["conf"]))[0]
+                # a primary key cannot be dropped, so the ledger read whole is what shows each pad would cost
+                whole[pad] = read_step_count(con, lambda: con.execute("SELECT path FROM path_named").fetchall())[0]
+                say(f"{len(pairs)} probes, {pad} pad: {steps[pad]} steps; the ledger read whole: {whole[pad]}")
+            first = steps["no"]
             ok = (first > 0 and written["dead"] > 0 and written["own"] > 0
-                  and steps["dead", ""] <= 1.1 * first and steps["own", ""] <= 1.1 * first
-                  and steps["dead", "both"] > 2 * steps["no", "both"]
-                  and steps["own", "named"] > 2 * steps["no", "named"] and steps["own", "named"] > 2 * first)
+                  and steps["dead"] <= 1.1 * first and steps["own"] <= 1.1 * first
+                  and whole["dead"] > 2 * whole["no"] and whole["own"] - whole["dead"] > 2 * whole["no"])
             say(f"pads: {written['dead']} dead rows, {written['own']} own rows;", "held" if ok else "FAILED")
-            rows = con.execute("SELECT COUNT(*) FROM path_row").fetchone()[0]
-            con.execute("DROP INDEX path_row_named")
+            rows = con.execute("SELECT COUNT(*) FROM path_named").fetchone()[0]
+            con.execute("DROP INDEX path_named_key")
             con.close()
             con = ti.load_index(root)
-            back = con.execute("SELECT 1 FROM sqlite_master WHERE type='index' AND name='path_row_named'").fetchone()
-            again = con.execute("SELECT COUNT(*) FROM path_row").fetchone()[0]
+            back = con.execute("SELECT 1 FROM sqlite_master WHERE type='index' AND name='path_named_key'").fetchone()
+            again = con.execute("SELECT COUNT(*) FROM path_named").fetchone()[0]
             stamp = con.execute("PRAGMA user_version").fetchone()[0]
             held = bool(back) and again == rows and stamp == ti.INDEX_SCHEMA
             ok = ok and held
-            say(f"reopened: the named index {'back' if back else 'MISSING'}, {again} path rows of {rows},",
+            say(f"reopened: the named-path index {'back' if back else 'MISSING'}, {again} named paths of {rows},",
                 f"stamp {stamp};", "held" if held else "FAILED")
             ledger = []
             for edit in (None, GUIDE + "\nedited\n"):  # a clean worktree, then one with one guide edited
@@ -1718,7 +1745,7 @@ def run_plant(root, top, plant, sets) -> int:
                 finally:
                     con.set_trace_callback(None)
                 ledger.append(sum(1 for sql in traced if sql.lstrip().upper().startswith("SELECT")
-                                  and "blob_parsed" in sql))
+                                  and "FROM blob_parsed" in sql and "JOIN" not in sql))  # the whole ledger's read
             held = ledger == [0, 1]
             ok = ok and held
             say(f"the overlay read blob_parsed {ledger[0]} time(s) clean, {ledger[1]} with one guide edited;",
@@ -1790,40 +1817,281 @@ def run_plant(root, top, plant, sets) -> int:
             return "\n".join(r["text"] for r in ti.resolve_address(con, address))
         finally:
             con.close()
+    # TOOL-aSharedRows-1: a set of rows is stored once, whatever version gave it, and a worktree is served its own
+    if plant == "shared-rows":
+        edited, named = "fixture_tags:extract_declared", f"{FIXTURE_KIT}/fixture_named.py"
+        two, three = top / "wt2", top / "wt3"
+        for where, branch in ((two, "two"), (three, "three")):
+            run_git(root, "worktree", "add", "-q", str(where), "-b", branch)
+
+        def read_stored():  # -> (the `blob_row` and `path_row` counts, {key: blob} of the stored `blob_row` sets)
+            con = ti.load_index(root)
+            try:
+                counts = [con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("blob_row", "path_row")]
+                return counts, dict(con.execute("SELECT b.rows, l.blob FROM blob_parsed l JOIN blob_row b "
+                                                "ON b.rows=l.rows"))
+            finally:
+                con.close()
+        run_verb(root, "rebuild", None, sets=sets)
+        before, _keys = read_stored()
+        write_files(two, {f"{FIXTURE_KIT}/fixture_tags.py": FIXTURE_EXTRACTOR + "# one comment line more\n"})
+        run_verb(two, "rebuild", None, sets=sets)
+        after, keys = read_stored()
+        version = ti.derive_context(two, two / FIXTURE_KIT / "namespaces.toml")["versions"][edited]
+        con = ti.load_index(root)
+        try:
+            ledgers = [con.execute(f"SELECT COUNT(*) FROM {t} WHERE extractor=? AND version=?", (edited, version))
+                       .fetchone()[0] for t in LEDGERS]
+        finally:
+            con.close()
+        ok = before == after and min(before) > 0 and min(ledgers) > 0
+        say(f"step 1: blob_row and path_row {before} before the second build, {after} after; {ledgers} ledger rows of",
+            "its version;", "held" if ok else "FAILED")
+        write_files(three, {f"{FIXTURE_KIT}/fixture_tags.py": THIRD_EXTRACTOR})
+        run_verb(three, "rebuild", None, sets=sets)
+        _counts, more = read_stored()
+        gained = {blob for key, blob in more.items() if key not in keys}
+        tagged = {b: ti.read_git(root, "cat-file", "blob", b).splitlines()
+                  for b, p in (ln.split()[2:] for ln in ti.read_git(root, "ls-tree", "-r", "HEAD").splitlines())
+                  if p.endswith(".tags")}
+        want = {b for b, lines in tagged.items() if "layer.memory" in lines}
+        others = {b for b, lines in tagged.items() if lines} - want
+        held = gained == want and bool(want) and bool(others)
+        ok = ok and held
+        say(f"step 2: {len(gained)} blobs gained rows, {len(want)} of {len(tagged)} .tags blobs differ;",
+            "held" if held else "FAILED")
+        before, _keys = read_stored()
+        write_files(two, {named: RENAMED_EXTRACTOR})
+        run_verb(two, "rebuild", None, sets=sets)
+        after, _keys = read_stored()
+        found = [[len(read_paths(where, t)) for t in ("kind.page", "kind.leaf")] for where in (root, two)]
+        held = after[0] == before[0] and after[1] > before[1] and found == [[1, 0], [0, 1]]
+        ok = ok and held
+        say(f"step 3: the naming half edited, blob_row and path_row {before} then {after}; page and leaf resolve to",
+            f"{found[0]} for one and {found[1]} for two;", "held" if held else "FAILED")
+
+        def read_told(where):  # -> `practice.land` in `where`: `read_text_of`'s answer, and every row of the two joins
+            con = ti.load_index(where)
+            try:
+                ti.load_view(con, where, ti.derive_context(where, where / FIXTURE_KIT / "namespaces.toml"))
+                (_tag, _path, line, kind, blob, ex), = ti.read_rows(con, ("tag",), tag="practice.land")
+                return ti.read_text_of(con, blob, ex, kind, line), con.execute(
+                    f"SELECT b.end_line, b.text {ti.VIEW_JOIN}{ti.TEXT_JOIN} WHERE p.tag='practice.land'").fetchall()
+            finally:
+                con.close()
+        # the second worktree stores its text last: with no version in a join, the first's lower rowid is served
+        write_files(two, {f"{FIXTURE_KIT}/fixture_tags.py": RETOLD_EXTRACTOR})
+        told = [read_told(where) for where in (root, two)]
+        held = told == [(row, [row]) for row in ((1, "practice.land"), (2, "practice.land retold"))]
+        ok = ok and held
+        say(f"step 4: one tag, kind and line at two texts; one is served {told[0]}, two {told[1]};",
+            "held" if held else "FAILED")
+        dumps = [read_dump(where) for where in (root, two, three)]
+        for where, dump in zip((root, two, three), dumps):
+            remove_index(root)
+            run_verb(where, "rebuild", None, sets=sets)
+            ok = print_equal(dump, read_dump(where)) and ok
+        if ok:
+            say("equal answers stored once, and each served its own")
+        return 0 if ok else 1
+    # TOOL-aSharedRows-1 S6: the build that adds a version collects the dead ones, with no write lock held over the
+    # live read, and a worktree it cannot read costs the collection and never the build
+    if plant == "dead-on-build":
+        import contextlib
+        import io
+        import sqlite3
+        reg, module = f"{FIXTURE_KIT}/namespaces.toml", f"{FIXTURE_KIT}/fixture_tags.py"
+        edited, calls, hook, bad = "fixture_tags:extract_declared", [], [None], []
+        conf = ".memory-tree.conf"
+        two, three, four = top / "wt2", top / "wt3", top / "wt4"
+        real_live = ti.read_live_versions
+
+        def read_live(*args):  # counts the call, and says whether another connection could take the write lock
+            probe = sqlite3.connect(str(ti.derive_index_path(root)), timeout=0)
+            try:
+                probe.execute("BEGIN IMMEDIATE")
+                probe.rollback()
+                calls.append(True)
+            except sqlite3.OperationalError:
+                calls.append(False)
+            finally:
+                probe.close()
+            answer = real_live(*args)
+            act, hook[0] = hook[0], None
+            if act and calls[-1]:  # under a held lock the other worktree's build would wait out the busy timeout
+                act()
+            return answer
+
+        def derive_own(where, at=None):
+            return ti.derive_context(where, (at or where) / reg)
+
+        def run_build(where, ctx=None):  # -> (blobs parsed, live reads made, the collection's lines, rows of a tag)
+            ctx, seen, buf, con = ctx or derive_own(where), len(calls), io.StringIO(), ti.load_index(where)
+            try:
+                with contextlib.redirect_stderr(buf):
+                    parsed = ti.load_view(con, where, ctx)["parsed"]
+                tags = len(ti.resolve_address(con, "practice.land"))
+            finally:
+                con.close()
+            print(buf.getvalue(), end="")
+            return parsed, len(calls) - seen, [ln for ln in buf.getvalue().splitlines() if "collected" in ln], tags
+
+        def read_stored():  # -> (every ledger row, {(table, rowid, row)}, the unnamed rows)
+            con = ti.load_index(root)
+            try:
+                return ({(t, *r) for t in LEDGERS for r in con.execute(f"SELECT * FROM {t}")},
+                        {(t, *r) for t in ("blob_row", "path_row") for r in con.execute(f"SELECT rowid, * FROM {t}")},
+                        read_unnamed_count(con))
+            finally:
+                con.close()
+
+        def read_versions():  # the versions of the edited extractor each ledger holds
+            con = ti.load_index(root)
+            try:
+                return [{v for (v,) in con.execute(f"SELECT version FROM {t} WHERE extractor=?", (edited,))}
+                        for t in LEDGERS]
+            finally:
+                con.close()
+
+        def write_edition(where, n):  # the extractor with a comment moved: a version of its own, equal answers
+            write_files(where, {module: FIXTURE_EXTRACTOR + f"# edition {n}\n"})
+            return derive_own(where)["versions"][edited]
+
+        def write_charter(name):  # the conf naming another charter: a conf key no other worktree derives
+            write_files(root, {conf: f'MEMORY_ROOT=memory\nCHARTER="{name}"\n'})
+            return derive_own(root)["conf"]
+
+        def read_confs(ledgers):  # {conf key: the extractors with a `path_named` row under it}
+            out: dict = {}
+            for r in ledgers:
+                if r[0] == "path_named":
+                    out.setdefault(r[3], set()).add(r[1])
+            return out
+
+        def check_step(step, held, *words):
+            bad.extend([] if held else [step])
+            say(f"step {step}:", *words, "held" if held else "FAILED")
+        with unittest.mock.patch.object(ti, "read_live_versions", read_live):
+            _parsed, made, lines, _tags = run_build(root)
+            first = derive_own(root)["versions"][edited]
+            check_step(1, (made, lines) == (0, []) and read_versions() == [{first}] * 2, f"{made} live reads;")
+            run_git(root, "worktree", "add", "-q", str(two), "-b", "two")
+            write_files(two, {module: EDITED_EXTRACTOR})
+            gone = derive_own(two)["versions"][edited]
+            _parsed, made, lines, _tags = run_build(two)
+            check_step(2, (made, lines) == (1, []) and read_versions() == [{first, gone}] * 2,
+                       f"{made} live read, {len(lines)} lines;")
+            run_git(root, "worktree", "remove", "--force", str(two))
+            run_git(root, "worktree", "prune")
+            write_commit(root, {"memory/guides/BETA.md": GUIDE.replace("the intro text", "a later guide")}, "a guide")
+            parsed, made, lines, _tags = run_build(root)
+            check_step(3, parsed > 0 and (made, lines) == (0, []) and read_versions() == [{first, gone}] * 2,
+                       f"{parsed} blobs parsed, {made} live reads, the dead version still stored;")
+            run_git(root, "worktree", "add", "-q", str(three), "-b", "three")
+            write_files(three, {reg: None, module: THIRD_EXTRACTOR})  # its version is none the first ever built
+            before = read_stored()[0]
+            second = write_edition(root, 1)
+            _parsed, made, lines, tags = run_build(root)
+            check_step(4, tags == 1 and made == 1 and len(lines) == 1 and "/wt3 cannot be read" in lines[0]
+                       and lines[0].startswith("tag-index — collected nothing:") and bool(before)
+                       and before <= read_stored()[0] and read_versions() == [{first, gone, second}] * 2,
+                       f"{tags} row answered, {lines}, {len(before - read_stored()[0])} ledger rows gone;")
+            run_git(three, "checkout", "-q", "--", reg)
+            lost = write_charter("LOST.md")  # its rows at the other extractors' live versions, which only its key clears
+            run_build(root)
+            run_git(root, "checkout", "-q", "--", conf)
+            ledgers, before, _unnamed = read_stored()
+            strays = read_confs(ledgers).get(lost, set()) - {edited}
+            third = write_edition(root, 2)
+            parsed, made, lines, _tags = run_build(root)
+            ledgers, after, unnamed = read_stored()
+            confs = set(read_confs(ledgers))
+            texts = {r[3] for r in after if r[0] == "blob_row"}  # the tags stored, the extractor's own among them
+            check_step(5, parsed > 0 and made == 1 and len(lines) == 1 and " rows of 3 versions" in lines[0]
+                       and read_versions() == [{third}] * 2 and not unnamed and "layer.memory" in texts
+                       and after <= before and strays and confs == {derive_own(root)["conf"]},
+                       f"{lines}, {unnamed} unnamed rows,", f"{len(after - before)} of {len(after)} rows written again,",
+                       f"a dead conf's rows of {len(strays)} live extractors", "stand;" if lost in confs else "gone;")
+            same = [print_equal(read_dump(root), read_cold_dump())]
+            run_git(root, "worktree", "add", "-q", str(four), "-b", "four")
+            write_edition(root, 3)
+            fourth = []
+
+            def write_fourth():  # another worktree stores a version while the live read is out
+                fourth.append(write_edition(four, 4))
+                run_build(four)
+            hook[0] = write_fourth
+            run_build(root)
+            stands = [bool(fourth) and fourth[0] in held for held in read_versions()]
+            parsed, _made, _lines, _tags = run_build(four)
+            check_step(6, all(stands) and parsed == 0, f"four's version stands {stands}, its next build parsed {parsed};")
+            same.append(print_equal(read_dump(root), read_cold_dump()))
+            own = write_edition(root, 5)
+            write_charter("OWN.md")  # the third and the fourth derive the committed conf's key, so not that one
+            ctx = derive_own(root)
+            write_edition(root, 6)
+            run_git(root, "checkout", "-q", "--", conf)
+            _parsed, made, lines, tags = run_build(root, ctx)
+            stands = [own in held for held in read_versions()]
+            kept = ctx["conf"] in read_confs(read_stored()[0]) and ctx["conf"] != derive_own(root)["conf"]
+            check_step(7, all(stands) and kept and tags == 1 and made == 1 and len(lines) == 1,
+                       f"the build's own version stands {stands}, its conf's rows {kept}, {tags} row answered;")
+            shutil.copytree(root / FIXTURE_KIT, top / FIXTURE_KIT)
+            write_files(top, {module: FIXTURE_EXTRACTOR + "# edition 7\n"})
+            before = read_stored()[0]
+            _parsed, made, lines, _tags = run_build(root, derive_own(root, top))
+            after = read_stored()[0]
+            check_step(8, made == 1 and len(lines) == 1 and lines[0].startswith("tag-index — collected nothing:")
+                       and "outside the repository" in lines[0] and before < after, f"{lines},",
+                       f"{len(before - after)} ledger rows gone;")
+            held = []
+            for n, text in enumerate(('[namespace]\nns = "x"\n', 'namespace = ["x"]\n', "namespace = 0\n"), 8):
+                write_files(three, {reg: text})  # TOML of the wrong shape: a refusal, never a traceback
+                write_edition(root, n)
+                before = read_stored()[0]
+                _parsed, made, lines, tags = run_build(root)
+                held.append(tags == 1 and made == 1 and len(lines) == 1 and "/wt3 cannot be read" in lines[0]
+                            and lines[0].startswith("tag-index — collected nothing:") and before < read_stored()[0])
+            check_step(9, all(held) and held, f"{sum(held)} of {len(held)} mis-shaped registries named, each build answered;")
+        say(f"the write lock free at {sum(calls)} of {len(calls)} live reads")
+        if not bad and all(same) and all(calls) and calls:
+            say("dead versions left with the build that added one")
+            return 0
+        return 1
     # TOOL-aPrunedIndex-3: a build clears only the rows of what it let go of, an overlay keys an edit by the
     # bytes it parses, and a replaced edit's rows wait for `--gc`. What the two do not check: wall time, disk
     # reads, and a planner holding `sqlite_stat` tables
     if plant in ("released-rows", "released-cost"):
-        tables = ("path_row", "blob_row", "blob_parsed")
         alpha, beta = "memory/guides/ALPHA.md", "memory/guides/BETA.md"
         ctx = ti.derive_context(root, root / FIXTURE_KIT / "namespaces.toml")
 
-        def measure_rows(con, where="", args=()):
-            return [con.execute(f"SELECT COUNT(*) FROM {t} {where}", args).fetchone()[0] for t in tables]
+        def measure_rows(con, where="", args=()):  # the rows of each ledger
+            return [con.execute(f"SELECT COUNT(*) FROM {t} {where}", args).fetchone()[0] for t in LEDGERS]
 
         def derive_texts(files):  # {path: the word its intro holds}
             return {p: GUIDE.replace("the intro text", w) for p, w in files.items()}
     if plant == "released-rows":
         import functools
-        other, gone, zero, bad = top / "wt2", top / "wt3", [0, 0, 0], []
+        other, gone, zero, bad = top / "wt2", top / "wt3", [0, 0], []
         add = lambda *v: [sum(x) for x in zip(*v)]  # noqa: E731
-        lost_queries = (  # a held pair's path rows with no parse ledger row, and a held guide's ledger row unnamed
-            "SELECT COUNT(*) FROM path_row p JOIN (SELECT path, blob FROM tree_path UNION SELECT path, blob FROM "
+        lost_queries = (  # a held pair named with no parse ledger row, and a held guide's ledger row unnamed
+            "SELECT COUNT(*) FROM path_named p JOIN (SELECT path, blob FROM tree_path UNION SELECT path, blob FROM "
             "dirty_path) h ON h.path=p.path AND h.blob=p.blob WHERE NOT EXISTS (SELECT 1 FROM blob_parsed b "
             "WHERE b.blob=p.blob AND b.extractor=p.extractor AND b.version=p.version)",
             "SELECT COUNT(*) FROM (SELECT path, blob FROM tree_path UNION SELECT path, blob FROM dirty_path) h "
             "JOIN blob_parsed b ON b.blob=h.blob WHERE h.path LIKE 'memory/guides/%' AND NOT EXISTS (SELECT 1 "
-            "FROM path_row p WHERE p.path=h.path AND p.blob=h.blob AND p.extractor=b.extractor AND "
+            "FROM path_named p WHERE p.path=h.path AND p.blob=h.blob AND p.extractor=b.extractor AND "
             "p.version=b.version)")
 
-        def read_left():  # -> (the rows of each table the full sweep would clear now, the two lost counts)
+        def read_left():  # -> (each ledger's rows the full sweep would clear now, the two lost counts, the unnamed)
             con = ti.load_index(root)
             try:
                 con.execute("BEGIN IMMEDIATE")
-                lost = [con.execute(q).fetchone()[0] for q in lost_queries]
+                lost = [con.execute(q).fetchone()[0] for q in lost_queries] + [read_unnamed_count(con)]
                 before = measure_rows(con)
                 ti.remove_unheld_rows(con)
                 left = [b - a for b, a in zip(before, measure_rows(con))]
+                lost[2] += read_unnamed_count(con)
                 con.rollback()
                 return left, lost
             finally:
@@ -1838,7 +2106,7 @@ def run_plant(root, top, plant, sets) -> int:
             say(f"step {step}:", "left not read" if want is None else f"left {left}, wanted {want};",
                 f"lost {lost}", "" if ok else "FAILED")
 
-        def read_edit(where):  # the rows of each table held by the blob ALPHA holds in `where` now
+        def read_edit(where):  # the rows of each ledger held by the blob ALPHA holds in `where` now
             blob = ti.read_git(where, "hash-object", "--", alpha).strip()
             con = ti.load_index(root)
             try:
@@ -1893,22 +2161,23 @@ def run_plant(root, top, plant, sets) -> int:
         say("the open view of step 7", "still served g1" if kept else f"served {still}, not {served}")
         run_git(root, "checkout", "-q", "--", alpha)
         write_commit_texts({beta: "g1"})
-        check_step(10, add(g2, e1, [g1[0], 0, 0]))
+        check_step(10, add(g2, e1, [g1[0], 0]))
         write_commit_texts({beta: "b11"})
-        check_step(11, add(g2, e1, [g1[0], 0, 0]))
+        check_step(11, add(g2, e1, [g1[0], 0]))
         write_text(root, "g1")
         check_step(12, add(g2, e1))
         run_git(root, "checkout", "-q", "--", alpha)
         con = ti.load_index(root)
-        with con:  # one row in each table at the live version, for a blob nothing holds
+        with con:  # one row in each table at the live version, for a blob nothing holds, under a key of its own
             con.execute("BEGIN IMMEDIATE")
-            for t, c in (("path_row", "'no/where.md','nohold',extractor,version,conf,tag,kind,line"),
-                         ("blob_row", "'nohold',extractor,version,tag,kind,line,end_line,text"),
-                         ("blob_parsed", "'nohold',extractor,version")):
+            for t, c in (("path_named", "extractor,version,conf,'no/where.md','nohold',x'00'"),
+                         ("path_row", "x'00','no/where.md','nohold',extractor,tag,kind,line"),
+                         ("blob_row", "x'00',tag,kind,line,end_line,text"),
+                         ("blob_parsed", "'nohold',extractor,version,x'00'")):
                 con.execute(f"INSERT INTO {t} SELECT {c} FROM {t} LIMIT 1")
         con.close()
         write_commit_texts({alpha: "c13"})
-        check_step(13, add(g1, g2, e1, [1, 1, 1]))
+        check_step(13, add(g1, g2, e1, [1, 1]))
         run_git(other, "checkout", "-q", "--detach", "main")
         run_gc(root, FIXTURE_KIT)
         check_step(14)
@@ -1981,11 +2250,11 @@ def run_plant(root, top, plant, sets) -> int:
         target.write_bytes(GUIDE.encode("utf-8").replace(b"the intro text", b"bytes \xff here"))
         try:
             run_verb(root, "rebuild", None, sets=sets)
-            raw = read_edit(root)
+            raw, untexted = read_edit(root), not read_served(root, "doc.alpha")
         except ti.TagError as exc:
             say(f"step 16: the bytes that are not UTF-8 REFUSED: {exc}")
-            raw = [0, 0, 0]
-        say(f"step 16: the bytes that are not UTF-8 hold {raw} rows")
+            raw, untexted = [0, 0], False
+        say(f"step 16: the bytes that are not UTF-8 hold {raw} ledger rows,", "no text" if untexted else "A TEXT")
         write_text(root, "h3")
         check_step(16, add(*texts.values(), raw))
         run_git(root, "checkout", "-q", "--", alpha)
@@ -1995,7 +2264,7 @@ def run_plant(root, top, plant, sets) -> int:
         run_gc(root, FIXTURE_KIT)
         check_step(17)
         dumps.append(print_equal(read_dump(root), read_cold_dump()))
-        counted = all(all(n) for n in (g1, g2, e1, *texts.values())) and raw[0] and raw[2] and not raw[1]
+        counted = all(all(n) for n in (g1, g2, e1, *texts.values(), raw)) and untexted
         ok = (not bad and all(dumps) and len(races) == 6 and all(races) and len(fired) == 3 and failed
               and counted)
         if ok:
@@ -2005,6 +2274,7 @@ def run_plant(root, top, plant, sets) -> int:
                 f"counts g1 {g1} g2 {g2} e1 {e1} raw {raw}")
         return 0 if ok else 1
     if plant == "released-cost":
+        tables = ("path_row", "path_named", "blob_row", "blob_parsed")
 
         def measure_window(con, run):  # -> (steps from the tree_built insert to its COMMIT, tables deleted from)
             on, n, seen = [False], [0], set()
@@ -2042,13 +2312,12 @@ def run_plant(root, top, plant, sets) -> int:
             write_commit(root, derive_texts({alpha: word}), word)
             con = ti.load_index(root)
             try:
-                if word == "two":  # one held file's rows under 40 further version names, in all three tables
+                if word == "two":  # one held file's rows under 40 further version names, in both ledgers
                     with con:
                         con.execute("BEGIN IMMEDIATE")
                         for i in range(40):
-                            for t, c in (("path_row", "path,blob,extractor,?,conf,tag,kind,line"),
-                                         ("blob_row", "blob,extractor,?,tag,kind,line,end_line,text"),
-                                         ("blob_parsed", "blob,extractor,?")):
+                            for t, c in (("path_named", "extractor,?,conf,path,blob,named"),
+                                         ("blob_parsed", "blob,extractor,?,rows")):
                                 pad += con.execute(f"INSERT INTO {t} SELECT {c} FROM {t} WHERE blob IN (SELECT blob "
                                                    "FROM tree_path WHERE path='AGENTS.md') AND version NOT LIKE "
                                                    "'dead%'", (f"dead{i}",)).rowcount
@@ -2056,7 +2325,7 @@ def run_plant(root, top, plant, sets) -> int:
                 out.append(measure_window(con, lambda: ti.load_view(con, root, ctx)))
             finally:
                 con.close()
-        ok = (out[0][1] == out[1][1] == 3 and 0 < out[1][0] <= 2 * out[0][0] and full[1] > 2 * full[0] and pad > 0)
+        ok = (out[0][1] == out[1][1] == len(tables) and 0 < out[1][0] <= 2 * out[0][0] and full[1] > 2 * full[0] and pad > 0)
         say(f"the build's sweep: {out[0][0]} steps, then {out[1][0]} after {pad} padded rows; tables deleted from:",
             f"{out[0][1]} and {out[1][1]}; the full sweep: {full[0]} steps, then {full[1]};",
             "held" if ok else "FAILED")
@@ -2167,8 +2436,7 @@ def run_plant(root, top, plant, sets) -> int:
             state = ti.derive_namespace_state(con, ti.derive_context(root, root / FIXTURE_KIT / "namespaces.toml"))
             goal = [r[1] for r in ti.read_rows(con, ("section",), tag="section.goal")]
             keyed = [f"{t}={x}" for t, x in con.execute(
-                "SELECT p.tag, b.text " + ti.VIEW_JOIN + " JOIN blob_row b ON b.blob=p.blob AND b.extractor=p.extractor "
-                "AND b.version=p.version AND b.kind=p.kind AND b.line=p.line WHERE p.kind='record' AND p.path LIKE ?",
+                f"SELECT p.tag, b.text {ti.VIEW_JOIN}{ti.TEXT_JOIN} WHERE p.kind='record' AND p.path LIKE ?",
                 (f"{MEMORY_BUILD}/build/%",))]
         finally:
             con.close()

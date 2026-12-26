@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-26 — the platform matrix verified per release: runner rows for `platforms.supported` under `platforms.verify`, generalizing `run-held-wsl.sh`, and a Linux job in emitted CI at the floor
 
-**Status:** DEFERRED · rev-2 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 28 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 28 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0436@57841d5d whole
 **Carries:** node:policy-key.platforms.supported
@@ -13,6 +13,7 @@
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md](../build/2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md) | research | DEPL-dShippedRelease-3 DEPL-dShippedRelease-6 DEPL-dShippedRelease-8 DEPL-dShippedRelease-15 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
@@ -28,13 +29,14 @@ read from its one declaration.
 
 ## 2. Scope (IN)
 
-Build-run preconditions, specced and DEFERRED at base `f4597719`: TOOL-dSafePassage-11's
-`tools/lib/python-floor.txt`, TOOL-dSafePassage-12, TOOL-dWellOiledMachine-20's
-`tools/runtime/points.toml` with `read_points`, TOOL-dWitnessedBar-6's `read_remote_verdict`, and
-TOOL-dWitnessedBar-11's `leg_factory.py`. Every node runs Python 3.15 (AP-31); node d ran 3.14.5 at this
-draft. Nothing here is a stand-in.
+Landed at `04fefcde5c`, and called rather than built: `tools/lib/python-floor.txt`, which holds `3.15`
+(TOOL-dSafePassage-11, -12); `tools/runtime/points.toml` with `tools/runtime/points.py#read_points`
+(TOOL-dWellOiledMachine-20); `tools/run-gates/remote_verdict.py#read_remote_verdict` (TOOL-dWitnessedBar-6);
+`tools/run-gates/verdict_backends.py#read_policy_value`; and `leg_factory.py` (TOOL-dWitnessedBar-11).
+Nothing here is a stand-in.
 
-- **S1** — The point, I21. `tools/runtime/points.toml` gains a `[[point]]` row `point.flow.platform-runners`
+- **S1** — The point, I21. `tools/runtime/points.toml` gains a `[[point]]` row `point.flow.platform-runners`,
+  with the `contract` and the one-line `purpose` of at most 120 bytes, PINNED there, that `points.py#check_points` demands,
   and two `[[adapter]]` rows, `windows-gitbash` and `linux`, each with TOOL-dWellOiledMachine-20 S4's
   fields, `grant` anonymous, and four fields this unit declares and grades: `half`, the partition's half
   name; `uname`, the `uname -s` prefixes of a host that runs it natively; `runs-on`, its emitted CI
@@ -43,24 +45,26 @@ draft. Nothing here is a stand-in.
   `tools/run-gates/platform_matrix.py` read and grade them, the rows found through the inline
   `resolve_kit_dir`, with `RUNNER_DEFAULTS` read where the runtime kit is absent and held equal to the
   rows by an arm. Observed by AC1.
-- **S2** — The partition generalized. `HOSTS` in `tools/run-gates/held_halves.py:61` is read from those
-  rows' `half` fields, and `--half`'s choices at `:427` follow it. The two half names keep their
+- **S2** — The partition generalized. `tools/run-gates/held_halves.py#HOSTS` is read from those
+  rows' `half` fields, and the choices of `--half` in `#main` there follow it, with `all` beside them. The two half names keep their
   spelling, so the record files, the parity file and `windows-only-legs.txt` keep their bytes. A row
   whose `half` the partition has no rule for is refused by name. Observed by AC2.
-- **S3** — `run-held-wsl.sh` generalized. The Windows-side refusal at `:172-175` stays for the three
+- **S3** — `run-held-wsl.sh` generalized. The Windows-side refusal, its `uname -s` case, stays for the three
   public modes it guards, and a new mode, `--native`, runs on a host a row's `uname` names: it takes
   HEAD as the SHA and the worktree as the tree, and runs that row's half through the existing
-  `run_half`. It refuses a dirty tree, as `run` does. A new mode, `--bar`, reached only through the
+  `run_half`. It refuses a dirty tree, as `run` does, and it stands behind the owner's opt-in block that
+  file already runs before any half, exit 77 under an agent with no grant, since its half is held suites too.
+  It writes no `held-green`: that stamp is the combiner's, over both halves. A new mode, `--bar`, reached only through the
   `linux` row's `launch`, runs the plain bar in the WSL mirror at the SHA with a partition that leaves
   out the `platform matrix` leg. Observed by AC3.
 - **S4** — The per-platform record. `held_halves.py --record --half <h> --dir <half dir> --root <root>`
-  reads one half through `load_half` and writes `<git-common-dir>/platform-verdict/<sha>/<platform>`
+  reads one half through `load_half(path, host, causes)`, a half with a cause recorded as none, and writes `<git-common-dir>/platform-verdict/<sha>/<platform>`
   with `verdict`, `run_id`, `manifest_blob` and `kind`. `run-held-wsl.sh` calls it for each half after
   it combines, and `--native` and `--bar` call it for theirs. A red half is recorded too. Observed by
   AC3 and AC4.
-- **S5** — The reading, `python platform_matrix.py verify --sha <sha> [--ci-rows <file>]`, with
-  `derive_platform_rows(root, sha)`. It reads `read_policy("platforms.supported")` and
-  `read_policy("platforms.verify")` and prints one line per supported platform,
+- **S5** — The reading, `python platform_matrix.py verify --sha <sha> [--ci-rows <dir>]`, with
+  `derive_platform_rows(root, sha)`. It reads `platforms.supported`, every member, and `platforms.verify`
+  through the kit's one policy adapter, §4 "The policy reads", and prints one line per supported platform,
   `platform — <name> · <verified|red|unverified|off> · <how>`, and it exits as §4 "The four values"
   states. A supported platform with no runner row reads `unverified · no runner registered`. Observed
   by AC4, AC5, AC6, AC7 and AC8.
@@ -74,16 +78,20 @@ draft. Nothing here is a stand-in.
   that text does not. So each release records what was verified. Observed by AC9.
 - **S8** — Emitted CI. `gov-bar.template.yml` (DEPL-dShippedRelease-8) gains the job block per supported
   platform with a row, each named `bar-<platform>`, `runs-on` from the row, a `{{ACTION_SETUP_PYTHON}}`
-  step and `python-version: '{{PYTHON_FLOOR}}'`. `ci_emit.py render` reads `platforms.supported` by a
-  literal call, and the floor from the target receipt's `python_floor`, else from `read_python_floor`
+  step and `python-version: '{{PYTHON_FLOOR}}'`, the two tokens joining the kit row's `placeholders`, and the
+  bar step `the merge bar`, the name the `ci` value reads its verdict by. `ci_emit.py render` reads
+  `platforms.supported` by a literal call, and the floor from the target receipt's `python_floor`, else from `read_python_floor`
   in gov's own tree, and refuses when neither answers. So the default set emits the Linux job. Observed
   by AC10.
 - **S9** — The floor's record. The floor is read from its one declaration through the kit factory's
-  `read_python_floor`, and the receipt's `python_floor` is DEPL-dShippedRelease-25's write. This unit
+  `read_python_floor`, which answers the `<major>.<minor>` text the receipt's `python_floor` also holds, and
+  that field is DEPL-dShippedRelease-25's write. This unit
   writes neither, and adds no floor of its own. Observed by AC11.
 - **S10** — The key rows. `platforms.supported` and `platforms.verify` gain `summary` and `usage` on their
-  one catalogue row each (`tools/policy/catalogue.toml:1615`, `:1622`), and both names leave
-  `tools/policy/unsummarised-keys.txt` by `policy.py lists --write`. Allowed values and defaults stay the
+  one row each of `tools/policy/catalogue.toml`, both names leave
+  `tools/policy/unsummarised-keys.txt` by `policy.py lists --write`, `help/reference/policy.md` re-renders with
+  their anchors, and their two rows leave `memory/project/docs-undocumented.txt`, which the `docs` leg reds
+  while they stay. Allowed values and defaults stay the
   rows'. Observed by AC12.
 - **S11** — The docs. `help/platforms.md`, with its row in `help/README.md`, states the four values, what
   a release records and how a Linux node runs its half. `tools/run-gates/README.md` gains the same, and
@@ -108,7 +116,7 @@ draft. Nothing here is a stand-in.
 - **consumes-from** `DEPL-dShippedRelease-25` — `python_floor`, the receipt's record of the floor, which `ci_emit.py render` reads in an adopter; without it an adopter's render refuses
 - **consumes-from** `DEPL-dShippedRelease-8` — `action-pins.toml`, `ci_emit.py` and `gov-bar.template.yml`; without them S8 has no emitter, into which this unit adds the floor, `actions/setup-python` and the Linux job
 - **consumes-from** `DEPL-dShippedRelease-3` — `govkit.py cut` and its notes, where S7 reports the matrix; without it nothing is verified per release
-- **consumes-from** external — TOOL-dWellOiledMachine-20's `tools/runtime/points.toml`, TOOL-dWitnessedBar-6's `read_remote_verdict`, and a WSL distro or a native Linux node the operator provides; with no such node the `linux` row reads unverified
+- **consumes-from** external — TOOL-dWellOiledMachine-20's `tools/runtime/points.toml` and TOOL-dWitnessedBar-6's `read_remote_verdict`, both landed at `04fefcde5c`, and a WSL distro or a native Linux node the operator provides; with no such node the `linux` row reads unverified
 - **hands-off** `DEPL-dShippedRelease-78` — the reader's parameter set, its shell and `bar`, which the minors batch repairs (review ids 13, 25, 48, 51, 52, 53, 54, 62, 63, 66, 99)
 
 ## 4. Design
@@ -131,11 +139,15 @@ reads `unverified`, never green.
 
 ### Reading `ci`
 
-`derive_platform_rows` calls `read_remote_verdict` with the workflow `.github/workflows/gov-bar.yml` and
-the job `bar-<platform>`, and maps `GREEN` to `verified`, `RED` to `red`, and `NONE`, `HELD` and
-`DEAD PROBE` to `unverified`. That function reads one declared job today, so the build adds a `job`
-keyword defaulting to `bar`, and no caller changes. `--ci-rows <file>` reads saved rows of the same
-shape in place of the network, which is what a fixture plants.
+`derive_platform_rows` calls `read_remote_verdict(backend, sha, tree, repo, responses)` and maps `GREEN` to
+`verified`, `RED` to `red`, and `NONE`, `HELD` and `DEAD PROBE` to `unverified`, printing the verdict's own
+`why`. The landed reader takes its workflow, job and bar step from the `backend` row it is handed, so this
+unit hands it `{ workflow = ".github/workflows/gov-bar.yml", job = "bar-<platform>", step = "the merge bar" }`
+and the function does not change for that. Its source check stands: under the default `verdict.remote.trust`
+a read with no `verdict.remote.pin` is `HELD`, so a platform reads `unverified · no pin` until the owner pins
+the workflow or sets `app-only`, and DEPL-dShippedRelease-78 S41 gives the pin its scope. `--ci-rows <dir>`
+is that function's `responses`, a directory of saved API answers in place of the network, which is what a
+fixture plants.
 
 ### The generalization
 
@@ -161,11 +173,14 @@ launch = ["bash", "{kit}/run-held-wsl.sh", "--bar"]
 
 ### The policy reads
 
-`read_policy(key)` in `platform_matrix.py` and in `ci_emit.py` runs `policy.py get <key> --json` as a
-bounded subprocess, the policy kit found through the inline `resolve_kit_dir`, because a kit imports no
-sibling kit. With no policy kit it reads the catalogue's defaults from `PLATFORM_DEFAULTS` and prints one
-line, the copy held to the catalogue by an arm. The calls are literal, which the reader-coverage arm's
-first `READER_SHAPES` row counts (`tools/policy/check_policy.py:424`).
+`platform_matrix.py` reads both keys through the run-gates kit's landed adapter,
+`verdict_backends.py#read_policy_value(repo, key, every)`, `every` for the set, the keys two module
+constants, `SUPPORTED_KEY` and `VERIFY_KEY`, as `remote_verdict.py` passes its three: the reader-coverage arm's
+`tools/policy/check_policy.py#READER_SHAPES` counts a key passed by a name bound in the same file.
+`ci_emit.py` reads its key through the integrations kit's own adapter (DEPL-dShippedRelease-78 S42). That
+adapter answers no value and no reason where no policy kit resolves, and there `platform_matrix.py` reads the
+catalogue's defaults from `PLATFORM_DEFAULTS` and prints one line, the copy held to the catalogue by an arm.
+Every read is at the landed revision, so a fixture's policy file is committed on its scratch default branch.
 
 ### Inventory
 
@@ -174,16 +189,15 @@ first `READER_SHAPES` row counts (`tools/policy/check_policy.py:424`).
 | `point.flow.platform-runners` | point, rows `windows-gitbash`, `linux` | `tools/runtime/points.toml` |
 | `half`, `uname`, `runs-on`, `launch` | adapter fields | the point's rows |
 | `platform_matrix.py`, `verify`, `bar`, `rows` | module and verbs | `tools/run-gates/` |
-| `read_platform_runners`, `check_platform_runners`, `derive_platform_rows`, `read_policy` | functions | `platform_matrix.py` |
-| `RUNNER_DEFAULTS`, `PLATFORM_DEFAULTS`, `PLATFORM_WALK` | constants | `platform_matrix.py` |
+| `read_platform_runners`, `check_platform_runners`, `derive_platform_rows` | functions | `platform_matrix.py` |
+| `RUNNER_DEFAULTS`, `PLATFORM_DEFAULTS`, `PLATFORM_WALK`, `SUPPORTED_KEY`, `VERIFY_KEY` | constants | `platform_matrix.py` |
 | `--native`, `--bar` | modes | `run-held-wsl.sh` |
 | `--record` | mode | `held_halves.py` |
 | `platform-verdict/<sha>/<platform>` | node-local record | the git common dir |
 | `platform matrix` | gate leg | `tools/run-gates/kit.toml` |
 | `{{PYTHON_FLOOR}}`, `{{ACTION_SETUP_PYTHON}}` | template tokens | `gov-bar.template.yml` |
 
-`lexicon.py --suggest <name> --as py.function` printed OK for `read_platform_runners`,
-`check_platform_runners`, `derive_platform_rows` and `read_policy` on 2026-10-30. `PLATFORM_WALK` is 64
+`lexicon.py --suggest <name> --as py.function` printed OK for the three functions at `04fefcde5c`. `PLATFORM_WALK` is 64
 commits, PINNED here as a design choice.
 
 ### Migration
@@ -206,10 +220,13 @@ reached, and nothing refuses. The leg prints its skip line on gov.
 - `tools/runtime/points.toml`
 - `tools/integrations/ci/ci_emit.py`
 - `tools/integrations/ci/gov-bar.template.yml`
+- `tools/integrations/kit.toml`: the row's two new `placeholders`
 - `tools/govkit/govkit.py`
 - `tools/govkit/selftest.py`
 - `tools/policy/catalogue.toml`
 - `tools/policy/unsummarised-keys.txt`
+- `help/reference/policy.md`, `memory/project/docs-undocumented.txt`: S10
+- `tools/govkit/usage.toml`: a `script:` usage row per verb the page shows
 - `tools/gate-legs.json`, rendered from the kit's `[[gate_leg]]` rows by `leg_factory.py --write`
 - `help/platforms.md`
 - `help/README.md`
@@ -239,7 +256,7 @@ reached, and nothing refuses. The leg prints its skip line on gov.
 - observability: one line per platform at the cut and in the notes, naming how each was read and how far
   behind the SHA.
 - risks: `held` reports and never refuses, so a red Linux half can ship with the notes saying so. That is
-  v2:1402's stated posture until the owner moves the key. A record is node-local, so a node that never ran
+  v2's stated posture for `platforms.verify` until the owner moves the key. A record is node-local, so a node that never ran
   a half cuts with `unverified` lines. The floor in an emitted workflow is frozen at render, and the next
   update's `[[regenerate]]` moves it.
 - testing: the probes of §6 and the arms of §7.
@@ -255,12 +272,13 @@ reached, and nothing refuses. The leg prints its skip line on gov.
 - **AC2** — When `python tools/run-gates/held_halves.py --partition --half wsl --out <file>` runs on gov's
   manifest, its output equals the base's, and `--half windows` likewise.
   Red when: reading `HOSTS` from rows moves a leg between halves.
-  fixture: the output at `f4597719`, taken by the pass before its edit.
+  fixture: the output at the pass's own base, taken before its edit.
 - **AC3** — When `bash tools/run-gates/run-held-wsl.sh --native` runs in a fixture clone with a stub `uname`
   printing `Linux` and a one-leg manifest, it exits 0 and `<git-common-dir>/platform-verdict/<sha>/linux`
   holds `verdict GREEN`. With the stub printing `Darwin` it exits 2 naming the rows.
   Red when: the script still refuses a Linux host, or runs on a host no row names.
-  fixture: a scratch clone under `%TEMP%` and a stub on `PATH`.
+  fixture: a scratch clone under `%TEMP%` and a stub on `PATH`, its one held leg a script with no owner
+  opt-in block, so no suite runs and no grant is asked.
 - **AC4** — When `python platform_matrix.py verify --sha <sha>` runs in a fixture whose landed
   `.governance/policy.toml` sets `verify = "held"` under `[platforms]`, with a planted `RED` record for
   `linux` and none for `windows-gitbash`, it prints `red` and `unverified` and exits 0.
@@ -273,10 +291,11 @@ reached, and nothing refuses. The leg prints its skip line on gov.
   no `launch` reaches it exits 1 naming `unverified`. Under `held` it prints its skip line and exits 0.
   `verify --sha` then exits 1 on a planted `RED` record under `bar`.
   Red when: the leg runs under any other value, or an unreachable platform passes.
-- **AC7** — When `python platform_matrix.py verify --sha <sha> --ci-rows <file>` runs with `verify = "ci"`
-  planted, it exits 0 on rows `GREEN` for both jobs, and exits 1 on one `RED`, on one `NONE` and on one
-  `DEAD PROBE`.
-  Red when: a dead probe reads green, or a job absent from the workflow does.
+- **AC7** — When `python platform_matrix.py verify --sha <sha> --ci-rows <dir>` runs with `verify = "ci"` and
+  `verdict.remote.trust = "app-only"` planted, it exits 0 on saved answers `GREEN` for both jobs, and exits 1 on
+  one `RED`, on one `NONE` and on one `DEAD PROBE`. With the trust key left at its default and no pin, it exits
+  1 naming `no pin`.
+  Red when: a dead probe reads green, a job absent from the workflow does, or an unpinned read does.
 - **AC8** — When `python platform_matrix.py verify --sha <sha>` runs with `supported` planted as `["linux"]`,
   it prints one line and never names `windows-gitbash`. With `["linux", "macos", "pwsh-launch"]` it prints
   `unverified · no runner registered` for the last two. With `[]` it exits 2.
@@ -296,7 +315,8 @@ reached, and nothing refuses. The leg prints its skip line on gov.
   Red when: a second declaration of the floor exists.
 - **AC12** — When `grep -cxE 'platforms\.(supported|verify)' tools/policy/unsummarised-keys.txt` runs it
   prints `0`, `python tools/policy/policy.py lists --check` exits 0, and a grep of `platform_matrix.py` for
-  `read_policy("platforms` prints both literal calls.
+  `SUPPORTED_KEY` and `VERIFY_KEY` prints each constant's binding to its key and the `read_policy_value` call it
+  is passed to.
   Red when: a key has no literal reader, which the policy kit's reader-coverage arm reds once this build
   is terminal.
 - **AC13** — When `grep -n 'platforms.md' help/README.md` runs it prints the row, and a grep for `--native`
@@ -305,7 +325,7 @@ reached, and nothing refuses. The leg prints its skip line on gov.
 
 ## 7. Gates
 
-`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `routed-commits selftest` · `process-monitor census selftest` · `recall floor` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/run-gates/platform_matrix.py · covers AC1 AC4 AC5 AC6 AC7 AC8 · each value of both keys planted, a planted `half`, a stub `launch`, saved rows naming each verdict state · none
 New arm: tools/run-gates/held_halves.py · covers AC2 AC3 · the partition compared with its base shape, and a one-half record · none
@@ -318,7 +338,7 @@ that a real Linux node passes; or that a recorded verdict was truly earned, sinc
 
 ## 8. Open questions
 
-- **F1 — What does each `platforms.verify` value do?** v2:1402, the away pass's AP-18 and research-compatibility
+- **F1 — What does each `platforms.verify` value do?** v2's key row, the away pass's AP-18 and research-compatibility
   F4 name the values, and no record defines them. Options: the table of §4; or `bar` as the held tier run
   inside the bar, which a bar's wall cannot hold. RESOLVED (agent, 2026-10-30, delegated): §4's table, rung 3,
   each value the plainest reading of its word: the held tier, the bar, CI, nothing. widens: none · relaxes: none
@@ -328,39 +348,37 @@ that a real Linux node passes; or that a recorded verdict was truly earned, sinc
   2026-10-30, delegated): (a), rung 1, and `bar` and `ci` refuse. widens: none · relaxes: none
 - **F3 — Does gov gain a Linux job for `platforms.verify: ci` (scout C F11)?** Options: (a) a job in
   `.github/workflows/remote-ci.yml`; (b) none, gov stays `held`, and under `ci` a supported platform with no
-  job reads `unverified`. The clause adds Linux to emitted CI only, `remote-ci.yml:19-21` argues against it
+  job reads `unverified`. The clause adds Linux to emitted CI only, `remote-ci.yml`'s head comment argues against it
   ("a Linux runner's first reds would measure the host rather than the tree"), and gov's key is `held`.
   RESOLVED (agent, 2026-10-30, delegated): (b), rung 1. The strict preset's `ci` meets the emitted job in an
   adopter, and a preset run on gov would read `unverified` and refuse, by name. widens: none · relaxes: none
 - **F4 — How is `run-held-wsl.sh` generalized?** Options: (a) rows name the runners, `HOSTS` reads them, and a
   `--native` mode reaches `run_half`; (b) a new script per platform. RESOLVED (agent, 2026-10-30, delegated):
   (a), rung 3, the seam the clause names. widens: none · relaxes: none
-- **F5 — Who owns the runner adapters?** TOOL-dWitnessedBar-24:99 assigns them to its unit 9, whose
-  `[[test_runner]]` is test-level, and v2:1873 and :1879 put the macOS and pwsh adapters on dWitnessedBar.
+- **F5 — Who owns the runner adapters?** TOOL-dWitnessedBar-24 assigns them to its unit 9, whose
+  `[[test_runner]]` is test-level, and v2's `[planned]` rows put the macOS and pwsh adapters on dWitnessedBar.
   RESOLVED (agent, 2026-10-30, delegated): this unit, rung 1, since the clause says "platform runner adapters"
   and the planned two wait for their triggers. widens: none · relaxes: none
-- **F6 — One floor, or a floor per kit?** research-compatibility:146 says per kit, and P37 and this clause say
+- **F6 — One floor, or a floor per kit?** The compatibility research says per kit, and P37 and this clause say
   one declaration. RESOLVED (agent, 2026-10-30, delegated): one, rung 1, the later word. widens: none · relaxes: none
 - **F7 — How does a Linux node's verdict reach a release?** Options: (a) a node-local record the cut reads, with
   `unverified` where absent; (b) a ref a second node can read. (b) adds a remote write for a report `held` never
   acts on, and `ci` already reads the host. RESOLVED (agent, 2026-10-30, delegated): (a), rung 3, and
-  `held-green` stays unread by any boundary, as `run-held-wsl.sh:31` states. widens: none · relaxes: none
+  `held-green` stays unread by any boundary, as `run-held-wsl.sh`'s head comment states. widens: none · relaxes: none
 
 ## 9. Revision log
 
 - rev-1 · 2026-10-30 · initial draft.
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
+- rev-3 · 2026-12-26 · §2 and S1 to S5, S8 to S10, §3, §4, §5, §6 AC2, AC3, AC7 and AC12, §7, §8 F1, F3 and F5 to F7 re-cited, §10 · re-grounded on HEAD `04fefcde5c`: the floor, the point registry, the remote reader and the leg factory are landed, the remote reader takes its job and step from the row it is handed and reads `HELD` with no pin, so AC7 plants the trust key and sees the unpinned read, its saved-answers directory is what `--ci-rows` names, both keys go through the run-gates kit's own policy adapter, a held run stands behind the owner's opt-in, a documented key drains its undocumented row, the leg line gains the legs `held_halves.py` trips, code is cited by symbol, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seams extended are `run_half` in `tools/run-gates/run-held-wsl.sh:135`, `HOSTS` at
-`tools/run-gates/held_halves.py:61`, `--half` at `:427` and `load_half` at `:147`, plus
-DEPL-dShippedRelease-8's emitter and the `GATE_LEGS` seam for the `--bar` partition.
-`reuse_lookup.py "split the held self-test tier across platform hosts and combine verdicts"` ranked
-`build_self_chain`, `read_host_name` and `parse_verdicts`, each a name-stem neighbour and none a seam here,
-and the source disagrees by holding the exact seam at the two files above. Scout C's rows held at `f4597719`,
-its `:157` and `:172-175` citations read true, and its disagreement 12 stands: the Windows-side refusal is at
-`:174`. Disagreement 13 is §8 F3, and disagreement 11 is why `python_floor` is DEPL-dShippedRelease-25's. The
+The seams extended are `run_half` in `tools/run-gates/run-held-wsl.sh`, `HOSTS`, `--half` and `load_half` in
+`tools/run-gates/held_halves.py`, and `verdict_backends.py#read_policy_value`, plus
+DEPL-dShippedRelease-8's emitter and the `GATE_LEGS` seam for the `--bar` partition. They are the scout's
+record's, `2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md`, and each holds at `04fefcde5c`. Where it
+found no floor declaration, one has landed. For a verdict per platform at a release no existing seam fits. Its disagreement 12 is §8 F5 and disagreement 13 is §8 F3, and disagreement 11 is why `python_floor` is DEPL-dShippedRelease-25's. The
 recall probe found the scout's row, the brief, and research-compatibility's F3 and F4, which this spec
 follows. Candidates rejected and their tests are under §4 "### Alternatives rejected".
 
