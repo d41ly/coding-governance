@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+refreshed-at: a030d58b0df7daac535555a8e1aa62ffe3fa8f43 · park · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 phase: BUILDING
@@ -131,3 +132,5 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T19:29:33Z dispatch · item 54dceec3 TOOL-dIndexedDesign-37 · reason memory/builds/aRepatriatedFork/README.md memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-37-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-37.md tools/memory-tree/design_lib.py tools/memory-tree/gen_build_index.py tools/memory-tree/plan_streams.py
 
 2026-12-26T19:29:35Z brief · item TOOL-dIndexedDesign-37 · reason 402f792cc817 memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-37-build-brief.md
+
+2026-12-26T20:12:42Z decision · item TOOL-dIndexedDesign-8 F5: may check_record_kinds admit the unarmed key on an untyped row, so feature-design and fork register before their first record? Options: (a) admit it, printed as unarmed while the home is empty and red once a record is graded; (b) form header, graded by nothing; (c) the rows land with a build's first record · reason it relaxes a refusal of the memory-tree kit's own gate, which grades this run, and the task reserves the ruling to the owner in this session; the spec's own recorded pick is (a), and units 20 32 34 38 40 41 42 43 46 47 48 49 51 52 53 wait on unit 8 · withheld safety
