@@ -1,6 +1,6 @@
 # PLAY-aStandingOrder-1 — why gov builds wait for the owner, the designs that would stop it tested on the same recorded stops, and the plan for the follow-up build
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node a · Tier-2 · base 04fefcde · streams playbook
+**Status:** CLOSED · rev-3 · 2026-12-26 · node a · Tier-2 · base 04fefcde · streams playbook · records-only
 
 <!-- gen:spec-records -->
 
@@ -8,7 +8,21 @@
 |---|---|---|
 | [2026-12-26-build-PLAY-aStandingOrder-1-1-acceptance-ledger.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-1-acceptance-ledger.md) | log | PLAY-aStandingOrder-5 |
 | [2026-12-26-build-PLAY-aStandingOrder-1-1-designs.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-1-designs.md) | research | — |
+| [2026-12-26-build-PLAY-aStandingOrder-1-10-landing-load.py](../build/2026-12-26-build-PLAY-aStandingOrder-1-10-landing-load.py) | log | PLAY-aStandingOrder-5 |
+| [2026-12-26-build-PLAY-aStandingOrder-1-11-landing-load-output.txt](../build/2026-12-26-build-PLAY-aStandingOrder-1-11-landing-load-output.txt) | log | PLAY-aStandingOrder-5 |
+| [2026-12-26-build-PLAY-aStandingOrder-1-12-owner-turns.py](../build/2026-12-26-build-PLAY-aStandingOrder-1-12-owner-turns.py) | log | PLAY-aStandingOrder-5 |
+| [2026-12-26-build-PLAY-aStandingOrder-1-13-counts.sh](../build/2026-12-26-build-PLAY-aStandingOrder-1-13-counts.sh) | log | PLAY-aStandingOrder-5 |
+| [2026-12-26-build-PLAY-aStandingOrder-1-14-counts-output.txt](../build/2026-12-26-build-PLAY-aStandingOrder-1-14-counts-output.txt) | log | PLAY-aStandingOrder-5 |
+| [2026-12-26-build-PLAY-aStandingOrder-1-15-login-call.txt](../build/2026-12-26-build-PLAY-aStandingOrder-1-15-login-call.txt) | log | PLAY-aStandingOrder-5 |
+| [2026-12-26-build-PLAY-aStandingOrder-1-16-door-probe-busy-output.txt](../build/2026-12-26-build-PLAY-aStandingOrder-1-16-door-probe-busy-output.txt) | log | PLAY-aStandingOrder-5 |
+| [2026-12-26-build-PLAY-aStandingOrder-1-2-owner-turns.tsv](../build/2026-12-26-build-PLAY-aStandingOrder-1-2-owner-turns.tsv) | log | PLAY-aStandingOrder-5 |
+| [2026-12-26-build-PLAY-aStandingOrder-1-3-score.py](../build/2026-12-26-build-PLAY-aStandingOrder-1-3-score.py) | log | PLAY-aStandingOrder-5 |
+| [2026-12-26-build-PLAY-aStandingOrder-1-4-door-probe.sh](../build/2026-12-26-build-PLAY-aStandingOrder-1-4-door-probe.sh) | log | PLAY-aStandingOrder-5 |
+| [2026-12-26-build-PLAY-aStandingOrder-1-5-driver-probe.py](../build/2026-12-26-build-PLAY-aStandingOrder-1-5-driver-probe.py) | log | PLAY-aStandingOrder-5 |
 | [2026-12-26-build-PLAY-aStandingOrder-1-6-report.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-6-report.md) | research | — |
+| [2026-12-26-build-PLAY-aStandingOrder-1-7-score-output.txt](../build/2026-12-26-build-PLAY-aStandingOrder-1-7-score-output.txt) | log | PLAY-aStandingOrder-5 |
+| [2026-12-26-build-PLAY-aStandingOrder-1-8-door-probe-output.txt](../build/2026-12-26-build-PLAY-aStandingOrder-1-8-door-probe-output.txt) | log | PLAY-aStandingOrder-5 |
+| [2026-12-26-build-PLAY-aStandingOrder-1-9-driver-probe-output.txt](../build/2026-12-26-build-PLAY-aStandingOrder-1-9-driver-probe-output.txt) | log | PLAY-aStandingOrder-5 |
 | [2026-12-26-build-PLAY-aStandingOrder-1-agent-ledger.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-agent-ledger.md) | log | PLAY-aStandingOrder-5 |
 | [2026-12-26-build-PLAY-aStandingOrder-1-flake-1.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-flake-1.md) | flake | — |
 | [2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-1.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-1.md) | leg-tail | — |
@@ -20,6 +34,7 @@
 | [2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-7.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-7.md) | leg-tail | — |
 | [2026-12-26-build-PLAY-aStandingOrder-1-role-metrics.tsv](../build/2026-12-26-build-PLAY-aStandingOrder-1-role-metrics.tsv) | log | PLAY-aStandingOrder-5 |
 | [2026-12-26-build-PLAY-aStandingOrder-1-runlog-1305c508.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-runlog-1305c508.md) | log | PLAY-aStandingOrder-5 |
+| [2026-12-26-build-PLAY-aStandingOrder-1-widen-1.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-widen-1.md) | widen | — |
 | [2026-12-26-prompt-PLAY-aStandingOrder-1-1-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aStandingOrder-1-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-PLAY-aStandingOrder-1-2-orienter.md](../prompts/2026-12-26-prompt-PLAY-aStandingOrder-1-2-orienter.md) | log | — |
 | [2026-12-26-prompt-PLAY-aStandingOrder-1-3-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aStandingOrder-1-3-prompt-writer.md) | log | — |

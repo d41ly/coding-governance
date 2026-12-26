@@ -1,3 +1,5 @@
+# **Serves:** log PLAY-aStandingOrder-1 PLAY-aStandingOrder-5
+# **Caused-by:** PLAY-aStandingOrder-1
 One live call, node a, 2026-12-26 at about 00:58 UTC, made twice: in this session's environment, and with every
 CLAUDE, ANTHROPIC and AI_AGENT variable removed. Both gave the same answer. The id is replaced here.
   claude -p "Reply with the single word ok." --session-id <id> --output-format json --model haiku     (claude 2.1.332)

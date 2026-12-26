@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# **Serves:** log PLAY-aStandingOrder-1 PLAY-aStandingOrder-5
+# **Caused-by:** PLAY-aStandingOrder-1
 # door-probe.sh: could a build that ran ATTENDED have been opened as a run on the day it opened? (PLAY-aStandingOrder-1)
 # For each `<slug>:<opening commit>`: a scratch bare remote whose default branch is that commit's parent, and a clone in
 # which that day's own driver is asked to `--preflight` twice: `as-opened`, the opening commit as it was made, and

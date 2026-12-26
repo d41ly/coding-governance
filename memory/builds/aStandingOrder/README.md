@@ -59,7 +59,7 @@ ids PLAY-aStandingOrder-14 PLAY-aStandingOrder-15
 | [PLAY-aStandingOrder-5 — round 2's repairs: the score restated, the plan redrawn on one rule, and every new figure given its source](spec/2026-12-26-spec-PLAY-aStandingOrder-5.md) | — | 1 | CLOSED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 22 bound to this build, across 4 record folder(s).
+Records: 37 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -86,10 +86,11 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 | the units | the units table above |
 | briefs | `2026-12-26-prompt-PLAY-aStandingOrder-1-brief.md`, `2026-12-26-prompt-PLAY-aStandingOrder-1-4-spec-writer.md` and 3 more under prompts/ |
 | reviews | `2026-12-26-review-PLAY-aStandingOrder-1-diff-review-round3.md` (CLEAN WITH FIXES), `2026-12-26-review-PLAY-aStandingOrder-1-diff-review-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
+| widen | `2026-12-26-build-PLAY-aStandingOrder-1-widen-1.md` |
 | leg-tail | `2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-7.md`, `2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-6.md` and 5 more under build/ |
 | flake | `2026-12-26-build-PLAY-aStandingOrder-1-flake-1.md` |
 | research | `2026-12-26-build-PLAY-aStandingOrder-1-6-report.md`, `2026-12-26-build-PLAY-aStandingOrder-1-1-designs.md` |
-| logs | `2026-12-26-build-PLAY-aStandingOrder-1-runlog-1305c508.md`, `2026-12-26-build-PLAY-aStandingOrder-1-role-metrics.tsv` and 2 more under build/ |
+| logs | `2026-12-26-build-PLAY-aStandingOrder-1-runlog-1305c508.md`, `2026-12-26-build-PLAY-aStandingOrder-1-role-metrics.tsv` and 16 more under build/ |
 | open asks | `BACKLOG.md`, 13 open |
 | card ref | `refs/gov/builds/aStandingOrder/card` |
 <!-- /gen:build-routes -->

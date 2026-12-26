@@ -1,3 +1,5 @@
+# **Serves:** log PLAY-aStandingOrder-1 PLAY-aStandingOrder-5
+# **Caused-by:** PLAY-aStandingOrder-1
 """owner-turns.py: the owner's turns in this node's gov sessions, and how file 2 compares (PLAY-aStandingOrder-1).
 
     python owner-turns.py <owner-turns.tsv>
@@ -55,7 +57,7 @@ def scan_session(path):
 
 
 def main():
-    rows = [ln.split("\t") for ln in pathlib.Path(sys.argv[1]).read_text(encoding="utf-8").splitlines()[1:]]
+    rows = [ln.split("\t") for ln in pathlib.Path(sys.argv[1]).read_text(encoding="utf-8").splitlines() if ln[:1] != "#"][1:]
     lo, hi = min(r[1] for r in rows), max(r[1] for r in rows)
     found, seen = collections.defaultdict(list), set()
     for path in sorted((pathlib.Path.home() / ".claude" / "projects").glob("*coding-governance*/*.jsonl")):

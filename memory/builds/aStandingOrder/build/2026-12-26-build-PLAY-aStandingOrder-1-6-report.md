@@ -50,7 +50,7 @@ A turn is classed by what the session's last message asked for, kept in the last
 Finished work waiting for the owner's word is the largest group: 25 turns.
 
 **Runs stopped more often per session, not less.** The three sessions opened as runs had 7.0 stops and 18.7 h each. The
-21 attended ones had 4.0 stops and 10.9 h each. The three runs were builds of 63, 100 and 174 units, and the largest attended one had 11
+21 attended ones had 4.0 stops and 10.9 h each. The three runs were builds of 63, 100 and 174 units (DERIVED), and the largest attended one had 11
 (file 14), so the two rates do not compare like with like. They do show that opening a run is not the end of the work.
 
 ### Where the attended posture comes from
@@ -83,17 +83,17 @@ Finished work waiting for the owner's word is the largest group: 25 turns.
 
 ## 3. What dClosedLoop has built
 
-| Unit | What it carries | Status | On node a, and what was looked at |
+| What it carries | Unit | Status | On node a, and what was looked at |
 |---|---|---|---|
-| `PLAY-dOrderedCharter-23` | the charter says builds run unattended by default | CLOSED | text only: `AGENTS.md` says it, step 5 of the kickoff Skill does the opposite |
-| `KICK-dKeptSession-17` | the `attendance` policy | CLOSED | reads `unattended`; `run.py#write_hosted_announce` and `supervise.py` read it to announce steps, and nothing reads it to choose how a build opens |
-| `TOOL-dWellOiledMachine-3` | the owner's request to attend | CLOSED | `git ls-remote origin 'refs/gov/attendance*'` prints nothing. `lifecycle.py#write_attendance` refuses without an owner's terminal, so no session in the app can write it |
-| `TOOL-dWellOiledMachine-25` | the supervisor, the only driver in every mode | CLOSED | has launched no act: the runtime journal, which starts on 16 December, holds no `act-launch` line |
-| `TOOL-dWellOiledMachine-28` | the guards and the node tick moved to the runtime kit | CLOSED | the guards run; the tick does not: Windows lists no task named `gov-resume-tick` |
-| `PLAY-dConvergedCharter-12` | `/unattended` and its kit retired | DEFERRED | unbuilt; seven builds holding 432 deferred units stand before it |
-| `PLAY-dConvergedCharter-16` | the kickoff engine moved out of its Skill | DEFERRED | unbuilt; the same |
-| `PLAY-dConvergedCharter-17` | `/build` retired, step 5 pointed at `run.py` | DEFERRED | unbuilt; the same. Step 5 would still stop for a "go" and open no run |
-| `TOOL-dRankedPlan-8` | the full kickoff only where a policy key asks for it | DEFERRED | unbuilt; edits the same Skill |
+| the charter says builds run unattended by default | `PLAY-dOrderedCharter-23` | CLOSED | text only: `AGENTS.md` says it, step 5 of the kickoff Skill does the opposite |
+| the `attendance` policy | `KICK-dKeptSession-17` | CLOSED | reads `unattended`; `run.py#write_hosted_announce` and `supervise.py` read it to announce steps, and nothing reads it to choose how a build opens |
+| the owner's request to attend | `TOOL-dWellOiledMachine-3` | CLOSED | `git ls-remote origin 'refs/gov/attendance*'` prints nothing. `lifecycle.py#write_attendance` refuses without an owner's terminal, so no session in the app can write it |
+| the supervisor, the only driver in every mode | `TOOL-dWellOiledMachine-25` | CLOSED | has launched no act: the runtime journal, which starts on 16 December, holds no `act-launch` line |
+| the guards and the node tick moved to the runtime kit | `TOOL-dWellOiledMachine-28` | CLOSED | the guards run; the tick does not: Windows lists no task named `gov-resume-tick` |
+| `/unattended` and its kit retired | `PLAY-dConvergedCharter-12` | DEFERRED | unbuilt; seven builds holding 432 deferred units stand before it |
+| the kickoff engine moved out of its Skill | `PLAY-dConvergedCharter-16` | DEFERRED | unbuilt; the same |
+| `/build` retired, step 5 pointed at `run.py` | `PLAY-dConvergedCharter-17` | DEFERRED | unbuilt; the same. Step 5 would still stop for a "go" and open no run |
+| the full kickoff only where a policy key asks for it | `TOOL-dRankedPlan-8` | DEFERRED | unbuilt; edits the same Skill |
 
 One more unbuilt part leaves a mark. The Plan step that every new build enters belongs to dRankedPlan, which is deferred,
 so placement prints `held-owner` for each new build. Nothing acts on that line yet.

@@ -1,3 +1,5 @@
+# **Serves:** log PLAY-aStandingOrder-1 PLAY-aStandingOrder-5
+# **Caused-by:** PLAY-aStandingOrder-1
 """driver-probe.py: what stands between `run.py <slug>` and one act of work, one lock at a time (PLAY-aStandingOrder-1).
 
     python driver-probe.py <a scratch clone of gov>     the clone's capability table is edited; nothing is launched

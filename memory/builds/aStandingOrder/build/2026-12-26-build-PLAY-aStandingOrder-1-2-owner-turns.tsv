@@ -1,3 +1,5 @@
+# **Serves:** log PLAY-aStandingOrder-1 PLAY-aStandingOrder-5
+# **Caused-by:** PLAY-aStandingOrder-1
 n	utc	session	opened-as	waited-min	class	owner-words	last-message-asked-for
 0	2026-12-15 00:17	gracious-goldberg-36ba4f	attended	4	owner-steering	build the tools/runlog/extract.py follow-up.	
 1	2026-12-15 09:47	gracious-goldberg-36ba4f	attended	550	slow-suites	Yes, run it	its typed slow-suites line

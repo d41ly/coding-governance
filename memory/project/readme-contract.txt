@@ -290,3 +290,4 @@ memory/builds/dTaggedLuggage/README.md	bound	1	0561beeb0b4496b55b97662859e754a6f
 memory/builds/dBridgedDrive/README.md	bound	1	0561beeb0b4496b55b97662859e754a6f701c355	seeded
 memory/builds/dPlumbTally/README.md	bound	1	1142b3cb2645352decd1a9bf27e5d00dfee6af5c	seeded
 memory/builds/aSharedRows/README.md	bound	1	ad3434953fc3575d2cfcca286ad18f6a331d43bd	seeded
+memory/builds/aStandingOrder/README.md	bound	1	ccbb7bf1e83239cf8225a97f2be3ebe1c4787199	seeded

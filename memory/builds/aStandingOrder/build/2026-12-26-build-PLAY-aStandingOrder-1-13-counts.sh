@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# **Serves:** log PLAY-aStandingOrder-1 PLAY-aStandingOrder-5
+# **Caused-by:** PLAY-aStandingOrder-1
 # counts.sh: the report's figures that no other file here prints (PLAY-aStandingOrder-1).
 #   counts.sh <rev>      run in a checkout of gov on node a; the revision is required, since main moves
 set -u

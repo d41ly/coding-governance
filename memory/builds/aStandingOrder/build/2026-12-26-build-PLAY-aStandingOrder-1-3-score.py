@@ -1,3 +1,5 @@
+# **Serves:** log PLAY-aStandingOrder-1 PLAY-aStandingOrder-5
+# **Caused-by:** PLAY-aStandingOrder-1
 """score.py: the designs scored over the owner's recorded turns (PLAY-aStandingOrder-1).
 
 Reads the classed turns beside it and prints, for each design, the turns and the idle hours a mechanism of the design
@@ -51,7 +53,8 @@ def main():
         return 1
     here = pathlib.Path(__file__).resolve().parent
     path = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else next(here.glob("*owner-turns.tsv"))
-    rows = [ln.split("\t") for ln in path.read_text(encoding="utf-8").splitlines()[1:]]
+    rows = [ln.split("\t") for ln in path.read_text(encoding="utf-8").splitlines() if ln[:1] != "#"][1:]
+    print("# **Serves:** log PLAY-aStandingOrder-1 PLAY-aStandingOrder-5\n# **Caused-by:** PLAY-aStandingOrder-1")
     clock = [(r[1], int(r[4]), r[5]) for r in rows]
     names = {r[2]: r[3] for r in rows}
     rows = [(r[3], int(r[4]), r[5]) for r in rows]

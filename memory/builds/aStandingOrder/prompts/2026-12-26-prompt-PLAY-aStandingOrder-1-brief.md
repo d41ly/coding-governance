@@ -15,7 +15,7 @@ disposition: new
 build: aStandingOrder
 playbook: none
 reason: No live build holds this. dClosedLoop writes no product code and its chain builds carry fixed clauses. dSettledFork, the last fix of owner stops, is CLOSED. The prompt asks a wider diagnosis, tested designs and a plan, with no fix built.
-evidence: memory/builds/aStandingOrder/prompts/2026-12-26-prompt-PLAY-aStandingOrder-1-brief.md:8-8; memory/builds/dClosedLoop/README.md:38-39; memory/builds/dSettledFork/README.md:17-17; tools/loop/scenarios.toml:42-48
+evidence: memory/builds/aStandingOrder/prompts/2026-12-26-prompt-PLAY-aStandingOrder-1-brief.md:8-8; memory/builds/dClosedLoop/README.md:38-39; memory/builds/dSettledFork/README.md:17-17; tools/loop/scenarios.toml@b1d4f7a4:42-48
 observations: 1
 placer: agent
 scenarios: scenario.feature+scenario.design-only
