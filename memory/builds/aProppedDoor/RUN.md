@@ -80,3 +80,11 @@ base: b6ce1ea539aae838f5cdd45623970f3d264f2820
 2026-12-26T17:30:22Z fix-pass · item TOOL-aProppedDoor-7 · reason reds 0 · CONVERGED
 
 2026-12-26T17:30:31Z review · item aProppedDoor · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 7 · round-minors 11
+2026-12-26T17:59:48Z draw · review-round · aProppedDoor · 3/20 · 20261226T175948Z-bc3a00
+
+2026-12-26T17:59:48Z review · item aProppedDoor · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 2 · round-minors 16
+2026-12-26T18:02:14Z draw · fix-pass · TOOL-aProppedDoor-3 · 4/20 · 20261226T180214Z-9ea408
+
+2026-12-26T18:02:14Z dispatch · item 35e5c269 TOOL-aProppedDoor-3 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/unattended/STOPS.template.md memory/guides/UNATTENDED-STOPS.md tools/runtime/lifecycle.py tools/runtime/lifecycle_fixture.py tools/runtime/run.py tools/gate-legs.json tools/govkit/registry.toml tools/memory-tree/gen_build_index.py tools/memory-tree/README.md help/open-build.md help/commit-checks.md help/runtime.md memory/project/shell-role.txt memory/project/spawn-idiom-sites.txt memory/map/generated/symbols.json
+
+2026-12-26T18:02:19Z brief · item TOOL-aProppedDoor-3 · reason 9998788a941c memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-3-fix-round2.md
