@@ -290,7 +290,8 @@ function evalAddress(extra, ret) {
     const sk = (where) => sfn[0]({ file: 'x.md', where: where, lens: 'l', id: 1 })
     ck(JSON.stringify(dfn[0]({ file: '.\\src\\a.js', line: 12, lens: 'security', id: 3 })) === JSON.stringify({ file: 'src/a.js', at: 12, lens: 'security', id: 3 }),
       'address: a diff finding keys to its slash-folded file, its line, its lens and its id')
-    const wants = [['section 4 [walk-table] Design', '[walk-table]'], ['section 2 S5', '§2'], ['AC3 against section 6', 'AC3'], ['§ 7', '§7'], ['status header', null]]
+    const wants = [['section 4 [walk-table] Design', '[walk-table]'], ['section 2 S5', '§2'], ['AC3 against section 6', 'AC3'], ['§ 7', '§7'], ['status header', null],
+      ['[section.scope] S5', '[section.scope]']]
     const gots = wants.map((w) => sk(w[0]).at)
     ck(gots.every((g, i) => g === wants[i][1]), 'address: a spec finding keys its first [tag], else its leftmost section token, else null: ' + JSON.stringify(gots))
     ck(dfn[1](dk('a.js', 10), dk('a.js', 13)) && !dfn[1](dk('a.js', 10), dk('a.js', 14)) && !dfn[1](dk('a.js', 10), dk('b.js', 10)),

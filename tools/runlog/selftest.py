@@ -1577,6 +1577,23 @@ def test_redact_ac4_prefilter_count():
           "a regex" % (len(strings), wall, expected, total))
 
 
+def test_open_questions_by_title():
+    """TOOL-dIndexedDesign-9 AC6: the Open questions body whatever number its tier gives it, or its tag. A
+    Tier-1 spec numbers it 7 and its Revision log 8, so the ordinal read returned the revision log."""
+    def build_spec(questions, log):
+        return ("# TOOL-tFix-1 — a\n\n```\n## 7. Open questions\nfenced\n```\n\n" + questions
+                + "\n\n- **F1 — x?** open\n\n" + log + "\n\n- rev-1 · draft\n")
+
+    for name, questions, log in (
+            ("a Tier-1 spec numbered 7", "## 7. Open questions", "## 8. Revision log"),
+            ("a Tier-2 spec numbered 8", "## 8. Open questions", "## 9. Revision log"),
+            ("a tagged spec", "## [section.open-questions] Open questions", "## [section.revision-log] Revision log")):
+        check(f"open questions: {name} yields its F-item and no revision entry, the fenced heading none",
+              rl_model.extract_open_questions(build_spec(questions, log)).split("\n"), ["", "- **F1 — x?** open", ""])
+    check("open questions: a heading tagged as another title's section is none",
+          rl_model.extract_open_questions(build_spec("## [section.gates] Open questions", "## 9. Revision log")), "")
+
+
 def test_redact_table_header():
     """The table's header documents what this suite enforces: the template classes and the bound.
 

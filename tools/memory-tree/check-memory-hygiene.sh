@@ -149,6 +149,7 @@ READINESS_ROWS_CUTOFF="" # date; Tier-2 specs dated >= this must carry every dec
 BASE_RESOLVE_CUTOFF=""  # date; a LIVE spec dated >= this must have its `base` sha resolve to a real commit (check 12); blank = never required
 # The ELEVENTH cutoff, same semantics and preset for the same adopter argument (TOOL-aRoutedQuill-1).
 SPEC_TIER1_CUTOFF=""    # date; Tier-1 specs dated >= this must carry the eight micro-spec sections by title (check 12); blank = never required
+SPEC_TAGS_CUTOFF=""     # date; specs dated >= this name each section by tag, `## [section.<seg>] <Title>`, and take the TAGGED canon (check 12); blank = the numbered canon always
 # Check 6 caps an index file BY CLASS, and the split is between PROSE and ROWS (see check 6 for the
 # reasoning, which is a recorded decision). These are the DEFAULTS; a project overrides any of them
 # in .memory-tree.conf, because the value that suits one corpus is not the value that suits another
@@ -2268,6 +2269,29 @@ SPEC_CANON='## 1. Goal
 # declaration leaves no diff behind.
 SPEC_CANON10="$SPEC_CANON
 ## 10. Reuse audit"
+# TOOL-dIndexedDesign-9 S3 - THE TAGGED CANON, for specs dated at/after SPEC_TAGS_CUTOFF: each canon line's
+# title under its tag, from the one table `design_lib.py --section-table` prints, read once per run and only
+# when the key is set. A key that is no date, a failed read and a title the table lacks each REFUSE the run
+# naming the key, never a silent fall back to the numbered canon. Every section SITE below reads both
+# heading forms whatever the key says; the canon alone turns on the date.
+SPEC_CANON_T=""; SPEC_CANON10_T=""
+if [ -n "$SPEC_TAGS_CUTOFF" ]; then
+  _tag_why=""
+  case "$SPEC_TAGS_CUTOFF" in
+    [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9])
+      if _tag_tbl=$("$_PY" -B "$HERE/design_lib.py" --section-table 2>&1); then
+        read_tagged_canon() { # a numbered canon -> the same titles tagged, or 1 where the table lacks one
+          printf '%s\n' "$1" | awk -v tbl="${_tag_tbl//$'\r'/}" '
+            BEGIN { n = split(tbl, row, "\n"); for (i = 1; i <= n; i++) { p = index(row[i], " "); if (p) tag[substr(row[i], p + 1)] = substr(row[i], 1, p - 1) } }
+            { sub(/^## [0-9]+[.] /, ""); if (!($0 in tag)) exit 1; print "## [" tag[$0] "] " $0 }'
+        }
+        SPEC_CANON_T=$(read_tagged_canon "$SPEC_CANON") && SPEC_CANON10_T=$(read_tagged_canon "$SPEC_CANON10") \
+          || _tag_why="design_lib.py --section-table names no tag for a canon title"
+      else _tag_why="design_lib.py --section-table failed: ${_tag_tbl//$'\n'/ }"; fi ;;
+    *) _tag_why="it is no ISO date" ;;
+  esac
+  [ -z "$_tag_why" ] || { echo "HYGIENE — cannot run: SPEC_TAGS_CUTOFF is $SPEC_TAGS_CUTOFF and check 12 has no tagged canon: $_tag_why"; exit 2; }
+fi
 # ONE awk over the whole population, replacing ~13 forks PER SPEC (measured 42.88s of an 81.77s run
 # here; upstream adopter ic measured the same shape at 257.8s of 311s over 356 specs —
 # TOOL-aBatchedLintel-1 ports PERF-aSlothfulCapstan-1). The driver is a tagged path stream built in
@@ -2392,7 +2416,7 @@ if [ -n "$c12_sel" ]; then
 # portability would have to be argued rather than read. Interval expressions are spelled out
 # character by character for the same reason: on a build that does not honour `{8}` the header regex
 # would demand those literal bytes and never match, redding every post-cutoff spec.
-bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v canon10="$SPEC_CANON10" -v cut10="$SPEC10_CUTOFF" -v mroot="$M" -v discalt="$DISC_ALT" -v scut="$STREAMS_CUTOFF" -v wcut="$SPEC_WITNESS_CUTOFF" -v fcut="$FORK_MARK_CUTOFF" -v icut="$FORK_ITEM_CUTOFF" -v frcut="$FORK_RECORD_CUTOFF" -v preg="$PRINCIPLE_TAGS" -v ecut="$SPEC10_EVIDENCE_CUTOFF" -v lcut="$c12_lcut" -v lside=" $c12_lside" -v revscopecut="$REV_SCOPE_CUTOFF" -v jcut="$SCOPE_JOIN_CUTOFF" -v fmcut="$SPEC_FAILURE_MODE_CUTOFF" -v edgecut="$SPEC_EDGES_CUTOFF" -v rrows="$READINESS_ROWS" -v bcut="$BASE_RESOLVE_CUTOFF" -v rcut="$READINESS_ROWS_CUTOFF" -v t1cut="$SPEC_TIER1_CUTOFF" -v stg="$STAGED" -v slug="$SLUG_ERE" '
+bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v canon10="$SPEC_CANON10" -v tagcut="$SPEC_TAGS_CUTOFF" -v canont="$SPEC_CANON_T" -v canon10t="$SPEC_CANON10_T" -v cut10="$SPEC10_CUTOFF" -v mroot="$M" -v discalt="$DISC_ALT" -v scut="$STREAMS_CUTOFF" -v wcut="$SPEC_WITNESS_CUTOFF" -v fcut="$FORK_MARK_CUTOFF" -v icut="$FORK_ITEM_CUTOFF" -v frcut="$FORK_RECORD_CUTOFF" -v preg="$PRINCIPLE_TAGS" -v ecut="$SPEC10_EVIDENCE_CUTOFF" -v lcut="$c12_lcut" -v lside=" $c12_lside" -v revscopecut="$REV_SCOPE_CUTOFF" -v jcut="$SCOPE_JOIN_CUTOFF" -v fmcut="$SPEC_FAILURE_MODE_CUTOFF" -v edgecut="$SPEC_EDGES_CUTOFF" -v rrows="$READINESS_ROWS" -v bcut="$BASE_RESOLVE_CUTOFF" -v rcut="$READINESS_ROWS_CUTOFF" -v t1cut="$SPEC_TIER1_CUTOFF" -v stg="$STAGED" -v slug="$SLUG_ERE" '
   # ---- The §8 grammar, ONCE for this program (TOOL-dDerivedDocket-31): the documented mark, the
   # ---- F-item opener, and a span resolved by its own mark. Removing code spans and double-quoted
   # ---- spans only DELETES text, so a stray delimiter pairing with a later one can hide a real mark,
@@ -2497,7 +2521,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
     eg_in3 = 0; eg_ined = 0; eg_has = 0; eg_n = 0; eg_bad = ""; eg_nb = 0; eg_none = 0
     for (i = 1; i <= n; i++) {
       L = body[i]
-      if (L ~ /^## /) { eg_in3 = (L ~ /^## [0-9]+[.] Non-goals/); eg_ined = 0; continue }
+      if (L ~ /^## /) { eg_in3 = (L ~ /^## ([0-9]+[.] Non-goals|\[section[.]non-goals\] Non-goals \(OUT\)[ \t]*$)/); eg_ined = 0; continue }
       if (!eg_in3) continue
       if (L ~ /^### /) { eg_ined = (L ~ /^### Edges[ 	]*$/); if (eg_ined) eg_has = 1; continue }
       if (!eg_ined) continue
@@ -2630,7 +2654,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
             if (wlive && acc !~ /`[^`]+`/) { nwb++; wbad = (nwb == 1) ? lab : wbad ", " lab }
             if (fmlive && index(tolower(acc), "red when:") == 0) { nfm++; fmbad = (nfm == 1) ? lab : fmbad ", " lab }
           }
-          inac = (L ~ /^## [0-9]+[.] Acceptance criteria[ 	]*$/); lab = ""; acc = ""; continue
+          inac = (L ~ /^## ([0-9]+[.]|\[section[.]acceptance\]) Acceptance criteria[ 	]*$/); lab = ""; acc = ""; continue
         }
         if (!inac) continue
         # After the label, ANY non-alphanumeric byte or end of line. Spelling the separators as an
@@ -2695,15 +2719,15 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
     if ((jcut != "" && fdate != "" && fdate >= jcut) || rilive) {
       sj_hasS = 0; sj_hasA = 0
       for (i = 1; i <= n; i++) {
-        if (body[i] ~ /^## [0-9]+[.] Scope \(IN\)[ 	]*$/) sj_hasS = 1
-        else if (body[i] ~ /^## [0-9]+[.] Acceptance criteria[ 	]*$/) sj_hasA = 1
+        if (body[i] ~ /^## ([0-9]+[.]|\[section[.]scope\]) Scope \(IN\)[ 	]*$/) sj_hasS = 1
+        else if (body[i] ~ /^## ([0-9]+[.]|\[section[.]acceptance\]) Acceptance criteria[ 	]*$/) sj_hasA = 1
       }
       sj_ni = 0
       if (sj_hasS) {
         sj_in = 0; sj_open = 0
         for (i = 1; i <= n; i++) {
           L = body[i]
-          if (L ~ /^## /) { sj_in = (L ~ /^## [0-9]+[.] Scope \(IN\)[ 	]*$/); sj_open = 0; continue }
+          if (L ~ /^## /) { sj_in = (L ~ /^## ([0-9]+[.]|\[section[.]scope\]) Scope \(IN\)[ 	]*$/); sj_open = 0; continue }
           if (!sj_in) continue
           if (L ~ /^### /) { sj_open = 0; continue }
           if (L ~ /^(-|\*)[ 	]/) {
@@ -2814,7 +2838,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
     in9 = 0; seen = 0; mx = 0
     for (i = 1; i <= n; i++) {
       L = body[i]
-      if (L ~ /^## [0-9]+\. Revision log/) in9 = 1
+      if (L ~ /^## ([0-9]+[.] Revision log|\[section[.]revision-log\] Revision log[ \t]*$)/) in9 = 1
       else if (in9 && L ~ /^## /) in9 = 0
       if (in9) while (match(L, /rev-[0-9]+/)) {
         v = substr(L, RSTART + 4, RLENGTH - 4) + 0
@@ -2858,7 +2882,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       rs_in9 = 0; rs_ne = 0
       for (i = 1; i <= n; i++) {
         L = body[i]
-        if (L ~ /^## [0-9]+[.] Revision log/) { rs_in9 = 1; continue }
+        if (L ~ /^## ([0-9]+[.] Revision log|\[section[.]revision-log\] Revision log[ \t]*$)/) { rs_in9 = 1; continue }
         if (rs_in9 && L ~ /^## /) rs_in9 = 0
         if (!rs_in9) continue
         # The optional list marker is what stops an INDENTED continuation opening a phantom entry --
@@ -2887,8 +2911,8 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       q = 0; inr = 0
       for (i = 1; i <= n; i++) {
         L = body[i]
-        if (!inr) { if (L ~ /^## [0-9]+\. Open questions/) { inr = 1; rng[++q] = L } }
-        else { rng[++q] = L; if (L ~ /^## [0-9]+\. /) inr = 0 }
+        if (!inr) { if (L ~ /^## ([0-9]+[.] Open questions|\[section[.]open-questions\] Open questions[ \t]*$)/) { inr = 1; rng[++q] = L } }
+        else { rng[++q] = L; if (L ~ /^## ([0-9]+\.|\[section[.][a-z-]+\]) /) inr = 0 }
       }
       # TEMPLATE-SPEC promises TWO ways for a terminal spec to satisfy §8: it reads `none`, OR every
       # question is marked RESOLVED in place. Only the first was ever implemented, so the documented
@@ -3038,18 +3062,21 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
     # ---- which catches a duplicate too; a required title never seen is MISSING; a section with no
     # ---- non-blank line before the next heading is EMPTY, the empty-body walk test below.
     # ---- What it does NOT check: what a section SAYS. A hollow one passes, as on Tier-2.
+    taglive = (tagcut != "" && fdate != "" && fdate >= tagcut)
+    # ---- At/after SPEC_TAGS_CUTOFF the tagged canon stands in for the numbered one: a heading is
+    # ---- canonical by its tag AND its title, and a numbered one is NOT CANONICAL (TOOL-dIndexedDesign-9 S3).
     if (t1cut != "" && fdate != "" && fdate >= t1cut && hdr ~ /Tier-1/) {
-      t1n = split(canon10, t1ln, "\n")
-      for (i = 1; i <= t1n; i++) { t1t = t1ln[i]; sub(/^## [0-9]+[.] /, "", t1t); t1title[i] = t1t; t1seen[i] = 0 }
+      t1n = split(taglive ? canon10t : canon10, t1ln, "\n")
+      for (i = 1; i <= t1n; i++) { t1t = t1ln[i]; sub(/^## ([0-9]+[.]|\[section[.][a-z-]+\]) /, "", t1t); t1title[i] = t1t; t1seen[i] = 0 }
       t1nc = ""; t1oo = ""; t1em = ""; t1mi = ""; t1last = 0; t1s = ""; t1cnt = 0
       for (i = 1; i <= n + 1; i++) {
         L = (i <= n) ? body[i] : "## "
         if (L !~ /^## /) { if (t1s != "" && L ~ /[^ \t]/) t1cnt++; continue }
         if (t1s != "" && t1cnt == 0) t1em = t1em (t1em == "" ? "" : ", ") t1s
         if (i > n) break
-        t1s = L; sub(/^## [0-9]+[.] /, "", t1s); sub(/[ \t]+$/, "", t1s); t1cnt = 0
-        t1k = 0
-        if (L ~ /^## [0-9]+[.] /) for (j = 1; j <= t1n; j++) if (t1title[j] == t1s) { t1k = j; break }
+        t1s = L; sub(/^## ([0-9]+[.]|\[section[.][a-z-]+\]) /, "", t1s); sub(/[ \t]+$/, "", t1s); t1cnt = 0
+        t1k = 0; t1w = L; sub(/[ \t]+$/, "", t1w)
+        if (taglive ? L ~ /^## \[/ : L ~ /^## [0-9]+[.] /) for (j = 1; j <= t1n; j++) if (t1title[j] == t1s && (!taglive || t1ln[j] == t1w)) { t1k = j; break }
         if (!t1k) { t1s = L; t1nc = t1nc (t1nc == "" ? "" : ", ") L; continue }
         if (t1k <= t1last) t1oo = t1oo (t1oo == "" ? "" : ", ") t1s
         else t1last = t1k
@@ -3064,7 +3091,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       if (t1em != "") t1msg = t1msg (t1msg == "" ? "" : "; ") "empty: " t1em
       if (t1nc != "") t1msg = t1msg (t1msg == "" ? "" : "; ") "not canonical: " t1nc
       if (t1msg != "")
-        print f " (Tier-1 micro-spec sections, required at/after SPEC_TIER1_CUTOFF " t1cut "; found by heading text, numbering free): " t1msg
+        print f " (Tier-1 micro-spec sections, required at/after SPEC_TIER1_CUTOFF " t1cut "; found by heading text, " (taglive ? "each named by tag at/after SPEC_TAGS_CUTOFF " tagcut : "numbering free") "): " t1msg
     }
 
     if (hdr ~ /Tier-1/) next
@@ -3078,7 +3105,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       sh_in = 0; sh_fi = 0; sh_plain = 0; sh_items = 0
       for (i = 1; i <= n; i++) {
         L = body[i]
-        if (L ~ /^## /) { sh_in = (L ~ /^## [0-9]+[.] Open questions/); continue }
+        if (L ~ /^## /) { sh_in = (L ~ /^## ([0-9]+[.] Open questions|\[section[.]open-questions\] Open questions[ \t]*$)/); continue }
         if (!sh_in || L ~ /^[[:space:]]*$/) continue
         if (check_fitem_open(L)) { sh_fi++; continue }
         if (L ~ /^[[:space:]]*[-*][[:space:]]/ || L ~ /^###[[:space:]]/) sh_items++
@@ -3119,7 +3146,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       rr_in5 = 0; rr_body = ""
       for (i = 1; i <= n; i++) {
         L = body[i]
-        if (L ~ /^## /) { rr_in5 = (L ~ /^## [0-9]+[.] Production-readiness checklist[ 	]*$/); continue }
+        if (L ~ /^## /) { rr_in5 = (L ~ /^## ([0-9]+[.]|\[section[.]readiness\]) Production-readiness checklist[ 	]*$/); continue }
         if (rr_in5) rr_body = rr_body "\n" L
       }
       if (rr_in5 || rr_body != "") {
@@ -3137,10 +3164,11 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
     ng = 0; got = ""
     for (i = 1; i <= n; i++) if (body[i] ~ /^## /) { got = (++ng == 1) ? body[i] : got "\n" body[i] }
     # pick the canon by FILENAME date (computed above), mirroring how the whole check is grandfathered
-    want = (fdate != "" && fdate >= cut10) ? canon10 : canon
-    wantn = (want == canon10) ? "ten" : "nine"
+    want10 = (fdate != "" && fdate >= cut10)
+    want = taglive ? (want10 ? canon10t : canont) : (want10 ? canon10 : canon)
+    wantn = want10 ? "ten" : "nine"
     if (got != want) {
-      print f " (## sections differ from the canonical " wantn " of " mroot "/TEMPLATE-SPEC.md):"
+      print f " (## sections differ from the canonical " wantn " of " mroot "/TEMPLATE-SPEC.md" (taglive ? ", each named by tag at/after SPEC_TAGS_CUTOFF " tagcut : "") "):"
       print "\001\t" f      # the excerpt is a real diff — rebuilt by the post-pass below
     }
     # ---- empty section bodies. The old test was `NF > 0` on a split record; the line is read into a
@@ -3169,8 +3197,8 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
     # ---- Tier-2 specs in this corpus fail it, so it was armed AHEAD of every dated spec on every
     # ---- live branch rather than at the landing date.
     # ----
-    # ---- FOUR CONJUNCTS, each load-bearing. `want == canon10` is the canon this check ALREADY chose
-    # ---- by filename date, so the evidence arm can never grade a spec the section canon did not; it
+    # ---- FOUR CONJUNCTS, each load-bearing. `want10` is the canon this check ALREADY chose, tagged or
+    # ---- numbered, by filename date, so the evidence arm can never grade a spec the section canon did not; it
     # ---- does not stand in for the cutoff. `ecut != ""` is blank-means-off — an empty string
     # ---- compares earlier than every date, so `fdate >= ""` holds for every spec and omitting this
     # ---- test would arm the rule over the whole corpus. `fdate != ""` matches the sibling cutoffs.
@@ -3186,7 +3214,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
     # ---- `terms` would admit all 15 and also a sentence like "build-complete terms 3-5", which is a
     # ---- false PASS on a spec that recorded nothing. A false red names its own remedy and the spec
     # ---- template states both accepted spellings; a false pass is silent. All 15 are grandfathered.
-    if (want == canon10 && ecut != "" && fdate != "" && fdate >= ecut) {
+    if (want10 && ecut != "" && fdate != "" && fdate >= ecut) {
       # ---- TWO BLOBS, and the second one is why. A terms list is 8-14 words of this corpus jargon
       # ---- and those words routinely include `reuse-first` or `reuse_lookup`, so scanning ONE blob
       # ---- let a terms line alone satisfy BOTH arms and the probe half could not fail. All three
@@ -3204,7 +3232,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       # ---- names the missing fact, and all 5 are grandfathered by the cutoff.
       s10 = ""; in10 = 0
       for (i = 1; i <= n; i++) {
-        if (body[i] ~ /^## /) { in10 = (body[i] ~ /^## 10\. Reuse audit/); continue }
+        if (body[i] ~ /^## /) { in10 = (body[i] ~ /^## ([0-9]+[.] Reuse audit|\[section[.]reuse-audit\] Reuse audit[ \t]*$)/); continue }
         if (in10) s10 = s10 " " tolower(body[i])
       }
       cutT = index(s10, "recall terms"); cutF = index(s10, "--terms")
@@ -3249,7 +3277,8 @@ case "$bad12_raw" in
           # diagnostic that cannot describe its own finding.
           _b=${_f##*/}
           _d=$(printf %s "$_b" | grep -oE "[0-9]{4}-[0-9]{2}-[0-9]{2}" | head -1)
-          if [ -n "$_d" ] && ! [ "$_d" \< "$SPEC10_CUTOFF" ]; then _want=$SPEC_CANON10; else _want=$SPEC_CANON; fi
+          if [ -n "$_d" ] && ! [ "$_d" \< "$SPEC10_CUTOFF" ]; then _want=$SPEC_CANON10; _want_t=$SPEC_CANON10_T; else _want=$SPEC_CANON; _want_t=$SPEC_CANON_T; fi
+          if [ -n "$SPEC_TAGS_CUTOFF" ] && [ -n "$_d" ] && ! [ "$_d" \< "$SPEC_TAGS_CUTOFF" ]; then _want=$_want_t; fi
           diff <(printf '%s\n' "$_want") <(printf '%s\n' "$_g") | head -6 | sed 's/^/    /' ;;
         *) printf '%s\n' "$_ln" ;;
       esac
@@ -3878,7 +3907,7 @@ if [ -n "$alcut" ]; then
       base = f; sub(/^.*\//, "", base)
       if (base !~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-/) next
       if (substr(base, 1, 10) < cut) next        # the retired `sort -C` on two ISO dates, inlined
-      hdr = ""; nl = 0; hasac = 0; uid = ""; inac = 0; nlab = 0
+      hdr = ""; nl = 0; hasac = 0; uid = ""; inac = 0; nlab = 0; fence = ""
       while ((getline line < f) > 0) {
         sub(/\r$/, "", line)
         nl++
@@ -3886,8 +3915,10 @@ if [ -n "$alcut" ]; then
         if (uid == "" && line ~ /^# [A-Z][A-Za-z0-9-]* /) {
           uid = line; sub(/^# /, "", uid); sub(/ .*$/, "", uid)
         }
-        if (line ~ /^## /) {
-          inac = (line ~ /^## [0-9]+[.] Acceptance criteria[ \t]*$/)
+        # a heading inside a fence is none (TOOL-dIndexedDesign-9 S4), as in the check-12 machine above
+        if (line ~ /^[ \t]*(```|~~~)/) { mk = (line ~ /^[ \t]*```/) ? "```" : "~~~"; if (fence == "") fence = mk; else if (mk == fence) fence = "" }
+        if (fence == "" && line ~ /^## /) {
+          inac = (line ~ /^## ([0-9]+[.]|\[section[.]acceptance\]) Acceptance criteria[ \t]*$/)
           if (inac) hasac = 1
           continue
         }

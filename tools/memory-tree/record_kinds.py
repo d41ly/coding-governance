@@ -694,9 +694,13 @@ def read_sections(row: dict) -> list[dict]:
 
 
 def read_section_tag(sections: list[dict], heading: str) -> str | None:
-    """The tag `sections` maps one heading's title to, its leading `<n>. ` stripped; None where unmapped."""
-    title = SECTION_NUMBER_RE.sub("", heading.strip())
-    return next((s["tag"] for s in sections if s["heading"] == title), None)
+    """The tag `sections` maps one heading's title to, its leading `<n>. ` stripped, or `[<tag>] <Title>`
+    where `<tag>` is the entry's own (TOOL-dIndexedDesign-9 S13); None where unmapped, a heading tagged
+    as another entry's section among them."""
+    whole = heading.strip()
+    title = SECTION_NUMBER_RE.sub("", whole)
+    return next((s["tag"] for s in sections if s["heading"] == title
+                 or whole == f"[{s['tag']}] {s['heading']}"), None)
 
 
 #: the canonical spec sections check 12 does not require of a Tier-1 spec, its tier rule's two exceptions
@@ -707,8 +711,11 @@ SPEC_OPTIONAL = ("Production-readiness checklist", "Reuse audit")
 def check_spec_sections(rows: list[dict]) -> list[str]:
     """S25's parity arm: the reds of the `spec` row's `sections` cell against the canon,
     `gen_build_index.SPEC_TITLE_NUMBERS`: the cell's headings are the canon's titles in number order, and
-    each is `required` unless check 12's tier rule makes it optional (`SPEC_OPTIONAL`). A registry with
-    no `spec` row, or a `spec` row with no cell, maps no section and is not graded here."""
+    each is `required` unless check 12's tier rule makes it optional (`SPEC_OPTIONAL`), and each tag is the
+    one `design_lib.SPEC_SECTION_TAGS` gives its heading (TOOL-dIndexedDesign-9 S13), the table every spec
+    reader finds a tagged section by. A registry with no `spec` row, or a `spec` row with no cell, maps no
+    section and is not graded here."""
+    from design_lib import SPEC_SECTION_TAGS
     from gen_build_index import SPEC_TITLE_NUMBERS
     row = next((r for r in rows if r.get("name") == "spec"), None)
     if row is None or row.get("sections") is None:
@@ -726,6 +733,9 @@ def check_spec_sections(rows: list[dict]) -> list[str]:
     reds += [f"sections parity: section {t!r} is required = {have[t]}, and check 12's tier rule makes it "
              f"{'optional' if t in SPEC_OPTIONAL else 'required'}" for t in want
              if t in have and have[t] != (t not in SPEC_OPTIONAL)]
+    reds += [f"sections parity: section {s['heading']!r} is tagged {s['tag']!r}, and design_lib.SPEC_SECTION_TAGS "
+             f"tags it {SPEC_SECTION_TAGS.get(s['heading'])!r}" for s in cell
+             if s["heading"] in SPEC_TITLE_NUMBERS and s["tag"] != SPEC_SECTION_TAGS.get(s["heading"])]
     order = [s["heading"] for s in cell if s["heading"] in SPEC_TITLE_NUMBERS]
     if not reds and order != want:
         reds.append(f"sections parity: the spec row's `sections` run {order}, out of the canon's number order")

@@ -29,7 +29,9 @@ order of the variants, never a set's, so two runs over the same bytes print the 
 
 THE INSTANCES. `review-replay` is `review_replay.py`'s scoring core, moved here; that file keeps its
 CLI, its printer and its corpus listing as the instance's adapter. A spec ref there is read by
-`extract_tag_ref`: its first lower-case `[tag]`, else its section. Its known-set file, read by
+`extract_tag_ref`: its first lower-case `[tag]`, else its spec section, keyed by the section's tag so one
+section is one key on every tier (TOOL-dIndexedDesign-9 S7): a number maps through the headings of the
+subject spec at its pinned blob, which `read_subject_ordinals` reads. Its known-set file, read by
 `parse_known_set`, is one `| tag | address | grade | escaped |` row per known defect under a
 `**Population:**` line its counts must reproduce; `read_matched_list` reads an adjudicator's
 `| candidate | tag |` pairs, and `measure_known_set` counts each tag once, refusing a pair whose
@@ -102,10 +104,20 @@ import tempfile
 APPENDIX_HEADING = "## Appendix — every finding"
 SERVES_PREFIX = "**Serves:** diff-review"  # census: kept cause-writer reader-prefix: the diff-review binding prefix it reads
 SPEC_SERVES_PREFIX = "**Serves:** spec-audit"  # census: kept cause-writer reader-prefix: the spec-audit binding prefix it reads
-SECTION_REF = re.compile(r"(?:§|\bsection\s+)\s*(\d+)", re.IGNORECASE)
+SECTION_REF = re.compile(r"(?:§|\bsection\s+)\s*(\d+)|\[(section\.[a-z0-9][a-z0-9-]*)\]", re.IGNORECASE)
 ITEM_SECTION = re.compile(r"\b(S|AC|F)(\d+)\b")
-#: The spec format's section for each item kind: scope §2, acceptance §6, open questions §8.
-ITEM_SECTIONS = {"S": 2, "AC": 6, "F": 8}
+#: The spec format's section for each item kind, by the section's tag, whatever number a tier gives it.
+ITEM_SECTIONS = {"S": "section.scope", "AC": "section.acceptance", "F": "section.open-questions"}
+#: The spec format's ten titles and their tags in Tier-2 order (TOOL-dIndexedDesign-9 S7): this kit's own copy of
+#: the memory-tree kit's table, which that kit's marker-contract harness compares with it, since no kit imports a
+#: sibling. A numeric ref maps through its subject's headings, and through this order where no subject is read.
+SPEC_TITLES = (("Goal", "section.goal"), ("Scope (IN)", "section.scope"), ("Non-goals (OUT)", "section.non-goals"),
+               ("Design", "section.design"), ("Production-readiness checklist", "section.readiness"),
+               ("Acceptance criteria", "section.acceptance"), ("Gates", "section.gates"),
+               ("Open questions", "section.open-questions"), ("Revision log", "section.revision-log"),
+               ("Reuse audit", "section.reuse-audit"))
+CANON_ORDINALS = {n: tag for n, (_title, tag) in enumerate(SPEC_TITLES, 1)}
+SPEC_ORDINAL = re.compile(r"## (\d+)[.] (.*?)[ \t]*\r?$")
 SUBJECT_PIN = re.compile(r"([^\s`@,()]+)@([0-9a-fA-F]{7,40})\b")
 CELL_SPLIT = re.compile(r"(?<!\\)\|")
 BACKTICKED = re.compile(r"`([^`]+)`")
@@ -241,30 +253,77 @@ def derive_ref_parts(text):
     return (path, where) if sep and path else None
 
 
-def extract_section_ref(text):
-    """`(path, section)` from a spec ref like `x.md:§2 S5` or `C:/r/x.md:section 4`, else None."""
+def extract_spec_ordinals(text):
+    """`{ordinal: section tag}` of a spec's numbered headings outside a fence, the first of a number binding."""
+    tags, out, fence = dict(SPEC_TITLES), {}, ""
+    for line in text.split("\n"):
+        mark = line.lstrip()[:3]
+        if fence:
+            fence = "" if mark == fence else fence
+        elif mark in ("```", "~~~"):
+            fence = mark
+        elif (m := SPEC_ORDINAL.match(line)) and m.group(2) in tags:
+            out.setdefault(int(m.group(1)), tags[m.group(2)])
+    return out
+
+
+def read_subject_ordinals(pins, repo="."):
+    """`{path: {ordinal: tag}}` of the subject specs `pins` names, each `(path, hex)` read by one `git cat-file
+    blob`; a blob git cannot read, or that is not UTF-8, leaves its path out, so its numbers read by the canon."""
+    out = {}
+    for path, blob in dict.fromkeys(pins):
+        try:
+            proc = subprocess.run(["git", "-C", str(repo), "cat-file", "blob", blob], capture_output=True, check=False)
+            if proc.returncode == 0:
+                out[path] = extract_spec_ordinals(proc.stdout.decode("utf-8"))
+        except (OSError, UnicodeDecodeError):
+            continue
+    return out
+
+
+def resolve_ordinals(path, subjects):
+    """The ordinals of the subject spec `path` names in `subjects`, or None where none was read."""
+    return next((o for p, o in (subjects or {}).items() if check_same_file(p, path)), None)
+
+
+def extract_section_ref(text, subjects=None):
+    """`(path, section tag)` from a spec ref like `x.md:§2 S5`, `C:/r/x.md:section 4`, `x.md:[section.scope] S5`
+    or `x.md:AC2`, else None. A number maps through `subjects`, `read_subject_ordinals`' map, and through the
+    Tier-2 canon where the subject was not read; one no heading carries keys as itself, `§<n>`."""
     parts = derive_ref_parts(text)
     if parts is None:
         return None
     path, where = parts
     m = SECTION_REF.search(where)
     if m:
-        return path, int(m.group(1))
+        if m.group(2):
+            return path, m.group(2).lower()
+        ordinals = resolve_ordinals(path, subjects)
+        return path, (CANON_ORDINALS if ordinals is None else ordinals).get(int(m.group(1)), f"§{int(m.group(1))}")
     m = ITEM_SECTION.search(where)
     return (path, ITEM_SECTIONS[m.group(1)]) if m else None
 
 
-def extract_tag_ref(text):
-    """`(path, key)` from a spec ref: `key` is the first `[tag]` in `<where>`, else the integer section.
+def check_canon_read(text, subjects=None):
+    """True where `text` is a spec ref whose key came from a number read by the canon, its subject unread."""
+    parts = derive_ref_parts(text)
+    if parts is None or TAG_REF.search(parts[1]):
+        return False
+    m = SECTION_REF.search(parts[1])
+    return bool(m and m.group(1)) and resolve_ordinals(parts[0], subjects) is None
 
-    The section is `extract_section_ref`'s, so a ref with no tag keys exactly as before; None when
-    the address names neither. A tag key is a string, so a matcher compares it by equality only.
+
+def extract_tag_ref(text, subjects=None):
+    """`(path, key)` from a spec ref: `key` is the first `[tag]` in `<where>`, else the section's tag.
+
+    The section is `extract_section_ref`'s, a `section.<seg>` tag, which `TAG_REF` does not match, its
+    tag holding a dot; None when the address names neither. Every key is a string, compared by equality.
     """
     parts = derive_ref_parts(text)
     if parts is None:
         return None
     m = TAG_REF.search(parts[1])
-    return (parts[0], m.group(0)) if m else extract_section_ref(text)
+    return (parts[0], m.group(0)) if m else extract_section_ref(text, subjects)
 
 
 def read_record_kind(text):
@@ -340,15 +399,16 @@ def parse_appendix_rows(text):
     return confirmed, None
 
 
-def parse_record_findings(text, mode="diff-review"):
+def parse_record_findings(text, mode="diff-review", subjects=None):
     """A past record's known set: `({items, range, stated, unit, subjects}, None)` or `(None, error)`.
 
     Each item is `{id, path, line}`, path and line None when the item is UNSCORABLE; in `spec-audit`
-    mode `line` holds the `[tag]` or the SECTION. `unit` names what one item is: `raw-finding` from an
-    appendix, `adjudicated-item` from a legacy table. An appendix item also carries its `lens`.
+    mode `line` holds the `[tag]` or the SECTION's tag, a number read through `subjects`. `unit` names what
+    one item is: `raw-finding` from an appendix, `adjudicated-item` from a legacy table. An appendix item
+    also carries its `lens`.
     """
     spec = mode == "spec-audit"
-    read_ref = extract_tag_ref if spec else extract_line_ref
+    read_ref = (lambda ref: extract_tag_ref(ref, subjects)) if spec else extract_line_ref
     rng = None if spec else extract_range(text)
     # Spec mode has no legacy fallback: a missing appendix is refused by parse_appendix_rows.
     if spec or APPENDIX_HEADING in text:
@@ -360,7 +420,8 @@ def parse_record_findings(text, mode="diff-review"):
         items = []
         for r in rows:
             loc = read_ref(r.get("ref"))
-            items.append({"id": r.get("id") or "?", "lens": r.get("lens") or "-", "path": loc and loc[0], "line": loc and loc[1]})
+            items.append({"id": r.get("id") or "?", "lens": r.get("lens") or "-", "ref": r.get("ref"),
+                          "path": loc and loc[0], "line": loc and loc[1]})
     else:
         unit = "adjudicated-item"
         stated = extract_stated_count(text)
@@ -388,8 +449,9 @@ def parse_record_findings(text, mode="diff-review"):
             "subjects": extract_subject_pins(text) if spec else None}, None
 
 
-def parse_candidates(text, mode="diff-review"):
+def parse_candidates(text, mode="diff-review", subjects=None):
     """A report's confirmed appendix rows as candidates `{lens, ref, path, line}`: `(list, None)` or `(None, error)`.
+    In `spec-audit` mode a section number is read through `subjects`, as the known side's is.
 
     The ONE row-to-candidate mapping, called by `main` and the self-test alike. Refused when confirmed
     rows exist and none names a file and line (a section, in `spec-audit` mode): a ref shape the
@@ -403,7 +465,7 @@ def parse_candidates(text, mode="diff-review"):
     if err:
         return None, err
     spec = mode == "spec-audit"
-    read_ref = extract_tag_ref if spec else extract_line_ref
+    read_ref = (lambda ref: extract_tag_ref(ref, subjects)) if spec else extract_line_ref
     candidates = []
     for r in rows:
         loc = read_ref(r.get("ref"))
@@ -447,24 +509,29 @@ def measure_recall(items, candidates, window):
     }
 
 
-def measure_replay(known_text, cand_text, window):
-    """Two texts to a score: `({mode, known, candidates, window, score}, None)` or `(None, (side, error))`.
+def measure_replay(known_text, cand_text, window, repo=None):
+    """Two texts to a score: `({mode, known, candidates, window, score, canon}, None)` or `(None, (side, error))`.
 
     The ONE known-to-score path, called by `main` and the self-test alike. The mode is the known
     record's binding, `diff-review` when it states none; `spec-audit` forces the window to 0, so a
     match is the same file and the same section whatever `--window` said. `side` is `known` or
-    `candidate`.
+    `candidate`. With `repo`, a spec audit's section numbers map through its subject specs' headings, each
+    at the blob the known record pins; `canon` lists the refs whose subject was not read, their numbers
+    then the Tier-2 canon's.
     """
     mode = read_record_kind(known_text) or "diff-review"
-    known, err = parse_record_findings(known_text, mode)
+    subjects = read_subject_ordinals(extract_subject_pins(known_text), repo) if mode == "spec-audit" and repo else None
+    known, err = parse_record_findings(known_text, mode, subjects)
     if err:
         return None, ("known", err)
-    candidates, err = parse_candidates(cand_text, mode)
+    candidates, err = parse_candidates(cand_text, mode, subjects)
     if err:
         return None, ("candidate", err)
     if mode == "spec-audit":
         window = 0
+    refs = [i["ref"] for i in (*known["items"], *candidates)] if mode == "spec-audit" else []
     return {"mode": mode, "known": known, "candidates": candidates, "window": window,
+            "canon": list(dict.fromkeys(r for r in refs if check_canon_read(r, subjects))),
             "score": measure_recall(known["items"], candidates, window)}, None
 
 
@@ -517,7 +584,7 @@ def parse_known_set(text):
             raise Refusal(f"known set: row {tag} reads grade {grade!r} and escaped {flag!r}; "
                           f"a grade is one of {', '.join(KNOWN_GRADES)} and escaped is yes or no")
         ref = extract_tag_ref(address)
-        if ref is None or not isinstance(ref[1], str):
+        if ref is None or not TAG_REF.fullmatch(ref[1]):
             raise Refusal(f"known set: row {tag}'s address {address!r} is not `<record path>:[<tag>]`")
         rows.append({"id": tag, "tag": tag, "address": address, "path": ref[0], "line": ref[1], "record": ref[0],
                      "grade": grade, "escaped": flag == "yes"})
@@ -1136,7 +1203,7 @@ def measure_replay_experiment(manifest, arms, repo="."):
                 score = measure_known_set(known_set, text, read_matched_list(read_raw_output(c["matched"], repo))[1])
                 figures.append(f"known-set {a['name']} {c['case']}: " + " · ".join(f"{n} {k}/{t}" for n, k, t in score["figures"]))
             elif known_set is None:
-                replay, refusal = measure_replay(known_text, text, 10)
+                replay, refusal = measure_replay(known_text, text, 10, repo)
                 if refusal:
                     raise Refusal(f"candidates case {c['case']}: {refusal[0]} {refusal[1]}")
                 s = replay["score"]
@@ -2208,7 +2275,8 @@ def run_selftest():
 
     def check_tag_section():
         want = [("x.md:[supervise] Relaunch, [spawn] first bullet", ("x.md", "[supervise]")), ("x.md:§2 [act]", ("x.md", "[act]")),
-                ("x.md:§2 S5", ("x.md", 2)), ("x.md:status header", None)]
+                ("x.md:§2 S5", ("x.md", "section.scope")), ("x.md:[section.gates] leg", ("x.md", "section.gates")),
+                ("x.md:status header", None)]
         bad = next((f"{ref!r} read as {extract_tag_ref(ref)!r}, not {w!r}" for ref, w in want if extract_tag_ref(ref) != w), None)
         if bad:
             return bad
@@ -2383,7 +2451,8 @@ def run_selftest():
     def check_tag_item_arm():
         """TOOL-dFairHearing-27 AC4: a ref naming an S, AC or F item and no tag keys on the section the item maps to,
         as `extract_section_ref` reads it; prose alone is None."""
-        want = [("x.md:AC3", ("x.md", 6)), ("x.md:S5 scope", ("x.md", 2)), ("x.md:F2", ("x.md", 8)), ("x.md:prose", None)]
+        want = [("x.md:AC3", ("x.md", "section.acceptance")), ("x.md:S5 scope", ("x.md", "section.scope")),
+                ("x.md:F2", ("x.md", "section.open-questions")), ("x.md:prose", None)]
         return next((f"{ref!r} read as {extract_tag_ref(ref)!r}, not {w!r}" for ref, w in want
                      if extract_tag_ref(ref) != w or extract_section_ref(ref) != w), None)
 
@@ -3029,14 +3098,15 @@ def main(argv):
     except Refusal as exc:
         print(f"replay_scorer: REFUSED — {exc}", file=sys.stderr)
         return 2
-    replay, refusal = instance["measure"](known_text, cand_text, args.window)
+    replay, refusal = instance["measure"](known_text, cand_text, args.window, args.repo)
     if refusal:
         side, err = refusal
         print(f"replay_scorer: REFUSED {side} {args.known if side == 'known' else args.candidate} — {err}", file=sys.stderr)
         return 2
     # The printer stays in the instance's adapter (it imports this module), so it is imported here, at use.
     from review_replay import print_score
-    print_score(args.known, replay["known"], args.candidate, replay["candidates"], replay["window"], replay["score"], replay["mode"])
+    print_score(args.known, replay["known"], args.candidate, replay["candidates"], replay["window"], replay["score"], replay["mode"],
+                replay["canon"])
     return 0
 
 

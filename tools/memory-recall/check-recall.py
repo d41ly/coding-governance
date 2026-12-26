@@ -497,7 +497,10 @@ SPEC_PROBE_BLIND = (
     "that the corpus graded is today's, including records written after the probe; and any id "
     "outside the conf's declared families (only those are labels)"
 )
-S10_RE = re.compile(r"^##\s*10\.\s*Reuse audit\b.*$", re.M)
+# The Reuse audit heading of either spec heading form at any ordinal (TOOL-dIndexedDesign-9 S6); `head` is
+# empty where the match is a fenced block stepped over, since a heading inside a fence is none.
+S10_RE = re.compile(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1|\Z)"
+                    r"|^## (?P<head>[0-9]+[.]|\[section[.]reuse-audit\]) Reuse audit[ \t]*\r?$", re.M | re.S)
 NEXT_H2_RE = re.compile(r"^##\s", re.M)
 # The closing quote MATCHES the opening one. A character-class close cuts "a spec's question" at the
 # apostrophe -- the rule node d's harvester for the retired lookup recorded; the rule is reused, not the code.
@@ -530,7 +533,7 @@ def read_spec_probes(root: pathlib.Path) -> list[dict]:
         if not m or not (root / rel).is_file():
             continue
         text = (root / rel).read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n")
-        head = S10_RE.search(text)
+        head = next((m for m in S10_RE.finditer(text) if m["head"]), None)
         if not head:
             continue
         nxt = NEXT_H2_RE.search(text, head.end())

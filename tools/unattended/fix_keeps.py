@@ -298,7 +298,9 @@ def read_clean_env(**put):
 # The acceptance section by its heading text and its backticked tokens: `fix_keeps.py` in the
 # unattended kit carries this block inline, and the parity table reds a copy that drifts.
 TICK = re.compile(r"`([^`\n]+)`")
-AC_HEAD = re.compile(r"^## [0-9]+[.] Acceptance criteria[ \t]*$", re.M)
+# `head` is empty where the match is a fenced block stepped over: a heading inside a fence is none.
+AC_HEAD = re.compile(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1|\Z)"
+                     r"|^## (?P<head>[0-9]+[.]|\[section[.]acceptance\]) Acceptance criteria[ \t]*\r?$", re.M | re.S)
 
 
 def extract_acceptance(text):
@@ -308,7 +310,7 @@ def extract_acceptance(text):
     which under the light profile is the Gates section. None when the spec carries no such heading,
     which the bullet loop reads as an empty population.
     """
-    m = AC_HEAD.search(text)
+    m = next((m for m in AC_HEAD.finditer(text) if m["head"]), None)
     if not m:
         return None
     rest = text[m.end():]

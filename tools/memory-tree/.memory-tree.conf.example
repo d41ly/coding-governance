@@ -131,6 +131,13 @@ BASE_RESOLVE_CUTOFF=""
 # it strictly ahead of your corpus as with the cutoffs above.
 SPEC_TIER1_CUTOFF=""
 
+# Section-tag ratchet (check 12, both tiers): from this date a spec names each section by its tag,
+# `## [section.<seg>] <Title>`, in place of a number, and `gen_build_index.py --new-spec` writes its
+# skeleton that way. `design_lib.py --section-table` prints the tags. Every reader takes both heading
+# forms whatever this says, so a spec dated before it keeps its numbers. Blank = numbered headings
+# always; a set value that is no ISO date is refused. Set it strictly ahead of your corpus as above.
+SPEC_TAGS_CUTOFF=""
+
 # Section-7 leg-line ratchet, read by the spec-tokens checker rather than by the hygiene engine:
 # from this date a LIVE spec that CARRIES a `## N. Gates` heading must contribute at least one leg
 # name your gate manifest resolves. A spec with no Gates heading is silent, which is the whole Tier-1

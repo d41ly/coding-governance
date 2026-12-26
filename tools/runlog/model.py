@@ -1464,12 +1464,26 @@ def scan_spec_marks(section_text) -> list:
     return [(m.group(1), m.group(2), bool(m.group(3))) for m in MARK_RE.finditer(squeezed)]
 
 
+#: The Open questions heading of either spec heading form, its title and tag this kit's own spelling of the
+#: memory-tree kit's section table: the ordinal differs by tier, so its value is never read
+#: (TOOL-dIndexedDesign-9 S6). That kit's marker-contract case table holds the two to one rule.
+OPEN_QUESTIONS_HEAD = re.compile(r"## (?:[0-9]+[.]|\[section[.]open-questions\]) Open questions[ \t]*\r?$")
+
+
 def extract_open_questions(text) -> str:
-    """The body of a spec's section 8, which is where the fork marks live."""
-    out, inside = [], False
+    """The body of a spec's Open questions section, which is where the fork marks live: the first heading of
+    that name binds, and a heading inside a fence is none."""
+    out, inside, fence = [], False, ""
     for line in (text or "").split("\n"):
-        if line.startswith("## "):
-            inside = line.startswith("## 8.")
+        mark = line.lstrip()[:3]
+        if fence:
+            fence = "" if mark == fence else fence
+        elif mark in ("```", "~~~"):
+            fence = mark
+        elif line.startswith("## "):
+            if inside:
+                break
+            inside = bool(OPEN_QUESTIONS_HEAD.match(line))
             continue
         if inside:
             out.append(line)

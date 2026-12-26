@@ -11367,6 +11367,32 @@ def cmd_selftest() -> int:
         "carries no Tier-1 skeleton fence",
         lambda: render_spec_skeleton("# T\n\n" + _q_t2, *_q_args, "", [], slug="aFix"))
 
+    # TOOL-dIndexedDesign-9 AC9 — SPEC_TAGS_CUTOFF at the skeleton's own date writes every heading by tag, both
+    # tiers, each body still its title's; blank or a day later writes the template's bytes, and a title the
+    # table lacks refuses. RED with the cutoff never read, which writes numbered headings under the set key.
+    def read_skeleton_heads(tier, cutoff):
+        text = render_spec_skeleton(_q_both, *(_q_args[:2] + (tier,) + _q_args[3:]), "", ["alpha"], slug="aFix",
+                                    tags_cutoff=cutoff)
+        return [ln[3:] for ln in text.split("\n") if ln.startswith("## ")], text
+    arm("TOOL-dIndexedDesign-9 AC9 — at the cutoff --tier 1 names its eight sections by tag",
+        "['[section.goal] Goal', '[section.scope] Scope (IN)', '[section.non-goals] Non-goals (OUT)', "
+        "'[section.design] Design', '[section.acceptance] Acceptance criteria', '[section.gates] Gates', "
+        "'[section.open-questions] Open questions', '[section.revision-log] Revision log']",
+        lambda: str(read_skeleton_heads("1", "2026-10-04")[0]))
+    arm("TOOL-dIndexedDesign-9 AC9 — at the cutoff --tier 2 names its sections by tag, each body its title's",
+        "['[section.goal] Goal', '[section.readiness] Production-readiness checklist', "
+        "'[section.acceptance] Acceptance criteria', '[section.revision-log] Revision log'] True",
+        lambda: "%s %s" % (read_skeleton_heads("2", "2026-10-04")[0],
+                           "- **AC1** — When" in read_skeleton_heads("2", "2026-10-04")[1]
+                           .split("## [section.acceptance]")[1].split("## ")[0]))
+    arm("TOOL-dIndexedDesign-9 AC9 — a blank cutoff and a later one write the numbered skeleton's bytes",
+        "True True",
+        lambda: "%s %s" % (read_skeleton_heads("1", "")[1] == _q_one,
+                           read_skeleton_heads("1", "2026-10-05")[1] == _q_one))
+    arm("TOOL-dIndexedDesign-9 S9 — a title the tag table lacks is refused by name under the set key",
+        "names no section SPEC_SECTION_TAGS tags",
+        lambda: render_spec_skeleton(_n_tpl, *_n_args, "", [], slug="aFix", tags_cutoff="2026-10-04"))
+
     test_staged_render(arm)
     test_staged_write(arm)
     test_write_moved(arm)
@@ -11630,7 +11656,8 @@ def read_new_spec_args(argv: list) -> dict:
 
 
 def render_spec_skeleton(template: str, template_rel: str, spec_id: str, tier: str, base: str,
-                         today: str, streams: str, order: str, rows: list, *, slug: str) -> str:
+                         today: str, streams: str, order: str, rows: list, *, slug: str,
+                         tags_cutoff: str = "") -> str:
     """The new spec's bytes: a filled header, the template's `##` headings, a slot per authored part.
 
     The header's node is `slug[0]`, the slug the caller's id match took, and no part of `spec_id` is
@@ -11692,6 +11719,15 @@ def render_spec_skeleton(template: str, template_rel: str, spec_id: str, tier: s
     out = [f"# {spec_id} — {fill.format('title')}", "", header]
     for h in headings:
         title = re.sub(r"^## \d+\.\s*", "", h)
+        # From SPEC_TAGS_CUTOFF each heading is `## [<tag>] <Title>`, and a title the table lacks refuses; blank
+        # or later leaves the template's own headings (TOOL-dIndexedDesign-9 S9).
+        if tags_cutoff and today >= tags_cutoff:
+            tag = design_lib.SPEC_SECTION_TAGS.get(title)
+            if tag is None:
+                raise Problem(f"--new-spec: {template_rel}'s heading `{h}` names no section "
+                              f"SPEC_SECTION_TAGS tags, and SPEC_TAGS_CUTOFF is {tags_cutoff}; nothing "
+                              f"was written")
+            h = f"## [{tag}] {title}"
         out += ["", h, ""] + bodies.get(SPEC_TITLE_NUMBERS.get(title, 0),
                                         [fill.format("this section")])
     return "\n".join(out) + "\n"
@@ -11735,8 +11771,11 @@ def cmd_new_spec(root: str, conf: dict, args: dict) -> int:
     if template is None:
         raise Problem(f"--new-spec: {template_rel} {why}")
     rows = [r for r in conf.get("READINESS_ROWS", "").split("|") if r]
+    tags_cutoff = conf.get("SPEC_TAGS_CUTOFF", "")
+    if tags_cutoff and not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", tags_cutoff):
+        raise Problem(f"--new-spec: SPEC_TAGS_CUTOFF is `{tags_cutoff}`, no ISO date; nothing was written")
     text = render_spec_skeleton(template, template_rel, spec_id, args["tier"], base, today,
-                                disciplines[family], args["order"], rows, slug=slug)
+                                disciplines[family], args["order"], rows, slug=slug, tags_cutoff=tags_cutoff)
     # TOOL-dTotalRecall-9 S2: a required section the kind's `sections` cell declares and the skeleton
     # lacks refuses by tag, before any byte is written
     import record_kinds  # noqa: E402  this kit's registry reader, imported at the one call that needs it

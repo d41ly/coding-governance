@@ -947,13 +947,15 @@ read_consumes_from() { # spec file -> the unit ids its §3 Edges block consumes 
       if (held && mode == "scan" && rest ~ /`/) printf "%s\t\n", heldfile
       held = 0
     }
-    FNR == 1 { print_held(); in3 = 0; ined = 0 }
+    FNR == 1 { print_held(); in3 = 0; ined = 0; fence = "" }
     { sub(/\r$/, "") }
+    /^[ \t]*(```|~~~)/ { mk = ($0 ~ /^[ \t]*```/) ? "```" : "~~~"; if (fence == "") fence = mk; else if (mk == fence) fence = "" }
     held {
       if ($0 ~ /^[ \t]*$/ || $0 ~ /^(-|\*)[ \t]/ || $0 ~ /^#+([ \t]|$)/) print_held()
       else { rest = rest " " $0; next }
     }
-    /^## / { in3 = ($0 ~ /^## [0-9]+[.] Non-goals/); ined = 0; next }
+    # The section by its title at any ordinal, or by its tag and whole title (TOOL-dIndexedDesign-9 S5).
+    /^## / && fence == "" { in3 = ($0 ~ /^## ([0-9]+[.] Non-goals|\[section[.]non-goals\] Non-goals \(OUT\)[ \t]*$)/); ined = 0; next }
     !in3 { next }
     /^### / { ined = ($0 ~ /^### Edges[ \t]*$/); next }
     !ined { next }

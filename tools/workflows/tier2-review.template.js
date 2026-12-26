@@ -230,7 +230,7 @@ const PROMPTS = {
     "slots": []
   },
   "harness.tier2-review.emit-spec": {
-    "text": "Emit CONCRETE findings only — each needs file, where, severity (blocker|high|medium|low), with \"where\" being the section address, e.g. \"section 2 S5\", a one-line claim, the impact, a proposed fix, and evidence: the command you ran and what it printed, or read: <path>#<symbol>, or the blob-pinned line <path>@<sha8>:<line> at HEAD, for a finding that rests on reading alone. A spec finding is often the ABSENCE of a line, so address it by section. Every finding is ABOUT the spec set; its evidence may come from anywhere in {repo} at HEAD.{nits} If nothing real, return findings: [].\n{repo}\n{nits}",
+    "text": "Emit CONCRETE findings only — each needs file, where, severity (blocker|high|medium|low), with \"where\" being the section address, e.g. \"[section.scope] S5\", a one-line claim, the impact, a proposed fix, and evidence: the command you ran and what it printed, or read: <path>#<symbol>, or the blob-pinned line <path>@<sha8>:<line> at HEAD, for a finding that rests on reading alone. A spec finding is often the ABSENCE of a line, so address it by section. Every finding is ABOUT the spec set; its evidence may come from anywhere in {repo} at HEAD.{nits} If nothing real, return findings: [].\n{repo}\n{nits}",
     "slots": [
       "repo",
       "nits"
@@ -2173,9 +2173,10 @@ function renderReviewedLine(subjects) {
 }
 // TOOL-dFairHearing-4 S1 - THE ADDRESS KEY, one reading of where a finding points, pure. `file` is
 // slash-folded with one leading ./ dropped; `at` is the diff kind's integer line, or the spec kind's
-// first [tag] in `where`, else its LEFTMOST whole-word section token (section <n> and § <n> as §<n>,
-// S<n> and AC<n> upper-cased), else null. It never reads `ref`, so nothing is keyed on a ref string.
-const ADDRESS_TAG = /\[([a-z][a-z0-9-]*)\]/
+// first [tag] in `where`, a spec's own `[section.<seg>]` among them (TOOL-dIndexedDesign-9 S10), else its
+// LEFTMOST whole-word section token (section <n> and § <n> as §<n>, S<n> and AC<n> upper-cased), else null.
+// It never reads `ref`, so nothing is keyed on a ref string.
+const ADDRESS_TAG = /\[((?:section\.)?[a-z][a-z0-9-]*)\]/
 const ADDRESS_SECTION = /\bsection ?(\d+)\b|§ ?(\d+)\b|\b(S|AC)(\d+)\b/i
 // TOOL-dFairHearing-23 S48 - a leading `repo + '/'` is stripped once both fold to `/`, the drive letter compared
 // case-insensitively, so a repo-absolute path and its repo-relative spelling key as one file.

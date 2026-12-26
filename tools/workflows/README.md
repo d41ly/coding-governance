@@ -1046,9 +1046,13 @@ does a lens set or a prompt change find MORE of what a previous review proved re
   binding. The known set is read from its appendix ONLY: with none it is refused `no-appendix`, never
   scored as zero and never read through the legacy table. A spec ref is `<file>:<where>`, read by
   `extract_tag_ref`: its key is the first lower-case `[tag]` anywhere in the address, as a
-  design-record audit addresses a finding, else the section rule: the first `§<n>` or `section <n>`,
-  else the first `S<n>`, `AC<n>` or `F<n>` as §2, §6 or §8; an address naming none (`status header`)
-  is UNSCORABLE. A match is the same file and the same key, compared by equality: the window is
+  design-record audit addresses a finding, else the section rule: the first `[section.<seg>]`,
+  `§<n>` or `section <n>`, else the first `S<n>`, `AC<n>` or `F<n>` as the Scope, Acceptance criteria
+  or Open questions section; an address naming none (`status header`) is UNSCORABLE. The key is the
+  section's `section.<seg>` tag, so a Tier-1 `§5` and `AC2` are one place: a number maps through the
+  headings of the subject spec at the blob the known record pins, read from `--repo`, and through the
+  Tier-2 order only where that blob is unreadable or no pin names the file, which the candidate line
+  says, listing those refs. A match is the same file and the same key, compared by equality: the window is
   forced to 0, `--window` is ignored, and the candidate line prints `address section`. The `replay: known` line carries `kind spec-audit` and the
   subject pins written after the binding line, or `subjects none-stated`; no range is required. A
   candidate opening with the other kind's `**Serves:**` binding is refused `kind-mismatch`, naming

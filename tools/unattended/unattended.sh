@@ -8567,11 +8567,16 @@ plan_state() { # spec file · FORK_ITEM_CUTOFF, blank = off · [delegated|open|s
     # has no branch at verb_plan`s case and build-complete`s string equality discards the exit status,
     # so a refusing spec would have graded silently non-THIN at the one call site where the grade
     # decides a landing.
-    /^## / { sec = ""
-             if ($0 ~ /^## [0-9]+\. Scope/) sec = "scope"
-             else if ($0 ~ /^## [0-9]+\. Acceptance criteria/) sec = "acc"
-             else if ($0 ~ /^## [0-9]+\. Gates/) sec = "gates"
-             else if ($0 ~ /^## [0-9]+\. Open questions/) sec = "forks"
+    /^[ \t]*(```|~~~)/ { mk = ($0 ~ /^[ \t]*```/) ? "```" : "~~~"; if (fence == "") fence = mk; else if (mk == fence) fence = "" }
+    # TOOL-dIndexedDesign-9 S5 - THE TAGGED FORM, `## [section.<seg>] <Title>`, is the same section, the
+    # tag and the whole title both required, so a tag naming another title`s section is no heading. A
+    # heading inside a fence is none. Contract 4 of the marker-contract harness slices these bytes and
+    # holds them to the memory-tree kit`s reader.
+    /^## / && fence == "" { sec = ""
+             if ($0 ~ /^## ([0-9]+\. Scope|\[section\.scope\] Scope \(IN\)[ \t]*\r?$)/) sec = "scope"
+             else if ($0 ~ /^## ([0-9]+\. Acceptance criteria|\[section\.acceptance\] Acceptance criteria[ \t]*\r?$)/) sec = "acc"
+             else if ($0 ~ /^## ([0-9]+\. Gates|\[section\.gates\] Gates[ \t]*\r?$)/) sec = "gates"
+             else if ($0 ~ /^## ([0-9]+\. Open questions|\[section\.open-questions\] Open questions[ \t]*\r?$)/) sec = "forks"
              if (sec != "" && (sec in bound)) sec = ""
              if (sec != "") bound[sec] = 1
              cur = sec; next }
@@ -12609,8 +12614,9 @@ print_owner_writes() { # slug
     _ow_p=${_ow_l%%$'\t'*}; [ -z "$_ow_p" ] || _ow_keys[$_ow_p]="${_ow_keys[$_ow_p]:-} ${_ow_l#*$'\t'}"
   done < <(awk '
     { sub(/\r$/, "") }
-    FNR == 1 { inside = 0 }
-    /^## / { inside = ($0 ~ /^## ([0-9]+\. )?Scope/); next }
+    FNR == 1 { inside = 0; fence = "" }
+    /^[ \t]*(```|~~~)/ { mk = ($0 ~ /^[ \t]*```/) ? "```" : "~~~"; if (fence == "") fence = mk; else if (mk == fence) fence = "" }
+    /^## / && fence == "" { inside = ($0 ~ /^## (([0-9]+\. )?Scope|\[section\.scope\] Scope \(IN\)[ \t]*$)/); next }
     inside { s = $0
       while (match(s, /`[^`]+`/)) {
         n = split(substr(s, RSTART + 1, RLENGTH - 2), w, /[ \t]+/); s = substr(s, RSTART + RLENGTH)
@@ -19911,7 +19917,8 @@ read_chain_record() { # slug -> 0 with _chain_rec the tracked record or empty, e
 # THE AWK COMPARES, because a `[0-9]+` token can overflow `[ -lt ]`. The grammar is the kit's, spelled here
 # because the driver spawns no Python at this read and this kit copy-installs without the memory-tree kit:
 # the status anchor is `spec_facts`'s and the entry is `REV_ENTRY` of `design_lib.py`. The heading admits no
-# ordinal as well, where `REV_LOG_HEAD` requires one, because a Tier-1 spec's numbering is free. A header
+# ordinal as well, where `read_spec_headings` requires one or the section's tag, because a Tier-1 spec's
+# numbering is free, and the tagged form of the title (TOOL-dIndexedDesign-9 S5). A header
 # with no rev reads 0, so it takes the header refusal.
 #
 # WHAT THE JOIN DOES NOT CHECK. A rev the spec already held: a row claiming rev-2 on a spec whose rev-2 was
@@ -19926,7 +19933,8 @@ check_chain_fold() { # unit · the row's rev, with `load_spec_facts` already rea
     function revof(s) { match(s, /rev-[0-9]+/); return substr(s, RSTART + 4, RLENGTH - 4) }
     { sub(/\r$/, "") }
     head == "" && /^\*\*Status:\*\* [A-Z]+ · rev-[0-9]+ / { head = revof($0) }
-    /^## / { inlog = ($0 ~ /^## ([0-9]+[.] )?Revision log/); next }
+    /^[ \t]*(```|~~~)/ { mk = ($0 ~ /^[ \t]*```/) ? "```" : "~~~"; if (fence == "") fence = mk; else if (mk == fence) fence = "" }
+    /^## / && fence == "" { inlog = ($0 ~ /^## (([0-9]+[.] )?Revision log|\[section[.]revision-log\] Revision log[ \t]*$)/); next }
     inlog && /^([ \t]*[-*][ \t]*)?(\*\*)?rev-[0-9]+/ && revof($0) + 0 == claim + 0 { logged = 1 }
     END {
       if (claim + 0 < 2) print "draft"

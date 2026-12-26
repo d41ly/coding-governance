@@ -38,9 +38,12 @@ from its appendix ONLY: with none it is refused `no-appendix`, never scored as z
 legacy fallback, because no spec-audit record carries the legacy table's raw-id column. A spec ref is
 `<file>:<where>`, split at the first `:` after the path (a drive prefix handled as above). Its KEY
 is the first lower-case `[tag]` anywhere in `<where>`, as a design-record audit addresses a finding;
-failing one, the SECTION: the first `§<n>` or `section <n>`, case ignored, else the first `S<n>`,
-`AC<n>` or `F<n>` read as §2, §6 or §8, where the spec format puts those items. An address naming
-none is UNSCORABLE. A match is the same file and the same key, by equality: the window is forced to
+failing one, the SECTION, keyed by its `section.<seg>` tag: the first `[section.<seg>]`, `§<n>` or
+`section <n>`, case ignored, else the first `S<n>`, `AC<n>` or `F<n>`, read as the Scope, Acceptance
+criteria or Open questions section. A number names another section on another tier, so it maps through
+the subject spec's own headings at the blob the known record pins, one `git cat-file` per subject, and
+through the Tier-2 canon only where that blob is unreadable or no pin names the file, which the
+candidate line then says (TOOL-dIndexedDesign-9 S7). An address naming none is UNSCORABLE. A match is the same file and the same key, by equality: the window is forced to
 0, `--window` is ignored, and the candidate line prints `address section`. The known line names the kind and the
 subject pins — every `<path>@<hex>` after the binding line and before the first `## ` heading — or
 `subjects none-stated`; no range is read or required. A candidate opening with the OTHER kind's
@@ -86,24 +89,32 @@ ROUND_LINE = re.compile(r"\bRound:\W{0,4}(\d+)")
 ROUND_FILE = re.compile(r"round(\d+)\.md$", re.IGNORECASE)
 #: The arm count `--selftest` must reach. An arm stranded past an early exit is the one defect a
 #: per-arm verdict cannot see, so the runner compares what ran against this.
-ARMS_DECLARED = 25
+#: Raised 25 -> 26 by TOOL-dIndexedDesign-9 S7: section-ordinals.
+ARMS_DECLARED = 26
 
 
-def print_score(known_path, known, candidate_path, candidates, window, score, mode="diff-review"):
+def print_score(known_path, known, candidate_path, candidates, window, score, mode="diff-review", canon=()):
     if mode == "spec-audit":
         pins = ", ".join(f"{p}@{h}" for p, h in known["subjects"]) or "none-stated"
-        where, reach, sep = f"kind spec-audit · unit {known['unit']} · subjects {pins}", "address section", ":§"
+        where, reach = f"kind spec-audit · unit {known['unit']} · subjects {pins}", "address section"
+        if canon:
+            reach += f" · {len(canon)} section number(s) read by the Tier-2 canon, no subject blob read: {', '.join(canon)}"
     else:
         base, head = known["range"]
-        where, reach, sep = f"unit {known['unit']} · range {base}..{head}", f"window {window}", ":"
+        where, reach = f"unit {known['unit']} · range {base}..{head}", f"window {window}"
+
+    def render_place(it):
+        """An item's place, spelled as an address: a spec item's section tag in brackets."""
+        return f"{it['path']}:[{it['line']}]" if str(it["line"]).startswith("section.") else f"{it['path']}:{it['line']}"
+
     print(f"replay: known {known_path} · {where} · items {len(known['items'])} · "
           f"scorable {score['scorable']} · unscorable {len(score['unscorable'])}")
     print(f"replay: candidate {candidate_path} · confirmed {len(candidates)} · "
           f"unscorable {sum(1 for c in candidates if not c['path'])} · {reach}")
     for it, c in score["matched"]:
-        print(f"MATCHED         {it['path']}{sep}{it['line']}  <-  {c['ref']}  [{c['lens']}]")
+        print(f"MATCHED         {render_place(it)}  <-  {c['ref']}  [{c['lens']}]")
     for it in score["missed"]:
-        print(f"MISSED          {it['path']}{sep}{it['line']}  {it['id']}")
+        print(f"MISSED          {render_place(it)}  {it['id']}")
     for it in score["unscorable"]:
         print(f"UNSCORABLE      {it['id']}")
     for c in score["candidate_only"]:
@@ -284,12 +295,13 @@ def run_selftest():
     split_cell = APPENDIX.format(stated=2, rows="| confirmed | src/a.sh:1 | a" + chr(0x2028) + "b | 1 | l |\r\n| confirmed | mod/c.py:7 | y | 2 | l |")
 
     def render_replay(known_text, cand_text):
-        """`measure_replay` at `--window 10`, then its printed score: `(replay, refusal, output)`."""
+        """`measure_replay` at `--window 10` with no repository, then its printed score: `(replay, refusal, output)`."""
         replay, refusal = measure_replay(known_text, cand_text, 10)
         out = io.StringIO()
         if replay:
             with contextlib.redirect_stdout(out):
-                print_score("k.md", replay["known"], "c.md", replay["candidates"], replay["window"], replay["score"], replay["mode"])
+                print_score("k.md", replay["known"], "c.md", replay["candidates"], replay["window"], replay["score"], replay["mode"],
+                            replay["canon"])
         return replay, refusal, out.getvalue()
 
     def build_spec_record(rows, stated, pins="", binding=SPEC_SERVES_PREFIX + " X-1"):
@@ -300,9 +312,18 @@ def run_selftest():
     spec_cand = build_spec_record(spec_rows2, 2)
     # The same rows with no binding line: the diff fixture's shape, which carries none.
     unbound_cand = APPENDIX.format(stated=2, rows="| confirmed | x.md:section 2, S4 | a | 1 | coherence |\n| confirmed | x.md:§3 | b | 2 | reuse |")
-    section_refs = [("x.md:§2 S5", ("x.md", 2)), ("x.md:section 2, S5", ("x.md", 2)), ("x.md:S5", ("x.md", 2)),
-                    ("x.md:AC3", ("x.md", 6)), ("x.md:F1", ("x.md", 8)), ("C:/r/x.md:§4 Design", ("/r/x.md", 4)),
-                    ("x.md:status header", None)]
+    scope, accept = "section.scope", "section.acceptance"
+    section_refs = [("x.md:§2 S5", ("x.md", scope)), ("x.md:section 2, S5", ("x.md", scope)), ("x.md:S5", ("x.md", scope)),
+                    ("x.md:AC3", ("x.md", accept)), ("x.md:F1", ("x.md", "section.open-questions")),
+                    ("C:/r/x.md:§4 Design", ("/r/x.md", "section.design")), ("x.md:[section.scope] S5", ("x.md", scope)),
+                    ("x.md:§12", ("x.md", "§12")), ("x.md:status header", None)]
+    # A Tier-1 subject numbers its Acceptance criteria 5, where the canon's section 5 is the readiness checklist;
+    # the fenced heading above it is no heading.
+    tier1 = {"x.md": replay_scorer.extract_spec_ordinals(
+        "# X-1\n\n```\n## 5. Gates\n```\n\n## 2. Scope (IN)\n\n## 5. Acceptance criteria\r\n\n## 6. Gates\n")}
+    tier1_refs = [("x.md:AC2", ("x.md", accept)), ("x.md:section 5", ("x.md", accept)), ("x.md:§5 AC2", ("x.md", accept)),
+                  ("d/x.md:§6", ("d/x.md", "section.gates")), ("x.md:[section.scope] S5", ("x.md", scope)),
+                  ("y.md:§5", ("y.md", "section.readiness"))]
     lens_known = build_spec_record("| 1 | coherence | x.md:§2 S1 | confirmed |\n| 2 | coherence | x.md:AC1 | confirmed |\n"
                                    "| 3 | reuse | x.md:§4 | confirmed |", 3)
     arms = [
@@ -366,10 +387,17 @@ def run_selftest():
             render_replay(legacy3.replace(SERVES_PREFIX, SPEC_SERVES_PREFIX), spec_cand))),
         ("section-ref", lambda: next((f"{ref!r} read as {extract_section_ref(ref)!r}, not {want!r}"
             for ref, want in section_refs if extract_section_ref(ref) != want), None)),
+        # TOOL-dIndexedDesign-9 AC7: a number reads through the subject's own headings, and through the canon only
+        # where no subject of that path was read, which `check_canon_read` reports for the candidate line.
+        ("section-ordinals", lambda: next((f"{ref!r} read as {extract_section_ref(ref, tier1)!r}, not {want!r}"
+            for ref, want in tier1_refs if extract_section_ref(ref, tier1) != want), None)
+            or (None if [r for r, _ in tier1_refs if replay_scorer.check_canon_read(r, tier1)] == ["y.md:§5"]
+                and "read by the Tier-2 canon, no subject blob read: x.md:§2 S1, x.md:section 2, S4, x.md:§3"
+                in render_replay(spec_known, spec_cand)[2] else "the refs read by the canon are misnamed")),
         ("window-0", lambda: (lambda r: None if r[0] and r[0]["window"] == 0
             and [c["ref"] for _, c in r[0]["score"]["matched"]] == ["x.md:section 2, S4"]
             and [c["ref"] for c in r[0]["score"]["candidate_only"]] == ["x.md:§3"]
-            and "· address section" in r[2] and "MATCHED         x.md:§2  <-  x.md:section 2, S4" in r[2]
+            and "· address section" in r[2] and "MATCHED         x.md:[section.scope]  <-  x.md:section 2, S4" in r[2]
             else f"a §3 candidate matched a §2 item under --window 10, or the line kept its window: {r!r}")(
             render_replay(spec_known, spec_cand))),
         ("kind-mismatch", lambda: (lambda spec_diff, diff_spec, unbound: None
@@ -462,12 +490,13 @@ def main(argv):
     except (OSError, UnicodeDecodeError) as exc:
         print(f"replay: REFUSED — {exc}", file=sys.stderr)
         return 2
-    replay, refusal = measure_replay(known_text, cand_text, args.window)
+    replay, refusal = measure_replay(known_text, cand_text, args.window, args.repo)
     if refusal:
         side, err = refusal
         print(f"replay: REFUSED {side} {args.known if side == 'known' else args.candidate} — {err}", file=sys.stderr)
         return 2
-    print_score(args.known, replay["known"], args.candidate, replay["candidates"], replay["window"], replay["score"], replay["mode"])
+    print_score(args.known, replay["known"], args.candidate, replay["candidates"], replay["window"], replay["score"], replay["mode"],
+                replay["canon"])
     return 0
 
 

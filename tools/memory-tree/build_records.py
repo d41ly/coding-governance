@@ -250,6 +250,7 @@ if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
 from design_lib import read_design_conf, read_tracked_builds  # noqa: E402  the tracked population
 from tree_lib import RED_FIX_TRAILER, TYPED_RECORD_KINDS, parse_leg_rows  # noqa: E402  the reader's kind list, this table's keys
+from tree_lib import unfenced_lines  # noqa: E402  the kit's one fence reader
 from id_grammar import SlugPattern  # noqa: E402  the slug grammar, bound at first use (TOOL-dTotalRecall-5 S7)
 from record_causes import ACT_RE  # noqa: E402  the act id's one compiled form (TOOL-dWellOiledMachine-35)
 
@@ -429,7 +430,9 @@ FOLD_CLAUSE = "the spec already carries each record's After"
 FOLD_KEY = "the spec writer folds it"
 FOLD_SAY = "build-records: fold · "
 FOLD_ADMITS = (("Hand-off", "hand", ("spec-revised",)), ("Risk", "risk", ("editorial", "additive")))
-FOLD_LOG = re.compile(r"^## (?:(\d+)\. )?Revision log\s*$")
+# group 1 is the ordinal a record naming no section is folded under: a tagged heading holds none, so such a
+# record takes the `no-scope` refusal (TOOL-dIndexedDesign-9 S8)
+FOLD_LOG = re.compile(r"^## (?:(\d+)\. |\[section[.]revision-log\] )?Revision log\s*$")
 FOLD_SCOPE = re.compile(r"(?<![A-Za-z0-9])(?:§\d+|AC\d+|S\d+)(?![A-Za-z0-9])")   # a scope token of a `Departs from` tail
 #: THE SPEC FOLD (TOOL-dQuickFold-5 S4): every exit-2 reason of `write_spec_fold`, keyed by name, its
 #: values `str.format` fields; the fold plant stages each key and cross-checks the set against the verb
@@ -3060,7 +3063,7 @@ def write_spec_fold(root, paths, says=None):
     lines, cr = zip(*((p.removesuffix("\r"), p.endswith("\r")) for p in raw.split("\n")))
     lines, cr = list(lines), list(cr)
     head = next((i for i, ln in enumerate(lines) if HDR_RE.match(ln)), None)
-    log = next((i for i, ln in enumerate(lines) if FOLD_LOG.match(ln)), None)
+    log = next((n - 1 for n, ln in unfenced_lines("\n".join(lines)) if ln is not None and FOLD_LOG.match(ln)), None)
     end, number, section = 0, None, ""
     if log is not None:
         end = next((i for i in range(log + 1, len(lines)) if lines[i].startswith("## ")), len(lines))

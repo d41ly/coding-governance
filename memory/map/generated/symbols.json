@@ -6418,6 +6418,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "build_tg_spec",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
       "id": "build_tick_without_conf_block",
       "kind": "function",
       "file": "tools/runtime/resume-tick.test.sh"
@@ -8266,6 +8271,11 @@
       "id": "check_canary_keys",
       "kind": "function",
       "file": "tools/run-gates/run-gates.gov.test.sh"
+    },
+    {
+      "id": "check_canon_read",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
     },
     {
       "id": "check_cap",
@@ -14686,6 +14696,11 @@
       "id": "check_tests",
       "kind": "function",
       "file": "tools/playbook/gov_code.py"
+    },
+    {
+      "id": "check_tg",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
       "id": "check_ticket_wait",
@@ -24383,6 +24398,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "extract_spec_ordinals",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
+    },
+    {
       "id": "extract_stated_count",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -26211,6 +26231,11 @@
       "id": "load_sibling",
       "kind": "function",
       "file": "tools/memory-tree/id_grammar.py"
+    },
+    {
+      "id": "load_slug_class",
+      "kind": "function",
+      "file": "tools/memory-tree/marker-contract.test.sh"
     },
     {
       "id": "load_slug_class",
@@ -41448,6 +41473,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_spec_headings",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "read_spec_marks",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -41471,6 +41501,11 @@
       "id": "read_spec_revs",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "read_spec_section",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "read_spec_subject_path",
@@ -41828,6 +41863,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "read_subject_ordinals",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
+    },
+    {
       "id": "read_substitution",
       "kind": "function",
       "file": "tools/gate-lint/sh_hygiene.py"
@@ -41941,6 +41981,11 @@
       "id": "read_tag_words",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
+    },
+    {
+      "id": "read_tagged_canon",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.sh"
     },
     {
       "id": "read_tail",
@@ -50206,6 +50251,11 @@
       "id": "resolve_observed_argv",
       "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
+    },
+    {
+      "id": "resolve_ordinals",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
     },
     {
       "id": "resolve_own_claim",
@@ -64698,6 +64748,11 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
+      "id": "test_open_questions_by_title",
+      "kind": "function",
+      "file": "tools/runlog/selftest.py"
+    },
+    {
       "id": "test_opened_attaches_to_an_explicit_qid_and_the_query_prints_it",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
@@ -70386,6 +70441,11 @@
       "id": "write_text",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "write_tg_spec",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
       "id": "write_thing",

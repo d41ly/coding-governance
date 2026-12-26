@@ -57,6 +57,7 @@ import tomllib
 KIT = pathlib.Path(__file__).resolve().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
+import design_lib  # noqa: E402  the kit's one spec section reader
 import research_returns  # noqa: E402  the conf read and the fixture's files, commits and git runs
 import tree_lib  # noqa: E402  the fence reader and the kit's one policy read
 
@@ -232,9 +233,8 @@ def read_spec_units(root, conf, slug) -> dict:
 
 
 def read_seam_finding(text) -> bool:
-    """True where the spec's §10 records that no existing seam fits."""
-    mo = re.search(r"^## 10\..*?(?=^## |\Z)", text, re.M | re.S)
-    return bool(mo) and SEAM_FINDING in mo.group(0).lower()
+    """True where the spec's Reuse audit, in either heading form, records that no existing seam fits."""
+    return SEAM_FINDING in (design_lib.read_spec_section(text, "section.reuse-audit") or "").lower()
 
 
 def derive_owed_units(root, slug, value=None, conf=None) -> list:

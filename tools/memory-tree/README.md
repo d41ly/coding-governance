@@ -776,8 +776,9 @@ otherwise writes and stages that README and its contract row, then renders.
 `<MEMORY_ROOT>/builds/<slug>/spec/<today>-spec-<ID>.md`, and prints its path and its slot count. The
 header is filled: status `OPEN`, `rev-1`, today, the node from the slug, `--tier`, `base` from
 `--base` or `HEAD`, `streams` from the id's family, and `order` only when `--order` is given. The
-`##` headings are read from the skeleton fence of the installed `TEMPLATE-SPEC.md`, and the body
-already carries every shape a dated cutoff in the conf demands. Each part only an author can write
+`##` headings are read from the skeleton fence of the installed `TEMPLATE-SPEC.md`, each written
+`## [section.<seg>] <Title>` once today is on or after `SPEC_TAGS_CUTOFF`, the tag as `design_lib.py
+--section-table` prints it, and the body already carries every shape a dated cutoff in the conf demands. Each part only an author can write
 is a slot opening with the fill marker `<fill:`, which hygiene check 12 refuses as an unfilled
 skeleton placeholder on both tiers. It refuses before writing on a bad tier, id, family, slug,
 duplicate id, existing file, `--base` or `--order`, and it stages nothing and renders nothing. After

@@ -576,10 +576,23 @@ EDGE_BULLET = re.compile(r"^(?:-|\*)[ \t]*\*\*([^*]+)\*\*[ \t]+(.*)$")
 # A deploy-time token or an env assignment is never a path or a leg: the spec-token checker binds
 # this one, read here by `derive_dir_segments` (TOOL-dGroundRules-32 S9).
 NOT_A_TOKEN = re.compile(r"^(GATE_|\{\{|\$|~|'|\"|<)")
-# A spec's revision log (TOOL-dFoldedAudit-6 S1): its heading at any ordinal and an entry's opening line,
-# the two patterns check 12's REV_SCOPE_CUTOFF arm reads. The list marker is what stops an indented
-# continuation opening a phantom entry. WHOLE_TOKEN is the boundary `deviation_join.check_approver` tests.
-REV_LOG_HEAD = re.compile(r"^## [0-9]+[.] Revision log")
+# The spec format's sections, each canonical title and its tag (TOOL-dIndexedDesign-9 S1), in canon order: the
+# one table, printed by `--section-table`, which the hygiene engine builds the tagged canon from. A section is
+# asked for by its tag, through `read_spec_section`, and found under either heading form, so a tier numbering its
+# sections differently reads the same. Another kit's reader imports no sibling and spells its own title and tag
+# pair, which contract 4 of `marker-contract.test.sh` holds to this rule. WHAT THIS DOES NOT CHECK: that a spec
+# holds every section, or holds them in order, which is check 12's.
+SPEC_SECTION_TAGS = {
+    "Goal": "section.goal", "Scope (IN)": "section.scope", "Non-goals (OUT)": "section.non-goals",
+    "Design": "section.design", "Production-readiness checklist": "section.readiness",
+    "Acceptance criteria": "section.acceptance", "Gates": "section.gates",
+    "Open questions": "section.open-questions", "Revision log": "section.revision-log",
+    "Reuse audit": "section.reuse-audit",
+}
+SPEC_HEADING = re.compile(r"^## (?:[0-9]+[.]|\[(?P<tag>[^\]]*)\]) (?P<title>.*?)[ \t]*\r?$")
+# An entry's opening line in a spec's revision log (TOOL-dFoldedAudit-6 S1), the pattern check 12's
+# REV_SCOPE_CUTOFF arm reads. The list marker is what stops an indented continuation opening a phantom
+# entry. WHOLE_TOKEN is the boundary `deviation_join.check_approver` tests.
 REV_ENTRY = re.compile(r"^(?:[ \t]*[-*][ \t]*)?(?:\*\*)?rev-([0-9]+)")
 WHOLE_TOKEN = r"(?<![A-Za-z0-9-])%s(?![A-Za-z0-9-])"
 
@@ -599,6 +612,32 @@ def read_spec_writes(text):
     return out
 
 
+def read_spec_headings(text):
+    """`[(line number, tag, title)]` of every spec section heading outside a fence, in order: `## <n>. <Title>`
+    at any ordinal, whose value is never read, or `## [<tag>] <Title>` where `<tag>` is the one
+    `SPEC_SECTION_TAGS` gives that title. A tagged heading naming another title's tag, an unknown tag, a
+    title the table lacks and an indented line are no section heading (TOOL-dIndexedDesign-9 S1, S2)."""
+    out = []
+    for n, line in unfenced_lines(text):
+        m = SPEC_HEADING.match(line) if line is not None else None
+        tag = SPEC_SECTION_TAGS.get(m["title"]) if m else None
+        if tag and m["tag"] in (None, tag):
+            out.append((n, tag, m["title"]))
+    return out
+
+
+def read_spec_section(text, tag):
+    """The body of the FIRST section heading of `text` carrying `tag`, up to the next `## ` line outside a
+    fence, or None where no heading carries it; a later duplicate is never read (TOOL-dIndexedDesign-9 S2)."""
+    at = next((n for n, held, _title in read_spec_headings(text) if held == tag), None)
+    if at is None:
+        return None
+    lines = text.split("\n")
+    end = next((n for n, line in unfenced_lines(text) if line is not None and n > at and line.startswith("## ")),
+               len(lines) + 1)
+    return "\n".join(lines[at:end - 1])
+
+
 def read_spec_edges(text, verb):
     """`[(target, bullet text)]`, in order, for each `**<verb>**` bullet under `### Edges` in a spec's
     Non-goals section, by check 12's grammar in `check-memory-hygiene.sh`: the target is the first
@@ -610,14 +649,16 @@ def read_spec_edges(text, verb):
     id-shaped consumes-from target, which that kit's driver suite holds in its `edges-agreement` case
     (KICK-dKeptSession-62 S16, S17). Their one departure is a bare id run: this reads it as the target,
     and `read_consumes_from` reports it unreadable, so `--dispatch` refuses the spec."""
+    text = text.replace("\r", "")
+    tags = {n: tag for n, tag, _title in read_spec_headings(text)}
     out, in3, edges, cur = [], False, False, None
-    for line in text.replace("\r", "").split("\n"):
+    for n, line in enumerate(text.split("\n"), 1):
         if cur is not None and line.startswith("  "):
             cur[1] += "\n" + line
             continue
         cur = None
         if line.startswith("## "):
-            in3, edges = bool(re.match(r"## [0-9]+[.] Non-goals", line)), False
+            in3, edges = tags.get(n) == "section.non-goals", False
         elif line.startswith("### "):
             edges = in3 and bool(re.match(r"### Edges[ \t]*$", line))
         elif edges and (m := EDGE_BULLET.match(line)) and m[1] == verb:
@@ -631,8 +672,10 @@ def read_spec_edges(text, verb):
 # covers join and the build-order write set read one slice (TOOL-dWellOiledMachine-97 S15).
 # >>> arm_walk -- canonical copy: design_lib.py in the memory-tree kit (byte-identical; gated)
 # The Gates section by its heading text and its `New arm:` lines: `seen_red.py` in the memory-tree kit
-# carries this block inline, and `resolve-python.test.sh`'s parity table reds a copy that drifts.
-GATES_HEAD = re.compile(r"^## [0-9]+[.] Gates[ \t]*$", re.M)
+# carries this block inline, and `resolve-python.test.sh`'s parity table reds a copy that drifts. The heading
+# is `## <n>. Gates` or its tagged form, `head` empty where the match is a fenced block stepped over.
+GATES_HEAD = re.compile(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1|\Z)"
+                        r"|^## (?P<head>[0-9]+[.]|\[section[.]gates\]) Gates[ \t]*\r?$", re.M | re.S)
 
 
 def extract_gates(text):
@@ -641,13 +684,13 @@ def extract_gates(text):
     TOOL-aJoinedCanon-7. A Tier-1 spec under the light profile may legally drop
     `## 5. Production-readiness checklist`, which slides every later section up one — so the ordinal
     read grades whatever happens to sit seventh, and once the S7 arm below turns a silent read into a
-    VERDICT that becomes a red on a spec the format permits. The pattern is check 12's
-    acceptance-witness regex with one word changed: bracketed dot, tab class and end anchor intact.
+    VERDICT that becomes a red on a spec the format permits. Both heading forms are read
+    (TOOL-dIndexedDesign-9 S8), and a heading inside a fence is none.
 
     Returns None when the spec carries NO Gates heading at all. That is a different fact from an
     empty section and the report keeps the two apart, because they have different remedies.
     """
-    m = GATES_HEAD.search(text)
+    m = next((m for m in GATES_HEAD.finditer(text) if m["head"]), None)
     if not m:
         return None
     rest = text[m.end():]
@@ -736,14 +779,16 @@ def extract_spec_head(text, _arg=None):
 
 
 def read_rev_log(text):
-    """`{N: entry}` from the section headed by the text `Revision log`, at any ordinal. An entry is a
+    """`{N: entry}` from the section tagged `section.revision-log`, in either heading form. An entry is a
     `- rev-<N>` line plus every non-blank line after it, REV_SCOPE_CUTOFF's own definition, so a citation
     wrapped onto a continuation line is the entry's. A spec with no such section reads `{}`, and a
     revision logged twice holds both entries."""
+    text = text.replace("\r", "")
+    tags = {n: tag for n, tag, _title in read_spec_headings(text)}
     out, inside, cur = {}, False, None
-    for line in text.replace("\r", "").split("\n"):
+    for n, line in enumerate(text.split("\n"), 1):
         if line.startswith("## "):
-            inside, cur = bool(REV_LOG_HEAD.match(line)), None
+            inside, cur = tags.get(n) == "section.revision-log", None
         elif inside and (m := REV_ENTRY.match(line)):
             cur = int(m[1])
             out[cur] = f"{out[cur]}\n{line}" if cur in out else line
@@ -1106,11 +1151,37 @@ def print_binding(path, b):
 
 
 def main(argv):
-    usage = ("usage: design_lib.py --parse <path>... | --design [--build <slug>] | --chain-specs <cutoff>")
-    if not argv or argv[0] not in ("--parse", "--design", "--chain-specs"):
+    usage = ("usage: design_lib.py --parse <path>... | --design [--build <slug>] | --chain-specs <cutoff> | "
+             "--section <tag> <path>... | --section-table")
+    if not argv or argv[0] not in ("--parse", "--design", "--chain-specs", "--section", "--section-table"):
         print(f"design-lib: REFUSING — {usage}")
         return 1
     verb = argv[0]
+    if verb == "--section-table":
+        if len(argv) > 1:
+            print(f"design-lib: REFUSING — --section-table takes no argument; {usage}")
+            return 1
+        for title, tag in SPEC_SECTION_TAGS.items():
+            print(f"{tag} {title}")
+        return 0
+    if verb == "--section":
+        if len(argv) < 3 or argv[1] not in SPEC_SECTION_TAGS.values():
+            print(f"design-lib: REFUSING — --section takes one tag of --section-table and a file; {usage}")
+            return 1
+        missing = 0
+        for path in argv[2:]:
+            try:
+                body = read_spec_section(pathlib.Path(path).read_bytes().decode("utf-8"), argv[1])
+            except (OSError, UnicodeDecodeError) as e:
+                print(f"design-lib: REFUSING — {path} cannot be read: {e}")
+                missing += 1
+                continue
+            if body is None:
+                print(f"design-lib: {path} has no {argv[1]} section")
+                missing += 1
+            else:
+                print(body.replace("\r\n", "\n").rstrip("\n"))
+        return 1 if missing else 0
     if verb == "--parse":
         if len(argv) < 2:
             print(f"design-lib: REFUSING — --parse names no file; {usage}")
@@ -1189,4 +1260,5 @@ def main(argv):
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", newline="\n")   # a section prints the spec's own characters
     sys.exit(main(sys.argv[1:]))

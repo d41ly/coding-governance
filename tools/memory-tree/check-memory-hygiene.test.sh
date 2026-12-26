@@ -3875,7 +3875,7 @@ run_find_plant over-refuse; hit 'refused budget: memory over budget: gov-builder
 run_find_plant over-off; hit 'read 2026-01-01-build-TOOL-bFix-1-deviation-big 130000 B'; miss 'memory over budget'; hit 'fixture over-off · exit 0'
 run_find_plant superseded-refuse; hit 'refused budget: DEC-tFix-1 is superseded by DEC-tFix-2'; hit 'fixture superseded-refuse · exit 2'
 run_find_plant superseded-mark; hit 'read DEC-tFix-1 '; hit ' B superseded-by DEC-tFix-2'; hit 'fixture superseded-mark · exit 0'
-run_find_plant missing-section; hit 'lacks the required section(s) section.acceptance-criteria; nothing was written'
+run_find_plant missing-section; hit 'lacks the required section(s) section.acceptance; nothing was written'
 hit 'record-find: fixture missing-section · spec files 0'; hit 'record-find: fixture missing-section · exit 2'
 # --- TOOL-dTotalRecall-121 AC5: a section outside the addressed record is refused, and the file's stem reaches it. Red
 # --- on the pick that falls back to any section of the tag.
@@ -5668,6 +5668,97 @@ printf '# ARCH-tMicro-1 — thin\n\n**Status:** SPECCED · rev-1 · 2026-09-20 �
 out_t1=$(cd "$T1" && bash "$SCRIPT" --staged 2>/dev/null)
 n=$((n+1))
 grep -qF 'Tier-1 micro-spec sections' <<<"$out_t1" && { echo "FAIL AC5: the micro-spec arm fired with SPEC_TIER1_CUTOFF BLANK, the declared off state every adopter ships with"; st=1; }
+
+# ---- TOOL-dIndexedDesign-9 AC3, AC4 — SECTIONS NAMED BY TAG, in a tree of its own. AC3 grades the canon: at or
+# ---- after SPEC_TAGS_CUTOFF both tiers want each heading as `## [section.<seg>] <Title>`, before it, or with the
+# ---- key blank, the numbered canon stands, and a mixed spec is red on either side; the spec's own date sits in
+# ---- its filename. RED with `taglive` held at 0, the canon reading one form for every date. AC4 plants one break
+# ---- per title-keyed arm in a numbered spec and in its tagged copy: every arm must name both, the canon aside.
+TG=$TMP/tagged
+build_tg_spec() { # $1 tier · $2 num|tag · $3 date · [$4 Acceptance heading over the form's own] -> one spec
+  awk -v tier="$1" -v form="$2" -v day="$3" -v odd="${4:-}" 'BEGIN {
+    n = split("goal=Goal|scope=Scope (IN)|non-goals=Non-goals (OUT)|design=Design|readiness=Production-readiness checklist|acceptance=Acceptance criteria|gates=Gates|open-questions=Open questions|revision-log=Revision log|reuse-audit=Reuse audit", row, "|")
+    body["scope"] = "- **S1** — s. Observed by AC1."; body["open-questions"] = "none"
+    body["acceptance"] = "- **AC1** — When `true` runs, it exits 0.\n  Red when: it exits 1."
+    body["revision-log"] = "- rev-1 · " day " · initial draft."
+    printf "# ARCH-tTag-1 — a spec\n\n**Status:** SPECCED · rev-1 · %s · node a · Tier-%s · base 0123abcd · streams architecture\n", day, tier
+    for (i = 1; i <= n; i++) {
+      p = index(row[i], "="); seg = substr(row[i], 1, p - 1); title = substr(row[i], p + 1)
+      if (tier == 1 && (seg == "readiness" || seg == "reuse-audit")) continue
+      head = (form == "tag") ? "## [section." seg "] " title : "## " (++k) ". " title
+      if (seg == "acceptance" && odd != "") head = odd
+      printf "\n%s\n\n%s\n", head, (seg in body) ? body[seg] : "Text."
+    } }'
+}
+write_tg_spec() { # $1 filename date · $2 sequence, stdin -> one spec of the tree
+  cat > "$TG/memory/builds/tTag/spec/$1-spec-ARCH-tTag-$2.md"
+}
+check_tg() { # $1 sequence · $2 red|clean · $3 label: whether the canon arms name that spec in $out_tg
+  n=$((n+1))
+  if grep -qE -- "-spec-ARCH-tTag-$1\.md \((## sections differ from the canonical|Tier-1 micro-spec sections)" <<<"$out_tg"; then _tg=red; else _tg=clean; fi
+  [ "$_tg" = "$2" ] || { echo "FAIL [section tags] $3: the canon said $_tg, wanted $2"; st=1; }
+}
+mkdir -p "$TG/memory/builds/tTag/spec"
+printf 'sentinel\n' > "$TG/memory/HYGIENE.md"
+build_tg_spec 2 tag 2026-11-02 | write_tg_spec 2026-11-02 1
+build_tg_spec 1 tag 2026-11-02 | write_tg_spec 2026-11-02 2
+build_tg_spec 2 num 2026-11-02 | write_tg_spec 2026-11-02 3
+build_tg_spec 1 num 2026-11-02 | write_tg_spec 2026-11-02 4
+build_tg_spec 2 tag 2026-10-30 | write_tg_spec 2026-10-30 5
+build_tg_spec 1 tag 2026-10-30 | write_tg_spec 2026-10-30 6
+build_tg_spec 2 tag 2026-11-02 '## 6. Acceptance criteria' | write_tg_spec 2026-11-02 7
+build_tg_spec 1 num 2026-10-30 '## [section.acceptance] Acceptance criteria' | write_tg_spec 2026-10-30 8
+build_tg_spec 2 num 2026-10-30 | write_tg_spec 2026-10-30 9
+build_tg_spec 1 tag 2026-11-02 '## [section.gates] Acceptance criteria' | write_tg_spec 2026-11-02 10
+( cd "$TG" && git init -q --template= . && git add -A && git commit -q -m tagged --no-verify ) >/dev/null 2>&1
+TG_CONF='MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH"\nSPEC_FORMAT_CUTOFF="2026-07-15"\nSPEC10_CUTOFF="2026-08-04"\nSPEC_TIER1_CUTOFF="2026-09-10"\n'
+printf "${TG_CONF}SPEC_TAGS_CUTOFF=\"2026-11-01\"\n" > "$TG/.memory-tree.conf"
+out_tg=$(cd "$TG" && bash "$SCRIPT" --only 12 2>&1)
+check_tg 1 clean "a tagged Tier-2 spec past the cutoff"
+check_tg 2 clean "a tagged Tier-1 spec past the cutoff"
+check_tg 3 red "a numbered Tier-2 spec past the cutoff"
+check_tg 4 red "a numbered Tier-1 spec past the cutoff"
+check_tg 5 red "a tagged Tier-2 spec before the cutoff"
+check_tg 6 red "a tagged Tier-1 spec before the cutoff"
+check_tg 7 red "a Tier-2 spec past the cutoff with one numbered heading"
+check_tg 8 red "a Tier-1 spec before the cutoff with one tagged heading"
+check_tg 9 clean "a numbered Tier-2 spec before the cutoff"
+check_tg 10 red "a heading tagged as another title's section"
+n=$((n+1)); grep -qF '2026-11-02-spec-ARCH-tTag-3.md (## sections differ from the canonical ten of memory/TEMPLATE-SPEC.md, each named by tag at/after SPEC_TAGS_CUTOFF 2026-11-01):' <<<"$out_tg" \
+  && grep -qF '< ## [section.goal] Goal' <<<"$out_tg" \
+  || { echo "FAIL [section tags] the canon red names no SPEC_TAGS_CUTOFF, or its excerpt is not the tagged canon's"; st=1; }
+printf "${TG_CONF}SPEC_TAGS_CUTOFF=\"\"\n" > "$TG/.memory-tree.conf"
+out_tg=$(cd "$TG" && bash "$SCRIPT" --only 12 2>&1)
+check_tg 1 red "a tagged Tier-2 spec with the key blank"
+check_tg 2 red "a tagged Tier-1 spec with the key blank"
+check_tg 3 clean "a numbered Tier-2 spec with the key blank"
+check_tg 4 clean "a numbered Tier-1 spec with the key blank"
+printf "${TG_CONF}SPEC_TAGS_CUTOFF=\"soon\"\n" > "$TG/.memory-tree.conf"
+out_tg=$(cd "$TG" && bash "$SCRIPT" --only 12 2>&1); _tg_rc=$?
+n=$((n+1)); [ "$_tg_rc" = 2 ] && grep -qF 'cannot run: SPEC_TAGS_CUTOFF is soon and check 12 has no tagged canon: it is no ISO date' <<<"$out_tg" \
+  || { echo "FAIL [section tags] a SPEC_TAGS_CUTOFF that is no date did not refuse naming the key (exit $_tg_rc)"; st=1; }
+rm -f "$TG"/memory/builds/tTag/spec/*.md
+_tg_i=0
+for _tg_form in num tag; do
+  _tg_i=$((_tg_i+1))
+  build_tg_spec 2 "$_tg_form" 2026-11-02 | awk '
+    /^\*\*Status:/ { sub(/SPECCED · rev-1/, "CLOSED · rev-2") }
+    /^- \*\*S1\*\*/ { print "- **S1** — s, observed by nothing."; next }
+    /^- \*\*AC1\*\*/ { print "- **AC1** — it works."; next }
+    /^none$/ { print "- **F1 — a question?** open."; next }
+    /^- rev-1/ { print; print "- rev-2 · 2026-11-02 · moved things."; next }
+    /^## .*Reuse audit$/ { print; exit }
+    { print }' | write_tg_spec 2026-11-02 "$_tg_i"
+done
+( cd "$TG" && git add -A ) >/dev/null 2>&1
+printf "${TG_CONF}SPEC_WITNESS_CUTOFF=\"2026-08-01\"\nSCOPE_JOIN_CUTOFF=\"2026-08-01\"\nSPEC10_EVIDENCE_CUTOFF=\"2026-08-05\"\nREV_SCOPE_CUTOFF=\"2026-08-01\"\nFORK_ITEM_CUTOFF=\"2026-08-01\"\n" > "$TG/.memory-tree.conf"
+out_tg=$(cd "$TG" && bash "$SCRIPT" --only 12 2>&1)
+for _tg_i in 1 2; do
+  for _tg_why in 'acceptance bullets' 'scope items naming neither' '§10 Reuse audit does not record' 'revision entries naming no section' 'F-items carrying no conforming resolution mark'; do
+    n=$((n+1)); grep -F -- "-spec-ARCH-tTag-$_tg_i.md (" <<<"$out_tg" | grep -qF -- "$_tg_why" \
+      || { echo "FAIL [section tags] spec $_tg_i, 1 numbered and 2 tagged: the planted break drew no line reading: $_tg_why"; st=1; }
+  done
+done
 
 # ---- TOOL-aGraftedHelix-14 — CHECK 27's DISPATCH BLOCK, observed THROUGH THE ENGINE. The block
 # ---- delegates to `row_grammar.py --check-relations`, whose own selftest arms the predicate; none of

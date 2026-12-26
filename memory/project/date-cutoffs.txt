@@ -41,3 +41,4 @@
 .memory-tree.conf	FORK_RECORD_CUTOFF	20261125	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-11-widen-52
 .memory-tree.conf	RESEARCH_RETURN_CUTOFF	20261205	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-13-widen-33
 .memory-tree.conf	DEVIATION_BUILDS_CUTOFF	20261214	6525dcf853698799534050649d16804c94b939ef	widened:2026-12-14-build-TOOL-dFreeFlow-2-widen-3
+.memory-tree.conf	SPEC_TAGS_CUTOFF	99991231	5d8f444b81a9447aa512e57221dd66aeb680ceff	widened:2026-12-26-build-TOOL-dIndexedDesign-9-widen-1

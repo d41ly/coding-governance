@@ -230,7 +230,7 @@ const PROMPTS = {
     "slots": []
   },
   "harness.tier2-review.emit-spec": {
-    "text": "Emit CONCRETE findings only — each needs file, where, severity (blocker|high|medium|low), with \"where\" being the section address, e.g. \"section 2 S5\", a one-line claim, the impact, a proposed fix, and evidence: the command you ran and what it printed, or read: <path>#<symbol>, or the blob-pinned line <path>@<sha8>:<line> at HEAD, for a finding that rests on reading alone. A spec finding is often the ABSENCE of a line, so address it by section. Every finding is ABOUT the spec set; its evidence may come from anywhere in {repo} at HEAD.{nits} If nothing real, return findings: [].\n{repo}\n{nits}",
+    "text": "Emit CONCRETE findings only — each needs file, where, severity (blocker|high|medium|low), with \"where\" being the section address, e.g. \"[section.scope] S5\", a one-line claim, the impact, a proposed fix, and evidence: the command you ran and what it printed, or read: <path>#<symbol>, or the blob-pinned line <path>@<sha8>:<line> at HEAD, for a finding that rests on reading alone. A spec finding is often the ABSENCE of a line, so address it by section. Every finding is ABOUT the spec set; its evidence may come from anywhere in {repo} at HEAD.{nits} If nothing real, return findings: [].\n{repo}\n{nits}",
     "slots": [
       "repo",
       "nits"
@@ -2173,9 +2173,10 @@ function renderReviewedLine(subjects) {
 }
 // TOOL-dFairHearing-4 S1 - THE ADDRESS KEY, one reading of where a finding points, pure. `file` is
 // slash-folded with one leading ./ dropped; `at` is the diff kind's integer line, or the spec kind's
-// first [tag] in `where`, else its LEFTMOST whole-word section token (section <n> and § <n> as §<n>,
-// S<n> and AC<n> upper-cased), else null. It never reads `ref`, so nothing is keyed on a ref string.
-const ADDRESS_TAG = /\[([a-z][a-z0-9-]*)\]/
+// first [tag] in `where`, a spec's own `[section.<seg>]` among them (TOOL-dIndexedDesign-9 S10), else its
+// LEFTMOST whole-word section token (section <n> and § <n> as §<n>, S<n> and AC<n> upper-cased), else null.
+// It never reads `ref`, so nothing is keyed on a ref string.
+const ADDRESS_TAG = /\[((?:section\.)?[a-z][a-z0-9-]*)\]/
 const ADDRESS_SECTION = /\bsection ?(\d+)\b|§ ?(\d+)\b|\b(S|AC)(\d+)\b/i
 // TOOL-dFairHearing-23 S48 - a leading `repo + '/'` is stripped once both fold to `/`, the drive letter compared
 // case-insensitively, so a repo-absolute path and its repo-relative spelling key as one file.
@@ -2783,27 +2784,27 @@ const SPEC_LENSES = [ // gov:lens-slots unit-spec
   deriveSlotLens('unit-spec', {
     key: 'coherence',
     brief:
-      'Coherence: does the spec set agree with itself, and can its acceptance decide anything? Report a section-2 item no section-6 criterion observes; a criterion whose observation cannot FAIL on today\'s tree, because it is already green before the unit is built; a criterion that cannot PASS on a correct build, because it demands what the design does not produce or a figure the build cannot reach; section 2 against section 3; section 4 Design against section 7 Gates; and, across the subjects and the sibling context, the four axes scope, interface, ordering and acceptance: a name, path or key spelled two ways, a unit depending on one ordered after it, two units claiming one file or one landing slot, and an overview acceptance no unit\'s criteria imply.',
+      'Coherence: does the spec set agree with itself, and can its acceptance decide anything? Report a `[section.scope]` item no `[section.acceptance]` criterion observes; a criterion whose observation cannot FAIL on today\'s tree, because it is already green before the unit is built; a criterion that cannot PASS on a correct build, because it demands what the design does not produce or a figure the build cannot reach; `[section.scope]` against `[section.non-goals]`; `[section.design]` against `[section.gates]`; and, across the subjects and the sibling context, the four axes scope, interface, ordering and acceptance: a name, path or key spelled two ways, a unit depending on one ordered after it, two units claiming one file or one landing slot, and an overview acceptance no unit\'s criteria imply.',
   }),
   deriveSlotLens('unit-spec', {
     key: 'grounding',
     brief:
-      'Grounding: is every claim sections 4 and 10 make about the world TRUE where the subjects stand? Check each claim about existing code, a tool\'s flags or output, a record, a count, a platform behaviour or a cost against the source, never against the spec. Hunt the traps this platform sets: MSYS argument and path rewriting, drive-letter and backslash paths, CRLF in a working copy and a text-mode read that drops a CR, and a stated wall-clock goal nobody timed. A claim marked UNVERIFIED is a finding only where the design rests on it.',
+      'Grounding: is every claim `[section.design]` and `[section.reuse-audit]` make about the world TRUE where the subjects stand? Check each claim about existing code, a tool\'s flags or output, a record, a count, a platform behaviour or a cost against the source, never against the spec. Hunt the traps this platform sets: MSYS argument and path rewriting, drive-letter and backslash paths, CRLF in a working copy and a text-mode read that drops a CR, and a stated wall-clock goal nobody timed. A claim marked UNVERIFIED is a finding only where the design rests on it.',
   }),
   deriveSlotLens('unit-spec', {
     key: 'reuse',
     brief:
-      'Reuse: functionality is reused and extended, never rebuilt. Report a design that builds what already exists, such as a function, a checker, a gate leg, a driver verb or a record shape, instead of extending it; a section-10 seam that is cited but is not the one section 4 extends, or that does not exist; and a question a decision record or an ask already decided, decided asks included. Probe before you claim: the build\'s reuse scout records, <date>-build-<id>-reuse-scout-<x>.md, and the house index they read, which the codebase-map kit\'s house_index.py writes, the memory-recall kit\'s query.py with a plain-English question and 8-14 --terms in this corpus\'s own jargon, and grep, because the index lists only the layers an extractor covers. Locate each tool with git ls-files; where one is absent, say so in the finding and use grep. Read the asks through the memory-tree kit\'s gen_build_index.py --asks --json --all --path <every path the spec\'s Files touched estimate names>, falling back to the backlog shards when its mode field says shards. THE BAR: a reuse finding names the existing seam or record by path or id AND quotes the spec text that duplicates or contradicts it. That a related record exists is not a finding.',
+      'Reuse: functionality is reused and extended, never rebuilt. Report a design that builds what already exists, such as a function, a checker, a gate leg, a driver verb or a record shape, instead of extending it; a `[section.reuse-audit]` seam that is cited but is not the one `[section.design]` extends, or that does not exist; and a question a decision record or an ask already decided, decided asks included. Probe before you claim: the build\'s reuse scout records, <date>-build-<id>-reuse-scout-<x>.md, and the house index they read, which the codebase-map kit\'s house_index.py writes, the memory-recall kit\'s query.py with a plain-English question and 8-14 --terms in this corpus\'s own jargon, and grep, because the index lists only the layers an extractor covers. Locate each tool with git ls-files; where one is absent, say so in the finding and use grep. Read the asks through the memory-tree kit\'s gen_build_index.py --asks --json --all --path <every path the spec\'s Files touched estimate names>, falling back to the backlog shards when its mode field says shards. THE BAR: a reuse finding names the existing seam or record by path or id AND quotes the spec text that duplicates or contradicts it. That a related record exists is not a finding.',
   }),
   deriveSlotLens('unit-spec', {
     key: 'blast-radius',
     brief:
-      'Blast radius: what does this change trip that the spec does not list? For every name, value or rule the spec renames, retires or changes, grep the name AND the value, and report each consumer, carrier, test arm or document the spec does not name. Join section 4\'s files-touched list against the gate-leg manifest (gate-legs.json, where the project keeps one) and report a guarded leg section 7 omits; report a declared size or time budget the change will cross; and report the repo\'s own machinery the spec forgets: version carriers, codebase-map keys, record and filename rules, a --dispatch write set, and a render an adopter regenerates.',
+      'Blast radius: what does this change trip that the spec does not list? For every name, value or rule the spec renames, retires or changes, grep the name AND the value, and report each consumer, carrier, test arm or document the spec does not name. Join the files-touched list of `[section.design]` against the gate-leg manifest (gate-legs.json, where the project keeps one) and report a guarded leg `[section.gates]` omits; report a declared size or time budget the change will cross; and report the repo\'s own machinery the spec forgets: version carriers, codebase-map keys, record and filename rules, a --dispatch write set, and a render an adopter regenerates.',
   }),
   deriveSlotLens('unit-spec', {
     key: 'failure-envelope',
     brief:
-      'Failure envelope: what will the built thing meet that the spec never says it handles? Report the input classes the design is silent on (empty, malformed, multi-line, unterminated, huge, concurrent), signals, partial failure and a dead dependency; a security or write surface section 5 did not price; and a spec that names one INSTANCE where the class was meant, such as one file of two or one caller of three. A spec is built as a ceiling: in this kit\'s own trial (aBlindedTrial, report section 4.3), when a spec named the class for one input file and not the other, the builder handled exactly the file it named.',
+      'Failure envelope: what will the built thing meet that the spec never says it handles? Report the input classes the design is silent on (empty, malformed, multi-line, unterminated, huge, concurrent), signals, partial failure and a dead dependency; a security or write surface `[section.readiness]` did not price; and a spec that names one INSTANCE where the class was meant, such as one file of two or one caller of three. A spec is built as a ceiling: in this kit\'s own trial (aBlindedTrial, its report\'s blind adversarial review), when a spec named the class for one input file and not the other, the builder handled exactly the file it named.',
   }),
 ]
 

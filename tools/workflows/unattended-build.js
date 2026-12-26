@@ -475,7 +475,7 @@ const PROMPTS = {
     "slots": []
   },
   "harness.unattended-build.ground": {
-    "text": "You are one stage of a harnessed {mode} build in the repository at {repo}. Read `memory/guides/BUILD-METHOD.md` WHOLE before acting; it is the procedure you are bound by. No stage of this program runs the merge bar or a self-test suite, and neither does any agent it spawns: a role agent runs no gate beyond what its role allows, and a hook refuses the rest. A unit verifies with a fixture or a probe of its own code. The bar runs once at the main loop after the last unit is terminal; a new arm is observed RED by a direct check, and a slow suite runs only on the owner's typed opt-in.\nThe build is `{slug}` and its record is `{build-folder}`. Every temporary file, backup, probe or log this run makes goes under {scratch}, spelled absolute; never $TMPDIR, $TMP, $TEMP, /tmp, a bare mktemp, or any OTHER path outside the repository.\nThe ONE exception is a git clone or a fixture repository, which needs a SHORT path on Windows because that scratchpad path is long enough that a clone under it fails with Filename too long: it goes under %TEMP%/<short-name>, never inside the worktree and never at a drive root. {mode-line} No gate, suite or bar runs inside a unit pass: the merge bar runs ONCE, at the close, so a spec's section 7 lists what the close runs and declares each new arm on a `New arm:` line, and a pass verifies with a fixture or a probe of the code it changed.\n{mode}\n{repo}\n{slug}\n{build-folder}\n{scratch}\n{mode-line}",
+    "text": "You are one stage of a harnessed {mode} build in the repository at {repo}. Read `memory/guides/BUILD-METHOD.md` WHOLE before acting; it is the procedure you are bound by. No stage of this program runs the merge bar or a self-test suite, and neither does any agent it spawns: a role agent runs no gate beyond what its role allows, and a hook refuses the rest. A unit verifies with a fixture or a probe of its own code. The bar runs once at the main loop after the last unit is terminal; a new arm is observed RED by a direct check, and a slow suite runs only on the owner's typed opt-in.\nThe build is `{slug}` and its record is `{build-folder}`. Every temporary file, backup, probe or log this run makes goes under {scratch}, spelled absolute; never $TMPDIR, $TMP, $TEMP, /tmp, a bare mktemp, or any OTHER path outside the repository.\nThe ONE exception is a git clone or a fixture repository, which needs a SHORT path on Windows because that scratchpad path is long enough that a clone under it fails with Filename too long: it goes under %TEMP%/<short-name>, never inside the worktree and never at a drive root. {mode-line} No gate, suite or bar runs inside a unit pass: the merge bar runs ONCE, at the close, so a spec's `[section.gates]` section lists what the close runs and declares each new arm on a `New arm:` line, and a pass verifies with a fixture or a probe of the code it changed.\n{mode}\n{repo}\n{slug}\n{build-folder}\n{scratch}\n{mode-line}",
     "slots": [
       "mode",
       "repo",
@@ -635,7 +635,7 @@ const PROMPTS = {
     ]
   },
   "harness.unattended-build.spec-criteria": {
-    "text": "Every acceptance criterion names an observation a pass can make without a gate, with its command — a probe of the unit's own code, a fixture, a grep over a rendered file — never the merge bar, a GATE_*= prefix, a *.test.sh suite or a `--selftest` run: a role agent runs no gate, so a criterion naming one stalls for hours. A new suite arm goes on a `New arm:` line in section 7, its RED observed by a direct check; a slow suite runs only on the owner's typed opt-in. DO NOT WRITE PRODUCT CODE in this stage.\nIt authors designs and nothing else — a unit built here would be the exact defect this harness exists to remove. ",
+    "text": "Every acceptance criterion names an observation a pass can make without a gate, with its command — a probe of the unit's own code, a fixture, a grep over a rendered file — never the merge bar, a GATE_*= prefix, a *.test.sh suite or a `--selftest` run: a role agent runs no gate, so a criterion naming one stalls for hours. A new suite arm goes on a `New arm:` line in `[section.gates]`, its RED observed by a direct check; a slow suite runs only on the owner's typed opt-in. DO NOT WRITE PRODUCT CODE in this stage.\nIt authors designs and nothing else — a unit built here would be the exact defect this harness exists to remove. ",
     "slots": []
   },
   "harness.unattended-build.spec-each": {
@@ -650,7 +650,7 @@ const PROMPTS = {
     ]
   },
   "harness.unattended-build.spec-template": {
-    "text": " against `memory/TEMPLATE-SPEC.md` at the tier the kickoff engine assigns, satisfy its section 10 reuse obligation with a real probe rather than a claim",
+    "text": " against `memory/TEMPLATE-SPEC.md` at the tier the kickoff engine assigns, satisfy its `[section.reuse-audit]` obligation with a real probe rather than a claim",
     "slots": []
   },
   "harness.unattended-build.spec-write": {

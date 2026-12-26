@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The reader CONTRACTS this repo's kits share, and the live readers that must obey each one. Three
+# The reader CONTRACTS this repo's kits share, and the live readers that must obey each one. Four
 # contracts live here now, which is why the leg is named in the plural:
 #
 #   1. MARKER-REGION well-formedness — the marker-region factory's three twins, Python, shell and
@@ -9,6 +9,8 @@
 #      Added when both were tightened from a first-line substring to a per-item shaped mark; they
 #      cannot share code across a kit boundary, so AGREEMENT is proven instead.
 #   3. The review-verdict vocabulary, below.
+#   4. The SPEC SECTION HEADING - one reader and the twins no import can reach, each reading a section by
+#      its title at any ordinal or by its tag; below.
 #
 #   bash <prefix>/memory-tree/marker-contract.test.sh    # "PASS (…cases × …readers)" + exit 0 = good
 #
@@ -776,5 +778,182 @@ elif [ "$_cv_drv" != "$_cv_hyg" ]; then
 fi
 
 
-[ "$st" = 0 ] && echo "PASS ($ncase cases across 3 contracts, marker-region, section-8 mark with its F-item and fork-record cutoffs, and review verdicts, held)"
+# =============================================================================================
+# CONTRACT 4 - THE SPEC SECTION HEADING (TOOL-dIndexedDesign-9 S11). One rule: a section is `## <n>. <Title>` at any
+# ordinal, whose value is never read, or `## [section.<seg>] <Title>` under that title's own tag; the first binds and a
+# heading inside a fence is none. `design_lib.read_spec_section` holds it, and every reader that cannot import it, being
+# another kit's, a slice of shipped bytes or awk inside the hygiene engine, spells its own title and tag pair. This table
+# is where the rule is data. Each row is one heading with the tag it is, or `none`: the ten titles numbered as Tier-2
+# numbers them, the five a Tier-1 spec numbers otherwise, the ten tagged, and for each title the five headings that are
+# none. Each reader is handed the row in the place of the section it reads, every other section standing numbered, and
+# must see that section exactly where the row's tag is its own. WHAT THIS DOES NOT CHECK: a reader nobody added here,
+# the title prefix some numbered readers admit, which no tracked spec spells, and the canon, which the hygiene suite arms.
+SECT="$T/sect"; mkdir -p "$SECT"
+RUNLOG_DIR=$(resolve_kit_dir "$PY" runlog model.py "$ROOT/$KIT_MT" 2>/dev/null) || RUNLOG_DIR=""
+RECALL_DIR=$(resolve_kit_dir "$PY" memory-recall check-recall.py "$ROOT/$KIT_MT" 2>/dev/null) || RECALL_DIR=""
+WORKFLOWS_DIR=$(resolve_kit_dir "$PY" workflows replay_scorer.py "$ROOT/$KIT_MT" 2>/dev/null) || WORKFLOWS_DIR=""
+TOKENS="$KIT_MT/../check-spec-tokens.py"; [ -f "$TOKENS" ] || TOKENS=""   # gov's own checker, which no adopter receives
+"$PY" - "$KIT_MT" "$SECT" "$RUNLOG_DIR" "$RECALL_DIR" "$UNATTENDED_DIR" "$WORKFLOWS_DIR" "$TOKENS" > "$SECT/said" 2>&1 <<'PYS' || st=1
+import importlib.util, pathlib, sys
+kit, out, runlog, recall, unattended, workflows, checker = sys.argv[1:8]
+sys.dont_write_bytecode = True
+sys.path.insert(0, kit)
+import build_records, design_lib, reuse_entries, seen_red, tree_lib
+TAGS = design_lib.SPEC_SECTION_TAGS
+TITLES = list(TAGS)
+FENCE = chr(96) * 3
+bad, ran = [], 0
+
+
+def load(folder, name):
+    """A kit's module by path, or None with one SKIP line where that kit is not installed."""
+    path = pathlib.Path(folder or "/nonexistent", name)
+    if not path.is_file():
+        print(f"marker-contract: SKIP the section readers of {name} - its kit is not installed beside this one")
+        return None
+    sys.path.insert(0, str(path.parent))
+    spec = importlib.util.spec_from_file_location(path.stem.replace("-", "_"), path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+# name, the title the row stands for, the heading lines, the tag it is or None
+rows = [(f"numbered {t}", t, f"## {n}. {t}", TAGS[t]) for n, t in enumerate(TITLES, 1)]
+rows += [(f"Tier-1 number {n}", t, f"## {n}. {t}", TAGS[t]) for n, t in (
+    (5, "Acceptance criteria"), (6, "Gates"), (7, "Open questions"), (8, "Revision log"), (9, "Reuse audit"))]
+rows += [(f"tagged {t}", t, f"## [{TAGS[t]}] {t}", TAGS[t]) for t in TITLES]
+for n, t in enumerate(TITLES, 1):
+    other = TAGS[TITLES[n % len(TITLES)]]
+    rows += [(f"another title's tag, {t}", t, f"## [{other}] {t}", None),
+             (f"a tag beside an ordinal, {t}", t, f"## {n}. [{TAGS[t]}] {t}", None),
+             (f"an unknown tag, {t}", t, f"## [section.nonsense] {t}", None),
+             (f"indented, {t}", t, f"  ## [{TAGS[t]}] {t}", None),
+             (f"fenced, {t}", t, f"{FENCE}\n## {n}. {t}\n{FENCE}", None)]
+
+
+def check(reader, name, heading, saw, want):
+    global ran
+    ran += 1
+    if bool(saw) != want:
+        bad.append(f"FAIL [section/{name}] {reader} {'read' if saw else 'did not read'} the section under "
+                   f"{heading!r}, and the contract says {'it is that section' if want else 'it is no such section'}")
+
+
+def build_spec(title, heading, body, status="SPECCED", bodies=None):
+    """A ten-section spec, every heading numbered but `title`'s, which is `heading` over `body`."""
+    held = {"Scope (IN)": "- **S1** - s. Observed by AC1.", "Open questions": "none", "Gates": "a gate",
+            "Acceptance criteria": "- **AC1** - When `x` runs.", "Revision log": "- rev-2 · 2026-08-09 · §2 · s.",
+            **(bodies or {}), title: body}
+    parts = [f"{heading if t == title else f'## {n}. {t}'}\n\n{held.get(t, 'Text.')}\n" for n, t in enumerate(TITLES, 1)]
+    return (f"# ARCH-tSect-1 - a spec\n\n**Status:** {status} · rev-2 · 2026-08-09 · node a · Tier-2 · base 0123abcd\n\n"
+            + "\n".join(parts))
+
+
+model, floor = load(runlog, "model.py"), load(recall, "check-recall.py")
+keeps, scorer = load(unattended, "fix_keeps.py"), load(workflows, "replay_scorer.py")
+tokens = load(str(pathlib.Path(checker).parent) if checker else "", pathlib.Path(checker or "check-spec-tokens.py").name)
+MARK = "the body asked for"
+readers = [("read_spec_section", t, lambda text, t=t: MARK in (design_lib.read_spec_section(text, TAGS[t]) or "")) for t in TITLES]
+readers += [("design_lib.extract_gates", "Gates", lambda text: MARK in (design_lib.extract_gates(text) or "")),
+            ("seen_red.extract_gates", "Gates", lambda text: MARK in (seen_red.extract_gates(text) or "")),
+            ("read_seam_finding", "Reuse audit", reuse_entries.read_seam_finding),
+            ("read_rev_log", "Revision log", lambda text: 7 in design_lib.read_rev_log(text)),
+            ("read_spec_edges", "Non-goals (OUT)", lambda text: design_lib.read_spec_edges(text, "hands-off")),
+            ("FOLD_LOG", "Revision log", lambda text: any(ln is not None and build_records.FOLD_LOG.match(ln)
+                                                          for _n, ln in tree_lib.unfenced_lines(text)))]
+if model:
+    readers.append(("extract_open_questions", "Open questions", lambda text: MARK in model.extract_open_questions(text)))
+if floor:
+    readers.append(("S10_RE", "Reuse audit", lambda text: any(m["head"] for m in floor.S10_RE.finditer(text))))
+for held, mod in (("check-spec-tokens.py", tokens), ("fix_keeps.py", keeps)):
+    if mod:
+        readers.append((f"{held} extract_acceptance", "Acceptance criteria",
+                        lambda text, mod=mod: MARK in (mod.extract_acceptance(text) or "")))
+bodies = {"Reuse audit": f"{MARK}: {reuse_entries.SEAM_FINDING}.", "Revision log": f"- rev-7 · 2026-08-09 · §2 · {MARK}.",
+          "Non-goals (OUT)": f"{MARK}\n\n### Edges\n\n- **hands-off** `ARCH-tSect-9` - x"}
+for name, title, heading, tag in rows:
+    text = build_spec(title, heading, bodies.get(title, MARK))
+    for reader, reads, saw in readers:
+        if reads == title:
+            check(reader, name, heading, saw(text), tag == TAGS[title])
+if scorer:
+    ran += 1
+    if list(scorer.SPEC_TITLES) != list(TAGS.items()):
+        bad.append(f"FAIL [section/table] replay_scorer.SPEC_TITLES is not design_lib.SPEC_SECTION_TAGS: {scorer.SPEC_TITLES!r}")
+
+# The shell readers' documents, and what each must say. `plan_state` reads THIN where one of its three sections is unseen
+# and FORKED where its Open questions is; `read_consumes_from` prints the edge's id or nothing.
+top = pathlib.Path(out)
+PLAN = {"Scope (IN)": ("- s", "THIN"), "Acceptance criteria": ("- AC1", "THIN"), "Gates": ("a gate", "THIN"),
+        "Open questions": ("- **F1** - q RESOLVED (owner, 2026-08-09): a", "FORKED")}
+# The engine's: the finding each arm prints, planted in the body under the row's heading, and whether the finding means
+# the arm SAW the section. A CLOSED spec, so the Open questions arm grades it. Goal, Design and Gates have no arm there.
+HYG = {"Scope (IN)": ("- **S1** - s, observed by nothing.", "scope items naming neither", True),
+       "Non-goals (OUT)": ("- n\n\n### Edges\n\n- **weird** x", "bullets whose head is neither", True),
+       "Production-readiness checklist": ("- security", "missing declared READINESS_ROWS", True),
+       "Acceptance criteria": ("- **AC1** - it works.", "acceptance bullets naming no backticked witness", True),
+       "Open questions": ("- **F1 - q?** open.", "F-items carrying no conforming resolution mark", True),
+       "Revision log": ("- rev-2 · 2026-08-09 · moved things.", "revision entries naming no section", True),
+       "Reuse audit": ("no existing seam fits. Recall terms used: a b.", "§10 Reuse audit does not record", False)}
+plan, edges, hyg = [], [], []
+for folder in ("plan", "edges", "hyg/memory/builds/tSect/spec"):
+    (top / folder).mkdir(parents=True, exist_ok=True)
+for n, (name, title, heading, tag) in enumerate(rows, 1):
+    want = tag == TAGS[title]
+    if title in PLAN:
+        body, unseen = PLAN[title]
+        (top / f"plan/{n}.md").write_text(build_spec(title, heading, body), encoding="utf-8", newline="\n")
+        plan.append(f"{n}|{'READY' if want else unseen}|{name}")
+    if title == "Non-goals (OUT)":
+        (top / f"edges/{n}.md").write_text(build_spec(title, heading, "- n\n\n### Edges\n\n- **consumes-from** `ARCH-tSect-9` - x"),
+                                           encoding="utf-8", newline="\n")
+        edges.append(f"{n}|{'ARCH-tSect-9' if want else ''}|{name}")
+    if title in HYG:
+        body, reason, shows = HYG[title]
+        text = build_spec(title, heading, body, "CLOSED").replace("# ARCH-tSect-1 ", f"# ARCH-tSect-{n} ", 1)
+        (top / f"hyg/memory/builds/tSect/spec/2026-08-09-spec-ARCH-tSect-{n}.md").write_text(text, encoding="utf-8", newline="\n")
+        hyg.append(f"{n}|{'red' if want == shows else 'clean'}|{reason}|{name}")
+for held, lines in (("plan", plan), ("edges", edges), ("hyg", hyg)):
+    (top / f"{held}.rows").write_text("".join(line + "\n" for line in lines), encoding="utf-8", newline="\n")
+print("\n".join(bad))
+(top / "ran").write_text(f"{ran}\n", encoding="utf-8", newline="\n")
+sys.exit(1 if bad else 0)
+PYS
+grep . "$SECT/said" || :
+_sc_ran=$(cat "$SECT/ran" 2>/dev/null) || _sc_ran=""
+if [ "${_sc_ran:-0}" -gt 0 ] 2>/dev/null; then ncase=$((ncase+_sc_ran)); else echo "FAIL [section/read] the Python readers graded no row, so contract 4 has no document to hand the shell ones"; st=1; fi
+
+# The library's reader reads its slug class through a loader; this table's ids are one slug, so the class is that slug.
+_cf_start=$(read_start_line "$L" read_consumes_from)
+_cf_end=$(awk -v s="${_cf_start:-0}" 'NR>s && /^}/ {print NR; exit}' "$L")
+mk_awk r_consumes "$L" "${_cf_start:-1}" "${_cf_end:-1}"
+load_slug_class() { SLUG_CLASS=tSect; }
+while IFS='|' read -r _sc_n _sc_want _sc_name; do
+  ncase=$((ncase+1)); _sc_got=$(r_plan "$SECT/plan/$_sc_n.md" "")
+  [ "$_sc_got" = "$_sc_want" ] || { echo "FAIL [section/$_sc_name] plan_state said $_sc_got, contract says $_sc_want"; st=1; }
+done < "$SECT/plan.rows"
+while IFS='|' read -r _sc_n _sc_want _sc_name; do
+  ncase=$((ncase+1)); _sc_got=$(r_consumes "$SECT/edges/$_sc_n.md")
+  [ "$_sc_got" = "$_sc_want" ] || { echo "FAIL [section/$_sc_name] read_consumes_from said [$_sc_got], contract says [$_sc_want]"; st=1; }
+done < "$SECT/edges.rows"
+# The engine reads one fixture repository once, SPEC_TAGS_CUTOFF blank: its section arms take both forms whatever the
+# canon says, and only the finding each row plants is read back.
+if [ ! -f "$ROOT/$KIT_MT/check-memory-hygiene.sh" ]; then
+  echo "marker-contract: SKIP the hygiene engine's section arms - no engine beside this kit"
+else
+  printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH"\nSPEC_FORMAT_CUTOFF="2026-07-15"\nSPEC10_CUTOFF="2026-08-01"\nSPEC_WITNESS_CUTOFF="2026-08-01"\nSCOPE_JOIN_CUTOFF="2026-08-01"\nREV_SCOPE_CUTOFF="2026-08-01"\nFORK_ITEM_CUTOFF="2026-08-01"\nSPEC_EDGES_CUTOFF="2026-08-01"\nSPEC10_EVIDENCE_CUTOFF="2026-08-01"\nREADINESS_ROWS="zeta row"\nREADINESS_ROWS_CUTOFF="2026-08-01"\nSPEC_TAGS_CUTOFF=""\n' > "$SECT/hyg/.memory-tree.conf"
+  printf 'sentinel\n' > "$SECT/hyg/memory/HYGIENE.md"
+  ( cd "$SECT/hyg" && git init -q --template= . && git add -A && git -c user.email=t@t.test -c user.name=t commit -q -m fx --no-verify ) >/dev/null 2>&1
+  ( cd "$SECT/hyg" && bash "$ROOT/$KIT_MT/check-memory-hygiene.sh" --only 12 ) > "$SECT/hyg.out" 2>&1
+  while IFS='|' read -r _sc_n _sc_want _sc_why _sc_name; do
+    ncase=$((ncase+1))
+    if grep -F -- "-spec-ARCH-tSect-$_sc_n.md (" "$SECT/hyg.out" | grep -qF -- "$_sc_why"; then _sc_got=red; else _sc_got=clean; fi
+    [ "$_sc_got" = "$_sc_want" ] || { echo "FAIL [section/$_sc_name] the hygiene engine said $_sc_got on '$_sc_why', contract says $_sc_want"; st=1; }
+  done < "$SECT/hyg.rows"
+fi
+
+
+[ "$st" = 0 ] && echo "PASS ($ncase cases across 4 contracts, marker-region, section-8 mark with its F-item and fork-record cutoffs, review verdicts, and the spec section heading, held)"
 exit $st

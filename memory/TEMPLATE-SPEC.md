@@ -31,6 +31,27 @@ There is no environment override. There was one until `TOOL-aDeclaredBound-2`, a
 one of the four cutoffs to have it: the read sat AFTER the conf was sourced, so a conf declaration
 already won and the env form bought nothing except a second channel that leaves no diff behind.
 
+## SPEC_TAGS_CUTOFF — sections named by tag
+
+A section's number means another section on another tier: Acceptance criteria is `## 6.` in a Tier-2 spec
+and `## 5.` in a Tier-1 one. So a section has a TAG as well, and a heading is one of two forms:
+
+```
+## <n>. <Title>               # any number; no reader looks at its value
+## [section.<seg>] <Title>    # the tag this title has, and no other
+```
+
+`python tools/memory-tree/design_lib.py --section-table` prints each title with its tag, and
+`--section <tag> <spec>` prints that section's body. A tag that names another title's section, a tag the
+table lacks, a tag beside a number, an indented line and a line inside a fence are no section heading, so
+a mistyped tag reads as a missing section. The first heading of a tag binds.
+
+Every reader takes both forms, always. What the cutoff moves is the form a NEW spec must use: from
+`SPEC_TAGS_CUTOFF` in `.memory-tree.conf`, by FILENAME date, check 12 wants every canonical heading tagged,
+on both tiers and in the same order, and `gen_build_index.py --new-spec` writes them so. Before that date,
+or with the key BLANK, a spec keeps the numbered headings of the skeletons below. A spec that mixes the
+two forms is red on either side of the date. A spec that has landed is never retagged.
+
 ## STREAMS_CUTOFF — the discipline is a header field, not a directory
 
 The tree is flat: a build folder is `<MEMORY_ROOT>/builds/<slug>/` and carries no discipline segment.
