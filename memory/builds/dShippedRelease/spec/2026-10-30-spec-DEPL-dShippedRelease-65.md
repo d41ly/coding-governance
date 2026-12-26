@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-65 — every failure line of `check-kit-versions.sh` gets a home in `derive_version_findings` or a named retirement
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 2 · advances DEPL-dShippedRelease-32
+**Status:** INPROGRESS · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 2 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 

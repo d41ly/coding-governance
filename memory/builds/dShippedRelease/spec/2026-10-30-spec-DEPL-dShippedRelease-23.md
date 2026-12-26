@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-23 — the deployer's definition, registered as an expansion's item role
 
-**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 3 · advances DEPL-dShippedRelease-32
+**Status:** INPROGRESS · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 3 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0433@ff09e77e whole
 

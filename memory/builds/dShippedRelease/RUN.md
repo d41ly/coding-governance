@@ -67,3 +67,11 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T15:23:55Z fix-pass · item DEPL-dShippedRelease-21 · reason reds 0 · CONVERGED
 
 2026-12-26T15:31:03Z dispatch · item cba44f13 DEPL-dShippedRelease-100 · reason tools/check-spec-tokens.py memory/project/ended-legs.txt tools/check-spec-tokens.test.sh memory/map/features/spec-tokens.md
+
+2026-12-26T15:37:59Z dispatch · item 7e9a18fd DEPL-dShippedRelease-65 · reason tools/govkit/govkit.py tools/govkit/selftest.py
+
+2026-12-26T15:38:33Z dispatch · item 7e9a18fd DEPL-dShippedRelease-23 · reason tools/roles/agents/gov-deployer.agent.md tools/roles/workflows.toml tools/roles/roles_lib.py tools/roles/handoff.py tools/roles/README.md tools/loop/loop.toml tools/loop/loop_items.py tools/playbook/layers.toml tools/playbook/check_layers.py help/roles.md .claude/agents/gov-deployer.md .claude/roles.json
+
+2026-12-26T15:38:42Z brief · item DEPL-dShippedRelease-65 · reason ae9c4be8bd47 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-build-brief.md
+
+2026-12-26T15:38:43Z brief · item DEPL-dShippedRelease-23 · reason ae9c4be8bd47 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-build-brief.md
