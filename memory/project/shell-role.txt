@@ -139,7 +139,7 @@ tools/runtime/resume-tick.test.sh	773	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	w
 tools/unattended/run-unattended-gates.sh	381	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/unattended/runlog-writer.test.sh	790	427090f93885d4808787181ba125a1f26b13deae	widened:2026-12-25-build-TOOL-dRedeemedHarness-4-widen-2
 tools/runtime/stall-recorder.test.sh	401	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/runtime/stop-guard.test.sh	692	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
+tools/runtime/stop-guard.test.sh	717	709e602f78c2a427bbdfc888cd4f6c5b6f4f9ecd	widened:2026-12-26-build-TOOL-aProppedDoor-8-widen-7
 tools/unattended/unattended.sh	14285	22622516e1e6a03f15692017f19bcb34ffa56838	widened:2026-12-26-build-TOOL-aProppedDoor-5-widen-5
 tools/unattended/unattended.test.sh	19631	22622516e1e6a03f15692017f19bcb34ffa56838	widened:2026-12-26-build-TOOL-aProppedDoor-5-widen-5
 tools/workflows/check-protocol-parity.test.sh	731	435d79e24994ea28cfd48b342d6db627418961c0	widened:2026-12-22-build-TOOL-dFurnishedOrders-5-widen-2

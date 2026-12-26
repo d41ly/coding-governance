@@ -2967,6 +2967,8 @@ a skill over the unattended kit's driver, `unattended.sh`, until the build that 
 `run-lease.js` module they share, live in the runtime kit's folder. Each fragment names `{kit}/runtime/` and the
 owner `runtime`, and `settings-merge.py` renders all four into `.claude/hook-packs.json`, behind the one
 `dispatch.js` entry of `PreToolUse`, `PostToolUse`, `Stop` and `StopFailure`. `check-wiring.sh` grades them.
+The stop guard refuses a run's turn end at most `STOP_GUARD_BLOCKS` times between two commits, six by default, so
+each new commit starts the count again and a session that commits nothing is let out.
 
 **`driver.sh`.** A pack reaches the unattended kit's driver only through `driver.sh` beside it.
 `bash driver.sh --dir` prints the unattended kit's folder, read from the install receipt first, then found

@@ -93,7 +93,7 @@ UNIT_STALL_BOUND="1800"
 # build brief asks for, so one late beat never reads STALLED.
 TASK_STALL_BOUND="5400"
 
-# the stop-guard blocks a bound session's turn end at most this many times per run and session, then allows and says so; the harness itself ends a turn after 8 consecutive blocks, so a value above 8 is unreachable inside one turn
+# the stop-guard blocks a bound session's turn end at most this many times between two commits, then allows and says so; the harness itself ends a turn after 8 consecutive blocks, so a value above 8 is unreachable inside one turn
 STOP_GUARD_BLOCKS="6"
 
 # The bound, in seconds, past which `--liveness` reads a RUN as STALE when no signal it reads has
