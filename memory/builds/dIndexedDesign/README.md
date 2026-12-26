@@ -92,7 +92,7 @@ ids TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dI
 | [TOOL-dIndexedDesign-1 — the Design-to-Build hand-off as `design.handoff` says](spec/2026-10-28-spec-TOOL-dIndexedDesign-1.md) | 4 | 2 | INPROGRESS | rev-9 | 2026-12-26 |
 | [TOOL-dIndexedDesign-35 — the coverage lens runs as its own one-agent stage, so `SPEC_LENSES` stays at the agent-cap hook's five-lens bound and no checklist share reaches a lens that does not run](spec/2026-10-28-spec-TOOL-dIndexedDesign-35.md) | 4 | 2 | CLOSED | rev-6 | 2026-12-26 |
 | [TOOL-dIndexedDesign-36 — BUILD-METHOD M6 names the refusals `--dispatch` gained, and stops saying it refuses "on nothing else"](spec/2026-10-28-spec-TOOL-dIndexedDesign-36.md) | 5 | 2 | DEFERRED | rev-3 | 2026-12-26 |
-| [TOOL-dIndexedDesign-39 — unit 35's coverage stage lands inside unit 16's pass, so no commit of the build holds a six-entry `SPEC_LENSES`](spec/2026-10-28-spec-TOOL-dIndexedDesign-39.md) | 5 | 2 | DEFERRED | rev-4 | 2026-12-26 |
+| [TOOL-dIndexedDesign-39 — unit 35's coverage stage lands inside unit 16's pass, so no commit of the build holds a six-entry `SPEC_LENSES`](spec/2026-10-28-spec-TOOL-dIndexedDesign-39.md) | 5 | 2 | CLOSED | rev-4 | 2026-12-26 |
 | [TOOL-dIndexedDesign-44 — the coverage stage is a finder in every count, dead label, finding join and durable file the Find stage keeps](spec/2026-10-28-spec-TOOL-dIndexedDesign-44.md) | 5 | 2 | DEFERRED | rev-5 | 2026-12-26 |
 | [TOOL-dIndexedDesign-7 — the spec measured, recommendations emitted, and the spec redesigned as a structured, tagged contract](spec/2026-10-28-spec-TOOL-dIndexedDesign-7.md) | 5 | 2 | DEFERRED | rev-5 | 2026-12-26 |
 | [TOOL-dIndexedDesign-2 — the design index: overlaps between live designs, as `design.overlap` says](spec/2026-10-28-spec-TOOL-dIndexedDesign-2.md) | 6 | 2 | DEFERRED | rev-6 | 2026-12-26 |
@@ -128,7 +128,7 @@ ids TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dI
 | [TOOL-dIndexedDesign-53 — the round-1 audit of units 39 to 46: its 20 minors batched, one home for each record number, one reader per opt-in, and every criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-53.md) | 21 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 156 bound to this build, across 4 record folder(s).
+Records: 157 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -209,7 +209,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | deviation | `2026-12-26-build-TOOL-dIndexedDesign-9-deviation-534.md`, `2026-12-26-build-TOOL-dIndexedDesign-9-deviation-533.md` and 62 more under build/ |
 | widen | `2026-12-26-build-TOOL-dIndexedDesign-9-widen-6.md`, `2026-12-26-build-TOOL-dIndexedDesign-9-widen-4.md` and 5 more under build/ |
 | research | `2026-12-26-build-TOOL-dIndexedDesign-35-compare.md`, `2026-12-04-build-TOOL-dIndexedDesign-1-askfold.md` and 12 more under build/ |
-| logs | `2026-12-26-build-TOOL-dIndexedDesign-9-1-acceptance-ledger.md`, `2026-12-26-build-TOOL-dIndexedDesign-35-1-acceptance-ledger.md` and 6 more under build/ |
+| logs | `2026-12-26-build-TOOL-dIndexedDesign-9-1-acceptance-ledger.md`, `2026-12-26-build-TOOL-dIndexedDesign-39-1-acceptance-ledger.md` and 7 more under build/ |
 | open asks | `BACKLOG.md`, 1 open |
 | card ref | `refs/gov/builds/dIndexedDesign/card` |
 <!-- /gen:build-routes -->
