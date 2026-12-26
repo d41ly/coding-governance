@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: b6ce1ea539aae838f5cdd45623970f3d264f2820
-phase: RUNNING
+witness: b6a97039cd09579d42b0699f604fd164c63b30fe
+phase: BUILDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/aProppedDoor
@@ -29,3 +29,11 @@ anchor-ref: refs/heads/main
 base: b6ce1ea539aae838f5cdd45623970f3d264f2820
 
 ## Parked
+
+2026-12-26T10:49:33Z dispatch · item b6a97039 TOOL-aProppedDoor-1 · reason tools/run-gates/regen.py tools/run-gates/README.md tools/run-gates/run-gates.test.sh tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md help/commit-checks.md memory/project/shell-role.txt memory/map/generated/symbols.json
+
+2026-12-26T10:50:23Z dispatch · item b6a97039 TOOL-aProppedDoor-6 · reason tools/runlog/extract.py tools/runlog/selftest.py tools/runlog/README.md help/roles.md memory/map/generated/symbols.json
+
+2026-12-26T10:50:26Z brief · item TOOL-aProppedDoor-1 · reason f3766de816b1 memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-build-brief.md
+
+2026-12-26T10:50:30Z brief · item TOOL-aProppedDoor-6 · reason 6ac943676d98 memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-6-build-brief.md

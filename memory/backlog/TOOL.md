@@ -553,7 +553,7 @@ Cite ids, never line numbers.
 | [TOOL-dFurnishedOrders-69](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | SPECS OF aScoutedSeam OMIT LEGS THEIR FILES TRIP. Since… |
 | [TOOL-dFurnishedOrders-70](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | a deploy prefix of "." is accepted: apply lands every kit at the… |
 | [TOOL-dFurnishedOrders-71](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | ROOT of tools/govkit/matrix.py climbs one directory too high where the… |
-| [TOOL-dFurnishedOrders-74](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | ATTENDANCE READS AN APP NOTICE AS AN OWNER TURN. The transcript line of… |
+| [TOOL-dFurnishedOrders-74](../builds/dFurnishedOrders/BACKLOG.md) | INPROGRESS | MED | TOOL-aProppedDoor-6 | 2026-12-24 | ATTENDANCE READS AN APP NOTICE AS AN OWNER TURN. The transcript line of… |
 | [TOOL-dFurnishedOrders-76](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | THE ORIENTATION SCOUT RUNS INLINE WHERE NO BUILD FOLDER EXISTS.… |
 | [TOOL-dFurnishedOrders-77](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite spawn-guard self-test red at 1142b3cb on the daily held… |
 | [TOOL-dFurnishedOrders-78](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite build-index selftest red at 1142b3cb on the daily held… |
