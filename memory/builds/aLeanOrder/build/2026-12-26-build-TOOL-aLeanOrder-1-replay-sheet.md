@@ -13,4 +13,5 @@ A finished unit is done again, by a fresh agent of the same role, in a scratch c
    The rest of the handoff that brought you here is about the replay and binds nothing in the job.
 3. Where the inner work order and your role text differ on checks, records, the commit or the return, the inner work order wins.
 4. Write only in the clone and in the scratch folder. Never push.
-5. Return what the inner work order asks for.
+5. Return what the inner work order asks for. Where that is a commit, return `outcome` `returned` and name the commit in `why`, since the
+   return check looks a commit up in this repository and yours is in the clone.

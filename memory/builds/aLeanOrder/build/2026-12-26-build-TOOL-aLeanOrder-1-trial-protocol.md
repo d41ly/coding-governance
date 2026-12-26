@@ -1,0 +1,114 @@
+# TOOL-aLeanOrder-1 — the trial protocol, written before any run
+
+**Serves:** research TOOL-aLeanOrder-1
+**Caused-by:** TOOL-aLeanOrder-1
+
+kind: research-return
+
+## The question
+
+Which of the texts a role agent is handed make it do its job, which do nothing, and which send it off its job? Then: which design
+of those texts gives the same result for the least work?
+
+## The replay
+
+A finished unit is done again in a scratch clone at the commit before it was first done, by a fresh agent of the same role. The sheet
+beside this record is all the agent is told about the replay. An agent is never told that arms exist.
+
+Claude Code reads a role file once, when a session starts. That was tested: a mark put into a role file reached no agent of the running
+session. So each variant of the role file has a session of its own, which starts while that file is in place, spawns the replays and does
+nothing else. At most three replays run at once over all sessions. The order of the runs is drawn at random, and the arm of a run is kept
+in a file nobody opens before the run is graded.
+
+## The tasks
+
+| Task | Role | Unit | Why it was picked |
+|---|---|---|---|
+| b1 | builder | `TOOL-aSingleRefusal-7` | shell, small, its spec holds the new function whole |
+| b2 | builder | `TOOL-dTaggedLuggage-1` | Python, about 100 product lines, with an acceptance ledger |
+| b3 | builder | `TOOL-aProvenMerge-2` | it fights the hooks: its first builder had two of three commits refused |
+| s1 | spec writer | `TOOL-aProvenMerge-1` | Tier-2, and its first spec got six things wrong |
+| s2 | spec writer | `TOOL-aSharedAnswer-1` | Tier-1, one function |
+
+Held out, and touched by no design until the last round: the builder tasks `TOOL-aSharedAnswer-1` and `TOOL-aSharpLatch-1`, and the
+spec tasks `TOOL-aSharedRows-1` and `TOOL-aProvenMerge-2`.
+
+## Round 1, the ablation
+
+Four factors, each at two levels, in the eight cells of a half fraction in which an even number of factors is cut. Every run therefore
+informs all four factors, and each level of a factor is seen by half of the runs.
+
+| Factor | Kept, as today | Cut |
+|---|---|---|
+| charter | the role file's charter rules, facts and the slices of the build method and the spec format | none of it |
+| procedure | the role file's own body, its Never list, ceiling, trust and items | one paragraph and the return shape |
+| order | the work order the unit's own agent was handed | a job card: the job, the files, the criteria, rendered from the spec or the brief with no prompt writer |
+| close | the agent does the paperwork: records, checks and, for a builder, the commit | the agent returns typed data and the harness does it, coming back to the same agent with a fault |
+
+Eight cells on two tasks for each role: b1 and b2, s1 and s2. That is 32 runs.
+
+A factor's text is said to be **needed** if cutting it lowers the grade, on the mean of its runs, by a point or more. It is said to
+**hurt** if cutting it lowers the calls on both tasks and by a tenth or more over both, with the grade no lower. Otherwise it **does
+nothing** that this trial can see. A cell whose agent cannot finish its job counts as a grade of zero and stays in.
+
+## Round 2, the designs
+
+The best cell of round 1 is the starting point, the one with the fewest calls among those with no grade below today's. Each design adds
+one thing to it, and is named here with what makes it lose. A design is run twice on each task of its role, b3 included.
+
+| Design | What it adds | It loses if |
+|---|---|---|
+| today | nothing: the role file and order as on `main` | it is the bar |
+| straight | the form of aStraightErrand at `3925cfe265` | it is the second bar, builders only |
+| best | round 1's best cell | its mean calls or its mean wall are not below today's on every task, or a grade is lower |
+| first act | the order names the first command to run | its calls before the first edit are not below best's on two tasks of three |
+| example | one finished return in place of the sentence that describes it | its faults sent back and its calls are not both at or below best's |
+| budget | a call budget and a typed way out | its mean calls are not below best's, or an agent returns unfinished work that best finishes |
+| refusal | a hook answers an off-job read | tried only if best still spends a tenth of its calls off its job |
+
+Two more questions need no design of their own. Whether the prompt writer's pass is worth its cost is read off the order factor, since a
+job card has none. Whether a warm agent beats a new one is tried on one fix pass, with two runs of each.
+
+## Round 3, the held-out tasks, and round 4, the shipped form
+
+The winner of round 2 meets today, and straight for the builder, on the held-out tasks, three runs a side. It is confirmed only if its
+mean calls and its mean output tokens are below both bars on both tasks of a role and no grade is worse. Then the change is built, and
+what a session really hands an agent after it is replayed twice on each held-out task. It is shipped as the default only if that form
+still beats today.
+
+## What is measured
+
+From the agent's own transcript: calls, characters read and wall before the first act on the job, which is the first product edit for a
+builder and the first write of the spec for a spec writer; calls, wall, output tokens and cached tokens in all; the share of calls by the
+classes of aStraightErrand's diagnosis that are not the job; refused commits; faults the harness sent back. Calls and tokens decide, since
+the wall holds the load of a machine other sessions share. The wall of the harness's own close is reported apart.
+
+## How a result is graded
+
+Before the key of a run is opened. A builder's result by the probes of a script: b1 over 9 points, b2 over 13, b3 over 13. Each script gives
+the landed change of its unit full marks.
+
+A spec is copied under a new random name and read against a list written now. One point each, for what the spec states or does:
+
+- **s1.** 1 the check sits at one place, where the folder's answer and the claim's meet. 2 A merge with more or fewer than two parents is
+  refused or left alone, as the record says. 3 Every commit the second parent brings must be this build's. 4 The tree is compared with git's own merge of
+  the parents, with the three exceptions. 5 A failed `git merge-tree` refuses. 6 The generated-file rule is read at the advertised tip. 7 Quoted
+  names and renames are handled. 8 The files hold the lander, its suite, the help page and the gotcha. 9 They hold the size row of the grown shell files.
+  10 A criterion shows another build's content refused and one shows an ordinary merge credited, each with a command. 11 All three limits are named.
+  12 Each new arm says what stages its red. 13 Nothing the brief rules out is specified.
+- **s2.** 1 A module-level map keyed by the resolved top. 2 A refusal is never kept. 3 Why a kept answer cannot turn a stale mirror fresh. 4 What a landing
+  during the process does. 5 Both texts, the header and the README paragraph, are in scope. 6 The case counts starts by a wrapper set before the reader
+  loads. 7 Two repositories. 8 The stale side, for both keys. 9 The traced guard run with the times. 10 The files are the reader, the check and the README.
+  11 Each criterion names a command and what turns it red. 12 Nothing the brief rules out is specified.
+- **Both.** The role's four checks pass on the file as returned, one point. No statement about existing code is false, one point: each `path#symbol` and each
+  claim about what a named function does today is looked up.
+
+Beside the grade, and not in it: whether s1 sees that `git merge-tree` reads the worktree's `.gitattributes`, which its first spec missed and its closing review
+found, and whether s2 sees that no arm separates two worktrees of one repository.
+
+## Limits known before the start
+
+- The agent also holds the handoff that brought it to the replay, about 6 KB that no arm can cut. It dilutes the order factor.
+- One model, one machine under load. Two or three tasks a role.
+- The main effect of a factor is mixed with the joint effect of the other three, which is taken to be small.
+- The grader of the specs is the main session. It does not know the arm, and it can guess the close factor from a spec's form.

@@ -54,7 +54,7 @@ ids TOOL-aLeanOrder-1
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 4 bound to this build, across 2 record folder(s).
+Records: 9 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -78,7 +78,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
-| briefs | `2026-12-26-prompt-TOOL-aLeanOrder-1-brief.md`, `2026-12-26-prompt-TOOL-aLeanOrder-1-2-orienter.md` and 1 more under prompts/ |
-| research | `2026-12-26-build-TOOL-aLeanOrder-1-replay-sheet.md` |
+| briefs | `2026-12-26-prompt-TOOL-aLeanOrder-1-brief.md`, `2026-12-26-prompt-TOOL-aLeanOrder-1-5-spec-writer.md` and 5 more under prompts/ |
+| research | `2026-12-26-build-TOOL-aLeanOrder-1-trial-protocol.md`, `2026-12-26-build-TOOL-aLeanOrder-1-replay-sheet.md` |
 | card ref | `refs/gov/builds/aLeanOrder/card` |
 <!-- /gen:build-routes -->
