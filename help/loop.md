@@ -590,8 +590,8 @@ Before a build lands, Deploy asks where each build its README names in `depends-
 stands. It reads the default branch as your remote holds it at that moment, never a local branch, so a
 landing somebody has not pushed yet does not count. Each parent reads as one of five states:
 
-- **`landed`**: the parent's README there reads `**Build status:** CLOSED`, or its run record is in
-  `LANDING` or `LANDED`, or it holds a rotated `RUN.LANDED.<hash>.md` record.
+- **`landed`**: the parent's README there lists at least one `CLOSED` unit and reads `**Build status:** CLOSED`,
+  or reads `DEFERRED` because a landed build run carried some units forward; a run that only wrote specs never counts.
 - **`superseded`**: another build's README there names it in `supersedes:`. The hold follows the
   replacement: your README's own line is rewritten to name it, in the working tree, and you commit that
   before the landing. A build that ended `merged` moves the same way to the build whose `patches:` or
