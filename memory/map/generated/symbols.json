@@ -7758,6 +7758,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "check_admit_crash",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_adopter_owned",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -9476,6 +9481,11 @@
       "id": "check_exit_fold",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_exit_key",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_exit_rows",
@@ -13746,6 +13756,11 @@
       "id": "check_same_file",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "check_same_tree",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_same_value",
@@ -52945,6 +52960,11 @@
     {
       "id": "run_admit",
       "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "run_admit",
+      "kind": "function",
       "file": "tools/runtime/inflight.py"
     },
     {
@@ -58586,6 +58606,11 @@
       "id": "run_queued",
       "kind": "function",
       "file": "tools/runtime/commit_queue.py"
+    },
+    {
+      "id": "run_queued_lander",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "run_quiesce_verb",

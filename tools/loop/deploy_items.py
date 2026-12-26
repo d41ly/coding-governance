@@ -79,6 +79,10 @@ LEFT_REFUSED, LEFT_OWNER = "refused", "owner"
 #: The reason the lander writes, through `queue-exit`: the build landed. It alone takes out every earlier entry of its
 #: slug, whatever the tree, since the tree that landed need not be one that was queued (DEPL-dShippedRelease-93).
 LEFT_LANDED = "landed"
+#: The environment name under which `land` hands the lander, and so the lander's own ask of `admit`, the path of a file
+#: that `admit` makes where it admits. Only that file tells a gate's refusal from an admission that refused, crashed or
+#: answered outside its exits, which the lander records as `refused` alike (DEPL-dShippedRelease-103).
+ADMIT_HANDOVER = "GOV_ADMIT_MARK"
 #: The owner item a wait past its deadline raises, and the option of a `landing-turn` wait's that takes its build out of
 #: the queue; the runtime kit's `waits.py` offers it on that wait alone.
 WAIT_ITEM, LEAVE_OPTION = "wait-deadline", "leave-queue"
@@ -565,14 +569,15 @@ def write_queue_row(slug, root, derive_row):
 
 
 def write_queue_entry(slug, tree, sha, root):
-    """One entry of `slug` for the tree `tree` appended by `write_queue_row`, unless the chain holds one -> what was
-    done, one line. The entry carries no authority: it names a build, a tree, a commit and a node. Its `ADMIT_KEY` is
-    `test_parents_admit`'s answer over the checkout `root`, the one that holds the build's rows and head, asked before
-    the queue is read so no slow read stands between that read and the write."""
+    """One entry of `slug` for the tree `tree` appended by `write_queue_row`, unless the chain holds one still standing
+    -> what was done, one line. One that left by an exit row is passed over for good, so the same tree joins again at the
+    tail (DEPL-dShippedRelease-103). The entry carries no authority: it names a build, a tree, a commit and a node. Its
+    `ADMIT_KEY` is `test_parents_admit`'s answer over the checkout `root`, the one that holds the build's rows and head,
+    asked before the queue is read so no slow read stands between that read and the write."""
     admits = ADMITS if test_parents_admit(slug, root) else "no"
 
     def derive_entry(entries):
-        place = next((n for n, e in enumerate(entries, 1) if (e["slug"], e["tree"]) == (slug, tree)), None)
+        place = next((n for n, e in enumerate(entries, 1) if (e["slug"], e["tree"], e["left"]) == (slug, tree, "")), None)
         return (None, "already queued, entry %d" % place) if place else (
             "slug: %s\ntree: %s\nsha: %s\n%s: %s" % (slug, tree, sha, ADMIT_KEY, admits),
             "queued, entry %d" % (len(entries) + 1))
@@ -754,6 +759,16 @@ def check_landing_admitted(build, root):
     return EXITS["land" if admitted else "awaiting"]
 
 
+def run_admit(build, root):
+    """The verb `admit`: `check_landing_admitted`'s exit, and where that admits, the file `ADMIT_HANDOVER` names made. A
+    file that cannot be made changes no answer: the landing goes on, and a refusal of it then keeps the build's place."""
+    rc, mark = check_landing_admitted(build, root), os.environ.get(ADMIT_HANDOVER)
+    if rc == EXITS["land"] and mark:
+        with contextlib.suppress(OSError):
+            pathlib.Path(mark).touch()
+    return rc
+
+
 def resolve_outcome_path(sha, root):
     """The lander's outcome record of `sha`, in the git common dir every worktree of this clone shares."""
     rc, common = read_git(root, "rev-parse", "--path-format=absolute", "--git-common-dir")
@@ -801,17 +816,26 @@ def print_landing_outcome(sha, root):
     return 1 if got["class"] == UNLANDED else 0
 
 
-def run_lander(root, *argv):
-    """The exit of the lander at the tool root run in `root` with `argv`, its output this process's own. One attempt
-    a call: a race routes to Test, where a second attempt would push a merge no verdict covers. No bound is set, since
-    the push runs the merge bar, which has its own."""
+def run_lander(root, *argv, **put):
+    """The exit of the lander at the tool root run in `root` with `argv`, `put` set in its environment and its output
+    this process's own. One attempt a call: a race routes to Test, where a second attempt would push a merge no verdict
+    covers. No bound is set, since the push runs the merge bar, which has its own."""
     script = KIT.parent / LANDER
     bash = resolve_bash(script)
     if not script.is_file() or bash is None:
         raise LookupError("no lander %s that a bash here can run" % script.as_posix())
     sys.stdout.flush()
     return subprocess.run([bash, script.as_posix(), *argv], cwd=str(root), stdin=subprocess.DEVNULL,
-                          env=read_clean_env(GOV_PUSH_MAIN_MAX_RETRIES="1")).returncode
+                          env=read_clean_env(GOV_PUSH_MAIN_MAX_RETRIES="1", **put)).returncode
+
+
+def run_queued_lander(build, root):
+    """`(the exit of the lander's --land for build, whether the landing queue admitted it)`, the second read off the file
+    `ADMIT_HANDOVER` names and never off the lander's text: false where `admit` did not answer its 0, a crash included."""
+    with tempfile.TemporaryDirectory(prefix="deploy-admit-") as scratch:
+        mark = pathlib.Path(scratch, "admitted")
+        rc = run_lander(root, "--land", "--slug", build, **{ADMIT_HANDOVER: str(mark)})
+        return rc, mark.is_file()
 
 
 def derive_landing_class(rc, before, root):
@@ -830,13 +854,16 @@ def derive_landing_class(rc, before, root):
     return head, "landed-ungated" if tip == head else "refused"
 
 
-def write_refused_exit(build, root):
-    """The exit rows of `build`, whose landing was refused -> what was done, one line. The queue is asked first, as
-    admission asks it: where it refuses the read, admission is what refused the landing, no gate judged the tree, and
-    the build keeps its place (DEPL-dShippedRelease-72). What this does not see: an admission that crashed."""
+def write_refused_exit(build, admitted, root):
+    """The exit rows of `build`, whose landing was refused -> what was done, one line. Only a landing the queue `admitted`
+    writes one: short of that no gate judged the tree, and the build keeps its place, whether admission refused a read,
+    crashed or was not reached (DEPL-dShippedRelease-103)."""
     try:
-        entries = derive_landing_queue(root)[1]
-        return "no landing queue" if entries is None else write_build_exits(build, LEFT_REFUSED, entries, root)
+        entries = read_queue_entries(root)[2]
+        if entries is None:
+            return "no landing queue"
+        return write_build_exits(build, LEFT_REFUSED, entries, root) if admitted else (
+            "its place kept, the landing queue did not admit it")
     except (ValueError, LookupError) as e:
         return "queue exit not written · %s" % e
 
@@ -845,7 +872,8 @@ def run_deploy_land(build, root):
     """`item.deploy.land` for `build`: its entry written to the landing queue, then the lander, which asks the queue
     for admission itself, then the outcome's route off the item's own row -> the exit `LAND_EXITS` gives it. A
     landing that waits declares the one `landing-turn` wait of its build on the landing ticket, and a refused one
-    gives its ticket back and leaves the queue, so a build going back to Test holds the branch from nobody. ValueError
+    gives its ticket back and, where the queue had admitted it, leaves the queue, so a build going back to Test holds the
+    branch from nobody and one that admission itself stopped keeps its place. ValueError
     on a refused read before the lander ran; LookupError where a kit is missing."""
     from loop_items import read_composed_items
     routes = next(r["routes"] for r in read_composed_items(root) if r["tag"] == LAND_ITEM)
@@ -857,12 +885,12 @@ def run_deploy_land(build, root):
         said = "not queued: %s" % e
     print("%s — %s · %s · %s" % (SAY_LAND, build, head[:8], said))
     before = {head: read_outcome_stamp(head, root)}
-    rc = run_lander(root, "--land", "--slug", build)
+    rc, admitted = run_queued_lander(build, root)
     sha, cls = derive_landing_class(rc, before, root)
     outcome, tail = CLASS_OUTCOMES.get(cls, cls), ""
     if outcome == "refused":
         run_lander(root, "--release", "--slug", build)
-        tail = " · %s" % write_refused_exit(build, root)
+        tail = " · %s" % write_refused_exit(build, admitted, root)
     if outcome == "held":
         branch = resolve_remote(root)[1]
         tail = " · %s" % write_deploy_wait("landing-turn", branch.replace("/", "-"), build,
@@ -1403,6 +1431,12 @@ class LandingWorld:
         run_fixture_git(clone, "checkout", "-q", "-B", "branch/%s-run" % slug, FIXTURE_REMOTE + "/main")
         write_fixture_commit(clone, {"memory/builds/%s/own.txt" % slug: "the build's work\n"}, "TOOL-%s-1: work" % slug)
 
+    def write_admit_stub(self, clone, code):
+        """The loop kit's launcher in `clone` replaced by an `admit` that prints its call and exits `code`."""
+        prefix = derive_rel_path(KIT.parent, next(d for d in KIT.parents if (d / ".git").exists()))
+        write_fixture_files(clone, {"%s/%s/%s" % (prefix, KIT.name, pathlib.Path(__file__).name):
+                                    "import sys\nprint('admit stub', sys.argv[1:])\nsys.exit(%d)\n" % code})
+
     def write_once(self, clone, *lines):
         """The one-shot script the next push of main from `clone` runs inside its hook."""
         write_fixture_files(self.top, {"once-" + clone.name: "\n".join(lines) + "\n"})
@@ -1539,6 +1573,67 @@ def check_head_refused(w):
     w.check("the re-test appends at the tail", (again, w.read_queue()[-1]) == ("queued, entry 4", FX_BUILD), again)
     order = [w.run_verb(w.a, "admit", "--slug", slug)[0] for slug in (FX_TWO, FX_BUILD)]
     w.check("and waits behind the build it held", order == [0, 3], order)
+
+
+def check_same_tree(w):
+    """DEPL-dShippedRelease-103 AC1: a refused head tried again with nothing changed queues its tree again at the tail,
+    waits there by position and lands from there, its standing entry adding no other."""
+    w.write_lander_clone(w.a, FX_BUILD)
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    w.write_queue(FX_BUILD, FX_TWO)
+    w.bar.write_text("red", encoding="utf-8")
+    rc, said = w.run_verb(w.a, "land", "--build", FX_BUILD)
+    w.check("the head's landing is refused", rc == 4 and " · already queued, entry 1" in said, (rc, said.splitlines()[-1]))
+    check_queue_out(w, LEFT_REFUSED, [(FX_BUILD, LEFT_REFUSED), (FX_TWO, "")])
+    w.bar.write_text("default", encoding="utf-8")
+    rc, said = w.run_verb(w.a, "land", "--build", FX_BUILD)
+    w.check("run again on the same tree it queues again and waits", rc == 3 and " · queued, entry 3" in said, rc)
+    entries = read_queue_entries(w.b)[2]
+    w.check("the new entry stands at the tail, for the tree that left", [(e["slug"], e["left"]) for e in entries] ==
+            [(FX_BUILD, LEFT_REFUSED), (FX_TWO, ""), (FX_BUILD, "")] and entries[0]["tree"] == entries[2]["tree"], len(entries))
+    order = [w.run_verb(w.b, "admit", "--slug", slug)[0] for slug in (FX_TWO, FX_BUILD)]
+    w.check("admission answers by position", order == [0, 3], order)
+    w.run_verb(w.b, "queue-exit", "--slug", FX_TWO, "--tree", entries[1]["tree"], "--why", LEFT_LANDED)
+    rc, said = w.run_verb(w.a, "land", "--build", FX_BUILD)
+    w.check("the build before it gone, it lands off the entry it has", rc == 0 and " · already queued, entry 3" in said, rc)
+
+
+def check_exit_key(w):
+    """DEPL-dShippedRelease-103 AC2: an exit row `refused` or `owner` takes out its own tree alone, so a build's later tree
+    keeps its place at the head; a `landed` one takes out every tree of its slug and of no other."""
+    w.write_queue(FX_BUILD, FX_TWO)
+    head, first = (read_git(w.a, "rev-parse", name)[1] for name in ("HEAD", "HEAD^{tree}"))
+    second, third = head, read_git(w.a, "rev-parse", "HEAD:memory")[1]   # any object ids the queue has not seen
+    for tree in (second, third):
+        write_queue_entry(FX_BUILD, tree, head, w.a)
+
+    def read_standing():
+        """`(the trees of the build not passed over, whether fixtureTwo's entry is one)`, by `derive_landing_queue`."""
+        standing = [e for e in derive_landing_queue(w.b)[1] if not e["skip"]]
+        return [e["tree"] for e in standing if e["slug"] == FX_BUILD], FX_TWO in [e["slug"] for e in standing]
+    for tree, why, owed in ((first, LEFT_REFUSED, ([second, third], True)), (second, LEFT_OWNER, ([third], True)),
+                            (first, LEFT_LANDED, ([], True))):
+        w.run_verb(w.a, "queue-exit", "--slug", FX_BUILD, "--tree", tree, "--why", why)
+        got = read_standing()
+        w.check("a row %s leaves %d tree(s) of the build standing, and the other build" % (why, len(owed[0])), got == owed, got)
+
+
+def check_admit_crash(w):
+    """DEPL-dShippedRelease-103 AC3: a landing that admission itself stopped, by a crash, a refused read or an exit nobody
+    defined, is refused and writes no exit row, so the build keeps its place at the head."""
+    w.write_lander_clone(w.a, FX_BUILD)
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    w.write_queue(FX_BUILD, FX_TWO)
+    tip = w.read_ref(FX_QUEUE)
+    for code in (1, 2, 7):
+        w.write_admit_stub(w.a, code)
+        rc, said = w.run_verb(w.a, "land", "--build", FX_BUILD)
+        w.check("over an admit exit %d the landing is refused, its place kept" % code, rc == 4 and
+                " · refused · lander exit 1 · " in said and "its place kept, the landing queue did not admit it" in said,
+                (rc, said.splitlines()[-1]))
+        w.check("the queue gains no commit", w.read_ref(FX_QUEUE) == tip, w.read_ref(FX_QUEUE)[:8])
+    order = [w.run_verb(w.b, "admit", "--slug", slug)[0] for slug in (FX_BUILD, FX_TWO)]
+    w.check("the build is still the head", order == [0, 3], order)
 
 
 def check_head_held(w):
@@ -1722,7 +1817,8 @@ def check_admission_refused(w):
     rc, said = w.run_verb(w.a, "land", "--build", FX_BUILD)
     left = [e["left"] for e in read_queue_entries(w.a)[2]]
     w.check("land is refused on it and the build keeps its place", rc == 4 and left == ["", ""] and
-            " · queue exit not written · landing.order " in said, (rc, left, said.splitlines()[-1]))
+            said.splitlines()[-1].endswith(" · its place kept, the landing queue did not admit it"),
+            (rc, left, said.splitlines()[-1]))
 
 
 def check_admission_unanswered(w):
@@ -1763,13 +1859,10 @@ def check_admission_exits(w):
     with nothing pushed and its class recorded, a held one alone giving the ticket back; then 0, which lands."""
     w.write_lander_clone(w.a, FX_BUILD)
     prior = w.read_ref(FX_MAIN)
-    prefix = derive_rel_path(KIT.parent, next(d for d in KIT.parents if (d / ".git").exists()))
-    home, anchor = "loop", "deploy_items.py"
-    stub = "%s/%s/%s" % (prefix, home, anchor)
 
     def run_stubbed(code, *argv):
         """`run_recorded_lander` over an `admit` that exits `code`."""
-        write_fixture_files(w.a, {stub: "import sys\nprint('admit stub', sys.argv[1:])\nsys.exit(%d)\n" % code})
+        w.write_admit_stub(w.a, code)
         return w.run_recorded_lander(w.a, *argv)
     for code, owed, _attended, cls, needle in ADMISSION_EXITS:
         w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
@@ -1949,6 +2042,9 @@ LANDING_PLANTS = {
                          {"parent": FX_PARENT, "child": FX_TWO, "rows": LANDING_ROWS["spec-run-one-closed"]}),
     "queue-lease-gone": ("the first queued build's lease released", check_queue_skips, {}),
     "head-refused": ("the head's landing refused, its lease live", check_head_refused, {}),
+    "head-refused-same-tree": ("the head's landing refused, then run again on the same tree", check_same_tree, {}),
+    "exit-key": ("an exit row for one tree of a build with two others queued", check_exit_key, {}),
+    "admit-crash": ("`admit` stubbed to fail beside the lander, under `land`", check_admit_crash, {}),
     "head-held": ("the head's lease held, then live again", check_head_held, {}),
     "owner-leave": ("the owner answering leave-queue on a live head", check_owner_leave, {}),
     "owner-orders-no-order": ("landing.order = owner-orders, no disposition, then land-next", check_owner_orders,
@@ -2132,7 +2228,7 @@ def main(argv):
     say = "landing" if "landing" in args.verb else "deploy.%s" % args.verb
     try:
         if args.verb == "admit":
-            return check_landing_admitted(args.slug, root)
+            return run_admit(args.slug, root)
         if args.verb == "land":
             return run_deploy_land(args.build, root)
         if args.verb == "outcome":
