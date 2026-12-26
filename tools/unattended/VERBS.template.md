@@ -1430,7 +1430,7 @@ the run, which makes "the owner was asked at the start" a property of the commit
    the commit, with no second confirmation. A brief quoting nothing keeps the rule above: ask only
    for gaps.
    **Then, before step 3, start clean**, against the tip check 114 measures an opening by: `<tip>` is
-   `<remote>/<default>` under `LANDER_MODE="in-place"`, after a `git fetch <remote>`, since a commit the local
+   `<remote>/<default>` under an in-place `LANDER_MODE`, after a `git fetch <remote>`, since a commit the local
    default branch alone holds is a stranger there, and the local default branch, fast-forwarded first, under
    any other value. When the session's tree is dirty, or its branch carries a commit `<tip>` does not, create a
    worktree on a new branch cut from `<tip>`, and do step 3 onward from it, by absolute path or `git -C`:

@@ -6607,20 +6607,20 @@ out=$(run --open-build tBr --keepalive-id k1); git push -q -f origin "$_ob_main:
 hit  "$out" "uncommitted stray.txt"
 same "TOOL-aProppedDoor-2 R1 a staged change the new branch holds too comes back" "$(cat moved.txt)|$(read_ob_state)" "two|$_ob_was"
 # item 3: the opening commits what the verb wrote and nothing another process saved, at the opening and at the held record.
-init_ob_arm; mkdir -p tools; printf 'import os; os.makedirs("tools", exist_ok=True); open("tools/x.sh", "w").write("theirs")\n' > .git/ob-gen
+init_ob_arm; mkdir -p src; printf 'import os; os.makedirs("src", exist_ok=True); open("src/x.sh", "w").write("theirs")\n' > .git/ob-gen
 out=$(run --open-build tBr --keepalive-id k1); rm -f .git/ob-gen
-hit  "$out" "left as it is, changed by another process: tools/x.sh"
-same "TOOL-aProppedDoor-2 R1 a file saved during the render is in no commit" "$(git log --format=%s "$_ob_main..HEAD")|$(git ls-tree --name-only HEAD tools/x.sh)|$(cat tools/x.sh)" "records(tBr): the build opens||theirs"
-init_ob_arm; printf 'if os.path.exists("%s"): os.makedirs("tools", exist_ok=True); open("tools/x.sh", "w").write("theirs")\n' "$_ob_rm" > .git/ob-gen
+hit  "$out" "left as it is, changed by another process: src/x.sh"
+same "TOOL-aProppedDoor-2 R1 a file saved during the render is in no commit" "$(git log --format=%s "$_ob_main..HEAD")|$(git ls-tree --name-only HEAD src/x.sh)|$(cat src/x.sh)" "records(tBr): the build opens||theirs"
+init_ob_arm; printf 'if os.path.exists("%s"): os.makedirs("src", exist_ok=True); open("src/x.sh", "w").write("theirs")\n' "$_ob_rm" > .git/ob-gen
 out=$(run --open-build tBr --attended); rm -f .git/ob-gen
-hit  "$out" "left as it is, changed by another process: tools/x.sh"
-same "TOOL-aProppedDoor-3 R1 nor in the held record's" "$(git log -1 --format=%s)|$(git ls-tree --name-only HEAD tools/x.sh)|$(cat tools/x.sh)" "records(tBr): the run record||theirs"
+hit  "$out" "left as it is, changed by another process: src/x.sh"
+same "TOOL-aProppedDoor-3 R1 nor in the held record's" "$(git log -1 --format=%s)|$(git ls-tree --name-only HEAD src/x.sh)|$(cat src/x.sh)" "records(tBr): the run record||theirs"
 hit  "$(tail -n 1 <<<"$out")" "did NOT hold it"
-init_ob_arm; printf 'os.makedirs("tools", exist_ok=True); open("tools/x.sh", "w").write("theirs"); subprocess.run(["git", "add", "tools/x.sh"])\n' > .git/ob-gen
+init_ob_arm; printf 'os.makedirs("src", exist_ok=True); open("src/x.sh", "w").write("theirs"); subprocess.run(["git", "add", "src/x.sh"])\n' > .git/ob-gen
 out=$(run --open-build tBr --keepalive-id k1); rm -f .git/ob-gen
-hit  "$out" "this verb did not put it there: tools/x.sh: no renderer of an opening writes it"
-same "TOOL-aProppedDoor-2 R1 a file another process staged stops the commit and stays" "$(git rev-parse HEAD) $(cat tools/x.sh)" "$_ob_main theirs"
-rm -rf tools/x.sh
+hit  "$out" "this verb did not put it there: src/x.sh: no renderer of an opening writes it"
+same "TOOL-aProppedDoor-2 R1 a file another process staged stops the commit and stays" "$(git rev-parse HEAD) $(cat src/x.sh)" "$_ob_main theirs"
+rm -rf src/x.sh
 # item 14: the guards before the first write, and a restore that git's own lock stops.
 init_ob_arm; git checkout -qf -b obSide; printf 'side\n' > side.txt; git add side.txt; git commit -q -m side --no-verify; git checkout -qf unit
 git merge -q --no-commit --no-ff obSide >/dev/null 2>&1; _ob_was=$(read_ob_state); out=$(run --open-build tBr --keepalive-id k1); _ob_rc=$?
@@ -14045,7 +14045,7 @@ out=$(run --hold tRun --code bogus --until owner --reason "x" --reaped k1)
 hit "$out" "--hold names a hold code that is not in the effective vocabulary, and the hold codes are a SECOND vocabulary beside the halt codes rather than an extension of them; declare it in HOLD_CODES_EXTRA or use one of these"
 same "AC16 a bogus code wrote nothing" "$(sum)" "$before"
 out=$(run --hold tRun --code platform-limit --until 'after tomorrow' --reason "x" --reaped k1)
-hit "$out" "--hold names a release condition outside the closed grammar, and an unvalidated condition reaches a resume scheduler's fire-instant computation as free prose; the grammar is after <YYYY-MM-DDTHH:MM:SSZ>, probe host|gate|api, owner, or attend where the runtime kit is installed, because that kit writes the owner's record"
+hit "$out" "--hold names a release condition outside the closed grammar, and an unvalidated condition reaches a resume scheduler's fire-instant computation as free prose; the grammar is after <YYYY-MM-DDTHH:MM:SSZ>, probe host|gate|api, owner, or attend where the runtime kit is installed and the remote answers, because that kit writes the owner's record there"
 same "AC16 an unvalidated condition wrote nothing" "$(sum)" "$before"
 printf 'HOLD_CODES_EXTRA="vendor-outage"\n' >> .unattended.conf
 git add -A >/dev/null && git commit -q -m extracode --no-verify
