@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-103 — An exit row is keyed by slug and tree, and an exited tree can queue again
 
-**Status:** INPROGRESS · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 8 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 8 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,7 @@
 | [2026-12-27-build-DEPL-dShippedRelease-103-deviation-856.md](../build/2026-12-27-build-DEPL-dShippedRelease-103-deviation-856.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-103-deviation-857.md](../build/2026-12-27-build-DEPL-dShippedRelease-103-deviation-857.md) | deviation | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-103-build-brief.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-103-build-brief.md) | research | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-103-fold.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-103-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
 
 <!-- /gen:spec-records -->
