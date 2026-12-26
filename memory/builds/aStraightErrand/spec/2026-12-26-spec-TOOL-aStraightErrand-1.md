@@ -1,6 +1,6 @@
 # TOOL-aStraightErrand-1 — one command closes a builder's pass
 
-**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams tooling · order 1 · ratified 2026-12-26
+**Status:** INPROGRESS · rev-2 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams tooling · order 2 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -58,8 +58,7 @@ replays: the command is its last act, and it does none of that work by hand.
 - The return template, the deviation kind, the hooks, and who writes a spec's status.
 - Filling the `code` slot, a rendered recipe of commands, and the spec writer's own paperwork.
 - Rendering the build index or the codebase map. The commit hook does both.
-- The place of the `Gov-*` trailers, which is unit 3. Until it lands, `--check-commit` refuses this
-  command's commit inside a bound run, as it refuses one made by hand. No criterion here needs such a run.
+- The place of the `Gov-*` trailers, which is unit 3.
 - A change to `kit.toml`. Its `**` row already ships the program, and it already requires memory-tree.
 
 ### Edges
@@ -311,6 +310,8 @@ New arm: tools/workflows/unattended-build.test.sh · covers AC9 · the arm `FF2 
 ## 9. Revision log
 
 - rev-1 · 2026-12-26 · initial draft, from the design, instruments and replay-results records of this unit.
+- rev-2 · 2026-12-26 · §3 · the header's order moves from 1 to 2, since unit 3 now builds first, and §3 drops
+  the sentences on a commit refused until unit 3 lands.
 
 ## 10. Reuse audit
 

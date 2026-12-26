@@ -52,9 +52,9 @@ ids TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-3 TOOL-aS
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aStraightErrand-1 — one command closes a builder's pass](spec/2026-12-26-spec-TOOL-aStraightErrand-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-26 |
-| [TOOL-aStraightErrand-2 — a record door's help says what the kind wants](spec/2026-12-26-spec-TOOL-aStraightErrand-2.md) | 2 | 1 | INPROGRESS | rev-1 | 2026-12-26 |
-| [TOOL-aStraightErrand-3 — the commit hook writes the Gov trailers ahead of the charter's](spec/2026-12-26-spec-TOOL-aStraightErrand-3.md) | 3 | 1 | INPROGRESS | rev-1 | 2026-12-26 |
+| [TOOL-aStraightErrand-3 — the commit hook writes the Gov trailers ahead of the charter's](spec/2026-12-26-spec-TOOL-aStraightErrand-3.md) | 1 | 1 | INPROGRESS | rev-2 | 2026-12-26 |
+| [TOOL-aStraightErrand-1 — one command closes a builder's pass](spec/2026-12-26-spec-TOOL-aStraightErrand-1.md) | 2 | 2 | INPROGRESS | rev-2 | 2026-12-26 |
+| [TOOL-aStraightErrand-2 — a record door's help says what the kind wants](spec/2026-12-26-spec-TOOL-aStraightErrand-2.md) | 3 | 1 | INPROGRESS | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
 Records: 16 bound to this build, across 3 record folder(s).
@@ -70,9 +70,9 @@ Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry
 
 | Step | Units | Parallel |
 |---|---|---|
-| 1 | `TOOL-aStraightErrand-1` | no |
-| 2 | `TOOL-aStraightErrand-2` | no |
-| 3 | `TOOL-aStraightErrand-3` | no |
+| 1 | `TOOL-aStraightErrand-3` | no |
+| 2 | `TOOL-aStraightErrand-1` | no |
+| 3 | `TOOL-aStraightErrand-2` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->

@@ -1,6 +1,6 @@
 # TOOL-aStraightErrand-2 — a record door's help says what the kind wants
 
-**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-1 · base 04dc1950 · streams tooling · order 2 · ratified 2026-12-26
+**Status:** INPROGRESS · rev-2 · 2026-12-26 · node a · Tier-1 · base 04dc1950 · streams tooling · order 3 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -98,3 +98,4 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC1 AC2 AC3 ·
 ## 8. Revision log
 
 - rev-1 · 2026-12-26 · initial draft, from the design record of `TOOL-aStraightErrand-1`.
+- rev-2 · 2026-12-26 · the header's order moves from 2 to 3, since unit 3 now builds first; §3 Edges stay none.

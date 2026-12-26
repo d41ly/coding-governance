@@ -1,6 +1,6 @@
 # TOOL-aStraightErrand-3 — the commit hook writes the Gov trailers ahead of the charter's
 
-**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-1 · base 04dc1950 · streams tooling · order 3
+**Status:** INPROGRESS · rev-2 · 2026-12-26 · node a · Tier-1 · base 04dc1950 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -81,3 +81,5 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-26 · initial draft, from the design record of `TOOL-aStraightErrand-1`.
+- rev-2 · 2026-12-26 · the header's order moves from 3 to 1, so that a commit made inside a run is admitted
+  before unit 1's command makes one; §3 Edges stay none.

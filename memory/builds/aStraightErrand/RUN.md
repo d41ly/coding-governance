@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: c822b0b0d9e204a4a98b7872c8b32c24adefc99b
-phase: TESTING
+witness: 6b953d25288a63d1f482abb0808246310a91d80e
+phase: BUILDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/exciting-shtern-a1edfc
@@ -33,3 +33,5 @@ base: 23fb5e46cb4ade18fd28080c1692705e86557344
 2026-12-26T04:03:55Z rescope · item add TOOL-aStraightErrand-2 · reason the diagnosis found 53% of builders reading the record door source for fields its help omits
 
 2026-12-26T04:03:59Z rescope · item add TOOL-aStraightErrand-3 · reason a commit made inside a run is refused over the order of its trailers, met on this run second commit
+
+2026-12-26T04:26:20Z brief · item TOOL-aStraightErrand-3 · reason d2169f6e9c4a memory/builds/aStraightErrand/prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-brief.md
