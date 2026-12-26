@@ -1402,6 +1402,21 @@ hit "$out" "unattended: design index — design.overlap index-only, so kickoff n
 miss "$out" "TOOL-tB-1"
 same "design index: index-only prints one line ahead of the probe" "$(grep -n 'overlap probe' <<<"$out" | head -1 | cut -d: -f1)" "2"
 rm -rf "$di_d" "$di_o"
+# ---- TOOL-dIndexedDesign-6 AC7: the preflight walk cross-reads the build's specs with an unmerged ref's, over the
+# ---- memory kit's own `ref` plant, whose producer spec is on `origin/other` alone. The walk is called in process, as
+# ---- preflight calls it and as a lease acquisition does. Staged red at the close by dropping the `_co_ag+=` line.
+ag_d=$(mktemp -d); ag_o=$(mktemp -d)
+ag_sha=$("$_rkd_py" "$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$MT_KIT_DIR/design_lib.py" --agreement-fixture "$ag_d" --plant ref); ag_sha=${ag_sha##* }; ag_sha=${ag_sha%$'\r'}
+git init -q --template= --bare "$ag_o"; git -C "$ag_d" remote add origin "$ag_o"
+git -C "$ag_d" push -q origin main refs/remotes/origin/other:refs/heads/other
+git -C "$ag_d" update-ref -d refs/remotes/origin/other; git -C "$ag_d" fetch -q origin
+run_ag() { ( cd "$ag_d" && M=memory && ASHA=$(git rev-parse main) && check_cross_run_overlap "$@" 2>&1 ); }
+out=$(run_ag tAgree); same "agreement: the preflight walk returns 0 over a finding" "$?" "0"
+hit "$out" "unattended: agreement — design-lib: agreement interface ${ag_sha:0:8}:memory/builds/tAgree/spec/"
+hit "$out" "unattended: agreement — - TOOL-tAgree-1 · TOOL-tOther-1 · kits/kit-a/shared.py · unacknowledged"
+out=$(run_ag tAgree acquire); hit "$out" "unattended: overlap probe — 1 unmerged remote ref(s) read"
+miss "$out" "unattended: agreement — "
+rm -rf "$ag_d" "$ag_o"
 git push -q origin --delete side 2>/dev/null; git update-ref -d refs/remotes/origin/side 2>/dev/null
 reset_tree
 # ---- TOOL-dPlacedRequest-8 AC7: `--path-tokens`, THE ONE PATH-TOKEN RULE as a read-only verb. A fixture
@@ -28340,7 +28355,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 
 # RAISED 4959 -> 4973 by TOOL-dIndexedDesign-2: 14 region-one assertions, the design-index block's. COUNTED by a probe
 # that ran the block alone; no suite ran, and the arm's RED-first observation is the close's.
-FLOOR_ASSERTIONS=4973
+
+# RAISED 4973 -> 4978 by TOOL-dIndexedDesign-6: 5 region-one assertions, the agreement walk's. COUNTED by a probe that
+# ran the block alone; no suite ran, and the arm's RED-first observation is the close's.
+FLOOR_ASSERTIONS=4978
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28502,7 +28520,8 @@ PROLOGUE_ARMS=20
 # RAISED 757 -> 765 by TOOL-dRedeemedHarness-7: the same 7 region-one assertions and the tail's 1, see FLOOR_ASSERTIONS.
 # RAISED 765 -> 766 by TOOL-dFullSatchel-3: the same 1 region-one policy-kit copy assertion, see FLOOR_ASSERTIONS.
 # RAISED 766 -> 780 by TOOL-dIndexedDesign-2: the same 14 region-one assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=780
+# RAISED 780 -> 785 by TOOL-dIndexedDesign-6: the same 5 region-one assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=785
 # RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.

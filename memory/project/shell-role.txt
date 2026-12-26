@@ -71,8 +71,8 @@ tools/loop/adopt-loop.sh	154	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:20
 tools/memory-recall/adopt-memory-recall.sh	240	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/memory-recall/recall-opened.test.sh	100	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/adopt-memory-tree.sh	642	31a5a0f7477ed368564e784a9276dabd2d1e27f9	widened:2026-12-22-build-TOOL-cFencedWalk-1-widen-1
-tools/memory-tree/check-memory-hygiene.sh	2323	154cb4e0c30ea4dc24313e619c7be4662a93b99f	widened:2026-12-26-build-TOOL-dIndexedDesign-2-widen-10
-tools/memory-tree/check-memory-hygiene.test.sh	4159	154cb4e0c30ea4dc24313e619c7be4662a93b99f	widened:2026-12-26-build-TOOL-dIndexedDesign-2-widen-10
+tools/memory-tree/check-memory-hygiene.sh	2335	e4c5204597dbe96a705d26f2744f77dbc59c9921	widened:2026-12-26-build-TOOL-dIndexedDesign-6-widen-12
+tools/memory-tree/check-memory-hygiene.test.sh	4184	e4c5204597dbe96a705d26f2744f77dbc59c9921	widened:2026-12-26-build-TOOL-dIndexedDesign-6-widen-12
 tools/memory-tree/check-method-carriers.sh	223	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/check-method-carriers.test.sh	123	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/memory-tree/check-verdict-epoch.sh	339	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -140,8 +140,8 @@ tools/unattended/run-unattended-gates.sh	381	b2f64d07b37ddad277fa13d3e4339253612
 tools/unattended/runlog-writer.test.sh	790	427090f93885d4808787181ba125a1f26b13deae	widened:2026-12-25-build-TOOL-dRedeemedHarness-4-widen-2
 tools/runtime/stall-recorder.test.sh	401	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/runtime/stop-guard.test.sh	692	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/unattended/unattended.sh	13886	154cb4e0c30ea4dc24313e619c7be4662a93b99f	widened:2026-12-26-build-TOOL-dIndexedDesign-2-widen-10
-tools/unattended/unattended.test.sh	19530	154cb4e0c30ea4dc24313e619c7be4662a93b99f	widened:2026-12-26-build-TOOL-dIndexedDesign-2-widen-10
+tools/unattended/unattended.sh	13901	e4c5204597dbe96a705d26f2744f77dbc59c9921	widened:2026-12-26-build-TOOL-dIndexedDesign-6-widen-12
+tools/unattended/unattended.test.sh	19542	e4c5204597dbe96a705d26f2744f77dbc59c9921	widened:2026-12-26-build-TOOL-dIndexedDesign-6-widen-12
 tools/workflows/check-protocol-parity.test.sh	731	435d79e24994ea28cfd48b342d6db627418961c0	widened:2026-12-22-build-TOOL-dFurnishedOrders-5-widen-2
 tools/workflows/check-review-join.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/workflows/check-review-join.test.sh	531	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-3-widen-6

@@ -140,6 +140,8 @@ LEDGER_LABEL_CUTOFF=""  # date; a ledger answer whose label the spec does not nu
 LEDGER_TOKEN_CUTOFF=""  # date; a ledger answer must share a backticked token with its own criterion (check 23); blank = never required
 # The NINTH cutoff, same semantics and preset for the same adopter argument (TOOL-aJoinedCanon-8).
 SPEC_EDGES_CUTOFF=""    # date; Tier-2 specs dated >= this must carry a `### Edges` block in §3 (check 12); blank = never required
+SPEC_AGREEMENT_CUTOFF="" # date; each build's live specs dated >= this are cross-read on the interface, scope and tier axes, `design_lib.py --agreement` (check 12); blank = never read
+TIER2_PATHS=""          # space-separated paths a Tier-1 spec may not write, read by the tier axis (check 12); blank = the kit.toml classes alone
 # TOOL-aJoinedCanon-9. The §5 row set is DECLARED, and there is exactly ONE literal copy of it — the
 # conf. This preset is `set -u` safety and NOT a default: a blank value with the cutoff armed is a
 # REFUSAL below, because an armed rule with no row set grades nothing and would pass silently.
@@ -3386,6 +3388,18 @@ $_er"
 $_eo"
   [ -z "$_ee" ] || fail 12 "a §3 edge bullet carries no payload, so it names no sibling and declares nothing:
 $_ee"
+fi
+# TOOL-dIndexedDesign-6 S7 - the interface, scope and tier axes, one call that grades whole builds, so a staged or a
+# scoped run holds it. Its last line on a finding is its population, which is no offender.
+if [ -n "$SPEC_AGREEMENT_CUTOFF" ]; then
+  if [ "$STAGED" = 1 ] || [ "$SCOPED" = 1 ]; then
+    echo "memory-hygiene: the spec agreement axes, interface, scope and tier, are HELD on this run — they grade whole builds, and the push-boundary run grades them"
+  elif _ag_out=$("$_PY" -B "$HERE/design_lib.py" --agreement 2>&1); then
+    case "$_ag_out" in *"agreement graded 0 spec(s)"*) echo "memory-hygiene: the spec agreement axes graded NO spec — SPEC_AGREEMENT_CUTOFF is $SPEC_AGREEMENT_CUTOFF and no live tracked spec is dated on or after it. That is the intended state at adoption; their coverage is the self-test fixtures, not this corpus." ;; esac
+  else
+    fail 12 "specs of one build disagree on an interface or a scope, or a spec's tier is below its change's class (SPEC_AGREEMENT_CUTOFF $SPEC_AGREEMENT_CUTOFF):
+${_ag_out%$'\n'design-lib: agreement graded *}"
+  fi
 fi
 [ -n "$bad12" ] && fail 12 "spec files dated >= $SPEC_FORMAT_CUTOFF not conforming to $M/TEMPLATE-SPEC.md:
 $bad12"

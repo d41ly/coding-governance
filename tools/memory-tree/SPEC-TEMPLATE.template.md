@@ -111,7 +111,8 @@ an absent region cannot be told from a spec nobody has recorded against.
   DERIVED from this field, which is why the order belongs on the spec and not in README prose.
 - Fleet inventory (merged state only — unpushed specs on other nodes are invisible):
   `git grep -lE '^\*\*Status:\*\* (SPECCED|INPROGRESS)' -- '<MEMORY_ROOT>/builds/*/spec/'` lists
-  every open spec; swap the token set to taste.
+  every open spec; swap the token set to taste. One build's specs on a pushed, unmerged branch are read by
+  `python {{KIT_DIR}}/design_lib.py --agreement <slug> --ref <sha>`, which an unattended preflight runs.
 
 ## Writing rules (LLM-optimized AND human-readable — both, always)
 
@@ -481,6 +482,11 @@ Carried from the charter's v3.5 review section when v4.0 cut it to one `[risk]` 
   diff, and NO multi-agent review.
 - **Tier 2** — any of the above, or a cross-stream merge. It owes the adversarial find, verify and
   synthesize pattern of {{REVIEW_PROTOCOL}}, with the project's recurring bug-class checklist run as part of it.
+- Part of the rule is a predicate over a spec's Files touched, `derive_tier_classes` in
+  `{{KIT_DIR}}/design_lib.py`, and a Tier-1 spec in one of its three classes is a finding of check 12 from
+  `SPEC_AGREEMENT_CUTOFF` (`.memory-tree.conf`; blank = off). `cross-kit`: paths under two or more directories
+  that hold a `kit.toml`. `kit-contract`: a path that is a `kit.toml`. `declared`: a path in `TIER2_PATHS`. A
+  Tier-2 spec is never one, and a class the paths cannot show stays the review's to judge.
 - A Tier-2 review reads the diff at an immutable sha plus its immediate callers and callees, ONCE, at
   the integration boundary: the cumulative diff landing on the default branch. Per-increment reviews
   re-scan overlapping code and never see the seam between two increments.

@@ -3678,6 +3678,11 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "build_agreement_spec",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "build_alias_repo",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
@@ -7743,6 +7748,11 @@
       "file": "tools/roles/render_agents.py"
     },
     {
+      "id": "check_agr",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
       "id": "check_alias_compares",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -10526,6 +10536,11 @@
       "id": "check_is_root",
       "kind": "function",
       "file": "tools/process-monitor/scope.py"
+    },
+    {
+      "id": "check_iso_date",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "check_iso_date",
@@ -13956,6 +13971,11 @@
       "id": "check_spawns",
       "kind": "function",
       "file": "tools/run-gates/run-gates.runlog.test.sh"
+    },
+    {
+      "id": "check_spec_agreement",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "check_spec_audit",
@@ -22993,6 +23013,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "derive_tier_classes",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "derive_timeline",
       "kind": "function",
       "file": "tools/runlog/model.py"
@@ -29873,6 +29898,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "parse_live_design",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "parse_msys_identities",
       "kind": "function",
       "file": "tools/process-monitor/owner.py"
@@ -31308,6 +31338,11 @@
       "file": "tools/gate-lint/sh_hygiene.py"
     },
     {
+      "id": "print_spec_agreement",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "print_spec_audit_line",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -32511,6 +32546,11 @@
       "id": "read_agreement",
       "kind": "function",
       "file": "tools/lexicon/selftest.py"
+    },
+    {
+      "id": "read_agreement_specs",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "read_al_listing",
@@ -41693,6 +41733,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "read_spec_uid",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "read_spec_uids",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
@@ -47143,6 +47188,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "render_overlap_row",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "render_override_line",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -52578,6 +52628,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "run_ag",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "run_against",
       "kind": "function",
       "file": "tools/process-monitor/adopt-process-monitor.test.sh"
@@ -52593,9 +52648,24 @@
       "file": "tools/roles/adopt-roles.test.sh"
     },
     {
+      "id": "run_agr",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
       "id": "run_agree",
       "kind": "function",
       "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
+      "id": "run_agreement_fixture",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "run_agreement_verb",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "run_ak_leg",
@@ -61268,6 +61338,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "scan_non_goal_bullets",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "scan_open_calls",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -66736,6 +66811,11 @@
       "id": "write_agent_transcript",
       "kind": "function",
       "file": "tools/roles/render_agents.py"
+    },
+    {
+      "id": "write_agreement_fixture",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "write_alias_copies",
