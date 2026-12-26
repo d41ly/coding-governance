@@ -3056,6 +3056,7 @@ tools/playbook/gov_tag.py::run_plant.print_equal	none	1	a052fc6b1c3de8f630a8aa83
 tools/playbook/gov_tag.py::run_plant.read_building	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.read_bytes	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.read_cold_dump	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/playbook/gov_tag.py::run_plant.read_confs	none	1	40d75ecdce0e1c3e8fdf0e42dd5890336f6d9f9b	seeded
 tools/playbook/gov_tag.py::run_plant.read_edit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.read_git_spelled	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.read_intro	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3065,12 +3066,14 @@ tools/playbook/gov_tag.py::run_plant.read_members	none	1	a052fc6b1c3de8f630a8aa8
 tools/playbook/gov_tag.py::run_plant.read_paths	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.read_served	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.read_stored	none	1	2d357550816d596ee4a8405fd0a75af0efed07f7	seeded
+tools/playbook/gov_tag.py::run_plant.read_told	none	1	40d75ecdce0e1c3e8fdf0e42dd5890336f6d9f9b	seeded
 tools/playbook/gov_tag.py::run_plant.read_versions	none	1	2d357550816d596ee4a8405fd0a75af0efed07f7	seeded
 tools/playbook/gov_tag.py::run_plant.run_build	none	1	2d357550816d596ee4a8405fd0a75af0efed07f7	seeded
 tools/playbook/gov_tag.py::run_plant.run_captured	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.run_collect	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.run_lock_save	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.run_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/playbook/gov_tag.py::run_plant.write_charter	none	1	40d75ecdce0e1c3e8fdf0e42dd5890336f6d9f9b	seeded
 tools/playbook/gov_tag.py::run_plant.write_commit_texts	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.write_edition	none	1	2d357550816d596ee4a8405fd0a75af0efed07f7	seeded
 tools/playbook/gov_tag.py::run_plant.write_fourth	none	1	2d357550816d596ee4a8405fd0a75af0efed07f7	seeded
