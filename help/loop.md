@@ -694,8 +694,12 @@ never passes the build over for a parent, so a landing of specs alone, or one `t
 turn. On `no`, or with no such line, the build is passed over until each of its parents reads `landed`. The answer is
 the one from the moment the build joined and is not asked again for that tree.
 
-Two things take a build out while it is still running, and each leaves a row in the queue that says why:
+Three things take a build out while it is still running, and each leaves a row in the queue that says why:
 
+- **It landed.** The lander writes the row, `landed`, whether you ran `land` or the lander itself with `--slug`. It takes
+  out every tree the build had in the queue. A build whose plan lands first and whose work is built later joins again
+  at the end. If the row cannot be written, the landing still stands: the lander prints `queue exit not written`, the reason
+  and the command that writes the row.
 - **Its landing was refused.** `land` writes the row, `refused`. The builds behind it can land while it is tested
   again, and its next tree joins at the end.
 - **You said so.** When a build has waited for its landing longer than `leases.expiry-hours`, you get an owner item for

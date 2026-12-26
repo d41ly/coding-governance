@@ -310,7 +310,8 @@ fail=0
 # 207 = 206 + DEPL-dShippedRelease-72's one row, 98, counted off the block; no suite ran in the pass.
 # 209 = 207 + the two rows of DEPL-dShippedRelease-72's fix pass, 99 and 100, counted off the block; no suite ran
 # in the pass.
-FLOOR_ASSERTIONS=209
+# 212 = 209 + DEPL-dShippedRelease-93's three rows, 101 to 103, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=212
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -3077,16 +3078,22 @@ fi
 #      exit 1, `refused`, nothing pushed. Staged: that stop read as `no landing turn`. 100 (DEPL-dShippedRelease-150):
 #      an attended landing over a default green bar records `landed-gated` with its run id, a commit made on the
 #      branch inside the push included. Staged: LAND_TRIED, then LAND_SHA, not set around the attended push.
+# 101 to 103 — DEPL-dShippedRelease-93: A LANDED BUILD LEAVES THE QUEUE FROM THE LANDER, two cases of the loop kit's
+#      `deploy_fixture.py`. 101 (AC1): a landing typed by hand, its tree none that was queued, writes the exit row and the
+#      build behind is admitted. 102 (AC3): the verb failing moves neither the landing nor the exit, and a re-run writes
+#      the row. Staged: `write_landed_exit` out of the EXIT trap; its failure exiting 1. 103 (DEPL-dShippedRelease-151):
+#      the remote gone inside the push reads `unreachable`. Staged: LAND_LOST not set after the attended push.
 #      WHAT THIS DOES NOT CHECK: a remote over a network, or two machines whose clocks differ.
 _dq_k=$(cd "$HERE" && for d in */; do [ -f "$d/deploy_items.py" ] && { printf '%s' "${d%/}"; break; }; done)
 if [ -z "$_dq_k" ] || [ -z "$_fn_k" ] || [ -z "$_py_arms" ] || [ ! -f "$HERE/$_mt_rc/gov_record.py" ] || [ ! -d "$HERE/runtime" ] || [ ! -d "$HERE/policy" ]; then
-  skipped=1; echo "  skip — 92-100 no loop, unattended, memory-tree, runtime or policy kit beside this lander, or no python launcher, so the landing-queue arms did not run"
+  skipped=1; echo "  skip — 92-103 no loop, unattended, memory-tree, runtime or policy kit beside this lander, or no python launcher, so the landing-queue arms did not run"
 else
   for a92 in "92 AC5 two-nodes-one-turn" "93 AC6 turn-released-on-failure" "94 AC7 stale-holder" "95 AC8 no-turn-claims-off" \
              "96 AC8 no-turn-no-kit" "97 S6 class-queue" "98 AC1 AC3 admission-exits" "99 S1 admission-no-python" \
-             "100 class-attended"; do
-    u92=DEPL12; [ "${a92%% *}" -lt 98 ] || u92=DEPL72
-    out92=$("$_py_arms" "$HERE/$_dq_k/deploy_items.py" --fixture --plant "${a92##* }" 2>&1); rc92=$?
+             "100 class-attended" "101 AC1 engine-land-direct" "102 AC3 engine-queue-exit-fails" "103 class-attended-lost"; do
+    u92=DEPL12; [ "${a92%% *}" -lt 98 ] || u92=DEPL72; [ "${a92%% *}" -lt 101 ] || u92=DEPL93
+    p92=(deploy_items.py --fixture --plant); case "$a92" in *" engine-"*) p92=(deploy_fixture.py --case) ;; esac
+    out92=$("$_py_arms" "$HERE/$_dq_k/${p92[0]}" "${p92[@]:1}" "${a92##* }" 2>&1); rc92=$?
     [ "$rc92" = 0 ] && [[ $out92 == *"deploy: fixture · ${a92##* } · held"* ]] \
       && ok "${a92% *} $u92 the plant ${a92##* } holds" \
       || bad "${a92% *} $u92 the plant ${a92##* } exited $rc92: $(printf '%s\n' "$out92" | grep -E 'MISSED|Error' | tr '\n' ' ')$(printf '%s\n' "$out92" | tail -n 3)"

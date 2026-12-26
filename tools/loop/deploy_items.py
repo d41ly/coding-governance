@@ -7,13 +7,14 @@ reads the landing record `item.deploy.record` writes (DEPL-dShippedRelease-1).
     python deploy_items.py admit --slug <slug> [--root <path>]
     python deploy_items.py land --build <slug> [--root <path>]
     python deploy_items.py outcome <sha> [--root <path>]
+    python deploy_items.py queue-exit --slug <slug> --tree <tree> --why <why> [--root <path>]
     python deploy_items.py read-landing <sha> [--at <commit>] [--root <path>]
     python deploy_items.py --fixture --plant <case> [--value <v>]
     python deploy_items.py --selftest
 
 `parents` exits 0 for `land`, 3 for `awaiting`, 4 for `route`; `admit` 0 for admitted, 3 for not yet, 4 for a
 remote that did not answer; `land` 0 for a landing the remote holds, 3 for one that waits, 4 for a route back; `outcome`
-0, 1 for `unlanded`; `read-landing` 0 for a record, 1 for none or a refused one. Each exits 2 on a refused read.
+0, 1 for `unlanded`; `queue-exit` 0 for a row written; `read-landing` 0 for a record, 1 for none or a refused one. Each exits 2 on a refused read.
 `landing-body` and `landing-change` are the unattended driver's: they print the text its `--deploy record` and
 `--deploy field` write, and write nothing. README.md, "The Deploy items", states the reads and what they do not check.
 """
@@ -75,6 +76,9 @@ ADMIT_KEY, ADMITS = "parents-admit", "yes"
 #: a landing the lander refused, and the owner's answer (DEPL-dShippedRelease-71). The driver adds this node's tag.
 EXIT_KEYS = ("exit", "slug", "tree", "why")
 LEFT_REFUSED, LEFT_OWNER = "refused", "owner"
+#: The reason the lander writes, through `queue-exit`: the build landed. It alone takes out every earlier entry of its
+#: slug, whatever the tree, since the tree that landed need not be one that was queued (DEPL-dShippedRelease-93).
+LEFT_LANDED = "landed"
 #: The owner item a wait past its deadline raises, and the option of a `landing-turn` wait's that takes its build out of
 #: the queue; the runtime kit's `waits.py` offers it on that wait alone.
 WAIT_ITEM, LEAVE_OPTION = "wait-deadline", "leave-queue"
@@ -506,8 +510,8 @@ def run_queue_driver(root, script, *args):
 
 def read_queue_entries(root):
     """`(ref, tip, entries)` of the default branch's landing queue as the remote holds it now: the entries oldest
-    first, each a dict of `QUEUE_KEYS`, `ADMIT_KEY` and `left`, the `why` of the first exit row of its slug and tree
-    after it, else empty; `tip` empty where there is no queue yet, and `entries` None where this repository takes no
+    first, each a dict of `QUEUE_KEYS`, `ADMIT_KEY` and `left`, the `why` of the first exit row after it that names its
+    slug and either its tree or the reason `LEFT_LANDED`, else empty; `tip` empty where there is no queue yet, and `entries` None where this repository takes no
     leases. The chain position is the only order; no clock is read. `RemoteUnanswered` where the remote did not answer;
     ValueError on no default branch, a read refused here, or a commit that is neither an entry nor an exit row."""
     branch = resolve_remote(root)[1]
@@ -531,7 +535,7 @@ def read_queue_entries(root):
             raise ValueError("the landing queue holds %s, which is no entry of it" % lines[0][:8])
         if "exit" in entry:
             for e in entries:
-                if (e["slug"], e["tree"]) == (entry["slug"], entry["tree"]):
+                if e["slug"] == entry["slug"] and (entry["why"] == LEFT_LANDED or e["tree"] == entry["tree"]):
                     e["left"] = e["left"] or entry["why"]
         elif lines:
             entries.append({ADMIT_KEY: "no", **entry, "left": ""})
@@ -576,10 +580,19 @@ def write_queue_entry(slug, tree, sha, root):
 
 
 def write_queue_exit(slug, tree, why, root):
-    """One exit row appended by `write_queue_row`: the entries of `slug` for the tree `tree` before it are passed over
-    from now on, for the reason `why` -> what was done, one line. No entry is taken off the chain."""
+    """One exit row appended by `write_queue_row`: the entries of `slug` for the tree `tree` before it, or for any tree
+    where `why` is `LEFT_LANDED`, are passed over from now on -> what was done, one line. No entry is taken off the chain."""
     row = "exit: yes\nslug: %s\ntree: %s\nwhy: %s" % (slug, tree, why)
     return write_queue_row(slug, root, lambda _entries: (row, "tree %s left the queue, %s" % (tree[:8], why)))
+
+
+def run_queue_exit(slug, tree, why, root):
+    """The verb `queue-exit`, `write_queue_exit`'s shell door, which the lander calls once a landing is known: what was
+    done, printed -> 0. ValueError on a `tree` that is no full object id, since it is written as one line of a commit."""
+    if not re.fullmatch(r"[0-9a-f]{40}([0-9a-f]{24})?", tree):
+        raise ValueError("%r is no full tree id" % tree)
+    print("deploy.queue-exit — %s · %s" % (slug, write_queue_exit(slug, tree, why, root)))
+    return 0
 
 
 def write_build_exits(slug, why, entries, root):
@@ -1247,7 +1260,8 @@ FX_LEASE = ("gov-claim %s/build\n\nslug: %s\nnode: -\nhost: fx\nsession: " + FX_
             "lease-utc: 2026-01-01T00:00:00Z\nbeat-utc: 2026-01-01T00:00:00Z\nepoch: 1\nkind: build\nfleet-tag: a\n"
             "renews: -\nwitness: none\noffer: none\noffer-deadline: none\nlast-fetch: -\nclock-offset: -\n")
 #: The stub hook of the landing plants: on a push of main it runs the clone's one-shot script, then writes what the
-#: case's `bar` word says, `red` refusing the push, `mute` leaving no record, any other the class of the vetted bar.
+#: case's `bar` word says, `red` refusing the push, `lost` failing it with no verdict, `mute` leaving no record, any other
+#: the class of the vetted bar.
 FX_HOOK = """#!/usr/bin/env bash
 gd=$(git rev-parse --git-dir)
 while read -r _l s r _o; do
@@ -1256,6 +1270,7 @@ while read -r _l s r _o; do
   bar=$(<"%(bar)s")
   case "$bar" in
     red) printf 'gate-red\\tplanted\\n' > "$gd/pre-push-refusal"; exit 1 ;;
+    lost) exit 1 ;;
     mute) ;;
     *) printf '%%s\\tplant\\n' "$s" > "$gd/pre-push-allow"; printf '%%s\\tbar\\tblob\\n' "$bar" > "$gd/pre-push-bar" ;;
   esac
@@ -1868,6 +1883,25 @@ def check_attended_landing(w):
                 ["record", "landed-gated", sha, "plant", "default", prior], got)
 
 
+def check_attended_lost(w):
+    """DEPL-dShippedRelease-151: the remote gone after the attended landing's fetch, its push failed with no verdict of the
+    hook: the record of the commit it pushed reads `unreachable`, as `--land`'s does, and never `refused`."""
+    w.write_lander_clone(w.a, FX_BUILD)
+    prior = w.read_ref(FX_MAIN)
+    w.bar.write_text("lost", encoding="utf-8")
+    lose = 'cd "%s" && git remote set-url %s "%s"' % (w.a.as_posix(), FIXTURE_REMOTE, (w.top / "gone.git").as_posix())
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    for landing, argv in (("--land", ["--land"]), ("the attended landing", [])):
+        if not argv:
+            run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, w.hub.as_posix())
+            w.run_push_main(w.a, "--release", "--slug", FX_BUILD)
+            run_fixture_git(w.a, "checkout", "-q", "-B", "main", "HEAD")
+        w.write_once(w.a, lose)
+        rc, said, got = w.run_recorded_lander(w.a, *argv, "--slug", FX_BUILD)
+        w.check("%s over a remote gone inside its push exits 1, unreachable, nothing pushed" % landing,
+                (rc, got, w.read_ref(FX_MAIN)) == (1, "unreachable", prior) and "could not reach" in said, (rc, got))
+
+
 def check_outcome_remote(w):
     """DEPL-dShippedRelease-70 AC1, AC2 and AC3: `outcome` where no node holds a record of the commit, a later landing on
     top each time: the landed commit, one that never left its run branch, and a landed one behind a dead remote."""
@@ -1930,6 +1964,7 @@ LANDING_PLANTS = {
     "admission-exits": ("`admit` stubbed to each exit beside the lander", check_admission_exits, {}),
     "admission-no-python": ("no python launcher the lander can run", check_admission_no_python, {}),
     "class-attended": ("an attended landing over a default green bar", check_attended_landing, {}),
+    "class-attended-lost": ("the remote gone inside a landing's push", check_attended_lost, {}),
     "outcome-buried": ("a landed commit with no outcome record, one later landing on top", check_outcome_remote, {}),
     "outcome-unlanded": ("a commit on its run branch alone, which the default branch does not contain", check_outcome_remote, {}),
     "outcome-dead-remote": ("a landed commit with no outcome record, the remote gone", check_outcome_remote, {}),
@@ -2064,6 +2099,11 @@ def main(argv):
     po = sub.add_parser("outcome", help="print the outcome of the landing of a commit")
     po.add_argument("sha")
     po.add_argument("--root", default=".")
+    pq = sub.add_parser("queue-exit", help="write the row that takes a build out of the landing queue, for the lander")
+    pq.add_argument("--slug", required=True)
+    pq.add_argument("--tree", required=True, help="the full id of the tree that left")
+    pq.add_argument("--why", required=True, choices=(LEFT_LANDED, LEFT_REFUSED, LEFT_OWNER))
+    pq.add_argument("--root", default=".")
     pd = sub.add_parser("read-landing", help="print the landing record of a commit")
     pd.add_argument("sha")
     pd.add_argument("--at", help="the record's commit, already fetched, or - for none; without it the ref is fetched")
@@ -2097,6 +2137,8 @@ def main(argv):
             return run_deploy_land(args.build, root)
         if args.verb == "outcome":
             return print_landing_outcome(args.sha, root)
+        if args.verb == "queue-exit":
+            return run_queue_exit(args.slug, args.tree, args.why, root)
         if args.verb == "read-landing":
             return print_landing(args.sha, root, args.at)
         if args.verb == "landing-body":

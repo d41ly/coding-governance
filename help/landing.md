@@ -45,6 +45,9 @@ your ticket as it was:
 Without `--slug`, without the loop kit installed, or where `RUN_CLAIMS` is not `on`, there is no queue to ask. The
 lander then says `no landing turn — <why>` and lands without asking.
 
+Once your build has landed, the lander takes it out of the queue, so the next build can go. If it says `queue exit not
+written`, your landing stands, but the build keeps its place in the queue: run the command that line names.
+
 ## When another landing takes your ticket
 
 A ticket runs out while a very long bar is still running, and another landing may then take it. A landing
