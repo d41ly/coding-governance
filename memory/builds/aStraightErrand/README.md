@@ -53,11 +53,11 @@ ids TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-3 TOOL-aS
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aStraightErrand-3 — the commit hook writes the Gov trailers ahead of the charter's](spec/2026-12-26-spec-TOOL-aStraightErrand-3.md) | 1 | 1 | CLOSED | rev-2 | 2026-12-26 |
-| [TOOL-aStraightErrand-1 — one command closes a builder's pass](spec/2026-12-26-spec-TOOL-aStraightErrand-1.md) | 2 | 2 | INPROGRESS | rev-2 | 2026-12-26 |
+| [TOOL-aStraightErrand-1 — one command closes a builder's pass](spec/2026-12-26-spec-TOOL-aStraightErrand-1.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-26 |
 | [TOOL-aStraightErrand-2 — a record door's help says what the kind wants](spec/2026-12-26-spec-TOOL-aStraightErrand-2.md) | 3 | 1 | INPROGRESS | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 26 bound to this build, across 3 record folder(s).
+Records: 29 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -88,11 +88,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-26-prompt-TOOL-aStraightErrand-3-2-builder.md`, `2026-12-26-prompt-TOOL-aStraightErrand-3-1-prompt-writer.md` and 11 more under prompts/ |
+| briefs | `2026-12-26-prompt-TOOL-aStraightErrand-3-2-builder.md`, `2026-12-26-prompt-TOOL-aStraightErrand-3-1-prompt-writer.md` and 13 more under prompts/ |
 | deviation | `2026-12-26-build-TOOL-aStraightErrand-1-deviation-5.md`, `2026-12-26-build-TOOL-aStraightErrand-1-deviation-4.md` and 3 more under build/ |
 | widen | `2026-12-26-build-TOOL-aStraightErrand-1-widen-2.md`, `2026-12-26-build-TOOL-aStraightErrand-1-widen-1.md` |
 | research | `2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md`, `2026-12-26-build-TOOL-aStraightErrand-1-replay-protocol.md` and 3 more under build/ |
-| logs | `2026-12-26-build-TOOL-aStraightErrand-3-1-acceptance-ledger.md` |
+| logs | `2026-12-26-build-TOOL-aStraightErrand-3-1-acceptance-ledger.md`, `2026-12-26-build-TOOL-aStraightErrand-1-1-acceptance-ledger.md` |
 | open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/aStraightErrand/card` |
 <!-- /gen:build-routes -->

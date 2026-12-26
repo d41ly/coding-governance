@@ -1,11 +1,12 @@
 # TOOL-aStraightErrand-1 — one command closes a builder's pass
 
-**Status:** INPROGRESS · rev-2 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams tooling · order 2 · ratified 2026-12-26
+**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams tooling · order 2 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-26-build-TOOL-aStraightErrand-1-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-design.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-design.md) | research | TOOL-aStraightErrand-2 TOOL-aStraightErrand-3 |
 | [2026-12-26-build-TOOL-aStraightErrand-1-deviation-1.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-1.md) | deviation | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-deviation-2.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-2.md) | deviation | — |
@@ -20,6 +21,8 @@
 | [2026-12-26-build-TOOL-aStraightErrand-1-widen-2.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-widen-2.md) | widen | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-10-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-10-spec-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aStraightErrand-1-11-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-11-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aStraightErrand-1-12-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-12-builder.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-2-orienter.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-2-orienter.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-3-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-3-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-4-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-4-builder.md) | log | — |
