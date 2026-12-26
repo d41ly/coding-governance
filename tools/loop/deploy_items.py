@@ -14,6 +14,7 @@ import re
 import subprocess
 import sys
 import tempfile
+from unittest import mock
 
 sys.dont_write_bytecode = True
 KIT = pathlib.Path(__file__).absolute().parent
@@ -31,10 +32,9 @@ SAY = "deploy.parents"
 EXITS = {"land": 0, "awaiting": 3, "route": 4}
 #: The exit of a refused read and of a kit that does not resolve.
 EXIT_REFUSED = 2
-#: The run-state phases a landing on the tip reads as.
-LANDED_PHASES = ("LANDING", "LANDED")
-LANDED_RUN = re.compile(r"RUN\.LANDED\.[0-9a-f]+\.md")
-CLOSED_LINE = re.compile(r"^\*\*Build status:\*\* CLOSED\b", re.M)
+#: The status word of a README's generated region, and a row of its units table whose Status cell is `CLOSED`.
+STATUS_LINE = re.compile(r"^\*\*Build status:\*\* ([A-Z]+)\b", re.M)
+CLOSED_ROW = re.compile(r"^\| \[.*\]\(spec/.*\| CLOSED \|", re.M)
 #: The terminal states a parent ends Plan in, each reading `withdrawn` here, and the one a replacement absorbs.
 PLAN_ENDS = ("deferred", "retired", "refused", "answered")
 MERGED = "merged"
@@ -120,6 +120,35 @@ def read_replacing_builds(slug, root, tip, keys):
     return sorted(found)
 
 
+def read_build_status(slug, tip, root):
+    """`(status, closed)` of the build `slug` from its README's generated index region at `tip`: the word of the
+    `**Build status:**` line, None where there is none, and whether its units table holds a `CLOSED` row."""
+    read_memory_tree("gen_build_index.py")
+    from gen_build_index import MARK_CLOSE, MARK_OPEN, UNITS_CLOSE, UNITS_OPEN
+    text = read_git(root, "show", "%s:%s/builds/%s/README.md" % (tip, resolve_memory_root(root), slug))[1]
+    index, units = (re.search("^%s$(.*?)^%s$" % (re.escape(a), re.escape(b)), text, re.M | re.S)
+                    for a, b in ((MARK_OPEN, MARK_CLOSE), (UNITS_OPEN, UNITS_CLOSE)))
+    status = STATUS_LINE.search(index[1]) if index else None
+    return status and status[1], bool(units and CLOSED_ROW.search(units[1]))
+
+
+def test_parent_landed(slug, tip, root):
+    """Whether the parent `slug` shipped units: its README at `tip` holds a `CLOSED` unit row, and its build
+    status reads CLOSED, or DEFERRED where the policy kit's `derive_landed_builds` names it at the landed
+    revision, a build run that carried a unit forward. A refusal of that reader is not landed, its reason printed.
+    No run record is read here: a spec run lands one too, and ships nothing."""
+    status, closed = read_build_status(slug, tip, root)
+    if not closed or status != "DEFERRED":
+        return closed and status == "CLOSED"
+    policy, _guard = read_policy_kit()
+    import check_policy
+    try:
+        return slug in check_policy.derive_landed_builds(str(root), [slug])
+    except policy.Refusal as e:
+        print("%s — %s · the landed builds do not read: %s" % (SAY, slug, e))
+        return False
+
+
 def derive_parent_state(slug, root, tip):
     """`(state, link, detail)` of the parent `slug` at the advertised tip `tip`, the first of `absent`, `landed`,
     `superseded`, `withdrawn` and `held` that holds; `link` is the replacement's slug on `superseded`, else None.
@@ -131,16 +160,11 @@ def derive_parent_state(slug, root, tip):
     names = {ln.rpartition("/")[2] for ln in out.splitlines()}
     if "README.md" not in names:
         return "absent", None, "the tip %s holds no %sREADME.md" % (tip[:8], folder)
-    if CLOSED_LINE.search(read_git(root, "show", "%s:%sREADME.md" % (tip, folder))[1]):
-        return "landed", None, "its build status reads CLOSED at %s" % tip[:8]
+    if test_parent_landed(slug, tip, root):
+        return "landed", None, "its units shipped, build status %s at %s" % (read_build_status(slug, tip, root)[0], tip[:8])
     _policy, guard = read_policy_kit()
     run = read_git(root, "show", "%s:%sRUN.md" % (tip, folder))[1] if "RUN.md" in names else ""
     phase = guard.read_run_fact(run, "phase") if run else None
-    if phase in LANDED_PHASES:
-        return "landed", None, "its run record reads phase %s at %s" % (phase, tip[:8])
-    rotated = next((n for n in sorted(names) if LANDED_RUN.fullmatch(n)), None)
-    if rotated:
-        return "landed", None, "%s sits at %s" % (rotated, tip[:8])
     moved = read_parent_move(slug, root)
     links = read_replacing_builds(slug, root, tip, REPLACING_KEYS + (MERGING_KEYS if moved == MERGED else ()))
     if len(links) > 1:
@@ -295,8 +319,16 @@ def check_head_verdict(root):
 FX_BUILD, FX_LONE, FX_PARENT, FX_NEXT = "fixture", "fx", "tParent", "tNext"
 FX_KEPT = "refs/heads/branch/tParent-run"
 PLANTS = {
-    "parent-landed": "the parent's RUN.LANDED record pushed by another clone, so this one's tracking ref is stale",
+    "parent-landed": "the parent's README reading CLOSED pushed by another clone, so this one's tracking ref is stale",
     "parent-closed": "the parent's README reading CLOSED at the tip, no run record",
+    "parent-retired": "the parent's README reading CLOSED, its one unit row WONTDO",
+    "parent-rotated": "the parent's rotated RUN.LANDED record at the tip, its README reading OPEN",
+    "parent-spec-run-landed": "a spec run's merge on the tip, phase LANDING, every row and the README DEFERRED",
+    "parent-spec-run-closed": "parent-spec-run-landed, one of its two rows CLOSED",
+    "parent-carried-forward": "a build run's merge on the tip, phase LANDING, one row CLOSED, one and the README DEFERRED",
+    "parent-carried-unread": "parent-carried-forward, the landed conf declaring no FAMILIES",
+    "parents-at-head": "two parents, one CLOSED and one of a landed spec run, every parent's state read and no verb run",
+    "parents-at-head-forced": "parents-at-head, test_parent_landed forced true, which the read must red",
     "parent-branch-only": "the parent's landing committed on the local main and not pushed",
     "parent-held": "the parent's run record reading phase: BUILDING",
     "parent-withdrawn": "the parent's run record reading phase: ABORTED",
@@ -314,12 +346,44 @@ PLANTS = {
     "decides-no-branch": "decides-clear, the kept branch on no ref",
     "decides-remote-kept": "decides-carries, the kept branch on the remote alone, unfetched here",
     "loose-after-valid": "a landed policy file that was valid, then set deps.landing outside its values"}
+#: The plants whose parent landed a run: whether its base specs every roster unit, which with an open ask there
+#: tells a build run from a spec run, then the status of each unit the run left.
+RUN_PLANTS = {"parent-spec-run-landed": (False, ("DEFERRED", "DEFERRED")),
+              "parent-spec-run-closed": (False, ("CLOSED", "DEFERRED")),
+              "parent-carried-forward": (True, ("CLOSED", "DEFERRED")),
+              "parent-carried-unread": (True, ("CLOSED", "DEFERRED")),
+              "parents-at-head": (False, ("DEFERRED", "DEFERRED")),
+              "parents-at-head-forced": (False, ("DEFERRED", "DEFERRED"))}
+#: The plants naming two parents, `FX_NEXT` the one that landed a run.
+HEAD_PLANTS = ("parents-at-head", "parents-at-head-forced")
 
 
-def render_fixture_readme(slug, relation="", status="OPEN"):
-    """One build README: front matter, `relation` as one more line of it, and the generated status line."""
+def render_fixture_readme(slug, relation="", status="OPEN", units=()):
+    """One build README: front matter, `relation` as one more line of it, the authored roster, and the generated
+    region, its status line `status` and a row per word of `units`, one of `status` where none is given."""
+    units = units or (status,)
+    roster = "".join("| %d | `TOOL-%s-%d` |\n" % (n, slug, n) for n in range(1, len(units) + 1))
+    rows = "".join("| [TOOL-%s-%d — a unit](spec/2026-01-01-spec-TOOL-%s-%d.md) | %d | 1 | %s | rev-1 | 2026-01-01 |\n" % (
+        slug, n, slug, n, n, word) for n, word in enumerate(units, 1))
     return ("---\nslug: %s\nnode: a\nopened: 2026-01-01\nstreams: tooling\nroster: none\nids: none\n%s---\n# %s\n\n"
-            "**Build status:** %s · 1 unit(s)\n" % (slug, relation and relation + "\n", slug, status))
+            "<!-- roster:units -->\n| # | Unit |\n|---|---|\n%s<!-- /roster:units -->\n\n<!-- gen:build-index -->\n"
+            "**Build status:** %s · %d unit(s)\n\n<!-- gen:build-units -->\n"
+            "| Unit | Order | Tier | Status | Rev | Last change |\n|---|---|---|---|---|---|\n%s"
+            "<!-- /gen:build-units -->\n<!-- /gen:build-index -->\n" % (
+                slug, relation and relation + "\n", slug, roster, status, len(units), rows))
+
+
+def render_fixture_run(slug, phase, base=None):
+    """One run-state file of `slug` in `phase`, its `base:` fact where one is given."""
+    return "# %s\n\n## Run facts\nphase: %s\nrun-branch: %s\n%s" % (
+        slug, phase, FX_KEPT, "base: %s\n" % base if base else "")
+
+
+def render_fixture_specs(slug, units):
+    """`{path: text}`: one spec of `slug` per status word of `units`."""
+    return {"memory/builds/%s/spec/2026-01-01-spec-TOOL-%s-%d.md" % (slug, slug, n):
+            "# TOOL-%s-%d — a unit\n\n**Status:** %s · rev-1 · 2026-01-01 · node a · Tier-1 · base 0123abcd\n" % (slug, n, word)
+            for n, word in enumerate(units, 1)}
 
 
 def write_fixture_commit(repo, files, subject):
@@ -328,6 +392,20 @@ def write_fixture_commit(repo, files, subject):
     run_fixture_git(repo, "add", "-A")
     run_fixture_git(repo, "commit", "-q", "--allow-empty", "-m", subject)
     return run_fixture_git(repo, "rev-parse", "HEAD")
+
+
+def write_parent_run(repo, slug, units):
+    """A run of the build `slug` landed by a merge on `repo`'s main and pushed, as a run lands: its record in
+    `LANDING` naming the base it forked from, its specs and README carrying the status words `units`."""
+    base = run_fixture_git(repo, "rev-parse", "HEAD")
+    folder = "memory/builds/%s/" % slug
+    run_fixture_git(repo, "checkout", "-q", "-b", "run")
+    write_fixture_commit(repo, {folder + "README.md": render_fixture_readme(slug, "", "DEFERRED", units),
+                                folder + "RUN.md": render_fixture_run(slug, "LANDING", base),
+                                **render_fixture_specs(slug, units)}, "the parent's run")
+    run_fixture_git(repo, "checkout", "-q", "main")
+    run_fixture_git(repo, "merge", "-q", "--no-ff", "-m", "land the parent's run", "run")
+    run_fixture_git(repo, "push", "-q", FIXTURE_REMOTE, "main")
 
 
 def write_deploy_plant(top, case, value):
@@ -339,14 +417,26 @@ def write_deploy_plant(top, case, value):
     phase = "ABORTED" if case == "parent-withdrawn" else "BUILDING"
     run_fixture_git(top, "init", "-q", "--bare", "--template=", "-b", "main", "hub.git")
     run_fixture_git(top, "init", "-q", "--template=", "-b", "main", "a")
-    files = {".memory-tree.conf": 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n',
-             builds + build + "/README.md": render_fixture_readme(build, "" if build == FX_LONE else "parents: " + FX_PARENT)}
+    parents = [FX_PARENT, FX_NEXT] if case in HEAD_PLANTS else [] if build == FX_LONE else [FX_PARENT]
+    families = "" if case == "parent-carried-unread" else 'FAMILIES="tooling:TOOL"\n'
+    files = {".memory-tree.conf": "MEMORY_ROOT=memory\n" + families,
+             builds + build + "/README.md": render_fixture_readme(build, "parents: " + " ".join(parents) if parents else "")}
     if case != "parent-absent":
         files[builds + FX_PARENT + "/README.md"] = render_fixture_readme(
             FX_PARENT, "supersedes: " + FX_NEXT if case == "supersede-cycle" else "",
-            "CLOSED" if case == "parent-closed" else "OPEN")
-    if case not in ("parent-absent", "parent-closed"):
-        files[builds + FX_PARENT + "/RUN.md"] = "# tParent\n\n## Run facts\nphase: %s\nrun-branch: %s\n" % (phase, FX_KEPT)
+            "CLOSED" if case in ("parent-closed", "parent-retired", *HEAD_PLANTS) else "OPEN",
+            ("WONTDO",) if case == "parent-retired" else ())
+    if case == "parent-rotated":
+        files[builds + FX_PARENT + "/RUN.LANDED.0123abcd.md"] = render_fixture_run(FX_PARENT, "LANDED")
+    elif case not in ("parent-absent", "parent-closed"):
+        files[builds + FX_PARENT + "/RUN.md"] = render_fixture_run(FX_PARENT, phase)
+    if case in RUN_PLANTS:  # the base of the run the parent lands below, its ask open under either kind
+        specced, units = RUN_PLANTS[case]
+        runner = parents[-1]
+        files[builds + runner + "/README.md"] = render_fixture_readme(runner, "", "OPEN", ("OPEN",) * len(units))
+        files[builds + runner + "/BACKLOG.md"] = "# %s backlog\n\n- TOOL-%s-9 · filed 2026-01-01 · build every roster unit\n" % (
+            runner, runner)
+        files.update(render_fixture_specs(runner, ("OPEN",) * len(units)) if specced else {})
     if case in ("parent-superseded", "superseded-held", "parent-merged", "supersede-cycle"):
         files[builds + FX_NEXT + "/README.md"] = render_fixture_readme(
             FX_NEXT, "patches: TOOL-tParent-1" if case == "parent-merged" else "supersedes: " + FX_PARENT,
@@ -363,12 +453,14 @@ def write_deploy_plant(top, case, value):
     run_fixture_git(a, "push", "-q", FIXTURE_REMOTE, "main")
     run_fixture_git(a, "remote", "set-head", FIXTURE_REMOTE, "main")
     run_fixture_git(top, "clone", "-q", "--template=", "-o", FIXTURE_REMOTE, "hub.git", "b")
-    landed = {builds + FX_PARENT + "/RUN.LANDED.0123abcd.md": "# tParent\n"}
+    landed = {builds + FX_PARENT + "/README.md": render_fixture_readme(FX_PARENT, "", "CLOSED")}
     if case == "parent-branch-only":
         write_fixture_commit(a, landed, "the parent's landing, unpushed")
     if case in ("parent-landed", "remote-gone"):
         write_fixture_commit(b, landed, "the parent's landing")
         run_fixture_git(b, "push", "-q", FIXTURE_REMOTE, "main")
+    if case in RUN_PLANTS:
+        write_parent_run(b, runner, units)
     if case == "remote-gone":
         run_fixture_git(a, "remote", "set-url", FIXTURE_REMOTE, (top / "gone.git").as_posix())
     kept = "HEAD"
@@ -391,13 +483,35 @@ def write_deploy_plant(top, case, value):
     return a, build
 
 
+def check_parents_at_head(build, root):
+    """`read_parent_state` over every parent `build`'s README names, a line each -> 1 where one reads `landed`
+    beside a build status of DEFERRED that `derive_landed_builds` does not name, or no parent was read, else 0."""
+    parents = [e["target"] for e in read_parent_edges(build, root)]
+    tip, _why = read_advertised_tip(root)
+    read_policy_kit()
+    import check_policy
+    carried = check_policy.derive_landed_builds(str(root), parents)
+    bad = []
+    for slug in parents:
+        state, status = read_parent_state(slug, root)[0], read_build_status(slug, tip, root)[0]
+        if state == "landed" and status == "DEFERRED" and slug not in carried:
+            bad.append(slug)
+        print("deploy: fixture · %s · %s · build status %s%s" % (
+            slug, state, status, " · no landed build run carried it" if slug in bad else ""))
+    return 1 if bad or not parents else 0
+
+
 def run_fixture(case, value):
     """The plant `case` built, `read_parent_state`'s answer printed, then the verb run over it -> its exit, and
-    the build's parent line as the verb left it."""
+    the build's parent line as the verb left it. A plant of `HEAD_PLANTS` runs `check_parents_at_head` alone."""
     top = pathlib.Path(tempfile.mkdtemp(prefix="dp-"))
     try:
         repo, build = write_deploy_plant(top, case, value)
         print("deploy: fixture · plant %s · %s" % (case, PLANTS[case]))
+        if case in HEAD_PLANTS:
+            forced = {"test_parent_landed": lambda slug, tip, root: True} if case == "parents-at-head-forced" else {}
+            with mock.patch.dict(globals(), forced):
+                return check_parents_at_head(build, repo)
         if build != FX_LONE:
             print("deploy: fixture · state %s · link %s" % tuple(x or "none" for x in read_parent_state(FX_PARENT, repo)))
         rc = main(["parents", "--build", build, "--root", str(repo)])
@@ -415,6 +529,13 @@ def run_selftest():
     state = "deploy: fixture · state "
     owed = [("parent-landed", None, 0, state + "landed", ""), ("parent-landed", None, 0, verdict % ("land", hold), ""),
             ("parent-closed", None, 0, state + "landed", ""), ("parent-branch-only", None, 3, state + "held", ""),
+            ("parent-retired", None, 3, state + "held", ""), ("parent-rotated", None, 3, state + "held", ""),
+            ("parent-spec-run-landed", None, 3, state + "held", ""), ("parent-spec-run-closed", None, 3, state + "held", ""),
+            ("parent-carried-forward", None, 0, state + "landed", ""),
+            ("parent-carried-unread", None, 3, "%s — %s · the landed builds do not read: " % (SAY, FX_PARENT), "FAMILIES"),
+            ("parents-at-head", None, 0, "deploy: fixture · %s · landed · " % FX_PARENT, "CLOSED"),
+            ("parents-at-head", None, 0, "deploy: fixture · %s · held · " % FX_NEXT, "DEFERRED"),
+            ("parents-at-head-forced", None, 1, "deploy: fixture · %s · landed · " % FX_NEXT, "no landed build run"),
             ("parent-held", None, 3, verdict % ("awaiting", hold), ""), ("parent-withdrawn", None, 4, state + "withdrawn", ""),
             ("parent-withdrawn", hold, 4, "%s — deps.on-parent-withdrawn · route replan" % SAY, "deploying → planning"),
             ("parent-withdrawn", decides, 4, "%s — deps.on-parent-withdrawn · route replan" % SAY, "deploying → planning"),
