@@ -263,12 +263,18 @@ def test_parent_landed(slug, tip, root):
         return False
 
 
-def test_spec_run_landing(build, root):
-    """Whether the landing of `build` is a spec run's: its README at `HEAD`, the commit that lands, holds at least
-    one unit row and every row reads `DEFERRED`. No row at all is no spec run. The rows are the whole read: product
-    a build run committed before it deferred every unit is not seen."""
+def read_landing_rows(build, root):
+    """`read_build_rows` of the README of `build` at `HEAD`, the commit that lands, read when this is called."""
     path = "%s/builds/%s/README.md" % (resolve_memory_root(root), build)
-    return set(read_build_rows(read_git(root, "show", "HEAD:%s" % path)[1])) == {"DEFERRED"}
+    return read_build_rows(read_git(root, "show", "HEAD:%s" % path)[1])
+
+
+def test_spec_run_landing(build, root):
+    """Whether the landing of `build` is a spec run's: its README at `HEAD` holds at least one unit row and every row
+    reads `DEFERRED`. No row at all is no spec run. The rows are the whole read: product a build run committed before
+    it deferred every unit is not seen, and a spec run reads as one only once it has flipped its units, rendered the
+    region and committed it (DEPL-dShippedRelease-82)."""
+    return set(read_landing_rows(build, root)) == {"DEFERRED"}
 
 
 def derive_parent_state(slug, root, tip):
@@ -449,8 +455,9 @@ def test_parents_admit(build, root, rows=None):
 def run_deploy_parents(build, root):
     """`item.deploy.parents` for `build`: each parent's state, then one verdict -> the exit `EXITS` gives it. The verdict
     is `land` where `test_parents_admit` says so, else `route` where a parent is withdrawn, else `awaiting`, with a wait
-    declared for each parent that holds. The replacing link is written only once every parent has read. ValueError on a
-    refused read; LookupError where a kit is missing."""
+    declared for each parent that holds. A build that did not get `land` and has no `CLOSED` row is told what a spec run
+    still owes, since its rows are read before its flip. The replacing link is written only once every parent has read.
+    ValueError on a refused read; LookupError where a kit is missing."""
     landing, tip, rows = read_landing_parents(build, root)
     ended = [chain[-1][0] for chain, _admits, _why in rows if chain[-1][1] == "withdrawn"]
     verdict = "land" if test_parents_admit(build, root, rows) else "route" if ended else "awaiting"
@@ -470,6 +477,11 @@ def run_deploy_parents(build, root):
         print("%s — %s · %s · %s" % (SAY, slug, state, detail), flush=True)
     if ended:
         print_parent_routes(build, ended, root)
+    words = [] if verdict == "land" else read_landing_rows(build, root)
+    if words and "CLOSED" not in words:
+        print("%s — %d of %d unit row(s) at HEAD not DEFERRED · a spec run lands past its parents once every row is: set the "
+              "units DEFERRED, render the build index, commit, then ask again" % (
+                  SAY, sum(word != "DEFERRED" for word in words), len(words)))
     print("%s — %s · %d parent(s) (deps.landing: %s)" % (SAY, verdict, len(rows), landing))
     return EXITS[verdict]
 

@@ -1927,6 +1927,13 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
    unit an earlier landed run added is deferred again, its ask is not open, or a CLOSED unit declares
    `consumes-from` onto it: then build or retire the half it needs, or defer its consumer with it,
    recorded with `--park --pick`, never an override.
+   **A spec run defers EVERY unit, before it asks whether its parents let it land.** Defer each as
+   above, render the build index and commit, ahead of the last `--prepare` under `in-place`. Then ask,
+   where the tool root holds the loop kit, `deploy_items.py parents --build <slug>`, and only then
+   close and land. That read takes the build README's units region at HEAD as it stands when asked,
+   and a region whose every row reads `DEFERRED` lands past a parent that is not built. Asked ahead of
+   that commit, with a parent unlanded, it answers `awaiting`, exit 3, and says how many rows are not
+   `DEFERRED` yet; a landing tried there is held with nothing pushed. Commit the flip and ask again.
 
 ### Record the run
 

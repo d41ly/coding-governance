@@ -14208,6 +14208,16 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_spec_run_land",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_spec_run_reentry",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_spec_sections",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -37213,6 +37223,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_landing_rows",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_landing_ticket",
       "kind": "function",
       "file": "tools/push-main.sh"
@@ -38736,6 +38751,11 @@
       "id": "read_owed_policy",
       "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
+      "id": "read_own_answers",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "read_own_claim",
@@ -71273,9 +71293,19 @@
       "file": "tools/loop/loop_transition.py"
     },
     {
+      "id": "write_unit_flip",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "write_unit_plant",
       "kind": "function",
       "file": "tools/playbook/pins.py"
+    },
+    {
+      "id": "write_unit_rows",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "write_unit_spec",

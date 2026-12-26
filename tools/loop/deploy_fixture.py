@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""deploy_fixture.py — the core Deploy cases (DEPL-dShippedRelease-1): the landing record written, taken over, forged,
-raced and dark, each over a scratch world of its own.
+"""deploy_fixture.py — the core Deploy cases: the landing record written, taken over, forged, raced and dark
+(DEPL-dShippedRelease-1), and a spec run landed past an unbuilt parent (DEPL-dShippedRelease-82), each over a scratch
+world of its own.
 
     python deploy_fixture.py --all
     python deploy_fixture.py --case <name>
@@ -256,6 +257,75 @@ def check_landing_dark(w):
     w.check("the remote holds no governance ref", refs == "", refs)
 
 
+def write_unit_rows(w, *words):
+    """The fixture build's README in the clone `a` rendered with one unit row per status of `words`, the parent it names
+    kept, written and not committed."""
+    write_fixture_files(w.a, {"memory/builds/%s/README.md" % di.FX_BUILD: di.render_fixture_readme(
+        di.FX_BUILD, "parents: " + di.FX_PARENT, "DEFERRED" if set(words) == {"DEFERRED"} else "OPEN", words)})
+
+
+def write_unit_flip(w):
+    """A spec run's flip in the clone `a`, every unit row `DEFERRED` -> what `test_spec_run_landing` answers with it in
+    the working tree alone, then with it committed."""
+    write_unit_rows(w, "DEFERRED", "DEFERRED")
+    before = di.test_spec_run_landing(di.FX_BUILD, w.a)
+    di.write_fixture_commit(w.a, {}, "TOOL-%s-2: every unit deferred" % di.FX_BUILD)
+    return before, di.test_spec_run_landing(di.FX_BUILD, w.a)
+
+
+def read_own_answers(w):
+    """The `parents-admit` of each entry the fixture build holds in the landing queue, oldest first, read from `b`."""
+    return [e[di.ADMIT_KEY] for e in di.derive_landing_queue(w.b)[1] if e["slug"] == di.FX_BUILD]
+
+
+def check_spec_run_land(w):
+    """DEPL-dShippedRelease-82 AC1 and AC2: a spec run whose parent is held, walked and landed ahead of its flip, which
+    holds both, then after it, which lands. Its lease is live throughout, so the queue does ask about its parent."""
+    w.write_lander_clone(w.a, di.FX_BUILD)
+    w.write_lease(di.FX_BUILD)
+    write_unit_rows(w, "DEFERRED", "OPEN")
+    di.write_fixture_commit(w.a, {}, "TOOL-%s-1: one unit deferred" % di.FX_BUILD)
+    w.run_push_main(w.a, "--prepare", "--slug", di.FX_BUILD)
+    prior = w.read_ref(di.FX_MAIN)
+    rc, said = w.run_verb(w.a, "parents", "--build", di.FX_BUILD)
+    w.check("one row still OPEN holds the walk and names the flip", rc == 3 and "%s — awaiting · 1 parent(s)" % di.SAY in said
+            and "%s — 1 of 2 unit row(s) at HEAD not DEFERRED · " % di.SAY in said, (rc, said.splitlines()[-1]))
+    rc, said = w.run_verb(w.a, "land", "--build", di.FX_BUILD)
+    w.check("a landing ahead of the flip is held and pushes nothing", rc == 3 and " · held · lander exit 5 · " in said and
+            w.read_ref(di.FX_MAIN) == prior and read_own_answers(w) == ["no"], (rc, read_own_answers(w)))
+    flips = write_unit_flip(w)
+    w.check("the flip counts from its commit", flips == (False, True), flips)
+    rc, said = w.run_verb(w.a, "parents", "--build", di.FX_BUILD)
+    w.check("after it the same walk passes", (rc, said.strip()) == (0, "%s — land · spec run · 0 unit(s) built" % di.SAY),
+            (rc, said.strip()))
+    sha = read_git(w.a, "rev-parse", "HEAD")[1]
+    rc, said = w.run_verb(w.a, "land", "--build", di.FX_BUILD)
+    tip = read_git(w.b, "ls-remote", FIXTURE_REMOTE, di.FX_MAIN)[1]
+    w.check("the remote's default branch holds the landed commit", rc == 0 and tip.split() == [sha, di.FX_MAIN], (rc, tip))
+    got = di.read_landing_outcome(sha, w.a)
+    w.check("its outcome record reads a landed class", got["from"] == "record" and got["class"] in di.LANDING_CLASSES[:2], got)
+    state = di.read_parent_state(di.FX_PARENT, w.b)[0]
+    w.check("and its parent is unbuilt to the end", state == "held", state)
+
+
+def check_spec_run_reentry(w):
+    """DEPL-dShippedRelease-82 AC3: a spec run queued ahead of its flip and again after it, a second build behind both:
+    the later entry answers for the build, and the first one's `no` strands nothing."""
+    write_unit_rows(w, "DEFERRED", "OPEN")
+    di.write_fixture_commit(w.a, {}, "TOOL-%s-1: one unit deferred" % di.FX_BUILD)
+    w.write_queue(di.FX_BUILD, di.FX_TWO)
+    early = [w.run_verb(w.b, "admit", "--slug", slug)[0] for slug in (di.FX_BUILD, di.FX_TWO)]
+    w.check("ahead of the flip the entry reads no and holds nobody else", (read_own_answers(w), early) == (["no"], [3, 0]),
+            (read_own_answers(w), early))
+    write_unit_flip(w)
+    w.write_queue(di.FX_BUILD)
+    rows = [e for e in di.derive_landing_queue(w.b)[1] if e["slug"] == di.FX_BUILD]
+    w.check("the later entry reads yes, and no entry of the build is passed over",
+            [(e[di.ADMIT_KEY], e["skip"]) for e in rows] == [("no", None), ("yes", None)], rows)
+    late = [w.run_verb(w.b, "admit", "--slug", slug)[0] for slug in (di.FX_BUILD, di.FX_TWO)]
+    w.check("the build is admitted at the place it first took", late == [0, 3], late)
+
+
 #: Each case: its text, its check and the world it takes.
 CASES = {
     "landing-written": ("a landing recorded in one clone, read in the other", check_landing_written, {}),
@@ -265,6 +335,10 @@ CASES = {
     "landing-field-race": ("fields of one record written at once", check_landing_field_race, {}),
     "landing-field-guard": ("fields no item may set and values no field may hold", check_landing_field_guard, {}),
     "landing-dark": ("RUN_CLAIMS off", check_landing_dark, {"claims": "off"}),
+    "engine-spec-run-land": ("a spec run landed past a held parent, ahead of its flip and after it", check_spec_run_land,
+                             {"parent": di.FX_PARENT}),
+    "engine-spec-run-reentry": ("a spec run queued ahead of its flip and again after it", check_spec_run_reentry,
+                                {"parent": di.FX_PARENT}),
 }
 
 
