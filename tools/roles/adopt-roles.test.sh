@@ -265,7 +265,7 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +1 for arm 70's command case, +1 for arm 68's twohomes case and -1 for arm 65's excerpt case (TOOL-dFurnishedOrders-73).
 # +3 for arm 77 (TOOL-dUncutBrief-1).
 # +1 for arm 6's check of its copy of the policy kit (TOOL-dFullSatchel-3).
-FLOOR_ASSERTIONS=444
+FLOOR_ASSERTIONS=448
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -3417,10 +3417,38 @@ plant({OV: '\n[[scenario]]\ntag = "scenario.adopter.triage-run"\nextends = "none
 rc, out = run(str(LK / "scenario.py"), "check")
 say("ac11-activatable", "activates kind" not in out and "unarmed" not in out and "scenario" in out, out)
 reset()
+# TOOL-dIndexedDesign-5 AC6: experiment-args over a repository's experiment entry, its variants file whole, with no
+# `## Losing`, uncommitted, and for a single entry. RED staged at the close by dropping VARIANTS_SECTIONS from `want`.
+SUBJ = STAGE.replace('"triage"', '"subject"').replace('"triager"', '"gov-reuse-scout"')
+PLAN = "%s/builds/bxFix/build/%%s" % mr
+WHOLE = "# Variants\n\n## plain\n\nLook.\n\n```\n## not a section\n```\n\n## Returns\n\nJSON.\n\n## Losing\n\nNone found.\n"
+trial = (flow_row("trial", ["gov-reuse-scout"], "workflow", "{prefix}/workflows/trial.js", "experiment") + SUBJ
+         + '\n[workflow.experiment]\ncases = "%s"\nvariants = ["plain"]\nfan = 4\nscorer = "scouted-seam"\nreruns = { "plain.medium" = 1 }\n'
+         % (PLAN % "t-cases.json"))
+def read_args(name="trial"):
+    return run(str(RK / "handoff.py"), "experiment-args", name)
+plant({OV: trial, PLAN % "t-cases.json": "[]\n", PLAN % "t-cases-variants.md": WHOLE}, "xp5")
+rc, out = read_args()
+got = json.loads(out.splitlines()[-1]) if rc == 0 else {}
+say("xp5-printed", rc == 0 and sorted(got) == ["blocks", "stages", "table"] and got["stages"] == {"subject": "gov-reuse-scout"}
+    and got["blocks"] == {"plain": "Look.\n\n```\n## not a section\n```", "Returns": "JSON.", "Losing": "None found."}
+    and got["table"]["scorer"] == "scouted-seam", out)
+variants = fx / (PLAN % "t-cases-variants.md")
+variants.write_text(WHOLE.replace("Look.", "Look twice."), encoding="utf-8", newline="\n")
+rc, out = read_args()
+git("rm", "-q", "--cached", PLAN % "t-cases-variants.md"); git("commit", "-q", "--no-verify", "-m", "untracked")
+rc2, out2 = read_args()
+say("xp5-uncommitted", rc == rc2 == 1 and "is modified since HEAD" in out and "is untracked at HEAD" in out2, out + out2)
+plant({PLAN % "t-cases-variants.md": WHOLE.split("## Losing")[0]}, "xp5-losing")
+rc, out = read_args()
+say("xp5-losing", rc == 1 and "holds no ## Losing section" in out and '"blocks"' not in out, out)
+rc, out = read_args("reuse")
+say("xp5-kind", rc == 1 and "the workflow reuse is of kind single" in out, out)
+reset()
 PY
 ); A46=${A46//$'\r'/}
 _l46=(); [ -z "$A46" ] || mapfile -t _l46 <<< "$A46"
-check_arm "arm 46 the composed fixture printed its twenty-two verdict lines" "$([ "${#_l46[@]}" = 22 ] && echo 1 || echo 0)"
+check_arm "arm 46 the composed fixture printed its twenty-six verdict lines" "$([ "${#_l46[@]}" = 26 ] && echo 1 || echo 0)"
 for _ln in "${_l46[@]}"; do
   _w=${_ln#* }
   check_arm "arm 46 ${_ln%% *} (TOOL-dBoundRoles-20)" "${_w%% *}"

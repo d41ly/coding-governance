@@ -3390,7 +3390,12 @@
     {
       "id": "boundedParallel",
       "kind": "function",
-      "file": "tools/workflows/reuse-bench.js"
+      "file": "tools/workflows/experiment.js"
+    },
+    {
+      "id": "boundedParallel",
+      "kind": "function",
+      "file": "tools/workflows/experiment.template.js"
     },
     {
       "id": "boundedParallel",
@@ -6815,6 +6820,16 @@
     {
       "id": "check",
       "kind": "function",
+      "file": "tools/workflows/experiment.js"
+    },
+    {
+      "id": "check",
+      "kind": "function",
+      "file": "tools/workflows/experiment.template.js"
+    },
+    {
+      "id": "check",
+      "kind": "function",
       "file": "tools/workflows/spec-audit-optin.test.sh"
     },
     {
@@ -7151,6 +7166,16 @@
       "id": "checkLone",
       "kind": "function",
       "file": "tools/hooks/leak-rows.js"
+    },
+    {
+      "id": "checkMap",
+      "kind": "function",
+      "file": "tools/workflows/experiment.js"
+    },
+    {
+      "id": "checkMap",
+      "kind": "function",
+      "file": "tools/workflows/experiment.template.js"
     },
     {
       "id": "checkMatcher",
@@ -8786,6 +8811,11 @@
       "id": "check_committed",
       "kind": "function",
       "file": "tools/govkit/steps/fanout_cap.py"
+    },
+    {
+      "id": "check_committed_source",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
     },
     {
       "id": "check_composed_run",
@@ -17173,6 +17203,16 @@
       "file": "tools/runtime/act-binding.js"
     },
     {
+      "id": "deriveArms",
+      "kind": "function",
+      "file": "tools/workflows/experiment.js"
+    },
+    {
+      "id": "deriveArms",
+      "kind": "function",
+      "file": "tools/workflows/experiment.template.js"
+    },
+    {
       "id": "deriveAtOrder",
       "kind": "function",
       "file": "tools/workflows/tier2-review.js"
@@ -22183,6 +22223,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "derive_scouted_seam_input",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
+    },
+    {
       "id": "derive_scrub_set",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -23226,6 +23271,11 @@
       "id": "derive_tree_homes",
       "kind": "function",
       "file": "tools/govkit/steps/retired_dispatch_args.py"
+    },
+    {
+      "id": "derive_tree_paths",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
     },
     {
       "id": "derive_trigger",
@@ -28955,12 +29005,17 @@
     {
       "id": "meta",
       "kind": "const-export",
-      "file": "tools/workflows/orient-counterfactual.js"
+      "file": "tools/workflows/experiment.js"
     },
     {
       "id": "meta",
       "kind": "const-export",
-      "file": "tools/workflows/reuse-bench.js"
+      "file": "tools/workflows/experiment.template.js"
+    },
+    {
+      "id": "meta",
+      "kind": "const-export",
+      "file": "tools/workflows/orient-counterfactual.js"
     },
     {
       "id": "meta",
@@ -29493,6 +29548,16 @@
       "file": "tools/memory-recall/query.py"
     },
     {
+      "id": "parseAnswer",
+      "kind": "function",
+      "file": "tools/workflows/experiment.js"
+    },
+    {
+      "id": "parseAnswer",
+      "kind": "function",
+      "file": "tools/workflows/experiment.template.js"
+    },
+    {
       "id": "parseBranches",
       "kind": "function",
       "file": "tools/workflows/check-verifier-fanout.js"
@@ -29511,6 +29576,16 @@
       "id": "parseCountedRead",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "parseLine",
+      "kind": "function",
+      "file": "tools/workflows/experiment.js"
+    },
+    {
+      "id": "parseLine",
+      "kind": "function",
+      "file": "tools/workflows/experiment.template.js"
     },
     {
       "id": "parseLiveness",
@@ -30598,6 +30673,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "print_blind_cases",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
+    },
+    {
       "id": "print_block",
       "kind": "function",
       "file": "tools/lib/region.sh"
@@ -30761,6 +30841,11 @@
       "id": "print_env_failure",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "print_experiment_args",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "print_fail",
@@ -40348,6 +40433,11 @@
       "file": "tools/workflows/unattended-build.test.sh"
     },
     {
+      "id": "read_result_xp5",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
       "id": "read_resume_argv",
       "kind": "function",
       "file": "tools/runtime/resume-tick.sh"
@@ -43293,6 +43383,11 @@
       "file": "tools/playbook/core.py"
     },
     {
+      "id": "read_variant_blocks",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "read_verb_members",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
@@ -45145,6 +45240,16 @@
     {
       "id": "renderAgentLabel",
       "kind": "function",
+      "file": "tools/workflows/experiment.js"
+    },
+    {
+      "id": "renderAgentLabel",
+      "kind": "function",
+      "file": "tools/workflows/experiment.template.js"
+    },
+    {
+      "id": "renderAgentLabel",
+      "kind": "function",
       "file": "tools/workflows/tier2-review.js"
     },
     {
@@ -45266,6 +45371,16 @@
       "id": "renderCardPreconditions",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "renderCaseBlock",
+      "kind": "function",
+      "file": "tools/workflows/experiment.js"
+    },
+    {
+      "id": "renderCaseBlock",
+      "kind": "function",
+      "file": "tools/workflows/experiment.template.js"
     },
     {
       "id": "renderCauseLine",
@@ -45716,11 +45831,6 @@
       "id": "renderPrompt",
       "kind": "function",
       "file": "tools/workflows/orient-counterfactual.js"
-    },
-    {
-      "id": "renderPrompt",
-      "kind": "function",
-      "file": "tools/workflows/reuse-bench.js"
     },
     {
       "id": "renderPromptLine",
@@ -52561,6 +52671,16 @@
       "id": "runShim",
       "kind": "function",
       "file": "tools/policy/policy-mirror.js"
+    },
+    {
+      "id": "runSpawn",
+      "kind": "function",
+      "file": "tools/workflows/experiment.js"
+    },
+    {
+      "id": "runSpawn",
+      "kind": "function",
+      "file": "tools/workflows/experiment.template.js"
     },
     {
       "id": "runSpikeAgent",
@@ -66919,6 +67039,11 @@
     },
     {
       "id": "write_args_cv16",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
+      "id": "write_args_xp5",
       "kind": "function",
       "file": "tools/workflows/unattended-build.test.sh"
     },

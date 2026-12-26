@@ -24,6 +24,7 @@ argument is the leg that grades them:
 | `tier2-review.js`, beside its template | `tier2-review.template.js` | `FANOUT_CAP`, `LENS_SLOTS`, `TOOL_ROOT`, `SLUG_CLASS`, `VERIFIER_CONTEXT` |
 | `drift-audit-code.js`, beside its template | `drift-audit-code.template.js` | `FANOUT_CAP` |
 | `drift-audit-state.js`, beside its template | `drift-audit-state.template.js` | `FANOUT_CAP` |
+| `experiment.js`, beside its template | `experiment.template.js` | `FANOUT_CAP` |
 
 **`FANOUT_CAP` is the agent limit** (TOOL-dGroundRules-10, which re-pointed TOOL-aRepatriatedFork-7's
 token from the agent-cap hook): `runtime.agents-in-flight` as the policy kit's reader answers it at
@@ -40,7 +41,7 @@ carries one `VERIFIER CONTEXT: cold` line saying so; under `warm` each is handed
 prompts are the same under both. A rendered value that is neither throws when the harness loads, before any
 agent runs. After setting the key, commit it and re-run `--render`.
 
-The three harnesses beside the build harness moved from `engine` to `rendered` at review-harness 1.9, and
+The review and drift-audit harnesses moved from `engine` to `rendered` at review-harness 1.9, and
 an install from before that migrates them the way the build harness migrated at 1.8, below. A
 `*.template.js` is a render source, not a harness: the verifier fan-out and syntax gates judge its
 render and skip the template.
@@ -1115,6 +1116,11 @@ arguments' order.
   — the same score `review_replay.py` prints, its inputs read as `<src>`.
 - `python3 {kit}/replay_scorer.py --experiment <src> [--repo <clone>]` — an experiment declared once,
   in a committed JSON manifest beside its raw outputs, scored under the method below.
+- `python3 {kit}/replay_scorer.py --blind <instance> <cases src> [--trees <dir>]` — the cases as an experiment's
+  agents are handed them (TOOL-dIndexedDesign-5): one JSON line, `[{"id", "input"}]`, `input` what the instance's
+  `case_input` hook gives. `scouted-seam` declares one, and an instance with none is refused as not dispatchable. A
+  source that is not committed as it reads, and a case set with no `control` case that is not all `held_out`, exit 2.
+  `--trees`, the folder `house_index.py --bench` wrote, adds each case's `tree`, `index` and `core_tree` paths.
 - `python3 {kit}/replay_scorer.py --design-recall --key <known-set file> --seed <mode> <record-run-1> [<record-run-2> ...]`
   — a whole-design walk's recall on a seeded key (TOOL-dFairHearing-18), graded as `review.design-audit.seed`
   says. Each record is one run's review record, read by its `## Walk table — run <r> of <runs>` heading, its
@@ -1343,6 +1349,38 @@ inside `test -z` hides its exit: over an overwritten `.git/index`, `git status` 
 takes a new attempt. The `orchestrating <sha> clone <path>` line is appended to `$SCRATCH/run.log`
 before the harness call, and the verdict record quotes those lines, which all name one sha. After the
 call, the clone's status lists one untracked path, the arm's own report.
+
+## `experiment.js` — the research harness and the experiment factory
+
+One script, two modes (TOOL-dIndexedDesign-5); the user page is `help/experiments.md` in the repository that develops
+the kits. It writes nothing: it returns text and data, and the caller writes and commits them.
+
+```
+Workflow { scriptPath: '{kit}/experiment.js',
+           args: { mode: 'research', slug, unit, question, brief, ids, repo, roles, efforts } }
+Workflow { scriptPath: '{kit}/experiment.js',
+           args: { mode: 'experiment', slug, unit, table, cases, heldOut, resultsPath, roles, efforts } }
+```
+
+- **`mode: 'research'`** spawns one researcher and returns `record`, the text of a research return: the `**Serves:**`
+  line over `ids` (`unit` where absent), the `**Caused-by:**` line, `kind: research-return` in its own paragraph, then
+  what the agent returned. `record` is null where it returned nothing. `brief`, `ids` and `repo` may be left out.
+- **`mode: 'experiment'`** takes `table`, the line `handoff.py experiment-args <workflow>` of the roles kit prints, and
+  `cases`, the line `replay_scorer.py --blind` prints. It runs one subject agent per case for each run of each
+  `<variant>.<level>` key of `reruns`, at that level, each prompt the variant's block, the one `## Returns` block and the
+  case. It returns `results`, `{"<arm>": {"<case id>": <answer or null>}}`, an answer that is no JSON object null and
+  never retried. With a `scorer` it returns the `manifest` `--experiment` reads, `resultsPath` and `heldOut` copied into
+  it where given; with a `judge`, one judge per case reads every arm's answer under a label rotated by the case's index,
+  and it returns `arms`, `labelKey` and `judged`.
+- **An arm** is `<variant>@<level>#<k>`, and differs from its `base` in one of `variant`, `effort` and `rerun`. The first
+  variant and the first level are the first the table lists, its keys sorted as the verb prints them.
+- **Refused before any spawn**: a case key other than `id` and `input`, a repeated case id, a `fan` outside 1 to the agent
+  limit, a `reruns` key naming no listed variant, a variant sharing no level with the first, a missing block, and a
+  `roles` value naming another role than the entry's stage.
+- **`fan`** bounds how many agents run at once. How many run in all is the cases times the sum of `reruns`, which the
+  committed table states: the fan-out gate reads one `agent()` call in this file and not its call sites.
+- **It is not the runtime kit's experiment act.** Its labels are `<slug> · <unit> · <stage>`, since it spawns one agent
+  per case, where the act's reconcile reads one `<variant>.<level>#<n>` label per run, and it reads no `args.done`.
 
 ## `orient-counterfactual.js` — one stage-2 arm per call
 

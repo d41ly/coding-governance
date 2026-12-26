@@ -46,12 +46,6 @@ role = "engine"
 include = ["check-review-join.test.sh", "check-verifier-fanout.test.sh", "spec-audit-optin.test.sh", "tier2-review.test.sh", "unattended-build.test.sh", "unit-harness-probe.js"]
 role = "project-owned"
 
-# THE REUSE BENCH IS GOV'S OWN (TOOL-dLinkedLibrary-2 S11): it re-runs aScoutedSeam's benchmark, whose cases
-# and clones exist only in gov, so it is withheld from installs by the same claim.
-[[files]]
-include = ["reuse-bench.js"]
-role = "project-owned"
-
 [[files]]
 include = ["REVIEW-PROTOCOL.template.md"]
 role = "rendered"
@@ -113,10 +107,17 @@ role = "rendered"
 to = "{kit}/drift-audit-state.js"
 placeholders = ["FANOUT_CAP", "TOOL_ROOT"]
 
+# THE EXPERIMENT FACTORY (TOOL-dIndexedDesign-5), rendered for the one token its width takes.
+[[files]]
+include = ["experiment.template.js"]
+role = "rendered"
+to = "{kit}/experiment.js"
+placeholders = ["FANOUT_CAP"]
+
 [adopt]
 argv = []
 mutates_index = false
-why_no_adopter = "every rendered artifact, the review protocol and the four harnesses, is written by the parity gate's own --render mode rather than by a separate adopter; the [[regenerate]] block below runs that mode, so an update re-renders them by default, and only GOVKIT_RERENDER=0 declines it"
+why_no_adopter = "every rendered artifact, the review protocol and the five harnesses, is written by the parity gate's own --render mode rather than by a separate adopter; the [[regenerate]] block below runs that mode, so an update re-renders them by default, and only GOVKIT_RERENDER=0 declines it"
 
 # THE RE-RENDER an update runs by default; GOVKIT_RERENDER=0 declines it. With GOVKIT_RERENDER=0
 # exported `update` lands a new template, NAMES the decline on stdout, and so leaves every render one

@@ -30,6 +30,9 @@
           "skeptic": "medium",
           "synthesis": "high"
         },
+        "research": {
+          "researcher": "medium"
+        },
         "spec-review": {
           "skeptic": "medium",
           "specFinder": "medium",
@@ -46,6 +49,9 @@
       }
     },
     "harnesses": {
+      "tools/workflows/experiment.js": [
+        "research"
+      ],
       "tools/workflows/tier2-review.js": [
         "closing-review",
         "spec-review"
@@ -85,6 +91,9 @@
             "skeptic": "medium",
             "synthesis": "medium"
           },
+          "research": {
+            "researcher": "medium"
+          },
           "spec-review": {
             "skeptic": "medium",
             "specFinder": "medium",
@@ -110,6 +119,9 @@
         "skeptic": "medium",
         "synthesis": "high"
       },
+      "research": {
+        "researcher": "medium"
+      },
       "spec-review": {
         "skeptic": "medium",
         "specFinder": "medium",
@@ -129,6 +141,7 @@
     "manifest": "tools/gate-legs.json"
   },
   "harnesses": [
+    "tools/workflows/experiment.js",
     "tools/workflows/tier2-review.js",
     "tools/workflows/unattended-build.js",
     "tools/workflows/unattended-unit.js"

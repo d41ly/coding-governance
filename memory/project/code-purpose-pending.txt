@@ -5966,8 +5966,6 @@ tools/workflows/replay_scorer.py::run_selftest.derive_frozen_repo.run_git	none	1
 tools/workflows/replay_scorer.py::run_selftest.render_map_report	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/replay_scorer.py::run_selftest.run_entry	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/replay_scorer.py::scan_pairing_sites.extract_names	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/workflows/reuse-bench.js::boundedParallel	none	1	bbd21cf67e732ec025842f362219a514e491bd18	seeded
-tools/workflows/reuse-bench.js::renderPrompt	none	1	bbd21cf67e732ec025842f362219a514e491bd18	seeded
 tools/workflows/review_dispose.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/review_pin.py::Refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/review_pin.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

@@ -685,6 +685,12 @@ map `key → role` of the workflow's stage rows, read through `roles_lib.derive_
 `python handoff.py stage-efforts <workflow> --model <id>` prints the `efforts` object a harness call
 takes for one workflow. What `<id>` is, and what each verb prints without the flag, is the next
 section's.
+`python handoff.py experiment-args <workflow>` prints what the experiment harness takes as `table`, for one
+entry of kind `experiment` (TOOL-dIndexedDesign-5): one line of sorted JSON, `{"blocks", "stages", "table"}`,
+the entry's `[workflow.experiment]` table as the composition holds it, its stage map, and each `## ` section of
+the variants file beside the `cases` file, `<cases stem>-variants.md`, one per variant with `Returns` and
+`Losing`. It refuses an entry of another kind, a variants file absent, untracked or modified since HEAD, and a
+section missing, empty, repeated or extra. It grades no table, which R9 does.
 Exit 0, 1 on a refusal, 2 on usage or an unarmed tree; the script's header states what it does not
 check.
 
@@ -1136,7 +1142,7 @@ Protocols section lists.
   gate and spawn guard arm on. `--check` grades all three and is the `roles render wiring` leg.
 - Start a new session after an install or an update that moved an agent type: a running session
   cannot spawn a type written after it started.
-- `/build` drives the three harnesses the workflow table names, which ship in the `review-harness`
+- `/build` drives three of the harnesses the workflow table names, which all ship in the `review-harness`
   kit, not a default. Without it the role agents, the handoffs and the gates still work, and the
   catalogue checker, the agent render and `check-wiring.sh` each print a `note` per absent harness,
   which `.claude/roles.json` does not list. The agent render is the one reader that prints `misplaced`, for a harness its kit holds elsewhere
@@ -1395,7 +1401,7 @@ key holds.
 | build | workflow | {prefix}/workflows/unattended-unit.js | gov-builder | builder → gov-builder | scratch-guard.js role arm, routed commits name a specced unit | once per unit, in stage order, after its spec is READY | per-unit | unit.checklist.named | unit.orient.producer | — | — | — | — |
 | closing-review | workflow | {prefix}/workflows/tier2-review.js | gov-reviewer, gov-skeptic, gov-synthesizer | diffFinder → gov-reviewer, skeptic → gov-skeptic, synthesis → gov-synthesizer | spawn-guard.js spawn guard | once per build, after the last unit is terminal, over the cumulative diff | panel | unit.checklist.for-diff | unit.orient.verifier-cold | — | — | — | — |
 | gate-bar | program | bash {prefix}/run-gates/run-gates.sh | gov-tester | — | the pre-push hook | once, after the closing review, at the close or the push boundary | single | unit.checklist.for-diff | unit.orient.verifier-cold | — | — | — | — |
-| research | agent | none | gov-researcher | — | spawn-guard.js spawn guard | any time a design must choose between candidates that no existing seam decides | single | none | unit.orient.reader | — | — | — | — |
+| research | workflow | {prefix}/workflows/experiment.js | gov-researcher | researcher → gov-researcher | spawn-guard.js spawn guard | any time a design must choose between candidates that no existing seam decides | single | none | unit.orient.reader | — | — | — | — |
 | handoff | program | python {prefix}/roles/handoff.py render | gov-prompt-writer | — | none — a session-to-session message is no tool call the spawn guard sees | any time work passes to another session of this repository | single | none | unit.orient.reader | — | — | — | — |
 | bookkeeping | main-loop | none | — | — | memory hygiene | any time a record, an index or the run state is updated | — | — | — | — | — | — | — |
 | plan | agent | none | gov-planner | — | spawn-guard.js spawn guard | any time a build's plan is drafted, judged or recorded, before its specs are written | single | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |

@@ -2641,7 +2641,8 @@ build_layout() { # dir · kit dir · unattended dir, or '-' for none · checklis
   # The three pairs S7 made rendered: the renderer refuses a set with a template missing, and
   # `--tracked-only` would SKIP an absent live copy, so an install carries both halves of each.
   cp "$HERE/tier2-review.template.js" "$HERE/drift-audit-code.template.js" "$HERE/drift-audit-code.js" \
-     "$HERE/drift-audit-state.template.js" "$HERE/drift-audit-state.js" "$d/$kd/"
+     "$HERE/drift-audit-state.template.js" "$HERE/drift-audit-state.js" \
+     "$HERE/experiment.template.js" "$HERE/experiment.js" "$d/$kd/"
   mkdir -p "$d/$kd/../${HOOKS}"; cp "$ROOT/${HOOKS_DIR}/scratch-guard.js" "$d/$kd/../${HOOKS}/"
   # `-` IS A REVIEW-HARNESS-ONLY INSTALL, which `requires` permits: this kit requires agent-cap and
   # policy and nothing else, so neither the unattended kit nor the memory-tree kit has to be there.
@@ -4701,6 +4702,69 @@ hasnt_ "CV16 an audit off the unit-spec preset sends none either, which the revi
 write_args_cv16 '"coverageSemantic":"always",'
 check_refused_lu2 "$_cv16_a" 'a coverageSemantic outside the set' '`coverageSemantic` must be one of every-exit, with-spec-audit, off when present, got "always"' 'CV16'
 
+# ================================ TOOL-dIndexedDesign-5 — THE EXPERIMENT FACTORY, `experiment.js`, through the same runner
+# RED staged at the close by dropping the refusal of a case key other than `id` and `input`, so a run over a case
+# carrying `truth` spawns.
+XP5="$HERE/experiment.js"
+XP5_HEAD='"slug":"tFix","unit":"TOOL-tFix-1"'
+# `write_args_xp5` leaves its answer in `_xp5_a`: the table's judging key, its fan, its reruns, then a tail on the first case.
+write_args_xp5() {
+  printf -v _xp5_a '{"mode":"experiment",%s,"table":{"table":{"cases":"c.json","variants":["a","b"],"fan":%s,"reruns":%s,%s},"stages":{"subject":"gov-reuse-scout","judge":"gov-reviewer"},"blocks":{"a":"BLOCK-A","b":"BLOCK-B","Returns":"ANSWER-SHAPE","Losing":"it loses"}},"cases":[{"id":"c1","input":{"q":"one"}%s},{"id":"c2","input":{"q":"two"}},{"id":"c3","input":{"q":"three"}}]}' \
+    "$XP5_HEAD" "$2" "$3" "$1" "${4:-}"
+}
+XP5_RERUNS='{"a.medium":2,"b.medium":1}'
+# The value of one JS expression over a traced run's RESULT.
+read_result_xp5() { # trace · a JS expression over the RESULT object `r` -> its value, JSON unless a string
+  node -e 'const r = JSON.parse(process.argv[1].split("\n").find((l) => l.startsWith("RESULT ")).slice(7)); const v = eval(process.argv[2]); console.log(typeof v === "string" ? v : JSON.stringify(v))' "$1" "$2" 2>&1
+}
+
+o=$(run_wf "{\"mode\":\"research\",$XP5_HEAD,\"question\":\"Which way?\",\"ids\":[\"TOOL-tFix-1\"]}" '{"researcher":"outcome: picked"}' "$XP5")
+same   "XP5 AC1 research mode spawns one agent" "$(grep -c '^agent:' <<<"$o")" 1
+has    "XP5 AC1 ...typed gov-researcher under the unit's label" "$o" $'label:tFix · TOOL-tFix-1 · researcher\nagent:researcher\ntype:researcher:gov-researcher'
+same   "XP5 AC1 ...and the record opens with its bindings and its kind line in a paragraph of its own" "$(read_result_xp5 "$o" 'r.record')" \
+  $'**Serves:** research TOOL-tFix-1\n**Caused-by:** TOOL-tFix-1\n\nkind: research-return\n\noutcome: picked'
+
+write_args_xp5 '"scorer":"scouted-seam"' 2 "$XP5_RERUNS" ',"truth":"SENTINEL"'
+o=$(run_wf "$_xp5_a" '{"subject":{"seams":[]}}' "$XP5")
+has    "XP5 AC2 a case key other than id and input refuses, naming it" "$o" 'THROW experiment: case c1 carries truth'
+hasnt_ "XP5 AC2 ...before any spawn" "$o" 'agent:'
+hasnt_ "XP5 AC2 ...and the withheld value reaches no prompt" "$o" 'SENTINEL'
+write_args_xp5 '"scorer":"scouted-seam"' 2 "$XP5_RERUNS"
+o=$(run_wf "$_xp5_a" '{"subject:a@medium#1:c1":"not json","subject:a@medium#2:c1":"```json\n{\"seams\": []}\n```","subject":{"seams":[]}}' "$XP5")
+same   "XP5 AC2 one agent per case for each run of each reruns key" "$(grep -c '^prompt:' <<<"$o")" 9
+same   "XP5 AC2 ...each prompt holding one Returns block" "$(grep '^promptjson:' <<<"$o" | grep -o '## Returns' | wc -l | tr -d ' ')" 9
+same   "XP5 AC2 ...and its own variant's block" "$(grep '^prompt:subject:a@' <<<"$o" | grep -c 'BLOCK-A')$(grep '^prompt:subject:b@' <<<"$o" | grep -c 'BLOCK-B')$(grep '^prompt:subject:b@' <<<"$o" | grep -c 'BLOCK-A')" 630
+same   "XP5 AC2 ...at the level its key names" "$(grep '^effort:' <<<"$o" | sed 's/.*://' | sort -u)" medium
+same   "XP5 AC3 fan 2 never puts three agents in one batch" "$(sed -n 's/^parallel://p' <<<"$o" | sort -rn | head -1)" 2
+same   "XP5 AC4 the arms, each varying one key from its base" \
+  "$(read_result_xp5 "$o" 'r.manifest.arms.map((a) => a.name + "<" + a.base + ":" + a.dispatched).join(" ")')" \
+  'a@medium#1<null:3 a@medium#2<a@medium#1:3 b@medium#1<a@medium#1:3'
+same   "XP5 AC4 ...the settings a base and its arm differ in" \
+  "$(read_result_xp5 "$o" 'r.manifest.arms.filter((a) => a.base).map((a) => { const b = r.manifest.arms.find((x) => x.name === a.base); return Object.keys(a.settings).filter((k) => a.settings[k] !== b.settings[k]).join("+") }).join(" ")')" 'rerun variant'
+same   "XP5 AC4 an answer that is no JSON is null and is not retried" "$(read_result_xp5 "$o" 'r.results["a@medium#1"].c1')$(grep -c '^agent:subject:a@medium#1:c1$' <<<"$o")" null1
+same   "XP5 AC4 ...and one whole-answer fence is taken off" "$(read_result_xp5 "$o" 'r.results["a@medium#2"].c1')" '{"seams":[]}'
+write_args_xp5 '"scorer":"scouted-seam"' 99 "$XP5_RERUNS"
+o=$(run_wf "$_xp5_a" '{}' "$XP5")
+has    "XP5 AC3 a fan above the agent limit refuses naming fan" "$o" 'THROW experiment: `fan` must be an integer from 1 to'
+hasnt_ "XP5 AC3 ...before any spawn" "$o" 'agent:'
+write_args_xp5 '"scorer":"scouted-seam"' 2 '{"a.medium":1,"b.medium":1,"z.medium":1}'
+o=$(run_wf "$_xp5_a" '{}' "$XP5")
+has    "XP5 S3 a reruns key naming no listed variant refuses" "$o" 'names the variant z, which `variants` does not list'
+write_args_xp5 '"scorer":"scouted-seam"' 2 '{"a.medium":1,"b.high":1}'
+o=$(run_wf "$_xp5_a" '{}' "$XP5")
+has    "XP5 S4 a variant sharing no level with the first refuses, since no arm of it varies one key" "$o" 'the variant b runs at no level the first variant, a, runs at'
+write_args_xp5 '"scorer":"scouted-seam"' 2 '{"a.medium":1,"a.high":1,"b.medium":1,"b.low":1}'
+o=$(run_wf "$_xp5_a" '{"subject":{"seams":[]}}' "$XP5")
+same   "XP5 S4 a level the first variant lacks varies effort from its own variant" \
+  "$(read_result_xp5 "$o" 'r.manifest.arms.map((a) => a.name + "<" + a.base).join(" ")')" 'a@medium#1<null a@high#1<a@medium#1 b@medium#1<a@medium#1 b@low#1<b@medium#1'
+
+write_args_xp5 '"judge":"k.json"' 2 '{"a.medium":1,"b.medium":1}'
+o=$(run_wf "$_xp5_a" '{"subject":{"seams":[]},"judge":{"L1":{"score":1},"L2":{"score":2}}}' "$XP5")
+same   "XP5 AC5 one judge per case" "$(grep -c '^agent:judge:' <<<"$o")" 3
+hasnt_ "XP5 AC5 ...and no judge prompt names an arm" "$(grep '^prompt:judge:' <<<"$o")" '@medium'
+same   "XP5 AC5 ...the returned key fixing no arm to one label" \
+  "$(read_result_xp5 "$o" '["a@medium#1", "b@medium#1"].map((arm) => new Set(Object.values(r.labelKey).map((m) => Object.keys(m).find((l) => m[l] === arm))).size).join(" ")')" '2 2'
+
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, not on the written one. Authored from a
 # static count of the `same`/`has`/`hasnt_` sites in this file — `grep -cE '^\s*(same|has|hasnt_) '`
 # over it, 326 at 1d8530e7 (TOOL-aWokenSentinel-21) — at ~10 % headroom, rounded down, because the
@@ -4917,7 +4981,7 @@ check_refused_lu2 "$_cv16_a" 'a coverageSemantic outside the set' '`coverageSema
 # JOINED at 1276 when dRedeemedHarness merged main: 1275 and that build's 1 over the shared 1155.
 # RAISED 1276 -> 1303 by TOOL-dIndexedDesign-16: its 27 `CV16` rows. Measured by running that group alone against
 # the render. The whole suite was not run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1303
+FLOOR_ASSERTIONS=1326  # 1303 and the 23 `XP5` rows of TOOL-dIndexedDesign-5, measured by running that group alone
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The
