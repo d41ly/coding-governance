@@ -24,19 +24,22 @@ hold-code: host-owner-action
 held-from: RUNNING
 refreshed-at: 57c61cf9a227bb4d1a4ada2b4a806e5490305c8b · park · ? touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 12423aa3dbb8b4b498efd84eb0456dbdcc4af080
-phase: VERIFYING
+landed-by: attended
+landed-derived: 4423c6cd40554fb6ba758e33db7db7e61e06969b bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
+witness: 4423c6cd40554fb6ba758e33db7db7e61e06969b
+phase-source: written by hand on 2026-12-26 at the owner's word, "Just close whatever bookkeeping may be open here" and "do not run full bar to close the parent"; no verb writes it, since the owner landed the prepared merge 4423c6cd by hand (override 2, 743781bd) before a close, and every closing verb asks for a bar; verified by git, the merge being an ancestor of origin/main at bafb40d4; phase read VERIFYING and witness 12423aa3 before; units-at-landing and asks-at-landing stand as the hand-off of 2026-12-04 wrote them
+phase: LANDED
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/compassionate-antonelli-90535c
 anchor-kind: default-branch
 cli-version: 2.1.335
-lease-utc: 2026-12-19T08:18:17Z
+lease-utc: 2026-12-26T10:33:39Z
 pid-image: claude.exe
-host: desktop-v6fbsjd
-pid: 50148
-session: e60f74ec-91c8-4520-be9d-4395b8b3fc51
-keepalive: 18f94fe6
+host: compeeto
+pid: 36920
+session: 4350e87b-48b5-4861-b9cb-297ad5440f0a
+keepalive: 804199aa
 anchor-url: https://github.com/d41ly/coding-governance.git
 anchor-sha: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 anchor-ref: refs/heads/main
@@ -1573,3 +1576,5 @@ base: 1f80ac2362caa5bed29faca6e7ca32bf7d22f9c1
 2026-12-20T14:35:45Z dispatch · item db3946d0 TOOL-dWellOiledMachine-1019 · reason WIRE-INTO-PROJECT.md memory/map/generated/symbols.json memory/project/landed-steps.txt tools/govkit/registry.toml tools/govkit/selftest.py tools/govkit/steps/spawn_guard_pack.py tools/govkit/steps/unattended_dissolve.py tools/govkit/upgrade_steps.py tools/hooks/README.md tools/hooks/kit.toml tools/roles/README.md memory/LIVE.md memory/backlog/TOOL.md memory/builds/dWellOiledMachine/build/2026-12-06-build-TOOL-dWellOiledMachine-1019-acceptance-ledger.md memory/builds/dWellOiledMachine/spec/2026-12-20-spec-TOOL-dWellOiledMachine-1019.md memory/map/generated/symbols.json
 
 2026-12-20T15:37:09Z fix-pass · item TOOL-dWellOiledMachine-1019 · reason reds 0 · CONVERGED
+
+2026-12-26T10:33:52Z resume · item dWellOiledMachine · reason working · keepalive 804199aa · manual
