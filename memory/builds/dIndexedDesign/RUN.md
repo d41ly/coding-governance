@@ -9,10 +9,20 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-refreshed-at: a030d58b0df7daac535555a8e1aa62ffe3fa8f43 · park · 0 touching
+asks-at-landing: TOOL-dIndexedDesign-17=DEFERRED TOOL-dIndexedDesign-18=CLOSED TOOL-dIndexedDesign-19=CLOSED TOOL-dIndexedDesign-21=CLOSED TOOL-dIndexedDesign-22=CLOSED TOOL-dIndexedDesign-23=CLOSED TOOL-dIndexedDesign-24=CLOSED TOOL-dIndexedDesign-25=CLOSED TOOL-dIndexedDesign-26=CLOSED TOOL-dIndexedDesign-27=CLOSED TOOL-dIndexedDesign-28=CLOSED TOOL-dIndexedDesign-29=DEFERRED TOOL-dIndexedDesign-30=DEFERRED TOOL-dIndexedDesign-54=CLOSED TOOL-dIndexedDesign-55=OPEN TOOL-dIndexedDesign-56=OPEN TOOL-dIndexedDesign-57=OPEN TOOL-dIndexedDesign-58=OPEN TOOL-dIndexedDesign-59=OPEN TOOL-dIndexedDesign-60=OPEN TOOL-dIndexedDesign-61=OPEN TOOL-dIndexedDesign-62=OPEN TOOL-dIndexedDesign-63=OPEN
+units-at-landing: TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53
+hold-run: 
+hold-streak: 1 · at 1a6dcc52
+resume-owed: none · owner
+held-at: 2026-12-26T20:13:54Z
+hold-reason: unit 8's fork F5 is the owner's to rule, and 15 of the 16 units it holds cannot be carried forward a second time, so the build cannot land until it is answered
+hold-until: owner
+hold-code: owner-decision
+held-from: BUILDING
+refreshed-at: a030d58b0df7daac535555a8e1aa62ffe3fa8f43 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
-phase: BUILDING
+witness: 1a6dcc524cf753cd9bc12435a2db4e1e504e46d3
+phase: HELD
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/elastic-wozniak-8c02fd
@@ -134,3 +144,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T19:29:35Z brief · item TOOL-dIndexedDesign-37 · reason 402f792cc817 memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-37-build-brief.md
 
 2026-12-26T20:12:42Z decision · item TOOL-dIndexedDesign-8 F5: may check_record_kinds admit the unarmed key on an untyped row, so feature-design and fork register before their first record? Options: (a) admit it, printed as unarmed while the home is empty and red once a record is graded; (b) form header, graded by nothing; (c) the rows land with a build's first record · reason it relaxes a refusal of the memory-tree kit's own gate, which grades this run, and the task reserves the ruling to the owner in this session; the spec's own recorded pick is (a), and units 20 32 34 38 40 41 42 43 46 47 48 49 51 52 53 wait on unit 8 · withheld safety
+
+2026-12-26T20:13:56Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dIndexedDesign && bash tools/push-main.sh --land --slug dIndexedDesign && bash tools/unattended/unattended.sh --settle dIndexedDesign
+
+2026-12-26T20:13:56Z hold · item owner-decision · reason until owner · reaped f6216d08 · resume none(owner)
