@@ -1677,7 +1677,7 @@ seed = "question-paths"
 map = "base"
 needs = ["item.design.decompose"]
 outcomes = ["answered", "probe"]
-witness = { class = "history", by = "the research record's schema check" }
+witness = { class = "history", by = "the research record's kind line and Serves binding: read_declared_kind reads research-return on it" }
 owner = "dIndexedDesign"
 routes = { answered = "item.design.decompose", probe = "stand-in:{prefix}/loop/probe.py" }
 

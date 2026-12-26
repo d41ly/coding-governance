@@ -310,6 +310,16 @@ retention = "none"
 region = "local"
 grant = { service = "local", scopes = [], secret = "anonymous" }
 
+[[adapter]]
+point = "point.role-harnesses"
+name = "experiment"
+script = "{prefix}/workflows/experiment.js"
+fan = { researcher = 1, subject = 4 }   # subject: every experiment entry's table fan (TOOL-dIndexedDesign-5)
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
 # The notification point (TOOL-dWellOiledMachine-48 S7): where an owner item is pushed to an owner with no session
 # open. `notify.channel` names `terminal`, which prints the item's line where the raising verb runs, or a row here.
 # No row ships: a registered channel is an integration's row, and owner_items.py reports a push with nowhere to go.

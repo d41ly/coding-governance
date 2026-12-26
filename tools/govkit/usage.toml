@@ -139,6 +139,39 @@ verb = "roster"
 flags = []
 
 [[usage]]
+id = "script:{prefix}/roles/handoff.py#experiment-args"
+shape = "verb"
+entry = "{prefix}/roles/handoff.py"
+verb = "experiment-args"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/roles/handoff.py#harness-args"
+shape = "verb"
+entry = "{prefix}/roles/handoff.py"
+verb = "harness-args"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/roles/handoff.py#stage-efforts"
+shape = "verb"
+entry = "{prefix}/roles/handoff.py"
+verb = "stage-efforts"
+flags = ["--model="]
+
+[[usage]]
+id = "script:{prefix}/workflows/replay_scorer.py"
+shape = "verb"
+entry = "{prefix}/workflows/replay_scorer.py"
+flags = ["--instance=", "--cases=", "--results=", "--grade=", "--compare=", "--judged=", "--known=", "--candidate=", "--window=", "--experiment=", "--blind=", "--trees=", "--repo=", "--design-recall", "--key=", "--seed=", "--corpus", "--fixture", "--plant=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/codebase-map/house_index.py"
+shape = "verb"
+entry = "{prefix}/codebase-map/house_index.py"
+flags = ["--host=", "--out=", "--slot=", "--role=", "--graded-scouts=", "--bench=", "--src-root=", "--only=", "--fixture", "--plant="]
+
+[[usage]]
 id = "script:{prefix}/roles/check_roles.py"
 shape = "verb"
 entry = "{prefix}/roles/check_roles.py"

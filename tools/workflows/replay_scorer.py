@@ -157,7 +157,7 @@ INSTANCE_KEYS = ("review-replay", "scouted-seam", "map-replay", "code-replay")
 #: TOOL-dTotalRecall-17 section 7: map-known, map-verdict and map-transcript. Raised 32 -> 33 by TOOL-dTotalRecall-122
 #: S4: map-experiment. Raised 33 -> 34 by TOOL-dTotalRecall-123 S3: map-noise. Raised 34 -> 39 by
 #: TOOL-dLinkedLibrary-16 S8: code-counts, code-slot, code-verdict, code-unpaired and code-corpus.
-ARMS_DECLARED = 39
+ARMS_DECLARED = 42  # 39 and TOOL-dIndexedDesign-5's three: blind-input, blind-controls and blind-trees
 
 
 class Refusal(Exception):
@@ -907,6 +907,13 @@ def derive_scouted_evidence(case):
     return [str(case["sha"])] + [f"{g['path']}: {g['why']}" for g in items]
 
 
+def derive_scouted_seam_input(case):
+    """What a scouted-seam case hands a scout: every key but the two that state the answer. LIMIT: a key derived
+    from the answer, `probe_evidence` among them, still passes, until TOOL-dIndexedDesign-31 names the keys a
+    scout may see, so no run of the reuse bench is scored blind before it."""
+    return {k: v for k, v in case.items() if k not in ("ground_truth", "control")}
+
+
 def derive_replay_evidence(case):
     """A review-replay case's evidence, read in unit 23 S4's terms (TOOL-dFairHearing-32 S11); empty when it has none.
 
@@ -1640,6 +1647,60 @@ def read_git_stdout(repo, *argv):
     return proc.stdout
 
 
+def check_committed_source(src, repo="."):
+    """Refused unless `src` reads what a commit holds: a working-tree path whose bytes are HEAD's blob of it, a
+    `<rev>:<path>` whose rev is a commit, or a blob id HEAD's tree holds."""
+    if src.startswith("-"):
+        raise Refusal(f"cases {src!r}: a source opening `-` is refused")
+    path = pathlib.Path(src)
+    if path.is_file():
+        root = pathlib.Path(read_git_stdout(repo, "rev-parse", "--show-toplevel").strip()).resolve()
+        try:
+            rel = path.resolve().relative_to(root).as_posix()
+        except ValueError:
+            raise Refusal(f"cases {src}: outside the repository {root.as_posix()}") from None
+        held = read_git_stdout(root, "--literal-pathspecs", "ls-tree", "HEAD", "--", rel).split()
+        if len(held) < 3 or held[2] != read_git_stdout(root, "hash-object", "--", rel).strip():
+            raise Refusal(f"cases {src}: untracked, or modified since HEAD; commit the file, since the cases are fixed before the run")
+    elif HEX40.fullmatch(src):
+        if f" blob {src.lower()}\t" not in read_git_stdout(repo, "ls-tree", "-r", "--full-tree", "HEAD"):
+            raise Refusal(f"cases {src}: no file of HEAD's tree holds this blob")
+    else:
+        read_git_stdout(repo, "rev-parse", "--verify", "--quiet", src.partition(":")[0] + "^{commit}")
+
+
+def derive_tree_paths(case, trees):
+    """The paths `house_index.py --bench` laid out for `case` under `trees`, absolute: `tree`, `index` and, where the
+    case carries a `core_point_sha`, `core_tree`, its folder's one other tree. Refused naming the path that is absent."""
+    if not all(isinstance(case.get(k), str) and case[k] for k in ("short", "repo")):
+        raise Refusal(f"case {case['id']}: no `short` and `repo`, so --trees names no folder of it")
+    base = pathlib.Path(trees).resolve() / case["short"]
+    out = {"tree": base / case["repo"], "index": base / "house-index.md"}
+    if case.get("core_point_sha"):
+        other = [d for d in sorted(base.iterdir()) if d.is_dir() and d.name != case["repo"]] if base.is_dir() else []
+        if len(other) != 1:
+            raise Refusal(f"case {case['id']}: {base.as_posix()} holds {len(other)} other tree(s), not the one its `core_point_sha` names")
+        out["core_tree"] = other[0]
+    for key, path in out.items():
+        if not (path.is_file() if key == "index" else path.is_dir()):
+            raise Refusal(f"case {case['id']}: no `{key}` at {path.as_posix()}")
+    return {key: path.as_posix() for key, path in out.items()}
+
+
+def print_blind_cases(instance, src, trees=None, repo="."):
+    """`--blind`'s one line, printed only once every case has passed every rule."""
+    if instance not in INSTANCES:
+        raise Refusal(f"instance {instance!r}: not one of {', '.join(INSTANCES)}")
+    hook = INSTANCES[instance].get("case_input")
+    if hook is None:
+        raise Refusal(f"{instance} is not dispatchable: it declares no `case_input` hook, so nothing says what an agent may see of a case")
+    check_committed_source(src, repo)
+    cases = read_case_list(src, repo)
+    if not any(c.get("control") is True for c in cases) and not all(c.get("held_out") is True for c in cases):
+        raise Refusal(f"cases {src}: the corpus must carry controls, and no case of {len(cases)} has `control` true")
+    print(json.dumps([{"id": c["id"], "input": dict(hook(c), **(derive_tree_paths(c, trees) if trees else {}))} for c in cases]))
+
+
 def resolve_code_record():
     """The playbook-render kit's `code_record` module, found through the inline `resolve_kit_dir` and imported at
     use, as `resolve_runlog_extract` reaches runlog. Refused `unarmed` where no such kit resolves or loads."""
@@ -2095,7 +2156,8 @@ def check_experiment(manifest, repo="."):
     return INSTANCES[instance]["experiment"](manifest, arms, repo)
 
 
-#: Each instance: its readers, its measures, its `case_evidence` hook, and its experiment manifest's
+#: Each instance: its readers, its measures, its `case_evidence` hook, its `case_input` hook where its cases are
+#: dispatched to agents, and its experiment manifest's
 #: keys, required then optional; any other key is refused, so a misspelt rule is never skipped.
 INSTANCES = {
     "review-replay": {"readers": (read_raw_output, parse_record_findings, parse_candidates, parse_known_set, read_matched_list),
@@ -2105,7 +2167,8 @@ INSTANCES = {
     "scouted-seam": {"readers": (read_raw_output, read_scouted_population, read_seam_row, read_judge_cell),
                      "measure": {"grade": measure_scouted_grade, "compare": measure_scouted_compare,
                                  "judged": measure_scouted_judged},
-                     "case_evidence": derive_scouted_evidence, "experiment": measure_scouted_experiment,
+                     "case_evidence": derive_scouted_evidence, "case_input": derive_scouted_seam_input,
+                     "experiment": measure_scouted_experiment,
                      "manifest": ({"instance", "cases", "results", "arms"}, {"heldOut", "judge", "union"})},
     "map-replay": {"readers": (read_raw_output, read_map_known, parse_record_findings, parse_candidates, read_transcript_calls),
                    "measure": derive_map_verdict,
@@ -2956,6 +3019,64 @@ def run_selftest():
             path.write_text(text + "{torn\n", encoding="utf-8")
             return check_refused(lambda: measure_bytes_before_act(path), "torn line")
 
+    def build_blind_repo(tmp, cases):
+        """A scratch repository under `tmp` whose HEAD holds `cases.json`, and that file's path."""
+        root = derive_git_tree(pathlib.Path(tmp, "repo"), {"cases.json": json.dumps(cases)})
+        subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t.test", "commit", "-q", "--no-verify", "-m", "cases"],
+                       capture_output=True, check=True)
+        return root, str(root / "cases.json")
+
+    def read_blind(*args, **kwargs):
+        """The list `print_blind_cases` prints for these arguments."""
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            print_blind_cases(*args, **kwargs)
+        return json.loads(out.getvalue())
+
+    blind = [{"id": "a", "short": "c01", "repo": "gov", "prompt": "p", "ground_truth": [{"path": "x.py"}]},
+             {"id": "b", "short": "c02", "repo": "gov", "prompt": "q", "ground_truth": [], "control": True, "core_point_sha": "a" * 40}]
+
+    def check_blind_input_arm():
+        """No withheld key prints, an instance with no hook refuses, and so does a source modified since HEAD."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = build_blind_repo(tmp, blind)
+            got = read_blind("scouted-seam", src, repo=root)
+            leaked = sorted({k for c in got for k in c["input"]} & {"ground_truth", "control"})
+            if [sorted(c) for c in got] != [["id", "input"]] * 2 or [c["id"] for c in got] != ["a", "b"] or leaked:
+                return f"--blind printed {got!r}, a withheld key among {leaked}"
+            why = check_refused(lambda: read_blind("review-replay", src, repo=root), "review-replay", "not dispatchable")
+            if why:
+                return why
+            pathlib.Path(src).write_text(json.dumps(blind[1:]), encoding="utf-8")
+            return check_refused(lambda: read_blind("scouted-seam", src, repo=root), "modified since HEAD")
+
+    def check_blind_controls_arm():
+        """A case set with no control refuses, and one held out on every case prints."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = build_blind_repo(tmp, blind[:1])
+            why = check_refused(lambda: read_blind("scouted-seam", src, repo=root), "must carry controls")
+        if why:
+            return why
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = build_blind_repo(tmp, [dict(blind[0], held_out=True)])
+            return None if len(read_blind("scouted-seam", src, repo=root)) == 1 else "the held-out set did not print"
+
+    def check_blind_trees_arm():
+        """Each input gains the paths of its trees and its index, and an absent index refuses naming its path."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = build_blind_repo(tmp, blind)
+            trees = pathlib.Path(tmp, "trees")
+            for rel in ("c01/gov", "c02/gov", "c02/incms"):
+                (trees / rel).mkdir(parents=True)
+            for short in ("c01", "c02"):
+                (trees / short / "house-index.md").write_text("# House index\n", encoding="utf-8")
+            got = [c["input"] for c in read_blind("scouted-seam", src, trees, root)]
+            at = trees.resolve().as_posix()
+            if (got[0]["tree"], got[0]["index"], got[1].get("core_tree"), "core_tree" in got[0]) != (
+                    f"{at}/c01/gov", f"{at}/c01/house-index.md", f"{at}/c02/incms", False):
+                return f"--trees gave {got!r}"
+            (trees / "c01" / "house-index.md").unlink()
+            return check_refused(lambda: read_blind("scouted-seam", src, trees, root), "case a", f"{at}/c01/house-index.md")
+
     arms = [("paired-refuses", check_paired_refuses), ("row-refuses", check_row_refuses), ("tag-section", check_tag_section),
             ("instances", check_instances_arm), ("scouted-proof", check_scouted_proof), ("conformance", check_conformance),
             ("deterministic", check_deterministic), ("experiment-evidence", check_evidence_arm),
@@ -2970,7 +3091,8 @@ def run_selftest():
             ("appendix-pipe", check_appendix_pipe_arm), ("appendix-break", check_appendix_break_arm),
             ("proof-pinned", check_proof_pinned_arm), ("map-known", check_map_known_arm), ("map-verdict", check_map_verdict_arm),
             ("map-experiment", check_map_experiment_arm), ("map-noise", check_map_noise_arm),
-            ("map-transcript", check_map_transcript_arm),
+            ("map-transcript", check_map_transcript_arm), ("blind-input", check_blind_input_arm),
+            ("blind-controls", check_blind_controls_arm), ("blind-trees", check_blind_trees_arm),
             *((f"code-{plant}", lambda plant=plant: check_code_plant(plant)[1]) for plant in CODE_PLANTS)]
     passed = skipped = ran = 0
     for name, arm in arms:
@@ -3006,6 +3128,8 @@ def main(argv):
     ap.add_argument("--window", type=int, default=10)
     ap.add_argument("--experiment", metavar="SRC")
     ap.add_argument("--repo", default=".")
+    ap.add_argument("--blind", nargs=2, metavar=("INSTANCE", "SRC"))
+    ap.add_argument("--trees", metavar="DIR")
     ap.add_argument("--design-recall", action="store_true")
     ap.add_argument("--key", metavar="FILE")
     ap.add_argument("--seed", metavar="MODE")
@@ -3016,6 +3140,15 @@ def main(argv):
     args = ap.parse_args(argv)
     if args.selftest:
         return run_selftest()
+    if args.trees and not args.blind:
+        ap.error("--trees is --blind's")
+    if args.blind:
+        try:
+            print_blind_cases(*args.blind, args.trees, args.repo)
+        except Refusal as exc:
+            print(f"replay_scorer: REFUSED — {exc}", file=sys.stderr)
+            return 2
+        return 0
     if (args.corpus or args.fixture or args.plant) and args.instance != "code-replay":
         ap.error("--corpus, --fixture and --plant are the code-replay instance's")
     if args.instance == "code-replay" and not args.experiment:

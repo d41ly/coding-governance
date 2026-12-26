@@ -21738,8 +21738,8 @@ user_skills = "/tmp/gk-fake-skills"
         # conflicts on something that is not the harness (W4).
         _pvLOCAL_A = "line one\nline two\nline three\n"
         # TOOL-aRepatriatedFork-7 made the real kit's review and drift-audit harnesses renders too,
-        # so the real renderer holds five pairs and refuses a kit missing any template. The fixture
-        # ships the three new templates; no install here tracks their renders, so `--tracked-only`
+        # so the real renderer holds a pair per template and refuses a kit missing any. The fixture
+        # ships each of them; no install here tracks their renders, so `--tracked-only`
         # SKIPS each by name. The consumer-edited engine row is `review-step.js` for that reason:
         # `tier2-review.js` is a render now, and an edited render is not the engine row these arms
         # grade.
@@ -21773,6 +21773,7 @@ user_skills = "/tmp/gk-fake-skills"
                                                ("tier2-review.template.js", _pvCAP_T),
                                                ("drift-audit-code.template.js", _pvCAP_T),
                                                ("drift-audit-state.template.js", _pvCAP_T),
+                                               ("experiment.template.js", _pvCAP_T),
                                                ("check-local.sh", _pvLOCAL_A),
                                                ("check-review-join.sh", "echo join\n"),
                                                ("unattended-build.test.sh", "echo suite\n"),

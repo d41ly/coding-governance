@@ -97,7 +97,8 @@ PAIRS="$M/guides/REVIEW-PROTOCOL.md|$KITREL/REVIEW-PROTOCOL.template.md
 $KITREL/unattended-build.js|$KITREL/unattended-build.template.js
 $KITREL/tier2-review.js|$KITREL/tier2-review.template.js
 $KITREL/drift-audit-code.js|$KITREL/drift-audit-code.template.js
-$KITREL/drift-audit-state.js|$KITREL/drift-audit-state.template.js"
+$KITREL/drift-audit-state.js|$KITREL/drift-audit-state.template.js
+$KITREL/experiment.js|$KITREL/experiment.template.js"
 
 check_tracked() { git ls-files --error-unmatch -- ":(literal)$1" >/dev/null 2>&1; }
 # >>> resolve_python — canonical copy: resolve-python.sh in gov's lib dir (byte-identical; gated)

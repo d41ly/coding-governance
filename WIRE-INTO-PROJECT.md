@@ -755,8 +755,8 @@ a tree whose receipt predates it, printing `default-gained`.
 3. **Restart before spawning.** A Claude Code session reads its agent registry when it starts, so
    a session that ran the install or the update cannot spawn a newly rendered agent type. Start a
    new session first.
-4. **`/build` needs the review harness.** The Skill drives the three harnesses the workflow table
-   names, and they ship in the `review-harness` kit, which is not a default. Without it the role
+4. **`/build` needs the review harness.** The Skill drives three of the harnesses the workflow
+   table names, and they all ship in the `review-harness` kit, which is not a default. Without it the role
    agents, the handoffs and the gates still work, and `check-wiring.sh` prints one `note` per absent
    harness. Add `review-harness` to `kits` in `.governance/deploy.toml` to use `/build`.
 

@@ -81,7 +81,7 @@ Codebase map — CI-verified inventory claims + the reuse recall index
 - decisions 0
 - gate-legs 4: `codebase-map coverage + freshness`, `codebase-map gate coverage`, `codebase-map kit selftest`, `codebase-map adopter e2e`
 - kits 1: `codebase-map`
-- workflow-scripts 1: `reuse-bench.js`
+- workflow-scripts 2: `experiment.js`, `experiment.template.js`
 - gotcha-classes 2: `refinement-replaces-the-rule-it-refines.md`, `tree-removal-path-from-an-unvalidated-input.md`
 - globs 3: `tools/codebase-map/*`, `memory/map/*`, `.codebase-map.conf`
 

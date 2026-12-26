@@ -139,6 +139,7 @@ The route is accepted by re-running aScoutedSeam's benchmark: its 30 cases and i
 commit and writes its index beside it. It first checks that each case's `slug`, `short` and `repo` is one
 plain path segment, such as `incms` and never `../x`, and exits 2 naming the case and the field that is not,
 since those fields name folders the bench builds and removes. It then checks that every repository the cases
-name has a clone under `--src-root`, and exits 2 naming each one missing. The workflow `reuse-bench.js` then runs one
-scout per case, five at a time, and returns the results the `scouted-seam` scorer reads. The bar is the
+name has a clone under `--src-root`, and exits 2 naming each one missing. The experiment entry `reuse-bench` then runs
+one scout per case through the experiment harness, at most its table's `fan` at a time, and returns the results the
+`scouted-seam` scorer reads: [experiments](experiments.md) gives the commands, in order. The bar is the
 M1c trial's: at least 16 of the 24 benchmark positives solved, and at least 8 of the 12 held-out cases.

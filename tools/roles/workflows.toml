@@ -280,14 +280,23 @@ trigger = "once, after the closing review, at the close or the push boundary"
 
 [[workflow]]
 name = "research"
-driver = "agent"
-harness = "none"
+driver = "workflow"
+harness = "{prefix}/workflows/experiment.js"
 roles = ["gov-researcher"]
 kind = "single"
 checklist = "none"
 orientation = "unit.orient.reader"
 enforced-by = ["spawn-guard.js spawn guard"]
 trigger = "any time a design must choose between candidates that no existing seam decides"
+
+[[workflow.stages]]
+key = "researcher"
+role = "gov-researcher"
+fan = 1
+cap = 1
+effort = "medium"
+receives = []
+returns = []
 
 [[workflow]]
 name = "handoff"
