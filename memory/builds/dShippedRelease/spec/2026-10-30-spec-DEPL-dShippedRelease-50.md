@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-50 — a carried parent reads `held`, only a terminal disposition reads `withdrawn`, and a spec-run landing is exempt from the hold
 
-**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 6 · advances DEPL-dShippedRelease-32
+**Status:** INPROGRESS · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 6 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
