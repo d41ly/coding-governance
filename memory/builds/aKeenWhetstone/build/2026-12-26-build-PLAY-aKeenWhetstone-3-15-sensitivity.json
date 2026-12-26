@@ -1,0 +1,312 @@
+// **Serves:** log PLAY-aKeenWhetstone-3
+// **Caused-by:** PLAY-aKeenWhetstone-3
+{
+ "priced": {
+  "B": {
+   "proven": 5,
+   "files_shown": 4,
+   "million_tokens": 29.2442,
+   "version": 27.3559,
+   "path": 12.5666
+  },
+  "D": {
+   "proven": 4,
+   "files_shown": 4,
+   "million_tokens": 16.7572,
+   "version": 19.2156,
+   "path": 12.7109
+  }
+ },
+ "no_gate": {
+  "pattern": "^(tools/gate-legs\\.json$|tools/run-gates/|\\.githooks/|\\.github/)|(^|/)check[-_][^/]*$",
+  "files": [
+   "tools/policy/check_policy.py"
+  ],
+  "B": {
+   "proven": 3,
+   "files_shown": 4,
+   "left_out": [
+    "3a6b511c07",
+    "003f2d4825"
+   ],
+   "million_tokens": 29.2442,
+   "version": 16.4135,
+   "path": 7.54
+  },
+  "D": {
+   "proven": 1,
+   "files_shown": 4,
+   "left_out": [
+    "93a2193f4c",
+    "a524b8839e",
+    "bc79ccd3f5"
+   ],
+   "million_tokens": 16.7572,
+   "version": 4.8039,
+   "path": 3.1777
+  }
+ },
+ "turn_tokens": {
+  "B": {
+   "arm": "W",
+   "arm_tokens": 735717,
+   "agent_turns": 70,
+   "million_tokens": 51.5002,
+   "version": 15.5339,
+   "path": 7.1359
+  },
+  "D": {
+   "arm": "M",
+   "arm_tokens": 311105,
+   "agent_turns": 55,
+   "million_tokens": 17.1108,
+   "version": 18.8186,
+   "path": 12.4483
+  }
+ },
+ "file_tokens": {
+  "B": {
+   "arm": "W",
+   "arm_tokens": 735717,
+   "files_shown": 4,
+   "looks": 642,
+   "million_tokens": 118.0826,
+   "version": 6.7749,
+   "path": 3.1122
+  },
+  "D": {
+   "arm": "M",
+   "arm_tokens": 311105,
+   "files_shown": 4,
+   "looks": 322,
+   "million_tokens": 25.044,
+   "version": 12.8574,
+   "path": 8.505
+  }
+ },
+ "no_gate_turn_tokens": {
+  "B": {
+   "proven": 3,
+   "files_shown": 4,
+   "arm": "W",
+   "arm_tokens": 735717,
+   "agent_turns": 70,
+   "million_tokens": 51.5002,
+   "version": 9.3204,
+   "path": 4.2815
+  },
+  "D": {
+   "proven": 1,
+   "files_shown": 4,
+   "arm": "M",
+   "arm_tokens": 311105,
+   "agent_turns": 55,
+   "million_tokens": 17.1108,
+   "version": 4.7046,
+   "path": 3.1121
+  }
+ },
+ "no_gate_file_tokens": {
+  "B": {
+   "proven": 3,
+   "files_shown": 4,
+   "arm": "W",
+   "arm_tokens": 735717,
+   "looks": 642,
+   "million_tokens": 118.0826,
+   "version": 4.065,
+   "path": 1.8673
+  },
+  "D": {
+   "proven": 1,
+   "files_shown": 4,
+   "arm": "M",
+   "arm_tokens": 311105,
+   "looks": 322,
+   "million_tokens": 25.044,
+   "version": 3.2143,
+   "path": 2.1263
+  }
+ },
+ "session_yield": {
+  "B": {
+   "proven_each_session": 5,
+   "commits_each_session": 8,
+   "agent_turns": 70,
+   "files_each_turn": 9.1714,
+   "priced_each_turn": 11.4286,
+   "million_tokens": 29.2442,
+   "version": 11.9682,
+   "path": 5.4979
+  },
+  "D": {
+   "proven_each_session": 4,
+   "commits_each_session": 8,
+   "agent_turns": 55,
+   "files_each_turn": 5.8545,
+   "priced_each_turn": 5.8545,
+   "million_tokens": 16.7572,
+   "version": 13.1287,
+   "path": 8.6845
+  }
+ },
+ "agent_time": {
+  "B": {
+   "arm": "W",
+   "arm_minutes": 40.1,
+   "priced_minutes": 13.1667,
+   "priced_share": 0.0652,
+   "share": 0.1986,
+   "limit": 0.25,
+   "minutes_at_limit": 50.4857
+  },
+  "D": {
+   "arm": "M",
+   "arm_minutes": 15.6,
+   "priced_minutes": 13.1667,
+   "priced_share": 0.0519,
+   "share": 0.0615,
+   "limit": 0.25,
+   "minutes_at_limit": 63.4232
+  }
+ },
+ "reach": {
+  "A": {
+   "count": 1650,
+   "of": 1650,
+   "share": 1.0
+  },
+  "B": {
+   "count": 1635,
+   "of": 1650,
+   "share": 0.9909
+  },
+  "C": {
+   "count": 450,
+   "of": 1650,
+   "share": 0.2727
+  },
+  "D": {
+   "count": 1291,
+   "of": 1650,
+   "share": 0.7824
+  },
+  "E": {
+   "count": 902,
+   "of": 1650,
+   "share": 0.5467
+  }
+ },
+ "late_fix": {
+  "named": "closing review",
+  "flights": {
+   "count": 14,
+   "of": 70,
+   "share": 0.2
+  },
+  "looks": {
+   "count": 260,
+   "of": 642,
+   "share": 0.405
+  },
+  "passes": [
+   {
+    "build": "aPrunedIndex",
+    "commit": "b84274b2b5",
+    "looks": 3,
+    "subject": "feat(aPrunedIndex): TOOL-aPrunedIndex-10 — the closing review's four lows: the sweep's cost as its ceiling, a named plant helper, two HEAD probes made to fail"
+   },
+   {
+    "build": "dTotalRecall",
+    "commit": "075330bdc9",
+    "looks": 8,
+    "subject": "build(dTotalRecall): TOOL-dTotalRecall-125 the closing review's round 3 minors, a read that runs a program is the act and anchors refine path staleness"
+   },
+   {
+    "build": "dFreeFlow",
+    "commit": "7c932c4e05",
+    "looks": 15,
+    "subject": "TOOL-dFreeFlow-14: the closing review's eight mediums and one low, batched"
+   },
+   {
+    "build": "dEarlyVerdict",
+    "commit": "54dc420a0f",
+    "looks": 5,
+    "subject": "build(TOOL-dEarlyVerdict-10): the closing review's nine minors — the staged join reads the push's records and HEAD's own change, the citation form keeps a cited path, the cutoff seed reads what drift counts, each new refusal has an arm"
+   },
+   {
+    "build": "dWellOiledMachine",
+    "commit": "513a2d408e",
+    "looks": 174,
+    "subject": "build(dWellOiledMachine): TOOL-dWellOiledMachine-997 the closing review's four minors"
+   },
+   {
+    "build": "dWellOiledMachine",
+    "commit": "b1c84d3aa7",
+    "looks": 174,
+    "subject": "build(dWellOiledMachine): TOOL-dWellOiledMachine-999 the closing review's round 2 minors: one guard, three arms, one budget row"
+   },
+   {
+    "build": "dSteadyHold",
+    "commit": "6d1db62b73",
+    "looks": 10,
+    "subject": "fix(tooling): TOOL-dSteadyHold-11 the closing review's nine items: typed card lines graded, one status-key rule, a damaged ref is no unborn HEAD"
+   },
+   {
+    "build": "aSharpLatch",
+    "commit": "be3038dd91",
+    "looks": 5,
+    "subject": "build(aSharpLatch): TOOL-aSharpLatch-1 — the closing review's eight fixes, the assignment step's left sides and openers first"
+   },
+   {
+    "build": "aPunctualDriver",
+    "commit": "d5b3944138",
+    "looks": 3,
+    "subject": "build(aPunctualDriver): TOOL-aPunctualDriver-4 — the closing review's fix pass: the count line says DEFERRED where it read DEFERRED specs, and five unarmed tests gain arms"
+   },
+   {
+    "build": "aLeashedReaper",
+    "commit": "6ecbc4b5f6",
+    "looks": 6,
+    "subject": "build(aLeashedReaper): TOOL-aLeashedReaper-1 — the closing review folded in: the verb alone ends a leftover, and a run has five minutes to start"
+   },
+   {
+    "build": "aLighterUnit",
+    "commit": "3c4d339ee4",
+    "looks": 8,
+    "subject": "fix(aLighterUnit): TOOL-aLighterUnit-4 — the closing review's findings below a blocker, in one pass"
+   },
+   {
+    "build": "aProvenMerge",
+    "commit": "a98a3e585e",
+    "looks": 1,
+    "subject": "fix(aProvenMerge): TOOL-aProvenMerge-1 — the closing review's round 1, the merge check reads no setting this build can move"
+   },
+   {
+    "build": "aNumberedPlace",
+    "commit": "82a3ee0ca4",
+    "looks": 1,
+    "subject": "build(aNumberedPlace): TOOL-aNumberedPlace-1 — the closing review's nine items: a landing that waits no more leaves no place, and a place that cannot be read holds the ticket back"
+   },
+   {
+    "build": "aLapsedWaiver",
+    "commit": "bd954c24c3",
+    "looks": 9,
+    "subject": "TOOL-aLapsedWaiver-2: the closing review's fixes — one commit that cannot be read refuses the push, and what has landed is read from every merge base"
+   },
+   {
+    "build": "dRedeemedHarness",
+    "commit": "54e521225a",
+    "looks": 12,
+    "subject": "fix(unattended): TOOL-dRedeemedHarness-3 — check 2 honours an owner's stop only where the chain verdict does, and the closing review's missing arms"
+   }
+  ]
+ },
+ "proof": {
+  "proven": 10,
+  "gate_edits": 5,
+  "less_work": 9,
+  "never_timed": 8,
+  "timing_owed": 8
+ }
+}
