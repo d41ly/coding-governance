@@ -7,6 +7,9 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-26-build-PLAY-aKeenWhetstone-1-1-research.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-1-1-research.md) | research | PLAY-aKeenWhetstone-2 |
+| [2026-12-26-build-PLAY-aKeenWhetstone-1-2-methodology.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-1-2-methodology.md) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-1-3-methodology-check.py](../build/2026-12-26-build-PLAY-aKeenWhetstone-1-3-methodology-check.py) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-1-deviation-1.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-1-deviation-1.md) | deviation | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-1-orienter.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-1-orienter.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-2-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-2-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-3-orienter.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-3-orienter.md) | log | — |
