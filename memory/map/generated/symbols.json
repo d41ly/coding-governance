@@ -31783,6 +31783,11 @@
       "file": "tools/roles/spawn-guard.js"
     },
     {
+      "id": "readHead",
+      "kind": "function",
+      "file": "tools/runtime/stop-guard.js"
+    },
+    {
       "id": "readHeadBranch",
       "kind": "function",
       "file": "tools/hooks/format-guard.js"
