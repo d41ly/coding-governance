@@ -20,6 +20,10 @@
 - TOOL-dIndexedDesign-56 · filed 2026-12-26 · THE SCOPE SECTION READS `structure`. By `memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.md` it draws more audit findings and rework than its size, and the fields of TOOL-dIndexedDesign-7 add nothing to it · accept a scope item takes a stricter structure, or a decision row says it stays as it is
 - TOOL-dIndexedDesign-57 · filed 2026-12-26 · THE ACCEPTANCE CRITERIA SECTION READS `structure`. By `memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.md` it draws more audit findings and rework than its size, and TOOL-dIndexedDesign-7 leaves its grammar as it was · accept a criterion takes a stricter structure, or a decision row says it stays as it is
 - TOOL-dIndexedDesign-58 · filed 2026-12-26 · THE GATES SECTION READS `structure`. By `memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.md` it draws more rework than its size, on rework more than on findings · accept its leg line and its `New arm:` lines take a stricter structure or are derived, or a decision row says they stay as they are
+- TOOL-dIndexedDesign-59 · filed 2026-12-26 · THE REUSE BENCH HAS NOT RUN ON ITS NEW HARNESS. TOOL-dIndexedDesign-5 AC10 reads the `reuse-bench` entry of `tools/workflows/experiment.js` over the benchmark cases and then the held-out ones, which the spawn guard admits only at its landed blob, and no figure is blind before TOOL-dIndexedDesign-31 lands · accept both runs are scored against the bar by `tools/workflows/replay_scorer.py`, after the landing of both units, their manifests in this build's `build/`
+- TOOL-dIndexedDesign-60 · filed 2026-12-26 · THE EXPERIMENT HARNESS CANNOT RUN AS A SUPERVISED ACT. The runtime kit's experiment act wants one agent label per rerun and an `args.done` count, and `tools/workflows/experiment.js` spawns one agent per case and reads no `args.done` · accept the two contracts agree and a supervised experiment act runs one entry
+- TOOL-dIndexedDesign-61 · filed 2026-12-26 · THE FAN-OUT CHECKER DOES NOT GRADE THE EXPERIMENT HARNESS'S AGENT COUNT. `tools/workflows/check-verifier-fanout.js` does not see the call sites of a helper that spawns, so the count `tools/workflows/experiment.js` reads from its entry's table is graded by nothing · accept the checker reads a marker naming the committed table that declares the count, and reds a harness whose count no table holds
+- TOOL-dIndexedDesign-62 · filed 2026-12-26 · EVERY EXPERIMENT ENTRY IS HELD TO ONE FAN. `tools/runtime/shape.py --check-rows` holds each entry on the experiment harness to the `subject` fan of the one row in `tools/runtime/points.toml` · accept the row takes each entry's own table fan
 
 ## Dispositions
 
@@ -41,6 +45,10 @@
 - SEV · TOOL-dIndexedDesign-56 · LOW · a scope item is the section most often reworked and nothing grades its shape
 - SEV · TOOL-dIndexedDesign-57 · LOW · a criterion's grammar is unchanged where the measurement asks for more structure
 - SEV · TOOL-dIndexedDesign-58 · LOW · the leg line is typed by hand and reworked as legs move
+- SEV · TOOL-dIndexedDesign-59 · MED · the scout has no figure on the harness that now holds it to the bar
+- SEV · TOOL-dIndexedDesign-60 · LOW · an experiment runs only from a session, not from the supervisor
+- SEV · TOOL-dIndexedDesign-61 · LOW · a larger table fan passes the checker unread
+- SEV · TOOL-dIndexedDesign-62 · LOW · an entry that needs another fan reds the check
 - CLOSED · TOOL-dIndexedDesign-54 · by 146e0747d2 · TOOL-dIndexedDesign-16 rev-6 withdrew its wait on TOOL-dTotalRecall-8 and reads through the landed `tools/memory-tree/tree_lib.py#read_policy_value`; the 2026-12-26 re-ground re-read it at 04fefcde
 - DEFERRED · TOOL-dIndexedDesign-17 · until TOOL-dIndexedDesign-53 · the spec run carries every unit forward DEFERRED against this ask, each spec header advancing it; the build run builds them, and its last unit in build order, TOOL-dIndexedDesign-53 at order 21 today, closes it (README rule 1)
 - CLOSED · TOOL-dIndexedDesign-18 · by 13ad8a5c35c36780cc867fca52c2a55fa329303b · TOOL-dIndexedDesign-16 S5 and S7 read `derive_carries_coverage` at each Design exit through `gen_build_index.py --design-exit`, and `design.coverage` decides the refusal

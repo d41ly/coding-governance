@@ -97,3 +97,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T15:39:08Z brief · item TOOL-dIndexedDesign-4 · reason 7817166b18d7 memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-4-build-brief.md
 
 2026-12-26T15:39:57Z dispatch · item a543fab1 TOOL-dIndexedDesign-4 · reason memory/TEMPLATE-SPEC.md memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-4-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-4.md memory/project/date-cutoffs.txt tools/memory-tree/.memory-tree.conf.example tools/memory-tree/README.md tools/memory-tree/SPEC-TEMPLATE.template.md tools/memory-tree/check-memory-hygiene.sh tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/design_lib.py tools/memory-tree/reuse_entries.py .memory-tree.conf
+
+2026-12-26T16:41:34Z dispatch · item 550476ee TOOL-dIndexedDesign-31 · reason memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-31-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-31.md tools/workflows/replay_scorer.py
+
+2026-12-26T16:41:36Z brief · item TOOL-dIndexedDesign-31 · reason 5017f0d67129 memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-31-build-brief.md

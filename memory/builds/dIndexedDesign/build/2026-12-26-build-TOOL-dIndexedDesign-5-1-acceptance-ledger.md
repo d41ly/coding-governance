@@ -18,7 +18,7 @@ alone, so the main loop commits it.
   agent call.
 - AC4 — `b@medium#1` — its base is `a@medium#1`, varying `variant`, and `a@medium#2`'s is the same, varying `rerun`; an
   answer that is no JSON read null and was asked for once.
-- AC5 — `labelKey` — one judge per case, no judge prompt naming an arm, and each arm under two labels over the cases.
+- AC5 — `judge` — over the stub run's `labelKey`: one judge per case, no judge prompt naming an arm, and each arm under two labels over the cases.
 - AC6 — `holds no ## Losing section` — the refusal named the section, and so did those of an uncommitted, an untracked
   and a `single` one, over the fixture repository the new cases of arm 46 write; the whole file printed the table, the
   stages and the blocks, and `experiment-args reuse-bench` did so in the clone. OWED to the main loop: the same verb over
@@ -31,7 +31,7 @@ alone, so the main loop commits it.
   render at the base's overlay. OWED to the main loop: the row, then `render_agents.py --write` and `--check` over it.
 - AC9 — `item.design.research` — its witness names `read_declared_kind` and `research-return`, and no `[[stand-in]]` row
   names the item.
-- AC10 — OWED to the main loop, after the landing that carries the harness, as the spec's F6 picks; the figures are
+- AC10 — `python replay_scorer.py --experiment <manifest>` — OWED to the main loop, after the landing that carries the harness, as the spec's F6 picks; the figures are
   blind only once `TOOL-dIndexedDesign-31` names the keys a scout may see. Rehearsed in the clone with stub answers: both
   manifests the harness returned were scored by `--experiment`, the parsed line before the figures, the held-out one with
   its freeze read.

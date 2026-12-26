@@ -33,6 +33,9 @@
         "research": {
           "researcher": "medium"
         },
+        "reuse-bench": {
+          "subject": "medium"
+        },
         "spec-review": {
           "skeptic": "medium",
           "specFinder": "medium",
@@ -50,7 +53,8 @@
     },
     "harnesses": {
       "tools/workflows/experiment.js": [
-        "research"
+        "research",
+        "reuse-bench"
       ],
       "tools/workflows/tier2-review.js": [
         "closing-review",
@@ -94,6 +98,9 @@
           "research": {
             "researcher": "medium"
           },
+          "reuse-bench": {
+            "subject": "medium"
+          },
           "spec-review": {
             "skeptic": "medium",
             "specFinder": "medium",
@@ -121,6 +128,9 @@
       },
       "research": {
         "researcher": "medium"
+      },
+      "reuse-bench": {
+        "subject": "medium"
       },
       "spec-review": {
         "skeptic": "medium",
