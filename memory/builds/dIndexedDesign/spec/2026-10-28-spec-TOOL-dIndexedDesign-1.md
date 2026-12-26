@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-1 — the Design-to-Build hand-off as `design.handoff` says
 
-**Status:** INPROGRESS · rev-9 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 4 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-9 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 4 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0383@77f2882f whole
 **Carries:** node:item.design.ready
