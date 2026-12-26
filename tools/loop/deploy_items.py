@@ -1036,8 +1036,9 @@ class LandingWorld:
             script = resolve_kit_dir(home, anchor, KIT) / anchor
             if home != "loop" or loop_kit:
                 files["%s/%s/%s" % (prefix, home, anchor)] = launch % (str(script.parent), str(script), str(script))
-        driver = resolve_kit_dir("unattended", "unattended.sh", KIT) / "unattended.sh"
-        files["%s/unattended/unattended.sh" % prefix] = '#!/usr/bin/env bash\nexec bash "%s" "$@"\n' % driver.as_posix()
+        home, anchor = "unattended", "unattended.sh"
+        driver = resolve_kit_dir(home, anchor, KIT) / anchor
+        files["%s/%s/%s" % (prefix, home, anchor)] = '#!/usr/bin/env bash\nexec bash "%s" "$@"\n' % driver.as_posix()
         files[".git/gov/hooks/pre-push"] = FX_HOOK % {"once": (self.top / ("once-" + clone.name)).as_posix(),
                                                       "bar": self.bar.as_posix()}
         files[".git/info/exclude"] = "/%s/\n" % prefix
