@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-7 — `run.py` says who drives, and names the session where no supervisor starts
 
-**Status:** INPROGRESS · rev-2 · 2026-12-26 · node a · Tier-1 · base bafb40d4 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-1 · base bafb40d4 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 

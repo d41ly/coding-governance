@@ -61,7 +61,7 @@ ids TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoo
 |---|---|---|---|---|---|
 | [TOOL-aProppedDoor-1 — one definition of what opening a build may write, measured against the tip the remote advertises](spec/2026-12-26-spec-TOOL-aProppedDoor-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-26 |
 | [TOOL-aProppedDoor-6 — a transcript line that is only an app notice is no owner turn](spec/2026-12-26-spec-TOOL-aProppedDoor-6.md) | 1 | 1 | CLOSED | rev-2 | 2026-12-26 |
-| [TOOL-aProppedDoor-7 — `run.py` says who drives, and names the session where no supervisor starts](spec/2026-12-26-spec-TOOL-aProppedDoor-7.md) | 1 | 1 | INPROGRESS | rev-2 | 2026-12-26 |
+| [TOOL-aProppedDoor-7 — `run.py` says who drives, and names the session where no supervisor starts](spec/2026-12-26-spec-TOOL-aProppedDoor-7.md) | 1 | 1 | CLOSED | rev-2 | 2026-12-26 |
 | [TOOL-aProppedDoor-2 — one command opens a build, and reopens one that has landed](spec/2026-12-26-spec-TOOL-aProppedDoor-2.md) | 2 | 2 | INPROGRESS | rev-2 | 2026-12-26 |
 | [TOOL-aProppedDoor-3 — an owner who asks to attend gets a held run, and only the owner's record releases it](spec/2026-12-26-spec-TOOL-aProppedDoor-3.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-26 |
 | [TOOL-aProppedDoor-5 — a commit that does a build's work is refused while the build has no live run](spec/2026-12-26-spec-TOOL-aProppedDoor-5.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-26 |
