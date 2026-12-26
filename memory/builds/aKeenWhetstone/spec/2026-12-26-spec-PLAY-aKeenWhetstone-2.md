@@ -1,6 +1,6 @@
 # PLAY-aKeenWhetstone-2 — the five plans, their losing conditions and the two instruments
 
-**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams playbook · order 2
+**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams playbook · order 2
 
 <!-- gen:spec-records -->
 
@@ -11,12 +11,14 @@
 | [2026-12-26-build-PLAY-aKeenWhetstone-2-2-trial-design.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-2-2-trial-design.md) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-2-3-replay.py](../build/2026-12-26-build-PLAY-aKeenWhetstone-2-3-replay.py) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-2-4-judge.py](../build/2026-12-26-build-PLAY-aKeenWhetstone-2-4-judge.py) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-2-5-acceptance-ledger.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-2-5-acceptance-ledger.md) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-2.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-2.md) | deviation | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-3.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-3.md) | deviation | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-4.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-4.md) | deviation | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-5.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-5.md) | deviation | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-brief.md) | research | PLAY-aKeenWhetstone-1 |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-2-1-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-2-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-2-2-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-2-2-builder.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief-amendment.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief-amendment.md) | research | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief.md) | research | — |
 

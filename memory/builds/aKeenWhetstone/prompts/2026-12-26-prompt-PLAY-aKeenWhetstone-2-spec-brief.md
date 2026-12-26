@@ -48,7 +48,7 @@ the real unit passes, builds and landings and reports:
 - landings the plan adds.
 
 It prints one JSON object and one table, takes no clock reading into its result, and re-runs to the same bytes. A
-prototype gave 97 merges, 600 passes, 1,649 file touches on 297 files, and collisions of 26.6% at the pass, 2.7% at
+prototype gave 97 merges, 600 passes, 1,649 file touches on 297 files (DERIVED), and collisions of 26.6% at the pass, 2.7% at
 the landing and 12.5% the next day. A `--selftest` over a small planted repository shows each counter can move.
 
 ## The live trial and `judge.py`
