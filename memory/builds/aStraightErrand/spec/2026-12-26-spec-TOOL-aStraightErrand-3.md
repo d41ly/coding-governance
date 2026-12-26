@@ -1,12 +1,15 @@
 # TOOL-aStraightErrand-3 — the commit hook writes the Gov trailers ahead of the charter's
 
-**Status:** INPROGRESS · rev-2 · 2026-12-26 · node a · Tier-1 · base 04dc1950 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-1 · base 04dc1950 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-26-build-TOOL-aStraightErrand-1-design.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-design.md) | research | TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 |
+| [2026-12-26-build-TOOL-aStraightErrand-3-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-aStraightErrand-3-1-acceptance-ledger.md) | log | — |
+| [2026-12-26-prompt-TOOL-aStraightErrand-3-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-3-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aStraightErrand-3-2-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-3-2-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 
