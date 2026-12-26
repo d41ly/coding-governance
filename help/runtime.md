@@ -2285,7 +2285,7 @@ python "C:/repo/.claude/worktrees/aFoo/tools/runtime/lifecycle.py" attend aFoo -
 
 The run goes on once your record is there, and only then. `unattend` in place of `attend`, with no `--value`, lets
 it go on without you. The session learns of it from a command it leaves running in the background, the
-`attendance --build <slug> --since <utc> --wait` line the hold prints beside yours. That command reads this
+`attendance --build <slug> --since <commit> --wait` line the hold prints beside yours. That command reads this
 clone's copy every 15 seconds and asks the remote every 5 minutes (both PINNED), and gives up after
 `flow.wait-ceiling` hours. If the session was closed meanwhile, ask any session to resume the build.
 

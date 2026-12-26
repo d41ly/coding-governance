@@ -74,3 +74,9 @@ base: b6ce1ea539aae838f5cdd45623970f3d264f2820
 2026-12-26T15:57:01Z dispatch · item 8dae163d TOOL-aProppedDoor-7 · reason tools/roles/SKILL.template.md .claude/skills/build/SKILL.md tools/unattended/SKILL.template.md .claude/skills/unattended/SKILL.md tools/runtime/run.py help/runtime.md memory/map/generated/symbols.json
 
 2026-12-26T15:57:04Z brief · item TOOL-aProppedDoor-7 · reason bc3367f219e2 memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-7-fix-round1.md
+
+2026-12-26T17:30:13Z fix-pass · item TOOL-aProppedDoor-2 · reason reds 0 · CONVERGED
+
+2026-12-26T17:30:22Z fix-pass · item TOOL-aProppedDoor-7 · reason reds 0 · CONVERGED
+
+2026-12-26T17:30:31Z review · item aProppedDoor · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 7 · round-minors 11
