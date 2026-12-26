@@ -20,7 +20,9 @@
 | [2026-12-26-prompt-TOOL-aSharedRows-1-6-builder.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-6-builder.md) | log | — |
 | [2026-12-26-prompt-TOOL-aSharedRows-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-brief.md) | research | — |
 | [2026-12-26-prompt-TOOL-aSharedRows-1-fix-round1.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-fix-round1.md) | research | — |
+| [2026-12-26-prompt-TOOL-aSharedRows-1-fold.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-fold.md) | research | — |
 | [2026-12-26-review-TOOL-aSharedRows-1-diff-review-round1.md](../reviews/2026-12-26-review-TOOL-aSharedRows-1-diff-review-round1.md) | diff-review | — |
+| [2026-12-26-review-TOOL-aSharedRows-1-diff-review-round2.md](../reviews/2026-12-26-review-TOOL-aSharedRows-1-diff-review-round2.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
