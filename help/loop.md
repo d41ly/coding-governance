@@ -701,7 +701,9 @@ Three things take a build out while it is still running, and each leaves a row i
   at the end. If the row cannot be written, the landing still stands: the lander prints `queue exit not written`, the reason
   and the command that writes the row.
 - **Its landing was refused.** `land` writes the row, `refused`. The builds behind it can land while it is tested
-  again, and its next tree joins at the end.
+  again. When you run `land` for it again it joins at the end, with a new tree or with the same one. If the queue itself
+  could not be asked, because it refused a read or its program failed, nothing judged your build: `land` writes no row, says
+  `its place kept`, and the build stays where it was.
 - **You said so.** When a build has waited for its landing longer than `leases.expiry-hours`, you get an owner item for
   it with the options `keep-waiting`, `leave-queue` and `default`. If you answer `leave-queue`, the build leaves the
   queue, with the row `owner`, as soon as it is first in line and another build asks to land. One answer counts once:
@@ -725,8 +727,8 @@ Three things take a build out while it is still running, and each leaves a row i
   joins the queue, runs the lander once and prints what became of the landing and where the build goes next.
   Run `push-main.sh --prepare --slug <slug>` first. It exits 0 once the remote holds the landing, 3 when it has
   to wait, 4 when the build goes back to Test and 2 when the call itself was wrong. A landing that waits also
-  declares one wait, `landing-turn`; if nothing moves for `leases.expiry-hours`, you get an owner item. A refused one
-  takes the build out of the queue.
+  declares one wait, `landing-turn`; if nothing moves for `leases.expiry-hours`, you get an owner item. One that a check
+  refused takes the build out of the queue.
 
   <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
   ```bash
@@ -755,7 +757,7 @@ the git common directory, one small file for each commit it tried. Nothing delet
 | `landed-gated` | the remote holds the commit, and the merge bar certified it | goes on to the post-merge check |
 | `landed-ungated` | the remote holds the commit, and nothing here shows that a real bar ran | the same, recorded as ungated |
 | `nothing-pushed` | the remote held the commit already | the same, as the outcome `already-held` |
-| `refused` | a check said no, or another push won the race | gives the landing ticket back and leaves the queue; the build returns to Test |
+| `refused` | a check said no, another push won the race, or the queue could not be asked | gives the landing ticket back and, unless the queue could not be asked, leaves the queue; the build returns to Test |
 | `unreachable` | the remote did not answer | try again |
 | `held` | the queue, or another landing's ticket, comes first | try again |
 | `argument` | the call was wrong, so no commit was tried and no file is written | an ask on the caller |

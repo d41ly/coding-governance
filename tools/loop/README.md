@@ -487,9 +487,10 @@ python <prefix>/loop/deploy_items.py --selftest
 THE QUEUE is one ref per default branch, `refs/gov/landing-queue/<branch>`, whose first-parent chain is its order:
 each commit, over the empty tree, is one entry with the keys `slug`, `tree`, `sha`, `parents-admit` and `fleet-tag`,
 or one exit row with `exit`, `slug`, `tree` and `why`. `write_queue_entry(slug, tree, sha, root)` appends an entry
-unless the chain holds one of that slug and tree. Its `parents-admit` is `yes` where `test_parents_admit` is true on
+unless the chain holds one of that slug and tree still standing: once an exit row has taken it out, the same tree joins
+again at the tail (DEPL-dShippedRelease-103). Its `parents-admit` is `yes` where `test_parents_admit` is true on
 the node that queues it, the one that holds the build's rows and head, and `no` otherwise; an entry without the key
-reads `no`, and nothing asks again for a tree already queued. A spec run queued ahead of its flip reads `no`, and its
+reads `no`, and nothing asks again for a tree whose entry stands. A spec run queued ahead of its flip reads `no`, and its
 flip is a new tree, whose own entry is the build's newest and is the one judged.
 `write_queue_exit(slug, tree, why, root)` appends an exit row (DEPL-dShippedRelease-71), after which every entry of that
 slug and tree before it is passed over, and under the `why` `landed` every entry of that slug, whatever its tree; no entry
@@ -530,9 +531,11 @@ stands.
 THE LANDING. `run_deploy_land(build, root)` queues HEAD, runs the lander at the tool root with one attempt, and maps its
 class to the outcome and the route of the item's own row. The lander asks `admit` itself, so a landing typed by
 hand meets the same queue; on its exit 5 or 6 the outcome is `held` and one `landing-turn` wait is declared,
-`on` the landing ticket; on `refused` the ticket is released and the build leaves the queue, an exit row with `why`
-`refused` for each tree of it still standing. No row is written where the queue itself refuses the read, since
-admission, not a gate, refused that landing. `read_landing_outcome(sha, root)`, the verb `outcome
+`on` the landing ticket; on `refused` the ticket is released and, where the queue had admitted the landing, the build
+leaves the queue, an exit row with `why` `refused` for each tree of it still standing. Where `admit` refused a read, crashed
+or was not reached, no gate judged the tree, so no row is written and the build keeps its place (DEPL-dShippedRelease-103).
+`run_queued_lander` tells the two apart by a file: it hands the lander a path in the environment name `GOV_ADMIT_MARK`, and
+`admit` makes the file where it exits 0. `read_landing_outcome(sha, root)`, the verb `outcome
 <sha>`, reads the record the lander wrote on this node, `<git common dir>/gov/landing-outcome/<sha>`, and derives from the
 remote where there is none.
 
@@ -544,8 +547,8 @@ remote where there is none.
 | `argument`, and a refused read | 2 |
 
 What it does not check: that a queued tree is green, since the push bar is that check; who wrote an entry, an exit row
-or an owner's answer, which the mailbox's own verbs keep; an admission that crashed, whose `refused` still writes the
-exit row; a refused landing typed by hand, which writes none; a landing with no `--slug`, which names no build and so
+or an owner's answer, which the mailbox's own verbs keep; a build at the head whose admission fails each time, which holds the
+others until it is repaired or its owner answers `leave-queue`; a refused landing typed by hand, which writes none; a landing with no `--slug`, which names no build and so
 writes none either; a head no `landing-turn` wait was declared for, which
 has no owner item; an entry's node, which is written for a reader; a build that landed once and
 runs again, which reads `landed` and so holds nobody back; and, from another node, whether a bar ran.
