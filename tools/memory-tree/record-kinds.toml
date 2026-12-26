@@ -1213,7 +1213,7 @@ tag = "record.fork"
 layer = "layer.memory"
 home = "memory/builds/*/build/*-fork-[0-9]*.md"
 id-rule = "<date>-build-<unit id>-fork-<n>.md"
-schema = { form = "fields", fields = ["Fork", "Level", "Class", "Resolver", "Options", "Pick"] }
+schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.fork.required", fields = ["Fork", "Level", "Class", "Resolver", "Options", "Pick"] }
 writer = "hand"
 readers = []
 readers-none = "no work-order read key hands a fork record; check_fork_records joins it to its F-item"

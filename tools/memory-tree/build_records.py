@@ -230,6 +230,8 @@ any write; `--fixture --plant pending-kind` stages one in a copy of this module.
 kind into a scratch git repository, through `new <kind>` where the kind has a door and `write_record`
 otherwise, asserts `tree_lib.read_bindings` reads each `bound` and `gen_build_index.py --print-bindings`
 prints no `A` row, and asserts no door takes another door's flags: exit 0 PASS, 1 FAIL naming each failure.
+It also holds a `feature-design` record, untyped, to the same two reads, and a `fork` record whose `Class` is
+outside its closed set to that one refusal (TOOL-dIndexedDesign-32).
 """
 from __future__ import annotations
 
@@ -414,6 +416,11 @@ KINDS = {
         "required": ("Subject", "Ruling", "Ruled by", "Reason", "Caused-by"),
         "closed": (("Ruling", ("import", "translate", "alongside", "retire", "ratified", "declined")),
                    ("Ruled by", ("owner",))),
+    },
+    "fork": {   # TOOL-dIndexedDesign-32 S1: one resolved fork of a spec, written by hand; `design_lib.py --decompose` joins it
+        "required": ("Fork", "Level", "Class", "Resolver", "Options", "Pick"),
+        "closed": (("Level", ("unit", "feature")), ("Class", ("fact", "preference", "goal")),
+                   ("Resolver", ("agent", "owner"))),
     },
 }
 if set(KINDS) != set(TYPED_RECORD_KINDS):
@@ -3685,11 +3692,20 @@ def run_fixture(plant):
             research = "memory/builds/tKinds/build/2026-01-01-build-ARCH-tKinds-1-change-plan-2.md"
             with open(root / research, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(f"# {unit} — a change plan\n\n**Serves:** research {unit}\n")  # census: kept cause-writer fixture: a record head its fixture plants
+            # TOOL-dIndexedDesign-32: the untyped kind whose name ends in a segment, and a fork of an unlisted `Class`
+            feature = "memory/builds/tKinds/build/2026-01-01-build-ARCH-tKinds-1-feature-record-door.md"
+            with open(root / feature, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(f"# Feature design — feature.record-door\n\n**Serves:** feature-design {unit}\n")  # census: kept cause-writer fixture: a record head its fixture plants
+            fork = [("Fork", "F1"), ("Level", "unit"), ("Class", "preferences"), ("Resolver", "agent"),
+                    ("Options", "(a) > (b)"), ("Pick", "(a)")]
+            refused = check_typed_record(written["fork"], "\n".join(f"- **{k}:** {v}" for k, v in fork), "fork")
+            if refused != [("Class", "preferences is outside fact · preference · goal")]:
+                bad.append(f"fork: a record whose Class is `preferences` read back {refused}, not its Class alone refused")
             run_git("add", "-A")
             changes = [r["path"] for r in read_changes(root)]
             if research in changes or changes != [written.get("change")]:
                 bad.append(f"read_changes selected {changes}, not the change record alone")
-            bad += check_bindings(root, plant, list(written.items()), run_git)
+            bad += check_bindings(root, plant, [*written.items(), ("feature-design", feature)], run_git)
     except (subprocess.CalledProcessError, OSError, ValueError) as exc:
         bad.append(f"the fixture could not be built: {exc}")
     finally:
