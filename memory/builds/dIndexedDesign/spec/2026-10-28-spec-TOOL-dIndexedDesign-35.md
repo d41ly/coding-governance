@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-35 — the coverage lens runs as its own one-agent stage, so `SPEC_LENSES` stays at the agent-cap hook's five-lens bound and no checklist share reaches a lens that does not run
 
-**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 4 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 4 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -12,9 +12,14 @@
 | [2026-10-28-build-TOOL-dIndexedDesign-35-deviation-351.md](../build/2026-10-28-build-TOOL-dIndexedDesign-35-deviation-351.md) | deviation | — |
 | [2026-10-28-build-TOOL-dIndexedDesign-35-deviation-352.md](../build/2026-10-28-build-TOOL-dIndexedDesign-35-deviation-352.md) | deviation | — |
 | [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
+| [2026-12-26-build-TOOL-dIndexedDesign-35-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-dIndexedDesign-35-1-acceptance-ledger.md) | log | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-35-compare.md](../build/2026-12-26-build-TOOL-dIndexedDesign-35-compare.md) | research | TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-50 |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-35-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-35-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-35-2-researcher.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-35-2-researcher.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-35-3-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-35-3-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-35-4-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-35-4-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-35-compare.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-35-compare.md) | research | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-35-revision.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-35-revision.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 |
 
 <!-- /gen:spec-records -->
@@ -37,7 +42,8 @@ Workflow call. Dropping the lens inside the Find thunk instead leaves the checkl
 This unit keeps `SPEC_LENSES` at five and runs the coverage lens as a separate stage of one `agent()`
 call outside any iteration, the shape the harness's `probe` and `synth` calls already have. Raising
 `LENS_SLOTS` would widen an owner-ratified security bound, which no spec grants. It repairs
-`TOOL-dIndexedDesign-16` and builds one step after it, at order 4.
+`TOOL-dIndexedDesign-16` and stands one step after it, at order 4. S1 to S4 and the arm §7 declares landed
+in unit 16's pass commit, `13ad8a5c35`, so this unit builds nothing and closes in a records commit.
 
 ## 2. Scope (IN)
 
@@ -65,8 +71,8 @@ call outside any iteration, the shape the harness's `probe` and `synth` calls al
 - **S5** — The bound probed, not assumed. Landed code serves it: the `verifier fan-out` leg runs
   `check-verifier-fanout.js` over every rendered harness and `--slots` over every marked lens literal, and
   the leg's self-test, `tools/workflows/check-verifier-fanout.test.sh`, plants a sixth `unit-spec` slot in
-  the shipped harness and requires the red. So this unit adds no arm for it, and its own pass observes the
-  bound over the harness unit 16's pass left. Observed by AC1.
+  the shipped harness and requires the red. So this unit adds no arm for it, and the bound is
+  observed at its close, over the harness unit 16's pass left. Observed by AC1.
 
 ## 3. Non-goals (OUT)
 
@@ -82,11 +88,11 @@ call outside any iteration, the shape the harness's `probe` and `synth` calls al
 ### Edges
 
 - **consumes-from** `TOOL-dIndexedDesign-16` — its S8 coverage lens, the `coverage` argument's three values and `renderAuditBinding`'s `coverage-lens` line, whose brief S1 keeps out of `SPEC_LENSES` and S2 runs as `phase('Coverage')` (id 28)
-- **hands-off** `TOOL-dIndexedDesign-38` — the coverage stage this unit lands, which that unit's README and review-shape item documents beside the five spec lenses (id 29)
-- **hands-off** `TOOL-dIndexedDesign-39` — S1 to S4, which that unit's S1 builds inside unit 16's pass commit; this unit's own pass observes S5's bound and AC1 to AC4 (id 1)
+- **hands-off** `TOOL-dIndexedDesign-38` — the coverage stage this unit specifies, which that unit's README and review-shape item documents beside the five spec lenses (id 29)
+- **hands-off** `TOOL-dIndexedDesign-39` — S1 to S4, which that unit's S1 landed inside unit 16's pass commit; S5's bound and AC1 to AC4 are observed at this unit's close (id 1)
 - **hands-off** `TOOL-dIndexedDesign-44` — the coverage stage of S2 and S3, whose agent that unit joins to every finder count, dead label, finding join and durable file (id 26)
 - **hands-off** `TOOL-dIndexedDesign-46` — S5, which adds no arm, as that unit's S17 records, and the stage's lens-yield row and render step (ids 7, 20, 29, 30 and 33)
-- **hands-off** `TOOL-dIndexedDesign-50` — AC3's `only` record, which that unit makes reachable at this unit's own pass by landing `TOOL-dIndexedDesign-44`'s counts in unit 16's pass commit (id 3)
+- **hands-off** `TOOL-dIndexedDesign-50` — AC3's `only` record, which that unit made reachable at this unit's close by landing `TOOL-dIndexedDesign-44`'s counts in unit 16's pass commit (id 3)
 
 ## 4. Design
 
@@ -125,18 +131,21 @@ None: unit 16 lands one order earlier, and no audit record has run the sixth len
 
 ### Rollout
 
-Live at its pass, order 4, one above unit 16's 3, beside `TOOL-dIndexedDesign-1`, whose write set
-holds no workflow file. `TOOL-dIndexedDesign-39` S1 lands S1 to S4 in unit 16's pass, so the rendered
-harness never carries six spec lenses. This unit's own `--dispatch` meets unit 16's coverage refusal, because no lens
-reading can exist before the build's landing: the spawn guard refuses the edited harness until its blob is
-landed. `TOOL-dIndexedDesign-38` §8 F1 and F5 hold how the run passes that window.
+Live from unit 16's pass commit, order 3, where `TOOL-dIndexedDesign-39` S1 landed S1 to S4, so the
+rendered harness never carried six spec lenses. This unit, at order 4, takes no dispatch: nothing is left to
+build, and it closes in a records commit, so unit 16's coverage refusal never meets it. No lens reading can
+exist before the build's landing, since the spawn guard refuses the edited harness until its blob is landed.
+The owner set `design.coverage` to `warn` on main at `a030d58b0d` until then, and `TOOL-dIndexedDesign-38`
+§8 F1 and F5 hold how the run passes that window.
 
 ### Files touched (estimate)
+
+Each path below changed in unit 16's pass commit. This unit changes none of them.
 
 - `tools/workflows/tier2-review.template.js`: S1 to S4
 - `tools/workflows/tier2-review.js`: its render, never the edit
 - `tools/workflows/instructions.toml`, `tools/playbook/templates/harness-prompt.template.md`: S2's brief
-- `tools/workflows/tier2-review.test.sh`: the coverage-stage arm §7 declares
+- `tools/workflows/tier2-review.test.sh`: the coverage-stage arm §7 declares, `runCoverageArms`
 
 ### Alternatives rejected
 
@@ -169,12 +178,12 @@ landed. `TOOL-dIndexedDesign-38` §8 F1 and F5 hold how the run passes that wind
   holds a sixth entry it exits 1 printing `SLOTS` and `literal unit-spec`.
   Red when: the rendered harness is refused, or the six-entry copy is admitted.
 - **AC2** — When a `node -e` stub run evaluates `tier2-review.js` with `kind: 'spec-audit'` and
-  `coverage: 'with'`, it spawns five `find:` agents and one coverage agent, the coverage agent's
+  `coverage: 'with'`, it spawns five spec-lens agents and one coverage agent, the coverage agent's
   findings reach the Verify stage tagged lens `coverage`, and `grep -c 'key = "coverage"'` over
   `tools/workflows/lenses.toml` prints 0.
   Red when: `coverage` is a `SPEC_LENSES` entry, or its findings skip verification.
 - **AC3** — When the same stub run uses `coverage: 'skip'` it spawns no coverage agent; with
-  `coverage: 'only'` it spawns the coverage agent alone, no `find:` agent, and its record carries
+  `coverage: 'only'` it spawns the coverage agent alone, no spec-lens agent, and its record carries
   `**Serves:** coverage-lens`.
   Red when: a spec lens dispatches under `only`, or the coverage agent dispatches under `skip`.
 - **AC4** — When the `coverage: 'with'` and `'skip'` stub runs log their checklist split, no share line
@@ -185,7 +194,7 @@ landed. `TOOL-dIndexedDesign-38` §8 F1 and F5 hold how the run passes that wind
 
 `spawn-guard self-test` · `scratch-guard self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `hook destinations self-test` · `workflow script syntax` · `policy fixtures` · `verifier fan-out` · `govkit selftest`
 
-New arm: tools/workflows/tier2-review.test.sh · covers AC2 AC3 AC4 · the coverage stage under `with`, `skip` and `only`, staged by appending `coverage` to `SPEC_LENSES` · none
+New arm: tools/workflows/tier2-review.test.sh · covers AC2 AC3 AC4 · `runCoverageArms`, landed in unit 16's pass commit: the coverage stage under `with`, `skip` and `only`, staged by appending `coverage` to `SPEC_LENSES` · none
 
 ## 8. Open questions
 
@@ -209,6 +218,7 @@ New arm: tools/workflows/tier2-review.test.sh · covers AC2 AC3 AC4 · the cover
   moved.
 - rev-4 · 2026-12-03 · §7 · the leg line spells the retired agent-cap self-test leg by the name `tools/gate-legs.json` holds for it, `spawn-guard self-test` and gains `policy fixtures`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-26 · §1 · §2 S1 to S3, S5 · §3, its Edges · §4 · §5 · §6 AC1, AC2 · §7 · §8 F1 · §10 · the agent-cap hook is retired and its lens bound is `LENS_SLOTS` of `tools/workflows/check-verifier-fanout.js`, which the landed `verifier fan-out` leg and its self-test probe, so S5 adds no arm and its New arm line goes; the lenses render from `tools/workflows/lenses.toml` and the brief from `tools/workflows/instructions.toml`; the leg line gains `verifier fan-out` and `govkit selftest`; the Rollout's window lasts to the landing, as TOOL-dIndexedDesign-38 §8 F5 rules, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
+- rev-6 · 2026-12-26 · §1 · §2 S5 · §3 Edges · §4 Rollout, Files touched · AC2, AC3 · §7 · unit 16's pass commit landed S1 to S4 and the arm, so this unit takes no dispatch and closes in a records commit; the coverage agent's label is `find:coverage`, as TOOL-dIndexedDesign-44 S2 requires, so AC2 and AC3 count spec-lens agents, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-35-revision.
 
 ## 10. Reuse audit
 

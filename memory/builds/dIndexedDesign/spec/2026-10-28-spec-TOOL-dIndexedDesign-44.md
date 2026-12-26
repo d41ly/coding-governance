@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-44 — the coverage stage is a finder in every count, dead label, finding join and durable file the Find stage keeps
 
-**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 5 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 5 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,6 +11,7 @@
 | [2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-build-TOOL-dIndexedDesign-44-deviation-441.md](../build/2026-10-28-build-TOOL-dIndexedDesign-44-deviation-441.md) | deviation | — |
 | [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
+| [2026-12-26-build-TOOL-dIndexedDesign-35-compare.md](../build/2026-12-26-build-TOOL-dIndexedDesign-35-compare.md) | research | TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-50 |
 | [2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-46 |
 
 <!-- /gen:spec-records -->
@@ -31,12 +32,14 @@ in neither `lensesDead`, `deadLensLabels` nor `pending`. The run returns `comple
 
 This unit counts the coverage stage as one more finder wherever the Find stage counts, labels, joins or
 reuses a finder. The lens-yield row is report id 33, a MEDIUM, batched into `TOOL-dIndexedDesign-46`.
-It repairs `TOOL-dIndexedDesign-35` and takes order 5, one above unit 35's 4.
+It repairs `TOOL-dIndexedDesign-35` and takes order 5, one above unit 35's 4. S1 to S4 and the arm §7
+declares landed in unit 16's pass commit, `13ad8a5c35`, so this unit builds nothing: its criteria are
+observed over that harness, and it closes in a records commit.
 
 ## 2. Scope (IN)
 
-Every site below is a symbol of `tools/workflows/tier2-review.template.js`, read at `04fefcde5c`. Units 16
-and 35 edit the file first, so the builder finds each by the symbol named.
+Every site below is a symbol of `tools/workflows/tier2-review.template.js`, read at `04fefcde5c`. Unit 16's
+pass commit has edited the file since, so each is found by the symbol named.
 
 - **S1** — The counts, by one finder slot. When the coverage stage dispatched, under `with` or `only`, one
   slot `{ L: { key: COVERAGE_KEY }, run: 'a' }` joins `FINDER_SLOTS` directly after run a's lens slots
@@ -75,8 +78,8 @@ and 35 edit the file first, so the builder finds each by the symbol named.
 - **consumes-from** `TOOL-dIndexedDesign-16` — S8's `coverage` argument and `coverage-lens` binding, whose `only` record S1 lets a run reach (id 26)
 - **hands-off** `TOOL-dIndexedDesign-38` — S2's `coverage: 'only'` reading, which runs after the build's landing and whose record these counts let the run write (id 26)
 - **hands-off** `TOOL-dIndexedDesign-46` — the coverage stage's finder bookkeeping, beside which that unit's item for report id 33 adds the lens-yield row
-- **hands-off** `TOOL-dIndexedDesign-50` — S1 to S4, which that unit lands in unit 16's pass commit, so this unit's own pass builds only its arm and observes its criteria (id 3)
-- **hands-off** `TOOL-dIndexedDesign-53` — S1's counts, whose returned `lensesRun`, `lensesDead` and `agents` that unit's S18 states, and this unit's pass, which its S12 commit list covers (ids 21 and 22)
+- **hands-off** `TOOL-dIndexedDesign-50` — S1 to S4, which that unit landed in unit 16's pass commit, the arm §7 declares beside them, so this unit builds nothing and its criteria are observed at its close (id 3)
+- **hands-off** `TOOL-dIndexedDesign-53` — S1's counts, whose returned `lensesRun`, `lensesDead` and `agents` that unit's S18 states, and unit 16's pass commit, where S1 to S4 landed and which its S12 commit list covers (ids 21 and 22)
 
 ## 4. Design
 
@@ -122,17 +125,19 @@ None: no review has run the coverage stage.
 
 ### Rollout
 
-Live at its pass, order 5, beside `TOOL-dIndexedDesign-39`, `TOOL-dIndexedDesign-36` and
-`TOOL-dIndexedDesign-7`, none of which writes a workflow file. S1 to S4 themselves land in unit 16's
-pass (`TOOL-dIndexedDesign-50` S1), so from its tip an `only` run no longer takes the all-dead return and
-writes its record. The first `coverage: 'only'` reading, unit 38 S2's act, runs after the build's landing:
-the roles kit's spawn guard refuses the edited harness until its blob is landed (unit 38 §8 F5).
+Live from unit 16's pass commit, where S1 to S4 landed (`TOOL-dIndexedDesign-50` S1), so from its tip an
+`only` run no longer takes the all-dead return and writes its record. This unit, at order 5, takes no
+dispatch: nothing is left to build, and it closes in a records commit. The first `coverage: 'only'`
+reading, unit 38 S2's act, runs after the build's landing: the roles kit's spawn guard refuses the edited
+harness until its blob is landed (unit 38 §8 F5).
 
 ### Files touched (estimate)
 
+Each path below changed in unit 16's pass commit. This unit changes none of them.
+
 - `tools/workflows/tier2-review.template.js`: S1 to S4
 - `tools/workflows/tier2-review.js`: its render, by `check-protocol-parity.test.sh --render`
-- `tools/workflows/tier2-review.test.sh`: the arm §7 declares
+- `tools/workflows/tier2-review.test.sh`: the arm §7 declares, `runCoverageArms`
 
 ### Alternatives rejected
 
@@ -176,7 +181,7 @@ the roles kit's spawn guard refuses the edited harness until its blob is landed 
 
 `tier2-review self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `verifier fan-out` · `review-join self-test` · `workflow script syntax` · `review-protocol parity (kit vs dogfood)` · `spawn-guard self-test` · `policy fixtures` · `govkit selftest`
 
-New arm: tools/workflows/tier2-review.test.sh · covers AC1 AC2 AC3 AC4 · each `coverage` mode with a stub coverage agent returning null and returning one finding, staged by leaving the coverage stage out of the finder counts · none
+New arm: tools/workflows/tier2-review.test.sh · covers AC1 AC2 AC3 AC4 · `runCoverageArms`, landed in unit 16's pass commit: each `coverage` mode with a stub coverage agent returning null and returning one finding, staged by leaving the coverage stage out of the finder counts · none
 
 ## 8. Open questions
 
@@ -196,6 +201,7 @@ New arm: tools/workflows/tier2-review.test.sh · covers AC1 AC2 AC3 AC4 · each 
   units 39 to 46; nothing else moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, `policy fixtures`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-26 · §1 · S1, S2, S3, S4 · §3 Non-goals, Edges · §4 Evidence, Data model, Rollout · §5 · AC2, AC3, AC4 · §7 · §8 F1 · §10 · the Find stage now counts, labels and joins finders by `FINDER_SLOTS` and `finderReturns`, twinned runs and kept returns included, so the coverage stage joins as one slot; the leg line gains `govkit selftest` and `verifier fan-out`; the coverage-only reading runs after the landing, as TOOL-dIndexedDesign-38 §8 F5 rules, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-5 · 2026-12-26 · §1 · §2 opening · §3 Edges · §4 Rollout, Files touched · §7 · unit 16's pass commit landed the arm `runCoverageArms` beside S1 to S4, so this unit takes no dispatch, builds nothing and closes in a records commit, its criteria observed, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-35-revision.
 
 ## 10. Reuse audit
 
