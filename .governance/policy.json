@@ -251,9 +251,9 @@
       "value": "replan"
     },
     "design.coverage": {
-      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
-      "source": "default",
-      "value": "refuse"
+      "reason": "set in .governance/policy.toml at {rev}",
+      "source": "file",
+      "value": "warn"
     },
     "design.coverage.semantic": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
@@ -1388,5 +1388,5 @@
     ".governance/instructions.toml": "3ef729d33843d7e53f00c1a007f8deec9075357a",
     "tools/policy/presets.toml": "88913881008c331a86cb603e8f238e41537ebe26"
   },
-  "policy_blob": "adc67a07dcaa509f84e8f63459e4625ca2f631e1"
+  "policy_blob": "eba0b1b0faf34f67db4f83cfe65e977645a9d116"
 }
