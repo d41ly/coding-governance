@@ -15,7 +15,7 @@ hold-run:
 hold-streak: 1 · at 1a6dcc52
 resume-owed: none · owner
 held-at: 2026-12-26T20:13:54Z
-hold-reason: unit 8's fork F5 is the owner's to rule, and 15 of the 16 units it holds cannot be carried forward a second time, so the build cannot land until it is answered
+hold-reason: unit 8's fork F5 is the owner's to rule, and 15 of the 16 units it holds cannot be carried forward a second time, so the build cannot land until it is answered (DERIVED from the specs' edges)
 hold-until: owner
 hold-code: owner-decision
 held-from: BUILDING
