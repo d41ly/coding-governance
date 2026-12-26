@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-49 — `read_parent_state` reads `landed` only for a parent whose units shipped
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 6 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 6 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -14,6 +14,8 @@
 | [2026-12-26-build-DEPL-dShippedRelease-49-1-acceptance-ledger.md](../build/2026-12-26-build-DEPL-dShippedRelease-49-1-acceptance-ledger.md) | log | — |
 | [2026-12-26-build-DEPL-dShippedRelease-49-deviation-818.md](../build/2026-12-26-build-DEPL-dShippedRelease-49-deviation-818.md) | deviation | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-49-1-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-49-1-spec-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-49-2-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-49-2-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-49-3-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-49-3-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-49-fold.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-49-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
 
@@ -38,7 +40,9 @@ This unit keys `landed` on the one tree fact that says units shipped.
   fetch moved (§8 F2). The policy kit is reached by `tools/loop/loop_parents.py#read_policy_kit`, as
   `tools/loop/termination.py#read_termination_inputs` reaches it, and its refusal reads as not landed, the
   reason printed. Observed by AC1, AC2, AC4.
-- **S2** — The `landed` row of unit 11 §4 "The state read" reads S1 alone. `read_parent_state` reads
+- **S2** — The `landed` row of unit 11 §4 "The state read" reads S1 alone. The row is in
+  `derive_parent_state`, the table `read_parent_state` and `resolve_parent_chain` both call at one tip,
+  so the queue read and the verb take one answer, and `read_parent_state` is unchanged. The table reads
   neither a `phase:` fact nor a `RUN.LANDED.<hash>.md` file for this state: a landing of a spec run
   is no evidence that a parent's product exists, and S1's second reader tells a spec run from a build run
   itself. Observed by AC2.
@@ -58,7 +62,7 @@ This unit keys `landed` on the one tree fact that says units shipped.
 
 ### Edges
 
-- **consumes-from** `DEPL-dShippedRelease-11` — `read_parent_state` and its first-match table, without which there is no row to key
+- **consumes-from** `DEPL-dShippedRelease-11` — `derive_parent_state`, the first-match table `read_parent_state` calls, without which there is no row to key
 - **consumes-from** external — TOOL-dLandedOwners-1's `derive_landed_builds`, landed at `04fefcde5c`, which tells a build run that carried a unit forward from a spec run
 - **hands-off** `DEPL-dShippedRelease-50` — `test_parent_landed`, the row tested before the `held` and `withdrawn` rows that unit settles
 - **hands-off** `DEPL-dShippedRelease-93` — `landed`'s re-key, whose reader the queue is, and that unit gives it a written exit (review id 7)
@@ -163,10 +167,11 @@ New arm: tools/loop/deploy_items.py · covers AC1 AC2 AC3 AC4 · the plants of �
 - rev-1 · 2026-10-30 · initial draft, promoted from review id 28 (BLOCKER, item B1) of the round-1 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 93, 106); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 S1, S2 and S4, §3 Edges, §4, §6 AC3 and AC4, §7, §8 F2, §10 · re-grounded on HEAD `04fefcde5c`: a build run that carried one unit forward reads `**Build status:** DEFERRED`, as two of this build's parents do, so S1 also reads the landed `derive_landed_builds` (F2, AC4), the counts and the example are re-measured, and line citations become symbols, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-26 · §2 S2, §3 Edges, §10 · the built unit's deviation record folded, checked against the pass commit `1ef040aec9`: 2026-12-26-build-DEPL-dShippedRelease-49-deviation-818 (the `landed` row is in `derive_parent_state`, which `read_parent_state` and `resolve_parent_chain` call); no criterion moved. By the brief 2026-12-26-prompt-DEPL-dShippedRelease-49-fold.
 
 ## 10. Reuse audit
 
-The seam extended is DEPL-dShippedRelease-11's `read_parent_state`, whose table this unit re-keys.
+The seam extended is DEPL-dShippedRelease-11's `derive_parent_state`, the table this unit re-keys.
 The scout's record, `2026-10-30-build-DEPL-dShippedRelease-11-reuse-scout-b.md`, found no existing seam
 that reads another build's landing on the tip, and one landed since it was read:
 `tools/policy/check_policy.py#derive_landed_builds`, which S1 calls for the one case the generated line
