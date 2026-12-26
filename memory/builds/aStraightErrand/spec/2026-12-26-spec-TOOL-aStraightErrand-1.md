@@ -24,6 +24,7 @@
 | [2026-12-26-build-TOOL-aStraightErrand-1-instruments.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-instruments.md) | research | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-replay-protocol.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-replay-protocol.md) | research | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md) | research | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-reuse-scout.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-reuse-scout.md) | research | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-widen-1.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-widen-1.md) | widen | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-widen-2.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-widen-2.md) | widen | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-widen-4.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-widen-4.md) | widen | — |
@@ -36,6 +37,8 @@
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-15-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-15-builder.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-16-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-16-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-17-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-17-builder.md) | log | — |
+| [2026-12-26-prompt-TOOL-aStraightErrand-1-18-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-18-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aStraightErrand-1-19-reuse-scout.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-19-reuse-scout.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-2-orienter.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-2-orienter.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-3-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-3-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-4-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-4-builder.md) | log | — |
