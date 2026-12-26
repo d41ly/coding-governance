@@ -23,6 +23,7 @@ it builds and removes, and printed its `PASS` line.
 - AC7 — `--plant write`, `recheck` — two records, `-stream-plan-1.md` and `-stream-plan-2.md`, each with its H1 first, every
   planned id on its Serves line and one fence `check_stream_plan` passes; `check` exited 0, then 1 naming the revised unit.
 - AC8 — `--plant parallel-step` — `no`, `yes` and `unknown`, and `derive_write_meet` returned the meeting pair.
+  Note `TOOL-dIndexedDesign-37 S3`: the verdicts are no longer unchanged, since `derive_write_meet` filters by `check_meet_path` and a step meeting on a root file alone reads `no`.
 - AC9 — `python tools/policy/policy.py get design.streams-when` — `opt-in`; the row is out of `unsummarised-keys.txt`, and
   `plan_streams.py` holds the literal call.
 - AC10 — `grep -A12 'tag = "item.design.streams"'` — over `tools/loop/loop.toml` it printed `item.design.overlaps` as the

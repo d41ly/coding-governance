@@ -16,8 +16,8 @@ step through `derive_parallel_step`, before the edit and after it.
   `.memory-tree.conf`, and the case printed `PASS`.
 - AC4 — `python gen_build_index.py --check` — it exited 0 with no stale region after the re-render, and step 17 of the
   aRepatriatedFork README reads `no`. The probe found that step flipped, `yes` to `no`, and no other step of any build.
-- AC5 — `grep -n "TOOL-dIndexedDesign-37 S3"` — OWED to the close, as the criterion's permission line says: the ledger of
-  TOOL-dIndexedDesign-15 gains its line under AC8 there, written by the main loop.
+- AC5 — `grep -n "TOOL-dIndexedDesign-37 S3"` — over unit 15's ledger it prints one line, holding `check_meet_path`, under the
+  `- AC8` answer there; the main loop wrote it at this unit's merge.
 
 The staged break the spec names was seen by the builder: with the two-segment reading put back in `check_meet_path`'s place,
 `pair-root-file` and `parallel-step` printed `FAIL` and every other case still passed.
