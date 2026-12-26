@@ -824,6 +824,12 @@ each unit whose coverage reading `design.coverage.semantic` owes and no tracked 
 spec's header revision with a verdict other than `BLOCKED`. With `--unit` it prints that unit's lines alone. It
 exits 1 when `design.coverage` is `refuse` and any line printed, 0 otherwise, and 2 where it could not read.
 
+`--audit-pins <slug>` prints one line per unit of a build, in unit order, for the same driver's hand-off, and writes
+nothing: the unit id, its spec's header revision and a verdict, TAB-separated. `current` says a `spec-audit` record
+of the build pins that revision or a later one, or that only the audit's own fold moved the spec since; `past <N>`
+that the highest pin is revision `<N>` and the spec moved on; `none` that no `spec-audit` record pins the unit. A
+`coverage-lens` record is no audit here. It exits 2, on stderr, for a slug no build holds.
+
 `--check-asbuilt [--staged]` is hygiene check 30's delegate and writes nothing. It prints the as-built
 view's verdicts, the findings `--write` cannot cure, a view `git check-attr merge` does not answer
 `merge: ours` for among them (`asbuilt_view.check_view_merge`, TOOL-dTrueNorth-26 S16), read over the

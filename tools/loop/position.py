@@ -228,12 +228,13 @@ from loop_items import read_composed_items  # noqa: E402
 from loop_lib import (NO_STEP, ROUTE_STAND_IN, LoopError, check_computed_witnesses, read_definition,  # noqa: E402
                       read_item_rows, read_memory_tree, resolve_kit_dir, resolve_memory_root, run_selftest_cases)
 from loop_parents import read_policy_kit  # noqa: E402
-from loop_table import check_recorded_move, derive_from_states, read_transition_rows  # noqa: E402
+from loop_table import check_recorded_move, derive_from_states, read_stand_ins, read_transition_rows  # noqa: E402
 from loop_transition import (FX_SECOND_SENDER, FX_SENDER, MAIL_GUARD_SECONDS, check_parent_interfaces,  # noqa: E402
                              derive_interface_listing, read_build_specs, read_mail_rows, read_transitions,
                              render_fixture_mail)
 from scenario import read_activated_rows  # noqa: E402
 from loop_witness import read_clean_env, read_git, remove_tree, resolve_bash, run_fixture_git, write_fixture_files  # noqa: E402
+from witness_readers import WITNESS_READERS, check_witness_readers, read_item_witness  # noqa: E402
 
 SAY = "position"
 ANSWERS = ("act", "awaiting", "blocked", "terminal", "stuck", "invalid-input", "stale-remote")
@@ -294,6 +295,10 @@ PLANTS = {"steps": "unit 1 deployed, unit 2 built, unit 3 designed: act at unit 
           "failed-fetch": "stale-remote's aged reflog, then a fetch from a path that does not exist: stale-remote, "
                           "FETCH_HEAD skipped as empty, read from reflog",
           "bad-transition": "a recorded move no build row holds: invalid-input, exit 2",
+          "witness-armed": "an item outside the three read kinds, its stand-in row deleted and its reader passed: held, "
+                           "where it read unread with no entry",
+          "witness-armed-stand-in": "the same reader beside the kept stand-in row: invalid-input naming the item and "
+                                    "the row's owner, exit 2",
           "deadlock": "the step's root item needs an item of a later step: stuck",
           "bar-wait": "every unit built, no gates-run fact, no ask: act, and the terminal next: shape",
           "frontier-chain": "A witnessed, B needs A, C needs B, D the next step's root: the frontier is B",
@@ -443,6 +448,8 @@ FX_PARKED = {
 FX_BOUND = 5400
 #: The frontier plants' A, B and C, of the build's step, and D, the next step's root, as shipped.
 FX_A, FX_B, FX_C, FX_D = "item.build.base", "item.build.unit-lease", "item.build.unit-pass", "item.test.merge"
+#: The witness plants' item, of the build's step and none of the three kinds, and what its planted reader answers.
+FX_ARMED, FX_ARMED_INPUT = "item.build.resolve", "c" * 40
 #: The build step's unit-forward item, the one the least-advanced designed unit has not passed.
 FX_UNIT = "item.build.acceptance"
 #: The plants that run the unattended driver, and so copy its conf into the scratch repository.
@@ -962,15 +969,16 @@ def derive_answer(pos, terminal, remote_fresh, every_deployed, nxt, exit_item):
     return "stuck", "no item of %s can run and its exit %s is unwitnessed" % (pos["build_step"], exit_item or "-")
 
 
-def derive_position(repo, slug, definition=None):
+def derive_position(repo, slug, definition=None, readers=None):
     """The `Position` of build `slug` in the repository at `repo` (§4 Data model). `definition`, where
-    given, is a parsed definition read instead of the shipped one and the composition."""
+    given, is a parsed definition read instead of the shipped one and the composition, and `readers` the
+    witness readers read instead of `WITNESS_READERS`."""
     repo = pathlib.Path(repo).absolute()
     pos = {"slug": slug, "state": "none", "build_step": NO_STEP, "units": [], "next": None, "frontier": [],
            "refusals": [], "interrupts": [], "answer": "invalid-input", "reason": "", "read": [], "claims": [],
            "witnesses": {}, "undeclared": {}, "notes": []}
     try:
-        derive_position_into(pos, repo, slug, definition)
+        derive_position_into(pos, repo, slug, definition, WITNESS_READERS if readers is None else readers)
     except (LoopError, ValueError, OSError, LookupError, KeyError, subprocess.SubprocessError) as e:
         pos.update(answer="invalid-input", reason=str(e) or type(e).__name__)
     return pos
@@ -1101,8 +1109,9 @@ def read_build_items(repo, slug, moves, pin, read=None):
     return read_composed_items(repo, pin, (activated + layer) or None)
 
 
-def derive_position_into(pos, repo, slug, definition):
-    """The body of `derive_position`, raising on any refused read."""
+def derive_position_into(pos, repo, slug, definition, readers=WITNESS_READERS):
+    """The body of `derive_position`, raising on any refused read, an entry of `readers` that
+    `check_witness_readers` refuses included."""
     read_memory_tree("gen_build_index.py")
     from build_records import read_acceptance, read_records
     from commit_trailers import derive_attribution, read_commits
@@ -1135,6 +1144,9 @@ def derive_position_into(pos, repo, slug, definition):
                     for r in check_computed_witnesses(data, where))
     steps = {r["tag"]: r for r in data["step"]}
     item_step = {r.get("tag"): r.get("step") for r in items}
+    # a reader ships beside gov's own rows, so an item the pin's composition lacks is declared all the same
+    check_witness_readers(readers, read_stand_ins(data, where),
+                          set(item_step) | {r.get("tag") for r in read_item_rows(data, where)})
     for m in moves:
         if not check_recorded_move(m, tables):
             raise ValueError("the recorded move %s -> %s on %s at %s is held by no build row" % (
@@ -1214,7 +1226,7 @@ def derive_position_into(pos, repo, slug, definition):
     unit_items = {row["item"]: row["to"] for row in forward.values()}
 
     def read_witness(tag):
-        """`(held, inputs)` of one item: held None where no reader exists for it."""
+        """`(held, inputs)` of one item: held None where neither this function nor `readers` reads it."""
         if tag in unit_items and least:
             sha = pass_of.get(least["id"])
             return order.index(least["step"]) >= order.index(unit_items[tag]), [sha] if sha else []
@@ -1223,7 +1235,7 @@ def derive_position_into(pos, repo, slug, definition):
             return bool(out), out[:1]
         if tag in named:
             return True, [named[tag]]
-        return None, []
+        return read_item_witness(repo, slug, tag, readers)
 
     nxt, item_claims, frontier = (None, [], [])
     if least and pos["build_step"] != NO_STEP:
@@ -1522,6 +1534,8 @@ def write_position_plant(top, case, root, policy=None):
         next(r for r in data["item"] if r.get("tag") == FX_A)["needs"] = [FX_D]
     if case in ("frontier-parallel", "frontier-launch"):
         next(r for r in data["item"] if r.get("tag") == FX_B)["needs"] = []
+    if case == "witness-armed":
+        data["stand-in"] = [r for r in data["stand-in"] if r.get("item") != FX_ARMED]
     if case == "frontier-launch":
         next(r for r in data["item"] if r.get("tag") == FX_A).update(copy.deepcopy(FX_LAUNCH))
     if case == "frontier-none":
@@ -1550,12 +1564,12 @@ def run_driver(repo, *argv, env=None):
     return p.stdout + p.stderr, p.returncode
 
 
-def derive_plant_position(repo, definition, handover):
+def derive_plant_position(repo, definition, handover, readers=None):
     """`derive_position` over a plant, its hand-over set in this process for the one call."""
     before = os.environ.get(HANDOVER)
     os.environ[HANDOVER] = handover or ""
     try:
-        return derive_position(repo, FX_SLUG, definition)
+        return derive_position(repo, FX_SLUG, definition, readers)
     finally:
         if before is None:
             os.environ.pop(HANDOVER, None)
@@ -1697,6 +1711,10 @@ def check_plant(case, pos, rc, repo):
             "no-remote": lambda: pos["answer"] == "act" and "interrupt — remote · none" in lines
             and not any("remote tip" in ln for ln in lines),
             "bad-transition": lambda: pos["answer"] == "invalid-input" and rc == 2,
+            "witness-armed": lambda: rc == 0 and pos["witnesses"].get(FX_ARMED) == "held"
+            and any(n.startswith(FX_ARMED + "@") for n in claims),
+            "witness-armed-stand-in": lambda: pos["answer"] == "invalid-input" and rc == 2 and FX_ARMED in pos["reason"]
+            and "[[stand-in]] row, owner dScopedBuild" in pos["reason"],
             "deadlock": lambda: pos["answer"] == "stuck" and "item.build.exit" in pos["reason"],
             "bar-wait": lambda: pos["answer"] == "act" and pos["build_step"] == "step.test"
             and render_next_line(pos) == NEXT_SHAPES["everything-terminal"]}
@@ -2159,8 +2177,13 @@ def run_plant(case):
             if case == "built-armed":  # read again with the acceptance row absent
                 readings.append(dict(definition, **{"computed-witness": [
                     r for r in definition["computed-witness"] if r["name"] != "acceptance"]}))
+            readers = {FX_ARMED: lambda _repo, _slug: (True, [FX_ARMED_INPUT])} if case.startswith("witness-armed") else None
+            if readers:   # TOOL-dIndexedDesign-1 S7: the same item with no entry, read first
+                unread = derive_plant_position(repo, definition, handover)["witnesses"].get(FX_ARMED)
+                print("%s: fixture · %s · with no entry %s reads %s" % (SAY, case, FX_ARMED, unread))
+                misses += [] if unread == "unread" else ["with no entry the item read %r, owed unread" % unread]
             for reading in readings:
-                pos = derive_plant_position(repo, reading, handover)
+                pos = derive_plant_position(repo, reading, handover, readers)
                 rc = 2 if pos["answer"] == "invalid-input" else 0
                 for line in render_position_lines(pos):
                     print(line)
@@ -2184,7 +2207,7 @@ def run_plant(case):
 
 def run_selftest():
     """Every plant through `run_selftest_cases`."""
-    cases = [(c, ["--fixture", "--plant", c], 2 if c == "bad-transition" else 0, "%s: fixture · %s · held" % (SAY, c), "")
+    cases = [(c, ["--fixture", "--plant", c], 2 if c in ("bad-transition", "witness-armed-stand-in") else 0, "%s: fixture · %s · held" % (SAY, c), "")
              for c in PLANTS]
     return run_selftest_cases(main, cases, "%s: selftest" % SAY)
 

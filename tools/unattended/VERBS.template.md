@@ -40,6 +40,11 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   The move into `BUILDING` is the build's Design exit: under `design.coverage` `refuse` it is refused, check 19,
   while a design clause of the build is carried by no spec or carried wrongly, or a unit's coverage reading is
   missing, naming the first finding and `design.coverage`; `warn` and `off` read as at `--dispatch`.
+  The hand-off is graded there too, over every unit of the roster whose spec exists and is neither `CLOSED` nor
+  `WONTDO`, by `design.handoff`: `derived-ready` refuses a unit that grades THIN, FORKED or UNCARRIED;
+  `ready-plus-audit` refuses those and a Tier-2 unit with no spec audit pinning its current revision;
+  `status-and-tier` refuses THIN alone. A `DEFERRED` unit is graded too. The refusal, check 19, names the unit, its
+  state, the value and the remedy.
   While the owner attends, by `handoff.py owner-question` asked with the run's session and lease start, each held
   gate is also written as a `decision` row
   ending ` · asked live · withheld policy`, and `owner question — asked live · <item tag> · owner-gate` prints
@@ -356,6 +361,13 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   owes and lacks, is refused at check 49 naming the first one and `design.coverage`. Under `warn` each prints
   as a `WARN` line and the dispatch stands: file the ask the line names. Under `off` nothing is read, and it
   says so. A coverage that cannot be read refuses. Only a build the design view names is read.
+  The hand-off follows in every build: `design.handoff` reads `derived-ready`, `ready-plus-audit` or `status-and-tier`.
+  `derived-ready`, the default, admits a unit whose derived state is READY and refuses UNCARRIED;
+  `ready-plus-audit` also refuses a Tier-2 unit unless a `spec-audit` record pins its spec's current revision, or
+  only that audit's own fold moved it since; `status-and-tier` refuses neither. No value admits a THIN unit, and the
+  FORKED hold below stands under all three.
+  The refusal, check 49, reads `hand-off refused — <unit> · <state> · design.handoff <value>` and the remedy. A key
+  or an audit that cannot be read refuses; `gen_build_index.py --audit-pins <build>` prints what each audit pins.
   A unit whose spec grades FORKED is refused at check 49, `run.on-owner-question` naming the next act. While the
   owner attends, by `handoff.py owner-question` asked with the run's session and lease start,
   that act is theirs whatever the key reads: each open F-item is

@@ -806,6 +806,14 @@ next item the first of that step whose witness does not hold and whose needs are
 precedence, `render_next_line` maps it onto `--plan`'s five shapes in `NEXT_SHAPES`, and every claim
 prints with its key and verdict through `claims.py`. The driver's `--plan` prints that line as `next:`
 and `--status` prints the engine's lines after its own; both find the module by `resolve_kit_dir`.
+
+The engine reads the witness of three kinds of item itself: a step's exit, the unit table's forward items and an
+item a recorded move names. For every other it asks `WITNESS_READERS` in `witness_readers.py`, one entry per armed
+item tag, a reader `reader(repo, slug) -> (held, inputs)`, `held` a bool and `inputs` the witnessing commits, newest
+first; an item no entry names reads `unread` (TOOL-dIndexedDesign-1). The build that owns an item arms it in one
+landing: it adds the entry and deletes the item's `[[stand-in]]` row. An entry beside a kept row, or naming no
+declared item, answers `invalid-input`.
+
 `<slug> --mail-interrupts [--local]` (KICK-dKeptSession-10) prints the build's open mail as `interrupt —
 mailbox` lines, `read_mail_interrupts` reading `mailbox.reads` through the policy kit's `resolve` and the
 mailbox through the transition guard's one launch, `read_mail_rows`, with `--local` appended under

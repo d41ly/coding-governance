@@ -8920,6 +8920,88 @@ hit  "$o" "design.coverage could not be read, so the Design exit is refused rath
 sed -i 's|^SPEC_CARRIES_CUTOFF=.*|SPEC_CARRIES_CUTOFF=""|' "$dx_d/.memory-tree.conf"
 hit  "$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes e.sh)" "design-exit: off — SPEC_CARRIES_CUTOFF is blank, so no coverage is read for dFix"
 rm -rf "$dx_d"
+# ---- TOOL-dIndexedDesign-1 AC1 to AC4 - THE HAND-OFF TABLE, `check_handoff_unit` sliced as `plan_state` is: value, state,
+# ---- audit, tier and what each owes, a refusal's own words or `admit`. RED staged at the close by READY admitted unaudited.
+slice_fn check_handoff_unit
+ho_d=$(mktemp -d); ho_n=0
+for ho_v in 1 2; do printf '# TOOL-tHand-1 — u\n\n**Status:** SPECCED · rev-2 · 2026-10-28 · node a · Tier-%s · base 0123abcd\n' "$ho_v" > "$ho_d/t$ho_v"; done
+while IFS='|' read -r ho_v ho_s ho_a ho_t ho_w; do
+  ho_n=$((ho_n + 1)); o=$(check_handoff_unit "$ho_v" TOOL-tHand-1 "$ho_d/t$ho_t" "$ho_s" "$ho_a"); o="$? ${o%%: *}"
+  [ "$ho_w" = admit ] && ho_w="0 " || ho_w="1 hand-off refused — TOOL-tHand-1 · $ho_w"
+  same "hand-off: $ho_v, $ho_s, audit $ho_a, Tier-$ho_t" "$o" "$ho_w"
+done <<'HO_ROWS'
+derived-ready|FORKED|-|2|FORKED · design.handoff derived-ready
+derived-ready|READY|-|2|admit
+derived-ready|UNCARRIED|-|2|UNCARRIED · design.handoff derived-ready
+status-and-tier|FORKED|-|2|admit
+status-and-tier|UNCARRIED|-|2|admit
+status-and-tier|READY|-|2|admit
+status-and-tier|THIN|-|2|THIN · design.handoff status-and-tier
+derived-ready|THIN|-|2|THIN · design.handoff derived-ready
+ready-plus-audit|THIN|current|2|THIN · design.handoff ready-plus-audit
+ready-plus-audit|MISSING|current|2|MISSING · design.handoff ready-plus-audit
+ready-plus-audit|FORKED|current|2|FORKED · design.handoff ready-plus-audit
+ready-plus-audit|READY|none|2|READY · design.handoff ready-plus-audit · audit none
+ready-plus-audit|READY|past 1|2|READY · design.handoff ready-plus-audit · audit past 1
+ready-plus-audit|READY|unread|2|READY · design.handoff ready-plus-audit · audit unread
+ready-plus-audit|READY|current|2|admit
+ready-plus-audit|READY|none|1|admit
+ready|READY|current|2|READY · design.handoff ready
+HO_ROWS
+same "hand-off: the table graded a row" "$((ho_n > 0))" 1
+rm -rf "$ho_d"
+# ---- TOOL-dIndexedDesign-1 AC6 to AC9 - THE HAND-OFF AT ITS TWO CALLS, over a build of its own repository no design view
+# ---- names: unit 1 FORKED, unit 2 READY, both Tier-2. Each policy value is committed, since `get` reads the landed
+# ---- revision. RED staged at the close by `check_handoff_units` returning 0.
+ho_d=$(mktemp -d); ho_b=memory/builds/tHand; ho_ho="hand-off refused — TOOL-tHand"
+write_ho_spec() { # unit number · [section 8, none by default]
+  write_ready_spec "$ho_d/$ho_b/spec/2026-08-20-spec-TOOL-tHand-$1.md" "TOOL-tHand-$1"
+  [ -z "${2:-}" ] || sed -i "s/^none\$/$2/" "$ho_d/$ho_b/spec/2026-08-20-spec-TOOL-tHand-$1.md"
+}
+write_ho_commit() { git -C "$ho_d" add -A; git -C "$ho_d" commit -q --allow-empty -m "$1" --no-verify; }   # message
+write_ho_policy() { # design.handoff's value
+  mkdir -p "$ho_d/.governance"; printf 'design.handoff = "%s"\n' "$1" > "$ho_d/.governance/policy.toml"; write_ho_commit "policy $1"
+}
+run_ho() { printf . >>"$DRV_PROC_TALLY"; ( cd "$ho_d" && bash "$SCRIPT" "$@" 2>&1 ); }   # argv... -> the driver over that repository
+git init -q --template= "$ho_d"; git -C "$ho_d" symbolic-ref HEAD refs/heads/main
+git -C "$ho_d" config user.email t@t.test; git -C "$ho_d" config user.name t; git -C "$ho_d" config core.autocrlf false
+mkdir -p "$ho_d/$ho_b/spec" "$ho_d/$ho_b/reviews" "$ho_d/memory/project"
+printf 'MEMORY_ROOT=memory\n' > "$ho_d/.unattended.conf"
+printf 'MEMORY_ROOT=memory\nDISCIPLINES="tooling"\nFAMILIES="tooling:TOOL"\n' > "$ho_d/.memory-tree.conf"
+printf '# empty\n' > "$ho_d/memory/project/stale-header-waiver.txt"
+printf -- '---\nslug: tHand\nopened: 2026-08-20\nids: TOOL-tHand-1 TOOL-tHand-2\n---\n\n# tHand\n\n<!-- gen:build-index -->\n%s\n| TOOL-tHand-1 |\n| TOOL-tHand-2 |\n%s\n<!-- /gen:build-index -->\n' "$UNITS_OPEN" "$UNITS_CLOSE" > "$ho_d/$ho_b/README.md"
+write_ho_spec 1 '- **F1 — a question?** options, and no mark.'; write_ho_spec 2; write_ho_commit base
+ho_h=$(git -C "$ho_d" rev-parse HEAD)
+printf '# tHand - run state\n\n<!-- run:generated -->\n<!-- /run:generated -->\n\n## Run facts\nphase: SPECCING\nwitness: %s\nbase: %s\nmode: slug\n\n## Parked decisions\n' "$ho_h" "$ho_h" > "$ho_d/$ho_b/RUN.md"
+write_ho_commit run
+o=$(run_ho --phase tHand BUILDING --witness "$ho_h"); same "hand-off: a FORKED unit of the roster refuses the move into BUILDING" "$?" 1
+hit  "$o" "the hand-off from Design to Build admits no such unit: $ho_ho-1 · FORKED · design.handoff derived-ready: resolve the open forks of section 8"
+same "hand-off: ...and the phase is as it was" "$(grep -c '^phase: SPECCING$' "$ho_d/$ho_b/RUN.md")" 1
+o=$(run_ho --dispatch tHand --pass TOOL-tHand-1 --writes a.txt); same "hand-off: the FORKED hold refuses first" "$?" 1
+hit  "$o" "whose spec grades FORKED"
+miss "$o" "hand-off refused"
+git -C "$ho_d" checkout -q -f HEAD -- .; write_ho_policy status-and-tier
+o=$(run_ho --dispatch tHand --pass TOOL-tHand-1 --writes a.txt); same "hand-off: status-and-tier leaves the FORKED hold standing" "$?" 1
+miss "$o" "hand-off refused"
+git -C "$ho_d" checkout -q -f HEAD -- .
+o=$(run_ho --phase tHand BUILDING --witness "$ho_h"); same "hand-off: status-and-tier admits the move with a FORKED unit" "$?" 0
+write_ho_spec 1; sed -i 's/^- AC1 observable\.$//' "$ho_d/$ho_b/spec/2026-08-20-spec-TOOL-tHand-1.md"; write_ho_commit thin
+hit  "$(run_ho --dispatch tHand --pass TOOL-tHand-1 --writes a.txt)" "whose spec grades THIN"
+write_ho_spec 1; write_ho_policy derived-ready
+hit  "$(run_ho --dispatch tHand --pass TOOL-tHand-1 --writes a.txt)" "dispatch declared"
+sed -i 's/^phase: .*/phase: SPECCING/' "$ho_d/$ho_b/RUN.md"
+o=$(run_ho --phase tHand BUILDING --witness "$ho_h"); same "hand-off: with every unit READY the run moves" "$?" 0
+write_ho_policy ready-plus-audit
+o=$(run_ho --dispatch tHand --pass TOOL-tHand-2 --writes b.txt); same "hand-off: a Tier-2 unit no audit pins is refused under ready-plus-audit" "$?" 1
+hit  "$o" "$ho_ho-2 · READY · design.handoff ready-plus-audit · audit none: run a spec audit pinning TOOL-tHand-2@rev-<N>"
+printf '## Verdict: CLEAN\n\n**Serves:** spec-audit TOOL-tHand-2@rev-1\n' > "$ho_d/$ho_b/reviews/2026-08-21-review-TOOL-tHand-2-audit.md"; write_ho_commit audit
+hit  "$(run_ho --dispatch tHand --pass TOOL-tHand-2 --writes b.txt)" "dispatch declared"
+rm "$ho_d/memory/project/stale-header-waiver.txt"; write_ho_commit registry   # without it the generator refuses, exit 2
+hit  "$(run_ho --dispatch tHand --pass TOOL-tHand-2 --writes b.txt)" "$ho_ho-2 · READY · design.handoff ready-plus-audit · audit unread: "
+printf '[policy-file]\non-invalid = "refuse"\n' > "$ho_d/.governance/policy.toml"; write_ho_commit refuse
+write_ho_policy ready
+hit  "$(run_ho --dispatch tHand --pass TOOL-tHand-2 --writes b.txt)" "design.handoff could not be read, so the hand-off is refused rather than passed: "
+rm -rf "$ho_d"
 # ---- region 3 ends HERE rather than at the old seam above the spec-token arm group: that group runs
 # ---- over the dispatch fixture the arms before it left, so it cannot open a region (TOOL-aGraftedHelix-41).
 fi   # ---- end REGION 3 ------------------------------------------------------------------------
@@ -28214,7 +28296,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # the skip branch above it. Counted by reading; no suite ran, and the arm's RED-first observation is the close's.
 # RAISED 4903 -> 4924 by TOOL-dIndexedDesign-16: 21 region-three assertions, the design exit's. COUNTED by a probe
 # that ran the block alone; no suite ran, and the arm's RED-first observation is the close's.
-FLOOR_ASSERTIONS=4924
+
+# RAISED 4924 -> 4959 by TOOL-dIndexedDesign-1: 35 region-three assertions, the hand-off's. COUNTED by a probe that ran
+# the block alone; no suite ran, and the arm's RED-first observation is the close's.
+FLOOR_ASSERTIONS=4959
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28461,7 +28546,8 @@ FLOOR_SHARD_2=363
 
 # RAISED 517 -> 518 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 # RAISED 518 -> 539 by TOOL-dIndexedDesign-16: the same 21 region-three assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=539
+# RAISED 539 -> 574 by TOOL-dIndexedDesign-1: the same 35 region-three assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=574
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.

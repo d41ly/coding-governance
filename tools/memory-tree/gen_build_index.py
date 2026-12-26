@@ -4312,6 +4312,28 @@ def cmd_design_exit(root: str, conf: dict, slug: str, unit: str | None = None, r
     return 1 if lines and coverage == "refuse" else 0
 
 
+def cmd_audit_pins(root: str, conf: dict, slug: str) -> int:
+    """TOOL-dIndexedDesign-1 S3 — READ-ONLY: one `<unit id><TAB><header rev><TAB><verdict>` line per unit of the
+    build, in unit order, for the unattended driver's hand-off. The verdict is `current` where a `spec-audit`
+    record of the build pins the unit at its header revision or above, or only the audit's own fold moved it
+    past, `past <N>` where `derive_past_pin_ids` names it past its highest pin, and `none` where none pins it.
+    It reads the units and the records the render reads, and no other kind of record counts, a `coverage-lens`
+    reading included. Exit 0; a slug no build holds is `main()`'s 2."""
+    with contextlib.redirect_stdout(sys.stderr):   # a note of `collect`'s is no unit line
+        build = next((b for b in collect(root, conf) if b["slug"] == slug), None)
+        if build is None:
+            raise Problem(f"--audit-pins names no build of this tree: {slug}")
+        folder = f"{conf['MEMORY_ROOT']}/builds/{slug}/"
+        tracked = [p for p in run("git", "ls-files", "--", folder, cwd=root).split("\n") if p]
+        records = [dict(rec, path=p) for p, rec in read_bindings(root, tracked, conf).items() if rec["state"] == "bound"]
+    past = dict(token.rsplit("@rev-", 1) for token in derive_past_pin_ids(build["units"], records, root))
+    pinned = {i for r in records if r.get("kind") == "spec-audit" for i in (r.get("pins") or {})}
+    for u in build["units"]:
+        verdict = f"past {past[u['id']]}" if u["id"] in past else "current" if u["id"] in pinned else "none"
+        print(f"{u['id']}\t{u['rev']}\t{verdict}")
+    return 0
+
+
 def cmd_check_asbuilt(root: str, conf: dict, staged: bool = False, here: str | None = None) -> int:
     """TOOL-dTrueNorth-16 S17 — the as-built view's verdicts, the findings `--write` cannot cure.
 
@@ -9021,6 +9043,30 @@ def cmd_selftest() -> int:
             "Ids whose spec moved past its audited revision: ARCH-tOne-1@rev-1.",
             lambda: _set_fold_log("an edit no audit asked for"))
 
+        # TOOL-dIndexedDesign-1 AC5 — `--audit-pins`: three units at rev-2, one pinned there, one below and one named
+        # with no pin, beside a coverage-lens record that pins the third and is no audit; then an audit's own fold.
+        # RED staged at the close by an unpinned unit read `current`.
+        t1h = os.path.join(base, "auditpins"); os.makedirs(t1h)
+        conf1h = _fixture(t1h)
+        spec1h = os.path.join(t1h, "memory/builds/tOne/spec/2026-08-01-spec-tOne-1.md")
+        body1h = read_text(spec1h).replace(" · rev-1 · ", " · rev-2 · ")
+        for n in (1, 2, 3):
+            write_text(spec1h.replace("tOne-1.md", f"tOne-{n}.md"), body1h.replace("ARCH-tOne-1", f"ARCH-tOne-{n}"))
+        for name, serves in (("1-a", "spec-audit ARCH-tOne-1@rev-2"), ("2-b", "spec-audit ARCH-tOne-2@rev-1"),
+                             ("3-c", "spec-audit ARCH-tOne-3"), ("3-d", "coverage-lens ARCH-tOne-3@rev-2")):
+            rec1h = os.path.join(t1h, rv5 + f"2026-08-02-review-ARCH-tOne-{name}.md")
+            os.makedirs(os.path.dirname(rec1h), exist_ok=True)
+            write_text(rec1h, f"**Serves:** {serves}\n\n# r\n")  # census: kept cause-writer fixture: a record head its fixture plants
+        run("git", "add", "-A", cwd=t1h)
+        arm("TOOL-dIndexedDesign-1 AC5 — --audit-pins reads current, past and none, in unit order",
+            "rc=0 ARCH-tOne-1\t2\tcurrent\nARCH-tOne-2\t2\tpast 1\nARCH-tOne-3\t2\tnone\nEND",
+            lambda: "rc=%s %sEND" % _read_mode(cmd_audit_pins, t1h, conf1h, "tOne"))
+        arm("TOOL-dIndexedDesign-1 AC5 — a slug no build holds is refused, naming it",
+            "--audit-pins names no build of this tree: tNone", lambda: _read_mode(cmd_audit_pins, t1h, conf1h, "tNone")[1])
+        write_text(spec1h.replace("tOne-1.md", "tOne-2.md"), body1h.replace("ARCH-tOne-1", "ARCH-tOne-2")
+                   + "\n## 9. Revision log\n\n- rev-2 · 2026-08-02 · §6 · folded from 2026-08-02-review-ARCH-tOne-2-b\n")
+        arm("TOOL-dIndexedDesign-1 S3 — a unit only its audit's own fold moved past the pin reads current",
+            "ARCH-tOne-2\t2\tcurrent\n", lambda: _read_mode(cmd_audit_pins, t1h, conf1h, "tOne")[1])
         # TOOL-dFoldedAudit-15 AC28 — THE GENERATOR CITES FROM THE JOIN'S POPULATION. One cited record clears
         # the unit under `reviews/` and clears nothing outside it, where its pin still counts. Against a
         # generator citing every `spec-audit` record the first arm reds.
@@ -12196,12 +12242,12 @@ def main(argv: list) -> int:
     if mode not in ("--check", "--write", "--write-staged", "--check-format", "--print-bindings", "--survey",
                     "--check-asbuilt",
                     "--report", "--bump", "--asks", "--new-build", "--placed-build", "--new-spec", "--doctor",
-                    "--check-coverage", "--design-exit", "--print-front-matter", "--print-typed-derived",
+                    "--check-coverage", "--design-exit", "--audit-pins", "--print-front-matter", "--print-typed-derived",
                     "--print-relations",
                     "--print-front-matter-findings", "--latest-records", "--units", "--reuse-scouts"):
         print("usage: gen_build_index.py "
               "[--check [--staged|--with-verdicts]|--write|--write-staged|--check-coverage [--staged]|"
-              "--check-asbuilt [--staged]|--design-exit <slug> [--unit <id>]|"
+              "--check-asbuilt [--staged]|--design-exit <slug> [--unit <id>]|--audit-pins <slug>|"
               "--check-format|--survey|--report|--bump|"
               "--print-bindings|--print-front-matter <slug>|--print-typed-derived|--print-relations|"
               "--print-front-matter-findings|"
@@ -12328,6 +12374,18 @@ def main(argv: list) -> int:
             return cmd_design_exit(root, conf, rest[0], rest[2] if len(rest) == 3 else None)
         except Problem as exc:
             print(f"build-index: {exc}")
+            return 2
+    # `--audit-pins` (TOOL-dIndexedDesign-1 S3): its stdout is a value the driver parses, so a refusal goes to
+    # stderr, exit 2.
+    if mode == "--audit-pins":
+        if len(argv) != 3 or not re.fullmatch(r"[A-Za-z0-9]+", argv[2]):
+            print("usage: gen_build_index.py --audit-pins <slug>", file=sys.stderr)
+            return 2
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+        try:
+            return cmd_audit_pins(root, conf, argv[2])
+        except Problem as exc:
+            print(f"build-index: {exc}", file=sys.stderr)
             return 2
     # `--check-asbuilt` likewise (TOOL-dTrueNorth-16 S17): 1 is its verdict, so an unreadable pin or a
     # partial key set, a view nobody could render, exits 2.
