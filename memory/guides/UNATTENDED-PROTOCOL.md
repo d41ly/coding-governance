@@ -688,9 +688,9 @@ nothing inside a Workflow script can stop it. Recipe mode does not take it: its 
 **TWO LIMITS, as rules rather than caveats: assume them away and you trust the harness for what it
 cannot do.** It buys ORDER and never ENFORCEMENT — a Workflow script has no filesystem,
 so every observation it makes is a claim its own agent returned, and what refuses is `--dispatch` at
-the moment of the act — on a MISSING or a THIN unit, and on no other state of a unit — and
+the moment of the act — on a MISSING or a THIN unit, and on the further states the verbs guide lists — and
 the pass-order leg over the commit graph afterwards, which refuses spec-after-code for CLOSED units.
-Enforced TWICE: the first is bypassed by not calling the verb, and only the graph remembers order. Those two states are the whole of what the verb inspects, and it
+Enforced TWICE: the first is bypassed by not calling the verb, and only the graph remembers order. It
 accepts a second declaration for a unit it has already seen, so nothing there backstops the loop.
 And it does not cover
 orientation, preflight, the owner turn, closing, landing or the keepalive: those are main-loop acts,
