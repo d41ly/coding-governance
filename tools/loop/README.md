@@ -590,9 +590,23 @@ reader refuses.
 What it does not check: `core` and `review` against what they stand for, so a reader that decides on one reads its
 source as well; and that the units named are what the commits hold.
 
+`item.deploy.distill` (DEPL-dShippedRelease-2) confirms that the decision rows `item.build.distill` writes are in the
+log at the landed commit. Nothing writes them yet, so the item runs unarmed: `run_deploy_distill(slug, sha, root)`, the
+verb `landing-distill`, prints `distill: unarmed · stand-in <owner> · <sha>` for `--deploy distill`, which sets the
+field and prints the line. It is never green. `check_distill_field`, the verb `check-distill <sha>`, reads the field
+back and refuses any other value with `empty join read green`, exit 1. The build that lands the rows removes its
+`[[stand-in]]` row and brings `read_distill_join` and the join in one landing. With the row gone and no reader here, the
+reason reads `no join reader` and a `NOTE` names that build.
+
+`deploy_fixture.py --all` runs `CASE_JOBS` cases at once, each in a process and a temp directory of its own, and prints
+each case's lines whole and in the declared order. A case past `CASE_BOUND_S`, or one that ends without its closing
+line, is a miss by name.
+
 ```bash
 python <prefix>/loop/deploy_items.py read-landing <sha> [--root <path>]
+python <prefix>/loop/deploy_items.py check-distill <sha> [--root <path>]
 python <prefix>/loop/deploy_fixture.py --all
+python <prefix>/loop/deploy_fixture.py --case distill-empty-join
 ```
 
 ## The transition record

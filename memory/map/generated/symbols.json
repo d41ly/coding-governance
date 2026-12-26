@@ -9243,6 +9243,31 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "check_distill_empty_join",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_distill_field",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_distill_idempotent",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_distill_no_reader",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_distill_unarmed",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_dl_archive",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -18796,6 +18821,11 @@
       "id": "derive_dispositions",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "derive_distill_line",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "derive_doc_reads",
@@ -30958,6 +30988,11 @@
       "file": "tools/memory-tree/transition_audit.py"
     },
     {
+      "id": "print_distill_check",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "print_dormant",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
@@ -31144,6 +31179,11 @@
     },
     {
       "id": "print_landing_outcome",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "print_landing_state",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
     },
@@ -53235,6 +53275,11 @@
     {
       "id": "run_bounded",
       "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "run_bounded",
+      "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
     },
     {
@@ -53601,6 +53646,11 @@
       "id": "run_case_charge",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "run_case_child",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "run_case_clamp",
@@ -54103,6 +54153,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "run_changed_distill",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "run_charge_cli",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
@@ -54513,6 +54568,11 @@
       "file": "tools/loop/deploy_fixture.py"
     },
     {
+      "id": "run_deploy_distill",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "run_deploy_land",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -54761,6 +54821,11 @@
       "id": "run_envelopes_list",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "run_every_case",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "run_exceptions",
@@ -64378,6 +64443,11 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
+      "id": "test_distill_armed",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "test_dossier_affordance_present_or_graced",
       "kind": "function",
       "file": "tools/codebase-map/test_codebase_map.py"
@@ -68078,6 +68148,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "write_distill_landing",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "write_dl_landing",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -69271,6 +69346,11 @@
       "id": "write_lander_marker",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "write_landing_distill",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "write_landing_outcome",
