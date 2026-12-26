@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-1 — the Design-to-Build hand-off as `design.handoff` says
 
-**Status:** CLOSED · rev-9 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 4 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-10 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 4 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0383@77f2882f whole
 **Carries:** node:item.design.ready
@@ -56,7 +56,10 @@
 | [2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief.md](../prompts/2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief.md) | journal | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-1-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-1-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-1-2-orienter.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-1-2-orienter.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-1-3-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-1-3-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-1-4-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-1-4-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-1-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-1-build-brief.md) | research | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-1-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-1-fold.md) | research | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.md) | journal | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
 
@@ -78,9 +81,12 @@ unit closes those at the Design exit and at every dispatch.
   a pure function beside `plan_state`, sliceable as that function is (its own awk, no global read):
   it prints nothing and returns 0 to admit, or prints one reason line and returns 1 to refuse, by
   the table in §4 "The hand-off table". Observed by AC1, AC2, AC3, AC4.
-- **S2** — The arms in `check_design_exit` (TOOL-dIndexedDesign-16's I5): for each unit that function
-  grades, the arms read `design.handoff` once per call through I3's shell form, spelled
-  `"$_hopy" "$_hopol/policy.py" get design.handoff`, take the unit's state from `derive_ready_state`
+- **S2** — The arms in `check_design_exit` (TOOL-dIndexedDesign-16's I5): they grade the units of every
+  build, a build with no coverage included. At the move into `BUILDING` they grade each roster unit that
+  has a spec, except one whose spec reads `CLOSED` or `WONTDO`, which is handed to no build; at
+  `--dispatch` they grade the one unit it names, whatever its status reads. The arms read
+  `design.handoff` once per call through I3's shell form, spelled
+  `"$_hopy" "$_hopol/policy.py" get design.handoff`, take each unit's state from `derive_ready_state`
   (I4), read the audit verdict only under `ready-plus-audit`, and call S1; a refusal is fail 49 at
   `--dispatch`, where the FORKED hold above the exit has already refused a FORKED unit (§8 F6), and the
   refusal I5 gives the `BUILDING` move, each naming the unit, its state,
@@ -105,8 +111,9 @@ unit closes those at the Design exit and at every dispatch.
   walkthrough's risk line asks for (walkthrough:432-433). Observed by AC11.
 - **S6** — The docs: the `--dispatch` and `--phase` entries of `tools/unattended/VERBS.template.md`
   name the three values and what each refuses, copied to `memory/guides/UNATTENDED-VERBS.md`;
-  `help/policy.md` names the driver as `design.handoff`'s consumer; `KIT_UNATTENDED_VERSION` and
-  `KIT_MEMORY_TREE_VERSION` move. Observed by AC12.
+  `help/policy.md` names the driver as `design.handoff`'s consumer; `tools/memory-tree/README.md` states
+  the audit-pin mode beside the generator's other modes that write nothing. This unit moves no kit
+  version line: the lander mints them. Observed by AC12.
 - **S7** — The witness-reader contract, in its own module `tools/loop/witness_readers.py`: the table
   `WITNESS_READERS`, one entry per armed item tag, each a reader `reader(repo, slug) -> (held, inputs)`
   answering as the inner `read_witness` of `tools/loop/position.py#derive_position_into` answers, `held`
@@ -117,16 +124,17 @@ unit closes those at the Design exit and at every dispatch.
   gains `readers`, defaulting to `WITNESS_READERS`, grades it once per call through
   `check_witness_readers` (a refusal is `invalid-input`), and its `read_witness` calls
   `read_item_witness` where it returns `(None, [])` today. An owning build arms its item by landing its
-  entry and deleting its stand-in row in one landing; this unit arms none (§8 F5). The module docstring
-  and the loop README's "The position engine" state the shape, and position's `WHAT THIS DOES NOT
-  CHECK` names the table in place of "lands with the build that arms the item"; `KIT_LOOP_VERSION`
-  moves. The build run closes ask TOOL-dIndexedDesign-23 in `memory/builds/dIndexedDesign/BACKLOG.md`
+  entry and deleting its stand-in row in one landing; this unit arms none (§8 F5). The new module's
+  own docstring and the loop README's "The position engine" state the table and the reader's shape;
+  position's module docstring is unchanged, since its `WHAT THIS DOES NOT CHECK` line still reads true
+  of an item whose build has not landed. The build run closes ask TOOL-dIndexedDesign-23 in `memory/builds/dIndexedDesign/BACKLOG.md`
   when this unit lands. Observed by AC13.
 
 ## 3. Non-goals (OUT)
 
-- `check_design_exit` itself, its call sites, its population of units and its coverage reading:
-  TOOL-dIndexedDesign-16 §4 specs and builds them. This unit adds arms and never re-specs the function.
+- `check_design_exit` itself, its call sites and its coverage reading, with the units that reading covers:
+  TOOL-dIndexedDesign-16 §4 specs and builds them. This unit adds arms, whose own units S2 states, and
+  never re-specs the function.
 - `derive_ready_state` and the UNCARRIED token: TOOL-dIndexedDesign-16's I4. Whether UNCARRIED is
   printed under each `design.coverage` value is that unit's.
 - The pin-aware `specs-audited` term at `--close`, ask PLAY-dClosedLoop-21. It shares S3's reader, and
@@ -212,11 +220,12 @@ Under `ready-plus-audit` a generator that does not resolve, or a mode that exits
 
 ### The audit-pin mode
 
-`--audit-pins <slug>` plans the tree as `--check` does and takes that slug's build: its units, with
-their header `rev`, and its `records`, each with the `pins` `read_bindings` gave it. For each unit, in
+`--audit-pins <slug>` makes the two reads the render's plan makes and renders no artifact: it takes that
+slug's build from `collect`, the read the plan starts with, its units with their header `rev`, and the
+records of that build's folder from `read_bindings`, each with its `pins`. For each unit, in
 unit order, the highest pin any `spec-audit` record gives it decides the verdict; `past` is exactly
 the set `derive_past_pin_ids` returns, so a unit its audit's own fold carried past the pin reads
-`current`, and a unit with no pin is `none`. A slug the plan does not hold
+`current`, and a unit with no pin is `none`. A slug `collect` returns no build for
 is exit 2 naming it. The mode writes nothing.
 
 ### The calls
@@ -225,7 +234,7 @@ S2's arms sit inside `check_design_exit` after its own coverage reading:
 
 ```bash
 _hov=$("$_hopy" "$_hopol/policy.py" get design.handoff) || { fail 49 "...the policy read refused..."; return 1; }
-# per graded unit:
+# per unit graded, in every build: each roster unit not CLOSED or WONTDO, or the one a dispatch names:
 _hoa=-; [ "$_hov" = ready-plus-audit ] && _hoa=$(audit verdict of $u from --audit-pins, or unread)
 check_handoff_unit "$_hov" "$u" "$spec" "$(derive_ready_state "$spec")" "$_hoa" || refuse
 ```
@@ -264,19 +273,24 @@ today's floor; a parent build runs before this build's run, so no ancestor is st
 
 ### Files touched (estimate)
 
-- `tools/unattended/unattended.sh`: S1, S2, `KIT_UNATTENDED_VERSION`
+- `tools/unattended/unattended.sh`: S1, S2
 - `tools/unattended/unattended.test.sh`: the arms of §7
 - `tools/memory-tree/gen_build_index.py`: S3 and its selftest arm
-- `tools/memory-tree/check-memory-hygiene.sh`: `KIT_MEMORY_TREE_VERSION` only
+- `tools/memory-tree/README.md`: S6, the audit-pin mode
 - `tools/policy/catalogue.toml`: S4's two fields
 - `tools/policy/unsummarised-keys.txt`: drained by `lists --write`
 - `tools/unattended/VERBS.template.md` and its copy `memory/guides/UNATTENDED-VERBS.md`: S6
 - `help/policy.md`: S6
 - `tools/loop/witness_readers.py`: S7, new
-- `tools/loop/position.py`: S7's `readers` argument, its call in `read_witness`, the two plant cases and
-  the docstring line
-- `tools/loop/loop_lib.py`: `KIT_LOOP_VERSION` only
+- `tools/loop/position.py`: S7's `readers` argument, its call in `read_witness` and the two plant cases;
+  its module docstring unchanged
 - `tools/loop/README.md`: S7's shape under "The position engine"
+- `memory/project/shell-role.txt`: the rows of the grown driver and its suite, moved through the widen
+  record `2026-12-26-build-TOOL-dIndexedDesign-1-widen-8`
+- `memory/map/generated/symbols.json`, `memory/LIVE.md` and the build's `README.md`: rendered, never edited
+- S5's record, under the build's `build/` folder
+
+No kit version line is among them: the version lines are left to the lander.
 
 ### Alternatives rejected
 
@@ -449,6 +463,11 @@ New arm: tools/loop/position.py · covers AC13 · the `witness-armed` and `witne
 - rev-7 · 2026-12-04 · §2 S7 · §3 Edges · §4 Evidence, Inventory, Files touched · §6 AC13 · §7 · §8 F5 · the external edge re-cites `tools/loop/loop.toml`'s rows and drops the wait, F5's ask is withdrawn and S7 builds the witness-reader contract in `tools/loop/witness_readers.py`, consumed by TOOL-dIndexedDesign-46, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 1, 2, 37.
 - rev-8 · 2026-12-04 · §3 Edges · the Edges block gains the hands-off external line naming TOOL-dRankedPlan-2 and TOOL-dRankedPlan-3 as readers of S7's witness-reader contract under edge E6, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and deviation 532, row 2.
 - rev-9 · 2026-12-26 · §1 · §2 S2 to S4 · §3, its Edges · §4 Evidence, The audit-pin mode, The calls, Migration, Alternatives rejected · §5 · §6 AC6, AC8 · §7 · §8 F1, F4, F6 · §10 · code re-cited by symbol; `--dispatch` now holds a FORKED unit itself, so the hand-off's FORKED refusal binds at the move into `BUILDING` and F6 keeps the hold under every value; `derive_past_pin_ids` leaves out an audit's own fold; `derive_ready_state` takes no cutoff; the leg line gains `govkit selftest`; the Edges name the one stand-in row unit 46 reads and gain the hands-off to TOOL-dIndexedDesign-8 and TOOL-dIndexedDesign-20 for `WITNESS_READERS`, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
+- rev-10 · 2026-12-26 · §2 S2, S6, S7 · §3 · §4 The audit-pin mode, The calls, Files touched · folds
+  `2026-12-26-build-TOOL-dIndexedDesign-1-deviation-541`, `2026-12-26-build-TOOL-dIndexedDesign-1-deviation-542`,
+  `2026-12-26-build-TOOL-dIndexedDesign-1-deviation-543` and `2026-12-26-build-TOOL-dIndexedDesign-1-deviation-544`:
+  the hand-off grades every build and leaves a terminal roster unit out; position's module docstring is
+  unchanged; the audit-pin mode renders nothing; the files the pass wrote, with no version line.
 
 ## 10. Reuse audit
 
