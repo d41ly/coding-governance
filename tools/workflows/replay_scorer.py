@@ -157,7 +157,7 @@ INSTANCE_KEYS = ("review-replay", "scouted-seam", "map-replay", "code-replay")
 #: TOOL-dTotalRecall-17 section 7: map-known, map-verdict and map-transcript. Raised 32 -> 33 by TOOL-dTotalRecall-122
 #: S4: map-experiment. Raised 33 -> 34 by TOOL-dTotalRecall-123 S3: map-noise. Raised 34 -> 39 by
 #: TOOL-dLinkedLibrary-16 S8: code-counts, code-slot, code-verdict, code-unpaired and code-corpus.
-ARMS_DECLARED = 42  # 39 and TOOL-dIndexedDesign-5's three: blind-input, blind-controls and blind-trees
+ARMS_DECLARED = 43  # 39, blind-input, blind-controls and blind-trees of TOOL-dIndexedDesign-5, blind-keys of TOOL-dIndexedDesign-31
 
 
 class Refusal(Exception):
@@ -907,11 +907,17 @@ def derive_scouted_evidence(case):
     return [str(case["sha"])] + [f"{g['path']}: {g['why']}" for g in items]
 
 
+#: Every key of a scouted-seam case a scout may see (TOOL-dIndexedDesign-31 S1); `slug` alone may be absent.
+SCOUTED_SEAM_INPUT_KEYS = ("prompt", "repo", "sha_before", "slug")
+
+
 def derive_scouted_seam_input(case):
-    """What a scouted-seam case hands a scout: every key but the two that state the answer. LIMIT: a key derived
-    from the answer, `probe_evidence` among them, still passes, until TOOL-dIndexedDesign-31 names the keys a
-    scout may see, so no run of the reuse bench is scored blind before it."""
-    return {k: v for k, v in case.items() if k not in ("ground_truth", "control")}
+    """What a scouted-seam case hands a scout: the keys SCOUTED_SEAM_INPUT_KEYS names, in its order, and nothing
+    else, so a key added to a case file is withheld until that tuple names it. A required key absent refuses."""
+    absent = next((k for k in SCOUTED_SEAM_INPUT_KEYS if k != "slug" and k not in case), None)
+    if absent is not None:
+        raise Refusal(f"case {case['id']}: no `{absent}`, a key every scouted-seam scout is handed")
+    return {k: case[k] for k in SCOUTED_SEAM_INPUT_KEYS if k in case}
 
 
 def derive_replay_evidence(case):
@@ -3032,8 +3038,9 @@ def run_selftest():
             print_blind_cases(*args, **kwargs)
         return json.loads(out.getvalue())
 
-    blind = [{"id": "a", "short": "c01", "repo": "gov", "prompt": "p", "ground_truth": [{"path": "x.py"}]},
-             {"id": "b", "short": "c02", "repo": "gov", "prompt": "q", "ground_truth": [], "control": True, "core_point_sha": "a" * 40}]
+    blind = [{"id": "a", "short": "c01", "repo": "gov", "prompt": "p", "sha_before": "b" * 40, "ground_truth": [{"path": "x.py"}]},
+             {"id": "b", "short": "c02", "repo": "gov", "prompt": "q", "sha_before": "b" * 40, "ground_truth": [], "control": True,
+              "core_point_sha": "a" * 40}]
 
     def check_blind_input_arm():
         """No withheld key prints, an instance with no hook refuses, and so does a source modified since HEAD."""
@@ -3048,6 +3055,29 @@ def run_selftest():
                 return why
             pathlib.Path(src).write_text(json.dumps(blind[1:]), encoding="utf-8")
             return check_refused(lambda: read_blind("scouted-seam", src, repo=root), "modified since HEAD")
+
+    def check_blind_keys_arm():
+        """TOOL-dIndexedDesign-31: a planted key no tuple names never prints, though the deny-list it replaced prints it,
+        and a case lacking a required key refuses naming both."""
+        planted = {"hint", "probe_evidence"}
+        cases = [dict(c, slug="s", hint="x.py", probe_evidence="x.py ranked first") for c in blind]
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = build_blind_repo(tmp, cases)
+            got = [list(c["input"]) for c in read_blind("scouted-seam", src, repo=root)]
+            if got != [list(SCOUTED_SEAM_INPUT_KEYS)] * 2:
+                return f"--blind printed the keys {got!r}, not the tuple's alone"
+            entry = INSTANCES["scouted-seam"]
+            held = entry["case_input"]
+            entry["case_input"] = lambda case: {k: v for k, v in case.items() if k not in ("ground_truth", "control")}
+            try:
+                loose = read_blind("scouted-seam", src, repo=root)
+            finally:
+                entry["case_input"] = held
+            if not all(planted <= set(c["input"]) for c in loose):
+                return f"the deny-list printed no planted key, so the fixture proves nothing: {loose!r}"
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = build_blind_repo(tmp, [{k: v for k, v in blind[0].items() if k != "sha_before"}, blind[1]])
+            return check_refused(lambda: read_blind("scouted-seam", src, repo=root), "case a", "`sha_before`")
 
     def check_blind_controls_arm():
         """A case set with no control refuses, and one held out on every case prints."""
@@ -3065,14 +3095,14 @@ def run_selftest():
         with tempfile.TemporaryDirectory() as tmp:
             root, src = build_blind_repo(tmp, blind)
             trees = pathlib.Path(tmp, "trees")
-            for rel in ("c01/gov", "c02/gov", "c02/incms"):
+            for rel in ("c01/gov", "c02/gov", "c02/core"):
                 (trees / rel).mkdir(parents=True)
             for short in ("c01", "c02"):
                 (trees / short / "house-index.md").write_text("# House index\n", encoding="utf-8")
             got = [c["input"] for c in read_blind("scouted-seam", src, trees, root)]
             at = trees.resolve().as_posix()
             if (got[0]["tree"], got[0]["index"], got[1].get("core_tree"), "core_tree" in got[0]) != (
-                    f"{at}/c01/gov", f"{at}/c01/house-index.md", f"{at}/c02/incms", False):
+                    f"{at}/c01/gov", f"{at}/c01/house-index.md", f"{at}/c02/core", False):
                 return f"--trees gave {got!r}"
             (trees / "c01" / "house-index.md").unlink()
             return check_refused(lambda: read_blind("scouted-seam", src, trees, root), "case a", f"{at}/c01/house-index.md")
@@ -3092,7 +3122,7 @@ def run_selftest():
             ("proof-pinned", check_proof_pinned_arm), ("map-known", check_map_known_arm), ("map-verdict", check_map_verdict_arm),
             ("map-experiment", check_map_experiment_arm), ("map-noise", check_map_noise_arm),
             ("map-transcript", check_map_transcript_arm), ("blind-input", check_blind_input_arm),
-            ("blind-controls", check_blind_controls_arm), ("blind-trees", check_blind_trees_arm),
+            ("blind-keys", check_blind_keys_arm), ("blind-controls", check_blind_controls_arm), ("blind-trees", check_blind_trees_arm),
             *((f"code-{plant}", lambda plant=plant: check_code_plant(plant)[1]) for plant in CODE_PLANTS)]
     passed = skipped = ran = 0
     for name, arm in arms:

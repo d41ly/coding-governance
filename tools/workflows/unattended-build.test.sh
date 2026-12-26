@@ -4981,7 +4981,8 @@ same   "XP5 AC5 ...the returned key fixing no arm to one label" \
 # JOINED at 1276 when dRedeemedHarness merged main: 1275 and that build's 1 over the shared 1155.
 # RAISED 1276 -> 1303 by TOOL-dIndexedDesign-16: its 27 `CV16` rows. Measured by running that group alone against
 # the render. The whole suite was not run: the pass that wrote it runs no suite.
-FLOOR_ASSERTIONS=1326  # 1303 and the 23 `XP5` rows of TOOL-dIndexedDesign-5, measured by running that group alone
+# RAISED 1303 -> 1326 by TOOL-dIndexedDesign-5: its 23 `XP5` rows, measured by running that group alone.
+FLOOR_ASSERTIONS=1326
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The
