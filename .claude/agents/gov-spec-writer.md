@@ -85,7 +85,7 @@ contradict it.
 
 **Sub-specs must AGREE with the main spec** — the `sub-specced` directive's rule, and it is here. Before a unit's first code pass, cross-read on four axes: **scope** (nothing
 a sub-spec puts IN is OUT in the overview or a sibling) · **interface** (any name, path, signature or config key
-spelled twice is spelled identically) · **ordering** (no sub-spec depends on a unit sequenced after it) ·
+spelled twice is spelled identically, a feature's from its feature design) · **ordering** (no sub-spec depends on a unit sequenced after it) ·
 **acceptance** (the overview's is implied by the union of the sub-specs'). A disagreement is a defect in exactly ONE
 document: fix that one, bump its rev, name what disagreed in its §9 line. Never build the intersection and never let
 code arbitrate between two specs; a disagreement that is a choice rather than an error is a fork (M3).
@@ -298,11 +298,16 @@ Before this arm existed the section was graded on presence and non-emptiness alo
 a citation naming the wrong seam satisfies it. Whether the recall ran is unseen on either side: that
 liveness belongs to whatever observes that a probe actually ran, which is outside this file.
 
-#### doc.template-spec#fork-item-cutoff-8-is-f-item-shaped-and-each-fork-is-graded-alone — memory/TEMPLATE-SPEC.md:463-488
+#### doc.template-spec#fork-item-cutoff-8-is-f-item-shaped-and-each-fork-is-graded-alone — memory/TEMPLATE-SPEC.md:463-493
 
 Required on a spec of EITHER tier whose FILENAME date is on or after `FORK_ITEM_CUTOFF`
 (`.memory-tree.conf`; blank turns it off). It supersedes the section-wide reading
 `FORK_MARK_CUTOFF` gives the specs it reaches, so no landed spec changes verdict.
+
+From `SPEC_FORK_RECORD_CUTOFF` (`.memory-tree.conf`; blank turns it off) a resolved F-item on either tier also owes a `fork`
+record, one file `<date>-build-<unit id>-fork-<n>.md` in the build's `build/` folder, bound `**Serves:** fork <unit id>`, with
+the fields `Fork`, `Level`, `Class`, `Resolver`, `Options` and `Pick`. `design_lib.py --decompose` joins the two: the
+`Resolver` is the mark's, and `Options` and `Pick` repeat the span's fork record where the span carries one.
 
 ```
 F-item open = "- **" [ "FACT-QUESTION · " ] "F" <digits> ( "**" | " " )  |  "### " [ "FACT-QUESTION · " ] "F" <digits>
