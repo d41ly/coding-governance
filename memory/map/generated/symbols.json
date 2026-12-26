@@ -11498,6 +11498,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "check_opening_writes",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_operand",
       "kind": "function",
       "file": "tools/run-gates/regen.py"
@@ -25168,6 +25173,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "init_scratch_env",
+      "kind": "function",
+      "file": "tools/run-gates/regen.py"
+    },
+    {
       "id": "init_spec_token_check",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -32538,6 +32548,11 @@
       "file": "tools/unattended/check-unattended.sh"
     },
     {
+      "id": "read_asked_paths",
+      "kind": "function",
+      "file": "tools/run-gates/regen.py"
+    },
+    {
       "id": "read_asks",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
@@ -33521,6 +33536,11 @@
       "id": "read_cause_natives",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
+    },
+    {
+      "id": "read_cb_answer",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_ceiling_hours",
@@ -50203,6 +50223,11 @@
       "file": "tools/runtime/lifecycle.py"
     },
     {
+      "id": "resolve_object",
+      "kind": "function",
+      "file": "tools/run-gates/regen.py"
+    },
+    {
       "id": "resolve_observed_argv",
       "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
@@ -51576,6 +51601,11 @@
       "id": "resolve_store",
       "kind": "function",
       "file": "tools/memory-tree/history_store.py"
+    },
+    {
+      "id": "resolve_store",
+      "kind": "function",
+      "file": "tools/run-gates/regen.py"
     },
     {
       "id": "resolve_store",
@@ -54101,6 +54131,11 @@
       "id": "run_expansion_verb",
       "kind": "function",
       "file": "tools/policy/presets.py"
+    },
+    {
+      "id": "run_expected",
+      "kind": "function",
+      "file": "tools/run-gates/regen.py"
     },
     {
       "id": "run_f12",
@@ -60863,6 +60898,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "scan_hook_fragments",
+      "kind": "function",
+      "file": "tools/run-gates/regen.py"
+    },
+    {
       "id": "scan_imports",
       "kind": "function",
       "file": "tools/memory-tree/import_walk.py"
@@ -66828,6 +66868,11 @@
       "file": "tools/runtime/spike.py"
     },
     {
+      "id": "write_cb_opening",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "write_census_case",
       "kind": "function",
       "file": "tools/memory-tree/id_grammar.py"
@@ -69891,6 +69936,11 @@
       "id": "write_runlog_verdict",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "write_rv_commit",
+      "kind": "function",
+      "file": "tools/run-gates/run-gates.test.sh"
     },
     {
       "id": "write_sc_commit",
