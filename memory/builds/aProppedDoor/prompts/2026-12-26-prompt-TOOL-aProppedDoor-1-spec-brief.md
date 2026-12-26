@@ -1,6 +1,6 @@
 # Spec brief — aProppedDoor: what each unit must settle, and what is already settled
 
-**Serves:** research TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8
+**Serves:** research TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8
 **Caused-by:** TOOL-aProppedDoor-1
 
 The plan is section 5 of `memory/builds/aStandingOrder/build/2026-12-26-build-PLAY-aStandingOrder-1-6-report.md`. Read that section and
@@ -40,6 +40,10 @@ the run has made. Read the code before you rely on either: a claim about code he
 - Today `--resume` takes an `owner` condition as met on any resume. That is the hole to close, for this kind of hold. Say what happens
   to the `owner` holds that other runs already stand in, and leave their way out open.
 - The printed command must work from any folder.
+- Unit 2's verb is `--open-build`, specced and being built. The held opening is a flag of it or a step after it, never a second opener.
+- `checkAsk` already costs one liveness read for each run record of the session, a landed one included. On 2026-12-26 that read took 36 s on
+  a loaded node, past the 30 s the hook has, so the question was refused though the run was over. Whatever this unit adds there must be
+  cheap, and a record that has landed should cost no driver start.
 
 ## TOOL-aProppedDoor-4
 
@@ -59,6 +63,10 @@ the run has made. Read the code before you rely on either: a claim about code he
   lists what it refuses and leaves everything else alone.
 - The commit hook must stay quick on a commit that touches no build: narrow first, start the driver only when needed. State the cost.
 - The push repeats the check over the commits it publishes, for a commit whose hook was skipped.
+- Unit 1's definition can take minutes when it is asked about an index. A commit hook cannot. Say which of its rules a commit asks, which
+  the push asks, and what each costs.
+- A refused opening leaves one commit with no run record, and a landed build's records are repaired after its run has finished. Both must
+  still commit.
 
 ## TOOL-aProppedDoor-6
 
