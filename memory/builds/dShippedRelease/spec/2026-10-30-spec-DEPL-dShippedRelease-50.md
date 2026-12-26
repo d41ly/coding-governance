@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-50 — a carried parent reads `held`, only a terminal disposition reads `withdrawn`, and a spec-run landing is exempt from the hold
 
-**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 6 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 6 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-26-build-DEPL-dShippedRelease-50-deviation-821.md](../build/2026-12-26-build-DEPL-dShippedRelease-50-deviation-821.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-50-deviation-822.md](../build/2026-12-26-build-DEPL-dShippedRelease-50-deviation-822.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-50-deviation-823.md](../build/2026-12-26-build-DEPL-dShippedRelease-50-deviation-823.md) | deviation | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-50-1-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-50-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-50-2-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-50-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-50-fold.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-50-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
 
@@ -32,18 +34,25 @@ has no answer yet, so this unit states it.
 
 ## 2. Scope (IN)
 
-- **S1** — The `withdrawn` row of unit 11 §4 reads a terminal disposition only:
-  `tools/loop/loop_parents.py#read_withdrawn_parents` maps the slug to a text, the tip's run record reads `phase: ABORTED`, or the state
-  is one of flow-steps:436's other terminal words. `**Build status:** DEFERRED` is no such
-  disposition, so a carried parent whose product has not landed falls through to `held`; one whose build
-  run landed and carried a unit forward was read `landed` before this row (unit 49 S1). Observed by AC1,
-  AC2.
+- **S1** — The `withdrawn` row of unit 11 §4 reads a terminal disposition only. In
+  `tools/loop/deploy_items.py#derive_parent_state` it holds where
+  `tools/loop/loop_parents.py#check_parent_ended` does, where the record `read_parent_run` answers reads
+  `phase: ABORTED` under any halt code, or where the last recorded move is to one of flow-steps:436's
+  other terminal words. That record is the run branch's copy where one is published, else the tip's, so
+  a tip record aborted before a newer build run published its own does not end a live run.
+  `**Build status:** DEFERRED` is no such disposition, so a carried parent whose product has not landed
+  falls through to `held`; one whose build run landed and carried a unit forward was read `landed` before
+  this row (unit 49 S1). Observed by AC1, AC2.
 - **S2** — The plants. `parent-deferred` of unit 11's AC3 is the terminal case, a run record reading
-  `phase: ABORTED`. `parent-spec-run-landed` is `phase: LANDING` with `**Build status:** DEFERRED`,
+  `phase: ABORTED`, beside a README reading DEFERRED. `parent-moved-deferred` keeps the recorded move to
+  `deferred` which that plant held before, and `parent-incomplete` is an abort halted `budget-exhausted`;
+  both answer `withdrawn`. `parent-spec-run-landed` is `phase: LANDING` with `**Build status:** DEFERRED`,
   answering `held`. `parent-rotated-then-building` is `RUN.LANDED.<hash>.md` with a live `RUN.md`,
-  answering `held`. Observed by AC1, AC2.
-- **S3** — A spec-run landing is exempt. `test_spec_run_landing(build, root)` is true when every row
-  of the landing build's own `gen:build-units` region reads `DEFERRED`. `run_deploy_parents` then
+  answering `held`. `spec-run-landing` and `spec-run-one-closed` plant AC3: every unit row of the landing
+  build DEFERRED, and one of them CLOSED. Observed by AC1, AC2, AC3.
+- **S3** — A spec-run landing is exempt. `test_spec_run_landing(build, root)` is true where the
+  landing build's own `gen:build-units` region, read at `HEAD`, the commit that lands, holds at least one
+  row and every row reads `DEFERRED`; a README listing no unit is no spec run. `run_deploy_parents` then
   exits 0 and prints `deploy.parents — land · spec run · 0 unit(s) built`, under each `deps.landing`
   value, since a landing of specs alone carries none of a parent's unlanded product. `land` is the verb's
   word for the item row's outcome `landed` (unit 11 §8 F5). Observed by AC3.
@@ -77,11 +86,16 @@ has no answer yet, so this unit states it.
 | Minted | Kind | Naming cell |
 |---|---|---|
 | `test_spec_run_landing` | function, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at writing |
+| `read_build_rows` | function, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at the fold |
+
+`read_build_rows` is that module's one reader of the `gen:build-units` region, its Status cell counted from the right.
+`test_spec_run_landing` and `read_build_status` both call it.
 
 ### Files touched (estimate)
 
 - `tools/loop/deploy_items.py`: S1, S2, S3
 - `help/loop.md`: the three readings and the spec-run exemption
+- `tools/loop/README.md`: the narrowed `withdrawn` row, the exemption and what it does not check
 
 ### Alternatives rejected
 
@@ -136,6 +150,7 @@ New arm: tools/loop/deploy_items.py · covers AC1 AC2 AC3 · the plants of §6, 
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 69, 81, 82, 106); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-4 · 2026-12-26 · §2 S1 and S3, §10 · re-grounded on HEAD `04fefcde5c`: unit 49 now reads a build run that carried a unit forward as landed ahead of this unit's rows, `land` is tied to the landed item row's outcome, and citations become symbols, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §6 AC3: the fixture build is `fixture`, since the slug grammar refuses the two-letter `fx`.
+- rev-5 · 2026-12-26 · §2 S1, S2 and S3, §4 Inventory and Files touched · the built unit's deviation records folded, each checked against the pass commit `8d121364a0`: 2026-12-26-build-DEPL-dShippedRelease-50-deviation-819 (the `withdrawn` row reads the run branch's record where one is published), 2026-12-26-build-DEPL-dShippedRelease-50-deviation-820 (`read_build_rows` is minted here), 2026-12-26-build-DEPL-dShippedRelease-50-deviation-821 (a region of no rows is no spec run, and the rows are read at `HEAD`), 2026-12-26-build-DEPL-dShippedRelease-50-deviation-822 (the loop kit's README is touched), 2026-12-26-build-DEPL-dShippedRelease-50-deviation-823 (`parent-deferred` is re-planted, and four plants join it); no criterion moved. By the brief 2026-12-26-prompt-DEPL-dShippedRelease-50-fold.
 
 ## 10. Reuse audit
 
