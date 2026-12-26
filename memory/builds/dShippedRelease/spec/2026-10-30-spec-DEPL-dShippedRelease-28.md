@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-28 — `adopt.declarations`: today's flow and role customizations proposed as overlay rows, each ruled once
 
-**Status:** DEFERRED · rev-2 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 23 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 23 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0438@088c545a whole
 **Carries:** node:item.adopt.declarations
@@ -12,6 +12,7 @@
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md](../build/2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md) | research | DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-20 DEPL-dShippedRelease-25 DEPL-dShippedRelease-29 DEPL-dShippedRelease-31 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
@@ -27,40 +28,51 @@ the overlay's door; a declined one is recorded as a drop; nothing is proposed tw
 
 ## 2. Scope (IN)
 
-Build-run preconditions this unit calls and does not build, each specced and unbuilt at base
-`f4597719`: the `core.py adopt` dispatcher, the `ruling` kind, the door `gov_record.py` and the owner
-proof (TOOL-dLinkedLibrary-8 S1, S3, S5; PLAY-dOrderedCharter-15); `instructions_edit.py add --manifest
-overlay`, its re-render through `--overlay-from` (PLAY-dOrderedCharter-15 S2, -46 S3, S4);
-`read_overlay_rows`, `amends` and the schemas of each kind (PLAY-dOrderedCharter-35 S1, S3, S10);
-`leg_factory.py --legacy-rows` and the `[[gate-leg]]` overlay row (TOOL-dWitnessedBar-28 S1, S7);
-`[[role]]` and `[[workflow]]` overlay rows (TOOL-dBoundRoles-20 S2, S3); the three effort keys and
-`read_policy_setting` (TOOL-dBoundRoles-21 S1, S2); `check_effort_floor` (TOOL-dBoundRoles-23 S5, S6);
-`tools/loop/policy_edit.py set` (TOOL-dDeclaredLoop-2 S4); `item.<step>.adopter.<name>` overlay rows
-(TOOL-dDeclaredLoop-24 S2); the item schema, `program = "adopt"` and the route `end`
-(TOOL-dDeclaredLoop-12, TOOL-dLinkedLibrary-8 §8 F2, F5).
+Landed at `04fefcde5c`, and called rather than built: the dispatcher `tools/playbook/core.py#run_adopt`, the
+`ruling` kind, the record door `gov_record.py` and the owner proof `check_terminal_proof`
+(TOOL-dLinkedLibrary-8, PLAY-dOrderedCharter-15); `tools/playbook/instructions_edit.py#write_guarded` and
+`#run_render` there; `tools/playbook/overlay_rows.py#derive_row_composition` and the row schemas of
+`kind.role`, `kind.workflow` and `kind.item` (PLAY-dOrderedCharter-35, TOOL-dBoundRoles-20,
+TOOL-dDeclaredLoop-24); `tools/roles/check_roles.py --print-rows role` (TOOL-dBoundRoles-81);
+the effort keys and `tools/roles/roles_lib.py#check_effort_floor` (TOOL-dBoundRoles-21, -23);
+`tools/loop/policy_edit.py set` (TOOL-dDeclaredLoop-2); and the `adopt` program segment and the route `end`
+of `tools/loop/loop_lib.py`. One is not landed: `kind.gate-leg` carries no `schema` in
+`tools/playbook/kinds.toml`, because TOOL-dWitnessedBar-28, which registers it and builds
+`leg_factory.py --legacy-rows`, is DEFERRED, so a leg proposal is held until it lands (§8 F4).
 
 - **S1** — The verb, `python tools/playbook/core.py adopt declarations --build <slug> --unit <id>`,
-  `declarations` an addition to the dispatcher's verbs (TOOL-dLinkedLibrary-8 S3 reserves only
-  `instructions`), dispatched as a subprocess to a module of `core.py`'s own kit,
-  `tools/playbook/adopt_declarations.py`, as TOOL-dLinkedLibrary-23 S1 dispatches its sibling. With no
+  the verb this unit adds: `core.py` refuses it at `04fefcde5c`. It joins `core.py#ADOPT_VERBS`, and
+  `#ADOPT_OWN` there, one verb today, becomes the map of this kit's own verbs to their modules, so it
+  dispatches as a subprocess to `tools/playbook/adopt_declarations.py`, as TOOL-dLinkedLibrary-23 S1
+  dispatches its sibling, but handed the caller's standard input and output, which `run_adopt` closes and
+  captures for the sibling, because S4's policy door prints its proposal and reads a typed `yes`. With no
   flag it scans (S2) and prints each unruled proposal: its key, its kind, the source it came from and
   the row or value it would write. Observed by AC1.
 - **S2** — The scan, `scan_declarations(root)`, read-only, returning one proposal per customization over
   the five inputs of §4 "The inputs", through `derive_leg_proposals`, `derive_house_proposals`,
   `derive_conf_proposals` and `derive_role_proposals`. A proposal key is `<source>#<name>`, stable
-  across runs, so a ruled key is never asked again. An input absent from the tree proposes nothing and
+  across runs, and a key any build's `ruling` record names is ruled, not this `--build`'s alone, since an
+  install and a later update rule under different builds; so a ruled key is never asked again. An input absent from the tree proposes nothing and
   prints one line naming it. Observed by AC1 to AC5.
 - **S3** — The ruling, `--rule <key> accept|decline --reason <text>`, on the owner path
-  TOOL-dLinkedLibrary-8 S5 uses, writes one `ruling` record through `gov_record.py new ruling` with
-  `Subject` the key. A second ruling for one key exits 2 naming the first. Each proposal is one owner
+  TOOL-dLinkedLibrary-8 S5 uses, `run_adopt` testing the proof once, writes one `ruling` record through
+  `gov_record.py new ruling` with `Subject` the key, `Ruling` `ratified` for an accept and `declined` for a
+  decline, two words of the kind's closed set (§8 F6), and refuses under a session holding the build's lease,
+  as `tools/memory-tree/adopt_program.py#check_lease` does. A second ruling for one key exits 2 naming the first. Each proposal is one owner
   item, the item's route in §4 "The item". Observed by AC6.
-- **S4** — `accept` applies, `write_ruled_proposal(proposal)`: an overlay row through
-  `instructions_edit.py add --manifest overlay`, which validates the would-be tree and re-renders with
-  `--overlay-from` so the render shows the row in the same command (PLAY-dOrderedCharter-46 S4); a
-  `roles.effort.*` value through `python tools/loop/policy_edit.py set <key> <value>`, the guarded door.
-  `decline` applies nothing and the ruling is the record. A write the door refuses leaves the ruling
-  unwritten, naming the refusal. Observed by AC2, AC3 and AC6.
-- **S5** — The floor. A house value below `medium` is proposed as it stands, marked `below-floor`, and
+- **S4** — `accept` applies, `write_ruled_proposal(proposal)`. An overlay row of a kind goes through this
+  unit's own door, since `instructions_edit.py add` writes `[[unit]]` rows alone (§8 F5):
+  `write_overlay_row(root, kind, row, record)` appends the row's table to the overlay's text, grades the
+  would-be rows of that kind by `derive_row_composition` over `overlay.read_overlay(root, <that text>)`, so
+  every refusal a landed row meets refuses here, writes the file through `write_guarded` with the ruling as
+  its record, so neither lands without the other, stages both, and re-renders by `run_render` over the file it
+  wrote. A `roles.effort.*` value goes through `python <loop kit>/policy_edit.py set <key> <value> --build
+  <slug> --unit <id>`, the kit found by `resolve_kit_dir`, which prints the `Gov-Policy:` trailer the owner's
+  commit must carry. `decline` applies nothing and the ruling is the record. A write the door refuses leaves
+  the ruling unwritten, naming the refusal. Observed by AC2, AC3 and AC6.
+- **S5** — The floor. The house file is read as TOML and never through `load_policy`, which refuses a level
+  below the floor (R12) and so would hide the one value the owner most needs to rule on. A house value below
+  `medium` is proposed as it stands, marked `below-floor`, and
   accepted only under TOOL-dBoundRoles-23's owner authorization: `policy_edit.py set` at the owner's
   terminal, `policy-file.guard` at `owner-only`, which `check_effort_floor` reads. Under another guard
   value the proposal prints `held: policy-file.guard is <value>` and `accept` exits 2 naming the key.
@@ -69,13 +81,18 @@ overlay`, its re-render through `--overlay-from` (PLAY-dOrderedCharter-15 S2, -4
   update; this unit adds the same verb to the `install` rows, so `kits.install-attended` and
   `kits.update-attended` run it in the owner's session. Observed by AC7.
 - **S7** — `[[item]]` `item.adopt.declarations` in `tools/loop/loop.toml`, §4 "The item", transcribed
-  from `flow-steps.md:719`, `program = "adopt"`. Observed by AC8.
-- **S8** — The page `help/adopt.md` (TOOL-dLinkedLibrary-8 S12) gains a section "Your own legs, roles and
-  run vocabularies": what is proposed, what `below-floor` means, and how to rule. Observed by AC9.
+  from `flow-steps.md`'s `adopt.declarations` row, `step = "none"`, its tag opening the landed `adopt`
+  program. Observed by AC8.
+- **S8** — The page `help/adopt.md` gains a sixth verb section after `adopt instructions`, "Your own legs,
+  roles and run vocabularies": what is proposed, what `below-floor` means, and how to rule. Observed by AC9.
 
 ## 3. Non-goals (OUT)
 
-- Each row's schema, composition and refusals: their kinds' units. This unit proposes and calls doors.
+- Each row's schema, composition and refusals: their kinds' units. This unit proposes, and writes a row
+  only where the composition already admits it.
+- Registering `kind.gate-leg`'s schema: TOOL-dWitnessedBar-28 S1.
+- `[effort.profiles.<name>]`, a level table per model family: no policy key holds one, so the scan prints
+  each as `kept in the house file · no key` and proposes nothing.
 - `core.py`, the `ruling` kind and the dispatcher: TOOL-dLinkedLibrary-8.
 - Running itself: `kits.update-attended` runs it. It never runs under `kits.offer`.
 - The report of what the overlay holds after an update: DEPL-dShippedRelease-29.
@@ -86,38 +103,51 @@ overlay`, its re-render through `--overlay-from` (PLAY-dOrderedCharter-15 S2, -4
 ### Edges
 
 - **consumes-from** `DEPL-dShippedRelease-17` — `kits.update`, whose attended hook runs this verb, and `kits.install`'s the same
-- **consumes-from** external — TOOL-dLinkedLibrary-8, PLAY-dOrderedCharter-15, -35 and -46, TOOL-dWitnessedBar-28, TOOL-dBoundRoles-20, -21 and -23, TOOL-dDeclaredLoop-2, -12 and -24, each specced and unbuilt at base `f4597719`
+- **consumes-from** external — TOOL-dLinkedLibrary-8, PLAY-dOrderedCharter-15, -35 and -46, TOOL-dBoundRoles-20, -21, -23 and -81, TOOL-dDeclaredLoop-2, -12 and -24, each landed at `04fefcde5c`
+- **consumes-from** external — TOOL-dWitnessedBar-28 S1, `kind.gate-leg`'s schema, DEFERRED at `04fefcde5c`; without it each leg proposal prints `held:` and no leg row is written
+- **hands-off** `DEPL-dShippedRelease-19` — `write_overlay_row`, the door its import writes a leg's row through
 - **hands-off** `DEPL-dShippedRelease-78` — the input count and the ruling's key, which the minors batch repairs (review ids 17, 109)
 
 ## 4. Design
 
 ### Evidence
 
-Read at `5d1c82ac0`; no product file differs from base `f4597719`.
+Read at `04fefcde5c`.
 
-- `tools/roles/house/policy.toml` holds `[effort] default`, `[effort.roles]`, `[effort.stages.<workflow>]`
-  and `[gates]`, read through `load_policy` (`tools/roles/roles_lib.py:398`); `EFFORT_LEVELS` is `:45`.
-- `tools/unattended/.unattended.conf.example` declares the extension vocabularies `DIRECTIVES_EXTRA`
-  (`:265`), `DIRECTIVES_EXTRA_TABLE` (`:270`), `PHASES_EXTRA` (`:366`), `DOD_EXTRA` (`:367`),
-  `HALT_CODES_EXTRA` (`:373`) and `HOLD_CODES_EXTRA` (`:382`), each blank as shipped.
-- `flow-roles-adoption.md` items 17 and 18 and `flow-steps.md:719` state the proposal and its routes.
+- `tools/roles/house/policy.toml` holds `[effort] default`, `[effort.roles]`, `[effort.stages.<workflow>]`,
+  `[effort.profiles.<name>]` and `[gates]`, read through `tools/roles/roles_lib.py#load_policy`, which grades
+  each level against `#EFFORT_FLOOR`. The policy keys beat it, so an accepted value takes over from the file.
+- A `[gates]` row of the house file grants only where the role's definition carries no `gates` field, so one
+  beside a field grants nothing today and is proposed for the legs the field lacks.
+- `tools/govkit/govkit.py#write_gate_legs` records gov's legs in the receipt's `gate_runner.emitted`, each with
+  gov's own `ceiling`, keeps a ceiling the target set, and withholds the whole manifest over a changed `argv`.
+- `tools/unattended/.unattended.conf.example` declares the extension vocabularies `DIRECTIVES_EXTRA`,
+  `DIRECTIVES_EXTRA_TABLE`, `PHASES_EXTRA`, `DOD_EXTRA`, `HALT_CODES_EXTRA` and `HOLD_CODES_EXTRA`, each blank
+  as shipped.
+- `flow-roles-adoption.md` items 17 and 18 and `flow-steps.md`'s `adopt.declarations` row state the proposal
+  and its routes.
 - Witness classes are `history`, `hook-record` and `remote-verdict` (TOOL-dDeclaredLoop-5), and a
   computed witness is one read from a ref, a commit or a tracked file, the first class.
-- The dispatcher reserves `instructions` only (TOOL-dLinkedLibrary-8 S3), so `declarations` adds a verb.
+- `overlay_rows.py#read_overlay_rows` refuses the whole overlay over a table naming a kind with no `schema`,
+  so a `[[gate-leg]]` row written before that schema lands would red every render of the tree.
+- `tools/memory-tree/build_records.py`'s `ruling` kind closes `Ruling` to `import`, `translate`, `alongside`,
+  `retire`, `ratified` and `declined`, and `accept` is none of them.
 
 ### The inputs
 
 | Input | Read by | Proposed as | Door |
 |---|---|---|---|
-| a hand-added manifest leg | `leg_factory.py --legacy-rows` | a `[[gate-leg]]` row `leg.adopter.<name>`, `pack = "adopter"` | `instructions_edit.py add` |
-| a leg's ceiling or argument override | a manifest row differing from gov's composed row in `ceiling` or `argv` | a `[[gate-leg]]` patch, `edges = ["amends=<gov leg tag>@<hash8>"]`, the changed field alone | `instructions_edit.py add` |
+| a hand-added manifest leg | a row of the target's `[gate_runner]` file whose name the receipt's `gate_runner.emitted` lacks | a `[[gate-leg]]` row `leg.adopter.<name>`, `pack = "adopter"` | S4's, held by §8 F4 |
+| a leg's ceiling or argument override | a manifest row differing from its `emitted` row in `ceiling` or `argv` | a `[[gate-leg]]` patch, `edges = "amends=<gov leg tag>@<hash8>"`, the changed field alone | S4's, held by §8 F4 |
 | the house file's efforts | `[effort.roles]`, `[effort.stages.*]`, each differing from the role's declared `effort` | `roles.effort.<slot>`, `roles.effort.<workflow>.<stage>` values | `policy_edit.py set` |
 | the house file's `default` | `[effort] default` other than `medium` | a `roles.effort.default` value | `policy_edit.py set` |
-| the house file's grants | `[gates]` rows naming a leg the role's `gates` field lacks | a `[[role]]` patch, `amends=role.<slot>@<hash8>`, `gates` with `add` | `instructions_edit.py add` |
-| the run conf's vocabularies | each non-blank `*_EXTRA` term of `.unattended.conf` | an `[[item]]` row with a computed witness, §8 F2, or a drop | `instructions_edit.py add` |
-| an adopter's role files | a `tools/roles/agents/*.agent.md` no receipt row names, with the `workflows.toml` entries naming its slot | a `[[role]]` row `role.adopter.<slug>` and its `[[workflow]]` rows `workflow.adopter.<name>` | `instructions_edit.py add` |
+| the house file's grants | `[gates]` rows naming a leg the role's `gates` field lacks | a `[[role]]` patch, `edges = "amends=role.<slot>@<hash8>"`, `add = { gates = […] }` | S4's |
+| the run conf's vocabularies | each non-blank `*_EXTRA` term of `.unattended.conf` | an `[[item]]` row with a computed witness, §8 F2, or a drop | S4's |
+| an adopter's role files | a `tools/roles/agents/*.agent.md` no receipt row names, its row printed by `check_roles.py --print-rows role`, with the `workflows.toml` entries naming its slot | a `[[role]]` row `role.adopter.<slug>` and its `[[workflow]]` rows `workflow.adopter.<name>` | S4's |
 
-A value equal to gov's reading is no customization and proposes nothing: a `default` of `medium`, an
+An `[[item]]` row takes the shape of `tools/loop/loop_items.py#derive_new_item_row`: actor `owner`, one outcome
+`done` routed to its step's `exit`, a `history` witness by the conf term. A pin's hash is read from the
+`pins` of `overlay_rows.py compose --kind <kind>`. A value equal to gov's reading is no customization and proposes nothing: a `default` of `medium`, an
 effort equal to the role's declared one, an `[effort.roles]` row gov's seed already holds.
 
 ### The item
@@ -125,33 +155,31 @@ effort equal to the role's declared one, an `[effort.roles]` row gov's seed alre
 ```toml
 [[item]]
 tag = "item.adopt.declarations"
-program = "adopt"
+step = "none"
 actor = "command:adopt.declarations"
 needs = []
 inputs = ["layer.distribution:the manifest, the house file, the run conf and the role files"]
 allowance = "the overlay, the policy file and ruling records, each through its door"
 returns = "record-kind.ruling@1"
 outcomes = ["proposed", "ruled", "declined"]
-witness = { class = "history", by = "one ruling record per customization" }
+witness = { class = "history", by = "record-kind.ruling@1" }
 owner = "dShippedRelease"
-[item.routes]
-proposed = "end"
-ruled = "end"
-declined = "end"
+routes = { proposed = "end", ruled = "end", declined = "end" }
 ```
 
-`flow-steps.md:719` names `kits.install` or `kits.update` as the Needs cell, and the core's own command,
-and `check_program` refuses a need naming no row, so `needs` is empty, as TOOL-dLinkedLibrary-23 S8 rules
-for its sibling. Each proposal is one owner item, resolved as `[breakpoint]`'s owner gate is: the
+The `flow-steps.md` row names `kits.install` or `kits.update` as the Needs cell, and the core's own command,
+and `needs` is empty, as the landed row of its sibling `item.adopt.instructions` is: the hook of S6 starts it,
+and the core's own command where distribution is absent, so no one item stands before it. Each proposal is one owner item, resolved as `[breakpoint]`'s owner gate is: the
 `proposed` outcome ends the command, and the owner's `--rule` is the ruling.
 
 ### Inventory
 
 Minted: `tools/playbook/adopt_declarations.py` with `scan_declarations`, `derive_leg_proposals`,
-`derive_house_proposals`, `derive_conf_proposals`, `derive_role_proposals`, `write_ruled_proposal`, its verb
+`derive_house_proposals`, `derive_conf_proposals`, `derive_role_proposals`, `write_ruled_proposal`,
+`write_overlay_row`, its verb
 `--fixture`, `--plant`; the dispatcher verb `declarations`; the marks `below-floor`, `held:`; the key
 grammar `<source>#<name>`. Naming cell `py.function`: each OK by `python tools/lexicon/lexicon.py
---suggest <name> --as py.function` at `5d1c82ac`.
+--suggest <name> --as py.function` at `04fefcde5c`.
 
 ### Migration
 
@@ -165,7 +193,8 @@ own seed and its conf's vocabularies are as the census left them.
 
 ### Files touched (estimate)
 
-- `tools/playbook/core.py`: the `declarations` dispatch
+- `tools/playbook/core.py`: the `declarations` dispatch, `ADOPT_OWN`'s map and the docstring
+- `tools/playbook/kit.toml`: an `optional` row per sibling kit the module reaches, as `adopt_instructions.py` has
 - `tools/playbook/adopt_declarations.py` (new): S1 to S5
 - `tools/playbook/adopt-playbook.sh`: the selftest runs S2's fixture under every plant
 - `tools/govkit/govkit.py`: S6, `KIT_HOOKS`' `install` row
@@ -178,14 +207,14 @@ own seed and its conf's vocabularies are as the census left them.
   conf vocabulary's right home is a judgment no step holds.
 - **Seeding the overlay at install and letting the owner edit it.** Nobody edits a shipped or rendered
   declaration (flow-roles-adoption, item 1), and a hand edit carries no change record.
-- **A proposal record per customization beside the ruling.** `flow-steps.md:719` says "one proposal
+- **A proposal record per customization beside the ruling.** The `flow-steps.md` row says "one proposal
   record per customization". Rejected for a printed proposal: the scan re-derives it from the tree, so a
   stored copy is `[derive]`'s second answer, and the `ruling` is the record that must persist. §8 F3.
 
 ## 5. Production-readiness checklist
 
 - security — every write passes a guarded door with its proof; the scan reads and spawns nothing but
-  `leg_factory.py` and a `policy.py get`. A value below the floor is never written by an agent.
+  `check_roles.py --print-rows`, `overlay_rows.py compose` and a `policy.py get`. A value below the floor is never written by an agent.
 - perf / scale — one scan per hook run, a few files.
 - error / empty / loading states — an absent input prints one line; an empty scan prints `declarations —
   none proposed` naming what it read, never a bare success.
@@ -199,13 +228,20 @@ own seed and its conf's vocabularies are as the census left them.
 ## 6. Acceptance criteria
 
 - **AC1** — When `python adopt_declarations.py --fixture --plant all-inputs` runs over a scratch target
-  holding each input of §4 "The inputs", `python core.py adopt declarations --build fx --unit fx-1` prints
-  one proposal per customization with its key, source and row, and a second run prints the same keys.
+  holding each input of §4 "The inputs", `python core.py adopt declarations --build dAdoption --unit
+  TOOL-dAdoption-1` prints one proposal per customization with its key, source and row, and a second run
+  prints the same keys.
   Red when: an input proposes nothing, or a key moves between runs.
+  fixture: the build and unit `adopt_instructions.py`'s own plants use, which the record door can name.
 - **AC2** — When the same fixture's `--rule manifest#hand-leg accept --reason r` runs on the owner path,
   the overlay holds a `leg.adopter.hand-leg` `[[gate-leg]]` row, and `manifest#ceiling-leg` writes a patch
-  whose `edges` holds an `amends` naming the gov leg at its hash and whose fields hold `ceiling` alone.
-  Red when: a patch copies gov's whole row, or a hand-added leg lands under a gov tag.
+  whose `edges` holds an `amends` naming the gov leg at its hash and whose fields hold `ceiling` alone. With
+  `--plant leg-kind-unregistered`, both print `held: kind.gate-leg registers no schema`, `accept` exits 2
+  naming it, the overlay keeps its bytes, no `ruling` record exists, and the next scan prints both keys again.
+  Red when: a patch copies gov's whole row, a hand-added leg lands under a gov tag, or a row of a kind with
+  no schema reaches the overlay.
+  fixture: the scratch's kinds register names a planted `leg` schema, as TOOL-dWitnessedBar-28 S1 will;
+  `leg-kind-unregistered` is the tree as it stands at `04fefcde5c`.
 - **AC3** — When `--plant house-default` runs with a house file setting `default = "high"` and one role
   at `xhigh`, the scan proposes `roles.effort.default` at `high` and the role's `roles.effort.*` key at
   `xhigh`, and each `accept` writes `.governance/policy.toml` through `policy_edit.py`; with `default =
@@ -220,8 +256,9 @@ own seed and its conf's vocabularies are as the census left them.
   proposes an `[[item]]` row whose witness class is `history`, and `--plant role-file` proposes a
   `role.adopter.<slug>` row with its `workflow.adopter.<name>` row, naming each field the role file lacks.
   Red when: a term is dropped unruled, or a repository role lands with no workflow entry.
-- **AC6** — When `--rule <key> decline --reason r` runs, one `ruling` record exists, no row or value was
-  written, and the next scan omits the key; a second `--rule` on it exits 2 naming the first.
+- **AC6** — When `--rule <key> decline --reason r` runs, one `ruling` record exists with `Ruling` `declined`, no row or value was
+  written, and the next scan omits the key, run under another build too; a second `--rule` on it exits 2
+  naming the first.
   Red when: a declined customization returns, or a key is ruled twice.
 - **AC7** — When `grep -c "adopt.*declarations" govkit.py` runs from `tools/govkit`, it prints at least
   `2`, and `python kit_walk.py --fixture --plant hooks-install` names `adopt declarations` on the
@@ -253,28 +290,45 @@ New arm: tools/playbook/adopt-playbook.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 · t
   `DIRECTIVES_EXTRA` at `step.build`, witness class `history` by the conf term, the owner free to
   decline, which is the drop; (b) a stage per term. (b) is heavier than a one-word term carries. RESOLVED
   (agent, 2026-10-30, delegated): (a), rung 3. widens: none · relaxes: none
-- **F3 — Is a proposal a record?** `flow-steps.md:719` says "one proposal record per customization", and
+- **F3 — Is a proposal a record?** The `flow-steps.md` row says "one proposal record per customization", and
   the scan re-derives every proposal from the tree. Options: (a) printed proposals, the `ruling` the
   record; (b) a `proposal` record kind. The clause says "proposed as overlay rows for the owner to rule
   once", and the `returns` of `item.adopt.declarations` is the ruling, as TOOL-dLinkedLibrary-23 S8's is
   for its sibling. RESOLVED (agent, 2026-10-30, delegated): (a), rung 3. widens: none · relaxes: none
+- **F4 — What does a leg proposal do while `kind.gate-leg` registers no schema?** Options: (a) proposed and
+  printed `held:`, `accept` refusing before any write, live the day the schema registers; (b) this unit
+  registers the schema; (c) the leg inputs leave the scan. (b) is TOOL-dWitnessedBar-28's whole mechanism, and
+  (c) drops two of the clause's customizations. RESOLVED (agent, 2026-12-26, delegated): (a), rung 3, AC2
+  seen on a scratch that registers it. widens: none · relaxes: none
+- **F5 — Which door writes a row of a kind?** `instructions_edit.py add --manifest overlay` writes `[[unit]]`
+  rows alone, and no landed verb writes a `[[role]]`, `[[item]]` or `[[workflow]]` row into an overlay.
+  Options: (a) S4's `write_overlay_row`, the landed composition its grader and `write_guarded` its writer; (b)
+  a `--kind` flag on the instruction command; (c) print the row for the owner to paste. (b) moves every flag
+  and check of a unit's door, and (c) leaves the ruling recorded over a row nothing wrote. RESOLVED (agent,
+  2026-12-26, delegated): (a), rung 3, the overlay a surface the clause already names. widens: none ·
+  relaxes: none
+- **F6 — Which word does a ruling record hold?** The kind's `Ruling` set is closed and holds neither
+  `accept` nor `accept`'s row. Options: (a) `ratified` and `declined`, the pair the kind holds for a proposed
+  candidate; (b) two new words in the closed set, which re-pins the kind's version. RESOLVED (agent,
+  2026-12-26, delegated): (a), rung 3. widens: none · relaxes: none
 
 ## 9. Revision log
 
 - rev-1 · 2026-10-30 · initial draft, from the packet's Items 28, `flow-steps.md:719`, flow-roles-adoption
   items 17 and 18, scout D's unit 28 row and its fork 7.
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
+- rev-3 · 2026-12-26 · §2, S1 to S5, S7 and S8, §3, §4, §5, §6 AC1, AC2 and AC6, §8 F4 to F6, §10 · re-grounded on HEAD `04fefcde5c`: every parent but TOOL-dWitnessedBar-28 is landed, so a leg proposal is held until `kind.gate-leg` registers a schema (F4), the instruction command writes units alone, so S4 gains its own row door (F5), the `ruling` kind closes its words, so an accept records `ratified` (F6), the house file is read past the reader that refuses a level below the floor, the policy door reads a typed confirmation, so the dispatcher hands the terminal on, the item row takes `step = "none"` and inline routes, the fixture's build is one the record door can name, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seams extended are the `core.py adopt` dispatcher (TOOL-dLinkedLibrary-8 S3), with
-TOOL-dLinkedLibrary-23's `tools/playbook/adopt_instructions.py` the sibling copied in shape, propose each
-item and rule once; `load_policy` (`tools/roles/roles_lib.py:398`) for the house file; `leg_factory.py
---legacy-rows` (TOOL-dWitnessedBar-28 S7) for the legs; and the doors `instructions_edit.py` and
-`policy_edit.py`. `python tools/codebase-map/reuse_lookup.py "propose existing customizations as overlay
-rows for an owner ruling"` ranked name-stem helpers (`rows`, `row`, `read_catalogue_row`) and no
-proposal code, because none is built at HEAD. Scout D's inputs hold at `5d1c82ac0`, with one correction:
-`receipt.gate_runner.emitted` alone cannot find a hand-added leg once TOOL-dWitnessedBar-28 lands, whose
-`--legacy-rows` does that join and is the one reader. Recall surfaced flow-roles-adoption items 17 and 18.
+The seams extended are the dispatcher `tools/playbook/core.py#run_adopt`, with
+`tools/playbook/adopt_instructions.py`, landed, the sibling copied in shape, propose each
+item and rule once; `tools/playbook/overlay_rows.py#derive_row_composition` and
+`tools/playbook/instructions_edit.py#write_guarded` for a row; and the door `tools/loop/policy_edit.py`. The
+scout's record, `2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, names the dispatcher, the
+sibling and the four inputs, and each input holds at `04fefcde5c`. It finds a hand-added leg by the receipt's
+`gate_runner.emitted`, which is the join S2 makes; TOOL-dWitnessedBar-28's `--legacy-rows` replaces it as the
+one reader when that unit lands. It says rows land through PLAY-dOrderedCharter-46's door, and the source
+disagrees: that door writes units alone, so no existing seam fits for a row of a kind (§8 F5). Recall surfaced flow-roles-adoption items 17 and 18.
 
 Recall terms used: `python tools/memory-recall/query.py "how are an adopter's existing legs, house efforts and role files proposed as overlay rows" --terms "adopt.declarations overlay rows house file roles.effort legacy-rows gate-leg role.adopter ruling proposal floor"`

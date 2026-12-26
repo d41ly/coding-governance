@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-22 — the ask tracker's one-way mirror, the adapter `integrations.tracker: mirror-out` selects
 
-**Status:** DEFERRED · rev-3 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 30 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 30 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0432@e42728b4 whole
 **Carries:** node:policy-key.integrations.tracker
@@ -12,6 +12,7 @@
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md](../build/2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md) | research | DEPL-dShippedRelease-3 DEPL-dShippedRelease-6 DEPL-dShippedRelease-8 DEPL-dShippedRelease-15 DEPL-dShippedRelease-19 DEPL-dShippedRelease-26 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-9 |
 
@@ -26,44 +27,55 @@ is named and no external dependency arrives.
 
 ## 2. Scope (IN)
 
-Build-run preconditions, specced and DEFERRED at base `f4597719`: TOOL-dWellOiledMachine-20's
+Landed at `04fefcde5c`, and called rather than built: TOOL-dWellOiledMachine-20's
 `tools/runtime/points.toml`, TOOL-dWellOiledMachine-17's grant check, TOOL-dWellOiledMachine-59's
-`point.cadence-items`, and TOOL-dDeclaredLoop-2's `[[selects]]` rows. `gen_build_index.py --asks --json` and
-`policy.py get` are landed.
+`point.cadence-items`, TOOL-dDeclaredLoop-2's `[[selects]]` rows, `gen_build_index.py --asks --json` and
+`policy.py get`. Unbuilt there: DEPL-dShippedRelease-15's kit and header check, and the token fill of a cadence
+row's argv, DEPL-dShippedRelease-3 S8's.
 
-- **S1** — The key's row. `integrations.tracker` gains `summary` and `usage` on its one catalogue row
-  (`tools/policy/catalogue.toml:1108`), and its name leaves `tools/policy/unsummarised-keys.txt` by
-  `policy.py lists --write`. Allowed values `none` and `mirror-out` and the default `none` stay the row's.
+- **S1** — The key's row. `integrations.tracker` gains `summary` and `usage` on its one row of
+  `tools/policy/catalogue.toml`, its name leaves `tools/policy/unsummarised-keys.txt` by
+  `policy.py lists --write`, `help/reference/policy.md` re-renders with its anchor, and its
+  `policy:integrations.tracker` row leaves `memory/project/docs-undocumented.txt`, which the `docs` leg reds
+  while it stays. Allowed values `none` and `mirror-out` and the default `none` stay the row's.
   Observed by AC6.
 - **S2** — The reader. `derive_ask_mirror(root)` in `tools/integrations/tracker_mirror.py` runs
   `gen_build_index.py --asks --all --json`, the kit found through the inline `resolve_kit_dir`, so the asks
-  and their fold come from `tools/memory-tree/backlog.py` and no journal is read. It keeps `id`, `home`,
-  `status`, `sev`, `filed`, `summary` and `pointer`, sorted by `id`. A non-zero exit, or no ask read from a
+  and their fold come from `tools/memory-tree/backlog.py` and no journal is read. The verb prints one object,
+  `asks`, `examined` and `mode`, and each `asks` row keeps `id`, `home`,
+  `status`, `sev`, `filed`, `summary`, the index's excerpt, and `pointer`, sorted by `id`. A non-zero exit, or no ask read from a
   tree holding a `BACKLOG.md`, is a dead probe and refuses. Observed by AC2 and AC4.
-- **S3** — The program. `python tracker_mirror.py sync` asks `read_policy("integrations.tracker")`. Under
+- **S3** — The program. `python tracker_mirror.py sync` asks `read_policy_value("integrations.tracker", root)`, the kit's one
+  policy read, which DEPL-dShippedRelease-15 brings and which answers from the landed revision. Under
   `none` it prints `tracker mirror — none, nothing mirrored`, writes nothing and exits 0. Under `mirror-out`
   it writes the row's declared target and prints one line with the count and the HEAD SHA. The same tree
   writes the same bytes. `python tracker_mirror.py probe` prints the target and whether the spool's SHA
   is HEAD, and refuses a target it does not know. Observed by AC1, AC2, AC3 and AC5.
-- **S4** — The adapter row. One `[[adapter]]` row at a new point `point.memory.ask-mirror` in
+- **S4** — The adapter row. One `[[adapter]]` row at a new point `point.memory.ask-mirror`, whose `[[point]]` row
+  with its `purpose` and `contract` this unit adds, in
   `tools/runtime/points.toml`, `name = "mirror-out"`, made by `adapters.py new`, carrying the header
-  `check_adapter_header` grades: `kind = "tracker"`, `grant` local with `secret = "anonymous"`,
-  `witness-source`, `probe`, and `fallback = "the ask backlog"`, and one field of its own, `target =
-  "spool"`. `tracker` joins `ADAPTER_KINDS` in `tools/integrations/adapters.py`, whose list
+  `check_adapter_header` grades: `kind = "tracker"`,
+  `grant = { service = "local", scopes = [], secret = "anonymous" }`,
+  `witness-source`, `probe`, and `fallback = "the ask backlog"`, the `tenancy = "local"`,
+  `retention = "forever"` and `region = "local"` that `tools/runtime/points.py#check_points` demands of every
+  adapter row, and one field of its own, `target = "spool"`. `tracker` joins `ADAPTER_KINDS` in `tools/integrations/adapters.py`, whose list
   DEPL-dShippedRelease-15 S2 leaves to each later kind. `spool` is the one value and writes
   `<git-common-dir>/tracker-mirror/asks.json`. A later service adapter reads that file. Observed by AC5.
 - **S5** — The selection. One `[[selects]]` row in `tools/loop/loop.toml`, key `integrations.tracker`, value
   `mirror-out`, point `point.memory.ask-mirror`, and that word in the `declares` of `layer.memory` and
   the `uses` of `layer.integrations` in `tools/playbook/layers.toml`. Observed by AC7.
 - **S6** — The cadence. One `[[adapter]]` row at `point.cadence-items`, `host-key = "kits.host"`, `period =
-  "daily"`, `run` naming S3's verb and `events = []`, so a node with a host runs it. Observed by AC8.
+  "daily"`, `run = ["{python}", "{prefix}/integrations/tracker_mirror.py", "sync"]`, whose tokens the tick fills
+  by DEPL-dShippedRelease-3 S8, `events = []`, and S4's `grant`, `tenancy`, `retention` and `region`, so a node
+  with a host runs it. Observed by AC8.
 - **S7** — One-way. The module opens no network and writes nothing under the memory root. Observed by AC9.
 - **S8** — The docs. `help/tracker-mirror.md`, with its row in `help/README.md`, states what a value does,
-  where the file lands and that nothing returns from a tracker. Observed by AC10.
+  where the file lands and that nothing returns from a tracker, and each `tracker_mirror.py` verb it shows has a
+  `script:` row in `tools/govkit/usage.toml`. Observed by AC10.
 - **S9** — The refusal on a tree without the kit (§8 F3). A `[[selects]]` row gains an optional field
   `filled-by`, `<kit home>/<file>`, a file of the kit whose adapter row fills its point for that value, and
   S5's row carries `filled-by = "integrations/tracker_mirror.py"`. `check_expansion_value`
-  (`tools/loop/guard.py#check_expansion_value`, landed at HEAD `418a4dfed`) also takes the refusal branch
+  (`tools/loop/guard.py#check_expansion_value`, landed) also takes the refusal branch
   for a hit whose point a core row declares but whose `filled-by` the inline `resolve_kit_dir`
   (`tools/loop/guard.py#read_core_points` calls it the same way) does not resolve: the same
   `policy-file.on-missing-expansion` read, a `LoopError` naming the key, the value, the point and the
@@ -78,14 +90,14 @@ Build-run preconditions, specced and DEFERRED at base `f4597719`: TOOL-dWellOile
   `mirror-out` names none (scout C disagreement 9).
 - Two-way sync, or an ask raised from an issue. Research rejected it: it breaks the one-door `record` rule,
   and an issue is not consent (`research-integrations-a.md:149`, `research-integrations-b.md:239`).
-- A journal reader. The journal holds `driver`, `gates` and `pushes` only, so asks are not in it (§8 F1).
+- A journal reader. The journal holds `driver`, `gates`, `pushes`, `runtime` and `health`, so asks are not in it (§8 F1).
 - The tracker adapter kind beyond this one row, and `kits.host`'s host rows, which DEPL-dShippedRelease-3
   registers and this unit only names.
 
 ### Edges
 
 - **consumes-from** `DEPL-dShippedRelease-15` — `check_adapter_header`, which grades S4's row; without it the row has no header check
-- **consumes-from** external — `tools/runtime/points.toml`, `point.cadence-items` and `[[selects]]`, each specced and unbuilt in dWellOiledMachine and dDeclaredLoop; without them S4, S5 and S6 have no home, while `tracker_mirror.py sync` still runs by hand
+- **consumes-from** external — `tools/runtime/points.toml`, `point.cadence-items` and `[[selects]]`, each landed at `04fefcde5c` by dWellOiledMachine and dDeclaredLoop
 - **hands-off** `DEPL-dShippedRelease-78` — the cadence row and its adapter, which the minors batch repairs (review ids 13, 53, 55, 66)
 
 ## 4. Design
@@ -93,9 +105,9 @@ Build-run preconditions, specced and DEFERRED at base `f4597719`: TOOL-dWellOile
 ### The flow
 
 ```text
-kits.host tick → tracker_mirror.py sync → read_policy("integrations.tracker")
+kits.host tick → tracker_mirror.py sync → read_policy_value("integrations.tracker", root)
   none        → one line, nothing written
-  mirror-out  → gen_build_index.py --asks --all --json → sorted rows → the spool
+  mirror-out  → gen_build_index.py --asks --all --json → its asks, sorted → the spool
 ```
 
 The spool holds `{"sha": "<HEAD>", "asks": [ ... ]}`. It sits under the git common dir because a mirror is
@@ -130,7 +142,7 @@ AC8 reads the row, and every other criterion calls the verb.
 | Minted | Kind | Home |
 |---|---|---|
 | `tracker_mirror.py`, `sync`, `probe` | module and verbs | `tools/integrations/` |
-| `derive_ask_mirror`, `read_policy`, `write_replace` | functions | `tracker_mirror.py` |
+| `derive_ask_mirror`, `write_replace` | functions | `tracker_mirror.py` |
 | `point.memory.ask-mirror` | point | `tools/runtime/points.toml`, `tools/playbook/layers.toml` |
 | `mirror-out` | adapter row | `tools/runtime/points.toml` |
 | `tracker-mirror` | cadence row | `tools/runtime/points.toml` |
@@ -138,8 +150,8 @@ AC8 reads the row, and every other criterion calls the verb.
 | `filled-by` | `[[selects]]` row field | `tools/loop/loop.toml`, read by `check_expansion_value` |
 | `tracker-mirror/asks.json` | spool file | the git common dir |
 
-`lexicon.py --suggest derive_ask_mirror --as py.function` and `--suggest read_policy --as py.function` printed
-OK on 2026-10-30, and `write_replace` is `held_halves.py`'s existing spelling.
+`lexicon.py --suggest derive_ask_mirror --as py.function` printed
+OK on 2026-10-30, and `write_replace` is `tools/run-gates/held_halves.py#write_replace`'s existing spelling.
 
 ### Migration
 
@@ -160,13 +172,15 @@ Dark behind the default. `mirror-out` is set by the owner in `.governance/policy
 - `tools/playbook/layers.toml`
 - `tools/policy/catalogue.toml`
 - `tools/policy/unsummarised-keys.txt`
+- `help/reference/policy.md`, `memory/project/docs-undocumented.txt`: S1
+- `tools/govkit/usage.toml`: S8
 - `help/tracker-mirror.md`
 - `help/README.md`
 
 ### Alternatives rejected
 
-- **A journal reader, as `layer-expansions.md:321` says.** The test: `read_journal`'s `PRODUCER_FILES`
-  (`tools/runlog/runlog_lib.py:40`) lists three producers and asks are none of them, and
+- **A journal reader, as `layer-expansions.md:321` says.** The test: `read_journal`'s
+  `tools/runlog/runlog_lib.py#PRODUCER_FILES` lists its producers and asks are none of them, and
   TOOL-dWellOiledMachine-16 S7 limits a reader to it (§8 F1).
 - **Calling `parse_file` from this kit.** The test: `parse_file` returns rows with no status, and the status
   fold is `derive_statuses`. `--asks --json` already publishes the fold, so a second caller of the fold would
@@ -179,8 +193,7 @@ Dark behind the default. `mirror-out` is set by the owner in `.governance/policy
 - security: no network, no secret, no write under the memory root. Ask summaries reach a file under the git
   common dir, readable by that node's user and never pushed. A connector that sends the file on is outside
   this unit and answers for its own grant.
-- perf / scale: one `--asks --all --json` per day, seconds on a tree of about a thousand asks, PINNED at 1015 on
-  2026-10-30, and one file write.
+- perf / scale: one `--asks --all --json` per day, 42 s over 1666 asks, PINNED at `04fefcde5c`, and one file write.
 - error / empty / loading states: a refused index run, a zero read and an unwritable target each exit 1 by name,
   leaving the previous spool in place through the rename. A refused policy read exits 2.
 - observability: the one line per run, with the count and the SHA, and `probe`, which prints the target and
@@ -197,7 +210,7 @@ Dark behind the default. `mirror-out` is set by the owner in `.governance/policy
   `tracker = "none"` under `[integrations]`, it prints `nothing mirrored`, exits 0, and no spool exists. With the
   key unset it does the same.
   Red when: the default writes anything.
-  fixture: a scratch repository under `%TEMP%` with one `BACKLOG.md`.
+  fixture: a scratch repository under `%TEMP%` with one `BACKLOG.md`, its policy file committed.
 - **AC2** — When `python tracker_mirror.py sync` runs with `tracker = "mirror-out"` planted, the spool holds one
   row per ask of the fixture's backlog, each with `id`, `status` and `summary`, and its `sha` is HEAD.
   Red when: a row is dropped, or a status differs from `gen_build_index.py --asks --json`'s.
@@ -213,17 +226,16 @@ Dark behind the default. `mirror-out` is set by the owner in `.governance/policy
   Red when: an unknown target is written to, or read as a place to send.
 - **AC6** — When `grep -cx 'integrations.tracker' tools/policy/unsummarised-keys.txt` runs it prints `0`,
   `python tools/policy/policy.py lists --check` exits 0, and a grep of `tracker_mirror.py` for
-  `read_policy("integrations.tracker")` prints the literal call.
+  `read_policy_value("integrations.tracker"` prints the literal call.
   Red when: the key has no literal reader, which the policy kit's reader-coverage arm reds once this build is
   terminal.
 - **AC7** — When `python -c` calls `check_expansion_value("integrations.tracker", "mirror-out",
   read_core_points())` on the tree, it answers with no refusal, and with the point's `declares` word removed
-  from a scratch copy it exits 2 naming the key, the value and the point.
+  from a scratch copy and `policy-file.on-missing-expansion` at its default `refuse` it raises `LoopError` naming
+  the key, the value and the point.
   Red when: the `[[selects]]` row is absent or names another point.
-  fixture: TOOL-dDeclaredLoop-2 built.
 - **AC8** — When `python cadence.py --check` runs on the tree, it counts the `tracker-mirror` row and refuses nothing.
   Red when: the row's `host-key` has no catalogue row, or its `run` is empty.
-  fixture: TOOL-dWellOiledMachine-59 built.
 - **AC9** — When `grep -cE 'urllib|http\.|socket|requests' tracker_mirror.py` runs, it prints `0`, and after a
   `sync` under `mirror-out`, `git status --porcelain` prints nothing.
   Red when: the module grows a network path, or the mirror touches the tree.
@@ -239,7 +251,7 @@ Dark behind the default. `mirror-out` is set by the owner in `.governance/policy
 
 ## 7. Gates
 
-`policy fixtures` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `govkit acceptance matrix` · `playbook render selftest` · `loop guard fixtures`
+`policy fixtures` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `govkit acceptance matrix` · `playbook render selftest` · `loop guard fixtures` · `recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join`
 
 New arm: tools/integrations/tracker_mirror.py · covers AC1 AC2 AC3 AC4 AC5 · a fixture backlog under each value of the key, a failing index run, an emptied backlog and a planted target · none
 New arm: tools/loop/guard.py · covers AC11 · a scratch tree with no integrations kit under `refuse`, its failing case `mirror-out` returned there · none
@@ -272,16 +284,17 @@ what it does.
 - rev-1 · 2026-10-30 · initial draft.
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
 - rev-3 · 2026-12-04 · §2, §4, §5, §6, §7, §8 · F3's ask withdrawn, and S9, AC11, the `filled-by` field, `tools/loop/guard.py`, the `loop guard fixtures` leg and its arm added, so this unit makes `check_expansion_value` refuse `mirror-out` on a tree with no integrations kit, and AC7's call carries the `points` argument the function takes at HEAD, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-21-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 12.
+- rev-4 · 2026-12-26 · §2 preconditions, S1 to S4, S6, S8 and S9, §3, §4, §5, §6 AC1 and AC6 to AC8, §10 · re-grounded on HEAD `04fefcde5c`: the points table, the cadence point and the `[[selects]]` rows are landed, every adapter row owes `tenancy`, `retention` and `region` and a new point its own row, a cadence argv carries tokens unit 3 fills, the ask export is one object with an excerpted summary, the kit's policy read is `read_policy_value`, a documented key drains the docs ledger and a shown verb owes a usage row, `check_expansion_value` raises rather than exits, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
 The seam extended is the published fold of `tools/memory-tree/backlog.py`, read as `gen_build_index.py --asks --all
---json`, whose rows carry `id`, `home`, `status`, `sev`, `filed`, `summary` and `pointer` (run at `f4597719` on
-2026-10-30: 1015 asks in 150 files). Scout C named `parse_file` at `tools/memory-tree/backlog.py:555`, which reads true, and
-this spec takes one step up from it, for the status fold. `reuse_lookup.py "export asks one way to an outside tracker"`
-ranked `export`, `tracked` and `ask_filed_in`, each a name-stem neighbour, and it does not reach the `--asks` verb, which
-`gen_build_index.py:3235` holds. The recall probe found scout C's row and the clause, and research-integrations-a:149
+--json`, whose rows carry `id`, `home`, `status`, `sev`, `filed`, `summary` and `pointer` (run at `04fefcde5c`:
+1666 asks over 199 builds, PINNED there). The scout's record,
+`2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md`, named `tools/memory-tree/backlog.py#parse_file`, which reads
+true, and this spec takes one step up from it, for the status fold, through
+`tools/memory-tree/gen_build_index.py#cmd_asks`. For the outward spool no existing seam fits. The recall probe found scout C's row and the clause, and research-integrations-a:149
 and research-integrations-b:239 fix the shape. Candidates rejected and their tests are under §4 "### Alternatives
-rejected". `write_replace` is `held_halves.py`'s atomic write, and each kit carries its own, no sibling import.
+rejected". `write_replace` is the run-gates kit's atomic write, and each kit carries its own, no sibling import.
 
 Recall terms used: `python tools/memory-recall/query.py "what is the one-way tracker mirror for asks" --terms "integrations.tracker mirror-out ask backlog journal reader adapter tracker issues one-way outbound"`

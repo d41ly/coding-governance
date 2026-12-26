@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-4 — reuse and alternatives backed by recorded probes: the §10 outcome joined to its scout record, each rejected candidate to its test
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 11 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 11 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0386@1f72161f whole
 
@@ -12,6 +12,7 @@
 | [2026-10-28-build-TOOL-dIndexedDesign-1-reuse-scout-b.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-reuse-scout-b.md) | research | TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-1 |
 | [2026-10-28-build-TOOL-dIndexedDesign-1-spec-stage-returns.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-spec-stage-returns.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 |
 | [2026-10-28-build-TOOL-dIndexedDesign-4-deviation-41.md](../build/2026-10-28-build-TOOL-dIndexedDesign-4-deviation-41.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
@@ -22,10 +23,10 @@
 
 A spec's reuse audit is prose that nothing checks against a probe, and its rejected candidates are
 unchecked. Check 12's §10 arm asserts that one of five phrases is present before the terms marker
-(`tools/memory-tree/check-memory-hygiene.sh:2705-2707`), and the template says it "cannot see whether
-either fact is TRUE" (`memory/TEMPLATE-SPEC.md:318-322`). This is gap-design-05, 142 of 978 specs
+(`tools/memory-tree/check-memory-hygiene.sh`, its `hasP` test), and the template says what it "still cannot see is
+whether either fact is TRUE" (`memory/TEMPLATE-SPEC.md`, "§10 Reuse audit"). This is gap-design-05, 142 of 978 specs
 citing no probe, and gap-design-06, 95 of 978 Tier-2 specs recording no rejected candidate
-(`memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-gap-register.md:353-354`). The
+(`memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-gap-register.md`, Register). The
 clause asks for "reuse and alternatives backed by recorded probes". This unit gives §10 one
 machine-read outcome line, joins it to the reuse scout's record of the probe that decided it, and
 joins each `### Alternatives rejected` bullet to the test that rejected it. Check 12 grades the join
@@ -35,16 +36,20 @@ past a new cutoff.
 
 Build-run preconditions this unit calls and does not build: `read_spec_section` with the tags
 `section.reuse-audit` and `section.design` (TOOL-dIndexedDesign-9, I1); `read_reuse_scouts(root,
-slug)` widened to return each record's sections (TOOL-dIndexedDesign-13, I10), over the scout record
-named `<date>-build-<unit id>-reuse-scout[-<x>].md` (TOOL-dLinkedLibrary-2 S6); `derive_owed_units`
-in `tools/memory-tree/reuse_entries.py` (TOOL-dLinkedLibrary-1 S4); and the derived cutoff
-TOOL-dLinkedLibrary-3 S2 puts on `hasP`, which this unit's later cutoff sits beyond.
+slug)` widened to return each `seams` record's sections as a fourth member, None for a `research` one
+(TOOL-dIndexedDesign-13 S3, I10). Landed, and called here, not built: the scout record
+named `<date>-build-<unit id>-reuse-scout[-<x>].md` and its reader
+`tools/memory-tree/tree_lib.py#read_reuse_scouts` (TOOL-dLinkedLibrary-2 S6);
+`tools/memory-tree/reuse_entries.py#derive_owed_units` over its `read_seam_finding` (TOOL-dLinkedLibrary-1 S4);
+and the cutoff check 12 derives from the commit that deleted the retired lookup, past which `hasP` takes a
+scout record's citation in place of the lookup's name (TOOL-dLinkedLibrary-3 S2). This unit's own cutoff sits
+beyond it.
 
 The record this unit reads is the `record-kind.seams` kind unit 13 owns, and the spec is the
 `record-kind.spec` kind unit 7 owns; this unit owns no node.
 
 - **S1** — The one §10 reader, `read_spec_reuse(text)` in `tools/memory-tree/design_lib.py`, beside
-  `read_spec_writes` and `read_spec_edges` (`tools/memory-tree/design_lib.py:528`, `:543`) (I11). It
+  `tools/memory-tree/design_lib.py#read_spec_writes` and `#read_spec_edges` (I11). It
   reads §10 through `read_spec_section(text, "section.reuse-audit")` and §4's
   `### Alternatives rejected` sub-head through `read_spec_section(text, "section.design")`. It returns
   a dict with `outcome`, `record`, `detail`, `legacy`, `alternatives` and `malformed`, per §4 "The
@@ -52,8 +57,8 @@ The record this unit reads is the `record-kind.seams` kind unit 13 owns, and the
   - The outcome comes from one column-0 line in §10, `**Outcome:** <outcome>`, whose outcome is
     `seam <record path>`, `no existing seam fits <record path>` or `reuse-first <record path>`.
   - A §10 with no such line yields `legacy: True`. Its `outcome` is `no existing seam fits` when
-    that exact phrase sits before the first terms marker, as check 12's probe blob is cut today
-    (`:2700-2702`), and `None` otherwise.
+    that phrase, case-folded, sits before the first terms marker, as check 12's probe blob `s10p` is cut
+    today, and `None` otherwise.
   - Each bullet under the sub-head yields `(candidate, test, evidence)` from
     `- <candidate> — lost to <test> · <evidence>`. A bullet missing `lost to` or the ` · <evidence>`
     tail is listed in `malformed`.
@@ -64,8 +69,8 @@ The record this unit reads is the `record-kind.seams` kind unit 13 owns, and the
   - no `**Outcome:**` line, or two of them;
   - a `seam` or `no existing seam fits` record that is not one of the `seams`-bound records
     `read_reuse_scouts(root, slug)` returns with parsed sections for the spec's own build, or whose
-    ids do not hold the unit id the spec's H1 defines (`parse_spec_h1`,
-    `tools/memory-tree/tree_lib.py:206`); a `research`-bound scout record carries no parsed sections
+    ids do not hold the unit id the spec's H1 defines
+    (`tools/memory-tree/tree_lib.py#parse_spec_h1`); a `research`-bound scout record carries no parsed sections
     and backs no outcome;
   - a `seam` outcome whose record's `matches` is empty, its `## Matches` reading `none`;
   - a `no existing seam fits` outcome whose record holds a match of `binding` `MUST`, which is an
@@ -81,36 +86,42 @@ The record this unit reads is the `record-kind.seams` kind unit 13 owns, and the
     first token ending `.py`, `.sh` or `.js` or holding a `/`, a tracked script.
   - Under `no existing seam fits`, the sub-head must hold at least one bullet. The one admitted
     absence is the bullet `- none — lost to only one mechanism exists · <evidence>`, M12's "Only one
-    mechanism exists here", which owes evidence like any pick (`memory/guides/BUILD-METHOD.md:345-348`).
+    mechanism exists here", which owes evidence like any pick (`memory/guides/BUILD-METHOD.md`, M12).
 
   Observed by AC4 and AC5.
 - **S4** — The CLI, `python design_lib.py --reuse <cutoff> <spec>...`. It grades each named Tier-2
   spec whose filename date is on or after `<cutoff>` and passes over the rest. It prints each
   finding as `<spec> (§10 <fact>)` and a closing count line, and exits 1 on any finding. The usage
-  line at `tools/memory-tree/design_lib.py:719` names the verb. Observed by AC6.
+  line of `tools/memory-tree/design_lib.py#main` and its verb guard name the verb. Observed by AC6.
 - **S5** — Check 12's §10 arm, past a new key `SPEC10_PROBE_CUTOFF`. The key is declared in
   `.memory-tree.conf` with its comment block and blank in `tools/memory-tree/.memory-tree.conf.example`.
-  Its default sits beside `SPEC10_EVIDENCE_CUTOFF` (`tools/memory-tree/check-memory-hygiene.sh:108`).
-  Blank means off, and a set value that is not a real ISO date is refused as the sibling keys are.
+  Its default sits beside `SPEC10_EVIDENCE_CUTOFF`'s in `tools/memory-tree/check-memory-hygiene.sh`, above the
+  conf source, or an adopter's conf that predates it aborts the script under `set -u`.
+  Blank means off. A set value that is no real calendar date is refused before any check runs, through
+  the `_cfgbad` block that refuses `RECORD_SERVES_CUTOFF`: exit 2 and a `HYGIENE — cannot run` line naming the
+  key. That block tests the digit shape alone, and that script validates no other date key at all, so this key adds the
+  calendar test.
   - For a spec dated on or after the key, the outcome line answers the probe half in place of
     `hasP`'s phrase test, and the terms half (`hasT`) is graded as before.
   - One `"$_PY" "$HERE/design_lib.py" --reuse "$SPEC10_PROBE_CUTOFF" <specs>` call grades the
-    selection, the way check 29 delegates to `gen_build_index.py` (`:1810`). Its lines join check
+    selection, the way check 29 delegates to `gen_build_index.py`. Its lines join check
     12's findings.
-  - A run that grades no spec past the key prints one announce line, as the evidence arm does
-    (`:2930-2933`).
+  - A run that grades no spec past the key prints one announce line, as the evidence arm does,
+    held under `--staged` and `--spec` as that line is.
   - At landing the key is set to the day after the newest spec filename date on any ref, so no
     landed spec goes red.
 
   `tools/memory-tree/README.md` names the key. Observed by AC6 and AC7.
-- **S6** — One reader for `reuse.propose`. `derive_owed_units` reads each spec's `outcome` through
+- **S6** — One reader for `reuse.propose`. `read_seam_finding`, the test `derive_owed_units` asks of each
+  spec, reads the spec's `outcome` through
   `read_spec_reuse`, so a spec owes a reuse entry under `new-seam` exactly when its outcome is
-  `no existing seam fits`, the legacy phrase included. `reuse.propose` and check 12 then read one §10
-  grammar. Observed by AC8.
+  `no existing seam fits`, the legacy phrase included. It searches the whole of §10 today, terms list and all;
+  no spec of the tree holds the phrase after its first terms marker alone (DERIVED at `04fefcde5c`), so its
+  population holds. `reuse.propose` and check 12 then read one §10 grammar. Observed by AC8.
 - **S7** — The format. The §10 rules section of `tools/memory-tree/SPEC-TEMPLATE.template.md` (render
-  `memory/TEMPLATE-SPEC.md:290-322`) states the `**Outcome:**` line, its three outcomes, the cutoff,
-  what the join checks and what it cannot see. The recurring sub-head row (render
-  `memory/TEMPLATE-SPEC.md:151-154`) gains the alternatives bullet grammar. Observed by AC9.
+  `memory/TEMPLATE-SPEC.md`, "§10 Reuse audit") states the `**Outcome:**` line, its three outcomes, the cutoff,
+  what the join checks and what it cannot see. The recurring sub-head row (its "Tier profiles" section) gains
+  the alternatives bullet grammar. Observed by AC9.
 
 ## 3. Non-goals (OUT)
 
@@ -118,7 +129,7 @@ The record this unit reads is the `record-kind.seams` kind unit 13 owns, and the
   digest the executor re-derives at `design.seams` (TOOL-dIndexedDesign-13). This unit reads the
   committed record and trusts its sections.
 - The scout's return grammar, its caps and its reader: TOOL-dIndexedDesign-13's.
-- `check-recall.py`'s §10 reader (`tools/memory-recall/check-recall.py:447-497`). It reads the recall
+- `check-recall.py`'s §10 reader (`tools/memory-recall/check-recall.py#read_spec_probes`). It reads the recall
   query and its terms, a different fact from the outcome, and stays as it is.
 - Re-grading or rewriting any landed spec. The cutoff grandfathers them, and records are frozen.
 - BUILD-METHOD M5 and M12. Their prose points at the template, so no carrier but TEMPLATE-SPEC moves.
@@ -127,25 +138,26 @@ The record this unit reads is the `record-kind.seams` kind unit 13 owns, and the
 
 - **consumes-from** `TOOL-dIndexedDesign-9` — `read_spec_section`, through which S1 finds §10 and §4 by tag in either tier's headings; without it the reader keys on the ordinal
 - **consumes-from** `TOOL-dIndexedDesign-13` — `read_reuse_scouts`, widened to return each `seams` record's parsed `matches` and `unmet`, which S2 joins the outcome against; without it no record can back an outcome
-- **consumes-from** external — dLinkedLibrary: the scout record's name and binding (TOOL-dLinkedLibrary-2 S6), `derive_owed_units` (TOOL-dLinkedLibrary-1 S4) and the derived cutoff on `hasP` (TOOL-dLinkedLibrary-3 S2)
+- **consumes-from** external — dLinkedLibrary, landed: the scout record's name and reader (TOOL-dLinkedLibrary-2 S6), `derive_owed_units` (TOOL-dLinkedLibrary-1 S4) and the derived lookup cutoff on `hasP` (TOOL-dLinkedLibrary-3 S2)
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 32 and 46, each a scope item of that batch unit
-- **hands-off** `TOOL-dIndexedDesign-40` — S5's `SPEC10_PROBE_CUTOFF`, which that unit's S3 writes blank in this unit's pass commit, armed only in this unit's fixture confs (id 2)
+- **hands-off** `TOOL-dIndexedDesign-40` — S5's `SPEC10_PROBE_CUTOFF`, which that unit's S3 writes blank in this unit's pass commit, with the blank ledger row its S5 widens there, armed only in this unit's fixture confs (id 2)
 
 ## 4. Design
 
 ### Evidence
 
-- Check 12's probe half at base accepts `reuse_lookup`, `reuse-lookup`, `no existing seam`,
-  `no seam fits` or `reuse-first` anywhere before the terms marker
-  (`tools/memory-tree/check-memory-hygiene.sh:2705-2707`). TOOL-dLinkedLibrary-3 S2 drops the two
-  lookup spellings past its derived cutoff and adds `-reuse-scout`. Neither form asks whether the
-  cited thing exists or agrees.
-- `### Alternatives rejected` is a recurring sub-head (`memory/TEMPLATE-SPEC.md:154`), and `git grep -n
+Read at `04fefcde5c`.
+
+- Check 12's probe half accepts `no existing seam`, `no seam fits` or `reuse-first` anywhere before the terms
+  marker, and beside them the retired lookup's name on a spec dated before 2026-12-08, the day git holds its
+  deletion, or `-reuse-scout` on one dated from that day. Neither form asks whether the
+  cited thing exists or agrees. An `**Outcome:**` line citing a scout record satisfies it as it stands.
+- `### Alternatives rejected` is a recurring sub-head (`memory/TEMPLATE-SPEC.md`), and `git grep -n
   "Alternatives rejected" -- tools/` finds only the template source's two lines, so no reader exists.
-- The phrase `no existing seam fits` is what `derive_owed_units` keys on (TOOL-dLinkedLibrary-1 S4).
+- The phrase `no existing seam fits` is what `tools/memory-tree/reuse_entries.py#read_seam_finding` keys on.
   gap-design-05 measured the split this unit closes: the trigger's exact phrase in 236 specs, the
   hygiene check's three admitted phrasings in 302.
-- Check 12 already delegates to Python (`:1363`, `:1810`, `:1851`) through `$_PY` and `$HERE`.
+- Check 12 already delegates to Python through `$_PY` and `$HERE`, as do checks 29, 30 and 31.
 
 ### The grammar
 
@@ -190,7 +202,7 @@ that a command still runs. A `seam` outcome is never compared with the code the 
 ### Migration
 
 None for landed specs: the cutoff sits past every one. `derive_owed_units` keeps its population,
-because the legacy reading returns the same outcome the phrase search did.
+because the legacy reading returns the same outcome the phrase search did on every spec of the tree (S6).
 
 ### Rollout
 
@@ -202,6 +214,8 @@ first spec written past it is graded.
 - `tools/memory-tree/design_lib.py`: S1 to S4
 - `tools/memory-tree/check-memory-hygiene.sh`, `tools/memory-tree/check-memory-hygiene.test.sh`: S5 and the arm §7 declares
 - `.memory-tree.conf`, `tools/memory-tree/.memory-tree.conf.example`, `tools/memory-tree/README.md`: S5
+- `memory/project/date-cutoffs.txt`, and one widen record in `memory/builds/dIndexedDesign/build/`: the blank row
+  of S5's key (TOOL-dIndexedDesign-40 S5)
 - `tools/memory-tree/reuse_entries.py`: S6
 - `tools/memory-tree/SPEC-TEMPLATE.template.md`, its render `memory/TEMPLATE-SPEC.md`: S7
 
@@ -260,8 +274,8 @@ first spec written past it is graded.
   fixture: the scratch conf arms `SPEC10_EVIDENCE_CUTOFF` and `SPEC10_PROBE_CUTOFF`, because the
   probe arm sits inside the evidence arm's guard.
 - **AC7** — When `bash check-memory-hygiene.sh --only 12` runs in a scratch clone with
-  `SPEC10_PROBE_CUTOFF="2026-13-01"`, it refuses before grading and names the key. With the key blank,
-  it grades as at base, and `grep -n SPEC10_PROBE_CUTOFF .memory-tree.conf.example` in
+  `SPEC10_PROBE_CUTOFF="2026-13-01"`, it exits 2 before grading with one `HYGIENE — cannot run` line naming the
+  key. With the key blank, it grades as at base, and `grep -n SPEC10_PROBE_CUTOFF .memory-tree.conf.example` in
   `tools/memory-tree/` prints the blank declaration.
   Red when: an invalid date is read as off, or the example omits the key.
 - **AC8** — When `python reuse_entries.py owed tFix` runs over a planted build of three units under
@@ -309,16 +323,17 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC2 AC3 AC4 AC
   edge of TOOL-dIndexedDesign-40, promoted by the round-1 spec audit of units 31 to 38; nothing else
   moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `branch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-26 · §1 · §2 preamble, S1, S2, S3, S4, S5, S6, S7 · §3, its Edges · §4 Evidence, Migration, Files touched · AC7 · §10 · dLinkedLibrary landed, so the scout record's reader, `derive_owed_units` and the derived lookup cutoff are read as code; `hasP` takes a scout record's citation past that cutoff; no sibling date key refuses a bad date, so S5 names the one block that does and adds the calendar test; the owed reader is `read_seam_finding`, whose whole-section search loses no spec to the legacy cut; line citations became symbols; S5's blank key owes a blank ledger row and a widen record, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seams extended are check 12's §10 arm (`tools/memory-tree/check-memory-hygiene.sh:2680-2718`,
-`hasP` at :2705-2707), its Python delegation precedent (`:1810`), and the spec readers
-`read_spec_writes` and `read_spec_edges` (`tools/memory-tree/design_lib.py:528`, :543), each verified
-at base. `python tools/codebase-map/reuse_lookup.py "check that a spec's reuse audit cites a recorded
-probe and each rejected alternative names its losing test"` ranked name stems (`check`, `probe`,
+The seams extended are check 12's §10 arm and its `hasP` test in
+`tools/memory-tree/check-memory-hygiene.sh`, its Python delegation precedent, check 29, and the spec readers
+`tools/memory-tree/design_lib.py#read_spec_writes` and `#read_spec_edges`, each verified
+at `04fefcde5c`. `python tools/codebase-map/reuse_lookup.py "check that a spec's reuse audit cites a recorded
+probe and each rejected alternative names its losing test"` (retired since by TOOL-dLinkedLibrary-3) ranked name stems (`check`, `probe`,
 `records`, `read_spec_revisions`). None reads a §10 outcome or an alternative, so no existing seam
-fits the join, and S1 adds it beside the readers. Scout B cited the arm as :2680-2715; it closes at
-:2718 at base. Scout B cited BUILD-METHOD M12 at :362-364; the render's M12 runs :335-362.
+fits the join, and S1 adds it beside the readers. Scout B's line citations of the arm and of BUILD-METHOD M12
+were off by a few lines at its own base; both are cited by name here.
 
 Recall terms used: `python tools/memory-recall/query.py "how is a spec's reuse audit checked against the probe it recorded and its rejected alternatives" --terms "reuse audit section 10 probe result no existing seam fits reuse-first alternatives rejected losing test scout record"`

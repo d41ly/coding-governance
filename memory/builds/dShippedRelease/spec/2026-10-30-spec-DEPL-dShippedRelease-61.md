@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-61 — gov's own harnesses declare `install.from`, so the default refuses no suite once a tag exists
 
-**Status:** DEFERRED · rev-3 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 19 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 19 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -9,6 +9,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
 
 <!-- /gen:spec-records -->
@@ -26,13 +27,20 @@ mean.
 
 - **S1** — The override. `read_install_from(target)` in `tools/govkit/govkit.py` answers
   `GOVKIT_INSTALL_FROM` when that variable is set to an allowed value of the row, and otherwise the
-  literal `read_policy_value("install.from", target)`. A set value prints
+  value DEPL-dShippedRelease-25 S3 reads, its literal `read_policy_value("install.from", target, rev="HEAD")`
+  moved here with that item's rule for a target with no commit. A set value prints
   `install.from — <value> by GOVKIT_INSTALL_FROM` on every use, so it is never silent. Unit 25 S3
   reads through it, and no target, mode or checkout is exempted by name. Observed by AC1, AC2.
-- **S2** — The harnesses. Each module that spawns the deployer from a gov checkout assigns
+- **S2** — The harnesses. Each module that spawns the deployer's `apply` from a gov checkout assigns
   `GOVKIT_INSTALL_FROM=any-commit` once, for its own children: `tools/govkit/selftest.py`,
-  `tools/govkit/matrix.py` and `tools/policy/check_policy.py`, and each other file the census of §4
-  prints at the pass. The disposition is named here because a future `apply` spawn reads the
+  `tools/govkit/matrix.py`, `tools/policy/check_policy.py`, and the four that landed since,
+  `tools/govkit/upgrade_steps.py`, `tools/govkit/upgrade_walk.py`,
+  `tools/govkit/fixtures/retired_edits.py` and `tools/govkit/fixtures/stale_edges.py`;
+  `tools/govkit/docs_leg.py`, whose `--run` executes the `apply` two help pages show, the variable set in the
+  environment `#run_page_commands` there builds; and `tools/run-gates/adopt-run-gates.test.sh`, whose
+  whole-kit arm runs one; and each other
+  harness the census of §4 prints at the pass. A module that builds its child's environment from
+  scratch, as `tools/govkit/upgrade_steps.py#build_fixture_env` does, passes the variable there. The disposition is named here because a future `apply` spawn reads the
   refusal, loud and by name. Observed by AC3.
 - **S3** — The fixture. `--case tagged-clone` of `receipt_schema_5.py --fixture` tags a scratch
   clone behind its HEAD, unsets the variable, and reads the refusal; with the variable set the same
@@ -56,11 +64,13 @@ mean.
 
 ### Evidence
 
-- `tools/govkit/selftest.py:220` spawns the real GOVKIT, and report id 6 counted 85 `run("apply"` or `gov("apply"` sites; `tools/govkit/matrix.py:118` and `:409` and
-  `tools/policy/check_policy.py:1168` spawn it too.
-- `tools/policy/policy.py:503` reads the policy file from a commit and never opens the working tree, so a planted file needs a commit in every scratch target.
+- `tools/govkit/selftest.py#run` spawns the real GOVKIT, and report id 6 counted 85 `run("apply"` or `gov("apply"` sites, PINNED at the audit; `tools/govkit/matrix.py#run` and `#run_in_gov` there and
+  `tools/policy/check_policy.py#run_govkit` spawn it too.
+- Landed since: `tools/govkit/upgrade_steps.py#run_fixture_govkit`, the `run_govkit` of the two modules under `tools/govkit/fixtures/`, and the release-0 `apply` of `tools/govkit/upgrade_walk.py`, whose clone is made `--no-tags`, so its assignment is for the rule and not for a red.
+- `help/tasks/change-a-gov-rule.md` and `help/tutorial/adopt-gov.md` each show `govkit.py" apply --target .` in a block that `docs_leg.py --run` runs in a scratch adopter, `GOV` this checkout, and `adopt-run-gates.test.sh` spawns `apply` through a path it resolves, `"$GK"`; the census below sees neither.
+- `tools/policy/policy.py#read_policy_text` reads the policy file from a commit and never opens the working tree, so a planted file needs a commit in every scratch target.
 - `GOVKIT_NO_REMOTE_PROBE` and `GOVKIT_RERENDER` are this module's existing environment seams (unit 16 S1, S4).
-- The census: `git grep -lE '(govkit\.py|GOVKIT)[" ,]+(apply|adopt|install)\b' -- tools .githooks`, re-run at the pass.
+- The census: `git grep -lE '(govkit\.py|GOVKIT)[" ,]+(apply|adopt|install)\b' -- tools .githooks`, re-run at the pass. At `04fefcde5c` it prints `tools/govkit/govkit.py`, `tools/govkit/selftest.py`, `tools/govkit/upgrade_walk.py` and `tools/policy/README.md`, so it misses seven of the nine harnesses S2 names, PINNED there, and names two files that are none. DEPL-dShippedRelease-102 supersedes it with a leg; until then S2's names are the list, and AC3 reads them.
 
 ### Inventory
 
@@ -72,7 +82,10 @@ mean.
 ### Files touched (estimate)
 
 - `tools/govkit/govkit.py`: S1
-- `tools/govkit/selftest.py`, `tools/govkit/matrix.py`, `tools/policy/check_policy.py`: S2
+- `tools/govkit/selftest.py`, `tools/govkit/matrix.py`, `tools/policy/check_policy.py`,
+  `tools/govkit/upgrade_steps.py`, `tools/govkit/upgrade_walk.py`,
+  `tools/govkit/fixtures/retired_edits.py`, `tools/govkit/fixtures/stale_edges.py`,
+  `tools/govkit/docs_leg.py`, `tools/run-gates/adopt-run-gates.test.sh`: S2
 - `tools/govkit/steps/receipt_schema_5.py`: S3
 - `help/upgrade-steps.md`: the variable
 
@@ -97,8 +110,8 @@ mean.
 - **AC2** — When the same case runs with `GOVKIT_INSTALL_FROM=any-commit`, `apply` exits 0, prints
   `by GOVKIT_INSTALL_FROM`, and the receipt holds `install_from` `any-commit`.
   Red when: a harness cannot install from a prepared merge once a tag exists.
-- **AC3** — When `git grep -c GOVKIT_INSTALL_FROM` runs over the census of §4 at the pass, each
-  listed file prints at least 1.
+- **AC3** — When `git grep -c GOVKIT_INSTALL_FROM` runs over the harnesses S2 names and each other
+  harness the census of §4 prints at the pass, each file prints at least 1.
   Red when: a harness that spawns `apply` carries no declaration, so it reds on the first tag.
 
 ## 7. Gates
@@ -120,14 +133,15 @@ New arm: tools/govkit/selftest.py · covers AC1 AC2 · one annotated `gov/v*` ta
 - rev-1 · 2026-10-30 · initial draft, promoted from review id 6 (HIGH, item H6) of the round-1 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 102, 106); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 119, 121); no scope, design or criterion moved.
+- rev-4 · 2026-12-26 · §2 S1 and S2, §4, §6 AC3, §10 · re-grounded on HEAD `04fefcde5c`: four more modules spawn the deployer's `apply`, so S2 and Files touched name them, the census is re-run and shown to miss harnesses, so AC3 reads S2's names beside it, S1 reads the key at the target's HEAD as DEPL-dShippedRelease-25 S3 now does, and line citations and the retired reuse lookup give way to names and the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §2 S2, §4: two more harnesses run the deployer's `apply`, the docs leg's page run and the run-gates adopter suite.
 
 ## 10. Reuse audit
 
 The seam extended is DEPL-dShippedRelease-25's S3 read, at the pass `_cmd_apply` already hoists
-refusals to (`tools/govkit/govkit.py:7623`).
-`python tools/codebase-map/reuse_lookup.py "strip credentials from a remote url before recording it"`
-and a read of `tools/govkit/govkit.py` found no other pre-write refusal seam, and
-`validate_gate_runner`'s sibling comment names the rule. The recall probe surfaced report items H6
+refusals to (`tools/govkit/govkit.py#_cmd_apply`, where it calls `validate_gate_runner`). The scout's record,
+`2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, and a read of `tools/govkit/govkit.py` found no
+other pre-write refusal seam, and the comment below that call names the rule. For the override itself
+no existing seam fits; `GOVKIT_NO_REMOTE_PROBE` is the pattern. The recall probe surfaced report items H6
 and H7, which agree with this reading.
 
 Recall terms used:

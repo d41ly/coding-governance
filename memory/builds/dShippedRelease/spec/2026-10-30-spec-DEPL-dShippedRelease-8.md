@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-8 — optional emitted CI: every `uses:` pinned by sha from one declaration gov's own workflow also uses, under least-privilege `permissions:`
 
-**Status:** DEFERRED · rev-4 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 27 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 27 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0418@0096c2c8 whole
 
@@ -11,6 +11,7 @@
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md](../build/2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md) | research | DEPL-dShippedRelease-3 DEPL-dShippedRelease-6 DEPL-dShippedRelease-15 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-26 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
@@ -19,17 +20,16 @@
 ## 1. Goal
 
 No CI job is emitted into adopters (`gap-deploy-03`), and `[gate_runner.ci]` is a validator with no
-emitter (`tools/govkit/govkit.py:6001-6005`). Gov pins its own actions by full sha, but as literals in
-one file (`.github/workflows/remote-ci.yml:27`, `:58`, `:118`). This unit lands one declaration of
+emitter (`tools/govkit/govkit.py#validate_gate_runner`). Gov pins its own actions by full sha, but as
+literals in the `uses:` lines of one file, `.github/workflows/remote-ci.yml`. This unit lands one declaration of
 those pins, an optional emitted workflow that reads it, and a leg over the emitted template and gov's
 own workflow, so a tag-pinned `uses:` reds on either. It owns no node and reads none.
 
 ## 2. Scope (IN)
 
-Build-run preconditions, specced and DEFERRED at base `f4597719`: TOOL-dWitnessedBar-11's
-`leg_factory.py new`, which registers the legs, and TOOL-dSafePassage-12's `actions/setup-python` pin in
-`.github/workflows/remote-ci.yml`, whose row S1 carries. `tools/integrations/` is created by
-DEPL-dShippedRelease-15.
+Landed at `04fefcde5c`: TOOL-dWitnessedBar-11's `leg_factory.py new`, which registers the legs, and
+TOOL-dSafePassage-12's `actions/setup-python` pin in each job of `.github/workflows/remote-ci.yml`, whose
+row S1 carries. `tools/integrations/` is created by DEPL-dShippedRelease-15 and does not exist before it.
 
 - **S1** — The declaration, `tools/integrations/ci/action-pins.toml`: one `[[action]]` row per action,
   with `name`, `sha` and `tag`, holding `actions/checkout`, `actions/upload-artifact` and
@@ -57,20 +57,28 @@ DEPL-dShippedRelease-15.
 
   It prints one line per finding naming the file and line, then a count, and exits 1 on any finding.
   Observed by AC1, AC2, AC3, AC4, AC5 and AC7.
-- **S5** — The legs, each made by `leg_factory.py new` as a `[[gate_leg]]` row of
-  `tools/integrations/kit.toml`: `emitted ci pins`, running S4, whose `[gate_leg.gov]` value adds
+- **S5** — The legs, each made by `leg_factory.py new`, with the `--subject`, `--purpose` and `--enforces` it
+  requires, as a `[[gate_leg]]` row of `tools/integrations/kit.toml`: `emitted ci pins`, running S4, whose `[gate_leg.gov]` value adds
   `--workflow .github/workflows/remote-ci.yml` because only gov's tree holds that file, and `emitted ci
-  self-test`, running the module's in-file arms. Both render into `tools/gate-legs.json`. Observed by
+  self-test`, running the module's in-file arms, `subject = "kit"`, so it is a held leg and owes its row
+  in `tools/run-gates/selftest-budgets.txt`. Both render into `tools/gate-legs.json`. Observed by
   AC1.
 - **S6** — The kit's rows. `tools/integrations/kit.toml`, which DEPL-dShippedRelease-15 creates with no
   adopter, gains a `[[files]]` row of role `rendered` whose `to` is `.github/workflows/gov-bar.yml` with
-  the three placeholders, and `ci_emit.py render` as its `[adopt]` argv with a `[[regenerate]]` row. The comment at `tools/govkit/govkit.py:8491`, naming a unit as the
-  future emitter, is corrected to name this module, and `UPDATE_ROLE["ci"]` stays `report`. NOT OBSERVED
-  beyond AC6: a descriptor row and a comment.
+  the three placeholders, and `ci_emit.py render` as its `[adopt]` argv with a `[[regenerate]]` row. That
+  argv is the first a python script answers for a row with `placeholders`, and
+  `tools/check-kit-placeholders.py#resolve_adopter` admits a `{kit}/<name>.sh` alone, so its `_SCRIPT_IN_ARGV`
+  widens to a `.sh` or `.py` path under `{kit}/`, and `ci_emit.py` spells each `{{TOKEN}}` it fills (§8 F5).
+  The comment on the `ci` key of `tools/govkit/govkit.py#UPDATE_ROLE`, naming a unit as the
+  future emitter, is corrected to name this module, and `UPDATE_ROLE["ci"]` stays `report`. Observed by AC6
+  and AC11, the comment by neither.
+  **Readers:** by name: `tools/check-kit-placeholders.py`, in `resolve_adopter` · by value: each shipped
+  descriptor whose rendered row names a `.sh` adopter, which the wider pattern reads as before.
 - **S7** — Gov's workflow reads the declaration by parity. `.github/workflows/remote-ci.yml` keeps its
-  literal `uses:` lines, and the header's sentences at `:15-16` and `:27` are amended to say the leg of
-  S5 grades its `uses:` lines against `action-pins.toml`, and that nothing else but
-  TOOL-dSafePassage-11's floor query grades the file. Observed by AC5 and AC9.
+  literal `uses:` lines, and two sentences of its head comment are amended. The one saying one permanent
+  gate grades this file, and only its `python-version` lines, names two: TOOL-dSafePassage-11's floor query,
+  and the leg of S5, which grades the `uses:` lines against `action-pins.toml`. The one ending "Nothing else
+  grades it" reads after both. The closing line on the sha pins names the declaration. Observed by AC5 and AC9.
 - **S8** — The docs. `help/emitted-ci.md`, with its row in `help/README.md`, states how to opt in, what
   the job runs, and how a pin moves: edit `action-pins.toml` and the workflow together. Observed by
   AC10.
@@ -80,7 +88,7 @@ DEPL-dShippedRelease-15.
 - The floor, `actions/setup-python` in the emitted job, and the Linux job: DEPL-dShippedRelease-26's.
 - A scheduled job for receipt sync or the currency probe. Research named them, the clause does not, and
   the currency reader is DEPL-dShippedRelease-7's.
-- Any CI system but GitHub Actions. The validator refuses the rest by name (`govkit.py:6003`).
+- Any CI system but GitHub Actions. `tools/govkit/govkit.py#validate_gate_runner` refuses the rest by name.
 - An adopter's own workflows. The leg reads the template and, on gov, gov's workflow, and nothing of
   the adopter's own. Importing them is DEPL-dShippedRelease-19's.
 - Rendering `.github/workflows/remote-ci.yml` (§8 F1), and resolving a tag to its sha at gate time, which
@@ -92,7 +100,7 @@ DEPL-dShippedRelease-15.
 
 - **consumes-from** `DEPL-dShippedRelease-15` — `tools/integrations/kit.toml`, the kit this unit's files, rows and legs join; without it they have no descriptor
 - **hands-off** `DEPL-dShippedRelease-26` — `action-pins.toml` and the template, into which that unit adds the floor, `actions/setup-python` and the Linux job
-- **consumes-from** external — TOOL-dWitnessedBar-11's `leg_factory.py` and TOOL-dSafePassage-12's `actions/setup-python` pin; a build run with neither hand-edits the manifest row, as TOOL-dWellOiledMachine-20 S4 states, and records that it did
+- **consumes-from** external — TOOL-dWitnessedBar-11's `leg_factory.py` and TOOL-dSafePassage-12's `actions/setup-python` pin, both landed at `04fefcde5c`
 - **hands-off** `DEPL-dShippedRelease-54` — `ci_emit.py check`, whose row arm `check_rows_used` scopes (review id 57)
 - **hands-off** `DEPL-dShippedRelease-57` — the criteria that unit restates over a stated baseline (review id 7)
 - **hands-off** `DEPL-dShippedRelease-74` — `ci_emit.py render` and the `rendered` row, which an `[[outcome]]` row accepts on a non-opting install (review id 84)
@@ -114,9 +122,9 @@ sha = "d23441a48e516b6c34aea4fa41551a30e30af803"
 tag = "v6.1.0"
 ```
 
-The rows at base read `.github/workflows/remote-ci.yml:58` and `:137` (checkout) and `:118` and `:330`
-(upload-artifact). PINNED at `f4597719`. The setup-python row takes the value
-TOOL-dSafePassage-12 landed, re-read by the build pass.
+The other two rows are `actions/upload-artifact`, `b7c566a772e6b6bfb58ed0dc250532a479d7789f`, `v6.0.0`, and
+`actions/setup-python`, `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`, `v7.1.0`. The three are every `uses:` of
+`.github/workflows/remote-ci.yml`, PINNED at `04fefcde5c` and re-read by the build pass.
 
 ### Why a line reader
 
@@ -135,8 +143,8 @@ gov's workflow holds none.
 
 `render` substitutes three tokens and nothing else, so GitHub's own `${{ }}` passes untouched, and it
 refuses any `{{[A-Z_]+}}` left in the result. `{{PREFIX}}` is the target's install prefix, from its
-receipt. `{{DEFAULT_BRANCH}}` comes from the remote ladder, the `remote_ladder_py` inline block
-(`tools/govkit/govkit.py:555-558`).
+receipt. `{{DEFAULT_BRANCH}}` comes from the remote ladder, the `remote_ladder_py` inline block, whose
+canonical copy is `resolve_remote.py` in gov's lib dir.
 
 ### Inventory
 
@@ -165,8 +173,11 @@ Where `verdict.remote.pin` is set, the owner re-pins once, as for any edit to th
 - `tools/integrations/ci/gov-bar.template.yml`
 - `tools/integrations/kit.toml`
 - `tools/gate-legs.json`, rendered from the kit's `[[gate_leg]]` rows by `leg_factory.py --write`
+- `tools/run-gates/selftest-budgets.txt`: the held leg's row
 - `.github/workflows/remote-ci.yml`
 - `tools/govkit/govkit.py`
+- `tools/check-kit-placeholders.py`, `tools/check-kit-placeholders.test.sh`: S6's wider argv shape
+- `tools/govkit/usage.toml`: a `script:` usage row for each `ci_emit.py` verb the page shows
 - `help/emitted-ci.md`
 - `help/README.md`
 
@@ -174,7 +185,7 @@ Where `verdict.remote.pin` is set, the owner re-pins once, as for any edit to th
 
 - **Rendering gov's workflow through a `[[generated]]` row.** The test: `regen.py --write` runs in every
   landing, so a pin edit would move the blob `verdict.remote.pin` covers at a landing no one reviewed as
-  a workflow change, and every gov-specific step of a 340-line file would have to become template text.
+  a workflow change, and every gov-specific step of that file would have to become template text.
   A parity leg keeps the workflow human-edited and still reds a drift (§8 F1).
 - **A `uses:` ban in an existing leg.** The test: `check-kit-placeholders.py` reads declarations, and no
   leg opens a template's render, so none sees the emitted text.
@@ -232,16 +243,21 @@ Where `verdict.remote.pin` is set, the owner re-pins once, as for any edit to th
   digits, then with a repeated `name`, each exits 2 naming the row.
   Red when: a malformed declaration reaches a render.
 - **AC9** — When `grep -n 'action-pins.toml' .github/workflows/remote-ci.yml` runs, it prints the amended
-  header, and `grep -c 'no permanent gate grades' .github/workflows/remote-ci.yml` prints `0`.
-  Red when: the header still says no gate grades the file.
+  header, and `grep -c 'one permanent gate grades' .github/workflows/remote-ci.yml` prints `0`, where it
+  prints `1` at `04fefcde5c`.
+  Red when: the header still says one gate alone grades the file, and only its `python-version` lines.
 - **AC10** — When `grep -n 'emitted-ci.md' help/README.md` runs, it prints the page's row.
   Red when: an adopter has no page saying how to opt in.
+- **AC11** — When `python tools/check-kit-placeholders.py --list` runs on the tree, its `integrations` row
+  names `ci_emit.py` as the adopter and no missing token.
+  Red when: the gate finds no adopter for the row, so every token reads unsubstituted.
 
 ## 7. Gates
 
 `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
 
 New arm: tools/integrations/ci/ci_emit.py · covers AC2 AC3 AC4 AC5 AC6 AC7 AC8 · planted templates and a planted workflow copy: a tag-pinned `uses:`, a sha with no comment, a wider `permissions:` value, an unused row and a malformed row; the leg `emitted ci self-test` runs it · none
+New arm: tools/check-kit-placeholders.test.sh · covers AC11 · a fixture kit whose `[adopt]` argv names a `.py` two segments under `{kit}/`, its failing case a token that script never spells · none
 New arm: tools/integrations/ci/ci_emit.py · covers AC1 · the leg `emitted ci pins`, whose failing case is AC2's plant on the tree itself · none
 
 What these do not check: that a pinned sha is the sha its tag names upstream, that the emitted job passes
@@ -267,6 +283,12 @@ on a real runner, or anything in a workflow file other than its `uses:` and `per
 - **F4 — What happens to an adopter's own file at the destination?** Options: (a) refuse without the
   marker; (b) overwrite. (b) destroys adopter bytes (veto 3). RESOLVED (agent, 2026-10-30, delegated):
   (a), rung 3. widens: none · relaxes: none
+- **F5 — How does the placeholder gate read a python adopter?** `tools/check-kit-placeholders.py` reads an
+  `[adopt]` argv item of the shape `{kit}/<name>.sh` alone, so S6's row reads as a kit with no adopter and
+  reds every token. Options: (a) widen the pattern to a `.sh` or `.py` path under `{kit}/`; (b) a shell
+  wrapper that runs the module; (c) declare no `placeholders`. (c) hides the tokens from the one gate that
+  joins them, and (b) is a file whose only reader is a pattern. RESOLVED (agent, 2026-12-26, delegated): (a),
+  rung 3. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -274,18 +296,17 @@ on a real runner, or anything in a workflow file other than its `uses:` and `per
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 54, 57, 74, 78); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 87, 88); no scope, design or criterion moved.
 - rev-4 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 122, 125); no scope, design or criterion moved.
+- rev-5 · 2026-12-26 · §1, §2 S5, S6 and S7, §3, §4, §6 AC9 and new AC11, §7, §8 F5, §10 · re-grounded on HEAD `04fefcde5c`: the placeholder gate admits a shell adopter alone, so S6 widens its pattern (F5, new AC11), the leg factory and the `actions/setup-python` pin are landed, the three pins are stated at that commit, gov's workflow header already says one gate grades its `python-version` lines, so S7 and AC9 amend that sentence rather than one that is gone, a held leg owes a budget row and a shown verb a usage row, the validator and the dispatch row are cited by symbol, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seams extended are the validator `[gate_runner.ci]` at `tools/govkit/govkit.py:6001-6005`, reused
-as the opt-in, and `.github/workflows/remote-ci.yml` as gov's own instance, plus the `rendered` role of
-`UNLANDED_REASON` (`tools/govkit/govkit.py:405`) for "written by this kit's own adopter".
-`reuse_lookup.py "emit a CI workflow template with pinned action shas"` ranked `emit`, `load_workflows`
-and `build_remote_ci_red_streak`, each a name-stem neighbour: none emits CI, and the map scans no
-`.github/` file. Scout C's seam rows held at `f4597719`, and its disagreement 2 stands: research cites
-the validator at `:5746` and it sits at `:6001`. `uses:` scanning exists nowhere: "no existing seam fits"
-for the check itself, and `tools/memory-tree/routed_commits.py:248` is a message. The recall probe found
-shape-audit M33 (`2026-10-18-review-PLAY-dClosedLoop-1-shape-audit-a.md:484`), whose fix this clause is.
+The seams extended are the validator of `[gate_runner.ci]`, `tools/govkit/govkit.py#validate_gate_runner`,
+reused as the opt-in, and `.github/workflows/remote-ci.yml` as gov's own instance, plus the `rendered` role of
+`#UNLANDED_REASON` there for "written by this kit's own adopter". They are the rows of the scout's record,
+`2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md`, and each holds at `04fefcde5c`. `uses:` scanning
+exists nowhere: "no existing seam fits" for the check itself, since `tools/lib/python_floor.py check` reads
+that file's `python-version` lines alone. The recall probe found
+shape-audit M33 (`2026-10-18-review-PLAY-dClosedLoop-1-shape-audit-a.md`), whose fix this clause is.
 Candidates rejected and their tests are under §4 "### Alternatives rejected".
 
 Recall terms used: `python tools/memory-recall/query.py "how is emitted CI pinned by sha with least privilege permissions" --terms "emitted CI uses pinned sha tag comment permissions remote-ci workflow gate_runner ci-emit action pins"`

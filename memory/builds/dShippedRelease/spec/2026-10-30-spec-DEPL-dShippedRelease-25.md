@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-25 — the receipt's schema 5: `release`, `source_remote` and the step that raises it
 
-**Status:** DEFERRED · rev-6 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 18 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 18 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0435@e8f82801 whole
 **Carries:** node:record-kind.receipt
@@ -16,6 +16,7 @@
 | [2026-10-30-build-DEPL-dShippedRelease-25-deviation-251.md](../build/2026-10-30-build-DEPL-dShippedRelease-25-deviation-251.md) | deviation | — |
 | [2026-10-30-build-DEPL-dShippedRelease-25-deviation-252.md](../build/2026-10-30-build-DEPL-dShippedRelease-25-deviation-252.md) | deviation | — |
 | [2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md](../build/2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md) | research | DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-20 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-31 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
@@ -29,21 +30,26 @@ supersession fields, and ships as an upgrade step whose down restores schema 4, 
 
 ## 2. Scope (IN)
 
-**Build-run preconditions**, each specced and unbuilt at this base: schema 4, `steps`, `read_step_states`
-and the rule that only a step raises a receipt (TOOL-dSafePassage-3); `steps.toml`, the step reader and the
-before-image (TOOL-dSafePassage-1); `run_step_isolated` and `derive_step_mode` (TOOL-dSafePassage-7);
-`read_shim_rows` (TOOL-dSafePassage-6); `read_python_floor` (DEPL-dShippedRelease-10); and
-`read_release_tags` (DEPL-dShippedRelease-3). Gov's source-mode receipt (TOOL-dSafePassage-8) serves at HEAD
-`418a4dfed` in `tools/govkit/govkit.py#_cmd_update`, with its check `tools/govkit/upgrade_steps.py#check_gov_first`,
-and S14 extends both.
+**Build-run preconditions.** Landed at `04fefcde5c`, in `tools/govkit/upgrade_steps.py` but where named: schema 4,
+`steps`, `read_step_states` and the rule that only a step raises a receipt (TOOL-dSafePassage-3, its
+`tools/govkit/govkit.py#derive_receipt_schema`); `steps.toml` and the step reader (TOOL-dSafePassage-1);
+`run_step_isolated` and `derive_step_mode` (TOOL-dSafePassage-7); `tools/govkit/shims.py#read_shim_rows`
+(TOOL-dSafePassage-6); and gov's source-mode receipt (TOOL-dSafePassage-8), written by
+`tools/govkit/govkit.py#_cmd_update` and checked by `#check_gov_first`, which S14 extends. Specced and unbuilt, each
+ordered before this unit: `read_python_floor` (DEPL-dShippedRelease-10) and `read_release_tags`
+(DEPL-dShippedRelease-3).
 
-- **S1** — The constant. `tools/govkit/govkit.py#RECEIPT_SCHEMA`, 4 at HEAD `418a4dfed`, becomes
+- **S1** — The constant. `tools/govkit/govkit.py#RECEIPT_SCHEMA`, 4 at HEAD `04fefcde5c`, becomes
   `RECEIPT_SCHEMA = 5`, its comment saying readers accept 1 to 5 and that schema 5 is reached by the step `govkit/receipt-schema-5` or by a fresh `apply` or
   `adopt`. `update`'s re-stamp stays `max(<the receipt's schema>, 3)`. The integrity message
   TOOL-dSafePassage-3 S4 already spells 3, so the comment is the one sentence left of "its messages and the
-  constant's comment updated". Observed by AC1, AC2.
+  constant's comment updated". Each arm of `tools/govkit/selftest.py` and `tools/govkit/upgrade_steps.py` that
+  pins 4 for a first install or a fresh source receipt reads the constant instead. Observed by AC1, AC2.
 - **S2** — The fields, seven, written by `derive_receipt_fields(root, target, prior)` at both envelope
-  writers (`tools/govkit/govkit.py:7981`, `:13030`), and by `update` on a receipt at schema 5 or above:
+  writers, `tools/govkit/govkit.py#_cmd_apply` and `#_cmd_adopt`, where `derive_receipt_schema` answers 5 or
+  above, and by `update` on a receipt at schema 5 or above. A re-run over a schema-4 receipt carries schema 4,
+  so it writes schema 4's shape, `gov_source` in it, and only the step moves it. The new keys go ahead of
+  `steps`, which stays the receipt's last key:
 
   | Field | Holds |
   |---|---|
@@ -53,31 +59,36 @@ and S14 extends both.
   | `superseded` | one `{id, successor}` per claim `resolve_claim` carried through a succession row |
   | `deprecations` | one `{id, from, to}` per open `[[shim]]` row whose `from` this receipt lists |
   | `prior_commit` | the `gov_commit` the last `update` moved from, `null` on a fresh install |
-  | `python_floor` | `read_python_floor(root)`, `tools/lib/python-floor.txt`'s value |
+  | `python_floor` | `read_python_floor(root)`, the `<major>.<minor>` text of `tools/lib/python-floor.txt` |
 
   `steps` stays dSafePassage's. `install_from` and `python_floor` are two fields the clause's list lacks: S6
   needs the first, and cl-dClosedLoop-0436 says the floor is recorded in the receipt, so both join here,
   deviation 251. Observed by AC1, AC3.
 - **S3** — `install.from`, default `install.from: release-tag`, read by a literal
-  `read_policy_value("install.from", target)`. A tag at the installed commit is `read_release_tags`' row,
+  `read_policy_value("install.from", target, rev="HEAD")`, whose first element is the value. A target with no
+  commit holds no policy and reads the catalogue's default, printed (§8 F8); any other refused read refuses
+  the install. A tag at the installed commit is `read_release_tags`' row,
   and it writes `release` and `install_from = "release-tag"` under either value. No tag at that commit,
   under `any-commit`, writes `release: null`, `install_from = "any-commit"`. No tag at that commit under
   `release-tag`, while some `gov/v*` tag exists, refuses the install naming the newest tag. While no
   `gov/v*` tag exists it writes as `any-commit` and prints `install.from — no release cut yet`, so the first
   release is not a precondition of every install (§8 F2). Observed by AC4.
-- **S4** — `source_remote`, `derive_public_remote(root)`: the remote the ladder resolves (`resolve_remote`,
-  `tools/govkit/govkit.py:558`) read by `git remote get-url`, kept only as `https://` or `ssh://` or
+- **S4** — `source_remote`, `derive_public_remote(root)`: the remote the ladder resolves
+  (`tools/govkit/govkit.py#resolve_remote`), `GOV_REMOTE` set aside for the read as
+  `#resolve_measurer_currency` there sets it aside, since it names the target's remote, read by
+  `git remote get-url`, kept only as `https://` or `ssh://` or
   scp-shaped, its userinfo password stripped. A filesystem path or no remote writes `null` and prints that
   no remote can be recorded. It is a value that ships into an adopter's tree, so no credential may survive
   it. Observed by AC5.
-- **S5** — `gov_source` leaves the receipt. Both envelope writers stop writing the key, `source_remote`
-  standing in its place. `deploy.toml`'s same-named key (`tools/govkit/govkit.py:13160`), read by
-  `tools/lib/render-doc.sh:268` and its copies, is a different fact and stays. `run_fresh_target` compares
+- **S5** — `gov_source` leaves the receipt. Both envelope writers stop writing the key at schema 5 or above,
+  `source_remote` standing in its place. `deploy.toml`'s same-named key, which `tools/govkit/govkit.py#cmd_intake`
+  writes and the token table of `tools/lib/render-doc.sh` and its copies reads, is a different fact and stays. `run_fresh_target` compares
   `gov_commit` with the snapshot's HEAD in place of its path compare, since the commit is what proves which
   checkout installed the target. Observed by AC6.
   **Readers:** by name: `tools/govkit/govkit.py`, `tools/policy/check_policy.py`,
   `tools/check-install-prefix.test.sh`, `tools/govkit/fixtures/make_adopter_receipt.py`,
-  `tools/govkit/fixtures/adopter-ic-2cff5855.receipt.json`, `tools/govkit/selftest.py` · by value:
+  `tools/govkit/fixtures/adopter-ic-2cff5855.receipt.json`, `tools/govkit/selftest.py`, whose envelope arm
+  lists the key among those a later verb reads and loses it · by value:
   `run_fresh_target` in `tools/policy/check_policy.py`, which compares it with the snapshot root, the one
   value reader; the fixtures hold older receipts, and an older receipt keeps the key.
 - **S6** — Receipt integrity. `check_release_field(receipt)` in the new `tools/run-gates/receipt_fields.py`
@@ -90,30 +101,42 @@ and S14 extends both.
   reads it, `kits.adopters` through `resolve_tool_path`, and `tools/run-gates/check_currency.py` beside it
   in the same kit. Observed by AC8.
 - **S8** — The step `govkit/receipt-schema-5`, a row of `tools/govkit/steps.toml`, `needs-target = false`,
-  `surfaces = []`, program `tools/govkit/steps/receipt_schema_5.py`, written with TOOL-dSafePassage-1's
-  before-image. Its up takes a schema-4 receipt to schema 5 in one atomic write, the fields of §4 "The
-  step"; its witness exits 0 at schema 5 or above with `install_from` valid; its down restores schema 4 from
-  the image, byte-identical, `gov_source` back, exiting 1 while `steps` holds an `applied` row of a later
-  step. A receipt below schema 4 reaches it through the walk, after `govkit/receipt-schema-4`.
+  `surfaces = []`, `resume = "atomic"`, program `tools/govkit/steps/receipt_schema_5.py`, on the pattern of its
+  sibling `tools/govkit/steps/receipt_schema_4.py`, with no before-image (§8 F7). Its up takes a schema-4 receipt
+  to schema 5 in one `write_atomic`, the fields of §4 "The
+  step"; its witness exits 0 at schema 5 or above with `install_from` valid; its down takes the seven fields out,
+  puts `gov_source` back in its place, the path of the gov checkout running it or `.` on a source receipt, and
+  writes schema 4, byte-identical to the up's input where that checkout wrote it, exiting 1 while `steps` holds
+  an `applied` row after its own. A receipt below schema 4 reaches it through the walk, after
+  `govkit/receipt-schema-4`. The walk must hand these keys on: `tools/govkit/upgrade_steps.py#run_step_reread`
+  re-reads `schema` and `steps` alone after a spawn, and the walk's next record writes its own copy over the
+  file, so what the up wrote would be lost. It re-reads `STEP_RECEIPT_KEYS` instead, those two, S2's seven and
+  `gov_source`, a key gone from disk dropped and `steps` kept last.
   `python receipt_schema_5.py --fixture --case <name>` builds a scratch gov and target for this unit's other
-  cases, each planted input its own case. Observed by AC9, AC10.
+  cases, each planted input its own case. Observed by AC9, AC10, AC16.
+  **Readers:** by name: `run_step_walk` and `run_reverse_walk`, the callers of `run_step_reread` · by value:
+  the walk, rollback and update fixtures of `tools/govkit/upgrade_steps.py`, whose steps write none of the added
+  keys, and `tools/govkit/upgrade_walk.py`, which walks release-0 through every step and back.
 - **S9** — A source receipt. In source mode (TOOL-dSafePassage-8) the receipt writes
   `install_from = "source"`, `release: null` and `source_remote: "."`, and `gov_source` leaves it too. So
   gov's own receipt reads "source, 0 behind" without a key every other receipt has lost (§8 F4). Observed by
   AC11.
-- **S10** — `install.steps`, read by a literal `read_policy_value("install.steps", target)` in
+- **S10** — `install.steps`, read by a literal `read_policy_value("install.steps", target, rev="HEAD")` in
   `derive_step_modes(rows, target)` in `tools/govkit/upgrade_steps.py`. A row whose `derive_step_mode` is
   `attended` stays `attended` under every value, the owner's NP-22. Otherwise `offer` runs it unattended,
   and `attended` holds it for the adopter's own run. `kits.offer` reads this answer; the step's spawn stays
   `run_step_isolated`, the ninth kind's one site, and its `OFFER_MODE` row is DEPL-dShippedRelease-16's.
   Observed by AC12.
 - **S11** — The readers by value, §4 "Inventory": each row disposed in this unit, re-derived at the build
-  run's base by `git grep -n -E 'RECEIPT_SCHEMA|get\("schema"' -- tools skills .githooks`. `build_role_pair`
-  (`tools/govkit/matrix.py:482`) takes this unit's fields out of a receipt it forces below schema 5, as it
+  run's base by `git grep -n -E "RECEIPT_SCHEMA|get\(.schema.[,)]" -- tools/govkit tools/run-gates tools/policy skills .githooks`,
+  the kits that read a receipt, since a record-kind row, a work order and a harness file hold a `schema` of
+  their own under the other kits. `tools/govkit/matrix.py#build_role_pair` takes this unit's fields out of a receipt it forces below schema 5, as it
   does for `steps`. Observed by AC13.
-- **S12** — The keys. `install.from` and `install.steps` (`tools/policy/catalogue.toml:1052`, `:1652`) gain
+- **S12** — The keys. The rows `install.from` and `install.steps` of `tools/policy/catalogue.toml` gain
   `summary` and `usage`, each name drained from `tools/policy/unsummarised-keys.txt` by
-  `policy.py lists --write`, no second row added, allowed values and defaults verbatim. Observed by AC14.
+  `policy.py lists --write`, no second row added, allowed values and defaults verbatim. `help/reference/policy.md`
+  re-renders with each key's anchor, so both `policy:` rows leave `memory/project/docs-undocumented.txt`, which
+  `tools/govkit/docs_leg.py` reds while they stay. Observed by AC14.
 - **S13** — `help/upgrade-steps.md` gains the receipt's schema-5 fields and what `install.from` does before
   a first release. NOT OBSERVED by a criterion: prose, read by the memory hygiene leg at the close.
 - **S14** — Gov's own source receipt at schema 5 (§8 F4). The source-mode receipt dict of
@@ -142,8 +165,8 @@ and S14 extends both.
 - **hands-off** `DEPL-dShippedRelease-7` — `read_receipt_release`, the receipt's `release`, `source_remote` and `install_from`
 - **hands-off** `DEPL-dShippedRelease-16` — `install.steps`, which says which pending steps its mode runs
 - **hands-off** `DEPL-dShippedRelease-26` — `python_floor`, the receipt's record of the floor
-- **consumes-from** external — TOOL-dSafePassage-1, -3, -6 and -7, each specced and unbuilt at base `f4597719`
-- **consumes-from** external — TOOL-dSafePassage-8's source mode, `tools/govkit/govkit.py#_cmd_update` and `tools/govkit/upgrade_steps.py#check_gov_first`, landed at HEAD `418a4dfed`, which S14 extends
+- **consumes-from** external — TOOL-dSafePassage-1, -2, -3, -6 and -7, each landed at `04fefcde5c`, -2's `run_step_reread` widened by S8
+- **consumes-from** external — TOOL-dSafePassage-8's source mode, `tools/govkit/govkit.py#_cmd_update` and `tools/govkit/upgrade_steps.py#check_gov_first`, landed at HEAD `04fefcde5c`, which S14 extends
 - **hands-off** `DEPL-dShippedRelease-61` — S3's read of `install.from`, which that unit makes a harness able to declare (review id 6)
 - **hands-off** `DEPL-dShippedRelease-62` — `derive_receipt_fields`'s writers, ahead of which that unit moves S3's refusal (review id 91)
 - **hands-off** `DEPL-dShippedRelease-63` — `derive_public_remote`, whose strip that unit widens (review id 46)
@@ -160,12 +183,15 @@ and S14 extends both.
 
 ### Evidence
 
-- `RECEIPT_SCHEMA = 3` at `tools/govkit/govkit.py:49`; both envelopes write `gov_source: str(root)`
-  (`:7981`, `:13030`). Schema 4 is unbuilt, and after TOOL-dSafePassage-3 S5 only a step raises a receipt.
-- Scout D found no reader of the receipt's `gov_source`. There is one: `run_fresh_target` reads it at
-  `tools/policy/check_policy.py:1249-1252` and reds on a mismatch (TOOL-dGroundRules-34 S29). Without S5's
+- `RECEIPT_SCHEMA = 4` in `tools/govkit/govkit.py`; both envelopes write `gov_source: str(root)`, and
+  `#derive_receipt_schema` there keeps a prior receipt's schema, so only a step raises one.
+- `run_step_walk` records a step `applied` by writing its in-memory receipt whole
+  (`tools/govkit/upgrade_steps.py#write_step_record`), so a before-image of the receipt never matches its after-hash
+  again and `#write_from_before_image` refuses the down; §8 F7.
+- Scout D found no reader of the receipt's `gov_source`. There is one: `run_fresh_target` of
+  `tools/policy/check_policy.py` reads it and reds on a mismatch (TOOL-dGroundRules-34 S29). Without S5's
   change the policy kit's fresh-install fixture reds on this unit's first commit.
-- `check-receipt.py` reads no policy (`tools/run-gates/check-receipt.py:60-71`, `:401-456`), and no `gov/*`
+- `check-receipt.py` reads no policy (`tools/run-gates/check-receipt.py#read_receipt`, `#main`), and no `gov/*`
   tag exists, only three `archive/*`, so a "release-tag receipt" needs a marker the receipt itself carries:
   `install_from`.
 - TOOL-dSafePassage-3 S7 reads every reader that lists `files`, `kits` or `gov_commit`, and none compares
@@ -188,33 +214,41 @@ The up runs from gov's checkout, the step row's contract, so `{gov}` answers the
 the receipt alone is written. `gov_source` leaves in the same write. The receipt's serialization is govkit's
 `json.dumps(receipt, indent=2) + "\n"`. With no release cut, every commit-vintage receipt reads
 `any-commit`, so `kits.currency` counts tags dated after the install, which is `any-commit`'s definition.
+The up reads `gov_commit` as the receipt holds it, the base an `update` moves from; the same run's stamp then
+writes S2's fields for the commit it moved to.
 
 ### Inventory
 
 Minted: `derive_receipt_fields`, `derive_public_remote`, `derive_superseded`, `read_deprecations`
 (`tools/govkit/govkit.py`); `read_receipt_release`, `check_release_field`
 (`tools/run-gates/receipt_fields.py`); `derive_step_modes` (`tools/govkit/upgrade_steps.py`); `cmd_up`,
-`cmd_down`, `cmd_witness`, `main` (`receipt_schema_5.py`); the step id `govkit/receipt-schema-5`; the
-receipt keys of S2; the fixture case `gov-first` (`receipt_schema_5.py`, S14). Each `py.function`, OK from
+`cmd_down`, `cmd_witness`, `main` (`receipt_schema_5.py`); the constant `STEP_RECEIPT_KEYS`
+(`tools/govkit/upgrade_steps.py`); the step id `govkit/receipt-schema-5`; the
+receipt keys of S2; the fixture cases `gov-first` (S14) and `walk-fields` (S8) of `receipt_schema_5.py`. Each `py.function`, OK from
 `lexicon.py --suggest` or put to it in the build pass.
 
-The receipt's readers by value, at this base:
+The receipt's readers by value, at `04fefcde5c`:
 
 | Reader | What it does with the value | Disposition |
 |---|---|---|
-| `tools/govkit/govkit.py:49` | the constant | 5, comment re-worded (S1) |
-| `tools/govkit/govkit.py:7981`, `:13030` | writes `schema` and `gov_source` | S2, S5 |
-| `tools/govkit/govkit.py:8407`, `:13074` | prints the schema | unchanged |
-| `tools/govkit/govkit.py:9175` | reads `schema` | unchanged |
-| `tools/govkit/govkit.py:9323`, `:9330`, `:9385`, `:9388` | pinned to 3 by TOOL-dSafePassage-3 S4 | unchanged |
-| `tools/govkit/govkit.py:12407` | the re-stamp | unchanged: `max(<schema>, 3)` (TOOL-dSafePassage-3) |
-| `tools/govkit/matrix.py:482` | forces a schema | S11 |
-| `tools/run-gates/check-receipt.py:198`, `:437` | writes a schema-3 fixture, prints the value | unchanged; S6 adds an arm |
-| `tools/policy/check_policy.py:1249` | compares `gov_source` | S5 |
-| `tools/govkit/census.py:138`, `tools/govkit/census.test.sh:103` | reads `gov_commit` | unchanged |
-| `tools/check-install-prefix.test.sh:240` | writes a schema-2 fixture | unchanged |
-| `tools/govkit/fixtures/make_adopter_receipt.py:302` | writes a schema-3 fixture | unchanged |
-| the schema assertions of `tools/govkit/selftest.py` (17 `"schema"` lines at this base, DERIVED by `git grep -c`) | writes fixtures, and asserts the key set at `:12472` | S2's keys added to `:12472`; the fixtures are unchanged |
+| `tools/govkit/govkit.py#RECEIPT_SCHEMA` | the constant | 5, comment re-worded (S1) |
+| `#_cmd_apply`, `#_cmd_adopt` there | write `schema` and `gov_source`, print the schema | S2, S5 |
+| `#derive_receipt_schema` | a first install's schema, and a prior's kept from 4 up | unchanged, its docstring naming both steps |
+| `#_cmd_update`, the source-mode dict | writes `RECEIPT_SCHEMA` or the prior's, and `gov_source: "."` | S14 |
+| `#_cmd_update`, its load, its `gov_oid` back-fill below 3, its printed lines | read `schema` | unchanged |
+| `#_cmd_update`, the re-stamp | `max(<schema>, 3)`, or the downs' schema under `--rollback` | unchanged (TOOL-dSafePassage-3) |
+| `tools/govkit/upgrade_steps.py#read_step_states`, `#test_steps_recordable`, `#set_step_state` | test 4 or above | unchanged |
+| the walk, update and rollback fixtures of `tools/govkit/upgrade_steps.py` | assert 3 or 4 after a walk | an arm whose receipt a first install wrote reads the constant (S1); the rest unchanged |
+| `tools/govkit/steps/receipt_schema_4.py` | a landed step's program, frozen; its witness holds from 4 up | unchanged |
+| `tools/govkit/upgrade_walk.py` | prints the pin's schema, asserts 3 at a kill before the first step | unchanged |
+| `tools/govkit/matrix.py#build_role_pair` | forces a schema | S11 |
+| `tools/run-gates/check-receipt.py` | writes a schema-3 fixture, prints the value | unchanged; S6 adds an arm |
+| `tools/policy/check_policy.py#run_fresh_target` | compares `gov_source` | S5 |
+| the window-edge case of `tools/policy/check_policy.py` | writes a schema-4 source receipt | unchanged |
+| `tools/govkit/census.py`, `tools/govkit/census.test.sh` | read `gov_commit` | unchanged |
+| `tools/check-install-prefix.test.sh` | writes schema-2 and schema-3 fixtures | unchanged |
+| `tools/govkit/fixtures/make_adopter_receipt.py` | writes a schema-3 fixture | unchanged |
+| the schema assertions of `tools/govkit/selftest.py` | write fixtures, and assert a first install's schema, its last key and the adopt envelope's keys | S1's pins read the constant, S2's keys join the envelope arm and `gov_source` leaves it; the fixtures are unchanged |
 
 ### Migration
 
@@ -233,7 +267,7 @@ Live at landing. The first `apply` after a first tag is the first to refuse an u
 - `tools/govkit/steps.toml`, `tools/govkit/steps/receipt_schema_5.py` (new)
 - `tools/run-gates/receipt_fields.py` (new), `tools/run-gates/check-receipt.py`, `tools/run-gates/kit.toml`
 - `tools/policy/check_policy.py`, `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`
-- `help/upgrade-steps.md`
+- `help/upgrade-steps.md`, `help/reference/policy.md`, `memory/project/docs-undocumented.txt`
 
 ### Alternatives rejected
 
@@ -260,7 +294,8 @@ Live at landing. The first `apply` after a first tag is the first to refuse an u
   `release-tag` then starts refusing untagged installs, which is the key's stated meaning and is a change an
   operator notices on the next `apply`.
 - testing: a scratch gov with and without a tag, each value planted.
-- migration: S8, its up and down each observed, TOOL-dSafePassage-1's frozen-row rule applying once landed.
+- migration: S8, its up and down each observed, TOOL-dSafePassage-1's frozen-row rule applying once landed. A
+  rollback run from another gov checkout than the one that installed names that checkout in `gov_source`.
 - user docs: S13.
 
 ## 6. Acceptance criteria
@@ -285,9 +320,9 @@ Live at landing. The first `apply` after a first tag is the first to refuse an u
   `https://user:tok@example.invalid/g`, the value holds no `tok`; over a filesystem path and over no remote
   it returns `None` and prints the line.
   Red when: a password survives, or a local path is recorded.
-- **AC6** — When `python check_policy.py` runs its `fresh-target` case, the case passes on `gov_commit`
+- **AC6** — When `python check_policy.py --fixture adopter-fresh-target` runs, the case passes on `gov_commit`
   equal to the snapshot's HEAD, and fails on a planted different commit;
-  `grep -n gov_source tools/lib/render-doc.sh` still prints line 268.
+  `grep -n gov_source tools/lib/render-doc.sh` still prints the `{{SPEC_TOKEN_CHECKER}}` line.
   Red when: the deploy file's key is removed with the receipt's.
 - **AC7** — When `python tools/run-gates/check-receipt.py <scratch>` reads a planted receipt
   `install_from = "release-tag"` with no `release`, it prints `FAIL` and exits 1; with the tag restored it
@@ -299,8 +334,8 @@ Live at landing. The first `apply` after a first tag is the first to refuse an u
 - **AC9** — When `python receipt_schema_5.py up <scratch>` then `witness <scratch>` run on a schema-4
   receipt, the witness exits 0 at schema 5, a second `up` changes no byte, and `gov_source` is gone.
   Red when: `up` is not idempotent, or the witness passes at schema 4.
-- **AC10** — When `python receipt_schema_5.py down <scratch>` runs after AC9, the receipt equals its
-  schema-4 bytes under `cmp`; with a later step's `applied` row planted it exits 1.
+- **AC10** — When `python receipt_schema_5.py down <scratch>` runs after AC9 from the checkout that wrote the
+  receipt, the receipt equals its schema-4 bytes under `cmp`; with a later step's `applied` row planted it exits 1.
   Red when: the down leaves schema 5's fields, or discards a later step.
 - **AC11** — When `--case source-receipt` writes gov's source-mode receipt, `install_from` reads `source`,
   `source_remote` reads `.`, and `check_release_field` passes it.
@@ -309,7 +344,7 @@ Live at landing. The first `apply` after a first tag is the first to refuse an u
   under `install.steps = "offer"` the plain row is `offer` and under `install.steps = "attended"` it is
   `attended`; the `needs-target` row is `attended` under both.
   Red when: a step needing target code runs unattended.
-- **AC13** — When `git grep -n -E 'RECEIPT_SCHEMA|get\("schema"' -- tools skills .githooks` runs, each line
+- **AC13** — When S11's `git grep` runs, each line of it that reads an install receipt
   is in §4's table, and `python receipt_schema_5.py --fixture --case role-pair` shows a receipt
   `build_role_pair` forces to schema 4 holding no `release` key.
   Red when: a reader of the value goes undisposed.
@@ -325,14 +360,20 @@ Live at landing. The first `apply` after a first tag is the first to refuse an u
   receipt's bytes unchanged.
   Red when: gov's own receipt reads `release-tag` or a remote URL, loses the fields on the next run, or the
   gov-first check names the step.
+- **AC16** — When `python receipt_schema_5.py --fixture --case walk-fields` runs `govkit.py update --write` over
+  a scratch adopter at schema 4, the walk applies the step and the receipt on disk after the run holds S2's seven
+  fields, no `gov_source`, and `steps` as its last key; `update --rollback --write` to the commit before the
+  step's row then leaves schema 4, `gov_source` back and none of the seven.
+  Red when: the walk's record writes the fields away, or the rollback stops at the step's down.
 
 ## 7. Gates
 
-`policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `receipt sync (installed files match the receipt)`
+`policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `recall floor` · `receipt sync (installed files match the receipt)`
 
 New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC11 AC12 · scratch gov and target, its failing case an untagged install under `release-tag` with a tag elsewhere · none
 New arm: tools/run-gates/check-receipt.py · covers AC7 AC8 · `--selftest`, a planted release-tag receipt with no `release` · none
 New arm: tools/govkit/steps/receipt_schema_5.py · covers AC9 AC10 · a fixture schema-4 receipt, its failing case a down that leaves `release` · none
+New arm: tools/govkit/steps/receipt_schema_5.py · covers AC16 · `--case walk-fields`, its failing case a `run_step_reread` that re-reads `schema` and `steps` alone · none
 New arm: tools/govkit/steps/receipt_schema_5.py · covers AC15 · `--case gov-first`, its failing case the up writing `derive_public_remote`'s answer over a source receipt · none
 
 ## 8. Open questions
@@ -366,6 +407,18 @@ New arm: tools/govkit/steps/receipt_schema_5.py · covers AC15 · `--case gov-fi
 - **F6 — A `source_remote` with a credential.** Options: (a) strip the password at the write and grade it at
   the read; (b) refuse the install. (b) stops an operator whose remote URL embeds a token from installing at
   all. RESOLVED (agent, 2026-10-30, delegated): (a), rung 3. widens: none · relaxes: none
+- **F7 — What does the down restore the receipt from?** S8 named TOOL-dSafePassage-1's before-image, and at
+  `04fefcde5c` the walk rewrites the receipt after every step to record its row, so the image's after-hash never
+  matches and the down would refuse every time. Options: (a) no image: the down undoes the up's own edit, as
+  `receipt_schema_4.py` does, `gov_source` being the running checkout's path; (b) an image rule of its own for the
+  receipt; (c) the leaving value kept in a side file under `.governance/`. (b) changes a guard every other step
+  rests on, and (c) adds a file for a value no reader is left to use. RESOLVED (agent, 2026-12-26, delegated):
+  (a), rung 3, the landed sibling's pattern, AC10 standing. widens: none · relaxes: none
+- **F8 — What `install.from` reads in a target with no commit.** The reader takes a committed revision and
+  refuses a repository holding none, which would refuse a first install into a new repository. Options: (a) the
+  catalogue default, printed, and the target's `HEAD` otherwise, as `resolve_skill_home` of
+  `tools/govkit/upgrade_steps.py` reads its key; (b) refuse. RESOLVED (agent, 2026-12-26, delegated): (a), rung
+  3, the read the deployer already makes of a target. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -375,16 +428,17 @@ New arm: tools/govkit/steps/receipt_schema_5.py · covers AC15 · `--case gov-fi
 - rev-4 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 121); no scope, design or criterion moved.
 - rev-5 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 138); no scope, design or criterion moved.
 - rev-6 · 2026-12-04 · §2, §3, §4, §6, §7, §8 · F4's ask withdrawn, and S14, AC15, the `gov-first` case and its arm added, so this unit writes gov's own source receipt at schema 5 and keeps `check_gov_first` green over it, the preconditions and Edges re-cite TOOL-dSafePassage-8 to the landed `_cmd_update`, and S1 re-cites `RECEIPT_SCHEMA` to its value 4 at HEAD, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-21-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 14.
+- rev-7 · 2026-12-26 · §2 preconditions, S1 to S5, S8, S10 to S12, §3, §4, §5, §6 AC6, AC10, AC13 and new AC16, §7, §8 F7 and F8, §10 · re-grounded on HEAD `04fefcde5c`: schema 4, its step and the walk are landed, the walk rewrites the receipt after each step, so the down takes no before-image (F7) and `run_step_reread` hands S2's keys on, a schema-4 receipt keeps its shape until the step, `install.from` reads the target's HEAD (F8), the reader table is re-derived by symbol over the kits that read a receipt, the documented keys leave the docs ledger, the leg line gains `recall floor`, and line citations and the retired reuse lookup give way to names and the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seams extended: `RECEIPT_SCHEMA` and its two writers (`tools/govkit/govkit.py:49`, `:7981`, `:13030`),
-the step pattern of `govkit/receipt-schema-4` (TOOL-dSafePassage-3 S6), `tools/run-gates/check-receipt.py`,
-and `resolve_remote` (`:558`).
-`python tools/codebase-map/reuse_lookup.py "the install receipt schema and its readers and an upgrade step raising it"`
-ranked name-stem hits only (`read`, `read_text`, `step`), so the seams come from scout D's row, verified at
+The seams extended: `tools/govkit/govkit.py#RECEIPT_SCHEMA` and its two writers `#_cmd_apply` and `#_cmd_adopt`,
+the step pattern of `govkit/receipt-schema-4` (`tools/govkit/steps/receipt_schema_4.py`),
+`tools/govkit/upgrade_steps.py#run_step_reread`, `tools/run-gates/check-receipt.py`, and `#resolve_remote`. The
+seams come from the scout's record, `2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, verified at
 source. It disagrees with source once: it found no reader of the receipt's `gov_source`, and
-`tools/policy/check_policy.py:1249` is one, §4 "Evidence". Its disagreements 4, 6, 7, 8 and 9 are each acted
+`run_fresh_target` of `tools/policy/check_policy.py` is one, §4 "Evidence". For S6's and S7's receipt fields
+no existing seam fits: at `04fefcde5c` no file under `tools/` names `install_from` or `source_remote`. Its disagreements 4, 6, 7, 8 and 9 are each acted
 on here, at S7, S5, S11, S1 and S6. The recall hit on DEPL-dRetiredFork-2 predates schema 4, and its schema
 statement is stale.
 

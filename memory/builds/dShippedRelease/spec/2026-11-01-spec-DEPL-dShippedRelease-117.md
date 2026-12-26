@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-117 — a report's shape line is compared with its rows where that line exists
 
-**Status:** DEFERRED · rev-3 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,6 +10,7 @@
 |---|---|---|
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-01-build-DEPL-dShippedRelease-108-round3-disposal-return.md](../build/2026-11-01-build-DEPL-dShippedRelease-108-round3-disposal-return.md) | research | DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-122 DEPL-dShippedRelease-125 |
 
 <!-- /gen:spec-records -->
@@ -24,7 +25,7 @@ report states apart from its table. This unit reads it as a guard, only where it
 
 ## 2. Scope (IN)
 
-- **S1** — The read. `read_shape_confirmed(text)` in `tools/workflows/review_replay.py` returns the
+- **S1** — The read. `read_shape_confirmed(text)` in `tools/workflows/replay_scorer.py`, beside `SHAPE_STATED`, returns the
   `confirmed=` value of a `review-shape … at=synth …` line as an integer or `-`, or None with no such
   line. It rides the `--facts` door as the key `shape`. Observed by AC3.
 - **S2** — The compare. Where `shape` is an integer and a table stands, a value differing from the
@@ -53,9 +54,10 @@ report states apart from its table. This unit reads it as a guard, only where it
 
 ### Evidence
 
-- `tools/workflows/tier2-review.js:1902` says the copy is not verified, and `:1904` orders the shape line copied above the appendix heading.
-- `tools/workflows/tier2-review.js:79-83` renders `review-shape kind=… round=… intensity=… at=… raw=… confirmed=… …`, a count not yet produced printing `-`.
-- Report item H3 records that 26 of 245 tracked reports with an appendix hold no shape line, and that unit 106 S49's report and the planted fixtures hold none. PINNED at the audit.
+- `tools/workflows/tier2-review.js` says, beside the prompt that orders it, that the copy is not verified, and its `harness.tier2-review.synth-shape-ask` prompt orders the shape line copied above the appendix heading.
+- `tools/workflows/tier2-review.js#renderShapeLine` renders `review-shape kind=… round=… intensity=… at=… raw=… confirmed=… …`, a count not yet produced printing `-`.
+- `SHAPE_STATED` in `tools/workflows/replay_scorer.py`, which `#extract_stated_count` there tries first, matches digits after `confirmed=` at any stage, so it cannot tell `confirmed=-` from no line; S1 can.
+- Report item H3 records that 26 of 245 tracked reports with an appendix hold no shape line, and that unit 106 S49's report and the planted fixtures hold none. PINNED at the audit. At `04fefcde5c` 24 of 458 hold none, and the other 434 each state the number of their confirmed rows, so the guard refuses no tracked report. PINNED there.
 - This round's own report ends `review-shape kind=spec-audit round=1 intensity=full at=synth raw=73 confirmed=69 …`, and its appendix holds 69 `confirmed` rows, the real pair AC3 reads.
 
 ### Supersedes
@@ -66,11 +68,12 @@ report states apart from its table. This unit reads it as a guard, only where it
 
 | Minted | Kind | Naming cell |
 |---|---|---|
-| `read_shape_confirmed` | function, `tools/workflows/review_replay.py` | `py.function`, OK by `--suggest` at writing |
+| `read_shape_confirmed` | function, `tools/workflows/replay_scorer.py` | `py.function`, OK by `--suggest` at writing |
 
 ### Files touched (estimate)
 
-- `tools/workflows/review_replay.py`: S1
+- `tools/workflows/replay_scorer.py`: S1
+- `tools/workflows/review_replay.py`: the key on the door, and its arm
 - `tools/loop/deploy_items.py`: S2, S3, S4
 - `tools/loop/deploy_fixture.py`: the cases of §6
 
@@ -108,7 +111,7 @@ report states apart from its table. This unit reads it as a guard, only where it
 
 `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test`
 
-New arm: tools/workflows/review_replay.py · covers AC3 · the tracked report, its failing case the line matched without `at=synth` · none
+New arm: tools/workflows/review_replay.py · covers AC3 · the tracked report, its failing case the line matched without `at=synth` · `ARMS_DECLARED` there rises by the arms added
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · `review-shape-mismatch`, its failing case the compare cut out · none
 
@@ -121,14 +124,17 @@ none
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 49 (HIGH, item H3) of the round-3 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 138); no scope, design or criterion moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, whose guard Files touched's `tools/workflows/review_replay.py` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
+- rev-4 · 2026-12-26 · §2 S1, §4, §7, §10 · re-grounded on HEAD `04fefcde5c`: two Python readers of the shape line have landed and §10 says why neither serves, the read lands beside the one in `replay_scorer.py`, the tracked population is re-measured, and line citations become names; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seam extended is the `--facts` door (DEPL-dShippedRelease-116), reading the line `renderShapeLine` writes at `tools/workflows/tier2-review.js:79`.
-`python tools/codebase-map/reuse_lookup.py "cross check a stated confirmed count against the table rows"`
-ranked the name-stem helper `rows` and no reader of the shape line in Python, so no existing seam reads
-it and S1 is new beside `extract_stated_count`. The recall probe surfaced TOOL-dTotalRecall-11 and
-TOOL-aQuotedBrief-3, which do not touch this line, so it answered nothing here.
+The seam extended is the `--facts` door (DEPL-dShippedRelease-116), reading the line
+`tools/workflows/tier2-review.js#renderShapeLine` writes, beside `SHAPE_STATED` and `extract_stated_count` in
+`tools/workflows/replay_scorer.py`. The scout's record,
+`2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names no reader of that line. Two stand
+at `04fefcde5c` and no existing seam fits S1 alone: `extract_stated_count` drops `-` and the stage, and
+`tools/memory-tree/shape_run.py#read_shape_line`, another kit's, refuses a record holding two such lines. The
+recall probe surfaced TOOL-dTotalRecall-11, which wrote that second reader, and TOOL-aQuotedBrief-3.
 
 Recall terms used:
 `python tools/memory-recall/query.py "what does the review-shape line state" --terms "review-shape at=synth confirmed raw blocker high shape line appendix copy not verified"`

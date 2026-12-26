@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-18 — every release updates gov's own install first: `kits.cut` refuses a tag at a SHA with no green gov-first record
 
-**Status:** DEFERRED · rev-1 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 25 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-2 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 25 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0428@e9fcd4a6 whole
 
@@ -11,6 +11,7 @@
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md](../build/2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md) | research | DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-20 DEPL-dShippedRelease-25 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-31 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
@@ -19,18 +20,19 @@
 ## 1. Goal
 
 A release must not reach an adopter before the survival path has run on gov. TOOL-dSafePassage-8
-already builds that path: the lander runs the `update` gov's own tree takes, in source mode, in every
+landed that path: the lander runs the `update` gov's own tree takes, in source mode, in every
 prepared merge, and records it in gov's source-mode receipt. A release is a subset of those landings,
 so this clause is mostly carried there. The one new act is on the tag side: `kits.cut` reads the
 record at the SHA it is about to tag, and refuses when the record is absent or red.
 
 ## 2. Scope (IN)
 
-Build-run preconditions, specced and DEFERRED at base `f4597719`, none built: TOOL-dSafePassage-1
-(`read_steps(root, rev, landed_ref)`, `read_retired`), -2 (`run_step_walk`), -3 (`set_step_state`), -7
-(`run_step_isolated`) and -8 (`check_gov_first`, `run_gov_first`, the source-mode receipt). The
-parents the scouts list beside them are reached through those units, and each is a precondition of
-this build run as the brief states.
+Landed at `04fefcde5c`, and called rather than built: `read_steps(root, rev, landed_ref)`,
+`read_retired(root, rev, landed_ref)`, `read_file_at`, `read_step_states`, `run_step_walk`,
+`set_step_state`, `run_step_isolated` and `check_gov_first` of `tools/govkit/upgrade_steps.py`
+(TOOL-dSafePassage-1, -2, -3, -7 and -8), `run_gov_first` of `tools/push-main.sh`, and the source-mode
+receipt `tools/govkit/govkit.py#_cmd_update` writes on gov's own tree. The one build-run precondition left
+is DEPL-dShippedRelease-3's `cut`.
 
 - **S1** — The survival path, carried by reference. `update` on gov (TOOL-dSafePassage-8 S1), the
   landing's check `check_gov_first` (its S2) and `run_gov_first` in `tools/push-main.sh` (its S4) are
@@ -39,29 +41,34 @@ this build run as the brief states.
 - **S2** — The reader. `read_gov_first(root, sha)` in `tools/govkit/upgrade_steps.py` returns
   `(state, why)`, `state` one of `green`, `absent` and `red`, reading the record at the SHA and never
   the working tree:
-  - `git show <sha>:.governance/install.json` that names no blob, does not parse as a JSON object, or
-    whose `mode` is not `source`, reads `absent`, because a receipt of another shape is no gov-first
-    record.
+  - `.governance/install.json` at the SHA, read by `read_file_at(root, sha, …)`, that names no blob, does
+    not parse as a JSON object, whose `mode` is not `source`, or whose `steps` `read_step_states` refuses,
+    reads `absent`, the refusal its `why`, because a receipt of another shape is no gov-first record.
   - An empty `steps` reads `absent`, because a record of nothing proves nothing.
   - A row whose `state` is not `applied` reads `red`, naming the id.
-  - `read_steps(root, sha, ...)` gives the ids declared at that SHA. An id declared and not listed
-    reads `red`. An id listed and not declared reads `red` unless `read_retired` names it the old id
-    of a succession row. This compare is the first half of `check_gov_first`, extracted as
-    `check_step_ids(receipt, declared)` and called by both, so the rule lives once.
+  - `read_steps(root, sha, None)` gives the ids declared at that SHA. An id declared and not listed
+    reads `red`. An id listed and not declared reads `red` unless `read_retired(root, sha, None)` names it
+    the old id of a succession row. This compare is the first half of `check_gov_first`, extracted as
+    `check_step_ids(listed, declared, old_ids)`, a function of three id sets that returns the lines
+    `check_gov_first` prints today, and called by both, so the rule lives once and each caller reads the
+    old ids at its own revision: the working tree at a landing, the SHA at a cut.
   - Anything else reads `green`.
 
   Observed by AC1, AC2, AC3, AC4 and AC5.
 - **S3** — The CLI. `python upgrade_steps.py gov-first <sha>` prints one line,
   `gov first — <sha8> · <state> · <why>`, and exits 0 on `green`, 1 on `absent` or `red`, and 2 when
-  `<sha>` names no commit. Observed by AC1 to AC5.
+  `<sha>` names no commit, as `resolve_rev`'s `Refusal` already exits every verb of that `main`. The verb
+  joins `main`'s dispatch, its usage line and the module's docstring. Observed by AC1 to AC5.
 - **S4** — The refusal. `cmd_cut` (DEPL-dShippedRelease-3 S5) calls `read_gov_first` on the SHA it is
   about to tag, after it resolves that SHA and before it derives notes or writes a tag. A state other
   than `green` exits 1, prints `cut refused — <sha8> has no green gov-first record: <why>`, writes no
   tag and no notes, and raises the `kits-cut` owner item that unit raises on any other refusal.
   Observed by AC6.
-- **S5** — The help page. `help/upgrade-steps.md` (TOOL-dSafePassage-1 S10) gains one paragraph: gov
-  takes every step first, at the landing, and a release is refused at a SHA whose record is absent or
-  red, with what the operator does about each. Observed by AC7.
+- **S5** — The help page. `help/upgrade-steps.md`'s section "How gov proves a step before you meet it"
+  gains one paragraph: gov takes every step first, at the landing, and a release is refused at a SHA
+  whose record is absent or red, with what the operator does about each. It shows the verb of S3, so
+  `tools/govkit/usage.toml` gains the `[[usage]]` row `script:{prefix}/govkit/upgrade_steps.py#gov-first`
+  that anchors it. Observed by AC7.
 
 ## 3. Non-goals (OUT)
 
@@ -77,9 +84,18 @@ this build run as the brief states.
 ### Edges
 
 - **consumes-from** `DEPL-dShippedRelease-3` — `read_release_tags` and `govkit.py cut`: the cut this unit's refusal sits in, and the reader AC6 uses to see that no tag was made; without them S4 has nowhere to stand
-- **consumes-from** external — TOOL-dSafePassage-8's source-mode receipt at `.governance/install.json` in each landed tree and its `check_gov_first`, and TOOL-dSafePassage-1's `read_steps` and `read_retired`; without them `read_gov_first` reads every SHA `absent`
+- **consumes-from** external — TOOL-dSafePassage-8's source-mode receipt at `.governance/install.json` in each landed tree and its `check_gov_first`, and TOOL-dSafePassage-1's `read_steps` and `read_retired`, each landed at `04fefcde5c`; a SHA older than that receipt reads `absent`
 
 ## 4. Design
+
+### Evidence
+
+- At `04fefcde5c` gov's own receipt is schema 4, `mode` `source`, and lists 48 steps, each `applied`, where
+  43 are declared, PINNED there by a read of both through the landed readers. Each of the 5 it lists and no
+  row declares is the old id of a `[[retired]]` row, so S2 reads that SHA `green`, and a compare that ignored
+  the succession rows would red it.
+- `tools/govkit/upgrade_steps.py#read_step_states` admits an optional `failure` and `via` on a row, and
+  refuses a list whose rows are of any other shape.
 
 ### The flow at a cut
 
@@ -111,13 +127,15 @@ programs on a tree, and the tree at a tag's SHA may not be the tree checked out 
 | `gov-first` | CLI verb | `tools/govkit/upgrade_steps.py` |
 
 `python tools/lexicon/lexicon.py --suggest read_gov_first --as py.function` printed OK on 2026-10-30.
-`check_step_ids` leads with the declared verb `check`. No conf key, policy key or gate leg is minted.
+`check_step_ids` leads with the declared verb `check`, and printed OK at `04fefcde5c`. No conf key, policy
+key or gate leg is minted.
 
 ### Migration
 
-Additive. The first tag is cut after TOOL-dSafePassage-8's first landing, so every SHA a cut can
+Additive. TOOL-dSafePassage-8 has landed and no `gov/*` tag exists, so every SHA the first cut can
 name carries the record. A cut at a SHA older than that landing refuses as `absent`, which is the
-intent: no release predates gov's own walk.
+intent: no release predates gov's own walk. DEPL-dShippedRelease-25 moves gov's receipt to schema 5 and
+keeps `mode` and `steps`, the two fields read here.
 
 ### Rollout
 
@@ -129,6 +147,7 @@ which never cuts.
 - `tools/govkit/upgrade_steps.py`
 - `tools/govkit/govkit.py`
 - `tools/govkit/selftest.py`
+- `tools/govkit/usage.toml`: S5's row
 - `help/upgrade-steps.md`
 
 ### Alternatives rejected
@@ -164,7 +183,8 @@ which never cuts.
   Red when: a missing record reads `green`, or the reader falls back to the working tree's receipt.
   fixture: a scratch repository under `%TEMP%`.
 - **AC2** — When `python upgrade_steps.py gov-first <sha>` runs on a fixture commit whose receipt holds
-  a `steps` row with state `failed`, it prints `red`, names that id and exits 1.
+  a `steps` row with state `failed`, and the `failure` text such a row carries, it prints `red`, names that
+  id and exits 1.
   Red when: the reader trusts the row's presence and ignores its `state`.
 - **AC3** — When `python upgrade_steps.py gov-first <sha>` runs on a fixture commit declaring one step
   the receipt does not list, it prints `red` naming the id and exits 1. With a listed id that a
@@ -183,7 +203,6 @@ which never cuts.
   fixture: a scratch clone and a bare remote under `%TEMP%`, after DEPL-dShippedRelease-3 is built.
 - **AC7** — When `grep -n 'gov-first' upgrade-steps.md` runs, it prints the paragraph of S5.
   Red when: the page does not name the refusal.
-  fixture: the page exists once TOOL-dSafePassage-1 is built.
 
 ## 7. Gates
 
@@ -216,17 +235,16 @@ still holds at the tag, or that a tag pushed by hand passed this refusal.
 ## 9. Revision log
 
 - rev-1 · 2026-10-30 · initial draft.
+- rev-2 · 2026-12-26 · §1, §2 S2, S3 and S5, §3, §4, §6 AC2 and AC7, §10 · re-grounded on HEAD `04fefcde5c`: TOOL-dSafePassage-1, -2, -3, -7 and -8 are landed, so the preconditions narrow to unit 3's cut, `check_step_ids` takes the old ids because the landed check reads them at the working tree, the record at that SHA was read and is green, a verb a page shows owes a usage row, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seam extended is TOOL-dSafePassage-8's `check_gov_first` in `tools/govkit/upgrade_steps.py`, not
-built, reused by extracting its id compare, and the source-mode receipt it leaves in every landed
-tree. `reuse_lookup.py "refuse cutting a release tag at a commit with no green record"` ranked
-`records`, `build_commit` and `CensusRefused`, which are name-stem neighbours, and none is a cut or a
-tag seam, so the lookup disagrees with the source only by having nothing to find: no cut exists at
-HEAD and only three `archive/*` tags do. At HEAD `update` still refuses gov
-(`tools/govkit/govkit.py:9167-9168`), as TOOL-dSafePassage-8 §1 says, and `upgrade_steps.py` does not
-exist. The recall probe found TOOL-dSafePassage-8 first, and scout D's disagreement 16, which this
+The seam extended is TOOL-dSafePassage-8's landed `check_gov_first` in `tools/govkit/upgrade_steps.py`,
+reused by extracting its id compare, and the source-mode receipt it leaves in every landed
+tree. The scout's record, `2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, names that seam and
+leaves this unit the refusal at the tag alone, for which no existing seam fits. No cut exists at `04fefcde5c`, and the three tags there are
+`archive/*`. Where that record says `update` refuses gov and the seam is unbuilt, the source has moved:
+`tools/govkit/govkit.py#_cmd_update` walks gov's own tree in source mode. The recall probe found TOOL-dSafePassage-8 first, and scout D's disagreement 16, which this
 spec follows, that only the tag-side refusal is new. Candidates rejected and their tests are under
 §4 "### Alternatives rejected".
 

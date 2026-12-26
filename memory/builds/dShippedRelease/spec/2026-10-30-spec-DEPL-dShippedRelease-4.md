@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-4 — the deploy engine: `deploy.current` to `deploy.close`, `deploy.unlease` and the mailbox it closes
 
-**Status:** DEFERRED · rev-7 · 2026-11-03 · node d · Tier-2 · base f4597719 · streams deployer · order 10 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-8 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 10 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0415@032149c3 whole
 **Carries:** node:item.deploy.current
@@ -24,6 +24,7 @@
 | [2026-11-03-build-DEPL-dShippedRelease-1-parents-crosscheck.md](../build/2026-11-03-build-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 |
 | [2026-11-03-build-DEPL-dShippedRelease-1-reground-returns.md](../build/2026-11-03-build-DEPL-dShippedRelease-1-reground-returns.md) | research | DEPL-dShippedRelease-1 |
 | [2026-11-03-build-DEPL-dShippedRelease-4-deviation-43.md](../build/2026-11-03-build-DEPL-dShippedRelease-4-deviation-43.md) | deviation | — |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-78 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-125 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-reground.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-reground.md) | research | DEPL-dShippedRelease-1 |
@@ -46,13 +47,19 @@ engine became DEPL-dShippedRelease-6 and -15 (scout A disagreement 15, fork 9).
 
 - **S1** — The walk, `run_deploy_items(slug, sha, root, before, after)` in `tools/loop/deploy_items.py`
   (pin C1), reached as `unattended.sh --deploy run <slug> [<sha>] [--to-land]`. Its order is derived:
-  `read_items(step="step.deploy")` through `order_by_needs` (TOOL-dDeclaredLoop-12), never typed here.
+  the rows of `tools/loop/loop_lib.py#read_items` whose `step` is `step.deploy`, through
+  `#derive_needs_order` there (TOOL-dDeclaredLoop-12), a `needs` entry that is a list read as each of its
+  tags, never typed here.
   `--to-land` walks up to, and not through, `item.deploy.land`; with no flag it walks from the item
   after `item.deploy.land` to `item.deploy.close`. An item on a `[[stand-in]]` row prints `stand-in
-  <owner>` and the walk goes on. Each item runs through its own `--deploy <item>` verb; every item is
+  <owner>` and the walk goes on; an item on no such row whose `--deploy` verb the driver does not hold, as
+  `item.deploy.recommend` and `item.deploy.released` are until units 58 and 5, prints `unarmed · no --deploy
+  <item> · <the row's owner>` and the walk goes on, never as done (§8 F8). Each item runs through its own
+  `--deploy <item>` verb; every item is
   idempotent, so a re-run or a second node's run resumes by re-running. The first non-zero exit stops
-  the walk with that exit, 3 meaning held and not failed. `<sha>` defaults to `read_landing_commit`
-  (`tools/unattended/lib-unattended.sh:1688`). Observed by AC1.
+  the walk with that exit, 3 meaning held and not failed. `<sha>`, here and in each item verb that takes one,
+  defaults to `tools/unattended/lib-unattended.sh#read_landing_commit` over the build's run-state file.
+  Observed by AC1.
 - **S2** — `deploy.current`, `unattended.sh --deploy current <slug>` over `run_deploy_current`. It reads
   `read_policy_value("verdict.tree", root)`. Under `prepared-merge` the subject is HEAD and the verdict
   stands when HEAD's first parent is the tip the remote advertises and `python verdict_backends.py read
@@ -64,35 +71,48 @@ engine became DEPL-dShippedRelease-6 and -15 (scout A disagreement 15, fork 9).
   `result`; a ref, because a tracked record would change the tree it compares (§8 F1). Its row in
   `tools/memory-tree/record-kinds.toml` is §4 "The kind row". Observed by AC2, AC12.
 - **S4** — `deploy.mandate`, `unattended.sh --deploy mandate <slug>` over `run_deploy_mandate`. It reads
-  `read_policy_value("autonomy", root)`. Under `plan-only` it runs `check_authorization`
-  (`tools/unattended/unattended.sh:3927`), today's stand-in for `plan.exit`'s ratification while
+  `read_policy_value("autonomy", root)`. Under `plan-only` it runs
+  `tools/unattended/unattended.sh#check_authorization`, today's stand-in for `plan.exit`'s ratification while
   `item.plan.exit` sits on a stand-in row; a patch or repeat build answers through
-  `check_patch_ratified` (TOOL-dPlacedRequest-21 S6). Under `three-gates` and `every-stage` it requires
-  `check_owner_disposition` for the gate before `item.deploy.mandate` (TOOL-dDeclaredLoop-19 S6).
+  `tools/loop/claim.py#check_patch_ratified` (TOOL-dPlacedRequest-21 S6), `auto` or `ratified` passing. Under
+  `three-gates` and `every-stage` it requires that no owner line of `breakpoints.py list` placed `before
+  item.deploy.mandate` reads `held`, through `#read_held_gates` of the driver, which `check_owner_gates` reads
+  at the close (TOOL-dDeclaredLoop-19 S6). `check_owner_disposition`, the name this item first gave, landed
+  as another question, a spent budget's ending.
   Exit 0 with the witness printed, 1 naming what is missing. Observed by AC3.
 - **S5** — `deploy.notify`, `unattended.sh --deploy notify <slug> <sha>` over `run_deploy_notify`. The
   `landed` notice rides the landing push (TOOL-dWellOiledMachine-60 S2, S3), so this is a held-id
   check: for each dependent it finds a `landed` message whose subject is `landing <slug>` and body
   `<sha>`, through `read_mailbox`, on any of the build's mail refs. All found prints `notify — <sha8> ·
   already posted`; a missing one is built by `--mail landing <slug> <sha>` and pushed by
-  `write_gov_ref`, which an attended landing and a `notice — none` push need. Observed by AC4.
+  `write_gov_ref`, which an attended landing and a `notice — none` push need. `--landed` posts a missing one
+  too (`tools/unattended/unattended.sh#write_landed_notices`), so after it this item finds each. Observed by
+  AC4.
 - **S6** — `deploy.snapshot`, `unattended.sh --deploy snapshot <slug>` over `run_deploy_snapshot`: it
-  runs TOOL-dPlacedRequest-2 S5's `--card --follow` at the terminal state in the session's own tree; an
+  runs the kickoff engine's `manifest-check.sh --card --follow --build <slug> --to landed --terminal`
+  (TOOL-dPlacedRequest-2 S5), the engine found as
+  `tools/loop/loop_transition.py#write_card_follow` finds it, in the session's own tree; an
   equal snapshot is a no-op and a card store with no `build-folder` selected writes none. The commit
   that writer makes rides S7. Observed by AC5.
 - **S7** — The records landing (pin C3), `run_records_landing <slug> <sha>` in `unattended.sh`. It
   stages the mailbox copies and, where S11 finds the close due, the transition's folder copy, commits
   one records-only commit `records(<slug>): landing records for <sha8>` with a `Pass: none` trailer,
   and lands it by `$LANDER --prepare --slug <slug>` and `$LANDER --land --slug <slug>`, so it is gated
-  as any landing. Nothing bypasses the lander. A landing's records commit runs no `deploy.*` item, so
+  as any landing. Both calls take the landing ticket (TOOL-aQueuedLanding-1), so a lander exit 6, another
+  landing holding it past the wait, reads held, exit 3, as unit 59 S3 reads its exit 5. Nothing bypasses the
+  lander. A landing's records commit runs no `deploy.*` item, so
   it raises no second landing record. Nothing to carry prints `records — nothing to land` and exits 0.
   The tree must be clean and on a branch holding `<sha>`, else exit 2 naming which. Observed by AC5, AC7.
 - **S8** — The closer, `run_unlease <slug> --as landed|withdrawn` in `unattended.sh`, shared interface
-  I10, the one body under `life.unlease` and `deploy.unlease`: TOOL-dWellOiledMachine-58 S9's writer
-  check, unit leases, mailbox and build lease, moved rather than copied. A lease already terminal
+  I10, the one body under `life.unlease` and `deploy.unlease`: the landed
+  `tools/unattended/unattended.sh#run_unlease_verb` (TOOL-dWellOiledMachine-58 S9), its writer
+  check, binding, unit leases, mailbox and build lease, moved rather than copied. A lease already terminal
   counts as done and a missing mail ref counts as done. Under `--as landed` each unit and build lease
-  is written `landed` through `--lease release … --as landed`; the mailbox's `mailbox-message` records
-  are written first, an undisposed message titled `<id> — undisposed at close`, and every ref is pruned
+  is written `landed`, the unit leases through `#write_lease_tombstone` there, which takes the status in place
+  of its fixed `withdrawn` and reaches a lease another session holds, the build lease through `--lease release
+  build <slug> --as landed`; the mailbox's `mailbox-message` records
+  are written first by the landed `loop_transition.py mail-records`, each undisposed message's record reading
+  `**State:** undisposed`, and every ref is pruned
   only after S7 and only when `git cat-file -e <advertised tip>:<copy>` finds each copy on the default
   branch, exit 3 otherwise. Then the build lease: the mailbox closes before the tombstone (pin C5,
   deviation 41), because TOOL-dWellOiledMachine-58 S5 needs a live lease to prune. Under `--as
@@ -105,7 +125,7 @@ engine became DEPL-dShippedRelease-6 and -15 (scout A disagreement 15, fork 9).
   (TOOL-dPlacedRequest-16 S3, S6). Observed by AC6, AC8.
 - **S10** — `--landed`'s terminal write ends (pin C4). In `tools/unattended/unattended.sh#verb_landed`
   the in-place arm's status write and the primary arm's, each a `write_claim` of `released` at HEAD
-  `418a4dfed` (S16), write no status:
+  `04fefcde5c` (S16), write no status:
   the lease stays live until `deploy.unlease`, so a killed supervisor's build can be taken over and
   closed. The verb prints `next: --deploy run <slug>` instead. `--settle`'s write
   (`#write_settle_claim`) is unchanged, an attended hand-off running no walk. The reader `read_claims` and `--claims` need no
@@ -116,11 +136,14 @@ engine became DEPL-dShippedRelease-6 and -15 (scout A disagreement 15, fork 9).
   build lease and each unit lease terminal, and no ref under `refs/gov/mail/<slug>/` remains),
   `check_released`, and `check_core_settled`, which runs `read_core_settlement`
   (DEPL-dShippedRelease-13 S9) and adds no rule. All holding, it records the transition by `python
-  loop_transition.py record --build <slug> --from deploying --item item.deploy.close --outcome pass
-  --witness <sha>`, row T10, the record minting under the build's claim ref (`layer-memory.md:325-326`)
-  and landing through S7 unless its copy is already on the default branch. `[--release-outcome <o>]`
-  adds that outcome as a `--field`, the "release outcome" flow-steps:446 puts on the transition. Any
-  term failing prints `close — <slug> · held · <term> · <why>`, exit 3, and records nothing.
+  loop_transition.py record --build <slug> --from deploying --item item.deploy.close --outcome closed
+  --witness <sha>`, row T3 of the landed table, the record minting under the build's claim ref
+  (layer-memory:325-326) and landing through S7 unless its copy is already on the default branch. That writer refuses a move while
+  another build's message to this one reads `open`, exit 1, and the verb prints it as `held · transition ·
+  <its line>`, exit 3. `[--release-outcome <o>]`
+  adds that outcome as `--field release-outcome=<o>`, the "release outcome" flow-steps:446 puts on the
+  transition, a name this unit adds to `tools/loop/loop_transition.py#TRANSITION_FIELDS`, which the writer
+  holds every field to. Any term failing prints `close — <slug> · held · <term> · <why>`, exit 3, and records nothing.
   `check_released` reads the landing record's `closes`: `at-landing` and `at-landing-maintain-owns`
   hold; `after-release-verifies` reads held, printing the value, until DEPL-dShippedRelease-5 S7 gives
   the term that value's arm over `read_hold_answers`. Observed by AC10.
@@ -133,22 +156,34 @@ engine became DEPL-dShippedRelease-6 and -15 (scout A disagreement 15, fork 9).
 - **S13** — The red landing's wait. S11 held on `check_core_settled` with `open · filed` declares
   `python waits.py declare core-settled <sha> <slug> --on refs/gov/core-verdict/ --seconds <n>
   --outcome owner-item`, `<n>` the `flow.wait-ceiling` hours less the time since the landing record; a
-  `core-settled` row joins `WAIT_KINDS`, its `wake` `--deploy close <slug> <sha>`, run under
-  TOOL-dWellOiledMachine-18 S4's cadence lease because the build holds no lease by then. A wake with
-  the term still open re-declares with the remaining seconds. Past the deadline the sweep raises the
-  owner item: an exception under `core.exceptions`, or the budget raised. Observed by AC11.
-- **S14** — The items armed: `item.deploy.current`, `.mandate`, `.notify`, `.snapshot`, `.unlease` and
-  `.close` take their witnesses, and their `[[stand-in]]` rows leave `tools/loop/loop.toml`, including
-  the `item.deploy.close` row TOOL-dDeclaredLoop-13's table names. The core Deploy items each gain an
+  `core-settled` row joins `tools/runtime/waits.py#WAIT_KINDS`, its `wake` a function of that kit,
+  `run_core_settled_wake(wait)`, as every wake there is, running the driver's `--deploy close <slug> <sha>`
+  under TOOL-dWellOiledMachine-18 S4's cadence lease because the build holds no lease by then. A wake with
+  the term still open re-declares with the remaining seconds, on the same wait id. The landed kit refuses
+  that prefix and wakes one id once in its life, so both bounds move by S18. Past the deadline the sweep raises the
+  landed `wait-deadline` item, whose options are `keep-waiting` and `default`; what ends the wait is an act of
+  the owner's, an exception under `core.exceptions`, which `read_core_settlement` reads, or the budget raised.
+  Observed by AC11.
+- **S14** — The items armed: the landed rows of `item.deploy.current`, `.mandate`, `.notify`, `.snapshot`,
+  `.unlease` and `.close` already carry their witnesses, and of the six only `item.deploy.current` and
+  `item.deploy.close` sit on a `[[stand-in]]` row, so those two rows leave `tools/loop/loop.toml`, and the
+  case of `tools/loop/loop_table.py`'s self-test that expects `item.deploy.close · stand-in dShippedRelease`
+  loses that suffix. The core Deploy items each gain an
   `[[adapter]]` row at `point.command-adapters` in `tools/runtime/points.toml`, `class = "idempotent"`,
-  `run` their `--deploy` verb, so the supervisor runs them through TOOL-dWellOiledMachine-6 S8: this
-  unit's six and `deploy.record`, `deploy.distill` and `deploy.core`. Observed by AC12.
+  `kit = "unattended"`, `anchor = "unattended.sh"`, `run` `["bash", "{tool}", "--deploy", "<item>",
+  "{slug}"]`, so the supervisor runs them through TOOL-dWellOiledMachine-6 S8: this
+  unit's six and `deploy.record`, `deploy.distill` and `deploy.core`. The landed `record-door` row, which
+  serves `deploy.record` by `gov_record.py` with no argument, gives way to `deploy.record`'s, since the
+  supervisor takes the first row serving a name. `{slug}` is a token
+  `tools/runtime/supervise.py#run_command_item` fills with the supervisor's build (§8 F9). Observed by AC12.
 - **S15** — The docs: `tools/unattended/VERBS.template.md`, rendered to
   `memory/guides/UNATTENDED-VERBS.md`, states the order after the last `--prepare` (`--deploy run <slug>
   --to-land`, `--close`, `--land`, `--landed`, `--deploy run <slug>`) and the difference of S12;
   `tools/unattended/STOPS.template.md`, rendered to `memory/guides/UNATTENDED-STOPS.md`, states the
-  lease's life past `--landed`; `help/deploy.md` states the items. `KIT_UNATTENDED_VERSION` moves.
-  NOT OBSERVED by a criterion: prose, read by the memory hygiene leg at the close.
+  lease's life past `--landed`; `help/deploy.md` states the items, its `usage:` anchor for
+  `verb:unattended.sh:--deploy` re-taken as this unit's flags move that row, and the paragraph of
+  `help/runtime.md` on `--unlease` states what S17 leaves. No kit version is typed: the lander mints what a
+  landing owes. NOT OBSERVED by a criterion: prose, read by the memory hygiene leg at the close.
 - **S16** — The hand-over at `--landed` undone (§8 F4). TOOL-dPlacedRequest-16 S2 has landed: both
   arms of `tools/unattended/unattended.sh#verb_landed`, the in-place observation and the primary arm's
   staged write, write `released` through `write_claim`, and `#write_settle_claim` maps `landed` and
@@ -157,16 +192,31 @@ engine became DEPL-dShippedRelease-6 and -15 (scout A disagreement 15, fork 9).
   running no walk. The `AC20` arms of `tools/unattended/unattended.test.sh` that read `released` after
   `--landed` read `live`. The build run closes ask row DEPL-dShippedRelease-34 when this unit lands.
   Observed by AC13.
-- **S17** — The withdraw path on the one body (§8 F5), extending TOOL-dWellOiledMachine-58 S9's
-  `unattended.sh --unlease` as that unit builds it. `--unlease <slug>` runs `run_unlease <slug> --as
+- **S17** — The withdraw path on the one body (§8 F5), extending TOOL-dWellOiledMachine-58 S9's landed
+  `unattended.sh --unlease`. `--unlease <slug>` runs `run_unlease <slug> --as
   withdrawn` under `GOV_DOOR_VERB=life.unlease`, and its own body goes, so S8's body serves both verbs;
   its early exit over a `landed` tombstone prints `unlease — <slug> · already closed` in place of the
-  line naming `deploy.unlease` as unlanded. In `tools/memory-tree/door_fixture.py`, the case of
-  TOOL-dWellOiledMachine-58 AC4 that runs `--verb deploy.unlease` and asserts `not-closing-verb` names
-  `deploy.record` instead, a name `DOOR_CLOSING_VERBS` never holds, since S9 adds `deploy.unlease`. The
-  build run closes ask row DEPL-dShippedRelease-35 when this unit lands. Observed by AC14.
+  line naming `deploy.unlease` as unlanded. In `tools/memory-tree/door_fixture.py`, the case
+  `closing-build` owes the in-process delete `deleted` only where `--closing` names the verb, so it reads
+  `DOOR_CLOSING_VERBS` too, and `--verb deploy.unlease` is owed the deletion S9 admits;
+  TOOL-dWellOiledMachine-58 AC4's `not-closing-verb` run names
+  `deploy.record`, a name that tuple never holds.
+  The build run closes ask row DEPL-dShippedRelease-35 when this unit lands. Observed by AC14.
+  **Readers:** by name: the driver's `--unlease` dispatch arm, which alone calls `run_unlease_verb` ·
+  by value: `door_fixture.py`'s cases, which read the line `build lease withdrawn`, and
+  `tools/runtime/lifecycle.py`, which reads the exit of `--unlease`, both unchanged by the move.
+- **S18** — Two bounds of the landed wait kit moved (§8 F10), in `tools/runtime/waits.py`, S13 being the first
+  wait that needs them. `check_on_ref` admits a prefix naming a whole namespace, `refs/gov/<namespace>/`, the
+  cache's own still refused. And a wait declared again wakes again: the sweep's cadence lease is
+  `run/wake/<wait id>` for a wait's first wake and `run/wake/<wait id>-<n>` for its nth, `<n>` the `woken`
+  commits on its chain, because `check_wake_due` reads the one landed lease and never wakes that id twice.
+  Observed by AC15.
+  **Readers:** by name: `declare_wait`, `run_wait_wakes` ·
+  by value: `waits_fixture.py`'s wake case and `lifecycle_fixture.py`, each reading the first wake's lease,
+  unchanged.
 
-**Build-run preconditions**: TOOL-dWellOiledMachine-58 (the door, `--unlease`), -60 (the landing
+**Build-run preconditions**, each parent landed at `04fefcde5c` and the three units of this build ordered
+before it: TOOL-dWellOiledMachine-58 (the door, `--unlease`), -60 (the landing
 notice), -18 (`waits.py`), -6 (command adapters), TOOL-dPlacedRequest-1, -11, -16 (the lease verbs and
 tombstones), -2 (the card snapshot), -21 (`check_patch_ratified`), KICK-dKeptSession-5 and -39
 (`read_mailbox`, `mailbox-message`), TOOL-dDeclaredLoop-3, -12, -13, -19 (the transition writer, item
@@ -184,15 +234,16 @@ rows, stand-ins, gates), TOOL-dWitnessedBar-6 (`verdict_backends.py`), DEPL-dShi
   by DEPL-dShippedRelease-5, on this unit's walk.
 - Enforcing the walk at the lander. `--land` does not read a comparison record: the walk's order is
   the procedure, and the lander stays as DEPL-dShippedRelease-12 leaves it.
-- The `--settle` verb's `landed` write, and the `aborted` writes at `:6770` and `:7620`.
+- The `--settle` verb's `released` write (`tools/unattended/unattended.sh#write_settle_claim`), and
+  `#verb_abort`'s there.
 
 ### Edges
 
 - **consumes-from** `DEPL-dShippedRelease-1` — `read_landing`, whose `closes` field `check_released` reads, and `set_landing_field`
 - **consumes-from** `DEPL-dShippedRelease-13` — `read_core_verdict` and `read_core_settlement`, which `check_core_settled` runs
 - **hands-off** `DEPL-dShippedRelease-14` — `run_unlease` and the close terms, to which that unit adds `check_landing_review`
-- **hands-off** `DEPL-dShippedRelease-5` — `run_unlease`, the close verb its wake runs, and `check_released`, to which that unit adds the `after-release-verifies` arm
-- **consumes-from** external — the parent units §2 lists, each specced and unbuilt at this base
+- **hands-off** `DEPL-dShippedRelease-5` — `run_unlease`, the close verb its wake runs, `check_released`, to which that unit adds the `after-release-verifies` arm, and S18's two bounds of `waits.py`, on which its own wait is declared again
+- **consumes-from** external — the parent units §2 lists, each landed at `04fefcde5c`, and TOOL-aQueuedLanding-1's landing ticket, which S7's landing takes
 - **consumes-from** external — TOOL-dPlacedRequest-16 S2's `released` writes in `#verb_landed`, which S16 ends, and TOOL-dWellOiledMachine-58 S9's `--unlease` and `door_fixture.py`, which S17 moves onto `run_unlease`
 - **hands-off** `DEPL-dShippedRelease-56` — `run_deploy_items`, whose stop rule that unit gives one exception (review id 74)
 - **hands-off** `DEPL-dShippedRelease-58` — S14's adapter rows and S15's order, which that unit completes (review id 2)
@@ -210,16 +261,24 @@ rows, stand-ins, gates), TOOL-dWitnessedBar-6 (`verdict_backends.py`), DEPL-dShi
 
 ### Evidence
 
-Read at `5d1c82ac`; no product file differs from base `f4597719`.
+Read at `04fefcde5c`.
 
-- `--close` commits LANDING on the graded merge (`write_close_commit`, `tools/unattended/unattended.sh:10703-10719`),
-  and it says why a landing needs no record of its own: `:6354-6357`. `DOD_CORE` (`:868`) holds
+- `--close` commits LANDING on the graded merge (`tools/unattended/unattended.sh#write_close_commit`),
+  and `#verb_landed` there says why a landing needs no record of its own. `DOD_CORE` holds
   `keepalive-reaped` and `records-current`, which TOOL-dDeclaredLoop-11 maps to `item.deploy.unlease`
-  and `item.deploy.record`; both are graded before the landing they name (`:11615-11619`), so they
+  and `item.deploy.record`; both are graded by `#verb_close`, before the landing they name, so they
   stay `--close`'s and this unit adds no DoD item.
 - `--landed` writes `released` in both arms of `tools/unattended/unattended.sh#verb_landed` at HEAD
-  `418a4dfed`, TOOL-dPlacedRequest-16 S2 landed. `read_claims` admits four statuses (`:2162`).
-- `verb_landed`'s in-place arm stages nothing and writes one log line (`:6371`).
+  `04fefcde5c`, TOOL-dPlacedRequest-16 S2 landed. A lease's status is one of `live`, `held`, `released`,
+  `landed`, `aborted` and `withdrawn`.
+- `verb_landed`'s in-place arm stages nothing and writes one log line.
+- `item.deploy.close` landed with the outcomes `closed` and `red-wait`, and row T3 of the build table moves
+  `deploying` to `landed` on `closed`.
+- `python -c` over `tools/runtime/waits.py#check_on_ref` answered `refs/gov/core-verdict/` with `is no ref under
+  refs/gov/<namespace>/<name>` at `04fefcde5c`, and `#check_wake_due` there is false once `run/wake/<wait id>`
+  reads `landed`, the wait id a digest of kind, record and build that a second declaration shares.
+- `render_adapter_argv` in `tools/runtime/supervise.py` fills `{python}`, `{prefix}` and `{tool}` alone, and
+  the position engine's answer carries no arguments for a command item, so a row's argv names no build.
 - A bar's verdict can be re-read by tree (`gate-verdict/<tree hash>`, TOOL-dWitnessedBar-4). In-place
   `--close` commits on top of the graded merge, so `deploy.current` runs before `--close`, on the
   merge the bar graded. `--to-land` is that order.
@@ -230,16 +289,17 @@ Read at `5d1c82ac`; no product file differs from base `f4597719`.
 [[record-kind]]
 name = "comparison"
 tag = "record.comparison"
-layer = "layer.flow"
+layer = "layer.runtime"
 home = "refs/gov/comparison/*"
 id-rule = "<compared sha>"
-schema = { form = "header", source = "tools/loop/deploy_items.py:COMPARISON_FIELDS", fields = [
+schema = { form = "header", source = "{prefix}/loop/deploy_items.py:COMPARISON_FIELDS", fields = [
   "sha", "tree", "verdict-tree", "tip", "mode", "result"] }
 writer = "unattended.sh --deploy current"
 readers = []
 readers-none = "the route reads the verb's exit; the record is its witness"
 lifecycle = "append-only"
 check = "deploy items"
+purpose = { text = "whether a verdict still stands for the tree about to land, one per compared commit", source = "owner" }
 ```
 
 ### The one commit
@@ -265,12 +325,14 @@ terms on that walk.
 
 | Minted | Kind | Lexicon cell |
 |---|---|---|
-| `run_deploy_items`, `run_deploy_current`, `run_deploy_mandate`, `run_deploy_notify`, `run_deploy_snapshot`, `run_deploy_close`, `check_unleased`, `check_released`, `check_core_settled`, `check_close_due` | functions, `deploy_items.py` | `py.function`, each answered OK by `--suggest` at `5d1c82ac` |
+| `run_deploy_items`, `run_deploy_current`, `run_deploy_mandate`, `run_deploy_notify`, `run_deploy_snapshot`, `run_deploy_close`, `check_unleased`, `check_released`, `check_core_settled`, `check_close_due` | functions, `deploy_items.py` | `py.function`, each answered OK by `--suggest` at `04fefcde5c` |
 | `COMPARISON_FIELDS` | module constant | `py.constant`, screaming |
 | `run_unlease`, `run_records_landing` | shell functions, `unattended.sh` | `sh.function`, OK |
 | `--deploy run`, `current`, `mandate`, `notify`, `snapshot`, `unlease`, `close` | driver verbs | none |
 | `refs/gov/comparison/<sha>` | ref namespace | none |
-| `core-settled` | `WAIT_KINDS` member | none |
+| `core-settled`, `run_core_settled_wake` | `WAIT_KINDS` member and its wake, `tools/runtime/waits.py` | none; `py.function`, OK |
+| `release-outcome` | `TRANSITION_FIELDS` member | none |
+| `{slug}` | adapter argv token, `tools/runtime/supervise.py` | none |
 
 ### Migration
 
@@ -288,17 +350,21 @@ and every `--deploy` write refusing dark, and the walk prints `deploy — dark: 
 - `tools/loop/deploy_items.py`: S1 to S5, S11, S12
 - `tools/loop/deploy_fixture.py`: the cases of §6
 - `tools/loop/loop.toml`: S14
-- `tools/unattended/unattended.sh`: S1's verb, S6, S7, S8, S9, S10, `KIT_UNATTENDED_VERSION`
+- `tools/loop/loop_table.py`: S14's self-test case
+- `tools/loop/loop_transition.py`: S11's field
+- `tools/unattended/unattended.sh`: S1's verb, S6, S7, S8, S9, S10, S17
 - `tools/unattended/unattended.test.sh`: the status arms S10 moves
 - `tools/memory-tree/gov_record.py`: `DOOR_CLOSING_VERBS`
 - `tools/memory-tree/door_fixture.py`: S17's moved case
 - `tools/memory-tree/record-kinds.toml`: the `comparison` row
 - `tools/memory-tree/HYGIENE.template.md`, rendered to `memory/HYGIENE.md`: the generated region
-- `tools/runtime/waits.py`: the `core-settled` row
+- `tools/runtime/waits.py`: the `core-settled` row, S18
+- `tools/runtime/waits_fixture.py`: S18's case
 - `tools/runtime/points.toml`: S14's adapter rows
+- `tools/runtime/supervise.py`: S14's token
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`: S15
 - `tools/unattended/STOPS.template.md`, rendered to `memory/guides/UNATTENDED-STOPS.md`: S15
-- `help/deploy.md`: S15
+- `help/deploy.md`, `help/runtime.md`: S15
 
 ### Alternatives rejected
 
@@ -312,7 +378,7 @@ and every `--deploy` write refusing dark, and the walk prints `deploy — dark: 
 - **A comparison record in the build folder.** Rejected: it changes the tree it compares, so
   `deploy.current` would read itself stale. Test: S2's own tree comparison.
 - **A typed item order in `deploy_items.py`.** Rejected by `[derive]`: the needs graph is the order.
-  Test: `order_by_needs` over the rows TOOL-dDeclaredLoop-12 ships.
+  Test: `derive_needs_order` over the rows TOOL-dDeclaredLoop-12 ships.
 
 ## 5. Production-readiness checklist
 
@@ -335,7 +401,8 @@ and every `--deploy` write refusing dark, and the walk prints `deploy — dark: 
 
 - **AC1** — When `python deploy_fixture.py --case engine-walk` runs `--deploy run <slug> <sha>` with a
   planted `needs` edge that swaps two items, the printed item order follows the planted graph, an item
-  on a planted `[[stand-in]]` row prints `stand-in`, and a stub exit 3 stops the walk with exit 3; a
+  on a planted `[[stand-in]]` row prints `stand-in`, one with no verb prints `unarmed`, and a stub exit 3
+  stops the walk with exit 3; a
   re-run from the top reaches the end.
   Red when: the order is typed, or a held item reads as a failure or as done.
 - **AC2** — When `python deploy_fixture.py --case engine-current` runs `--deploy current` on a green
@@ -356,7 +423,7 @@ and every `--deploy` write refusing dark, and the walk prints `deploy — dark: 
   `git for-each-ref refs/gov/landing` counts one ref; a second walk lands nothing.
   Red when: a records commit raises a landing record, or a copy reaches the tree outside the lander.
 - **AC6** — When `python deploy_fixture.py --case engine-mailbox` plants a build unleased with an
-  undisposed message, its copy titled `undisposed at close` is on the default branch before the ref
+  undisposed message, its copy reading `**State:** undisposed` is on the default branch before the ref
   goes, and with the records landing planted to refuse, `--deploy unlease` exits 3 with the ref still
   on the remote and the build lease still live.
   Red when: the ref is pruned before its marked copy is on the default branch, the clause's second case.
@@ -374,7 +441,7 @@ and every `--deploy` write refusing dark, and the walk prints `deploy — dark: 
   Red when: `--landed` writes a terminal status, pin C4.
 - **AC10** — When `python deploy_fixture.py --case engine-close` runs `--deploy close` with each of
   `check_unleased`, `check_released` and `check_core_settled` planted false in turn, it exits 3 naming
-  that term and writes no transition; with all true it records row T10; a `--close` run in the same
+  that term and writes no transition; with all true it records row T3; a `--close` run in the same
   fixture writes no `deploy.close` transition; a planted red with no filing and a planted filed red not
   yet green each exit 3 naming `check_core_settled`.
   Red when: a build closes past a false term, or the two acts share a name in a message.
@@ -383,31 +450,44 @@ and every `--deploy` write refusing dark, and the walk prints `deploy — dark: 
   past the deadline one owner item is raised.
   Red when: a spurious wake restarts the clock, or the wait raises twice.
 - **AC12** — When `python supervise.py --check-adapters` and `python record_kinds.py --check` run at the
-  pass, each exits 0 with the nine `deploy.*` adapter rows and a `comparison` row; `grep -c
-  'item = "item.deploy.' loop.toml` counts no row for this unit's six items.
-  Red when: a command item has no adapter, so the supervisor cannot run it.
+  pass, each exits 0 with an adapter row for each item S14 names, no `record-door` row serving
+  `deploy.record`, and a `comparison` row; `python loop_table.py check --selftest` exits 0 and prints no
+  `loop: stand-in` line for any of this unit's six items; and `python supervise.py --fixture --plant adapters`
+  shows a rendered argv holding the build's slug in place of `{slug}`.
+  Red when: a command item has no adapter, so the supervisor cannot run it, or its argv names no build.
 - **AC13** — When `python deploy_fixture.py --case engine-landed-modes` runs `--landed` on a landed run
   under `LANDER_MODE` `primary` and then `in-place`, `--claims` reads the build lease `live` after
   each, and `--settle` of a planted attended hand-off still writes `released`.
   Red when: either arm writes `released` or `landed` at `--landed`, handing the lease over before
   `deploy.unlease`.
-- **AC14** — When `python door_fixture.py --case closing-build` runs `--unlease fx` as the build
-  lease's holder, it prints `build lease withdrawn` through `run_unlease`, and `grep -c "until
-  deploy.unlease lands" unattended.sh` prints 0; `--case closing-build --verb deploy.record` exits 2
-  printing `not-closing-verb`; and `--unlease fx` over a planted `landed` tombstone prints `already
+- **AC14** — When `python door_fixture.py --case closing-build` runs `--unlease` on its build as the build
+  lease's holder, the verb prints `build lease withdrawn` through `run_unlease`, and `grep -c "until
+  deploy.unlease lands" unattended.sh` prints 0; `--case closing-build --verb deploy.record` reads held, its
+  in-process delete exiting 2 with `not-closing-verb`, and `--verb deploy.unlease` reads held on a deletion;
+  and `--unlease` over a planted `landed` tombstone prints `already
   closed` and writes nothing.
   Red when: `--unlease` keeps a body of its own, or `deploy.unlease` is still asserted outside the
   tuple.
+- **AC15** — When `python waits_fixture.py --case woken-twice` declares a wait on `refs/gov/core-verdict/`, it
+  exits 0; a ref written there wakes it, its recording wake runs and its lease `run/wake/<wait id>` reads
+  `landed`; the same key declared again and a second ref written, the next sweep runs the wake a second time
+  under `run/wake/<wait id>-2`; and `--on refs/gov/remote/` still exits 2 before any write.
+  Red when: the namespace is refused as at `04fefcde5c`, or the second wake never runs, so a red landing's
+  close is never asked again.
 
 ## 7. Gates
 
-`memory hygiene` · `kit/dogfood doc parity` · `unattended kit gate` · `push-main self-test` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit version markers` · `recall floor` · `recall floor arms` · `python resolver (behaviour + inline parity + idiom ban)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`memory hygiene` · `kit/dogfood doc parity` · `unattended kit gate` · `push-main self-test` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit version markers` · `recall floor` · `recall floor arms` · `python resolver (behaviour + inline parity + idiom ban)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `runtime waits fixtures` · `loop transition tables` · `loop transition record` · `record-kinds` · `docs`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC10 AC11 AC13 · the `engine-` cases, the failing case `engine-mailbox` staged against `run_unlease` with its copy probe removed · none
 
 New arm: tools/unattended/unattended.test.sh · covers AC9 · the status read after `--landed` on both lander modes, staged against the base driver, which writes `landed` · none
 
-New arm: tools/memory-tree/door_fixture.py · covers AC14 · the `closing-build` case with `--verb deploy.record`, staged against a `--unlease` that keeps its own body · none
+New arm: tools/runtime/supervise.py · covers AC12 · the `adapters` plant, its failing case an argv still holding `{slug}` · none
+
+New arm: tools/runtime/waits_fixture.py · covers AC15 · `woken-twice`, its failing case the wake lease keyed by the wait id alone · none
+
+New arm: tools/memory-tree/door_fixture.py · covers AC14 · the `closing-build` case with `--verb deploy.record` and `--verb deploy.unlease`, staged against a `--unlease` that keeps its own body · none
 
 ## 8. Open questions
 
@@ -424,7 +504,7 @@ New arm: tools/memory-tree/door_fixture.py · covers AC14 · the `closing-build`
   with `close-only`, on a red landing and under an open review, the close follows `deploy.unlease` by
   days, so no transition exists at the commit. Options: (a) the copy rides the commit when S12's
   `check_close_due` holds, and lands alone otherwise; (b) two commits always; (c) hold the unlease until
-  the close, against `flow-steps.md:88-89`'s "the build stays open after `deploy.unlease`". Pin C3
+  the close, against flow-steps:88-89's "the build stays open after `deploy.unlease`". Pin C3
   states one commit and is true of (a)'s default path alone, so a deviation names the rest. RESOLVED
   (agent, 2026-10-30, delegated): (a), rung 3, deviation 42. widens: none · relaxes: none
 - **F4 — Does the lease stay live past `--landed`?** Options: (a) yes, `--landed` writes no status, pin
@@ -451,6 +531,25 @@ New arm: tools/memory-tree/door_fixture.py · covers AC14 · the `closing-build`
 - **F7 — How far does "the deploy engine" reach?** Options: (a) the core `deploy.*` items; (b) v1's
   promotion engine as well. v2 split that into two later clauses. RESOLVED (agent, 2026-10-30,
   delegated): (a), rung 1, cl-dClosedLoop-0416 and -0425. widens: none · relaxes: none
+- **F8 — What does the walk do with an item that has neither a verb nor a stand-in row?** The table check
+  admits a `[[stand-in]]` row only for an item a build transition names, so `item.deploy.recommend` and
+  `item.deploy.released` have none, and no verb until units 58 and 5. Options: (a) print `unarmed` naming the
+  row's owner and go on; (b) stop the walk; (c) add stand-in rows. (b) holds every close until two later
+  units land, and (c) reds `loop_table.py check`. RESOLVED (agent, 2026-12-26, delegated): (a), rung 3,
+  flow-steps:105-109's rule for a command with no tool today. widens: none · relaxes: none
+- **F9 — How does an adapter's argv name its build?** The supervisor renders three tokens, none a build, and
+  the position engine hands a command item no arguments. Options: (a) a `{slug}` token
+  `run_command_item` fills from the supervisor's build; (b) the verb reading its session's binding; (c)
+  arguments on the engine's answer. (b) reads nothing under a supervisor, which holds no session, and (c)
+  widens every reader of that answer. RESOLVED (agent, 2026-12-26, delegated): (a), rung 3. widens: none ·
+  relaxes: none
+- **F10 — How does a wait on a whole namespace, declared more than once, pass the landed wait kit?**
+  `check_on_ref` refuses a whole namespace, and one wait id wakes once in its life, while S13 waits on every
+  core verdict and declares one key again. Options: (a) move both bounds in `waits.py`, the first wake's lease
+  unchanged; (b) wait on the exact ref of the landed SHA, under a record id carrying a counter; (c) poll on a
+  timer. (b) misses the patch build's verdict, which sits at a later SHA, and (c) is a second sweep. RESOLVED
+  (agent, 2026-12-26, delegated): (a), rung 3, the seam extended, moved here from DEPL-dShippedRelease-5, whose
+  wait is declared later. widens: `check_on_ref` admits a namespace prefix · relaxes: none
 
 ## 9. Revision log
 
@@ -462,17 +561,17 @@ New arm: tools/memory-tree/door_fixture.py · covers AC14 · the `closing-build`
 - rev-5 · 2026-11-03 · §8 F5 · the citation of TOOL-dWellOiledMachine-58's `not-closing-verb` assertion for `deploy.unlease` moves from a line number, which that spec's rev-5 renumbered onto AC3's `not-holder` line, to its section AC4, by the brief prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-reground.md
 - rev-6 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-7 · 2026-12-04 · §2 S10, S16, S17 · §3 Edges · §4 Evidence, Files touched · §6 AC13, AC14 · §7 · §8 F4, F5 · the two asks are withdrawn: S16 ends the `released` writes TOOL-dPlacedRequest-16 S2 landed in `#verb_landed`, observed by AC13, and S17 moves TOOL-dWellOiledMachine-58 S9's `--unlease` onto `run_unlease --as withdrawn` with its `not-closing-verb` case, observed by AC14, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 2, 3.
+- rev-8 · 2026-12-26 · §2 S1, S4 to S8, S10, S11, S13 to S15, S17, §3, §4, §6 AC1, AC6, AC10, AC12 and AC14, §7, §8 F8 and F9, §10 · re-grounded on HEAD `04fefcde5c`: the needs order, the item rows and the closer are cited as landed (`derive_needs_order`, `run_unlease_verb`), the owner gate is read by `read_held_gates` because `check_owner_disposition` landed as another question, the close move is row T3 on the outcome `closed` and `release-outcome` joins the transition fields, two of the six items hold a stand-in row and two later items hold neither row nor verb (F8), an adapter argv gains its build (F9) and the `record-door` row gives way, a wake is a function of `waits.py`, the records landing takes the landing ticket, the kind row takes the `purpose` the registry requires, and line citations become symbols, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §2 S13 and new S18, §3 Edges, §4, §6 new AC15, §7, §8 F10: the two bounds of `waits.py` this unit's own wait needs are built here, at order 10, and no longer at DEPL-dShippedRelease-5's order 15.
 
 ## 10. Reuse audit
 
-The seams extended are TOOL-dWellOiledMachine-58 S9's closer (moved to `run_unlease`), `verb_landed`
-(`tools/unattended/unattended.sh:6316`), `check_authorization` (`:3927`) and `write_close_commit`'s
-commit shape (`:10703`). `python tools/codebase-map/reuse_lookup.py "close a build's leases with
-tombstones and copy its mailbox into the build folder before pruning"` returned name-stem neighbours
-(`build`, `build_commit`, `before`), so the shipped seams are the ones scout A read, and every closer
-is a parent spec. Scout A's row holds at `5d1c82ac`, with three corrections: the in-place write's call
-sits at `:6383` inside `:6381-6384`, a second `landed` write sits at `:6634`, and `read_claims` admits
-its status set at `:2162`. The recall probe's hits were this build's scout record and
+The seams extended are the landed closer, `tools/unattended/unattended.sh#run_unlease_verb` (moved to
+`run_unlease`), `#verb_landed`, `#check_authorization`, `#read_held_gates` and `#write_close_commit`'s
+commit shape there, `tools/loop/loop_lib.py#derive_needs_order` for the order and
+`tools/runtime/supervise.py#run_command_item` for the adapters. The scout's record,
+`2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names the closer as the one to extend, and no
+existing seam walks a step's items. Scout A's row holds, with one correction: both of `verb_landed`'s status
+writes read `released` since TOOL-dPlacedRequest-16 landed. The recall probe's hits were this build's scout record and
 TOOL-dPlacedRequest-16's scout; neither disagreed with source.
 
 Recall terms used: `python tools/memory-recall/query.py "how is a build's lease closed after landing and what happens to its mailbox" --terms "tombstone lease unlease mailbox prune closing verbs landed terminal status take-over claim"`

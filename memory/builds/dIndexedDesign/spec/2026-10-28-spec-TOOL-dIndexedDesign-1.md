@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-1 — the Design-to-Build hand-off as `design.handoff` says
 
-**Status:** DEFERRED · rev-8 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 4 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-9 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 4 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0383@77f2882f whole
 **Carries:** node:item.design.ready
@@ -26,6 +26,8 @@
 | [2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md) | research | TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-12-04-build-TOOL-dIndexedDesign-1-askfold.md](../build/2026-12-04-build-TOOL-dIndexedDesign-1-askfold.md) | research | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-1-reground.md](../build/2026-12-26-build-TOOL-dIndexedDesign-1-reground.md) | journal | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-1-reuse-scout.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-1-reuse-scout.md) | journal | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-2-reuse-scout.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-2-reuse-scout.md) | journal | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-3-reuse-scout.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-3-reuse-scout.md) | journal | — |
@@ -44,6 +46,7 @@
 | [2026-12-04-prompt-TOOL-dIndexedDesign-1-1-prompt-writer.md](../prompts/2026-12-04-prompt-TOOL-dIndexedDesign-1-1-prompt-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dIndexedDesign-1-2-spec-writer.md](../prompts/2026-12-04-prompt-TOOL-dIndexedDesign-1-2-spec-writer.md) | log | — |
 | [2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief.md](../prompts/2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief.md) | journal | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.md) | journal | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
 
 <!-- /gen:spec-records -->
@@ -53,8 +56,10 @@
 The hand-off from Design to Build reads the unit's design state as the policy key `design.handoff`
 says: `derived-ready` admits a unit only when its derived state is READY, `ready-plus-audit` also
 wants a spec-audit record pinning a Tier-2 unit's current revision, and `status-and-tier` keeps
-today's floor. Today `--dispatch` refuses only MISSING and THIN, so a FORKED unit is built
-(gap-design-04); this unit closes that gap at the Design exit and at every dispatch.
+today's floor. When the gap was found `--dispatch` refused only MISSING and THIN (gap-design-04).
+TOOL-dBoundRoles-11 has since landed a hold there on a FORKED unit, under `run.on-owner-question`; the move
+into `BUILDING` still checks no design state, and no dispatch reads a unit's coverage or its audit. This
+unit closes those at the Design exit and at every dispatch.
 
 ## 2. Scope (IN)
 
@@ -66,21 +71,22 @@ today's floor. Today `--dispatch` refuses only MISSING and THIN, so a FORKED uni
   grades, the arms read `design.handoff` once per call through I3's shell form, spelled
   `"$_hopy" "$_hopol/policy.py" get design.handoff`, take the unit's state from `derive_ready_state`
   (I4), read the audit verdict only under `ready-plus-audit`, and call S1; a refusal is fail 49 at
-  `--dispatch` and the refusal I5 gives the `BUILDING` move, each naming the unit, its state,
+  `--dispatch`, where the FORKED hold above the exit has already refused a FORKED unit (§8 F6), and the
+  refusal I5 gives the `BUILDING` move, each naming the unit, its state,
   the value and the remedy. Observed by AC6, AC7, AC8, AC9.
 - **S3** — The audit-pin reader: a read-only mode `gen_build_index.py --audit-pins <slug>` printing
   one line per unit of that build, `<unit id>\t<header rev>\t<verdict>`, the verdict `current` when a
   spec-audit record pins the unit at its header revision or above, `past <N>` when the highest pin is
-  below it, and `none` when no record pins it. It calls `derive_past_pin_ids` for `past` and reads the
+  below it and the revisions past it are not the audit's own fold, and `none` when no record pins it. It calls `derive_past_pin_ids` for `past` and reads the
   pins `read_bindings` gives, never a second `@rev-N` grammar (I6). Only a record bound `spec-audit`
   counts: a `coverage-lens` record (TOOL-dIndexedDesign-16 S9) pinning the unit is no audit for
   `ready-plus-audit`. Exit 0, or 2 naming a refused read.
-  The driver reaches it through `resolve_index_generator` (`tools/unattended/lib-unattended.sh:188`).
+  The driver reaches it through `tools/unattended/lib-unattended.sh#resolve_index_generator`.
   Observed by AC5.
-- **S4** — The catalogue row of `design.handoff` (`tools/policy/catalogue.toml:919-923`) gains its
+- **S4** — The row of `design.handoff` in `tools/policy/catalogue.toml` gains its
   `summary` and `usage`, and `python tools/policy/policy.py lists --write` drains the name from
   `tools/policy/unsummarised-keys.txt`; the row's values and default stay as written. The literal
-  call of S2 is the reader the policy kit's reader-coverage arm counts (`check_policy.py:431-433`).
+  call of S2 is the reader the policy kit's reader-coverage arm counts (`tools/policy/check_policy.py#scan_reader_keys`).
   Observed by AC10.
 - **S5** — The stranded list: the build pass runs `plan_state` over every non-terminal spec at its
   base and writes the FORKED ones, each with its build and status, into the record
@@ -116,8 +122,7 @@ today's floor. Today `--dispatch` refuses only MISSING and THIN, so a FORKED uni
   this unit does not take it into scope: it changes the Definition-of-Done grader, a second mechanism.
 - The re-dispatch and already-CLOSED refusals of ask TOOL-aHoistedPass-19; this unit answers its
   FORKED clause only.
-- The write gate `checkBuildable` (`tools/hooks/scratch-guard.js:873`) and `BUILDABLE_STATUS`
-  (`:796`): unchanged under every value (§8 F1).
+- The write gate `tools/hooks/scratch-guard.js#checkBuildable` and its `BUILDABLE_STATUS`: unchanged under every value (§8 F1).
 - Design review by policy and the audit's opt-in: TOOL-dIndexedDesign-3. This unit reads an audit's
   pin; it never asks for one to run.
 - Arming `item.design.ready` or `item.design.exit` by deleting its `[[stand-in]]` row (§8 F5).
@@ -126,10 +131,12 @@ today's floor. Today `--dispatch` refuses only MISSING and THIN, so a FORKED uni
 
 - **consumes-from** `TOOL-dIndexedDesign-16` — `check_design_exit`, the I5 driver function S2 adds its arms into, with `derive_ready_state`, the I4 state S1 grades, and the rule that a `coverage-lens` record is no audit, which S3 keeps; without them S2 has no call site
 - **consumes-from** `TOOL-dIndexedDesign-16` — `read_design_policy`, I3, whose shell form S2 spells as `policy.py get design.handoff`
-- **consumes-from** external — `tools/loop/loop.toml`'s `[[item]]` rows for `item.design.ready` and `item.design.exit`, the latter `step.design`'s exit, and the `[[stand-in]]` rows of both, owner dIndexedDesign, landed at HEAD `418a4dfed`
+- **consumes-from** external — `tools/loop/loop.toml`'s `[[item]]` rows for `item.design.ready` and `item.design.exit`, the latter `step.design`'s exit, and the `[[stand-in]]` rows of both, owner dIndexedDesign, landed
 - **hands-off** external — ask PLAY-dClosedLoop-21, which can read S3's mode
 - **hands-off** external — dRankedPlan, a child since edge E6: TOOL-dRankedPlan-2 and TOOL-dRankedPlan-3, whose Plan items' witness readers land through S7's `WITNESS_READERS` contract
-- **hands-off** `TOOL-dIndexedDesign-46` — S7's witness-reader contract, which that unit's S12 reads for the four `[[stand-in]]` rows unit 38 S4 keeps
+- **hands-off** `TOOL-dIndexedDesign-46` — S7's witness-reader contract, which that unit's S12 reads for the one `[[stand-in]]` row among unit 38 S4's items, `item.design.ready`'s
+- **hands-off** `TOOL-dIndexedDesign-8` — S7's `WITNESS_READERS` table, to which that unit's S11 adds the entry of `item.design.decompose` in the landing that deletes its `[[stand-in]]` row
+- **hands-off** `TOOL-dIndexedDesign-20` — S7's `WITNESS_READERS` table, to which that unit's S10 adds the entry of `item.design.reentry` in the landing that deletes its `[[stand-in]]` row
 - **hands-off** `TOOL-dIndexedDesign-36` — the dispatch refusals this unit adds, which that unit names in BUILD-METHOD M6 (report id 33, HIGH)
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 4, 9, 14, 24 and 44, each a scope item of that batch unit
 - **hands-off** `TOOL-dIndexedDesign-41` — its `_hov` read and per-unit hand-off refusals, which that unit's S2 composes into `_dx_msg` in this unit's pass commit, adding no `fail` site (id 3)
@@ -139,24 +146,30 @@ today's floor. Today `--dispatch` refuses only MISSING and THIN, so a FORKED uni
 
 ### Evidence
 
-Read at `4bf0f400d`; no product file differs from base `57bc3b91`.
+Read at `04fefcde5c`.
 
-- `--dispatch` loads the spec facts, refuses MISSING (`tools/unattended/unattended.sh:13648-13650`),
-  then calls `plan_state` and refuses only THIN (`:13652-13656`), so FORKED is admitted.
-- `plan_state` (`:4458`) prints one of `MISSING THIN FORKED READY`; its one-token contract is sliced
-  by two harnesses (`:4485-4490`), which is why S1 is a sibling function and never an edit to it.
-- `verb_phase` (`:6135-6205`) checks no design state before it writes `phase` and `witness`.
-- `derive_past_pin_ids` (`tools/memory-tree/gen_build_index.py:1621-1635`) returns `<id>@rev-<N>` for a
-  unit whose header revision exceeds its highest pin and skips an unpinned unit; `render_region`
-  reads the pinned set beside it (`:1612-1613`). The pins come from `read_bindings`
-  (`tools/memory-tree/tree_lib.py:471`, `read_id_pins` at `:458`).
+- `tools/unattended/unattended.sh#verb_dispatch` loads the spec facts and calls
+  `tools/unattended/unattended.sh#check_unit_spec`, which refuses MISSING and THIN and which
+  `--check-specs` shares; it then refuses a DEFERRED spec, then holds a FORKED one as
+  `run.on-owner-question` answers, every answer a fail 49 and some a parked row. A READY unit is admitted
+  whatever its coverage or its audit.
+- `plan_state` prints one of `THIN FORKED READY` for a spec, and takes the fork cutoff second and the
+  fork-record cutoff fourth. Its body is sliced by the marker-contract harness and by
+  `check-pass-order.sh`, which is why S1 is a sibling function and never an edit to it.
+- `verb_phase` checks no design state before it writes `phase` and `witness`; its last check above the
+  first write is `check_phase_gates`, the owner gates'.
+- `tools/memory-tree/gen_build_index.py#derive_past_pin_ids`, `(units, records, root)`, returns
+  `<id>@rev-<N>` for a unit whose header revision exceeds its highest pin, skips an unpinned unit, and
+  leaves out a unit whose every later revision is the audit's own fold by
+  `tools/memory-tree/design_lib.py#check_audit_fold`; `render_region` reads the pinned set beside it. The
+  pins come from `tools/memory-tree/tree_lib.py#read_bindings`, through `read_id_pins`.
 - `policy.py get <key>` reads the landed revision and never the working tree, and refuses with exit 2
-  (`tools/policy/policy.py:1332-1360`); the catalogue row is at `catalogue.toml:919-923`, its name on
-  `unsummarised-keys.txt:55`.
+  (`tools/policy/policy.py#cmd_get`); it prints `derived-ready` for `design.handoff` today, whose name is
+  on `tools/policy/unsummarised-keys.txt`.
 - Measured with `plan_state` over every non-terminal spec at `4bf0f400d`, the cutoff `2026-09-30`:
   49 read FORKED (38 DEFERRED, 6 SPECCED, 5 INPROGRESS) across 16 builds. PINNED at that sha; S5
   re-derives it at the pass's base.
-- Read at `418a4dfed` for S7: the inner `read_witness` of `tools/loop/position.py#derive_position_into`
+- For S7: the inner `read_witness` of `tools/loop/position.py#derive_position_into`
   reads three kinds of item, a unit-table forward item, a step's exit and an item a recorded move
   names, and answers `(None, [])` for every other; the module docstring's `WHAT THIS DOES NOT CHECK`
   leaves "a witness reader for any item outside the three kinds above" to "the build that arms the
@@ -191,7 +204,8 @@ Under `ready-plus-audit` a generator that does not resolve, or a mode that exits
 `--audit-pins <slug>` plans the tree as `--check` does and takes that slug's build: its units, with
 their header `rev`, and its `records`, each with the `pins` `read_bindings` gave it. For each unit, in
 unit order, the highest pin any `spec-audit` record gives it decides the verdict; `past` is exactly
-the set `derive_past_pin_ids` returns, and a unit with no pin is `none`. A slug the plan does not hold
+the set `derive_past_pin_ids` returns, so a unit its audit's own fold carried past the pin reads
+`current`, and a unit with no pin is `none`. A slug the plan does not hold
 is exit 2 naming it. The mode writes nothing.
 
 ### The calls
@@ -202,10 +216,12 @@ S2's arms sit inside `check_design_exit` after its own coverage reading:
 _hov=$("$_hopy" "$_hopol/policy.py" get design.handoff) || { fail 49 "...the policy read refused..."; return 1; }
 # per graded unit:
 _hoa=-; [ "$_hov" = ready-plus-audit ] && _hoa=$(audit verdict of $u from --audit-pins, or unread)
-check_handoff_unit "$_hov" "$u" "$spec" "$(derive_ready_state "$spec" "$FORK_CUTOFF")" "$_hoa" || refuse
+check_handoff_unit "$_hov" "$u" "$spec" "$(derive_ready_state "$spec")" "$_hoa" || refuse
 ```
 
-`_hopy` and `_hopol` are the python and the policy kit directory I3's shell form resolves; the call
+`_hopy` and `_hopol` are the python and the policy kit directory I3's shell form resolves, by
+`resolve_python` and `resolve_kit_dir` as `read_lease_policy` resolves them; `derive_ready_state` reads the
+two cutoffs `load_fork_cutoff` set; the call
 keeps `policy.py get design.handoff` literal so the reader-coverage arm sees it. The pin mode runs once
 per call, never per unit.
 
@@ -226,8 +242,8 @@ per call, never per unit.
 ### Migration
 
 S5's record is the migration's evidence: every FORKED non-terminal spec it lists is refused at its
-next dispatch under the default, and resolving its §8 or setting `status-and-tier` in the policy file
-re-admits it. No spec is edited by this unit.
+build's move into `BUILDING` under the default, and is already held at its next dispatch. Resolving its §8
+clears both; `status-and-tier` in the policy file clears the first alone (§8 F6). No spec is edited by this unit.
 
 ### Rollout
 
@@ -253,13 +269,13 @@ today's floor; a parent build runs before this build's run, so no ancestor is st
 
 ### Alternatives rejected
 
-- **A FORKED arm in the `--dispatch` case beside THIN.** It would refuse FORKED at dispatch alone and
-  leave the `BUILDING` move and the three values unread; the Design exit is where the clause reads it.
+- **A FORKED arm in the `--dispatch` case beside THIN.** The hold TOOL-dBoundRoles-11 landed is that arm:
+  it refuses FORKED at dispatch alone and leaves the `BUILDING` move and the three values unread; the Design exit is where the clause reads it.
 - **A shell awk over spec-audit Serves lines for the pin.** Lost to I6: a second `@rev-N` grammar
-  beside `build_id_token_re` (`tree_lib.py:429-432`) is the copy the shared interface forbids.
+  beside `tools/memory-tree/tree_lib.py#build_id_token_re` is the copy the shared interface forbids.
 - **The README's rendered `Ids whose spec moved past its audited revision` line.** Lost to the
-  driver's own rule that a rendered line is never evidence (`unattended.sh:11909-11911`), and it is
-  stale between renders.
+  driver's own rule that a rendered line is never evidence (the comment above its `specs-audited` item),
+  and it is stale between renders.
 
 ## 5. Production-readiness checklist
 
@@ -270,8 +286,8 @@ today's floor; a parent build runs before this build's run, so no ancestor is st
 - error / empty / loading states — a build with no unit graded passes S2 vacuously and
   `check_design_exit` announces its population (I5); `--audit-pins` exits 2 on an unknown slug.
 - observability — every refusal names the unit, the state, the value and the remedy.
-- risks — 49 FORKED non-terminal specs (PINNED, `4bf0f400d`) refuse at their next dispatch; S5
-  lists them with their builds.
+- risks — the FORKED non-terminal specs, 49 of them (PINNED, `4bf0f400d`), refuse their builds' move into
+  `BUILDING`; S5 lists them with their builds.
 - testing — the arms of §7, each on a planted spec, a planted pin and a committed policy file.
 - migration — S5's record; no data moves.
 - user docs — `memory/guides/UNATTENDED-VERBS.md` through its template, and `help/policy.md`.
@@ -300,9 +316,10 @@ today's floor; a parent build runs before this build's run, so no ancestor is st
   fixture: the selftest builds the repository; none exists in the tree.
 - **AC6** — When `bash unattended.sh --dispatch tHand --pass TOOL-tHand-1 --writes a.txt` runs in a
   preflighted fixture run whose unit 1 reads FORKED and whose repository holds no policy file, it exits
-  1 printing a fail-49 line naming `TOOL-tHand-1`, `FORKED` and `derived-ready`; with that unit's fork
-  resolved, the dispatch passes the hand-off.
-  Red when: the default admits the FORKED unit.
+  1 printing one fail-49 line naming `TOOL-tHand-1` and `FORKED`, the hold's, and no `hand-off refused`
+  line, since the hold sits above the exit (§8 F6); with that unit's fork resolved, the dispatch passes the
+  hold and, under the default `derived-ready`, the hand-off.
+  Red when: the default admits the FORKED unit, or the exit refuses it before the hold can park it.
   fixture: the driver suite's preflighted slug fixture, the policy kit installed beside it.
 - **AC7** — When the fixture repository commits `.governance/policy.toml` setting `design.handoff` to
   `ready-plus-audit` and the same `--dispatch` runs for a READY Tier-2 unit with no spec-audit
@@ -310,9 +327,10 @@ today's floor; a parent build runs before this build's run, so no ancestor is st
   Serves line pins `TOOL-tHand-1@rev-1`, it passes the hand-off.
   Red when: the planted `ready-plus-audit` hand-off with no audit is admitted.
   fixture: as AC6; the file is committed because `get` reads the landed revision.
-- **AC8** — When the committed policy file sets `status-and-tier` and `--dispatch` runs for the FORKED
-  unit of AC6, it passes the hand-off; for a THIN unit it still refuses with today's THIN line.
-  Red when: `status-and-tier` refuses a FORKED unit, or admits THIN.
+- **AC8** — When the committed policy file sets `status-and-tier`, `--phase tHand BUILDING <sha>` moves with
+  the FORKED unit of AC6 in the roster, and `--dispatch` of that unit prints no `hand-off refused` line, its
+  one refusal being the FORKED hold's; for a THIN unit it still refuses with today's THIN line.
+  Red when: the hand-off refuses a FORKED unit under `status-and-tier`, or admits THIN.
   fixture: as AC6.
 - **AC9** — When `bash unattended.sh --phase tHand BUILDING <sha>` runs over the same fixture with one
   roster unit FORKED and no policy file, it refuses naming that unit and writes no `phase` fact; with
@@ -345,7 +363,7 @@ today's floor; a parent build runs before this build's run, so no ancestor is st
 
 ## 7. Gates
 
-`unattended kit gate` · `build-index selftest` · `memory hygiene` · `policy check` · `policy fixtures` · `recall floor` · `recall floor arms` · `tier2-review self-test` · `harness arms (fail branches armed or pinned)` · `kit version markers` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `scratch-guard self-test` · `loop position fixtures` · `loop definition`
+`unattended kit gate` · `build-index selftest` · `memory hygiene` · `policy check` · `policy fixtures` · `recall floor` · `recall floor arms` · `tier2-review self-test` · `harness arms (fail branches armed or pinned)` · `kit version markers` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `scratch-guard self-test` · `loop position fixtures` · `loop definition` · `govkit selftest`
 
 New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 AC6 AC7 AC8 AC9 · the slice cases and the fixture run's three committed policy values, its failing case a Tier-2 READY unit with no pinned audit dispatched under `ready-plus-audit` · none
 
@@ -357,7 +375,7 @@ New arm: tools/loop/position.py · covers AC13 · the `witness-armed` and `witne
 
 - **F1 — What does `status-and-tier` grade at the hand-off?** Options: (a) today's floor at the
   dispatch, MISSING and THIN refused and every other state admitted, the status and tier admission
-  left to the write gate's `checkBuildable` (`scratch-guard.js:873`, `BUILDABLE_STATUS` at `:796`);
+  left to the write gate's `checkBuildable` and its `BUILDABLE_STATUS`;
   (b) `check_design_exit` grading status and tier itself, a shell copy of `BUILDABLE_STATUS`. (b)
   copies a table the hook owns, and under the harness a unit goes from OPEN or DEFERRED straight to
   CLOSED in its build commit, so a Tier-2 INPROGRESS rule would refuse every harness dispatch.
@@ -377,7 +395,7 @@ New arm: tools/loop/position.py · covers AC13 · the `witness-armed` and `witne
 - **F4 — How does the driver read the pin?** Options: (a) a read-only generator mode over
   `derive_past_pin_ids`, reached through `resolve_index_generator`; (b) an awk over Serves lines in the
   driver; (c) the README's rendered line. (b) is a second grammar I6 forbids and (c) a rendered line
-  the driver refuses as evidence (`unattended.sh:11909-11911`). RESOLVED (agent, 2026-10-28,
+  the driver refuses as evidence. RESOLVED (agent, 2026-10-28,
   delegated): (a), rung 3. widens: none · relaxes: none
 - **F5 — Does this unit arm `item.design.exit` by deleting its `[[stand-in]]` row?** Options: (a) keep
   the row TOOL-dDeclaredLoop-13 S8 lists, whose stand-in, the mover naming its witnessing commit, now
@@ -390,6 +408,14 @@ New arm: tools/loop/position.py · covers AC13 · the `witness-armed` and `witne
   TOOL-dIndexedDesign-23, is withdrawn: this unit builds the witness-reader contract itself as S7,
   and arms neither item with it. The build run closes that row when this unit lands.
   widens: none · relaxes: none
+- **F6 — What does `status-and-tier` leave of the FORKED hold `--dispatch` now carries?** F1's floor was
+  MISSING and THIN; TOOL-dBoundRoles-11 S6 has since landed a hold refusing a FORKED unit there as
+  `run.on-owner-question` answers. Options: (a) `design.handoff` grades this unit's own arms alone and the
+  hold stands under every value, so `status-and-tier` admits FORKED at the hand-off and at the move into
+  `BUILDING`, and the hold still refuses its dispatch; (b) `status-and-tier` switches the hold off. (b) makes
+  one key relax another key's refusal and undoes a landed unit of another build. Under (a) the clause holds,
+  since the hold is part of what the driver grades "as today". options: a > b · pick: a · admitted-by:
+  principle.p18 · RESOLVED (agent, 2026-12-26, delegated): (a). widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -411,21 +437,23 @@ New arm: tools/loop/position.py · covers AC13 · the `witness-armed` and `witne
 - rev-6 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test`, `scratch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-7 · 2026-12-04 · §2 S7 · §3 Edges · §4 Evidence, Inventory, Files touched · §6 AC13 · §7 · §8 F5 · the external edge re-cites `tools/loop/loop.toml`'s rows and drops the wait, F5's ask is withdrawn and S7 builds the witness-reader contract in `tools/loop/witness_readers.py`, consumed by TOOL-dIndexedDesign-46, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 1, 2, 37.
 - rev-8 · 2026-12-04 · §3 Edges · the Edges block gains the hands-off external line naming TOOL-dRankedPlan-2 and TOOL-dRankedPlan-3 as readers of S7's witness-reader contract under edge E6, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and deviation 532, row 2.
+- rev-9 · 2026-12-26 · §1 · §2 S2 to S4 · §3, its Edges · §4 Evidence, The audit-pin mode, The calls, Migration, Alternatives rejected · §5 · §6 AC6, AC8 · §7 · §8 F1, F4, F6 · §10 · code re-cited by symbol; `--dispatch` now holds a FORKED unit itself, so the hand-off's FORKED refusal binds at the move into `BUILDING` and F6 keeps the hold under every value; `derive_past_pin_ids` leaves out an audit's own fold; `derive_ready_state` takes no cutoff; the leg line gains `govkit selftest`; the Edges name the one stand-in row unit 46 reads and gain the hands-off to TOOL-dIndexedDesign-8 and TOOL-dIndexedDesign-20 for `WITNESS_READERS`, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
 
 ## 10. Reuse audit
 
 The seams extended are `check_design_exit` and `derive_ready_state` (TOOL-dIndexedDesign-16, I4 and
-I5), `plan_state` (`tools/unattended/unattended.sh:4458`, called, never edited), `derive_past_pin_ids`
-(`tools/memory-tree/gen_build_index.py:1621`) with `read_bindings` (`tools/memory-tree/tree_lib.py:471`)
-for the pin, `resolve_index_generator` (`tools/unattended/lib-unattended.sh:188`) to reach it, and I3's
+I5), `tools/unattended/unattended.sh#plan_state` (called, never edited),
+`tools/memory-tree/gen_build_index.py#derive_past_pin_ids` with `tools/memory-tree/tree_lib.py#read_bindings`
+for the pin, `tools/unattended/lib-unattended.sh#resolve_index_generator` to reach it, and I3's
 literal `policy.py get` read. `python tools/codebase-map/reuse_lookup.py "refuse a build dispatch when
 the unit spec has an unresolved fork or lacks an audit at its current revision"` ranked name-token
 helpers first (`build`, `has`, `units`, `audit`) and then `read_spec_revisions` and `parse_spec_h1`;
 none grades a hand-off, so the hand-off table is new and every reader it calls exists. Scout A's row 1
-holds against source at `4bf0f400d`: the THIN-only case is at `unattended.sh:13652-13656`. The recall
-probe surfaced ask TOOL-aHoistedPass-19 (`--dispatch` refuses no FORKED unit), which §3 scopes.
+held against source at `4bf0f400d`, where the THIN case stood alone; at `04fefcde5c` the FORKED hold
+stands beside it (§4 Evidence). The recall probe surfaced ask TOOL-aHoistedPass-19 (`--dispatch` refuses no
+FORKED unit), which §3 scopes.
 S7 extends the inner `read_witness` of `tools/loop/position.py#derive_position_into` at its
 `(None, [])` return, and reads the stand-in rows through `tools/loop/loop_table.py#read_stand_ins`;
-`grep -rn 'witness reader' tools/loop/` at `418a4dfed` finds only the docstring line that defers it.
+`grep -rn 'witness reader' tools/loop/` finds only the docstring line that defers it.
 
 Recall terms used: `python tools/memory-recall/query.py "how does the dispatch hand-off refuse a forked or unaudited unit spec" --terms "dispatch hard floor plan_state FORKED THIN READY spec-audit pin rev derive_past_pin_ids handoff"`
