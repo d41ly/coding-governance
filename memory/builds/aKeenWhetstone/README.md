@@ -2,7 +2,7 @@
 slug: aKeenWhetstone
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-26
-ids: PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2
+ids: PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2 PLAY-aKeenWhetstone-3
 authorized-by: prompt
 status: OPEN
 ---
@@ -37,7 +37,8 @@ improvement has no defined entry, proof or exit. The owner's prompt is recorded 
 - Every number a record states names the instrument that produced it, and the instrument is kept beside it.
 - A plan's losing condition is written before its test runs.
 - The recommendation is the run's; choosing a plan is the owner's.
-- M2 at 04dc1950eb: units 1 and 2 MISSING, specced from the brief under `prompts/`.
+- M2 at 04dc1950eb: units 1 and 2 MISSING, specced from the briefs under `prompts/`. Unit 3 was added at once, so
+  that the losing conditions are committed before any result exists.
 
 ## Parked decisions
 
@@ -48,18 +49,19 @@ none
 | # | Unit | Mechanism |
 |---|---|---|
 | 1 | `PLAY-aKeenWhetstone-1` | the methodology: the researched evidence on continuous improvement, structured into one record |
-| 2 | `PLAY-aKeenWhetstone-2` | the plan trial: several plans for gov, scored on one replay of real history and one trial on real code |
+| 2 | `PLAY-aKeenWhetstone-2` | the plans, their losing conditions and the two instruments, committed before any test runs |
+| 3 | `PLAY-aKeenWhetstone-3` | the trial run on real history and real code, and the comparison the owner decides from |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-26 · streams playbook
-ids PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2
+ids PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2 PLAY-aKeenWhetstone-3
 
 <!-- gen:build-units -->
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 6 bound to this build, across 1 record folder(s).
+Records: 10 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -83,6 +85,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
-| briefs | `2026-12-26-prompt-PLAY-aKeenWhetstone-1-brief.md`, `2026-12-26-prompt-PLAY-aKeenWhetstone-1-5-researcher.md` and 4 more under prompts/ |
+| briefs | `2026-12-26-prompt-PLAY-aKeenWhetstone-3-spec-brief.md`, `2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief.md` and 7 more under prompts/ |
+| research | `2026-12-26-build-PLAY-aKeenWhetstone-1-1-research.md` |
 | card ref | `refs/gov/builds/aKeenWhetstone/card` |
 <!-- /gen:build-routes -->

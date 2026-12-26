@@ -29,3 +29,5 @@ anchor-ref: refs/heads/main
 base: acb618db197366e02dd195394388703826052836
 
 ## Parked
+
+2026-12-26T01:07:51Z rescope · item add PLAY-aKeenWhetstone-3 · reason the losing conditions have to be committed before the results they judge, so the trial run is its own unit after the plans and instruments
