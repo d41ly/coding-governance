@@ -199,7 +199,7 @@ def test_dossier_affordance_present_or_graced() -> None:
     affordance-exempt list must carry the heading with at least one `seam:` line or a `none`
     declaration. New dossiers are never exempt (the list only shrinks + drops on touch), so a new
     feature is forced to record its reuse decision; the exempt baseline keeps adoption from
-    retro-redding the fleet. Content quality is the un-gatable ceiling — reported, never gated."""
+    retro-redding an adopter. Content quality is the un-gatable ceiling — reported, never gated."""
     tree = m.load_map_tree(INVENTORY_IDS, decision_id_re=ID_RE)
     features_dir = m.map_root() / "features"
     texts = {

@@ -4919,6 +4919,76 @@ def build_steps_gov(g: pathlib.Path, files: dict) -> str:
     return run_gov_git(g, "rev-parse", "HEAD")
 
 
+def check_adopter_register(tmp: pathlib.Path) -> None:
+    """DEPL-dShippedRelease-31 AC3 AC4 and the refusals of S2 — `register` over a scratch gov and a local
+    bare repository holding `main`: a refused run leaves the register's bytes, and an admitted one reads
+    back through `read_adopter_rows`. The good row is written last, so every refusal ran beside a remote
+    that answers."""
+    gk = govkit_module()
+    g, bare, src = tmp / "gov", tmp / "b.git", tmp / "src"
+    build_steps_gov(g, {f"{KIT_NAMES['govkit']}/registry.toml": "schema = 1\n"})
+    src.mkdir()
+    git(tmp, "init", "-q", "--bare", "-b", "main", str(bare))
+    git(src, "init", "-q", "-b", "main")
+    git(src, "-c", "user.email=t@e", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "x")
+    git(src, "push", "-q", str(bare), "main")
+    tip = run_gov_git(src, "rev-parse", "HEAD")
+    reg = g / PFX / KIT_NAMES["govkit"] / "adopters.toml"
+    was = reg.read_bytes()
+    good = {"--key": "zz", "--name": "Brandzz", "--remote": bare.as_posix(), "--branch": "main", "--grant": "read"}
+
+    def run_register(**over):
+        argv = [x for k, v in {**good, **{f"--{k}": v for k, v in over.items()}}.items() if v is not None
+                for x in (k, v)]
+        return subprocess.run([sys.executable, str(g / PFX / KIT_NAMES["govkit"] / "govkit.py"), "register", *argv],
+                              cwd=str(g), capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              env=STEPS_ENV)
+
+    for label, over, want in (
+            ("a branch the remote lacks", {"branch": "nope"}, "advertised no refs/heads/nope sha"),
+            ("a remote that does not answer", {"remote": (tmp / "none.git").as_posix()}, "did not answer"),
+            ("the name of a remote this checkout may hold", {"remote": "origin"}, "did not answer"),
+            ("a grant off the set", {"grant": "admin"}, "'admin', which is not one of read, branch-push"),
+            ("a key spelling the name", {"key": "brandzz"}, "spells an adopter's name in its key"),
+            ("a blank name", {"name": " "}, "declares no names"),
+            ("a missing flag", {"grant": None}, "register needs each of --key"),
+            ("a remote carrying a password", {"remote": "https://u:s3cretpw@h.invalid/r.git"},
+             "row 4 (key `zz`) holds a `remote` carrying a credential")):
+        p = run_register(**over)
+        check(f"[dSR-31 AC4] register refuses {label}, and writes nothing",
+              p.returncode == 2 and want in p.stderr and reg.read_bytes() == was
+              and "s3cretpw" not in p.stdout + p.stderr, f"exit {p.returncode}: {p.stdout}{p.stderr}")
+
+    p = run_register()
+    rows = {a["key"]: a for a in gk.read_adopter_rows(g)}
+    check("[dSR-31 AC3] register writes the row, prints the tip it read, and the reader calls it registered",
+          p.returncode == 0 and tip[:12] in p.stdout and rows["zz"] == {
+              "key": "zz", "names": ["Brandzz"], "remote": bare.as_posix(), "branch": "main", "grant": "read",
+              "registered": True}, f"exit {p.returncode}: {p.stdout}{p.stderr} · {rows}")
+    check("[dSR-31 AC3] ...and every row nobody registered reads unregistered, its bytes kept",
+          len(rows) > 1 and not any(a["registered"] for k, a in rows.items() if k != "zz")
+          and reg.read_bytes().startswith(was), str(rows))
+    p = run_register(name='Second "one"', grant="branch-push")
+    rows2 = gk.read_adopter_rows(g)
+    check("[dSR-31 AC3] a key already held gains the name on its own row, and says the grant was not tried",
+          p.returncode == 0 and len(rows2) == len(rows) and rows2[-1]["names"] == ["Brandzz", 'Second "one"']
+          and rows2[-1]["grant"] == "branch-push" and "declared, not tried" in p.stdout, f"{p.stderr} · {rows2}")
+
+    row = {"key": "a", "names": ["Brandzz"]}
+    for label, planted, want in (
+            ("no key", [{"names": ["Brandzz"]}], "row 1 declares no `key`"),
+            ("a repeated key", [row, dict(row)], "row 2 (key `a`) repeats a key"),
+            ("no names", [{"key": "a"}], "row 1 (key `a`) declares no names"),
+            ("a column off the list", [{**row, "carried": {}}], "declares `carried`, no column"),
+            ("a branch that is no text", [{**row, "branch": 3}], "holds a `branch` that is not text")):
+        try:
+            got = str(gk.check_adopter_rows({"adopter": planted}))
+        except gk.Refusal as e:
+            got = f"refused: {e}"
+        check(f"[dSR-31 S2] the register's reader refuses a row with {label}, naming the row",
+              got.startswith("refused: ") and want in got, got)
+
+
 def check_upgrade_steps(tmp: pathlib.Path) -> None:
     """TOOL-dSafePassage-1 AC1 AC2 AC3 AC4 AC5 AC16 — the step reader, its derived commit and order,
     and the frozen leg, each planted case on its own scratch gov and each observed against a control
@@ -10113,6 +10183,7 @@ def main() -> int:
         check_mode_carry(tmp / "mc")
         check_mode_never_down(tmp / "nd")
         check_hold_region()
+        check_adopter_register(tmp / "adr")
         check_upgrade_steps(tmp / "dsp")
         check_succession(tmp / "dsc")
         check_fanout_step(tmp / "dfs")
@@ -11242,7 +11313,7 @@ user_skills = "/tmp/gk-fake-skills"
         # `update`.
         #
         # BOTH DIRECTIONS, because the failing one is what nobody tests: a predicate that matched on an
-        # EMPTY declaration would silently stop configuring every adopter in the fleet, and the arms
+        # EMPTY declaration would silently stop configuring every adopter, and the arms
         # asserting the decline would all still be green.
         _in12 = build_target(tmp / "u12a", DEPLOY_FULL.replace(
             'kits = ["memory-tree"]', 'kits = ["memory-tree"]\ninert = ["memory-tree"]'))
@@ -11416,6 +11487,28 @@ user_skills = "/tmp/gk-fake-skills"
               rsh.returncode != 0 and f"{_named} `{_an}`" in rsh.stdout, (rsh.stdout + rsh.stderr)[-1500:])
         pf.write_bytes(pfkeep)
         pkt.write_text(pktkeep, encoding="utf-8")
+        # --- DEPL-dShippedRelease-31 AC2: a shipped file may spell a row's key and never its name.
+        for _lbl, _sp, _rc in (("name", _an, 1), ("key", "adopter nc", 0)):
+            rf.write_bytes(rkeep + f"\n{_sp}\n".encode("utf-8"))
+            rnm = _run_selfcheck(gcopy)
+            check(f"[dSR-31 AC2] selfcheck exits {_rc} over a shipped file spelling an adopter's {_lbl}"
+                  + (", naming the file and citing the key" if _rc else ""),
+                  rnm.returncode == _rc and (f"README.md' names the adopter `{_an}`" in rnm.stdout
+                                             and "and `adopter nc` instead" in rnm.stdout) is bool(_rc),
+                  (rnm.stdout + rnm.stderr)[-1500:])
+        rf.write_bytes(rkeep)
+        # --- DEPL-dShippedRelease-31 AC1: arm 10 over the register's own rows.
+        adf = gcopy / PFX / KIT_NAMES["govkit"] / "adopters.toml"
+        adkeep = adf.read_bytes()
+        for _lbl, _new, _want in (("no key", b"", "adopters.toml row 1 declares no `key`"),
+                                  ("a repeated key", b'key = "ic"\n', "(key `ic`) repeats a key")):
+            _adt = adkeep.replace(b'key = "nc"\n', _new, 1)
+            check(f"[dSR-31 AC1] LIVENESS the staged register really carries {_lbl}", _adt != adkeep, "")
+            adf.write_bytes(_adt)
+            rad = _run_selfcheck(gcopy)
+            check(f"[dSR-31 AC1] selfcheck exits 1 naming a register row with {_lbl}",
+                  rad.returncode == 1 and _want in rad.stdout + rad.stderr, (rad.stdout + rad.stderr)[-1500:])
+        adf.write_bytes(adkeep)
         # --- TOOL-aWindowedPass-4 AC5: check 6c, a `[[generated]]` row whose generator the kit does
         #     not ship. Staged in the copy and restored, so the arm is observed red and green both.
         gk = gcopy / PFX / KIT_NAMES["codebase-map"] / "kit.toml"
@@ -12713,7 +12806,7 @@ user_skills = "/tmp/gk-fake-skills"
 
         # --- DEPL-dCarriedReceipt-3: `intake` honours `--answer prefix=`, on every branch.
         # The pre-unit behaviour emitted the literal `tools` whatever was supplied, so the one
-        # committed non-default descriptor in the fleet was a file the tool that owns it could not
+        # committed non-default descriptor of any kit was a file the tool that owns it could not
         # have written. Each arm below fails against that draft.
         ik3 = build_target(tmp / "i3", None, template=TEMPLATES)
         p = run("intake", "--target", str(ik3), "--kits", "gate-lint",

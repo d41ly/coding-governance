@@ -1319,7 +1319,7 @@ def load_affordance_exempt(root: Path | None = None, *, source: str = AFFORDANCE
     affordance` section and are skipped by the graced presence check, read through the ledger
     factory. Absent file, or one holding no row, = no grace (every dossier must carry the section —
     the fresh-repo default). Fail-closed on a malformed row: a wrong shape must break the gate, never
-    silently un-exempt (or over-exempt) the fleet."""
+    silently un-exempt (or over-exempt) an adopter."""
     path = map_root(root) / AFFORDANCE_FILE
     if not path.is_file():
         return frozenset()

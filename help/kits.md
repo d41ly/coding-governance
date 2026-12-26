@@ -98,6 +98,30 @@ python tools/govkit/govkit.py version --base origin/main
 With no `--base` and outside a push, a kit that moved with no bump reads `owed at the lander` and passes,
 since the lander writes the bump.
 
+## Register an adopter, in gov
+
+Gov keeps one row per project it ships into, in `tools/govkit/adopters.toml`, which never leaves gov's
+checkout. A row holds a neutral `key`, the project's `names`, and, once registered, its `remote`, its
+`branch` and its `grant`. No file gov ships may spell a name from the register: `govkit.py selfcheck`
+fails and tells you to cite the key instead.
+
+Run this when gov first ships into a project, and again when its remote, branch or grant changes:
+
+<!-- run: no — it writes gov's own register, which a scratch adopter lacks -->
+```bash
+python tools/govkit/govkit.py register --key ab --name "Example" --remote https://example.invalid/owner/repo.git --branch main --grant read
+```
+
+<!-- usage: verb:govkit.py:register b58d42a6 -->
+
+- **It asks the remote first.** The row is written only after the branch answers, and the line it prints
+  names the commit it read. A remote that does not answer, or holds no such branch, leaves the file as it was.
+- **`--grant` is a scope, never a secret**: `read`, or `branch-push` where the project lets gov push a branch
+  to it. A `branch-push` is recorded as declared, since only a push can prove it.
+- **A URL carrying a password or a token is refused** before the remote is asked, and is never printed.
+- **A key already in the register** has its row updated, and a new `--name` is added to that row's names.
+- **Until you register a project it reads as unregistered**, never as up to date. Commit the row afterwards.
+
 ## What your next `update` changes
 
 - **Your kits' wiring legs become one.** These legs, each where you held its kit, leave your gate manifest:

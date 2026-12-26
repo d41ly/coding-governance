@@ -3415,8 +3415,8 @@ def measure_legs_retried_after_timeout(ctx) -> dict:
 # that landing as TOOL-aMendedFleet-92, which reads every git dir of the clone)
 #
 # The unattended kit's check 23 judges each run record against a per-build budget and prints the
-# whole fleet's count on one line that never fails a run:
-#   unattended: check 23 fleet — <n> undeclared write(s) over <g> graded pass(es) in <r> record(s)
+# count over every build on one line that never fails a run:
+#   unattended: check 23 builds — <n> undeclared write(s) over <g> graded pass(es) in <r> record(s)
 #     · budget <b> per build · over <slug>=<n>…|none · range …|whole (…) · at <head8>
 # The port printed `budget 0 per run` and no `range` field; the reader takes only the `over` and `at`
 # fields, by their leading word, so either shape parses.
@@ -3428,25 +3428,25 @@ def measure_legs_retried_after_timeout(ctx) -> dict:
 #
 # REPORT-ONLY. Where the total should bind, it binds here and not in a closing run's bar, and it binds
 # nowhere by default: `gateable: False`. NOT ASKED where the repo carries no `.unattended.conf`; DEAD
-# PROBE where it does and no run record holds a fleet line, which is what a clone that never ran the
+# PROBE where it does and no run record holds a builds line, which is what a clone that never ran the
 # bar, or ran it before the line existed, looks like, and DEAD PROBE where the newest line reads
 # `over unjudged`. A line that does not parse is detail, never a count.
 #
 # WHAT IT DOES NOT CHECK: anything newer than the bar run it read. The `at` sha names the HEAD that
 # bar graded, and the detail says when HEAD has moved past it.
-_FLEET_HEAD = "unattended: check 23 fleet — "
+_BUILDS_HEAD = "unattended: check 23 builds — "
 
 
-def _parse_fleet_line(line: str):
-    """The fleet line's `over` pairs, its record count and its `at` sha, or None when it does not parse.
+def _parse_builds_line(line: str):
+    """The builds line's `over` pairs, its record count and its `at` sha, or None when it does not parse.
 
     An `over` field holding anything but `none` or `<slug>=<n>` tokens - `unjudged` is what check 23
     prints when the budget is undeclared or malformed - parses with `over` None and `unjudged` naming
     it, so no reader can take it for zero builds over.
     """
-    if not line.startswith(_FLEET_HEAD):
+    if not line.startswith(_BUILDS_HEAD):
         return None
-    fields = line[len(_FLEET_HEAD):].rstrip("\r\n").split(" · ")
+    fields = line[len(_BUILDS_HEAD):].rstrip("\r\n").split(" · ")
     m = re.match(r"^(\d+) undeclared write\(s\) over (\d+) graded pass\(es\) in (\d+) record\(s\)$",
                  fields[0])
     if not m:
@@ -3480,12 +3480,12 @@ def _parse_fleet_line(line: str):
     return {"over": over, "records": int(m.group(3)), "at": at, "unjudged": ""}
 
 
-def measure_fleet_over_budget(ctx) -> dict:
-    """Builds over their undeclared-write budget, read from the newest bar run's check 23 fleet line."""
-    name = "fleet_over_budget"
+def measure_builds_over_budget(ctx) -> dict:
+    """Builds over their undeclared-write budget, read from the newest bar run's check 23 builds line."""
+    name = "builds_over_budget"
     if not (ctx.root / ".unattended.conf").exists():
         return _build_not_asked(name, "no .unattended.conf at the repo root; the unattended kit, whose "
-                                      "check 23 prints the fleet line, is not adopted")
+                                      "check 23 prints the builds line, is not adopted")
     runs = []
     for base in read_git_dirs(ctx):
         if not (base / _RUN_RECORD_DIR).is_dir():
@@ -3505,11 +3505,11 @@ def measure_fleet_over_budget(ctx) -> dict:
             except OSError:
                 continue
             for line in text.splitlines():
-                if not line.startswith(_FLEET_HEAD):
+                if not line.startswith(_BUILDS_HEAD):
                     continue
-                got = _parse_fleet_line(line)
+                got = _parse_builds_line(line)
                 if got is None:
-                    unparsed.append(f"{run_id}/{out.name}: a fleet line that does not parse: {line[:160]}")
+                    unparsed.append(f"{run_id}/{out.name}: a builds line that does not parse: {line[:160]}")
                     continue
                 found = (run_id, got)
                 break
@@ -3519,11 +3519,11 @@ def measure_fleet_over_budget(ctx) -> dict:
             break
     if found is None:
         return _build_run_dead(name, 0, "DEAD PROBE — .unattended.conf is present and no run record under "
-                                        f"the git dir's {_RUN_RECORD_DIR}/ carries a check 23 fleet line"
+                                        f"the git dir's {_RUN_RECORD_DIR}/ carries a check 23 builds line"
                                         + (f"; {len(unparsed)} carried one that does not parse" if unparsed else ""))
     run_id, got = found
     if got.get("unjudged"):
-        return _build_run_dead(name, got["records"], f"DEAD PROBE — the newest fleet line, in run record "
+        return _build_run_dead(name, got["records"], f"DEAD PROBE — the newest builds line, in run record "
                                                      f"{run_id}, reads `over {got['unjudged']}`: check 23 "
                                                      "judged no per-build budget, which it does when "
                                                      "UNDECLARED_WRITE_BUDGET is undeclared or not an "
@@ -3540,7 +3540,7 @@ def measure_fleet_over_budget(ctx) -> dict:
         "value": len(got["over"]),
         "of": got["records"],
         "tolerance": ctx.pins.get(name, 0),
-        # REPORT ONLY — a closing run's bar never fails on the fleet total (spec F4).
+        # REPORT ONLY — a closing run's bar never fails on the total over every build (spec F4).
         "gateable": False,
         "live": bool(got),
         "unjudgeable": 0,
@@ -4064,7 +4064,7 @@ SIGNALS = [build_lexicon_marginal_offense_rate,
            build_backlog_stragglers,
            build_nonterminal_merged_runs,
            build_aborted_work_landed, build_discarded_work_landed,
-           measure_legs_retried_after_timeout, measure_fleet_over_budget,
+           measure_legs_retried_after_timeout, measure_builds_over_budget,
            build_remote_ci_red_streak,
            build_stale_dossiers,
            build_live_builds_without_activity,

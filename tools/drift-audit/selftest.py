@@ -89,7 +89,9 @@ EXECUTED: list[str] = []
 # on a run where no arm skipped; it rises by hand when arms land and never falls to absorb a missing
 # one. A run with a SKIP does not compare it, and says so, because a skipped arm's checks are absent
 # for a reason the floor cannot see.
-CHECK_FLOOR = 508
+CHECK_FLOOR = 509
+# 508 -> 509, DEPL-dShippedRelease-31 AC8: the retired-head check of `test_builds_over_budget`, COUNTED
+# off the arm rather than measured, because the unit pass runs no suite.
 # 503 -> 508, TOOL-dSteadyHold-11: the three checks of `test_gate_health_guard` and the two of
 # `test_gate_health_unparsable`, COUNTED off the arms rather than measured, because the unit pass runs no suite.
 # 501 -> 503, TOOL-dLightToll-3: the two checks of `test_spec_greps_in_spec_order`, COUNTED off the arm
@@ -115,11 +117,11 @@ CHECK_FLOOR = 508
 # COUNTED off the arm rather than measured, because the unit pass runs no suite.
 # 414 + 346 -> 474, the merge of origin/main into aMendedFleet: base 277, plus 137 from this
 # branch (277 -> 414) and 69 from origin/main (277 -> 346), is 483, less the nine checks of
-# `test_fleet_over_budget` that both sides counted for ONE arm: TOOL-aMendedFleet-92 ported
+# `test_builds_over_budget` that both sides counted for ONE arm: TOOL-aMendedFleet-92 ported
 # TOOL-dUnstuckLanding-17's arm verbatim, and the merge keeps one copy, the one carrying M10.
 # 411 -> 414, TOOL-aMendedFleet-110: the MOVE, EMPTY and CONTROL checks in `test_baselines`, COUNTED
 # off the arms rather than measured, because the unit pass runs no suite.
-# 402 -> 411, TOOL-aMendedFleet-92: the nine checks of `test_fleet_over_budget`, COUNTED off the arm
+# 402 -> 411, TOOL-aMendedFleet-92: the nine checks of `test_builds_over_budget`, COUNTED off the arm
 # rather than measured, because the unit pass runs no suite; the close's run re-reads it.
 # 397 -> 402, TOOL-aMendedFleet-91: the five records-only checks of signal 6.
 # 383 -> 397, TOOL-aMendedFleet-90: the fourteen checks of `test_dead_streaks`.
@@ -145,12 +147,12 @@ CHECK_FLOOR = 508
 # retirement check and the fourteen of `test_backlog_ask_signals` arrive.
 # 277 -> 324, TOOL-dUnstuckLanding-15: the thirty-four checks of `test_aborted_work_landed` and the
 # thirteen of `test_work_landed_matches_the_driver`.
-# 324 -> 333, TOOL-dUnstuckLanding-17: the nine checks of `test_fleet_over_budget`, COUNTED off the arm
+# 324 -> 333, TOOL-dUnstuckLanding-17: the nine checks of `test_builds_over_budget`, COUNTED off the arm
 # rather than measured, because the unit pass runs no suite; the close's run re-reads it.
 # 333 -> 344, implementation review round 1, fold pass A, COUNTED the same way: L3's tautological
 # parity control leaves (-1); three fixture records add three `_AWL_WANT` readings and three parity
 # rows (+6); AC4's merge-revert row (+1); L6's two-reader arm, two checks and one per fact (+4); and
-# M10's unjudged fleet line (+1), net +11. L6 reaches its four only where the library's bash runs,
+# M10's unjudged builds line (+1), net +11. L6 reaches its four only where the library's bash runs,
 # as the parity arm already does, and a run without it skips and does not compare the floor.
 # 344 -> 346, implementation review round 2, L5, COUNTED the same way: the off-ref tip arm's two
 # checks, one per grader.
@@ -3502,10 +3504,10 @@ def test_live_builds_without_activity(tmp: pathlib.Path) -> None:
           dr.build_live_builds_without_activity(ctx).get("not_asked") is True)
 
 
-_FLEET_SIG = "fleet_over_budget"
+_BUILDS_SIG = "builds_over_budget"
 
 
-def _write_fleet_out(r: pathlib.Path, run: str, line: str) -> pathlib.Path:
+def _write_builds_out(r: pathlib.Path, run: str, line: str) -> pathlib.Path:
     """One leg's stdout in a run record under the fixture's git dir, where the gate runner writes it."""
     d = r / ".git" / "gate-run" / run
     d.mkdir(parents=True, exist_ok=True)
@@ -3514,48 +3516,58 @@ def _write_fleet_out(r: pathlib.Path, run: str, line: str) -> pathlib.Path:
     return out
 
 
-def test_fleet_over_budget(tmp: pathlib.Path) -> None:
-    """TOOL-dUnstuckLanding-17 S10: the builds over budget, read from the newest bar run's fleet line.
+def test_builds_over_budget(tmp: pathlib.Path) -> None:
+    """TOOL-dUnstuckLanding-17 S10: the builds over budget, read from the newest bar run's builds line.
 
     NOT ASKED without the unattended kit's conf, DEAD where the conf is present and no run record
     carries the line, and it MOVES with the line: one build over budget reads 1, `over none` reads 0
     while staying live, and deleting the record returns it to DEAD rather than a reassuring 0.
     """
-    print("builds over their undeclared-write budget, over the check 23 fleet line")
-    r = make_repo(tmp, name="fleet")
-    got = read_one_signal(r, _FLEET_SIG)
+    print("builds over their undeclared-write budget, over the check 23 builds line")
+    r = make_repo(tmp, name="builds")
+    got = read_one_signal(r, _BUILDS_SIG)
     check("no .unattended.conf: the signal is NOT ASKED", got.get("not_asked") is True, f"got {got}")
     (r / ".unattended.conf").write_text("MEMORY_ROOT=memory\n", encoding="utf-8", newline="\n")
-    got = read_one_signal(r, _FLEET_SIG)
+    got = read_one_signal(r, _BUILDS_SIG)
     check("a conf and no run record: DEAD, not a clean 0",
           got["live"] is False and not got.get("not_asked"), f"got {got}")
     head8 = run(["git", "rev-parse", "HEAD"], r).stdout.strip()[:8]
-    out = _write_fleet_out(r, "fx", "unattended: check 23 fleet — 3 undeclared write(s) over 9 graded pass(es) "
+    out = _write_builds_out(r, "fx", "unattended: check 23 builds — 3 undeclared write(s) over 9 graded pass(es) "
                                     "in 4 record(s) · budget 0 per build · over aFixture=2 · range whole (x) · at 0badc0de")
-    got = read_one_signal(r, _FLEET_SIG)
+    got = read_one_signal(r, _BUILDS_SIG)
     check("one build over budget reads value 1", got["value"] == 1, f"got {got['value']}")
     check("`of` is the record count the line states", got["of"] == 4, f"got {got['of']}")
-    check("report-only: the fleet total is never a refusal", got["gateable"] is False)
+    check("report-only: the total over every build is never a refusal", got["gateable"] is False)
     check("the detail names the build and its count", any("aFixture 2" in str(d) for d in got["detail"]),
           f"detail {got['detail']}")
     check("the detail notes that HEAD moved past the line's `at`",
           any("moved to " + head8 in str(d) for d in got["detail"]), f"detail {got['detail']}")
-    out.write_text("unattended: check 23 fleet — 0 undeclared write(s) over 9 graded pass(es) in 4 record(s) "
+    out.write_text("unattended: check 23 builds — 0 undeclared write(s) over 9 graded pass(es) in 4 record(s) "
                    "· budget 0 per build · over none · range whole (x) · at " + head8 + "\n",
                    encoding="utf-8", newline="\n")
-    got = read_one_signal(r, _FLEET_SIG)
+    got = read_one_signal(r, _BUILDS_SIG)
     check("`over none` reads 0 and stays LIVE", got["value"] == 0 and got["live"] is True, f"got {got}")
     # Implementation review round 1, M10: check 23 prints `over unjudged` when no budget is declared,
-    # and that is a fleet nobody judged, never zero builds over it.
-    out.write_text("unattended: check 23 fleet — 3 undeclared write(s) over 9 graded pass(es) in 4 record(s) "
+    # and that is a set of builds nobody judged, never zero builds over it.
+    out.write_text("unattended: check 23 builds — 3 undeclared write(s) over 9 graded pass(es) in 4 record(s) "
                    "· budget undeclared per build · over unjudged · range whole (x) · at " + head8 + "\n",
                    encoding="utf-8", newline="\n")
-    got = read_one_signal(r, _FLEET_SIG)
+    got = read_one_signal(r, _BUILDS_SIG)
     check("`over unjudged` reads DEAD, never a live 0 (M10)",
           got["live"] is False and not got.get("not_asked") and "over unjudged" in str(got["detail"]),
           f"got {got}")
+    # DEPL-dShippedRelease-31 AC8: a run record written before the head was renamed holds the old one,
+    # with a build over budget on it, and that is a DEAD PROBE until the next bar, never a count.
+    # The old head is joined from halves: no file under the tool root spells it whole.
+    out.write_text("unattended: check 23 " + "fleet — 3 undeclared write(s) over 9 graded pass(es) in 4 record(s) "
+                   "· budget 0 per build · over aFixture=2 · range whole (x) · at " + head8 + "\n",
+                   encoding="utf-8", newline="\n")
+    got = read_one_signal(r, _BUILDS_SIG)
+    check("a record holding the retired head reads DEAD, and names no build",
+          got["live"] is False and not got.get("not_asked") and "aFixture" not in str(got["detail"]),
+          f"got {got}")
     out.unlink()
-    got = read_one_signal(r, _FLEET_SIG)
+    got = read_one_signal(r, _BUILDS_SIG)
     check("deleting the record returns it to DEAD, not a live 0",
           got["live"] is False, f"live={got['live']} value={got['value']}")
 
@@ -4769,7 +4781,7 @@ def main() -> int:
         test_gate_health(tmp)
         test_gate_health_guard()
         test_gate_health_unparsable(tmp)
-        test_fleet_over_budget(tmp)
+        test_builds_over_budget(tmp)
         test_remote_ci_red_streak(tmp)
         test_auto_memory_pointers(tmp)
         test_cutoff_keys_armed(tmp)

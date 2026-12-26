@@ -4,7 +4,7 @@
 
 Every deadline a repo like this owns bounds a command a CHECKER launched. Nothing bounds a process
 an AGENT launched — a `Bash run_in_background` job, a `Monitor` pipeline, a suite invoked by hand —
-and those are the majority of the processes an agent fleet creates.
+and those are the majority of the processes a set of agents creates.
 
 One sweep on the machine this kit was built on found, live at once: two `until grep -q …; do :; done`
 spin loops 11.4 hours old holding 46221 CPU-seconds between them, waiting on a file no writer was

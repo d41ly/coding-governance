@@ -1264,6 +1264,7 @@ tools/govkit/govkit.py::git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seed
 tools/govkit/govkit.py::load_deploy	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/govkit.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/govkit.py::parse_args	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/govkit.py::render_adopter_text.render_quoted	none	1	bb3f989897d55864e86eb1c25e076feee926db43	seeded
 tools/govkit/govkit.py::resolve_remote.read	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/govkit.py::resolve_selection._check_kits_shape	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/govkit.py::run_fragment_merges.read_frag_name	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
@@ -1288,6 +1289,7 @@ tools/govkit/selftest.py::StepSpawnPopen.__init__	none	1	e4cb610f4a5680646285de7
 tools/govkit/selftest.py::check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_adopter_owned.build_own_target	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_adopter_owned.run_govkit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/selftest.py::check_adopter_register.run_register	none	1	bb3f989897d55864e86eb1c25e076feee926db43	seeded
 tools/govkit/selftest.py::check_apply_owned.run_govkit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_benched_probe_arms.check_line	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_benched_probe_arms.write_staged	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

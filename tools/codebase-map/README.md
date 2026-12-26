@@ -170,7 +170,7 @@ memory-tree kit's ledger factory. A grace list holding no row is its header and 
 `# unarmed · dead probe · <sha>` line, which a fresh scaffold with no section-less dossier is given.
 The affordance check is graced by the shrink-only `affordance-exempt.txt` (feature names),
 seeded from existing dossiers at adoption (`gen_map.py --seed-affordance-baseline`, wired into
-the adopter) so it never retro-reds the fleet; a NEW dossier is never exempt, so new work is
+the adopter) so it never retro-reds an adopter; a NEW dossier is never exempt, so new work is
 always forced to record its reuse decision. The adopter seeds it through the memory-tree kit's
 `legacy_ledger.py seed --home <list> -- <gen_map.py --seed-affordance-baseline --out {out}>`
 (TOOL-dWitnessedBar-15), which writes it only while it is absent or unarmed, atomically, and prints
