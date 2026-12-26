@@ -170,7 +170,9 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # refusal, top-level. Counted by reading; OWED: observed at the close.
 # RAISED 303 -> 304 by TOOL-aUntrackedPacket-1's fix pass: its one packet-join arm, the registry that
 # names no chain build, top-level. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=304
+# RAISED 304 -> 315 by DEPL-dShippedRelease-66: its nine ended-leg arms after the citation arm, and its two
+# incremental-mode steps, each top-level. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=315
 # RAISED 132 -> 168 at TOOL-dTrueNorth-2, by its 36 carries-join `arm` calls: the clean line, each
 # plant's red arm and its green-once-restored arm, the composite waiver, its --list row, the
 # bare-path row, the blank key, the non-ISO key, the blank design key, the WONTDO pair and the moved pair.
@@ -553,6 +555,38 @@ d=$base/cite; scratch "$d"
 sed -i 's|`'"${PFX}gate-legs.json"'` exists|see `'"${PFX}gate-legs.json"':9999`|' "$d/memory/builds/tOne/spec/2026-09-02-spec-TOOL-tOne-1.md"
 git -C "$d" add -A >/dev/null
 arm "a citation beyond end of file REDS" 1 "$d" "lines"
+
+# ---- DEPL-dShippedRelease-66 AC1-AC3: the ended-leg join. `dead leg` is out of the manifest and on a row
+#      whose ended-on is the scratch spec's own date, so the first arm grades the boundary day. The
+#      staged breaks, at the close: the date compare dropped from `scan_live_spec`, which reds the
+#      later-spec arm, and the row lookup dropped, which reds the first.
+d=$base/ended; scratch "$d"
+en_s=memory/builds/tOne/spec/2026-09-02-spec-TOOL-tOne-1.md; en_f=$d/memory/project/ended-legs.txt
+printf '[{"name":"real leg"},{"name":"new leg"}]\n' > "$d/${PFX}gate-legs.json"
+sed -i 's|^`real leg`\.|`real leg` · `dead leg`.|' "$d/$en_s"
+printf '# ended legs\ndead leg\t2026-09-02\tnew leg\tTOOL-tOne-9\n' > "$en_f"
+git -C "$d" add -A >/dev/null; git -C "$d" commit -qm ended --no-verify; ended=$(git -C "$d" rev-parse HEAD)
+arm "66 AC1 a live spec dated on its leg's ended-on is held by the row, and the line counts it" 0 "$d" "ended-leg join · 1 token(s) · 1 live spec(s) · 1 row(s)" "[leg]"
+ARM_ARGS=(--list)
+arm "66 AC1 --list names the held token, its retirement and its successor" 0 "$d" "NEAR   [ended] $en_s :: dead leg — ended 2026-09-02 by TOOL-tOne-9, successor: new leg"
+ARM_ARGS=()
+cp "$d/$en_s" "$d/memory/builds/tOne/spec/2026-09-03-spec-TOOL-tOne-2.md"; git -C "$d" add -A >/dev/null
+arm "66 AC2 a spec dated after the row's ended-on REDS on the leg" 1 "$d" "2026-09-03-spec-TOOL-tOne-2.md [leg] \`dead leg\`" "STALE ENDED"
+git -C "$d" reset -q --hard "$ended"
+printf 'real leg\t2026-09-02\tnone\tTOOL-tOne-9\n' >> "$en_f"
+arm "66 AC3 a row naming a leg the manifest still holds REDS" 1 "$d" "STALE ENDED \`real leg\` — ${PFX}gate-legs.json still holds this leg"
+git -C "$d" reset -q --hard "$ended"
+printf 'gone leg\t2026-09-02\tnone\tTOOL-tOne-9\n' >> "$en_f"
+arm "66 AC3 a row no live spec names REDS" 1 "$d" "STALE ENDED \`gone leg\` — no live spec"
+printf 'dead leg\t2026-9-2\tnew leg\tTOOL-tOne-9\n' > "$en_f"
+arm "66 AC3 a row whose ended-on is no ISO date REDS and holds nothing" 1 "$d" "1 unwaived hit(s), 1 stale row(s)"
+printf 'dead leg\t2026-09-02\tno such leg\tTOOL-tOne-9\n' > "$en_f"
+arm "66 AC3 a successor absent from the manifest REDS" 1 "$d" "STALE ENDED \`dead leg\` — its successor 'no such leg'"
+printf 'dead leg\t2026-09-02\tTOOL-tOne-9\n' > "$en_f"
+arm "66 AC3 a row short of a cell REDS and holds nothing" 1 "$d" "is not four tab-separated cells"
+printf 'dead leg\t2026-09-02\tnew leg\tTOOL-tOne-9\ndead leg\t2026-09-09\tnew leg\tTOOL-tOne-9\n' > "$en_f"
+arm "66 AC3 a second row of one leg REDS" 1 "$d" "an earlier row already names this leg"
+git -C "$d" reset -q --hard "$ended"
 
 # ---- TOOL-aRepatriatedFork-54: a REPO-ROOT install grades bare file names, whatever prefix this
 # suite sits at. Each fixture is built at the root (PFX emptied in a subshell), so its manifest's
@@ -2689,6 +2723,10 @@ printf '# dGamma - run state\n\nphase: BUILDING\n' > "$pd/memory/builds/dGamma/R
 printf 'one\ntwo\n' > "$pd/${PFX}cited.txt"; check_grade_step cited cited "step cited moved 1 same 1"
 printf '\n\ndef read_spec_writes(text, *a, **kw):\n    return None\n' >> "$pd/${PFX}${MEMORY_TREE_DIR##*/}/design_lib.py"; check_grade_step kit - "step kit moved 1 same 1"
 sed -i 's/^SPEC_DIRECT_CUTOFF=.*/SPEC_DIRECT_CUTOFF="2026-09-04"/' "$pd/.memory-tree.conf"; check_grade_step cutoff - "step cutoff moved 1 same 1"
+# DEPL-dShippedRelease-66 S2: the ended-leg rows ride the context, so a row moved alone re-grades every spec.
+sed -i 's|^`real leg`\.|`real leg` · `dead leg`.|' "$pd/$pg_s"
+printf 'dead leg\t2026-09-03\tnone\tTOOL-tOne-9\n' > "$pd/memory/project/ended-legs.txt"; check_grade_step endrow endrow "step endrow moved 1 same 1"
+printf 'dead leg\t2026-09-02\tnone\tTOOL-tOne-9\n' > "$pd/memory/project/ended-legs.txt"; check_grade_step endmove endmove "step endmove moved 1 same 1"
 printf '\nMore prose.\n' >> "$pd/$pg_a"; check_grade_step onespec onespec "step onespec moved 0 same 1"
 [ "$(tr -d '\r' < "$pc/graded.list")" = "$pg_a" ]
 check_input_arm "PG1 AC4 after one spec's edit the run re-grades that spec alone" $?

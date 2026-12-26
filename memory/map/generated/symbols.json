@@ -10485,6 +10485,11 @@
     {
       "id": "check_iso_date",
       "kind": "function",
+      "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "check_iso_date",
+      "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
@@ -34706,6 +34711,11 @@
       "id": "read_end_line",
       "kind": "function",
       "file": "tools/memory-tree/marker-contract.test.sh"
+    },
+    {
+      "id": "read_ended_legs",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.py"
     },
     {
       "id": "read_ending",

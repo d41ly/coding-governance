@@ -44,6 +44,12 @@ key, read across their line wraps.
          A section 7 line carrying prose is not graded: measured, that predicate produced 270
          hits of which 271 came from prose in one spec. The arm reports its graded count so a
          green row cannot be read as covering the prose it skipped.
+         A leg that ENDED keeps a row in `memory/project/ended-legs.txt`: `<leg>`, `<ended-on>`, `<successor>`
+         or `none`, and `<retiring unit>`, tab-separated (DEPL-dShippedRelease-66). A token on a row is held,
+         and is no hit, in a spec whose filename date is on or before `<ended-on>`; a later or undated spec
+         naming it is a hit. The ended-leg join's line prints on every run, --list names each held token as
+         NEAR, and a file nobody wrote reads as no row. What it does NOT check: that the leg ran on
+         `<ended-on>`, or that `<successor>` covers what the leg covered.
   paths  every backticked PATH-SHAPED token inside an acceptance-criteria bullet -> `git ls-files`.
          The bullet loop finds the acceptance section by heading text (`AC_HEAD`), never by its
          ordinal, so a light-profile spec is graded where its criteria sit (TOOL-aDeferredBar-2).
@@ -239,7 +245,9 @@ key, read across their line wraps.
 
 REFUSALS, not passes. An empty spec population refuses: a lint that graded nothing reports the same
 zero as a clean tree. An unreadable manifest refuses. A waiver row naming a path no spec cites, or
-one the tree now tracks, refuses — a stale exception cannot hide a live hit. A cutoff the tree's own
+one the tree now tracks, refuses — a stale exception cannot hide a live hit. So does an ended-leg row
+that is malformed, names a leg the manifest still holds or a successor it does not, or holds no live
+spec's token, each printed as `ENDED`. A cutoff the tree's own
 history dates at or after itself refuses, and so does EVERY cutoff key this file reads whose value
 is not a real ISO date, SPEC_LEGLINE_CUTOFF and SPEC_GUARD_LEGS_CUTOFF included, because all of
 them pass through `read_cutoff_key`: the comparisons are string comparisons, and a malformed value
@@ -261,7 +269,8 @@ root, or the run refuses with exit 2. Every per-spec join runs as the full run r
 join reads its sibling map from the LIVE specs on disk in each named spec's own `spec/` folder. FOUR
 arms that read the corpus rather than a spec do not run: the carries join and the packet join, whose
 report lines say `skipped under --spec`, and the stale-waiver and stale high-water arms, whose rows a
-one-spec population would call stale. So a `--spec` green is not the bar's green.
+one-spec population would call stale; an ended-leg row that holds nothing is one of those rows. So a
+`--spec` green is not the bar's green.
 
 --pass-spec [<range>] (TOOL-aNimbleMend-4) is the pass form of --spec: it grades the spec of the
 newest unit the range's commits name, by subject or `Pass:` trailer, and its exit is --spec's. The
@@ -317,8 +326,8 @@ run look each live spec up in <dir>: a hit reuses that spec's raw findings and
 counters, a miss grades it, and every join, the live sort, the waiver filter and the report run
 whole as the plain run runs them, so stdout and the exit status are the plain run's. An entry's key
 is the SHA-1 over the context digest -- the launcher, this checker's bytes and every memory-tree kit
-module's, and the loop's context as sorted JSON: the leg names, guards, manifest path, flag suites
-and the four loop cutoffs -- and the replay of the spec's own inputs: each file its grading read and
+module's, and the loop's context as sorted JSON: the leg names, guards, manifest path, flag suites,
+ended-leg rows and the four loop cutoffs -- and the replay of the spec's own inputs: each file its grading read and
 each tracked-set membership it asked. A segment that ran a subprocess or listed a directory writes
 no entry, and a key that does not replay is a miss. The run never writes <dir>: it writes the whole
 next generation, reused and fresh entries and `graded.list` naming the specs it re-graded, into the
@@ -591,6 +600,8 @@ def resolve_kit_dir(home, anchor, here):
 KIT_SPEC_TOKENS_VERSION = "1.1"  # gov:kit spec-tokens@1.1 — the deployer's read
 
 WAIVERS = "memory/project/spec-token-waivers.txt"
+# DEPL-dShippedRelease-66: the retired legs a live spec older than the retirement may still name.
+ENDED_LEGS = "memory/project/ended-legs.txt"
 SPEC_GLOB = "memory/builds/*/spec/*.md"
 # The spec walk's path pattern, one compiled copy for the walk, the size join's stale arm and --spec.
 SPEC_PATH = re.compile(r"memory/builds/[^/]+/spec/.*\.md$")
@@ -1179,6 +1190,15 @@ def read_cutoff_key(root, key):
     return check_cutoff_value(key, read_conf_key(root, key))
 
 
+def check_iso_date(value):
+    """Whether `value` is `YYYY-MM-DD` and a day the calendar holds: the shape alone admits a month 13,
+    and `fromisoformat` alone admits other spellings a string comparison misreads."""
+    try:
+        return bool(re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value) and datetime.date.fromisoformat(value))
+    except ValueError:
+        return False
+
+
 def check_cutoff_value(key, value):
     """A DATE key's value, the body of `read_cutoff_key` factored out (TOOL-dTrueNorth-16 S14). A set
     value that is not a real ISO date is a REFUSAL, never OFF and never armed (closing review F10;
@@ -1187,13 +1207,7 @@ def check_cutoff_value(key, value):
     for EVERY cutoff key, because F10 gated the instance and left SPEC_LEGLINE_CUTOFF standing.
     Returns the value, "" when blank, and None on the refusal, after printing it.
     """
-    if not value:
-        return value
-    try:
-        if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
-            raise ValueError(value)
-        datetime.date.fromisoformat(value)
-    except ValueError:
+    if value and not check_iso_date(value):
         print(f"spec-tokens: REFUSING — {key} {value} is not an ISO date (YYYY-MM-DD), so "
               "neither the relation nor the arming comparison can read it and the join would report "
               "as set while grading nothing")
@@ -1750,6 +1764,32 @@ def read_waivers(root):
     return {key[0] for key in rows}, [LL.render_malformed(entry) for entry in bad]
 
 
+def read_ended_legs(root):
+    """-> ({leg: (ended-on, successor, retiring unit)}, [(row, why)] for each malformed row) of
+    `ENDED_LEGS` (DEPL-dShippedRelease-66 S2, S4). It parses its own TAB cells and is no ledger
+    population, since a retirement adds rows. A malformed row holds nothing. An absent file is no row,
+    and it is opened and never probed for, so the input record holds the attempt."""
+    rows, bad = {}, []
+    try:
+        text = (root / ENDED_LEGS).read_bytes().decode("utf-8", "replace")
+    except FileNotFoundError:
+        return rows, bad
+    for line in text.splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        cells = line.split("\t")
+        if len(cells) != 4 or not all(c and c == c.strip() for c in cells):
+            bad.append((line, "is not four tab-separated cells, `<leg>`, `<ended-on>`, `<successor or none>` "
+                              "and `<retiring unit>`"))
+        elif not check_iso_date(cells[1]):
+            bad.append((cells[0], f"its ended-on {cells[1]} is not an ISO date (YYYY-MM-DD)"))
+        elif cells[0] in rows:
+            bad.append((cells[0], "an earlier row already names this leg"))
+        else:
+            rows[cells[0]] = tuple(cells[1:])
+    return rows, bad
+
+
 def read_size_ceilings(tooldir, root):
     """The size join's inputs (TOOL-aMendedFleet-25, TOOL-dGroundRules-9): `(answer, highwater, judge,
     off)`. `answer` is the policy kit's CapAnswer for the CLASS cap, read through `resolve_caps` in
@@ -2216,7 +2256,7 @@ def scan_live_spec(root, f, files, bare, ctx):
     root-install sets `bare` by membership only, and `ctx`, which holds every other value it reads."""
     legs, guarded, broad, legs_path = ctx["legs"], ctx["guarded"], ctx["broad"], ctx["legs_path"]
     flag_suites, legline_cut, direct_cut = ctx["flag_suites"], ctx["legline_cut"], ctx["direct_cut"]
-    guards_cut, ac_order_cut = ctx["guards_cut"], ctx["ac_order_cut"]
+    guards_cut, ac_order_cut, ended = ctx["guards_cut"], ctx["ac_order_cut"], ctx["ended"]
     hits, near = [], []
     counts = dict.fromkeys(SPEC_COUNTERS, 0)
     text = (root / f).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")
@@ -2256,10 +2296,16 @@ def scan_live_spec(root, f, files, bare, ctx):
                 continue
             counts["graded"] += 1
             contributed += 1
-            if tok not in legs:
-                hits.append((f, "leg", tok, f"not a name in {legs_path}"))
-            else:
+            row = ended.get(tok)
+            if tok in legs:
                 named.add(tok)
+            elif row and m and m.group(1) <= row[0]:
+                # Held by its retirement row (DEPL-dShippedRelease-66 S2): `main` counts these for the
+                # join's line and finds the rows nothing leans on by them.
+                near.append((f, "ended", tok, f"ended {row[0]} by {row[2]}, successor: {row[1]}"))
+            else:
+                hits.append((f, "leg", tok, f"not a name in {legs_path}"
+                             + (f", ended {row[0]} by {row[2]}, successor: {row[1]}" if row else "")))
     if not contributed and extract_gates(text) is not None:
         counts["ungraded"] += 1
         if legline_cut:
@@ -2494,6 +2540,8 @@ def main(argv):
               "decision nobody made")
         return 1
 
+    ended, ended_bad = read_ended_legs(root)
+
     legline_cut = read_cutoff_key(root, LEGLINE_KEY)
     direct_cut = read_cutoff_key(root, DIRECT_KEY)
     handoff_cut = read_cutoff_key(root, HANDOFF_KEY)
@@ -2523,7 +2571,7 @@ def main(argv):
         bare = ({pathlib.PurePosixPath(n).suffix for n in names} - {""}, names)
     ctx = {"legs": legs, "guarded": guarded, "broad": broad, "legs_path": LEGS, "flag_suites": flag_suites,
            "legline_cut": legline_cut, "direct_cut": direct_cut, "guards_cut": guards_cut,
-           "ac_order_cut": ac_order_cut}
+           "ac_order_cut": ac_order_cut, "ended": ended}
     # THE INCREMENTAL MODE (TOOL-aPiecewiseGrade-1 S2): off under --spec and --pass-spec, and it prints
     # nothing. It reads <cache> and writes the whole next generation only into <nxt>, the directory
     # the caller made and named (TOOL-aPiecewiseGrade-4 S1, S2), which it never creates or removes.
@@ -2661,6 +2709,19 @@ def main(argv):
     for tok in (sorted(waivers) if named_specs is None else ()):
         if tok not in seen_waived:
             stale.append(("WAIVER", tok, "no spec produces this hit any more"))
+    # The ended-leg rows (DEPL-dShippedRelease-66 S4), one finding a row, its first fault.
+    held = [(f, tok) for f, kind, tok, _why in near if kind == "ended"]
+    held_legs = {tok for _f, tok in held}
+    stale += [("ENDED", tok, f"{why}; repair the row in {ENDED_LEGS}") for tok, why in ended_bad]
+    for leg, (_on, successor, _unit) in sorted(ended.items()):
+        if leg in legs:
+            stale.append(("ENDED", leg, f"{LEGS} still holds this leg; delete its row from {ENDED_LEGS}"))
+        elif successor != "none" and successor not in legs:
+            stale.append(("ENDED", leg, f"its successor {successor!r} is not a name in {LEGS}; "
+                                        f"name one, or `none`, in {ENDED_LEGS}"))
+        elif named_specs is None and leg not in held_legs:
+            stale.append(("ENDED", leg, "no live spec dated on or before its ended-on names this leg; "
+                                        f"delete its row from {ENDED_LEGS}"))
     stale += sz_stale
 
     if listing:
@@ -2674,6 +2735,10 @@ def main(argv):
     print(f"spec-tokens: {mode}{len(specs)} live spec(s) · {frozen} terminal spec(s) not graded · "
           f"{graded} token(s) graded · {skipped} citation(s) skipped (untracked path) · "
           f"{len(waivers)} waiver(s)")
+    # The ended-leg join's line, on every run, so the exception is never silent (DEPL-dShippedRelease-66 S3).
+    # Its `live spec(s) ·` is the hands-off line's reason: `--dispatch` filters on it.
+    print(f"spec-tokens: ended-leg join · {len(held)} token(s) · {len({f for f, _tok in held})} live spec(s) · "
+          f"{len(ended)} row(s)")
     # The bar join's own line, on every run: what it examined, and what it did NOT — the pre-cutoff
     # carriers it counted and skipped. On the landing day the examined figures read zero by the
     # register's own relation, and this line is what keeps that zero from reading as coverage.
