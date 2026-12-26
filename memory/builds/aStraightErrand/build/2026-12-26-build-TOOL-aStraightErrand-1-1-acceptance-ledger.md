@@ -20,3 +20,4 @@ The builder's observations at 4a53b3ed62, in a scratch clone and by single probe
 - seen-red — `roles render selftest` — red `05787ead25` — green `05787ead25` — fifteen breaks of `close_pass.py`, one for each repaired item, each red in its own case of the two arms
 - seen-red — `roles adopter self-test` — red `05787ead25` — green `05787ead25` — the wiring of R19, its unarmed note and the `{{KIT_DIR}}` replacement each cut under arm 78, run by its own lines
 - seen-red — `unattended-build self-test` — red `05787ead25` — green `05787ead25` — the sentence that exempts the closing command cut, under the lines of `FF2 AC2`
+- seen-red — `roles render selftest` — red `7f770927bf` — green `7f770927bf` — each term the seven round-2 items guard cut in `close_pass.py`, each red in its own case of the two closing-command arms, run by themselves

@@ -1,6 +1,6 @@
 # TOOL-aStraightErrand-1 — one command closes a builder's pass
 
-**Status:** INPROGRESS · rev-2 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams tooling · order 2 · ratified 2026-12-26
+**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams tooling · order 2 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -34,6 +34,8 @@
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-13-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-13-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-14-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-14-builder.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-15-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-15-builder.md) | log | — |
+| [2026-12-26-prompt-TOOL-aStraightErrand-1-16-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-16-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aStraightErrand-1-17-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-17-builder.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-2-orienter.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-2-orienter.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-3-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-3-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-4-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-4-builder.md) | log | — |

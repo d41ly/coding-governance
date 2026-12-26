@@ -22,6 +22,8 @@ its answer. Against the unchanged work order, over three runs a side on each of 
 | Cached tokens read a run | 1.45 M | 1.09 M | 25% fewer |
 | Grade | full on 6 of 6 | full on 6 of 6 | none |
 
+The shipped form gains less, about half of that in calls: the last section has its four runs.
+
 On each task the worst `closing` run made fewer calls than the best base run. The wall falls less than the calls, because 240 to 270 s of (PINNED)
 every run is the commit hooks, which no arm changes.
 
@@ -72,3 +74,28 @@ Each cell lists the runs of that arm. T7 is graded over 9 points and T2 over 13,
   the role text itself.
 - Every run ended with one more turn, since the return check looks its commit up in this repository and a replay's is elsewhere. That
   cost is the same for every arm.
+
+## The third round, of the shipped form
+
+Four more runs replayed what ships: `close_pass.py`, `ratchet.py` and the builder's own role text. The figures are PINNED, measured on
+node a on 2026-12-26 against the six base runs above. Every run was graded full, and none lost by the rule written before the round.
+
+| Task, arm | Wall, s | Calls | Calls on the paperwork | Output, thousand tokens |
+|---|---|---|---|---|
+| T7 shipped | 806, 923 | 24, 33 | 5, 8 | 15.6, 19.9 |
+| T2 shipped | 891, 881 | 26, 35 | 5, 9 | 19.6, 22.4 |
+
+| | base | shipped | change |
+|---|---|---|---|
+| Tool calls a run | 35.0 | 29.5 | 16% fewer |
+| Calls on checks, records and the commit | 12.5 | 6.8 | 46% fewer |
+| Wall a run | 916 s | 875 s | 4% less (PINNED) |
+| Output tokens a run | 21,100 | 19,400 | 8% fewer |
+| Cached tokens read a run | 1.45 M | 1.68 M | 16% more |
+| Grade | full on 6 of 6 | full on 4 of 4 | none |
+
+- The shipped form gains about half of what the prototype gained in calls, and four runs do not prove a gain in wall.
+- In the two slower runs, read call by call, no call learned a procedure or copied an old record. The close was the pass file and two
+  or three calls of one command, 270 to 350 s of which the hooks take most. (PINNED)
+- What those two runs spent instead was on their own probes: a probe past 180 s went to the background and was asked after up to ten
+  times. That is the job, slowed by the loaded machine, and nothing here changes it. (PINNED)
