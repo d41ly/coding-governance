@@ -29,6 +29,7 @@
 - DEPL-dShippedRelease-151 · filed 2026-12-26 · AN ATTENDED PUSH THE REMOTE NEVER ANSWERED IS RECORDED REFUSED. `tools/push-main.sh` sets `LAND_LOST` after a failed push in `cmd_land` alone, so the attended landing's outcome record would read `refused` where the remote was unreachable (DEPL-dShippedRelease-72's fix builder, by reading the code; not run) · accept an attended push over a remote gone after the fetch writes `unreachable`, seen on a plant
 - DEPL-dShippedRelease-152 · filed 2026-12-26 · A QUEUE HEAD THAT DECLARED NO WAIT CANNOT BE MOVED BY ITS OWNER. The `leave-queue` answer DEPL-dShippedRelease-71 built rides the owner item its `landing-turn` wait raises, so a live head whose landing read `unreachable`, and which never declared that wait, has no item to answer and holds every later build until its lease ends (that unit's builder, by reading) · accept such a head gets an owner item that offers `leave-queue`, seen on a plant with an unreachable head
 - DEPL-dShippedRelease-153 · filed 2026-12-26 · THE LANDING FIXTURE LEG RUNS ITS CASES ONE AFTER ANOTHER IN EVERY FULL BAR. The leg `deploy items` runs `tools/loop/deploy_fixture.py --all` with no guard, each case over clones of its own, and DEPL-dShippedRelease-93 had to raise its ceiling after three more cases; later units of this build add more · accept the cases run beside each other under a declared bound, or the leg carries a guard, and the ceiling falls with the measured time
+- DEPL-dShippedRelease-154 · filed 2026-12-27 · THE AUDIT CALLS A LIVE PASS IN A WORKTREE STALLED. `tools/unattended/unattended.sh --audit` and the `tree idle` half of `--wake` read the run's own tree for the last write and the last commit, so DEPL-dShippedRelease-2, building in the worktree the unit harness gave it, read `STALLED` with the remedy to stop its task while its builder had written there seconds before · accept a dispatched pass whose own worktree was written inside the bound reads live, seen on a planted pass tree
 
 ## Dispositions
 
@@ -86,3 +87,5 @@
 - KEEP · DEPL-dShippedRelease-152 · filed by an unattended run; DEPL-dShippedRelease-103 and DEPL-dShippedRelease-106 rework the queue and may take it
 - SEV · DEPL-dShippedRelease-153 · MED · every full landing pays for it, on every node
 - KEEP · DEPL-dShippedRelease-153 · filed by an unattended run; worth settling before this build's own landing
+- SEV · DEPL-dShippedRelease-154 · MED · a driver that takes the remedy at its word stops a working builder and loses its pass
+- KEEP · DEPL-dShippedRelease-154 · filed by an unattended run; kin of DEPL-dShippedRelease-148, the same blind spot in the position engine

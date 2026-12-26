@@ -325,3 +325,7 @@ gov-spec-writer	-	a35b95f2512b	a22ff81ed3c1e8132	state	5
 gov-spec-writer	-	a35b95f2512b	a22ff81ed3c1e8132	locate	0
 gov-spec-writer	-	a35b95f2512b	a22ff81ed3c1e8132	method	0
 gov-spec-writer	-	a35b95f2512b	a22ff81ed3c1e8132	content	6
+gov-builder	-	-	a1b3150b8645245de	state	10
+gov-builder	-	-	a1b3150b8645245de	locate	2
+gov-builder	-	-	a1b3150b8645245de	method	9
+gov-builder	-	-	a1b3150b8645245de	content	61
