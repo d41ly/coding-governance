@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-1 — the landing record, one ref per landed SHA and its one reader
 
-**Status:** DEFERRED · rev-8 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32
+**Status:** INPROGRESS · rev-8 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0413@7914d7c9 whole
 **Carries:** node:record-kind.landing

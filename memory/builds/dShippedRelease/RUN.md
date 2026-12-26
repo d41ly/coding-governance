@@ -113,3 +113,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T18:28:24Z draw · fix-pass · DEPL-dShippedRelease-12 · 5/256 · 20261226T182824Z-a50175
 
 2026-12-26T18:28:24Z dispatch · item e8f96b5b DEPL-dShippedRelease-12 · reason tools/loop/deploy_items.py
+
+2026-12-26T18:37:15Z fix-pass · item DEPL-dShippedRelease-12 · reason reds 0 · CONVERGED
+2026-12-26T18:38:07Z draw · re-dispatch · DEPL-dShippedRelease-1 · 6/256 · 20261226T183807Z-44d802
+
+2026-12-26T18:38:07Z dispatch · item 57084b08 DEPL-dShippedRelease-1 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/govkit/registry.toml tools/gate-legs.json tools/memory-tree/record-kinds.toml tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md help/deploy.md help/README.md
