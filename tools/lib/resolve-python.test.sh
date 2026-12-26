@@ -463,8 +463,8 @@ out=$(bash "$FD/$KIT_REL/python-floor.sh" down 3.11 "$FD" 2>&1); rc=$?; out=${ou
 #   <marker-stem>|<canonical file>|<prefix excluded from the copy population>
 # The hooks kit's directory is resolved here for part 2j below.
 SG_HOOKS_DIR=$(resolve_kit_dir "$REALPY" hooks scratch-guard.js "$HERE") || exit 2
-PARITY_ROWS=$("$REALPY" "$HERE/inline_blocks.py" --rows) \
-  || { echo "FAIL the inline rows do not read: $PARITY_ROWS"; exit 2; }
+{ "$REALPY" "$HERE/inline_blocks.py" --rows >"$TMP/parity-rows.txt" && mapfile -t PARITY_ROWS <"$TMP/parity-rows.txt"; } \
+  || { echo "FAIL the inline rows do not read:"; cat "$TMP/parity-rows.txt"; exit 2; }
 # gov_returns_js (TOOL-dWellOiledMachine-79 S29) is the persisted-return deferral block every review and build
 # harness carries between `// >>> ` markers, canonical in the runtime kit's returns-block.js; this row replaced the
 # returns kit's own `--check-block` and its leg, a second parity reader of one block.
@@ -635,8 +635,8 @@ blk() {
   printf '%s\n' "${_b//$'\r'/}"
 }
 pyhosts=""
-while IFS='|' read -r stem canon excl; do
-  [ -n "$stem" ] || continue
+for row in "${PARITY_ROWS[@]}"; do
+  IFS='|' read -r stem canon excl <<<"$row"; [ -n "$stem" ] || continue
   canon=$ROOT/$canon
   want=$(blk "$stem" "$canon")
   [ -n "$want" ] || bad "the canonical block for '$stem' is missing from $canon"; ok
@@ -658,7 +658,7 @@ while IFS='|' read -r stem canon excl; do
       ok; k=$((k+1))
     done
   done <<<"$copies"
-done <<<"$PARITY_ROWS"
+done
 
 # THE GENERATOR (DEPL-dShippedRelease-21 S8). `inline_blocks.py --check` over this tree agrees with the loop
 # above; then a scratch tree of its own: one byte moved in a CRLF copy is red naming the file and the block's

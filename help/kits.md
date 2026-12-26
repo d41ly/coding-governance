@@ -55,7 +55,10 @@ python tools/playbook/kit_factory.py --list
 
 Two kits in gov carry `installable = false` in their descriptor and on their registry row: `lib`, the
 shared primitives every kit carries as inline copies, and `govkit`, the deployer itself. Each says why in
-`why_not_installable`.
+`why_not_installable`. You have nothing to select or update for either: a primitive reaches you inside the
+kits you take, and you run the deployer from a gov checkout.
+<!-- usage: entry:lib -->
+<!-- usage: entry:govkit -->
 
 - `--all` leaves them out, and `--kits lib`, or `lib` in your `deploy.toml`'s `kits`, is refused with that reason:
 
