@@ -6,6 +6,8 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-26-build-TOOL-aProppedDoor-7-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-aProppedDoor-7-1-acceptance-ledger.md) | log | — |
+| [2026-12-26-build-TOOL-aProppedDoor-7-deviation-2.md](../build/2026-12-26-build-TOOL-aProppedDoor-7-deviation-2.md) | deviation | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-6 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-6 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-7-build-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-7-build-brief.md) | journal | — |
