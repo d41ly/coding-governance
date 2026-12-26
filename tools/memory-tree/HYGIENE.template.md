@@ -708,6 +708,20 @@ NAMED, not a traceback.
     NOT GRADED: that the record is the fix's direct child on a full run, a clone with no pre-commit
     hook having no promptness check at all; that `Rerun` or `Red line` is true; that the leg was red;
     whether a merge's resolution changed a file, or whether a path-less commit should carry the trailer.
+32. **a seams record conforms to the scout's return** — a reuse scout's record bound `seams` holds eight
+    sections in order, `## Needs`, `## Sketch`, `## Anchors`, `## Census`, `## Matches`, `## Unmet`,
+    `## Bug classes` and `## Establishes`, one line per item, a section with nothing to say holding the
+    line `none`. Failing, each named by record and line: a section missing, repeated, empty or out of
+    order; a line outside its section's grammar; needs or sketch lines outside their range; an anchor
+    whose path is absent at the record's `**Index:**` sha; more matches than `MATCH_CAP`, more MUSTs than
+    `MUST_CAP`, or a SHOULD before a MUST; a MUST that duplicates nothing, its `duplicates c<n>` naming no
+    sketch line, or its path or its symbol in it absent at that sha; and a match with no `seam-<n>` row
+    under `## Establishes`, or a row that answers no match. Delegated to `{{KIT_DIR}}/gen_build_index.py
+    --reuse-scouts --check`, whose last line, the records graded and the `research` ones passed over, is
+    printed on every green run; a record whose sha names no commit here fails as well. Under `--staged`
+    it grades the staged records alone (`TOOL-dIndexedDesign-13`).
+    NOT GRADED: a scout record bound `research`, a `seams` record not named `-reuse-scout`, a seam the
+    scout missed, whether a sketched component is what its implementation does, or a `## Bug classes` line.
 
 ## Record bindings — how a record names its spec
 
@@ -726,8 +740,8 @@ carry it too:
   reading of each clause a spec carries against that spec's sections, read at a Design exit and
   counted as no audit) · `diff-review` (a pass over built
   code) · `log` (evidence of what was built; `journal`, its name until TOOL-dTotalRecall-18, is a
-  read-only alias still bound and graded as `log`, and no writer emits it) · `research` (a report
-  that precedes the specs) ·
+  read-only alias still bound and graded as `log`, and no writer emits it) · `seams` (a reuse
+  scout's return, in the grammar check 32 grades) · `research` (a report that precedes the specs) ·
   `deviation` (a departure from the design or from a spec, in the grammar under "Deviation records") ·
   `exception` (a principle excused for one part, minted by `PLAY-dOrderedCharter-7`'s record factory) ·
   `override` (minted by `PLAY-dOrderedCharter-2`) · `change` (minted by `PLAY-dOrderedCharter-15`) ·
@@ -914,7 +928,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-76 kinds · 28 purposes pending
+77 kinds · 28 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -994,6 +1008,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `recall-index` | `record.recall-index` | `<git-common-dir>/gov/index-s*.db` | `generator:{prefix}/memory-recall/query.py` | — | — | `recall floor` | the FTS tables record find ranks for recall's why-search |
 | `answered-calls` | `record.answered-calls` | `<git-common-dir>/gov/answered-calls/*` | `answered-calls.js` | — | — | `answered-calls self-test` | one line per role agent's call its work order already answered, with what the hook did, and per hook failure |
 | `overlap` | `record.overlap` | `memory/builds/*/build/*-overlap-[0-9]*.md` | `design_lib.py --overlaps --record <slug>` | — | `gov-architect`, `gov-planner`, `item.design.overlaps` | `memory hygiene` | a build's cross-build overlaps: one row per unit pair whose declared write sets meet, and whether it is acknowledged |
+| `seams` | `record.seams` | `memory/builds/*/build/*-reuse-scout*.md` | `hand` | `gov-architect`, `gov-spec-writer` | `gov-architect`, `gov-planner`, `item.design.seams` | `memory hygiene` | a reuse scout's return: needs, sketch, anchors, census, up to twelve seams and five MUSTs, unmet needs, seams as rows |
 
 <!-- /gen:record-kinds -->
 

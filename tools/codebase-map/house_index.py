@@ -9,7 +9,7 @@
 
 THE INDEX (S2 to S4), `render_house_index`, ported from aScoutedSeam's M1c `render_house_index`: one markdown
 document per tree, deterministic and run by no agent, opening `# House index`, its `**Index:** <sha8>` line (the
-tree's HEAD) and `## Steps`, the sketch and census steps (S3), then one `### <section>` per source: shared
+tree's HEAD) and `## Steps`, the sketch, census, search and return steps (S3), then one `### <section>` per source: shared
 libraries, canonical copies, symbols and callers, gate legs, bug classes, dossier seams, reuse entries and the
 conf listings. A section whose source is absent prints `### <section>: absent — <why>`, so an empty index never
 reads as a house with no conventions. Symbols rank by `map_lib.fan_in` at or above the seam threshold, up to
@@ -111,6 +111,21 @@ STEPS = """## Steps
 3. Search every sketched component, not only the headline need: start from the entries below, then search
    by concept across every file type, and run the bug-class CLI for the paths you expect to touch. A gate
    leg that bans an idiom names the helper the build must call.
+4. Return. Eight sections in this order, one line per item, a section with nothing to say holding `none`:
+   `## Needs`: `- <need>`, 3 to 10 of them.
+   `## Sketch`: `- c<n> — <component>`, step 1's components.
+   `## Anchors`: `- <named thing> — <path>[ :: <symbol>]`, each thing the request names, at its path in this
+   tree. Read a thing named as a tag through the memory-tree kit's `design_lib.py --bundle <tag>`; where that
+   does not answer, give the path alone and say so in `evidence`.
+   `## Census`: step 2's lines, its outliers in `evidence`.
+   `## Matches`: at most 12, MUSTs first and at most 5 of them.
+   `- MUST <path> :: <symbol> — <how> · duplicates c<n>[; not <stale copy>]`: an implementation that exists,
+   `<symbol>` spelled in `<path>`, which building sketch line c<n> would write a second time.
+   `- SHOULD <path> :: <symbol> — <how>[; not <stale copy>]`: an existing seam that serves a need, where
+   building beside it would copy no sketched component.
+   `## Unmet`: `- <need> — searched <what>`, each need no match serves.
+   `## Bug classes`: the classes the bug-class CLI printed for the paths you expect to touch.
+   `## Establishes`: `- seam-<n> · seam · <path> :: <symbol>`, one per match, n its place under `## Matches`.
 """
 
 

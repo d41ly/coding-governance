@@ -1145,3 +1145,16 @@ readers-none = "no work-order read key hands an overlap record; TOOL-dIndexedDes
 lifecycle = "append-only"
 check = "memory hygiene"
 purpose = { text = "a build's cross-build overlaps: one row per unit pair whose declared write sets meet, and whether it is acknowledged", source = "owner" }
+
+[[record-kind]]
+name = "seams"
+tag = "record.seams"
+layer = "layer.memory"
+home = "memory/builds/*/build/*-reuse-scout*.md"
+id-rule = "<date>-build-<unit id>-reuse-scout[-<x>].md"
+schema = { form = "fields", fields = ["Index"] }
+writer = "hand"
+readers = ["task:reuse"]
+lifecycle = "append-only"
+check = "memory hygiene"
+purpose = { text = "a reuse scout's return: needs, sketch, anchors, census, up to twelve seams and five MUSTs, unmet needs, seams as rows", source = "owner" }

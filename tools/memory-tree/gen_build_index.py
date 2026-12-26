@@ -12,6 +12,7 @@
     python <prefix>/memory-tree/gen_build_index.py --doctor <slug> # every failing rule for one build folder
     python <prefix>/memory-tree/gen_build_index.py --latest-records <slug>  # the newest bound record of each base kind
     python <prefix>/memory-tree/gen_build_index.py --units         # every build's units, status and order, read-only
+    python <prefix>/memory-tree/gen_build_index.py --reuse-scouts [<slug>] --check [--staged]  # the scouts' returns, graded
     python <prefix>/memory-tree/gen_build_index.py --new-spec <ID> --tier <1|2>  # forwarded to `gov_record.py new spec`
     python <prefix>/memory-tree/gen_build_index.py --print-relations  # every README relation edge and its state
     python <prefix>/memory-tree/gen_build_index.py --print-front-matter-findings  # each README key the schema refuses
@@ -200,7 +201,7 @@ from tree_lib import (  # noqa: E402  the kit's shared helpers
     derive_constant_charges, kit_rel,
     parse_conf, parse_spec_h1, read_adding_commits, read_bindings, read_blobs_at, read_id_pins, read_policy_value,
     read_reuse_scouts, read_text, record_paths, unfenced, unfenced_lines,
-    add_leg_counts, read_rows_at, render_leg_line,
+    add_leg_counts, check_reuse_scout, read_rows_at, render_leg_line,
     build_roster_re, derive_roster_params, extract_roster_ids, extract_roster_row,
 )
 import atexit
@@ -4241,6 +4242,43 @@ def cmd_check_coverage(root: str, conf: dict, staged: bool = False, resolve=None
                   "records commit that dispatches its unit to the records commit after its pass")
     print(count)
     return 1 if refused else 0
+
+
+def cmd_check_reuse_scouts(root: str, conf: dict, slug: str | None, staged: bool = False) -> int:
+    """TOOL-dIndexedDesign-13 S5, S8: `check_reuse_scout` over every `seams` record of build `slug`, or of every build
+    with none given, one line per finding; under `staged` over those the index stages alone, each being graded by its
+    own text and the tree at its sha. 0 on none, 1 on a finding, 2 on a slug that names no build, a listing git
+    refused or a record that could not be graded. The last line counts the records graded, the `research` ones passed
+    over and the unread. Hygiene check 32 runs it over every build."""
+    if slug and not os.path.isdir(os.path.join(root, conf["MEMORY_ROOT"], "builds", slug)):
+        print(f"build-index: reuse scouts — no build {slug} under {conf['MEMORY_ROOT']}/builds, so nothing was graded")
+        return 2
+    try:
+        rows = read_reuse_scouts(root, slug)
+    except (OSError, ValueError) as exc:
+        print(f"build-index: reuse scouts — the scout records could not be read, so none was graded: {exc}")
+        return 2
+    paths = read_staged_paths(root) if staged else None
+    if paths is not None:
+        rows = [row for row in rows if row[0] in paths]
+    graded = passed = unread = found = 0
+    for row in rows:
+        if row[3] is None:
+            passed += 1
+            continue
+        try:
+            findings = check_reuse_scout(row, root)
+        except (OSError, ValueError) as exc:
+            print(f"build-index: reuse scouts — not graded: {exc}")
+            unread += 1
+            continue
+        graded += 1
+        found += len(findings)
+        for line in findings:
+            print(f"build-index: reuse scouts — {line}")
+    print(f"build-index: reuse scouts — {graded} seams record(s) graded, {found} finding(s), {passed} research record(s) "
+          f"passed over, {unread} not graded" + (", staged alone" if paths is not None else ""))
+    return 2 if unread else 1 if found else 0
 
 
 def check_audit_declared(root: str, conf: dict, slug: str) -> bool:
@@ -12341,7 +12379,8 @@ def main(argv: list) -> int:
               "--check-format|--survey|--report|--bump|"
               "--print-bindings|--print-front-matter <slug>|--print-typed-derived|--print-relations|"
               "--print-front-matter-findings|"
-              "--asks|--new-build|--placed-build|--new-spec|--doctor|--latest-records <slug>|--units|--reuse-scouts <slug>|"
+              "--asks|--new-build|--placed-build|--new-spec|--doctor|--latest-records <slug>|--units|"
+              "--reuse-scouts <slug>|--reuse-scouts [<slug>] --check [--staged]|"
               "--selftest]")
         return 2
     # TOOL-dTrueNorth-27 S4: `--with-verdicts` is `--check`'s alone, and never beside `--staged`, whose
@@ -12412,17 +12451,22 @@ def main(argv: list) -> int:
             print(f"build-index: {exc}", file=sys.stderr)
             return 2
     # `--reuse-scouts` (TOOL-dLinkedLibrary-2 S6): the house index's slot parses its stdout, so a refusal
-    # goes to stderr, exit 2.
+    # goes to stderr, exit 2. With `--check` it grades the `seams` records in place of listing them.
     if mode == "--reuse-scouts":
-        if len(argv) != 3 or not re.fullmatch(r"[A-Za-z0-9]+", argv[2]):
-            print("usage: gen_build_index.py --reuse-scouts <slug>", file=sys.stderr)
+        slugs = [a for a in argv[2:] if re.fullmatch(r"[A-Za-z0-9]+", a)]
+        flags = [a for a in argv[2:] if a not in slugs]
+        if slugs[1:] or flags not in ([], ["--check"], ["--check", "--staged"]) or not (slugs or flags):
+            print("usage: gen_build_index.py --reuse-scouts <slug> | --reuse-scouts [<slug>] --check [--staged]",
+                  file=sys.stderr)
             return 2
+        if flags:
+            return cmd_check_reuse_scouts(root, conf, slugs[0] if slugs else None, "--staged" in flags)
         try:
             rows = read_reuse_scouts(root, argv[2])
         except OSError as exc:
             print(f"build-index: --reuse-scouts: {exc}", file=sys.stderr)
             return 2
-        for rel, ids, sha in rows:
+        for rel, ids, sha, _sections in rows:
             print(f"{rel}\t{' '.join(ids)}\t{sha or '-'}")
         return 0
     # `--asks` IS DISPATCHED OUTSIDE THE HANDLER BELOW, which prints its message to stdout. That is

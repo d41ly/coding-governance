@@ -2217,6 +2217,31 @@ esac
 
 fi
 
+if check_selected 32; then
+# 32 — A SEAMS RECORD CONFORMS TO THE SCOUT'S RETURN (TOOL-dIndexedDesign-13 S8). Delegated to the
+# generator's `--reuse-scouts --check` over every build, as 31 delegates its join: the grammar, the two
+# caps and what a MUST is are `tree_lib.py#check_reuse_scout`'s alone. The verb exits 1 naming each
+# finding by record and line, and 2 when a record names no index sha this repository holds or the
+# listing cannot be read; both fail here. Its last line counts the records graded and the `research`
+# ones passed over, printed here on every green run, so an empty population reads as one. Under --staged
+# it grades the staged records alone. NOT CHECKED: a `research`-bound scout record.
+_c32a=(--reuse-scouts --check); [ "$STAGED" = 1 ] && _c32a+=(--staged)
+rs32=$("$_PY" "$HERE/gen_build_index.py" "${_c32a[@]}" 2>&1); _c32=$?
+rs32=${rs32//$'\r'/}
+case "$_c32" in
+  0) _r32=$rs32$'\n'
+     while [ -n "$_r32" ]; do
+       _c32l=${_r32%%$'\n'*}; _r32=${_r32#*$'\n'}
+       [ -z "$_c32l" ] || printf 'memory-hygiene: check 32: %s\n' "${_c32l#build-index: }"
+     done ;;
+  1) fail 32 "a seams record does not conform to the scout's return; correct the lines named, or have the scout return again:
+$rs32" ;;
+  *) fail 32 "a seams record could not be graded, so none is cleared:
+$rs32" ;;
+esac
+
+fi
+
 if check_selected 11; then
 # 11 — old-tree tombstone (only if TOMBSTONE_ROOTS is configured; never grandfathered).
 for old in $TOMBSTONE_ROOTS; do

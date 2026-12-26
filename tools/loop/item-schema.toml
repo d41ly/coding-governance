@@ -17,8 +17,8 @@
 #   upstream  the items whose commitments it is handed, a set of one-line inline tables { item, gate }
 #             (TOOL-dDeclaredLoop-29): removing an entry widens, since the item answers fewer rows. No
 #             `ref`, since an entry is a table and the exclusion walk reads a ref field's members as tags;
-#             no gov row carries it, so an `amends` adding it to one is held and a repository writes it on
-#             its own row or in a `supersedes`
+#             an `amends` adding an entry to a gov row is held, and a repository writes it on its own
+#             row or in a `supersedes`
 #   script    the harness script its act calls, fixed by its undeclared class: a repository sets it on its
 #             own item and never patches gov's (TOOL-dWellOiledMachine-1001)
 #   allow     the shell commands its act may run, a set of permission-rule entries: adding one widens. No

@@ -944,7 +944,8 @@ python <prefix>/playbook/core.py new stage <name> --after <step> --before <step>
 An `[[item]]` row may carry `upstream` (TOOL-dDeclaredLoop-29), a list of one-line inline tables `{ item =
 "<tag>", gate = "record" | "measured" }`, a `measured` entry with `measured-by`, a path HEAD holds, and
 `measured-line`, a line that blob holds whole; `item-schema.toml` declares the field a set that widens by
-removal, with no `ref`, and no gov row carries it. `check_upstream_rows` holds every composed row to that
+removal, with no `ref`; gov's `item.design.decompose` carries it, handed the reuse scout's seams at `record`.
+`check_upstream_rows` holds every composed row to that
 shape, reads the measured entries' blobs in one `read_blobs_at` batch, and refuses an item with an
 `upstream` list whose outcome set lacks `finding`; `loop_items.py check` calls it after its own grades and
 prints `loop: upstream edges · <n> record · <m> measured`. `derive_upstream_rows` turns each upstream

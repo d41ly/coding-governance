@@ -2350,6 +2350,7 @@ tools/memory-tree/check-memory-hygiene.test.sh::build_tg_spec	none	1	e2e0b8f1e93
 tools/memory-tree/check-memory-hygiene.test.sh::c5hit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::c5miss	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::c6run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/check-memory-hygiene.test.sh::check_rs32	none	1	fc1c2b23fb427f0d82da3ce22a89491364e98dff	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::check_tg	none	1	e2e0b8f1e93e179b87b52703def7ff5250780600	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::check_untouched_r3	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::chit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2380,6 +2381,7 @@ tools/memory-tree/check-memory-hygiene.test.sh::run_record_door	none	1	a052fc6b1
 tools/memory-tree/check-memory-hygiene.test.sh::run_rel27_gate	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::run_rf31_gate	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::run_rot24_gate	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/check-memory-hygiene.test.sh::run_rs32_gate	none	1	fc1c2b23fb427f0d82da3ce22a89491364e98dff	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::s10conf	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::unbold	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::write_cov29_spec	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2390,6 +2392,8 @@ tools/memory-tree/check-memory-hygiene.test.sh::write_pr4_ledger	none	1	a052fc6b
 tools/memory-tree/check-memory-hygiene.test.sh::write_pr4_spec	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::write_record_lease	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::write_rf31_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/check-memory-hygiene.test.sh::write_rs32_commit	none	1	fc1c2b23fb427f0d82da3ce22a89491364e98dff	seeded
+tools/memory-tree/check-memory-hygiene.test.sh::write_rs32_record	none	1	fc1c2b23fb427f0d82da3ce22a89491364e98dff	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::write_t1_spec	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::write_tg_spec	none	1	e2e0b8f1e93e179b87b52703def7ff5250780600	seeded
 tools/memory-tree/check-method-carriers.sh::fail	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2944,6 +2948,7 @@ tools/memory-tree/transition_audit.py::print_recomputed	none	1	a052fc6b1c3de8f63
 tools/memory-tree/transition_audit.py::resolve_registry	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/tree_lib.py::RegionError.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/tree_lib.py::_id_alternation	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/tree_lib.py::check_reuse_scout.add_finding	none	1	fc1c2b23fb427f0d82da3ce22a89491364e98dff	seeded
 tools/memory-tree/tree_lib.py::derive_constant_charges.scan_scope	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/tree_lib.py::read_text	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/tree_lib.py::scan_bash.check_candidate	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

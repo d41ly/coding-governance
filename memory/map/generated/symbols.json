@@ -13198,6 +13198,11 @@
       "file": "tools/memory-tree/library_views.py"
     },
     {
+      "id": "check_reuse_scout",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
+    },
+    {
       "id": "check_rev",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
@@ -13406,6 +13411,11 @@
       "id": "check_rows_added",
       "kind": "function",
       "file": "tools/memory-tree/gov_record.py"
+    },
+    {
+      "id": "check_rs32",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
       "id": "check_rule_home",
@@ -15876,6 +15886,11 @@
       "id": "cmd_check_relations",
       "kind": "function",
       "file": "tools/memory-tree/row_grammar.py"
+    },
+    {
+      "id": "cmd_check_reuse_scouts",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
     },
     {
       "id": "cmd_check_rotation",
@@ -22126,6 +22141,11 @@
       "id": "derive_scout_grade",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
+    },
+    {
+      "id": "derive_scout_sections",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
     },
     {
       "id": "derive_scouted_evidence",
@@ -58708,6 +58728,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "run_rs32_gate",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
       "id": "run_rule_tool",
       "kind": "function",
       "file": "tools/playbook/adopt_instructions.py"
@@ -61696,6 +61721,11 @@
       "id": "scan_rws_order",
       "kind": "function",
       "file": "tools/lib/refuse-wrong-shell.sh"
+    },
+    {
+      "id": "scan_scout_sections",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
     },
     {
       "id": "scan_secrets",
@@ -65591,6 +65621,11 @@
       "id": "test_result_cap_keeps_the_true_hit_count",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "test_return_step_matches_the_grader",
+      "kind": "function",
+      "file": "tools/codebase-map/selftest.py"
     },
     {
       "id": "test_reuse_shared_primitives",
@@ -70266,6 +70301,16 @@
       "id": "write_rq_main",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_rs32_commit",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "write_rs32_record",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
       "id": "write_ru_legs",

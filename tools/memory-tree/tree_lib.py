@@ -894,7 +894,8 @@ TYPED_RECORD_KINDS = ("deviation", "exception", "override", "change", "red-fix",
                       "transition", "recommendation", "widen", "leg-tail", "flake", "gate-health", "card",
                       "probe-trigger", "probe", "stream-plan", "shape-run", "mailbox-message", "act", "quiesce",
                       "census", "ruling")
-RECORD_KIND_TOKENS = ("spec-audit", "coverage-lens", "diff-review", "log", "research") + TYPED_RECORD_KINDS
+# `seams` (TOOL-dIndexedDesign-13 S3) is untyped: a scout's record keeps its `-reuse-scout[-<x>].md` name.
+RECORD_KIND_TOKENS = ("spec-audit", "coverage-lens", "diff-review", "log", "seams", "research") + TYPED_RECORD_KINDS
 #: The kinds whose ids pin a spec revision, `<id>@rev-<N>`, graded alike under SPEC_AUDIT_PIN_CUTOFF
 #: (TOOL-dIndexedDesign-16 S9). A `coverage-lens` record is no audit: no audit counter reads this tuple.
 PINNED_RECORD_KINDS = ("spec-audit", "coverage-lens")
@@ -1310,25 +1311,184 @@ REUSE_SCOUT_NAME_RE = re.compile(r"/build/\d{4}-\d{2}-\d{2}-build-[^/]+-reuse-sc
 INDEX_LINE_RE = re.compile(r"^\*\*Index:\*\*[ \t]+([0-9a-f]{8})\b", re.M)
 
 
-def read_reuse_scouts(root, slug) -> list:
-    """`[(path, ids, index sha8 or None)]`, one per reuse scout record of build `slug` (TOOL-dLinkedLibrary-2
-    S6), newest first by name: each tracked file under the build's `build/` folder named as a scout record
-    whose Serves line `read_bindings` binds as `research`, its served ids and the `**Index:**` sha its text
-    carries. OSError naming the git call where the folder cannot be listed. WHAT IT DOES NOT CHECK: that
-    the sha names a commit, which the slot reading it grades."""
+# TOOL-dIndexedDesign-13 — a scout's return, the `seams` record: its eight sections, their line grammars, its caps, its
+# one parse and its grader. The Return step of the codebase-map kit's house index states the same sections and caps to
+# the scout, and that kit's selftest holds the two numbers equal to the constants here.
+#: The most matches a return lists, and the most of them bound MUST (S4).
+MATCH_CAP = 12
+MUST_CAP = 5
+#: The lines `## Needs` and `## Sketch` hold, fewest and most, the ranges the house index's Sketch step asks for.
+SCOUT_RANGES = {"Needs": (3, 10), "Sketch": (6, 15)}
+#: `(heading, key, line pattern or None, the line's shape as a finding prints it)`, in the return's order (S2). No
+#: pattern: the section is placed here and its lines are another unit's to grade.
+SCOUT_SECTIONS = (
+    ("Needs", "needs", re.compile(r"- (?P<need>\S.*)"), "- <need>"),
+    ("Sketch", "sketch", re.compile(r"- (?P<id>c\d+) — (?P<component>\S.*)"), "- c<n> — <component>"),
+    ("Anchors", "anchors", re.compile(r"- (?P<name>\S.*?) — (?P<path>\S.*?)(?: :: (?P<symbol>\S.*))?"),
+     "- <named thing> — <path>[ :: <symbol>]"),
+    ("Census", "census", re.compile(r"- (?P<choice>\S.*?): (?P<majority>\S.*) \((?P<count>\d+) of (?P<of>\d+)\)"),
+     "- <choice>: <majority> (<n> of <m>)"),
+    ("Matches", "matches", re.compile(r"- (?P<binding>MUST|SHOULD) (?P<path>\S.*?) :: (?P<symbol>\S.*?) — (?P<how>\S.*?)"
+                                      r"(?: · duplicates (?P<duplicates>c\d+))?(?:; not (?P<not>\S.*))?"),
+     "- MUST|SHOULD <path> :: <symbol> — <how>[ · duplicates c<n>][; not <stale copy>]"),
+    ("Unmet", "unmet", re.compile(r"- (?P<need>\S.*?) — searched (?P<searched>\S.*)"), "- <need> — searched <what>"),
+    ("Bug classes", "bug_classes", None, ""),
+    ("Establishes", "establishes", re.compile(r"- (?P<row>\S+) · (?P<kind>\S+) · (?P<text>\S.*)"),
+     "- seam-<n> · seam · <path> :: <symbol>"),
+)
+
+
+def scan_scout_sections(text) -> list:
+    """`[(heading, line number, [(line number, line), ...])]`: each `## ` section of a scout's return in file
+    order with its non-blank lines, ended by the next `## ` or `# ` line, fences not honoured: the reading the
+    codebase-map kit's `read_matches` takes of the one section it reads."""
+    out, open_at = [], None
+    for n, line in enumerate(text.replace("\r", "\n").split("\n"), 1):
+        line = line.rstrip()
+        if line.startswith("## "):
+            open_at = []
+            out.append((line[3:].strip(), n, open_at))
+        elif line.startswith("# "):
+            open_at = None
+        elif line and open_at is not None:
+            open_at.append((n, line))
+    return out
+
+
+def derive_scout_sections(text) -> dict:
+    """A `seams` record's text parsed (TOOL-dIndexedDesign-13 S3), one list per key of `SCOUT_SECTIONS`: a line's
+    named fields as a dict, a match's `binding`, `path`, `symbol`, `how`, `duplicates` and `not`, an absent field
+    None, and a `## Bug classes` line whole. `none` is no line. A line outside its grammar and a missing section
+    are left out: `check_reuse_scout` names them."""
+    found = {}
+    for heading, _at, lines in scan_scout_sections(text):
+        found.setdefault(heading, [line for _n, line in lines if line != "none"])
+    return {key: [m.groupdict() for m in map(pattern.fullmatch, found.get(heading, ())) if m] if pattern
+            else found.get(heading, []) for heading, key, pattern, _shape in SCOUT_SECTIONS}
+
+
+def read_reuse_scouts(root, slug=None) -> list:
+    """`[(path, ids, index sha8 or None, sections or None)]`, one per reuse scout record of build `slug`, or of
+    every build with none given, newest first by name (TOOL-dLinkedLibrary-2 S6): each tracked file under a build's
+    `build/` folder named as a scout record whose Serves line `read_bindings` binds as `seams` or `research`, its
+    served ids, the `**Index:**` sha its text carries, and a `seams` record's `derive_scout_sections`, None for a
+    `research` one (TOOL-dIndexedDesign-13 S3). OSError naming the git call where the folder cannot be listed.
+    WHAT IT DOES NOT CHECK: that the sha names a commit, which the slot and the grader reading it do; nor a
+    `seams` record under another name, which it never reads."""
     conf = {"MEMORY_ROOT": "memory", "FAMILIES": ""}
     path = os.path.join(str(root), ".memory-tree.conf")
     if os.path.isfile(path):
         parse_conf(read_text(path), conf)
-    folder = f"{conf['MEMORY_ROOT']}/builds/{slug}/build/"
+    folder = f"{conf['MEMORY_ROOT']}/builds/" + (f"{slug}/build/" if slug else "")
     tracked = [p for p in read_git_output(root, ("ls-files", "--", folder)).decode("utf-8", "replace").split("\n")
                if REUSE_SCOUT_NAME_RE.search(p)]
     rows = []
     for rel, rec in read_bindings(str(root), tracked, conf).items():
-        if rec["state"] == "bound" and rec["kind"] == "research":
-            hit = INDEX_LINE_RE.search(read_text(os.path.join(str(root), rel)))
-            rows.append((rel, list(rec["ids"]), hit.group(1) if hit else None))
+        if rec["state"] == "bound" and rec["kind"] in ("seams", "research"):
+            text = read_text(os.path.join(str(root), rel))
+            hit = INDEX_LINE_RE.search(text)
+            rows.append((rel, list(rec["ids"]), hit.group(1) if hit else None,
+                         derive_scout_sections(text) if rec["kind"] == "seams" else None))
     return sorted(rows, key=lambda r: os.path.basename(r[0]), reverse=True)
+
+
+def check_reuse_scout(rec, root) -> list:
+    """The findings of one `seams` record, `rec` a row of `read_reuse_scouts` (TOOL-dIndexedDesign-13 S5), each
+    `<record>:<line>: <why>`, [] for a conforming one: a section missing, repeated or out of `SCOUT_SECTIONS`' order,
+    or empty with no `none`; a line outside its section's grammar; `SCOUT_RANGES`; an anchor's path absent at the
+    index sha; more matches than `MATCH_CAP`, more MUSTs than `MUST_CAP`, or a SHOULD before a MUST; a MUST that
+    duplicates nothing, its `duplicates` naming no sketch line, or its path or its symbol in it absent at the sha;
+    and a match with no `seam` row under `## Establishes`, or a row that is no match's. Every path is read in one
+    batch. ValueError naming the record whose `**Index:**` line is missing or names no commit here.
+
+    WHAT IT DOES NOT CHECK: a seam the scout missed, whether a sketched component is what its implementation does,
+    whether a SHOULD fits, whether the census counted real siblings, or a `## Bug classes` line."""
+    rel, _ids, sha, _sections = rec
+    if sha is None:
+        raise ValueError(f"{rel} carries no `**Index:** <sha8>` line, so none of its paths can be read")
+    scanned, held, parsed, out = scan_scout_sections(read_text(os.path.join(str(root), rel))), {}, {}, []
+
+    def add_finding(n, why):
+        out.append((n, f"{rel}:{n}: {why}"))
+
+    order, last = [row[0] for row in SCOUT_SECTIONS], None
+    for heading, n, lines in scanned:
+        if heading not in order:
+            continue
+        if heading in held:
+            add_finding(n, f"a second `## {heading}` section")
+            continue
+        held[heading] = (n, lines)
+        if last is not None and order.index(heading) < order.index(last):
+            add_finding(n, f"the sections are out of order: `## {heading}` stands after `## {last}`")
+        else:
+            last = heading
+    for heading, _key, pattern, shape in SCOUT_SECTIONS:
+        if heading not in held:
+            add_finding(1, f"no `## {heading}` section")
+            continue
+        at, lines = held[heading]
+        if pattern is None:
+            continue
+        if not lines:
+            add_finding(at, f"`## {heading}` is empty: a section with nothing to say holds the line `none`")
+        parsed[heading] = [] if [line for _n, line in lines] == ["none"] else [
+            (n, line, pattern.fullmatch(line)) for n, line in lines]
+        for n, line, hit in parsed[heading]:
+            if hit is None:
+                add_finding(n, f"a `## {heading}` line outside its grammar `{shape}`: {line}")
+        low, high = SCOUT_RANGES.get(heading, (0, None))
+        if high and not low <= len(parsed[heading]) <= high:
+            add_finding(at, f"`## {heading}` holds {len(parsed[heading])} line(s), not {low} to {high}")
+    anchors = [(n, hit) for n, _line, hit in parsed.get("Anchors", ()) if hit]
+    matches = [(k, n, hit) for k, (n, _line, hit) in enumerate(parsed.get("Matches", ()), 1) if hit]
+    paths = list(dict.fromkeys([hit["path"] for _n, hit in anchors]
+                               + [hit["path"] for _k, _n, hit in matches if hit["binding"] == "MUST"]))
+    batch = {name: (kind, body) for name, kind, body
+             in read_batch_objects(root, [f"{sha}^{{commit}}"] + [f"{sha}:{path}" for path in paths])}
+    if batch[f"{sha}^{{commit}}"][0] is None:
+        raise ValueError(f"{rel} names the index {sha}, which is no commit here, so none of its paths can be read")
+    for n, hit in anchors:
+        if batch[f"{sha}:{hit['path']}"][0] is None:
+            add_finding(n, f"the anchor `{hit['name']}` names {hit['path']}, absent at {sha}")
+    total, musts = len(parsed.get("Matches", ())), [(k, n, hit) for k, n, hit in matches if hit["binding"] == "MUST"]
+    if total > MATCH_CAP:
+        add_finding(held["Matches"][0], f"{total} matches, past MATCH_CAP {MATCH_CAP}")
+    if len(musts) > MUST_CAP:
+        add_finding(held["Matches"][0], f"{len(musts)} MUSTs, past MUST_CAP {MUST_CAP}")
+    first_should = next((k for k, _n, hit in matches if hit["binding"] == "SHOULD"), None)
+    sketched = {hit["id"] for _n, _line, hit in parsed.get("Sketch", ()) if hit}
+    for k, n, hit in musts:
+        must = f"the MUST {hit['path']} :: {hit['symbol']}"
+        if first_should is not None and k > first_should:
+            add_finding(n, f"{must} stands after a SHOULD: MUSTs come first")
+        if hit["duplicates"] is None:
+            add_finding(n, f"{must} duplicates nothing: it carries no ` · duplicates c<n>`")
+        elif hit["duplicates"] not in sketched:
+            add_finding(n, f"{must} duplicates nothing: no `## Sketch` line is {hit['duplicates']}")
+        kind, body = batch[f"{sha}:{hit['path']}"]
+        if kind != "blob":
+            add_finding(n, f"{must} duplicates nothing: {hit['path']} is no file at {sha}")
+        elif hit["symbol"] not in body.decode("utf-8", "replace"):
+            add_finding(n, f"{must} duplicates nothing: {hit['path']} at {sha} holds no `{hit['symbol']}`")
+    want, rowed = {f"seam-{k}": (n, f"{hit['path']} :: {hit['symbol']}") for k, n, hit in matches}, set()
+    for n, _line, hit in parsed.get("Establishes", ()):
+        if hit is None:
+            continue
+        row = hit["row"]
+        if hit["kind"] != "seam":
+            add_finding(n, f"the row {row} is of kind `{hit['kind']}`, not `seam`")
+        elif row not in want:
+            add_finding(n, f"the row {row} answers no match: a row is `seam-<n>`, its match's position")
+        elif row in rowed:
+            add_finding(n, f"a second row {row}")
+        elif hit["text"] != want[row][1]:
+            add_finding(n, f"the row {row} reads `{hit['text']}`, and its match `{want[row][1]}`")
+        rowed.add(row)
+    for row, (n, text) in want.items():
+        if row not in rowed:
+            add_finding(n, f"the match {text} has no `## Establishes` row {row}")
+    return [line for _n, line in sorted(out, key=lambda f: f[0])]
 
 
 # ------------------------------------------------------------------------------ the memory legs' rows
