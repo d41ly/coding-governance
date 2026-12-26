@@ -894,6 +894,130 @@ def resolve_remote(root):
 # <<< remote_ladder_py
 
 
+def read_remote_tip(cwd: pathlib.Path | str, remote: str, ref: str) -> tuple[str, str]:
+    """`(sha, "")`, the commit `remote` advertises at exactly `ref`, or `("", why)` where it has none.
+
+    One read-only `ls-remote` from `cwd`, at most 20 s, that never fetches. `why` completes a sentence
+    whose subject is the remote and never spells it, so a caller holding a URL can print `why` alone."""
+    try:
+        adv = subprocess.run(["git", "-C", str(cwd), "ls-remote", "--symref", "--exit-code", "--",
+                              remote, ref], capture_output=True, text=True, timeout=20)
+    except (subprocess.TimeoutExpired, OSError) as e:
+        return "", f"did not answer ({type(e).__name__})"
+    if adv.returncode not in (0, 2):   # 2 is `--exit-code`'s: it answered and holds no such ref
+        return "", f"did not answer (exit {adv.returncode})"
+    for ln in adv.stdout.splitlines():
+        parts = ln.split("\t")
+        if len(parts) == 2 and parts[1].strip() == ref and re.fullmatch(r"[0-9a-f]{40}", parts[0]):
+            return parts[0], ""
+    return "", f"advertised no {ref} sha"
+
+
+# ------------------------------------------------------------------------------- the adopter register
+ADOPTERS_FILE = "adopters.toml"
+ADOPTER_COLUMNS = ("key", "names", "remote", "branch", "grant")
+ADOPTER_GRANTS = ("read", "branch-push")
+
+
+def check_adopter_rows(data: dict) -> list[dict]:
+    """The register's rows out of its parsed text, each holding `ADOPTER_COLUMNS` and `registered`, or
+    one Refusal naming every bad row: no `key`, a repeated one, one spelling an adopter's name, `names`
+    empty or holding a blank, a column off the list, a `remote`, `branch` or `grant` that is not text, a
+    `grant` outside `ADOPTER_GRANTS`, or a `remote` carrying a credential, whose value is never printed.
+
+    DOES NOT CHECK: that a key makes a ref name, or that a remote answers, which `cmd_register` probes."""
+    raw = data.get("adopter") or []
+    listed = [[str(x).strip() for x in a["names"]] if isinstance(a.get("names"), list) else [] for a in raw]
+    spelled = [n.lower() for names in listed for n in names if n]
+    rows, seen, bad = [], set(), []
+    for n, a in enumerate(raw, 1):
+        key = str(a.get("key") or "").strip()
+        names, why = listed[n - 1], []
+        if not key:
+            why.append("declares no `key`, the neutral spelling its adopter is cited by")
+        elif key in seen:
+            why.append("repeats a key an earlier row holds")
+        elif any(s in key.lower() for s in spelled):
+            why.append("spells an adopter's name in its key, which the name ban refuses in a shipped file")
+        if not names or not all(names):
+            why.append("declares no names, or a blank one, so the name ban scans for nothing")
+        extra = [c for c in a if c not in ADOPTER_COLUMNS]
+        if extra:   # `carried` among them: TOOL-aRepatriatedFork-35 drained its sites
+            why.append(f"declares {', '.join(f'`{c}`' for c in extra)}, no column of the register "
+                       f"({', '.join(ADOPTER_COLUMNS)})")
+        text = {c: a[c] for c in ("remote", "branch", "grant") if c in a}
+        untyped = [c for c, v in text.items() if not isinstance(v, str)]
+        if untyped:
+            why.append(f"holds a {', '.join(f'`{c}`' for c in untyped)} that is not text")
+        elif "grant" in text and text["grant"] not in ADOPTER_GRANTS:
+            why.append(f"grants {text['grant']!r}, which is not one of {', '.join(ADOPTER_GRANTS)}")
+        if "remote" not in untyped and upgrade_steps.test_credential_bearing("remote", text.get("remote")):
+            why.append("holds a `remote` carrying a credential: give the URL without its userinfo")
+        seen.add(key)
+        bad += [f"{ADOPTERS_FILE} row {n}{f' (key `{key}`)' if key else ''} {w}" for w in why]
+        rows.append({"key": key, "names": names, **{c: text.get(c) for c in ("remote", "branch", "grant")},
+                     "registered": all(text.get(c) for c in ("remote", "branch", "grant"))})
+    if bad:
+        raise Refusal("\n".join(bad))
+    return rows
+
+
+def read_adopter_rows(root: pathlib.Path | str) -> list[dict]:
+    """Every row of gov's adopter register, the one reader of it: `key`, `names`, `remote`, `branch` and
+    `grant`, None where absent, and `registered`, true only when those last three are all held.
+    `check_adopter_rows` refuses for it. The register never ships, so an adopter's tree has none."""
+    return check_adopter_rows(load_toml(resolve_tool_path(root, GOVKIT_DIR.name, ADOPTERS_FILE)))
+
+
+def render_adopter_text(text: str, at: int | None, row: dict) -> str:
+    """The register's `text` with `row` written as its `at`-th `[[adopter]]` table, or appended where
+    `at` is None. Every other table keeps its bytes, and a rewritten one keeps its comments."""
+    def render_quoted(v: str) -> str:   # JSON's escapes are TOML's, but for DEL, which JSON leaves raw
+        return json.dumps(v, ensure_ascii=False).replace("\x7f", "\\u007f")
+    body = [f"names = [{', '.join(render_quoted(n) for n in row['names'])}]" if c == "names"
+            else f"{c} = {render_quoted(row[c])}" for c in ADOPTER_COLUMNS]
+    lines = text.rstrip().split(chr(10))
+    if at is None:
+        lines = [*lines, "", "[[adopter]]", *body]
+    else:
+        tables = [i for i, ln in enumerate(lines) if ln.startswith("[")]
+        lo = [i for i in tables if re.match(r"\[\[\s*adopter\s*\]\]", lines[i])][at] + 1
+        hi = next((i for i in tables if i >= lo), len(lines))
+        last = max((i for i in range(lo, hi) if lines[i].strip() and not lines[i].startswith("#")), default=lo - 1)
+        kept = [ln for ln in lines[lo:last + 1] if ln.startswith("#")]
+        lines[lo:last + 1] = [*kept, *body]
+    return "\n".join(lines) + "\n"
+
+
+def cmd_register(root: pathlib.Path, key: str, name: str, remote: str, branch: str, grant: str) -> int:
+    """`register`, the owner's act that puts an adopter's remote, branch and grant on its row: the row is
+    graded by `check_adopter_rows`, then its branch is read off the remote, and only then is it written,
+    onto the row holding `key` or as a new one. A refusal leaves the register's bytes as they were.
+
+    DOES NOT CHECK a `branch-push` grant: a push cannot be tried without pushing, so the first offer
+    proves it."""
+    path = resolve_tool_path(root, GOVKIT_DIR.name, ADOPTERS_FILE)
+    rows, name = read_adopter_rows(root), name.strip()
+    at = next((i for i, a in enumerate(rows) if a["key"] == key), None)
+    names = list(rows[at]["names"]) if at is not None else []
+    if name.lower() not in [n.lower() for n in names]:
+        names.append(name)
+    text = render_adopter_text(path.read_bytes().decode("utf-8"), at, {
+        "key": key, "names": names, "remote": remote, "branch": branch, "grant": grant})
+    check_adopter_rows(tomllib.loads(text))
+    # From a directory that is no repository, so `remote` is read as the URL the row will hold and
+    # never as the name of one of THIS checkout's own remotes.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as away:
+        tip, why = read_remote_tip(away, remote, f"refs/heads/{branch}")
+    if not tip:
+        raise Refusal(f"register: the remote given for adopter {key} {why}; nothing was written")
+    path.write_bytes(text.encode("utf-8"))
+    print(f"govkit register — adopter {key} {'added' if at is None else 'updated'}: branch `{branch}` "
+          f"reads {tip[:12]} on its remote, grant `{grant}`"
+          + ("" if grant == "read" else " declared, not tried"))
+    return 0
+
+
 def resolve_measurer_currency(root: pathlib.Path, to_commit: str) -> tuple[str, str]:
     """Is the GOV checkout doing the measuring current with its own remote?
 
@@ -942,21 +1066,9 @@ def resolve_measurer_currency(root: pathlib.Path, to_commit: str) -> tuple[str, 
             os.environ["GOV_REMOTE"] = _held
     if refusal or not remote:
         return _memo.setdefault(_key, ("unverified", refusal or "this checkout has no remote to ask"))
-    try:
-        adv = subprocess.run(["git", "-C", str(root), "ls-remote", "--symref", "--exit-code",
-                              remote, "HEAD"], capture_output=True, text=True, timeout=20)
-    except (subprocess.TimeoutExpired, OSError) as e:
-        return _memo.setdefault(_key, ("unverified", f"{remote} did not answer ({type(e).__name__})"))
-    if adv.returncode != 0:
-        return _memo.setdefault(_key, ("unverified", f"{remote} did not answer (exit {adv.returncode})"))
-    head = ""
-    for ln in adv.stdout.splitlines():
-        parts = ln.split("\t")
-        if len(parts) == 2 and parts[1].strip() == "HEAD" and re.fullmatch(r"[0-9a-f]{40}", parts[0]):
-            head = parts[0]
-            break
+    head, _why = read_remote_tip(root, remote, "HEAD")
     if not head:
-        return _memo.setdefault(_key, ("unverified", f"{remote} advertised no HEAD sha"))
+        return _memo.setdefault(_key, ("unverified", f"{remote} {_why}"))
     if head == to_commit:
         return _memo.setdefault(_key, ("current", head))
     # NOT-EQUAL IS NOT THE SAME AS BEHIND, and saying so needs no fetch. Found by running this
@@ -3834,21 +3946,16 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
     #          name spelled across a line break; a brand no row declares; a source only a role
     #          outside `EPOCH_ROLES` names; a `project-owned` file a `cp -r` copy install still
     #          carries, which the runbook's `rm -f` steps own.
-    _adopters = load_toml(resolve_tool_path(root, GOVKIT_DIR.name, "adopters.toml")).get("adopter", [])
-    _akey: dict[str, str] = {}
-    for _a in _adopters:
-        _ns = [str(x).strip() for x in (_a.get("names") or []) if str(x).strip()]
-        if not _ns:
-            r.fail(f"an adopters.toml row declares no names, so the ban scans for nothing: {_a!r}")
-        if "carried" in _a:
-            r.fail(f"adopters.toml row {_ns} declares `carried`, which the ban no longer reads — "
-                   f"drain the sites and delete the table (TOOL-aRepatriatedFork-35)")
-        for _nm in _ns:
-            _akey[_nm] = f"adopter {_a['key']}" if _a.get("key") else "an adopter"
+    _adopters: list[dict] = []
+    try:
+        _adopters = read_adopter_rows(root)
+        if not _adopters:
+            r.fail("adopters.toml declares no [[adopter]] names — the adopter-name ban would pass "
+                   "over every shipped file while grading nothing")
+    except Refusal as _ae:
+        r.fail(str(_ae))
+    _akey: dict[str, str] = {_nm: f"adopter {_a['key']}" for _a in _adopters for _nm in _a["names"]}
     _anames = list(_akey)
-    if not _anames:
-        r.fail("adopters.toml declares no [[adopter]] names — the adopter-name ban would pass "
-               "over every shipped file while grading nothing")
     _shipped = sorted({row["src"] for eid, (d, _p) in descs.items()
                        for row in resolve_entry(root, d, canonical_ctx(eid))["survivors"]
                        if row.get("src") and row["role"] in EPOCH_ROLES})
@@ -15209,6 +15316,7 @@ USAGE = """usage:
   govkit.py adopt  --target <path> [--to <rev>] [--pin <path>=<rev> ...] [--re-adopt] [--write]
                    [--staged] [--suggest-pins]
   govkit.py intake --target <path> [--kits a,b | --all] [--answer key=value ...]
+  govkit.py register --key <k> --name <brand> --remote <url> --branch <b> --grant <scope>
 
 `selfcheck --fix` writes every kit-version carrier `version` grades (markers, same-line constant
 copies, a harness `version:` field) from its entry's `version_from` constant, then grades as plain
@@ -15241,7 +15349,9 @@ moves, and the run leaves `.governance/outbox/update-reverted-<from8>-<to8>.md`;
 and does nothing without `--to`. A failed `update` never rolls back by itself. `intake` writes the target descriptor
 ONCE and refuses to overwrite one that exists — a subcommand that parses and does
 nothing looks exactly like one that works, from the outside, and this unit exists because that class
-of silence ships broken installs.
+of silence ships broken installs. `register` writes one row of gov's own adopter register, `adopters.toml`:
+it grades the row, reads `<b>` off the remote, and writes nothing where either fails. `<scope>` is
+`read` or `branch-push`; a `--remote` holding a password or a token is refused and never printed.
 """
 
 
@@ -15704,6 +15814,13 @@ def main(argv: list[str]) -> int:
             if "--base" not in opts:
                 raise Refusal("mint needs --base <rev>, the tip the landing sits on")
             return cmd_mint(repo_root(), opts["--base"], opts.get("--head"))
+        if argv[0] == "register":
+            # Every flag is required and none is echoed: a `--remote` may hold what must not be printed.
+            want = ("--key", "--name", "--remote", "--branch", "--grant")
+            if len(argv) != 11 or sorted(argv[1::2]) != sorted(want):
+                raise Refusal(f"register needs each of {', '.join(want)} once, each with its value")
+            given = dict(zip(argv[1::2], argv[2::2]))
+            return cmd_register(repo_root(), *(given[f] for f in want))
         (verb, target, mode, kits, RESUME, ANSWERS, WRITE, TO_REV, WRITE_WD,
          PINS, RE_ADOPT, COVERAGE, EMIT_DECLINES, RUN_DISCHARGE, STAGED, ACCEPT_ROLE_MOVES,
          SUGGEST_PINS, ROLLBACK) = parse_args(argv)

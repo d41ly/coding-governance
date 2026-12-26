@@ -1131,3 +1131,31 @@ readers-none = "roles_lib's read_answered_calls reads it for the role metrics, a
 lifecycle = "out"
 check = "answered-calls self-test"
 purpose = { text = "one line per role agent's call its work order already answered, with what the hook did, and per hook failure", source = "owner" }
+
+[[record-kind]]
+name = "adopter-register"
+tag = "record.adopter-register"
+layer = "layer.distribution"
+home = "**/adopters.toml"
+id-rule = ""
+schema = { form = "rows", fields = [] }
+writer = "govkit.py register"
+readers = []
+readers-none = "read by govkit's read_adopter_rows for the name ban and kits.adopters, never filled into a work order"
+lifecycle = "current-state"
+check = "govkit selfcheck"
+purpose = { text = "one row per adopter gov ships into: its neutral key, its banned names, and the remote, branch and grant it gave", source = "owner" }
+
+[[record-kind]]
+name = "adopters"
+tag = "record.adopters"
+layer = "layer.distribution"
+home = "refs/gov/adopters/*"
+id-rule = "refs/gov/adopters/<key>"
+schema = { form = "header", fields = ["key", "release", "receipt-sha", "behind", "steps-pending", "reading"] }
+writer = "kits.adopters"
+readers = []
+readers-none = "written and read by kits.adopters, the program that watches the adopters, never filled into a work order"
+lifecycle = "append-only"
+check = "record-kinds"
+purpose = { text = "gov's reading of one adopter against one release: how far its kits are behind and which upgrade steps wait", source = "owner" }

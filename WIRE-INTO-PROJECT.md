@@ -44,6 +44,13 @@ Commands are bash (git-bash on Windows). If `<gov>` is unknown, ask.
     cannot be told apart.
     Ask only for a per-repository override of one node's `primary_tree`, `worktree_root` or
     `variances`, which goes under `[nodes.<tag>]` in this repository's `deploy.toml`.
+  - **The adopter's row in gov's register**, the first time gov ships into this project: a neutral
+    key, the project's name, its remote URL, the branch gov may read, and the scope it grants, `read`
+    or `branch-push`. In gov's own checkout, run
+    `python <gov>/<prefix>/govkit/govkit.py register --key <k> --name <brand> --remote <url> --branch <b> --grant <scope>`
+    and commit the row it writes to `<gov>/<prefix>/govkit/adopters.toml`. It reads the branch off the
+    remote before it writes anything, and refuses a URL that carries a password or a token. From then
+    on no file gov ships may spell the name: cite the project by its key.
   - **This repository's own rules** — mobile-first, design in Figma first, a changed workflow: one
     line each, under `[charter] adopter_rules` (§2). Optional; unanswered, the charter says `none`.
   - **Stream ownership** — which node owns which stream (keeps merges disjoint).
@@ -578,7 +585,7 @@ or self-prune rule from your kickoff manifest (§4) and from the charter you ren
    (prefer registry imports; fail-closed helpers; full extension sets; POSIX keys).
 4. `<kit>/adopt-codebase-map.sh --scaffold` — scaffolds the map tree, seeds the shrink-only
    baseline from live inventories AND the shrink-only `affordance-exempt.txt` from existing
-   dossiers (so the graced `## Reuse affordance` check never retro-reds the fleet), installs the
+   dossiers (so the graced `## Reuse affordance` check never retro-reds an adopter), installs the
    gate at GATE_FILE and runs it once (green on a fresh seed, by construction). `MAP_PY` overrides
    the launcher; unset, the kit RUNS each candidate (`python3`, `python`, `py`) and takes the first
    that executes, because the Microsoft Store `python3` stub answers `command -v` and then exits

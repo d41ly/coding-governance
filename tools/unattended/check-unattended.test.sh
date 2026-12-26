@@ -474,13 +474,13 @@ run_scoped() { # selection
 # channel by design (the checker's header, THREE), so a control comparing the whole output to empty
 # reds on every tree once those checks exist. This removes exactly those announcement shapes and
 # nothing else; the lm_dir arms assert the announcements themselves, so the pair grades both halves.
-# Check 23's FLEET line is the same kind (header exception TWO: it reports and never fails the leg),
+# Check 23's BUILDS line is the same kind (header exception TWO: it reports and never fails the leg),
 # printed on every run that grades a pass, so it is removed too (TOOL-aGraftedHelix-34 S4); the arms
 # that are about it read it off the whole output. The cross-component suite carries a byte-identical
 # copy, and a new announcement shape is owed to both. Check 2's bounds line is printed on every run and
 # says which source the bounds came from, so it is one too (TOOL-dRedeemedHarness-2 S10).
 remove_announcements() { # leg output -> the same output without the check-2/23/45/46 announcement lines
-  printf '%s\n' "$1" | grep -v -E '^unattended: (LANDER_MODE [^ ]+ \((declared|defaulted)\) — |SELFTESTS_OWED_PATHS is blank — |SELFTESTS_OWED_PATHS entry [^ ]+ — resolves to tracked paths$|check 23 fleet — |check 2 grades each subject.s review rounds against )'
+  printf '%s\n' "$1" | grep -v -E '^unattended: (LANDER_MODE [^ ]+ \((declared|defaulted)\) — |SELFTESTS_OWED_PATHS is blank — |SELFTESTS_OWED_PATHS entry [^ ]+ — resolves to tracked paths$|check 23 builds — |check 2 grades each subject.s review rounds against )'
 }
 # A scratch dir for STUBBED BINARIES, prepended to PATH by the arms that need one. Used to fire a
 # code path whose real trigger is a network partition, which no fixture can arrange.
@@ -4896,7 +4896,7 @@ drow ARCH-tRun-9 "work"
 mkdir -p work && printf 'a\n' > work/one.txt && printf 'b\n' > work/two.txt
 git add -A && git commit -q -m "ARCH-tRun-1 builds its lane" --no-verify
 out=$(run)
-hit  "$out" "unattended: check 23 fleet — 0 undeclared write(s) over 1 graded pass(es)"
+hit  "$out" "unattended: check 23 builds — 0 undeclared write(s) over 1 graded pass(es)"
 miss "$out" "check 23 FAILED"
 
 # G: BOTH IDS IN ONE DISPATCH GROUP, which is the whole of this arm and is what the first two
@@ -5300,8 +5300,8 @@ out=$(run); rc=$?
 same "check 23 fails the bound run on one counted write, exit code" "$rc" "1"
 hit  "$out" "a pass of the run this branch drives committed outside the set it declared before dispatch while its window overlapped a sibling pass, and that declaration is the disjointness proof two concurrent passes rest on: 1 in memory/builds/tRun/RUN.md against a per-build budget of 0"
 hit  "$out" "wrote work/stray.txt (declared by ARCH-tRun-9) in memory/builds/tRun/RUN.md"
-# ...and the fleet line is printed beside the failure, naming the build over budget (S6)
-hit  "$out" "unattended: check 23 fleet — 1 undeclared write(s) over 1 graded pass(es) in 1 record(s) · budget 0 per build · over tRun=1 · range "
+# ...and the builds line is printed beside the failure, naming the build over budget (S6)
+hit  "$out" "unattended: check 23 builds — 1 undeclared write(s) over 1 graded pass(es) in 1 record(s) · budget 0 per build · over tRun=1 · range "
 # AC2: the same tree from a detached HEAD: reported OTHER RUN, and check 23 does not fail
 _c23br=$(git symbolic-ref -q --short HEAD)
 git checkout -q --detach
@@ -5317,7 +5317,7 @@ git checkout -q "$_c23br"
 mutate .unattended.conf 's/^UNDECLARED_WRITE_BUDGET=.*/UNDECLARED_WRITE_BUDGET="1"/'
 out=$(run)
 miss "$out" "check 23 FAILED"
-# ...the fleet line names no build over a budget the record does not exceed
+# ...the builds line names no build over a budget the record does not exceed
 hit  "$out" "· budget 1 per build · over none · "
 # ...and the per-instance detail survives on the report channel, so a green run has not gone dark.
 hit "$(GOV_UNATTENDED_REPORT=1 bash "$SCRIPT" 2>&1)" "wrote work/stray.txt (declared by ARCH-tRun-9) in memory/builds/tRun/RUN.md"
@@ -5382,7 +5382,7 @@ miss "$out" "check 23 SOLO"
 reset_tree
 
 # ---- RANGE MODE (TOOL-dUnstuckLanding-17 S5, AC4). A pass whose pass commit is already on the tip the
-# ---- remote advertises was graded when it landed; it stays COUNTED on the fleet line and is not
+# ---- remote advertises was graded when it landed; it stays COUNTED on the builds line and is not
 # ---- graded against its record's budget again. Pass 1 writes outside its declaration and is pushed;
 # ---- pass 2 is clean and unpushed: no FAILED. Then pass 2 writes outside too: FAILED naming pass 2
 # ---- and never pass 1. Red when the `check_adv_reaches` test is staged out of the budget count.
@@ -5397,7 +5397,7 @@ printf 'b\n' > work/two.txt
 git add -A && git commit -q -m "ARCH-tRun-2 builds its lane" --no-verify
 RG_HEAD=$(git rev-parse HEAD)
 out=$(run)
-hit  "$out" "unattended: check 23 fleet — 1 undeclared write(s) over 2 graded pass(es) in 1 record(s) · budget 0 per build · over tRun=1 · range ${RG_TIP:0:8}..${RG_HEAD:0:8} · at ${RG_HEAD:0:8}"
+hit  "$out" "unattended: check 23 builds — 1 undeclared write(s) over 2 graded pass(es) in 1 record(s) · budget 0 per build · over tRun=1 · range ${RG_TIP:0:8}..${RG_HEAD:0:8} · at ${RG_HEAD:0:8}"
 miss "$out" "check 23 FAILED"
 # ...the unpushed pass writing outside its declaration is graded, and the pushed one is not named
 reset_tree
@@ -5413,7 +5413,7 @@ hit  "$out" "a pass of the run this branch drives committed outside the set it d
 hit  "$out" "ARCH-tRun-2 at $(git rev-parse HEAD) wrote work/stray2.txt"
 rg_fail=$(grep -F 'check 23 FAILED' <<<"$out" || true)
 miss "$rg_fail" "ARCH-tRun-1 at"
-hit  "$out" "check 23 fleet — 2 undeclared write(s) over 2 graded pass(es) in 1 record(s) · budget 0 per build · over tRun=2 · range "
+hit  "$out" "check 23 builds — 2 undeclared write(s) over 2 graded pass(es) in 1 record(s) · budget 0 per build · over tRun=2 · range "
 # ...and WHOLE mode, when no advertised tip resolves, grades the pushed pass as the leg always did
 git --git-dir="$ORIGIN" symbolic-ref HEAD refs/heads/nothing-here
 out=$(run)
@@ -5620,12 +5620,12 @@ printf '_x=$(GIT ls-files "$M/builds/*/spec/*.md")\n' >> $KIT_REL/unattended.sh
 miss "$(run)" "names a file at a build root through a pathspec without the :(glob) magic"
 
 # ---- --emit-ceiling is RETIRED (TOOL-dUnstuckLanding-17 S9, AC8): a budget is declared, not measured,
-# ---- so the flag refuses with exit 2 before any check runs and names the fleet line, where the count
+# ---- so the flag refuses with exit 2 before any check runs and names the builds line, where the count
 # ---- now appears. Red when the branch still runs checks rather than exiting at once.
 reset_tree
 out=$(bash "$SCRIPT" --emit-ceiling 2>&1); rc=$?
 same "--emit-ceiling is refused, exit code" "$rc" "2"
-hit  "$out" "refused (TOOL-dUnstuckLanding-17): check 23 grades the run this branch drives against a declared per-build budget, which is a policy and not a measurement, so there is no pin left to measure, and the fleet's count now appears on the 'check 23 fleet' line every run prints"
+hit  "$out" "refused (TOOL-dUnstuckLanding-17): check 23 grades the run this branch drives against a declared per-build budget, which is a policy and not a measurement, so there is no pin left to measure, and the count over every build now appears on the 'check 23 builds' line every run prints"
 miss "$out" "UNATTENDED check"
 reset_tree
 

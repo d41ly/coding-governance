@@ -7723,6 +7723,16 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_adopter_register",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_adopter_rows",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "check_adv_reaches",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
@@ -16306,6 +16316,11 @@
       "id": "cmd_record",
       "kind": "function",
       "file": "tools/runlog/runlog.py"
+    },
+    {
+      "id": "cmd_register",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "cmd_register",
@@ -28173,6 +28188,11 @@
       "file": "tools/playbook/load_sets.py"
     },
     {
+      "id": "measure_builds_over_budget",
+      "kind": "function",
+      "file": "tools/drift-audit/drift_report.py"
+    },
+    {
       "id": "measure_bytes_before_act",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -28331,11 +28351,6 @@
       "id": "measure_fixture",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
-    },
-    {
-      "id": "measure_fleet_over_budget",
-      "kind": "function",
-      "file": "tools/drift-audit/drift_report.py"
     },
     {
       "id": "measure_foreign",
@@ -32436,6 +32451,11 @@
       "id": "read_adopter_declarations",
       "kind": "function",
       "file": "tools/run-gates/leg_factory.py"
+    },
+    {
+      "id": "read_adopter_rows",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "read_advertised_head",
@@ -40043,6 +40063,11 @@
       "file": "tools/runtime/facts.py"
     },
     {
+      "id": "read_remote_tip",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "read_remote_verdict",
       "kind": "function",
       "file": "tools/run-gates/remote_verdict.py"
@@ -45851,6 +45876,11 @@
       "id": "render_admission_notice",
       "kind": "function",
       "file": "tools/runtime/inflight.py"
+    },
+    {
+      "id": "render_adopter_text",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "render_affordance_exempt",
@@ -63543,6 +63573,11 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
+      "id": "test_builds_over_budget",
+      "kind": "function",
+      "file": "tools/drift-audit/selftest.py"
+    },
+    {
       "id": "test_by_leg_yield",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -64091,11 +64126,6 @@
       "id": "test_fixtures_withheld",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
-    },
-    {
-      "id": "test_fleet_over_budget",
-      "kind": "function",
-      "file": "tools/drift-audit/selftest.py"
     },
     {
       "id": "test_floor_reds_alone",

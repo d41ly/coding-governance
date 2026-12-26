@@ -36,8 +36,8 @@
 # `check 23 UNHELD` line, one it did not count because no pass open beside it held the path
 # (TOOL-aCountedHours-38), its
 # `check 23 OTHER RUN` and `check 23 UNBOUND` lines, counted writes of a run this tree does not drive
-# (TOOL-aWindowedPass-5), and its `check 23 fleet` line, which reports the whole fleet's
-# undeclared-write count and never fails the leg (TOOL-dUnstuckLanding-17, TOOL-aMendedFleet-92). They are not skips. An exclusion is a positive
+# (TOOL-aWindowedPass-5), and its `check 23 builds` line, which reports the
+# undeclared-write count of every build and never fails the leg (TOOL-dUnstuckLanding-17, TOOL-aMendedFleet-92). They are not skips. An exclusion is a positive
 # finding that CHANGED THE VERDICT — a record the check stopped counting — and the reader of a green
 # run is entitled to know which one and on what evidence. Routing them through REPORT was the first
 # implementation and it made the exclusion invisible on every run, which is the check-quietly-
@@ -374,7 +374,7 @@ case "${1:-}" in
                    *)    SCOPE=post ;;
                  esac ;;
   --skip)        [ "${2:-}" = 28 ] || { echo "check-unattended: --skip takes 28 and nothing else; checks 1-27 share state and are one unit"; exit 2; }; SCOPE=skip28 ;;
-  --emit-ceiling) echo "check-unattended: --emit-ceiling is retired with UNDECLARED_WRITE_CEILING (TOOL-aWindowedPass-5) and refused (TOOL-dUnstuckLanding-17): check 23 grades the run this branch drives against a declared per-build budget, which is a policy and not a measurement, so there is no pin left to measure, and the fleet's count now appears on the 'check 23 fleet' line every run prints"; exit 2 ;;
+  --emit-ceiling) echo "check-unattended: --emit-ceiling is retired with UNDECLARED_WRITE_CEILING (TOOL-aWindowedPass-5) and refused (TOOL-dUnstuckLanding-17): check 23 grades the run this branch drives against a declared per-build budget, which is a policy and not a measurement, so there is no pin left to measure, and the count over every build now appears on the 'check 23 builds' line every run prints"; exit 2 ;;
   *)             echo "check-unattended: unknown argument '${1}'; this leg takes [--only core|28|<N>] or [--skip 28]"; exit 2 ;;
 esac
 # gov:argv-end
@@ -952,7 +952,7 @@ fi
 #
 # EMPTY IS A REFUSAL, and the direction matters more here than it does for AUTH_MODES. An empty
 # AUTH_MODES makes checks keyed on it vacuously TRUE; an empty SECOND_ANCHOR_MODES makes check 29
-# fire on EVERY mode, so a failed read would red a fleet of legitimate prompt runs rather than
+# fire on EVERY mode, so a failed read would red every legitimate prompt run rather than
 # silently pass them. Both failure modes are wrong and this one is louder, which is why it refuses
 # rather than defaulting to the driver's pair.
 core_of SECOND_ANCHOR_MODES >/dev/null; SECOND_ANCHOR_MODES=$_core_of
@@ -4612,7 +4612,7 @@ done
 # ---- NOTHING: `brief-recorded` grades CLOSED units only, at the BUILD commit and not the pass
 # ---- commit, reads the LAST row per unit where this check takes the union, and proves only that the
 # ---- row's hash still names the blob at that path. Nothing asserts the path was a brief.
-# THE FLEET'S ACCUMULATORS (TOOL-cMendedVintage-14, per build since TOOL-dUnstuckLanding-17), declared
+# THE ACCUMULATORS OVER EVERY BUILD (TOOL-cMendedVintage-14, per build since TOOL-dUnstuckLanding-17), declared
 # where `set -u` can see them before the loop that fills them. The VERDICT's counts are PER RUN since
 # TOOL-aWindowedPass-5 retired the repo-global ceiling: each run's are reset at the top of its loop.
 # `ds_graded` is the LIVENESS half and counts rows that REACHED the subset test, not rows that failed
@@ -4736,7 +4736,7 @@ scan_held_writes() { # pass commit · range base · rows `<window end> <unit> <d
     esac; fi
   done
 }
-ds_fleet_n=0; ds_graded=0; ds_unavail=0; ds_records=0; ds_fleet_over=""
+ds_builds_n=0; ds_graded=0; ds_unavail=0; ds_records=0; ds_builds_over=""
 # DS_HEAD_REF, the run this tree drives, is read once beside ADV_HEAD_OK above.
 # ---- THE BUDGET IS READ BEFORE THE LOOP (TOOL-dUnstuckLanding-17 S7/S8), because the run this tree
 # ---- drives is judged against it as the loop leaves that record. MANDATORY, in the shape its sibling
@@ -4752,11 +4752,11 @@ else
   ds_budget_ok=1
 fi
 # ---- THE RANGE (TOOL-dUnstuckLanding-17 S5). When the advertised tip resolves and HEAD carries commits
-# ---- it lacks, a counted pass whose pass commit is already on that tip is still COUNTED on the fleet
+# ---- it lacks, a counted pass whose pass commit is already on that tip is still COUNTED on the builds
 # ---- line and is NOT graded against its run's budget: it was graded when it landed, and re-grading
 # ---- landed history reds every later closing run on work it did not do. This leg's own observation of
 # ---- the remote, `ADV_HEAD`, is what decides it; it does not call the history legs' library reader.
-# ---- Otherwise WHOLE mode grades every counted pass, as the leg always did, and the fleet line says why.
+# ---- Otherwise WHOLE mode grades every counted pass, as the leg always did, and the builds line says why.
 ds_range=whole; ds_head=$(GIT rev-parse HEAD 2>/dev/null)
 if [ "${ADV_HEAD_OK:-0}" != 1 ]; then
   ds_field="range whole (the tip did not resolve: no advertised default-branch tip is in this clone)"
@@ -4802,7 +4802,7 @@ for f in $RUNS; do
     ds_unavail=1
     printf 'unattended: check 23 exclusion UNAVAILABLE — no advertised default-branch tip resolves in this clone, so a LANDING record already on the remote cannot be told from a live one; every LANDING record with dispatch rows is graded\n'
   fi
-  # THIS RECORD'S TWO COUNTS: every over-declared pass, for the fleet line, and the ones the budget
+  # THIS RECORD'S TWO COUNTS: every over-declared pass, for the builds line, and the ones the budget
   # grades, which in RANGE mode leaves out a pass whose pass commit is on the advertised tip.
   ds_records=$((ds_records + 1)); ds_rec_all=0; ds_rec_n=0; ds_rec_lines=""
   unset ds_decls; declare -A ds_decls=()
@@ -5052,7 +5052,7 @@ DSWIN
     if [ "$dsov" = 1 ]; then
       # THE FINDING NO LONGER PRINTS ITSELF ON STDOUT. It is COUNTED, and the budget below decides
       # the verdict; the per-instance detail goes to the report channel.
-      ds_over_n=$((ds_over_n + 1)); ds_rec_all=$((ds_rec_all + 1)); ds_fleet_n=$((ds_fleet_n + 1))
+      ds_over_n=$((ds_over_n + 1)); ds_rec_all=$((ds_rec_all + 1)); ds_builds_n=$((ds_builds_n + 1))
       ds_over="$ds_over
   $ds_line"
       report "check 23 — a dispatched pass committed a path outside the set it declared before dispatch: $ds_line"
@@ -5075,9 +5075,9 @@ DSPEND
   # S3: a run where every pass was solo says so, rather than reading as coverage.
   ds_run_line="check 23 $f — graded $ds_run_graded pass(es), $ds_run_over overlapped a sibling"
   if [ "$ds_run_solo" = 1 ]; then printf 'unattended: %s\n' "$ds_run_line"; else report "$ds_run_line"; fi
-  # THE FLEET LINE'S `over` FIELD (TOOL-dUnstuckLanding-17 S6): every counted write, on the tip or not.
+  # THE BUILDS LINE'S `over` FIELD (TOOL-dUnstuckLanding-17 S6): every counted write, on the tip or not.
   [ "$ds_rec_all" -gt 0 ] && [ "$ds_budget_ok" = 1 ] && [ "$ds_rec_all" -gt "$UNDECLARED_WRITE_BUDGET" ] \
-    && ds_fleet_over="$ds_fleet_over $dsslug=$ds_rec_all"
+    && ds_builds_over="$ds_builds_over $dsslug=$ds_rec_all"
   # ---- EACH RUN AGAINST ITS OWN BUDGET (TOOL-aWindowedPass-5, TOOL-dUnstuckLanding-17). A repo-global
   # ---- shrink-only ceiling let one run's committed, unrepairable history hold or abort another run's
   # ---- landing. Only the run this tree drives can fail here, and its close is where that binds: it
@@ -5109,16 +5109,16 @@ done
 # ---- therefore enforced in one direction only: declaring too much wedges the run, declaring too
 # ---- little was a line nobody had to read.
 # ----
-# ---- A PER-BUILD BUDGET, NOT A FLEET CEILING. The count used to be summed over every live record and
+# ---- A PER-BUILD BUDGET, NOT A CEILING OVER EVERY BUILD. The count used to be summed over every live record and
 # ---- compared against one shrink-only pin, so another build's rows could fill the ceiling and red a
 # ---- closing run that wrote nothing outside its declaration; in the adopters that class stopped more
 # ---- closes than any other. The run this tree drives is judged against `UNDECLARED_WRITE_BUDGET` as
-# ---- the loop leaves it, above, and the fleet total is REPORTED on the line below and never fails the
+# ---- the loop leaves it, above, and the total over every build is REPORTED on the line below and never fails the
 # ---- leg. A budget is a policy and not a measurement, so it has no shrink-only comparison and no
 # ---- "lower the pin" report: an adopter's budget is 0 and means what it says.
 # ----
 # ---- WHAT THIS DOES NOT CHECK, because a gate's own header owes its gaps:
-# ----   - THE FLEET TOTAL BINDS NOWHERE. This leg prints it and the drift report's `fleet_over_budget`
+# ----   - THE TOTAL OVER EVERY BUILD BINDS NOWHERE. This leg prints it and the drift report's `builds_over_budget`
 # ----     signal lists the builds over budget, report-only; no bar, CI job or hook fails on it.
 # ----   - A PUSHED PASS IN RANGE MODE IS NOT RE-GRADED. Its pass commit is on the advertised tip, so it
 # ----     was graded when it landed. WHOLE mode grades it, and fails it only for the run the checkout
@@ -5127,20 +5127,20 @@ done
 # ----     declare the wider set up front, as this check's own header states.
 # ----   - THE OTHER TWO check-23 FINDINGS ARE STILL BARE PRINTS. The dodged-join and ambiguous-
 # ----     attribution branches keep the shape the ruling took off the subset test, deliberately.
-# THE LIVENESS HALF: a budget above zero over a fleet that graded no pass at all is a probe that died.
+# THE LIVENESS HALF: a budget above zero over a set of builds that graded no pass at all is a probe that died.
 if [ "$ds_budget_ok" = 1 ] && [ "$UNDECLARED_WRITE_BUDGET" -gt 0 ] && [ "$ds_graded" = 0 ]; then
   fail 23 "the declared budget on undeclared writes is above zero while NO dispatched pass was graded at all, so every per-build comparison above would report a reassuring zero for a probe that died rather than for a tree that is clean: $UNDECLARED_WRITE_BUDGET against a graded population of $ds_graded"
 fi
-# THE FLEET LINE (S6), on the default channel under header exception TWO, whenever the walked population
+# THE BUILDS LINE (S6), on the default channel under header exception TWO, whenever the walked population
 # holds a record with dispatch rows. One contract between two kits: the drift report's
-# `measure_fleet_over_budget` anchors on its head and reads its `over` and `at` fields by their word.
+# `measure_builds_over_budget` anchors on its head and reads its `over` and `at` fields by their word.
 # It counts only COUNTED writes: a SOLO write (TOOL-aWindowedPass-1) is reported and never counted.
 if [ "$ds_records" -gt 0 ]; then
-  if [ "$ds_budget_ok" = 1 ]; then ds_bfield="budget $UNDECLARED_WRITE_BUDGET per build"; ds_ofield="over ${ds_fleet_over# }"
+  if [ "$ds_budget_ok" = 1 ]; then ds_bfield="budget $UNDECLARED_WRITE_BUDGET per build"; ds_ofield="over ${ds_builds_over# }"
   else ds_bfield="budget ${UNDECLARED_WRITE_BUDGET:-undeclared} per build"; ds_ofield="over unjudged"; fi
   [ "$ds_ofield" = "over " ] && ds_ofield="over none"
-  printf 'unattended: check 23 fleet — %s undeclared write(s) over %s graded pass(es) in %s record(s) · %s · %s · %s · at %s\n' \
-    "$ds_fleet_n" "$ds_graded" "$ds_records" "$ds_bfield" "$ds_ofield" "$ds_field" "${ds_head:0:8}"
+  printf 'unattended: check 23 builds — %s undeclared write(s) over %s graded pass(es) in %s record(s) · %s · %s · %s · at %s\n' \
+    "$ds_builds_n" "$ds_graded" "$ds_records" "$ds_bfield" "$ds_ofield" "$ds_field" "${ds_head:0:8}"
 fi
 
 # ---- 21 (TOOL-aBoundedVerdict-11 S5): every tracked build README carries EXACTLY ONE well-formed

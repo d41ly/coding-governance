@@ -2,22 +2,20 @@
 # registry's `<prefix>/govkit` exemption and no descriptor ships it. `registry.toml` is the wrong home
 # for it, because the playbook renderer ships that file to every adopter.
 #
-# TOOL-aRepatriatedFork-31. `govkit.py selfcheck` arm 10 bans every `names` spelling,
-# case-insensitively, from every file `govkit.py shipped --epoch` lists, so an adopter is covered the day its
-# row lands here. The class it closes: an adopter's brand gate reds on ANOTHER adopter's name, and a
-# shipped provenance comment is how one reached it.
-#
-# `key` is the neutral spelling a provenance note uses instead, as in "adopter nc". A row with no key
-# is cited as "an adopter". Never a brand: the key is what the ban lets through.
-#
-# A PURE BAN, every row alike. TOOL-aRepatriatedFork-35 drained the last carried sites, and the carry
-# table went with them: a shipped site is a red, never a count.
+# THE ADOPTER REGISTER (DEPL-dShippedRelease-31), read by `govkit.py#read_adopter_rows` alone. `key`,
+# required, is the neutral spelling a provenance note uses, as in "adopter nc", never a brand. `names`,
+# required, is what `selfcheck` arm 10 bans, case-insensitively, from every file `govkit.py shipped
+# --epoch` lists (TOOL-aRepatriatedFork-31), a pure ban with no carry table (TOOL-aRepatriatedFork-35):
+# an adopter's brand gate reds on ANOTHER adopter's name. `remote`, `branch` and `grant` are absent
+# until `govkit.py register` reads the branch off the remote and writes them, and a row holding all
+# three is registered. `grant` is the scope the adopter gave, `read` or `branch-push`, never a credential.
 
 [[adopter]]
 key = "nc"
 names = ["NicoCares"]
 
 [[adopter]]
+key = "sd"
 names = ["swydee"]
 
 [[adopter]]

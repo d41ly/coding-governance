@@ -8,7 +8,7 @@
  * owner half memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-6.md
  *
  * WHY A HOOK AT ALL. The kit's report is a command, and a command nobody runs is the state this
- * whole fleet was in when the sweep found two spin loops 11.4 hours old. The verdict has to arrive
+ * whole set of agents was in when the sweep found two spin loops 11.4 hours old. The verdict has to arrive
  * without being asked for.
  *
  * TWO HALVES, each reporting whatever the other does. The OWNER half, first: at SessionStart it runs

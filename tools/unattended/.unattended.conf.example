@@ -364,8 +364,8 @@ HOLD_FLOOR="7"
 #
 # 0 is the value a repo adopting this kit wants, and it means what it says: a pass that writes a path
 # another open pass holds, outside its own declaration, reds its own build's close. Other builds'
-# records never count against it: their counts are printed, their total on a `check 23 fleet` line
-# that never fails a run, and the drift report's `fleet_over_budget` signal lists the builds over
+# records never count against it: their counts are printed, their total on a `check 23 builds` line
+# that never fails a run, and the drift report's `builds_over_budget` signal lists the builds over
 # budget. When the remote's tip resolves and the run has commits it lacks, a pass already on that
 # tip is not graded again.
 # UNDECLARED_WRITE_CEILING is RETIRED (TOOL-aWindowedPass-5): check 23 grades the run a branch
