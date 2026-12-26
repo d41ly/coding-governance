@@ -310,7 +310,8 @@ writes `<memory root>/builds/<build>/build/<date>-build-<id>-widen-<n>.md` (`Pop
 `Reason`, `Caused-by`) and the row `widened:<record stem>` at HEAD's sha. Commit the record with the
 row: `never gains` admits a widened row only where that record is tracked, names the population and
 the key, and gives a reason. Under `retrofit.widen = "refuse"` the door writes nothing and the leg
-admits only a record the compare base already tracks. A widened row's count is not checked.
+admits only a record the compare base already tracks; a `measured` key is measured first, so one at or below its row is
+still refused as a drain and only a grown one by the policy. A widened row's count is not checked.
 
 The count the door writes is the table's `count` kind (TOOL-dEarlyVerdict-7), an optional
 `[[ledger]]` key the ratchet pack alone reads, one of `offences` (the default) and `measured`:

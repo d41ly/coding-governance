@@ -656,7 +656,8 @@ The render writes that block for every policy key the role's text names in backt
 answers, its default where the file sets none. With no policy kit no block is written, and the builder
 takes its stated default. The catalogue checker's rule R17 (`check_roles.py`) is red when a role's own text,
 as gov ships it, names a policy key that the render or a harness spawning the role does not hand. Its rule R19 is red
-when a role gov ships that writes product does not name `close_pass.py`, the command that closes its pass.
+when a role gov ships that writes product does not name `close_pass.py`, the command that closes its pass, and a note
+says so when no role writes product.
 
 Your own rules for a role may name a policy key too. Where an overlay unit in
 `.governance/instructions.toml` cites one in backticks and a route that spawns the role does not hand its
@@ -692,8 +693,9 @@ The pass file is one JSON object in the builder's scratch folder. `subject`, one
 `files` are needed. `grown` says why a shell file grew, `acceptance` lists what was observed for each criterion, and
 `deviations` lists each place the build departs from the spec. The command stages the files by name, raises the
 `shell-role` row of a shell file that grew, writes the acceptance ledger and a deviation record per entry, runs
-`positional.py check` and `writing_practice.py check pinned-facts` over what is staged, and commits through the hooks,
-the message ending in `Pass: <unit-id>` and the charter's trailer. A step whose kit you have not installed, or whose list
+`positional.py check` and `writing_practice.py check pinned-facts` over what is staged, renders the codebase map where a
+file outside the memory tree is staged, and commits through the hooks, the message ending in `Pass: <unit-id>` and the
+charter's trailer. A shell file is a `.sh`, or a file with no extension that opens with a shell's `#!` line. A step whose kit you have not installed, or whose list
 you never seeded, is one `note:` line and is left out.
 
 | Exit | First line | What to do |
@@ -703,10 +705,15 @@ you never seeded, is one `note:` line and is left out.
 | 2 | the usage, or every defect of the pass file | fix the pass file; nothing was written |
 | 3 | `still going: run the same line again` | run the same line again, which joins the run in flight |
 
-Running the line again is always safe. It joins a run that is still alive, prints an answer you have not seen, and
-starts anew after a fix or a run that died. A record that a corrected entry replaces is taken out. Beside the pass file,
+Running the line again is always safe. It joins a run that is still alive and prints that run's answer. Otherwise it
+starts anew after a fault or a run that died, with one exception: a fault that no call printed in its first minutes is
+printed once more, and its last line then says that nothing was run and that the same line run again starts anew. A
+committed answer is printed again as long as your branch holds that commit and its files are unchanged. A record that a
+corrected entry replaces is taken out, and so are the staged change, the widen record and the raised row of a file you no
+longer list. Your work tree keeps the file itself. Beside the pass file,
 `<pass file>.log` holds every step's full output. The commit takes the whole index, as a commit by hand does, so a path
-someone else staged in the same tree goes with it, and the answer lists it. You may run the command yourself, for a pass
+someone else staged in the same tree goes with it, and the answer lists it. The map is rendered from the work tree, so it
+may name a file someone else has not committed yet. You may run the command yourself, for a pass
 you built by hand.
 
 The same pass file path may be used again, for another unit or for a later pass of the same one. Each pass that lists

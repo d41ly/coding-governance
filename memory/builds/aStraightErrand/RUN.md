@@ -53,3 +53,7 @@ base: 23fb5e46cb4ade18fd28080c1692705e86557344
 2026-12-26T06:16:35Z dispatch · item ff19cd2f TOOL-aStraightErrand-8 · reason tools/roles/close_pass.py tools/roles/render_agents.py tools/roles/README.md help/roles.md
 
 2026-12-26T06:21:05Z brief · item TOOL-aStraightErrand-8 · reason d2169f6e9c4a memory/builds/aStraightErrand/prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-brief.md
+2026-12-26T06:38:50Z budget · frozen · 4 unit(s) · 12
+2026-12-26T06:38:50Z draw · fix-pass · TOOL-aStraightErrand-1 · 1/12 · 20261226T063850Z-523f37
+
+2026-12-26T06:38:51Z dispatch · item 814cf63b TOOL-aStraightErrand-1 · reason tools/roles/close_pass.py tools/roles/render_agents.py tools/roles/check_roles.py tools/roles/roles_lib.py tools/roles/adopt-roles.test.sh tools/roles/README.md help/roles.md tools/memory-tree/check-memory-hygiene.test.sh tools/workflows/unattended-build.test.sh memory/project/shell-role.txt

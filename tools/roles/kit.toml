@@ -15,9 +15,11 @@ scope = "repo"
 # guard `spawn-guard.js` reads the hooks kit's `scratch-guard.js` exports (entry `agent-cap`) and holds a
 # harness to its blob at the landed revision the policy kit's `readLandedRevision` names, so both are required.
 requires = ["kickoff-manifest", "memory-tree", "loop", "agent-cap", "policy"]
-# The reuse slot's one edge to a non-core kit, the codebase map's house index, is a declared slot.
+# The two edges to a non-core kit, the codebase map, are declared slots: the reuse slot's house index, and the render the
+# closing command makes before its commit (TOOL-aStraightErrand-1).
 optional = [
   { part = "handoff.py", point = "point.memory.consult", fallback = "the reuse slot renders not searched, naming the kit that did not resolve" },
+  { part = "close_pass.py", point = "point.memory.consult", fallback = "no codebase map is rendered before the commit, said in one note line" },
 ]
 
 # `/build` and `handoff.py harness-args` drive the three harnesses `workflows.toml` names, and all

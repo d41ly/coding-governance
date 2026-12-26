@@ -707,7 +707,12 @@ render writes the charter; the playbook kit's derived roster placeholder is its 
 (TOOL-aStraightErrand-1). It stages the pass file's `files` by name, widens the `shell-role` row of each shell file that
 grew, writes the acceptance ledger and one deviation record per entry through the memory-tree kit's record door, removes
 a record its own earlier run wrote that no entry asks for and HEAD does not hold, runs the playbook kit's `positional.py
-check` and `writing_practice.py check pinned-facts` over the staged files, and commits through the hooks. Each check and
+check` and `writing_practice.py check pinned-facts` over the staged files, renders the codebase map with that kit's
+`gen_map.py --write` where a file outside the memory tree is staged, and commits through the hooks. A shell file is what
+the population counts, `check_shell_source`: a `.sh`, or an extensionless file with a shell shebang. What an earlier run
+of the same pass file staged and the file no longer lists is unstaged, and each uncommitted widen of an earlier run is
+taken back, record and row, before the run widens anew. The git variables of `commit_trailers.GIT_ENV_LEAKS` are dropped
+first, so every act lands in the repository at the working directory. Each check and
 record is the owning kit's program: the `Risk` set is read from `build_records.KINDS` and the last trailer from the
 charter through `commit_trailers.read_charter_trailer`. A step after a fault still runs, the commit apart, so exit 1
 carries every fault. The program's docstring holds the exits, the pass file's keys and what it does not check;
@@ -715,8 +720,11 @@ carries every fault. The program's docstring holds the exits, the pass file's ke
 
 THE JOIN. A sub-agent's command is moved to the background while the commit hooks run, and an agent inside a `Workflow`
 gets no turn when it ends, so the same line run again is the wait. `<pass file>.mark` is refreshed while a run is alive.
-A call that finds it fresh waits for the answer and starts nothing, and one that finds it stale, or none, prints the
-answer kept in `<pass file>.state.json` where that still answers the call and else starts anew. One run is bounded, and
+A call that finds it fresh waits for that run's answer, prints it and starts nothing. One that finds it stale, or none,
+prints the answer kept in `<pass file>.state.json` where that still answers the call and else starts anew. A kept commit
+answers while HEAD holds it and its files are unchanged. A kept fault answers only where no call printed it within
+`JOIN_S` of its start, since its fix may lie in a file the call cannot see, and it then ends in the `REPLAYED` line, which
+says that nothing was run. One run is bounded, and
 is cut as a fault naming its step. The bounds are the constants at the head of `close_pass.py`.
 
 A pass file path may be used again, for another unit or a later pass (TOOL-aStraightErrand-8). The state file names its
@@ -727,8 +735,10 @@ removed only where `check_state_record` finds it to be the unit's own, in the bu
 alone, with one `note:` line.
 
 R19 of `check_roles.py` holds the wiring: a role file the kit ships whose `writes` is `product` names
-`{{KIT_DIR}}/close_pass.py` in its body, and the kit holds that file. The render self-test's `check_close_pass_arm` runs
-the command over a fixture repository.
+`{{KIT_DIR}}/close_pass.py` in its body, and the kit holds that file. The checker's summary counts the roles it
+graded, and with none it prints an unarmed note. The render self-test's `check_close_pass_arm` runs the command over a
+fixture repository, and `check_close_kits_arm` over one that holds the real kits whose output it reads, or prints one
+`SKIP` line where one does not resolve.
 
 ## The agent lines
 
@@ -1357,7 +1367,7 @@ declared, and a declaration of it is a defect, since `prompt` is read from `## T
 to remove it. A checker that fails, does not answer in its bound or prints no sub-head is one defect. With no
 kickoff checker or no bash, one `roles: note: R18 unarmed` line and nothing graded; the summary
 counts the sub-heads, the keys and the declarations. R18 does not see a new `## ` section, whether a declared reason is true, or whether the right roles read a key. A role file gov ships that writes `product` and does not name `close_pass.py`, or
-names it where the kit holds none, is red as R19 (TOOL-aStraightErrand-1). The checker prints one line per defect naming the file and the rule (the rules are listed in its
+names it where the kit holds none, is red as R19 (TOOL-aStraightErrand-1); the summary counts the roles graded, and none is an unarmed note. The checker prints one line per defect naming the file and the rule (the rules are listed in its
 header, with what it does not check), then a summary of every count it graded, the charter's shape among
 them. Exit 0 clean, 1 on a defect or an empty catalogue (DEAD PROBE), 2 when the conf, its
 `CHARTER` or its `MEMORY_ROOT` is missing, or the doc is no charter this kit reads. `--write` re-renders the region below from the table and the front matter, and nothing

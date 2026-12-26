@@ -3933,6 +3933,11 @@
       "file": "tools/unattended/runlog-writer.test.sh"
     },
     {
+      "id": "build_close_fixture",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "build_clusters",
       "kind": "function",
       "file": "tools/lexicon/canon.py"
@@ -8636,6 +8641,11 @@
       "id": "check_clean",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_close_kits_arm",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
     },
     {
       "id": "check_close_pass_arm",
@@ -13681,6 +13691,11 @@
       "id": "check_shell_file",
       "kind": "function",
       "file": "tools/playbook/check_layers.py"
+    },
+    {
+      "id": "check_shell_source",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
     },
     {
       "id": "check_shim_parity",

@@ -6,12 +6,14 @@
 The pass file is one JSON object, read as UTF-8: `subject`, one line naming the unit, `body`, and `files`, the
 repo-relative paths of the change; and optionally `grown`, why a shell file grew, `acceptance`, a list of ACCEPTANCE_KEYS
 entries, and `deviations`, a list of DEVIATION_KEYS entries. It runs in the repository at the working directory. In order:
-stage `files` by name; widen the `shell-role` row of each shell file that grew; write the acceptance ledger; write one
-deviation record per entry through the record door; remove a record an earlier run of this pass file wrote that no entry
-asks for and HEAD does not hold; stage what was written; run the playbook kit's two checks over the staged files; and,
-with no fault, commit through the hooks. Each act is the owning kit's program, run as an argument list, and a step after
-a fault still runs, the commit apart, so one answer carries every fault. A step whose kit or population is not
-installed is one `note:` line.
+unstage what an earlier run of this pass file staged and `files` no longer lists; stage `files` by name; take back each
+widen an earlier run made and HEAD does not hold, its record and its row; widen the `shell-role` row of each shell file
+that grew; write the acceptance ledger; write one deviation record per entry through the record door; remove a record an
+earlier run wrote that no entry asks for and HEAD does not hold; stage what was written; run the playbook kit's two checks
+over the staged files; and, with no fault, render the codebase map where a file outside the memory tree is staged, and
+commit through the hooks. Each act is the owning kit's program, run as an argument list, and a step after a fault still
+runs, the render and the commit apart, so one answer carries every fault. A step whose kit or population is not installed
+is one `note:` line.
 
     exit 0  `committed <sha>`, then one line per file of the commit
     exit 1  `not committed`, then one line per fault, a refusing hook's output cut to its last list
@@ -23,13 +25,15 @@ command, exit and output, and `.state.json` the records written and the last ans
 root, build and unit, which it names, so the path may be used again: a call for another starts from an empty state, and a
 later pass of the same unit writes a ledger of its own. A call that finds a fresh mark starts nothing: it waits up to
 JOIN_S for the answer, under the 180 s (PINNED, TOOL-aStraightErrand-1) after which Claude Code moves a sub-agent's
-command to the background. With no fresh mark it prints the kept answer where `derive_kept_answer` still holds it, and
-else starts anew.
+command to the background, and prints it. With no fresh mark a kept commit is printed again while HEAD holds it and its
+files are unchanged. A kept fault is printed again only where no call has printed it within JOIN_S of its start, and then
+ends in REPLAYED, since the fix may lie in a file neither the pass file nor `files` names. Any other call starts anew.
 
 WHAT IT DOES NOT CHECK: that an observation or a deviation is true; that `files` names every path the change touched; or
 that the index held nothing else, since the commit takes the whole index, as a commit by hand does, and the answer lists
-what it took. Two calls that take over one dead run's mark in the same instant can both start. A unit whose state another
-unit's call replaced has lost its list, so the records its faulted run wrote stay beside the ones its rerun writes.
+what it took. The map is rendered from the work tree, so it may name another agent's file that the commit does not hold.
+Two calls that take over one dead run's mark in the same instant can both start. A unit whose state another unit's call
+replaced has lost its list, so the records its faulted run wrote stay beside the ones its rerun writes.
 """
 import argparse
 import datetime
@@ -57,11 +61,17 @@ DEVIATION_KEYS = {"title": None, "departs": "Departs from", "before": "Before", 
                   "evidence": "Evidence", "risk": "Risk"}
 PASS_KEYS = ("subject", "body", "files", "grown", "acceptance", "deviations")
 #: A line of the playbook kit's two checks that is a fault, and one saying a list it reads was never seeded.
-RED_LINE_RE = re.compile(r"red · |positional · (?:unlisted|stale|listed|pin|symbol|producer) · |refused")
+RED_LINE_RE = re.compile(r"red · |positional · (?:unlisted|stale|listed|pin|symbol|producer(?: stale| listed)?) · |refused")
 NO_LIST_RE = re.compile(r"/project/\S+ is absent")
 #: A hook's line that says why it refuses, and the most characters of its output an answer carries.
 REFUSING_RE = re.compile(r"\b(?:refus(?:ed|es|ing)|fail(?:ed|s))\b", re.I)
 REFUSAL_MAX = 6000
+#: What gov's pre-commit hook prints: the head of its last list, an entry whose own lines stand above it, its line prefix.
+LIST_HEAD, ABOVE_ENTRY, HOOK_PREFIX = "REFUSED", "its own lines are above", "pre-commit: "
+#: The first line of an extensionless shell file, as the `shell-role` population's own `sh_hygiene.py#SHELL_SHEBANG` has it.
+SHELL_SHEBANG = re.compile(rb"\A#![^\n]*?[/ \t](?:ba|da|k|z)?sh(?:[ \t\r]|\Z)")
+#: Closes a kept fault that no run of this call or of one it joined has just made.
+REPLAYED = "note: nothing was run: this is the answer an earlier run left; the same line run again starts anew"
 
 
 class RunCut(Exception):
@@ -159,18 +169,28 @@ def write_mark(mark):
     return True
 
 
-def derive_kept_answer(root, state, raw, files):
-    """The last run's `[exit, lines]` where it still answers this call, else None: a commit, the pass file unchanged and
-    no listed file differing from it; or a fault no later call has printed, the input key unchanged."""
+def derive_kept_answer(root, state, raw, files, joined):
+    """The last run's `[exit, lines]` where it still answers this call, else None: a commit HEAD still holds, the pass file
+    unchanged and no listed file differing from it; or a fault, the input key unchanged, that this call `joined` the run of,
+    or that no call has printed, which then ends in REPLAYED."""
     held = state.get("answer")
     if not held:
         return None
     if held["exit"] == 0:
-        same = state["pass"] == hashlib.sha256(raw).hexdigest() and lib.run_bounded(
-            ["git", "--literal-pathspecs", "diff", "--quiet", held["sha"], "--", *files], str(root), lib.CODE_BOUND_S)[0] == 0
+        same = state["pass"] == hashlib.sha256(raw).hexdigest() and all(
+            lib.run_bounded(["git", "--literal-pathspecs", *argv], str(root), lib.CODE_BOUND_S)[0] == 0
+            for argv in (("merge-base", "--is-ancestor", held["sha"], "HEAD"), ("diff", "--quiet", held["sha"], "--", *files)))
     else:
-        same = not held["shown"] and held["key"] == derive_input_key(root, raw, files)
-    return [held["exit"], held["lines"]] if same else None
+        same = (joined or not held["shown"]) and held["key"] == derive_input_key(root, raw, files)
+    return [held["exit"], held["lines"] + ([] if joined or held["exit"] == 0 else [REPLAYED])] if same else None
+
+
+def check_shell_source(path):
+    """True for a file the `shell-role` population counts: a `.sh`, or an extensionless one opening with a shell shebang."""
+    if not path.is_file() or "." in path.name:
+        return path.is_file() and path.name.endswith(".sh")
+    with open(path, "rb") as fh:
+        return bool(SHELL_SHEBANG.match(fh.readline().rstrip(b"\n")))
 
 
 def check_state_record(path, memory_root, build, unit):
@@ -210,13 +230,13 @@ def derive_refusal(out):
     lines are above, the refusing lines above it come first, each with the three after it. With no list the pre-commit
     hook passed, so the refusing lines after its last line are the answer, else the tail."""
     lines = out.splitlines()
-    listed = max((i for i, ln in enumerate(lines) if "REFUSED" in ln), default=None)
+    listed = max((i for i, ln in enumerate(lines) if LIST_HEAD in ln), default=None)
     if listed is None:
-        above, cut = lines[max((i + 1 for i, ln in enumerate(lines) if ln.startswith("pre-commit: ")), default=0):], []
+        above, cut = lines[max((i + 1 for i, ln in enumerate(lines) if ln.startswith(HOOK_PREFIX)), default=0):], []
     else:
         above, cut = lines[:listed], lines[listed:]
     held = []
-    if listed is None or any("its own lines are above" in ln for ln in cut):
+    if listed is None or any(ABOVE_ENTRY in ln for ln in cut):
         for i, line in enumerate(above):
             if REFUSING_RE.search(line):
                 held += [k for k in range(i, min(i + 4, len(above))) if k not in held]
@@ -252,32 +272,79 @@ def run_pass(root, data, build, unit, state, log, save):
         if rc:
             faults.append("git add did not stage %s: %s" % (", ".join(paths), out))
 
+    def read_staged():
+        """`(names, why)`: every path the index holds a change of, a rename as both of its paths."""
+        rc, out = run_step(*git, "diff", "--cached", "--name-only", "--no-renames", "-z")
+        return ([], "git diff --cached: %s" % out) if rc else ([p for p in out.split("\0") if p], "")
+
+    def check_in_head(path):
+        return run_step(*git, "cat-file", "-e", "HEAD:" + path)[0] == 0
+
+    def remove_record(path):
+        """True once `path`, a record an earlier run wrote, is out of the index and the disk, or where HEAD holds it."""
+        if not check_in_head(path):
+            rc, out = run_step(*git, "rm", "-q", "-f", "--cached", "--ignore-unmatch", "--", path)
+            if rc:
+                faults.append("%s, which no entry asks for now, could not be unstaged: %s" % (path, out))
+                return False
+            (root / path).unlink(missing_ok=True)
+        return True
+
+    def write_row_back(home, key):
+        """Put the row of `key` in `home` back to HEAD's, or take it out where HEAD has none; every other row stays."""
+        rc, out = run_step(*git, "show", "HEAD:" + home)
+        rows = (root / home).read_text(encoding="utf-8").rstrip("\n").split("\n")
+        at = next((i for i, ln in enumerate(rows) if ln.startswith(key + "\t")), len(rows))
+        rows[at:at + 1] = [ln for ln in out.split("\n") if ln.startswith(key + "\t")] if rc == 0 else []
+        (root / home).write_text("\n".join(rows) + "\n", encoding="utf-8", newline="\n")
+
     files, held = list(dict.fromkeys(data["files"])), []
+    dropped = [p for p in records["staged"] if p not in files]
+    if dropped:   # an earlier run of this pass file staged them, and it lists them no more
+        rc, out = run_step(*git, "reset", "-q", "--", *dropped)
+        if rc:
+            faults.append("git reset did not unstage %s: %s" % (", ".join(dropped), out))
+        else:
+            records["staged"] = [p for p in records["staged"] if p in files]
+            save()
     for f in files:
         if (root / f).is_dir():
             faults.append("%s is a folder; list its files" % f)
         elif os.path.lexists(root / f) or run_step(*git, "ls-files", "--error-unmatch", "--", f)[0] == 0:
             held.append(f)
-        elif run_step(*git, "cat-file", "-e", "HEAD:" + f)[0]:
+        elif not check_in_head(f):
             faults.append("%s does not exist, and is no deletion git knows" % f)
+    before = read_staged()[0]
+    records["staged"] = list(dict.fromkeys([*records["staged"], *(f for f in held if f not in before)]))
+    save()
     write_stage(held)
 
-    shells = [f for f in files if (f.endswith(".sh") or f.startswith(".githooks/")) and (root / f).is_file()]
-    if shells:
+    shells, home, raised = [f for f in files if check_shell_source(root / f)], None, []
+    if shells or records["widened"]:
         try:
             home = next((r.home for r in legacy_ledger.read_registrations(str(root)) if r.population == "shell-role"), None)
         except ValueError as exc:
-            home, shells = None, []
-            faults.append("the ledger registrations do not read: %s" % exc)
-        if shells and (home is None or legacy_ledger.read_home_state(root / home) != "armed"):
-            notes.append("no shell-role population is seeded here, so no row was widened")
             shells = []
-    for f in shells:
+            faults.append("the ledger registrations do not read: %s" % exc)
+        if home is None or legacy_ledger.read_home_state(root / home) != "armed":
+            home = None
+            if shells:
+                notes.append("no shell-role population is seeded here, so no row was widened")
+    if home:   # each widen of an earlier run is taken back and made anew, so a dropped file or a mended reason leaves none
+        for f, record in list(records["widened"]):
+            if not check_in_head(record):
+                write_row_back(home, f)
+                write_stage([home])   # at once, so a run that dies here leaves no raised row in the index
+            if remove_record(record):
+                records["widened"].remove([f, record])
+                save()
+    for f in shells if home else ():
         rc, out = run_step(sys.executable, trees / "ratchet.py", "widen", "shell-role", "--key", f, "--reason",
                            " ".join(data.get("grown", data["subject"]).split()), "--unit", unit)
         wrote = re.search(r"^widened · shell-role · (.+) · \d+ keys$", out, re.M)
         if wrote:
-            records["widened"] += [wrote.group(1), home]
+            records["widened"].append([f, wrote.group(1)])
+            raised += [wrote.group(1), home]
             save()
         elif rc == 0 or not re.search(r", at or below its row's |measures no row for ", out):
             faults.append("widen %s: %s" % (f, out))
@@ -306,21 +373,15 @@ def run_pass(root, data, build, unit, state, log, save):
             save()
 
     for old in [p for p in [*records["deviations"], records["ledger"]] if p and p not in kept]:
-        if run_step(*git, "cat-file", "-e", "HEAD:" + old)[0]:
-            rc, out = run_step(*git, "rm", "-q", "-f", "--cached", "--ignore-unmatch", "--", old)
-            if rc:
-                faults.append("%s, which no entry asks for now, could not be unstaged: %s" % (old, out))
-                continue
-            (root / old).unlink(missing_ok=True)
-        records["deviations"] = [p for p in records["deviations"] if p != old]
-        records["ledger"] = None if records["ledger"] == old else records["ledger"]
-        save()
-    write_stage(list(dict.fromkeys([*kept, *records["widened"]])))
+        if remove_record(old):
+            records["deviations"] = [p for p in records["deviations"] if p != old]
+            records["ledger"] = None if records["ledger"] == old else records["ledger"]
+            save()
+    write_stage(list(dict.fromkeys([*kept, *raised])))
 
-    rc, out = run_step(*git, "diff", "--cached", "--name-only", "-z")
-    staged = [p for p in out.split("\0") if p] if rc == 0 else []
+    staged, why = read_staged()
     if not staged:
-        faults.append("git diff --cached: %s" % out if rc else "nothing is staged: the listed files match HEAD, which is `%s`"
+        faults.append(why or "nothing is staged: the listed files match HEAD, which is `%s`"
                       % run_step("git", "log", "-1", "--format=%h %s")[1])
     graded, missing = [p for p in staged if (root / p).is_file()], []
     for script, verb in (("positional.py", ("check",)), ("writing_practice.py", ("check", "pinned-facts"))):
@@ -340,6 +401,24 @@ def run_pass(root, data, build, unit, state, log, save):
     if missing:
         notes.append("no playbook kit holds %s, so its checks were left out" % " or ".join(missing))
 
+    if not faults and any(not p.startswith(memory_root + "/") for p in staged):
+        conf = root / ".codebase-map.conf"
+        made = "%s/generated" % (conf.is_file() and lib.read_conf_key(conf, "MAP_ROOT") or memory_root + "/map")
+        try:
+            renderer = lib.resolve_kit_dir("codebase-map", "gen_map.py", KIT_DIR) / "gen_map.py"
+        except LookupError:
+            renderer = None
+        if renderer is None or not (root / made).is_dir():
+            notes.append("no codebase map is installed here, so none was rendered")
+        else:   # the commit hook renders it only where the work tree holds nothing the commit does not
+            rc, out = run_step(sys.executable, renderer, "--write")
+            if rc:
+                faults.append("gen_map.py --write exited %s: %s" % (rc, " · ".join(out.splitlines()[-5:])))
+            else:
+                records["staged"].append(made)
+                save()
+                write_stage([made])
+
     if not faults:
         try:
             trailer, why = commit_trailers.read_charter_trailer(lib.resolve_charter_path(root))
@@ -354,7 +433,7 @@ def run_pass(root, data, build, unit, state, log, save):
     if faults:
         return 1, ["not committed", *("- " + f for f in faults), *tail], None
     sha = run_step("git", "rev-parse", "HEAD")[1]
-    records.update(deviations=[], widened=[])   # HEAD holds them now; a changed pass file's run drops the ledger
+    records.update(deviations=[], widened=[], staged=[])   # HEAD holds them now; a changed pass file's run drops the ledger
     names = run_step("git", "show", "--name-only", "--format=", "-z", sha)[1]
     return 0, ["committed %s" % sha, *(p for p in names.split("\0") if p), *tail], sha
 
@@ -372,8 +451,11 @@ def main(argv=None):
     try:
         sys.path.insert(1, str(lib.resolve_kit_dir("memory-tree", "gov_record.py", KIT_DIR)))
         import build_records
+        import commit_trailers
     except LookupError as exc:
         ap.error(str(exc))
+    for name in commit_trailers.GIT_ENV_LEAKS:   # `root` was read without them; one kept would stage and commit elsewhere
+        os.environ.pop(name, None)
     memory_root = lib.read_conf_key(root / ".memory-tree.conf", "MEMORY_ROOT") if (root / ".memory-tree.conf").is_file() else None
     if not memory_root:
         ap.error("the .memory-tree.conf at %s names no MEMORY_ROOT" % root.as_posix())
@@ -387,18 +469,19 @@ def main(argv=None):
         return 2
 
     mark, log_path, state_path = (path.with_name(path.name + end) for end in (".mark", ".log", ".state.json"))
-    owner = {"root": root.as_posix(), "build": a.build, "unit": a.unit}
-    until = time.monotonic() + JOIN_S
+    owner = {"form": 2, "root": root.as_posix(), "build": a.build, "unit": a.unit}
+    until, joined = time.monotonic() + JOIN_S, False
     while True:
         while read_mark_age(mark) < FRESH_S:
+            joined = True
             if time.monotonic() >= until:
                 print(STILL_GOING)
                 return 3
             time.sleep(LOOK_S)
         state = read_state(state_path)
         if any(state.get(k) != v for k, v in owner.items()):
-            state = {}   # another unit's, or one written before the state named its unit
-        kept = derive_kept_answer(root, state, raw, data["files"])
+            state = {}   # another unit's, or one of an older form
+        kept = derive_kept_answer(root, state, raw, data["files"], joined)
         if kept:
             state["answer"]["shown"] = True
             write_state(state_path, state)
@@ -420,10 +503,11 @@ def main(argv=None):
     beat.start()
     try:
         said, key = hashlib.sha256(raw).hexdigest(), derive_input_key(root, raw, data["files"])
-        records = state.setdefault("records", {"ledger": None, "deviations": [], "widened": []})
-        strays = [p for p in [records["ledger"], *records["deviations"]]
+        records = state.setdefault("records", {"ledger": None, "deviations": [], "widened": [], "staged": []})
+        strays = [p for p in [records["ledger"], *records["deviations"], *(r for _f, r in records["widened"])]
                   if p and not check_state_record(p, memory_root, a.build, a.unit)]
         records["deviations"] = [p for p in records["deviations"] if p not in strays]
+        records["widened"] = [[f, r] for f, r in records["widened"] if r not in strays]
         if records["ledger"] in strays or (records["ledger"] and state.get("pass") != said and lib.run_bounded(
                 ["git", "cat-file", "-e", "HEAD:" + records["ledger"]], str(root), lib.CODE_BOUND_S)[0] == 0):
             records["ledger"] = None   # a stray, or an earlier pass's, committed: this pass's ledger takes the next number
@@ -440,11 +524,14 @@ def main(argv=None):
                   for p in strays]
         state["answer"] = {"exit": code, "lines": lines, "sha": sha, "key": key, "shown": False}
         write_state(state_path, state)
+        print("\n".join(lines), flush=True)
+        if time.monotonic() < until:   # past it the caller may be gone, its command in the background: a next call prints it
+            state["answer"]["shown"] = True
+            write_state(state_path, state)
     finally:
         stop.set()
         beat.join()
         mark.unlink(missing_ok=True)
-    print("\n".join(lines))
     return code
 
 

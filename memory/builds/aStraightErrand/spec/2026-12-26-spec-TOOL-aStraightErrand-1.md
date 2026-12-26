@@ -9,6 +9,12 @@
 | [2026-12-26-build-TOOL-aStraightErrand-1-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-design.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-design.md) | research | TOOL-aStraightErrand-2 TOOL-aStraightErrand-3 |
 | [2026-12-26-build-TOOL-aStraightErrand-1-deviation-1.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-1.md) | deviation | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-deviation-10.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-10.md) | deviation | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-deviation-11.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-11.md) | deviation | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-deviation-12.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-12.md) | deviation | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-deviation-13.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-13.md) | deviation | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-deviation-14.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-14.md) | deviation | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-deviation-15.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-15.md) | deviation | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-deviation-2.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-2.md) | deviation | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-deviation-3.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-3.md) | deviation | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-deviation-4.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-4.md) | deviation | — |
@@ -19,6 +25,7 @@
 | [2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md) | research | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-widen-1.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-widen-1.md) | widen | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-widen-2.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-widen-2.md) | widen | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-widen-4.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-widen-4.md) | widen | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-10-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-10-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-11-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-11-prompt-writer.md) | log | — |

@@ -207,7 +207,8 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
       note: R18 unarmed` line and nothing is graded; the summary counts the sub-heads, the keys and the
       declarations (TOOL-dTwinnedHeads-1)
   R19 a role file the kit ships whose `writes` is `product` and whose body does not name the closing command,
-      `{{KIT_DIR}}/close_pass.py`, or that names it where no such file sits beside this checker
+      `{{KIT_DIR}}/close_pass.py`, or that names it where no such file sits beside this checker.
+      The summary counts the roles graded, and with none one `roles: note: R19 unarmed` line says so
       (TOOL-aStraightErrand-1)
 
 WHAT THIS DOES NOT CHECK, because a structural check reads as a semantic one to everybody who did not
@@ -1304,8 +1305,11 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
     notes.extend(r18_notes)
 
     # R19 — a role that commits product is told to close its pass by the kit's one command (TOOL-aStraightErrand-1).
-    for p, what in check_closing_command(kit_dir, parsed):
+    r19_defects, n_product = check_closing_command(kit_dir, parsed)
+    for p, what in r19_defects:
         add_defect(p, "R19", what)
+    if not n_product:
+        notes.append("roles: note: R19 unarmed — no role file the kit ships writes product, so none is graded")
 
     readme = kit_dir / "README.md"
     region = render_catalogue_region(parsed, own_workflows)   # the kit's README renders gov's own catalogue
@@ -1325,7 +1329,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
                "runtime.agents-in-flight %s, %d reads keys, %d slices, %d mandatory roles, "
                "%d writer outputs, %d never entries (%d unenforced), %d rule tags and %d protocol file "
                "names against %s, a %s charter; roles by layer %s, by acts-as %s; "
-               "role unit bytes %s; %d stand-in waiver(s), %d stand-in declaration(s); %s; %s; %s; %d defect(s)" % (
+               "role unit bytes %s; %d stand-in waiver(s), %d stand-in declaration(s); %s; %s; %s; R19 %d product role(s); %d defect(s)" % (
                    len(files) + sum(1 for r in roles.values() if r.get("origin") != "gov"), len(overlays),
                    len(workflows),
                    ", ".join("%s=%d" % kv for kv in sorted(by_kind.items())) or "none",
@@ -1338,7 +1342,7 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
                    ", ".join("%s=%d" % kv for kv in sorted(by_layer.items())) or "none",
                    ", ".join("%s=%d" % kv for kv in sorted(by_acts.items())) or "none",
                    ", ".join("%s=%d" % kv for kv in overlays.items()) or "none",
-                   len(waivers), len(declared), r16_summary, r17_summary, r18_summary, len(defects)))
+                   len(waivers), len(declared), r16_summary, r17_summary, r18_summary, n_product, len(defects)))
     return defects, notes, summary
 
 
@@ -1451,17 +1455,17 @@ def check_brief_heads(root, kit_dir, reads):
 
 
 def check_closing_command(kit_dir, roles):
-    """`[(path, what)]`, R19's defects over `roles`, `{slot: {path, keys, body}}`, the role files the kit at `kit_dir`
-    ships: each one whose `writes` is `product` names CLOSING_COMMAND in its body, and that file exists."""
+    """`([(path, what)], graded)`, R19's defects over `roles`, `{slot: {path, keys, body}}`, the role files the kit at
+    `kit_dir` ships, and how many it graded: each one whose `writes` is `product` names CLOSING_COMMAND in its body, and
+    that file exists."""
     named, bad = "%s/%s" % (lib.KIT_DIR_TOKEN, CLOSING_COMMAND), []
-    for r in roles.values():
-        if r["keys"].get("writes") != "product":
-            continue
+    graded = [r for r in roles.values() if r["keys"].get("writes") == "product"]
+    for r in graded:
         if named not in r["body"]:
             bad.append((r["path"], "writes product and its body does not name %s, the command that closes its pass" % named))
         elif not (pathlib.Path(kit_dir) / CLOSING_COMMAND).is_file():
             bad.append((r["path"], "names %s, and the kit holds no %s" % (named, CLOSING_COMMAND)))
-    return bad
+    return bad, len(graded)
 
 
 def write_legacy_rows(root, kit_dir, out):
