@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-10 — the playbook record kind: its row, its one resolver, the `repeat` route resolving through it, and `check-playbook` as Design's pack
 
-**Status:** CLOSED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 13 · closes TOOL-dIndexedDesign-19 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 13 · closes TOOL-dIndexedDesign-19 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0392@c9f3c2f0 whole
 **Carries:** node:record-kind.playbook
@@ -34,7 +34,10 @@
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground-followup.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground-followup.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-10-1-spec-writer.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-10-1-spec-writer.md) | journal | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-10-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-10-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-10-2-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-10-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-10-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-10-build-brief.md) | research | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-10-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-10-fold.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
 
 <!-- /gen:spec-records -->
@@ -69,17 +72,20 @@ kind rather than a path that merely exists (ask TOOL-dIndexedDesign-19, gap-flow
   S7's `member`. Its node is `record-kind.playbook`. Observed by AC6.
 - **S2** — The one resolver. The population predicate of `tools/unattended/check-playbook.sh`, its two
   `grep` tests and its `case` over the tracked paths
-  (a tracked `*.md`, not a `*.template.md` and not `PLAYBOOK-TEMPLATE.md`, carrying a
+  (a tracked `*.md`, not a `*.template.md` and not a `PLAYBOOK-TEMPLATE.md`, in a folder or at the
+  repository root, carrying a
   `^step_selector[[:space:]]*=` line and a `^```toml` line) becomes one function,
   `check_is_playbook <path> <text>`, which returns 0 or prints one reason and returns 1. The population
-  loop calls it for each candidate the batched grep selects, its population unchanged. A new mode,
+  loop calls it for each candidate the batched grep selects, its population unchanged but for a
+  `PLAYBOOK-TEMPLATE.md` at the repository root, which the inline `case` let through. A new mode,
   `bash check-playbook.sh --resolve <path> [--at <sha>]`, reads the path's tracked bytes at `<sha>`
   (default `HEAD`) through the file's pinned reader `GITSHOW`, whose definition moves above the mode, and
   prints `playbook: <path>` with exit
   0, or `not a playbook: <path> — <reason>` with exit 1, the reason one of `not tracked at <sha8>`,
-  `a template is the canon, never a playbook`, `no step_selector line` and `no toml declaration
-  block`. A path carrying a newline, a leading `-` or a `..` segment is refused with exit 2 before any
-  read. Observed by AC1, AC2, AC3 and AC4.
+  `a template is the canon, never a playbook`, `not a Markdown file`, `no step_selector line` and
+  `no toml declaration block`. `not a Markdown file` answers a path outside the predicate's own
+  population, even one whose text carries both lines. A path carrying a newline, a leading `-` or a
+  `..` segment is refused with exit 2 before any read. Observed by AC1, AC2, AC3 and AC4.
 - **S3** — The recipe preflight through the resolver. The recipe arm of
   `tools/unattended/unattended.sh#check_authorization` keeps its `GIT show` read and that read's
   refusal, "does not resolve at the pinned BASE", then calls `bash "$KIT_DIR/check-playbook.sh" --resolve
@@ -95,13 +101,19 @@ kind rather than a path that merely exists (ask TOOL-dIndexedDesign-19, gap-flow
   "the path exists in the tree at HEAD" to "the path resolves as a `record-kind.playbook` record at
   HEAD": it runs S2's `--resolve <path> --at HEAD` through
   `tools/loop/placement.py#run_unattended_verb`, whose `driver` argument takes the script and which
-  resolves the bash that runs it, the unattended kit's directory found by `resolve_kit_dir`, and a
-  non-zero exit fails the fact as `repeat · <the resolver's reason line>`; an absent unattended kit
-  fails it as `repeat · no unattended kit, so no playbook record can resolve`. The path stand-in
+  resolves the bash that runs it, the unattended kit's directory found by `resolve_kit_dir`. The fact,
+  `tools/loop/placement.py#check_playbook_record`, passes on an exit of 0 beside the resolver's own line
+  `playbook: <path>` and nothing else, never on the exit alone: a playbook leg older than `--resolve`
+  ignores the flag, grades the whole tree and exits 0. A non-zero exit fails it as `repeat · <the
+  resolver's reason line>`. Each of these fails it by a reason of its own: a block naming no path,
+  `repeat · names no playbook`; a run past its bound, `repeat · the playbook resolver passed its bound`;
+  and an unattended kit that is absent or holds no such leg,
+  `repeat · no unattended kit, so no playbook record can resolve`. The path stand-in
   KICK-dKeptSession-18 S5 declared is pruned in this landing: the module docstring's `repeat` fact, the
   sentence of `help/loop.md` that says a `repeat` request names its playbook by path until the playbook
-  record kind lands, and that page's "The check" list, "the playbook is in the tree for `repeat`", now
-  say it names a `record-kind.playbook` record by its path. `PLANTS` gains `repeat-playbook` and
+  record kind lands, the same sentence of `tools/loop/README.md`, and the help page's "The check" list,
+  "the playbook is in the tree for `repeat`", now say it names a
+  `record-kind.playbook` record by its path. `PLANTS` gains `repeat-playbook` and
   `repeat-not-playbook`, and the `refusals` plant's `repeat` case, which reads "not in the tree at HEAD"
   today, reads the resolver's `not tracked at`. Observed by AC7 and AC8.
 - **S5** — `check-playbook` as Design's pack. The `[[gate_leg]]` row `playbook validity gate` in
@@ -112,8 +124,9 @@ kind rather than a path that merely exists (ask TOOL-dIndexedDesign-19, gap-flow
 - **S6** — The docs. `tools/unattended/PLAYBOOK-TEMPLATE.template.md` gains one paragraph under "The
   declaration block": a playbook is the registry's `record-kind.playbook`, keyed by its repo-relative
   path, and `check-playbook.sh --resolve <path>` is the one answer to whether a path is one; rendered
-  into `memory/guides/PLAYBOOK-TEMPLATE.md` by the kit's adopter render. `KIT_UNATTENDED_VERSION` in
-  `tools/unattended/unattended.sh` moves. NOT OBSERVED by a criterion: prose and a version, graded by
+  into `memory/guides/PLAYBOOK-TEMPLATE.md` by the kit's adopter render. No kit version line
+  moves in this unit, neither `KIT_UNATTENDED_VERSION` nor `KIT_LOOP_VERSION` nor
+  `KIT_MEMORY_TREE_VERSION`: each is the lander's to mint. NOT OBSERVED by a criterion: prose, graded by
   the `kit/dogfood doc parity` and `unattended skill wiring` legs at the close.
 - **S7** — A kind without a Serves line, by a predicate its row declares. A registry row may carry
   `member`, a table `{ lines = [<regex>, ...], not = [<glob>, ...] }`: a record is the row's when the
@@ -135,7 +148,8 @@ kind rather than a path that merely exists (ask TOOL-dIndexedDesign-19, gap-flow
   { lines = ['^step_selector\s*=', '^```toml'], not = ["**/*.template.md", "**/PLAYBOOK-TEMPLATE.md"] }`,
   S2's predicate as data, its `[[:space:]]` spelled `\s` because Python reads no POSIX class, held equal
   to `check_is_playbook`'s population by AC10.
-  TOOL-dIndexedDesign-11 S5's row declares its own. `KIT_MEMORY_TREE_VERSION` moves. Observed by AC10.
+  TOOL-dIndexedDesign-11 S5's row declares its own. Observed by AC10, and its terms and
+  refusals by the `record_kinds.py` arms of §7.
 
 ## 3. Non-goals (OUT)
 
@@ -179,8 +193,10 @@ kind rather than a path that merely exists (ask TOOL-dIndexedDesign-19, gap-flow
   the comment over its population block says a playbook is also any file matching it. Nothing applies the
   glob, so the resolver does not either; that gap is recorded, not widened here.
 - The unattended suite's recipe fixtures `content/pb-nograin.md`, `content/pb-outempty.md`,
-  `content/pb-outmulti.md` and `content/pb-noout.md` hold a `toml` fence and no `step_selector` line, so
-  S3 would refuse each before the refusal its arm asserts.
+  `content/pb-outmulti.md` and `content/pb-noout.md`, and `content/pb-own.md`, which the suite's
+  `own_pb` writes, held a `toml` fence and no `step_selector` line, so S3 would refuse each before its
+  arm's own observation: a later refusal, or for `content/pb-own.md` a run that authors both halves
+  passing the preflight. Each gains the line.
 
 ### The resolver
 
@@ -195,7 +211,8 @@ not a playbook: memory/guides/PLAYBOOK-TEMPLATE.md — a template is the canon, 
 `--resolve` runs right after the file resolves its repository root, before the canon, the conf and the
 population blocks, prints nothing else and exits; it does not source the
 project conf, so a conf that fails to source cannot change its answer. `--at` resolves its argument
-with `git rev-parse --verify <sha>^{commit}` and refuses with exit 2 when it names nothing. The mode
+with `git rev-parse --verify <sha>^{commit}` and refuses with exit 2 when it names nothing; one
+opening with a dash is refused with exit 2 before any read. The mode
 and `--counts` are mutually exclusive, refused with exit 2 when both are given.
 
 ### The callers
@@ -204,7 +221,7 @@ and `--counts` are mutually exclusive, refused with exit 2 when both are given.
 |---|---|---|
 | the population loop of `check-playbook.sh` | the predicate inline | `check_is_playbook` per candidate |
 | the recipe arm of `check_authorization` | `GIT show` resolves, a `toml` fence test | `GIT show`, then `--resolve` at BASE, then the block reads |
-| `placement.py`'s `check_disposition_fact`, the `repeat` fact | the path exists at HEAD (TOOL-dPlacedRequest-4 §4) | `--resolve` at HEAD |
+| `placement.py`'s `check_disposition_fact`, the `repeat` fact | the path exists at HEAD (TOOL-dPlacedRequest-4 §4) | `--resolve` at HEAD, passed by exit 0 beside the line `playbook: <path>` |
 
 ### Inventory
 
@@ -220,19 +237,21 @@ and `--counts` are mutually exclusive, refused with exit 2 when both are given.
 ### Files touched (estimate)
 
 - `tools/unattended/check-playbook.sh`: S2
-- `tools/unattended/unattended.sh`: S3, and `KIT_UNATTENDED_VERSION`
-- `tools/loop/placement.py`: S4's fact, docstring and plants; `tools/loop/loop_lib.py`: `KIT_LOOP_VERSION` only
+- `tools/unattended/unattended.sh`: S3
+- `tools/loop/placement.py`: S4's fact, docstring and plants
 - `help/loop.md`: S4's two sentences
+- `tools/loop/README.md`: the path stand-in S4 prunes, spelled there too
 - `tools/memory-tree/record-kinds.toml`: S1's row and S7's head comment
 - `tools/memory-tree/HYGIENE.template.md`: S1's region, rendered by `record_kinds.py --write`; `memory/HYGIENE.md` its render
 - `tools/unattended/kit.toml`: S5's `pack`
 - `tools/gate-legs.json`: the render of S5, never the edit
 - `tools/unattended/PLAYBOOK-TEMPLATE.template.md` and its render `memory/guides/PLAYBOOK-TEMPLATE.md`: S6
-- `tools/unattended/check-playbook.test.sh` and `tools/unattended/unattended.test.sh`: the arms of §7, a `step_selector` line in the four fixtures of §4 "Evidence", and the `tRecipeNoBlock` arm's text
-- `tools/memory-tree/record_kinds.py`: S7's `derive_record_kind`, `check_row`, `check_homeless_records`, `LATER_COLUMNS` and docstring
+- `tools/unattended/check-playbook.test.sh` and `tools/unattended/unattended.test.sh`: the arms of §7, a `step_selector` line in each recipe fixture §4 "Evidence" names, and the `tRecipeNoBlock` arm's text
+- `tools/memory-tree/record_kinds.py`: S7's `derive_record_kind`, `check_row`, `check_homeless_records`, `LATER_COLUMNS` and docstring, and the arms of §7
 - `tools/memory-tree/README.md`: S7's column sentence
-- `tools/memory-tree/check-memory-hygiene.sh`: `KIT_MEMORY_TREE_VERSION` only
 - `tools/playbook/record_extract.py`: S7's `text` at its `derive_record_kind` call
+- `memory/project/untouched-long-blocks.txt`: the row of `GITSHOW`'s comment leaves, the moved comment being trimmed
+- `memory/project/shell-role.txt`: the shell files this unit grows, widened
 
 ### Alternatives rejected
 
@@ -249,16 +268,18 @@ and `--counts` are mutually exclusive, refused with exit 2 when both are given.
 ## 5. Production-readiness checklist
 
 - security — `--resolve` takes a caller-supplied path: it refuses a newline, a leading `-` and a `..`
-  segment before any read, passes the path after `--` to git, and reads only tracked bytes at a
-  resolved commit.
+  segment before any read, and an `--at` opening with a dash likewise. The path reaches git as the tail
+  of one revision argument, `<sha>:<path>`, which `GITSHOW` reads and which opens with a resolved
+  commit's hex, so no path can be read as an option. It reads only tracked bytes at that commit.
 - perf / scale — one `git show` per resolve; the population loop keeps its two batched greps.
 - error / empty / loading states — each refusal names its reason; an unresolvable `--at` is exit 2,
   never a `not a playbook` answer.
-- observability — the resolver's reason line is the text `fail 46` and the `repeat` refusal carry.
+- observability — the resolver's reason line is the text `fail 46` carries, and the `repeat` refusal
+  carries it wherever the resolver refuses, else the fact's own reason (S4).
 - risks — a playbook that passed the old preflight and fails the predicate now refuses at
   authorization; none exists in gov's tree, since no README declares `playbook:`.
 - testing — AC1 to AC9 by the pass; the arms of §7 at the close.
-- migration — none: the population is unchanged, and no record moves.
+- migration — none: the population of gov's tree is unchanged, and no record moves.
 - user docs — `help/loop.md`'s `repeat` sentence (S4) and the playbook template (S6); no `help/` page
   covers recipe mode (`help/README.md`).
 
@@ -320,6 +341,8 @@ and `--counts` are mutually exclusive, refused with exit 2 when both are given.
 New arm: tools/unattended/check-playbook.test.sh · covers AC1 AC2 AC3 AC4 · the `--resolve` cases over the suite's scratch tree, its failing case staged by `check_is_playbook` admitting a `*.template.md` · none
 New arm: tools/unattended/unattended.test.sh · covers AC5 · the recipe preflight case with a README naming the canon template, staged by the preflight testing only for a `toml` fence · none
 New arm: tools/loop/placement.py · covers AC7 · the plants `repeat-playbook` and `repeat-not-playbook`, staged by the fact testing the path's existence alone · none
+New arm: tools/memory-tree/record_kinds.py · covers none · the plant `homeless-member-home`, a wide home told by its `member` alone beside a homeless record, staged by `check_homeless_records` counting that row's home by its glob alone · none
+New arm: tools/memory-tree/record_kinds.py · covers none · the selftest's table over what a `member` admits, each term alone turning the answer, and over its malformed shapes, staged by `derive_record_kind` answering None · none
 
 ## 8. Open questions
 
@@ -365,6 +388,7 @@ New arm: tools/loop/placement.py · covers AC7 · the plants `repeat-playbook` a
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test`, `tier2-review self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-04 · §2 S1, S4, S5, S7 · §3 Edges · §4 Inventory, Files touched · §6 AC6 to AC8, AC10 · §7 · §8 F1 · the landed preconditions re-cite `tools/memory-tree/record_kinds.py#add_record_kind`, `tools/loop/placement.py`, `help/loop.md` and `tools/run-gates/leg_factory.py#run_write` and drop the wait, and F1's ask is withdrawn as S7 adds the row-declared `member` predicate to `tools/memory-tree/record_kinds.py#derive_record_kind`, consumed by TOOL-dIndexedDesign-11, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 15, 16, 18.
 - rev-6 · 2026-12-26 · §1 · §2 S1 to S5, S7 · §3, its Edges · §4 Evidence, The resolver, The callers, Files touched, Alternatives rejected · §6 AC3 to AC8 · §7 · §8 F1 · §10 · code re-cited by symbol; the record-kind factory refuses the `header` form, so S1's row is appended by hand and the view re-rendered; S7's regexes are Python's, and its `**/*.md` home would disarm `check_homeless_records`, which now asks `member`; S3 keeps the BASE read's refusal and names the fixtures its predicate reaches; S4 runs through `tools/loop/placement.py#run_unattended_verb`; the README key is `authorized-by`; the leg line gains `govkit selftest` and `loop placement fixtures`, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
+- rev-7 · 2026-12-26 · §2 S2, S4, S6, S7 · §4 Evidence, The resolver, The callers, Files touched · §5 · §7 · folds `2026-12-26-build-TOOL-dIndexedDesign-10-deviation-582`, `2026-12-26-build-TOOL-dIndexedDesign-10-deviation-583`, `2026-12-26-build-TOOL-dIndexedDesign-10-deviation-584`, `2026-12-26-build-TOOL-dIndexedDesign-10-deviation-585`, `2026-12-26-build-TOOL-dIndexedDesign-10-deviation-586`, `2026-12-26-build-TOOL-dIndexedDesign-10-deviation-587`, `2026-12-26-build-TOOL-dIndexedDesign-10-deviation-588`
 
 ## 10. Reuse audit
 

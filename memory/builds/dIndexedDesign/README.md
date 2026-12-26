@@ -112,7 +112,7 @@ ids TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63
 | [TOOL-dIndexedDesign-4 — reuse and alternatives backed by recorded probes: the §10 outcome joined to its scout record, each rejected candidate to its test](spec/2026-10-28-spec-TOOL-dIndexedDesign-4.md) | 11 | 2 | CLOSED | rev-6 | 2026-12-26 |
 | [TOOL-dIndexedDesign-43 — the typed record factory admits a field its kind declares repeatable, so an inventory with one `Of` and one `Verdict` line per row binds](spec/2026-10-28-spec-TOOL-dIndexedDesign-43.md) | 11 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 | [TOOL-dIndexedDesign-14 — the scout's bug classes by intent: at most five from the catalogue's index, armed only by a replay that beats the anchor ranking's top five](spec/2026-10-28-spec-TOOL-dIndexedDesign-14.md) | 12 | 2 | CLOSED | rev-8 | 2026-12-26 |
-| [TOOL-dIndexedDesign-10 — the playbook record kind: its row, its one resolver, the `repeat` route resolving through it, and `check-playbook` as Design's pack](spec/2026-10-28-spec-TOOL-dIndexedDesign-10.md) | 13 | 2 | CLOSED | rev-6 | 2026-12-26 |
+| [TOOL-dIndexedDesign-10 — the playbook record kind: its row, its one resolver, the `repeat` route resolving through it, and `check-playbook` as Design's pack](spec/2026-10-28-spec-TOOL-dIndexedDesign-10.md) | 13 | 2 | CLOSED | rev-7 | 2026-12-26 |
 | [TOOL-dIndexedDesign-11 — the playbook set record as a kind, its identity derived once, and a set check that reds at the bar, registered at Test's leg-pack point](spec/2026-10-28-spec-TOOL-dIndexedDesign-11.md) | 14 | 2 | INPROGRESS | rev-5 | 2026-12-26 |
 | [TOOL-dIndexedDesign-15 — the planner's `design.streams` item: the planning workflow, its run decision under `design.streams-when`, and the stream plan checked against order, write sets and the overlap record](spec/2026-10-28-spec-TOOL-dIndexedDesign-15.md) | 15 | 2 | DEFERRED | rev-5 | 2026-12-26 |
 | [TOOL-dIndexedDesign-3 — design review by policy: `review.design` read at the guarded revision, its effort, and the opt-in guard](spec/2026-10-28-spec-TOOL-dIndexedDesign-3.md) | 16 | 2 | DEFERRED | rev-7 | 2026-12-26 |
@@ -129,7 +129,7 @@ ids TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63
 | [TOOL-dIndexedDesign-53 — the round-1 audit of units 39 to 46: its 20 minors batched, one home for each record number, one reader per opt-in, and every criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-53.md) | 21 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 292 bound to this build, across 4 record folder(s).
+Records: 295 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -205,7 +205,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-26-prompt-TOOL-dIndexedDesign-9-fold.md`, `2026-12-26-prompt-TOOL-dIndexedDesign-9-build-brief.md` and 98 more under prompts/ |
+| briefs | `2026-12-26-prompt-TOOL-dIndexedDesign-9-fold.md`, `2026-12-26-prompt-TOOL-dIndexedDesign-9-build-brief.md` and 101 more under prompts/ |
 | reviews | `2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md` (BLOCKED), `2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-26-build-TOOL-dIndexedDesign-9-deviation-534.md`, `2026-12-26-build-TOOL-dIndexedDesign-9-deviation-533.md` and 115 more under build/ |
 | change | `2026-12-26-build-TOOL-dIndexedDesign-38-change-1.md` |
