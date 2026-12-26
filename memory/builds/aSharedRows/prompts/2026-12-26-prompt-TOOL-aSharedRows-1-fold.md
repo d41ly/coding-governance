@@ -3,6 +3,14 @@
 **Serves:** research TOOL-aSharedRows-1
 **Caused-by:** TOOL-aSharedRows-1
 
+## The prompt
+
+> Fix it in the repo
+
+> Go
+
+— the owner, 2026-12-26, whose build this fold belongs to.
+
 ## The brief
 
 ### Goal
