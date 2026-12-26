@@ -2214,8 +2214,12 @@ python lifecycle.py resume <slug>
 python lifecycle.py withdraw <slug>
 python lifecycle.py supersede <slug> --by <successor slug>
 python lifecycle.py attend <slug> [--value announce|confirm-steps|confirm-acts]
+python lifecycle.py attend <slug> --confirm <item tag> [--confirm <item tag> ...]
 python lifecycle.py unattend <slug>
 ```
+
+Add `--repo <path>`, the folder of the worktree the build is in, and the command runs from any folder. The lines a
+held run prints for you carry it already.
 
 **The terminal proof.** Every verb first checks that standard error is your interactive terminal. Without that
 proof it prints `life — proposal · …` with the record it would have written, and exits 2 having written nothing.
@@ -2268,7 +2272,35 @@ build's mail, and the holder's ack wakes it.
 - `repository`: in force for every build.
 
 `python lifecycle.py attendance --build <slug>` prints the newest override in force, or the policy value of
-`attendance` when none is. The breakpoints read their `attendance` value through it.
+`attendance` when none is. The breakpoints read their `attendance` value through it. A terminal belongs to no
+session, so while `attendance.scope` reads `session`, `attend` and `unattend` typed there are refused, naming the
+key: the record could never be in force.
+
+**A run that waits for you.** Ask in chat to attend a build, and the session opens it held
+([opening a build](open-build.md)). The hold prints one line for you. Copy it into any terminal, from any folder:
+
+```text
+python "C:/repo/.claude/worktrees/aFoo/tools/runtime/lifecycle.py" attend aFoo --value confirm-steps --repo "C:/repo/.claude/worktrees/aFoo"
+```
+
+The run goes on once your record is there, and only then. `unattend` in place of `attend`, with no `--value`, lets
+it go on without you. The session learns of it from a command it leaves running in the background, the
+`attendance --build <slug> --since <utc> --wait` line the hold prints beside yours. That command reads this
+clone's copy every 15 seconds and asks the remote every 5 minutes (both PINNED), and gives up after
+`flow.wait-ceiling` hours. If the session was closed meanwhile, ask any session to resume the build.
+
+**Confirming a pause.** Under `confirm-steps` and `confirm-acts` the build stops at each gate the value adds, and
+the refusal prints your line, with one `--confirm <item tag>` for each gate. It writes the value in force again with
+the tags you confirm and the commit the build stands at. A tag that no gate is held at is refused, naming the ones
+that are. Only this record releases such a gate, and only in the run it was given in.
+
+- `attendance --build <slug> --confirms` lists the confirmations, newest first: `confirm · <tag> · <commit> · <record>`.
+- `attendance --build <slug> --adds ask-live` exits 0 while you attend under a value that lets a session ask you.
+- `--cached` on any of these reads fetches nothing.
+
+**Questions while you attend.** A session with a run in progress may not ask you a question. The guard that refuses it
+allows one while you attend the build under a value that adds `ask-live`, and once this node saw the run land. It
+answers both without starting the driver.
 
 **Witnesses.** `python lifecycle.py witness <slug> item.life.request` answers whether the build holds a request.
 `python lifecycle.py witness <slug> item.life.close` answers whether its close is recorded with no lease of it

@@ -6526,6 +6526,29 @@ hit  "$out" "preflight OK"
 # ...and the view HEAD holds from the first call is judged after the render that makes it anew: once before it for the
 # rest, once after it, once in the preflight. Staged red by handing the first question no generator.
 same "TOOL-aProppedDoor-2 AC6 a view of an earlier call is judged after its render" "$(grep -c 'the opening is measured against' <<<"$out")" "3"
+# ---- TOOL-aProppedDoor-3 AC1: `--attended` goes on into the hold, both records committed and nothing left in the tree;
+# ---- with an id, or with no runtime kit to write the owner's record, it is refused before any write; and a stop between
+# ---- the run and its hold says the run is live and hands over the call that finishes it. Staged red by a hold tried
+# ---- before the run record is committed, which the clean-tree check refuses.
+init_ob_arm; _ob_was=$(read_ob_state); out=$(run --open-build tBr --attended --keepalive-id k1)
+hit  "$out" "for the reason after this sentence: --attended takes no --keepalive-id"
+same "TOOL-aProppedDoor-3 AC1 an id beside the flag moved nothing" "$(read_ob_state)" "$_ob_was"
+out=$( resolve_runtime_tool() { return 1; }; run_inproc --open-build tBr --attended 2>&1 )
+hit  "$out" "no runtime kit resolves beside this kit to write one"
+same "TOOL-aProppedDoor-3 AC1 no runtime kit moved nothing" "$(read_ob_state)" "$_ob_was"
+out=$(run --open-build tBr --attended); _ob_rc=$?
+same "TOOL-aProppedDoor-3 AC1 the run is held until the owner attends" "$_ob_rc $(sed -n 's/^phase: //p; s/^hold-until: //p; s/^resume-owed: //p; s/^keepalive: //p' "$_ob_rm" | sort | tr '\n' ' ')" \
+  "0 HELD attend attended-tBr none · attend "
+same "TOOL-aProppedDoor-3 AC1 three commits and a clean tree" "$(git log --format=%s "$_ob_main..HEAD" | tr '\n' '|')$(git status --porcelain)" \
+  "records(tBr): held until the owner attends|records(tBr): the run record|records(tBr): the build opens|"
+hit  "$(sed -n '/^## Parked/,$p' "$_ob_rm")" "until attend · no keepalive was made · resume none(attend)"
+hit  "$out" "attend tBr --value confirm-steps --repo"
+init_ob_arm; mkdir -p .git/ob-hooks; printf '#!/bin/sh\n! grep -q "the run record" "$1"\n' > .git/ob-hooks/commit-msg; chmod +x .git/ob-hooks/commit-msg
+git config core.hooksPath "$PWD/.git/ob-hooks"; out=$(run --open-build tBr --attended); _ob_rc=$?
+git config --unset core.hooksPath; rm -rf .git/ob-hooks
+same "TOOL-aProppedDoor-3 a stop before the hold leaves the run live, exit 1" "$_ob_rc $(sed -n 's/^phase: //p' "$_ob_rm")" "1 RUNNING"
+hit  "$(tail -n 1 <<<"$out")" "did NOT hold it"
+hit  "$(tail -n 1 <<<"$out")" "--until attend --reason \"the owner asked to attend\" --reaped attended-tBr"
 # ---- AC7: on the default branch the run branch is cut from the advertised tip, never from a local commit of another
 # ---- build; and a stop there gives the default branch back.
 init_ob_arm; rm -rf memory/builds/tBr; printf 'foreign\n' > foreign.txt; git add -A >/dev/null && git commit -q -m foreign --no-verify
@@ -6544,6 +6567,9 @@ _ob_main=$(git rev-parse HEAD); git push -q -f origin HEAD:main; git push -q ori
 out=$(run --open-build tBr --keepalive-id k1)
 hit  "$out" "preflight OK"
 same "TOOL-aProppedDoor-2 AC9 the remote holds the opening commit" "$(git ls-remote origin refs/heads/unit | cut -f1)" "$(git rev-parse HEAD)"
+git push -q origin :unit; init_ob_arm; out=$(run --open-build tBr --attended)
+same "TOOL-aProppedDoor-3 AC1 under published the remote holds the tip that was held" "$(git ls-remote origin refs/heads/unit | cut -f1) $(sed -n 's/^phase: //p' "$_ob_rm")" \
+  "$(git rev-parse HEAD~1) HELD"
 init_ob_arm; rm -rf memory/builds/tBr; scope ""; git add -A >/dev/null && git commit -q -m ob-blank --no-verify
 _ob_main=$(git rev-parse HEAD); git push -q -f origin HEAD:main; git push -q origin :unit 2>/dev/null; init_ob_arm; _ob_was=$(read_ob_state)
 out=$(run --open-build tBr --keepalive-id k1)
@@ -13764,7 +13790,7 @@ out=$(run --hold tRun --code bogus --until owner --reason "x" --reaped k1)
 hit "$out" "--hold names a hold code that is not in the effective vocabulary, and the hold codes are a SECOND vocabulary beside the halt codes rather than an extension of them; declare it in HOLD_CODES_EXTRA or use one of these"
 same "AC16 a bogus code wrote nothing" "$(sum)" "$before"
 out=$(run --hold tRun --code platform-limit --until 'after tomorrow' --reason "x" --reaped k1)
-hit "$out" "--hold names a release condition outside the closed grammar, and an unvalidated condition reaches a resume scheduler's fire-instant computation as free prose; the grammar is after <YYYY-MM-DDTHH:MM:SSZ>, probe host|gate|api, or owner"
+hit "$out" "--hold names a release condition outside the closed grammar, and an unvalidated condition reaches a resume scheduler's fire-instant computation as free prose; the grammar is after <YYYY-MM-DDTHH:MM:SSZ>, probe host|gate|api, owner, or attend where the runtime kit is installed, because that kit writes the owner's record"
 same "AC16 an unvalidated condition wrote nothing" "$(sum)" "$before"
 printf 'HOLD_CODES_EXTRA="vendor-outage"\n' >> .unattended.conf
 git add -A >/dev/null && git commit -q -m extracode --no-verify
@@ -13818,6 +13844,36 @@ hit "$out" "still held"
 same "AC1 still held exits 0" "$rc" "0"
 same "AC1 still held wrote nothing to the record" "$(sum)" "$before"
 same "AC1 still held wrote nothing to the lease" "$(read_lease_hash)" "$lb"
+
+# ---- TOOL-aProppedDoor-3 AC2 and AC5: an `attend` hold is left by the owner's record alone, one of this build written at or
+# ---- after `held-at`; an `owner` hold by any resume, as every arm here that holds until owner shows. Staged red by a
+# ---- condition reader that answers 0 for `attend`. The record is a commit on the remote's ref, as the runtime kit writes one.
+write_owner_record() { # utc · value -> the owner's attendance record of tRun, the newest on the remote
+  git push -q -f origin "$(printf 'gov-attendance tRun\n\nvalue: %s\nscope: build\nbuild: tRun\nsession: absent\nfleet-tag: a\nwritten-utc: %s\n' "$2" "$1" \
+    | git commit-tree "$(git mktree </dev/null)"):refs/gov/attendance"
+}
+build_hold_fixture
+out=$(run --hold tRun --code host-owner-action --until attend --reason "the owner asked to attend" --reaped k1)
+hit "$out" "phase HELD · code host-owner-action · until attend"
+hit "$out" "/lifecycle.py\" attend tRun --value confirm-steps --repo \"$(git rev-parse --show-toplevel)\""
+hit "$out" "attendance --build tRun --since $(sed -n 's/^held-at: //p' memory/builds/tRun/RUN.md) --wait"
+same "TOOL-aProppedDoor-3 AC1 an attend hold owes no restart" "$(sed -n 's/^resume-owed: //p' memory/builds/tRun/RUN.md)" "none · attend"
+git add -A >/dev/null && git commit -q -m held --no-verify
+write_owner_record 2026-01-01T00:00:00Z announce; before=$(sum)
+out=$(run --resume tRun --keepalive-id kC); rc=$?
+hit "$out" "still held — the release condition is not met"
+same "TOOL-aProppedDoor-3 AC2 an older record releases nothing, and nothing was written" "$rc $(sum) $(git status --porcelain)" "0 $before "
+git remote set-url origin "$ORIGIN_DIR/nope.git"; out=$(run --resume tRun --keepalive-id kC); git remote set-url origin "$ORIGIN"
+hit "$out" "still held"
+hit "$out" "    life — refused"
+write_owner_record 2099-01-01T00:00:00Z unattended
+out=$(run --resume tRun --keepalive-id kC)
+hit "$out" "taken over"
+git push -q origin :refs/gov/attendance; git update-ref -d refs/gov/remote/attendance
+build_hold_fixture; before=$(sum)
+out=$( resolve_runtime_tool() { return 1; }; run_inproc --hold tRun --code host-owner-action --until attend --reason x --reaped k1 2>&1 )
+hit "$out" "owner, or attend where the runtime kit is installed"
+same "TOOL-aProppedDoor-3 an attend hold with no runtime kit wrote nothing" "$(sum)" "$before"
 
 # ---- AC21: every take-over row refuses a missing --keepalive-id, after printing the --status block,
 # ---- and before any write. A blank id in the lease wedges the slug for the whole bound.
@@ -28336,7 +28392,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # ones, that verb driven through the hostile matrix (9), its exit status, its exemption and the refusal it names; and
 # 53 region-three ones, the arms of `--open-build` past a seam of their own. The 53 were COUNTED by a probe that ran the
 # block alone over a fixture of its own, the others by reading; no suite ran, and the RED-first observation is the close's.
-FLOOR_ASSERTIONS=4989
+# RAISED 4989 -> 5015 by TOOL-aProppedDoor-3: 15 region-three assertions, the arms of `--attended`, 3 of them the
+# `mutate` inside each folder they write, and 11 region-five ones, the `attend` hold's. COUNTED by two probes that each
+# ran one block alone behind this prologue, green, and red on a staged break; no suite ran.
+FLOOR_ASSERTIONS=5015
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28586,7 +28645,8 @@ FLOOR_SHARD_2=375
 # RAISED 517 -> 518 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 # RAISED 518 -> 536 by TOOL-aProppedDoor-1: the same 18 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 536 -> 589 by TOOL-aProppedDoor-2: the same 53 region-three assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=589
+# RAISED 589 -> 604 by TOOL-aProppedDoor-3: the same 15 region-three assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=604
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.
@@ -28627,7 +28687,8 @@ FLOOR_SHARD_3=589
 # RAISED 614 -> 615 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 FLOOR_SHARD_4=615
 # RAISED 331 -> 332 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_5=332
+# RAISED 332 -> 343 by TOOL-aProppedDoor-3: the same 11 region-five assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_5=343
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.
 # RAISED 130 -> 144 by TOOL-dSettledFork-8: the same 14 region-six open-decision reader assertions, see FLOOR_ASSERTIONS.
 # RAISED 144 -> 166 by TOOL-aPunctualDriver-5: the same 22 region-six assertions, see FLOOR_ASSERTIONS.

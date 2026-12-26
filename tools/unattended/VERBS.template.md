@@ -50,6 +50,12 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   spec audit, it writes the dated `spec-audit:` line; any other such ask prints `spec-audit — not taken` with
   the reason. It takes no `--waive`: a run with a directive to waive commits its folder by hand and calls
   `--preflight`.
+  `--open-build <slug> --attended` is the same opening for an owner who asked to attend
+  (`TOOL-aProppedDoor-3`). It takes no `--keepalive-id`, and after the preflight it goes on in the same call:
+  it commits the run record, pushes the branch where `ANCHOR_SCOPE` is `published`, holds the run
+  `--until attend`, commits the held record and prints the owner's command. A stop between the preflight and
+  the hold leaves a live run, and the last line says so with the `--hold` call that finishes the work. With
+  no runtime kit installed the flag is refused, since nobody could write the owner's record.
 - `--phase` — writes a phase and its witness. Without it the vocabulary is decorative: only
   `--preflight` and `--close` ever wrote one, so every member between them entered the file only by
   hand-editing an artifact this kit calls generated. A move past a step exit is held, before anything is
@@ -59,8 +65,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   While the owner attends, by `handoff.py owner-question` asked with the run's session and lease start, each held
   gate is also written as a `decision` row
   ending ` · asked live · withheld policy`, and `owner question — asked live · <item tag> · owner-gate` prints
-  before the refusal: put the question to the owner now. Their disposition record naming the tag releases the
-  gate, never an answer the run writes.
+  before the refusal: put the question to the owner now. The owner's record releases the gate, never an answer
+  the run writes: a confirmation where `attendance` places it, else a disposition record naming the tag.
 - `--park` — records a decision: the question, the reason, and either the run's own pick, `--pick
   "<resolution>"`, or the class that withholds it, `--withheld <class>`. Refused on a terminal
   record, and with no run-state file: a park minted for a run that never started records nothing
@@ -98,12 +104,15 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   the reviews `review.<stage>` places, the owner gates `autonomy` and `attendance` place, each `review.breakpoints`
   member, and under `decisions.major = "author-owner-ratifies"` the owner item at `item.build.ratify`
   where a tracked spec carries a fork resolved `(agent, <date>, delegated)`. An owner line's release is
-  `authorization`, `held` or `released <record> <word>`, and `passed before placement` on each owner gate
+  `authorization`, `held`, `released <record> <word>` or, for a gate `attendance` places, `confirmed <record>`,
+  and `passed before placement` on each owner gate
   of a build whose README's first commit does not contain the loop kit's placement of the module
   (`TOOL-dDeclaredLoop-53`), which no hold reads as `held`. Under an `attendance` value that adds an
   interaction, a `breakpoints: attendance · <value> · adds <members>` line follows the breakpoint lines, before
   any `breakpoints: held` line, naming each interaction still a stand-in (`KICK-dKeptSession-17`); no hold
-  reads it. Beside an owner gate reading `held` where no
+  reads it. Before that line `breakpoints: confirm · <tags>` names the gates that wait for the owner's
+  confirmation: `lifecycle.py attend <slug> --confirm <tag>` alone releases them, never a disposition record,
+  and check 82 prints that line and the one that waits for it (`TOOL-aProppedDoor-3`). Beside an owner gate reading `held` where no
   commit adds the build's README under the memory root, a last `breakpoints: held · no commit adds <path> ·
   root from <conf>` line names the path looked for and the conf its root came from, `.unattended.conf`,
   `.memory-tree.conf` or `default` (`TOOL-dDeclaredLoop-64`, `TOOL-dDeclaredLoop-75`); no hold reads it. Fire a review line through `--trigger` with its
@@ -1081,7 +1090,9 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   is the one verb safe to call before a run exists.
 
 - `--hold` — the non-terminal stop. `--hold <slug> --code <c> --until <cond> --reason <text>`
-  plus exactly one of `--reaped <id>` and `--keepalive-unreachable <node>`. It writes `HELD`, the
+  plus exactly one of `--reaped <id>` and `--keepalive-unreachable <node>`. Held `--until attend`, the run waits
+  for the owner's attendance record, and the verb prints the owner's command and the line this session leaves
+  running in the background to be woken by it. It writes `HELD`, the
   code, the release condition, the phase it was held from and the moment, and RELEASES the slug's
   lease; `--resume` is the only way out. The code comes from a SECOND closed vocabulary beside the
   halt codes, never an extension of them — a halt code ends a run and a hold code pauses one, and

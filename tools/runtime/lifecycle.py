@@ -4,11 +4,17 @@ attend and unattend through one guarded command.
 
     python lifecycle.py pause|resume|withdraw <slug>
     python lifecycle.py supersede <slug> --by <slug>
-    python lifecycle.py attend <slug> [--value <attendance value>]
+    python lifecycle.py attend <slug> [--value <attendance value> | --confirm <item tag> [--confirm <item tag> ...]]
     python lifecycle.py unattend <slug>
-    python lifecycle.py attendance --build <slug>     # the attendance value in force, one word
+    python lifecycle.py attendance --build <slug> [--cached]                  # the attendance value in force, one word
+    python lifecycle.py attendance --build <slug> --since <utc> [--wait | --cached]   # the owner's newest record of it
+    python lifecycle.py attendance --build <slug> --confirms [--cached]       # that value, then the owner's confirmations
+    python lifecycle.py attendance --build <slug> --adds <member> [--cached]  # exit 0 where that value adds it, else 1
     python lifecycle.py requests <slug>               # each request on the build's life ref, newest first
     python lifecycle.py witness <slug> <item tag>     # item.life.request or item.life.close: exit 0 witnessed, 1 not
+
+Each form takes `--repo <path>` too, the repository it works in, entered before anything reads the working directory,
+so a printed line runs from any folder (TOOL-aProppedDoor-3).
 
 THE PROOF. Every verb but the three reads runs `profile.check_terminal_proof` first; without it the command prints
 `life — proposal · <the record it would write>` and exits 2, writing nothing. `supersede` needs `--by`, a build
@@ -56,13 +62,24 @@ THE ATTENDANCE OVERRIDE, `record-kind.attendance-override`: `attend` and `unatte
 `attend`; `unattended` for `unattend`), `scope` (`attendance.scope`, read by `policy.py get` at the write, its
 refusal refusing it), `build`, `session`, `fleet-tag` and `written-utc`. `resolve_attendance` answers the newest
 override in force: a `session` one while its session is the asking one and its build the asked one, a `build` one
-for its build, a `repository` one always; else `policy.py get attendance`.
+for its build, a `repository` one always; else `policy.py get attendance`. Under `attendance.scope` `session` a
+terminal has no session to name, so its record would never be in force: `write_attendance` refuses it.
+
+THE OWNER'S RECORD AS A RELEASE (TOOL-aProppedDoor-3). `attendance --since <utc>` answers the newest record of the
+build written at or after that instant, whatever its scope, an `unattend` included: exit 0 and its value, 1 where
+there is none, 2 where the remote gave no answer. `--wait` repeats that read until it finds one: this clone's cached
+ref every WAIT_LOOK_S seconds, a fetch every WAIT_FETCH_S, a failed one said once and the wait going on, exit 1 past
+`flow.wait-ceiling`. `--cached` fetches nothing. `attend --confirm <tag>` writes the value in force again with two
+more keys, `confirms`, the tags, and `at`, HEAD of the repository; a tag `breakpoints.py list` does not name held for
+the attendance is refused first. `--confirms` prints each as `confirm · <tag> · <at> · <record>`, newest first. An
+older kit ignores both keys.
 
 Exit 0 done; 1 a witness not standing or a lost compare-and-swap; 2 a refusal, printed on one line; 3 waiting.
 
 WHAT IT DOES NOT CHECK: the build's stage beyond the transition trailers on HEAD's history (a move recorded under a
 set without `trailer` is read only by `check_life_witness`, from its record), a build with none reading
-`planning`; that a `build` override's build is still open; and why a driver verb refused, whose line it prints.
+`planning`; that a `build` override's build is still open; why a driver verb refused, whose line it prints; and
+whether a confirmation belongs to the run it is read for, which the loop kit's breakpoints judge by its `at`.
 """
 from __future__ import annotations
 
@@ -74,6 +91,7 @@ import re
 import subprocess
 import sys
 import time
+import tomllib
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -90,7 +108,11 @@ LIFE_NS = "refs/gov/life"
 ATTENDANCE_REF = "refs/gov/attendance"
 LIFE_KEYS = ("id", "verb", "build", "by", "session", "fleet-tag", "requested-utc")
 ATTENDANCE_KEYS = ("value", "scope", "build", "session", "fleet-tag", "written-utc")
+#: The two keys a confirmation adds, each absent from a record that confirms nothing.
+CONFIRM_KEYS = ("confirms", "at")
 SCOPES = ("session", "build", "repository")
+#: How often `--wait` reads this clone's cached ref, and how often it fetches for a record written on another node.
+WAIT_LOOK_S, WAIT_FETCH_S = 15, 300
 #: The halt code an owner's close ends the run under: the build left the mandate the run held.
 CLOSE_HALT = "repo-state-out-of-mandate"
 REQUEST_ITEM, CLOSE_ITEM = "item.life.request", "item.life.close"
@@ -135,15 +157,15 @@ def render_record(head, keys, fields):
     return head + "\n\n" + "\n".join(f"{k}: {fields[k]}" for k in keys)
 
 
-def parse_record(text, head_re, keys):
-    """The keys of one gov record whose first line matches `head_re`, or None."""
+def parse_record(text, head_re, keys, optional=()):
+    """The keys of one gov record whose first line matches `head_re`, or None where one of `keys` is missing."""
     lines = text.replace("\r", "").strip("\n").split("\n")
     if not lines or not re.fullmatch(head_re, lines[0]):
         return None
     fields = {}
     for ln in lines[1:]:
         k, sep, v = ln.partition(": ")
-        if sep and k in keys and k not in fields:
+        if sep and k in (*keys, *optional) and k not in fields:
             fields[k] = v
     return fields if all(k in fields for k in keys) else None
 
@@ -164,9 +186,10 @@ def resolve_node_tag(repo, driver_tag):
     return tag
 
 
-def read_gov_commits(repo, ref):
-    """(commit, message) of each first-parent commit of the cached `ref`, newest first; [] where none is cached."""
-    out = waits.run_git(repo, "log", "--first-parent", "--format=%H%x1f%B%x1e", "-n", "256",
+def read_gov_commits(repo, ref, count=("-n", "256")):
+    """(commit, message) of each first-parent commit of the cached `ref`, newest first; [] where none is cached.
+    `count` is git's own bound on them, `()` for the whole ref."""
+    out = waits.run_git(repo, "log", "--first-parent", "--format=%H%x1f%B%x1e", *count,
                         waits.CACHE_NS + ref[len("refs/gov/"):], "--")
     rows = []
     for row in out.split("\x1e"):
@@ -543,13 +566,92 @@ def read_attendance_values(repo):
 
 
 def read_overrides(repo):
-    """Each attendance override on the cached `refs/gov/attendance`, newest first."""
+    """Each attendance override on the cached `refs/gov/attendance`, newest first, with its `commit`. The whole ref,
+    since the confirmations written after an override would push it out of any count."""
     out = []
-    for _sha, body in read_gov_commits(repo, ATTENDANCE_REF):
-        fields = parse_record(body, r"gov-attendance \S+", ATTENDANCE_KEYS)
+    for sha, body in read_gov_commits(repo, ATTENDANCE_REF, count=()):
+        fields = parse_record(body, r"gov-attendance \S+", ATTENDANCE_KEYS, CONFIRM_KEYS)
         if fields and fields["scope"] in SCOPES:
-            out.append(fields)
+            out.append({**fields, "commit": sha})
     return out
+
+
+def read_owner_records(repo, build, since=""):
+    """The owner's cached records of `build`, newest first, whatever their scope: those written at or after `since`."""
+    return [o for o in read_overrides(repo) if o["build"] == build and owner_items.STAMP_RE.fullmatch(o["written-utc"])
+            and o["written-utc"] >= since]
+
+
+def run_wait(repo, build, since):
+    """The owner's newest record of `build` written at or after `since`, once there is one, or None past
+    `flow.wait-ceiling`. No read that fails ends the wait: the first is said, and the next look goes on."""
+    ends, fetched, said = time.monotonic() + read_wait_seconds(repo), None, False
+    while True:
+        try:
+            if fetched is None or time.monotonic() - fetched >= WAIT_FETCH_S:
+                fetched = time.monotonic()
+                read_node_tag(repo)
+        except (waits.Refused, OSError, subprocess.SubprocessError) as exc:
+            if not said:
+                print(f"{SAY} — the wait goes on without the remote, which did not answer · {exc}", flush=True)
+            said = True
+        try:
+            hit = next(iter(read_owner_records(repo, build, since)), None)
+        except (OSError, subprocess.SubprocessError):
+            hit = None
+        left = ends - time.monotonic()
+        if hit or left <= 0:
+            return hit
+        time.sleep(min(WAIT_LOOK_S, left))
+
+
+def read_adds(value):
+    """The owner interactions `value` adds: its `[[attendance]]` row in the loop kit's definition."""
+    try:
+        text = (launch.resolve_kit_dir("loop", "loop.toml", HERE) / "loop.toml").read_text(encoding="utf-8")
+        rows = tomllib.loads(text).get("attendance") or []
+    except (LookupError, OSError, ValueError) as exc:
+        raise Refused(f"the loop definition did not read: {exc}") from None
+    for row in rows:
+        if row.get("value") == value:
+            return list(row.get("adds") or [])
+    raise Refused(f"no [[attendance]] row of the loop definition declares {value}")
+
+
+def read_held_tags(repo, slug):
+    """The item tags of the gates the breakpoints of `slug` hold for the owner's confirmation; Refused naming why
+    where the list does not answer."""
+    rc, out, err = owner_items.run_kit_verb("loop", "breakpoints.py", ["list", "--build", slug], repo,
+                                            timeout=VERB_TIMEOUT_S)
+    if rc != 0:
+        raise Refused(f"the breakpoints of {slug} did not read · {owner_items.read_last_line(out + err)}")
+    m = re.search(r"^breakpoints: confirm · (.+)$", out, re.M)
+    return m[1].split() if m else []
+
+
+def print_attendance(args, repo):
+    """The `attendance` read -> its exit."""
+    check_build_folder(repo, args.build)
+    if args.wait and (args.cached or args.since is None):
+        raise Refused("--wait goes with --since <utc>, and never with --cached")
+    if args.since is not None:
+        if not owner_items.STAMP_RE.fullmatch(args.since):
+            raise Refused(f"--since {args.since!r} is no UTC stamp in whole seconds, such as 2026-12-26T14:00:00Z")
+        if args.wait:
+            hit = run_wait(repo, args.build, args.since)
+        else:
+            if not args.cached:
+                read_node_tag(repo)
+            hit = next(iter(read_owner_records(repo, args.build, args.since)), None)
+        print(hit["value"] if hit else f"{SAY} — no attendance record of {args.build} was written since {args.since}")
+        return 0 if hit else 1
+    value = resolve_attendance(args.build, waits.read_session(), repo, fetch=not args.cached)
+    print(value)
+    if args.confirms:
+        for o in read_owner_records(repo, args.build):
+            for tag in o.get("confirms", "").split():
+                print(f"confirm · {tag} · {o.get('at') or '-'} · {o['commit'][:12]}")
+    return 0 if args.adds is None or args.adds in read_adds(value) else 1
 
 
 def resolve_attendance(build, session, repo=None, fetch=True):
@@ -568,28 +670,42 @@ def resolve_attendance(build, session, repo=None, fetch=True):
     return value
 
 
-def write_attendance(repo, verb, slug, value):
-    """S8: one override written -> the exit; the proof's absence prints the proposal, exit 2."""
+def write_attendance(repo, verb, slug, value, confirm=()):
+    """S8: one override written -> the exit; the proof's absence prints the proposal, exit 2. With `confirm`, the value
+    in force again and those item tags confirmed at HEAD, each refused where no gate of that tag is held for it."""
+    session = waits.read_session()
+    scope, why = owner_items.read_policy_value("attendance.scope", repo)
+    if scope is None:
+        raise Refused(f"attendance.scope · {why}")
+    if scope == "session" and session == "absent":
+        raise Refused("attendance.scope reads session, and this command runs in none, so its record would never be in "
+                      "force: set attendance.scope to build, or to repository")
+    driver_tag = read_node_tag(repo)
+    if confirm:
+        value = resolve_attendance(slug, session, repo, fetch=False)
+        held = read_held_tags(repo, slug)
+        extra = [t for t in confirm if t not in held]
+        if extra:
+            raise Refused(f"--confirm {' '.join(extra)} names no gate of {slug} held for your confirmation; held: "
+                          f"{' '.join(held) or 'none'}")
     value = value or ("announce" if verb == "attend" else "unattended")
     allowed = read_attendance_values(repo)
     if value not in allowed:
         raise Refused(f"--value {value} is none of {', '.join(allowed)}")
-    scope, why = owner_items.read_policy_value("attendance.scope", repo)
-    if scope is None:
-        raise Refused(f"attendance.scope · {why}")
-    driver_tag = read_node_tag(repo)
-    fields = {"value": value, "scope": scope, "build": slug, "session": waits.read_session(),
+    fields = {"value": value, "scope": scope, "build": slug, "session": session,
               "fleet-tag": resolve_node_tag(repo, driver_tag), "written-utc": waits.derive_utc(time.time())}
-    message = render_record(f"gov-attendance {slug}", ATTENDANCE_KEYS, fields)
+    if confirm:
+        fields.update(confirms=" ".join(confirm), at=waits.run_git(repo, "rev-parse", "HEAD").strip())
+    message = render_record(f"gov-attendance {slug}", fields, fields)
     if profile.check_terminal_proof() is None:
-        print(f"{SAY} — proposal · {ATTENDANCE_REF} · {' · '.join(f'{k} {fields[k]}' for k in ATTENDANCE_KEYS)}: the "
+        print(f"{SAY} — proposal · {ATTENDANCE_REF} · {' · '.join(f'{k} {v}' for k, v in fields.items())}: the "
               f"owner writes it at a terminal")
         return 2
     rc, why = write_gov_record(repo, ATTENDANCE_REF, read_cached_tip(repo, ATTENDANCE_REF), message)
     if rc != 0:
         print(f"{SAY} — {'lost' if rc == 1 else 'not written'} · {ATTENDANCE_REF} · {why}")
         return 1 if rc == 1 else 2
-    print_step("attendance", slug, f"{value} · {scope}")
+    print_step("attendance", slug, f"{value} · {scope}" + (f" · confirmed {fields['confirms']}" if confirm else ""))
     return 0
 
 
@@ -631,11 +747,21 @@ def build_parser():
         p.add_argument("slug")
         p.add_argument("--by")
         p.add_argument("--value")
-    sub.add_parser("attendance").add_argument("--build", required=True)
+        p.add_argument("--confirm", action="append", default=[])
+    p = sub.add_parser("attendance")
+    p.add_argument("--build", required=True)
+    one = p.add_mutually_exclusive_group()
+    one.add_argument("--since")
+    one.add_argument("--confirms", action="store_true")
+    one.add_argument("--adds")
+    p.add_argument("--wait", action="store_true")
+    p.add_argument("--cached", action="store_true")
     sub.add_parser("requests").add_argument("slug")
     p = sub.add_parser("witness")
     p.add_argument("slug")
     p.add_argument("item")
+    for p in sub.choices.values():
+        p.add_argument("--repo")
     return ap
 
 
@@ -647,12 +773,15 @@ def main(argv) -> int:
         args = build_parser().parse_args(argv)
     except SystemExit as exc:
         return 2 if exc.code else 0
-    repo = os.getcwd()
     try:
+        if args.repo:
+            try:
+                os.chdir(args.repo)
+            except OSError as exc:
+                raise Refused(f"--repo {args.repo} was not entered: {exc.strerror}") from None
+        repo = os.getcwd()
         if args.verb == "attendance":
-            check_build_folder(repo, args.build)
-            print(resolve_attendance(args.build, waits.read_session(), repo))
-            return 0
+            return print_attendance(args, repo)
         check_build_folder(repo, args.slug)
         if args.verb == "requests":
             return print_requests(args.slug, repo)
@@ -668,8 +797,10 @@ def main(argv) -> int:
             check_build_folder(repo, args.by, "--by")
         if args.value and args.verb != "attend":
             raise Refused(f"--value names an attendance value, which only attend takes, not {args.verb}")
+        if args.confirm and (args.verb != "attend" or args.value):
+            raise Refused("--confirm writes the value in force again, so attend alone takes it, and with no --value")
         if args.verb in ("attend", "unattend"):
-            return write_attendance(repo, args.verb, args.slug, args.value)
+            return write_attendance(repo, args.verb, args.slug, args.value, args.confirm)
         return run_request(args.verb, args.slug, args.by, repo)
     except (Refused, waits.Refused, owner_items.Refused) as exc:
         print(f"{SAY} — refused · {exc}")

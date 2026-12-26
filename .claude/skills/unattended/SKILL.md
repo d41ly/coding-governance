@@ -81,7 +81,7 @@ Only with `--prompt`, under a `published` or `local` anchor; this project's is `
 1. **Orient from the prose**; RUN the orientation probes before step 3.
 2. **Decide whether to ask, ONCE**: one `AskUserQuestion`, every gap in it; it confirms a brief that quotes the session.
 3. **Dirty tree or carried branch: new worktree.** Write the build folder `memory/builds/<slug>/README.md`, with `authorized-by: prompt` and the prompt record with its brief.
-4. **Commit, then PUSH THE BRANCH**: `unattended.sh --open-build <slug> --keepalive-id <id>`; it reopens a finished build.
+4. **Commit, then PUSH THE BRANCH**: `unattended.sh --open-build <slug> --keepalive-id <id>`; it reopens a finished build. If the owner asked to attend: reap the idle-wake, `--open-build <slug> --attended`, run the wait it prints in the background, end the turn.
 5. **Preflight** ends it. Repair a refusal and rerun.
 6. **The kickoff hand-back**, `run <slug>`: slug path steps 4 and 7.
 
@@ -168,14 +168,13 @@ under `in-place` after `bash tools/push-main.sh --prepare --slug <slug>` and
 **TWO items have NO override: `authorization-reachable` and `pieces-complete`**: protocol §1.
 
 **A `hold ·` line from `gates-green` is your next step, whatever its code.** The item prints one
-when the bar ended for a reason that is not this run's to fix: `host-degraded` until `probe gate`
+when the bar ended for a reason not this run's to fix: `host-degraded` until `probe gate`
 when the bar was killed at its backstop before it acquired the repository, `host-degraded` until
 `probe host` when the runner exited HOST, and `inherited-red` until `probe gate` for an inherited red
-the policy parks. Take it in this order: commit the staged records, which carry the `gates-run` fact
-and any ask the item filed; push the branch; reap the keepalive; then run `--hold` with the code and
-the condition the line names, its reason, and `--reaped <id>`. `--hold` refuses a dirty tree, and
-under `ANCHOR_SCOPE=published` an unpublished tip, so it comes last. When that push fails as the
-remote answers nothing, take the hold as `platform-unavailable` instead, accepted over an unpublished tip.
+the policy parks. In this order: commit the staged records and any ask the item filed; push the
+branch; reap the keepalive; then `--hold` with the line's code, condition, reason and
+`--reaped <id>`. `--hold` refuses a dirty tree, and under `ANCHOR_SCOPE=published` an unpublished tip,
+so it comes last; if the remote answers nothing, hold as `platform-unavailable`.
 
 Other items: `unattended.sh --close <slug> --override <item> --reason "<why>"`, per item.
 
