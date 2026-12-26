@@ -90,3 +90,6 @@ base: b6ce1ea539aae838f5cdd45623970f3d264f2820
 2026-12-26T18:02:19Z brief · item TOOL-aProppedDoor-3 · reason 9998788a941c memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-3-fix-round2.md
 
 2026-12-26T20:20:31Z brief · item TOOL-aProppedDoor-3 · reason 82f3857cc036 memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-3-fix-round3.md
+2026-12-26T20:56:05Z draw · fix-pass · TOOL-aProppedDoor-3 · 5/20 · 20261226T205605Z-74dd1e
+
+2026-12-26T20:56:05Z dispatch · item 6a55d834 TOOL-aProppedDoor-3 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/unattended/STOPS.template.md memory/guides/UNATTENDED-STOPS.md tools/runtime/lifecycle.py tools/runtime/lifecycle_fixture.py help/open-build.md help/commit-checks.md help/runtime.md memory/project/shell-role.txt memory/project/spawn-idiom-sites.txt memory/map/generated/symbols.json

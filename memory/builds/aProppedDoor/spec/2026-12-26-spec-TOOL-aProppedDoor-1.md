@@ -19,6 +19,8 @@
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-2-orienter.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-2-orienter.md) | log | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-3-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-3-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-4-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-4-spec-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aProppedDoor-1-5-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-5-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aProppedDoor-1-6-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-6-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md) | research | TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-build-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-build-brief.md) | journal | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md) | research | TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 |

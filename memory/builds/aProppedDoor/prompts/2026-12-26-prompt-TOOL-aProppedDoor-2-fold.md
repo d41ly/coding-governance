@@ -26,11 +26,14 @@ FOLD: the deviation records below, each into the spec of its own unit, so that e
 4. Fold into the spec of `TOOL-aProppedDoor-7`, one rev bump and one line of its revision log naming each record:
    - `memory/builds/aProppedDoor/build/2026-12-26-build-TOOL-aProppedDoor-7-deviation-28.md`
    - `memory/builds/aProppedDoor/build/2026-12-26-build-TOOL-aProppedDoor-7-deviation-37.md`
+5. Add the leg `runtime selftest` to the section 7 leg line of the specs of `TOOL-aProppedDoor-2`, `TOOL-aProppedDoor-3` and
+   `TOOL-aProppedDoor-5`: each names the unattended Skill's template among its files touched, and that leg is guarded by it since
+   `TOOL-aProppedDoor-7` deviation 37. The same revision log line names it.
 
 ### Acceptance
 
 `python tools/memory-tree/build_records.py fold` over the records of one unit exits 3 for each of the four, since none is left to fold.
-`python tools/check-spec-tokens.py` prints no unwaived hit in a spec of this build.
+`python tools/check-spec-tokens.py` prints no unwaived hit in a spec of this build, and so does `--spec <path>` over each of the four, whatever its status.
 
 ### Gates
 

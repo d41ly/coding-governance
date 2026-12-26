@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-3 — an owner who asks to attend gets a held run, and only the owner's record releases it
 
-**Status:** INPROGRESS · rev-2 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 3 · ratified 2026-12-26
+**Status:** INPROGRESS · rev-3 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 3 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -42,12 +42,12 @@ ends that hold, and only such a record releases a pause that an attended build p
   may fire into a held run. Observed by AC1.
 - **S2** — The hold grammar gains a fourth condition, `attend`. `--hold <slug> --until attend` takes it for a run that
   is already working. It owes no scheduled restart. Observed by AC1 and AC2.
-- **S3** — `--resume` admits an `attend` hold only where the owner wrote an attendance record for this build at or after
-  `held-at`. Observed by AC2 and AC4.
+- **S3** — `--resume` admits an `attend` hold only where the owner wrote an attendance record for this build after the
+  hold, in the order of the attendance ref. Observed by AC2 and AC4.
 - **S4** — A hold under `owner` keeps its meaning: any resume with a keepalive id leaves it. Observed by AC5.
 - **S5** — The hold prints the owner's command with the worktree's absolute path, and `tools/runtime/lifecycle.py` gains
   `--repo <path>`, so the line works from any folder. Observed by AC3.
-- **S6** — `lifecycle.py attendance` gains `--since`, `--wait`, `--confirms`, `--cached` and `--adds`. The session leaves
+- **S6** — `lifecycle.py attendance` gains `--tip`, `--since`, `--wait`, `--confirms`, `--cached` and `--adds`. The session leaves
   `--wait` running in the background, and its end wakes the session. Observed by AC4, AC7 and AC8.
 - **S7** — `lifecycle.py attend` gains `--confirm <item tag>`, repeatable. It writes the owner's confirmation into the
   attendance record. Observed by AC6 and AC7.
@@ -108,30 +108,41 @@ unattended: held until the owner attends. In a terminal, from any folder, the ow
   python "C:/repo/.claude/worktrees/aFoo/tools/runtime/lifecycle.py" attend aFoo --value confirm-steps --repo "C:/repo/.claude/worktrees/aFoo"
 unattended: to go on without the owner, the same line with unattend and no --value
 unattended: this session leaves the next line running in the background and ends its turn; when it returns, schedule a keepalive and run --resume aFoo --keepalive-id <id>
-  python "C:/repo/.claude/worktrees/aFoo/tools/runtime/lifecycle.py" attendance --build aFoo --since 2026-12-26T14:00:00Z --wait --repo "C:/repo/.claude/worktrees/aFoo"
+  python "C:/repo/.claude/worktrees/aFoo/tools/runtime/lifecycle.py" attendance --build aFoo --since <attendance-tip> --wait --repo "C:/repo/.claude/worktrees/aFoo"
 ```
 
 The path is the root the driver runs in, forward-slashed and quoted. No line needs `cd`, whose spelling differs between
 the shells an owner may open. The launcher word is the first of `python`, `python3` and `py` that runs here.
 `--repo` makes `lifecycle.py` change to that folder before anything reads the working directory.
 
+`<attendance-tip>` is where the owner's records stand on the remote as the hold is taken: the commit
+`refs/gov/attendance` is at, or the word `none`. The hold asks for it with `lifecycle.py attendance --build <slug> --tip`
+and records it in `RUN.md` as the fact `attendance-tip`.
+
 With no runtime kit beside the driver nobody could write the record. So `--until attend` is refused there at check 55,
-before any write, and `--attended` at check 122.
+before any write, and `--attended` at check 122. A remote that does not answer refuses the hold at check 55 too, with the
+reader's line, since a record written before the hold and not fetched yet would else read as an answer to it.
 
 ### Leaving the hold
 
 `check_hold_condition_met` is handed the slug and the record. For `attend` it runs
-`lifecycle.py attendance --build <slug> --since <held-at>` through `run_runtime_tool`:
+`lifecycle.py attendance --build <slug> --since <attendance-tip>` through `run_runtime_tool`:
 
 | The reader | Means | `--resume` |
 |---|---|---|
-| exit 0, the value | the owner's newest record for this build, written at or after `<held-at>` | goes on to the take-over |
+| exit 0, the value | the owner's newest record for this build that the marked commit does not hold | goes on to the take-over |
 | exit 1 | there is none | prints `still held`, writes nothing |
-| exit 2 | the remote gave no answer | prints `still held` with the reader's line, writes nothing |
+| exit 2 | the remote gave no answer, or the cached ref does not descend from the marked commit | prints `still held` with the reader's line, writes nothing |
 
 An `unattend` is such a record too, so the owner can drop the wish and the run goes on alone. A record of an earlier run
-of the same build is older than `held-at` and releases nothing. The two stamps may come from two clocks. Where the
-owner's clock runs behind by more than he took to answer, the hold stays, and running the line again ends it.
+of the same build is held by the marked commit and releases nothing. The order is the ref's own, so the owner's clock
+and this node's are never compared. After `none` every record of the build counts. A UTC instant is a mark too, compared
+with a record's `written-utc`. `read_hold_mark` hands on `held-at` for a hold whose record has no `attendance-tip`.
+
+A ref that somebody rewrote no longer descends from the marked commit, so its order answers nothing, and every record of
+it would read as written after the hold. The reader refuses it and says the way out: take the `attendance-tip` line out of
+the run record, which is then asked by the time of its hold, and the owner attends again. The hold cannot be taken anew
+instead, since check 54 refuses that in a held run.
 
 `resolve_resume_fire` answers `attend` as it answers `owner`: no restart, `resume-owed none · attend`. `--close`,
 `--phase` and `--landed` refuse a held run already. `withdraw` at the owner's terminal still ends the build.
@@ -144,7 +155,8 @@ taken before this unit keep their way out.
 
 `--wait` repeats the read of `--since` until it finds a record. It looks at this clone's cached ref every
 15 seconds (PINNED), which costs one git call and sees a command typed on this node at once. Every 5 minutes it fetches, for a command typed
-on another node. A fetch that fails is said once and does not end the wait. It stops with exit 1 after
+on another node. A fetch that fails is said once and does not end the wait. Nor does a refusal of the reader, such as a
+clone that has not fetched the marked commit yet: it is said once, and the next look goes on. The wait stops with exit 1 after
 `flow.wait-ceiling` hours. The harness wakes a session when its background command returns, and the stop guard lets a
 held run's session end its turn. If the session is closed, any later session resumes the run by hand.
 
@@ -198,11 +210,13 @@ and never be in force, and the build would land unasked. `write_attendance` ther
 | Minted name | Cell |
 |---|---|
 | `print_attend_lines`, `run_attended_hold`, `resolve_runtime_tool`, `print_confirm_lines`, `write_branch_push`, `write_opening_stage` | `sh.function`, in the driver |
+| `read_hold_mark` | `sh.function`, in the driver |
 | `write_owner_record`, `check_driver_ran`, `write_landing_fixture` | `sh.function`, in the suites |
-| `read_owner_records`, `run_wait`, `read_adds`, `read_held_tags`, `print_attendance` | `py.function`, in `lifecycle.py` |
+| `read_owner_records`, `run_wait`, `read_adds`, `read_held_tags`, `print_attendance`, `print_tip` | `py.function`, in `lifecycle.py` |
+| `write_fast_record` | `py.function`, in the lifecycle fixture |
 | `read_confirmation` | `py.function`, in `breakpoints.py` |
 | `checkLanded`, `checkAttended` | `js.function` |
-| `attend` in the hold grammar; `confirms` and `at` in the record | words, graded by no cell |
+| `attend` in the hold grammar; `confirms` and `at` in the record; the fact `attendance-tip` in `RUN.md` | words, graded by no cell |
 
 An opening now makes its push and its commit twice, so each is one function. The runtime kit's path is needed as well as
 its output, which is `resolve_runtime_tool`. The breakpoints judge a confirmation by git ancestry, which the runtime kit
@@ -255,8 +269,9 @@ one after the other.
 ### Alternatives rejected
 
 - **Make `owner` wait for the record.** Every hold that stands today would lose its way out.
-- **Compare the tip of the attendance ref at the hold with today's.** It needs a new fact and a remote read inside
-  `--hold`, to cover only a clock that runs behind.
+- **Compare a record's `written-utc` with `held-at`.** It needs no new fact and no remote read inside `--hold`, but two
+  clocks write the two stamps. A record written before the hold on a node whose clock runs ahead would release it with no
+  answer from the owner, and one written after it on a node whose clock runs behind would not.
 - **A second ref or record kind for confirmations.** The attendance record already has the writer, the proof, the fetch and
   the reader.
 - **Create the keepalive and stop it before the hold.** The session would then have three more calls to forget.
@@ -269,7 +284,8 @@ one after the other.
   accident, as the lease is.
 - perf / scale — The held opening adds two commits to unit 2's cost. The question arm's cost is in section 4. The reader of
   a held gate asks the runtime kit once per list.
-- error / empty / loading states — No answer from the remote keeps a hold and keeps a gate held. Each says why.
+- error / empty / loading states — No answer from the remote refuses a new `attend` hold, keeps a standing one and keeps a
+  gate held. A rewritten attendance ref keeps the hold. Each says why.
 - observability — The hold prints both commands. `--status` shows `until attend`. A released gate names its record.
 - risks — An owner who never answers leaves a held run, which `unattend` or `withdraw` ends. A build attended now, whose
   gates a disposition record released before, reads them held again and needs one confirmation.
@@ -294,9 +310,10 @@ criteria. A command of the owner's runs with the proof that `tools/runtime/lifec
 - **AC3** — When the printed `attend` line runs from the user's home folder with the proof, it writes a record on
   `refs/gov/attendance` and exits 0. Without the proof it prints `life — proposal` and exits 2.
   Red when: `--repo` is read after the build folder is looked for.
-- **AC4** — When that record is written, the background `attendance --since <held-at> --wait` ends with exit 0 within 20
-  seconds. `--resume tDoor --keepalive-id k2` then reads `phase: RUNNING`. An override written before `held-at` ends neither.
-  Red when: the record's `written-utc` is not compared.
+- **AC4** — When that record is written, the background `attendance --since <attendance-tip> --wait` ends with exit 0 within 20
+  seconds. `--resume tDoor --keepalive-id k2` then reads `phase: RUNNING`. An override that the ref held before the hold ends
+  neither, though its `written-utc` is later than `held-at`.
+  Red when: the record's stamp is compared, and not its place on the ref.
   figure: 20 seconds is PINNED, the 15 of section 4 and one read.
 - **AC5** — When a run is held with `--until owner`, `--resume` with a keepalive id takes it over with no attendance record.
   Red when: the new reading is applied to every human condition.
@@ -325,7 +342,7 @@ criteria. A command of the owner's runs with the proof that `tools/runtime/lifec
 
 The pass legs run after the unit, and the bar once at the close.
 
-`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `docs` · `kit/dogfood doc parity` · `unattended kit gate` · `unattended skill wiring` · `unattended skill size` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `check-wiring self-test` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `recall floor` · `recall floor arms` · `scratch-guard self-test` · `tier2-review self-test` · `policy fixtures`
+`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `docs` · `kit/dogfood doc parity` · `unattended kit gate` · `unattended skill wiring` · `unattended skill size` · `runtime selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `check-wiring self-test` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `recall floor` · `recall floor arms` · `scratch-guard self-test` · `tier2-review self-test` · `policy fixtures`
 
 New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC5 · beside the hold arms and unit 2's opening arms; staged by a condition reader that answers 0 for `attend` · none
 New arm: tools/runtime/lifecycle_fixture.py · covers AC3 AC4 AC9 · new cases beside `attend-build`; staged by a reader that ignores `--since` · none
@@ -353,6 +370,11 @@ New arm: tools/runtime/gate-guard.test.sh · covers AC8 · beside the question a
   records of the pass commit, as built, per 2026-12-26-build-TOOL-aProppedDoor-3-deviation-12,
   2026-12-26-build-TOOL-aProppedDoor-3-deviation-13, 2026-12-26-build-TOOL-aProppedDoor-3-deviation-14,
   2026-12-26-build-TOOL-aProppedDoor-3-deviation-15, 2026-12-26-build-TOOL-aProppedDoor-3-deviation-16.
+- rev-3 · 2026-12-26 · §2 §4 §5 §6 AC4 §7 · fold: the owner's record follows a hold in the order of the attendance ref, by
+  the new fact `attendance-tip`, a remote that does not answer refuses the hold, a rewritten ref answers none, the wait
+  outlasts a refusal of its reader, three functions, and the leg `runtime selftest` that `TOOL-aProppedDoor-7` deviation 37
+  guards by the Skill's template, as built, per 2026-12-26-build-TOOL-aProppedDoor-3-deviation-31,
+  2026-12-26-build-TOOL-aProppedDoor-3-deviation-35.
 
 ## 10. Reuse audit
 

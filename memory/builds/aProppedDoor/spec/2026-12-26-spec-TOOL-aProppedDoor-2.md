@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-2 — one command opens a build, and reopens one that has landed
 
-**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 2 · ratified 2026-12-26
+**Status:** CLOSED · rev-3 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 2 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -43,7 +43,8 @@ build whose run has finished.
 ## 2. Scope (IN)
 
 - **S1** — `tools/unattended/unattended.sh` gains `--open-build <slug> --keepalive-id <id>`. It runs the steps of
-  section 4 in order and ends in `verb_preflight`, unchanged. It reads no `attendance` value. Observed by AC1.
+  section 4 in order and ends in `verb_preflight`, which gains one thing, a note of the record it writes and of the
+  archive it moves. It reads no `attendance` value. Observed by AC1.
 - **S2** — The same verb reopens a build whose record is finished. Preflight's own rotation files that record away, and
   the verb moves no record itself. A build whose run is not finished is refused at check 122, which names
   `--resume`. Observed by AC2 and AC4.
@@ -55,14 +56,15 @@ build whose run has finished.
   `add_contract_row`. That function skips a README that any row names, an exempt row included. Observed by AC1 and
   AC8.
 - **S6** — The render and its staging leave `write_ask_views` as `render_index_views`, which both callers use. The
-  lines `write_ask_views` prints keep their bytes. Observed by AC1 for the new caller. NOT OBSERVED for the old one
-  here, because the suite's arms already quote those lines.
+  lines `write_ask_views` prints keep their bytes. Under its argument `own`, which this verb passes, it stages only the
+  paths that the generator's new flag `--write --blobs` names. Observed by AC1 for the new caller. NOT OBSERVED for the
+  old one here, because the suite's arms already quote those lines.
 - **S7** — A `prompt` README gains a `spec-audit:` line when, and only when, the build is opened for the first time
-  and its own prompt record asks for the audit, as `read_audit_ask_record` reads it. Any other ask it finds prints
-  one `not taken` line. Observed by AC3.
-- **S8** — A failure before the commit exists puts the tree, the index and the branch back as they were found. A
-  refusal after it leaves the opening commit, and says which commit, whether it was pushed, and that the same
-  command goes on from there. Observed by AC5 and AC6.
+  and its own prompt record asks for the audit in the owner's words, as `read_audit_ask_record` reads it. Any other ask
+  it finds prints one `not taken` line. Observed by AC3.
+- **S8** — A failure before the commit exists puts the tree, the index and the branch back as they were found, and
+  leaves alone what another process changed meanwhile. A refusal after it leaves the opening commit, and says which
+  commit, whether it was pushed, and that the same command goes on from there. Observed by AC5 and AC6.
 - **S9** — Under `ANCHOR_SCOPE="published"` a first opening pushes the run's branch between the commit and the
   preflight. Observed by AC9.
 - **S10** — `tools/runlog/extract.py` and `tools/runlog/model.py` read `--open-build` wherever they read
@@ -102,8 +104,9 @@ build whose run has finished.
    index has unmerged paths, since a commit made then would conclude somebody's merge. A copy of the index under the
    run's git directory gets `git add -A`, and `git write-tree` over it names the tree. The real index is saved beside it.
 3. **Cut the branch** where `HEAD` is the default branch, with `git switch -c`. An existing `branch/<slug>` or a file
-   in the way is git's own refusal, printed. A detached `HEAD` gets the branch where it stands. The tree is then named
-   once more, and that is the tree the next steps judge. Only now is the run record read, because a branch cut from the
+   in the way is git's own refusal, printed. A detached `HEAD` gets the branch where it stands. The index is then saved
+   once more, as the cut left it, for the way back. The tree is named once more too, and that is the tree the next steps
+   judge. Only now is the run record read, because a branch cut from the
    advertised tip can hold a newer record than the stale default branch it was cut on. Check 122 refuses a record that
    is not finished. It also refuses where `HEAD` holds the build's `RUN.md` and the tree does not, since the commit
    would take away a record that nobody read. Either refusal gives the branch back.
@@ -112,15 +115,37 @@ build whose run has finished.
    generator is left out of this question, because the render of step 5 makes it anew. After a refused preflight `HEAD`
    holds the views the first call rendered, and the repair that preflight asked for has made them stale.
 5. **Write.** Read the judged tree into the index, so nothing is committed that step 4 did not see. Add the
-   `spec-audit:` line where S7 says so and stage it, run `--bind-readme`, then `render_index_views`.
+   `spec-audit:` line where S7 says so and stage it, run `--bind-readme`, then `render_index_views own`. For each path
+   the verb writes it keeps two blobs, of the bytes it wrote and of the bytes before.
 6. **Commit** `records(<slug>): the build opens`, or `the build reopens`. The hooks run. The stage is first tested
    with `git diff --cached --quiet`, and a stage that holds nothing makes no commit. Where step 4 left a path out, the
-   whole stage is judged at check 114 now, after the render and before the commit.
+   whole stage is judged at check 114 now, after the render and before the commit. `write_opening_stage` then compares
+   the stage with the judged tree, as below, and commits it.
 7. **Push** where S9 says so: `git push <the one remote> HEAD:refs/heads/<branch>`, with no force.
 8. **Preflight**, by calling `verb_preflight`.
 
 Step 5 renders only where something is uncommitted once the row is in place. So a second call after a refused
 preflight, and a folder the owner has landed, go straight to step 8.
+
+### What a commit of the opening may hold
+
+A render takes minutes, and another process may save or stage a file in this tree meanwhile. Two rules keep such a file
+out of the commit, and under `published` out of the push behind it.
+
+**The stage.** `gen_build_index.py --write --blobs` prints `build-index: rendered <blob> <path>` just before each write,
+and `-` in place of the blob just before each removal, so a render that stops part way has named all it touched. Under
+`own` a path is staged only while it holds the blob that line names. Every other new change is named and left as it is.
+
+**The commit.** `write_opening_stage` takes the tree the stage was judged by. That is the tree check 114 judged for the
+opening, and `HEAD` for the two records of the held opening of `TOOL-aProppedDoor-3`. It compares the two trees entry by
+entry. An entry that differs is admitted only where its blob is the one git stores for the bytes the verb wrote, and its
+mode did not move. A new file is a plain one. The preflight adds the run record, and the archive it moved a finished
+record to, to what the verb wrote. Any other entry stops the commit and is named. No path passes by its name, so a
+settings file or a file of another build that a second process staged is refused, and an opening that takes back a stray
+file which `HEAD` still holds is admitted.
+
+A commit whose call was killed at its bound counts as made where `HEAD` holds this subject on top of the commit the
+verb started from. That `HEAD` moved is no proof, since another process can move it.
 
 A record is finished when preflight would retire it: `is_terminal` over the derived phase, or
 `check_settled_abandoned`. An opening is a first one when the README is absent at the merge base of `HEAD` and the
@@ -149,20 +174,36 @@ front matter is left alone.
 unattended: spec-audit — written into memory/builds/aFoo/README.md, asked for in memory/builds/aFoo/prompts/<record>.md
 unattended: spec-audit — not taken: the ask in <record> is in a build opened by slug, where only the owner's landed README opts in
 unattended: spec-audit — not taken: the ask in <record> is in a build that has landed, whose opt-in is read where the README landed
+unattended: spec-audit — not taken: the ask in <record> stands in words another session wrote, and only the owner's own opt a build in
 ```
 
-The last case follows from the code: once the README is at the merge base, `check_authorization` reads it there, and
+The fourth line is for an ask that is not the owner's. A record holds none where its first quoted words, app notices
+aside, begin `Background (from the session that started this one)`, or where it says outside the quote that another
+session wrote it. Check 89 reads the same through the same function.
+
+The third case follows from the code: once the README is at the merge base, `check_authorization` reads it there, and
 a line added now would be read by nobody.
 
 ### Putting it back
 
-If step 3 cut a branch, `remove_opening_writes` first moves `HEAD` back as a ref, to where the verb started. One
-`git read-tree --reset -u <tree as found>` then gives the tree of the branch the verb started on, and the saved index is
-copied back. Last, the branch it cut is deleted. A switch back is not used, because it carries or drops an edit that
-the new branch happened to share. Whatever the verb wrote is staged by then, so this reaches all of it and no
-untracked file that came from elsewhere meanwhile. It runs for any failure in steps 2 to 6. A probe on 2026-12-26 gave
-back an edited file, an untracked folder and the staged set as they were, removed a rendered file and kept a stray
-one. One limit stays: a file of the folder that the verb changed comes back with the line endings git gives it.
+`remove_opening_writes` runs for any failure in steps 2 to 6. It gives back only what the verb wrote, step by step, and
+forces nothing, because another process may have written in this tree since the verb began:
+
+1. Each path on the verb's list gets its earlier bytes back, or is removed where there was no file, but only while it
+   still holds the bytes the verb wrote. No other file is touched, an ignored or untracked one included.
+2. Where step 3 cut a branch, the index saved right after the cut goes back.
+3. A file that was staged just as the new branch holds it, and then edited further, would make git refuse the switch. Its
+   bytes are kept, and it stands as its index entry for the switch.
+4. A plain `git switch` leaves the new branch. It carries what is not committed, and refuses where it would write over it.
+5. The index saved at the start goes back, under git's own lock. A staged change that the new branch holds too is
+   written again from that index, since a switch reads it as unchanged and drops it.
+6. The branch is deleted by `git update-ref -d` with the commit it was cut at, so a branch
+   that somebody put a commit on meanwhile stays.
+7. The files of step 3 get their bytes again, whatever the switch answered.
+
+Where `HEAD` or the branch moved meanwhile, that is somebody's work, so nothing goes back. The last line then says so, as
+it names every path it could not put back, and gives the tree as found and the saved index. One limit stays: a rendered
+view comes back with the line endings git gives it. The README and the registry come back byte for byte.
 
 After the commit nothing is undone. The last line then reads:
 
@@ -189,12 +230,14 @@ changed, by hand or by a render.
 |---|---|
 | `run_open_build`, `remove_opening_writes`, `render_index_views`, `read_readme_key` | `sh.function` |
 | `write_opening_commit`, `read_worktree_tree`, `write_audit_opt_in`, `check_keepalive_id`, `check_run_markers` | `sh.function` |
-| `cmd_bind_readme` | `py.function` |
+| `read_path_blob`, `write_path_back`, `write_saved_index` | `sh.function` |
+| `cmd_bind_readme`, `derive_blob_name`, `print_rendered` | `py.function` |
 | `OPENING_VERBS` | constant in `extract.py`, graded by no cell |
 
 Check 122 is the first number free at the base. If another unit has taken it by then, the next free one serves. The
 driver stood at its row of `REFUSAL_CEILINGS`, so `check_run_markers` joins the two byte-identical sites of check 9 in the
-preflight and makes room for it. `check_keepalive_id` holds check 8, because two verbs ask it.
+preflight and makes room for it. `check_keepalive_id` holds check 8, because two verbs ask it. `write_opening_stage` is
+minted by `TOOL-aProppedDoor-3`, whose held opening commits twice more.
 
 ### Files touched (estimate)
 
@@ -315,7 +358,7 @@ brief is not graded.
 
 The pass legs run after the unit, and the bar once at the close.
 
-`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `docs` · `kit/dogfood doc parity` · `build README slot contract` · `unattended kit gate` · `unattended skill wiring` · `unattended skill size` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `check-wiring self-test` · `branch-guard self-test` · `recall floor` · `recall floor arms` · `govkit selftest` · `scratch-guard self-test` · `format-guard self-test` · `tier2-review self-test` · `policy fixtures`
+`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `docs` · `kit/dogfood doc parity` · `build README slot contract` · `unattended kit gate` · `unattended skill wiring` · `unattended skill size` · `runtime selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `check-wiring self-test` · `branch-guard self-test` · `recall floor` · `recall floor arms` · `govkit selftest` · `scratch-guard self-test` · `format-guard self-test` · `tier2-review self-test` · `policy fixtures`
 
 New arm: tools/unattended/unattended.test.sh · covers AC2 AC3 AC4 AC5 AC6 AC7 AC9 · beside the arms of check 114, with a parity row and a hostile-argument case; staged by a verb that stages before it asks, and by one that restores the index alone · none
 New arm: tools/memory-tree/gen_build_index.py · covers AC8 · in `--selftest`, beside the placed build's arm; staged by the lookup of a bound row alone · none
@@ -341,6 +384,12 @@ New arm: tools/runlog/selftest.py · covers AC10 · beside the arms of a run's s
   2026-12-26-build-TOOL-aProppedDoor-2-deviation-7, 2026-12-26-build-TOOL-aProppedDoor-2-deviation-8,
   2026-12-26-build-TOOL-aProppedDoor-2-deviation-9, 2026-12-26-build-TOOL-aProppedDoor-2-deviation-10,
   2026-12-26-build-TOOL-aProppedDoor-2-deviation-11.
+- rev-3 · 2026-12-26 · §2 §4 §7 · fold: a stopped opening gives back only what the verb wrote and leaves with a plain
+  switch, a render names each path before it writes it, each commit is compared entry by entry with a judged tree, an ask
+  in another session's words is not taken, five functions, and the leg `runtime selftest` that `TOOL-aProppedDoor-7`
+  deviation 37 guards by the Skill's template, as built, per 2026-12-26-build-TOOL-aProppedDoor-2-deviation-28,
+  2026-12-26-build-TOOL-aProppedDoor-2-deviation-29, 2026-12-26-build-TOOL-aProppedDoor-2-deviation-30,
+  2026-12-26-build-TOOL-aProppedDoor-2-deviation-33, 2026-12-26-build-TOOL-aProppedDoor-2-deviation-34.
 
 ## 10. Reuse audit
 

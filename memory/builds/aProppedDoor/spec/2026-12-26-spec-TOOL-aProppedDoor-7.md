@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-7 — `run.py` says who drives, and names the session where no supervisor starts
 
-**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-1 · base bafb40d4 · streams tooling · order 1
+**Status:** CLOSED · rev-3 · 2026-12-26 · node a · Tier-1 · base bafb40d4 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -39,6 +39,9 @@ drives, the line names the next command.
 - **S3** — Where the session drives, `run_build` writes a marker with no epoch, so no later tick starts a second
   driver and `--host-act` mints nothing. Observed by AC4.
 - **S4** — The module's docstring and `help/runtime.md` say the same. Observed by AC6.
+- **S5** — Step 5 of the `/build` Skill and step 7 of the `/unattended` Skill name each answer that `run_build` prints and
+  what to do on it. The plant `skill-answers` compares both installed Skills with those answers. NOT OBSERVED by a criterion.
+  The plant observes it, inside the leg `runtime selftest`, which also runs when either Skill changes.
 
 ## 3. Non-goals (OUT)
 
@@ -46,7 +49,7 @@ drives, the line names the next command.
   second build of the plan.
 - The path where the act harness fails its two spike rows. `hosted in session` keeps its line, its marker with an
   epoch and its acts.
-- The text of the `/build` Skill, which names the old line. Unit 4 edits that file.
+- The rest of the text of the two Skills. Unit 4 edits the file of `/build`, and this unit only the steps that S5 names.
 - A probe of whether a started supervisor could launch an act. What is read is the tick's own word and, where that names no
   supervisor, whether one is alive.
 
@@ -98,7 +101,32 @@ next `run.py <slug>` removes it and asks the tick again, as it does now, so a re
 one command. An unknown driver writes no marker.
 
 The unattended Skill runs `run.py` once after preflight. On this node it now reads that the session goes on, with the
-command its stop guard also names. The recall query of `2026-12-26-spec-TOOL-aProppedDoor-8.md` covered this unit. It
+command its stop guard also names.
+
+### The two Skills
+
+A session that reads `this session drives` needs its next act from the Skill that made the call. So step 5 of `/build` and
+step 7 of `/unattended` each name every answer of the `run —` line, with the act for each:
+
+| The answer | What the session does |
+|---|---|
+| `supervisor` | drives nothing, and watches the build |
+| `this session drives` | goes on from the `next.py` command that the line prints |
+| `driver not known` | runs the verb again |
+| `hosted in session` | follows the hosted section of the `/build` Skill |
+| `refused`, or exit 1 | acts on the reason given, then runs the verb again |
+
+The plant `skill-answers` keeps the two in step. `read_run_answers` reads the answers from the source of `run_build`, so
+no second list exists, and `check_skill_answers` asks for all of them within one step of each Skill. `read_owed_skills` asks
+which of the roles kit and the unattended kit is installed. Each one installed owes its Skill, and a missing Skill fails by
+name. The passing line names the Skills it read. The plant does not judge whether the act beside an answer is right.
+
+The guard of the leg `runtime selftest` gains the template of the `/unattended` Skill and `.claude/skills/`, so a change to
+either Skill alone starts the leg that reads it. The template of `/build` lies in the roles kit, which the guard names already.
+
+### What the recall found
+
+The recall query of `2026-12-26-spec-TOOL-aProppedDoor-8.md` covered this unit. It
 found `TOOL-dWellOiledMachine-25`, which wrote the verb, and `TOOL-aCountedHours-28`, which narrowed the tick; both
 agree with the code read here.
 
@@ -107,6 +135,16 @@ agree with the code read here.
 - `tools/runtime/run.py`
 - `help/runtime.md`
 - `memory/map/generated/symbols.json`
+- `tools/roles/SKILL.template.md`
+- `.claude/skills/build/SKILL.md`
+- `tools/unattended/SKILL.template.md`
+- `.claude/skills/unattended/SKILL.md`
+- `tools/gate-legs.json`
+- `tools/govkit/registry.toml`
+- `memory/guides/SESSION-KICKOFF.md`
+
+The two Skills are rendered from their templates. The guard of a leg stands in the manifest and in the registry, and the
+kickoff manifest watches the first, so its `last-audit` stamp moves in the same commit.
 
 The page mark of `run.py` in `help/runtime.md` keeps its fingerprint, since no flag changes. An adopter with a blank
 conf gets the same lines. The one new refusal is `--host-act` where it could mint nothing useful, and it was already
@@ -115,7 +153,8 @@ refused there for want of a marker.
 ### Bug classes
 
 - `a-grep-for-a-word-is-a-presence-probe` — `not started` holds the word `started`
-- `advisory-line-no-caller-relays` — the line is worth having only if the session that ran the verb reads it
+- `advisory-line-no-caller-relays` — the line is worth having only if the session that ran the verb reads it, and the Skill
+  that told it to run the verb says what to do on each answer
 
 ## 5. Acceptance criteria
 
@@ -147,9 +186,10 @@ refused there for want of a marker.
 The pass legs run after the unit, and the bar once at the close. The new plants run inside the leg that runs each
 module's fixture.
 
-`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `docs` · `runtime next tails` · `runtime selftest` · `recall floor` · `recall floor arms`
+`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `docs` · `runtime next tails` · `runtime selftest` · `recall floor` · `recall floor arms` · `check-wiring self-test` · `adopt instructions selftest` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `run-gates gov canary` · `run-gates canary` · `measure-legs selftest` · `policy fixtures`
 
 New arm: tools/runtime/run.py · covers AC1 AC3 AC4 · the plant `session-drives`, with a case for a tick refused over a live supervisor; staged by the line taken from the host decision, by a test for the bare word, by the marker left out, and by the liveness read taken out · none
+New arm: tools/runtime/run.py · covers none · the plant `skill-answers`; staged by a Skill whose step leaves one answer out, and by a Skill home without the Skill of an installed kit · none
 
 ## 7. Open questions
 
@@ -160,3 +200,7 @@ none
 - rev-1 · 2026-12-26 · initial draft.
 - rev-2 · 2026-12-26 · §3 §4 §5 AC2 §6 · fold: a live supervisor keeps its line where the tick was refused, and AC2
   names the break that turns its plant red, as built, per 2026-12-26-build-TOOL-aProppedDoor-7-deviation-2.
+- rev-3 · 2026-12-26 · §2 §3 §4 §6 · fold: both Skills name every answer of the `run —` line and the plant `skill-answers`
+  compares them, a missing Skill of an installed kit fails by name, the leg `runtime selftest` starts when either Skill
+  changes, and the legs the added paths trip, as built, per 2026-12-26-build-TOOL-aProppedDoor-7-deviation-28,
+  2026-12-26-build-TOOL-aProppedDoor-7-deviation-37.

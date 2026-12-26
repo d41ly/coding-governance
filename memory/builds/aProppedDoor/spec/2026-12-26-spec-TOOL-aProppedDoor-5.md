@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-5 — a commit that does a build's work is refused while the build has no live run
 
-**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 3 · ratified 2026-12-26
+**Status:** CLOSED · rev-3 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 3 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -83,6 +83,10 @@ The third row is there because a run that lands `in-place` keeps `LANDING` until
 landed tip is the remote-tracking ref of the default branch, else the local one. Nothing is fetched. A commit that a run
 makes between its close and its landing, such as the run record, still reads live, because the tip does not hold it yet.
 
+A clone may know no default branch, or hold no ref for it. Then no landed tip is known, a run that waits for its landing is
+taken for a live one, and a merge is not judged. `print_tip_note` says so in one `NOTE` for each call, with the cause and the
+command that repairs it. A commit goes through, and `--check-pushed` answers 2, because a pass on that would be no answer.
+
 The commit that ends a run is the one exception. Where the commit's tree reads finished and its parent's record is live,
 the run counts as live for that one commit. The abort verb renders the run record, a new file under `build/`, and leaves
 it staged beside the `RUN.md` that it ends, so the honest commit of an aborted run would else be refused. The next commit
@@ -95,7 +99,9 @@ For a judged build, two things are refused and nothing else:
 1. **A new file under `spec/`, `build/` or `reviews/` of its folder.**
 2. **A path outside every build folder that an opening may not write.** The paths go to
    `check_opening_writes <slug> <parent> <tree> paths`. It is asked only where no build of the commit has a live run, since
-   otherwise the path is that run's.
+   otherwise the path is that run's. Where a landed tip is known, one kind of path is left out first: a path whose entry
+   equals its entry at the merge base of the parent and that tip. Check 114 measures an opening from the same base, and asks
+   for a stray file to be taken back, so the commit that does it is no work. Where git finds several merge bases, one is used.
 
 A commit whose message carries a `Red-fix:` trailer is not judged. The routed-commits check holds it to that lane's limits.
 
@@ -109,6 +115,7 @@ What this leaves alone, by the rule and not by a list:
 |---|---|
 | opens a build: README, prompt record, registry row, rendered files | none is a new file under the three folders, and the definition admits the rest |
 | repairs a refused opening | the same |
+| takes back a stray change, as check 114 asks | the path reads again as it does where the branch left the landed tip |
 | changes an existing record of a landed build, and re-renders | nothing is new, and the indexes are the definition's |
 | files an ask in another build's `BACKLOG.md` | a backlog lies outside the three folders |
 | touches no build folder and names no unit, such as the lander's own commits | it belongs to no build |
@@ -125,9 +132,12 @@ UNATTENDED check 123 FAILED — this commit does the work of a build that has no
 
 With a `MERGE_HEAD`, the rule asks only where that commit is held by the landed tip or by the local default branch, and
 `HEAD` is on another branch. The builds are those whose folder differs between the index and `MERGE_HEAD`, which are the
-ones this branch carries. The paths are those whose blob in the index equals neither parent's, which are the ones the
-merge itself wrote. So what the default branch gained is never read as an addition, a re-rendered index passes, and a
-product file slipped into the merge is refused. The parent handed to the definition is `MERGE_HEAD`.
+ones this branch carries. The paths are those whose blob in the index equals neither parent's, nor the one that git's own
+merge of the two sides gives, which are the ones the merge itself wrote. That third tree comes from `git merge-tree
+--write-tree`. A conflicted path holds conflict marks there, so what settled the conflict still counts as the merge's own.
+So what the default branch gained is never read as an addition, a clean merge of two edits of one file passes, a
+re-rendered index passes, and a product file slipped into the merge is refused. The parent handed to the definition is
+`MERGE_HEAD`. Where git gives no such tree, one `NOTE` says so and the merge passes.
 
 ### Which rules of the definition are asked
 
@@ -137,7 +147,7 @@ which took 82 s and 93 s beside a 35 s checkout on two past openings (PINNED 202
 | Asked by | Rules | Cost on node a |
 |---|---|---|
 | a commit | 1 to 4 | below |
-| a push | 1 to 4, for each commit it publishes | three git calls for all its commits together, a few more that name the landed tip once, then one call of the definition for each judged commit that writes outside a build folder |
+| a push | 1 to 4, for each commit it publishes | three git calls for all its commits together, a few more that name the landed tip once, then for each judged commit that writes outside a build folder the comparison with the merge base and one call of the definition |
 | preflight | all five, once | a render |
 
 The first of the push's three calls reads the messages, the second the changed paths, and the third the READMEs and run
@@ -194,6 +204,7 @@ builds with no run record at all. Those are the case this unit is for.
 |---|---|
 | `check_work_recorded`, `read_tree_run`, `check_pushed_work` | `sh.function` |
 | `check_staged_work`, `derive_work_builds`, `resolve_landed_tip`, `read_records_root` | `sh.function` |
+| `print_tip_note` | `sh.function` |
 | `RUN_RECORD_CUTOFF` | conf key, defaulted in the driver and declared blank in the example conf |
 | `work-unrecorded` | refusal word of the push hook |
 
@@ -236,9 +247,10 @@ moves in the same commit. This unit and `TOOL-aProppedDoor-3` have the same orde
 ### Bug classes
 
 - `a-merge-of-the-default-branch-read-as-additions` — the staged set of a merge holds all the other branch gained
-- `a-combined-diff-read-as-what-a-merge-changed` — the paths are compared with both parents by blob for this reason
+- `a-combined-diff-read-as-what-a-merge-changed` — the paths are compared by blob with both parents, and with git's own merge
 - `two-guards-one-question-two-answers` — the hook narrows, and the driver alone decides
-- `one-merge-base-read-as-the-only-one` — the rule uses parents and the landed tip, and no merge base
+- `one-merge-base-read-as-the-only-one` — the rule compares with parents and the landed tip. The one merge base it takes only
+  leaves a path out, and it is the base check 114 measures from
 - `vacuous-selector-empty-population` — a list that failed to read must not pass as a push with no commit
 - `status-set-in-a-subshell` — `fail` sets a global, so the loop over commits runs in the driver's own shell
 
@@ -258,7 +270,8 @@ moves in the same commit. This unit and `TOOL-aProppedDoor-3` have the same orde
   widens.
 - perf / scale — Section 4 states the cost for each asker. A blank key costs one read of the conf.
 - error / empty / loading states — A driver that cannot start, a missing python or a list git cannot give is said, and lets the
-  commit or the push through. An unreadable `RUN.md` reads as live, so a broken read refuses nobody.
+  commit or the push through. So is a landed tip that this clone does not know, with its repair. An unreadable `RUN.md`
+  reads as live, so a broken read refuses nobody.
 - observability — One refusal names the build, its run, the path and the command. The push hook leaves its refusal file and its
   run-log word.
 - risks — A revert, or a fix to a landed build, needs a run, a valid `Red-fix:` trailer or a new build. That is the purpose, and
@@ -307,7 +320,7 @@ build folder with an `opened:` of 2026-12-20 and no `RUN.md`.
 
 The pass legs run after the unit, and the bar once at the close.
 
-`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `docs` · `kit/dogfood doc parity` · `unattended kit gate` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `check-wiring self-test` · `pre-push self-test` · `push-main self-test` · `recall floor` · `recall floor arms` · `govkit selftest` · `run-gates gov canary` · `scratch-guard self-test` · `measure-legs selftest` · `tier2-review self-test` · `policy fixtures`
+`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `docs` · `kit/dogfood doc parity` · `unattended kit gate` · `runtime selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `check-wiring self-test` · `pre-push self-test` · `push-main self-test` · `recall floor` · `recall floor arms` · `govkit selftest` · `run-gates gov canary` · `scratch-guard self-test` · `measure-legs selftest` · `tier2-review self-test` · `policy fixtures`
 
 New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 AC7 · beside the arms of `--check-commit`; staged by a `LANDING` phase read as live and by a merge compared with one parent · none
 New arm: .githooks/pre-push.test.sh · covers AC5 · beside the routed-commits arms; staged by the block left out · none
@@ -333,6 +346,10 @@ AC6 has no arm, because no suite owns `commit-msg`. The close observes it by han
   commit, as built, per 2026-12-26-build-TOOL-aProppedDoor-5-deviation-17,
   2026-12-26-build-TOOL-aProppedDoor-5-deviation-18, 2026-12-26-build-TOOL-aProppedDoor-5-deviation-19,
   2026-12-26-build-TOOL-aProppedDoor-5-deviation-20.
+- rev-3 · 2026-12-26 · §4 §5 §7 · fold: a merge is judged against git's own merge of its two sides, an unknown landed tip is
+  said, a path that reads again as it does where the branch left the landed tip is not judged, one function, and the leg
+  `runtime selftest` that `TOOL-aProppedDoor-7` deviation 37 guards by the Skill's template, as built, per
+  2026-12-26-build-TOOL-aProppedDoor-5-deviation-32, 2026-12-26-build-TOOL-aProppedDoor-5-deviation-36.
 
 ## 10. Reuse audit
 
