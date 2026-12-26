@@ -7895,10 +7895,9 @@ check_opening_writes() { # slug · base commit · tree-ish, paths on stdin -> 0 
     if [ "$p" = "$M/project/readme-contract.txt" ]; then
       own=0; row=""; rest=""; text=""
       [ "$m" = 000000 ] || text=$(GIT cat-file blob "$base:$p" 2>/dev/null)
-      out=$(GIT cat-file blob "$tree:$p" 2>/dev/null)
-      while IFS= read -r ln; do
+      while IFS= read -r ln || [ -n "$ln" ]; do
         case "$ln" in "$M/builds/$slug/README.md"$'\t'*) own=$((own + 1)); row=$ln ;; *) rest+="$ln"$'\n' ;; esac
-      done <<<"$out"
+      done < <(GIT cat-file blob "$tree:$p" 2>/dev/null)
       ln=${row%$'\tseeded'}; ln=${ln##*$'\t'}; while [[ $rest == *$'\n' ]]; do rest=${rest%$'\n'}; done
       if [ "$own" != 1 ] || [ "$row" != "$M/builds/$slug/README.md"$'\tbound\t1\t'"$ln"$'\tseeded' ] \
          || [[ ! $ln =~ ^[0123456789abcdef]{40}$ ]] || ! GIT cat-file -e "$ln^{commit}" 2>/dev/null; then
