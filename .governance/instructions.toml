@@ -454,3 +454,29 @@ variants = ["house-index"]
 fan = 4
 scorer = "scouted-seam"
 reruns = { "house-index.medium" = 1 }
+
+[[workflow]]
+tag = "workflow.adopter.bug-class-intent"
+name = "bug-class-intent"
+driver = "workflow"
+harness = "{prefix}/workflows/experiment.js"
+roles = ["gov-reuse-scout"]
+kind = "experiment"
+checklist = "none"
+orientation = "unit.orient.reader"
+enforced-by = ["spawn-guard.js spawn guard"]
+trigger = "when the reuse scout's bug classes by intent must be held to the anchor ranking's top five before a scout is asked for them"
+
+[[workflow.stages]]
+key = "subject"
+role = "gov-reuse-scout"
+effort = "medium"
+receives = []
+returns = []
+
+[workflow.experiment]
+cases = "memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-14-replay-cases.json"
+variants = ["intent"]
+fan = 4
+scorer = "bug-class-intent"
+reruns = { "intent.medium" = 2 }
