@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-82 — A spec run lands past an unbuilt parent end to end, its rows read after the defer flip
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -15,6 +15,8 @@
 | [2026-12-26-build-DEPL-dShippedRelease-82-deviation-849.md](../build/2026-12-26-build-DEPL-dShippedRelease-82-deviation-849.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-82-deviation-850.md](../build/2026-12-26-build-DEPL-dShippedRelease-82-deviation-850.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-82-deviation-851.md](../build/2026-12-26-build-DEPL-dShippedRelease-82-deviation-851.md) | deviation | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-82-1-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-82-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-82-2-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-82-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-82-fold.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-82-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
 
@@ -32,8 +34,9 @@ observes the push.
 ## 2. Scope (IN)
 
 - **S1** — The moment. `test_spec_run_landing` reads the `gen:build-units` region at the build's HEAD
-  when it is called. A spec run flips its units DEFERRED and renders the region before
-  `--deploy run <slug> --to-land`, and `tools/unattended/VERBS.template.md` states that. A walk ahead
+  when it is called. A spec run flips its units DEFERRED, renders the region and commits before it
+  runs `deploy_items.py parents --build <slug>`, the verb the walk's parents item runs, and
+  `tools/unattended/VERBS.template.md` states the flip ahead of that verb. A walk ahead
   of the flip answers `awaiting`, exit 3, the item row's outcome `held` (unit 11 §8 F5), and a re-walk after the flip passes, so the wrong order
   holds and never lands. Observed by AC2.
 - **S2** — The entry follows the flip. `write_queue_entry` runs at `deploy.land`, after `--close`, so
@@ -74,6 +77,8 @@ observes the push.
 - `tools/loop/deploy_items.py`: S1
 - `tools/loop/deploy_fixture.py`: S3's case
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`: S1's sentence
+- `tools/loop/README.md`, `help/loop.md`: the flip, and the line a late one prints
+- `memory/map/generated/symbols.json`: rendered again, since it is generated from the functions the unit adds
 
 ## 5. Production-readiness checklist
 
@@ -84,7 +89,7 @@ observes the push.
 - risks — a run that flips late pays one held walk; that is the safe direction, and the line it prints names the flip.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — `memory/guides/UNATTENDED-VERBS.md` states the flip's place, through its template.
+- user docs — `memory/guides/UNATTENDED-VERBS.md` states the flip's place, through its template, and `help/loop.md` states the flip and the line a late one prints.
 
 ## 6. Acceptance criteria
 
@@ -92,9 +97,9 @@ observes the push.
   with a `held` parent, `git ls-remote` on the fixture's bare remote prints the SHA on the default
   branch, and the outcome record reads a landed class.
   Red when: a spec run passes `deploy.parents` and the lander exits 5 for ever.
-  fixture: `RUN_CLAIMS="on"`, so the landing takes the ticket; the stub bar is unit 4's, order 10, so the main loop observes this case at the close.
-- **AC2** — When the case's `--to-land` runs with one row still `OPEN`, `deploy.parents` exits 3
-  printing `awaiting`; after the flip and the render the same walk exits 0.
+  fixture: `RUN_CLAIMS="on"`, so the landing takes the ticket; the case runs over `LandingWorld` of `tools/loop/deploy_items.py`, which DEPL-dShippedRelease-12 built and whose stub hook stands in for the bar, so the unit's own pass observes it.
+- **AC2** — When the case runs `deploy_items.py parents --build fixture` with one row still `OPEN`,
+  the verb exits 3 printing `awaiting`; after the flip, the render and their commit the same verb exits 0.
   Red when: the rows are read before the flip with no hold, or a flipped build stays held.
 - **AC3** — When `--case engine-spec-run-reentry` enqueues before the flip and again after it,
   `derive_landing_queue` reads the later entry's `parents-admit: yes`.
@@ -115,6 +120,7 @@ none
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 87 (BLOCKER, item B2) of the round-2 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 S1, §6 AC1, §10 · re-grounded on HEAD `04fefcde5c`: `awaiting` is tied to the landed item row's outcome, AC1's fixture names the claims switch the ticket and the queue read, and §10 cites `check_spec_run` by symbol and the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §1: the command quoted from unit 50's AC3 follows that criterion's fixture build, renamed `fixture`.
+- rev-4 · 2026-12-26 · §2 S1, §4 Files touched, §5, §6 AC1 and AC2 · the built unit's deviation records folded, each checked against the pass commit `a5cec76b59`: 2026-12-26-build-DEPL-dShippedRelease-82-deviation-849 (the walk is the `parents` verb, and the guide states the flip ahead of it), 2026-12-26-build-DEPL-dShippedRelease-82-deviation-850 (the case runs over the landing world and is observed in the unit's own pass) and 2026-12-26-build-DEPL-dShippedRelease-82-deviation-851 (the loop kit's README, its help page and the generated symbol map move with the flip, so §5's user docs name the help page); no status, label or number moved.
 
 ## 10. Reuse audit
 
