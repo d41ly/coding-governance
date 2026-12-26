@@ -1385,7 +1385,7 @@
   },
   "legacy_blobs": {
     ".agent-cap.conf": null,
-    ".governance/instructions.toml": "3ef729d33843d7e53f00c1a007f8deec9075357a",
+    ".governance/instructions.toml": "40d0595390b69a633716768b44f0063ed0e34d52",
     "tools/policy/presets.toml": "88913881008c331a86cb603e8f238e41537ebe26"
   },
   "policy_blob": "eba0b1b0faf34f67db4f83cfe65e977645a9d116"

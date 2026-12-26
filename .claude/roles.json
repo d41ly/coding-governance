@@ -22,6 +22,9 @@
         "gov-tester": "medium"
       },
       "stages": {
+        "bug-class-intent": {
+          "subject": "medium"
+        },
         "build": {
           "builder": "high"
         },
@@ -53,6 +56,7 @@
     },
     "harnesses": {
       "tools/workflows/experiment.js": [
+        "bug-class-intent",
         "research",
         "reuse-bench"
       ],
@@ -87,6 +91,9 @@
           "gov-tester": "medium"
         },
         "stages": {
+          "bug-class-intent": {
+            "subject": "medium"
+          },
           "build": {
             "builder": "medium"
           },
@@ -118,6 +125,9 @@
       }
     },
     "unset": {
+      "bug-class-intent": {
+        "subject": "medium"
+      },
       "build": {
         "builder": "high"
       },

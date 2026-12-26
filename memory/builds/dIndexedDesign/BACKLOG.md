@@ -24,6 +24,7 @@
 - TOOL-dIndexedDesign-60 · filed 2026-12-26 · THE EXPERIMENT HARNESS CANNOT RUN AS A SUPERVISED ACT. The runtime kit's experiment act wants one agent label per rerun and an `args.done` count, and `tools/workflows/experiment.js` spawns one agent per case and reads no `args.done` · accept the two contracts agree and a supervised experiment act runs one entry
 - TOOL-dIndexedDesign-61 · filed 2026-12-26 · THE FAN-OUT CHECKER DOES NOT GRADE THE EXPERIMENT HARNESS'S AGENT COUNT. `tools/workflows/check-verifier-fanout.js` does not see the call sites of a helper that spawns, so the count `tools/workflows/experiment.js` reads from its entry's table is graded by nothing · accept the checker reads a marker naming the committed table that declares the count, and reds a harness whose count no table holds
 - TOOL-dIndexedDesign-62 · filed 2026-12-26 · EVERY EXPERIMENT ENTRY IS HELD TO ONE FAN. `tools/runtime/shape.py --check-rows` holds each entry on the experiment harness to the `subject` fan of the one row in `tools/runtime/points.toml` · accept the row takes each entry's own table fan
+- TOOL-dIndexedDesign-63 · filed 2026-12-26 · THE SCOUT'S BUG CLASSES WAIT ON THEIR REPLAY. TOOL-dIndexedDesign-14 ships `BUG_CLASS_CAP` at 0, and its §8 F5 runs the `bug-class-intent` entry of `tools/workflows/experiment.js` after the landing that carries it, with the outcome pass after the verdict. The corpus is larger than the spec priced, so the run goes in slices and its agent count is the first thing to settle (TOOL-dIndexedDesign-14 deviation 580) · accept the replay's results and manifest are committed in this build's `build/`, `tools/workflows/replay_scorer.py` scores them, and the outcome pass arms the cap on `armed` or retires the step on `unarmed`
 
 ## Dispositions
 
@@ -49,6 +50,7 @@
 - SEV · TOOL-dIndexedDesign-60 · LOW · an experiment runs only from a session, not from the supervisor
 - SEV · TOOL-dIndexedDesign-61 · LOW · a larger table fan passes the checker unread
 - SEV · TOOL-dIndexedDesign-62 · LOW · an entry that needs another fan reds the check
+- SEV · TOOL-dIndexedDesign-63 · MED · the scout names no bug class until the replay says it beats the anchor ranking
 - CLOSED · TOOL-dIndexedDesign-54 · by 146e0747d2 · TOOL-dIndexedDesign-16 rev-6 withdrew its wait on TOOL-dTotalRecall-8 and reads through the landed `tools/memory-tree/tree_lib.py#read_policy_value`; the 2026-12-26 re-ground re-read it at 04fefcde
 - DEFERRED · TOOL-dIndexedDesign-17 · until TOOL-dIndexedDesign-53 · the spec run carries every unit forward DEFERRED against this ask, each spec header advancing it; the build run builds them, and its last unit in build order, TOOL-dIndexedDesign-53 at order 21 today, closes it (README rule 1)
 - CLOSED · TOOL-dIndexedDesign-18 · by 13ad8a5c35c36780cc867fca52c2a55fa329303b · TOOL-dIndexedDesign-16 S5 and S7 read `derive_carries_coverage` at each Design exit through `gen_build_index.py --design-exit`, and `design.coverage` decides the refusal
@@ -60,6 +62,6 @@
 - CLOSED · TOOL-dIndexedDesign-25 · by aed521bae63bb352f337c22f2bd202e4d1c1249c · TOOL-dIndexedDesign-9 S13 spells the `spec` row's tags as `SPEC_SECTION_TAGS` does and reds a tag that differs
 - CLOSED · TOOL-dIndexedDesign-26 · by 482444658b57f1a00fe87a5eb85051a9a255b253 · TOOL-dIndexedDesign-12 S8 gives the `implements` row the native class `clause-id` and `pin` `clause`
 - DEFERRED · TOOL-dIndexedDesign-27 · until TOOL-dIndexedDesign-15 · TOOL-dIndexedDesign-15's build run lands `plan-streams.js`, so TOOL-dBoundRoles-1 S4's `plan` entry declares it there at the latest (the spec run carries it forward with the unit it waits on)
-- DEFERRED · TOOL-dIndexedDesign-28 · until TOOL-dIndexedDesign-14 · TOOL-dIndexedDesign-14's build run arms or retires the scout's bug-class step, so TOOL-dFurnishedOrders-4 S2's field reads it there at the latest (the spec run carries it forward with the unit it waits on)
+- CLOSED · TOOL-dIndexedDesign-28 · by 2f4aed7bd5356890679ec97d671e276b0e5849bc · TOOL-dIndexedDesign-14 S11 carries the scout's classes to the spec writer's `bug-classes` slot through `gen_build_index.py --bug-classes`, dark while the cap is 0
 - DEFERRED · TOOL-dIndexedDesign-29 · until TOOL-dIndexedDesign-20 · TOOL-dIndexedDesign-20's build run lands `item.design.reentry`'s feature-level outcome, so TOOL-dDeclaredLoop-13's row F6 reads it there at the latest (the spec run carries it forward with the unit it waits on)
 - DEFERRED · TOOL-dIndexedDesign-30 · until TOOL-dIndexedDesign-20 · TOOL-dIndexedDesign-20's build run lands its direction table, so PLAY-dOrderedCharter-36 S5's classifier shares one function with it there at the latest (the spec run carries it forward with the unit it waits on)
