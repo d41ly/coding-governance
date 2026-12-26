@@ -98,3 +98,8 @@ base: b6ce1ea539aae838f5cdd45623970f3d264f2820
 2026-12-26T22:09:28Z review · item aProppedDoor · reason verdict CLEAN WITH FIXES · blockers 0 · round-minors 9 · CONVERGED · highs 0 · minors 0
 
 2026-12-26T22:21:34Z fix-pass · item TOOL-aProppedDoor-3 · reason reds 0 · CONVERGED
+2026-12-26T23:09:41Z draw · fix-pass · TOOL-aProppedDoor-4 · 7/20 · 20261226T230941Z-d25776
+
+2026-12-26T23:09:42Z dispatch · item ecf8e8b2 TOOL-aProppedDoor-4 · reason tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/unattended/SKILL.template.md .claude/skills/unattended/SKILL.md skills/session-kickoff/SKILL.md help/open-build.md help/unattended.md
+
+2026-12-26T23:09:46Z brief · item TOOL-aProppedDoor-4 · reason 34075c0aee36 memory/builds/aProppedDoor/prompts/2026-12-27-prompt-TOOL-aProppedDoor-4-fix-guide.md

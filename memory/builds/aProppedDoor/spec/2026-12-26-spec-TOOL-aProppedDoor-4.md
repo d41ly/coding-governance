@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-4 — the kickoff opens the build as a run, and only words the owner typed make it attended
 
-**Status:** INPROGRESS · rev-2 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 4 · closes PLAY-aStandingOrder-2 · ratified 2026-12-26
+**Status:** INPROGRESS · rev-3 · 2026-12-27 · node a · Tier-2 · base bafb40d4 · streams tooling · order 4 · closes PLAY-aStandingOrder-2 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -315,7 +315,7 @@ write the same templates and are built first. `TOOL-aProppedDoor-8` shares no fi
 
 The pass legs run after the unit, and the bar once at the close.
 
-`memory hygiene` · `lexicon naming predicates` · `docs` · `kit/dogfood doc parity` · `kickoff-manifest ratchet` · `unattended kit gate` · `unattended skill wiring` · `unattended skill size` · `roles render wiring` · `check-wiring self-test` · `govkit selftest` · `manifest-check self-test` · `scratch-guard self-test` · `runtime session-binding fixtures` · `policy fixtures` · `recall floor` · `recall floor arms` · `leak shapes (every leftover ends within its bound)`
+`memory hygiene` · `lexicon naming predicates` · `docs` · `kit/dogfood doc parity` · `kickoff-manifest ratchet` · `unattended kit gate` · `unattended skill wiring` · `unattended skill size` · `roles render wiring` · `check-wiring self-test` · `govkit selftest` · `manifest-check self-test` · `scratch-guard self-test` · `runtime session-binding fixtures` · `policy fixtures` · `recall floor` · `recall floor arms` · `leak shapes (every leftover ends within its bound)` · `runtime selftest`
 
 New arm: tools/unattended/check-unattended.test.sh · covers AC2 · beside the arms of check 12; staged by an engine whose `--open-build` line is deleted · none
 
@@ -341,6 +341,7 @@ New arm: tools/unattended/check-unattended.test.sh · covers AC2 · beside the a
   with a blank conf, as built, per 2026-12-26-build-TOOL-aProppedDoor-4-deviation-21,
   2026-12-26-build-TOOL-aProppedDoor-4-deviation-22, 2026-12-26-build-TOOL-aProppedDoor-4-deviation-23,
   2026-12-26-build-TOOL-aProppedDoor-4-deviation-24, 2026-12-26-build-TOOL-aProppedDoor-4-deviation-25.
+- rev-3 · 2026-12-27 · §7 · adds runtime selftest, whose guard covers the two Skills since `2026-12-26-build-TOOL-aProppedDoor-7-deviation-37`.
 
 ## 10. Reuse audit
 

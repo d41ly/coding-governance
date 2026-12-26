@@ -65,7 +65,7 @@ ids TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoo
 | [TOOL-aProppedDoor-2 — one command opens a build, and reopens one that has landed](spec/2026-12-26-spec-TOOL-aProppedDoor-2.md) | 2 | 2 | CLOSED | rev-4 | 2026-12-27 |
 | [TOOL-aProppedDoor-3 — an owner who asks to attend gets a held run, and only the owner's record releases it](spec/2026-12-26-spec-TOOL-aProppedDoor-3.md) | 3 | 2 | CLOSED | rev-4 | 2026-12-27 |
 | [TOOL-aProppedDoor-5 — a commit that does a build's work is refused while the build has no live run](spec/2026-12-26-spec-TOOL-aProppedDoor-5.md) | 3 | 2 | CLOSED | rev-4 | 2026-12-27 |
-| [TOOL-aProppedDoor-4 — the kickoff opens the build as a run, and only words the owner typed make it attended](spec/2026-12-26-spec-TOOL-aProppedDoor-4.md) | 4 | 2 | INPROGRESS | rev-2 | 2026-12-26 |
+| [TOOL-aProppedDoor-4 — the kickoff opens the build as a run, and only words the owner typed make it attended](spec/2026-12-26-spec-TOOL-aProppedDoor-4.md) | 4 | 2 | INPROGRESS | rev-3 | 2026-12-27 |
 | [TOOL-aProppedDoor-8 — the stop guard's refusals start again when the run makes a commit](spec/2026-12-26-spec-TOOL-aProppedDoor-8.md) | 5 | 1 | CLOSED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
