@@ -91,7 +91,10 @@
  * not the branch: `run-lease.js`, required by `__dirname` as stop-guard.js requires it, returns the
  * records whose `session:` fact under `## Run facts` equals the payload's `session_id`. A lease whose
  * phase is empty, `absent` or in PHASES_TERMINAL is not live and costs no spawn. For each lease left
- * the arm asks the driver whether the run is finished (TOOL-aOrientedCast-24): `runLiveness` and
+ * the arm asks two cheap questions first (TOOL-aProppedDoor-3): `checkLanded`, whether this node saw a
+ * LANDING record land, two file reads; and `checkAttended`, whether the owner attends the build, one
+ * read of the runtime kit's `lifecycle.py` with no fetch. Either allows. Only then
+ * it asks the driver whether the run is finished (TOOL-aOrientedCast-24): `runLiveness` and
  * `parseLiveness`, required from stop-guard.js by `__dirname`, run `driver.sh --liveness <slug>`, which
  * runs the unattended kit's driver (TOOL-dWellOiledMachine-28 S3), under stop-guard's bound, so the two hooks read one answer. A lease whose liveness reads TERMINAL
  * is finished and allows; any other verdict denies and is named in the deny; an unreadable liveness
@@ -157,8 +160,9 @@
  * span stays content, and the same span in single quotes stays content. Under PowerShell the
  * backtick inside double quotes is the escape character and opens no span (round 3 T3). Nor does
  * it deny a question from a session holding no lease — an owner's attended session on the run's
- * branch may still ask — or from one whose run is at `LANDED` or `ABORTED`, or whose `--liveness`
- * reads TERMINAL.
+ * branch may still ask — or from one whose run is at `LANDED` or `ABORTED`, was seen to land on this
+ * node, is attended by its owner under a value that adds `ask-live`, or whose `--liveness` reads
+ * TERMINAL.
  *
  * THE KEY. The predicate runs first, and the filesystem is read only on a hit or a row D6
  * candidate — a simple command carrying one of DIRECT_CHECK_WORDS, or whose command word is a
@@ -1201,8 +1205,51 @@ function extractAskQuestions(input) {
 }
 
 /**
+ * Whether this node saw the leased run land (TOOL-aProppedDoor-3): its phase is LANDING and the last
+ * line of `<common dir>/unattended/landed.<slug>.log`, which the driver's `--landed` appends, is no
+ * older than the record's lease, so the landing of an earlier run of the build says nothing. Both
+ * stamps are UTC to the second and compare as text; one that is not that shape answers no.
+ */
+function checkLanded(gitDir, l) {
+  const { deriveSidecarPath } = require(path.join(__dirname, 'run-lease.js'))
+  const utc = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/
+  if (l.phase !== 'LANDING' || !utc.test(l.leaseUtc)) return false
+  try {
+    const lines = fs.readFileSync(deriveSidecarPath(readCommonDir(gitDir), 'landed', l.slug), 'utf8').trim().split(/\r?\n/)
+    const [at, word] = lines[lines.length - 1].split(' ')
+    return word === 'landed' && utc.test(at) && at >= l.leaseUtc
+  } catch {
+    return false
+  }
+}
+
+/** The bound on `checkAttended`'s one read, which fetches nothing. */
+const ATTENDED_BOUND_MS = 8000
+
+/**
+ * Whether the owner attends the leased build under a value that adds `ask-live`
+ * (TOOL-aProppedDoor-3): exit 0 of `lifecycle.py attendance --cached --adds ask-live`, started through
+ * this kit's pyrun.sh as act-binding.js reads its facts, asked as the payload's session. A read that
+ * fails or passes ATTENDED_BOUND_MS counts as not attended.
+ */
+function checkAttended(root, slug, session) {
+  try {
+    const [bash, argv] = require(path.join(__dirname, 'dispatch.js')).parsePackCommand('bash "${CLAUDE_PROJECT_DIR}/pyrun.sh"', __dirname)
+    if (!bash) return false
+    const r = require('child_process').spawnSync(bash,
+      [...argv, 'lifecycle.py', 'attendance', '--build', slug, '--cached', '--adds', 'ask-live'],
+      { cwd: root, stdio: 'ignore', timeout: ATTENDED_BOUND_MS, windowsHide: true,
+        env: Object.assign({}, process.env, { CLAUDE_CODE_SESSION_ID: session }) })
+    return r.status === 0
+  } catch {
+    return false
+  }
+}
+
+/**
  * The question arm's decision: the leases `run-lease.js` binds to the payload's `session_id` whose
- * phase is live — non-empty, not `absent`, not in PHASES_TERMINAL — and whose driver `--liveness`,
+ * phase is live — non-empty, not `absent`, not in PHASES_TERMINAL — which neither `checkLanded` nor
+ * `checkAttended` allows, asked first because the driver costs seconds, and whose driver `--liveness`,
  * read through stop-guard.js's own reader, is not TERMINAL (TOOL-aOrientedCast-24 S3). Each lease
  * left carries `verdict`, empty when the liveness could not be read, and then its recorded phase
  * stands. Null means allow, and every other unreadable input answers null.
@@ -1216,6 +1263,7 @@ function checkAsk(data) {
   const live = []
   for (const l of lease.resolveLease(repo.root, memoryRoot, data.session_id)) {
     if (!l.phase || l.phase === 'absent' || PHASES_TERMINAL.includes(l.phase)) continue
+    if (checkLanded(repo.gitDir, l) || checkAttended(repo.root, l.slug, data.session_id)) continue
     // Its own try: a load failure, a throw or a bad read is an unreadable liveness, never an allow.
     let liveness = null
     try {
@@ -1296,7 +1344,7 @@ module.exports = {
   readStdin, readHeredocs, buildHeredocView, readSpanEnd, buildCommandView, readQuotedSubstitutions,
   scanSegments, scanDenyHits, readSuiteLegs, checkSuiteLeg,
   resolveRepoRoot, readHeadRef, readMemoryRoot,
-  resolveRunPhase, checkCommand, renderDeny, extractAskQuestions, checkAsk, renderAskDeny, main,
+  resolveRunPhase, checkCommand, renderDeny, extractAskQuestions, checkLanded, checkAttended, checkAsk, renderAskDeny, main,
   readCommonDir, resolveSuiteKit, checkKitTouched, buildGrantGitEnv, checkSuiteOwned, readGrantAuthority,
   writeSuiteGrant, writeTouchedSuiteGrants, resolvePaidLeg, readSuiteRefusal,
   DIRECT_CHECK_BOUND, DIRECT_CHECK_WORDS, MANIFEST_BASENAME, SUITE_GRANT_DIR, GRANT_GIT_TIMEOUT_MS,

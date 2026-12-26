@@ -22,7 +22,7 @@ worktree.
 
 ## Running it
 
-`--open-build <slug> --keepalive-id <id>` prints one line for each step it takes, then the preflight's own lines, and exits 0 once the run has started. <!-- usage: verb:unattended.sh:--open-build 99f6d96d -->
+`--open-build <slug> --keepalive-id <id>` prints one line for each step it takes, then the preflight's own lines, and exits 0 once the run has started. <!-- usage: verb:unattended.sh:--open-build 31ceef8b -->
 
 <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
 ```bash
@@ -44,6 +44,25 @@ compare it with yours. After a repair the views are compared twice. Give the cal
   `RUN.<phase>.<blob8>.md`. A build whose run is still going is refused, and the line names `--resume`.
 - **The push** happens only where `ANCHOR_SCOPE` is `published` and the default branch does not hold the folder
   yet. It is never forced.
+
+## Opening a build the owner attends
+
+Where the owner asked to attend, run `--open-build <slug> --attended`, with no `--keepalive-id`. It opens the
+build in the same way and then, in the same call, commits the run record, pushes the branch where `ANCHOR_SCOPE`
+is `published`, holds the run until the owner attends, and commits that. No keepalive job may exist for the build:
+stop the one you made.
+
+The hold prints two commands. The first is the owner's, and runs from any folder of a terminal. The second is the
+session's: leave it running in the background and end the turn. When it returns, the owner has answered.
+Schedule a keepalive and run `--resume <slug> --keepalive-id <id>`. Until the owner's own record is there, that call
+prints `still held` and writes nothing.
+
+[The runtime page](runtime.md#lifecycle-requests-pause-resume-withdraw-supersede-attend-and-unattend) says what the
+owner's command does and how the pauses of an attended build are confirmed. Without the runtime kit nobody could
+write that record, so the flag is refused.
+
+A run already at work is held the same way, by
+`--hold <slug> --code host-owner-action --until attend --reason <text> --reaped <id>`.
 
 ## What it needs from the anchor
 
@@ -77,8 +96,11 @@ unattended: --open-build stopped at its preflight; the opening commit 1a2b3c4d s
 
 Repair what the refusal names, commit or not, and run the same command. It skips what is already done.
 
+An `--attended` opening that stops between the preflight and the hold leaves a run that is live. Its last line says
+so and gives the `--hold` call that finishes the work, so do not run the opening again.
+
 Its own refusal is check 122, and the reason stands after the sentence. The rest are the checks it asks: 1 for
-the slug, 8 for a missing `--keepalive-id`, 22 to 30 for the remote, 114 for what the tree carries, and
+the slug, 8 for a missing `--keepalive-id` where the owner does not attend, 22 to 30 for the remote, 114 for what the tree carries, and
 then the preflight's.
 
 ## What it does not do

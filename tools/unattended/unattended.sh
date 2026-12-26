@@ -4,6 +4,7 @@
 #
 #   unattended.sh --preflight <slug> --keepalive-id <id> [--waive <item> --reason <text>]   # assert, pin, record, render
 #   unattended.sh --open-build <slug> --keepalive-id <id>  # open a build whose folder is written, or reopen one whose run has finished: branch, registry row, render, commit, then --preflight
+#   unattended.sh --open-build <slug> --attended           # the same opening for an owner who asked to attend: the run ends HELD until the owner's own record, and the owner's command is printed
 #   unattended.sh --plan <slug> [<slug> ...] [--paths] [--asks] [--framed]   # per-unit state, and the next unit
 #   unattended.sh --phase <slug> <phase> --witness <sha>   # move the run, with its witness
 #   unattended.sh --status <slug>                          # phase · witness · next unit, then the position engine's lines
@@ -1411,13 +1412,17 @@ check_handoff_code() { case " $HOLD_CODES_HANDOFF " in *" $1 "*) return 0;; esac
 # unvalidated condition is free text wearing a field name, and the auto-resume unit computes a
 # fire instant from it: a condition nothing parsed would reach that computation as prose.
 #
-#   after <utc-instant> | probe host|gate|api | owner
+#   after <utc-instant> | probe host|gate|api | owner | attend
+#
+# `attend` (TOOL-aProppedDoor-3) waits for the owner's attendance record, which the runtime kit writes and
+# reads, so where that kit does not resolve nobody could end the hold and the condition is refused.
 #
 # The instant is ISO-8601 in UTC to the second with a trailing Z, the shape `held-at` records, so
 # the two fields are comparable without a second parser.
 check_hold_condition() { # <condition>
   case "$1" in
     owner) return 0 ;;
+    attend) resolve_runtime_tool lifecycle.py; return ;;
     "probe host"|"probe gate"|"probe api") return 0 ;;
     "after "*)
       case "${1#after }" in
@@ -1427,15 +1432,23 @@ check_hold_condition() { # <condition>
   esac
   return 1
 }
-# IS THE CONDITION MET? Only `after` is evaluated; `probe` and `owner` are met on any resume,
+# IS THE CONDITION MET? `after` and `attend` are evaluated; `probe` and `owner` are met on any resume,
 # because the resumed run's next act IS the probe and a driver cannot observe the API it runs
 # under (F2). A clock that answers nothing is a DEAD PROBE and says so through HC_DEAD rather than
 # reading as "not met", which would be a hold nothing can leave.
-HC_DEAD=""
-check_hold_condition_met() { # <condition>
-  HC_DEAD=""
+#
+# `attend` IS MET BY THE OWNER'S OWN RECORD ALONE (TOOL-aProppedDoor-3): the runtime kit answers whether one of
+# this build was written at or after `held-at`, an `unattend` included, and a remote that gives no answer is not
+# met. HC_SAID holds the reader's line. A record older than the hold belongs to what stood before it.
+HC_DEAD=""; HC_SAID=""
+check_hold_condition_met() { # condition · slug · run-state file
+  HC_DEAD=""; HC_SAID=""
   local want now
   case "$1" in
+    attend)
+      fact "$3" held-at >/dev/null
+      HC_SAID=$(run_runtime_tool lifecycle.py attendance --build "$2" --since "$_fact")
+      return ;;
     "after "*)
       want=$(date -u -d "${1#after }" +%s 2>/dev/null) || want=""
       now=$(date -u +%s 2>/dev/null) || now=""
@@ -1460,7 +1473,8 @@ resume_schedule_name() { # slug -> the one name every hold of that slug files un
 # instead; an instant already past fires a minute after the hold, so a condition met the moment it
 # was written still produces a task rather than one in the past. A `probe` hold has no instant of
 # its own and fires DELAY seconds after it was taken. An `owner` hold owes nothing: only a human act
-# on the machine clears it, and a session restarted into it would find the same stop.
+# on the machine clears it, and a session restarted into it would find the same stop. An `attend` hold
+# owes nothing either: the session's own background wait reads the owner's record.
 #
 # A CLOCK THAT ANSWERS NOTHING IS A DEAD PROBE, reported through RS_DEAD, never a fire instant
 # nobody computed — the sibling condition reader above takes the same care for the same reason.
@@ -1468,7 +1482,7 @@ RS_FIRE=""; RS_WHY=""; RS_DEAD=""
 resolve_resume_fire() { # release condition · held-at
   RS_FIRE=""; RS_WHY=""; RS_DEAD=""
   local cond="$1" at="$2" want base
-  case "$cond" in owner) RS_WHY=owner; return 0 ;; esac
+  case "$cond" in owner|attend) RS_WHY=$cond; return 0 ;; esac
   base=$(date -u -d "$at" +%s 2>/dev/null) || base=""
   case "$base" in ""|*[!0-9]*) RS_DEAD="date -u -d over held-at"; return 1 ;; esac
   case "$cond" in
@@ -2877,13 +2891,36 @@ derive_claim_keys() { # CLAIM_ROWS, CR_NAME -> one key per row on stdout
 # `resolve_position_engine` finds the loop kit's scripts, its stdout printed and its stderr dropped:
 # `offset` prints this node's `[clock] offset-seconds` or `-`, `measure-clock` measures it. Returns 1
 # printing nothing where python or the runtime kit does not resolve beside this kit.
-run_runtime_tool() { # script · args... -> that runtime-kit script's stdout; its exit, or 1 where it does not resolve
-  local py d r=$KIT_DIR s="$1"; shift
-  py=$(resolve_python 2>/dev/null) && [ -n "$py" ] || return 1
-  d=$(resolve_kit_dir "$py" runtime "$s" "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] || return 1
+RT_PY=""; RT_FILE=""
+resolve_runtime_tool() { # script -> sets RT_PY and RT_FILE, the interpreter and that runtime-kit script; 1 where either does not resolve
+  local d r=$KIT_DIR
+  RT_FILE=""
+  RT_PY=$(resolve_python 2>/dev/null) && [ -n "$RT_PY" ] || return 1
+  d=$(resolve_kit_dir "$RT_PY" runtime "$1" "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] || return 1
   while [ -n "$r" ] && [ ! -e "$r/.git" ]; do r=${r%/*}; done
-  [ -f "${r:-.}/$d/$s" ] || return 1
-  "$py" "${r:-.}/$d/$s" "$@" </dev/null 2>/dev/null
+  [ -f "${r:-.}/$d/$1" ] || return 1
+  RT_FILE="${r:-.}/$d/$1"
+}
+run_runtime_tool() { # script · args... -> that runtime-kit script's stdout; its exit, or 1 where it does not resolve
+  resolve_runtime_tool "$1" || return 1
+  shift
+  "$RT_PY" "$RT_FILE" "$@" </dev/null 2>/dev/null
+}
+# TOOL-aProppedDoor-3 S5 - THE OWNER'S COMMAND AND THE LINE THAT WAITS FOR IT, for the hold and for check 82. The
+# owner pastes it into whatever terminal is open, so it names absolute forward-slashed paths, needs no `cd`, and
+# opens with the first launcher that RUNS here: a word on PATH may be the Store's stub, which runs nothing.
+# WHAT THIS DOES NOT CHECK: that the owner's shell has this process's PATH, or a path holding a double quote.
+print_attend_lines() { # slug · since · what the owner's line is for · what follows the wait · the owner's arguments... -> the two commands, each under the line saying whose it is; 1 where no runtime kit resolves
+  local slug="$1" since="$2" what="$3" next="$4" w tool; shift 4
+  resolve_runtime_tool lifecycle.py || { echo "unattended: no runtime kit resolves beside this kit, so the owner's record cannot be written here; install it first"; return 1; }
+  for w in python python3 py "$RT_PY"; do [ "$(GOV_PYTHON="" resolve_python "$w" 2>/dev/null)" != "$w" ] || break; done
+  case "$w" in */*) w="\"$w\"" ;; esac
+  tool="$w \"$(cd "${RT_FILE%/*}" && { pwd -W 2>/dev/null || pwd; })/lifecycle.py\""
+  echo "unattended: $what. In a terminal, from any folder, the owner runs:"
+  echo "  $tool attend $slug $* --repo \"$ROOT\""
+  [ "$1" != --value ] || echo "unattended: to go on without the owner, the same line with unattend and no --value"
+  echo "unattended: this session leaves the next line running in the background and ends its turn; when it returns, $next"
+  echo "  $tool attendance --build $slug --since $since --wait --repo \"$ROOT\""
 }
 run_node_facts() { run_runtime_tool facts.py "$@"; } # verb -> facts.py's stdout; its exit, or 1 where it does not resolve
 
@@ -11548,7 +11585,7 @@ print_interrupted_acts() {
 run_hold() { # slug · code · until · reason · reaped · unreachable · pending run
   local slug="$1" code="$2" until="$3" reason="$4" reaped="$5" unreach="$6" pendrun="${7-}" _sk
   local rel cur ka head legal bt rc adv unpushed=""
-  local rsname heldat streak owed owedwhy rsrow pendrun_bad=0 inflight
+  local rsname heldat streak owed owedwhy rsrow pendrun_bad=0 inflight gone
   check_slug "$slug" || return 1
   runmd_of "$slug" >/dev/null; rel=$_runmd
   check_run_state "$rel" "run to hold" || return 1
@@ -11588,7 +11625,7 @@ run_hold() { # slug · code · until · reason · reaped · unreachable · pendi
   fi
   check_verb_flag --hold --until "$until" || return 1
   if ! check_hold_condition "$until"; then
-    fail 55 "--hold names a release condition outside the closed grammar, and an unvalidated condition reaches a resume scheduler's fire-instant computation as free prose; the grammar is after <YYYY-MM-DDTHH:MM:SSZ>, probe host|gate|api, or owner: $until"
+    fail 55 "--hold names a release condition outside the closed grammar, and an unvalidated condition reaches a resume scheduler's fire-instant computation as free prose; the grammar is after <YYYY-MM-DDTHH:MM:SSZ>, probe host|gate|api, owner, or attend where the runtime kit is installed, because that kit writes the owner's record: $until"
     return 1
   fi
   check_verb_flag --hold --reason "$reason" || return 1
@@ -11679,8 +11716,8 @@ run_hold() { # slug · code · until · reason · reaped · unreachable · pendi
   # The node tick is the carrier (TOOL-dWellOiledMachine-28 S7): an adopter opts out by not registering
   # `gov-resume-tick`, so no switch and no carrier pair is read here.
   owed=""; owedwhy=""
-  if [ "$until" = owner ]; then
-    owedwhy=owner
+  if [ "$until" = owner ] || [ "$until" = attend ]; then
+    owedwhy=$until
   elif [ "$streak" -ge "$HOLD_STREAK_LIMIT" ]; then
     owedwhy=limit
   else
@@ -11738,11 +11775,10 @@ run_hold() { # slug · code · until · reason · reaped · unreachable · pendi
   # HISTORY-CLASS, in park()'s own row grammar so `--status` counts it as noted rather than owed and
   # check 27 can join the kind against the declared vocabulary. The free-text reason is NOT repeated
   # here: it has a fact of its own, which is the only place --status quotes it from.
-  if [ -n "$reaped" ]; then
-    park "$rel" hold "$code" "until $until · reaped $reaped · resume $rsrow" || return 1
-  else
-    park "$rel" hold "$code" "until $until · unreachable $unreach · resume $rsrow" || return 1
-  fi
+  if [ -n "$unreach" ]; then gone="unreachable $unreach"
+  elif [ "$reaped" = "attended-$slug" ]; then gone="no keepalive was made"   # the held opening's placeholder
+  else gone="reaped $reaped"; fi
+  park "$rel" hold "$code" "until $until · $gone · resume $rsrow" || return 1
   # HELD IS THE RELEASED LEASE: the phase says so, and the lease facts stay as the record of who
   # held it. The stop-guard allows this session's stop and the resume tick skips the run by the
   # verdict `--liveness` prints for it, `HELD` (TOOL-dDerivedDocket-61 S4 to S6).
@@ -11764,6 +11800,8 @@ run_hold() { # slug · code · until · reason · reaped · unreachable · pendi
   echo "unattended: hold-streak $streak · at $(printf '%.8s' "$head") — consecutive holds between which nothing but this run's own records changed"
   if [ -z "$owed" ]; then
     echo "unattended: resume-owed none · $owedwhy — no restart is owed by this hold, so the node tick launches none and a manual --resume is the way out"
+    [ "$until" != attend ] || print_attend_lines "$slug" "$heldat" "held until the owner attends" \
+      "schedule a keepalive and run --resume $slug --keepalive-id <id>" --value confirm-steps
     return 0
   fi
   echo "unattended: resume-owed $rsname · fire $owed — the node tick launches it"
@@ -12135,6 +12173,10 @@ check_run_markers() { # run-state file -> 0 when its generated pair is one well-
 # cannot be taken back and the render is still right, and the same command goes on from there.
 # ONE `fail 122` SITE, its reason in OB_WHY, because the driver's refusal ceiling counts sites. No step that
 # can refuse runs in a substitution: `fail` sets a global (memory/gotchas/status-set-in-a-subshell.md).
+#
+# `--attended` GOES ON INTO THE HOLD IN THIS SAME CALL (TOOL-aProppedDoor-3), so at no moment does a session hold a
+# live run it must remember to pause. The run's keepalive is the placeholder `attended-<slug>`, which names no job,
+# because nothing may fire into a held run.
 # WHAT THIS DOES NOT CHECK: the README's own shape, which the render and preflight grade; and a session killed
 # between two steps, which puts nothing back.
 OB_WHY=""      # why the opening stops, for check 122; empty where another check already printed
@@ -12148,11 +12190,11 @@ OB_DIR=""      # this call's scratch directory under the git directory: the save
 OB_TREE=""     # the tree as found, untracked files included
 OB_JUDGED=""   # the tree check 114 judged: the same one, or the new branch's where one was cut
 # Opens the build whose folder is written, or reopens one whose run has finished, and ends in the preflight.
-run_open_build() { # slug · keepalive id -> 0 with the run started, or 1 with the stop named
-  local slug="$1" kid="$2" rd cur mb mode at="" c="" stands="not pushed" gen=""
+run_open_build() { # slug · keepalive id · 1 where the owner attends -> 0 with the run started, or held for the owner, or 1 with the stop named
+  local slug="$1" kid="$2" attended="${3:-}" rd cur mb mode at="" c="" stands="not pushed" gen=""
   if is_ids_value "$slug"; then verb_preflight "$slug" "$kid"; return 1; fi
   check_slug "$slug" || return 1
-  check_keepalive_id "$kid" || return 1
+  [ -n "$attended" ] || check_keepalive_id "$kid" || return 1
   observe_anchor || return 1
   check_filing_home "$slug" || return 1
   OB_WHY=""; OB_FIRST=""; OB_FROM=""; OB_CUT=""; OB_WROTE=""; OB_DIR=""; OB_TREE=""; OB_JUDGED=""
@@ -12166,7 +12208,11 @@ run_open_build() { # slug · keepalive id -> 0 with the run started, or 1 with t
   mb=$(GIT merge-base "${OB_FROM:-HEAD}" "$ASHA" 2>/dev/null) || mb=""
   { [ -n "$mb" ] && GIT rev-parse -q --verify "$mb:$rd" >/dev/null 2>&1; } || OB_FIRST=1
   gen=$(resolve_index_generator) || gen=""
-  if [ ! -f "$rd" ] && ! { [ "$OB_FROM" = "$ASHA" ] && ! GIT rev-parse -q --verify "HEAD:$rd" >/dev/null 2>&1 \
+  if [ -n "$attended" ] && [ -n "$kid" ]; then
+    OB_WHY="--attended takes no --keepalive-id, because the run it opens is held at once and no job may fire into a held run; reap that job and run this again without the id: $kid"
+  elif [ -n "$attended" ] && ! resolve_runtime_tool lifecycle.py; then
+    OB_WHY="--attended holds the run until the owner's attendance record, and no runtime kit resolves beside this kit to write one; install it, or open the build without the flag"
+  elif [ ! -f "$rd" ] && ! { [ "$OB_FROM" = "$ASHA" ] && ! GIT rev-parse -q --verify "HEAD:$rd" >/dev/null 2>&1 \
       && GIT rev-parse -q --verify "$ASHA:$rd" >/dev/null 2>&1; }; then
     OB_WHY="there is no build README to open; write the build folder first, then run this again: $rd"
   elif [ -z "$gen" ] || [ ! -f "$gen" ]; then
@@ -12186,34 +12232,79 @@ run_open_build() { # slug · keepalive id -> 0 with the run started, or 1 with t
     c=$(GIT log -1 --format=%h --abbrev=8 -- "$M/builds/$slug/" 2>/dev/null) || c=""
     ! GIT merge-base --is-ancestor "$c" "$ASHA" 2>/dev/null || stands="pushed"
     if [ -n "$OB_FIRST" ] && [ "$ANCHOR_SCOPE" = published ]; then
-      if run_bounded env GIT_TERMINAL_PROMPT=0 git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" -c credential.interactive=never \
-          push "$CR_NAME" "HEAD:refs/heads/$cur"; then
+      if write_branch_push "$cur"; then
         stands="pushed"; echo "unattended: --open-build — pushed $cur to $CR_NAME at $c, which is what authorizes the run under ANCHOR_SCOPE=published"
       else
-        at=push; OB_WHY="git did not push refs/heads/$cur to $CR_NAME, and under ANCHOR_SCOPE=published only a pushed branch authorizes the run; git's own words follow"
+        at=push; OB_WHY="git did not push refs/heads/$cur to $CR_NAME, and under ANCHOR_SCOPE=published only a pushed branch authorizes the run; git's own words are above"
       fi
     fi
+    [ -z "$attended" ] || kid="attended-$slug"
     [ -n "$at" ] || verb_preflight "$slug" "$kid" || at=preflight
+    [ -n "$at" ] || [ -z "$attended" ] || run_attended_hold "$slug" "$cur" || at=hold
   fi
-  if [ -n "$OB_WHY" ]; then
-    fail 122 "the opening of a build cannot go on, for the reason after this sentence: $OB_WHY"
-    [ "$at" != push ] || [ -z "$RB_OUT" ] || echo "    ${RB_OUT//$'\n'/$'\n'    }"
-  fi
+  [ -z "$OB_WHY" ] || fail 122 "the opening of a build cannot go on, for the reason after this sentence: $OB_WHY"
   if [ "$at" = commit ]; then remove_opening_writes "$slug"; return 1; fi
+  runmd_of "$slug" >/dev/null
+  if [ "$at" = hold ]; then
+    if [ "$(read_recorded_phase "$_runmd")" = HELD ]; then
+      echo "unattended: --open-build held the run and could not commit its record, which is staged: $_runmd — repair what is named above, then commit it"
+    else
+      echo "unattended: --open-build started the run and did NOT hold it, so it is live and has no keepalive — repair what is named above, commit $_runmd, push the branch where ANCHOR_SCOPE is published, then: --hold $slug --code host-owner-action --until attend --reason \"the owner asked to attend\" --reaped attended-$slug"
+    fi
+    return 1
+  fi
   if [ -n "$at" ]; then
     echo "unattended: --open-build stopped at its $at; the opening commit $c stands on $cur, $stands — repair what the check names, then run the same command again"
     return 1
   fi
-  runmd_of "$slug" >/dev/null
+  if [ -n "$attended" ]; then
+    echo "unattended: --open-build OK — the opening commit $c stands on $cur, and the run is held until the owner attends; $_runmd is committed"
+    return 0
+  fi
   echo "unattended: --open-build OK — the opening commit $c stands on $cur, $stands; $_runmd is staged for the run's first records commit"
   return 0
+}
+
+# THE PUSH OF THE RUN'S BRANCH, asked for no password: before the preflight that a published branch authorizes, and
+# before the hold that wants its tip on the remote.
+write_branch_push() { # branch -> 0 pushed to CR_NAME; else git's exit, its words printed
+  run_bounded env GIT_TERMINAL_PROMPT=0 git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" -c credential.interactive=never \
+    push "$CR_NAME" "HEAD:refs/heads/$1" && return 0
+  [ -z "$RB_OUT" ] || echo "    ${RB_OUT//$'\n'/$'\n'    }"
+  return 1
+}
+
+# THE STAGE COMMITTED. A commit made and then killed at the bound, in a hook that runs after it, is a commit: HEAD
+# says which.
+write_opening_stage() { # slug · what it records -> 0 committed, or 1 with OB_WHY
+  local head; head=$(GIT rev-parse HEAD)
+  if ! run_bounded git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" commit -q -m "records($1): $2" \
+     && [ "$(GIT rev-parse HEAD)" = "$head" ]; then
+    [ -z "$RB_OUT" ] || echo "    ${RB_OUT//$'\n'/$'\n'    }"
+    OB_WHY="git refused the opening commit of '$2', and its own words, or a hook's, are above"; return 1
+  fi
+  echo "unattended: --open-build — committed $(GIT rev-parse --short=8 HEAD): records($1): $2"
+}
+
+# THE HELD OPENING'S LAST STEPS (TOOL-aProppedDoor-3 S1). `run_hold` asks for a clean tree, a tip the remote holds
+# under `published`, and a word on the keepalive, so the record is committed and pushed before it, and the hold's
+# own write is committed after it. The build's README routes to a run record once there is one, so the views are
+# rendered into that first commit; a render that did not happen is the commit hook's to refuse.
+run_attended_hold() { # slug · branch -> 0 the run is held and its record committed; 1 stopped, OB_WHY or a check saying why
+  render_index_views || :
+  write_opening_stage "$1" "the run record" || return 1
+  if [ "$ANCHOR_SCOPE" = published ] && ! write_branch_push "$2"; then
+    OB_WHY="git did not push refs/heads/$2 to $CR_NAME, and under ANCHOR_SCOPE=published a hold needs its tip there; git's own words are above"; return 1
+  fi
+  run_hold "$1" host-owner-action attend "the owner asked to attend" "attended-$1" "" "" || return 1
+  write_opening_stage "$1" "held until the owner attends"
 }
 
 # STEPS 2 TO 6: the branch, the tree as found, the definition, the row and the render, the commit. The index
 # is written only after `check_branch_carried` answered, from the very tree it judged, so what is committed is
 # that tree, the audit line, the row and the render.
 write_opening_commit() { # slug -> 0 the opening is committed, or was already; 1 stopped, OB_WHY or a check saying why
-  local slug="$1" rel head out rc py gen later said="the build opens"
+  local slug="$1" rel out rc py gen later said="the build opens"
   runmd_of "$slug" >/dev/null; rel=$_runmd
   if [ -n "$(GIT ls-files -u | head -n 1)" ] || GIT rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1; then
     OB_WHY="a merge is unfinished here, so the opening would be committed as part of it; finish or abort the merge first"; return 1
@@ -12280,15 +12371,7 @@ write_opening_commit() { # slug -> 0 the opening is committed, or was already; 1
     out=$(GIT write-tree 2>/dev/null) || { OB_WHY="git could not name the stage"; return 1; }
     check_branch_carried "$slug" "$out" || return 1
   fi
-  head=$(GIT rev-parse HEAD)
-  # A commit made and then killed at the bound, in a hook that runs after it, is a commit: HEAD says which.
-  if ! run_bounded git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" commit -q -m "records($slug): $said" \
-     && [ "$(GIT rev-parse HEAD)" = "$head" ]; then
-    [ -z "$RB_OUT" ] || echo "    ${RB_OUT//$'\n'/$'\n'    }"
-    OB_WHY="git refused the opening commit, and its own words, or a hook's, are above"; return 1
-  fi
-  echo "unattended: --open-build — committed $(GIT rev-parse --short=8 HEAD): records($slug): $said"
-  return 0
+  write_opening_stage "$slug" "$said"
 }
 
 # THE TREE THIS WORKTREE HOLDS, untracked files included, named over a COPY of the index, so the real one is
@@ -14569,7 +14652,7 @@ verb_resume() { # slug
   if [ -n "$ls_utc" ]; then check_holder_worktree "$slug" "$rel" || return 1; fi
   if [ "$p" = HELD ]; then
     fact "$rel" hold-until >/dev/null; cond=$_fact
-    if ! check_hold_condition_met "$cond"; then
+    if ! check_hold_condition_met "$cond" "$slug" "$rel"; then
       if [ -n "$HC_DEAD" ]; then
         verb_status "$slug" || true
         fail 57 "the release condition cannot be evaluated on this node, because a clock probe it needs answered nothing, so whether the hold is over is unanswerable rather than no and a zero from a dead clock would read as released: $HC_DEAD"
@@ -14577,6 +14660,12 @@ verb_resume() { # slug
       fi
       verb_status "$slug" || true
       echo "unattended: still held — the release condition is not met, so nothing was written and no lease was taken: $cond"
+      if [ "$cond" = attend ]; then
+        [ -z "$HC_SAID" ] || echo "    $HC_SAID"
+        fact "$rel" held-at >/dev/null
+        print_attend_lines "$slug" "$_fact" "held until the owner attends" \
+          "schedule a keepalive and run --resume $slug --keepalive-id <id>" --value confirm-steps || :
+      fi
       return 0
     fi
     # TOOL-dDeclaredLoop-31 S6 - THE EXHAUSTION PARK IS THE OWNER'S TO LEAVE: a hold under owner-decision whose
@@ -17232,10 +17321,13 @@ print_breakpoint_lines() { # slug -> prints the list's lines; 0 always
 # TOOL-dDeclaredLoop-52 S4 - THE HELD-GATE READ, extracted at its second reader: `check_owner_gates` reads every
 # owner line, and the `--phase` hold only those positioned `at` a step exit the move crosses. It sets the
 # caller's `_og_why` and `_og_tags` and refuses nothing, so each caller keeps its own refusal.
-read_held_gates() { # slug · [tags] -> sets _og_tags to the held tags, and _og_why where an owner line reads held, at one of the tags where given, or the list refuses; 1 where the fork cutoff does not load
-  local _og_held="" _og_flag="" _og_ln
+# TOOL-aProppedDoor-3 - A GATE HELD FOR THE OWNER'S CONFIRMATION, which the list's `breakpoints: confirm` line names,
+# is told apart: no park and no disposition record opens it, so its tags go to the caller's `_og_confirm`, and each
+# caller prints the owner's one line for them through `print_confirm_lines`, under its refusal.
+read_held_gates() { # slug · [tags] -> sets _og_tags to the held tags, _og_confirm to those the owner's confirmation alone releases, and _og_why where an owner line reads held, at one of the tags where given, or the list refuses; 1 where the fork cutoff does not load
+  local _og_held="" _og_flag="" _og_ln _og_ask="" _og_t _og_rest=""
   local -a _og_lines=()
-  _og_why=""; _og_tags=""
+  _og_why=""; _og_tags=""; _og_confirm=""
   load_fork_cutoff || return 1
   check_delegated_fork "$1" && _og_flag=--delegated-fork
   run_loop_verb breakpoints.py list "--build=$1" ${_og_flag:+"$_og_flag"} || return 0
@@ -17247,6 +17339,7 @@ read_held_gates() { # slug · [tags] -> sets _og_tags to the held tags, and _og_
       _og_ln=${_og_ln%$'\r'}
       case "$_og_ln" in
         "breakpoint: "*" · owner · "*" · held") _og_ln=${_og_ln#breakpoint: * · }; _og_ln=${_og_ln%% · *} ;;
+        "breakpoints: confirm · "*) _og_ask=" ${_og_ln#breakpoints: confirm · } "; continue ;;
         *) continue ;;
       esac
       if [ -n "${2:-}" ]; then
@@ -17256,9 +17349,20 @@ read_held_gates() { # slug · [tags] -> sets _og_tags to the held tags, and _og_
       _og_held="$_og_held ${_og_ln#* }"
     done
     _og_tags=$_og_held
-    [ -z "$_og_held" ] || _og_why="held at$_og_held; park the question with --park $1 --item <tag> --reason <question> --withheld permission, hand the run over with --handoff $1 --code owner-decision, and the owner's disposition record whose Item is that tag releases it at the next --close"
+    for _og_t in $_og_held; do
+      case "$_og_ask" in *" $_og_t "*) _og_confirm="$_og_confirm $_og_t" ;; *) _og_rest="$_og_rest $_og_t" ;; esac
+    done
+    [ -z "$_og_confirm" ] || _og_why="held at$_og_confirm for the owner's confirmation, which the owner's line below gives"
+    [ -z "$_og_rest" ] || _og_why="${_og_why:+$_og_why; }held at$_og_rest; park the question with --park $1 --item <tag> --reason <question> --withheld permission, hand the run over with --handoff $1 --code owner-decision, and the owner's disposition record whose Item is that tag releases it at the next --close"
   fi
   return 0
+}
+# The owner's one line for the caller's `_og_confirm`, and the line that waits for it.
+print_confirm_lines() { # slug · the verb to run again -> prints; 0 always
+  local _pc_t; local -a _pc_a=()
+  [ -n "$_og_confirm" ] || return 0
+  for _pc_t in $_og_confirm; do _pc_a+=(--confirm "$_pc_t"); done
+  print_attend_lines "$1" "$(read_utc_now)" "the owner confirms what is held" "run $2 again" "${_pc_a[@]}" || :
 }
 # TOOL-dWellOiledMachine-51 S4 - THE CLOSE'S SPEND CHECK: the runtime kit's `spend.py check <slug>` through
 # `run_runtime_tool`, its lines printed. Its exit 1 refuses, the lines under the refusal: one per act whose spend
@@ -17276,10 +17380,11 @@ check_spend_close() { # slug -> 0 where the spend check admits or does not resol
   return 1
 }
 check_owner_gates() { # slug -> 0 where no owner line reads held or the module does not resolve; 1 after its one fail 82
-  local _og_why="" _og_tags=""
+  local _og_why="" _og_tags="" _og_confirm=""
   read_held_gates "$1" || return 1
   [ -n "$_og_why" ] || return 0
   fail 82 "--close is held at an owner breakpoint the policy file places, or the list of them did not answer, so the Definition of Done is not evaluated past a gate only the owner releases: $_og_why"
+  print_confirm_lines "$1" "--close $1"
   return 1
 }
 # TOOL-dDeclaredLoop-52 S4 - THE `--phase` HOLD PAST A STEP EXIT, which TOOL-dDeclaredLoop-19 handed here: the loop
@@ -17290,7 +17395,7 @@ check_owner_gates() { # slug -> 0 where no owner line reads held or the module d
 # is held as a row and asked live before the refusal. No answer here passes a gate: the owner's record does. A door
 # that refuses holds no row, and the refusal ends with its words (TOOL-dFurnishedOrders-37 S20).
 check_phase_gates() { # slug · from · to -> 0 where the move crosses no held exit or the loop kit does not resolve; 1 after its one fail 82
-  local _pg_from="$2" _pg_to="$3" _pg_why="" _og_why="" _og_tags="" _pg_tag _pg_door=""
+  local _pg_from="$2" _pg_to="$3" _pg_why="" _og_why="" _og_tags="" _og_confirm="" _pg_tag _pg_door=""
   run_loop_verb loop_table.py phase "--from=$2" "--to=$3" "--extra=$PHASES_EXTRA" >/dev/null || return 0
   if [ "$_bd_rc" != 0 ]; then
     _pg_why=$_bd_why
@@ -17311,6 +17416,7 @@ check_phase_gates() { # slug · from · to -> 0 where the move crosses no held e
     fi
   fi
   fail 82 "the move $_pg_from -> $_pg_to passes a step exit, and the loop kit's phase map or an owner gate at that exit holds it: $_pg_why$_pg_door"
+  print_confirm_lines "$1" "--phase $1 $_pg_to"
   return 1
 }
 
@@ -22604,7 +22710,7 @@ VERB=""; SLUG=""; KID=""; REASON=""; arg=""; AT_VALUE="yes"
 # --hold's own four, and --resume's one. Initialised here rather than in the conf-default block,
 # for the reason PK_ITEM is: a tracked .unattended.conf could otherwise pre-set one and satisfy a
 # refusal nobody typed an argument for.
-HOLD_UNTIL=""; HOLD_REAPED=""; HOLD_UNREACH=""; HOLD_RUN=""; RS_REPLACES=""; RS_SCHEDULED=""
+HOLD_UNTIL=""; HOLD_REAPED=""; HOLD_UNREACH=""; HOLD_RUN=""; RS_REPLACES=""; RS_SCHEDULED=""; OB_ATTENDED=""
 RP_PATH=""; RP_LEG=""; VERDICT=""; RP_ROOT=""; RP_PBSHA=""; RP_RUN=""; RP_SET=""; BR_UNIT=""
 RS_ACT=""; RS_SUCC=""; RS_FLOW=""; RS_ROW=""
 DP_WRITES=(); DP_FIX_OF=""; DP_FIX_OF_SET=""
@@ -22682,6 +22788,7 @@ while [ $# -gt 0 ]; do
     --run)          RP_RUN="${2:-}"; shift 2 || shift ;;
     --set)          RP_SET="${2:-}"; shift 2 || shift ;;
     --keepalive-id) KID="${2:-}"; shift 2 || shift ;;
+    --attended)     OB_ATTENDED=1; shift ;;
     --until)        HOLD_UNTIL="${2:-}"; shift 2 || shift ;;
     --reaped)       HOLD_REAPED="${2:-}"; shift 2 || shift ;;
     --keepalive-unreachable) HOLD_UNREACH="${2:-}"; shift 2 || shift ;;
@@ -23056,7 +23163,7 @@ case "$VERB" in --preflight) ;; *) refuse_waive_unless_preflight "${VERB:-(none)
 
 case "$VERB" in
   --preflight) verb_preflight "$SLUG" "$KID"; print_preflight_breach ;;
-  --open-build) run_open_build "$SLUG" "$KID" ;;
+  --open-build) run_open_build "$SLUG" "$KID" "$OB_ATTENDED" ;;
   --status)    verb_status "$SLUG" ;;
   --audit)     print_audit "$SLUG" ;;
   --wake)      print_wake "$SLUG" ;;

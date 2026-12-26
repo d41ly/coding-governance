@@ -4537,12 +4537,14 @@ tools/runtime/gate-guard.js::resolveFileRow	none	1	2a8455a8a737cd33be6609fe7768b
 tools/runtime/gate-guard.js::resolveRunPhase.readFact	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/gate-guard.js::scanSegments	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/gate-guard.js::scanSegments.readSegment	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/gate-guard.test.sh::check_driver_ran	none	1	2b39f711941dbe4053696da9b6e9badd111572a5	seeded
 tools/runtime/gate-guard.test.sh::check_grant_absent	none	1	28a27ffd4feead89be278b8990316407640819a7	seeded
 tools/runtime/gate-guard.test.sh::refuse_wrong_shell	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/gate-guard.test.sh::run_grant_suite	none	1	28a27ffd4feead89be278b8990316407640819a7	seeded
 tools/runtime/gate-guard.test.sh::run_planted	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/gate-guard.test.sh::run_raw	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/gate-guard.test.sh::set_grant_phase	none	1	28a27ffd4feead89be278b8990316407640819a7	seeded
+tools/runtime/gate-guard.test.sh::write_landing_fixture	none	1	2b39f711941dbe4053696da9b6e9badd111572a5	seeded
 tools/runtime/grants.py::cmd_check	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/grants.py::cmd_register	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/grants.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
@@ -5529,6 +5531,7 @@ tools/unattended/unattended.sh::render_handoff_recipe	none	1	a052fc6b1c3de8f630a
 tools/unattended/unattended.sh::resolve_holder_worktree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::resolve_landing_node	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::resolve_resume_fire	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.sh::resolve_runtime_tool	none	1	2b39f711941dbe4053696da9b6e9badd111572a5	seeded
 tools/unattended/unattended.sh::review_counts	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::run_ask_witness	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::run_bounded	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5540,6 +5543,7 @@ tools/unattended/unattended.sh::run_handoff	none	1	a052fc6b1c3de8f630a8aa83d1662
 tools/unattended/unattended.sh::run_node_facts	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/unattended/unattended.sh::run_reaper	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::run_recommend	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
+tools/unattended/unattended.sh::run_runtime_tool	none	1	2b39f711941dbe4053696da9b6e9badd111572a5	seeded
 tools/unattended/unattended.sh::run_settle	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::run_spec_token_check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::spec_ask_verbs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5708,6 +5712,7 @@ tools/unattended/unattended.test.sh::resolve_index_generator	none	1	a052fc6b1c3d
 tools/unattended/unattended.test.sh::resolve_kit_dir	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::resolve_ln_staged	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::resolve_python	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::resolve_runtime_tool	none	1	2b39f711941dbe4053696da9b6e9badd111572a5	seeded
 tools/unattended/unattended.test.sh::restore_dd_origin	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::rreset	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

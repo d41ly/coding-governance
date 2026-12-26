@@ -19,7 +19,8 @@ A case past CASE_BOUND_S of wall clock fails, named; each verb is bounded by VER
 
 THE PLANTS, each a break the cases it names must catch, red: `no-snapshot`, a close with its snapshot step removed
 (AC3, on `withdraw`; the witness reads no snapshot, so `witnesses` holds under it); `no-pause-wait`, a pause that declares no wait (AC2); `proof-ignored`, a request written without the
-terminal proof (AC1); `scope-ignored`, every override read as `repository` (AC6); `witness-ignores-leases`, a close
+terminal proof (AC1); `scope-ignored`, every override read as `repository` (AC6); `since-ignored`, a reader taking a record of any age for one written since (`attend-release`);
+`witness-ignores-leases`, a close
 witness that reads no lease (AC8, red on the build whose move is recorded while its lease is live). A queued claim that replays over a tombstone and a wake run twice are breaks of
 the unattended driver and of `waits.py`, staged there by whoever observes this arm (AC4, AC5).
 
@@ -124,12 +125,16 @@ class LifeWorld(waits_fixture.WaitWorld):
         if time.monotonic() - self.started > CASE_BOUND_S:
             raise TimeoutError(f"the case ran past its {CASE_BOUND_S} s bound")
 
-    def run_child(self, node, module, *argv, proof=True):
-        """(exit, output) of `<module>.main(argv)` in `node`'s clone, the proof planted or withheld."""
+    def run_child(self, node, module, *argv, proof=True, session=True):
+        """(exit, output) of `<module>.main(argv)` in `node`'s clone, the proof planted or withheld, its session id
+        taken away where `session` is false."""
         self.check_bound()
+        env = self.read_env(node)
+        if not session:
+            env.pop("CLAUDE_CODE_SESSION_ID", None)
         p = subprocess.Popen([sys.executable, str(HERE / "lifecycle_fixture.py"), "--child", "yes" if proof else "no",
                               self.plant or "-", module, *argv], cwd=str(self.resolve_clone(node)),
-                             env=self.read_env(node), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                             env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                              stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
         try:
             out, _ = p.communicate(timeout=VERB_BOUND_S)
@@ -352,6 +357,63 @@ def run_case_attend(scope):
     return run
 
 
+def run_case_attend_release(w):
+    """TOOL-aProppedDoor-3 AC3, AC4 and AC7: `attend --repo` from another folder, the owner's record as a release read
+    since an instant, the wait that ends on it, the confirmation of a held tag, and the cached reads."""
+    rc_old, _out = w.run_life("attend", FX, "--value", "confirm-steps")
+    old = w.read_tip("refs/gov/attendance")
+    time.sleep(PAST_S)
+    since = waits.derive_utc(time.time())
+    read = ("attendance", "--build", FX, "--since", since)
+    none = w.run_life(*read, proof=False)
+    wait = subprocess.Popen([sys.executable, str(HERE / "lifecycle_fixture.py"), "--child", "no", w.plant or "-",
+                             "lifecycle", *read, "--wait"], cwd=str(w.clone), env=w.read_env("a"),
+                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            encoding="utf-8", errors="replace")
+    time.sleep(PAST_S)
+    early = wait.poll()
+    p = subprocess.run([sys.executable, str(HERE / "lifecycle_fixture.py"), "--child", "yes", w.plant or "-", "lifecycle",
+                        "attend", FX, "--value", "confirm-steps", "--repo", str(w.clone)], cwd=str(w.top),
+                       env=w.read_env("a"), stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8",
+                       errors="replace", timeout=VERB_BOUND_S)
+    wrote, t0 = p.returncode, time.monotonic()
+    try:
+        said, _ = wait.communicate(timeout=60)
+    except subprocess.TimeoutExpired:
+        wait.kill()
+        said = "the wait did not end within 60 s"
+    took = time.monotonic() - t0
+    found = w.run_life(*read, proof=False)
+    odd = w.run_life("attend", FX, "--confirm", "item.build.nothing")
+    yes = w.run_life("attend", FX, "--confirm", "item.design.exit")
+    head = w.run_git(w.clone, "rev-parse", "HEAD")
+    url = w.run_git(w.clone, "remote", "get-url", FX_REMOTE)
+    w.run_git(w.clone, "remote", "set-url", FX_REMOTE, str(w.top / "unreachable.git"))
+    away = w.run_life(*read, proof=False)
+    cached = w.run_life("attendance", "--build", FX, "--confirms", "--cached", proof=False)
+    w.run_git(w.clone, "remote", "set-url", FX_REMOTE, url)
+    adds = [w.run_life("attendance", "--build", b, "--cached", "--adds", "ask-live", proof=False)[0] for b in (FX, FY)]
+    return [("PD3 AC4 a record older than the instant is none: exit 1", rc_old == 0 and old and none[0] == 1, none),
+            ("PD3 AC4 the wait stands while there is none, and ends 0 within 20 s of the record",
+             early is None and wait.returncode == 0 and took < 20, (early, wait.returncode, int(took), said)),
+            ("PD3 AC3 attend --repo writes from another folder", wrote == 0 and w.read_tip("refs/gov/attendance") != old,
+             (wrote, p.stdout)),
+            ("PD3 AC4 the record since the instant: exit 0, its value", found[0] == 0 and "confirm-steps" in found[1], found),
+            ("PD3 AC7 an unheld tag is refused, the held ones named",
+             odd[0] == 2 and "item.build.nothing" in odd[1] and "held: item.design.exit" in odd[1], odd),
+            ("PD3 the confirmation prints its tag and HEAD, from the cache too with the remote gone",
+             yes[0] == 0 and cached[0] == 0 and f"confirm · item.design.exit · {head} · " in cached[1], (yes, cached)),
+            ("PD3 AC4 a remote that does not answer: exit 2, never none", away[0] == 2, away),
+            ("PD3 --adds: 0 for the attended build, 1 for the other", adds == [0, 1], adds)]
+
+
+def run_case_attend_sessionless(w):
+    """TOOL-aProppedDoor-3 AC9: under `attendance.scope` `session`, a terminal with no session is refused by name."""
+    rc, out = w.run_child("a", "lifecycle", "attend", FX, session=False)
+    return [("PD3 AC9 exit 2 naming attendance.scope, nothing written",
+             rc == 2 and "attendance.scope" in out and not w.read_tip("refs/gov/attendance"), (rc, out))]
+
+
 def run_case_supersede_no_by(w):
     """AC7: supersede with no --by exits 2 naming the flag and writes nothing."""
     rc, out = w.run_life("supersede", FX)
@@ -387,9 +449,13 @@ CASES = {"request-record": (run_case_request_record, {}),
          **{f"attend-{s}": (run_case_attend(s), {"builds": (FX, FY),
                                                  "policy": render_life_policy(**{"attendance.scope": s})})
             for s in ("session", "build", "repository")},
+         "attend-release": (run_case_attend_release, {"builds": (FX, FY), "policy": render_life_policy(
+             **{"attendance.scope": "build", "flow.wait-ceiling": 1})}),
+         "attend-sessionless": (run_case_attend_sessionless, {"policy": render_life_policy(
+             **{"attendance.scope": "session"})}),
          "supersede-no-by": (run_case_supersede_no_by, {}),
          "witnesses": (run_case_witnesses, {"builds": (FX, FY), "kits": True})}
-PLANTS = ("no-snapshot", "no-pause-wait", "proof-ignored", "scope-ignored", "witness-ignores-leases")
+PLANTS = ("no-snapshot", "no-pause-wait", "proof-ignored", "scope-ignored", "since-ignored", "witness-ignores-leases")
 
 
 def set_plant(plant, lifecycle):
@@ -403,6 +469,9 @@ def set_plant(plant, lifecycle):
     elif plant == "scope-ignored":
         read = lifecycle.read_overrides
         lifecycle.read_overrides = lambda repo: [{**o, "scope": "repository"} for o in read(repo)]
+    elif plant == "since-ignored":
+        records = lifecycle.read_owner_records
+        lifecycle.read_owner_records = lambda repo, build, since="": records(repo, build)
     elif plant == "witness-ignores-leases":
         # the witness alone, so the close itself still runs and the case reds on the witness
         lifecycle.check_life_witness = lambda slug, item, repo=None: any(
