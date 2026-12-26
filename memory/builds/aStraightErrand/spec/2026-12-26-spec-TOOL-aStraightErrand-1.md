@@ -1,6 +1,6 @@
 # TOOL-aStraightErrand-1 — one command closes a builder's pass
 
-**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams tooling · order 2 · ratified 2026-12-26
+**Status:** INPROGRESS · rev-2 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams tooling · order 2 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -32,6 +32,7 @@
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-12-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-12-builder.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-13-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-13-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-14-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-14-builder.md) | log | — |
+| [2026-12-26-prompt-TOOL-aStraightErrand-1-15-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-15-builder.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-2-orienter.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-2-orienter.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-3-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-3-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-4-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-4-builder.md) | log | — |
@@ -41,8 +42,10 @@
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-8-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-8-builder.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-9-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-9-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-brief.md) | research | — |
+| [2026-12-26-prompt-TOOL-aStraightErrand-1-fix-2.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-fix-2.md) | research | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-fix.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-fix.md) | research | — |
 | [2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round1.md](../reviews/2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round1.md) | diff-review | TOOL-aStraightErrand-2 TOOL-aStraightErrand-3 |
+| [2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round2.md](../reviews/2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round2.md) | diff-review | TOOL-aStraightErrand-8 |
 
 <!-- /gen:spec-records -->
 

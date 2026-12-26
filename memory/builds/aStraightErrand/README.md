@@ -47,19 +47,19 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** CLOSED · 4 unit(s) · node a · opened 2026-12-26 · streams tooling
+**Build status:** INPROGRESS · 4 unit(s) · node a · opened 2026-12-26 · streams tooling
 ids TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-3 TOOL-aStraightErrand-4 TOOL-aStraightErrand-5 TOOL-aStraightErrand-6 TOOL-aStraightErrand-7 TOOL-aStraightErrand-8
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aStraightErrand-3 — the commit hook writes the Gov trailers ahead of the charter's](spec/2026-12-26-spec-TOOL-aStraightErrand-3.md) | 1 | 1 | CLOSED | rev-2 | 2026-12-26 |
-| [TOOL-aStraightErrand-1 — one command closes a builder's pass](spec/2026-12-26-spec-TOOL-aStraightErrand-1.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-26 |
+| [TOOL-aStraightErrand-1 — one command closes a builder's pass](spec/2026-12-26-spec-TOOL-aStraightErrand-1.md) | 2 | 2 | INPROGRESS | rev-2 | 2026-12-26 |
 | [TOOL-aStraightErrand-2 — a record door's help says what the kind wants](spec/2026-12-26-spec-TOOL-aStraightErrand-2.md) | 3 | 1 | CLOSED | rev-2 | 2026-12-26 |
 | [TOOL-aStraightErrand-8 — a pass file's state belongs to one build and one unit](spec/2026-12-26-spec-TOOL-aStraightErrand-8.md) | 4 | 1 | CLOSED | rev-1 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 51 bound to this build, across 4 record folder(s).
+Records: 54 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -91,8 +91,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-26-prompt-TOOL-aStraightErrand-8-2-builder.md`, `2026-12-26-prompt-TOOL-aStraightErrand-8-1-prompt-writer.md` and 20 more under prompts/ |
-| reviews | `2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round1.md` (BLOCKED) |
+| briefs | `2026-12-26-prompt-TOOL-aStraightErrand-8-2-builder.md`, `2026-12-26-prompt-TOOL-aStraightErrand-8-1-prompt-writer.md` and 22 more under prompts/ |
+| reviews | `2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round2.md` (CLEAN WITH FIXES), `2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round1.md` (BLOCKED) |
 | deviation | `2026-12-26-build-TOOL-aStraightErrand-8-deviation-9.md`, `2026-12-26-build-TOOL-aStraightErrand-8-deviation-8.md` and 13 more under build/ |
 | widen | `2026-12-26-build-TOOL-aStraightErrand-2-widen-3.md`, `2026-12-26-build-TOOL-aStraightErrand-1-widen-4.md` and 2 more under build/ |
 | research | `2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md`, `2026-12-26-build-TOOL-aStraightErrand-1-replay-protocol.md` and 3 more under build/ |

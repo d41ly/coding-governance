@@ -11,6 +11,7 @@
 | [2026-12-26-build-TOOL-aStraightErrand-8-deviation-9.md](../build/2026-12-26-build-TOOL-aStraightErrand-8-deviation-9.md) | deviation | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-8-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-8-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-8-2-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-8-2-builder.md) | log | — |
+| [2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round2.md](../reviews/2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round2.md) | diff-review | TOOL-aStraightErrand-1 |
 
 <!-- /gen:spec-records -->
 
