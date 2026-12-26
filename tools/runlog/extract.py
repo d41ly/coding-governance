@@ -126,6 +126,10 @@ EXIT_CODE_RE = re.compile(r"exit code (-?[0-9]{1,5})", re.I)
 RESULT_RC_RE = re.compile(r"Exit code (-?[0-9]{1,5})")
 HOOK_LEAD_RE = re.compile(r"\s*(?:Pre|Post)ToolUse:")
 LEAD_TAG_RE = re.compile(r"\s*<([a-z][a-z0-9-]{0,40})>")
+# One block the desktop app writes into a transcript on its own, its opening tag with or without attributes. Matched
+# block after block from the start, never as one repeated pattern: backtracking would stretch a block over the owner's
+# words up to a later closing tag.
+APP_NOTICE_RE = re.compile(r"\s*<(system-reminder|side-sessions-event)(?:\s[^>]*)?>.*?</\1>\s*", re.S)
 EPOCH_RE = re.compile(r"[0-9]{1,12}(?:\.[0-9]{1,9})?")
 
 # The READY witnesses `derive_ready_point` reads: the charter's READY micro-format, list marker
@@ -812,6 +816,15 @@ def _read_text(rec) -> str | None:
     return "\n".join(parts) if parts else None
 
 
+def _check_app_notice(text) -> bool:
+    """Whether `text` is app notices whole: one or more APP_NOTICE_RE blocks and nothing but white space beside them
+    (TOOL-aProppedDoor-6). A block quoting its own closing tag ends there and leaves a rest, so it is no notice."""
+    at = 0
+    while m := APP_NOTICE_RE.match(text, at):
+        at = m.end()
+    return 0 < at == len(text)
+
+
 def _derive_owner_class(rec, text) -> str | None:
     """`interrupt`, `human` or `candidate` for a main-file text record, before the keepalive join."""
     if text.startswith(INTERRUPT_LEAD):
@@ -827,7 +840,7 @@ def _derive_owner_class(rec, text) -> str | None:
     m = LEAD_TAG_RE.match(text)
     if m and (m.group(1).startswith("local-command-") or m.group(1) == "task-notification"):
         return None
-    return "candidate"
+    return None if _check_app_notice(text) else "candidate"
 
 
 def derive_notices(text, value) -> list:
