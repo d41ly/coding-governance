@@ -83,7 +83,7 @@ Where you finish instead, declare it in `establishes` as a `repair` row, its tex
 
 - item.design.seams
   - inputs: field.input.question, field.task.in?, field.card.reuse?
-  - return: outcome:seam|none-fits, matches:text, index:text, seam:path?, evidence:text
+  - return: record-kind.seams
 - item.build.reuse-check
   - inputs: field.input.question, field.task.in?, field.card.reuse?
   - return: outcome:seam|none-fits, matches:text, index:text, seam:path?, evidence:text
