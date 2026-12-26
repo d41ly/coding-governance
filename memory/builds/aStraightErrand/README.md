@@ -2,7 +2,7 @@
 slug: aStraightErrand
 opened: 2026-12-26
 status: OPEN
-ids: TOOL-aStraightErrand-1
+ids: TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-3
 authorized-by: prompt
 ---
 
@@ -41,18 +41,20 @@ none
 
 | # | Unit | Mechanism |
 |---|---|---|
-| 1 | `TOOL-aStraightErrand-1` | the tested winner, provisional until the tests pick it: the work order a role agent gets by default holds what its job needs |
+| 1 | `TOOL-aStraightErrand-1` | one command closes a pass, and the builder's role text sends it there: the winner of the replays |
+| 2 | `TOOL-aStraightErrand-2` | a record door's `--help` names the kind's fields, closed sets and one call that passes |
+| 3 | `TOOL-aStraightErrand-3` | the commit hook writes the `Gov-*` trailers ahead of the charter's, so a run's own commit is not refused |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-26 · streams tooling
-ids TOOL-aStraightErrand-1
+ids TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-3
 
 <!-- gen:build-units -->
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 9 bound to this build, across 2 record folder(s).
+Records: 14 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -76,7 +78,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
-| briefs | `2026-12-26-prompt-TOOL-aStraightErrand-1-brief.md`, `2026-12-26-prompt-TOOL-aStraightErrand-1-6-builder.md` and 5 more under prompts/ |
-| research | `2026-12-26-build-TOOL-aStraightErrand-1-replay-protocol.md`, `2026-12-26-build-TOOL-aStraightErrand-1-diagnosis.md` |
+| briefs | `2026-12-26-prompt-TOOL-aStraightErrand-1-brief.md`, `2026-12-26-prompt-TOOL-aStraightErrand-1-8-builder.md` and 7 more under prompts/ |
+| research | `2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md`, `2026-12-26-build-TOOL-aStraightErrand-1-replay-protocol.md` and 3 more under build/ |
 | card ref | `refs/gov/builds/aStraightErrand/card` |
 <!-- /gen:build-routes -->

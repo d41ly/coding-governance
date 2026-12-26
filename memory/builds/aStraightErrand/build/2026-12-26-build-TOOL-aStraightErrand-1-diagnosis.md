@@ -15,13 +15,13 @@ building, and a spec writer 56 to 68%. The verifiers do their job: a reviewer 17
 
 | Role | Runs | Wall | Median run | Median calls | Not its job, before 24 December noon | After |
 |---|---|---|---|---|---|---|
-| builder | 288 | 102.6 h | 901 s | 47 | 45% | 47% |
-| spec writer | 224 | 41.3 h | 444 s | 30 | 56% | 68% |
-| reviewer | 257 | 14.9 h | 147 s | 16 | 28% | 17% |
-| skeptic | 224 | 11.5 h | 76 s | 8 | 28% | 9% |
-| prompt writer | 352 | 8.7 h | 63 s | 6 | 60% | 65% |
-| researcher | 23 | 5.2 h | 635 s | 49 | 32% | none ran |
-| synthesizer | 54 | 4.3 h | 165 s | 10 | 34% | 70% |
+| builder | 288 | 102.6 h | 901 s | 47 | 45% | 47% (PINNED) |
+| spec writer | 224 | 41.3 h | 444 s | 30 | 56% | 68% (PINNED) |
+| reviewer | 257 | 14.9 h | 147 s | 16 | 28% | 17% (PINNED) |
+| skeptic | 224 | 11.5 h | 76 s | 8 | 28% | 9% (PINNED) |
+| prompt writer | 352 | 8.7 h | 63 s | 6 | 60% | 65% (PINNED) |
+| researcher | 23 | 5.2 h | 635 s | 49 | 32% | none ran (PINNED) |
+| synthesizer | 54 | 4.3 h | 165 s | 10 | 34% | 70% (PINNED) |
 
 The line at 24 December noon is where dFurnishedOrders landed. It was built to end this, and it moved nothing. The next
 section but one says why.
@@ -39,7 +39,7 @@ Share of the role's wall, with the calls an agent makes:
 | Waiting on or polling its own background work | 6%, 3.5 calls | 3%, 1.0 call | none |
 | Writing the record itself | 2%, 0.4 calls | none | none |
 
-So a builder makes about 20 calls to find out how to do the paperwork and less than one to do it. Finding the code is not the
+So a builder makes about 20 calls to find out how to do the paperwork and less than one to do it. Finding the code is not the (PINNED)
 problem: reading code is 4 to 9% of its wall, and the agent goes to the right files at once.
 
 Two thirds of builders, 68%, also had a commit refused, 1.1 times each. A commit call is 10% of a builder's wall.
@@ -57,7 +57,7 @@ Two thirds of builders, 68%, also had a commit refused, 1.1 times each. A commit
    read `not-installed` and the `memory` slot `searched-empty`. The entry-time probe of this request confirms that count at
    `04dc1950eb`.
 4. **Filling the slot would not have helped.** With an item named, the `code` slot of the order of
-   `TOOL-aNumberedPlace-1` holds 16 KB: every function of the two files in line order, its range and its callers, and no line of
+   `TOOL-aNumberedPlace-1` holds 16 KB: every function of the two files in line order, its range and its callers, and no line of (PINNED)
    code. It is the grep the agent does in one call.
 5. **The answered-call hook has never fired.** `roles.answered-calls` reads `refuse`, and the folder its decisions go to does
    not exist on this node, because no order hands a range it could answer from.
@@ -66,8 +66,8 @@ Two thirds of builders, 68%, also had a commit refused, 1.1 times each. A commit
 
 ## One run, as an example
 
-`TOOL-aSingleRefusal-7` changes 15 lines of one shell function, and its spec holds the new function whole. Its builder took
-1,305 s and 39 calls over two passes. In the first pass the edit was done and proven after 458 s. The next 230 s went to the
+`TOOL-aSingleRefusal-7` changes 15 lines of one shell function, and its spec holds the new function whole. Its builder took (PINNED)
+1,305 s and 39 calls over two passes. In the first pass the edit was done and proven after 458 s. The next 230 s went to the (PINNED)
 paperwork: an older commit's message, an older deviation record, the source and the help of two record tools, two help pages,
 one record and the commit.
 
