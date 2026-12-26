@@ -282,7 +282,7 @@ reference; this page is the short version.
    which starts without the full charter and at the reasoning effort the policy file sets, held to
    the floor `medium` that only your own policy key goes below (see "The effort floor" below). It
    carries the practices its role cites, the charter's Facts section and its method slices, first.
-   A method slice is one section of a protocol document, the build method's M6 for the builder say,
+   A method slice is one section of a protocol document, the build method's M6 for the reviewer say,
    that the role declares under `slices`. The policy key `instructions.slices` says how it travels:
    `handed`, the default, puts the section's text in the agent file, and `pointer` puts one line there
    naming its file and its lines. When you edit a protocol section a role carries, or move it down
@@ -629,8 +629,9 @@ value outside the two below, and an untyped call that carries it, since an untyp
 its spec first.
 
 - `proceed-recorded`, the default in every preset: the builder builds what the spec's goal and
-  acceptance criteria require, and writes one deviation record per mismatch through
-  `gov_record.py new deviation`, in its build's `build/` folder, in the same pass commit. The record
+  acceptance criteria require, and writes each mismatch as one entry of `deviations` in its pass file. The
+  command that closes its pass, `close_pass.py`, writes one deviation record per entry, in its build's
+  `build/` folder, in the same pass commit. The record
   departs from `<unit>@rev-N`, its hand-off is `spec-to-code`, its cause `builder discovery`, its
   approver the author under this key, its follow-through `usage spec-revised`, and its `Risk` is the
   builder's own class: editorial, additive, stricter, loosening or breaking. The builder returns
@@ -654,7 +655,8 @@ The render writes that block for every policy key the role's text names in backt
 `roles_lib.HANDED_POLICY_KEYS` holds, today `build.divergence` alone, with the value the policy kit
 answers, its default where the file sets none. With no policy kit no block is written, and the builder
 takes its stated default. The catalogue checker's rule R17 (`check_roles.py`) is red when a role's own text,
-as gov ships it, names a policy key that the render or a harness spawning the role does not hand.
+as gov ships it, names a policy key that the render or a harness spawning the role does not hand. Its rule R19 is red
+when a role gov ships that writes product does not name `close_pass.py`, the command that closes its pass.
 
 Your own rules for a role may name a policy key too. Where an overlay unit in
 `.governance/instructions.toml` cites one in backticks and a route that spawns the role does not hand its
@@ -677,6 +679,35 @@ revision, reds the routed-commits leg at the close. The join does not see:
   read the build's `build/` folder for them, and revert the unit where one should not.
 - a build opened before the cutoff, which reads as it did, and whether a README's `opened:` date is
   true.
+
+## How a builder closes its pass
+
+A builder's last act is one command, which writes the pass's records, runs its checks and commits:
+
+```
+python tools/roles/close_pass.py <pass file> --build <slug> --unit <unit-id>
+```
+
+The pass file is one JSON object in the builder's scratch folder. `subject`, one line naming the unit, `body` and
+`files` are needed. `grown` says why a shell file grew, `acceptance` lists what was observed for each criterion, and
+`deviations` lists each place the build departs from the spec. The command stages the files by name, raises the
+`shell-role` row of a shell file that grew, writes the acceptance ledger and a deviation record per entry, runs
+`positional.py check` and `writing_practice.py check pinned-facts` over what is staged, and commits through the hooks,
+the message ending in `Pass: <unit-id>` and the charter's trailer. A step whose kit you have not installed, or whose list
+you never seeded, is one `note:` line and is left out.
+
+| Exit | First line | What to do |
+|---|---|---|
+| 0 | `committed <sha>`, then the commit's files | nothing: the pass is closed |
+| 1 | `not committed`, then every fault found so far | fix them and run the same line again |
+| 2 | the usage, or every defect of the pass file | fix the pass file; nothing was written |
+| 3 | `still going: run the same line again` | run the same line again, which joins the run in flight |
+
+Running the line again is always safe. It joins a run that is still alive, prints an answer you have not seen, and
+starts anew after a fix or a run that died. A record that a corrected entry replaces is taken out. Beside the pass file,
+`<pass file>.log` holds every step's full output. The commit takes the whole index, as a commit by hand does, so a path
+someone else staged in the same tree goes with it, and the answer lists it. You may run the command yourself, for a pass
+you built by hand.
 
 ## When a role asks for a probe
 

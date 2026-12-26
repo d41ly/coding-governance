@@ -75,7 +75,7 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
       bare tag naming no practice of a tagged charter; an optional (`?`) tag its practices lack
       prints one `roles: note:`. A pre-tag (v3.x) charter resolves no tag and prints one note
   R5  a body empty, carrying a `# `/`## ` line or a token other than
-      {{MEMORY_ROOT}}, or spelling the file name of a protocol the charter's Protocols section
+      {{MEMORY_ROOT}} and {{KIT_DIR}}, or spelling the file name of a protocol the charter's Protocols section
       names, `parse_charter`'s `protocol_files`, none where it holds no such section; a body line carrying `never`, `do not`, `don't` or `must not`, matched ignoring case as
       whole words, one line each naming its line, since a limit lives in `never` and the body
       states the job (TOOL-dBoundRoles-2 S3); and THE BUDGET (TOOL-dBoundRoles-15 S3): every role's
@@ -206,6 +206,9 @@ grades nothing: the seed the memory-tree kit's `legacy_ledger.py seed --home` ru
       sub-head is one defect and grades nothing more. With no kickoff checker or no bash, one `roles:
       note: R18 unarmed` line and nothing is graded; the summary counts the sub-heads, the keys and the
       declarations (TOOL-dTwinnedHeads-1)
+  R19 a role file the kit ships whose `writes` is `product` and whose body does not name the closing command,
+      `{{KIT_DIR}}/close_pass.py`, or that names it where no such file sits beside this checker
+      (TOOL-aStraightErrand-1)
 
 WHAT THIS DOES NOT CHECK, because a structural check reads as a semantic one to everybody who did not
 write it: the MEANING of a body; the truth of an `enforced-by` entry; a `tools:` name, which moves
@@ -240,6 +243,7 @@ R18 joins only sub-heads and `## The prompt`, so it does not see a new `## ` sec
 second sub-head of one name, which `extract_brief_section` never reads; nor whether a declared reason is
 true; nor whether the right roles read a key, only that one does; nor a filled brief, which the unattended
 kit's own check grades; nor anything at all where it printed its unarmed note.
+R19 sees the command's path in the body, not that the text around it tells the role to run it.
 """
 import functools
 import hashlib
@@ -283,6 +287,8 @@ UNIT_TAG_RE = re.compile(r"^unit(\.[a-z0-9][a-z0-9-]*)+$")
 POLICY_KEY_RE = re.compile(r"^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$")
 DRIVERS = ("agent", "workflow", "program", "main-loop")
 WRITES = ("none", "spec", "product", "review", "records")
+#: The kit's program that closes a product writer's pass, R19's subject.
+CLOSING_COMMAND = "close_pass.py"
 #: The keys every role carries and those only an agent role must, and the required keys that may be
 #: empty: derived from the role schema's rows, never typed (TOOL-dBoundRoles-2 S1).
 _SCHEMA = lib.load_role_schema()
@@ -762,8 +768,8 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
             for what in lib.check_never_entries(keys["never"], tool_root, never_notes):
                 add_defect(p, "R13", what)
             notes.extend("roles: note: %s: %s" % (resolve_display_path(root, p), n) for n in never_notes)
-        for token in sorted(set(lib.TOKEN_RE.findall(body)) - {lib.MEMORY_ROOT_TOKEN}):
-            add_defect(p, "R5", "body carries the token %s; only %s renders" % (token, lib.MEMORY_ROOT_TOKEN))
+        for token in sorted(set(lib.TOKEN_RE.findall(body)) - set(lib.BODY_TOKENS)):
+            add_defect(p, "R5", "body carries the token %s; only %s render" % (token, " and ".join(lib.BODY_TOKENS)))
         output = keys.get("output", "")
         for token in sorted(set(lib.TOKEN_RE.findall(output)) - {lib.MEMORY_ROOT_TOKEN}):
             add_defect(p, "R14", "output carries the token %s; only %s renders" % (token, lib.MEMORY_ROOT_TOKEN))
@@ -1297,6 +1303,10 @@ def check_roles(root, kit_dir, write=False, scenario=None, composed=None):
     defects.extend(r18_defects)
     notes.extend(r18_notes)
 
+    # R19 — a role that commits product is told to close its pass by the kit's one command (TOOL-aStraightErrand-1).
+    for p, what in check_closing_command(kit_dir, parsed):
+        add_defect(p, "R19", what)
+
     readme = kit_dir / "README.md"
     region = render_catalogue_region(parsed, own_workflows)   # the kit's README renders gov's own catalogue
     text = lib.load_text(readme) if readme.is_file() else ""
@@ -1438,6 +1448,20 @@ def check_brief_heads(root, kit_dir, reads):
         if not reason.strip():
             add_defect(lib_rel, "UNHANDED_BRIEF_HEADS declares `%s` with no reason" % head)
     return defects, [], "R18 %d sub-head(s), %d key(s), %d declared" % (len(heads), len(keys), len(unhanded))
+
+
+def check_closing_command(kit_dir, roles):
+    """`[(path, what)]`, R19's defects over `roles`, `{slot: {path, keys, body}}`, the role files the kit at `kit_dir`
+    ships: each one whose `writes` is `product` names CLOSING_COMMAND in its body, and that file exists."""
+    named, bad = "%s/%s" % (lib.KIT_DIR_TOKEN, CLOSING_COMMAND), []
+    for r in roles.values():
+        if r["keys"].get("writes") != "product":
+            continue
+        if named not in r["body"]:
+            bad.append((r["path"], "writes product and its body does not name %s, the command that closes its pass" % named))
+        elif not (pathlib.Path(kit_dir) / CLOSING_COMMAND).is_file():
+            bad.append((r["path"], "names %s, and the kit holds no %s" % (named, CLOSING_COMMAND)))
+    return bad
 
 
 def write_legacy_rows(root, kit_dir, out):

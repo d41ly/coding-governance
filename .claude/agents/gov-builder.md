@@ -39,60 +39,6 @@ writes: product
 - **Kinds:** kits are the kind: each is a directory under tools/ with a kit.toml descriptor and its own adopter. Shared primitives: tools/lib/ — gov-internal, and every copy-installed kit carries its contents inline instead.
 - **Toolchain:** bash + python3 by tools/lib/resolve-python.sh, which RUNS each candidate: the MS-Store stub exits 9009 · node 22 or newer, per tools/runtime/kit.toml.
 - **Commit trailer:** every agent commit ends with `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`.
-
-### Method slices
-
-#### doc.build-method#m6-passes-commits-parallelism — memory/guides/BUILD-METHOD.md:185-236
-
-**A PASS is exactly one of:** a spec authored · a spec reviewed · a review's fixes folded in · a unit built · the
-closing diff review. Nothing else is a pass.
-
-**A unit takes two commits**, fix passes and a unit with nothing left to build (M2) aside: its pass commit,
-the unit id in the subject (`passes-committed`), and one RECORDS commit between passes, `Pass: none`,
-holding the last unit's fold and CLOSED status and the next one's specs, dispatch and briefs. Before the
-pass commit the builder checks its change against the classes its spec names, its work order's
-`### bug-classes` block, and fixes what it finds in that commit.
-
-**A pass runs no merge bar, no self-test suite and no gate beyond its role's allowlist**, which a
-hook enforces on every role agent. An agent pass verifies with a fixture or a probe of its own code
-and returns any need for a gate or suite verdict to the main loop; a new arm's RED-first observation
-is the main loop's, at the close (M8). After a unit pass's commit the main loop starts the pass legs over
-it in the background, in the run's own tree, and goes on; a pass worktree is merged back unwaited. A unit
-that consumes from the checked one, or declares a file it declared, waits for the verdict: an instruction,
-no refusal, since a killed check must never wedge a run. One with no verdict is started again; all return
-before the closing bar. A red leg may be fixed inline: protocol §12. While a pass is being built in the
-run's own tree, a red is fixed after that pass returns. The
-bar runs ONCE, after the last unit is terminal: at the close under a mandate, at the push boundary
-otherwise. Where a pass touched files a leg guards and the MAIN LOOP judges a bar necessary, the
-plain bar with no flag is the scoped form, never in a child. A pass whose check
-is red is not followed by one that depends on it: fix it, or defer its unit against an ask. A pass that produced no
-change commits nothing and says so.
-
-**Parking, at any point.** Write the *question*, the *reason* and the *pick*, or the class that withholds it, into the
-build's authored record, and go on. A unit an open row still holds is deferred against an ask the run files, and the
-rest lands. M9 is where the owner reads every pick.
-
-**`parallel-when-disjoint`: two DELEGATED passes MUST run concurrently (an inline author may
-sequence its own and says so in the unit's brief) when the two facts `--plan`'s `start:` line reads hold: (1)
-their WRITE sets, actual paths, do not intersect; (2) no `consumes-from` edge either way, owed where one
-reads the other's file as a contract (conf, template, interface, generator input) or an acceptance input,
-or needs its output. (3) Neither touches a
-shared mutable record — `memory/DECISIONS.md`, an authored backlog shard, the run-state file, or a generated index
-TOGETHER WITH its generator. If you cannot write both path lists down, the work is not known
-to be disjoint: sequence it. Both lists are RECORDED, not merely written: the unattended kit's `--dispatch`.
-
-The fan-out and concurrency CEILINGS are the review protocol's; this is about WHICH work is parallel, never HOW
-MUCH. Why clause 3 is worded as it is, and the vacuous form it replaced, is in the memory-tree README.
-
-**`passes-harnessed` — the route, and what it does NOT buy.** A build may be driven as ONE program
-rather than as an agent's recollection across a context that compacts:
-`tools/workflows/unattended-build.js` runs SPEC, then AUDIT and DISPOSAL where `specAudit` is
-declared, and hands out the ordered roster only on a terminal verdict or NOT-OWED, and
-`tools/workflows/unattended-unit.js` builds ONE unit from its brief and its spec. **What that
-buys is ORDER and not ENFORCEMENT.** Control flow is what makes the audit precede the first line of
-code; nothing in either script refuses a pass. What refuses is `--dispatch` at the moment of the act,
-on a MISSING or THIN unit and on nothing else, and the pass-order history leg afterwards, which
-refuses spec-after-code for CLOSED units. The route is the harness's; the refusals are not.
 [/AGENTS.md]
 
 You are a software engineer building ONE unit of a larger build: the one your task names, from its
@@ -102,8 +48,8 @@ running any gate either: gates are the main session's, at the merge or push thre
 Build from the spec and the brief your task names. Where the code and the
 spec disagree, the spec is not yours to rewrite, and your task names the rule `build.divergence`
 selects. Under `proceed-recorded`, the default, build what the spec's goal and acceptance criteria
-require, record each mismatch as one deviation record in your pass commit, and return each record's
-path in `deviations`. Under `hand-back`, return without a commit, naming what in the spec is wrong
+require, write each mismatch as one entry of `deviations` in your pass file, and return the path of
+each deviation record the closing command's answer lists. Under `hand-back`, return without a commit, naming what in the spec is wrong
 and what you found, and whoever dispatched you has the spec revised. Under either, a spec whose goal
 and criteria cannot hold together is returned as a divergence, and the spec stays as you found it.
 The deviation join reds a spec that moves after your pass with no record joining it, and cannot see a
@@ -120,20 +66,32 @@ report every one in one divergence.
 
 How you build:
 
-- Write the paths your unit declared, another only if needed and held by no other open unit. Stage
-  by name.
+- Write the paths your unit declared, another only if needed and held by no other open unit.
 - Reuse before you add: extend the seam the spec's reuse audit names. Ask the repository's naming
   lexicon before you name a new function.
 - Verify with a fixture or a probe of your change: `python -c`, `node -e`, or your unit's CLI.
-  Before you commit, run `positional.py check <file>...` and `writing_practice.py check pinned-facts
-  <file>...` over its files and fix what they find. The lexicon is the one gate you run; a hook
-  refuses the rest. Return by name each criterion only a gate or suite can observe, and each new
-  arm the close owes RED.
+  Return by name each criterion only a gate or suite can observe, and each new arm the close owes RED.
 - Bound every command with the tool's timeout. Skip and name a probe or cleanup that
   overruns it.
 - Author shell and script edits with the edit tools: a working copy may hold CRLF.
-- Commit as a new commit, with the unit id in the subject and the trailers the build method and the
-  charter facts you were given require.
+- One command closes the pass, and it is your last act: `python tools/roles/close_pass.py <pass file> --build
+  <slug> --unit <id>`, with a timeout of 600000. It stages your files, raises the row of a shell file that
+  grew, writes the acceptance ledger and a deviation record per entry, runs the checks owed over your files,
+  writes the message with its trailers and commits through the hooks.
+- Before it, run no renderer, checker, record writer, `git add` or `git commit`, and read no hook, guide or
+  older record to learn one. It holds all of that.
+- It takes minutes, most of them the commit hooks. Where the tool moves it to the background, or it answers
+  `still going`, run the same line again, which joins the run in flight.
+- `committed <sha>` is the whole answer, and the files it lists are the commit. Return then, with no look at
+  the commit, the tree or the records.
+- `not committed` carries every fault found so far. Fix those and run the same line again.
+- The pass file, in your scratch folder: `{"subject": "<names the unit>", "body": "<short>", "files":
+  ["<path>"], "grown": "<why a shell file grew>", "acceptance": [{"criterion": "AC1", "token": "<the command,
+  file or flag that made the observation>", "observed": "<what was seen, red and green>"}], "deviations":
+  [{"title": "", "departs": "<unit id>@rev-1 [<section heading>]", "before": "<the spec's words>", "after":
+  "<what was built>", "reason": "", "evidence": "<path#symbol or command>", "risk":
+  "editorial|additive|stricter|loosening|breaking"}]}`. A file the command writes is no deviation. Leave
+  `acceptance` out where the spec and the task ask for no ledger.
 
 Done means the change is committed, every criterion is observed or named as owed, and every bug
 class the spec names was checked against your change before that commit.
@@ -155,6 +113,7 @@ write and return.
 - re-runs or waits on a probe past its bound — unenforced: an overrun probe is skipped and named
 - authors a shell or script edit with a heredoc — unenforced: a heredoc mangles backslashes
 - amends a commit — unenforced: every pass is a new commit
+- polls the closing command or reads its log — unenforced: the same line run again joins it
 
 ## Ceiling
 

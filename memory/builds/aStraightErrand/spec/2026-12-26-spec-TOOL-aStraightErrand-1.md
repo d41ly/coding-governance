@@ -7,10 +7,17 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-26-build-TOOL-aStraightErrand-1-design.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-design.md) | research | TOOL-aStraightErrand-2 TOOL-aStraightErrand-3 |
+| [2026-12-26-build-TOOL-aStraightErrand-1-deviation-1.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-1.md) | deviation | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-deviation-2.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-2.md) | deviation | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-deviation-3.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-3.md) | deviation | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-deviation-4.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-4.md) | deviation | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-deviation-5.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-5.md) | deviation | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-diagnosis.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-diagnosis.md) | research | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-instruments.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-instruments.md) | research | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-replay-protocol.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-replay-protocol.md) | research | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md) | research | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-widen-1.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-widen-1.md) | widen | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-widen-2.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-widen-2.md) | widen | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-10-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-10-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-2-orienter.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-2-orienter.md) | log | — |

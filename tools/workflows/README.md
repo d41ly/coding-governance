@@ -865,9 +865,10 @@ harness's reserved untyped literal; an untyped stage is spelled by leaving its k
   `hand-back`; an untyped call carrying it; and, under `proceed-recorded`, a `specPath` outside
   `builds/<slug>/spec/`, since the records could not be named. Under `hand-back` the prompt, the schema
   and the spawn options are the file's before the key, the hand-back above. Under `proceed-recorded` the
-  typed builder builds what the spec's goal and acceptance criteria require, writes one deviation
-  record per mismatch through `gov_record.py new deviation` in its pass commit, and returns their paths
-  in `deviations`, which the schema then requires; the passBase sentence excepts those records from the
+  typed builder builds what the spec's goal and acceptance criteria require and writes each mismatch as one
+  entry of `deviations` in its pass file. The roles kit's `close_pass.py`, which closes the pass
+  (TOOL-aStraightErrand-1), writes one deviation record per entry into the pass commit, and the builder returns their
+  paths in `deviations`, which the schema then requires; the passBase sentence excepts those records from the
   declared write set. The return carries `deviations` only under `proceed-recorded`, and only a list
   whose newline-joined form matches `<build folder>build/<date>-build-<unitId>-deviation-<n>.md` line by
   line; any other list returns `[]` and one log line names the raw value, cut at 200 characters. A spec

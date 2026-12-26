@@ -37,3 +37,7 @@ base: 23fb5e46cb4ade18fd28080c1692705e86557344
 2026-12-26T04:26:20Z brief · item TOOL-aStraightErrand-3 · reason d2169f6e9c4a memory/builds/aStraightErrand/prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-brief.md
 
 2026-12-26T04:31:04Z dispatch · item 28f3845e TOOL-aStraightErrand-3 · reason .githooks/prepare-commit-msg tools/runtime/commit_keys.py help/runtime.md memory/map/generated/symbols.json
+
+2026-12-26T04:43:03Z brief · item TOOL-aStraightErrand-1 · reason d2169f6e9c4a memory/builds/aStraightErrand/prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-brief.md
+
+2026-12-26T04:47:02Z dispatch · item 254f37a5 TOOL-aStraightErrand-1 · reason tools/roles/close_pass.py tools/roles/agents/gov-builder.agent.md tools/roles/roles_lib.py tools/roles/check_roles.py tools/roles/render_agents.py tools/roles/adopt-roles.test.sh tools/roles/README.md tools/workflows/instructions.toml tools/workflows/unattended-unit.js tools/workflows/unattended-build.test.sh tools/workflows/README.md help/roles.md memory/project/shell-role.txt

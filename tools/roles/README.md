@@ -336,11 +336,13 @@ spawned agent through the hooks kit's SubagentStart context, its path and its `#
 **The builder's divergence rule** (TOOL-dFreeFlow-2). `gov-builder`'s text states what it does where its
 spec and the code disagree under each value of the policy key `build.divergence`, which its task names:
 under `proceed-recorded`, the default, it builds what the spec's goal and acceptance criteria require,
-records each mismatch as one deviation record in its pass commit and returns each record's path in its
-optional `deviations` return field; under `hand-back` it returns without a commit, as before the key.
+writes each mismatch as one entry of `deviations` in its pass file, from which `close_pass.py` writes one deviation
+record each into the pass commit, and returns each record's path in its optional `deviations` return field; under `hand-back` it returns without a commit, as before the key.
 A spec whose goal and criteria cannot hold together is returned under both. The unit harness carries
 the value as `divergence` and shape-checks `deviations`; the workflows kit's README states that half.
-Its `budget` is the bytes its static block measures with that text. The render route hands the value too
+Its `budget` is the bytes its static block measures with that text. A role body gov ships may also carry
+`{{KIT_DIR}}`, rendered as this kit's repo-relative folder, so a role holds a command line it can run; an overlay unit may
+not (TOOL-aStraightErrand-1). The render route hands the value too
 (TOOL-dFreeFlow-13): `handoff.py render` writes a `### build.divergence` block, a blank line and the value
 `roles_lib.read_policy_setting` answers with its catalogue default, for each key of
 `roles_lib.HANDED_POLICY_KEYS` whose backticked spelling the role's text holds. The block is authored, with
@@ -698,6 +700,28 @@ no entry last. A line past 200 characters, the playbook's one-line rule limit, r
 role and its length, as do a missing key and an empty catalogue, with nothing printed: exit 1. No
 repository or no `MEMORY_ROOT` exits 2. It reads no charter, since on a first install the playbook
 render writes the charter; the playbook kit's derived roster placeholder is its consumer.
+
+## Closing a pass
+
+`python <prefix>/roles/close_pass.py <pass file> --build <slug> --unit <id>` is a builder's last act
+(TOOL-aStraightErrand-1). It stages the pass file's `files` by name, widens the `shell-role` row of each shell file that
+grew, writes the acceptance ledger and one deviation record per entry through the memory-tree kit's record door, removes
+a record its own earlier run wrote that no entry asks for and HEAD does not hold, runs the playbook kit's `positional.py
+check` and `writing_practice.py check pinned-facts` over the staged files, and commits through the hooks. Each check and
+record is the owning kit's program: the `Risk` set is read from `build_records.KINDS` and the last trailer from the
+charter through `commit_trailers.read_charter_trailer`. A step after a fault still runs, the commit apart, so exit 1
+carries every fault. The program's docstring holds the exits, the pass file's keys and what it does not check;
+`help/roles.md`, "How a builder closes its pass", is the user's account.
+
+THE JOIN. A sub-agent's command is moved to the background while the commit hooks run, and an agent inside a `Workflow`
+gets no turn when it ends, so the same line run again is the wait. `<pass file>.mark` is refreshed while a run is alive.
+A call that finds it fresh waits for the answer and starts nothing, and one that finds it stale, or none, prints the
+answer kept in `<pass file>.state.json` where that still answers the call and else starts anew. One run is bounded, and
+is cut as a fault naming its step. The bounds are the constants at the head of `close_pass.py`.
+
+R19 of `check_roles.py` holds the wiring: a role file the kit ships whose `writes` is `product` names
+`{{KIT_DIR}}/close_pass.py` in its body, and the kit holds that file. The render self-test's `check_close_pass_arm` runs
+the command over a fixture repository.
 
 ## The agent lines
 
@@ -1325,7 +1349,8 @@ sub-head the skeleton does not write, or names a key the family holds. A `### Pr
 declared, and a declaration of it is a defect, since `prompt` is read from `## The prompt`: the remedy for each is
 to remove it. A checker that fails, does not answer in its bound or prints no sub-head is one defect. With no
 kickoff checker or no bash, one `roles: note: R18 unarmed` line and nothing graded; the summary
-counts the sub-heads, the keys and the declarations. R18 does not see a new `## ` section, whether a declared reason is true, or whether the right roles read a key. The checker prints one line per defect naming the file and the rule (the rules are listed in its
+counts the sub-heads, the keys and the declarations. R18 does not see a new `## ` section, whether a declared reason is true, or whether the right roles read a key. A role file gov ships that writes `product` and does not name `close_pass.py`, or
+names it where the kit holds none, is red as R19 (TOOL-aStraightErrand-1). The checker prints one line per defect naming the file and the rule (the rules are listed in its
 header, with what it does not check), then a summary of every count it graded, the charter's shape among
 them. Exit 0 clean, 1 on a defect or an empty catalogue (DEAD PROBE), 2 when the conf, its
 `CHARTER` or its `MEMORY_ROOT` is missing, or the doc is no charter this kit reads. `--write` re-renders the region below from the table and the front matter, and nothing

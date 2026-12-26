@@ -265,7 +265,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +1 for arm 70's command case, +1 for arm 68's twohomes case and -1 for arm 65's excerpt case (TOOL-dFurnishedOrders-73).
 # +3 for arm 77 (TOOL-dUncutBrief-1).
 # +1 for arm 6's check of its copy of the policy kit (TOOL-dFullSatchel-3).
-FLOOR_ASSERTIONS=444
+# +3 for arm 78 (TOOL-aStraightErrand-1).
+FLOOR_ASSERTIONS=447
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -6563,6 +6564,37 @@ _v=0; [[ $A77 == *$'\nfilled 1\n'* ]] && _v=1; _a77+=$_v; check_arm "arm 77 fill
 _v=0; [[ $A77 == *$'\nabsent 1\n'* ]] && _v=1; _a77+=$_v; check_arm "arm 77 absent: with no limitations section each still renders, the key named on its Not supplied line" "$_v"
 _v=0; [[ $A77 == *$'\nplaceholder 1\n'* ]] && _v=1; _a77+=$_v; check_arm "arm 77 placeholder: ...and so with the skeleton's slot left unfilled" "$_v"
 [ "$_a77" = 111 ] || printf '    %s\n' "${A77//$'\n'/$'\n'    }"
+
+# ---- arm 78 (TOOL-aStraightErrand-1 AC8): R19 over the fixture kit, by the checker's own `check_closing_command`. As
+# ---- built, no defect; the builder's body without the command's path, one defect naming that role file; and the program
+# ---- unlinked, one again. Each break is put back. WHAT IT DOES NOT CHECK: that the text around the path orders the run.
+build_fixture; _rc78=$?
+A78=$("$PY" -B -c 'import pathlib, sys
+kit = pathlib.Path(sys.argv[1]).resolve()
+sys.path.insert(0, str(kit))
+import check_roles, roles_lib as lib
+role, program = kit / "agents" / "gov-builder.agent.md", kit / check_roles.CLOSING_COMMAND
+def grade():
+    roles = {s: {"path": r["path"], "keys": r["keys"], "body": r["body"]} for s, r in lib.load_roles(kit).items()}
+    return [p.name for p, _what in check_roles.check_closing_command(kit, roles)]
+print("built %d" % (grade() == []))
+for case, path in (("untold", role), ("unshipped", program)):
+    held = path.read_bytes()
+    try:
+        if path == role:
+            path.write_bytes(held.replace(check_roles.CLOSING_COMMAND.encode(), b"elsewhere.py"))
+        else:
+            path.unlink()
+        print("%s %d" % (case, grade() == [role.name]))
+    finally:
+        path.write_bytes(held)
+' "$FX/$KREL" 2>&1); A78=${A78//$'\r'/}
+check_arm "arm 78 AC8 the kit as built: no R19 defect" "$([ "$_rc78" = 0 ] && [[ $A78 == *'built 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 78 AC8 the builder's body without close_pass.py: one R19 defect naming its role file" \
+   "$([[ $A78 == *'untold 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 78 the kit without close_pass.py: one R19 defect naming the role that runs it" \
+   "$([[ $A78 == *'unshipped 1'* ]] && echo 1 || echo 0)"
+[ "$A78" = $'built 1\nuntold 1\nunshipped 1' ] || printf '    %s\n' "${A78//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

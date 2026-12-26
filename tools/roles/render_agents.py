@@ -2101,6 +2101,135 @@ def check_slices_arm(state, roles):
                   "a slice no section answers exited %d without naming the role and the tag: %s" % (rc, err.getvalue()))
 
 
+def check_close_pass_arm(state):
+    """Arm 31 (TOOL-aStraightErrand-1 AC1 to AC6): `close_pass.py` over a git fixture holding a copy of this kit and of the
+    memory-tree kit, with no playbook kit and no `shell-role` population. A malformed pass file is refused naming each
+    defect, nothing staged; a run with a missing path keeps HEAD, and its corrected rerun commits one deviation record, the
+    first run's taken out, with a note per part left out and the charter's trailer last; the same line again prints the
+    same commit; a dead run's mark is taken over; and a second start during a hook that sleeps gives up at its wait, then
+    prints the first's commit. Three staged breaks each fail their own case: the trailers reversed, a dead mark read as
+    fresh, and a live one read as dead. WHAT IT DOES NOT CHECK: a widened row, the playbook kit's checks and this
+    repository's own hooks, none of which the fixture holds."""
+    import close_pass
+    home, unit, slug, trailer = "memory-tree", "TOOL-tBFix-1", "tBFix", "Co-Authored-By: Fx <fx@fx.invalid>"
+    try:
+        source = lib.resolve_kit_dir(home, "gov_record.py", KIT_DIR)
+    except LookupError as exc:
+        check_arm(state, 31, False, "no memory-tree kit resolves, so no case ran: %s" % exc)
+        return
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, env, clear=True), \
+            mock.patch.object(sys, "path", [*sys.path]), mock.patch.dict(sys.modules):
+        root, pass_file = pathlib.Path(tmp) / "repo", pathlib.Path(tmp) / "pass.json"
+        kit, records = root / FIXTURE_ROOT / KIT_DIR.name, root / "mem" / "builds" / slug / "build"
+        for src, dst in ((KIT_DIR, kit), (source, root / FIXTURE_ROOT / home)):
+            dst.mkdir(parents=True)
+            for p in src.iterdir():
+                if p.suffix in (".py", ".toml", ".sh") and not p.name.endswith(".test.sh"):
+                    (dst / p.name).write_bytes(p.read_bytes())
+        records.mkdir(parents=True)
+        for rel, text in ((".memory-tree.conf", 'MEMORY_ROOT=mem\nCHARTER=DOC.md\nFAMILIES="tooling:TOOL"\n'),
+                          ("DOC.md", "# Doc\n\n- **Commit trailer:** every commit ends with `%s`.\n" % trailer),
+                          ("mem/builds/%s/README.md" % slug, "# %s\n" % slug), ("a.txt", "a\n"), ("a.sh", "echo a\n"),
+                          ("mem/builds/%s/spec/2026-01-01-spec-%s.md" % (slug, unit), "# %s — a unit\n" % unit)):
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text, encoding="utf-8", newline="\n")
+
+        def run_git(*args):
+            return subprocess.run(["git", *args], cwd=str(root), check=True, capture_output=True, text=True, encoding="utf-8",
+                                  errors="replace", timeout=120).stdout.strip()
+
+        def write_pass(change, **entry):
+            """The next change to a.txt, and the pass file that commits it, `entry` laid over its keys."""
+            (root / "a.txt").write_text(change + "\n", encoding="utf-8", newline="\n")
+            pass_file.write_text(json.dumps({"subject": "fix: %s %s" % (unit, change), "body": "b", "files": ["a.txt"], **entry}),
+                                 encoding="utf-8")
+
+        def run_close(**bound):
+            """`(exit, lines)` of one call, its module constants and functions replaced by `bound`."""
+            out = io.StringIO()
+            with contextlib.chdir(root), contextlib.redirect_stdout(out), \
+                    mock.patch.multiple(close_pass, **{"KIT_DIR": kit, "LOOK_S": 0.1, **bound}):
+                rc = close_pass.main([str(pass_file), "--build", slug, "--unit", unit])
+            return rc, out.getvalue().splitlines()
+
+        run_git("init", "-q", "-b", "main")
+        for key, value in (("user.name", "fx"), ("user.email", "fx@fx.invalid"), ("core.hooksPath", (root / "hooks").as_posix()),
+                           ("commit.gpgSign", "false"), ("core.autocrlf", "false")):
+            run_git("config", key, value)
+        run_git("add", "-A")
+        run_git("commit", "-q", "-m", "base")
+        base = run_git("rev-parse", "HEAD")
+        entry = {"title": "t", "departs": unit + "@rev-1 [Design]", "before": "b", "after": "first", "reason": "r",
+                 "evidence": "a.txt", "risk": "mild"}
+
+        pass_file.write_text(json.dumps({"extra": 1, "body": "b", "files": ["a.txt"], "deviations": [entry]}), encoding="utf-8")
+        rc, lines = run_close()
+        check_arm(state, 31, rc == 2 and all(any(w in ln for ln in lines) for w in ("'extra'", "subject", "'mild'"))
+                  and not run_git("status", "--porcelain"), "a malformed pass file exited %d with %r, or staged" % (rc, lines))
+
+        entry["risk"] = "additive"
+        grown = {"files": ["a.txt", "a.sh"], "acceptance": [{"criterion": "AC1", "token": "x", "observed": "y"}]}
+        (root / "a.sh").write_text("echo a\necho b\n", encoding="utf-8", newline="\n")
+        write_pass("one", **{**grown, "files": ["a.txt", "gone.txt"]}, deviations=[entry])
+        rc, lines = run_close()
+        first = [p.name for p in records.glob("*-deviation-*.md")]
+        check_arm(state, 31, rc == 1 and lines[0] == "not committed" and any("gone.txt" in ln for ln in lines)
+                  and len(first) == 1 and run_git("rev-parse", "HEAD") == base,
+                  "a missing path exited %d with %r, or HEAD moved" % (rc, lines))
+        write_pass("one", **grown, deviations=[{**entry, "after": "second"}])
+        rc, lines = run_close()
+        names = run_git("show", "--name-only", "--format=", "HEAD").splitlines()
+        check_arm(state, 31, rc == 0 and lines[0] == "committed " + run_git("rev-parse", "HEAD") and set(names) <= set(lines)
+                  and sum("-deviation-" in n for n in names) == 1 and sum("-acceptance-ledger" in n for n in names) == 1
+                  and len(list(records.glob("*-deviation-*.md"))) == 1,
+                  "the corrected rerun exited %d with %r over %r" % (rc, lines, names))
+        check_arm(state, 31, sum(ln.startswith("note: ") for ln in lines) == 2,
+                  "no shell-role population and no playbook kit did not read as two notes: %r" % lines)
+        want = ["Pass: " + unit, trailer]
+        check_arm(state, 31, run_git("log", "-1", "--format=%B").splitlines()[-2:] == want, "the commit does not end in %r" % want)
+        check_arm(state, 31, run_close() == (rc, lines) and run_git("rev-list", "--count", "HEAD") == "2",
+                  "the same line after a commit did not print it again, or committed twice")
+
+        write_pass("two")
+        own_message = close_pass.render_message
+        run_close(render_message=lambda *a: "\n".join(own_message(*a).splitlines()[:-2] + want[::-1]) + "\n")
+        check_arm(state, 31, run_git("log", "-1", "--format=%B").splitlines()[-2:] == want[::-1],
+                  "the reversed trailers were not seen, so the trailer case cannot fail")
+
+        write_pass("three")
+        mark = pathlib.Path(str(pass_file) + ".mark")
+        mark.write_text("0\n", encoding="utf-8")
+        os.utime(mark, (time.time() - 10 * close_pass.FRESH_S,) * 2)
+        check_arm(state, 31, run_close(FRESH_S=1e9, JOIN_S=0.5) == (3, [close_pass.STILL_GOING]),
+                  "a dead mark read as fresh was not waited for, so the stale case cannot fail")
+        rc, lines = run_close(JOIN_S=0.5)
+        check_arm(state, 31, rc == 0 and run_git("rev-list", "--count", "HEAD") == "4" and not mark.exists(),
+                  "a dead run's mark exited %d with %r" % (rc, lines))
+
+        (root / "hooks").mkdir()
+        hook = root / "hooks" / "pre-commit"
+        hook.write_text("#!/bin/sh\nsleep 6\n", encoding="utf-8", newline="\n")
+        hook.chmod(0o755)
+        for change, bound, same in (("four", {}, True), ("five", {"FRESH_S": 0}, False)):
+            write_pass(change)
+            before = int(run_git("rev-list", "--count", "HEAD"))
+            with subprocess.Popen([sys.executable, str(kit / "close_pass.py"), str(pass_file), "--build", slug, "--unit", unit],
+                                  cwd=str(root), stdout=subprocess.PIPE, text=True, encoding="utf-8") as one:
+                until = time.monotonic() + 60
+                while not mark.exists() and one.poll() is None and time.monotonic() < until:
+                    time.sleep(0.05)
+                gave_up = run_close(JOIN_S=0.5) if same else None
+                two = run_close(**bound)
+                said = one.communicate(timeout=120)[0].splitlines()
+            joined = (two == (0, said) and said[0].startswith("committed ")
+                      and int(run_git("rev-list", "--count", "HEAD")) == before + 1)
+            check_arm(state, 31, joined is same, "a second start %s: %r beside %r" % (
+                "did not join the first" if same else "that ignores the mark read as joined", two, said))
+            if same:
+                check_arm(state, 31, gave_up == (3, [close_pass.STILL_GOING]), "a call past its wait answered %r" % (gave_up,))
+
+
 def run_selftest():
     """The arms over fixture catalogues; prints PASS or FAIL with the assertion count. Each fixture is a
     non-git temporary directory, where the policy kit's reader names no commit, so the run binds
@@ -2533,6 +2662,7 @@ def run_selftest():
     check_spawn_commands_arm(state)
     check_brief_heads_arm(state)
     check_metrics_file_arm(state)
+    check_close_pass_arm(state)
     lib.read_policy_setting = own_reader
     for line in state["fail"]:
         print("render_agents selftest: FAIL %s" % line)
