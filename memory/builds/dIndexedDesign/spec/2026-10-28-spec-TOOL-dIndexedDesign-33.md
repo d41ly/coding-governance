@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-33 — the scout record's `seams` kind binds as an untyped kind, so its reader, check 32 and unit 4's outcome join read a real population
 
-**Status:** INPROGRESS · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 

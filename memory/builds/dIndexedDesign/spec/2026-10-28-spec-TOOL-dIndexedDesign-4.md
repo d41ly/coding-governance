@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-4 — reuse and alternatives backed by recorded probes: the §10 outcome joined to its scout record, each rejected candidate to its test
 
-**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 11 · advances TOOL-dIndexedDesign-17
+**Status:** INPROGRESS · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 11 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0386@1f72161f whole
 
