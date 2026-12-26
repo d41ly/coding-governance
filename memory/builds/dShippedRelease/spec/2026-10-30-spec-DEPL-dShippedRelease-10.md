@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-10 — the kit factory, its conformance gate, and one version and one wiring verdict
 
-**Status:** INPROGRESS · rev-8 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 1 · advances DEPL-dShippedRelease-32
+**Status:** INPROGRESS · rev-9 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 1 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0420@7a9716bf whole
 **Carries:** node:item.kits.version
@@ -26,6 +26,10 @@
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-12-26-prompt-DEPL-dShippedRelease-10-1-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-10-2-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-2-spec-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-10-3-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-3-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-10-4-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-4-spec-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-10-5-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-5-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-10-6-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-6-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-10-build-brief.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-build-brief.md) | research | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-10-fold.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -45,9 +49,11 @@ wiring verdict, and `item.kits.version`, the row and slot for what `cmd_mint` al
 
 - **S1** — The schema, `tools/playbook/kit-schema.toml` (I3): a `[kind]` table with `name = "tool-kit"`,
   the kind's own name, which the reader compares, and one `[[field]]` row per top-level descriptor key,
-  in PLAY-dOrderedCharter-36 S1's grammar, adding `type` (`text`, `list`, `table`, `rows` or `bool`) and
-  `required` (`every` or `optional`). It holds every key a descriptor carries at the pass and the keys of
-  S2, read through `read_schema_file`, the file half of `tools/playbook/overlay_rows.py#read_kind_schema`
+  in PLAY-dOrderedCharter-36 S1's grammar, adding `type` (`text`, `list`, `table`, `rows` or `bool`, or a
+  list of those words) and `required` (`every` or `optional`). `toolchain` alone declares a list,
+  `["list", "table"]`, since the runtime kit declares its floor as a table and every other kit that
+  carries the key declares a list. The schema holds every key a descriptor carries at the pass and the
+  keys of S2, read through `read_schema_file`, the file half of `tools/playbook/overlay_rows.py#read_kind_schema`
   factored out (§8 F10). No row declares `widens`, so every field reads fixed, and the `kind.tool-kit` row
   carries no `schema` key, so an overlay table naming a kit stays refused by
   `tools/playbook/overlay_rows.py#read_overlay_rows`. The second list of the same keys,
@@ -57,9 +63,9 @@ wiring verdict, and `item.kits.version`, the row and slot for what `cmd_mint` al
   `tools/policy/catalogue.toml`), filled on every descriptor at the pass from the record registry's
   `writer` key and the literal reader census. `layer` and `optional` stay PLAY-dOrderedCharter-16
   S2's; `declares` and `uses` stay on `tools/playbook/layers.toml`'s rows; `units` stays on
-  PLAY-dOrderedCharter-9's `instructions.toml`. A third key, `resolves`, lists the sibling homes a
-  kit probes and degrades without (§8 F8), and a fourth, `dates`, lists paths outside the kit's claim
-  whose moves its version dates (§8 F5). `dates` replaces `version_from.delegates`, which
+  PLAY-dOrderedCharter-9's `instructions.toml`. A third key, `resolves`, lists by entry id, as
+  `requires` does, the sibling kits a kit probes and degrades without (§8 F8), and a fourth, `dates`,
+  lists paths outside the kit's claim whose moves its version dates (§8 F5). `dates` replaces `version_from.delegates`, which
   `tools/govkit/govkit.py#read_delegates` reads out of the script S9 deletes: memory-tree's row becomes
   `dates = ["{prefix}/check-spec-tokens.py"]`, and that function reads `dates`. Each new key, and the
   `gov` key of `[check]` (S10), gains its `DESCRIPTOR_KEYS` row naming the file that reads it, since
@@ -69,8 +75,10 @@ wiring verdict, and `item.kits.version`, the row and slot for what `cmd_mint` al
   the listed file joins, unchanged.
 - **S3** — The gate. `python tools/playbook/kit_factory.py --conform`, leg `kit conformance`, grades
   every descriptor `check_layers.read_descriptors` returns (PLAY-dOrderedCharter-16 §4), by the arms
-  of §4 "The arms", each a red naming the descriptor and key. It runs where govkit is absent, as
-  TOOL-dWitnessedBar-45 S3 requires of a shipped verb, and a registry a tree does not hold prints one
+  of §4 "The arms", each a red naming the descriptor and key. The `requires` and `resolves` arms read
+  literal `resolve_kit_dir` calls alone, through `tools/playbook/check_layers.py#derive_resolver_edges`; a
+  path literal is no edge there, and an inline copy of a shared primitive is not read. The gate runs
+  where govkit is absent, as TOOL-dWitnessedBar-45 S3 requires of a shipped verb, and a registry a tree does not hold prints one
   `not graded here` line naming the arm. An empty population refuses. The leg is a `[[gate_leg]]`
   row of `tools/playbook/kit.toml` in the grammar of `tools/run-gates/leg_factory.py#KEY_ORDER`, carrying
   `enforces` with every tag of the kind's `binds`.
@@ -78,7 +86,8 @@ wiring verdict, and `item.kits.version`, the row and slot for what `cmd_mint` al
 - **S4** — The factory. `python tools/playbook/core.py new tool-kit <name> --layer <tag>`, which runs the
   kind row's `factory`, writes `tools/<name>/kit.toml`, a `README.md` carrying the `gov:kit` marker, a
   module holding the version constant, and the `[[entry]]` row of `tools/govkit/registry.toml`. It
-  refuses a name that fails `seg` or is taken, and refuses what `--conform` would refuse.
+  refuses a name that fails `seg` or is taken, and refuses what `--conform` would refuse. In a tree
+  holding no deployer registry it writes the three files and says no row was written.
   Observed by AC4.
 - **S5** — The kind row. The `kind.tool-kit` row of `tools/playbook/kinds.toml` gains
   `factory` and `gate`, its `population` widens from `{prefix}/*/kit.toml` to `{prefix}/*kit.toml`, the
@@ -145,7 +154,12 @@ wiring verdict, and `item.kits.version`, the row and slot for what `cmd_mint` al
   `regen.resolve_argv`, runs every row carrying one and prints one line per kit, red when any row exits
   non-zero. A `[check.gov]` table replaces a row's argv where the tree holds govkit, as
   `tools/run-gates/regen.py#check_when` reads an `exists:` test. `playbook-render` carries the one such
-  table, the entry-files compare with `--aliases claude` (§8 F12). Observed by AC12.
+  table, the entry-files compare with `--aliases claude` (§8 F12). The verb takes a `--kits` list of ids,
+  and the leg declares `precommit`, `kit_wiring.py --kits unattended`, and the stage `step.build` beside `step.test`,
+  both of which the retired `unattended skill wiring` row carried, so a stale render of that Skill still reds at
+  the commit. After an install, `tools/govkit/govkit.py#exempt_leg` reads this leg as red for each selected
+  kit whose own check fails, and excuses it only where every one of them holds an open gate hole or had
+  its configure skipped. Observed by AC12.
   **Readers:** by name: the eleven legs `agent-instructions wiring`, `memory-recall skill wiring`,
   `drift-audit wiring`, `process-monitor wiring`, `runlog skill wiring`, `cleanup skill wiring`,
   `unattended skill wiring`, `run-gates wiring`, `lexicon wiring`, `playbook render wiring` and
@@ -158,8 +172,9 @@ wiring verdict, and `item.kits.version`, the row and slot for what `cmd_mint` al
   `tools/lexicon/selftest.py`, `tools/process-monitor/adopt-process-monitor.sh`,
   `tools/roles/adopt-roles.test.sh`, `tools/check-wiring.sh` and the dossiers a git grep of the leg
   names finds · by value: `tools/govkit/matrix.py#SCRATCH_EXPECT`, which keys an expected line by leg name and re-keys to the new
-  leg, and `tools/govkit/selftest.py#check_descriptor_catalog_arms`, which plants `reads` on the
-  `drift-audit wiring` row and moves to another leg.
+  leg, `tools/govkit/selftest.py#check_descriptor_catalog_arms`, which plants `reads` on the
+  `drift-audit wiring` row and moves to another leg, and `tools/govkit/govkit.py#exempt_leg`, which excused
+  a red leg by the holes of the kit that owns it and now asks each failing kit on this leg.
 - **S11** — `item.kits.version` (§8 F9). One `[[item]]` row in `tools/loop/loop.toml`, §4 "The item",
   `actor = "command:kits.version"`. The point half is landed: `layer.distribution` already lists
   `point.flow.version` in `uses`. `tools/push-main.sh#run_minter` is the slot, unchanged but for one
@@ -234,9 +249,10 @@ Read at `04fefcde5c`.
   `check-spec-tokens.py`, which is why `dates` exists (§8 F5).
 - A candidate `requires` predicate, `resolve_kit_dir` calls naming another kit's home in a kit's own
   non-test files and absent from `requires` and `requires_if`, finds 55 edges over 15 kits, PINNED at
-  `04fefcde5c` by a regex in the run's scratch. The pass re-derives them with the `probe` kind of
-  `tools/playbook/check_layers.py#derive_edges`, which keeps only edges from a core kit to a non-core
-  home, so S3 hands it the homes to look for.
+  `04fefcde5c` by a regex in the run's scratch. The pass re-derives them with
+  `tools/playbook/check_layers.py#derive_resolver_edges`, which is handed every kit's home and reads the
+  same calls outside the inline copies of shared primitives; every undeclared edge it found went to
+  `resolves`, none to `requires`.
 
 ### The arms
 
@@ -249,8 +265,8 @@ Read at `04fefcde5c`.
 | records | a member with no registry row | layer-expansions:448 |
 | policies | a member with no catalogue row | layer-expansions:448 |
 | version | `version_from` absent, or `none` on a kit shipping bytes | layer-expansions:449 |
-| requires | a `probe` edge to a home named by none of `requires`, `requires_if` or `resolves`, from a file no `optional` row's `part` names | research-distribution-b's fifth check |
-| resolves | a `resolves` row with no such edge | `[derive]`, both ways |
+| requires | a literal `resolve_kit_dir` call, outside the inline copies of shared primitives, to the home of a kit whose id none of `requires`, `requires_if` or `resolves` names, from a file no `optional` row's `part` names | research-distribution-b's fifth check |
+| resolves | a `resolves` id no such call reaches | `[derive]`, both ways |
 
 `layer` and the point joins stay `check_layers.py`'s, and this gate does not re-grade them.
 
@@ -358,7 +374,7 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
 
 - `tools/playbook/kit-schema.toml` (new), `tools/playbook/kit_factory.py` (new): S1, S3, S4, S6
 - `tools/playbook/row_checks.py`, `tools/playbook/overlay_rows.py`: `check_row_fields`, `read_schema_file`
-- `tools/playbook/check_layers.py`: the homes `derive_edges` is handed, S3
+- `tools/playbook/check_layers.py`: `derive_resolver_edges`, S3
 - `tools/playbook/kinds.toml`, `tools/playbook/core-pending.txt`: S5
 - `tools/playbook/kit.toml`, `tools/playbook/README.md`, `tools/playbook/instructions.toml`: S3, S9, S10, S12
 - `tools/run-gates/kit_wiring.py` (new), `tools/run-gates/kit.toml`: S10
@@ -375,13 +391,20 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
 - `tools/push-main.sh`, `tools/push-main.test.sh`: S11
 - `tools/memory-tree/import_walk.py`: S9
 - `tools/loop/loop.toml`: S11
-- `tools/loop/loop_lib.py`: S13
+- `tools/loop/loop_lib.py`, `tools/loop/README.md`, `help/loop.md`: S13 and its `end` rule
 - `tools/gate-legs.json`: rendered by `tools/run-gates/leg_factory.py` from the declarations
 - `tools/run-gates/ceiling-evidence.txt`, `.memory-tree.conf`, `.governance/deploy.toml`,
   `memory/project/spawn-idiom-sites.txt`, `memory/project/substitution-fed-loops.txt`,
   `memory/project/testsuite-count-waivers.txt`, `memory/project/unarmed-branches.txt`: S9
 - `help/kits.md` (new), `help/README.md`, `WIRE-INTO-PROJECT.md`, and the pages and prose the Readers of
   S8, S9 and S10 name: S12, S8, S9, S10
+- `help/reference/kinds.md`: S5, the kinds page as rendered
+- `.lexicon.conf`: S9, the verb offender pin its removals drain
+- `memory/gotchas/adopter-migration-sweep.md`, `memory/gotchas/move-inventory-misses-readers-by-path.md`,
+  `memory/gotchas/a-spelling-change-strands-its-readers.md`,
+  `memory/gotchas/a-merge-of-the-default-branch-read-as-additions.md`: S9, each of which named a deleted script
+- the widen records `2026-12-26-build-DEPL-dShippedRelease-10-widen-1` to `-widen-4` (new), of the
+  shell-role, unarmed-branches and dead-path populations: S7, S9 and the arms of §7
 
 ### Alternatives rejected
 
@@ -430,8 +453,8 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
   exits 0.
   Red when: `none` passes on a kit that ships bytes.
 - **AC4** — When `python core.py new tool-kit fixture-kit --layer layer.memory` runs in a scratch copy, the
-  four files and the registry row exist and `python kit_factory.py --conform` exits 0 there; a second
-  run exits non-zero naming the duplicate; `--layer layer.nosuch` exits non-zero.
+  three files S4 names and the registry row exist and `python kit_factory.py --conform` exits 0 there; a
+  second run exits non-zero naming the duplicate; `--layer layer.nosuch` exits non-zero.
   Red when: the factory writes a kit its own gate refuses.
   fixture: a scratch copy under `%TEMP%/<short-name>`; the tree holds none.
 - **AC5** — When `--fixture --plant undeclared-edge` runs, a kit calling `resolve_kit_dir` on a
@@ -481,7 +504,7 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
 
 ## 7. Gates
 
-`adopt instructions selftest` · `process-monitor census selftest` · `record door fixtures` · `push-main self-test` · `step-gate` · `core meta-check` · `micro-format gate selftest` · `line-length gate selftest` · `shell-hygiene selftest` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `placeholder-catalogue self-test` · `transition-audit arms` · `straggler-guard arms` · `govkit refusal join` · `govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `govkit selfcheck` · `run-gates adopter e2e` · `python resolver (behaviour + inline parity + idiom ban)` · `kit placeholders (a declared token its adopter substitutes)` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`adopt instructions selftest` · `process-monitor census selftest` · `record door fixtures` · `push-main self-test` · `step-gate` · `core meta-check` · `micro-format gate selftest` · `line-length gate selftest` · `shell-hygiene selftest` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `placeholder-catalogue self-test` · `transition-audit arms` · `straggler-guard arms` · `govkit refusal join` · `govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `govkit selfcheck` · `run-gates adopter e2e` · `python resolver (behaviour + inline parity + idiom ban)` · `kit placeholders (a declared token its adopter substitutes)` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates`
 
 New arm: tools/playbook/adopt-playbook.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · the playbook-render selftest runs `kit_factory.py --fixture` under every plant, its failing case `unknown-key` · none
 New arm: tools/govkit/selftest.py · covers AC9 AC10 AC11 · scratch repositories for the five folded checks and a `dates` move, its failing case a moved shipped byte with no bump; the D-arm plants of 5, 5b and 5c move here · none
@@ -562,6 +585,7 @@ New arm: tools/loop/loop_lib.py · covers AC13 AC14 · `check_program` over a fi
 - rev-6 · 2026-12-03 · §7 · the leg line drops `agent-instructions self-test`, a leg PLAY-dOrderedCharter-31 retired with its kit, whose check the line's `playbook render selftest` now carries, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-7 · 2026-12-04 · §2 S13 · §3 Edges · §4 Inventory, Files touched · §6 AC14 · §7 · §8 F9 · DEPL-dShippedRelease-7 §8 F6's ask to dDeclaredLoop is withdrawn and S13 builds the `kits` program segment in `check_program`, admitting TOOL-dLinkedLibrary-8 S13's `end` on a step-less `item.kits.*` row and holding `item.kits.version` in `step.test`, observed by AC14, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 7.
 - rev-8 · 2026-12-26 · §1 to §8, §10 · re-grounded on HEAD `04fefcde5c`: the parents read as landed, line citations become symbols, F10, F11 and F12 are added, `dates` replaces `version_from.delegates`, the step gate's surfaces and the core-pending rows are owed, `agent-instructions` and `push-main` leave the constants, and the leg line gains the legs the write set trips, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-9 · 2026-12-26 · §2 S1, S2, S3, S4, S10 · §4 Evidence, The arms, Files touched · §6 AC4 · §7 · the deviation records of the pass `798b75cb79` are folded in: `2026-12-26-build-DEPL-dShippedRelease-10-deviation-782` (S1's `type` may be a list), `2026-12-26-build-DEPL-dShippedRelease-10-deviation-783` (S4 and AC4, three files and a row), `2026-12-26-build-DEPL-dShippedRelease-10-deviation-784` (the arms read `resolve_kit_dir` calls and `resolves` holds ids), `2026-12-26-build-DEPL-dShippedRelease-10-deviation-785` (the leg's `precommit` and `--kits`), `2026-12-26-build-DEPL-dShippedRelease-10-deviation-786` (`exempt_leg` asks each failing kit) and `2026-12-26-build-DEPL-dShippedRelease-10-deviation-787` (the paths beyond Files touched, `.lexicon.conf` among them, whose guard adds `lexicon naming predicates` to the leg line), by the brief 2026-12-26-prompt-DEPL-dShippedRelease-10-fold; no status, criterion label or number moved.
 
 ## 10. Reuse audit
 
