@@ -646,15 +646,96 @@ wakes the wait too; asking again declares a new one, with a new deadline.
   ```
 
 - **See it on a scratch repository:** `--fixture --plant <case>` builds a scratch remote and clones, <!-- usage: script:tools/loop/deploy_items.py 892f3c78 -->
-  prints the parent's state, runs the verb there and removes them. `--help` lists the cases, `--value`
-  sets the scratch's `deps.landing`, and `--selftest` runs every case.
+  runs one case there and removes them: a parent's state and the verb, or a landing queue, or a whole landing
+  through the lander. `--help` lists the cases, `--value` sets the scratch's `deps.landing` in a parent's case,
+  and `--selftest` runs every case.
 
   <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
   ```bash
   python tools/loop/deploy_items.py --fixture --plant parent-held
   python tools/loop/deploy_items.py --fixture --plant decides-clear --value test-decides
+  python tools/loop/deploy_items.py --fixture --plant queue-first-verified
   python tools/loop/deploy_items.py --selftest
   ```
+
+## When several builds are ready to land
+
+Landing one build changes the default branch, so every other build's green bar goes stale. Where
+`.unattended.conf` reads `RUN_CLAIMS="on"`, builds therefore land in an order, kept in one queue on your
+remote: `refs/gov/landing-queue/<branch>`. A build joins it once for each tree it brings to its landing, and
+its place in the queue is the only order. No clock is read, so two machines always agree.
+
+The policy key `landing.order` says who lands next: <!-- usage: policy:landing.order 8095546d -->
+
+- **`plan-priority-then-first-verified`**, the default: today the same as `first-verified`, because no plan
+  carries a priority yet. Every run says so in one line.
+- **`first-verified`**: the build that joined the queue first.
+- **`owner-orders`**: nobody, until you say so. Each build that asks raises one owner item, `landing-order`,
+  with the options `land-next` and `hold`, and lands only once the item is answered `land-next`. `hold` is
+  the recommended one, so it is what your silence means under the default `run.on-owner-silence`. An answered
+  item stays answered: a build held that way waits until you change `landing.order`.
+
+```toml
+[landing]
+order = "owner-orders"
+```
+
+The queue passes over a build that cannot land yet, so it holds up nobody, and keeps its place: one whose parent has not
+landed, and one whose build lease nobody holds. A build that landed, was withdrawn or was superseded is out of
+the queue. A build that never joined it lands when nobody is waiting.
+
+- **Ask whether a build may land now:** `python tools/loop/deploy_items.py admit --slug <slug>` <!-- usage: script:tools/loop/deploy_items.py#admit 40ac4f3c -->
+  exits 0 when it may and 3 when it must wait, naming the build at the head. It exits 2 on a read it refuses.
+
+  <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
+  ```bash
+  python tools/loop/deploy_items.py admit --slug tChild
+  ```
+
+  ```text
+  landing.order: plan-priority-then-first-verified reads first-verified — no plan priority in this tree
+  admit — tChild · not yet · head tOther · landing.order: plan-priority-then-first-verified
+  ```
+
+- **Land a prepared build:** `python tools/loop/deploy_items.py land --build <slug>` <!-- usage: script:tools/loop/deploy_items.py#land dbca6d62 -->
+  joins the queue, runs the lander once and prints what became of the landing and where the build goes next.
+  Run `push-main.sh --prepare --slug <slug>` first. It exits 0 once the remote holds the landing, 3 when it has
+  to wait, 4 when the build goes back to Test and 2 when the call itself was wrong. A landing that waits also
+  declares one wait, `landing-turn`; if nothing moves for `leases.expiry-hours`, you get an owner item.
+
+  <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
+  ```bash
+  python tools/loop/deploy_items.py land --build tChild
+  ```
+
+  ```text
+  deploy.land — tChild · 1a2b3c4d · queued, entry 3
+  deploy.land — tChild · 1a2b3c4d · landed-gated · lander exit 0 · route item.deploy.core
+  ```
+
+- **Read how a landing ended:** `python tools/loop/deploy_items.py outcome <sha>` <!-- usage: script:tools/loop/deploy_items.py#outcome de39e913 -->
+  prints the class of the last landing tried with that commit, and the default branch's tip before it as `landing_prior_tip`.
+
+  <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter, and carries placeholders the shell reads as redirects -->
+  ```bash
+  python tools/loop/deploy_items.py outcome <sha>
+  ```
+
+Every landing ends in one class. The lander writes it on your machine, in `gov/landing-outcome/<sha>` under
+the git common directory, one small file for each commit it tried. Nothing deletes them.
+
+| Class | What happened | What `land` does next |
+|---|---|---|
+| `landed-gated` | the remote holds the commit, and the merge bar certified it | goes on to the post-merge check |
+| `landed-ungated` | the remote holds the commit, and nothing here shows that a real bar ran | the same, recorded as ungated |
+| `nothing-pushed` | the remote held the commit already | the same, as the outcome `already-held` |
+| `refused` | a check said no, or another push won the race | gives the landing ticket back; the build returns to Test |
+| `unreachable` | the remote did not answer | try again |
+| `held` | the queue, or another landing's ticket, comes first | try again |
+| `argument` | the call was wrong, so no commit was tried and no file is written | an ask on the caller |
+
+On another machine there is no such file. `outcome` then asks the remote: the commit at the tip reads
+`landed-ungated`, with its first parent as the prior tip, and any other commit reads `nothing-pushed`.
 
 ## Recording a build's move
 

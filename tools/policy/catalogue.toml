@@ -202,6 +202,8 @@ owner = "dKeptSession"
 name = "landing.order"
 allowed = ["plan-priority-then-first-verified", "first-verified", "owner-orders"]
 default = "plan-priority-then-first-verified"
+summary = "Which queued build lands next when several are ready: the first one queued, or only the build whose owner answered land-next on its landing-order item. Plan priority comes first under the default once a plan carries one; none does yet, so the default reads as first-verified and says so on each run. It takes effect where RUN_CLAIMS is on."
+usage = 'landing.order = "owner-orders"'
 owner = "dShippedRelease"
 
 [[key]]

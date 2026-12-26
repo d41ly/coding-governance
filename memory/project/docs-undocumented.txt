@@ -123,7 +123,6 @@ policy:kickoff.runs	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:kits.cadence	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:kits.host	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:kits.watch-cadence	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:landing.order	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:leases	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:leases.expiry-hours	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:leases.granularity	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

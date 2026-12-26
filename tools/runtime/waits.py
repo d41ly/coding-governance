@@ -104,11 +104,13 @@ WAIT_OUTCOMES = {"owner-item": {"holder-only": False, "run": run_owner_item},
                  "default": {"holder-only": False, "run": None}}
 #: One row per kind: its default outcome and its wake, a function of this kit taking the wait, or None.
 #: `limit-hold` is the supervisor's session-limit hold (TOOL-dWellOiledMachine-47 S1), timed, `on` `-`;
-#: `parent-landing` a landing held for a parent, `on` the parent's mailbox prefix, where its `landed` notice is posted.
+#: `parent-landing` a landing held for a parent, `on` the parent's mailbox prefix, where its `landed` notice is posted;
+#: `landing-turn` a landing the queue or the landing ticket holds, `on` the ticket (DEPL-dShippedRelease-12 S9).
 WAIT_KINDS = {"owner-request": {"outcome": "owner-item", "wake": run_request_wake},
               "pause": {"outcome": "pause-ceiling", "wake": None},
               "limit-hold": {"outcome": "hand-over", "wake": None},
-              "parent-landing": {"outcome": "parent-route", "wake": None}}
+              "parent-landing": {"outcome": "parent-route", "wake": None},
+              "landing-turn": {"outcome": "owner-item", "wake": None}}
 WAIT_NS = "refs/gov/waits"
 CACHE_NS = "refs/gov/remote/"
 RECORD_KEYS = ("kind", "record", "build", "on", "after", "deadline-seconds", "outcome", "state", "fleet-tag",

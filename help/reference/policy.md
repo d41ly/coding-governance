@@ -46,6 +46,9 @@ hooks.bypass = "refused"
 ## `deps.messaging`
 Documented on [help/loop.md](../loop.md).
 
+## `landing.order`
+Documented on [help/loop.md](../loop.md).
+
 ## `actions.free`
 Documented on [help/orientation-card.md](../orientation-card.md).
 
@@ -581,7 +584,7 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (190)
+## Not yet summarised (189)
 - `preset`
 - `design.forks`
 - `design.reentry`
@@ -601,7 +604,6 @@ tests.fixture-templates = "per-case"
 - `leases.offer-seconds`
 - `deps.coordination`
 - `deps.early-build`
-- `landing.order`
 - `card.follows`
 - `placement`
 - `placement.check`

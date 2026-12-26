@@ -61,7 +61,6 @@ kickoff.runs
 kits.cadence
 kits.host
 kits.watch-cadence
-landing.order
 leases
 leases.expiry-hours
 leases.granularity
