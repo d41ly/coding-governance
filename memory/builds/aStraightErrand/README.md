@@ -52,7 +52,7 @@ ids TOOL-aStraightErrand-1
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 3 bound to this build, across 1 record folder(s).
+Records: 6 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -76,6 +76,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
-| briefs | `2026-12-26-prompt-TOOL-aStraightErrand-1-brief.md`, `2026-12-26-prompt-TOOL-aStraightErrand-1-2-orienter.md` and 1 more under prompts/ |
+| briefs | `2026-12-26-prompt-TOOL-aStraightErrand-1-brief.md`, `2026-12-26-prompt-TOOL-aStraightErrand-1-3-prompt-writer.md` and 2 more under prompts/ |
+| research | `2026-12-26-build-TOOL-aStraightErrand-1-replay-protocol.md`, `2026-12-26-build-TOOL-aStraightErrand-1-diagnosis.md` |
 | card ref | `refs/gov/builds/aStraightErrand/card` |
 <!-- /gen:build-routes -->
