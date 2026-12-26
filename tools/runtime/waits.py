@@ -70,6 +70,15 @@ def run_pause_ceiling(wait):
                                         "stay-paused", key=wait["id"])
 
 
+def run_turn_ceiling(wait):
+    """The `turn-ceiling` outcome (DEPL-dShippedRelease-71 S4): one owner item `wait-deadline` keyed by the wait id,
+    offering `leave-queue` beside what `owner-item` offers -> its exit. The loop kit's `deploy_items.py admit` reads the
+    answer and takes the build out of the landing queue; this kit only asks."""
+    return owner_items.raise_owner_item(
+        "wait-deadline", wait["build"], ["keep-waiting", "leave-queue", "default"], "default", key=wait["id"],
+        note=f"leave-queue: {wait['build']} leaves the landing queue once it holds another build back")
+
+
 def run_request_wake(wait):
     """`owner-request`'s wake (TOOL-dWellOiledMachine-3 S7): `lifecycle.wake_request`, imported here because
     lifecycle.py imports this module."""
@@ -99,18 +108,20 @@ SAY = "wait"
 #: raise is won; `default` writes the `raised` state only, which the waiter reads as its declared default taken.
 WAIT_OUTCOMES = {"owner-item": {"holder-only": False, "run": run_owner_item},
                  "pause-ceiling": {"holder-only": False, "run": run_pause_ceiling},
+                 "turn-ceiling": {"holder-only": False, "run": run_turn_ceiling},
                  "hand-over": {"holder-only": True, "run": run_hand_over},
                  "parent-route": {"holder-only": True, "run": run_parent_route},
                  "default": {"holder-only": False, "run": None}}
 #: One row per kind: its default outcome and its wake, a function of this kit taking the wait, or None.
 #: `limit-hold` is the supervisor's session-limit hold (TOOL-dWellOiledMachine-47 S1), timed, `on` `-`;
 #: `parent-landing` a landing held for a parent, `on` the parent's mailbox prefix, where its `landed` notice is posted;
-#: `landing-turn` a landing the queue or the landing ticket holds, `on` the ticket (DEPL-dShippedRelease-12 S9).
+#: `landing-turn` a landing the queue or the landing ticket holds, `on` the ticket (DEPL-dShippedRelease-12 S9),
+#: whose deadline asks the owner whether its build leaves the queue (DEPL-dShippedRelease-71 S4).
 WAIT_KINDS = {"owner-request": {"outcome": "owner-item", "wake": run_request_wake},
               "pause": {"outcome": "pause-ceiling", "wake": None},
               "limit-hold": {"outcome": "hand-over", "wake": None},
               "parent-landing": {"outcome": "parent-route", "wake": None},
-              "landing-turn": {"outcome": "owner-item", "wake": None}}
+              "landing-turn": {"outcome": "turn-ceiling", "wake": None}}
 WAIT_NS = "refs/gov/waits"
 CACHE_NS = "refs/gov/remote/"
 RECORD_KEYS = ("kind", "record", "build", "on", "after", "deadline-seconds", "outcome", "state", "fleet-tag",

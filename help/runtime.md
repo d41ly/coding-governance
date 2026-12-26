@@ -1923,7 +1923,8 @@ below). `parent-landing` is a landing held for a parent build, waiting on the pa
 `refs/gov/mail/<parent>/`; its outcome is the holder-only `parent-route`, which prints the loop kit's parent route
 and moves nothing (see [help/loop.md](loop.md), When a landing waits for a parent build). `landing-turn` is a
 landing the landing queue or another landing's ticket holds, waiting on the ticket
-`refs/gov/landing-ticket/<branch>`; its outcome is `owner-item`, and it has no wake (see
+`refs/gov/landing-ticket/<branch>`; its outcome is `turn-ceiling`, which raises an owner item of kind `wait-deadline`
+offering `keep-waiting`, `leave-queue` and `default`, with `default` recommended, and it has no wake (see
 [help/loop.md](loop.md), When several builds are ready to land). Each later kind joins with the unit that needs it.
 
 **The release ceiling.** No wait for a release ships here. The release's wait kind, its deadline
