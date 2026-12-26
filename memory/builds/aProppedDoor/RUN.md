@@ -61,3 +61,16 @@ base: b6ce1ea539aae838f5cdd45623970f3d264f2820
 2026-12-26T15:13:04Z dispatch · item cdaf22dc TOOL-aProppedDoor-8 · reason tools/runtime/stop-guard.js tools/runtime/stop-guard.test.sh tools/unattended/PROTOCOL.template.md tools/unattended/.unattended.conf.example memory/guides/UNATTENDED-PROTOCOL.md memory/guides/SESSION-KICKOFF.md .unattended.conf help/runtime.md memory/project/shell-role.txt memory/map/generated/symbols.json
 
 2026-12-26T15:13:07Z brief · item TOOL-aProppedDoor-8 · reason 028192633c46 memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-8-build-brief.md
+2026-12-26T15:55:54Z budget · frozen · 8 unit(s) · 20
+2026-12-26T15:55:54Z draw · fix-pass · TOOL-aProppedDoor-2 · 1/20 · 20261226T155554Z-92170e
+
+2026-12-26T15:55:54Z dispatch · item 8dae163d TOOL-aProppedDoor-2 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/unattended/STOPS.template.md memory/guides/UNATTENDED-STOPS.md tools/runtime/lifecycle.py tools/runtime/lifecycle_fixture.py help/open-build.md help/commit-checks.md memory/project/shell-role.txt memory/project/spawn-idiom-sites.txt memory/map/generated/symbols.json
+
+2026-12-26T15:56:05Z brief · item TOOL-aProppedDoor-2 · reason c4e71e70139d memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-2-fix-round1.md
+
+2026-12-26T15:56:08Z brief · item TOOL-aProppedDoor-4 · reason a4d989361c04 memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-fix-round1.md
+2026-12-26T15:57:01Z draw · fix-pass · TOOL-aProppedDoor-7 · 2/20 · 20261226T155701Z-8a8ce5
+
+2026-12-26T15:57:01Z dispatch · item 8dae163d TOOL-aProppedDoor-7 · reason tools/roles/SKILL.template.md .claude/skills/build/SKILL.md tools/unattended/SKILL.template.md .claude/skills/unattended/SKILL.md tools/runtime/run.py help/runtime.md memory/map/generated/symbols.json
+
+2026-12-26T15:57:04Z brief · item TOOL-aProppedDoor-7 · reason bc3367f219e2 memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-7-fix-round1.md

@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-7 — `run.py` says who drives, and names the session where no supervisor starts
 
-**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-1 · base bafb40d4 · streams tooling · order 1
+**Status:** INPROGRESS · rev-2 · 2026-12-26 · node a · Tier-1 · base bafb40d4 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,8 @@
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-7-build-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-7-build-brief.md) | journal | — |
+| [2026-12-26-prompt-TOOL-aProppedDoor-7-fix-round1.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-7-fix-round1.md) | journal | — |
+| [2026-12-26-review-TOOL-aProppedDoor-1-diff-review-round1.md](../reviews/2026-12-26-review-TOOL-aProppedDoor-1-diff-review-round1.md) | diff-review | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-8 |
 
 <!-- /gen:spec-records -->
 
