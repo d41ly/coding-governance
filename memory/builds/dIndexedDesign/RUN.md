@@ -37,3 +37,5 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T10:44:49Z dispatch · item aed521ba TOOL-dIndexedDesign-12 · reason memory/TEMPLATE-SPEC.md memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-12-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-12.md tools/check-spec-tokens.test.sh tools/memory-tree/SPEC-TEMPLATE.template.md tools/memory-tree/check-memory-hygiene.sh tools/memory-tree/design_lib.py tools/memory-tree/kit.toml tools/playbook/adopt-playbook.sh tools/playbook/edge_grammar.py tools/playbook/edges.toml
 
 2026-12-26T10:45:37Z brief · item TOOL-dIndexedDesign-12 · reason ea6c08d09a23 memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-9-build-brief.md
+
+2026-12-26T10:47:15Z brief · item TOOL-dIndexedDesign-12 · reason 6c22ced6d46c memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-12-build-brief.md

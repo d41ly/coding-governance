@@ -305,3 +305,4 @@ tools/roles/return-check.sh	path-subst	1	b3e896d79fd1964956961000d8bb0169b65623a
 tools/roles/adopt-roles.test.sh	var-pipe	1	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-14-widen-8
 tools/hooks/annotations-read.test.sh	cat-file	3	5d48ce2e2a042c7068cc5fa95ff8055d1272bd9c	widened:2026-12-20-build-TOOL-dLightToll-6-widen-6
 tools/hooks/annotations-read.test.sh	pure-fn-subst	3	9bea2c4daefe9a813f447151431eb4a496cbdea4	widened:2026-12-21-build-TOOL-dLightToll-6-widen-10
+tools/memory-tree/marker-contract.test.sh	cat-file	1	e2e0b8f1e93e179b87b52703def7ff5250780600	widened:2026-12-26-build-TOOL-dIndexedDesign-9-widen-3
