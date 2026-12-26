@@ -55,3 +55,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T13:08:20Z dispatch · item 49b640dc TOOL-dIndexedDesign-7 · reason memory/TEMPLATE-SPEC.md memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-7-1-acceptance-ledger.md memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.md memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.py memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-7.md tools/check-spec-tokens.py tools/check-spec-tokens.test.sh tools/memory-tree/README.md tools/memory-tree/SPEC-TEMPLATE.template.md tools/memory-tree/check-memory-hygiene.sh tools/memory-tree/gen_build_index.py
 
 2026-12-26T13:08:23Z brief · item TOOL-dIndexedDesign-7 · reason 0439b65997de memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-7-build-brief.md
+
+2026-12-26T13:47:07Z dispatch · item 8a61d62a TOOL-dIndexedDesign-45 · reason memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-45-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-45.md memory/guides/UNATTENDED-PROTOCOL.md tools/unattended/PROTOCOL.template.md
+
+2026-12-26T13:47:10Z brief · item TOOL-dIndexedDesign-45 · reason 6c22ced6d46c memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-12-build-brief.md
