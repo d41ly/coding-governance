@@ -13,6 +13,7 @@
 | [2026-12-26-build-DEPL-dShippedRelease-72-1-acceptance-ledger.md](../build/2026-12-26-build-DEPL-dShippedRelease-72-1-acceptance-ledger.md) | log | — |
 | [2026-12-26-build-DEPL-dShippedRelease-72-deviation-839.md](../build/2026-12-26-build-DEPL-dShippedRelease-72-deviation-839.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-72-deviation-840.md](../build/2026-12-26-build-DEPL-dShippedRelease-72-deviation-840.md) | deviation | — |
+| [2026-12-26-build-DEPL-dShippedRelease-72-deviation-841.md](../build/2026-12-26-build-DEPL-dShippedRelease-72-deviation-841.md) | deviation | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-72-1-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-72-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-72-2-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-72-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-72-fix-brief.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-72-fix-brief.md) | research | — |

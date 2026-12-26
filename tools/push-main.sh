@@ -3138,8 +3138,9 @@ while [ "$attempt" -le "$max" ]; do
     # A fenced push names the branch in full, since a second refspec rides beside it.
     pushed=$(git rev-parse --verify "refs/heads/$def")
     was=$(git rev-parse -q --verify "refs/remotes/$remote/$def") || was=""
+    LAND_SHA=$pushed   # what the outcome record is keyed by and judged on, as in cmd_land (DEPL-dShippedRelease-150)
     if [ -n "$FENCE_REF" ]; then write_effect_push "refs/heads/$def:refs/heads/$def"; else write_effect_push "$def"; fi
-    rc=$?
+    rc=$?; LAND_TRIED=$rc
     if [ "$rc" -eq 0 ]; then
       add_record_events "refs/heads/$def" "$pushed"   # the landed range's record events (TOOL-dTotalRecall-24 S5)
       check_push_allow "$pushed" "$was" || exit 4

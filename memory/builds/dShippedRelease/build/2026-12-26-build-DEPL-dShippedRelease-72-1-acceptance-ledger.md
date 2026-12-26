@@ -22,3 +22,18 @@ The function `check_queue_admission`, cut from the lander before this unit and r
 **The arm.** The `New arm:` line is written: row 98 of `tools/push-main.test.sh`, which runs `admission-exits`. Its RED and
 its green are OWED to the close, the staged break being every exit but 3 read as `no landing turn`. The two plants of AC2
 run in `deploy_items.py --selftest`, owed there too.
+
+## The fix pass
+
+It repaired DEPL-dShippedRelease-150 and gave the no-python stop its case. Each line was seen the same way.
+
+- `class-attended` — an attended landing over a default bar records `landed-gated` with the hook's run id, a commit made
+  on the branch inside the push included. In a scratch clone it reads MISSED with `LAND_TRIED` not set after the push,
+  and again with `LAND_SHA` not set before it.
+- `admission-no-python` — with no launcher that runs, `--land` and the attended landing each exit 1, record `refused` and
+  leave the remote's tip where it was. With the stop read as `no landing turn` it reads MISSED. A later stage refuses
+  there too, the fence read under `--land` and gov first on the attended landing, so the line it looks for names the queue.
+- An allow and a bar file left by an earlier push, naming the very commit pushed next, are not read as that push's own.
+
+Rows 99 and 100 of `tools/push-main.test.sh` run the two plants. Their RED and their green in that suite are OWED to the
+close, as is `deploy_items.py --selftest`.

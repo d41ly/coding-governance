@@ -7733,6 +7733,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "check_admission_no_python",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_admission_refused",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -8001,6 +8006,11 @@
       "id": "check_attendance_rows",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "check_attended_landing",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_attr_line",

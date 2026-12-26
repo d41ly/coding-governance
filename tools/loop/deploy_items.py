@@ -1235,14 +1235,22 @@ class LandingWorld:
         """The one-shot script the next push of main from `clone` runs inside its hook."""
         write_fixture_files(self.top, {"once-" + clone.name: "\n".join(lines) + "\n"})
 
-    def run_push_main(self, clone, *argv):
-        """`(exit, output)` of the lander in `clone`."""
-        return self.run_script(clone, KIT.parent / LANDER, *argv)
+    def run_push_main(self, clone, *argv, **put):
+        """`(exit, output)` of the lander in `clone`, `put` set in its environment."""
+        return self.run_script(clone, KIT.parent / LANDER, *argv, **put)
 
-    def run_script(self, clone, script, *argv):
-        """`(exit, output)` of the shell `script` run with `argv` in `clone`."""
+    def run_recorded_lander(self, clone, *argv, **put):
+        """`(exit, output, class)` of the lander in `clone`, the class the one it recorded for the HEAD it was given, or
+        `no record`: an earlier run's record of that commit is deleted first."""
+        path = resolve_outcome_path(read_git(clone, "rev-parse", "HEAD")[1], clone)
+        path.unlink(missing_ok=True)
+        rc, said = self.run_push_main(clone, *argv, **put)
+        return rc, said, read_landing_outcome(path.name, clone)["class"] if path.is_file() else "no record"
+
+    def run_script(self, clone, script, *argv, **put):
+        """`(exit, output)` of the shell `script` run with `argv` in `clone`, `put` set in its environment."""
         p = subprocess.run([resolve_bash(script), script.as_posix(), *argv], cwd=str(clone), stdin=subprocess.DEVNULL,
-                           capture_output=True, encoding="utf-8", errors="replace", env=read_clean_env(),
+                           capture_output=True, encoding="utf-8", errors="replace", env=read_clean_env(**put),
                            timeout=WAIT_BOUND_S)
         said = (p.stdout + p.stderr).replace("\r", "")
         print(said, end="", flush=True)
@@ -1472,15 +1480,13 @@ def check_admission_exits(w):
     w.write_lander_clone(w.a, FX_BUILD)
     prior = w.read_ref(FX_MAIN)
     prefix = derive_rel_path(KIT.parent, next(d for d in KIT.parents if (d / ".git").exists()))
-    stub = "%s/%s" % (prefix, "loop/deploy_items.py")
+    home, anchor = "loop", "deploy_items.py"
+    stub = "%s/%s/%s" % (prefix, home, anchor)
 
     def run_stubbed(code, *argv):
-        """`(exit, output, the class recorded for HEAD)` of the lander over an `admit` that exits `code`."""
+        """`run_recorded_lander` over an `admit` that exits `code`."""
         write_fixture_files(w.a, {stub: "import sys\nprint('admit stub', sys.argv[1:])\nsys.exit(%d)\n" % code})
-        path = resolve_outcome_path(read_git(w.a, "rev-parse", "HEAD")[1], w.a)
-        path.unlink(missing_ok=True)
-        rc, said = w.run_push_main(w.a, *argv)
-        return rc, said, read_landing_outcome(path.name, w.a)["class"] if path.is_file() else "no record"
+        return w.run_recorded_lander(w.a, *argv)
     for code, owed, _attended, cls, needle in ADMISSION_EXITS:
         w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
         rc, said, got = run_stubbed(code, "--land", "--slug", FX_BUILD)
@@ -1498,6 +1504,28 @@ def check_admission_exits(w):
     rc = run_stubbed(0, "--slug", FX_BUILD)[0]
     tip = read_git(w.a, "rev-parse", "HEAD")[1]
     w.check("an admit exit 0 lands", rc == 0 and w.read_ref(FX_MAIN) == tip != prior, rc)
+
+
+def check_admission_no_python(w):
+    """DEPL-dShippedRelease-72 S1: every launcher name the lander tries is a stub that runs nothing, so nothing can ask
+    the queue, and both landings stop with exit 1 and nothing pushed. The clone is prepared while a python resolves.
+    A later stage refuses for want of a python too, so the line owed is the one that names the queue."""
+    w.write_lander_clone(w.a, FX_BUILD)
+    prior, stubs = w.read_ref(FX_MAIN), w.top / "no-python"
+    names = ("python3", "python", "py")
+    write_fixture_files(stubs, {name: "#!/usr/bin/env bash\nexit 49\n" for name in names})
+    for name in names:
+        (stubs / name).chmod(0o755)
+    path = str(stubs) + os.pathsep + os.environ["PATH"]
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    for landing, argv in (("--land", ["--land"]), ("the attended landing", [])):
+        if not argv:
+            w.run_push_main(w.a, "--release", "--slug", FX_BUILD)
+            run_fixture_git(w.a, "checkout", "-q", "-B", "main", "HEAD")
+        rc, said, got = w.run_recorded_lander(w.a, *argv, "--slug", FX_BUILD, PATH=path)
+        w.check("%s with no python exits 1, refused, nothing pushed" % landing,
+                (rc, got, w.read_ref(FX_MAIN)) == (1, "refused", prior) and
+                "the landing queue could not be asked about '%s', no usable python launcher" % FX_BUILD in said, (rc, got))
 
 
 #: Each class's plant: the outcome and exit `land` owes, the lander's exit, and the class the record holds.
@@ -1548,6 +1576,27 @@ def check_landing_class(w):
         other = dict(ln.split(": ", 1) for ln in w.run_verb(w.b, "outcome", sha)[1].splitlines())
         w.check("a second node reads it landed-ungated with its first parent",
                 (other["class"], other["from"], other["landing_prior_tip"]) == ("landed-ungated", "remote", prior), other)
+
+
+def check_attended_landing(w):
+    """DEPL-dShippedRelease-150: the attended landing, which takes no `--land`, over a default green bar records
+    `landed-gated` with the run id its push's hook wrote, under the commit it pushed: once with the branch left alone,
+    and once with a commit made on it inside the push, which the record is not about."""
+    w.write_lander_clone(w.a, FX_BUILD)
+    run_fixture_git(w.a, "checkout", "-q", "-B", "main", "HEAD")
+    for when, moves in (("the branch left alone", False), ("a commit made on the branch inside the push", True)):
+        prior = w.read_ref(FX_MAIN)
+        write_fixture_commit(w.a, {"memory/builds/%s/own.txt" % FX_BUILD: when + "\n"}, "TOOL-%s-1: %s" % (FX_BUILD, when))
+        if moves:
+            w.write_once(w.a, 'cd "%s" && git commit -q --allow-empty -m "TOOL-%s-1: later"' % (w.a.as_posix(), FX_BUILD))
+        rc = w.run_push_main(w.a, "--slug", FX_BUILD)[0]
+        sha = w.read_ref(FX_MAIN)
+        w.check("the attended landing lands, " + when, rc == 0 and sha != prior and
+                moves == (read_git(w.a, "rev-parse", "HEAD")[1] != sha), (rc, sha[:8]))
+        got = read_landing_outcome(sha, w.a)
+        w.check("its record is gated and names the hook's run",
+                [got.get(k) for k in ("from", "class", "allow", "run", "bar", "landing_prior_tip")] ==
+                ["record", "landed-gated", sha, "plant", "default", prior], got)
 
 
 def check_outcome_remote(w):
@@ -1603,6 +1652,8 @@ LANDING_PLANTS = {
     "admission-refused": ("landing.order = nonsense", check_admission_refused, {"order": "nonsense"}),
     "admission-unanswered": ("the remote gone before each read `admit` makes of it", check_admission_unanswered, {}),
     "admission-exits": ("`admit` stubbed to each exit beside the lander", check_admission_exits, {}),
+    "admission-no-python": ("no python launcher the lander can run", check_admission_no_python, {}),
+    "class-attended": ("an attended landing over a default green bar", check_attended_landing, {}),
     "outcome-buried": ("a landed commit with no outcome record, one later landing on top", check_outcome_remote, {}),
     "outcome-unlanded": ("a commit on its run branch alone, which the default branch does not contain", check_outcome_remote, {}),
     "outcome-dead-remote": ("a landed commit with no outcome record, the remote gone", check_outcome_remote, {}),
