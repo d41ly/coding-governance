@@ -1,6 +1,6 @@
 # PLAY-aKeenWhetstone-3 — the trial run and the comparison the owner decides from
 
-**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams playbook · order 3
+**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams playbook · order 3
 
 <!-- gen:spec-records -->
 
@@ -10,6 +10,7 @@
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-10-arm-M.patch](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-10-arm-M.patch) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-11-arms.tsv](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-11-arms.tsv) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-12-score.txt](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-12-score.txt) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-3-13-acceptance-ledger.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-13-acceptance-ledger.md) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-2-comparison-check.py](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-2-comparison-check.py) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-3-replay.json](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-3-replay.json) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-4-pick.json](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-4-pick.json) | log | — |
@@ -28,6 +29,8 @@
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-5-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-5-builder.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-6-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-6-builder.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-7-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-7-builder.md) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-3-8-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-8-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-3-9-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-9-builder.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-spec-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
