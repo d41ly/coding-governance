@@ -555,8 +555,11 @@ is the one spelling of such a block, `### <point>` and then `slot <point> · <st
 `ORDER_SLOTS` and the state one of `SLOT_STATES`: `filled`, a blank line and the body after it; `searched-empty`;
 `not-installed: <fallback>`; or `not-seeded: <why>`. Any other point or state is a RolesError. `### bug-classes` is the first: every order
 rendered for a unit carries it, over the classes the spec `--input spec=` hands lists under its `### Bug classes`
-(`roles_lib.read_bug_class_names`), filled by the memory-tree kit's `gotchas.py --for-names`, universals first. A class
-that kit holds no record of, or a bullet opening with no backticked name, exits 1 naming the spec and writes nothing.
+(`roles_lib.read_bug_class_names`), filled by the memory-tree kit's `gotchas.py --for-names`, universals first. A `gov-spec-writer` order handed no spec carries
+instead the classes the newest `seams` record of the unit names under `## Bug classes`, which
+`roles_lib.read_scout_bug_class_names` reads through that kit's `gen_build_index.py --reuse-scouts <slug> --bug-classes <id>`
+(TOOL-dIndexedDesign-14); while that kit's `BUG_CLASS_CAP` is 0 it hands none, so the slot reads `searched-empty`. A class
+that kit holds no record of, or a bullet opening with no backticked name, exits 1 naming the spec, or the scout record, and writes nothing.
 WHAT THIS DOES NOT CHECK: that the spec names the right classes, or that the agent acts on them.
 THE MATERIAL SLOTS (TOOL-dFurnishedOrders-11): four more of them, all in `material`. `### memory` and `### code-notes`
 close every order's material and `### legacy` follows them where the role's `writes` is `product`; `### house-index` opens

@@ -265,7 +265,7 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +1 for arm 70's command case, +1 for arm 68's twohomes case and -1 for arm 65's excerpt case (TOOL-dFurnishedOrders-73).
 # +3 for arm 77 (TOOL-dUncutBrief-1).
 # +1 for arm 6's check of its copy of the policy kit (TOOL-dFullSatchel-3).
-FLOOR_ASSERTIONS=448
+FLOOR_ASSERTIONS=451
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -6591,6 +6591,79 @@ _v=0; [[ $A77 == *$'\nfilled 1\n'* ]] && _v=1; _a77+=$_v; check_arm "arm 77 fill
 _v=0; [[ $A77 == *$'\nabsent 1\n'* ]] && _v=1; _a77+=$_v; check_arm "arm 77 absent: with no limitations section each still renders, the key named on its Not supplied line" "$_v"
 _v=0; [[ $A77 == *$'\nplaceholder 1\n'* ]] && _v=1; _a77+=$_v; check_arm "arm 77 placeholder: ...and so with the skeleton's slot left unfilled" "$_v"
 [ "$_a77" = 111 ] || printf '    %s\n' "${A77//$'\n'/$'\n'    }"
+
+# ---- arm 78 (TOOL-dIndexedDesign-14 AC11): a spec writer's order handed no spec carries the bug classes the unit's newest
+# ---- scout record names. The fixture holds the memory-tree kit whole, its `BUG_CLASS_CAP` set to 5, three class records,
+# ---- and three scout records of the unit: an older `seams` one naming the third class, the newest naming two, and a later
+# ---- `research` one, which names none and is passed over. It prints `<case> <0|1>`:
+# ----   newest    `slot bug-classes · filled` with those two, never the third
+# ----   none      the newest record's section reading `none`: searched-empty, and so is a researcher's order throughout
+# ----   dark      the cap back at 0 with the two classes named: searched-empty
+# ----   unknown   a named class the catalogue lacks exits 1 naming the scout record and the class
+# ---- The failing case, owed at the close over the suite: `read_bug_class_slot` answering `searched-empty` whenever no spec
+# ---- is handed, under which newest and unknown print 0. WHAT IT DOES NOT CHECK: that the named classes fit the unit.
+build_fixture; _rc78=$?
+_k78=$FX/memory-tree; [[ $FXK == */* ]] && _k78=$FX/${FXK%/*}/memory-tree
+cp "$MT_SRC"/*.py "$_k78/" || _rc78=2
+A78=$("$PY" -B -c 'import os, pathlib, re, subprocess, sys
+fx, kit, mt = (pathlib.Path(p).resolve() for p in sys.argv[1:4])
+mr = sys.argv[4]
+env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "CLAUDE_CODE_SESSION_ID"}
+sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def put(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+role = kit / "agents/gov-spec-writer.agent.md"
+put(role, re.sub(r"(?m)^reads: .*$", "reads: field.input.spec?", role.read_text(encoding="utf-8"), count=1))
+conf = fx / ".memory-tree.conf"
+put(conf, conf.read_text(encoding="utf-8") + "FAMILIES=\"tooling:TOOL\"\n")
+for name in ("class-one", "class-two", "class-three"):
+    put(fx / mr / "gotchas" / (name + ".md"), "---\nname: %s\ndescription: what %s is\n---\n\nFires on `AGENTS.md`.\n" % (name, name))
+def set_cap(cap):
+    lib = mt / "tree_lib.py"
+    put(lib, re.sub(r"(?m)^BUG_CLASS_CAP = \d+$", "BUG_CLASS_CAP = %d" % cap, lib.read_text(encoding="utf-8"), count=1))
+def write_scout(day, bound, *lines):
+    rel = "%s/builds/tFix/build/2026-12-%s-build-TOOL-tFix-1-reuse-scout.md" % (mr, day)
+    put(fx / rel, "**Serves:** %s TOOL-tFix-1\n**Index:** 0123abcd\n\n## Bug classes\n%s\n" % (bound, "\n".join(lines)))
+    subprocess.run(["git", "add", "-A"], cwd=str(fx), env=env, capture_output=True)
+    return rel
+def render(slot, *more):   # -> exit status, the slot block, stderr
+    p = subprocess.run([sys.executable, "-B", str(kit / "handoff.py"), "render", "--role", slot, "--build", "tFix", "--unit",
+                        "TOOL-tFix-1", "--stdout", *more], cwd=str(fx), env=env, capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    return p.returncode, p.stdout.replace("\r", "").partition("### bug-classes\n\n")[2].partition("\n### ")[0].strip(), p.stderr
+def ask():
+    return render("gov-researcher", "--input", "question=what is it")
+two = ["- `class-one` — the sketch repeats it", "- `class-two` — so does this need"]
+set_cap(5)
+write_scout("20", "seams", "- `class-three` — an older reading")
+newest = write_scout("21", "seams", *two)
+write_scout("22", "research", "none")
+got, other = render("gov-spec-writer"), [ask()]
+say("newest", got[0] == 0 and got[1].startswith("slot bug-classes · filled\n") and "- [ ] class-one (named)\n" in got[1]
+    and "- [ ] class-two (named)\n" in got[1] and "class-three" not in got[1], got)
+set_cap(0)
+dark = render("gov-spec-writer")
+say("dark", dark[:2] == (0, "slot bug-classes · searched-empty"), dark)
+set_cap(5)
+write_scout("21", "seams", "- `no-such-class` — a misspelling")
+bad = render("gov-spec-writer")
+say("unknown", bad[0] == 1 and newest in bad[2] and "no-such-class" in bad[2], bad)
+write_scout("21", "seams", "none")
+got, other = render("gov-spec-writer"), other + [ask()]
+say("none", [g[:2] for g in [got, *other]] == [(0, "slot bug-classes · searched-empty")] * 3, (got, other))
+' "$FX" "$FX/$FXK" "$_k78" "$MR" 2>&1); A78=${A78//$'\r'/}
+check_arm "arm 78 a spec writer's order with no spec carries the two classes the newest scout record names" \
+   "$([ "$_rc78" = 0 ] && [[ $A78 == *'newest 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 78 a section reading none, a cap of 0 and a researcher's order each leave the slot searched-empty" \
+   "$([[ $A78 == *'dark 1'*'none 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 78 a class the catalogue lacks refuses the render, naming the scout record" \
+   "$([[ $A78 == *'unknown 1'* ]] && echo 1 || echo 0)"
+[ "$A78" = $'newest 1\ndark 1\nunknown 1\nnone 1' ] || printf '    %s\n' "${A78//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

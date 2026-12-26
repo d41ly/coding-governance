@@ -715,13 +715,15 @@ NAMED, not a traceback.
     order; a line outside its section's grammar; needs or sketch lines outside their range; an anchor
     whose path is absent at the record's `**Index:**` sha; more matches than `MATCH_CAP`, more MUSTs than
     `MUST_CAP`, or a SHOULD before a MUST; a MUST that duplicates nothing, its `duplicates c<n>` naming no
-    sketch line, or its path or its symbol in it absent at that sha; and a match with no `seam-<n>` row
+    sketch line, or its path or its symbol in it absent at that sha; more bug classes than
+    `BUG_CLASS_CAP`, 0 while no scout is asked for them, or one with no `kind: class` record at that sha
+    (`TOOL-dIndexedDesign-14`); and a match with no `seam-<n>` row
     under `## Establishes`, or a row that answers no match. Delegated to `{{KIT_DIR}}/gen_build_index.py
     --reuse-scouts --check`, whose last line, the records graded and the `research` ones passed over, is
     printed on every green run; a record whose sha names no commit here fails as well. Under `--staged`
     it grades the staged records alone (`TOOL-dIndexedDesign-13`).
     NOT GRADED: a scout record bound `research`, a `seams` record not named `-reuse-scout`, a seam the
-    scout missed, whether a sketched component is what its implementation does, or a `## Bug classes` line.
+    scout missed, whether a sketched component is what its implementation does, or whether a named bug class fits the unit.
 
 ## Record bindings — how a record names its spec
 

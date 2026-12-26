@@ -201,7 +201,7 @@ from tree_lib import (  # noqa: E402  the kit's shared helpers
     derive_constant_charges, kit_rel,
     parse_conf, parse_spec_h1, read_adding_commits, read_bindings, read_blobs_at, read_id_pins, read_policy_value,
     read_reuse_scouts, read_text, record_paths, unfenced, unfenced_lines,
-    add_leg_counts, check_reuse_scout, read_rows_at, render_leg_line,
+    add_leg_counts, check_reuse_scout, read_rows_at, read_scout_classes, render_leg_line,
     build_roster_re, derive_roster_params, extract_roster_ids, extract_roster_row,
 )
 import atexit
@@ -12410,7 +12410,7 @@ def main(argv: list) -> int:
               "--print-bindings|--print-front-matter <slug>|--print-typed-derived|--print-relations|"
               "--print-front-matter-findings|"
               "--asks|--new-build|--placed-build|--new-spec|--doctor|--latest-records <slug>|--units|"
-              "--reuse-scouts <slug>|--reuse-scouts [<slug>] --check [--staged]|"
+              "--reuse-scouts <slug> [--bug-classes <id>]|--reuse-scouts [<slug>] --check [--staged]|"
               "--selftest]")
         return 2
     # TOOL-dTrueNorth-27 S4: `--with-verdicts` is `--check`'s alone, and never beside `--staged`, whose
@@ -12481,14 +12481,25 @@ def main(argv: list) -> int:
             print(f"build-index: {exc}", file=sys.stderr)
             return 2
     # `--reuse-scouts` (TOOL-dLinkedLibrary-2 S6): the house index's slot parses its stdout, so a refusal
-    # goes to stderr, exit 2. With `--check` it grades the `seams` records in place of listing them.
+    # goes to stderr, exit 2. With `--check` it grades the `seams` records in place of listing them, and with
+    # `--bug-classes <id>` it prints the unit's scouted classes (TOOL-dIndexedDesign-14 S11), the work order's reader.
     if mode == "--reuse-scouts":
         slugs = [a for a in argv[2:] if re.fullmatch(r"[A-Za-z0-9]+", a)]
         flags = [a for a in argv[2:] if a not in slugs]
-        if slugs[1:] or flags not in ([], ["--check"], ["--check", "--staged"]) or not (slugs or flags):
-            print("usage: gen_build_index.py --reuse-scouts <slug> | --reuse-scouts [<slug>] --check [--staged]",
-                  file=sys.stderr)
+        named = slugs and flags[:1] == ["--bug-classes"] and re.fullmatch(r"[A-Z]+-[A-Za-z0-9]+-[0-9]+", "".join(flags[1:]))
+        if slugs[1:] or not (named or slugs + flags and flags in ([], ["--check"], ["--check", "--staged"])):
+            print("usage: gen_build_index.py --reuse-scouts <slug> [--bug-classes <id>] | "
+                  "--reuse-scouts [<slug>] --check [--staged]", file=sys.stderr)
             return 2
+        if named:
+            try:
+                rel, names = read_scout_classes(root, slugs[0], flags[1])
+            except OSError as exc:
+                print(f"build-index: --reuse-scouts: {exc}", file=sys.stderr)
+                return 2
+            for name in names:
+                print(f"{name}\t{rel}")
+            return 0
         if flags:
             return cmd_check_reuse_scouts(root, conf, slugs[0] if slugs else None, "--staged" in flags)
         try:

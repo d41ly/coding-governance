@@ -181,9 +181,10 @@ THE FRAME (TOOL-dBoundRoles-23): every block of the `reads` fill carries a slot 
 (`### row contract`, with a population, then `### return-schema`), `added`, `no-stop`, then `return` (`### return`, `### witness`)
 last; a slot with no block renders nothing. Every order rendered for a unit carries `### bug-classes`
 (TOOL-dFurnishedOrders-4), `roles_lib.render_slot`'s block over the classes the handed spec names under its
-`### Bug classes`: `filled` with the memory-tree kit's `gotchas.py --for-names` checklist, `searched-empty`
-where no spec is handed or it names none, `not-installed: <fallback>` with no such kit; a name that kit
-refuses is exit 1, writing nothing. An item's order closes the slot with `### instructions`
+`### Bug classes`, or, in a `gov-spec-writer` order handed no spec, over those the unit's newest scout record names
+(TOOL-dIndexedDesign-14): `filled` with the memory-tree kit's `gotchas.py --for-names` checklist, `searched-empty`
+where neither names one, `not-installed: <fallback>` with no such kit; a name that kit refuses is exit 1, writing
+nothing. An item's order closes the slot with `### instructions`
 (TOOL-dFurnishedOrders-18), the instruction units the order's feature tags add to the role's load set, as
 `instructions.slices` says. THE MATERIAL SLOTS (TOOL-dFurnishedOrders-11): every order closes its material
 with `### memory`, the `--read` list, and `### code-notes`, the bundles of the order's feature tags as
@@ -1922,30 +1923,37 @@ def render_repair_part(root, head, repair):
     return "### %s\n\n%s\n\n%s" % (head, line, fence), fence
 
 
-def read_bug_class_slot(root, inputs):
+def read_bug_class_slot(root, inputs, role=None, slug=None, unit=None):
     """The `### bug-classes` block of a unit's work order (TOOL-dFurnishedOrders-4 S4): `lib.render_slot` over the
-    classes the spec that `inputs` hands names, `searched-empty` where it hands none or the spec names none. The
-    memory-tree kit's `gotchas.py --for-names`, found by `resolve_kit_dir` and run by `lib.run_slot_reader` under
-    CHECKER_BOUND_S, fills it; no such kit is `not-installed`. A name the lookup refuses, or a lookup that does not answer, raises
-    RolesError naming the spec and why, so an unknown class is never an empty slot."""
-    if not inputs.get("spec"):
-        return lib.render_slot("bug-classes", "searched-empty")
-    rel, _raw, text = read_repo_file(root, "input:spec", inputs["spec"])
+    classes the spec that `inputs` hands names, `searched-empty` where it hands none or the spec names none. A
+    `gov-spec-writer` order handed no spec carries the classes the unit's newest scout record names instead
+    (`lib.read_scout_bug_class_names`, TOOL-dIndexedDesign-14 S11). The memory-tree kit's `gotchas.py --for-names`,
+    found by `resolve_kit_dir` and run by `lib.run_slot_reader` under CHECKER_BOUND_S, fills it; no such kit is
+    `not-installed`. A name the lookup refuses, or a lookup that does not answer, raises RolesError naming the spec or
+    the scout record and why, so an unknown class is never an empty slot."""
+    head = lib.BUG_CLASS_HEAD
     try:
-        names = lib.read_bug_class_names(text)
-    except lib.RolesError as exc:
-        raise lib.RolesError("%s: %s" % (rel, exc))
-    if not names:
-        return lib.render_slot("bug-classes", "searched-empty")
-    try:
+        if inputs.get("spec"):
+            rel, _raw, text = read_repo_file(root, "input:spec", inputs["spec"])
+            try:
+                names = lib.read_bug_class_names(text)
+            except lib.RolesError as exc:
+                raise lib.RolesError("%s: %s" % (rel, exc))
+        elif role == "gov-spec-writer":
+            head = "## Bug classes"
+            rel, names = lib.read_scout_bug_class_names(root, slug, unit)
+        else:
+            names = []
+        if not names:
+            return lib.render_slot("bug-classes", "searched-empty")
         script = lib.resolve_kit_dir("memory-tree", "gotchas.py", KIT_DIR) / "gotchas.py"
     except LookupError:
-        return lib.render_slot("bug-classes", "not-installed", "no memory-tree kit; read the spec's ### Bug classes")
+        return lib.render_slot("bug-classes", "not-installed", "no memory-tree kit; read the %s's %s"
+                               % ("spec" if inputs.get("spec") else "newest scout record", head))
     said, why = lib.run_slot_reader([script, "--for-names", *names], root, CHECKER_BOUND_S,
-                                    "%s: the lookup of its %s refused" % (rel, lib.BUG_CLASS_HEAD))
+                                    "%s: the lookup of its %s refused" % (rel, head))
     if why or not said.strip():
-        raise lib.RolesError("%s: its %s could not be looked up — %s"
-                             % (rel, lib.BUG_CLASS_HEAD, why or "gotchas.py printed nothing"))
+        raise lib.RolesError("%s: its %s could not be looked up — %s" % (rel, head, why or "gotchas.py printed nothing"))
     return lib.render_slot("bug-classes", "filled", said.strip())
 
 
@@ -2458,7 +2466,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                    for text in render_work_order_blocks(item, declaration, prefixes, subs, contract)
                    for head in [text.split("\n", 1)[0]]]
     if unit:   # TOOL-dFurnishedOrders-4 S4: a core field, so every order for a unit carries it, whatever its state
-        blocks.append((FRAME_BLOCK_SLOTS["### bug-classes"], read_bug_class_slot(root, inputs), None))
+        blocks.append((FRAME_BLOCK_SLOTS["### bug-classes"], read_bug_class_slot(root, inputs, role, slug, unit), None))
     if declaration is not None:   # TOOL-dFurnishedOrders-18 S2: the units the order's features add, closing `boundaries`
         blocks.append((FRAME_BLOCK_SLOTS["### instructions"], render_order_instructions(root, role, item, features), None))
     # TOOL-dBoundRoles-4 S3 F5: the prompt writer's framing, authored text inside the bytes the task-sha covers,

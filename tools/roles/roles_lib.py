@@ -3506,6 +3506,19 @@ def read_bug_class_names(spec_text):
     return list(dict.fromkeys(names))
 
 
+def read_scout_bug_class_names(root, slug, unit):
+    """`(record, names)`: the bug classes the newest `seams` record serving `unit` of build `slug` names, and that
+    record, None where there is no class (TOOL-dIndexedDesign-14 S11), read by the memory-tree kit's
+    `gen_build_index.py --reuse-scouts <slug> --bug-classes <unit>`. LookupError where no such kit resolves, and
+    RolesError where the reader did not answer, so a failed read is never an empty slot."""
+    script = resolve_kit_dir("memory-tree", "gen_build_index.py", pathlib.Path(__file__).absolute().parent) / "gen_build_index.py"
+    text, why = run_slot_reader([script, "--reuse-scouts", slug, "--bug-classes", unit], root, LEDGER_BOUND_S)
+    if why:
+        raise RolesError("the bug classes the reuse scout named for %s could not be read — %s" % (unit, why))
+    rows = [ln.split("\t") for ln in text.splitlines() if ln.strip()]
+    return (rows[0][1] if rows else None), [name for name, _record in rows]
+
+
 def derive_frame(blocks):
     """The blocks of a work order's `reads` fill in frame order (TOOL-dBoundRoles-23 S1, shared interface I15):
     each block a tuple whose first item is its slot and second its text, any further items carried along,
