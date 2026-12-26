@@ -8,13 +8,13 @@ description: Start, resume, or close a run that will merge and push with NO owne
 # Unattended runs
 
 The contract is `{{MEMORY_ROOT}}/guides/UNATTENDED-PROTOCOL.md` with
-`{{MEMORY_ROOT}}/guides/UNATTENDED-VERBS.md`. This Skill is a ROUTER: pick a path and follow
-its steps in that file's section `The paths, in order`, and that file wins. Every
+`{{MEMORY_ROOT}}/guides/UNATTENDED-VERBS.md`. Pick a path and follow its steps in
+that file's section `The paths, in order`, and that file wins. Every
 `unattended.sh` here is `bash {{KIT_DIR}}/unattended.sh`.
 
 ## Before any path — schedule the idle-wake NOW
 
-First, before orienting: `{{KEEPALIVE_CREATE}}` at {{KEEPALIVE_INTERVAL}}; keep the id. Each tick
+`{{KEEPALIVE_CREATE}}` at {{KEEPALIVE_INTERVAL}}; keep the id. Each tick
 runs `unattended.sh --wake <slug> --keepalive-id <id>`. `HEALTHY` ends the turn. `FULL` runs
 `unattended.sh --resume <slug> --keepalive-id <id>`, then `unattended.sh --audit <slug>`. A
 background task's starter runs `unattended.sh --register-task <slug> --task <name> --heartbeat <path>`,
@@ -67,7 +67,10 @@ A value mixing a slug and ids is refused before any verb.
 4. Then `/session-kickoff`, if the project ships it — after preflight, never before.
 5. A README carrying `asks:`: read `{{MEMORY_ROOT}}/guides/UNATTENDED-ASKS.md` whole first.
 6. A pre-flip BASE is parked with `{{MEMORY_TREE_DIR}}/migrate_backlog.py --recipe`, never relocated.
-7. **Then `run <slug>`**, `python {{TOOL_ROOT}}runtime/run.py <slug>`, once.
+7. **Then `run <slug>`**, `python {{TOOL_ROOT}}runtime/run.py <slug>`. Its `run —` line names the driver.
+   `supervisor` runs the passes: watch by `--status`. `this session drives`: you do, from the `next.py`
+   it prints, by the verbs guide's "While it runs". `driver not known`: run it again. `hosted in session`:
+   `/build`'s hosted section. `refused`, or exit 1: act on the reason given, then run it again.
 
 ## Ids go through the scaffold
 
@@ -156,7 +159,7 @@ A pass commit's `Pass: <unit-id>` trailer is graded by `unattended.sh --check-co
 
 ## Resume
 
-The supervisor runs passes; `python {{TOOL_ROOT}}runtime/next.py <slug>`'s last `next —` line is your
+Step 7 says who runs the passes; `python {{TOOL_ROOT}}runtime/next.py <slug>`'s last `next —` line is your
 step, then `unattended.sh --resume <slug> --keepalive-id <id>`. A take-over
 reaps with `{{KEEPALIVE_DELETE}}` first.
 
@@ -168,14 +171,11 @@ under `in-place` after `{{LANDER}} --prepare --slug <slug>` and
 
 **TWO items have NO override: `authorization-reachable` and `pieces-complete`**: protocol §1.
 
-**A `hold ·` line from `gates-green` is your next step, whatever its code.** The item prints one
-when the bar ended for a reason not this run's to fix: `host-degraded` until `probe gate`
-when the bar was killed at its backstop before it acquired the repository, `host-degraded` until
-`probe host` when the runner exited HOST, and `inherited-red` until `probe gate` for an inherited red
-the policy parks. In this order: commit the staged records and any ask the item filed; push the
-branch; reap the keepalive; then `--hold` with the line's code, condition, reason and
-`--reaped <id>`. `--hold` refuses a dirty tree, and under `ANCHOR_SCOPE=published` an unpublished tip,
-so it comes last; if the remote answers nothing, hold as `platform-unavailable`.
+**A `hold ·` line from `gates-green` is your next step, whatever its code.** The bar ended for a
+reason not this run's to fix. In this order: commit the staged records and any ask the item filed;
+push the branch; reap the keepalive; then `--hold` with the line's code, condition, reason and
+`--reaped <id>`. `--hold` refuses a dirty tree, and under `ANCHOR_SCOPE=published` an unpublished
+tip; if the remote answers nothing, hold as `platform-unavailable`.
 
 Other items: `unattended.sh --close <slug> --override <item> --reason "<why>"`, per item.
 

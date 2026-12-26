@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""run.py — `run <build>`: the build handed to the node's supervisor, the only driver in every mode, the owner's
-session its client; or, where the act harness cannot carry a headless act, the driver hosted in the session with
-every act it hosts bound (TOOL-dWellOiledMachine-25).
+"""run.py — `run <build>`: the build handed to the node's supervisor, the owner's session its client; or to the
+session itself, where no supervisor starts; or, where the act harness cannot carry a headless act, the driver hosted
+in the session with every act it hosts bound (TOOL-dWellOiledMachine-25).
 
     python run.py <slug>                      the host decision, the build lease, then the supervisor or the session;
                                               the `next —` tail last. Exit 0 · 1 the lease refused · 2 usage
@@ -53,12 +53,16 @@ since it started, then the tail where it changed; it writes nothing and survives
 
 WHAT IT DOES NOT CHECK: that the supervisor the tick started keeps running, which the next tick and the supervisor's
 journal own; a `check_pid_alive` reading `unknown`, which does not refuse `--host-act`; that the owner's session runs
-the args it printed, which act-binding.js judges at the call; the hosted path's harness, which still runs the
-attended mode and its five losses until the spike's rows read `yes`.
+the args it printed, which act-binding.js judges at the call; the mode of a hosted harness call, which the `/build`
+Skill sets: `mode: 'unattended'` for a build with a run, and the attended mode with its five losses only for a build
+with none. The plant `skill-answers` reads that both Skills which call the verb name each answer `run_build` prints, in
+backticks and in one step: never whether the words beside an answer are right, and never a `run —` line printed
+outside `run_build`.
 """
 from __future__ import annotations
 
 import contextlib
+import inspect
 import io
 import json
 import os
@@ -82,6 +86,7 @@ RUN_FOLLOW_SECONDS = 5      # the client reads two small files; a supervisor bea
 TICK_BOUND = 600            # seconds the node tick may take
 START_BOUND = 60            # seconds the fixture allows one start of one build
 SPIKE_ROWS = ("subagent-start", "schema-return")
+RUN_SKILLS = ("build", "unattended")   # the two Skills that call the verb and act on its `run —` line
 SESSION_DRIVES = "driver session"   # the hosted marker's one line where no supervisor started: it names no epoch
 EPOCH_RE = re.compile(r"· epoch (\d+)\b")
 SLUG_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
@@ -526,6 +531,50 @@ def run_plant_session_drives(fx):
              and not resolve_hosted_path(fx.clone, FX).exists(), over[-500:])]
 
 
+def read_run_answers() -> list:
+    """The answer of each `run —` line `run_build` prints, read from its source; ValueError where one is unread."""
+    source = inspect.getsource(run_build)
+    answers = re.findall(r"\{SAY\} — (?:\{slug\} · )?([a-z][a-z ]*[a-z]) · ", source)
+    if not answers or len(answers) != source.count("{SAY} —"):
+        raise ValueError(f"{source.count('{SAY} —')} run line(s) in run_build, the answers read {answers}")
+    return list(dict.fromkeys(answers))
+
+
+def check_skill_answers(home, answers) -> dict:
+    """{each Skill of RUN_SKILLS installed under `home`: the answers its best block leaves out}. A block is one
+    numbered step or one paragraph, since an answer named elsewhere tells no session what the line asks of it."""
+    missing = {}
+    for name in RUN_SKILLS:
+        path = pathlib.Path(home, name, "SKILL.md")
+        if path.is_file():
+            blocks = [" ".join(b.split()) for b in re.split(r"\n(?=\s*\n|\d+\. )", path.read_text(encoding="utf-8"))]
+            missing[name] = min(([a for a in answers if f"`{a}`" not in b] for b in blocks), key=len)
+    return missing
+
+
+def run_plant_skill_answers(fx):
+    """TOOL-aProppedDoor-7, the closing review's item 4: each answer `run_build` prints is named by both installed
+    Skills that call the verb; a planted Skill whose step leaves one out is caught, and a home with neither is empty."""
+    answers = read_run_answers()
+    root = next((d for d in HERE.parents if (d / ".git").exists()), HERE.parent)
+    env = {k: v for k, v in os.environ.items() if k != "GOV_HARNESS_TABLES"}   # this install's tables, not the fixture's
+    _rc, named, _err = supervise.run_kit_tool(HERE, "policy", "policy.py", ["get", "runtime.harnesses"], root, env)
+    rc, home, err = supervise.run_kit_tool(HERE, "runtime", "harness.py", ["install-target", "skill", *named.split()], root, env)
+    home = os.environ.get("GOV_SKILL_HOME") or home.strip()
+    missing = check_skill_answers(root / home, answers)
+    planted = fx.top / "skills" / RUN_SKILLS[0] / "SKILL.md"
+    bare = check_skill_answers(fx.top / "skills", answers)
+    planted.parent.mkdir(parents=True)
+    planted.write_text("5. Start.\n" + "".join(f"   - `{a}`: act.\n" for a in answers[:-1])
+                       + f"6. Later, `{answers[-1]}`.\n", encoding="utf-8")
+    said = (f"the installed {' and '.join('/' + n for n in missing)} name every answer: {', '.join(answers)}" if missing
+            else f"no Skill of {', '.join(RUN_SKILLS)} is installed under {home}, so nothing was compared")
+    return [(said, bool(home) and not any(missing.values()), missing or (rc, err[-300:])),
+            ("a step that leaves one answer out is caught, though the file names it elsewhere",
+             check_skill_answers(fx.top / "skills", answers) == {RUN_SKILLS[0]: answers[-1:]}, answers),
+            ("a home with neither Skill compares nothing", bare == {}, bare)]
+
+
 def run_plant_spike_failed(fx):
     """AC2: `schema-return` `no` hosts in session, the marker written, the tick skipping the slug; an unmeasured
     `subagent-start` names that row."""
@@ -740,6 +789,7 @@ def run_plant_whole_tick(fx):
 
 
 PLANTS = {"start": run_plant_start, "session-drives": run_plant_session_drives,
+          "skill-answers": run_plant_skill_answers,
           "spike-failed": run_plant_spike_failed, "follow": run_plant_follow, "two-drivers": run_plant_two_drivers,
           "hosted-act": run_plant_hosted_act, "actors": run_plant_actors, "one-build": run_plant_one_build,
           "whole-tick": run_plant_whole_tick}

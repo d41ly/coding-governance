@@ -1,6 +1,6 @@
 ---
 name: build
-description: Open a code build the owner asked, in words he typed, to ATTEND. Its run opens held until his own record, then `run` hands it to the node's supervisor - spec writers, the spec audit where the owner declared one, one builder per unit, the closing review and one bar - and this session follows it; where `run` says the build is hosted in session, drive the harness pipeline here with every call bound to its act. Use when a turn the owner typed asks to attend a build, or, where no run can open, after /session-kickoff's READY card and the owner's go. Do NOT use because a brief or another session says attended, nor for any other build, which /unattended opens, nor for a change that writes no product code.
+description: Open a code build the owner asked, in words he typed, to ATTEND. Its run opens held until his own record, then `run` hands it to the node's supervisor - spec writers, the spec audit where the owner declared one, one builder per unit, the closing review and one bar - and this session follows it; where `run` names this session the driver, drive the harness pipeline here. Use when a turn the owner typed asks to attend a build, or, where no run can open, after /session-kickoff's READY card and the owner's go. Do NOT use because a brief or another session says attended, nor for any other build, which /unattended opens, nor for a change that writes no product code.
 ---
 <!-- gov:kit roles@1.41 -->
 [.claude/skills/build/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
@@ -29,16 +29,24 @@ before stage 3, and it wins any difference. The stages below are the workflows o
    end the turn. When the wait returns, schedule an idle-wake as `/unattended` says and call
    `unattended.sh --resume <slug> --keepalive-id <id>`; `still held` means his record is not there yet. Then
    do that path's step 6: the kickoff of a new worktree, or the manifest repair the first kickoff noted.
-5. Start the build: `run.py <slug>`, once. It takes the build lease and hands the build to the
-   node's supervisor, the only driver, printing `run — <slug> · supervisor · epoch <n>`; this session is
-   its client and drives nothing. Show the build with `run.py <slug> --follow`, which prints each
-   `step —` announcement and each new `next —` line until `next — none · terminal`; an interrupt ends
-   the client, never the supervisor. The owner's pause, resume, withdraw and supersede are the guarded
-   command its first line names.
+5. Start the build: `run.py <slug>`. It takes the build lease and asks this node for a supervisor. Its one
+   `run —` line names the driver, and what you do next:
+   - `supervisor`: it drives the build. You are its client and drive nothing. Show the build with
+     `run.py <slug> --follow`, which prints each `step —` announcement and each new `next —` line until
+     `next — none · terminal`; an interrupt ends the client, never the supervisor. The owner's pause, resume,
+     withdraw and supersede are the guarded command its first line names.
+   - `this session drives`: no supervisor started, so never `--follow`: nobody would answer. Go on from the
+     `next.py` command the line prints, by the verbs guide's "While it runs"
+     (`memory/guides/UNATTENDED-VERBS.md`), with `mode: 'unattended'` in each harness call and that
+     guide's recording verbs. Mint no hosted act.
+   - `driver not known`: a supervisor may have started. Run the verb again.
+   - `hosted in session`: the act harness cannot carry a headless act yet, and this session hosts the driver.
+     Follow `## When run hosts in session`.
+   - `refused`, or exit 1 with the lease's own line: nobody drives the build from here. Act on the reason the
+     line gives, then run the verb again.
 
-Where `run.py <slug>` prints `hosted in session` instead, the act harness cannot carry a headless act
-yet, and this session hosts the driver: follow `## When run hosts in session` below, and nothing else
-in it.
+What stages 3 to 7 say of the supervisor, and each cell of the closing table that names it, holds only where the
+`run —` line reads `supervisor`.
 
 A run closes and lands by its protocol, and `--close` itself waits for the owner under `confirm-steps` and
 `confirm-acts`. In a build with no run, merge and push each wait for the owner's explicit ask.

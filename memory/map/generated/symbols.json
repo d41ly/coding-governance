@@ -13768,6 +13768,11 @@
       "file": "tools/lexicon/adopt-lexicon.sh"
     },
     {
+      "id": "check_skill_answers",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "check_skill_description",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
@@ -40683,6 +40688,11 @@
       "file": "tools/runtime/inflight.py"
     },
     {
+      "id": "read_run_answers",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "read_run_base",
       "kind": "function",
       "file": "tools/memory-tree/seen_red.py"
@@ -57531,6 +57541,11 @@
       "id": "run_plant_six",
       "kind": "function",
       "file": "tools/runtime/inflight.py"
+    },
+    {
+      "id": "run_plant_skill_answers",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "run_plant_skip",
