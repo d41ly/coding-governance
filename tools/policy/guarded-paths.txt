@@ -12,6 +12,7 @@
 .claude/roles.json
 .claude/agents/gov-architect.md
 .claude/agents/gov-builder.md
+.claude/agents/gov-deployer.md
 .claude/agents/gov-orienter.md
 .claude/agents/gov-planner.md
 .claude/agents/gov-prompt-writer.md
