@@ -16,7 +16,7 @@ Cite ids, never line numbers.
 
 | Ask | Status | Sev | Decided by | Filed | Summary |
 |---|---|---|---|---|---|
-| [PLAY-aStandingOrder-2](../builds/aStandingOrder/BACKLOG.md) | SPECCED | HIGH | TOOL-aProppedDoor-4 | 2026-12-26 | EVERY BUILD OPENS AS A RUN, AND ATTENDING ADDS PAUSE POINTS TO IT.… |
+| [PLAY-aStandingOrder-2](../builds/aStandingOrder/BACKLOG.md) | INPROGRESS | HIGH | TOOL-aProppedDoor-4 | 2026-12-26 | EVERY BUILD OPENS AS A RUN, AND ATTENDING ADDS PAUSE POINTS TO IT.… |
 | [PLAY-aStandingOrder-3](../builds/aStandingOrder/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE SUPERVISOR CARRIES ONE SMALL BUILD FROM REQUEST TO MAIN. It has… |
 | [PLAY-aStandingOrder-4](../builds/aStandingOrder/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | SIX BUG CLASSES THE CLOSING REVIEW NAMED HAVE NO RECORD:… |
 | [PLAY-aStandingOrder-6](../builds/aStandingOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-26 | held red: suite codebase-map kit selftest red at 0561beeb on the daily… |

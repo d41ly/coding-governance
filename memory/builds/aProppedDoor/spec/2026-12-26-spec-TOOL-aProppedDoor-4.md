@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-4 — the kickoff opens the build as a run, and only words the owner typed make it attended
 
-**Status:** SPECCED · rev-1 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 4 · closes PLAY-aStandingOrder-2 · ratified 2026-12-26
+**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 4 · closes PLAY-aStandingOrder-2 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
+| [2026-12-26-prompt-TOOL-aProppedDoor-4-build-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-build-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->
 
