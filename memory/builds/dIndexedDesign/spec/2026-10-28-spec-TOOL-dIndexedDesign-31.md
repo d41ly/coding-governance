@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-31 — the blinded scout's input as a true allow-list: `derive_scouted_seam_input` names the keys a scout may see, and a planted unknown key is withheld
 
-**Status:** CLOSED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 11 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 11 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -18,7 +18,10 @@
 | [2026-10-28-prompt-TOOL-dIndexedDesign-31-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-31-1-spec-writer.md) | journal | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-31-promoted-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-31-promoted-fix-brief.md) | research | TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-31-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-31-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-31-2-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-31-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-31-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-31-build-brief.md) | research | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-31-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-31-fold.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 |
 
 <!-- /gen:spec-records -->
@@ -69,8 +72,8 @@ them one order earlier, its `--trees` argument included, on the scorer factory
 ## 3. Non-goals (OUT)
 
 - The `case_input` hook, `--blind`, the control rule and S3's harness refusal of a case key other
-  than `id` and `input`: `TOOL-dIndexedDesign-5` S3 and S6. This unit changes one hook body and adds
-  one constant.
+  than `id` and `input`: `TOOL-dIndexedDesign-5` S3 and S6. Of that surface this unit changes one hook
+  body and adds one constant.
 - Any other instance's hook. `review-replay` declares none and stays not dispatchable; the
   `bug-class-intent` instance is `TOOL-dIndexedDesign-14`'s and declares its own.
 - What a scout could find by reading its tree. Blinding binds what the scout is handed, which unit 5
@@ -123,7 +126,14 @@ reuse-bench run after the landing reads the allow-list, so its figures are score
 
 ### Files touched (estimate)
 
-- `tools/workflows/replay_scorer.py`: S1, S2, the selftest arm §7 declares and its `ARMS_DECLARED` count
+- `tools/workflows/replay_scorer.py`: S1, S2, the selftest arm §7 declares and its `ARMS_DECLARED` count;
+  and a repair of unit 5's landing, which the build brief hands this pass: `run_selftest`'s `blind-trees` arm
+  names the folder of its core tree `core`, where it spelled the product name of adopter ic, since `govkit selfcheck`
+  refuses a shipped file that names an adopter and any folder name serves the fixture
+- `tools/workflows/unattended-build.test.sh`: the other repair of unit 5's landing: `FLOOR_ASSERTIONS` stands
+  alone on its line, its note one line above and its number unmoved, since the testsuite counts leg reads
+  a bare line alone
+- `help/experiments.md`: the keys a scout is handed and the refusal, as §5 states
 - `memory/builds/dIndexedDesign/build/`: S3's ledger note, at the close
 
 ### Alternatives rejected
@@ -148,8 +158,9 @@ reuse-bench run after the landing reads the allow-list, so its figures are score
   it, and AC1 re-derives what prints.
 - testing — AC1 over the real blob, AC2 and AC3 over a planted case set, AC4 at the close.
 - migration — none.
-- user docs — none under `help/`; `help/experiments.md` (unit 5 S9) names the blind verb and gains
-  nothing here.
+- user docs — `help/experiments.md` (unit 5 S9) names the keys a `scouted-seam` agent is handed, says any
+  other key is withheld until the instance names it, and lists the refusal of a case without a required
+  key. Unit 5 landed it saying that keys written from the answer still pass, which this unit makes false.
 
 ## 6. Acceptance criteria
 
@@ -179,7 +190,7 @@ reuse-bench run after the landing reads the allow-list, so its figures are score
 
 ## 7. Gates
 
-`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `review-replay selftest` · `memory hygiene` · `recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `spawn-guard self-test`
+`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `review-replay selftest` · `memory hygiene` · `recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `spawn-guard self-test` · `testsuite counts (every bar self-test prints one)` · `govkit selfcheck` · `govkit selftest`
 
 New arm: tools/workflows/replay_scorer.py · covers AC2 AC3 · `run_selftest`'s blind arm over a planted case set carrying `hint` and `probe_evidence`, staged by reverting `derive_scouted_seam_input` to the deny-list · `ARMS_DECLARED`, one per arm added
 
@@ -197,6 +208,12 @@ none
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-04 · §2 preamble · the scorer factory re-cites `tools/workflows/replay_scorer.py`, landed, and drops the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 32.
 - rev-5 · 2026-12-26 · §2 preamble, S1 · §4 Evidence, Migration, Rollout, Files touched · AC1 · §7 · §10 · TOOL-dLinkedLibrary-2's bench landed, so the evidence reads what it hands a scout and where its tree stands, and the paths unit 5's `--trees` adds sit outside the allow-list; the arm raises the selftest's `ARMS_DECLARED`, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-6 · 2026-12-26 · §3 · §4 Files touched · §5 · §7 · folds
+  `2026-12-26-build-TOOL-dIndexedDesign-31-deviation-574` and
+  `2026-12-26-build-TOOL-dIndexedDesign-31-deviation-575`: the experiments page states the allow-list and the
+  refusal; the pass repairs the bare `FLOOR_ASSERTIONS` line and the adopter's name unit 5 left, so Files
+  touched names the page and the build suite, §3 bounds its one-hook claim to unit 5's blind surface, and the
+  leg line gains the legs those repairs answer and `govkit selftest`, which the suite's path trips.
 
 ## 10. Reuse audit
 
