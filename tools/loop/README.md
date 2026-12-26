@@ -492,7 +492,8 @@ the node that queues it, the one that holds the build's rows and head, and `no` 
 reads `no`, and nothing asks again for a tree already queued. A spec run queued ahead of its flip reads `no`, and its
 flip is a new tree, whose own entry is the build's newest and is the one judged.
 `write_queue_exit(slug, tree, why, root)` appends an exit row (DEPL-dShippedRelease-71), after which every entry of that
-slug and tree before it is passed over; no entry is taken off the chain. Both append through `write_queue_row`, which reads
+slug and tree before it is passed over, and under the `why` `landed` every entry of that slug, whatever its tree; no entry
+is taken off the chain. The verb `queue-exit --slug <slug> --tree <tree> --why <why>` is its shell door. Both append through `write_queue_row`, which reads
 and writes through the unattended driver, sourced by `breakpoints.py`'s `run_sourced`: `read_gov_namespace`,
 `build_gov_commit` and `write_gov_ref`, whose lost compare-and-swap is read again and retried once. The record door scans
 the ref and judges no writer, since an entry grants nothing.
@@ -518,6 +519,14 @@ kit's `turn-ceiling` outcome, whose option `leave-queue` no other wait offers. W
 that build is the head, `write_owner_exit` reads the answer, writes the exit rows with `why` `owner` and the queue is
 read again. One answer is spent once: a tree the build queues afterwards keeps its place.
 
+THE LANDED EXIT. The lander writes the row with `why` `landed` itself, through `queue-exit`, once it has recorded the class
+`landed-gated`, `landed-ungated` or `nothing-pushed`, so a landing typed by hand leaves the queue as `land` does
+(DEPL-dShippedRelease-93). A spec run needs it: it ships no unit, so its build reads `held` once landed, and its entry would
+hold the queue again as soon as the build run takes the lease. The row names the tree that landed, which a close that
+commits on the prepared merge makes another than the one queued. A tree the build queues afterwards joins behind the row and
+keeps its place. A row that cannot be written prints `queue exit not written · <why>` and changes no exit, since the landing
+stands.
+
 THE LANDING. `run_deploy_land(build, root)` queues HEAD, runs the lander at the tool root with one attempt, and maps its
 class to the outcome and the route of the item's own row. The lander asks `admit` itself, so a landing typed by
 hand meets the same queue; on its exit 5 or 6 the outcome is `held` and one `landing-turn` wait is declared,
@@ -536,7 +545,8 @@ remote where there is none.
 
 What it does not check: that a queued tree is green, since the push bar is that check; who wrote an entry, an exit row
 or an owner's answer, which the mailbox's own verbs keep; an admission that crashed, whose `refused` still writes the
-exit row; a refused landing typed by hand, which writes none; a head no `landing-turn` wait was declared for, which
+exit row; a refused landing typed by hand, which writes none; a landing with no `--slug`, which names no build and so
+writes none either; a head no `landing-turn` wait was declared for, which
 has no owner item; an entry's node, which is written for a reader; a build that landed once and
 runs again, which reads `landed` and so holds nobody back; and, from another node, whether a bar ran.
 
@@ -544,6 +554,7 @@ runs again, which reads `landed` and so holds nobody back; and, from another nod
 python <prefix>/loop/deploy_items.py admit --slug <slug> [--root <path>]
 python <prefix>/loop/deploy_items.py land --build <slug> [--root <path>]
 python <prefix>/loop/deploy_items.py outcome <sha> [--root <path>]
+python <prefix>/loop/deploy_items.py queue-exit --slug <slug> --tree <tree> --why landed [--root <path>]
 python <prefix>/loop/deploy_items.py --fixture --plant two-nodes-one-turn
 python <prefix>/loop/deploy_fixture.py --case engine-spec-run-land
 ```

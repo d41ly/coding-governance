@@ -8013,6 +8013,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "check_attended_lost",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_attr_line",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -9463,6 +9468,11 @@
       "file": ".githooks/pre-commit.test.sh"
     },
     {
+      "id": "check_exit_fails",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_exit_fold",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -10751,6 +10761,16 @@
       "id": "check_lacks",
       "kind": "function",
       "file": "tools/unattended/pass-tree.test.sh"
+    },
+    {
+      "id": "check_land_direct",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_landed_exit",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_landed_facts_due",
@@ -15376,6 +15396,11 @@
       "id": "check_two_enqueue",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_two_runs",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_two_writers",
@@ -39908,6 +39933,11 @@
       "file": "tools/runtime/tickets.py"
     },
     {
+      "id": "read_queue_chain",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "read_queue_entries",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -51608,6 +51638,11 @@
       "file": "tools/workflows/unattended-build.test.sh"
     },
     {
+      "id": "resolve_queue_program",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "resolve_range_base",
       "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
@@ -58539,6 +58574,11 @@
     },
     {
       "id": "run_queue_driver",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "run_queue_exit",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
     },
@@ -69183,6 +69223,11 @@
       "file": "tools/memory-tree/adopt_program.py"
     },
     {
+      "id": "write_landed_exit",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "write_landed_notices",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -70056,6 +70101,11 @@
       "id": "write_preflight_record",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_prepared_landing",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "write_prepared_merge",

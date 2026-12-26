@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """deploy_fixture.py — the core Deploy cases: the landing record written, taken over, forged, raced and dark
-(DEPL-dShippedRelease-1), and a spec run landed past an unbuilt parent (DEPL-dShippedRelease-82), each over a scratch
-world of its own.
+(DEPL-dShippedRelease-1), a spec run landed past an unbuilt parent (DEPL-dShippedRelease-82), and a landed build out of
+the landing queue (DEPL-dShippedRelease-93), each over a scratch world of its own.
 
     python deploy_fixture.py --all
     python deploy_fixture.py --case <name>
@@ -65,6 +65,8 @@ def build_scratch_dir(prefix=None):
 DRIVER = di.resolve_kit_dir("unattended", "unattended.sh", KIT) / "unattended.sh"
 FX_UNITS = "TOOL-fixture-1 TOOL-fixture-2"
 FX_RUN = "memory/builds/%s/RUN.md" % di.FX_BUILD
+#: The session of the build run that takes a spec run's lease over, another than the world's own.
+FX_SID_NEXT = "00000000-0000-4000-8000-000000000093"
 #: One `--deploy field` call whose first push waits for another clone's whole call, so the two overlap by construction
 #: and the first must lose its compare-and-swap once: `$2` the marker, `$3` the other clone, `$4` the driver, `$5` the
 #: sha, `$6` and `$7` the other's key and value, `$8` and `$9` this one's.
@@ -326,6 +328,90 @@ def check_spec_run_reentry(w):
     w.check("the build is admitted at the place it first took", late == [0, 3], late)
 
 
+def read_queue_chain(w):
+    """The landing queue's commits on the remote, oldest first, a dict of its keys each: an exit row holds `exit`."""
+    said = read_git(w.hub, "log", "--first-parent", "--reverse", "--format=%b%x00", di.FX_QUEUE)[1]
+    return [dict(ln.split(": ", 1) for ln in body.splitlines() if ": " in ln) for body in said.split("\0") if body.strip()]
+
+
+def write_prepared_landing(w):
+    """The fixture build in the clone `a` queued ahead of `fixtureTwo`, prepared, then given one record on top of the
+    prepared merge as a close gives it -> the commit that lands, its tree one that no entry holds."""
+    w.write_lander_clone(w.a, di.FX_BUILD)
+    w.write_queue(di.FX_BUILD, di.FX_TWO)
+    w.run_push_main(w.a, "--prepare", "--slug", di.FX_BUILD)
+    sha = di.write_fixture_commit(w.a, {"memory/builds/%s/close.txt" % di.FX_BUILD: "a record of the close\n"},
+                                  "TOOL-%s-1: the close" % di.FX_BUILD)
+    held = w.run_verb(w.b, "admit", "--slug", di.FX_TWO)[0]
+    trees = [e["tree"] for e in di.read_queue_entries(w.b)[2]]
+    w.check("before the landing its entry holds the build behind, and the tree that lands is no entry's",
+            held == 3 and read_git(w.a, "rev-parse", "HEAD^{tree}")[1] not in trees, (held, trees))
+    return sha
+
+
+def check_landed_exit(w, sha, rc):
+    """The landing of `sha`, whose lander exited `rc`, stands on the remote, the queue ends on its one exit row, and the
+    build behind is admitted."""
+    w.check("the landing stands", rc == 0 and w.read_ref(di.FX_MAIN) == sha, (rc, w.read_ref(di.FX_MAIN)[:8]))
+    last = read_queue_chain(w)[-1]
+    w.check("the queue holds an exit row, landed, naming the tree that landed", [last.get(k) for k in di.EXIT_KEYS] ==
+            ["yes", di.FX_BUILD, read_git(w.a, "rev-parse", sha + "^{tree}")[1], di.LEFT_LANDED], last)
+    got = w.run_verb(w.b, "admit", "--slug", di.FX_TWO)[0]
+    lease = di.read_build_leases(w.b).get(di.FX_BUILD)
+    w.check("the build behind is admitted, the landed one's lease still live", (got, lease) == (0, di.LEASE_LIVE), (got, lease))
+
+
+def check_land_direct(w):
+    """DEPL-dShippedRelease-93 AC1: a landing typed by hand, `--land --slug` and no `land` verb, leaves the queue."""
+    sha = write_prepared_landing(w)
+    check_landed_exit(w, sha, w.run_push_main(w.a, "--land", "--slug", di.FX_BUILD)[0])
+
+
+def check_exit_fails(w):
+    """DEPL-dShippedRelease-93 AC3: the verb stubbed to exit 1 moves neither the landing nor the lander's exit, and says so;
+    run again with the verb back, the lander finds its commit held and writes the row it owes."""
+    sha = write_prepared_landing(w)
+    program = next(w.a.rglob(pathlib.Path(di.__file__).name))
+    real = program.read_text(encoding="utf-8")
+    program.write_text("import sys\nif sys.argv[1] == 'queue-exit':\n    print('stubbed to fail')\n    sys.exit(1)\n" + real,
+                       encoding="utf-8", newline="\n")
+    rc, said = w.run_push_main(w.a, "--land", "--slug", di.FX_BUILD)
+    w.check("the lander exits 0 and says the row was not written", rc == 0 and "landed main" in said and
+            "push-main: queue exit not written · stubbed to fail" in said, rc)
+    got = (w.read_ref(di.FX_MAIN), di.read_landing_outcome(sha, w.a)["class"], len(read_queue_chain(w)))
+    w.check("the landing stands, its record gated, and the queue holds no exit", got == (sha, di.LANDING_CLASSES[0], 2), got)
+    program.write_text(real, encoding="utf-8", newline="\n")
+    check_landed_exit(w, sha, w.run_push_main(w.a, "--land", "--slug", di.FX_BUILD)[0])
+
+
+def check_two_runs(w):
+    """DEPL-dShippedRelease-93 AC2: a spec run lands and hands its build lease over, and the build run takes it on another
+    clone and session: the build behind is admitted at each step, and the tree the build run queues waits behind it. The
+    lease moves by the driver's own `--lease`, the write DEPL-dShippedRelease-69 S2 makes at the landing."""
+    w.write_lander_clone(w.a, di.FX_BUILD)
+    w.write_queue(di.FX_BUILD, di.FX_TWO)
+    w.run_push_main(w.a, "--prepare", "--slug", di.FX_BUILD)
+    rc = w.run_verb(w.a, "land", "--build", di.FX_BUILD)[0]
+    state = di.read_parent_state(di.FX_BUILD, w.b)[0]
+    w.check("the spec run landed, and reads held since it shipped no unit", (rc, state) == (0, "held"), (rc, state))
+
+    def check_step(when, lease):
+        got = (di.read_build_leases(w.b).get(di.FX_BUILD), w.run_verb(w.b, "admit", "--slug", di.FX_TWO)[0])
+        w.check("%s the build behind is admitted" % when, got == (lease, 0), got)
+    check_step("after the landing", di.LEASE_LIVE)
+    rc = w.run_script(w.a, DRIVER, "--lease", "release", "build", di.FX_BUILD)[0]
+    check_step("after the hand-over, exit %d," % rc, "released")
+    di.run_runtime_verb(w.b, "session_binding.py", "set", FX_SID_NEXT, "node", "a")
+    rc = w.run_script(w.b, DRIVER, "--lease", "acquire", "build", di.FX_BUILD, CLAUDE_CODE_SESSION_ID=FX_SID_NEXT)[0]
+    check_step("once the build run holds the lease, exit %d," % rc, di.LEASE_LIVE)
+    head = di.write_fixture_commit(w.b, {"memory/builds/%s/own.txt" % di.FX_BUILD: "built\n"}, "TOOL-%s-1: built" % di.FX_BUILD)
+    said = di.write_queue_entry(di.FX_BUILD, read_git(w.b, "rev-parse", "HEAD^{tree}")[1], head, w.b)
+    order = [w.run_verb(w.b, "admit", "--slug", slug)[0] for slug in (di.FX_TWO, di.FX_BUILD)]
+    left = [e["left"] for e in di.read_queue_entries(w.b)[2]]
+    w.check("the build run's own tree joins behind it and keeps its place", said == "queued, entry 3" and order == [0, 3] and
+            left == [di.LEFT_LANDED, "", ""], (said, order, left))
+
+
 #: Each case: its text, its check and the world it takes.
 CASES = {
     "landing-written": ("a landing recorded in one clone, read in the other", check_landing_written, {}),
@@ -339,6 +425,10 @@ CASES = {
                              {"parent": di.FX_PARENT}),
     "engine-spec-run-reentry": ("a spec run queued ahead of its flip and again after it", check_spec_run_reentry,
                                 {"parent": di.FX_PARENT}),
+    "engine-land-direct": ("a queued build landed by the lander typed by hand", check_land_direct, {}),
+    "engine-queue-exit-fails": ("a landing whose exit row cannot be written", check_exit_fails, {}),
+    "engine-two-runs-queue": ("a spec run landed, then its build run, one build queued behind them", check_two_runs,
+                              {"rows": ("DEFERRED", "DEFERRED")}),
 }
 
 
