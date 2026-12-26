@@ -709,6 +709,9 @@ starts anew after a fix or a run that died. A record that a corrected entry repl
 someone else staged in the same tree goes with it, and the answer lists it. You may run the command yourself, for a pass
 you built by hand.
 
+The same pass file path may be used again, for another unit or for a later pass of the same one. Each pass that lists
+`acceptance` writes a ledger of its own, and the records of other units and of committed passes stay as they are.
+
 ## When a role asks for a probe
 
 Any role can ask for a test it was not handed. It returns `outcome: probe` with three fields: `subject`, what

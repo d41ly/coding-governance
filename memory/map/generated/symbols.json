@@ -14053,6 +14053,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "check_state_record",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
+    },
+    {
       "id": "check_statement",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"

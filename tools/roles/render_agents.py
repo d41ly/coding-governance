@@ -2102,14 +2102,16 @@ def check_slices_arm(state, roles):
 
 
 def check_close_pass_arm(state):
-    """Arm 31 (TOOL-aStraightErrand-1 AC1 to AC6): `close_pass.py` over a git fixture holding a copy of this kit and of the
-    memory-tree kit, with no playbook kit and no `shell-role` population. A malformed pass file is refused naming each
-    defect, nothing staged; a run with a missing path keeps HEAD, and its corrected rerun commits one deviation record, the
-    first run's taken out, with a note per part left out and the charter's trailer last; the same line again prints the
-    same commit; a dead run's mark is taken over; and a second start during a hook that sleeps gives up at its wait, then
-    prints the first's commit. Three staged breaks each fail their own case: the trailers reversed, a dead mark read as
-    fresh, and a live one read as dead. WHAT IT DOES NOT CHECK: a widened row, the playbook kit's checks and this
-    repository's own hooks, none of which the fixture holds."""
+    """Arm 31 (TOOL-aStraightErrand-1 AC1 to AC6, TOOL-aStraightErrand-8 AC1 to AC3): `close_pass.py` over a
+    git fixture holding a copy of this kit and of the memory-tree kit, with no playbook kit and no `shell-role`
+    population. A malformed pass file is refused naming each defect, nothing staged; a run with a missing path keeps
+    HEAD, and its corrected rerun commits one deviation record, the first run's taken out, with a note per part left out
+    and the charter's trailer last; the same line again prints the same commit; a dead run's mark is taken over; and a
+    second start during a hook that sleeps gives up at its wait, then prints the first's commit. One pass file path also closes a second unit and a fix pass of it: every ledger HEAD held
+    stays as it was, each pass adds one, a corrected rerun adds none, another unit's uncommitted record stays on disk, and
+    a record of the first unit that the state file is edited to name is noted and left alone. Three staged breaks each
+    fail their own case: the trailers reversed, a dead mark read as fresh, and a live one read as dead. WHAT IT DOES
+    NOT CHECK: a widened row, the playbook kit's checks and this repository's own hooks, none of which the fixture holds."""
     import close_pass
     home, unit, slug, trailer = "memory-tree", "TOOL-tBFix-1", "tBFix", "Co-Authored-By: Fx <fx@fx.invalid>"
     try:
@@ -2145,12 +2147,12 @@ def check_close_pass_arm(state):
             pass_file.write_text(json.dumps({"subject": "fix: %s %s" % (unit, change), "body": "b", "files": ["a.txt"], **entry}),
                                  encoding="utf-8")
 
-        def run_close(**bound):
-            """`(exit, lines)` of one call, its module constants and functions replaced by `bound`."""
+        def run_close(of=unit, **bound):
+            """`(exit, lines)` of one call for the unit `of`, its module constants and functions replaced by `bound`."""
             out = io.StringIO()
             with contextlib.chdir(root), contextlib.redirect_stdout(out), \
                     mock.patch.multiple(close_pass, **{"KIT_DIR": kit, "LOOK_S": 0.1, **bound}):
-                rc = close_pass.main([str(pass_file), "--build", slug, "--unit", unit])
+                rc = close_pass.main([str(pass_file), "--build", slug, "--unit", of])
             return rc, out.getvalue().splitlines()
 
         run_git("init", "-q", "-b", "main")
@@ -2206,6 +2208,50 @@ def check_close_pass_arm(state):
         rc, lines = run_close(JOIN_S=0.5)
         check_arm(state, 31, rc == 0 and run_git("rev-list", "--count", "HEAD") == "4" and not mark.exists(),
                   "a dead run's mark exited %d with %r" % (rc, lines))
+
+        def read_ledgers():
+            """The bytes of every acceptance ledger HEAD holds, by path."""
+            return {p: run_git("show", "HEAD:" + p) for p in run_git("ls-tree", "-r", "--name-only", "HEAD").splitlines()
+                    if p.endswith("-acceptance-ledger.md")}
+
+        other = "TOOL-tBFix-2"
+        for of, change, faulted in ((unit, "unit 1 again", False), (other, "unit 2", False), (other, "unit 2 fix", True)):
+            ledgers = read_ledgers()
+            said = {"subject": "fix: %s %s" % (of, change), "acceptance": [{"criterion": "AC1", "token": "x", "observed": change}]}
+            if faulted:
+                write_pass(change, **said, files=["a.txt", "gone.txt"])
+                rc, lines = run_close(of)
+                check_arm(state, 31, rc == 1, "the fix pass's missing path exited %d with %r" % (rc, lines))
+            write_pass(change, **said)
+            rc, lines = run_close(of)
+            now = read_ledgers()
+            new = [p for p in now if p not in ledgers]
+            check_arm(state, 31, rc == 0 and {p: now.get(p) for p in ledgers} == ledgers and len(new) == 1
+                      and "-build-%s-" % of in new[0] and change in now[new[0]] and not run_git("status", "--porcelain"),
+                      "%s through a used pass file path exited %d with %r, its new ledgers %r" % (change, rc, lines, new))
+
+        write_pass("unit 1 faults", files=["a.txt", "gone.txt"], deviations=[{**entry, "after": "third"}])
+        before = set(records.glob("*-deviation-*.md"))
+        rc, lines = run_close()
+        left = set(records.glob("*-deviation-*.md")) - before
+        write_pass("unit 2 after it", subject="fix: %s after a fault" % other)
+        after = run_close(other)
+        check_arm(state, 31, rc == 1 and len(left) == 1 and after[0] == 0 and all(p.is_file() for p in left),
+                  "unit 2's close took out the record of unit 1's faulted run: %r, then %r" % (lines, after))
+
+        held = {"2026-01-01-build-%s-%s.md" % (unit, end): "kept " + end for end in ("90-acceptance-ledger", "deviation-91")}
+        for name, text in held.items():
+            (records / name).write_text(text, encoding="utf-8", newline="\n")
+        state_file = pathlib.Path(str(pass_file) + ".state.json")
+        edited = json.loads(state_file.read_text(encoding="utf-8"))
+        ledger, deviation = ("mem/builds/%s/build/%s" % (slug, name) for name in held)
+        edited["records"].update(ledger=ledger, deviations=[deviation])
+        state_file.write_text(json.dumps(edited), encoding="utf-8")
+        write_pass("edited state", subject="fix: %s edited" % other, acceptance=grown["acceptance"])
+        rc, lines = run_close(other)
+        check_arm(state, 31, rc == 0 and all(any(ln.startswith("note: ") and name in ln for ln in lines) for name in held)
+                  and {n: (records / n).read_text(encoding="utf-8") if (records / n).is_file() else None for n in held} == held,
+                  "a state naming unit 1's records exited %d with %r, or changed one" % (rc, lines))
 
         (root / "hooks").mkdir()
         hook = root / "hooks" / "pre-commit"

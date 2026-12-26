@@ -2,6 +2,16 @@
 
 **Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-1 · base 04dc1950 · streams tooling · order 4
 
+<!-- gen:spec-records -->
+
+| Record | Kind | Also serves |
+|---|---|---|
+| [2026-12-26-build-TOOL-aStraightErrand-8-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-aStraightErrand-8-1-acceptance-ledger.md) | log | — |
+| [2026-12-26-build-TOOL-aStraightErrand-8-deviation-8.md](../build/2026-12-26-build-TOOL-aStraightErrand-8-deviation-8.md) | deviation | — |
+| [2026-12-26-build-TOOL-aStraightErrand-8-deviation-9.md](../build/2026-12-26-build-TOOL-aStraightErrand-8-deviation-9.md) | deviation | — |
+
+<!-- /gen:spec-records -->
+
 ## 1. Goal
 
 `tools/roles/close_pass.py` names its state file after the pass file's path alone. A pass file path used again

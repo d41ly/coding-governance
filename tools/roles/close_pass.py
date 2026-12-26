@@ -19,14 +19,17 @@ installed is one `note:` line.
     exit 3  `still going: run the same line again`
 
 THE JOIN. Beside the pass file, `.mark` says by its modification time that a run is alive, `.log` holds every child's
-command, exit and output, and `.state.json` the records written and the last answer. A call that finds a fresh mark starts
-nothing: it waits up to JOIN_S for the answer, under the 180 s (PINNED, TOOL-aStraightErrand-1) after which Claude Code
-moves a sub-agent's command to the background. With no fresh mark it prints the kept answer where `derive_kept_answer`
-still holds it, and else starts anew.
+command, exit and output, and `.state.json` the records written and the last answer. The state belongs to one repository
+root, build and unit, which it names, so the path may be used again: a call for another starts from an empty state, and a
+later pass of the same unit writes a ledger of its own. A call that finds a fresh mark starts nothing: it waits up to
+JOIN_S for the answer, under the 180 s (PINNED, TOOL-aStraightErrand-1) after which Claude Code moves a sub-agent's
+command to the background. With no fresh mark it prints the kept answer where `derive_kept_answer` still holds it, and
+else starts anew.
 
 WHAT IT DOES NOT CHECK: that an observation or a deviation is true; that `files` names every path the change touched; or
 that the index held nothing else, since the commit takes the whole index, as a commit by hand does, and the answer lists
-what it took. Two calls that take over one dead run's mark in the same instant can both start.
+what it took. Two calls that take over one dead run's mark in the same instant can both start. A unit whose state another
+unit's call replaced has lost its list, so the records its faulted run wrote stay beside the ones its rerun writes.
 """
 import argparse
 import datetime
@@ -163,11 +166,19 @@ def derive_kept_answer(root, state, raw, files):
     if not held:
         return None
     if held["exit"] == 0:
-        same = held["pass"] == hashlib.sha256(raw).hexdigest() and lib.run_bounded(
+        same = state["pass"] == hashlib.sha256(raw).hexdigest() and lib.run_bounded(
             ["git", "--literal-pathspecs", "diff", "--quiet", held["sha"], "--", *files], str(root), lib.CODE_BOUND_S)[0] == 0
     else:
         same = not held["shown"] and held["key"] == derive_input_key(root, raw, files)
     return [held["exit"], held["lines"]] if same else None
+
+
+def check_state_record(path, memory_root, build, unit):
+    """True where `path`, taken from a state file, is a record of this unit in this build's `build/` folder, read as text:
+    the name holds no separator, so neither a `..` nor another folder passes."""
+    folder, _, name = path.rpartition("/") if isinstance(path, str) else ("", "", "")
+    return folder == "%s/builds/%s/build" % (memory_root, build) and bool(
+        re.fullmatch(r"\d{4}-\d\d-\d\d-build-%s-[\w.-]+\.md" % re.escape(unit), name))
 
 
 def derive_ledger_path(root, memory_root, build, unit):
@@ -213,14 +224,14 @@ def derive_refusal(out):
 
 
 def run_pass(root, data, build, unit, state, log, save):
-    """`(exit, lines, sha)` of one run of the acts the module's docstring lists. `state["records"]` holds what this pass file's
-    runs wrote and HEAD does not yet hold, and `save` keeps it after each write, so a run that dies leaves its successor
-    the list."""
+    """`(exit, lines, sha)` of one run of the acts the module's docstring lists. `state["records"]` holds what this unit's
+    runs of the pass file wrote and HEAD does not yet hold, and `save` keeps it after each write, so a run that dies leaves
+    its successor the list."""
     import commit_trailers  # the memory-tree kit, on the path `main` put it on
     import legacy_ledger
     trees = lib.resolve_kit_dir("memory-tree", "gov_record.py", KIT_DIR)
     memory_root = lib.read_conf_key(root / ".memory-tree.conf", "MEMORY_ROOT")
-    records = state.setdefault("records", {"ledger": None, "deviations": [], "widened": []})
+    records = state["records"]
     faults, notes, ends = [], [], time.monotonic() + RUN_S
     git = ("git", "--literal-pathspecs")
 
@@ -343,7 +354,7 @@ def run_pass(root, data, build, unit, state, log, save):
     if faults:
         return 1, ["not committed", *("- " + f for f in faults), *tail], None
     sha = run_step("git", "rev-parse", "HEAD")[1]
-    records.update(deviations=[], widened=[])   # HEAD holds them now; the ledger's path is kept for a rerun
+    records.update(deviations=[], widened=[])   # HEAD holds them now; a changed pass file's run drops the ledger
     names = run_step("git", "show", "--name-only", "--format=", "-z", sha)[1]
     return 0, ["committed %s" % sha, *(p for p in names.split("\0") if p), *tail], sha
 
@@ -376,6 +387,7 @@ def main(argv=None):
         return 2
 
     mark, log_path, state_path = (path.with_name(path.name + end) for end in (".mark", ".log", ".state.json"))
+    owner = {"root": root.as_posix(), "build": a.build, "unit": a.unit}
     until = time.monotonic() + JOIN_S
     while True:
         while read_mark_age(mark) < FRESH_S:
@@ -384,6 +396,8 @@ def main(argv=None):
                 return 3
             time.sleep(LOOK_S)
         state = read_state(state_path)
+        if any(state.get(k) != v for k, v in owner.items()):
+            state = {}   # another unit's, or one written before the state named its unit
         kept = derive_kept_answer(root, state, raw, data["files"])
         if kept:
             state["answer"]["shown"] = True
@@ -405,7 +419,15 @@ def main(argv=None):
     beat = threading.Thread(target=write_beat, daemon=True)
     beat.start()
     try:
-        state["answer"], key = None, derive_input_key(root, raw, data["files"])
+        said, key = hashlib.sha256(raw).hexdigest(), derive_input_key(root, raw, data["files"])
+        records = state.setdefault("records", {"ledger": None, "deviations": [], "widened": []})
+        strays = [p for p in [records["ledger"], *records["deviations"]]
+                  if p and not check_state_record(p, memory_root, a.build, a.unit)]
+        records["deviations"] = [p for p in records["deviations"] if p not in strays]
+        if records["ledger"] in strays or (records["ledger"] and state.get("pass") != said and lib.run_bounded(
+                ["git", "cat-file", "-e", "HEAD:" + records["ledger"]], str(root), lib.CODE_BOUND_S)[0] == 0):
+            records["ledger"] = None   # a stray, or an earlier pass's, committed: this pass's ledger takes the next number
+        state.update(owner, answer=None, **{"pass": said})
         write_state(state_path, state)
         with open(log_path, "a", encoding="utf-8", newline="\n") as log:
             try:
@@ -414,8 +436,9 @@ def main(argv=None):
                 code, lines, sha = 1, ["not committed", "- %s" % exc], None
             except Exception as exc:   # the caller may be gone, so the answer has to reach the state file
                 code, lines, sha = 1, ["not committed", "- close_pass.py failed: %s: %s" % (type(exc).__name__, exc)], None
-        state["answer"] = {"exit": code, "lines": lines, "sha": sha, "key": key, "pass": hashlib.sha256(raw).hexdigest(),
-                           "shown": False}
+        lines += ["note: the state file names %s, which is no record of %s in %s, so it was left alone" % (p, a.unit, a.build)
+                  for p in strays]
+        state["answer"] = {"exit": code, "lines": lines, "sha": sha, "key": key, "shown": False}
         write_state(state_path, state)
     finally:
         stop.set()

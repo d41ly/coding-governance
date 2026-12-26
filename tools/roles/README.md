@@ -719,6 +719,13 @@ A call that finds it fresh waits for the answer and starts nothing, and one that
 answer kept in `<pass file>.state.json` where that still answers the call and else starts anew. One run is bounded, and
 is cut as a fault naming its step. The bounds are the constants at the head of `close_pass.py`.
 
+A pass file path may be used again, for another unit or a later pass (TOOL-aStraightErrand-8). The state file names its
+repository root, build and unit, and a call that differs in any one starts from an empty state, so another unit's
+uncommitted records are left on disk. The path of a ledger HEAD holds is dropped once the pass file has changed, so a fix
+pass writes the next number; a ledger HEAD does not hold is rewritten in place. A record the state names is written or
+removed only where `check_state_record` finds it to be the unit's own, in the build's `build/` folder; any other is left
+alone, with one `note:` line.
+
 R19 of `check_roles.py` holds the wiring: a role file the kit ships whose `writes` is `product` names
 `{{KIT_DIR}}/close_pass.py` in its body, and the kit holds that file. The render self-test's `check_close_pass_arm` runs
 the command over a fixture repository.
