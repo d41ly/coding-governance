@@ -11,7 +11,8 @@ observed each criterion; AC7's grade ended after the commit.
   an ancestor of the comparison's, and each of the ten raw files has one commit.
 - AC2 — `REPLAY --json` run again equals the committed replay by `cmp`.
 - AC3 — `REPLAY --score` over the four JSON blobs equals the committed `score` by `cmp`.
-- AC4 — `CHECK` — exit 0, no finding, 8 sections, 20 measures, 41 prose figures and 17 commits (DERIVED).
+- AC4 — `CHECK` — exit 0, no finding, 8 sections, 20 measures, 17 commits and, after the fix pass `fff1de70e1`, 85
+  prose figures (DERIVED).
 - AC5 — `CHECK` over a scratch copy — each of the six breaks exits 1 and prints its own kind.
 - AC6 — `CHECK` with a raw file deleted — exit 2 and `REFUSING` with the file's name.
 - AC7 — `JUDGE --grade` over arm T's patch in a fresh clone — `proven-smaller`, as committed; every field of the entry

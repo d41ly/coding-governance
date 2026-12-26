@@ -26,6 +26,8 @@
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-7.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-7.md) | deviation | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-8.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-8.md) | deviation | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-1-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-3-10-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-10-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-3-11-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-11-builder.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-2-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-2-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-3-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-3-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-4-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-4-builder.md) | log | — |
@@ -34,9 +36,11 @@
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-7-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-7-builder.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-8-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-8-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-9-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-9-builder.md) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-3-fix-brief-2.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-fix-brief-2.md) | research | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-fix-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-fix-brief.md) | research | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-spec-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-spec-brief.md) | research | — |
 | [2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round1.md](../reviews/2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round1.md) | diff-review | PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2 |
+| [2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round2.md](../reviews/2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round2.md) | diff-review | PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2 |
 
 <!-- /gen:spec-records -->
 
