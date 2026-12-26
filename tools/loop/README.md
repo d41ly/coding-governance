@@ -429,8 +429,9 @@ python <prefix>/loop/loop_parents.py --selftest
 
 ## The Deploy items
 
-`deploy_items.py` (DEPL-dShippedRelease-11) holds the programs of `step.deploy`'s items. `parents --build
-<slug>` runs `item.deploy.parents`, between `item.deploy.mandate` and `item.deploy.land`.
+`deploy_items.py` holds the programs of `step.deploy`'s items. `parents --build <slug>` (DEPL-dShippedRelease-11)
+runs `item.deploy.parents`, between `item.deploy.mandate` and `item.deploy.land`; `land --build <slug>`
+(DEPL-dShippedRelease-12) runs `item.deploy.land`, "The landing queue and the landing" below.
 
 `read_parent_state(slug, root)` answers `(state, link)` at the tip the remote advertises, its heads fetched
 first; `derive_parent_state` holds the test, first match wins: `absent`, `landed`, `superseded`, `withdrawn`,
@@ -472,6 +473,51 @@ which the sweep raises and whose route reads `none`; and a terminal move recorde
 python <prefix>/loop/deploy_items.py parents --build <slug> [--root <path>]
 python <prefix>/loop/deploy_items.py --fixture --plant parent-held [--value test-decides]
 python <prefix>/loop/deploy_items.py --selftest
+```
+
+### The landing queue and the landing
+
+THE QUEUE is one ref per default branch, `refs/gov/landing-queue/<branch>`, whose first-parent chain is its order:
+each commit, over the empty tree, is one entry with the keys `slug`, `tree`, `sha` and `fleet-tag`.
+`write_queue_entry(slug, tree, sha, root)` appends one unless the chain holds one of that slug and tree. It reads
+and writes through the unattended driver, sourced by `breakpoints.py`'s `run_sourced`: `read_gov_namespace`,
+`build_gov_commit` and `write_gov_ref`, whose lost compare-and-swap is read again and retried once. The record door scans
+the ref and judges no writer, since an entry grants nothing.
+
+`derive_landing_queue(root)` answers the value of `landing.order` and the entries, each with a `skip`. A build's
+newest entry is judged once: `idle` where its build lease reads neither `live` nor `held` in `--claims`; `over` where
+the lease reads `terminal`, or `derive_parent_state` reads the build `landed`, `withdrawn` or `superseded`; `parent`
+where a parent its README names, at the commit it queued, is not `landed`. The first entry with no skip is the head.
+The leases are read first, so an old entry costs no read of its build.
+
+`check_landing_admitted(build, root)`, the verb `admit --slug <slug>`, exits 0 where `build` is the head's, or where
+there is no head and its own skip is not `parent`, and 3 otherwise. Under `owner-orders` the order is the owner's:
+`check_owner_order` raises one `landing-order` item for the build through the runtime kit's `owner_items.py` and
+admits it once the answer opens `owner land-next` or `decided land-next`.
+
+THE LANDING. `run_deploy_land(build, root)` queues HEAD, runs the lander at the tool root with one attempt, and maps its
+class to the outcome and the route of the item's own row. The lander asks `admit` itself, so a landing typed by
+hand meets the same queue; on its exit 5 or 6 the outcome is `held` and one `landing-turn` wait is declared,
+`on` the landing ticket; on `refused` the ticket is released. `read_landing_outcome(sha, root)`, the verb `outcome
+<sha>`, reads the record the lander wrote on this node, `<git common dir>/gov/landing-outcome/<sha>`, and derives from the
+remote where there is none.
+
+| outcome | exit of `land` |
+|---|---|
+| `landed-gated`, `landed-ungated`, `already-held` | 0 |
+| `held`, `unreachable` | 3 |
+| `refused` | 4 |
+| `argument`, and a refused read | 2 |
+
+What it does not check: that a queued tree is green, since the push bar is that check; who wrote an entry or an owner's
+answer, which the mailbox's own verbs keep; an entry's node, which is written for a reader; a build that landed once and
+runs again, which reads `landed` and so holds nobody back; and, from another node, whether a bar ran.
+
+```bash
+python <prefix>/loop/deploy_items.py admit --slug <slug> [--root <path>]
+python <prefix>/loop/deploy_items.py land --build <slug> [--root <path>]
+python <prefix>/loop/deploy_items.py outcome <sha> [--root <path>]
+python <prefix>/loop/deploy_items.py --fixture --plant two-nodes-one-turn
 ```
 
 ## The transition record

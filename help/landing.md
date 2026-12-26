@@ -6,8 +6,8 @@ other landing moves the default branch in between and voids that merge.
 
 The ticket saves work. It never decides whether a push is right: the merge bar and the fast-forward rule do.
 
-It is on where `.unattended.conf` reads `RUN_CLAIMS="on"`. Anywhere else the lander says nothing about it
-and lands as it always did.
+It is on where `.unattended.conf` reads `RUN_CLAIMS="on"`. Anywhere else the lander prints one line,
+`no landing turn — RUN_CLAIMS reads 'off'`, and lands as it always did.
 
 ## How to use it
 
@@ -21,7 +21,28 @@ You do nothing new. Each landing command takes the ticket by itself:
 | `push-main.sh --prepared` and `--carry` | nothing |
 
 After a red bar the ticket is still yours, so you can fix the red and run `--land` again. The ticket does
-not cover a fix that takes longer than its life.
+not cover a fix that takes longer than its life. If you land with `python tools/loop/deploy_items.py land --build
+<slug>` instead, a refused landing gives the ticket back at once, because the build returns to Test and
+nobody should wait for that.
+
+## When the queue holds your build back
+
+The ticket lets one landing run at a time. Which build goes first is the landing queue's to say, and the policy
+key `landing.order` sets the rule: see [help/loop.md](loop.md#when-several-builds-are-ready-to-land).
+
+With `--slug`, `--land` and the attended landing ask the queue before they take the ticket. If another build
+comes first, the lander names it, gives back a ticket your `--prepare` took, and exits 5. Nothing was pushed: run
+the same command again when it is your build's turn.
+
+Without `--slug`, without the loop kit installed, or where the queue does not answer, the lander says
+`no landing turn — <why>` and lands without asking.
+
+## When another landing takes your ticket
+
+A ticket runs out while a very long bar is still running, and another landing may then take it. A landing
+with `--slug` pushes its ticket together with the branch, in one push that lands whole or not at all. So if the
+ticket is no longer yours, nothing lands, and the lander names the new holder and tries again, up to
+`GOV_PUSH_MAIN_MAX_RETRIES` times. A remote that does not support atomic pushes refuses every such landing.
 
 ## When another build holds it
 
@@ -38,7 +59,8 @@ While it waits, a failed read of the remote is only one more poll. The wait goes
 there, until a read answers, the wait runs out or the holder's ticket reaches its own expiry. If reads still fail
 after that expiry, the lander goes on without a ticket and says so.
 
-Waiting landings have no order. The first one to ask after a drop gets the ticket.
+The ticket itself keeps no order: the first landing to ask after a drop gets it. The order is the queue's,
+described above.
 
 ### Who the holder is
 
@@ -140,7 +162,8 @@ Both are environment variables, one to six digits of seconds. Any other value st
 ## What it does not do
 
 It does not order the landings that wait, and it does not refuse a push that ignores it. It cannot help a bar
-that runs longer than the ticket's life: the ticket expires, and the landing is then as it was without one.
+that runs longer than the ticket's life: the ticket expires, and another landing may take it. An attended
+landing with no `--slug` then lands as it would without one, since it pushes no ticket.
 Anyone who may push to the remote may write or drop the ticket.
 
 The ref is `refs/gov/landing-ticket/<branch>`.

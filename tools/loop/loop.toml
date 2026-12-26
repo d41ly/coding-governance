@@ -1069,10 +1069,6 @@ item = "item.deploy.current"
 owner = "dShippedRelease"
 
 [[stand-in]]
-item = "item.deploy.land"
-owner = "dShippedRelease"
-
-[[stand-in]]
 item = "item.life.request"
 owner = "dWellOiledMachine"
 
@@ -2154,11 +2150,11 @@ needs = ["item.deploy.parents"]
 inputs = ["layer.flow:the prepared merge, the landing queue and the pre-push bar"]
 allowance = "the default branch, by one push"
 returns = "record-kind.landing-outcome"
-outcomes = ["landed-gated", "landed-ungated", "already-held", "refused", "unreachable", "argument"]
+outcomes = ["landed-gated", "landed-ungated", "already-held", "held", "refused", "unreachable", "argument"]
 witness = { class = "history", by = "the outcome class, from the lander's exit, the pre-push hook's records and probes of the remote" }
 owner = "dShippedRelease"
-routes = { landed-gated = "item.deploy.core", landed-ungated = "item.deploy.core", already-held = "item.deploy.core", refused = "transition", unreachable = "item.deploy.land", argument = "stand-in:{prefix}/memory-tree/backlog.py" }
-waits = ["unreachable"]
+routes = { landed-gated = "item.deploy.core", landed-ungated = "item.deploy.core", already-held = "item.deploy.core", held = "item.deploy.land", refused = "transition", unreachable = "item.deploy.land", argument = "stand-in:{prefix}/memory-tree/backlog.py" }
+waits = ["held", "unreachable"]
 deadline = "policy.flow.wait-ceiling"
 on-deadline = "refused"
 

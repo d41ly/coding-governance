@@ -92,9 +92,10 @@ SAY = "owner item"
 #: past its deadline, which waits.py's `owner-item` outcome raises (TOOL-dWellOiledMachine-18 S6); and the
 #: supervisor's three (TOOL-dWellOiledMachine-47 S2, S7, S8): a limit hold past `runtime.hold-ceiling`, restarts
 #: past `runtime.restarts` in an hour, and a position answering `invalid-input`; and a cycle of builds waiting on each
-#: other, which the wait graph raises (TOOL-dWellOiledMachine-50 S4).
+#: other, which the wait graph raises (TOOL-dWellOiledMachine-50 S4); and the order of one landing under
+#: `landing.order = "owner-orders"`, which the loop kit's landing queue raises (DEPL-dShippedRelease-12 S3).
 OWNER_ITEM_KINDS = ("fork", "owner-gate", "ratification", "owner-write", "refusal", "approval", "wait-deadline",
-                    "hold-ceiling", "restarts", "invalid-input", "cycle", "session-stopped")
+                    "hold-ceiling", "restarts", "invalid-input", "cycle", "session-stopped", "landing-order")
 #: The kinds silence never decides (S5).
 OWNER_ONLY_KINDS = ("ratification", "owner-write")
 #: The kinds pushed while an owner session reads as open (TOOL-aNarrowedTick-2 S3): the stopped run has just written

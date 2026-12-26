@@ -576,6 +576,27 @@ verb = "parents"
 flags = ["--build=", "--root="]
 
 [[usage]]
+id = "script:{prefix}/loop/deploy_items.py#admit"
+shape = "verb"
+entry = "{prefix}/loop/deploy_items.py"
+verb = "admit"
+flags = ["--slug=", "--root="]
+
+[[usage]]
+id = "script:{prefix}/loop/deploy_items.py#land"
+shape = "verb"
+entry = "{prefix}/loop/deploy_items.py"
+verb = "land"
+flags = ["--build=", "--root="]
+
+[[usage]]
+id = "script:{prefix}/loop/deploy_items.py#outcome"
+shape = "verb"
+entry = "{prefix}/loop/deploy_items.py"
+verb = "outcome"
+flags = ["--root="]
+
+[[usage]]
 id = "script:{prefix}/loop/loop_transition.py"
 shape = "verb"
 entry = "{prefix}/loop/loop_transition.py"

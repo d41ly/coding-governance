@@ -113,8 +113,25 @@
 # commit, so no bar certified what is now on the remote (TOOL-aSignalledHook-1). Retrying cannot
 # help, because the push already happened; the landing needs a bar and a decision.
 # 6 another landing holds the ticket and the wait ran out: nothing was pushed, and the same command
-# is the retry (TOOL-aQueuedLanding-1). 5 is reserved by DEPL-dShippedRelease-12.
-# The no-argument invocation keeps BASE's codes, its own exit 2 included, and adds the 6.
+# is the retry (TOOL-aQueuedLanding-1).
+# 5 the landing queue holds this build back: another build lands first, or its owner has not said
+# `land-next`. Nothing was pushed, and this build's ticket is given back (DEPL-dShippedRelease-12).
+# The no-argument invocation keeps BASE's codes, its own exit 2 included, and adds the 6; with `--slug`
+# it adds the 5.
+#
+# THE LANDING QUEUE AND THE FENCED TURN (DEPL-dShippedRelease-12). Under `--slug`, `--land` and the attended
+# landing ask the loop kit's `deploy_items.py admit --slug <slug>` once, before they take the ticket: its exit 3
+# is the exit 5 above. Where RUN_CLAIMS is not on, with no `--slug`, with no loop kit beside this lander, or
+# where the queue does not answer, one `push-main: no landing turn — <why>` line says so and the landing goes on
+# as it did. The push of a landing that holds the ticket carries the ticket too, renewed, under a lease on the
+# ticket read, in one `--atomic` push: a holder another landing replaced lands nothing, and reads as a race.
+#
+# THE OUTCOME RECORD (DEPL-dShippedRelease-12). `--land` and the attended landing write
+# `<common-dir>/gov/landing-outcome/<sha>` at every exit but an argument refusal: `key: value` lines of `class`,
+# `landing_prior_tip`, `allow`, `bar`, `remote-before` and `remote-after`. The classes are `landed-gated`,
+# `landed-ungated`, `nothing-pushed`, `held`, `unreachable` and `refused`; an exit 2 is the caller's own and has
+# no record. A second attempt at one sha replaces the first, and nothing prunes them. What it does NOT record:
+# a lander that was killed.
 set -u
 # The lander's version, read by its descriptor's `version_from` (TOOL-dWellOiledMachine-10 S14).
 PUSH_MAIN_VERSION=1.8   # gov:kit push-main@1.8 — the deployer's read
@@ -293,7 +310,14 @@ allowfile="$gd/pre-push-allow"
 #
 # THE EXIT TRAP ALSO DROPS THE LANDING TICKET (TOOL-aQueuedLanding-1) where TICKET_DROP is set. The signal
 # trap does not: a signal that resumes leaves a landing which still needs its ticket.
+# THE SAME TRAP WRITES THE OUTCOME RECORD (DEPL-dShippedRelease-12 S7), since it alone sees every exit; LAND_ACT
+# is empty until a landing starts, so an exit before that writes none.
 TICKET_DROP=""
+LAND_ACT=""      # the ref this landing pushes: `HEAD` or `refs/heads/<def>`
+LAND_SHA=""      # the commit the last push of this attempt named
+LAND_PRIOR=""    # the default branch's tip read before that push
+LAND_TRIED=""    # the last push's exit, or empty before one, so the hook's allow and bar files are this run's
+LAND_LOST=""     # set where a probe of the remote failed and nothing had refused
 case "$MODE" in
   carry|prepared) ;;
   # A signal RESUMES here, deliberately, unlike the F5 fix in run-selftests. bash defers a trap until
@@ -301,7 +325,7 @@ case "$MODE" in
   # before write_lander_marker: a landed push with no marker, which `--landed` refuses. Resuming lets
   # the push and its record finish together (closing review round 2, F1).
   *) trap 'rm -f "$marker"' INT TERM
-     trap 'rm -f "$marker"; [ -z "$TICKET_DROP" ] || remove_landing_ticket' EXIT ;;
+     trap 'LAND_RC=$?; rm -f "$marker"; [ -z "$LAND_ACT" ] || write_landing_outcome "$LAND_RC"; [ -z "$TICKET_DROP" ] || remove_landing_ticket' EXIT ;;
 esac
 
 # KEEP THE CONNECTION ALIVE ACROSS THE GATE. The gate runs INSIDE the push: git connects and
@@ -378,7 +402,10 @@ derive_push_failure() {  # -> refused | unreachable | unchanged | refenced | fen
     # A FENCED PUSH READS ITS LEASE ONCE, here and only here (TOOL-dPlacedRequest-15 S4): moved from
     # the tip the fence read is `refenced` where the driver re-fences on it and `fenced` otherwise
     # (TOOL-dPlacedRequest-29 S2), unmoved is `unfenced`; a read that fails stays `unchanged`.
-    [ -n "$FENCE_REF" ] || { echo unchanged; return 0; }
+    if [ -z "$FENCE_REF" ]; then
+      ! check_ticket_moved || { echo race; return 0; }
+      echo unchanged; return 0
+    fi
     if ! lt=$(git ls-remote "$remote" "$FENCE_REF" 2>/dev/null); then
       echo "push-main: the lease $FENCE_REF could not be read after the fenced push failed, so whether it was taken is unknown; nothing landed." >&2
       echo unchanged; return 0
@@ -405,6 +432,8 @@ derive_push_failure() {  # -> refused | unreachable | unchanged | refenced | fen
       echo "push-main: fenced — the lease $fr was taken after the fence read it at ${ft:0:8} and is now ${lt:-deleted}, so the atomic push landed nothing; end the run with --abort $SLUG --code claim-lost." >&2
       echo fenced; return 0
     fi
+    # THE TICKET AFTER THE LEASE (DEPL-dShippedRelease-12 S5): a landing whose turn was taken over lost a race.
+    ! check_ticket_moved || { echo race; return 0; }
     echo "push-main: unfenced — the remote refused the atomic push of $PUSH_REFSPECS while the lease $FENCE_REF still reads ${FENCE_TIP:0:8}, so nothing landed; a remote without atomic pushes cannot fence a landing, and leases stay off there: RUN_CLAIMS=\"off\" in .unattended.conf lands unfenced again." >&2
     echo unfenced; return 0
   fi
@@ -686,6 +715,7 @@ read_fence_line() {  # [tip a failed push fenced on] -> 0 with FENCE_REF, FENCE_
       # AN UNANSWERED READ IS NO REFUSAL BY THE LEASE (TOOL-dPlacedRequest-43 S28): returned apart, 3,
       # so the re-fence reads it `unreachable` and never tells a holder to abort.
       echo "push-main: the fence read of '$SLUG' did not answer, so nothing was pushed — $out" >&2
+      LAND_LOST=1
       return 3 ;;
     "1:lease refused — "?*)
       echo "push-main: the fence refused the landing of '$SLUG', so nothing was pushed — $out" >&2
@@ -767,25 +797,48 @@ check_push_door() {  # ref · tip read or empty · src -> 0 admitted; 1 refused,
 # With a notice (TOOL-dWellOiledMachine-60 S3) the chain tip rides as a third refspec under its own
 # `--force-with-lease=<mail ref>:<mail tip>`, a ref the remote lacks expected absent, and once it lands
 # each chain commit joins the feed oldest first, as the beat does.
+# THE TICKET RIDES LAST (DEPL-dShippedRelease-12 S5): under `--slug`, a landing that holds the landing ticket
+# pushes it renewed under a lease on the ticket it read, with or without a fence, so a holder replaced before
+# the push lands nothing. The renewal is what makes git send the ref: an unchanged tip sends no command and
+# nothing would compare it. A remote without atomic pushes refuses such a landing.
 # Its output is SHOWN and never read (S2); a failure is classified by `derive_push_failure`.
 write_effect_push() {  # refspec -> git's exit
-  local rc c
-  local -a leases specs
-  PUSH_REFSPECS=$1
-  if [ -z "$FENCE_REF" ]; then
+  local rc c next="" until
+  local -a leases=() specs=("$1")
+  PUSH_REFSPECS=$1; PUSH_DOOR_REFUSED=""; TICKET_SENT=""
+  if [ -n "$SLUG" ] && [ -n "$TICKET_STATE" ]; then
+    printf -v until '%(%s)T' -1; until=$((until + TICKET_LIFE))
+    [ "$until" -gt "$TICKET_UNTIL" ] || until=$((TICKET_UNTIL + 1))
+    if ! next=$(build_ticket_commit "$until" "$TICKET_SINCE" "$TICKET_BASE"); then
+      echo "push-main: landing ticket — this clone could not make its renewal, so the landing would carry no turn; nothing was pushed." >&2
+      PUSH_DOOR_REFUSED=1; return 1
+    fi
+  fi
+  if [ -z "$FENCE_REF$next" ]; then
     git push "$remote" "$1" >&2
     return
   fi
-  leases=("--force-with-lease=$FENCE_REF:$FENCE_TIP"); specs=("$1" "$FENCE_BEAT:$FENCE_REF")
+  if [ -n "$FENCE_REF" ]; then
+    leases+=("--force-with-lease=$FENCE_REF:$FENCE_TIP"); specs+=("$FENCE_BEAT:$FENCE_REF")
+    check_push_door "$FENCE_REF" "$FENCE_TIP" "$FENCE_BEAT" || { PUSH_DOOR_REFUSED=1; return 1; }
+  fi
   if [ -n "$NOTICE_REF" ]; then
     leases+=("--force-with-lease=$NOTICE_REF:$NOTICE_TIP"); specs+=("$NOTICE_CHAIN:$NOTICE_REF")
+    check_push_door "$NOTICE_REF" "$NOTICE_TIP" "$NOTICE_CHAIN" || { PUSH_DOOR_REFUSED=1; return 1; }
+  fi
+  if [ -n "$next" ]; then
+    leases+=("--force-with-lease=$TICKET_REF:$TICKET_TIP"); specs+=("$next:$TICKET_REF")
+    check_push_door "$TICKET_REF" "$TICKET_TIP" "$next" || { PUSH_DOOR_REFUSED=1; return 1; }
+    TICKET_SENT=$TICKET_TIP
   fi
   PUSH_REFSPECS="${specs[*]}"
-  PUSH_DOOR_REFUSED=""
-  check_push_door "$FENCE_REF" "$FENCE_TIP" "$FENCE_BEAT" || { PUSH_DOOR_REFUSED=1; return 1; }
-  [ -z "$NOTICE_REF" ] || check_push_door "$NOTICE_REF" "$NOTICE_TIP" "$NOTICE_CHAIN" || { PUSH_DOOR_REFUSED=1; return 1; }
   git push --atomic "${leases[@]}" "$remote" "${specs[@]}" >&2 && rc=0 || rc=$?
   [ "$rc" = 0 ] || return "$rc"
+  if [ -n "$next" ]; then
+    TICKET_TIP=$next; TICKET_UNTIL=$until
+    write_feed_success "$TICKET_REF" "$next"
+  fi
+  [ -n "$FENCE_REF" ] || return 0
   write_feed_success "$FENCE_REF" "$FENCE_BEAT"   # the cache names the landed beat (TOOL-dPlacedRequest-34 S6)
   if [ -n "$NOTICE_REF" ]; then
     for c in $(git rev-list --reverse --first-parent "$NOTICE_CHAIN" ${NOTICE_TIP:+"^$NOTICE_TIP"} 2>/dev/null); do
@@ -1363,6 +1416,7 @@ TICKET_MAIN=""    # the default branch's tip in the ticket's own last read
 TICKET_UNREAD=""  # set while the last read failed, so the names above say nothing about the remote
 TICKET_STATE=""   # what the last take did: `took`, `renewed`, or empty where no ticket is held
 TICKET_WHY=""     # why the last read or write failed
+TICKET_SENT=""    # the ticket the last push leased, or empty where it carried none
 TICKET_ON=""      # the conf's RUN_CLAIMS; only `on` takes a ticket
 TICKET_ME=""      # this landing as a holder: `build:<slug>`, else `attended:` and a digest of TICKET_CLONE
 TICKET_CLONE=""   # `<host>:<absolute git dir>` of a landing with no slug: for this terminal, never for a push
@@ -1465,6 +1519,30 @@ remove_landing_ticket() { # -> 0 dropped, or, in silence, none of this landing's
   return 1
 }
 
+# Makes one ticket of this landing's, the take's and the landing push's renewal alike. An empty name would be
+# read as a deletion, so a clone that cannot make the commit answers 1.
+build_ticket_commit() { # until · since · base or empty -> the commit on stdout; 1 where git cannot make it
+  local c
+  printf -v c 'holder: %s\nuntil: %s\nsince: %s' "$TICKET_ME" "$1" "$2"
+  [ -z "$3" ] || c=$c$'\n'"base: $3"
+  c=$(GIT_AUTHOR_NAME=gov-landing GIT_AUTHOR_EMAIL=gov-landing@invalid GIT_COMMITTER_NAME=gov-landing \
+    GIT_COMMITTER_EMAIL=gov-landing@invalid git commit-tree "$(git mktree </dev/null)" 2>/dev/null <<<"$c") && [ -n "$c" ] || return 1
+  printf '%s\n' "$c"
+}
+
+# Whether the ticket the failed push leased is still the one on the remote (DEPL-dShippedRelease-12 S5). Asked
+# once, by `derive_push_failure`, whose subshell keeps this read to itself. A read that fails says so and
+# answers no, since a turn nobody saw move is no race.
+check_ticket_moved() { # -> 0 another write moved it, its holder named; 1 it stands, none was sent, or it was not read
+  local was=$TICKET_SENT utc
+  [ -n "$was" ] || return 1
+  read_landing_ticket || { echo "push-main: landing ticket — not read after the push failed: $TICKET_WHY" >&2; return 1; }
+  [ "$TICKET_TIP" != "$was" ] || return 1
+  print_utc utc "$TICKET_UNTIL"
+  echo "push-main: landing ticket — this landing's turn was taken over while it pushed: ${TICKET_HOLDER:-nobody} holds $TICKET_REF now${TICKET_HOLDER:+, until $utc}, so the atomic push landed nothing." >&2
+  return 0
+}
+
 # Takes, renews or waits for the ticket. A ticket is live while `until` is ahead of now and no further
 # ahead than one life plus 300 s of clock drift between two machines; any other reads as expired, so a
 # dead holder or a wrong clock never keeps the branch. THE WAIT ENDS ON A SIGNAL: this lander's trap
@@ -1512,12 +1590,7 @@ run_ticket_take() { # -> 0 go on, TICKET_STATE set; 6 another holder kept it pas
     # A renewal keeps the base as it keeps `since`, a missing one too: this read's tip is no older hold's.
     state=took; since=$now; base=$TICKET_MAIN
     if [ -n "$live" ]; then state=renewed; base=$TICKET_BASE; [ "$TICKET_SINCE" = 0 ] || since=$TICKET_SINCE; fi
-    printf -v c 'holder: %s\nuntil: %s\nsince: %s' "$TICKET_ME" $((now + TICKET_LIFE)) "$since"
-    [ -z "$base" ] || c=$c$'\n'"base: $base"
-    c=$(GIT_AUTHOR_NAME=gov-landing GIT_AUTHOR_EMAIL=gov-landing@invalid GIT_COMMITTER_NAME=gov-landing \
-      GIT_COMMITTER_EMAIL=gov-landing@invalid git commit-tree "$(git mktree </dev/null)" 2>/dev/null <<<"$c") || c=""
-    # An empty commit name would be a deletion, so it never reaches the write.
-    [ -n "$c" ] || { TICKET_WHY="this clone could not make the ticket's commit"; break; }
+    c=$(build_ticket_commit $((now + TICKET_LIFE)) "$since" "$base") || { TICKET_WHY="this clone could not make the ticket's commit"; break; }
     write_landing_ticket "$c" && rc=0 || rc=$?
     case "$rc" in
       0) TICKET_HOLDER=$TICKET_ME; TICKET_UNTIL=$((now + TICKET_LIFE)); TICKET_SINCE=$since; TICKET_BASE=$base; TICKET_STATE=$state
@@ -1545,6 +1618,77 @@ print_ticket_breach() { # the tip this landing stood on, or empty for none known
   print_utc utc "$TICKET_SINCE"
   echo "push-main: landing ticket — $remote/$def moved while $TICKET_ME held the ticket, since $utc. What moved it did not wait for the ticket:" >&2
   printf '%s\n' "$log" >&2
+}
+
+# ---- THE LANDING QUEUE AND THE OUTCOME RECORD — DEPL-dShippedRelease-12 ---------------------------
+# Asks the loop kit whether the landing queue admits this build, once per landing. Its exit 3 alone holds the
+# landing back: the ticket an earlier `--prepare` took is read and set to drop, since the queue's head would
+# otherwise wait on a build the queue holds back. Every other state is no turn, said in one line, and the landing
+# goes on. WHAT THIS DOES NOT CHECK: that a queue which did not answer would have admitted this build.
+QUEUE_ASKED=""
+check_queue_admission() { # -> 0 go on; 1 the queue holds this build back, its lines printed
+  local got="" out rc why=""
+  [ -z "$QUEUE_ASKED" ] || return 0
+  QUEUE_ASKED=1
+  if [ "$TICKET_ON" != on ]; then why="RUN_CLAIMS reads '$TICKET_ON' in .unattended.conf, not 'on'"
+  elif [ -z "$SLUG" ]; then why="this landing names no build with --slug"
+  elif ! got=$(resolve_lander_kit loop deploy_items.py); then why=$got
+  else
+    out=$("${got%%$'\t'*}" "$top/${got#*$'\t'}/deploy_items.py" admit --slug "$SLUG" 2>&1 </dev/null); rc=$?
+    out=${out//$'\r'/}
+    case "$rc" in
+      0) printf '%s\n' "$out" >&2; return 0 ;;
+      3) printf '%s\n' "$out" >&2
+         read_landing_ticket || :   # an unread ticket is read once more by the drop itself
+         TICKET_DROP=1
+         echo "push-main: the landing queue holds '$SLUG' back, so nothing was pushed (exit 5). Run the same command again once it is this build's turn." >&2
+         return 1 ;;
+      *) why="the landing queue did not answer, exit $rc: ${out##*$'\n'}" ;;
+    esac
+  fi
+  echo "push-main: no landing turn — $why" >&2
+  return 0
+}
+
+# Whether a tip holds a commit: it is that commit, or a descendant of it this clone knows.
+check_tip_holds() { # tip or empty · sha -> 0 it does
+  [ -n "$1" ] || return 1
+  [ "$1" = "$2" ] || git merge-base --is-ancestor "$2" "$1" 2>/dev/null
+}
+
+# Writes the outcome record of this landing, from the EXIT trap, with that exit. The class is read in this
+# order: what the remote held before, what it holds now, then the exit. `landed-gated` needs the allow record of
+# this sha AND a real bar's record; a stub, or no record, is `landed-ungated`. A re-run that pushed nothing keeps
+# the prior tip the sha's first record names, since the tip it read itself is the landed commit.
+write_landing_outcome() { # the exit -> 0 always; one line where it could not be written
+  local rc=$1 sha=$LAND_SHA prior=$LAND_PRIOR after=unread allow=none bar=none cls=refused s="" b="" had="" d
+  [ -n "$sha" ] || sha=$(git rev-parse -q --verify "$LAND_ACT^{commit}" 2>/dev/null) || return 0
+  [ "$rc" != 2 ] || [ -n "$LAND_LOST" ] || return 0   # an argument refusal, keyed by no sha
+  if [ -n "$LAND_TRIED" ]; then
+    [ ! -f "$allowfile" ] || IFS=$'\t' read -r s _ < "$allowfile"
+    [ "$s" != "$sha" ] || allow=$sha
+    [ ! -f "$barfile" ] || IFS=$'\t' read -r b _ < "$barfile"
+    bar=${b:-none}
+  fi
+  if [ "$rc" != 3 ] && [ -z "$LAND_LOST" ] && s=$(git ls-remote "$remote" "refs/heads/$def" 2>/dev/null); then
+    s=${s%%[[:space:]]*}; after=${s:-unread}
+  fi
+  d=$(cd "$(git rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd)/gov/landing-outcome
+  if check_tip_holds "$prior" "$sha"; then
+    cls=nothing-pushed
+    [ ! -f "$d/$sha" ] || had=$(sed -n 's/^landing_prior_tip: //p' "$d/$sha")
+    [ -z "$had" ] || [ "$had" = "$sha" ] || prior=$had
+  elif [ "$LAND_TRIED" = 0 ] || { [ "$after" != unread ] && check_tip_holds "$after" "$sha"; }; then
+    cls=landed-ungated
+    [ "$allow" = none ] || case "$bar" in default|tracked) cls=landed-gated ;; esac
+  elif [ "$rc" = 5 ] || [ "$rc" = 6 ]; then cls=held
+  elif [ "$rc" = 3 ] || [ -n "$LAND_LOST" ]; then cls=unreachable
+  fi
+  if ! { mkdir -p "$d" && printf 'class: %s\nlanding_prior_tip: %s\nallow: %s\nbar: %s\nremote-before: %s\nremote-after: %s\n' \
+      "$cls" "${prior:--}" "$allow" "$bar" "${LAND_PRIOR:-unread}" "$after" > "$d/$sha.$$" && mv -f "$d/$sha.$$" "$d/$sha"; } 2>/dev/null; then
+    echo "push-main: the outcome of ${sha:0:8}, $cls, could not be recorded at $d/$sha" >&2
+  fi
+  return 0
 }
 
 # `--release`: drops the named build's ticket, live or not, and takes none.
@@ -2636,15 +2780,19 @@ write_prepared_merge() {  # -> 0 prepared (or already was) · 1 refused
 # where HEAD carries no prepared merge onto the advertised tip, `--land` makes it first, through
 # `--prepare`'s merge path; on a race the loop comes back here and merges onto the new tip.
 cmd_land() {
-  local attempt R t rc cls pushed branch taken m
+  local attempt R t rc cls pushed branch taken m moved
   attempt=1
+  LAND_ACT=HEAD
   read_verdict_tree
   while [ "$attempt" -le "$max" ]; do
+    LAND_SHA=""; LAND_TRIED=""
     # THE TIP, THEN THE TICKET, THEN THE TIP AGAIN (TOOL-aQueuedLanding-1): the take may have waited for
     # another landing, which moved the tip. A landing already held waits for nobody and takes nothing.
+    # The queue is asked first, once, for a build that waits for its place must not hold the turn (DEPL-dShippedRelease-12 S6).
     taken=""
     while :; do
       R=$(resolve_tip) || exit 3
+      LAND_PRIOR=$R
       read_tip_object "$R" || exit 3
       # A RE-RUN LANDING FINDS ITS SHA ALREADY HELD (TOOL-dWellOiledMachine-60 S6), before any fence or
       # notice is read: no beat, no notice and no push, so the first landing's notice is the only one.
@@ -2654,6 +2802,7 @@ cmd_land() {
         check_push_allow "$R" "$R"
         exit 0
       fi
+      check_queue_admission || exit 5
       [ -z "$taken" ] && [ "$TICKET_ON" = on ] || break
       run_ticket_take || exit $?
       taken=1
@@ -2701,8 +2850,9 @@ cmd_land() {
       # THE SHA PUSHED, NOT THE PREPARED ONE (TOOL-aPrimedIndex-10): under in-place the close commits its
       # records on the prepared merge, so HEAD is what the hook vets and names in its allow record.
       pushed=$(git rev-parse --verify HEAD)
+      LAND_SHA=$pushed
       write_effect_push "HEAD:refs/heads/$def"
-      rc=$?
+      rc=$?; LAND_TRIED=$rc
       if [ "$rc" -eq 0 ]; then
         TICKET_DROP=1   # landed, so every exit below gives the ticket back (TOOL-aQueuedLanding-1)
         add_record_events "refs/heads/$def" "$pushed"   # the landed range's record events (TOOL-dTotalRecall-24 S5)
@@ -2712,6 +2862,7 @@ cmd_land() {
         cls=landed
       else
         cls=$(derive_push_failure)
+        [ "$cls" != unreachable ] || LAND_LOST=1
       fi
     fi
     rm -f "$marker"
@@ -2726,7 +2877,9 @@ cmd_land() {
         # and it demotes the commits the remote gained onto a second parent of the default branch
         # first-parent line. Re-preparing keeps the invariant on every attempt, and the merge that
         # was already graded stays an ancestor of what is finally pushed.
-        echo "push-main: push rejected — $remote/$def advanced during the gate; re-preparing onto the new tip and re-gating..." >&2
+        moved="$remote/$def advanced"
+        [ "$(git rev-parse -q --verify "refs/remotes/$remote/$def")" != "$R" ] || moved="the landing ticket passed on"
+        echo "push-main: push rejected — $moved during the gate; re-preparing onto the new tip and re-gating..." >&2
         print_ticket_breach "$R" "refs/remotes/$remote/$def"
         [ "$VERDICT_TREE" = build-tip ] || cmd_prepare || exit $?
         attempt=$((attempt + 1)) ;;
@@ -2838,16 +2991,21 @@ if [ -n "$dirt" ]; then
   exit 2
 fi
 
+LAND_ACT="refs/heads/$def"
 read_gov_trailers
 pass_para="Pass: none"
 [ -z "$GOV_TRAILERS" ] || pass_para="$pass_para"$'\n'"$GOV_TRAILERS"
 attempt=1
 while [ "$attempt" -le "$max" ]; do
   # THE LANDING TICKET (TOOL-aQueuedLanding-1), before the fetch and until this process exits, whatever its
-  # exit: this path makes its merge and lands it in one run, so nothing is left to hold it for.
+  # exit: this path makes its merge and lands it in one run, so nothing is left to hold it for. The landing
+  # queue is asked first (DEPL-dShippedRelease-12 S6).
+  LAND_SHA=""; LAND_TRIED=""
+  check_queue_admission || exit 5
   run_ticket_take || exit $?
   TICKET_DROP=1
-  git fetch "$remote" "$def" 2>/dev/null || { echo "push-main: 'git fetch $remote $def' failed." >&2; exit 2; }
+  git fetch "$remote" "$def" 2>/dev/null || { echo "push-main: 'git fetch $remote $def' failed." >&2; LAND_LOST=1; exit 2; }
+  LAND_PRIOR=$(git rev-parse -q --verify "refs/remotes/$remote/$def") || LAND_PRIOR=""
 
   if ! git merge-base --is-ancestor "$remote/$def" HEAD 2>/dev/null; then
     echo "push-main: $remote/$def advanced — reconciling before the gate (attempt $attempt/$max)..." >&2
@@ -2985,7 +3143,9 @@ while [ "$attempt" -le "$max" ]; do
   fi
   case "$cls" in
     race)
-      echo "push-main: push rejected — $remote/$def advanced during the gate; re-reconciling and re-gating..." >&2
+      moved="$remote/$def advanced"
+      [ "$(git rev-parse -q --verify "refs/remotes/$remote/$def")" != "$was" ] || moved="the landing ticket passed on"
+      echo "push-main: push rejected — $moved during the gate; re-reconciling and re-gating..." >&2
       print_ticket_breach "$was" "refs/remotes/$remote/$def"
       attempt=$((attempt + 1)) ;;
     refenced)

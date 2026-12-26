@@ -1,19 +1,28 @@
 #!/usr/bin/env python3
-"""deploy_items.py — the programs of Deploy's items; `parents` runs `item.deploy.parents` (DEPL-dShippedRelease-11).
+"""deploy_items.py — the programs of Deploy's items: `parents` runs `item.deploy.parents` (DEPL-dShippedRelease-11),
+`land` runs `item.deploy.land` through the landing queue and the lander (DEPL-dShippedRelease-12).
 
     python deploy_items.py parents --build <slug> [--root <path>]
+    python deploy_items.py admit --slug <slug> [--root <path>]
+    python deploy_items.py land --build <slug> [--root <path>]
+    python deploy_items.py outcome <sha> [--root <path>]
     python deploy_items.py --fixture --plant <case> [--value <v>]
     python deploy_items.py --selftest
 
-`parents` exits 0 for `land`, 3 for `awaiting`, 4 for `route`, 2 on a refused read. README.md, "The Deploy items",
-states the reads and what they do not check.
+`parents` exits 0 for `land`, 3 for `awaiting`, 4 for `route`; `admit` 0 for admitted, 3 for not yet; `land` 0 for a
+landing the remote holds, 3 for one that waits, 4 for a route back; `outcome` 0. Each exits 2 on a refused read.
+README.md, "The Deploy items", states the reads and what they do not check.
 """
 import argparse
+import contextlib
+import io
+import os
 import pathlib
 import re
 import subprocess
 import sys
 import tempfile
+import time
 from unittest import mock
 
 sys.dont_write_bytecode = True
@@ -21,13 +30,15 @@ KIT = pathlib.Path(__file__).absolute().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
 from claims import resolve_remote  # noqa: E402
-from loop_lib import read_memory_tree, resolve_kit_dir, resolve_memory_root, run_selftest_cases  # noqa: E402
+from loop_lib import derive_rel_path, read_memory_tree, resolve_kit_dir, resolve_memory_root, run_selftest_cases  # noqa: E402
 from loop_parents import (WITHDRAWN_PHASE, check_parent_ended, derive_parent_route, read_parent_edges,  # noqa: E402
                           read_parent_move, read_parent_run, read_policy_kit, resolve_kept_tip)
-from loop_witness import (FIXTURE_REMOTE, read_clean_env, read_git, remove_tree, resolve_commit,  # noqa: E402
+from loop_witness import (FIXTURE_REMOTE, read_clean_env, read_git, remove_tree, resolve_bash, resolve_commit,  # noqa: E402
                           run_fixture_git, write_fixture_files)
 
-SAY = "deploy.parents"
+SAY, SAY_LAND = "deploy.parents", "deploy.land"
+#: The item `land` runs, whose row holds its routes.
+LAND_ITEM = "item.deploy.land"
 #: The exit of each verdict word: a hold and a route are never a pass.
 EXITS = {"land": 0, "awaiting": 3, "route": 4}
 #: The exit of a refused read and of a kit that does not resolve.
@@ -43,8 +54,48 @@ MERGED = "merged"
 #: The relation keys whose holder replaces its target, and the two that replace a `merged` target alone.
 REPLACING_KEYS = ("supersedes",)
 MERGING_KEYS = ("patches", "amends")
-#: The bounds, in seconds, on one read of the remote, one fetch of its heads and one wait declared.
+#: The bounds, in seconds, on one read of the remote, one fetch of its heads and one call of the driver or of a
+#: runtime verb.
 READ_BOUND_S, FETCH_BOUND_S, WAIT_BOUND_S = 60, 300, 600
+#: The landing queue's namespace: one ref per default branch, one commit per entry, the chain its order. This node's
+#: copy sits under `QUEUE_CACHE`, where the driver's reader puts it.
+QUEUE_NS, QUEUE_CACHE = "refs/gov/landing-queue", "refs/gov/remote/landing-queue"
+#: The keys of one entry, in the order written; the driver names the last, this node's own tag.
+QUEUE_KEYS = ("slug", "tree", "sha", "fleet-tag")
+#: The build lease verdicts of `--claims` that keep an entry in its place, and the one a finished build reads.
+LEASE_HELD, LEASE_OVER = ("live", "held"), "terminal"
+#: The parent states that take a build out of the queue.
+QUEUE_ENDS = ("landed", "withdrawn", "superseded")
+#: The default of `landing.order` and the line every run under it prints, no plan priority existing yet
+#: (DEPL-dShippedRelease-12 section 8 F4).
+PLAN_ORDER = "plan-priority-then-first-verified"
+PLAN_REASON = "landing.order: %s reads first-verified — no plan priority in this tree" % PLAN_ORDER
+#: The value that leaves the order to the owner, the item's kind and its two options, the second recommended.
+OWNER_ORDER, ORDER_ITEM, ORDER_OPTIONS = "owner-orders", "landing-order", ("land-next", "hold")
+#: The driver's calls, each sourced by `run_queue_driver`: the queue's one bounded read into this node's cache, or
+#: `queue off` where the repository takes no leases; and one entry written by compare-and-swap on the tip read.
+READ_QUEUE_SH = r'''load_driver_conf || exit 2
+[ "$RUN_CLAIMS" = on ] || { echo "queue off"; exit 0; }
+read_gov_namespace quiet "$2" || { echo "$GN_WHY"; exit 2; }
+rm -rf "$GN_DIR"; echo "queue on"
+'''
+WRITE_QUEUE_SH = r'''load_driver_conf || exit 2
+t=$(resolve_fleet_tag 2>/dev/null) || t=-
+c=$(build_gov_commit "$3" "$4"$'\n'"fleet-tag: $t") || { echo "the commit could not be built in this clone"; exit 2; }
+resolve_claim_remote >/dev/null 2>&1 || { echo "the clone does not declare exactly one remote"; exit 2; }
+[ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
+resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+write_gov_ref "$2" "$3" "$c"; rc=$?
+echo "$GOVREF_WHY"; exit "$rc"
+'''
+#: The lander, at the tool root beside this kit, and where it writes one outcome record per sha.
+LANDER, OUTCOME_DIR = "push-main.sh", "gov/landing-outcome"
+#: `item.deploy.land`'s outcome where the lander's class is spelled otherwise, the class an exit stands for where the
+#: lander left no record, and the exit of `land` for each outcome.
+CLASS_OUTCOMES = {"nothing-pushed": "already-held"}
+EXIT_CLASSES = {2: "argument", 3: "unreachable", 5: "held", 6: "held"}
+LAND_EXITS = {"landed-gated": 0, "landed-ungated": 0, "already-held": 0, "held": 3, "unreachable": 3, "refused": 4,
+              "argument": 2}
 
 
 def read_policy_value(key, root):
@@ -94,11 +145,23 @@ def read_advertised_tip(root):
     return sha, "the remote's other heads were not fetched, git fetch exited %d" % rc if rc else ""
 
 
+def read_readme_edges(text, build, root, where):
+    """The relation edges the build README `text` of `build` declares, by the memory-tree kit's `parse_relations`,
+    which reads a file. ValueError naming `where` it was read where it does not parse."""
+    read_memory_tree("gen_build_index.py")
+    from gen_build_index import Problem, parse_front_matter, parse_relations, read_relation_rows
+    with tempfile.TemporaryDirectory(prefix="deploy-readme-") as scratch:
+        write_fixture_files(scratch, {"README.md": text + "\n"})
+        try:
+            return parse_relations(parse_front_matter(str(pathlib.Path(scratch, "README.md")), build),
+                                   read_relation_rows(), str(root))
+        except Problem as e:
+            raise ValueError("the README of %s at %s does not read: %s" % (build, where, e)) from None
+
+
 def read_replacing_builds(slug, root, tip, keys):
     """The builds whose README at `tip` declares one of the relation `keys` over the build `slug`, sorted, by
     the memory-tree kit's `parse_relations`. ValueError where a README naming it there does not read."""
-    read_memory_tree("gen_build_index.py")
-    from gen_build_index import Problem, parse_front_matter, parse_relations, read_relation_rows
     memory_root = resolve_memory_root(root)
     rc, out = read_git(root, "grep", "-E", "-e", "^(%s)[ \t]*:" % "|".join(keys), tip, "--",
                        ":(top,glob)%s/builds/*/README.md" % memory_root)
@@ -109,14 +172,7 @@ def read_replacing_builds(slug, root, tip, keys):
     found = []
     for path in paths:
         build = path.split("/")[-2]
-        text = read_git(root, "show", "%s:%s" % (tip, path))[1]
-        with tempfile.TemporaryDirectory(prefix="deploy-readme-") as scratch:
-            write_fixture_files(scratch, {"README.md": text + "\n"})
-            try:
-                edges = parse_relations(parse_front_matter(str(pathlib.Path(scratch, "README.md")), build),
-                                        read_relation_rows(), str(root))
-            except Problem as e:
-                raise ValueError("the README of %s at %s does not read: %s" % (build, tip[:8], e)) from None
+        edges = read_readme_edges(read_git(root, "show", "%s:%s" % (tip, path))[1], build, root, tip[:8])
         if any(e["key"] in keys and e["owner"] == slug for e in edges):
             found.append(build)
     return sorted(found)
@@ -258,22 +314,33 @@ def check_carries_unlanded(head, parent, tip, root):
         len(shared), parent, min(shared)[:8]) if shared else None
 
 
-def write_parent_wait(build, parent, root):
-    """The `parent-landing` wait of `build` on `parent` declared by the runtime kit's `waits.py`, on the parent's
-    own mailbox prefix, where its `landed` notice is posted, to `flow.wait-ceiling` -> the line it said."""
-    seconds = int(float(read_policy_value("flow.wait-ceiling", root)) * 3600)
+def run_runtime_verb(root, anchor, *argv):
+    """`(exit, the lines said)` of the runtime kit's script `anchor` run in `root`; a kit that does not resolve and a
+    call past `WAIT_BOUND_S` each answer exit 2 with the reason."""
     try:
-        script = resolve_kit_dir("runtime", "waits.py", KIT) / "waits.py"
-        p = subprocess.run([sys.executable, str(script), "declare", "parent-landing", parent, build, "--on",
-                            "refs/gov/mail/%s/" % parent, "--seconds", str(seconds)], cwd=str(root),
-                           stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace",
-                           timeout=WAIT_BOUND_S)
+        script = resolve_kit_dir("runtime", anchor, KIT) / anchor
+        p = subprocess.run([sys.executable, str(script), *argv], cwd=str(root), stdin=subprocess.DEVNULL,
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=WAIT_BOUND_S)
     except LookupError as e:
-        return "no wait declared: %s" % e
+        return 2, [str(e)]
     except subprocess.TimeoutExpired:
-        return "no wait declared: waits.py did not answer within %d s" % WAIT_BOUND_S
-    said = (p.stdout.replace("\r", "").strip() or p.stderr.strip() or "exit %d" % p.returncode).splitlines()[-1]
-    return said if p.returncode == 0 else "no wait declared: %s" % said
+        return 2, ["%s did not answer within %d s" % (anchor, WAIT_BOUND_S)]
+    return p.returncode, (p.stdout.replace("\r", "").strip() or p.stderr.strip() or "exit %d" % p.returncode).splitlines()
+
+
+def write_deploy_wait(kind, record, build, ref, hours, root):
+    """The wait `kind` of `build` on `record` declared by the runtime kit's `waits.py`, `on` the ref or prefix `ref`,
+    its deadline `hours` from now -> the line it said."""
+    rc, said = run_runtime_verb(root, "waits.py", "declare", kind, record, build, "--on", ref, "--seconds",
+                                str(int(float(hours) * 3600)))
+    return said[-1] if rc == 0 else "no wait declared: %s" % said[-1]
+
+
+def write_parent_wait(build, parent, root):
+    """The `parent-landing` wait of `build` on `parent`, on the parent's own mailbox prefix, where its `landed`
+    notice is posted, to `flow.wait-ceiling` -> the line it said."""
+    return write_deploy_wait("parent-landing", parent, build, "refs/gov/mail/%s/" % parent,
+                             read_policy_value("flow.wait-ceiling", root), root)
 
 
 def print_parent_routes(build, ended, root):
@@ -337,6 +404,284 @@ def check_head_verdict(root):
     """None where the runner's full verdict of `HEAD`'s tree is green, else why not, by `check_tree_verdict`."""
     from loop_transition import check_tree_verdict
     return check_tree_verdict(pathlib.Path(root).absolute(), read_git(root, "rev-parse", "HEAD^{tree}")[1])
+
+
+# ------------------------------------------------------------------------- the landing queue and the landing
+def run_queue_driver(root, script, *args):
+    """`(exit, its lines)` of `script` run after the unattended driver is sourced, in `root`, by `run_sourced`;
+    `args` are its `$2` onward. ValueError past `WAIT_BOUND_S`; LookupError where the driver does not resolve."""
+    from breakpoints import run_sourced
+    try:
+        rc, out = run_sourced(root, script, args=args, timeout=WAIT_BOUND_S)
+    except subprocess.TimeoutExpired:
+        raise ValueError("the unattended driver did not answer within %d s" % WAIT_BOUND_S) from None
+    return rc, [ln for ln in out.replace("\r", "").splitlines() if ln.strip()] or ["no output, exit %d" % rc]
+
+
+def read_queue_entries(root):
+    """`(ref, tip, entries)` of the default branch's landing queue as the remote holds it now: the entries oldest
+    first, each a dict of `QUEUE_KEYS`, `tip` empty where there is no queue yet, and `entries` None where this
+    repository takes no leases. The chain position is the only order; no clock is read. ValueError on a remote that
+    did not answer, no default branch, or a commit that is no entry."""
+    branch = resolve_remote(root)[1]
+    if not branch:
+        raise ValueError("the landing queue has no name: this clone's remote names no default branch, so set it with "
+                         "git remote set-head")
+    ref = "%s/%s" % (QUEUE_NS, branch)
+    rc, said = run_queue_driver(root, READ_QUEUE_SH, QUEUE_NS)
+    if rc != 0:
+        raise ValueError("the landing queue does not read: %s" % said[-1])
+    if said[-1] == "queue off":
+        return ref, "", None
+    tip = resolve_commit(root, "%s/%s" % (QUEUE_CACHE, branch))
+    if not tip:
+        return ref, "", []
+    entries = []
+    for record in read_git(root, "log", "--first-parent", "--reverse", "--format=%H%n%B%x00", tip)[1].split("\0"):
+        lines = record.replace("\r", "").strip().splitlines()
+        entry = dict(ln.split(": ", 1) for ln in lines[2:] if ": " in ln)
+        if lines and not all(entry.get(k) for k in QUEUE_KEYS):
+            raise ValueError("the landing queue holds %s, which is no entry of it" % lines[0][:8])
+        if lines:
+            entries.append(entry)
+    return ref, tip, entries
+
+
+def write_queue_entry(slug, tree, sha, root):
+    """One entry of `slug` for the tree `tree` appended to the landing queue, unless the chain holds one -> what was
+    done, one line. A lost compare-and-swap reads again and tries once more; ValueError where that is lost too, or
+    the write did not complete. The entry carries no authority: it names a build, a tree, a commit and a node."""
+    from breakpoints import check_slug
+    check_slug(slug)
+    for _attempt in range(2):
+        ref, tip, entries = read_queue_entries(root)
+        if entries is None:
+            return "not queued: RUN_CLAIMS is not on in .unattended.conf"
+        place = next((n for n, e in enumerate(entries, 1) if (e["slug"], e["tree"]) == (slug, tree)), None)
+        if place:
+            return "already queued, entry %d" % place
+        text = "gov-landing-queue %s\n\nslug: %s\ntree: %s\nsha: %s" % (ref[len(QUEUE_NS) + 1:], slug, tree, sha)
+        rc, said = run_queue_driver(root, WRITE_QUEUE_SH, ref, tip, text)
+        if rc == 0:
+            return "queued, entry %d" % (len(entries) + 1)
+        if rc != 1:
+            break
+    raise ValueError("the landing queue took no entry of %s: %s" % (slug, said[-1]))
+
+
+def read_build_leases(root):
+    """`{name: verdict}` of every claim and lease on the remote, by the unattended driver's `--claims`; a build
+    lease's name is its slug."""
+    rc, said = run_queue_driver(root, "( load_driver_conf && main --claims )")
+    if rc != 0:
+        raise ValueError("the build leases do not read: %s" % said[-1])
+    return {cells[0]: cells[4] for cells in (ln.split("\t") for ln in said) if len(cells) >= 5}
+
+
+def derive_queue_skip(entry, leases, root, tip):
+    """`(kind, why)` where the queue passes over `entry`, else None: `over` where its build is finished with the
+    queue, `idle` where nobody holds its lease and `parent` where a parent of it has not landed, the last two keeping
+    its place. The lease is read first, since it costs nothing more and an old entry's is gone. The parents are read
+    off its README at the commit it queued, else at the tip `tip`."""
+    slug = entry["slug"]
+    lease = leases.get(slug, "absent")
+    if lease not in LEASE_HELD:
+        return "over" if lease == LEASE_OVER else "idle", "its build lease reads %s" % lease
+    state = derive_parent_state(slug, root, tip)[0]
+    if state in QUEUE_ENDS:
+        return "over", "it reads %s" % state
+    path = "%s/builds/%s/README.md" % (resolve_memory_root(root), slug)
+    texts = [(at, read_git(root, "show", "%s:%s" % (at, path))) for at in (entry["sha"], tip)]
+    at, text = next(((at, out) for at, (rc, out) in texts if rc == 0), (tip, ""))
+    if text:
+        read_memory_tree("gen_build_index.py")
+        from gen_build_index import ORDER_TYPE
+        for edge in read_readme_edges(text, slug, root, at[:8]):
+            if edge["type"] == ORDER_TYPE:
+                state = derive_parent_state(edge["target"], root, tip)[0]
+                if state != "landed":
+                    return "parent", "its parent %s reads %s" % (edge["target"], state)
+    return None
+
+
+def derive_landing_queue(root):
+    """`(the value of landing.order, the entries)`: `read_queue_entries`' rows in chain order, each with a `skip`,
+    `derive_queue_skip`'s answer over its build's newest entry, so the head is the first with none; None for the
+    entries where this repository takes no leases. ValueError where the value, the queue, the leases or the
+    advertised tip does not read, since a tip nobody read would pass over nothing."""
+    value = read_policy_value("landing.order", root)
+    _ref, _tip, entries = read_queue_entries(root)
+    if not entries:
+        return value, entries
+    leases = read_build_leases(root)
+    newest = {e["slug"]: e for e in entries}
+    tip, why = read_advertised_tip(root) if any(leases.get(b) in LEASE_HELD for b in newest) else (None, "")
+    if why and not tip:
+        raise ValueError("the advertised tip is unread: %s" % why)
+    skips = {slug: derive_queue_skip(e, leases, root, tip) for slug, e in newest.items()}
+    return value, [{**e, "skip": skips[e["slug"]]} for e in entries]
+
+
+def read_mail_table(who, root, *flags):
+    """The rows of the driver's `--mail read <who>`, a dict of `loop_transition.py`'s `MAIL_COLUMNS` each."""
+    from loop_transition import MAIL_COLUMNS
+    rc, said = run_queue_driver(root, '( load_driver_conf && main --mail read "${@:2}" )', who, *flags)
+    if rc != 0:
+        raise ValueError("the mailbox of %s does not read: %s" % (who, said[-1]))
+    return [dict(zip(MAIL_COLUMNS, ln.split("\t"))) for ln in said if ln.count("\t") >= len(MAIL_COLUMNS) - 1]
+
+
+def read_order_item(build, root):
+    """`(id, option)` of `build`'s `landing-order` owner item: `(None, None)` where none was raised, the option None
+    while none is disposed. The disposition is the first word pair of the answer, `owner <option>` from the owner or
+    `decided <option>` from the silence rule."""
+    item = next((r for r in read_mail_table("project", root) if r["kind"] == "question" and r["from-build"] == build
+                 and r["subject"].split()[:4] == ["owner", "item", ORDER_ITEM, build]), None)
+    if item is None or item["state"] != "answered":
+        return item and item["id"], None
+    reply = next((r for r in read_mail_table(build, root, "--local") if r["id"] == item["reply"]), None)
+    text = read_git(root, "log", "-1", "--format=%B", reply["commit"])[1] if reply else ""
+    said = re.search(r"^(?:owner|decided) (\S+)", text, re.M)
+    return item["id"], said and said[1]
+
+
+def check_owner_order(build, root):
+    """Whether the owner ordered `build` to land, one line printed: its one `landing-order` item, raised here on the
+    first ask through the runtime kit's `owner_items.py`, disposes `land-next`."""
+    item, option = read_order_item(build, root)
+    said = "item %s · %s" % (item, option or "not disposed")
+    if item is None:
+        _rc, lines = run_runtime_verb(root, "owner_items.py", "raise", ORDER_ITEM, build, "--option", *ORDER_OPTIONS,
+                                      "--recommend", ORDER_OPTIONS[1])
+        said = next((ln for ln in lines if ln.startswith("owner item — ")), lines[-1])
+    admitted = option == ORDER_OPTIONS[0]
+    print("admit — %s · %s · landing.order: %s · %s" % (build, "admitted" if admitted else "not yet", OWNER_ORDER, said))
+    return admitted
+
+
+def check_landing_admitted(build, root):
+    """Whether the landing queue admits `build` now -> 0 admitted, 3 not yet, the head and the value named. Under
+    `owner-orders` its owner item alone decides. Otherwise the first entry not passed over is the head and admits its
+    build; a build with no entry, or one passed over for its lease or its end, is admitted where there is no head,
+    since it would wait for nobody. A build whose parent has not landed waits, the reason said."""
+    value, entries = derive_landing_queue(root)
+    if entries is None:
+        print("admit — %s · admitted · no landing queue: RUN_CLAIMS is not on in .unattended.conf" % build)
+        return EXITS["land"]
+    if value == PLAN_ORDER:
+        print(PLAN_REASON)
+    if value == OWNER_ORDER:
+        return EXITS["land" if check_owner_order(build, root) else "awaiting"]
+    skips = {e["slug"]: e["skip"] for e in entries if e["skip"]}
+    for slug, (kind, why) in skips.items():
+        if kind != "over":
+            print("admit — %s · passed over, its place kept · %s" % (slug, why))
+    head = next((e["slug"] for e in entries if not e["skip"]), None)
+    admitted = head in (None, build) and skips.get(build, ("",))[0] != "parent"
+    print("admit — %s · %s · head %s · landing.order: %s" % (build, "admitted" if admitted else "not yet", head or "none", value))
+    return EXITS["land" if admitted else "awaiting"]
+
+
+def resolve_outcome_path(sha, root):
+    """The lander's outcome record of `sha`, in the git common dir every worktree of this clone shares."""
+    rc, common = read_git(root, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    if rc != 0:
+        raise ValueError("%s is no git repository" % pathlib.Path(root).as_posix())
+    return pathlib.Path(common, OUTCOME_DIR, sha)
+
+
+def read_outcome_stamp(sha, root):
+    """When the outcome record of `sha` was written, None where there is none."""
+    path = resolve_outcome_path(sha, root)
+    return path.stat().st_mtime_ns if path.is_file() else None
+
+
+def read_landing_outcome(sha, root):
+    """The outcome of the landing of `sha`, a dict holding `class` and `landing_prior_tip`: the record the lander wrote
+    on this node, `from` `record`; else what the remote says, `from` `remote`, a commit at the tip it advertises
+    reading `landed-ungated` with that commit's first parent, since no evidence of a bar is here, and any other
+    `nothing-pushed`. ValueError where neither can be read."""
+    full = resolve_commit(root, sha) or sha
+    if not re.fullmatch(r"[0-9a-f]{40}([0-9a-f]{24})?", full):
+        raise ValueError("%s names no commit here and is no full sha" % sha)
+    path = resolve_outcome_path(full, root)
+    if path.is_file():
+        fields = dict(ln.split(": ", 1) for ln in path.read_text(encoding="utf-8").splitlines() if ": " in ln)
+        if not fields.get("class") or not fields.get("landing_prior_tip"):
+            raise ValueError("the outcome record %s names no class or no prior tip" % path.as_posix())
+        return {"sha": full, "from": "record", **fields}
+    tip, why = read_advertised_tip(root)
+    if not tip:
+        raise ValueError("no outcome record of %s is here, and the advertised tip is unread: %s" % (full[:8], why))
+    landed = tip == full
+    return {"sha": full, "from": "remote", "class": "landed-ungated" if landed else "nothing-pushed",
+            "landing_prior_tip": resolve_commit(root, full + "^") or "-" if landed else "-"}
+
+
+def print_landing_outcome(sha, root):
+    """`read_landing_outcome` printed, one `key: value` line each -> 0."""
+    for key, value in read_landing_outcome(sha, root).items():
+        print("%s: %s" % (key, value))
+    return 0
+
+
+def run_lander(root, *argv):
+    """The exit of the lander at the tool root run in `root` with `argv`, its output this process's own. One attempt
+    a call: a race routes to Test, where a second attempt would push a merge no verdict covers. No bound is set, since
+    the push runs the merge bar, which has its own."""
+    script = KIT.parent / LANDER
+    bash = resolve_bash(script)
+    if not script.is_file() or bash is None:
+        raise LookupError("no lander %s that a bash here can run" % script.as_posix())
+    sys.stdout.flush()
+    return subprocess.run([bash, script.as_posix(), *argv], cwd=str(root), stdin=subprocess.DEVNULL,
+                          env=read_clean_env(GOV_PUSH_MAIN_MAX_RETRIES="1")).returncode
+
+
+def derive_landing_class(rc, before, root):
+    """`(sha, class)` of a landing whose lander exited `rc`. `before` holds each candidate commit's record stamp from
+    before the run, the head's first: only a record written since is this run's. The lander may have made the landing
+    merge itself, or prepared another after a race, so the head it left is read before the one it was given. With no
+    fresh record the exit says, and an exit that says nothing asks the remote."""
+    head = resolve_commit(root, "HEAD")
+    for sha in dict.fromkeys((head, *before)):
+        stamp = read_outcome_stamp(sha, root)
+        if stamp is not None and stamp != before.get(sha):
+            return sha, read_landing_outcome(sha, root)["class"]
+    if rc in EXIT_CLASSES:
+        return head, EXIT_CLASSES[rc]
+    tip, _why = read_advertised_tip(root)
+    return head, "landed-ungated" if tip == head else "refused"
+
+
+def run_deploy_land(build, root):
+    """`item.deploy.land` for `build`: its entry written to the landing queue, then the lander, which asks the queue
+    for admission itself, then the outcome's route off the item's own row -> the exit `LAND_EXITS` gives it. A
+    landing that waits declares the one `landing-turn` wait of its build on the landing ticket, and a refused one
+    gives its ticket back, so a build going back to Test holds the branch from nobody. ValueError on a refused read
+    before the lander ran; LookupError where a kit is missing."""
+    from loop_items import read_composed_items
+    routes = next(r["routes"] for r in read_composed_items(root) if r["tag"] == LAND_ITEM)
+    hours = read_policy_value("leases.expiry-hours", root)   # read now, so no refusal comes after the push
+    head, tree = (read_git(root, "rev-parse", "--verify", name)[1] for name in ("HEAD", "HEAD^{tree}"))
+    try:
+        said = write_queue_entry(build, tree, head, root)
+    except (ValueError, LookupError) as e:   # the lander's own admission still holds a build with no entry back
+        said = "not queued: %s" % e
+    print("%s — %s · %s · %s" % (SAY_LAND, build, head[:8], said))
+    before = {head: read_outcome_stamp(head, root)}
+    rc = run_lander(root, "--land", "--slug", build)
+    sha, cls = derive_landing_class(rc, before, root)
+    outcome = CLASS_OUTCOMES.get(cls, cls)
+    if outcome == "refused":
+        run_lander(root, "--release", "--slug", build)
+    waits = ""
+    if outcome == "held":
+        branch = resolve_remote(root)[1]
+        waits = " · %s" % write_deploy_wait("landing-turn", branch.replace("/", "-"), build,
+                                            "refs/gov/landing-ticket/%s" % branch, hours, root)
+    print("%s — %s · %s · %s · lander exit %d · route %s%s" % (SAY_LAND, build, sha[:8], outcome, rc, routes[outcome], waits))
+    return LAND_EXITS[outcome]
 
 
 # ------------------------------------------------------------------------------------------ the plants
@@ -541,9 +886,447 @@ def check_parents_at_head(build, root):
     return 1 if bad or not parents else 0
 
 
+# ---------------------------------------------------------------------- the queue's and the landing's plants
+FX_TWO, FX_SID = "fixtureTwo", "00000000-0000-4000-8000-000000000012"
+FX_QUEUE, FX_TICKET, FX_MAIN = QUEUE_NS + "/main", "refs/gov/landing-ticket/main", "refs/heads/main"
+#: The conf the driver and the lander read, its RUN_CLAIMS the plant's.
+FX_CONF = """MEMORY_ROOT=memory
+UNITS_REGION_CUTOFF="2026-08-19"
+SPEC_THIN_CUTOFF=""
+SPEC_AUDIT_DEFAULT=""
+PROMPT_BRIEF_CUTOFF="2099-01-01"
+PROMPT_BRIEF_SKELETON_CUTOFF="2099-01-01"
+LANDER="echo land"
+LANDER_MODE="primary"
+BYPASS_BAN="--no-verify"
+GATE_CMD="true"
+GATE_BOUND="3600"
+GATE_WALL="21600"
+UNIT_STALL_BOUND="1800"
+RESUME_STALE_BOUND="5400"
+RUN_CLAIMS="%s"
+"""
+#: One build lease as the driver writes it, live and never aged, of the fixture's own session on fleet tag `a`.
+FX_LEASE = ("gov-claim %s/build\n\nslug: %s\nnode: -\nhost: fx\nsession: " + FX_SID + "\nkeepalive: absent\nstatus: %s\n"
+            "lease-utc: 2026-01-01T00:00:00Z\nbeat-utc: 2026-01-01T00:00:00Z\nepoch: 1\nkind: build\nfleet-tag: a\n"
+            "renews: -\nwitness: none\noffer: none\noffer-deadline: none\nlast-fetch: -\nclock-offset: -\n")
+#: The stub hook of the landing plants: on a push of main it runs the clone's one-shot script, then writes what the
+#: case's `bar` word says, `red` refusing the push, `mute` leaving no record, any other the class of the vetted bar.
+FX_HOOK = """#!/usr/bin/env bash
+gd=$(git rev-parse --git-dir)
+while read -r _l s r _o; do
+  [ "$r" = refs/heads/main ] || continue
+  if [ -f "%(once)s" ]; then mv -f "%(once)s" "%(once)s.ran"; ( unset GIT_DIR GIT_WORK_TREE; bash "%(once)s.ran" >&2 ); fi
+  bar=$(<"%(bar)s")
+  case "$bar" in
+    red) printf 'gate-red\\tplanted\\n' > "$gd/pre-push-refusal"; exit 1 ;;
+    mute) ;;
+    *) printf '%%s\\tplant\\n' "$s" > "$gd/pre-push-allow"; printf '%%s\\tbar\\tblob\\n' "$bar" > "$gd/pre-push-bar" ;;
+  esac
+done
+exit 0
+"""
+#: `INT` sent to a lander whose push is inside its hook: the ticket's holder half a second later, then the exit.
+FX_SIGNAL = """set -m
+cd "$1" || exit 9
+rm -f "$4/in" "$4/go"
+bash "$2" --land --slug fixture >"$4/signalled" 2>&1 & p=$!
+for ((i = 0; i < 600; i++)); do [ -f "$4/in" ] && break; sleep 0.1; done
+kill -INT "$p"; sleep 0.5
+echo "during $(git --git-dir="$3" for-each-ref --format='%(contents:lines=1)' refs/gov/landing-ticket/)"
+: > "$4/go"; wait "$p"; echo "exit $?"
+"""
+
+
+class LandingWorld:
+    """One plant's scratch world: `hub.git`, the clones `a` and `b` of one main holding the builds `fixture` and
+    `fixtureTwo`, and the checks the plant makes, printed as they are made."""
+
+    def __init__(self, top, case, claims="on", order=None, parent=None):
+        self.top, self.case, self.missed = top, case, 0
+        self.hub, self.a, self.b, self.bar = top / "hub.git", top / "a", top / "b", top / "bar"
+        files = {".memory-tree.conf": 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n', ".unattended.conf": FX_CONF % claims}
+        for slug in (FX_BUILD, FX_TWO):
+            files["memory/builds/%s/README.md" % slug] = render_fixture_readme(
+                slug, "parents: " + parent if parent and slug == FX_BUILD else "")
+        if parent:
+            files["memory/builds/%s/README.md" % parent] = render_fixture_readme(parent)
+            files["memory/builds/%s/RUN.md" % parent] = render_fixture_run(parent, "BUILDING")
+        if order:
+            files[".governance/policy.toml"] = '[landing]\norder = "%s"\n' % order
+        run_fixture_git(top, "init", "-q", "--bare", "--template=", "-b", "main", "hub.git")
+        run_fixture_git(top, "clone", "-q", "--template=", "-o", FIXTURE_REMOTE, "hub.git", "a")
+        for key, value in (("user.name", "fx"), ("user.email", "fx@invalid"), ("core.autocrlf", "false")):
+            run_fixture_git(self.a, "config", key, value)
+        write_fixture_commit(self.a, files, "fixture")
+        run_fixture_git(self.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+        run_fixture_git(self.a, "remote", "set-head", FIXTURE_REMOTE, "main")
+        run_fixture_git(top, "clone", "-q", "--template=", "-o", FIXTURE_REMOTE, "hub.git", "b")
+        for key, value in (("user.name", "fx"), ("user.email", "fx@invalid"), ("core.autocrlf", "false")):
+            run_fixture_git(self.b, "config", key, value)
+
+    def check(self, label, held, got):
+        """One check of the plant, printed; a miss reds the plant."""
+        self.missed += not held
+        print("deploy: fixture · %s · %s · %s · %s" % (self.case, "ok" if held else "MISSED", label, got), flush=True)
+
+    def run_verb(self, clone, *argv):
+        """`(exit, what it printed)` of this module's `argv` over `clone`."""
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            rc = main([*argv, "--root", str(clone)])
+        print(said.getvalue(), end="", flush=True)
+        return rc, said.getvalue()
+
+    def write_hub_commit(self, ref, text):
+        """`text` as a parentless commit at `ref` of the hub, whatever stood there -> the commit."""
+        tree = self.run_hub_input("", "mktree")
+        sha = self.run_hub_input(text, "-c", "user.name=fx", "-c", "user.email=fx@invalid", "commit-tree", tree)
+        run_fixture_git(self.hub, "update-ref", ref, sha)
+        return sha
+
+    def run_hub_input(self, text, *args):
+        """A git command in the hub given `text` on its input -> its output."""
+        return subprocess.run(["git", *args], cwd=str(self.hub), input=text.encode("utf-8"), capture_output=True, check=True,
+                              env=read_clean_env()).stdout.decode("ascii").strip()
+
+    def write_lease(self, slug, status="live"):
+        self.write_hub_commit("refs/gov/leases/%s/build" % slug, FX_LEASE % (slug, slug, status))
+
+    def write_ticket(self, holder, seconds=600):
+        """A landing ticket of `holder` on the hub, whoever held it."""
+        now = int(time.time())
+        return self.write_hub_commit(FX_TICKET, "holder: %s\nuntil: %d\nsince: %d\n" % (holder, now + seconds, now))
+
+    def read_ref(self, ref):
+        """The hub's commit at `ref`, '' where it holds none."""
+        return resolve_commit(self.hub, ref) or ""
+
+    def read_holder(self):
+        """The holder of the hub's landing ticket, '' where it holds none."""
+        return (read_git(self.hub, "log", "-1", "--format=%B", FX_TICKET, "--")[1] if self.read_ref(FX_TICKET) else
+                "").partition("\n")[0].removeprefix("holder: ")
+
+    def write_queue(self, *slugs):
+        """Each build of `slugs` queued by `write_queue_entry` from the clone `a`, in order, under a live lease."""
+        head, tree = (read_git(self.a, "rev-parse", name)[1] for name in ("HEAD", "HEAD^{tree}"))
+        for slug in slugs:
+            self.write_lease(slug)
+            print("deploy: fixture · %s · %s" % (slug, write_queue_entry(slug, tree, head, self.a)))
+
+    def read_queue(self):
+        """The slugs of the queue on the remote, in chain order."""
+        return [e["slug"] for e in read_queue_entries(self.b)[2]]
+
+    def write_landed(self, slug):
+        """`slug` landed: its README on the hub's main closed with a CLOSED unit."""
+        run_fixture_git(self.b, "checkout", "-q", "main")
+        run_fixture_git(self.b, "pull", "-q", FIXTURE_REMOTE, "main")
+        write_fixture_commit(self.b, {"memory/builds/%s/README.md" % slug: render_fixture_readme(slug, "", "CLOSED")}, "landed")
+        run_fixture_git(self.b, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+
+    def write_lander_clone(self, clone, slug, loop_kit=True):
+        """`clone` made ready to land `slug` with this tree's own lander: the kits it calls stand at this tree's
+        prefix as launchers of the real ones, unseen by git, the stub hook at the trusted hooks path, the session
+        bound to the node `a`, and a run branch holding one commit."""
+        prefix = derive_rel_path(KIT.parent, next(d for d in KIT.parents if (d / ".git").exists()))
+        launch = "import runpy, sys\nsys.path.insert(0, %r)\nsys.argv[0] = %r\nrunpy.run_path(%r, run_name='__main__')\n"
+        files = {}
+        for home, anchor in (("loop", "deploy_items.py"), ("memory-tree", "gov_record.py")):
+            script = resolve_kit_dir(home, anchor, KIT) / anchor
+            if home != "loop" or loop_kit:
+                files["%s/%s/%s" % (prefix, home, anchor)] = launch % (str(script.parent), str(script), str(script))
+        driver = resolve_kit_dir("unattended", "unattended.sh", KIT) / "unattended.sh"
+        files["%s/unattended/unattended.sh" % prefix] = '#!/usr/bin/env bash\nexec bash "%s" "$@"\n' % driver.as_posix()
+        files[".git/gov/hooks/pre-push"] = FX_HOOK % {"once": (self.top / ("once-" + clone.name)).as_posix(),
+                                                      "bar": self.bar.as_posix()}
+        files[".git/info/exclude"] = "/%s/\n" % prefix
+        write_fixture_files(clone, files)
+        (clone / ".git/gov/hooks/pre-push").chmod(0o755)
+        run_fixture_git(clone, "config", "core.hooksPath", (clone / ".git/gov/hooks").as_posix())
+        run_runtime_verb(clone, "session_binding.py", "set", FX_SID, "node", "a")
+        run_fixture_git(clone, "checkout", "-q", "-B", "branch/%s-run" % slug, FIXTURE_REMOTE + "/main")
+        write_fixture_commit(clone, {"memory/builds/%s/own.txt" % slug: "the build's work\n"}, "TOOL-%s-1: work" % slug)
+
+    def write_once(self, clone, *lines):
+        """The one-shot script the next push of main from `clone` runs inside its hook."""
+        write_fixture_files(self.top, {"once-" + clone.name: "\n".join(lines) + "\n"})
+
+    def run_push_main(self, clone, *argv):
+        """`(exit, output)` of the lander in `clone`."""
+        script = KIT.parent / LANDER
+        p = subprocess.run([resolve_bash(script), script.as_posix(), *argv], cwd=str(clone), stdin=subprocess.DEVNULL,
+                           capture_output=True, encoding="utf-8", errors="replace", env=read_clean_env(),
+                           timeout=WAIT_BOUND_S)
+        said = (p.stdout + p.stderr).replace("\r", "")
+        print(said, end="", flush=True)
+        return p.returncode, said
+
+
+def check_two_enqueue(w):
+    """AC1: b's write is preceded by a's whole append, stamped far ahead of it, so b loses the compare-and-swap
+    once and appends behind it."""
+    real, lost = run_queue_driver, []
+
+    ahead = {name: "2090-01-01T00:00:00Z" for name in ("GIT_COMMITTER_DATE", "GIT_AUTHOR_DATE")}
+
+    def run_beaten(root, script, *args):
+        if script is WRITE_QUEUE_SH and not lost:
+            lost.append(1)
+            with mock.patch.dict(os.environ, ahead):
+                w.write_queue(FX_BUILD)
+        rc, said = real(root, script, *args)
+        lost.extend([rc] if script is WRITE_QUEUE_SH else [])
+        return rc, said
+    head, tree = (read_git(w.b, "rev-parse", name)[1] for name in ("HEAD", "HEAD^{tree}"))
+    with mock.patch.dict(globals(), {"run_queue_driver": run_beaten}):
+        said = write_queue_entry(FX_TWO, tree, head, w.b)
+    w.check("both appends stand in one chain, the loser behind the winner", w.read_queue() == [FX_BUILD, FX_TWO], w.read_queue())
+    w.check("the second append lost once and was retried", lost == [1, 0, 1, 0], (lost, said))
+    again = write_queue_entry(FX_TWO, tree, head, w.b)
+    w.check("a repeat of a slug and tree adds none", again == "already queued, entry 2" and len(w.read_queue()) == 2, again)
+    other = write_queue_entry(FX_TWO, head, head, w.b)
+    w.check("a new tree of one build is a new entry", other == "queued, entry 3", other)
+
+
+def check_queue_order(w):
+    """AC2 and AC3: two queued builds, the second held until the first lands."""
+    w.write_queue(FX_BUILD, FX_TWO)
+    second, said = w.run_verb(w.a, "admit", "--slug", FX_TWO)
+    first, _said = w.run_verb(w.a, "admit", "--slug", FX_BUILD)
+    w.check("the second queued exits 3 and the first 0", (second, first) == (3, 0), (second, first))
+    w.check("the held line names the head", " · not yet · head %s · " % FX_BUILD in said, said.splitlines()[-1])
+    w.check("the default's reason is printed, and under no other value",
+            (PLAN_REASON in said.splitlines()) == (w.case == "queue-default"), said.splitlines()[0])
+    unqueued = w.run_verb(w.a, "admit", "--slug", FX_NEXT)[0]
+    w.check("a build with no entry waits behind the head", unqueued == 3, unqueued)
+    w.write_landed(FX_BUILD)
+    second = w.run_verb(w.a, "admit", "--slug", FX_TWO)[0]
+    w.check("after the first lands the second exits 0", second == 0, second)
+
+
+def check_queue_skips(w):
+    """S2: a head whose parent has not landed, and one whose lease is gone, each keep their place and hold nobody."""
+    w.write_queue(FX_BUILD, FX_TWO)
+    if w.case == "queue-lease-gone":
+        w.write_lease(FX_BUILD, "released")
+    second, said = w.run_verb(w.a, "admit", "--slug", FX_TWO)
+    first = w.run_verb(w.a, "admit", "--slug", FX_BUILD)[0]
+    why = "its build lease reads released" if w.case == "queue-lease-gone" else "its parent %s reads held" % FX_PARENT
+    w.check("the build behind is admitted, the head not", (second, first) == (0, 3), (second, first))
+    w.check("the skip is said", "admit — %s · passed over, its place kept · %s" % (FX_BUILD, why) in said, said.splitlines()[0])
+    w.check("the entry stays", w.read_queue() == [FX_BUILD, FX_TWO], w.read_queue())
+
+
+def check_owner_orders(w):
+    """AC4: no disposition holds the build and raises one item over two runs; the owner's answer decides."""
+    run_runtime_verb(w.a, "session_binding.py", "set", FX_SID, "node", "a")
+    w.write_queue(FX_BUILD)
+    asked = [w.run_verb(w.a, "admit", "--slug", FX_BUILD) for _n in range(2)]
+    items = [r for r in read_mail_table("project", w.a) if ORDER_ITEM in r["subject"].split()]
+    w.check("with no order each run exits 3", [rc for rc, _said in asked] == [3, 3], [said.strip() for _rc, said in asked])
+    w.check("two runs raise one item", len(items) == 1, [r["id"] for r in items])
+    option = ORDER_OPTIONS[w.case == "owner-orders-hold"]
+    write_fixture_files(w.top, {"answer.txt": "owner %s\n" % option})
+    for item in items[:1]:
+        run_queue_driver(w.a, '( load_driver_conf && main --mail answer project "$2" "$3" )', item["id"],
+                         (w.top / "answer.txt").as_posix())
+    rc, said = w.run_verb(w.a, "admit", "--slug", FX_BUILD)
+    w.check("answered %s it exits %d" % (option, 3 * (option == "hold")), rc == (3 if option == "hold" else 0), said.strip())
+
+
+def check_one_turn(w):
+    """AC5: b lands inside a's push, so it meets a's ticket with no wait."""
+    w.write_lander_clone(w.a, FX_BUILD)
+    w.write_lander_clone(w.b, FX_TWO)
+    w.run_push_main(w.b, "--prepare", "--slug", FX_TWO)
+    w.run_push_main(w.b, "--release", "--slug", FX_TWO)
+    prepared = w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)[0]
+    script = (KIT.parent / LANDER).as_posix()
+    w.write_once(w.a, 'cd "%s" && bash "%s" --land --slug %s > "%s/second" 2>&1; echo $? > "%s/second-rc"' % (
+        w.b.as_posix(), script, FX_TWO, w.top.as_posix(), w.top.as_posix()))
+    rc = w.run_push_main(w.a, "--land", "--slug", FX_BUILD)[0]
+    said = pathlib.Path(w.top, "second").read_text(encoding="utf-8")
+    second = pathlib.Path(w.top, "second-rc").read_text(encoding="utf-8").strip()
+    tip = read_git(w.a, "rev-parse", "HEAD")[1]
+    w.check("the holder lands", (prepared, rc, w.read_ref(FX_MAIN)) == (0, 0, tip), (prepared, rc))
+    w.check("the other exits 6 having pushed nothing", second == "6" and "build:%s holds it" % FX_BUILD in said, said[-300:])
+    w.check("the ticket is gone after the first's exit", w.read_ref(FX_TICKET) == "", w.read_holder())
+    w.run_push_main(w.b, "--prepare", "--slug", FX_TWO)
+    rc = w.run_push_main(w.b, "--land", "--slug", FX_TWO)[0]
+    w.check("the second then lands", rc == 0 and w.read_ref(FX_MAIN) == read_git(w.b, "rev-parse", "HEAD")[1], rc)
+
+
+def check_turn_released(w):
+    """AC6: a landing refused at the carry check, one that lost a race and one that landed ungated each leave no
+    ticket through `land`; and an `INT` inside the push leaves it until the lander exits."""
+    w.write_lander_clone(w.a, FX_BUILD)
+    run_fixture_git(w.a, "checkout", "-q", "main")
+    write_fixture_commit(w.a, {"memory/builds/%s/own.txt" % FX_TWO: "foreign\n"}, "TOOL-%s-1: foreign" % FX_TWO)
+    run_fixture_git(w.a, "checkout", "-q", "-B", "branch/%s-run" % FX_BUILD, "main")
+    write_fixture_commit(w.a, {"memory/builds/%s/own.txt" % FX_BUILD: "over it\n"}, "TOOL-%s-1: over it" % FX_BUILD)
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    kept = w.read_holder()
+    rc, said = w.run_verb(w.a, "land", "--build", FX_BUILD)
+    w.check("refused at the carry check, the ticket --prepare kept is given back",
+            (rc, kept, w.read_ref(FX_TICKET)) == (4, "build:" + FX_BUILD, "") and "lander exit 1" in said,
+            (rc, kept, w.read_holder()))
+    run_fixture_git(w.a, "checkout", "-q", "main")
+    run_fixture_git(w.a, "reset", "-q", "--hard", FIXTURE_REMOTE + "/main")
+    run_fixture_git(w.a, "checkout", "-q", "-B", "branch/%s-run" % FX_BUILD, "main")
+    write_fixture_commit(w.a, {"memory/builds/%s/own.txt" % FX_BUILD: "again\n"}, "TOOL-%s-1: again" % FX_BUILD)
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    w.write_once(w.a, 'cd "%s" && git commit -q --allow-empty -m "TOOL-%s-2: raced"' % (w.b.as_posix(), FX_TWO),
+                 'git push -q --no-verify %s HEAD:refs/heads/main' % FIXTURE_REMOTE)
+    rc, said = w.run_verb(w.a, "land", "--build", FX_BUILD)
+    w.check("refused at a race, no ticket is left", (rc, w.read_ref(FX_TICKET)) == (4, "") and " · refused · " in said,
+            (rc, w.read_holder()))
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    w.bar.write_text("mute", encoding="utf-8")
+    rc, said = w.run_verb(w.a, "land", "--build", FX_BUILD)
+    w.check("landed with no allow record, no ticket is left",
+            (rc, w.read_ref(FX_TICKET)) == (0, "") and "landed-ungated · lander exit 4" in said, (rc, w.read_holder()))
+    write_fixture_commit(w.a, {"memory/builds/%s/own.txt" % FX_BUILD: "signalled\n"}, "TOOL-%s-1: signalled" % FX_BUILD)
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    w.bar.write_text("default", encoding="utf-8")
+    w.write_once(w.a, ': > "%s/in"' % w.top.as_posix(),
+                 'for ((i = 0; i < 300; i++)); do [ -f "%s/go" ] && break; sleep 0.1; done' % w.top.as_posix())
+    write_fixture_files(w.top, {"signal.sh": FX_SIGNAL})
+    script = KIT.parent / LANDER
+    argv = [resolve_bash(script), *(path.as_posix() for path in (w.top / "signal.sh", w.a, script, w.hub, w.top))]
+    p = subprocess.run(argv, stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace",
+                       env=read_clean_env(), timeout=WAIT_BOUND_S)
+    lines = p.stdout.replace("\r", "").splitlines()
+    w.check("an INT inside the push keeps the ticket until the lander exits",
+            lines == ["during holder: build:" + FX_BUILD, "exit 0"] and w.read_ref(FX_TICKET) == "", (lines, w.read_holder()))
+
+
+def check_stale_holder(w):
+    """AC7: the ticket passes to another build between a's fence and its push, inside the hook."""
+    w.write_lander_clone(w.a, FX_BUILD)
+    w.write_lease(FX_BUILD)
+    prepared = w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)[0]
+    before = [w.read_ref(r) for r in (FX_MAIN, "refs/gov/leases/%s/build" % FX_BUILD)]
+    own = w.read_ref(FX_TICKET)
+    stolen = w.write_ticket("build:" + FX_TWO)
+    run_fixture_git(w.hub, "update-ref", FX_TICKET, own)
+    w.write_once(w.a, 'git --git-dir="%s" update-ref %s %s' % (w.hub.as_posix(), FX_TICKET, stolen))
+    rc, said = w.run_push_main(w.a, "--land", "--slug", FX_BUILD)
+    after = [w.read_ref(r) for r in (FX_MAIN, "refs/gov/leases/%s/build" % FX_BUILD)]
+    w.check("the push carried a fence", "push-main: fence — refs/gov/leases/%s/build" % FX_BUILD in said, prepared)
+    w.check("the push is rejected whole", rc != 0 and before == after, (rc, before == after))
+    named = next((ln for ln in said.splitlines() if "turn was taken over while it pushed: " in ln), "no such line")
+    w.check("the line names the ticket's new holder", "pushed: build:%s holds" % FX_TWO in named, named)
+    w.check("it reads as a race, never unfenced", "push-main: push rejected" in said and "unfenced" not in said, rc)
+    w.check("the new holder keeps its ticket", w.read_ref(FX_TICKET) == stolen, w.read_holder())
+
+
+def check_no_turn(w):
+    """AC8: a landing with no queue to ask says so once and lands as it did."""
+    w.write_lander_clone(w.a, FX_BUILD, loop_kit=False)
+    why = "RUN_CLAIMS reads 'off'" if w.case == "no-turn-claims-off" else "no loop kit holding deploy_items.py"
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    rc, said = w.run_push_main(w.a, "--land", "--slug", FX_BUILD)
+    lines = [ln for ln in said.splitlines() if ln.startswith("push-main: no landing turn — ")]
+    w.check("one line says why", len(lines) == 1 and why in lines[0], lines)
+    w.check("it lands", rc == 0 and w.read_ref(FX_MAIN) == read_git(w.a, "rev-parse", "HEAD")[1], rc)
+
+
+#: Each class's plant: the outcome and exit `land` owes, the lander's exit, and the class the record holds.
+CLASS_PLANTS = {"class-gated": ("landed-gated", 0, 0, "landed-gated"),
+                "class-ungated": ("landed-ungated", 0, 0, "landed-ungated"),
+                "class-held-already": ("already-held", 0, 0, "nothing-pushed"), "class-refused": ("refused", 4, 1, "refused"),
+                "class-unreachable": ("unreachable", 3, 3, "unreachable"), "class-queue": ("held", 3, 5, "held"),
+                "class-turn": ("held", 3, 6, "held"), "class-argument": ("argument", 2, 2, None)}
+
+
+def check_landing_class(w):
+    """AC9, AC10 and AC11: one class driven through `land`, its route off the item's row, its record read back, and a
+    landed one read from the clone that never landed it."""
+    outcome, owed, exited, cls = CLASS_PLANTS[w.case]
+    w.write_lander_clone(w.a, FX_BUILD)
+    prior = w.read_ref(FX_MAIN)
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    sha = read_git(w.a, "rev-parse", "HEAD")[1]
+    w.bar.write_text({"class-refused": "red", "class-ungated": "stub"}.get(w.case, "default"), encoding="utf-8")
+    if w.case == "class-held-already":
+        w.run_push_main(w.a, "--land", "--slug", FX_BUILD)
+    if w.case == "class-queue":
+        w.write_queue(FX_TWO)
+    if w.case == "class-turn":
+        w.write_ticket("build:" + FX_TWO)
+    if w.case == "class-unreachable":
+        run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, (w.top / "gone.git").as_posix())
+    if w.case == "class-argument":
+        run_fixture_git(w.a, "config", "core.hooksPath", (w.top / "a").as_posix())
+    rc, said = w.run_verb(w.a, "land", "--build", FX_BUILD)
+    from loop_lib import read_definition, read_item_rows
+    route = next(r["routes"][outcome] for r in read_item_rows(*read_definition(KIT)) if r["tag"] == LAND_ITEM)
+    w.check("land answers the class and its route", rc == owed and "%s — %s · %s · %s · lander exit %d · route %s" % (
+        SAY_LAND, FX_BUILD, sha[:8], outcome, exited, route) in said, (rc, said.splitlines()[-1]))
+    if w.case == "class-queue":
+        w.check("a landing the queue holds gives its ticket back", w.read_ref(FX_TICKET) == "", w.read_holder())
+    if outcome == "held":
+        w.check("one landing-turn wait is declared", " · wait — landing-turn · main · %s · deadline " % FX_BUILD in said,
+                said.splitlines()[-1])
+    if cls is None:
+        w.check("an argument refusal leaves no record", read_outcome_stamp(sha, w.a) is None, read_outcome_stamp(sha, w.a))
+        return
+    got = dict(ln.split(": ", 1) for ln in w.run_verb(w.a, "outcome", sha)[1].splitlines())
+    w.check("outcome prints the class", (got["class"], got["from"]) == (cls, "record"), got)
+    if outcome in ("landed-gated", "landed-ungated", "already-held"):
+        first = got["landing_prior_tip"]
+        w.check("the prior tip is the tip before the push", first == prior != sha, first[:8])
+        other = dict(ln.split(": ", 1) for ln in w.run_verb(w.b, "outcome", sha)[1].splitlines())
+        w.check("a second node reads it landed-ungated with its first parent",
+                (other["class"], other["from"], other["landing_prior_tip"]) == ("landed-ungated", "remote", prior), other)
+
+
+#: Each plant of the queue and of the landing: its text, its check, and the world it takes.
+LANDING_PLANTS = {
+    "two-enqueue": ("two clones appending at once, the one that reads first writing last", check_two_enqueue, {}),
+    "queue-first-verified": ("landing.order = first-verified, two builds queued", check_queue_order, {"order": "first-verified"}),
+    "queue-default": ("no policy file, two builds queued", check_queue_order, {}),
+    "queue-parent-held": ("the first queued build's parent not landed", check_queue_skips, {"parent": FX_PARENT}),
+    "queue-lease-gone": ("the first queued build's lease released", check_queue_skips, {}),
+    "owner-orders-no-order": ("landing.order = owner-orders, no disposition, then land-next", check_owner_orders,
+                              {"order": OWNER_ORDER}),
+    "owner-orders-hold": ("landing.order = owner-orders, the item answered hold", check_owner_orders, {"order": OWNER_ORDER}),
+    "two-nodes-one-turn": ("a second clone landing while the first pushes", check_one_turn, {}),
+    "turn-released-on-failure": ("landings refused, raced and ungated, and an INT inside a push", check_turn_released, {}),
+    "stale-holder": ("the turn taken over between a landing's fence and its push", check_stale_holder, {}),
+    "no-turn-claims-off": ("RUN_CLAIMS off", check_no_turn, {"claims": "off"}),
+    "no-turn-no-kit": ("no loop kit beside the lander", check_no_turn, {}),
+    **{case: ("a landing of the class %s" % (row[3] or row[0]), check_landing_class, {}) for case, row in CLASS_PLANTS.items()}}
+PLANTS.update({case: row[0] for case, row in LANDING_PLANTS.items()})
+
+
+def run_landing_fixture(case):
+    """The plant `case` of `LANDING_PLANTS` over a scratch world -> 0 where every check of it holds, else 1. The
+    fixture is one session on fleet tag `a`, whatever node and session run it, and waits for no ticket."""
+    text, check, world = LANDING_PLANTS[case]
+    top = pathlib.Path(tempfile.mkdtemp(prefix="dl-"))
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GOV_"))}
+    env.update(CLAUDE_CODE_SESSION_ID=FX_SID, GOV_NODE="a", GOV_RUNLOG="0", GOV_LANDING_TICKET_WAIT="0",
+               GOV_NODE_HOME=str(top / "node-home"), PYTHONIOENCODING="utf-8")
+    try:
+        with mock.patch.dict(os.environ, env, clear=True):
+            print("deploy: fixture · plant %s · %s" % (case, text))
+            w = LandingWorld(top, case, **world)
+            w.bar.write_text("default", encoding="utf-8")
+            check(w)
+        print("deploy: fixture · %s · %s" % (case, "MISSED · %d check(s)" % w.missed if w.missed else "held"))
+        return 1 if w.missed else 0
+    finally:
+        remove_tree(top)
+
+
 def run_fixture(case, value):
     """The plant `case` built, `read_parent_state`'s answer printed, then the verb run over it -> its exit, and
-    the build's parent line as the verb left it. A plant of `HEAD_PLANTS` runs `check_parents_at_head` alone."""
+    the build's parent line as the verb left it. A plant of `HEAD_PLANTS` runs `check_parents_at_head` alone, and one
+    of `LANDING_PLANTS` its own check."""
+    if case in LANDING_PLANTS:
+        return run_landing_fixture(case)
     top = pathlib.Path(tempfile.mkdtemp(prefix="dp-"))
     try:
         repo, build = write_deploy_plant(top, case, value)
@@ -610,22 +1393,32 @@ def run_selftest():
             ("loose-after-valid", "loose", 2, "%s — refused · " % SAY, "deps.landing")]
     cases = [("%s %s" % (plant, value or "unset"), ["--fixture", "--plant", plant] + (["--value", value] if value else []),
               rc, opening, needle) for plant, value, rc, opening, needle in owed]
+    cases += [(plant, ["--fixture", "--plant", plant], 0, "deploy: fixture · %s · held" % plant, "") for plant in LANDING_PLANTS]
     return run_selftest_cases(main, cases, "deploy: selftest")
 
 
 def main(argv):
-    """The command line: the verb `parents`, one plant under `--fixture`, or `--selftest` -> the exit."""
+    """The command line: a verb, one plant under `--fixture`, or `--selftest` -> the exit."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace", newline="\n")
     ap = argparse.ArgumentParser(prog="deploy_items.py", description=__doc__.split("\n\n")[0])
     ap.add_argument("--selftest", action="store_true", help="run every plant's case")
-    ap.add_argument("--fixture", action="store_true", help="run parents over a scratch repository")
+    ap.add_argument("--fixture", action="store_true", help="run one plant over a scratch repository")
     ap.add_argument("--plant", choices=list(PLANTS))
     ap.add_argument("--value", help="the scratch policy file's deps.landing; none commits no file")
     sub = ap.add_subparsers(dest="verb")
     pp = sub.add_parser("parents", help="hold, route or admit a build's landing by its parents' states")
     pp.add_argument("--build", required=True)
     pp.add_argument("--root", default=".")
+    pa = sub.add_parser("admit", help="ask whether the landing queue lets a build land now")
+    pa.add_argument("--slug", required=True)
+    pa.add_argument("--root", default=".")
+    pl = sub.add_parser("land", help="queue a build, run the lander once and route its outcome")
+    pl.add_argument("--build", required=True)
+    pl.add_argument("--root", default=".")
+    po = sub.add_parser("outcome", help="print the outcome of the landing of a commit")
+    po.add_argument("sha")
+    po.add_argument("--root", default=".")
     args = ap.parse_args(argv)
     if args.selftest:
         if args.fixture or args.verb:
@@ -635,14 +1428,21 @@ def main(argv):
         ap.error("--fixture takes --plant <case> and no verb")
     if args.fixture:
         return run_fixture(args.plant, args.value)
-    if args.verb != "parents":
-        ap.error("the verb parents, or --fixture --plant <case>, or --selftest")
+    if not args.verb:
+        ap.error("a verb, parents, admit, land or outcome, or --fixture --plant <case>, or --selftest")
+    root, say = pathlib.Path(args.root), "deploy.%s" % args.verb
     try:
-        return run_deploy_parents(args.build, pathlib.Path(args.root))
+        if args.verb == "admit":
+            return check_landing_admitted(args.slug, root)
+        if args.verb == "land":
+            return run_deploy_land(args.build, root)
+        if args.verb == "outcome":
+            return print_landing_outcome(args.sha, root)
+        return run_deploy_parents(args.build, root)
     except LookupError as e:
-        print("%s — unarmed · %s" % (SAY, e))
+        print("%s — unarmed · %s" % (say, e))
     except ValueError as e:
-        print("%s — refused · %s" % (SAY, e))
+        print("%s — refused · %s" % (say, e))
     return EXIT_REFUSED
 
 

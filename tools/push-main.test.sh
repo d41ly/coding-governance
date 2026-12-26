@@ -306,7 +306,8 @@ fail=0
 # origin/main at 1416e63c45; no suite ran in the pass.
 # 199 = 198 + TOOL-aLapsedWaiver-2's one row, 68b, counted off the block; no suite ran in the pass.
 # 200 = 199 + its closing review's one row, 28b, counted off the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=200
+# 206 = 200 + DEPL-dShippedRelease-12's six rows, 92 to 97, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=206
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -2602,8 +2603,8 @@ exec bash \"$FX/real-driver\" \"\$@\""
   #      memory-tree kit's `render_edges` returns for one dependent, fyDep, so the driver's `--mail landing`
   #      builds one `landed` message on clone A's mail ref, refs/gov/mail/fxFix/a/sA. 59 (AC2): the
   #      remote's planted pre-receive refuses every mail ref, and the landing exits 1 `unfenced` naming
-  #      the three refspecs, the branch, the lease and the mail ref each where it was. 60 (AC1): the hook
-  #      gone, ONE push moves all three, the mail ref a `landed` message to build:fyDep whose body is the
+  #      the four refspecs, the landing ticket's last (DEPL-dShippedRelease-12 S5), the branch, the lease and the
+  #      mail ref each where it was. 60 (AC1): the hook gone, ONE push moves all three, the mail ref a `landed` message to build:fyDep whose body is the
   #      landed sha, and clone A's cache ref names it. 61 (AC4): the same landing again prints `already
   #      held`, pushes nothing, and the mail ref holds one `landed` message for the sha. 62 (AC3): the
   #      lease after 60 reads `live` at the epoch it read before, and a stub driver's fence line naming a
@@ -2629,8 +2630,8 @@ print("\n" + render_edges({"parents": [], "children": ["fyDep"], "relations": []
     t59=$(read_notice_tips); out59=$(run_fence_land --land --slug fxFix); rc59=$?
     git --git-dir="$FX/o.git" config --unset core.hooksPath
     case "$rc59 $([ "$(read_notice_tips)" = "$t59" ] && echo unchanged)|$out59" in
-      "1 unchanged|"*"push-main: unfenced — the remote refused the atomic push of HEAD:refs/heads/main "*":refs/gov/leases/fxFix/build "*":$mr59 while"*)
-        ok "59 WOM60 AC2 a refused notice lands nothing of the three: exit 1, unfenced naming the three refspecs, the branch, the lease and the mail ref unmoved" ;;
+      "1 unchanged|"*"push-main: unfenced — the remote refused the atomic push of HEAD:refs/heads/main "*":refs/gov/leases/fxFix/build "*":$mr59 "*":refs/gov/landing-ticket/main while"*)
+        ok "59 WOM60 AC2 a refused notice lands nothing of the four: exit 1, unfenced naming the four refspecs, the branch, the lease and the mail ref unmoved" ;;
       *) bad "59 WOM60 AC2 a refused notice did not refuse the whole landing as unfenced with nothing moved: [$t59] $out59" ;;
     esac
     l59=$(git --git-dir="$FX/o.git" rev-parse refs/gov/leases/fxFix/build)
@@ -3056,6 +3057,28 @@ else
       ok "91 AQL1 round 2 L2 a renewed ticket that holds no base names no commit" ;;
     *) bad "91 AQL1 round 2 L2 the ticket was not renewed, or main did not move under it: [$g91] $out91 | $out91b" ;;
   esac
+fi
+# 92-97 — DEPL-dShippedRelease-12: THE LANDING QUEUE AND THE FENCED TURN. Each row is one plant of the loop kit's
+#      `deploy_items.py --fixture`, which runs THIS lander in two clones of one bare remote and checks what the
+#      remote then holds: 92 (AC5) a second clone landing inside the first's push; 93 (AC6) landings refused at the
+#      carry check, raced and ungated through `deploy_items.py land`, and an INT inside a push; 94 (AC7) the ticket
+#      passed to another build inside the hook of a fenced push; 95 and 96 (AC8) leases off, and no loop kit beside
+#      the lander; 97 (S6) a queue whose head is another build, exit 5, the ticket given back.
+#      Staged: 92 the live rule of `run_ticket_take` always false, so two landings hold one turn; 93 the `--release`
+#      taken out of `run_deploy_land`; 94 the ticket's lease and refspec taken out of `write_effect_push`; 95 and 96
+#      the `no landing turn` line taken out; 97 TICKET_DROP not set on the queue's exit 3.
+#      WHAT THIS DOES NOT CHECK: a remote over a network, or two machines whose clocks differ.
+_dq_k=$(cd "$HERE" && for d in */; do [ -f "$d/deploy_items.py" ] && { printf '%s' "${d%/}"; break; }; done)
+if [ -z "$_dq_k" ] || [ -z "$_fn_k" ] || [ -z "$_py_arms" ] || [ ! -f "$HERE/$_mt_rc/gov_record.py" ] || [ ! -d "$HERE/runtime" ] || [ ! -d "$HERE/policy" ]; then
+  skipped=1; echo "  skip — 92-97 no loop, unattended, memory-tree, runtime or policy kit beside this lander, or no python launcher, so the landing-queue arms did not run"
+else
+  for a92 in "92 AC5 two-nodes-one-turn" "93 AC6 turn-released-on-failure" "94 AC7 stale-holder" "95 AC8 no-turn-claims-off" \
+             "96 AC8 no-turn-no-kit" "97 S6 class-queue"; do
+    out92=$("$_py_arms" "$HERE/$_dq_k/deploy_items.py" --fixture --plant "${a92##* }" 2>&1); rc92=$?
+    [ "$rc92" = 0 ] && [[ $out92 == *"deploy: fixture · ${a92##* } · held"* ]] \
+      && ok "${a92% *} DEPL12 the plant ${a92##* } holds" \
+      || bad "${a92% *} DEPL12 the plant ${a92##* } exited $rc92: $(printf '%s\n' "$out92" | grep -E 'MISSED|Error' | tr '\n' ' ')$(printf '%s\n' "$out92" | tail -n 3)"
+  done
 fi
 unset GOV_RUNLOG; export USERNAME="$_fn_u" CLAUDE_CODE_SESSION_ID="$_fn_sid"
 [ -z "$_fn_gct" ] || export GOV_GATE_CMD_TEST="$_fn_gct"

@@ -428,6 +428,11 @@
       "file": "tools/unattended/landing_run.py"
     },
     {
+      "id": "LandingWorld",
+      "kind": "class",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "LateSlugPattern",
       "kind": "class",
       "file": "tools/memory-tree/backlog.py"
@@ -6448,6 +6453,11 @@
       "file": "tools/runtime/resume-tick.test.sh"
     },
     {
+      "id": "build_ticket_commit",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "build_timeline_rows",
       "kind": "function",
       "file": "tools/runlog/record.py"
@@ -10713,9 +10723,19 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_landing_admitted",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_landing_carry",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_landing_class",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_landing_verdict",
@@ -11448,6 +11468,11 @@
       "file": "tools/roles/render_agents.py"
     },
     {
+      "id": "check_no_turn",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_node_beat",
       "kind": "function",
       "file": "tools/runtime/beat.py"
@@ -11586,6 +11611,11 @@
       "id": "check_one_subject",
       "kind": "function",
       "file": "tools/playbook/writing_practice.py"
+    },
+    {
+      "id": "check_one_turn",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_one_variable",
@@ -11741,6 +11771,16 @@
       "id": "check_owner_gates",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_owner_order",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_owner_orders",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_owner_present",
@@ -12531,6 +12571,21 @@
       "id": "check_python_floor",
       "kind": "function",
       "file": "tools/workflows/render_lenses.py"
+    },
+    {
+      "id": "check_queue_admission",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
+      "id": "check_queue_order",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_queue_skips",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_quiesce_names",
@@ -14133,6 +14188,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "check_stale_holder",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_stale_rows",
       "kind": "function",
       "file": "tools/loop/termination.py"
@@ -14818,6 +14878,11 @@
       "file": "tools/playbook/gov_code.py"
     },
     {
+      "id": "check_ticket_moved",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "check_ticket_wait",
       "kind": "function",
       "file": "tools/push-main.test.sh"
@@ -14831,6 +14896,11 @@
       "id": "check_time_sources",
       "kind": "function",
       "file": "tools/runlog/record.py"
+    },
+    {
+      "id": "check_tip_holds",
+      "kind": "function",
+      "file": "tools/push-main.sh"
     },
     {
       "id": "check_token",
@@ -15171,6 +15241,16 @@
       "id": "check_ts_type_position",
       "kind": "function",
       "file": "tools/playbook/extract_code.py"
+    },
+    {
+      "id": "check_turn_released",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_two_enqueue",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_two_writers",
@@ -19988,6 +20068,16 @@
       "file": "tools/memory-tree/routed_commits.py"
     },
     {
+      "id": "derive_landing_class",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "derive_landing_queue",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "derive_language",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
@@ -21221,6 +21311,11 @@
       "id": "derive_quarantine_rows",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "derive_queue_skip",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "derive_range_hash",
@@ -30853,6 +30948,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_landing_outcome",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "print_last",
       "kind": "function",
       "file": "tools/run-gates/profile_bar.py"
@@ -33336,6 +33436,11 @@
       "id": "read_build_lease",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
+    },
+    {
+      "id": "read_build_leases",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_build_moves",
@@ -36938,6 +37043,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "read_landing_outcome",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_landing_ticket",
       "kind": "function",
       "file": "tools/push-main.sh"
@@ -37646,6 +37756,11 @@
       "id": "read_mail_rows",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "read_mail_table",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_mail_to",
@@ -38363,6 +38478,11 @@
       "file": "tools/lexicon/selftest.py"
     },
     {
+      "id": "read_order_item",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_order_names",
       "kind": "function",
       "file": "tools/loop/composition.py"
@@ -38396,6 +38516,11 @@
       "id": "read_outcome_set",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "read_outcome_stamp",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_outcomes",
@@ -39603,6 +39728,11 @@
       "file": "tools/runtime/tickets.py"
     },
     {
+      "id": "read_queue_entries",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_quiesce_leases",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -39621,6 +39751,11 @@
       "id": "read_raw_output",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "read_readme_edges",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_readme_h1",
@@ -50478,6 +50613,11 @@
       "file": "tools/memory-tree/gotchas.py"
     },
     {
+      "id": "resolve_outcome_path",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "resolve_own_claim",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -54103,6 +54243,11 @@
       "file": "tools/loop/position.py"
     },
     {
+      "id": "run_deploy_land",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "run_deploy_parents",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -56100,12 +56245,22 @@
     {
       "id": "run_lander",
       "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "run_lander",
+      "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "run_landing",
       "kind": "function",
       "file": "tools/unattended/landing_run.py"
+    },
+    {
+      "id": "run_landing_fixture",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "run_launch_fixture",
@@ -58158,6 +58313,11 @@
       "file": "tools/run-gates/run-gates.evidence.test.sh"
     },
     {
+      "id": "run_queue_driver",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "run_queued",
       "kind": "function",
       "file": "tools/runtime/commit_queue.py"
@@ -58686,6 +58846,11 @@
       "id": "run_runtime_tool",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "run_runtime_verb",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "run_rv",
@@ -67453,6 +67618,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "write_deploy_wait",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "write_descriptor_purpose",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -68783,6 +68953,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "write_landing_outcome",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "write_landing_ticket",
       "kind": "function",
       "file": "tools/push-main.sh"
@@ -69741,6 +69916,11 @@
       "id": "write_quarantine_repo",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "write_queue_entry",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "write_range_spec",
