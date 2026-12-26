@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-72 — only an admission exit 0 lands, and every other exit stops with nothing pushed
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32
+**Status:** INPROGRESS · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
