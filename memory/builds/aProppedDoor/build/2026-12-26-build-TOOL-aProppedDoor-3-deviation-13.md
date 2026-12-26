@@ -4,7 +4,7 @@
 
 - **Departs from:** `TOOL-aProppedDoor-3@rev-1` [§4 The held opening]
 - **Hand-off:** spec-to-code
-- **Before:** step 1 commits RUN.md, straight after the preflight.
+- **Before:** the first step commits RUN.md, straight after the preflight.
 - **After:** the generated views are rendered and staged first, and go into the same commit.
 - **Cause:** builder discovery
 - **Reason:** the build's README routes to a run record once there is one, so the commit would hold a view its own render does not give, which a repository whose hook only checks refuses.

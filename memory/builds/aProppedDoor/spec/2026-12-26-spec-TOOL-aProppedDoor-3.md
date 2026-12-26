@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-3 — an owner who asks to attend gets a held run, and only the owner's record releases it
 
-**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 3 · ratified 2026-12-26
+**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 3 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,7 @@
 | [2026-12-26-build-TOOL-aProppedDoor-3-deviation-14.md](../build/2026-12-26-build-TOOL-aProppedDoor-3-deviation-14.md) | deviation | — |
 | [2026-12-26-build-TOOL-aProppedDoor-3-deviation-15.md](../build/2026-12-26-build-TOOL-aProppedDoor-3-deviation-15.md) | deviation | — |
 | [2026-12-26-build-TOOL-aProppedDoor-3-deviation-16.md](../build/2026-12-26-build-TOOL-aProppedDoor-3-deviation-16.md) | deviation | — |
+| [2026-12-26-build-TOOL-aProppedDoor-3-red-fix-3.md](../build/2026-12-26-build-TOOL-aProppedDoor-3-red-fix-3.md) | red-fix | — |
 | [2026-12-26-build-TOOL-aProppedDoor-3-widen-3.md](../build/2026-12-26-build-TOOL-aProppedDoor-3-widen-3.md) | widen | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
