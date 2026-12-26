@@ -152,13 +152,25 @@ def scan_substituted(text):
     return set(re.findall(r"\\?\{\\?\{([A-Z][A-Z0-9_]*)\\?\}\\?\}", text))
 
 
+def check_installable(doc):
+    """False for a descriptor marked `installable = false`: no adopter receives a byte of that kit, so neither
+    arm has a claim to grade. It is counted apart from `silent`, a kit that ships and declares no placeholder
+    (DEPL-dShippedRelease-21 S5)."""
+    return doc.get("installable") is not False
+
+
 def build_report(root):
-    """One row per kit that declares at least one placeholder."""
+    """`(rows, silent, withheld)`: one row per kit that declares at least one placeholder, the kits declaring
+    none, and the kits marked not installable, by id."""
     rows = []
     silent = []
+    withheld = []
     for desc in sorted(root.glob(derive_kit_glob(root))):
         kit_dir = desc.parent
         doc = load_descriptor(desc)
+        if not check_installable(doc):
+            withheld.append(str(doc.get("id") or kit_dir.name))
+            continue
         declared = extract_declared(doc)
         if not declared:
             silent.append(kit_dir.name)
@@ -185,7 +197,7 @@ def build_report(root):
             "extra": sorted(subs - declared),
             "exempt": False,
         })
-    return rows, silent
+    return rows, silent, withheld
 
 
 _CONF_ASSIGN = re.compile(r"^\s*([A-Z][A-Z0-9_]*)=", re.M)
@@ -222,6 +234,8 @@ def scan_conf_leaks(root):
     for desc in sorted(root.glob(derive_kit_glob(root))):
         kit_dir = desc.parent
         doc = load_descriptor(desc)
+        if not check_installable(doc):
+            continue
         keys = extract_conf_keys(kit_dir, doc)
         rendered = [r for r in (doc.get("files", []) or []) if r.get("role") == "rendered"]
         if not rendered:
@@ -254,7 +268,7 @@ def resolve_root(argv):
 def main(argv):
     listing = "--list" in argv
     root = resolve_root(argv)
-    rows, silent = build_report(root)
+    rows, silent, withheld = build_report(root)
     leaks, templates = scan_conf_leaks(root)
 
     if not rows:
@@ -271,8 +285,8 @@ def main(argv):
             print("    unsubstituted: %s" % (", ".join(r["missing"]) or "-"))
             print("    substituted but undeclared (reported, never gated): %s"
                   % (", ".join(r["extra"]) or "-"))
-        print("kit-placeholders: %d kit(s) graded, %d declaring none: %s"
-              % (len(rows), len(silent), ", ".join(silent) or "-"))
+        print("kit-placeholders: %d kit(s) graded, %d declaring none: %s; %d not installable: %s"
+              % (len(rows), len(silent), ", ".join(silent) or "-", len(withheld), ", ".join(withheld) or "-"))
         for tpl, key in leaks:
             print("    conf value spelled: %s  %s=" % (tpl, key))
         print("kit-placeholders: %d rendered template(s) scanned for a spelled conf value, %d hit(s)"
@@ -301,8 +315,9 @@ def main(argv):
 
     exempt = [r["kit"] for r in rows if r.get("exempt")]
     print("kit-placeholders: %d kit(s) graded, %d rule-token pair(s), %d kit(s) declaring none, "
-          "%d exempt by a declared `why_no_adopter`%s; %d rendered template(s) spell no conf value"
-          % (len(rows), sum(len(r["declared"]) for r in rows), len(silent), len(exempt),
+          "%d not installable%s, %d exempt by a declared `why_no_adopter`%s; %d rendered template(s) spell no conf value"
+          % (len(rows), sum(len(r["declared"]) for r in rows), len(silent), len(withheld),
+             (": " + ", ".join(withheld)) if withheld else "", len(exempt),
              (": " + ", ".join(exempt)) if exempt else "", templates))
     return 0
 

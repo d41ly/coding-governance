@@ -1,6 +1,7 @@
 # kit.toml — this entry, declared as data. Read by <prefix>/govkit/. Contract: the deployer unit's spec under memory/builds/aSealedCaravan/spec/.
 
 id = "drift-audit"
+purpose = "a measured report of where a repository's records and code no longer match"
 home = "drift-audit"
 layer = "layer.observability"
 scope = "repo"

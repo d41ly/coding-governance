@@ -13,13 +13,16 @@ that regenerates them all, and the runner calls `--check` before its first leg (
 
 WHAT IT READS. Every TRACKED `kit.toml` one directory below the tool root, the population the
 unattended kit's `resolve_generated_indexes` reads, with tomllib. The tree is the current directory's
-git toplevel; the tool root is where this kit sits below its own repository, applied to that tree. Two tables declare an item:
-  - a `[[generated]]` row carrying `write`, `check` (argv arrays) and `stage` (a positive integer),
+git toplevel; the tool root is where this kit sits below its own repository, applied to that tree. A
+descriptor marked `installable = false` is read whole like any other: its rows run where it is tracked,
+which is gov's own tree (DEPL-dShippedRelease-21 S5). Two tables declare an item:
+  - a `[[generated]]` row carrying `write`, `check` (argv arrays) and `stage` (an integer, 0 up),
     all three or none — an index over the records or the code; its optional `when`, either
     `<conf>:<KEY>=<value>` or `exists:<path>`, skips it where it does not hold, and `--list` says so;
   - a `[[regenerate]]` row carrying `stage` — a render from a kit template. Its check is the row's
     own `check` argv, else its kit's `[check]` argv; a staged row with neither is refused.
-Rows sharing one write and one check are ONE item. Stage 1 renders from kit templates, stage 2 the
+Rows sharing one write and one check are ONE item. Stage 0 writes the shared primitives' inline copies, some of
+which sit in a kit template and in its render (DEPL-dShippedRelease-21), stage 1 renders from kit templates, stage 2 the
 indexes over the records, stage 3 the codebase map, which reads the output of both; `--write` runs
 the stages in order and the items of one stage concurrently, because one stage's outputs are disjoint.
 
@@ -205,9 +208,9 @@ def check_when(root, when, ctx, where):
 
 
 def check_stage(stage, where):
-    """A positive integer, or a Refusal."""
-    if isinstance(stage, bool) or not isinstance(stage, int) or stage < 1:
-        raise Refusal(f"{where}: stage must be a positive integer, got {stage!r}")
+    """An integer of 0 or more, or a Refusal."""
+    if isinstance(stage, bool) or not isinstance(stage, int) or stage < 0:
+        raise Refusal(f"{where}: stage must be an integer, 0 or more, got {stage!r}")
     return stage
 
 

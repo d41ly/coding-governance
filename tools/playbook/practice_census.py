@@ -9,7 +9,7 @@ THE PREDICATE. A row rules `gov-only` when all four hold, and `ship` otherwise:
   1. its `line` names a repository path in backticks, or a leg of `gate-legs.json` names it in `enforces`, so
      the ruling rests on evidence;
   2. every path it names is shipped by no registry entry, no descriptor's `home` holding it and no `claims`
-     list naming it, or it is an `[[exempt]]` path of the registry;
+     list naming it, or it is an `[[exempt]]` path of the registry or the home of an entry marked not installable;
   3. every leg naming it is an `[[exempt_leg]]` of the registry, a leg gov runs and ships to no adopter;
   4. no role definition cites its short name in `rules:`.
 
@@ -68,7 +68,7 @@ def read_census_tree(root) -> dict:
         agents = resolve_kit_dir("roles", "check_roles.py", KIT_DIR) / "agents"
     except (OSError, LookupError, tomllib.TOMLDecodeError, core.CoreRefused) as exc:
         raise CensusRefused(f"an input is unreadable: {exc}") from None
-    homes, claims = {}, {}
+    homes, claims, withheld = {}, {}, set()
     for entry in reg.get("entry") or []:
         try:
             desc = tomllib.loads((root / resolve_prefix_token(entry.get("descriptor", ""), prefix)).read_text(
@@ -76,6 +76,9 @@ def read_census_tree(root) -> dict:
         except (OSError, tomllib.TOMLDecodeError) as exc:
             raise CensusRefused(f"the descriptor of {entry.get('id')} is unreadable: {exc}") from None
         home = str(desc.get("home") or ".")
+        if desc.get("installable") is False:   # DEPL-dShippedRelease-21: gov's alone, as an exempt path is
+            withheld.add(f"{prefix}/{home}")
+            continue
         if home != ".":   # ponytail: a flat entry's home is the tool root, which holds every kit; its claims ship
             homes[home if desc.get("home_root_relative") else f"{prefix}/{home}"] = entry["id"]
         for rule in desc.get("files") or []:
@@ -89,7 +92,7 @@ def read_census_tree(root) -> dict:
             "foundation": set(cat.get("foundation") or []),
             "legs": [(leg["name"], leg.get("enforces")) for leg in legs if isinstance(leg.get("enforces"), list)],
             "exempt_legs": {r.get("name") for r in reg.get("exempt_leg") or []},
-            "exempt": {resolve_prefix_token(r.get("path", ""), prefix) for r in reg.get("exempt") or []},
+            "exempt": withheld | {resolve_prefix_token(r.get("path", ""), prefix) for r in reg.get("exempt") or []},
             "homes": homes, "claims": claims, "cited": cited,
             "tracked": set(iu.run_git(root, "ls-files").splitlines())}
 

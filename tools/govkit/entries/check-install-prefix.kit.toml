@@ -1,6 +1,7 @@
 # kit.toml — this entry, declared as data. Read by <prefix>/govkit/. Contract: the deployer unit's spec under memory/builds/aSealedCaravan/spec/.
 
 id = "check-install-prefix"
+purpose = "no shipped file spells a kit path as if every project installed under one directory"
 scope = "repo"
 kind = "flat"
 home = "."

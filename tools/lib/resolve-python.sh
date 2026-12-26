@@ -18,8 +18,9 @@
 #
 # A kit that is COPY-INSTALLED as a standalone directory (`cp -r <gov>/<prefix>/memory-tree
 # <project>/memory-tree`) cannot source this file: `../lib/` does not exist in the adopting repo.
-# Those scripts carry the block between the markers below INLINE, byte-identical, and
-# `resolve-python.test.sh` gates every copy against this one.
+# Those scripts carry the block between the markers below INLINE, byte-identical. Every copy is GENERATED:
+# `inline_blocks.py --write` beside this file, which the regen verb runs, rewrites each from the canonical its
+# `[[inline]]` row in kit.toml names, and `--check` reds one that differs.
 
 # >>> resolve_python — canonical copy: resolve-python.sh in gov's lib dir (byte-identical; gated)
 resolve_python() {

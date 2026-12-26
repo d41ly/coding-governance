@@ -38,7 +38,8 @@ arriving through type coercion rather than through a name. Membership has no suc
 
 Both namespaces REFUSE rather than skip: a `kit:` fence naming a non-entry, a `when:` fence naming an
 undeclared block, a `drop_blocks` member matching no fence, and a `kits` member that is not a
-registry entry id are each a refusal. An unrecognised name that merely left the block in place would
+registry entry id are each a refusal, and so is a fence or a member naming a registry row marked
+`installable = false`, which no target receives (DEPL-dShippedRelease-21 S5). An unrecognised name that merely left the block in place would
 be a silent no-op.
 
 THE TWO NAMESPACES ARE NOT SYMMETRIC ON THE FENCE SIDE, and that is measured rather than sloppy. A
@@ -51,7 +52,7 @@ cannot write one (`resolve_selection` refuses an empty selection), so it can onl
 
 WHERE THE INPUTS COME FROM, AND WHY IT IS NOT `__file__`'s GRANDPARENT. This engine ships into a
 target at `{prefix}/playbook/`, so its grandparent there is the TARGET's repo root — which holds
-neither `<prefix>/govkit/entries/playbook.kit.toml` (a registry exemption that never lands in a target)
+neither `<prefix>/govkit/entries/playbook.kit.toml` (its directory is marked not installable, so it never lands)
 nor gov's repo-root charter template. Resolving from the grandparent worked in gov and died in every
 adopter with an uncaught FileNotFoundError, straight past `main`'s `except Refusal`. So: the DECLARATIONS
 are read from beside the engine when the kit shipped them there and from gov's own tree otherwise, the
@@ -1076,7 +1077,7 @@ PROBES = {
 
 
 # --------------------------------------------------------------------------- the fence pass
-def check_fences(text: str, entries: set[str], blocks: set[str]) -> list[tuple[str, str]]:
+def check_fences(text: str, entries: dict[str, bool], blocks: set[str]) -> list[tuple[str, str]]:
     """Return every (namespace, name) fence in file order, refusing on an unbalanced, malformed or
     undeclared one. The structure is `scan_family`'s over both families (TOOL-dLinkedLibrary-18 S6):
     a fence line is column 0 and exact, so an indented or space-padded one is refused, not read."""
@@ -1090,6 +1091,9 @@ def check_fences(text: str, entries: set[str], blocks: set[str]) -> list[tuple[s
             raise Refusal(f'line {s.open + 1}: a kit fence names `{s.name}`, which is not a registry entry '
                           f'id. An unrecognised id would leave the block in place, which is the '
                           f'failure that reads as success')
+        if ns == 'kit' and not entries[s.name]:
+            raise Refusal(f'line {s.open + 1}: a kit fence names `{s.name}`, whose registry row reads '
+                          f'installable = false. No target can select it, so its block would drop everywhere')
         if ns == 'when' and s.name not in blocks:
             raise Refusal(f'line {s.open + 1}: a when fence names `{s.name}`, which the descriptor declares '
                           f'nowhere. Declare it as a [[block]] row or remove the fence')
@@ -1349,8 +1353,8 @@ def read_input(path: Path, what: str) -> str:
 def resolve_declaration_paths(engine_dir: Path, gov_root: Path) -> tuple[Path, Path]:
     """The descriptor and the registry, from the INSTALLED layout first and gov's own second.
 
-    An installed kit carries both beside the engine, because the deployer's own directory is a
-    registry exemption that never lands in a target. Gov has no copy beside the engine and falls
+    An installed kit carries both beside the engine, because the deployer's own directory is
+    marked not installable and never lands in a target. Gov has no copy beside the engine and falls
     through to its own tree, which is what keeps one source of truth for these two files.
 
     TOOL-aRepatriatedFork-29 S5: the fallback is DERIVED from the engine's own location, not joined
@@ -1403,12 +1407,13 @@ def derive_bullet_keys(template: Path) -> list[str]:
     return sorted(keys)
 
 
-def load_declarations(desc_path: Path, reg_path: Path) -> tuple[dict, list[dict], set[str], list]:
-    """The descriptor, its blocks, the registry's entry ids and its raw `[[retired]]` table, which
-    `read_kits` reads a retired id in `kits` through (PLAY-dOrderedCharter-31 S10)."""
+def load_declarations(desc_path: Path, reg_path: Path) -> tuple[dict, list[dict], dict[str, bool], list]:
+    """The descriptor, its blocks, the registry's entry ids, each with whether a target may receive it
+    (`installable`, absent reading true), and its raw `[[retired]]` table, which `read_kits` reads a
+    retired id in `kits` through (PLAY-dOrderedCharter-31 S10)."""
     desc = tomllib.loads(read_input(desc_path, "the playbook entry's descriptor"))
     reg = tomllib.loads(read_input(reg_path, 'the govkit registry'))
-    entries = {e['id'] for e in reg.get('entry', [])}
+    entries = {e['id']: e.get('installable') is not False for e in reg.get('entry', [])}
     return desc, desc.get('block', []), entries, reg.get('retired') or []
 
 
@@ -1532,7 +1537,7 @@ def read_deploy(target: Path) -> tuple[Path, dict, dict]:
     return dep, cfg, {k.lower(): v for k, v in (cfg.get('answers') or {}).items()}
 
 
-def read_kits(dep: Path, cfg: dict, entries: set[str], retired: list) -> set[str]:
+def read_kits(dep: Path, cfg: dict, entries: dict[str, bool], retired: list) -> set[str]:
     """The `kits` selection, graded against the registry it is drawn from. An id that left the registry
     with a `[[retired]]` row reads as its successor, or leaves the set where that is `none`, through the
     shared `resolve_retired_kits` (PLAY-dOrderedCharter-31 S10), so a target still naming it renders."""
@@ -1555,6 +1560,10 @@ def read_kits(dep: Path, cfg: dict, entries: set[str], retired: list) -> set[str
         raise Refusal(f'`kits` names {", ".join(unknown)}, which {"is" if len(unknown) == 1 else "are"} '
                       f'not a registry entry id. An unrecognised member selects nothing, so a kit '
                       f'fence it was meant to keep drops instead — the failure that reads as success')
+    held = sorted(k for k in kits if not entries[k])
+    if held:
+        raise Refusal(f'`kits` names {", ".join(held)}, whose registry row reads installable = false: no '
+                      f'target receives it. Take it out of the selection')
     return kits
 
 
@@ -2929,6 +2938,29 @@ def run_selftest() -> int:
         else:
             failed += 1
             print(f'  arm FAIL {rk_what} — got {rk_got!r}')
+
+    # DEPL-dShippedRelease-21 S5: a registry row marked `installable = false` is refused in a `kits` member and in
+    # a kit fence, each naming the id; the same row without the mark is an ordinary entry in both.
+    for ni_mark in (True, False):
+        with tempfile.TemporaryDirectory() as td:
+            eng = Path(td)
+            (eng / 'playbook.kit.toml').write_text(DESC_FIXTURE, encoding='utf-8')
+            (eng / 'registry.toml').write_text('[[entry]]\nid = "lib"\n' + ('installable = false\n' if ni_mark else ''),
+                                               encoding='utf-8')
+            _d, _b, ni_entries, _r = load_declarations(*resolve_declaration_paths(eng, eng))
+        ni_got = []
+        for ni_read in (lambda: read_kits(eng / 'deploy.toml', {'kits': ['lib']}, ni_entries, []),
+                        lambda: check_fences('<!-- kit:lib -->\nx\n<!-- /kit:lib -->\n', ni_entries, set())):
+            try:
+                ni_got.append(ni_read())
+            except Refusal as e:
+                ni_got.append(str(e))
+        if (all(isinstance(g, str) and '`' in g and 'lib' in g and 'installable = false' in g for g in ni_got) if ni_mark
+                else ni_got == [{'lib'}, [('kit', 'lib')]]):
+            passed += 1
+        else:
+            failed += 1
+            print(f'  arm FAIL a not-installable id in `kits` and in a kit fence, marked {ni_mark} — got {ni_got!r}')
 
     # M2 — substitution into a table row is escaped, and a newline in a cell is refused.
     arm('a pipe in a table-cell answer is escaped, so the row keeps its cells',

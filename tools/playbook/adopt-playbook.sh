@@ -299,6 +299,8 @@ flat-slotted --list|0|layers: edge tools/flatgo:2 · shell · flatkit -> expkit 
 flat-literal|1|optional row part 'tools/flatgo' spells the tool root literally: spell it {prefix}/flatgo
 ex1-pair|1|row 'layer.exp' uses point.exp.hook, which 'layer.exp2' declares
 no-layer|1|descriptor tools/mapkit/kit.toml declares no layer
+no-layer|1|0 allowed, 0 red; 1 contract red(s)
+shared-layer|1|sits in a shared directory, which holds no layer, and names layer 'layer.core'
 unknown-layer|1|descriptor tools/mapkit/kit.toml names layer 'layer.nowhere', which no row holds
 undeclared-point|1|row 'layer.exp' uses point.core.missing, which 0 core row(s) declare
 quoted|1|tools/corekit/run.sh:6 · probe · core kit corekit depends on non-core kit expkit
@@ -316,7 +318,8 @@ fi
 # THE KIT FACTORY'S ARMS (DEPL-dShippedRelease-10, its New arm line). Each row runs `kit_factory.py --fixture` over
 # one plant in its own scratch tree, the same row shape: each conformance arm's failing case, an empty population
 # refused, a tree holding neither registry not red, `none` admitted only on a kit shipping nothing, a sibling
-# edge graded both ways, the factory's kit passing its own gate and its three refusals, a `requires` cycle
+# edge graded both ways, the factory's kit passing its own gate and its refusals, a kit with no purpose, a kit
+# marked not installable that ships a file, says no reason or declares a leg, and one that does none of those, a `requires` cycle
 # named, and a floor declaration of one number refused. `none` is the control.
 _uk=; check_sibling_kit memory-tree import_walk.py || _uk=memory-tree
 check_sibling_kit policy policy.py || _uk=${_uk:-policy}
@@ -326,14 +329,20 @@ run_plant_rows kit-factory "$HERE/kit_factory.py" none <<'PLANTS'
 none|0|conform · green · 2 descriptor(s) graded, 0 red
 unknown-key|1|red · unknown-key · kit beta (
 missing-required|1|key `scope` is absent, and every row carries it
+no-purpose|1|red · required · kit beta (tools/beta/kit.toml) · key `purpose` is absent
+blank-purpose|1|red · required · kit beta (tools/beta/kit.toml) · key `purpose` does not read: it is blank
 wrong-type|1|key `requires` is str 'alpha', not list
 no-descriptors|2|refused · no kit descriptor under
 unresolved-record|1|records names 'no-such-record', which no row of record-kinds.toml holds
 unresolved-policy|1|policies names 'no.such.key', which no row of catalogue.toml holds
 no-registries|0|not graded here · arm records
-no-registries|0|not graded here · arm policies|red ·
+no-registries|0|not graded here · arm policies|kit-factory: red ·
 none-version|1|version_from declares none and the kit ships
 none-no-files|0|conform · green
+lib-kept|0|conform · green · 3 descriptor(s) graded, 0 red
+lib-landable|1| · installable is false and a [[files]] row '**' lands in a target
+lib-no-reason|1| · installable is false and `why_not_installable` says nothing
+lib-gate-leg|1|it declares the gate leg 'fixture leg', which only an install receives
 undeclared-edge|1|probes for the kit alpha, which requires, requires_if and resolves leave out
 resolved-edge|0|conform · green
 stale-resolves|1|resolves names alpha, which no file it ships probes for
@@ -344,6 +353,7 @@ new-kit|0|added the [[entry]] row to
 new-taken|2|fixture-kit is taken
 new-layer|2|'layer.nosuch' is no layer of layers.toml
 new-name|2|'Bad_Name' is outside
+new-purpose|2|--purpose says in one line what the kit is for, and it is blank
 PLANTS
 if [ "$_tf" != 0 ]; then echo "FAIL — $_tf kit-factory arm(s) failed"; exit 1; fi
 echo "PASS — the kit factory's plants"
@@ -464,6 +474,7 @@ held-native $_tk|1|family-id (owner fixture) · resolves nothing
 no-purpose-source $_tk|2|namespace row 1 lacks purpose-source
 bad-purpose-source $_tk|1|namespace 'doc' · purpose-source 'AGENTS.md#practices' reads a field in a .md file
 member-no-field $_tk|1|namespace 'doc' · member doc.beta (memory/guides/BETA.md) lacks h1
+kit-no-purpose $_tk|1|namespace 'kit' · member kit.expkit (tools/expkit/kit.toml) lacks purpose|member kit.corekit
 pending-source $_tk|0|tags: purpose · pending reader · {prefix}/playbook/readers.toml#why
 pending-source $_tk|0|members, 3 path-only, pending 1
 pending-source $_tk|0|/readers.toml) lacks why

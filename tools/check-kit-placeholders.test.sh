@@ -33,7 +33,7 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # The shrink-only assertion floor. A suite that stops running arms must RED rather than report a
 # smaller success: `check-testsuite-counts.sh` reads this pin, the printed count, and the comparison
 # between them, because a pin nothing reads is the same nothing as no pin.
-FLOOR_ASSERTIONS=12
+FLOOR_ASSERTIONS=14
 GATE="$(cd "$(dirname "$0")" && pwd)/check-kit-placeholders.py"
 # The launcher is RESOLVED by running it; `PY=` overrides. A bare default here was the
 # parameter-default shape the resolver ban now catches. TOOL-aRepatriatedFork-46: the resolver is
@@ -326,7 +326,20 @@ printf 'Pinned per gate, `INDEX_CAP_LINES="<gate>:<n>"`.\n' > "$T7/${PFX}demo/t.
 o9=$(run "$T7"); rc9=$?
 arm "a quoted <placeholder> format description is not a conf value" 0 "$rc9" "$o9" "spell no conf value"
 
-rm -rf "$T" "$T2" "$T3" "$T4" "$T5" "$T6" "$T7"
+# ---- DEPL-dShippedRelease-21 AC6: a kit marked `installable = false` is named apart from a kit that ships
+# ---- and declares no placeholder, and neither arm grades it: its unsubstituted token is no red here, and the
+# ---- same kit without the mark is.
+T8=$(mktemp -d); scratch "$T8" '"KIT_DIR"' escaped 'argv = ["bash", "{kit}/adopt-demo.sh"]'
+mkdir -p "$T8/${PFX}held" "$T8/${PFX}plain"
+printf 'id = "held"\ninstallable = false\n\n[[files]]\ninclude = ["t.md"]\nrole = "rendered"\nplaceholders = ["GONE"]\n\n[adopt]\nargv = []\n' > "$T8/${PFX}held/kit.toml"
+printf 'id = "plain"\n\n[[files]]\ninclude = ["t.md"]\nrole = "engine"\n\n[adopt]\nargv = []\n' > "$T8/${PFX}plain/kit.toml"
+o10=$(run "$T8"); rc10=$?
+arm "a not-installable kit is counted and named apart from a silent one" 0 "$rc10" "$o10" "1 kit(s) declaring none, 1 not installable: held,"
+sed -i '/^installable = false$/d' "$T8/${PFX}held/kit.toml"
+o11=$(run "$T8"); rc11=$?
+arm "...and the same kit without the mark is graded, and REDS" 1 "$rc11" "$o11" "held declares GONE"
+
+rm -rf "$T" "$T2" "$T3" "$T4" "$T5" "$T6" "$T7" "$T8"
 total=$((pass+fail))
 if [ "$total" -lt "$FLOOR_ASSERTIONS" ]; then
   echo "check-kit-placeholders: $total assertion(s) executed, below the declared floor of $FLOOR_ASSERTIONS —"

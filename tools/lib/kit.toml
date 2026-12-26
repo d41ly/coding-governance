@@ -1,0 +1,384 @@
+# kit.toml — the shared primitives, declared as data (DEPL-dShippedRelease-21). Read by the deployer and by the
+# regen verb; the keys are kit-schema.toml's. It carries no `layer`: this directory is `shared` in layers.toml.
+
+id = "lib"
+purpose = "the canonical copy of every primitive a shipped kit carries inline"
+home = "lib"
+scope = "repo"
+kind = "dir"
+installable = false
+why_not_installable = "gov-internal: copy-installed kits carry its primitives inline, so nothing reaches for this directory in a target"
+version_from = { none = "it ships no byte, so no install can hold a vintage of it" }
+requires = []
+
+[[files]]
+include = "**"
+role = "project-owned"
+
+[adopt]
+argv = []
+mutates_index = false
+why_no_adopter = "not installable"
+
+[check]
+none = "not installable: its primitives are graded by their copies"
+
+[[generated]]
+why = "every inline block, rewritten from its canonical copy (gap-tool-04)"
+write = ["python", "{kit}/inline_blocks.py", "--write"]
+check = ["python", "{kit}/inline_blocks.py", "--check"]
+stage = 0  # before the renders of stage 1, since a kit template and its render each carry a copy
+
+# THE INLINE PRIMITIVES. One row per marker stem: `source` holds the canonical block and `exclude` is the prefix
+# whose files are the canonical's own, `{prefix}` the tool root in both. `inline_blocks.py` writes and checks every
+# copy from these rows, and `resolve-python.test.sh` reads the same rows, so a new primitive is one row.
+
+[[inline]]
+stem = "resolve_python"
+source = "{prefix}/lib/resolve-python.sh"
+exclude = "{prefix}/lib/resolve-python"
+
+[[inline]]
+stem = "region_py"
+source = "{prefix}/lib/region.py"
+exclude = "{prefix}/lib/region"
+
+[[inline]]
+stem = "region_sh"
+source = "{prefix}/lib/region.sh"
+exclude = "{prefix}/lib/region"
+
+[[inline]]
+stem = "gen_region_awk"
+source = "{prefix}/lib/region.sh"
+exclude = "{prefix}/lib/region"
+
+[[inline]]
+stem = "region_js"
+source = "{prefix}/lib/region.js"
+exclude = "{prefix}/lib/region"
+
+[[inline]]
+stem = "render_doc"
+source = "{prefix}/lib/render-doc.sh"
+exclude = "{prefix}/lib/render-doc"
+
+[[inline]]
+stem = "resolve_kit_dir"
+source = "{prefix}/lib/resolve_kit_dir.py"
+exclude = "{prefix}/lib/resolve_kit_dir"
+
+[[inline]]
+stem = "derive_self_rel"
+source = "{prefix}/lib/kit-rel.sh"
+exclude = "{prefix}/lib/kit-rel"
+
+[[inline]]
+stem = "derive_kit_paths"
+source = "{prefix}/lib/render-doc.sh"
+exclude = "{prefix}/lib/render-doc"
+
+[[inline]]
+stem = "render_kit_cites"
+source = "{prefix}/lib/render-doc.sh"
+exclude = "{prefix}/lib/render-doc"
+
+[[inline]]
+stem = "check_kit_cites"
+source = "{prefix}/lib/render-doc.sh"
+exclude = "{prefix}/lib/render-doc"
+
+[[inline]]
+stem = "resolve_prefix_token"
+source = "{prefix}/lib/resolve_prefix_token.py"
+exclude = "{prefix}/lib/resolve_prefix_token"
+
+[[inline]]
+stem = "resolve_prefix_sh"
+source = "{prefix}/lib/kit-rel.sh"
+exclude = "{prefix}/lib/kit-rel"
+
+[[inline]]
+stem = "mempause_sh"
+source = "{prefix}/run-gates/run-gates.sh"
+exclude = "{prefix}/run-gates/run-gates.sh"
+
+[[inline]]
+stem = "health_log_sh"
+source = "{prefix}/lib/health-log.sh"
+exclude = "{prefix}/lib/health-log"
+
+[[inline]]
+stem = "health_log_py"
+source = "{prefix}/lib/health_log.py"
+exclude = "{prefix}/lib/health_log"
+
+[[inline]]
+stem = "remote_ladder_py"
+source = "{prefix}/lib/resolve_remote.py"
+exclude = "{prefix}/lib/resolve_remote"
+
+[[inline]]
+stem = "remote_ladder_sh"
+source = "{prefix}/lib/resolve-remote.sh"
+exclude = "{prefix}/lib/resolve-remote"
+
+[[inline]]
+stem = "compare_base_py"
+source = "{prefix}/lib/compare_base.py"
+exclude = "{prefix}/lib/compare_base"
+
+[[inline]]
+stem = "git_env_leaks_py"
+source = "{prefix}/lib/git_env_leaks.py"
+exclude = "{prefix}/lib/git_env_leaks"
+
+[[inline]]
+stem = "resolve_bash_py"
+source = "{prefix}/lib/resolve_bash.py"
+exclude = "{prefix}/lib/resolve_bash"
+
+[[inline]]
+stem = "resolve_bash_js"
+source = "{prefix}/lib/resolve_bash.js"
+exclude = "{prefix}/lib/resolve_bash"
+
+[[inline]]
+stem = "coverage_join"
+source = "{prefix}/lib/coverage_join.py"
+exclude = "{prefix}/lib/coverage_join"
+
+[[inline]]
+stem = "common_git_dir"
+source = "{prefix}/lib/common_dir.py"
+exclude = "{prefix}/lib/common_dir"
+
+[[inline]]
+stem = "render_envelope"
+source = "{prefix}/lib/envelope.py"
+exclude = "{prefix}/lib/envelope"
+
+[[inline]]
+stem = "envelope_sh"
+source = "{prefix}/lib/envelope.sh"
+exclude = "{prefix}/lib/envelope"
+
+[[inline]]
+stem = "auto_memory"
+source = "{prefix}/lib/auto_memory.py"
+exclude = "{prefix}/lib/auto_memory"
+
+[[inline]]
+stem = "retired_kits"
+source = "{prefix}/lib/retired_kits.py"
+exclude = "{prefix}/lib/retired_kits"
+
+[[inline]]
+stem = "commit_trailers_py"
+source = "{prefix}/lib/commit_trailers.py"
+exclude = "{prefix}/lib/commit_trailers"
+
+[[inline]]
+stem = "needs_graph_py"
+source = "{prefix}/lib/needs_graph.py"
+exclude = "{prefix}/lib/needs_graph"
+
+[[inline]]
+stem = "run_tree_kill_py"
+source = "{prefix}/lib/run_tree_kill.py"
+exclude = "{prefix}/lib/run_tree_kill"
+
+[[inline]]
+stem = "run_bounded_py"
+source = "{prefix}/lib/run_bounded.py"
+exclude = "{prefix}/lib/run_bounded"
+
+[[inline]]
+stem = "guarded_write_py"
+source = "{prefix}/lib/guarded_write.py"
+exclude = "{prefix}/lib/guarded_write"
+
+[[inline]]
+stem = "read_open_py"
+source = "{prefix}/lib/read_open.py"
+exclude = "{prefix}/lib/read_open"
+
+[[inline]]
+stem = "refuse_wrong_shell"
+source = "{prefix}/lib/refuse-wrong-shell.sh"
+exclude = "{prefix}/lib/refuse-wrong-shell"
+
+[[inline]]
+stem = "legacy_ledger_py"
+source = "{prefix}/lib/legacy_ledger.py"
+exclude = "{prefix}/lib/legacy_ledger"
+
+[[inline]]
+stem = "acceptance_reader"
+source = "{prefix}/check-spec-tokens.py"
+exclude = "{prefix}/check-spec-tokens"
+
+[[inline]]
+stem = "arm_walk"
+source = "{prefix}/memory-tree/design_lib.py"
+exclude = "{prefix}/memory-tree/design_lib"
+
+[[inline]]
+stem = "hold_predicate"
+source = "{prefix}/run-gates/held_halves.py"
+exclude = "{prefix}/run-gates/held_halves"
+
+[[inline]]
+stem = "selection_row"
+source = "{prefix}/run-gates/verdict_flow.py"
+exclude = "{prefix}/run-gates/verdict_flow"
+
+[[inline]]
+stem = "gov_ref_sh"
+source = "{prefix}/lib/gov-ref.sh"
+exclude = "{prefix}/lib/gov-ref"
+
+[[inline]]
+stem = "gov_feed_sh"
+source = "{prefix}/lib/gov-feed.sh"
+exclude = "{prefix}/lib/gov-feed"
+
+[[inline]]
+stem = "launcher_owner_sh"
+source = "{prefix}/lib/launcher-owner.sh"
+exclude = "{prefix}/lib/launcher-owner"
+
+[[inline]]
+stem = "home_graded_py"
+source = "{prefix}/lib/home_graded.py"
+exclude = "{prefix}/lib/home_graded"
+
+[[inline]]
+stem = "extract_code"
+source = "{prefix}/lib/extract_code.py"
+exclude = "{prefix}/lib/extract_code"
+
+[[inline]]
+stem = "tag_re"
+source = "{prefix}/lib/tag_re.py"
+exclude = "{prefix}/lib/tag_re"
+
+[[inline]]
+stem = "kit_stamp_re"
+source = "{prefix}/lib/kit_stamp_re.py"
+exclude = "{prefix}/lib/kit_stamp_re"
+
+[[inline]]
+stem = "invocation_segments"
+source = "{prefix}/lib/invocation_segments.py"
+exclude = "{prefix}/lib/invocation_segments"
+
+[[inline]]
+stem = "slug_legacy_py"
+source = "{prefix}/memory-tree/id_grammar.py"
+exclude = "{prefix}/memory-tree/id_grammar"
+
+[[inline]]
+stem = "slug_legacy_sh"
+source = "{prefix}/memory-tree/check-memory-hygiene.sh"
+exclude = "{prefix}/memory-tree/check-memory-hygiene"
+
+[[inline]]
+stem = "pin_hash_py"
+source = "{prefix}/memory-tree/design_lib.py"
+exclude = "{prefix}/memory-tree/design_lib"
+
+[[inline]]
+stem = "extract_route_units_js"
+source = "{prefix}/hooks/scratch-guard.js"
+exclude = "{prefix}/hooks/scratch-guard"
+
+[[inline]]
+stem = "card_file_rel_js"
+source = "{prefix}/hooks/scratch-guard.js"
+exclude = "{prefix}/hooks/scratch-guard"
+
+[[inline]]
+stem = "history_store_py"
+source = "{prefix}/lib/history_store.py"
+exclude = "{prefix}/lib/history_store"
+
+[[inline]]
+stem = "history_store_sh"
+source = "{prefix}/lib/history-store.sh"
+exclude = "{prefix}/lib/history-store"
+
+[[inline]]
+stem = "template_cache_sh"
+source = "{prefix}/lib/template-cache.sh"
+exclude = "{prefix}/lib/template-cache"
+
+[[inline]]
+stem = "remove_tree_py"
+source = "{prefix}/lib/owned_scratch.py"
+exclude = "{prefix}/lib/owned_scratch"
+
+[[inline]]
+stem = "owned_work_py"
+source = "{prefix}/lib/owned_scratch.py"
+exclude = "{prefix}/lib/owned_scratch"
+
+[[inline]]
+stem = "owned_tempdir_py"
+source = "{prefix}/lib/owned_scratch.py"
+exclude = "{prefix}/lib/owned_scratch"
+
+[[inline]]
+stem = "owned_work_sh"
+source = "{prefix}/lib/owned-scratch.sh"
+exclude = "{prefix}/lib/owned-scratch"
+
+[[inline]]
+stem = "check_suite_grant"
+source = "{prefix}/lib/suite-grant.sh"
+exclude = "{prefix}/lib/suite-grant"
+
+[[inline]]
+stem = "suite_grant_py"
+source = "{prefix}/lib/suite_grant.py"
+exclude = "{prefix}/lib/suite_grant"
+
+[[inline]]
+stem = "journal_grammar_py"
+source = "{prefix}/runtime/journal.py"
+exclude = "{prefix}/runtime/journal"
+
+[[inline]]
+stem = "redaction_py"
+source = "{prefix}/runtime/redaction.py"
+exclude = "{prefix}/runtime/redaction"
+
+[[inline]]
+stem = "node_home_py"
+source = "{prefix}/lib/node_home.py"
+exclude = "{prefix}/lib/node_home"
+
+[[inline]]
+stem = "timeline_py"
+source = "{prefix}/runtime/trace.py"
+exclude = "{prefix}/runtime/trace"
+
+[[inline]]
+stem = "session_glob_py"
+source = "{prefix}/runlog/extract.py"
+exclude = "{prefix}/runlog/extract"
+
+[[inline]]
+stem = "gov_returns_js"
+source = "{prefix}/runtime/returns-block.js"
+exclude = "{prefix}/runtime/returns-block"
+
+[[inline]]
+stem = "scan_words_py"
+source = "{prefix}/lib/scan_words.py"
+exclude = "{prefix}/lib/scan_words"
+
+[[inline]]
+stem = "derive_rel_path"
+source = "{prefix}/lib/rel_path.py"
+exclude = "{prefix}/lib/rel_path"

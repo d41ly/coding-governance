@@ -1,6 +1,7 @@
 # kit.toml — this entry, declared as data. Read by <prefix>/govkit/. Contract: the deployer unit's spec under memory/builds/aSealedCaravan/spec/.
 
 id = "memory-recall"
+purpose = "ask your decision corpus a question, get the records that answer it"
 home = "memory-recall"
 layer = "layer.memory.recall"
 scope = "repo"

@@ -39,7 +39,8 @@
 # `scripts/recall/`; TOOL-aRepatriatedFork-2 S4). That fragment is compared at its in-tree
 # resolution, as a `{kit}` one is, and also at that kit's canonical `{kit}`, which spells the
 # destinations of a kit whose id differs from its directory. A directory that is the home of NO
-# descriptor ships from nowhere, and the gate refuses naming it.
+# descriptor ships from nowhere, and the gate refuses naming it. So does the home of a descriptor marked
+# `installable = false`: both loops over the descriptors below pass it over (DEPL-dShippedRelease-21 S5).
 set -u
 _self_dir=$(cd "$(dirname "$0")" 2>/dev/null && pwd) || _self_dir=""   # before the cd: $0 may be relative
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "hook-dest: not a git repo"; exit 2; }
@@ -263,6 +264,8 @@ root = pathlib.Path(".").resolve()
 reg = govkit.load_registry(root)
 out = set()
 for eid, (d, _p) in govkit.read_descriptors(root, reg, govkit.Report()).items():
+    if not govkit.check_installable(d):
+        continue   # no target receives it, so no row of it is a destination
     for row in govkit.resolve_entry(root, d, govkit.canonical_ctx(eid))["survivors"]:
         dst = row.get("dest") or row.get("dst") or row.get("to")
         if isinstance(dst, str):
@@ -291,6 +294,8 @@ reg = govkit.load_registry(root)
 print(govkit.canonical_ctx("hook-dest")["prefix"])
 homes = set()
 for eid, (d, _p) in govkit.read_descriptors(root, reg, govkit.Report()).items():
+    if not govkit.check_installable(d):
+        continue   # its directory ships from nowhere
     # A flat home at a ROOT install resolves to "", the directory `dirname` spells "." (VERIFYING
     # repair: skipping the empty home left every root-level {here} fragment homeless).
     if isinstance(d.get("home"), str):
@@ -368,7 +373,7 @@ for f in $FRAGS; do
           fi
           continue
         fi
-        echo "hook-dest: FAIL $f is {here}-shaped but its directory '$dir' is the home of NO descriptor,"
+        echo "hook-dest: FAIL $f is {here}-shaped but its directory '$dir' is the home of NO descriptor a target receives,"
         echo "           so nothing ships it beside its engine and '$resolved' arrives nowhere. A {here}"
         echo "           fragment belongs beside its kit's engine (flat homes: $(printf '%s\n' "$FLAT_HOMES" | paste -sd, -))."
         st=1

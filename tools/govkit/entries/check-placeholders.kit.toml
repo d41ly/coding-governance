@@ -11,6 +11,7 @@
 # only the directory kits live in would not have covered them.
 
 id = "check-placeholders"
+purpose = "no placeholder survives in a filled charter"
 scope = "repo"
 kind = "flat"
 home = "."

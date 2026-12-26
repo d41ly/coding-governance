@@ -8,8 +8,8 @@ expansion or an optional component (PLAY-dOrderedCharter-16).
 
 The register is `layers.toml` beside this file: one `[[layer]]` row per layer and a top-level `shared`
 list of tool directories that hold inline-copied primitives and no layer. Each kit descriptor,
-`<tool root>/*/kit.toml` and `<tool root>/govkit/entries/*.kit.toml`, declares `layer = "<tag>"`, and a
-core kit declares `optional = [{ part, point, fallback }]` for each edge it is allowed to keep. A
+`<tool root>/*/kit.toml` and `<tool root>/govkit/entries/*.kit.toml`, declares `layer = "<tag>"`, but one whose
+home is a `shared` directory carries none and is no end of any edge (DEPL-dShippedRelease-21 S7), and a core kit declares `optional = [{ part, point, fallback }]` for each edge it is allowed to keep. A
 `part` is relative to the kit's home; a flat entry, `home = "."`, spells a file under the tool root
 `{prefix}/<file>`, and a part spelling the tool root literally is a contract red
 (PLAY-dOrderedCharter-62).
@@ -553,7 +553,14 @@ def check_layers(root, tool_root, register, listing=False):
     for r in rows:
         for p in r.get("declares") or []:
             declared.setdefault(p, []).append(r)
+    shared = {tool_root + "/" + s for s in reg["shared"]}
+    layered = [k for k in kits if k["home"] not in shared]
     for k in kits:
+        if k["home"] in shared:
+            if k["layer"]:
+                reds.append("descriptor %s sits in a shared directory, which holds no layer, and names layer '%s'"
+                            % (k["path"], k["layer"]))
+            continue
         if not k["layer"]:
             reds.append("descriptor %s declares no layer" % k["path"])
         elif k["layer"] not in by_tag:
@@ -568,14 +575,14 @@ def check_layers(root, tool_root, register, listing=False):
             reds.append("row '%s': a core layer with no kit" % r.get("tag"))
     covered = {k["home"] for k in kits if k["home"]}
     covered |= {tool_root + "/" + h for r in rows for h in r.get("homes") or []}
-    covered |= {tool_root + "/" + s for s in reg["shared"]}
+    covered |= shared
     dirs = {tool_root + "/" + p[len(tool_root) + 1:].split("/", 1)[0]
             for p in tracked if p.startswith(tool_root + "/") and "/" in p[len(tool_root) + 1:]}
     for d in sorted(dirs):
         if d not in covered:
             reds.append("tool directory %s is no descriptor's home, no row's homes entry and no shared entry" % d)
     unread = []
-    edges, lines = derive_edges(root, kits, rows, tracked, unread)
+    edges, lines = derive_edges(root, layered, rows, tracked, unread)
     if unread:  # an unread core file is no green: exit 2 naming each, ahead of the verdict, as import_walk does
         return ["layers: UNREADABLE %s (%s)" % (f, why) for f, why in unread], 2
     if listing:
@@ -584,7 +591,8 @@ def check_layers(root, tool_root, register, listing=False):
                          " ".join(k["id"] for k in kits if k["layer"] == r.get("tag")) or "none",
                          " ".join(str(s) for s in r.get("roles") or []) or "none"))
         for k in kits:
-            lines.append("layers: kit %s · %s · %s" % (k["id"], k["path"], k["layer"] or "NO LAYER"))
+            lines.append("layers: kit %s · %s · %s" % (k["id"], k["path"], k["layer"] or (
+                "shared" if k["home"] in shared else "NO LAYER")))
         for f, line, kind, src, target, ok in edges:
             lines.append("layers: edge %s:%d · %s · %s -> %s · %s" % (f, line, kind, src, target, "allowed" if ok else "red"))
     lines.extend(role_notes)
@@ -629,7 +637,7 @@ def write_layer_row(register, tag, kind, of, definition):
 
 
 PLANTS = ("import", "dynamic", "probe", "copy", "shell", "requires-if", "unslotted", "slotted",
-          "ex1-pair", "no-layer", "unknown-layer", "undeclared-point", "quoted", "unshipped",
+          "ex1-pair", "no-layer", "shared-layer", "unknown-layer", "undeclared-point", "quoted", "unshipped",
           "flat-slotted", "flat-literal", "unparsable", "role-on-expansion", "roles-on-core")
 
 
@@ -692,6 +700,10 @@ def build_layers_fixture(top, plant):
         "tools/expkit/kit.toml": 'id = "expkit"\nhome = "expkit"\nlayer = "layer.exp"\n',
         "tools/expkit/go.sh": "#!/usr/bin/env bash\necho go\n",
     }
+    if plant in ("no-layer", "shared-layer"):  # the shared directory's own descriptor, which owes no layer
+        files["tools/%s/kit.toml" % "govkit"] = 'id = "sharedkit"\nhome = "%s"\n%s' % (
+            "govkit", 'layer = "layer.core"\n' if plant == "shared-layer" else "")
+        files["tools/corekit/core.py"] += "\n\ndef probe(here):\n    return resolve_kit_dir(\"%s\", \"x.py\", here)\n" % "govkit"
     if plant in ("flat-slotted", "flat-literal"):  # a flat core entry whose extensionless file runs expkit
         part = "{prefix}/flatgo" if plant == "flat-slotted" else "tools/flatgo"
         files["tools/%s/entries/flatkit.kit.toml" % "govkit"] = (

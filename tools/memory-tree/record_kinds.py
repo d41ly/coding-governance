@@ -123,18 +123,20 @@ other-kind count, each `unarmed` kind with its reason, the
 purpose line, one `view` line per row, each pocket entry with the row it matched or the branch and row
 that read it as theirs, and every red with its row.
 
-THE PURPOSE REVIEW, `--purpose-review`, tries each registry row with no `text` and each row of the
+THE PURPOSE REVIEW, `--purpose-review`, tries each registry row with no `text`, each row of the
 chain registry with no `purpose` (`<memory root>/` plus the playbook kit's `tag_index.py`
-CHAIN_REGISTRY, read by `ast`; `unarmed chain` where it does not resolve) in order: the H1 of the
-node's file after its name and the dash (a chain build's README; a kind has none), then the row of a
+CHAIN_REGISTRY, read by `ast`; `unarmed chain` where it does not resolve) and each tracked kit descriptor
+with no `purpose`, a kit directory's `kit.toml` or a flat entry's own (DEPL-dShippedRelease-21), in order: the
+H1 of the node's file after its name and the dash (a chain build's README, or the one beside a kit's
+descriptor, whose H1 with no dash only names it; a kind has none), then, for a kind or a kit, the row of a
 Markdown table of the tracked `--from` record whose first cell, `-` read as a space and through
 `resolve_kind`, names the kind, its last cell the text; a text cut at a word boundary under
 `PURPOSE_BYTES`, one only repeating the name tried past. It prints `derived <node> · <text> ·
 <source>` or `none <node> · <found>` per node and one `ask <namespace> · …` draft per namespace with a
 `none` node, none under `derive`. `--write` inserts one line per node: a registry row's `purpose`
-table, a chain row's `purpose` string, and each `none` registry row's pending, `--ask`'s open ask
+table, a chain row's `purpose` string, a descriptor's after its `id` line, and each `none` registry row's pending, `--ask`'s open ask
 under `review`, `purpose-pending` under `ledger`, `none-found` under `derive`, nothing under
-`refuse`; a `none` chain row is never written. It exits 2 writing nothing on an untracked `--from`, an
+`refuse`; a `none` chain row or descriptor is never written. It exits 2 writing nothing on an untracked `--from`, an
 `--ask` that is no open ask, or `ledger` with no `[[ledger]]` row registering `purpose-pending`.
 
 Exit 0 green, 1 a red, 2 a refusal: a registry that does not parse, or a verb's malformed arguments.
@@ -226,7 +228,7 @@ MAP_PURPOSE_VALUES = ("review", "ledger", "derive", "refuse")
 MAP_PURPOSE_DEFAULT = "review"
 PURPOSE_PENDING = "purpose-pending"
 NONE_FOUND = "none-found"
-REGISTRY_NS, CHAIN_NS = "record-kind", "chain"
+REGISTRY_NS, CHAIN_NS, KIT_NS = "record-kind", "chain", "kit"
 LIFECYCLES = ("append-only", "current-state", "frozen", "generated", "out")
 LAYER_RE = re.compile(r"layer\.[a-z][a-z0-9-]*(?:\.[a-z][a-z0-9-]*)*")
 COMMON_DIR_HOME = "<git-common-dir>/"
@@ -2007,9 +2009,11 @@ def derive_purpose(name: str, candidates) -> tuple[tuple[str, str] | None, str]:
     return None, "; ".join(found)
 
 
-def read_readme_h1(root, rel: str, slug: str) -> tuple[str | None, str, str]:
-    """§4 step 1 for a chain build: `(text, "<path>:<line>", what)` of the first `# ` line outside a fence of
-    its tracked README, after its slug and the dash; `(None, "", what)` where there is none."""
+def read_readme_h1(root, rel: str, slug: str | None) -> tuple[str | None, str, str]:
+    """§4 step 1 for a chain build or a kit: `(text, "<path>:<line>", what)` of the first `# ` line outside a
+    fence of its tracked README, after its slug and the dash; `(None, "", what)` where there is none. `slug`
+    None is a kit's, whose H1 may open with another name than its id: the text is what follows the ` — `, and
+    an H1 with none holds no text."""
     from tree_lib import unfenced_lines
     path = pathlib.Path(root, rel)
     if not run_git(root, "ls-files", "--", f":(literal){rel}").stdout.strip() or not path.is_file():
@@ -2017,7 +2021,9 @@ def read_readme_h1(root, rel: str, slug: str) -> tuple[str | None, str, str]:
     for n, line in unfenced_lines(path.read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")):
         if line is not None and line.startswith("# "):
             text = line[2:].strip()
-            if text.startswith(slug):
+            if slug is None:
+                text = text.partition(" — ")[2]
+            elif text.startswith(slug):
                 text = text[len(slug):].lstrip(" —–-:")
             return text, f"{rel}:{n}", f"the H1 at {rel}:{n}"
     return None, "", f"no H1 outside a fence in {rel}"
@@ -2042,20 +2048,24 @@ def read_from_table(root, from_rel: str) -> dict:
 
 
 def scan_purpose_nodes(root, rows: list[dict], chain_rows, from_rel: str | None) -> list[dict]:
-    """S4's two populations, each node tried in §4's derivation order: the registry's rows with no `text`
-    and the chain registry's rows with no `purpose`. -> `[{"node", "ns", "name", "derived": (text, source)
-    or None, "found"}]`, the registry's first."""
+    """The review's three populations, each node tried in §4's derivation order: the registry's rows with no
+    `text`, the chain registry's rows with no `purpose`, and the tracked kit descriptors with none
+    (DEPL-dShippedRelease-21 S4). -> `[{"node", "ns", "name", "derived": (text, source) or None, "found"}]`,
+    the registry's first and a descriptor's node with its `path`."""
     table = read_from_table(root, from_rel) if from_rel else {}
     nodes = []
+
+    def derive_from_cell(name):
+        """The `--from` row naming a kind or a kit, as a candidate of `derive_purpose`."""
+        hit = table.get(" ".join(name.replace("-", " ").split()))
+        return (hit[0], hit[1], f"the --from row at {hit[1]}") if hit else (
+            None, "", "no row of the --from table names it" if from_rel else "no --from record given")
     for r in rows:
         p = r.get("purpose")
         if isinstance(p, dict) and isinstance(p.get("text"), str) and p["text"].strip():
             continue
         name = str(r.get("name"))
-        hit = table.get(" ".join(name.replace("-", " ").split()))
-        cands = [(None, "", "no H1: a record kind lives in the shared registry"),
-                 (hit[0], hit[1], f"the --from row at {hit[1]}") if hit else
-                 (None, "", "no row of the --from table names it" if from_rel else "no --from record given")]
+        cands = [(None, "", "no H1: a record kind lives in the shared registry"), derive_from_cell(name)]
         derived, found = derive_purpose(name, cands)
         nodes.append({"node": f"{REGISTRY_NS}:{name}", "ns": REGISTRY_NS, "name": name, "derived": derived,
                       "found": found})
@@ -2066,6 +2076,20 @@ def scan_purpose_nodes(root, rows: list[dict], chain_rows, from_rel: str | None)
         slug = r["slug"]
         derived, found = derive_purpose(slug, [read_readme_h1(root, f"{memory_root}/builds/{slug}/README.md", slug)])
         nodes.append({"node": f"{CHAIN_NS}:{slug}", "ns": CHAIN_NS, "name": slug, "derived": derived, "found": found})
+    tool_rel = derive_tool_rel(derive_kit_rel())
+    base = f"{tool_rel}/" if tool_rel else ""
+    for rel in read_tracked(root, f"{base}*/kit.toml") + read_tracked(root, f"{base}*/entries/*.kit.toml"):
+        try:
+            desc = tomllib.loads(pathlib.Path(root, rel).read_bytes().decode("utf-8"))
+        except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as e:
+            raise RecordKindsError(f"the descriptor {rel} does not read: {e}") from None
+        if isinstance(desc.get("purpose"), str) and desc["purpose"].strip():
+            continue
+        name = str(desc.get("id") or rel)
+        readme = pathlib.PurePosixPath(rel).with_name("README.md").as_posix()
+        derived, found = derive_purpose(name, [read_readme_h1(root, readme, None), derive_from_cell(name)])
+        nodes.append({"node": f"{KIT_NS}:{name}", "ns": KIT_NS, "name": name, "derived": derived, "found": found,
+                      "path": rel})
     return nodes
 
 
@@ -2093,6 +2117,28 @@ def write_purpose_line(text: str, table: str, key: str, value: str, line: str) -
             lines.insert(max(i for i in body if re.match(r"[A-Za-z0-9_-]+\s*=", lines[i])) + 1, line + eol)
         return "\n".join(lines)
     raise RecordKindsError(f"no [[{table}]] row holds {want}, so its purpose has no line to take")
+
+
+def write_descriptor_purpose(text: str, purpose: str) -> str:
+    """A kit descriptor's `text` with one `purpose =` line after its top-level `id` line, in that line's own
+    ending, or in place of a blank `purpose` there. RecordKindsError where no `id` line opens the file's top
+    table, or where the write does not read back."""
+    lines = text.split("\n")
+    top = next((i for i, ln in enumerate(lines) if ln.startswith("[")), len(lines))
+    at = next((i for i in range(top) if re.match(r"id\s*=", lines[i])), None)
+    if at is None:
+        raise RecordKindsError("a descriptor has no top-level `id` line, so its purpose has no line to follow")
+    old = next((i for i in range(top) if re.match(r"purpose\s*=", lines[i])), None)
+    line = f"purpose = {json.dumps(purpose, ensure_ascii=False)}" + ("\r" if lines[at].endswith("\r") else "")
+    lines[slice(at + 1, at + 1) if old is None else slice(old, old + 1)] = [line]
+    out = "\n".join(lines)
+    try:
+        got = tomllib.loads(out).get("purpose")
+    except tomllib.TOMLDecodeError as e:
+        raise RecordKindsError(f"the purpose write would leave a descriptor that does not parse: {e}") from None
+    if got != purpose:
+        raise RecordKindsError("a descriptor's purpose did not read back as written; nothing written")
+    return out
 
 
 def read_owned_paths(root) -> dict:
@@ -2126,8 +2172,8 @@ def check_owned_path(rel: str, owned: dict) -> str | None:
 def write_purposes(root, kit_rel: str, nodes: list[dict], value: str, ask: str | None, chain_rel: str) -> int:
     """S5 and S6: each derived purpose written into its node's own field, the registry row's `purpose` table
     and the chain row's `purpose` string, and each `none` registry row's pending by `value`: `--ask`'s id
-    under `review`, `purpose-pending` under `ledger`, `none-found` under `derive`, nothing under `refuse`. A
-    `none` chain row is never written. Exit 2 writing nothing on an `--ask` that is no open ask, an `--ask`
+    under `review`, `purpose-pending` under `ledger`, `none-found` under `derive`, nothing under `refuse`; and
+    each kit's into its descriptor. A `none` chain row or descriptor is never written. Exit 2 writing nothing on an `--ask` that is no open ask, an `--ask`
     under another value, or `ledger` with no registration of its population."""
     none_rows = [n for n in nodes if n["derived"] is None and n["ns"] == REGISTRY_NS]
     pending, refusal = None, ""
@@ -2153,8 +2199,10 @@ def write_purposes(root, kit_rel: str, nodes: list[dict], value: str, ask: str |
     for n in nodes:
         if n["derived"] and n["ns"] == REGISTRY_NS:
             reg_want[n["name"]] = {"text": n["derived"][0], "source": n["derived"][1]}
-        elif n["derived"]:
+        elif n["derived"] and n["ns"] == CHAIN_NS:
             chain_want[n["name"]] = n["derived"][0]
+    kit_texts = {n["path"]: write_descriptor_purpose(pathlib.Path(root, n["path"]).read_bytes().decode("utf-8"),
+                                                     n["derived"][0]) for n in nodes if n["derived"] and n["ns"] == KIT_NS}
     for n in none_rows if pending else []:
         reg_want[n["name"]] = {"pending": pending}
     for name, purpose in reg_want.items():
@@ -2185,8 +2233,11 @@ def write_purposes(root, kit_rel: str, nodes: list[dict], value: str, ask: str |
     if chain_want:
         chain_path.write_bytes(chain_text.encode("utf-8"))
         print(f"{SAY}: purpose · writes {chain_rel}")
+    for rel, text in kit_texts.items():
+        pathlib.Path(root, rel).write_bytes(text.encode("utf-8"))
+        print(f"{SAY}: purpose · writes {rel}")
     print(f"{SAY}: purpose · wrote {len(reg_want)} registry rows, {sum(1 for v in reg_want.values() if 'pending' in v)} "
-          f"of them pending, and {len(chain_want)} chain rows")
+          f"of them pending, {len(chain_want)} chain rows and {len(kit_texts)} kit descriptors")
     if reg_want and pathlib.Path(root, kit_rel, TEMPLATE).is_file():
         return write_kind_region(root, kit_rel)   # the view renders the column, so it moves with the rows
     return 0
@@ -2215,7 +2266,7 @@ def run_purpose_review(root, from_rel: str | None, write: bool, ask: str | None,
     for n in nodes:
         print(f"derived {n['node']} · {n['derived'][0]} · {n['derived'][1]}" if n["derived"]
               else f"none {n['node']} · {n['found']}")
-    for ns in (REGISTRY_NS, CHAIN_NS):
+    for ns in (REGISTRY_NS, CHAIN_NS, KIT_NS):
         none = [n for n in nodes if n["ns"] == ns and n["derived"] is None]
         if none and value != "derive":
             print(render_ask_draft(ns, none))
@@ -2344,12 +2395,15 @@ FIXTURE_HOMELESS = "memory/notes/2026-01-01-note.md"
 FIXTURE_BAD_FIELD = 'a"b'
 #: TOOL-dTotalRecall-16's fixture: its open and closed asks, the plants whose registry holds the review's three
 #: purposeless rows, each plant's `memory.map-purpose` value, the `--from` record and the review's two chain builds.
+#: DEPL-dShippedRelease-21's three purposeless kits: one its README's H1 says, one whose H1 only names it and the
+#: `--from` record says, and a flat entry nothing says.
 FIXTURE_OPEN_ASK, FIXTURE_CLOSED_ASK = f"TOOL-{FIXTURE_BUILD}-101", f"TOOL-{FIXTURE_BUILD}-102"
 REVIEW_PLANTS = ("review", "review-write", "value-derive", "value-ledger", "value-ledger-unregistered")
 FIXTURE_VALUES = {"value-refuse": "refuse", "value-derive": "derive", "value-ledger": "ledger",
                   "value-ledger-unregistered": "ledger", "value-refused": "unbounded"}
 FIXTURE_FROM = f"memory/builds/{FIXTURE_BUILD}/build/2026-01-04-build-TOOL-{FIXTURE_BUILD}-1-kinds.md"
 FIXTURE_CHAIN = ("bOne", "bTwo")
+FIXTURE_KITS = {"fx-dash": "# fx-dash — what the fixture's first kit is for\n", "fx-bare": "# fx-bare kit\n", "fx-flat": None}
 #: The fixture's roles, `slot: (reads, writes)`, and its loop items, `(tag, input)`: the first input a typed
 #: record reference, the second the prose a kind's name must never be matched in (S2, §8 F5).
 FIXTURE_ROLES = {"gov-builder": ("input:spec", "product"), "gov-diff-reviewer": ("input:diff", "none"),
@@ -2546,7 +2600,12 @@ def build_fixture(tmp, plant: str | None = None):
                        f"# {FIXTURE_CHAIN[0]} — the fixture's first chain build\n\nIts README.\n")
     write_fixture_file(FIXTURE_FROM, f"**Serves:** research {unit}\n\n| Kind | Owner | What names it |\n|---|---|---|\n"  # census: kept cause-writer fixture: a record head its fixture plants
                        f"| alpha | {FIXTURE_BUILD} | the fixture's first kind, which the review derives |\n"
-                       f"| gamma | {FIXTURE_BUILD} | gamma |\n")
+                       f"| gamma | {FIXTURE_BUILD} | gamma |\n| fx-bare | {FIXTURE_BUILD} | what the fixture's second kit is for |\n")
+    for name, h1 in FIXTURE_KITS.items() if plant in REVIEW_PLANTS else ():
+        home = derive_sibling_rel(name, "kit.toml") if h1 else derive_sibling_rel("deployer", f"entries/{name}.kit.toml")
+        write_fixture_file(home, f'# a fixture kit\nid = "{name}"\nscope = "repo"\n')
+        if h1:
+            write_fixture_file(derive_sibling_rel(name, "README.md"), h1)
     if plant in FIXTURE_VALUES:
         write_fixture_file(".governance/policy.toml", f'[memory]\nmap-purpose = "{FIXTURE_VALUES[plant]}"\n')
     old = f"{build}/2026-01-01-build-{unit}-deviation-1.md"
@@ -2725,6 +2784,10 @@ def run_fixture(plant: str | None) -> tuple[list[str], int]:
                      for r in read_record_kinds(tmp) or [] if r.get("name") in ("alpha", "beta", "gamma")]
             head += [f"{SAY}: fixture review-write · {CHAIN_NS}:{r['slug']} · {json.dumps(r.get('purpose'))}"
                      for r in (read_chain_rows(tmp, derive_kit_rel())[0] or [])]
+            head += [f"{SAY}: fixture review-write · {KIT_NS} · {rel} · {json.dumps(tomllib.loads(text).get('purpose'))} · "
+                     f"line {next((i for i, ln in enumerate(text.splitlines(), 1) if ln.startswith('purpose')), 0)}"
+                     for rel in read_tracked(tmp, "**/*kit.toml")
+                     for text in [pathlib.Path(tmp, rel).read_text(encoding="utf-8")]]
         if plant in ("value-derive", "value-ledger", "value-ledger-unregistered"):
             head, rc = run_captured(review + ["--write"], tmp, head)
             if rc:
@@ -2828,15 +2891,20 @@ def run_selftest() -> int:
         return (any(ln.startswith(f"derived {REGISTRY_NS}:alpha · ") and f" · {FIXTURE_FROM}:" in ln for ln in lines)
                 and any(ln.startswith(f"derived {CHAIN_NS}:bOne · ") and ln.endswith("/bOne/README.md:1") for ln in lines)
                 and all(any(ln.startswith(f"none {n} · ") for ln in lines)
-                        for n in (f"{REGISTRY_NS}:beta", f"{REGISTRY_NS}:gamma", f"{CHAIN_NS}:bTwo"))
-                and len(asks) == 2 and any(ln.startswith(f"ask {REGISTRY_NS} · ") and "beta" in ln and "gamma" in ln
+                        for n in (f"{REGISTRY_NS}:beta", f"{REGISTRY_NS}:gamma", f"{CHAIN_NS}:bTwo", f"{KIT_NS}:fx-flat"))
+                and any(ln.startswith(f"derived {KIT_NS}:fx-dash · what the") and ln.endswith("/README.md:1") for ln in lines)
+                and any(ln.startswith(f"derived {KIT_NS}:fx-bare · what the") and f" · {FIXTURE_FROM}:" in ln for ln in lines)
+                and any(ln.startswith(f"ask {KIT_NS} · ") and "fx-flat" in ln for ln in asks)
+                and len(asks) == 3 and any(ln.startswith(f"ask {REGISTRY_NS} · ") and "beta" in ln and "gamma" in ln
                                            for ln in asks))
 
     def test_review_write(lines):   # AC4
         return all(any(s in ln for ln in lines) for s in (
             "closed ask · exit 2 · registry unchanged", f'{REGISTRY_NS}:alpha · {{"text": ',
             f'{REGISTRY_NS}:beta · {{"pending": "{FIXTURE_OPEN_ASK}"}}', f'{REGISTRY_NS}:gamma · {{"pending": "{FIXTURE_OPEN_ASK}"}}',
-            f"{CHAIN_NS}:bOne · \"the fixture's first chain build\"", f"{CHAIN_NS}:bTwo · null"))
+            f"{CHAIN_NS}:bOne · \"the fixture's first chain build\"", f"{CHAIN_NS}:bTwo · null",
+            "/fx-dash/kit.toml · \"what the fixture's first kit is for\" · line 3",
+            "/fx-bare/kit.toml · \"what the fixture's second kit is for\" · line 3", "/fx-flat.kit.toml · null · line 0"))
 
     def test_value_pending(pending, draft):   # AC6: the write's pending, and whether a draft printed
         return lambda ls: (all(any(f'{REGISTRY_NS}:{n} · {{"pending": "{pending}"}}' in ln for ln in ls)
@@ -2973,7 +3041,7 @@ def main(argv: list[str], root=None) -> int:
             return add_record_kind(root, a)
         if argv[:1] == ["--purpose-review"]:
             ap = argparse.ArgumentParser(prog="record_kinds.py --purpose-review",
-                                         description="review the purposes S4's populations lack")
+                                         description="review the purposes S4's populations and the kit descriptors lack")
             ap.add_argument("--from", dest="from_rel")
             ap.add_argument("--write", action="store_true")
             ap.add_argument("--ask")

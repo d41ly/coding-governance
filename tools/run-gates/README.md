@@ -282,7 +282,7 @@ here (TOOL-aPrimedIndex-1).
 
 | table | keys that make a row an item | the item's check |
 |---|---|---|
-| `[[generated]]` | `write` and `check`, argv arrays, and `stage`, an integer; all three or none | the row's `check` |
+| `[[generated]]` | `write` and `check`, argv arrays, and `stage`, an integer of 0 or more; all three or none | the row's `check` |
 | `[[regenerate]]` | `stage`, plus an optional `check` argv | the row's `check`, else the kit's `[check]` argv |
 
 The argv tokens are the four the descriptors already spell: `{kit}`, `{prefix}`, `{memory_root}`
@@ -306,12 +306,21 @@ disjoint and a later stage reads an earlier one's:
 
 | stage | what it holds |
 |---|---|
+| 0 | the shared primitives' inline copies, some of which sit in a kit template and in its render |
 | 1 | renders from kit templates: the Skills, the rendered guides and documents, the charter region |
 | 2 | indexes over the records: the build index and its views, the bug-class index |
 | 3 | the codebase map, which reads the output of both earlier stages |
 
+**The inline copies are generated** (DEPL-dShippedRelease-21). `<prefix>/lib/` is marked not installable, so a
+kit carries each primitive it needs inline, between `>>> <stem>` and `<<< <stem>` marker lines.
+`<prefix>/lib/kit.toml` holds one `[[inline]]` row per primitive, its marker `stem`, the `source` file holding
+the canonical block and the `exclude` prefix that is no copy, and `<prefix>/lib/inline_blocks.py` rewrites every
+copy from those rows. Edit the canonical, run `--regen`, and commit the copies it moved; a bar refuses a copy
+that differs. That descriptor is tracked in gov's tree alone, so an adopter's `--regen-list` never names it.
+
 A row with none of the keys keeps exactly its old meaning: the unattended kit reads `[[generated]]`
-for its write-set rules and govkit runs `[[regenerate]]` argvs, and neither reads these keys.
+for its write-set rules and govkit runs `[[regenerate]]` argvs, and neither reads these keys. The unattended kit's reader
+passes over a row with no `path`, which only the inline row is.
 
 ### `--regen`, `--regen-check`, `--regen-list` — one command for every declared output
 

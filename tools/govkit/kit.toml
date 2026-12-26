@@ -1,0 +1,26 @@
+# kit.toml — the deployer, declared as data (DEPL-dShippedRelease-21). The keys are kit-schema.toml's.
+
+id = "govkit"
+purpose = "the deployer that installs, checks and updates the kits in a target"
+home = "govkit"
+scope = "repo"
+kind = "dir"
+layer = "layer.distribution"
+installable = false
+why_not_installable = "the deployer itself: it runs on the deployer machine and is never installed into a target"
+version_from = { file = "govkit.py", pattern = "^KIT_GOVKIT_VERSION = " }
+requires = []
+
+# The registry and the flat entries' descriptors sit under this home and travel by the `playbook-render` kit's own
+# `root_relative` rules; no row here lands one.
+[[files]]
+include = "**"
+role = "project-owned"
+
+[adopt]
+argv = []
+mutates_index = false
+why_no_adopter = "not installable"
+
+[check]
+none = "not installable: its own selftest and selfcheck legs grade it in gov"

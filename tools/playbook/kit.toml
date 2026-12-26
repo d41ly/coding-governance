@@ -5,6 +5,7 @@
 # first and the shadowed entry's claimed files would then red as unclaimed surface.
 
 id = "playbook-render"
+purpose = "the charter renderer"
 scope = "repo"
 kind = "dir"
 home = "playbook"
@@ -48,8 +49,8 @@ role = "engine"
 to = "{prefix}/playbook/{relpath}"
 
 # THE ENGINE'S DECLARATIONS TRAVEL WITH IT. `render_playbook.py` reads the placeholder classes, the
-# `when:` block names and the registry's entry-id set; all three live under `<prefix>/govkit/`, which is
-# a registry `[[exempt]]` path that never lands in a target. Shipping the engine without them is what
+# `when:` block names and the registry's entry-id set; all three live under `<prefix>/govkit/`, whose own
+# descriptor is marked not installable, so it never lands in a target. Shipping the engine without them is what
 # made an adopter's first `--check` die with an uncaught FileNotFoundError — reproduced in a scratch
 # install. These are `root_relative` rules pointing at the REAL files rather than copies, so there is
 # one source of truth and nothing to keep in step; gov itself has no copy beside the engine and reads

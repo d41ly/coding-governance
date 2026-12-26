@@ -2,6 +2,7 @@
 # Contract: memory/builds/dSweptBranches/spec/2026-10-13-spec-TOOL-dSweptBranches-1.md
 
 id = "branch-reconcile"
+purpose = "which branches and worktrees landed, and which still hold work"
 home = "branch-reconcile"
 layer = "layer.observability"
 scope = "repo"

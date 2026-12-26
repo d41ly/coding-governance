@@ -1,6 +1,7 @@
 # kit.toml — this entry, declared as data. Read by <prefix>/govkit/. Contract: the deployer unit's spec under memory/builds/aSealedCaravan/spec/.
 
 id = "gate-lint"
+purpose = "drop-in source-hygiene scans"
 home = "gate-lint"
 layer = "layer.flow.leg-packs"
 scope = "repo"

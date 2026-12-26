@@ -155,6 +155,20 @@ why_split = "<prefix>/hooks/ and <prefix>/workflows/ are two kit ids with two ve
 id = "review-harness"
 descriptor = "{prefix}/workflows/kit.toml"
 
+# ------------------------------------------------ entries no target receives (DEPL-dShippedRelease-21)
+# `installable = false` is the descriptor's own mark, spelled here too because this file travels to a target
+# and those descriptors do not: `--all` omits the entry, a selection naming it is refused with its reason,
+# and the playbook renderer refuses a fence or a `kits` member naming it. `selfcheck` holds the two equal.
+[[entry]]
+id = "lib"
+descriptor = "{prefix}/lib/kit.toml"
+installable = false
+
+[[entry]]
+id = "govkit"
+descriptor = "{prefix}/govkit/kit.toml"
+installable = false
+
 # ---------------------------------------------------------- entries with no kit directory of their own
 [[entry]]
 id = "playbook"
@@ -342,6 +356,16 @@ surfaces = [
   "verb:govkit.py:epoch",
 ]
 
+# --------------------------------------------------------------------------------- runbook exemptions
+# An entry whose runbook section `check_runbook_parity.py` does not ask for, each with its reason.
+[[runbook_exempt]]
+id = "lib"
+why = "no target receives it, so an adopter has no step to take for it"
+
+[[runbook_exempt]]
+id = "govkit"
+why = "the runbook is the deployer's own instructions, and no target receives the deployer, so it has no install section"
+
 # ------------------------------------------------------------------------------------- exemptions
 # Each carries a non-empty reason. `selfcheck` reds on an exemption whose path no longer exists, so
 # a stale exemption cannot quietly widen the surface.
@@ -349,19 +373,6 @@ surfaces = [
 [[exempt]]
 path = "{prefix}/line-length-limits.txt"
 why = "gov's OWN declaration, deliberately not shipped. It names gov's two subjects, neither of which exists in an adopter tree, where a row naming an absent path is a stale red — so seeding it would red an adopter on install day. The target authors its own, and a subject with no row is graded at the 450 default."
-
-[[exempt]]
-path = "{prefix}/lib"
-why = """
-Not a kit. It has no README, no version constant and no adopter, and it ships nothing: it is
-gov-internal. `resolve-python.sh` is the canon every inline copy in every kit is gated against. The gate-runner
-cluster USED to be exempt because it sourced this path at runtime and so could not travel;
-the aPacedTurnstile build's spec set under `memory/builds/aPacedTurnstile/spec/` inlined the canonical block into every shipped file that had one and promoted
-run-gates to an entry, so that reason is retired rather than repeated. TOOL-aSealedCaravan-1 S9 gave the memory-tree kit its own
-launcher, so nothing under here ever needs to travel. The `merge.rows.driver` argument earlier
-revisions of the spec gave for this exemption is STALE and is not repeated: that config now names a
-kit-internal launcher.
-"""
 
 [[exempt]]
 path = "{prefix}/gate-legs.json"
@@ -462,15 +473,11 @@ why = "the size gate's high-water record, keyed by measured file. Travels with c
 
 [[exempt]]
 path = "{prefix}/check-hook-destinations.sh"
-why = "it resolves gov's own descriptors through `<prefix>/govkit`, the deployer, which is a registry exemption itself and never travels into a target. An adopter has fragments and adopter scripts but no deployer, so this gate cannot run there at all. The protection it buys is therefore gov-side only, and that limit is the reason for this row rather than an oversight: gov is where the fragments and the descriptors are AUTHORED, so it is where a fragment naming an unshipped destination is created. TOOL-dRetiredFork-21."
+why = "it resolves gov's own descriptors through `<prefix>/govkit`, the deployer, which is a registry entry marked not installable and never travels into a target. An adopter has fragments and adopter scripts but no deployer, so this gate cannot run there at all. The protection it buys is therefore gov-side only, and that limit is the reason for this row rather than an oversight: gov is where the fragments and the descriptors are AUTHORED, so it is where a fragment naming an unshipped destination is created. TOOL-dRetiredFork-21."
 
 [[exempt]]
 path = "{prefix}/check-hook-destinations.test.sh"
 why = "the arms for the gate above, exempt for the same reason: they drive a checker that cannot run in an adopter tree."
-
-[[exempt]]
-path = "{prefix}/govkit"
-why = "the deployer itself. It runs on the deployer machine and is never installed into a target, so it is an entry of nothing. Stated rather than omitted, because the surface assertion would otherwise red on it."
 
 [[exempt]]
 path = ".githooks/gate-env.sh"
@@ -530,7 +537,7 @@ why = "gov's own deploy answers, deliberately not shipped: each adopter answers 
 
 [[exempt_leg]]
 name = "hook destinations (every declared hook path ships)"
-why = "it resolves gov's own descriptors through `<prefix>/govkit`, the deployer, which is a registry exemption itself and never travels into a target. An adopter has fragments and adopter scripts but no deployer, so this gate cannot run there at all. The protection it buys is therefore gov-side only, and that limit is the reason for this row rather than an oversight: gov is where the fragments and the descriptors are AUTHORED, so it is where a fragment naming an unshipped destination is created. TOOL-dRetiredFork-21."
+why = "it resolves gov's own descriptors through `<prefix>/govkit`, the deployer, which is a registry entry marked not installable and never travels into a target. An adopter has fragments and adopter scripts but no deployer, so this gate cannot run there at all. The protection it buys is therefore gov-side only, and that limit is the reason for this row rather than an oversight: gov is where the fragments and the descriptors are AUTHORED, so it is where a fragment naming an unshipped destination is created. TOOL-dRetiredFork-21."
 tag = "leg.gov.hook-destinations-every-declared-hook-path-ships"
 tests = ["feature.agent-cap"]
 purpose = "requires every declared hook path to ship"
@@ -973,6 +980,8 @@ guard = [
   "{prefix}/run-gates/leg_factory.py",
   "{prefix}/run-gates/run-gates.test.sh",
   "{prefix}/playbook/render_playbook.py",
+  "{prefix}/lib/kit.toml",
+  "{prefix}/lib/inline_blocks.py",
   "{prefix}/lib/legacy_ledger.py",
   "{prefix}/lib/compare_base.py",
   "{prefix}/lib/coverage_join.py",
@@ -1134,7 +1143,7 @@ stage = ["step.test"]
 [[exempt_leg]]
 name = "python resolver (behaviour + inline parity + idiom ban)"
 why = """
-grades <prefix>/lib/, the permanently exempt gov-internal directory, plus the inline copies every kit already carries. Nothing here travels, and the parity it asserts is asserted before the kits ship rather than after.
+grades <prefix>/lib/, the gov-internal directory whose registry entry is marked not installable, plus the inline copies every kit already carries. Such an entry's descriptor may declare no leg, so the leg is declared here. Nothing here travels, and the parity it asserts is asserted before the kits ship rather than after.
 """
 tag = "leg.gov.python-resolver-behaviour-inline-parity-idiom-ban"
 purpose = "tests the python resolver's behaviour, inline parity and ban"
@@ -1149,7 +1158,7 @@ stage = ["step.test"]
 [[exempt_leg]]
 name = "history-store selftest"
 why = """
-self-tests <prefix>/lib/history_store.py, the history verdict store and its one `cat-file --batch` reader, in a scratch repository of its own. <prefix>/lib/ is the permanently exempt gov-internal directory and has no kit descriptor, so the leg is declared here; the kits that carry the module inline are graded against it by the python resolver's parity rows. TOOL-dQuietDisk-1.
+self-tests <prefix>/lib/history_store.py, the history verdict store and its one `cat-file --batch` reader, in a scratch repository of its own. <prefix>/lib/ is the gov-internal directory whose registry entry is marked not installable, and such an entry's descriptor may declare no leg, so the leg is declared here; the kits that carry the module inline are graded against it by the python resolver's parity rows. TOOL-dQuietDisk-1.
 """
 tag = "leg.gov.history-store-selftest"
 purpose = "self-tests the history verdict store and its batch reader"
@@ -1208,7 +1217,7 @@ enforces = ["practice.one-fact"]
 [[exempt_leg]]
 name = "govkit refusal join"
 why = """
-a gov-internal harness over gov's OWN deployer, which is itself a registry exemption because it never travels into a target. An adopter receives neither the deployer nor this join, so there is nothing in their tree for it to enumerate. The asymmetry with the two self-tests the runbook DOES prescribe for copy is deliberate and is the reason this row carries a sentence rather than a shrug.
+a gov-internal harness over gov's OWN deployer, which is a registry entry marked not installable because it never travels into a target. An adopter receives neither the deployer nor this join, so there is nothing in their tree for it to enumerate. The asymmetry with the two self-tests the runbook DOES prescribe for copy is deliberate and is the reason this row carries a sentence rather than a shrug.
 """
 tag = "leg.gov.govkit-refusal-join"
 tests = ["feature.govkit"]
@@ -1937,7 +1946,7 @@ enforces = ["practice.cost"]
 
 [[exempt_leg]]
 name = "extract-arms self-test"
-why = "its subject is `<prefix>/lib/extract-arms.sh`, and `<prefix>/lib/` is gov-internal by a standing registry exemption -- no kit carries it, so no descriptor can claim a leg over it. Held like every other self-test and run by `<prefix>/run-gates/run-selftests.sh`. TOOL-aQuenchedHarness-6."
+why = "its subject is `<prefix>/lib/extract-arms.sh`, and `<prefix>/lib/` is gov-internal -- its registry entry is marked not installable, and such an entry's descriptor may declare no leg, so this row does. Held like every other self-test and run by `<prefix>/run-gates/run-selftests.sh`. TOOL-aQuenchedHarness-6."
 tag = "leg.gov.extract-arms-self-test"
 tests = ["feature.run-gates"]
 purpose = "arms the four states the arm extractor can report"
@@ -1955,7 +1964,7 @@ enforces = ["practice.gate"]
 
 [[exempt_leg]]
 name = "selftest harness self-test"
-why = "its subject is `<prefix>/lib/lib-selftest.sh`, and `<prefix>/lib/` is gov-internal by a standing registry exemption -- no kit carries it, so no descriptor can claim a leg over it. Held like every other self-test and run by `<prefix>/run-gates/run-selftests.sh`. TOOL-aQuenchedHarness-5."
+why = "its subject is `<prefix>/lib/lib-selftest.sh`, and `<prefix>/lib/` is gov-internal -- its registry entry is marked not installable, and such an entry's descriptor may declare no leg, so this row does. Held like every other self-test and run by `<prefix>/run-gates/run-selftests.sh`. TOOL-aQuenchedHarness-5."
 tag = "leg.gov.selftest-harness-self-test"
 tests = ["feature.run-gates"]
 purpose = "arms the shared self-test harness from outside it"
@@ -2771,7 +2780,7 @@ stage = ["step.test"]
 
 [[exempt_leg]]
 name = "step-rows-frozen"
-why = "it runs `<prefix>/govkit/upgrade_steps.py frozen`, the deployer's own step reader grading gov's landed `[[upgrade]]` and `[[retired]]` rows against the push base. The deployer is a registry exemption that never travels into a target, and a step row is authored in gov's descriptors, so the rows are frozen where they land; an adopter has no deployer and no row to freeze. TOOL-dSafePassage-1."
+why = "it runs `<prefix>/govkit/upgrade_steps.py frozen`, the deployer's own step reader grading gov's landed `[[upgrade]]` and `[[retired]]` rows against the push base. The deployer is a registry entry marked not installable that never travels into a target, and a step row is authored in gov's descriptors, so the rows are frozen where they land; an adopter has no deployer and no row to freeze. TOOL-dSafePassage-1."
 tag = "leg.gov.step-rows-frozen"
 tests = ["feature.govkit"]
 purpose = "refuses an edit to a frozen upgrade step row"
@@ -2785,7 +2794,7 @@ enforces = ["principle.p38"]
 
 [[exempt_leg]]
 name = "step-gate"
-why = "it runs `<prefix>/govkit/step_gate.py`, which diffs gov's adopter-visible surface population between a landing's base and its tip through the deployer's own readers, and reds a member that vanishes with no `[[upgrade]]` or `[[retired]]` row naming it. The deployer is a registry exemption that never travels into a target, and the rows it asks for are authored in gov, so the gate grades gov's landings; an adopter has no deployer and no population to step. TOOL-dSafePassage-10."
+why = "it runs `<prefix>/govkit/step_gate.py`, which diffs gov's adopter-visible surface population between a landing's base and its tip through the deployer's own readers, and reds a member that vanishes with no `[[upgrade]]` or `[[retired]]` row naming it. The deployer is a registry entry marked not installable that never travels into a target, and the rows it asks for are authored in gov, so the gate grades gov's landings; an adopter has no deployer and no population to step. TOOL-dSafePassage-10."
 tag = "leg.gov.step-gate"
 tests = ["feature.govkit"]
 purpose = "diffs the adopter-visible surface between base and tip"
@@ -2799,7 +2808,7 @@ enforces = ["principle.p38"]
 
 [[exempt_leg]]
 name = "docs"
-why = "it runs `<prefix>/govkit/docs_leg.py`, which grades gov's own pages under `help/` against gov's own user-facing population through the step gate's class readers and the rows of `usage.toml`, and reads `help.enforce` through the deployer's policy reader. The deployer is a registry exemption that never travels into a target, and the pages, the rows and the shrink-only list are gov's, so the leg grades gov's landings; an adopter has no deployer and no help tree it grades. TOOL-dSafePassage-13."
+why = "it runs `<prefix>/govkit/docs_leg.py`, which grades gov's own pages under `help/` against gov's own user-facing population through the step gate's class readers and the rows of `usage.toml`, and reads `help.enforce` through the deployer's policy reader. The deployer is a registry entry marked not installable that never travels into a target, and the pages, the rows and the shrink-only list are gov's, so the leg grades gov's landings; an adopter has no deployer and no help tree it grades. TOOL-dSafePassage-13."
 tag = "leg.gov.docs"
 tests = ["feature.govkit"]
 purpose = "fingerprints each member's usage against its help page"
@@ -2814,7 +2823,7 @@ enforces = ["principle.p42", "practice.docs"]
 
 [[exempt_leg]]
 name = "help reference pages"
-why = "it runs `<prefix>/playbook/render_playbook.py --reference --check`, which compares gov's own pages under `help/reference/` with a render of the registries `<prefix>/playbook/references.toml` declares, taking each anchor's fingerprint from the docs leg's `--fingerprints`. The renderer ships with the playbook-render kit, but the docs leg it reads is the deployer's, a registry exemption that never travels into a target, and the pages are gov's, so the LEG is gov's. NOT a [[gate_leg]] in the descriptor, for the reason recorded beside `run-gates.gov.test.sh`: a descriptor row naming a leg the target cannot carry is what reds the deployer. PLAY-dOrderedCharter-37."
+why = "it runs `<prefix>/playbook/render_playbook.py --reference --check`, which compares gov's own pages under `help/reference/` with a render of the registries `<prefix>/playbook/references.toml` declares, taking each anchor's fingerprint from the docs leg's `--fingerprints`. The renderer ships with the playbook-render kit, but the docs leg it reads is the deployer's, a registry entry marked not installable that never travels into a target, and the pages are gov's, so the LEG is gov's. NOT a [[gate_leg]] in the descriptor, for the reason recorded beside `run-gates.gov.test.sh`: a descriptor row naming a leg the target cannot carry is what reds the deployer. PLAY-dOrderedCharter-37."
 tag = "leg.gov.help-reference-pages"
 tests = ["feature.playbook"]
 purpose = "compares each help reference page with its render"
@@ -2827,7 +2836,7 @@ stage = ["step.test"]
 
 [[exempt_leg]]
 name = "help page commands"
-why = "it runs `<prefix>/govkit/docs_leg.py --run`, which runs every command gov's own pages under `help/` show, each page in a scratch adopter it installs gov's checkout into. The leg is the deployer's, a registry exemption that never travels into a target, and the pages are gov's, so the leg grades gov's landings; an adopter has no deployer and no help tree it runs. PLAY-dOrderedCharter-37."
+why = "it runs `<prefix>/govkit/docs_leg.py --run`, which runs every command gov's own pages under `help/` show, each page in a scratch adopter it installs gov's checkout into. The leg is the deployer's, a registry entry marked not installable that never travels into a target, and the pages are gov's, so the leg grades gov's landings; an adopter has no deployer and no help tree it runs. PLAY-dOrderedCharter-37."
 tag = "leg.gov.help-page-commands"
 tests = ["feature.govkit"]
 purpose = "runs every command a help page shows in a scratch adopter"
@@ -2841,7 +2850,7 @@ stage = ["step.test"]
 
 [[exempt_leg]]
 name = "upgrade-walk"
-why = "it runs `<prefix>/govkit/upgrade_walk.py`, which builds release-0 with the `apply` of a scratch clone of gov at the commit `<prefix>/govkit/fixtures/release-0/pin.txt` pins, then walks every declared `[[upgrade]]` step over it up, down, up again, skipped, killed and failed through the deployer's own `update`. The deployer is a registry exemption that never travels into a target, and the steps, the pin and the fixture are gov's, so the leg grades gov's kit source; an adopter has no deployer and no step to prove. TOOL-dSafePassage-5."
+why = "it runs `<prefix>/govkit/upgrade_walk.py`, which builds release-0 with the `apply` of a scratch clone of gov at the commit `<prefix>/govkit/fixtures/release-0/pin.txt` pins, then walks every declared `[[upgrade]]` step over it up, down, up again, skipped, killed and failed through the deployer's own `update`. The deployer is a registry entry marked not installable that never travels into a target, and the steps, the pin and the fixture are gov's, so the leg grades gov's kit source; an adopter has no deployer and no step to prove. TOOL-dSafePassage-5."
 tag = "leg.gov.upgrade-walk"
 tests = ["feature.govkit"]
 purpose = "walks every declared upgrade step over release-0"

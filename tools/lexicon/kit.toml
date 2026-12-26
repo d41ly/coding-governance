@@ -2,6 +2,7 @@
 # memory/builds/dClosedLexicon/spec/.
 
 id = "lexicon"
+purpose = "a declared naming vocabulary, gated"
 home = "lexicon"
 layer = "layer.memory.lexicon"
 scope = "repo"

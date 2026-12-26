@@ -1515,6 +1515,10 @@ derive_self_rel() {
 # names the file it is and not a spelling no path has. A `..` with no segment before it stays. The fold is
 # here and not in `normpath`, because `--dispatch` relies on that one to see a `..` and refuse it.
 #
+# A ROW WITH NO `path` ADDS NO PAIR and is no fault: the shared directory's descriptor, marked not
+# installable, declares one that rewrites a block inside many files, none of them its own output
+# (DEPL-dShippedRelease-21 S5).
+#
 # WHAT IT DOES NOT CHECK: that a declared generator really writes the declared path — govkit selfcheck
 # grades the row's shape and that the generator ships, and no reader here runs a generator. A row whose
 # path holds another token is named on stderr and skipped, never guessed.

@@ -1816,11 +1816,15 @@ def read_chain_registry(path) -> list[dict]:
 
 def read_toml_field(text, tag, field):
     """The non-empty string `field` of the TOML array-of-tables row whose tag is `tag`, keyed as ROW_TAG_KEYS
-    keys its table, else None."""
+    keys its table, or of the file's own top-level table where its `id` names the member, as a kit
+    descriptor's does (DEPL-dShippedRelease-21 S4); else None."""
     try:
         data = tomllib.loads(text)
     except tomllib.TOMLDecodeError:
         return None
+    if isinstance(data.get("id"), str) and data["id"] == tag.partition(".")[2]:
+        val = data.get(field)
+        return val if isinstance(val, str) and val.strip() else None
     for table, rows in data.items():
         for row in rows if isinstance(rows, list) else ():
             if isinstance(row, dict) and row.get(ROW_TAG_KEYS.get(table, "tag")) == tag:
@@ -1857,7 +1861,7 @@ def check_namespace_purpose(con, ctx, chain_rows) -> tuple[list, dict]:
     `purpose-source` grades its members, the `#`-free defining rows its own extractor serves for it. A
     source is `<path>` (tracked, printed path-only), `<path>#<field>` (each member at a `.toml` path
     carries the field on its row, a `.py` path assigns it; any other suffix is red), or `#<field>` (each
-    member's own file carries it: its TOML row's key, or `h1`, a Markdown file's first `# ` line outside a
+    member's own file carries it: its TOML row's key, the file's top-level key where its `id` is the member, or `h1`, a Markdown file's first `# ` line outside a
     fence). A `{prefix}/` in the source resolves first against the registry's tool root, the parent of
     its directory (PLAY-dOrderedCharter-72 S7). A source not in the view, a path not served or a
     `#<field>` with no member, is `pending`: printed as spelled and never graded. An `owner` the registry

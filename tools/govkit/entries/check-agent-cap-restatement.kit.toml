@@ -1,6 +1,7 @@
 # kit.toml — this entry, declared as data. Read by <prefix>/govkit/. Contract: memory/builds/aDeclaredBound/spec/.
 
 id = "check-agent-cap-restatement"
+purpose = "no live prose states the fan-out bound as a bare number"
 scope = "repo"
 kind = "flat"
 home = "."

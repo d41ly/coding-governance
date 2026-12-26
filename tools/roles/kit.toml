@@ -3,6 +3,7 @@
 # memory/builds/aOrientedCast/spec/2026-10-11-spec-TOOL-aOrientedCast-8.md (the wiring below).
 
 id = "roles"
+purpose = "the role catalogue: one agent definition per role, the workflow table, and the checker"
 home = "roles"
 layer = "layer.roles"
 scope = "repo"

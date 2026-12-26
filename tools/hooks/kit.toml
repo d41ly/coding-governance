@@ -1,6 +1,7 @@
 # kit.toml — this entry, declared as data. Read by <prefix>/govkit/. Contract: the deployer unit's spec under memory/builds/aSealedCaravan/spec/.
 
 id = "agent-cap"
+purpose = "the hooks kit: the write gate, the turn-end format guard, and the grammar the guards enforce"
 home = "hooks"
 layer = "layer.runtime"
 scope = "repo"

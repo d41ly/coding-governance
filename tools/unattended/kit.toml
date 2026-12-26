@@ -1,6 +1,7 @@
 # kit.toml — this entry, declared as data. Read by <prefix>/govkit/. Contract: the deployer unit's spec under memory/builds/aSealedCaravan/spec/.
 
 id = "unattended"
+purpose = "the driver and the contract of a run that nobody is watching"
 home = "unattended"
 layer = "layer.runtime"
 scope = "repo"

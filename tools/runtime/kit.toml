@@ -2,6 +2,7 @@
 # Contract: memory/builds/dWellOiledMachine/spec/2026-10-26-spec-TOOL-dWellOiledMachine-1.md
 
 id = "runtime"
+purpose = "the one act launcher, and the spike that measured what it launches"
 home = "runtime"
 layer = "layer.runtime"
 scope = "repo"

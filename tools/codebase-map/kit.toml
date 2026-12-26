@@ -1,6 +1,7 @@
 # kit.toml — this entry, declared as data. Read by <prefix>/govkit/. Contract: the deployer unit's spec under memory/builds/aSealedCaravan/spec/.
 
 id = "codebase-map"
+purpose = "a self-verifying feature/inventory map for any repo"
 home = "codebase-map"
 layer = "layer.memory.map"
 scope = "repo"

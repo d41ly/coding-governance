@@ -2,6 +2,7 @@
 # Contract: memory/builds/dLoggedFlight/spec/2026-09-13-spec-TOOL-dLoggedFlight-1.md
 
 id = "runlog"
+purpose = "one line grammar for run logs, and one reader for them"
 home = "runlog"
 layer = "layer.observability"
 scope = "repo"
