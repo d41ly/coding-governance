@@ -61,3 +61,4 @@ Cite ids, never line numbers.
 | [DEPL-dShippedRelease-107](../builds/dShippedRelease/BACKLOG.md) | DEFERRED | LOW | DEPL-dShippedRelease-106 | 2026-11-01 | A DISPOSAL KILLED BY A LIMIT HAS NO WAY BACK INTO THE HARNESS.… |
 | [DEPL-dShippedRelease-139](../builds/dShippedRelease/BACKLOG.md) | DEFERRED | MED | DEPL-dShippedRelease-138 | 2026-11-01 | THE ROLE GUARD SEES AN EDIT OF A SPEC AND NOT A SCRIPT'S WRITE OF ONE.… |
 | [DEPL-dShippedRelease-147](../builds/dShippedRelease/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE REGION CENSUS NAMES TWO MARKER FINDS OUTSIDE THE FACTORY. The… |
+| [DEPL-dShippedRelease-148](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE POSITION ENGINE NEVER COUNTS A PASS BUILT IN A WORKTREE OF ITS OWN.… |
