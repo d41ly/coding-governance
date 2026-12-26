@@ -2534,7 +2534,6 @@ tools/memory-tree/gen_build_index.py::cmd_selftest._write_record19	none	1	a052fc
 tools/memory-tree/gen_build_index.py::cmd_selftest.arm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::cmd_selftest.build_reg_check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::cmd_selftest.measure_bump_rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/memory-tree/gen_build_index.py::cmd_write	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::derive_parallel_step.pathlike	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::derive_status	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::load_conf	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5502,12 +5501,12 @@ tools/unattended/unattended.sh::print_task_audit	none	1	a052fc6b1c3de8f630a8aa83
 tools/unattended/unattended.sh::read_advertised_tip	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_ask_back	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_ask_scope	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/unattended/unattended.sh::read_audit_ask_record	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_claim_ref	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_derived_phase	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_exhausted_ending	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_gates_record	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_gov_namespace	none	1	48052e761ec434dd579b82591bee8f823538321f	seeded
+tools/unattended/unattended.sh::read_hold_mark	none	1	c0e51fe536b46b1fe6513aa14dddad61bae1ffb8	seeded
 tools/unattended/unattended.sh::read_landed_observation	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::read_paid_leg	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
 tools/unattended/unattended.sh::read_pinned_base	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5698,6 +5697,7 @@ tools/unattended/unattended.test.sh::read_su_fact	none	1	a052fc6b1c3de8f630a8aa8
 tools/unattended/unattended.test.sh::read_su_ref	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_su_sum	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_wake_ref	none	1	0b52a4d282738e802577820f192430b0dd9e58a2	seeded
+tools/unattended/unattended.test.sh::read_wr_blind	none	1	c0e51fe536b46b1fe6513aa14dddad61bae1ffb8	seeded
 tools/unattended/unattended.test.sh::readme	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::readme_of	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5705,6 +5705,7 @@ tools/unattended/unattended.test.sh::remove_claim_landing	none	1	a052fc6b1c3de8f
 tools/unattended/unattended.test.sh::remove_clock_refs	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::remove_ih_tip	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::remove_landed_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::remove_ob_hook	none	1	c0e51fe536b46b1fe6513aa14dddad61bae1ffb8	seeded
 tools/unattended/unattended.test.sh::remove_wave_worktree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::render_card_append	none	1	0b52a4d282738e802577820f192430b0dd9e58a2	seeded
 tools/unattended/unattended.test.sh::render_wr_answer	none	1	72a5b3370bcca939fcea47cd5f7bd411cbc27b8e	seeded

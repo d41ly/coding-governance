@@ -83,6 +83,10 @@ session's: leave it running in the background and end the turn. When it returns,
 Schedule a keepalive and run `--resume <slug> --keepalive-id <id>`. Until the owner's own record is there, that call
 prints `still held` and writes nothing.
 
+The hold asks the remote where the owner's records stand and waits for one written after that, which is the commit,
+or the word `none`, after `--since` in the second line. So a record from before the hold releases nothing, whatever
+clock stamped it. Where the remote does not answer, the hold is refused.
+
 [The runtime page](runtime.md#lifecycle-requests-pause-resume-withdraw-supersede-attend-and-unattend) says what the
 owner's command does and how the pauses of an attended build are confirmed. Without the runtime kit nobody could
 write that record, so the flag is refused.
@@ -102,7 +106,8 @@ A run already at work is held the same way, by
 
 Where the build is opened for the first time by prompt, and the owner's words under `## The prompt` ask for the
 spec audit, the verb writes the README's `spec-audit:` line, dated with its `opened:`. Do not write that key
-yourself. Any other ask it finds changes nothing and prints why:
+yourself. An ask in the opening another session wrote is none of the owner's. Any ask it does not take changes
+nothing and prints why:
 
 ```text
 unattended: spec-audit — not taken: the ask in <record> is in a build opened by slug, where only the owner's landed README opts in
@@ -112,7 +117,26 @@ unattended: spec-audit — not taken: the ask in <record> is in a build opened b
 
 **Before the commit** it puts the tree, the index and the branch back as it found them, and says so. A refused
 hook, a failed render and an unfinished merge all end this way. The one thing that can differ is the line ends of
-a file the verb had changed, which come back as git writes them.
+a generated view, which come back as git writes them.
+
+**What somebody else writes meanwhile stays.** The verb takes minutes, and an editor or another session may save in
+the same tree. The verb commits what it found and judged as it began and what it wrote itself, and nothing that came
+later. A stop gives back its own writes alone, so a file that was ignored or untracked is never touched. What it left
+alone is named:
+
+```text
+unattended: --open-build stopped before its commit; the tree, the index and the branch are as it found them, but for what another process changed meanwhile, left as it is: notes.txt
+```
+
+Where that writer changed a file the verb had written too, committed on the new branch, or held git's index, the
+verb cannot tell the two apart and stops there:
+
+```text
+unattended: --open-build stopped, and could not put back: memory/project/readme-contract.txt; the tree as found is git tree 5f0e2d11 and its index is <path>
+```
+
+What stands before the semicolon is as the other writer left it. The tree named holds every file as it was found:
+`git show <tree>:<path>` prints one.
 
 **After the commit** it undoes nothing. The last line names the commit, the branch and whether it was pushed:
 

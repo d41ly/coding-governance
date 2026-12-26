@@ -40,15 +40,19 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `<memory root>/project/readme-contract.txt` and renders the generated index; commits the folder with
   both; pushes the branch, never forced, where `ANCHOR_SCOPE` is `published` and the default branch does
   not hold the folder; and runs `--preflight`, whose refusals and lines are its own. It commits everything
-  uncommitted, so a stray file is refused by name before anything is staged. Its own refusal is check 122:
+  uncommitted, so a stray file is refused by name before anything is staged. What another process saves in the tree
+  while the verb runs is not the verb's: it is named, left as it is and in no commit, and a path such a process
+  staged stops the commit. Its own refusal is check 122:
   no README, a run that is not finished (go on with `--resume`), no index generator, an anchor that cannot
   authorize a folder the default branch does not hold, an unfinished merge, a git or hook refusal. A stop
-  before the commit puts the tree, the index and the branch back as they were; a file it had changed comes
-  back with the line endings git gives it. A stop after it undoes nothing: the last line names the commit
+  before the commit gives back what the verb wrote, each file only while it still holds those bytes, then the
+  index and the branch, and touches no other file. A view comes back with the line endings git gives it.
+  Where another process changed one of the verb's own files, moved the branch or held git's index lock, the
+  last line opens `could not put back`, says which, and names the tree and the index as found. A stop after it undoes nothing: the last line names the commit
   and whether it was pushed, and the same command goes on from there. Where the build is opened for the
   first time under `authorized-by: prompt` and `## The prompt` of its record quotes the owner asking for the
   spec audit, it writes the dated `spec-audit:` line; any other such ask prints `spec-audit — not taken` with
-  the reason. It takes no `--waive`: a run with a directive to waive commits its folder by hand and calls
+  the reason, one in words another session wrote among them. It takes no `--waive`: a run with a directive to waive commits its folder by hand and calls
   `--preflight`.
   `--open-build <slug> --attended` is the same opening for an owner who asked to attend
   (`TOOL-aProppedDoor-3`). It takes no `--keepalive-id`, and after the preflight it goes on in the same call:
@@ -632,14 +636,17 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   by its name. The run is read in the commit's own tree: none with no `RUN.md`; finished at `LANDED` or
   `ABORTED`, with `abandoned` set, or at `LANDING` or a hand-off's `HELD` once the last fetched default branch
   holds that record; else live, as is the run a commit itself ends. A merge of the default branch is judged by
-  what the merge wrote, any other merge and a `Red-fix:` commit not at all. A blank key asks nothing. A
-  question git does not answer is said and passes, since the push asks again.
+  what the merge wrote, a path that reads neither as a parent holds it nor as git's own merge of the two gives
+  it; any other merge and a `Red-fix:` commit not at all. A blank key asks nothing. A
+  question git does not answer is said and passes, since the push asks again. So is one that needs the landed
+  tip in a clone that knows no default branch: the note names the repair, and a run waiting to land reads live.
 - `--check-pushed` — `--check-pushed`, commits on stdin, one per line, run by the `pre-push` hook over what a
   push publishes where `RUN_RECORD_CUTOFF` is declared. It asks check 123 of each, by its own tree and its first
   parent, so a commit whose hook was skipped is refused here, and work done while a run was live stays good
   after it. It prints one refusal per commit and the way out: a branch from what has landed, the run opened there,
   the commits picked onto it. Exit 1 refuses, and the hook then refuses the push as `work-unrecorded`; exit 2
-  is a list that did not read, no commit on stdin among them, said and never taken for a pass.
+  is a list that did not read, no commit on stdin among them, or a run whose landing this clone cannot tell,
+  said and never taken for a pass.
 - `--claims` — every run claim and lease on the remote, one TAB-separated row each: name, node or
   fleet tag, status, beat age in seconds and verdict, `live`, `stale`, `held`, `terminal` or
   `unknown`, sorted by name. The name is the slug of a build lease or a legacy claim and the tail
@@ -1240,7 +1247,8 @@ under its Close heading.
 
 **What wakes a stalled run** is protocol §5's three actors, and all three read one predicate,
 `unattended.sh --liveness <slug>`, the one to run by hand to see what they will see. The stop-guard
-refuses a turn end while the run is non-terminal and not HELD, up to `STOP_GUARD_BLOCKS` times; the
+refuses a turn end while the run is non-terminal and not HELD, up to `STOP_GUARD_BLOCKS` times between two
+commits of the run; the
 stall-recorder writes an API-error end to the `stall` sidecar; the resume-tick resumes a run from
 another process on the verdicts §5 names as acting, not `STALE` alone. The tick's registration line
 is in the kit README.
@@ -1421,10 +1429,12 @@ the run, which makes "the owner was asked at the start" a property of the commit
    run, beside any gap question. A cancel writes nothing; an edit is folded into the brief before
    the commit, with no second confirmation. A brief quoting nothing keeps the rule above: ask only
    for gaps.
-   **Then, before step 3, start clean.** When the session's tree is dirty, or its branch carries a
-   commit the default branch does not, create a worktree on a new branch cut from the default
-   branch, fast-forwarded first, and do step 3 onward from it, by absolute path or `git -C`:
-   `git worktree add -b <new-branch> <worktree-root>/<slug> <default>`, where `<worktree-root>` is
+   **Then, before step 3, start clean**, against the tip check 114 measures an opening by: `<tip>` is
+   `<remote>/<default>` under `LANDER_MODE="in-place"`, after a `git fetch <remote>`, since a commit the local
+   default branch alone holds is a stranger there, and the local default branch, fast-forwarded first, under
+   any other value. When the session's tree is dirty, or its branch carries a commit `<tip>` does not, create a
+   worktree on a new branch cut from `<tip>`, and do step 3 onward from it, by absolute path or `git -C`:
+   `git worktree add --no-track -b <new-branch> <worktree-root>/<slug> <tip>`, where `<worktree-root>` is
    this node's root in the charter's node registry, or the charter's worktree bootstrap script where
    it names one. The session's own tree, and any edit in it, is never touched; the resume tick and
    the lander find the run in its new tree. A clean tree whose branch carries nothing starts in place.

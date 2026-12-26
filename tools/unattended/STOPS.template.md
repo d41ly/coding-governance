@@ -83,14 +83,14 @@ What each means at `--resume`:
   the API it runs under.
 - **`owner`** is met on any resume, and nothing schedules one. A hold whose release needs a human act
   on the machine is released by whoever restarts it.
-- **`attend`** is met by the owner's own attendance record of this build, written at or after `held-at`
-  (`TOOL-aProppedDoor-3`). `lifecycle.py attend` and `unattend` write one under the owner's terminal proof, so
+- **`attend`** is met by the owner's own attendance record of this build, written after the hold
+  (`TOOL-aProppedDoor-3`). After means past `attendance-tip` on the remote's ref, never a later stamp, since two
+  clocks wrote the two stamps. `lifecycle.py attend` and `unattend` write one under the owner's terminal proof, so
   either answer ends the hold: with the first the run goes on attended, with the second alone. With no such
-  record, or a remote that gives no answer, the resume prints `still held` and writes nothing. An owner whose
-  clock runs behind by more than the answer took runs the line again. `--hold <slug> --until attend` prints the
+  record, or a remote that gives no answer, the resume prints `still held` and writes nothing. `--hold <slug> --until attend` prints the
   owner's command and the line the session leaves running in the background, whose end wakes it. A session that
-  closed meanwhile is resumed by hand. Where no runtime kit is installed nobody could write the record, and
-  `--hold` refuses the condition.
+  closed meanwhile is resumed by hand. Where no runtime kit is installed nobody could write the record, and where
+  the remote does not answer nothing could tell a new record from an old one, so `--hold` refuses the condition.
 
 ## 4. What `--hold` refuses
 
@@ -151,6 +151,7 @@ take-over prints the push as its first act. Work that exists on one node only is
 | `hold-until` | the condition, verbatim after validation |
 | `hold-reason` | free text, stored and printed as a quotation only |
 | `held-at` | UTC, ISO-8601 with a trailing `Z` |
+| `attendance-tip` | under `attend` only: the commit `refs/gov/attendance` stood at on the remote, or `none` |
 | `hold-unpushed` | HEAD's sha, only where the exception above fired; absent otherwise |
 | `resume-owed` | `<name> · fire <UTC instant>`, or `none · owner`, `none · attend`, `none · limit` |
 | `hold-streak` | `<n> · at <sha8>` — consecutive holds between which nothing but this run's own records changed |

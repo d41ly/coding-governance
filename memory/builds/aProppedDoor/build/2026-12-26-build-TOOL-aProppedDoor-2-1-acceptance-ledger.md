@@ -49,3 +49,45 @@ the printed lines and the stages were identical.
 Owed to the close, because only a suite observes them: the arms of `--open-build` in region 3 of `tools/unattended/unattended.test.sh`, its parity row and its
 case in the hostile matrix; the arm beside the placed build's in `gen_build_index.py --selftest`; and the two checks in `tools/runlog/selftest.py`.
 Each was seen red and green here outside its suite, except the parity row and the matrix case, which were seen green alone.
+
+## Round 1's repairs
+
+The fix pass over `2026-12-26-review-TOOL-aProppedDoor-1-diff-review-round1`, its items 1 to 3 and 5 to 14. Each arm's own text ran outside its
+suite, as a script behind the suite's fixture functions, once on the files of this pass and once on a red one. "Before" is the driver, or the
+guide, at `2a3815de`; "broken" is a copy of this pass's driver with the one change named. No suite, gate or bar ran.
+
+- Item 1, a file the default branch ignores and the advertised tip does not. Before: the refused opening deleted `.env`. Now the file holds its bytes
+  and the five readings are as before the call. A file dropped by the generator during a render that then stops: before, deleted; now kept and named.
+- Item 2, another process's writes. Before: an edit made by a `commit-msg` hook and one made during the render were both written over. Now both stay.
+  With the edit in the registry, which the verb wrote too, the last line reads `could not put back: memory/project/readme-contract.txt`. A commit
+  put on `branch/tBr` meanwhile keeps its branch, and `HEAD` stays on it. The design of the brief falls short in one place, which a probe showed: a plain
+  `git switch` back drops a staged change that the new branch holds too. Broken so that it is not written again, the file comes back with the old text.
+- Item 3, a file another process saves during the render. Before: `tools/x.sh` was in the opening commit, and in the held record's. Now it is in neither
+  and is named. One that such a process also stages stops the commit with `this verb did not put it there`.
+- Item 5, a record a fast clock stamped a minute ahead, on the ref before the hold. Before: `--resume` took the run over. Now `still held`, and the next
+  record releases it though its stamp is older than the hold. In `lifecycle_fixture.py --case attend-release` the same holds for the reader, red under
+  the plant `since-ignored`.
+- Item 6, a record that opens `Background (from the session that started this one)` and names the key. Before: the key was written into the README. Now
+  the third `not taken` line stands and the README has no key. Over the prompt record of `aCarriedStop` itself the reader answers 2, no ask of the owner's.
+- Item 7, two edits of one file that git merged. Before: check 123. Now the merge passes, and a conflict settled by hand is still refused.
+- Item 8, a clone that knows no default branch. Before: a commit, a push and a merge all passed unsaid. Now each prints one NOTE with the repair, and
+  `--check-pushed` answers 2.
+- Item 9, the worktree command of the verbs guide, run as it stands. Before: `--open-build` was refused at check 114 for the foreign commit. Now `preflight OK`.
+- Item 10, the bytes of a declared index. An honest one passes with no NOTE, one edited by hand is refused, a render that fails is `no answer`. Broken so
+  that every compared path passes, the edited one is admitted.
+- Item 11, a run that closed and has not landed. Broken by the comparison of base and phase taken out, the first two arms are red. Broken so that nothing
+  but a terminal phase ends a run, the other three are.
+- Item 12, the narrowing of `.githooks/commit-msg`. With `un_work=1` taken out of a copy of the hook, no case starts the driver.
+- Item 13, the owner's line under a held gate. Broken so that the list's `breakpoints: confirm` line is not read, both the `--phase` and the `--close`
+  arms are red.
+- Item 14, the four guards and the failed restore. Each guard taken out turns its own arm red, and so does the scratch directory removed before the last
+  line names it.
+
+The whole opening ran once more in a clone of this repository with this pass's files on its `main` and the real index generator. With a
+`commit-msg` hook that appends to `README.md` and exits 1, the seven views it had rendered (DERIVED), the registry, the index and the branch were what
+they had been, and the last line named `README.md` alone. Without the hook it printed `preflight OK`, and `RUN.md` alone was staged. A failed
+render before that gave back the same readings.
+
+Owed to the close, because only a suite observes them inside it: the arms marked `R1` in regions 3 and 4 of `tools/unattended/unattended.test.sh`, the changed
+`attend` arm of region 5, the arm of `derive_blob_name` in `gen_build_index.py --selftest`, and the leg of the lifecycle fixtures. For
+`derive_blob_name` one direct call was compared with git's own answer.

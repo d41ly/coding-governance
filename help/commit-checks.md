@@ -295,7 +295,8 @@ an ask filed in a `BACKLOG.md`, a commit that touches no build and names no unit
 with that run's own record.
 
 **At a merge.** Only a merge of the default branch into another branch is asked, and only about what the merge itself
-wrote: a path that neither side holds as it is. What the default branch gained is never taken for your work.
+wrote: a path that neither side holds as it is, and that git's own merge of the two would not give. What the default
+branch gained is never taken for your work, nor is a file that both sides changed in different places.
 
 **At the push.** The `pre-push` hook hands every commit that the push publishes for the first time to
 `unattended.sh --check-pushed`, which asks the same of each by its own tree, so one made with `--no-verify` is found
@@ -313,6 +314,13 @@ date starts the driver, a few seconds, and more on a busy machine.
 
 **When it cannot run.** A missing kit or python, or an answer git does not give, is one line, and the commit or the push
 goes on. A cutoff that is no date is named, and the driver then refuses every call until it is repaired.
+
+A clone that does not know the remote's default branch cannot tell whether a closed run has landed, or whose work a
+merge brings in. It says so, takes the run for a live one, and names the repair:
+
+```text
+unattended: NOTE - whether the run of aFoo has landed was not asked, and it was taken for a live one, because this clone does not know the remote's default branch: git remote set-head origin --auto, or export GOV_DEFAULT_BRANCH=<branch>
+```
 
 **What it does not check.** Whether the live run covers the work, or whose session holds it. What the default branch holds
 is read as last fetched. A session that blanks the key, writes a `RUN.md` by hand or skips both hooks passes: this

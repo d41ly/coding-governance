@@ -1422,14 +1422,18 @@ check_handoff_code() { case " $HOLD_CODES_HANDOFF " in *" $1 "*) return 0;; esac
 #   after <utc-instant> | probe host|gate|api | owner | attend
 #
 # `attend` (TOOL-aProppedDoor-3) waits for the owner's attendance record, which the runtime kit writes and
-# reads, so where that kit does not resolve nobody could end the hold and the condition is refused.
+# reads, so where that kit does not resolve nobody could end the hold and the condition is refused. HC_MARK then
+# holds where the owner's records stand, asked of the remote and never of this clone's copy: a record written before
+# the hold and not fetched yet would read as an answer to it, so a remote that does not answer refuses it too.
 #
 # The instant is ISO-8601 in UTC to the second with a trailing Z, the shape `held-at` records, so
 # the two fields are comparable without a second parser.
-check_hold_condition() { # <condition>
+check_hold_condition() { # condition · slug -> 0 admitted, HC_MARK set for `attend`; else 1, HC_SAID the reader's line
   case "$1" in
     owner) return 0 ;;
-    attend) resolve_runtime_tool lifecycle.py; return ;;
+    attend)
+      HC_SAID=""; HC_MARK=$(run_runtime_tool lifecycle.py attendance --build "$2" --tip) && [ -n "$HC_MARK" ] && return 0
+      HC_SAID=$HC_MARK; return 1 ;;
     "probe host"|"probe gate"|"probe api") return 0 ;;
     "after "*)
       case "${1#after }" in
@@ -1445,16 +1449,22 @@ check_hold_condition() { # <condition>
 # reading as "not met", which would be a hold nothing can leave.
 #
 # `attend` IS MET BY THE OWNER'S OWN RECORD ALONE (TOOL-aProppedDoor-3): the runtime kit answers whether one of
-# this build was written at or after `held-at`, an `unattend` included, and a remote that gives no answer is not
-# met. HC_SAID holds the reader's line. A record older than the hold belongs to what stood before it.
-HC_DEAD=""; HC_SAID=""
+# this build was written after the hold, an `unattend` included, and a remote that gives no answer is not met.
+# HC_SAID holds the reader's line. A record older than the hold belongs to what stood before it, and the ORDER is
+# the ref's own (the closing review's item 5): `attendance-tip` is the commit the ref stood at as the hold was taken,
+# and the owner's clock and this node's are never compared. A record with no such fact asks by `held-at`.
+HC_DEAD=""; HC_SAID=""; HC_MARK=""
+read_hold_mark() { # run-state file -> HC_MARK, what the owner's record has to follow
+  fact "$1" attendance-tip >/dev/null; HC_MARK=$_fact
+  [ -n "$HC_MARK" ] || { fact "$1" held-at >/dev/null; HC_MARK=$_fact; }
+}
 check_hold_condition_met() { # condition · slug · run-state file
   HC_DEAD=""; HC_SAID=""
   local want now
   case "$1" in
     attend)
-      fact "$3" held-at >/dev/null
-      HC_SAID=$(run_runtime_tool lifecycle.py attendance --build "$2" --since "$_fact")
+      read_hold_mark "$3"
+      HC_SAID=$(run_runtime_tool lifecycle.py attendance --build "$2" --since "$HC_MARK")
       return ;;
     "after "*)
       want=$(date -u -d "${1#after }" +%s 2>/dev/null) || want=""
@@ -2917,7 +2927,7 @@ run_runtime_tool() { # script · args... -> that runtime-kit script's stdout; it
 # owner pastes it into whatever terminal is open, so it names absolute forward-slashed paths, needs no `cd`, and
 # opens with the first launcher that RUNS here: a word on PATH may be the Store's stub, which runs nothing.
 # WHAT THIS DOES NOT CHECK: that the owner's shell has this process's PATH, or a path holding a double quote.
-print_attend_lines() { # slug · since · what the owner's line is for · what follows the wait · the owner's arguments... -> the two commands, each under the line saying whose it is; 1 where no runtime kit resolves
+print_attend_lines() { # slug · what the owner's record has to follow, a commit of the attendance ref, `none` or an instant · what the owner's line is for · what follows the wait · the owner's arguments... -> the two commands, each under the line saying whose it is; 1 where no runtime kit resolves
   local slug="$1" since="$2" what="$3" next="$4" w tool; shift 4
   resolve_runtime_tool lifecycle.py || { echo "unattended: no runtime kit resolves beside this kit, so the owner's record cannot be written here; install it first"; return 1; }
   for w in python python3 py "$RT_PY"; do [ "$(GOV_PYTHON="" resolve_python "$w" 2>/dev/null)" != "$w" ] || break; done
@@ -7558,18 +7568,35 @@ SPEC_AUDIT_ASK_RE='spec-audit:|(^|[^[:alpha:]])opt[ -]?in[[:space:]]+(in|into|to
 check_prompt_heading() {
   grep -qE '^## The prompt[[:space:]]*\r?$'
 }
-read_audit_ask_record() { # build dir · base
-  local rec quote
+# ANOTHER SESSION'S WORDS ARE NO ASK (the closing review's item 6): the kickoff puts such an opening whole under
+# `## The prompt`, and it decides nothing, whatever it quotes of the owner. It is told by its first quoted line, app
+# notices aside, or by the line the kickoff adds outside the quote, which says another session wrote it.
+read_audit_ask_record() { # build dir · base -> 0 with the record; 2 with one whose ask is another session's; 1 none
+  local rec quote other=""
   while IFS= read -r rec; do
     quote=$(GIT show "$2:$rec" 2>/dev/null | awk '
-      /^## The prompt[[:space:]]*\r?$/ { on = 1; next }
+      { sub(/\r$/, "") }
+      /^## The prompt[[:space:]]*$/ { on = 1; next }
       on && /^## / { exit }
-      on && /^> / { l = $0; sub(/\r$/, "", l); sub(/^> /, "", l); printf "%s%s", sep, l; sep = " " }')
-    if [ -n "$quote" ] && grep -Eiq "$SPEC_AUDIT_ASK_RE" <<<"$quote"; then
-      printf '%s\n' "$rec"; return 0
+      on && /^> / { l = $0; sub(/^> /, "", l); text = text sep l; sep = " "; next }
+      on && !/^>/ { side = side " " $0 }
+      END {
+        if (text == "") exit
+        s = text; sub(/^ +/, "", s)
+        while (match(s, /^<(system-reminder|side-sessions-event)[ >]/)) {
+          e = "</" substr(s, 2, RLENGTH - 2) ">"; if (!index(s, e)) break
+          s = substr(s, index(s, e) + length(e)); sub(/^ +/, "", s)
+        }
+        far = index(s, "Background (from the session that started this one)") == 1 || tolower(side) ~ /another +session +wrote/
+        print (far ? "far" : "own"), text
+      }')
+    if [ -n "$quote" ] && grep -Eiq "$SPEC_AUDIT_ASK_RE" <<<"${quote#* }"; then
+      if [ "${quote%% *}" = own ]; then printf '%s\n' "$rec"; return 0; fi
+      other=${other:-$rec}
     fi
   done < <(GIT ls-tree --name-only --full-tree "$2" -- "$1/prompts/" 2>/dev/null)
-  return 1
+  [ -n "$other" ] || return 1
+  printf '%s\n' "$other"; return 2
 }
 
 # TOOL-aQuotedBrief-3 S1 - one line per `### Items` line of a prompt record on stdin: `<n> <kind>
@@ -11633,8 +11660,8 @@ run_hold() { # slug · code · until · reason · reaped · unreachable · pendi
     check_inherited_override "$rel" "--hold --code inherited-red" record-only || return 1
   fi
   check_verb_flag --hold --until "$until" || return 1
-  if ! check_hold_condition "$until"; then
-    fail 55 "--hold names a release condition outside the closed grammar, and an unvalidated condition reaches a resume scheduler's fire-instant computation as free prose; the grammar is after <YYYY-MM-DDTHH:MM:SSZ>, probe host|gate|api, owner, or attend where the runtime kit is installed, because that kit writes the owner's record: $until"
+  if ! check_hold_condition "$until" "$slug"; then
+    fail 55 "--hold names a release condition outside the closed grammar, and an unvalidated condition reaches a resume scheduler's fire-instant computation as free prose; the grammar is after <YYYY-MM-DDTHH:MM:SSZ>, probe host|gate|api, owner, or attend where the runtime kit is installed and the remote answers, because that kit writes the owner's record there: $until${HC_SAID:+, $HC_SAID}"
     return 1
   fi
   check_verb_flag --hold --reason "$reason" || return 1
@@ -11762,6 +11789,7 @@ run_hold() { # slug · code · until · reason · reaped · unreachable · pendi
   set_fact "$rel" hold-until "$until" || return 1
   set_fact "$rel" hold-reason "$reason" || return 1
   set_fact "$rel" held-at "$heldat" || return 1
+  if [ "$until" = attend ]; then set_fact "$rel" attendance-tip "$HC_MARK" || return 1; fi
   if [ -n "$owed" ]; then
     set_fact "$rel" resume-owed "$rsname · fire $owed" || return 1
   else
@@ -11809,7 +11837,7 @@ run_hold() { # slug · code · until · reason · reaped · unreachable · pendi
   echo "unattended: hold-streak $streak · at $(printf '%.8s' "$head") — consecutive holds between which nothing but this run's own records changed"
   if [ -z "$owed" ]; then
     echo "unattended: resume-owed none · $owedwhy — no restart is owed by this hold, so the node tick launches none and a manual --resume is the way out"
-    [ "$until" != attend ] || print_attend_lines "$slug" "$heldat" "held until the owner attends" \
+    [ "$until" != attend ] || print_attend_lines "$slug" "$HC_MARK" "held until the owner attends" \
       "schedule a keepalive and run --resume $slug --keepalive-id <id>" --value confirm-steps
     return 0
   fi
@@ -12186,8 +12214,12 @@ check_run_markers() { # run-state file -> 0 when its generated pair is one well-
 # `--attended` GOES ON INTO THE HOLD IN THIS SAME CALL (TOOL-aProppedDoor-3), so at no moment does a session hold a
 # live run it must remember to pause. The run's keepalive is the placeholder `attended-<slug>`, which names no job,
 # because nothing may fire into a held run.
-# WHAT THIS DOES NOT CHECK: the README's own shape, which the render and preflight grade; and a session killed
-# between two steps, which puts nothing back.
+# THE VERB KEEPS A LIST OF WHAT IT WROTE (the closing review's items 1 to 3), OB_PUT, and stages and gives back
+# nothing else, because minutes pass between its first write and its commit, and another process may write
+# in this tree meanwhile.
+# WHAT THIS DOES NOT CHECK: the README's own shape, which the render and preflight grade; a session killed
+# between two steps, which puts nothing back; and a file saved while the generator is rendering it, which the
+# generator itself writes over.
 OB_WHY=""      # why the opening stops, for check 122; empty where another check already printed
 OB_FIRST=""    # 1 when the README is not at the merge base with the advertised tip, as resolve_base tests it
 OB_FROM=""     # the commit a new branch is cut from, or empty where the branch stands
@@ -12195,9 +12227,11 @@ OB_CUT=""      # 1 once that branch is cut
 OB_WROTE=""    # 1 once the index was written
 OB_ON=""       # the branch ref HEAD named as the verb started, empty on a detached HEAD
 OB_HEAD=""     # the commit HEAD was at as the verb started
-OB_DIR=""      # this call's scratch directory under the git directory: the saved index and the judged one
+OB_DIR=""      # this call's scratch directory under the git directory: the saved indexes and the judged one
 OB_TREE=""     # the tree as found, untracked files included
 OB_JUDGED=""   # the tree check 114 judged: the same one, or the new branch's where one was cut
+declare -A OB_PUT=() OB_HAD=()   # per path the verb wrote: the blob of the bytes it wrote, and the blob that stood
+                                 # there before; `-` is no file
 # Opens the build whose folder is written, or reopens one whose run has finished, and ends in the preflight.
 run_open_build() { # slug · keepalive id · 1 where the owner attends -> 0 with the run started, or held for the owner, or 1 with the stop named
   local slug="$1" kid="$2" attended="${3:-}" rd cur mb mode at="" c="" stands="not pushed" gen=""
@@ -12206,7 +12240,7 @@ run_open_build() { # slug · keepalive id · 1 where the owner attends -> 0 with
   [ -n "$attended" ] || check_keepalive_id "$kid" || return 1
   observe_anchor || return 1
   check_filing_home "$slug" || return 1
-  OB_WHY=""; OB_FIRST=""; OB_FROM=""; OB_CUT=""; OB_WROTE=""; OB_DIR=""; OB_TREE=""; OB_JUDGED=""
+  OB_WHY=""; OB_FIRST=""; OB_FROM=""; OB_CUT=""; OB_WROTE=""; OB_DIR=""; OB_TREE=""; OB_JUDGED=""; OB_PUT=(); OB_HAD=(); IV_WROTE=()
   readme_of "$slug" >/dev/null; rd=$_readme
   OB_HEAD=$(GIT rev-parse -q --verify HEAD) || OB_HEAD=""
   OB_ON=$(GIT symbolic-ref -q HEAD) || OB_ON=""
@@ -12283,12 +12317,23 @@ write_branch_push() { # branch -> 0 pushed to CR_NAME; else git's exit, its word
   return 1
 }
 
-# THE STAGE COMMITTED. A commit made and then killed at the bound, in a hook that runs after it, is a commit: HEAD
-# says which.
+# THE STAGE COMMITTED, judged first as it stands (the closing review's item 3): every path the commit moves is one
+# the generator reported writing or one `check_opening_writes` admits, so what another process staged meanwhile stops
+# the commit, and under `published` the push behind it. A commit made and then killed at the bound, in a hook that runs
+# after it, is a commit: HEAD says so where it holds this subject on top of the commit it was.
 write_opening_stage() { # slug · what it records -> 0 committed, or 1 with OB_WHY
-  local head; head=$(GIT rev-parse HEAD)
+  local head tree out p ask="" rc; local -a moved=()
+  head=$(GIT rev-parse HEAD)
+  tree=$(GIT write-tree 2>/dev/null) && out=$(GIT -c core.quotepath=off diff --no-renames --name-only HEAD "$tree" 2>/dev/null) || {
+    OB_WHY="git could not name the stage of '$2'"; return 1; }
+  mapfile -t moved <<<"$out"
+  for p in "${moved[@]}"; do [ -z "$p" ] || [ -n "${IV_WROTE[$p]+x}" ] || ask+=$p$'\n'; done
+  check_opening_writes "$1" "$head" "$tree" paths <<<"${ask%$'\n'}"; rc=$?
+  if [ "$rc" != 0 ]; then
+    OB_WHY="the stage of '$2' holds what opening a build does not write, and this verb did not put it there: ${OW_PATH:-no answer}: $OW_WHY"; return 1
+  fi
   if ! run_bounded git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" commit -q -m "records($1): $2" \
-     && [ "$(GIT rev-parse HEAD)" = "$head" ]; then
+     && [ "$(GIT log -1 --format='%P %s' 2>/dev/null)" != "$head records($1): $2" ]; then
     [ -z "$RB_OUT" ] || echo "    ${RB_OUT//$'\n'/$'\n'    }"
     OB_WHY="git refused the opening commit of '$2', and its own words, or a hook's, are above"; return 1
   fi
@@ -12298,9 +12343,11 @@ write_opening_stage() { # slug · what it records -> 0 committed, or 1 with OB_W
 # THE HELD OPENING'S LAST STEPS (TOOL-aProppedDoor-3 S1). `run_hold` asks for a clean tree, a tip the remote holds
 # under `published`, and a word on the keepalive, so the record is committed and pushed before it, and the hold's
 # own write is committed after it. The build's README routes to a run record once there is one, so the views are
-# rendered into that first commit; a render that did not happen is the commit hook's to refuse.
+# rendered into that first commit; a render that did not happen is the commit hook's to refuse. What another process
+# changed meanwhile is not staged, and the hold's own clean-tree refusal then stops at it.
 run_attended_hold() { # slug · branch -> 0 the run is held and its record committed; 1 stopped, OB_WHY or a check saying why
-  render_index_views || :
+  render_index_views own || :
+  [ -z "$IV_LEFT" ] || echo "unattended: --open-build — left as it is, changed by another process: $IV_LEFT"
   write_opening_stage "$1" "the run record" || return 1
   if [ "$ANCHOR_SCOPE" = published ] && ! write_branch_push "$2"; then
     OB_WHY="git did not push refs/heads/$2 to $CR_NAME, and under ANCHOR_SCOPE=published a hold needs its tip there; git's own words are above"; return 1
@@ -12313,8 +12360,8 @@ run_attended_hold() { # slug · branch -> 0 the run is held and its record commi
 # is written only after `check_branch_carried` answered, from the very tree it judged, so what is committed is
 # that tree, the audit line, the row and the render.
 write_opening_commit() { # slug -> 0 the opening is committed, or was already; 1 stopped, OB_WHY or a check saying why
-  local slug="$1" rel out rc py gen later said="the build opens"
-  runmd_of "$slug" >/dev/null; rel=$_runmd
+  local slug="$1" rel out rc py gen later said="the build opens" rd reg="$M/project/readme-contract.txt" was p
+  runmd_of "$slug" >/dev/null; rel=$_runmd; readme_of "$slug" >/dev/null; rd=$_readme
   if [ -n "$(GIT ls-files -u | head -n 1)" ] || GIT rev-parse -q --verify MERGE_HEAD >/dev/null 2>&1; then
     OB_WHY="a merge is unfinished here, so the opening would be committed as part of it; finish or abort the merge first"; return 1
   fi
@@ -12328,6 +12375,8 @@ write_opening_commit() { # slug -> 0 the opening is committed, or was already; 1
   if [ -n "$OB_FROM" ]; then
     out=$(GIT switch -q --no-track --no-overwrite-ignore -c "branch/$slug" "$OB_FROM" 2>&1) || { OB_WHY="git did not cut branch/$slug at ${OB_FROM:0:8}: ${out//$'\n'/ }"; return 1; }
     OB_CUT=1; echo "unattended: --open-build — cut branch/$slug at ${OB_FROM:0:8}"
+    # What a switch back needs: the index as this switch left it, before anything below stages.
+    cp -p "$(GIT rev-parse --git-path index)" "$OB_DIR/cut" || { OB_WHY="the index of the new branch could not be saved"; return 1; }
     OB_JUDGED=$(read_worktree_tree) || { OB_JUDGED=""; OB_WHY="git could not name the tree of the new branch"; return 1; }
   fi
   # ASKED ONCE THE BRANCH STANDS, because a branch cut from the advertised tip may hold a newer record than
@@ -12348,17 +12397,36 @@ write_opening_commit() { # slug -> 0 the opening is committed, or was already; 1
   # `--reset` and not `-m`, which refuses a path staged once and edited again.
   GIT read-tree --reset "$OB_JUDGED" >/dev/null 2>&1 || { OB_WHY="git could not stage the tree check 114 judged"; return 1; }
   GIT update-index -q --refresh >/dev/null 2>&1 || true
+  # The two files a hand wrote are kept byte for byte, so that they come back so.
+  OB_HAD[$rd]=$(read_path_blob "$rd") && OB_HAD[$reg]=$(read_path_blob "$reg") || {
+    OB_WHY="git could not keep the README and the registry as they stand, so they could not be put back"; return 1; }
   write_audit_opt_in "$slug" "$OB_JUDGED" || return 1
   py=$(resolve_python 2>/dev/null) || py=""
   run_bounded "$py" -B "$gen" --bind-readme "$slug"; rc=$?
   RB_OUT=${RB_OUT//$'\r'/}
+  # The generator stages the registry as it writes it, so the index says whether it wrote one, and what; one that
+  # failed may have written and not staged.
+  if [ "$rc" = 0 ]; then
+    was=$(GIT rev-parse -q --verify "$OB_JUDGED:$reg") || was=-
+    out=$(GIT rev-parse -q --verify ":$reg") || out=-
+  else was=${OB_HAD[$reg]}; out=$(read_path_blob "$reg"); fi
+  [ "$out" = "$was" ] || OB_PUT[$reg]=$out
   [ "$rc" = 0 ] || { OB_WHY="the index generator did not write the README's registry row, exit $rc: ${RB_OUT##*$'\n'}"; return 1; }
   echo "unattended: --open-build — ${RB_OUT#build-index: }"
   # THE STAGE IS ASKED TWICE, before the render and after it, on git's own three answers: 0 holds nothing, 1
   # holds a change, and any other is no answer, never an empty stage. Every stage above read its own status.
   GIT diff --cached --quiet HEAD 2>/dev/null; rc=$?
   if [ "$rc" = 1 ]; then
-    if ! render_index_views; then
+    was=$(GIT write-tree 2>/dev/null) || { OB_WHY="git could not name the stage before the render"; return 1; }
+    render_index_views own; rc=$?
+    for p in "${!IV_WROTE[@]}"; do
+      OB_PUT[$p]=${IV_WROTE[$p]}
+      [ -z "${OB_HAD[$p]+x}" ] || continue
+      # A view was clean before the render, so git gives its bytes back; line ends are the ones git writes.
+      OB_HAD[$p]=-
+      ! GIT cat-file -e "$was:$p" 2>/dev/null || OB_HAD[$p]=$(GIT cat-file --filters "$was:$p" | GIT hash-object -w --no-filters --stdin)
+    done
+    if [ "$rc" != 0 ]; then
       if [ -z "$IV_WHY" ] && [ "$IV_RC" != 0 ]; then
         IV_WHY="the generator exited $IV_RC after ${RB_TOOK}s, its own words above"
         [ -z "$RB_OUT" ] || echo "    ${RB_OUT//$'\n'/$'\n'    }"
@@ -12366,7 +12434,7 @@ write_opening_commit() { # slug -> 0 the opening is committed, or was already; 1
       OB_WHY="the generated views were not rendered and staged: ${IV_WHY:-git could not stage what the render moved, $IV_PATHS}"
       return 1
     fi
-    echo "unattended: --open-build — rendered the generated views and staged $IV_COUNT path(s): ${IV_PATHS:-none}"
+    echo "unattended: --open-build — rendered the generated views and staged $IV_COUNT path(s): ${IV_PATHS:-none}${IV_LEFT:+; left as it is, changed by another process: $IV_LEFT}"
     GIT diff --cached --quiet HEAD 2>/dev/null; rc=$?
   fi
   case "$rc" in
@@ -12375,7 +12443,7 @@ write_opening_commit() { # slug -> 0 the opening is committed, or was already; 1
     *) OB_WHY="git could not say whether the stage holds a change, exit $rc"; return 1 ;;
   esac
   # What was changed among the generator's outputs before the render was left out above, so where there was any
-  # the whole stage is judged now, still before the commit.
+  # the whole stage is judged now by its bytes, still before the commit. The commit's own step judges it by name.
   if [ -n "$later" ]; then
     out=$(GIT write-tree 2>/dev/null) || { OB_WHY="git could not name the stage"; return 1; }
     check_branch_carried "$slug" "$out" || return 1
@@ -12389,15 +12457,23 @@ read_worktree_tree() { # -> the tree on stdout, or 1
   cp -p "$(GIT rev-parse --git-path index)" "$OB_DIR/work" && GIT_INDEX_FILE="$OB_DIR/work" GIT add -A >/dev/null 2>&1 \
     && GIT_INDEX_FILE="$OB_DIR/work" GIT write-tree 2>/dev/null
 }
+# THE BYTES A FILE HOLDS NOW, as a blob git keeps, with no filter between, so they compare and come back exactly.
+read_path_blob() { # path -> its blob, or `-` where there is no file; 1 where git could not keep it
+  if [ -e "$1" ]; then GIT hash-object -w --no-filters -- "$1"; else echo -; fi
+}
 
 # S7 - THE `spec-audit:` LINE IS WRITTEN ONLY WHERE CHECK 89 WILL LOOK FOR THE ASK AGAIN: a first opening, by
 # prompt, whose own prompt record quotes the owner asking for the audit. Any other ask found prints one line
 # and changes nothing, and a README that carries the key is left alone.
 write_audit_opt_in() { # slug · tree -> 0, or 1 with OB_WHY where the line could not be written
-  local slug="$1" tree="$2" rd rec mode opened
+  local slug="$1" tree="$2" rd rec rc mode opened
   readme_of "$slug" >/dev/null; rd=$_readme
-  rec=$(read_audit_ask_record "$M/builds/$slug" "$tree") || return 0
+  rec=$(read_audit_ask_record "$M/builds/$slug" "$tree"); rc=$?
+  [ "$rc" != 1 ] || return 0
   ! read_readme_key "$tree" "$rd" spec-audit >/dev/null || return 0
+  if [ "$rc" = 2 ]; then
+    echo "unattended: spec-audit — not taken: the ask in $rec stands in words another session wrote, and only the owner's own opt a build in"; return 0
+  fi
   mode=$(read_readme_key "$tree" "$rd" authorized-by) || mode=""
   if [ -z "$OB_FIRST" ]; then
     echo "unattended: spec-audit — not taken: the ask in $rec is in a build that has landed, whose opt-in is read where the README landed"; return 0
@@ -12407,36 +12483,80 @@ write_audit_opt_in() { # slug · tree -> 0, or 1 with OB_WHY where the line coul
   fi
   opened=$(read_readme_opened "$tree" "$rd")
   if ! awk -v d="$opened" '{ print } !w && NR > 1 && /^---/ { w = 1 } !w && /^authorized-by:/ { w = 1; print "spec-audit: " d (/\r$/ ? "\r" : "") }' "$rd" > "$OB_DIR/readme" \
-     || ! cat "$OB_DIR/readme" > "$rd" || ! GIT add -- "$rd" >/dev/null 2>&1; then
+     || ! OB_PUT[$rd]=$(read_path_blob "$OB_DIR/readme") || ! cat "$OB_DIR/readme" > "$rd" || ! GIT add -- "$rd" >/dev/null 2>&1; then
     OB_WHY="the spec-audit line the owner's prompt asks for could not be written and staged: $rd"; return 1
   fi
   echo "unattended: spec-audit — written into $rd, asked for in $rec"
 }
 
-# PUTTING IT BACK, for a stop before the commit. Whatever the verb wrote is in the index by then, so moving
-# the index to the tree as found takes back all of it and no untracked file that came from elsewhere
-# meanwhile; the saved index then restores the staged set. HEAD is moved back as a ref, never by a switch,
-# because a switch would carry or drop an edit the new branch happened to share. A file this verb changed
-# comes back with the line endings git gives it.
+# PUTTING IT BACK, for a stop before the commit, step by step and nothing forced (the closing review's items 1 and 2).
+# Another process may have written in this tree since the verb began, so only what OB_PUT lists goes back, and each
+# only while it still holds the bytes the verb wrote: no other file is touched, an ignored or untracked one never.
+# Then the index is the one the cut left, and a plain `git switch` leaves the new branch: it carries what is not
+# committed and refuses where it would write over it. The one thing it drops is a staged change the new branch holds
+# too, which it reads as unchanged, so that is written again from the index as found. A branch, or a HEAD, that
+# somebody moved meanwhile is somebody's work: there nothing is moved back, and the last line says so.
 remove_opening_writes() { # slug -> 0 with the tree, the index and the branch as they were found, 1 naming what is not
-  local left=""
-  if [ -n "$OB_CUT" ]; then
-    if [ -n "$OB_ON" ]; then GIT symbolic-ref HEAD "$OB_ON"; else GIT update-ref --no-deref HEAD "$OB_HEAD"; fi || left=" HEAD"
-  fi
+  local left="" at="$OB_HEAD" on="$OB_ON" to="${OB_ON#refs/heads/}" p now out=""
+  local -a moved=(); local -A held=()
+  if [ -n "$OB_CUT" ]; then at=$OB_FROM; on="refs/heads/branch/$1"; fi
   if [ -n "$OB_CUT$OB_WROTE" ]; then
-    # The index is made to name what the tree holds and refreshed first, so a file whose bytes did not move is
-    # not written again.
-    [ -n "$OB_WROTE" ] || [ -z "$OB_JUDGED" ] || GIT read-tree --reset "$OB_JUDGED" >/dev/null 2>&1
-    GIT update-index -q --refresh >/dev/null 2>&1
-    GIT read-tree --reset -u "$OB_TREE" && cp -p "$OB_DIR/index" "$(GIT rev-parse --git-path index)" || left="$left the tree and the index"
+    now=$(GIT symbolic-ref -q HEAD) || now=""
+    if [ "$(GIT rev-parse -q --verify HEAD) $now" != "$at $on" ]; then
+      left=" HEAD, the tree, the index and the branch, because another process moved ${on:-HEAD} from ${at:0:8} while it ran"
+    else
+      for p in "${!OB_PUT[@]}"; do
+        now=$(read_path_blob "$p") || now=""
+        [ "$now" != "${OB_HAD[$p]}" ] || continue
+        [ "$now" = "${OB_PUT[$p]}" ] && write_path_back "$p" "${OB_HAD[$p]}" || left="$left $p"
+      done
+      if [ -n "$OB_CUT" ]; then
+        while IFS= read -r -d '' p; do held[$p]=1; done \
+          < <(GIT_INDEX_FILE="$OB_DIR/index" GIT diff --cached --no-renames --name-only -z "$OB_HEAD" 2>/dev/null)
+        while IFS= read -r -d '' p; do [ -z "${held[$p]+x}" ] || moved+=("$p"); done \
+          < <(GIT diff --no-renames --name-only -z "$OB_HEAD" "$OB_FROM" 2>/dev/null)
+        [ -n "$OB_ON" ] || to="--detach $OB_HEAD"
+        if [ -n "$OB_WROTE" ] && ! write_saved_index "$OB_DIR/cut"; then left="$left HEAD, the index and the branch"
+        elif [ -n "$OB_ON" ] && [ "$(GIT rev-parse -q --verify "$OB_ON")" != "$OB_HEAD" ]; then
+          left="$left HEAD, the index and the branch, because another process moved $OB_ON from ${OB_HEAD:0:8}"
+        elif ! out=$(GIT switch -q --no-overwrite-ignore $to 2>&1); then
+          echo "    ${out//$'\n'/$'\n'    }"; left="$left HEAD, the index and the branch"
+        else at=""; fi
+      fi
+      if [ -z "$OB_CUT" ] || [ -z "$at" ]; then
+        if write_saved_index "$OB_DIR/index"; then
+          for p in "${moved[@]}"; do
+            if GIT --literal-pathspecs ls-files --error-unmatch -- "$p" >/dev/null 2>&1; then GIT checkout-index -f -- "$p"; else rm -f -- "$p"; fi
+          done
+          GIT update-index -q --refresh >/dev/null 2>&1
+        else left="$left the index"; fi
+        [ -z "$OB_CUT" ] || GIT update-ref -d "$on" "$OB_FROM" || left="$left the branch"
+      fi
+    fi
   fi
-  [ -z "$OB_CUT" ] || [ -n "$left" ] || GIT branch -q -D "branch/$1" || left=" the branch"
   if [ -n "$left" ]; then
     echo "unattended: --open-build stopped, and could not put back:$left; the tree as found is git tree $OB_TREE and its index is $OB_DIR/index"
     return 1
   fi
+  out=""
+  if [ -n "$OB_CUT$OB_WROTE" ] && now=$(read_worktree_tree); then
+    out=$(GIT -c core.quotepath=off diff --no-renames --name-only "$OB_TREE" "$now" 2>/dev/null) || out=""
+  fi
   [ -z "$OB_DIR" ] || rm -rf "$OB_DIR"
-  echo "unattended: --open-build stopped before its commit; the tree, the index and the branch are as it found them"
+  echo "unattended: --open-build stopped before its commit; the tree, the index and the branch are as it found them${out:+, but for what another process changed meanwhile, left as it is: ${out//$'\n'/ }}"
+}
+# One path of the verb's own given back, from the blob of what stood there.
+write_path_back() { # path · its blob before, or `-` where there was no file -> 0 written back
+  if [ "$2" = - ]; then rm -f -- "$1"; return; fi
+  case "$1" in */*) mkdir -p -- "${1%/*}" || return 1 ;; esac
+  GIT cat-file blob "$2" > "$OB_DIR/back" 2>/dev/null && cat "$OB_DIR/back" > "$1"
+}
+# A saved index put in place under git's own lock, so one another git is writing is never written over.
+write_saved_index() { # the copy -> 0 in place; 1 where the lock is held or the copy failed
+  local at next rc; at=$(GIT rev-parse --git-path index)
+  ( set -C; : > "$at.lock" ) 2>/dev/null || return 1
+  next=$(mktemp "$OB_DIR/next.XXXXXX") && cp -p "$1" "$next" && mv -f "$next" "$at"; rc=$?
+  rm -f "$at.lock"; return "$rc"
 }
 
 verb_preflight() { # slug · keepalive-id
@@ -14671,8 +14791,7 @@ verb_resume() { # slug
       echo "unattended: still held — the release condition is not met, so nothing was written and no lease was taken: $cond"
       if [ "$cond" = attend ]; then
         [ -z "$HC_SAID" ] || echo "    $HC_SAID"
-        fact "$rel" held-at >/dev/null
-        print_attend_lines "$slug" "$_fact" "held until the owner attends" \
+        print_attend_lines "$slug" "$HC_MARK" "held until the owner attends" \
           "schedule a keepalive and run --resume $slug --keepalive-id <id>" --value confirm-steps || :
       fi
       return 0
@@ -15365,13 +15484,19 @@ write_backlog_rows() { # BACKLOG.md path · slug · ask row · SEV row · KEEP r
 #
 # THE RENDER IS `render_index_views`, WHICH PRINTS NOTHING (TOOL-aProppedDoor-2 S6): the verb that opens a
 # build needs the same render under the same two rules and other lines. Its answer is in the IV_ globals.
+#
+# UNDER `own` THE GENERATOR SAYS WHAT IT WROTE and nothing else is staged (the closing review's item 3), because a
+# render takes minutes and what another process saves meanwhile is new after it too. `--write --blobs` prints
+# `build-index: rendered <blob> <path>` for each, and a path is staged only while it holds that blob; any other new
+# change is in IV_LEFT, untouched. IV_WROTE holds each path the generator reported and moved, with its blob.
 IV_WHY=""; IV_FIX=""; IV_RC=0; IV_PATHS=""; IV_COUNT=0; IV_LEFT=""; IV_STAGED=1
+declare -A IV_WROTE=()
 # Renders the generated index and stages what the render moved, saying nothing and leaving its answer in IV_.
-render_index_views() { # -> 0 rendered and staged · 1 not rendered, IV_WHY and IV_FIX · 2 the generator exited IV_RC or IV_STAGED is 0
+render_index_views() { # [own] -> 0 rendered and staged · 1 not rendered, IV_WHY and IV_FIX · 2 the generator exited IV_RC or IV_STAGED is 0
   local gen="" py="" p h dirty="" gd="" luc=""
-  local -a post=() stage=()
-  local -A h0=()
-  IV_WHY=""; IV_FIX=""; IV_RC=0; IV_PATHS=""; IV_COUNT=0; IV_LEFT=""; IV_STAGED=1
+  local -a post=() stage=() told=()
+  local -A h0=() blob=()
+  IV_WHY=""; IV_FIX=""; IV_RC=0; IV_PATHS=""; IV_COUNT=0; IV_LEFT=""; IV_STAGED=1; IV_WROTE=()
   # ONE test for both halves of "resolves": the library resolver runs the inline `resolve_python`
   # itself and answers nothing without it, so a separate interpreter branch after it would be an
   # arm no state reaches. The interpreter is taken FIRST because the render needs it by name.
@@ -15419,13 +15544,20 @@ render_index_views() { # -> 0 rendered and staged · 1 not rendered, IV_WHY and 
   # `-B`, because the render is a Python process and its imports would otherwise leave bytecode
   # caches beside the kit: in a tree that does not ignore them they are new untracked paths, and the
   # delta rule above would stage them into the records commit (observed over this unit's fixture).
-  run_bounded "$py" -B "$gen" --write; IV_RC=$?
+  run_bounded "$py" -B "$gen" --write ${1:+--blobs}; IV_RC=$?
+  if [ -n "${1:-}" ]; then
+    mapfile -t told <<<"${RB_OUT//$'\r'/}"
+    for p in "${told[@]}"; do case "$p" in "build-index: rendered "?*" "?*) p=${p#build-index: rendered }; blob[${p#* }]=${p%% *} ;; esac; done
+  fi
   while IFS= read -r -d '' p; do post+=("$p"); done \
     < <(GIT diff --no-renames --name-only -z 2>/dev/null; GIT ls-files --others --exclude-standard -z 2>/dev/null)
   for p in "${post[@]}"; do
+    [ -z "${blob[$p]+x}" ] || [ -n "${h0[$p]+x}" ] || IV_WROTE[$p]=${blob[$p]}
     if [ -n "${h0[$p]+x}" ]; then
       h=$(GIT hash-object -- "$p" 2>/dev/null) || h=-
       [ "$h" = "${h0[$p]}" ] || IV_LEFT="$IV_LEFT${IV_LEFT:+ }$p"
+    elif [ -n "${1:-}" ] && [ "${IV_WROTE[$p]:-}" != "$(read_path_blob "$p")" ]; then
+      IV_LEFT="$IV_LEFT${IV_LEFT:+ }$p"
     else
       stage+=("$p"); IV_PATHS="$IV_PATHS${IV_PATHS:+ }$p"
     fi
@@ -21086,6 +21218,7 @@ read_undeclared_paths() { # unit · run-state file · declared paths · before p
 # WHAT THIS DOES NOT CHECK: whether the live run covers the work, or whose session holds it, which checks 23 and 49
 # ask; an amend against the commit it replaces; and a session that blanks the key or writes a RUN.md by hand.
 WR_TIP=""; WR_DEF=""; WR_BUILDS=""
+WR_NOTED=""                             # 1 once `print_tip_note` said that this clone names no landed tip
 WR_PATHS=()                             # the paths the commit wrote
 declare -A WR_NEW=()                    # those of them no parent holds
 declare -A WR_OPENED=() WR_RUN=()       # per "<tree-ish> <slug>": the README's opened: date, and none|finished|live
@@ -21096,35 +21229,48 @@ resolve_landed_tip() { # -> WR_DEF, the default branch, and WR_TIP, what this cl
   [ -z "$RR_REMOTE" ] || WR_TIP=$(GIT rev-parse -q --verify "refs/remotes/$RR_REMOTE/$WR_DEF^{commit}" 2>/dev/null) || WR_TIP=""
   [ -n "$WR_TIP" ] || WR_TIP=$(GIT rev-parse -q --verify "refs/heads/$WR_DEF^{commit}" 2>/dev/null) || WR_TIP=""
 }
+# WHY THIS CLONE CANNOT TELL WHAT HAS LANDED, once a call and with the repair (the closing review's item 8): without
+# the tip a run that waits for its landing reads as live and a merge as nobody's, and a pass on that is no answer.
+print_tip_note() { # what was therefore not asked -> one line; 0 always
+  local why r="${RR_REMOTE:-<remote>}"
+  [ -z "$WR_NOTED" ] || return 0
+  WR_NOTED=1
+  if [ -n "$WR_DEF" ]; then why="this clone holds no ref for the default branch $WR_DEF: git fetch $r"
+  elif [ -n "$RR_WHY" ]; then why=$RR_WHY
+  else why="this clone does not know the remote's default branch: git remote set-head $r --auto, or export GOV_DEFAULT_BRANCH=<branch>"; fi
+  echo "unattended: NOTE - $1, because $why"
+}
 
 # THE STATE OF MANY RUNS, EACH IN A COMMIT'S OWN TREE, by one `git cat-file`. A run is finished at a terminal phase or
 # with `abandoned` set, and at LANDING, or HELD under a hand-off code, once the landed tip holds the record at the
-# same base and phase, because a landing under `in-place` keeps LANDING until the next preflight retires it. A
+# same base and phase, because a landing under `in-place` keeps LANDING until the next preflight retires it. Where no
+# landed tip is known that is `untold`, which its reader takes for live and says so. A
 # commit that itself ends the run, its parent's record live, is still the run's: `--abort` writes the run record, a
 # new file, beside the phase it ends in. Anything else is live, an unreadable record among them.
 # The objects are told apart by a name between them that no object has, which git answers `<name> missing`: counting
 # the bytes instead fails where awk drops a CR. The facts follow `fact`'s rules.
 read_tree_run() { # stdin: `<tree-ish> <slug> [<parent>]` per line -> 0 with WR_OPENED and WR_RUN of each; 1 git did not answer
-  local z=0000000000000000000000000000000000000000 out k t s b i
+  local z=0000000000000000000000000000000000000000 out k t s b i blind=1
   local -a asked=() rows=()
   mapfile -t asked
-  resolve_landed_tip
+  resolve_landed_tip; [ -z "$WR_TIP" ] || blind=0
   out=$(set -o pipefail
     for k in "${asked[@]}"; do
       read -r t s b <<<"$k"
       printf '%s\n' "$z:1" "$t:$M/builds/$s/README.md" "$z:2" "$t:$M/builds/$s/RUN.md" \
         "$z:3" "${WR_TIP:-$z}:$M/builds/$s/RUN.md" "$z:4" "${b:-$z}:$M/builds/$s/RUN.md"
-    done | GIT cat-file --batch 2>/dev/null | awk -v z="$z:" -v ends=" $PHASES_TERMINAL " -v hand=" $HOLD_CODES_HANDOFF " '
+    done | GIT cat-file --batch 2>/dev/null | awk -v z="$z:" -v blind="$blind" -v ends=" $PHASES_TERMINAL " -v hand=" $HOLD_CODES_HANDOFF " '
       function state(p) {
         if (!(p in has)) return "none"
         if (index(ends, " " f[p, "phase"] " ") || f[p, "abandoned"] != "") return "finished"
         if (f[p, "phase"] == "LANDING" || (f[p, "phase"] == "HELD" && index(hand, " " f[p, "hold-code"] " ")))
           if (f[p, "base"] != "" && f[p, "base"] == f[3, "base"] && f[p, "phase"] == f[3, "phase"]) return "finished"
+          else if (blind) return "untold"
         return "live"
       }
       function answer(  r) {
         if (!n++) return
-        r = state(2); if (r == "finished" && state(4) == "live") r = "live"
+        r = state(2); if (r == "finished" && state(4) ~ /^(live|untold)$/) r = "live"
         print r, (opened == "" ? "-" : opened)
         delete has; delete f; opened = ""
       }
@@ -21169,7 +21315,7 @@ derive_work_builds() { # the subject and the Pass: values · a path… -> WR_BUI
 # is that run's otherwise. Of several judged builds one that admits every such path is enough.
 # A `Red-fix:` commit is not judged: `routed_commits.py` holds it to its own limits.
 check_work_recorded() { # tree-ish · the commit it is compared with · its builds · 1 with a Red-fix: trailer · the parent a run it ends is read at · [its name]; WR_PATHS and WR_NEW -> 0, 1 after check 123, 2 no answer, said
-  local tree="$1" base="$2" who="${6:-}" s p k o ask="" live="" hit="" out="" rc
+  local tree="$1" base="$2" who="${6:-}" s p k o ask="" live="" hit="" out="" rc untold="" said=0
   local -a judged=()
   [ -n "$RUN_RECORD_CUTOFF" ] && [ -z "$4" ] && [ -n "${3// /}" ] || return 0
   for s in $3; do k="$tree $s"; [ -n "${WR_RUN[$k]+x}" ] || ask+="$tree $s $5"$'\n'; done
@@ -21179,10 +21325,11 @@ check_work_recorded() { # tree-ish · the commit it is compared with · its buil
   fi
   for s in $3; do
     k="$tree $s"; o=${WR_OPENED[$k]}
-    if [ "${WR_RUN[$k]}" = live ]; then live=1
-    elif [[ $o == [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] && ! $o < $RUN_RECORD_CUTOFF ]]; then judged+=("$s"); fi
+    case "${WR_RUN[$k]}" in live|untold) live=1; [ "${WR_RUN[$k]}" = live ] || [[ $o < $RUN_RECORD_CUTOFF ]] || untold="$untold $s"; continue ;; esac
+    if [[ $o == [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] && ! $o < $RUN_RECORD_CUTOFF ]]; then judged+=("$s"); fi
   done
-  [ "${#judged[@]}" -gt 0 ] || return 0
+  if [ -n "$untold" ]; then said=2; print_tip_note "whether the run of$untold has landed was not asked, and it was taken for a live one"; fi
+  [ "${#judged[@]}" -gt 0 ] || return "$said"
   for p in "${WR_PATHS[@]}"; do
     case "$p" in
       "$M/builds/"*/*)
@@ -21206,7 +21353,7 @@ check_work_recorded() { # tree-ish · the commit it is compared with · its buil
       esac
     done
   fi
-  [ -n "$hit" ] || return 0
+  [ -n "$hit" ] || return "$said"
   fail 123 "this commit does the work of a build that has no live run, so nothing holds that work to being finished; open the run first with --open-build <slug> --keepalive-id <id>, then commit again - the build, its run, the first path and why: ${who:+$who: }$hit"
   return 1
 }
@@ -21214,12 +21361,13 @@ check_work_recorded() { # tree-ish · the commit it is compared with · its buil
 # THE COMMIT BEING MADE, from its message and the index in the hook's own environment, so a commit of named paths is
 # judged by those. A MERGE is judged only where it brings the default branch into another one, and only by what the
 # merge itself wrote: its builds are those whose folder differs from the other side, which this branch carries, and
-# its paths those whose blob is neither parent's. The staged set alone holds all the default branch gained
-# (memory/gotchas/a-merge-of-the-default-branch-read-as-additions.md). An octopus is left alone.
+# its paths those whose blob is neither parent's nor the one git's own merge of the two gives. The staged set alone
+# holds all the default branch gained (memory/gotchas/a-merge-of-the-default-branch-read-as-additions.md). An octopus
+# is left alone.
 check_staged_work() { # commit message file -> 0, or 1 after check 123; a question git did not answer is said and passes
-  local why="" tree="" head base par f l t subj="" red="" p i
+  local why="" tree="" head base par f l t subj="" red="" p i auto rc
   local -a raw=() all=() mhs=()
-  local -A mine=()
+  local -A mine=() ours=()
   [ -n "$RUN_RECORD_CUTOFF" ] || return 0
   head=$(GIT rev-parse -q --verify HEAD 2>/dev/null) || head=""
   par=$head; base=${head:-$(GIT hash-object -t tree /dev/null 2>/dev/null)}
@@ -21228,8 +21376,9 @@ check_staged_work() { # commit message file -> 0, or 1 after check 123; a questi
     mapfile -t mhs <"$f"; base=${mhs[0]%$'\r'}; par=""
     [ "${#mhs[@]}" = 1 ] && [ -n "$head" ] || return 0
     resolve_landed_tip
-    [ -n "$WR_DEF" ] && [ "$(GIT symbolic-ref -q HEAD 2>/dev/null)" != "refs/heads/$WR_DEF" ] || return 0
-    GIT merge-base --is-ancestor "$base" "${WR_TIP:-refs/heads/$WR_DEF}" 2>/dev/null \
+    if [ -z "$WR_TIP" ]; then print_tip_note "nothing asked whose work this merge writes"; return 0; fi
+    [ "$(GIT symbolic-ref -q HEAD 2>/dev/null)" != "refs/heads/$WR_DEF" ] || return 0
+    GIT merge-base --is-ancestor "$base" "$WR_TIP" 2>/dev/null \
       || GIT merge-base --is-ancestor "$base" "refs/heads/$WR_DEF" 2>/dev/null || return 0
   fi
   tree=$(GIT write-tree 2>/dev/null) && GIT diff-tree -r -z --no-renames --name-status "$base" "$tree" >"$CC_TMP" 2>/dev/null || why="the paths it writes"
@@ -21238,12 +21387,20 @@ check_staged_work() { # commit message file -> 0, or 1 after check 123; a questi
     GIT diff-tree -r -z --no-renames --name-status "$head" "$tree" >"$CC_TMP" 2>/dev/null || why="the paths the merge writes"
     mapfile -d '' -t all <"$CC_TMP"
     for ((i = 0; i + 1 < ${#all[@]}; i += 2)); do mine[${all[i+1]}]=${all[i]}; done
+    # GIT'S OWN MERGE OF THE TWO SIDES, made again beside the index: a path that reads as it does there is git's, though
+    # neither parent holds it, where both changed one file in two places. A conflicted path holds marks there, so
+    # what settled it is still the merge's. Exit 1 is a merge with conflicts, and its tree comes first all the same.
+    auto=$(GIT merge-tree --write-tree --no-messages "$head" "$base" 2>/dev/null); rc=$?; auto=${auto%%$'\n'*}
+    if [ "$rc" -le 1 ] && [ -n "$auto" ] && GIT diff-tree -r -z --no-renames --name-only "${auto%$'\r'}" "$tree" >"$CC_TMP" 2>/dev/null; then
+      mapfile -d '' -t all <"$CC_TMP"
+      for p in "${all[@]}"; do ours[$p]=1; done
+    else why="its own merge of the two sides"; fi
     all=()
   fi
   WR_PATHS=(); WR_NEW=()
   for ((i = 0; i + 1 < ${#raw[@]}; i += 2)); do
     p=${raw[i+1]}; all+=("$p")
-    [ "${#mhs[@]}" = 0 ] || [ -n "${mine[$p]+x}" ] || continue
+    [ "${#mhs[@]}" = 0 ] || { [ -n "${mine[$p]+x}" ] && [ -n "${ours[$p]+x}" ]; } || continue
     WR_PATHS+=("$p")
     [ "${raw[i]}${mine[$p]:-A}" != AA ] || WR_NEW[$p]=1
   done

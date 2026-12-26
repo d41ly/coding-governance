@@ -17728,6 +17728,11 @@
       "file": "tools/chain-packet.py"
     },
     {
+      "id": "derive_blob_name",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "derive_blob_oid",
       "kind": "function",
       "file": "tools/run-gates/check-receipt.py"
@@ -31363,6 +31368,16 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "print_tip",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle.py"
+    },
+    {
+      "id": "print_tip_note",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "print_touched_asks",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -36108,6 +36123,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_hold_mark",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "read_hold_seconds",
       "kind": "function",
       "file": "tools/runtime/inflight.py"
@@ -38531,6 +38551,11 @@
       "id": "read_patch_lines",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "read_path_blob",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "read_path_proofs",
@@ -43478,6 +43503,16 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "read_wr_blind",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_wr_start",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_writer_binding",
       "kind": "function",
       "file": "tools/memory-tree/gov_record.py"
@@ -44446,6 +44481,11 @@
       "id": "remove_new_untracked",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "remove_ob_hook",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "remove_opening_writes",
@@ -67648,6 +67688,11 @@
       "file": "tools/lib/resolve-python.test.sh"
     },
     {
+      "id": "write_fast_record",
+      "kind": "function",
+      "file": "tools/runtime/lifecycle_fixture.py"
+    },
+    {
       "id": "write_feed",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -69168,6 +69213,11 @@
       "file": "tools/run-gates/lib-attribute.sh"
     },
     {
+      "id": "write_ob_hook",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "write_opening_commit",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -69271,6 +69321,11 @@
       "id": "write_parent_plant",
       "kind": "function",
       "file": "tools/runtime/graph_fixture.py"
+    },
+    {
+      "id": "write_path_back",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "write_path_orders",
@@ -70196,6 +70251,11 @@
       "id": "write_rv_commit",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "write_saved_index",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "write_sc_commit",
