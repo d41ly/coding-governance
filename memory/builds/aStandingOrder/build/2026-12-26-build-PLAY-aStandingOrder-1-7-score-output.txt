@@ -1,0 +1,52 @@
+152 owner turns
+  attended  landing-and-red          13 turns    79.6 h
+  attended  nothing-asked             9 turns    59.0 h
+  attended  landing                  12 turns    40.0 h
+  attended  after-landing             9 turns    28.1 h
+  attended  next-step                16 turns    24.9 h
+  run       owner-only-act            4 turns    24.3 h
+  attended  red-or-hook-override      7 turns    17.4 h
+  run       red-or-hook-override      4 turns    13.8 h
+  attended  owner-steering           20 turns    13.7 h
+  attended  slow-suites               5 turns    12.6 h
+  attended  status-while-working      5 turns    11.7 h
+  attended  design-question           8 turns     9.2 h
+  attended  owner-only-act            6 turns     9.1 h
+  attended  other-landing             1 turns     6.0 h
+  run       restart                   2 turns     5.8 h
+  run       after-landing             3 turns     5.4 h
+  run       fixed-since               3 turns     4.7 h
+  run       status-while-working      9 turns     3.4 h
+  run       stuck-process             4 turns     2.3 h
+  attended  restart                   5 turns     1.8 h
+  attended  landing-queue             1 turns     0.9 h
+  run       nothing-asked             4 turns     0.7 h
+  run       opening-refused           1 turns     0.1 h
+  run       owner-steering            1 turns     0.0 h
+stops: 104 turns, 285.8 h summed over sessions that ran side by side
+clock time with at least one session stopped: 127.9 h of 262.5 h
+opened as run: 3 sessions · 21 stops · 7.0 stops a session · 18.7 h a session
+opened as attended: 21 sessions · 83 stops · 4.0 stops a session · 10.9 h a session
+  A switch on              2.0 of 104.0 stops   2%     5.8 h   2%
+  B run at the door       41.0 of 104.0 stops  39%    86.7 h  30%  · and in part 13 stops, 79.6 h
+  C guard on the claim    24.0 of 104.0 stops  23%    34.0 h  12%
+  D finish the chain       0.0 of 104.0 stops   0%     0.0 h   0%
+  E ask with a deadline    1.0 of 104.0 stops   1%     0.0 h   0%
+  F1 door, first build    42.0 of 104.0 stops  40%    86.7 h  30%  · and in part 13 stops, 79.6 h
+  F2 then the driver      49.0 of 104.0 stops  47%    94.2 h  33%  · and in part 13 stops, 79.6 h
+with half of the attended landing stops struck out:
+  A switch on              2.0 of  98.0 stops   2%     5.8 h   2%
+  B run at the door       35.0 of  98.0 stops  36%    66.7 h  25%
+  C guard on the claim    24.0 of  98.0 stops  24%    34.0 h  13%
+  D finish the chain       0.0 of  98.0 stops   0%     0.0 h   0%
+  E ask with a deadline    0.5 of  98.0 stops   1%     0.0 h   0%
+  F1 door, first build    36.0 of  98.0 stops  37%    66.7 h  25%
+  F2 then the driver      43.0 of  98.0 stops  44%    74.2 h  28%
+with half of the attended next-step stops struck out:
+  A switch on              2.0 of  96.0 stops   2%     5.8 h   2%
+  B run at the door       33.0 of  96.0 stops  34%    74.2 h  27%
+  C guard on the claim    16.0 of  96.0 stops  17%    21.6 h   8%
+  D finish the chain       0.0 of  96.0 stops   0%     0.0 h   0%
+  E ask with a deadline    1.0 of  96.0 stops   1%     0.0 h   0%
+  F1 door, first build    34.0 of  96.0 stops  35%    74.3 h  27%
+  F2 then the driver      41.0 of  96.0 stops  43%    81.8 h  30%

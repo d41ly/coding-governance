@@ -1,0 +1,19 @@
+read at 04dc1950eb612ad229c83946d44a7804d1092e3d
+node a, opened from 2026-12-15: 19 builds · 0 with a run record · 1 with an authorization line
+node d, opened from 2026-12-23: 16 builds · 1 with a run record · 14 with an authorization line
+of node d's builds with no run record, folders saying the landing waits for the owner: 9
+units of dLinkedLibrary, opened as a run: 100
+units of dWellOiledMachine, opened as a run: 174
+units of dFurnishedOrders, opened as a run: 63
+units of the largest build node a opened from 2026-12-15: 11
+units deferred in the seven builds before dConvergedCharter: 432
+act-launch lines in the runtime journal: 0
+stops of dWellOiledMachine, 1 session: allow background-tasks 3024 · allow blocks-exhausted 88 · allow elsewhere 26 · allow liveness-unreadable 12 · block run-open 6 · allow held 2 · allow terminal 1
+  session from 2026-12-04T18:00 to 2026-12-22T02:57
+  refused from 2026-12-04T19:50 to 2026-12-05T07:04 · once used up, 9.0 h from an allowed stop to the next stop, work included, longest 102 min
+stops of dFurnishedOrders, 1 session: allow background-tasks 328 · allow terminal 39 · allow elsewhere 10 · block run-open 2 · block landing-unstamped 1
+  session from 2026-12-22T02:18 to 2026-12-25T22:49
+  refused from 2026-12-22T17:17 to 2026-12-24T22:47
+session a0aa0907: 135 owner turns read · 110 of them app notices
+session 05c6d9b7: 70 owner turns read · 61 of them app notices
+session 3590dc8b: 47 owner turns read · 35 of them app notices

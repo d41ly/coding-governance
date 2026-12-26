@@ -1,0 +1,25 @@
+aNumberedPlace
+  no run record: turn end allowed · question allowed
+  as-opened: --preflight exit 1 in 65 s · check 114 FAILED
+  door: --preflight exit 0 in 56 s
+  door: run record: turn end refused · question refused
+aSharpLatch
+  no run record: turn end allowed · question allowed
+  as-opened: --preflight exit 1 in 41 s · check 20 FAILED · check 46 FAILED
+  door: --preflight exit 0 in 57 s
+  door: run record: turn end refused · question refused
+aNarrowedTick
+  no run record: turn end allowed · question allowed
+  as-opened: --preflight exit 1 in 57 s · check 114 FAILED
+  door: --preflight exit 1 in 54 s · check 114 FAILED
+aLapsedWaiver
+  no run record: turn end allowed · question allowed
+  as-opened: --preflight exit 1 in 71 s · check 89 FAILED
+  door: --preflight exit 1 in 56 s · check 89 FAILED
+aSharedAnswer
+  no run record: turn end allowed · question allowed
+  as-opened: --preflight exit 0 in 50 s
+  as-opened: run record: turn end refused · question refused
+  door: --preflight exit 0 in 106 s
+  door: run record: turn end refused · question refused
+done

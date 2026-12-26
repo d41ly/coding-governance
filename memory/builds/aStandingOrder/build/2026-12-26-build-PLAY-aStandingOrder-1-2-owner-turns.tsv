@@ -1,0 +1,153 @@
+n	utc	session	opened-as	waited-min	class	owner-words	last-message-asked-for
+0	2026-12-15 00:17	gracious-goldberg-36ba4f	attended	4	owner-steering	build the tools/runlog/extract.py follow-up.	
+1	2026-12-15 09:47	gracious-goldberg-36ba4f	attended	550	slow-suites	Yes, run it	its typed slow-suites line
+2	2026-12-15 11:21	gracious-goldberg-36ba4f	attended	92	slow-suites	skip the test, land	its typed slow-suites line
+3	2026-12-15 18:20	nifty-jennings-f8bf80	run	1	stuck-process	kill the two orphan bars, 28104 and 16424	leave to end two orphan bars
+4	2026-12-15 23:17	nifty-jennings-f8bf80	run	190	status-while-working	What's happening?	
+5	2026-12-15 23:51	nifty-jennings-f8bf80	run	31	stuck-process	rearm the cron here and continue	leave to end its own stuck processes
+6	2026-12-16 01:33	nifty-jennings-f8bf80	run	59	stuck-process	All the ps processes were killed, you didn't need to hold the run for it.	a person to clear a hung ps
+7	2026-12-16 10:49	nifty-jennings-f8bf80	run	2	status-while-working	What's happening with this build? You've been trying to land it for over a day, what exact	
+8	2026-12-16 10:49	gracious-goldberg-36ba4f	attended	516	red-or-hook-override	land with no verify	a push past the hook
+9	2026-12-16 10:50	nifty-jennings-f8bf80	run	0	status-while-working	Trace when the last unit finished building and explain what's been happening since that ti	
+10	2026-12-16 10:51	nifty-jennings-f8bf80	run	0	status-while-working	Was the awk bug fixed? Is there a monitor for this type of issue?	
+11	2026-12-16 10:52	nifty-jennings-f8bf80	run	1	nothing-asked	So what's stopping you from killing that process yourself? You're an unattended session, y	nothing: it had answered a question
+12	2026-12-16 11:06	nervous-murdock-f00115	attended	1	design-question	Drop route, fix, re-add	a way out of a refused write
+13	2026-12-16 11:12	nervous-murdock-f00115	attended	0	owner-only-act	do it yourself	a README edit its guard refused it
+14	2026-12-16 11:12	nervous-murdock-f00115	attended	0	owner-only-act	of course you can, do it	the same edit
+15	2026-12-16 15:15	nifty-jennings-f8bf80	run	3	fixed-since	no slow suites	its typed slow-suites line
+16	2026-12-16 19:57	nervous-murdock-f00115	attended	272	landing	Land aNamedWedge now	which of two builds lands first
+17	2026-12-16 19:57	nifty-jennings-f8bf80	run	273	fixed-since	What happened to you, my friend. You were running an unattended session which you are supp	an owner decision after slow suites were refused
+18	2026-12-16 21:08	nervous-murdock-f00115	attended	39	red-or-hook-override	(answered a question dialog)	how to land over inherited reds
+19	2026-12-17 08:54	nifty-jennings-f8bf80	run	727	red-or-hook-override	Fix the red and land	an override of a red
+20	2026-12-17 13:13	nifty-jennings-f8bf80	run	5	red-or-hook-override	override the routed-commits red	the same override
+21	2026-12-17 19:01	compassionate-antonelli-90535c	run	5	fixed-since	Why is anything parked, this is an unattended run.	an answer to a parked question
+22	2026-12-17 22:46	nifty-jennings-f8bf80	run	527	owner-only-act	fix main's inherited reds next	two policy values only the owner may write
+23	2026-12-18 12:58	nifty-jennings-f8bf80	run	848	owner-only-act	status?	the same
+24	2026-12-18 12:59	nifty-jennings-f8bf80	run	1	owner-only-act	done	the same
+25	2026-12-18 14:28	nifty-jennings-f8bf80	run	82	owner-only-act	do it yourself.	the commit of those values
+26	2026-12-18 17:58	nifty-jennings-f8bf80	run	92	red-or-hook-override	override the routed-commits red	a second override, and stuck processes cleared
+27	2026-12-18 19:24	nifty-jennings-f8bf80	run	45	stuck-process	Stop stalling and execute this to completion, unattended as it was intended.	a person to end one process
+28	2026-12-19 08:17	compassionate-antonelli-90535c	run	344	restart	Something went wrong while you were working. Please continue from where you left off.	a new login
+29	2026-12-20 00:08	compassionate-antonelli-90535c	run	2	status-while-working	Status?	
+30	2026-12-20 00:09	compassionate-antonelli-90535c	run	1	owner-steering	build the remaining units in parallel	
+31	2026-12-20 17:07	compassionate-antonelli-90535c	run	3	status-while-working	why hasnt this landed yet?	
+32	2026-12-20 17:22	compassionate-antonelli-90535c	run	3	nothing-asked	override the routed-commits red, end the shells yourself	nothing: a report was running
+33	2026-12-20 23:45	compassionate-antonelli-90535c	run	1	status-while-working	Why the the departures write so slow? What purpose does it serve?	
+34	2026-12-21 08:37	compassionate-grothendieck-51c3e0	attended	386	owner-only-act	Give me a status update - what was built, what needs to be done still, any follow-ups, was	a re-pin only the owner may run
+35	2026-12-21 08:37	compassionate-antonelli-90535c	run	3	status-while-working	Why is this still not landed	
+36	2026-12-21 08:38	compassionate-grothendieck-51c3e0	attended	1	owner-only-act	why are those owner-only commands? Run them, land after.	the re-pin
+37	2026-12-21 08:43	compassionate-grothendieck-51c3e0	attended	1	owner-only-act	I'm the owner and im telling you to do it. What's the difference between me authorizing yo	the re-pin
+38	2026-12-21 08:45	compassionate-grothendieck-51c3e0	attended	1	owner-steering	what exactly does repinning do and what purpose does it serve	
+39	2026-12-21 09:01	compassionate-grothendieck-51c3e0	attended	16	owner-steering	the repin is running, but i've been noticing it's also extremely slow and takes a long tim	
+40	2026-12-21 16:23	compassionate-grothendieck-51c3e0	attended	442	status-while-working	The repin has been running for 7 hours or so, did we really need to run it?	
+41	2026-12-21 16:27	compassionate-grothendieck-51c3e0	attended	3	owner-steering	merge fast packet re-pin into this tree, terminate the running repin and rerun it fast	
+42	2026-12-21 16:33	compassionate-grothendieck-51c3e0	attended	4	owner-steering	Are there any more problematic slow workflows like deviations.py or --repin that exist in 	
+43	2026-12-21 16:35	compassionate-grothendieck-51c3e0	attended	0	nothing-asked	fast repin done, land it	nothing: it was working
+44	2026-12-21 17:56	dreamy-elion-7ac576	attended	1	design-question	(answered a question dialog)	which fix
+45	2026-12-21 21:25	dreamy-elion-7ac576	attended	160	owner-only-act	Re-pin done	a second re-pin
+46	2026-12-21 22:27	dreamy-elion-7ac576	attended	11	after-landing	Close it here	whether to close a leftover
+47	2026-12-21 22:49	compassionate-antonelli-90535c	run	5	status-while-working	Why hasn't this landed still?	
+48	2026-12-21 22:50	compassionate-antonelli-90535c	run	1	nothing-asked	simply land it with no-verify right now	nothing: its bar was running
+49	2026-12-21 23:31	compassionate-antonelli-90535c	run	34	nothing-asked	land it now with no-verify, fully reconciling with the remote, then run the bar once the r	nothing: its bar was running
+50	2026-12-22 00:09	magical-burnell-7d2738	run	3	opening-refused	(answered a question dialog)	what to do about a refused preflight: stale hook table
+51	2026-12-22 00:20	focused-bell-ce5720	attended	1	owner-steering	(answered a question dialog)	
+52	2026-12-22 07:47	focused-bell-ce5720	attended	389	owner-steering	Rule changes first	
+53	2026-12-22 07:51	focused-bell-ce5720	attended	2	owner-steering	(answered a question dialog)	
+54	2026-12-22 07:55	focused-bell-ce5720	attended	4	owner-steering	(answered a question dialog)	
+55	2026-12-22 08:02	focused-bell-ce5720	attended	1	owner-steering	Build a prompt-writer fix first. But what's with the rest of the proposed fixes?	
+56	2026-12-22 08:03	focused-bell-ce5720	attended	0	owner-steering	(answered a question dialog)	
+57	2026-12-22 14:44	focused-bell-ce5720	attended	5	owner-steering	Reword them	
+58	2026-12-22 15:55	focused-bell-ce5720	attended	33	owner-steering	Merge and try it	
+59	2026-12-22 16:29	focused-bell-ce5720	attended	0	nothing-asked	Start it	nothing: it was working
+60	2026-12-22 16:32	focused-bell-ce5720	attended	1	owner-steering	What other fixes can we start, their concepts need to be tested first to find the right so	
+61	2026-12-22 17:47	focused-bell-ce5720	attended	65	owner-steering	Retest + first four	
+62	2026-12-22 22:50	focused-bell-ce5720	attended	142	owner-steering	Build all four	
+63	2026-12-23 08:46	focused-bell-ce5720	attended	17	landing	Merge and push	the word to merge or push
+64	2026-12-23 08:59	focused-bell-ce5720	attended	5	owner-steering	What fixes are still proposed to be built?	
+65	2026-12-23 09:00	focused-bell-ce5720	attended	1	owner-steering	Start all fixes that can run in parallel, dont wait	
+66	2026-12-23 11:09	focused-bell-ce5720	attended	45	owner-steering	continue without pausing	
+67	2026-12-23 13:12	fix-gate-tools-cd040a	attended	75	design-question	(answered a question dialog)	a time limit
+68	2026-12-23 13:12	focused-bell-ce5720	attended	46	next-step	Yes, let it	a yes to its retry
+69	2026-12-23 13:12	fix-commits-78021e	attended	50	next-step	Yes, drive it here	whether to drive the build itself
+70	2026-12-23 14:42	fix-commits-78021e	attended	55	nothing-asked	try again	a guard to answer in time
+71	2026-12-23 17:27	focused-bell-ce5720	attended	27	next-step	Yes, build it	a yes to a fix
+72	2026-12-23 20:36	fix-guards-47c3da	attended	128	next-step	Delete it	a yes to delete a leftover file
+73	2026-12-23 20:36	vigorous-rosalind-a5fd20	attended	20	landing	Merge it	the word to merge or push
+74	2026-12-23 20:54	gallant-panini-883ffb	attended	15	design-question	Stack on the branch	which base
+75	2026-12-23 20:54	fix-runtime-aa6af9	attended	198	status-while-working	why has the full gate been running for 3h	
+76	2026-12-23 23:08	focused-bell-ce5720	attended	33	landing	Push both	the word to merge or push
+77	2026-12-23 23:08	fix-runtime-aa6af9	attended	31	landing-and-red	Merge locally	the word, with leak shapes red
+78	2026-12-23 23:08	vigorous-rosalind-a5fd20	attended	9	next-step	Repair it	a yes to redo edits
+79	2026-12-23 23:41	gallant-panini-883ffb	attended	18	landing	Merge it	the word to merge or push
+80	2026-12-23 23:41	focused-bell-ce5720	attended	29	next-step	Add all four	a yes to four more fixes
+81	2026-12-23 23:42	gallant-mccarthy-4a9d30	attended	5	next-step	all units	which units
+82	2026-12-24 07:55	gallant-mccarthy-4a9d30	attended	359	other-landing	land this branch	another build to land first
+83	2026-12-24 08:08	fix-commits-78021e	attended	265	landing-and-red	land it	the word, with 3 checks red
+84	2026-12-24 08:55	focused-bell-ce5720	attended	116	landing	Push it too	the word to merge or push
+85	2026-12-24 08:55	fix-method-cf69d4	attended	430	red-or-hook-override	Waive that commit	a waiver of one commit
+86	2026-12-24 11:25	gallant-mccarthy-4a9d30	attended	41	next-step	Merge only	whether to build unit 4 now
+87	2026-12-24 11:26	fix-landing-b9d878	attended	123	design-question	Conflicted files too	which rule
+88	2026-12-24 11:51	exciting-pike-1ceeaf	attended	0	nothing-asked	Also conflicted files	nothing: it was working
+89	2026-12-24 13:31	gallant-mccarthy-4a9d30	attended	32	next-step	Build unit 4	whether to build unit 4 now
+90	2026-12-24 13:32	gallant-panini-883ffb	attended	728	nothing-asked	status?	nothing: handed to the pushing session
+91	2026-12-24 13:32	vigorous-rosalind-a5fd20	attended	685	next-step	Yes, after the push	a yes to a repair
+92	2026-12-24 13:32	fix-method-cf69d4	attended	240	landing-and-red	merge it into local main	the word and a push exception, with leak shapes red
+93	2026-12-24 13:33	fix-driver-ceaa6d	attended	480	landing-and-red	merge it to the local main	the word, with leak shapes red
+94	2026-12-24 13:33	fix-gate-tools-cd040a	attended	591	landing-and-red	status?	the word, with leak shapes red
+95	2026-12-24 13:33	fix-runtime-aa6af9	attended	788	nothing-asked	did an adversarial review of the build run?	nothing: the starting session was merging it
+96	2026-12-24 13:34	fix-packet-bd1303	attended	898	landing-and-red	did an adversarial review of the build run?	the word, with 2 checks red
+97	2026-12-24 13:34	fix-text-checks-3cb6e4	attended	1045	landing-and-red	did an adversarial review of the build run?	the word, with 2 checks red
+98	2026-12-24 13:35	fix-guards-47c3da	attended	1014	landing-and-red	did an adversarial review of the build run?	the word, with leak shapes red
+99	2026-12-24 13:37	fix-guards-47c3da	attended	0	nothing-asked	land it	nothing: it was working
+100	2026-12-24 13:38	fix-gate-tools-cd040a	attended	1	status-while-working	did an adversarial review of the build run?	
+101	2026-12-24 13:49	fix-gate-tools-cd040a	attended	9	next-step	land it	a yes to one more review
+102	2026-12-24 14:37	fix-driver-ceaa6d	attended	10	landing-and-red	Merge now	the word; its last whole gate run was red and not repeated
+103	2026-12-24 14:37	fix-method-cf69d4	attended	3	landing-and-red	Merge now	the word and a push exception
+104	2026-12-24 14:53	gallant-mccarthy-4a9d30	attended	6	landing	Merge unit 4	the word to merge or push
+105	2026-12-24 14:53	focused-bell-ce5720	attended	13	landing	One reviewed push	the word to merge or push
+106	2026-12-24 14:53	fix-method-cf69d4	attended	14	red-or-hook-override	Rebuild, then merge	nothing yet: a push exception it doubted
+107	2026-12-24 17:20	focused-bell-ce5720	attended	95	restart	interrupted, rearm and resume	nothing: stopped by the app
+108	2026-12-24 17:21	fix-commits-78021e	attended	3	restart	interrupted, rearm and resume	nothing: stopped by the app
+109	2026-12-24 17:21	fix-method-cf69d4	attended	2	restart	interrupted, rearm and resume	nothing: stopped by the app
+110	2026-12-24 17:21	fix-gate-tools-cd040a	attended	2	red-or-hook-override	Land as is	a ruling on a limit
+111	2026-12-24 17:21	fix-landing-b9d878	attended	191	landing-and-red	Land both	the word, with leak shapes red
+112	2026-12-24 17:21	fix-driver-ceaa6d	attended	3	restart	interrupted, rearm and resume	nothing: stopped by the app
+113	2026-12-24 17:21	fix-packet-bd1303	attended	3	next-step	Review the fix	a yes to one more review
+114	2026-12-24 17:22	fix-runtime-aa6af9	attended	223	next-step	merge to local main	a yes to one more review
+115	2026-12-24 17:22	fix-text-checks-3cb6e4	attended	3	landing-and-red	merge to local main	the word, with 2 checks red
+116	2026-12-24 17:22	exciting-pike-1ceeaf	attended	193	next-step	Close it here	whether to close a leftover
+117	2026-12-24 17:22	gallant-mccarthy-4a9d30	attended	2	restart	interrupted, rearm and resume	nothing: stopped by the app
+118	2026-12-24 17:22	magical-burnell-7d2738	run	2	restart	interrupted, rearm and resume	nothing: stopped by the app
+119	2026-12-24 19:58	gallant-mccarthy-4a9d30	attended	3	landing-and-red	Merge it now	merge now or wait for green
+120	2026-12-24 20:28	focused-bell-ce5720	attended	13	landing	Push it too	the word to merge or push
+121	2026-12-24 20:31	magical-burnell-7d2738	run	2	red-or-hook-override	land it no -verify, then run your checks and fix any findings after.	its run of the full checks, after an override
+122	2026-12-24 22:21	focused-bell-ce5720	attended	40	red-or-hook-override	Waive both	two waivers
+123	2026-12-24 22:57	magical-burnell-7d2738	run	7	after-landing	Explain the implication of keeping register-task and release-task in the hostile-value tes	whether to keep two test entries
+124	2026-12-24 23:03	magical-burnell-7d2738	run	5	after-landing	Keep them	the same
+125	2026-12-24 23:35	vigilant-albattani-7f2607	attended	4	design-question	(answered a question dialog)	two limits and a spec audit
+126	2026-12-25 08:16	magical-burnell-7d2738	run	311	after-landing	Push it now	the go on another session's landing
+127	2026-12-25 08:34	fix-commits-78021e	attended	453	after-landing	Refresh the hooks	a yes to refresh the hooks
+128	2026-12-25 08:35	vigilant-albattani-7f2607	attended	330	design-question	(answered a question dialog)	what counts as landed
+129	2026-12-25 08:36	fix-landing-b9d878	attended	356	landing	Push now	the word to merge or push
+130	2026-12-25 08:36	vigorous-rosalind-a5fd20	attended	455	after-landing	Drop it	whether to drop a repair
+131	2026-12-25 08:36	fix-packet-bd1303	attended	463	after-landing	Build it	a yes to a follow-up
+132	2026-12-25 09:34	vigilant-albattani-7f2607	attended	4	next-step	Approve, build it	approval of three specs
+133	2026-12-25 11:43	fix-commits-78021e	attended	143	after-landing	Fix it here	a yes to a follow-up
+134	2026-12-25 11:43	fix-packet-bd1303	attended	64	after-landing	Merge it	the word to merge or push
+135	2026-12-25 12:33	fix-commits-78021e	attended	14	after-landing	Merge and push	the word to merge or push
+136	2026-12-25 13:06	exciting-pike-1ceeaf	attended	1098	nothing-asked	is this landed?	nothing: handed to the landing session
+137	2026-12-25 13:06	fix-packet-bd1303	attended	71	after-landing	Push it	the word to merge or push
+138	2026-12-25 13:06	goofy-northcutt-b8f220	attended	1442	landing	land this	the word to merge or push
+139	2026-12-25 13:26	goofy-northcutt-b8f220	attended	1	red-or-hook-override	(answered a question dialog)	approval of one loosening
+140	2026-12-25 16:46	vigilant-albattani-7f2607	attended	95	landing	Merge it	the word to merge or push
+141	2026-12-25 16:46	fix-packet-bd1303	attended	57	landing-queue	stop waiting for anything and just land it	the landing slot
+142	2026-12-25 16:47	fix-commits-78021e	attended	59	status-while-working	why's the push taking so long	
+143	2026-12-25 16:47	fix-packet-bd1303	attended	1	status-while-working	link the session to me	
+144	2026-12-25 16:49	focused-bell-ce5720	attended	98	owner-steering	I seems like that several sessions are stuck with their finished Gov work and cannot land 	
+145	2026-12-25 16:58	zealous-poitras-4b542e	attended	8	next-step	Build it now	a yes to build
+146	2026-12-25 17:04	zealous-poitras-4b542e	attended	1	design-question	(answered a question dialog)	a spec audit
+147	2026-12-25 21:46	zealous-poitras-4b542e	attended	98	slow-suites	Skip it for now	its typed slow-suites line
+148	2026-12-25 23:05	focused-bell-ce5720	attended	15	after-landing	They passed	its typed slow-suites line
+149	2026-12-25 23:05	zealous-poitras-4b542e	attended	17	slow-suites	did this land?	its typed slow-suites line
+150	2026-12-25 23:05	vigorous-rosalind-a5fd20	attended	868	nothing-asked	did this land?	nothing: its work was landed
+151	2026-12-25 23:06	zealous-poitras-4b542e	attended	0	slow-suites	merge it to main and stop	its typed slow-suites line, or landing without it
