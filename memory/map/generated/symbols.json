@@ -11333,6 +11333,11 @@
       "file": "tools/playbook/edge_grammar.py"
     },
     {
+      "id": "check_needs_kit_rows",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_needs_target",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -65601,6 +65606,11 @@
       "id": "test_stall_run",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "test_step_owed",
+      "kind": "function",
+      "file": "tools/govkit/upgrade_steps.py"
     },
     {
       "id": "test_step_row",

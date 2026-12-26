@@ -2980,6 +2980,9 @@ supervisor drives every pass, and the session watches with `unattended.sh --stat
   prints one line per held run naming the durable tasks an agent may have filed, which sit in your harness's
   scheduler and must be deleted by hand.
 
+The two `runtime/` steps carry `needs-kit = "unattended"`: `update` owes them only where your receipt
+claims the unattended kit, and leaves them out of the walk everywhere else.
+
 A fourth step, `runtime/node-salt-to-secret-ref` (`govkit/steps/node_salt.py`), carries a node salt stored
 under the old names to the secret reference `node_salt`, printing `upgrade — node_salt carried from the old
 store name`. It keeps the old entry, so its `down` writes nothing, and it never prints the salt.

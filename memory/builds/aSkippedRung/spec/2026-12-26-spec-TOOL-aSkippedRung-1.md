@@ -6,6 +6,8 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-26-build-TOOL-aSkippedRung-1-deviation-1.md](../build/2026-12-26-build-TOOL-aSkippedRung-1-deviation-1.md) | deviation | — |
+| [2026-12-26-build-TOOL-aSkippedRung-1-deviation-2.md](../build/2026-12-26-build-TOOL-aSkippedRung-1-deviation-2.md) | deviation | — |
 | [2026-12-26-prompt-TOOL-aSkippedRung-1-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-1-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aSkippedRung-1-2-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-1-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aSkippedRung-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-1-brief.md) | research | TOOL-aSkippedRung-2 |

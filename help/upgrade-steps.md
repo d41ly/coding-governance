@@ -4,7 +4,8 @@
 holds — a conf key, a file — to where gov keeps it now. Each step is one `[[upgrade]]` row: in the
 descriptor (`kit.toml`) of the kit that owns the surface, or in `tools/govkit/steps.toml` for a
 surface no kit owns. The row names three commands, `up`, `down` and `witness`, the `surfaces` it
-moves, and whether it runs the target's own code (`needs-target`). The commit that introduced a row
+moves, and whether it runs the target's own code (`needs-target`). A row may also name the one kit it
+is about (`needs-kit`), and is then owed only where that kit is installed. The commit that introduced a row
 is never written in it: it is the first commit on the default branch's first-parent line that holds
 the row, and a row the default branch has not landed reads `unlanded`. A kit that leaves gov gets a
 `[[retired]]` row in `tools/govkit/registry.toml` naming its `successor`, another kit, or `none`.
@@ -204,8 +205,14 @@ python tools/govkit/steps/receipt_schema_4.py down <repo>     # schema 4 -> 3
 `govkit.py update --target <repo> --write` walks the steps after it lands the files and before it
 re-renders, so a step meets the new files and the renders meet the moved ones:
 
-- **The order.** Every step row in `--to`'s tree, in the order `list` prints, minus each step the
-  receipt's `steps` records `applied`. A step landed after `--to` is not walked.
+- **The order.** Every step row in `--to`'s tree your repository owes, in the order `list` prints, minus
+  each step the receipt's `steps` records `applied`. A step landed after `--to` is not walked.
+- **A step for a kit you do not have.** A row with `needs-kit = "<kit>"` is owed only where the `kits`
+  list of your receipt holds that kit. Where it does not, the walk leaves the step out: it is in no
+  count, no `would walk` line and no record. Install the kit later and the next `update --write` walks
+  the step. A receipt with no `kits` list owes every step, and so does gov's own tree. The value is the
+  id of an entry in `tools/govkit/registry.toml`; any other value is refused when the row is read. The
+  key says where a step is owed and not what it does, so it is not frozen and a landed row may gain it.
 - **The skip.** Each step's witness runs first. Where it holds, the step is recorded `applied` and
   its up never runs: `step <id> · skipped (witness holds)`. It carries `"via": "witness"` only where
   the receipt held no record of it, or a `rolled-back` one, and no before-image of it exists, so a
@@ -311,7 +318,9 @@ python tools/govkit/govkit.py update --target <repo> --rollback --to <rev> --wri
   commit's tree expects. A rollback further back stays refused, and your working tree never moves.
 - **What runs, in what order.** Every step introduced after `<rev>` that the receipt records
   `applied` or `failed`, or records nowhere, runs its `down`, newest first, so
-  `govkit/receipt-schema-4` comes last. A step recorded nowhere runs its witness first and is
+  `govkit/receipt-schema-4` comes last. A step whose `needs-kit` names a kit the receipt does not claim
+  is left out unless the receipt records it `applied`, so a `failed` record of a step no up ever ran
+  does not stop the rollback; the record stays. A step recorded nowhere runs its witness first and is
   skipped where the witness does not hold: `step <id> · skipped (nothing applied)`. A step the
   receipt already records `rolled-back` when the run starts is not downed again. A step that runs its down is marked `down interrupted: started <utc>, no exit recorded` before it
   starts, where the receipt holds `steps`, and reads `rolled-back` once the down exits 0 and is judged to have taken effect; what
