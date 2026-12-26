@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-66 — a retired leg stays resolvable for a live spec older than its retirement, by a row naming its successor
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 2 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 2 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -15,6 +15,8 @@
 | [2026-12-26-build-DEPL-dShippedRelease-66-deviation-792.md](../build/2026-12-26-build-DEPL-dShippedRelease-66-deviation-792.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-66-deviation-793.md](../build/2026-12-26-build-DEPL-dShippedRelease-66-deviation-793.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-66-widen-6.md](../build/2026-12-26-build-DEPL-dShippedRelease-66-widen-6.md) | widen | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-66-1-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-66-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-66-2-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-66-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-66-fold.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-66-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
 
@@ -45,8 +47,10 @@ record.
   `spec-tokens: ended-leg join · <n> token(s) · <m> live spec(s) · <r> row(s)`, held tokens by name
   under `--list`, so the exception is never silent. Observed by AC1.
 - **S4** — The refusals. A row naming a leg still in the manifest, a malformed date, a `<successor>`
-  not in the manifest and not `none`, and a row no live spec produces each print as `ENDED` findings
-  and red, as a stale waiver does. Observed by AC3.
+  not in the manifest and not `none`, a row no live spec produces, a row that is not four non-empty
+  tab-separated cells, and a second row of one leg each print as `ENDED` findings and red, as a stale
+  waiver does. Neither of the last two holds a token: a leg's first row stands and a repeat adds
+  nothing, so no retirement drops silently. Observed by AC3.
 - **S5** — The waiver file is untouched. Its `direction shrink-only` header stands. Observed by AC4.
 
 ## 3. Non-goals (OUT)
@@ -88,7 +92,11 @@ For every leg S9 and S10 retire: every live spec whose list line in §7 holds th
 - `memory/project/ended-legs.txt` (new): S1
 - `.memory-tree.conf`: S1
 - `tools/check-spec-tokens.test.sh`: the arm of §7
-- `memory/map/features/spec-tokens.md`: the arm's sentence
+- `memory/map/features/spec-tokens.md`: the arm's sentence, and a glob for the record
+- `memory/map/generated/CARDS.md` and `memory/map/generated/symbols.json`: re-rendered by the map
+  generator's write mode in the pass commit, since the dossier gains the glob and the checker gains functions
+- `memory/guides/SESSION-KICKOFF.md`: its `last-audit` re-stamped in the pass commit, since the manifest
+  watches `.memory-tree.conf`; no claim of its body moves
 
 ## 5. Production-readiness checklist
 
@@ -140,6 +148,7 @@ New arm: tools/check-spec-tokens.test.sh · covers AC1 AC2 AC3 · a fixture mani
 - rev-1 · 2026-10-30 · initial draft, promoted from review id 58 (HIGH, item H10) of the round-1 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 100, 106); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §1, §2 S2 and S5, §4, §6 AC1 and AC4, §8 F1, §10 · re-grounded on HEAD `04fefcde5c`: line citations become symbols, the population is re-measured, the rows join the per-spec cache's context, and the waiver file reads as the ledger population it became, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-26 · §2 S4, §4 Files touched · folded to what the pass built: S4 also refuses a row that is not four non-empty cells and a second row of one leg, and Files touched names the two re-rendered map files and the re-stamped kickoff manifest; no criterion moved, by the records 2026-12-26-build-DEPL-dShippedRelease-66-deviation-791, 2026-12-26-build-DEPL-dShippedRelease-66-deviation-792 and 2026-12-26-build-DEPL-dShippedRelease-66-deviation-793.
 
 ## 10. Reuse audit
 
