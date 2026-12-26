@@ -4,6 +4,7 @@
     python <prefix>/memory-tree/gen_build_index.py --check         # drift gate (writes nothing)
     python <prefix>/memory-tree/gen_build_index.py --check --with-verdicts  # checks 29 and 30's verdicts first
     python <prefix>/memory-tree/gen_build_index.py --write         # (re)render every artifact
+    python <prefix>/memory-tree/gen_build_index.py --write --blobs  # the same, naming each path written and its blob
     python <prefix>/memory-tree/gen_build_index.py --check-coverage [--staged]  # a chain spec INPROGRESS on red coverage
     python <prefix>/memory-tree/gen_build_index.py --check-asbuilt [--staged]   # the as-built view's verdicts
     python <prefix>/memory-tree/gen_build_index.py --check-format  # the slot contract + heading canon
@@ -4423,7 +4424,15 @@ def cmd_survey(root: str, conf: dict) -> int:
     return 0
 
 
-def cmd_write(root: str, conf: dict, staged: bool = False) -> int:
+def derive_blob_name(data: bytes, algorithm: str) -> str:
+    """The name git gives `data` as a blob, unfiltered, in a repository whose objects use `algorithm`."""
+    return hashlib.new(algorithm, b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def cmd_write(root: str, conf: dict, staged: bool = False, blobs: bool = False) -> int:
+    """`--write`, and `--write-staged` with `staged`. Under `blobs`, the flag `--write --blobs`, each path this call
+    wrote is printed as `build-index: rendered <blob> <path>`, `<blob>` naming the bytes it wrote and `-` a file it
+    removed, so that a caller sharing the tree with another process can tell the render's writes from that one's."""
     read_library_switch(root)
     # TOOL-aLightenedLoop-1 S2 — any stamp goes before anything is written, so a write that refuses
     # part way leaves none behind.
@@ -4511,6 +4520,12 @@ def cmd_write(root: str, conf: dict, staged: bool = False) -> int:
         for p in unmanaged:
             print(f"build-index: WARNING unmanaged file under ledger/ left in place: {p}")
         print(f"build-index: wrote {len(artifacts)} artifact(s), {rendered - len(artifacts)} unchanged")
+        if blobs:
+            algorithm = run("git", "rev-parse", "--show-object-format", cwd=root).strip()
+            for rel, text in sorted(written.items()):
+                print(f"build-index: rendered {derive_blob_name(text.encode('utf-8'), algorithm)} {rel}")
+            for rel in sorted(orphans):
+                print(f"build-index: rendered - {rel}")
         if staged:
             # `run()` drops GIT_INDEX_FILE unless GOV_HOOK_INDEX names the same path; under `git commit -a`
             # only an add through the hook's index lands.
@@ -10846,6 +10861,11 @@ def cmd_selftest() -> int:
             "rc=0 added=[] rows=1", lambda: _read_bind("aFoo", "exempt"))
         arm("TOOL-aProppedDoor-2 AC8 — a slug whose README is not in the tree is refused",
             "is not in this tree, so there is nothing to bind", lambda: cmd_bind_readme(sc, _pb_conf, "zNotWritten"))
+        # TOOL-aProppedDoor-2 — the name `--write --blobs` prints for the bytes it wrote is the one git gives them.
+        arm("TOOL-aProppedDoor-2 — derive_blob_name names bytes as git does", run("git", "hash-object", "--no-filters", "--",
+            f"memory/{CONTRACT_REGISTRY}", cwd=sc).strip(), lambda: derive_blob_name(
+                pathlib.Path(sc, "memory", CONTRACT_REGISTRY).read_bytes(),
+                run("git", "rev-parse", "--show-object-format", cwd=sc).strip()))
 
         # TOOL-dTotalRecall-5 AC3 — both doors check a new slug against the grammar in force's
         # `mint_re`, which refuses a dated slug under the default `date=none`, before any write; and
@@ -12015,7 +12035,7 @@ def main(argv: list) -> int:
                     "--check-coverage", "--print-front-matter", "--print-typed-derived", "--print-relations",
                     "--print-front-matter-findings", "--latest-records", "--units", "--reuse-scouts"):
         print("usage: gen_build_index.py "
-              "[--check [--staged|--with-verdicts]|--write|--write-staged|--check-coverage [--staged]|"
+              "[--check [--staged|--with-verdicts]|--write [--blobs]|--write-staged|--check-coverage [--staged]|"
               "--check-asbuilt [--staged]|"
               "--check-format|--survey|--report|--bump|"
               "--print-bindings|--print-front-matter <slug>|--print-typed-derived|--print-relations|"
@@ -12191,7 +12211,7 @@ def main(argv: list) -> int:
                 _COVERAGE_MEMO = None
         if mode == "--write-staged":
             return cmd_write(root, conf, staged=True)
-        return cmd_check(root, conf) if mode == "--check" else cmd_write(root, conf)
+        return cmd_check(root, conf) if mode == "--check" else cmd_write(root, conf, blobs="--blobs" in argv[2:])
     except Problem as exc:
         print(f"build-index: {exc}")
         return 1

@@ -7,7 +7,8 @@ attend and unattend through one guarded command.
     python lifecycle.py attend <slug> [--value <attendance value> | --confirm <item tag> [--confirm <item tag> ...]]
     python lifecycle.py unattend <slug>
     python lifecycle.py attendance --build <slug> [--cached]                  # the attendance value in force, one word
-    python lifecycle.py attendance --build <slug> --since <utc> [--wait | --cached]   # the owner's newest record of it
+    python lifecycle.py attendance --build <slug> --since <mark> [--wait | --cached]  # the owner's newest record past it
+    python lifecycle.py attendance --build <slug> --tip                       # where his records stand on the remote
     python lifecycle.py attendance --build <slug> --confirms [--cached]       # that value, then the owner's confirmations
     python lifecycle.py attendance --build <slug> --adds <member> [--cached]  # exit 0 where that value adds it, else 1
     python lifecycle.py requests <slug>               # each request on the build's life ref, newest first
@@ -65,9 +66,12 @@ override in force: a `session` one while its session is the asking one and its b
 for its build, a `repository` one always; else `policy.py get attendance`. Under `attendance.scope` `session` a
 terminal has no session to name, so its record would never be in force: `write_attendance` refuses it.
 
-THE OWNER'S RECORD AS A RELEASE (TOOL-aProppedDoor-3). `attendance --since <utc>` answers the newest record of the
-build written at or after that instant, whatever its scope, an `unattend` included: exit 0 and its value, 1 where
-there is none, 2 where the remote gave no answer. `--wait` repeats that read until it finds one: this clone's cached
+THE OWNER'S RECORD AS A RELEASE (TOOL-aProppedDoor-3). `attendance --since <mark>` answers the newest record of the
+build past the mark, whatever its scope, an `unattend` included: exit 0 and its value, 1 where there is none, 2 where
+the remote gave no answer. The mark is what `attendance --tip` printed at the hold, the commit the attendance ref
+stood at on the remote or `none`, and the ref's own order then decides: a record that commit already held is no
+answer, whatever clock stamped it. A UTC instant is a mark too, compared with the stamp of the clock that wrote the
+record, which orders the two events only as well as the two clocks agree. `--wait` repeats that read until it finds one: this clone's cached
 ref every WAIT_LOOK_S seconds, a fetch every WAIT_FETCH_S, a failed one said once and the wait going on, exit 1 past
 `flow.wait-ceiling`. `--cached` fetches nothing. `attend --confirm <tag>` writes the value in force again with two
 more keys, `confirms`, the tags, and `at`, HEAD of the repository; a tag `breakpoints.py list` does not name held for
@@ -111,6 +115,8 @@ ATTENDANCE_KEYS = ("value", "scope", "build", "session", "fleet-tag", "written-u
 #: The two keys a confirmation adds, each absent from a record that confirms nothing.
 CONFIRM_KEYS = ("confirms", "at")
 SCOPES = ("session", "build", "repository")
+#: What `--tip` prints and `--since` takes: a commit of the attendance ref, or the word for a ref that holds none.
+MARK_RE, NO_TIP = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}"), "none"
 #: How often `--wait` reads this clone's cached ref, and how often it fetches for a record written on another node.
 WAIT_LOOK_S, WAIT_FETCH_S = 15, 300
 #: The halt code an owner's close ends the run under: the build left the mandate the run held.
@@ -577,13 +583,29 @@ def read_overrides(repo):
 
 
 def read_owner_records(repo, build, since=""):
-    """The owner's cached records of `build`, newest first, whatever their scope: those written at or after `since`."""
-    return [o for o in read_overrides(repo) if o["build"] == build and owner_items.STAMP_RE.fullmatch(o["written-utc"])
-            and o["written-utc"] >= since]
+    """The owner's cached records of `build`, newest first, whatever their scope: those past the mark `since`. A commit
+    of the attendance ref or `none` is ordered by the ref, an instant by the record's stamp, '' admits all. Refused
+    where this clone does not hold the marked commit, since every record would then read as past it."""
+    rows = [o for o in read_overrides(repo) if o["build"] == build]
+    if MARK_RE.fullmatch(since):
+        ref = waits.CACHE_NS + ATTENDANCE_REF[len("refs/gov/"):]
+        if not waits.run_git(repo, "rev-parse", "--verify", "-q", f"{since}^{{commit}}").strip():
+            raise Refused(f"this clone does not hold {since}, where the attendance ref stood at the hold")
+        past = set(waits.run_git(repo, "rev-list", ref, "--not", since, "--").split())
+        return [o for o in rows if o["commit"] in past]
+    return [o for o in rows if owner_items.STAMP_RE.fullmatch(o["written-utc"])
+            and (since == NO_TIP or o["written-utc"] >= since)]
+
+
+def print_tip(repo):
+    """Where the attendance ref stands on the remote, its commit or `none`, after one fetch -> 0."""
+    read_node_tag(repo)
+    print(read_cached_tip(repo, ATTENDANCE_REF) or NO_TIP)
+    return 0
 
 
 def run_wait(repo, build, since):
-    """The owner's newest record of `build` written at or after `since`, once there is one, or None past
+    """The owner's newest record of `build` past the mark `since`, once there is one, or None past
     `flow.wait-ceiling`. No read that fails ends the wait: the first is said, and the next look goes on."""
     ends, fetched, said = time.monotonic() + read_wait_seconds(repo), None, False
     while True:
@@ -632,11 +654,14 @@ def read_held_tags(repo, slug):
 def print_attendance(args, repo):
     """The `attendance` read -> its exit."""
     check_build_folder(repo, args.build)
+    if args.tip:
+        return print_tip(repo)
     if args.wait and (args.cached or args.since is None):
         raise Refused("--wait goes with --since <utc>, and never with --cached")
     if args.since is not None:
-        if not owner_items.STAMP_RE.fullmatch(args.since):
-            raise Refused(f"--since {args.since!r} is no UTC stamp in whole seconds, such as 2026-12-26T14:00:00Z")
+        if not (args.since == NO_TIP or MARK_RE.fullmatch(args.since) or owner_items.STAMP_RE.fullmatch(args.since)):
+            raise Refused(f"--since {args.since!r} is neither what --tip printed, a commit or {NO_TIP}, nor a UTC stamp "
+                          f"in whole seconds, such as 2026-12-26T14:00:00Z")
         if args.wait:
             hit = run_wait(repo, args.build, args.since)
         else:
@@ -754,6 +779,7 @@ def build_parser():
     one.add_argument("--since")
     one.add_argument("--confirms", action="store_true")
     one.add_argument("--adds")
+    one.add_argument("--tip", action="store_true")
     p.add_argument("--wait", action="store_true")
     p.add_argument("--cached", action="store_true")
     sub.add_parser("requests").add_argument("slug")

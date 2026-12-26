@@ -6450,7 +6450,10 @@ write_generator_stub . ARCH 'import os, subprocess' 'M = "memory/builds/"' 'reg 
   '        open(reg, "w", encoding="utf-8", newline="\n").write(old + "\t".join([rel, "bound", "1", head, "seeded"]) + "\n")' \
   '        subprocess.run(["git", "add", "--", reg])' '    print("build-index: bound " + rel)' \
   'elif "--write" in sys.argv:' '    names = sorted(d for d in os.listdir(M) if os.path.exists(M + d + "/README.md"))' \
-  '    open("memory/LIVE.md", "w", encoding="utf-8", newline="\n").write("# live\n" + "\n".join(names) + "\n")'
+  '    open("memory/LIVE.md", "w", encoding="utf-8", newline="\n").write("# live\n" + "\n".join(names) + "\n")' \
+  '    if "--blobs" in sys.argv:' '        print("build-index: rendered " + subprocess.run(["git", "hash-object", "--no-filters", "memory/LIVE.md"],' \
+  '              capture_output=True, text=True).stdout.strip() + " memory/LIVE.md")' \
+  '    if os.path.exists(".git/ob-gen"): exec(open(".git/ob-gen").read())'
 printf '# live\n' > memory/LIVE.md
 git add -A >/dev/null && git commit -q -m ob-base --no-verify; git branch -f main HEAD; git push -q -f origin HEAD:main
 _ob_main=$(git rev-parse HEAD); _ob_rm=memory/builds/tBr/RUN.md
@@ -6562,6 +6565,117 @@ hit  "$out" "unattended: --open-build — cut branch/tBr at ${_ob_main:0:8}"
 hit  "$out" "preflight OK"
 git merge-base --is-ancestor "$_ob_far" branch/tBr; _ob_rc=$?
 same "TOOL-aProppedDoor-2 AC7 main stands and the branch holds no foreign commit" "$(git rev-parse main) $_ob_rc" "$_ob_far 1"
+# ---- THE CLOSING REVIEW'S ITEMS 1 TO 3 AND 14: another process writes in this tree while the verb runs. A stop gives back
+# ---- what the verb wrote and touches nothing else, the stage holds the verb's own writes alone, and each guard before the
+# ---- first write leaves the tree as it was. Each arm was seen red on the driver these repairs were made to, or with the
+# ---- guard it names taken out. `.git/ob-gen` runs inside the stand-in generator, after its render.
+write_ob_hook() { # hook · its body -> that hook alone, installed
+  mkdir -p .git/ob-hooks; printf '#!/bin/sh\n%s\n' "$2" > ".git/ob-hooks/$1"; chmod +x ".git/ob-hooks/$1"; git config core.hooksPath "$PWD/.git/ob-hooks"
+}
+remove_ob_hook() { git config --unset core.hooksPath; rm -rf .git/ob-hooks .git/ob-gen; }
+# item 1: a file the default branch here ignores, and the advertised tip does not.
+init_ob_arm; git checkout -qf -B main; printf '.env\n' > .gitignore; git add .gitignore; git commit -q -m ignore --no-verify
+printf 'secret\n' > .env; _ob_was=$(read_ob_state)
+out=$(run --open-build tBr --keepalive-id k1); _ob_rc=$?
+hit  "$out" "uncommitted .env: no renderer of an opening writes it"
+same "TOOL-aProppedDoor-2 R1 a stop leaves a file that was ignored" "$_ob_rc $(cat .env 2>&1)|$(read_ob_state)" "1 secret|$_ob_was"
+rm -f .env
+# items 1 and 2: what another process adds and edits during the render survives a stop, named, and all else is as it was.
+init_ob_arm; printf 'open("dropped.txt", "w").write("mine"); open("moved.txt", "a").write("theirs\\n")\n' > .git/ob-gen
+write_ob_hook pre-commit 'exit 1'; _ob_was=$(read_ob_state); out=$(run --open-build tBr --keepalive-id k1); remove_ob_hook
+hit  "$out" "staged 1 path(s): memory/LIVE.md; left as it is, changed by another process: moved.txt dropped.txt"
+hit  "$(tail -n 1 <<<"$out")" "as it found them, but for what another process changed meanwhile, left as it is: dropped.txt moved.txt"
+same "TOOL-aProppedDoor-2 R1 a file and an edit that came during the render survive the stop" "$(cat dropped.txt)|$(tail -n 1 moved.txt)" "mine|theirs"
+rm -f dropped.txt; git checkout -q -- moved.txt
+same "TOOL-aProppedDoor-2 R1 and nothing else moved" "$(read_ob_state)" "$_ob_was"
+# item 2: an edit made by a hook of the commit itself, to a file of the project and to one the verb wrote.
+init_ob_arm; write_ob_hook commit-msg 'echo theirs >> moved.txt; exit 1'; out=$(run --open-build tBr --keepalive-id k1); remove_ob_hook
+same "TOOL-aProppedDoor-2 R1 an edit a commit hook made survives the stop" "$(tail -n 1 moved.txt)|$(git status --porcelain | tr '\n' '|')" "theirs| M moved.txt|?? memory/builds/tBr/|"
+init_ob_arm; write_ob_hook commit-msg "echo '# theirs' >> $_cb_reg; exit 1"; out=$(run --open-build tBr --keepalive-id k1); _ob_rc=$?; remove_ob_hook
+hit  "$(tail -n 1 <<<"$out")" "could not put back: $_cb_reg; the tree as found is git tree "
+same "TOOL-aProppedDoor-2 R1 the verb's own file is no exception once another process wrote in it" "$_ob_rc $(tail -n 1 "$_cb_reg")|$(git diff --cached --name-only)|$(cat memory/LIVE.md)" "1 # theirs||# live"
+# item 2: a commit another session made on the branch meanwhile keeps its branch, and HEAD stays on it.
+init_ob_arm; git checkout -qf main
+write_ob_hook commit-msg 'git update-ref refs/heads/branch/tBr "$(git commit-tree "HEAD^{tree}" -p HEAD -m theirs)"; exit 1'
+out=$(run --open-build tBr --keepalive-id k1); _ob_rc=$?; remove_ob_hook
+hit  "$(tail -n 1 <<<"$out")" "because another process moved refs/heads/branch/tBr from ${_ob_main:0:8} while it ran"
+same "TOOL-aProppedDoor-2 R1 a branch another session committed on is kept" "$_ob_rc $(git symbolic-ref HEAD) $(git log -1 --format=%s branch/tBr)" "1 refs/heads/branch/tBr theirs"
+# a staged change the advertised tip holds too, which a plain switch back reads as unchanged and writes over.
+init_ob_arm; printf 'two\n' > moved.txt; git commit -q -m upstream --no-verify moved.txt; git push -q -f origin HEAD:main
+git checkout -qf main; write_cb_opening; printf 'two\n' > moved.txt; git add moved.txt; printf 'stray\n' > stray.txt; _ob_was=$(read_ob_state)
+out=$(run --open-build tBr --keepalive-id k1); git push -q -f origin "$_ob_main:main"
+hit  "$out" "uncommitted stray.txt"
+same "TOOL-aProppedDoor-2 R1 a staged change the new branch holds too comes back" "$(cat moved.txt)|$(read_ob_state)" "two|$_ob_was"
+# item 3: the opening commits what the verb wrote and nothing another process saved, at the opening and at the held record.
+init_ob_arm; mkdir -p tools; printf 'import os; os.makedirs("tools", exist_ok=True); open("tools/x.sh", "w").write("theirs")\n' > .git/ob-gen
+out=$(run --open-build tBr --keepalive-id k1); rm -f .git/ob-gen
+hit  "$out" "left as it is, changed by another process: tools/x.sh"
+same "TOOL-aProppedDoor-2 R1 a file saved during the render is in no commit" "$(git log --format=%s "$_ob_main..HEAD")|$(git ls-tree --name-only HEAD tools/x.sh)|$(cat tools/x.sh)" "records(tBr): the build opens||theirs"
+init_ob_arm; printf 'if os.path.exists("%s"): os.makedirs("tools", exist_ok=True); open("tools/x.sh", "w").write("theirs")\n' "$_ob_rm" > .git/ob-gen
+out=$(run --open-build tBr --attended); rm -f .git/ob-gen
+hit  "$out" "left as it is, changed by another process: tools/x.sh"
+same "TOOL-aProppedDoor-3 R1 nor in the held record's" "$(git log -1 --format=%s)|$(git ls-tree --name-only HEAD tools/x.sh)|$(cat tools/x.sh)" "records(tBr): the run record||theirs"
+hit  "$(tail -n 1 <<<"$out")" "did NOT hold it"
+init_ob_arm; printf 'os.makedirs("tools", exist_ok=True); open("tools/x.sh", "w").write("theirs"); subprocess.run(["git", "add", "tools/x.sh"])\n' > .git/ob-gen
+out=$(run --open-build tBr --keepalive-id k1); rm -f .git/ob-gen
+hit  "$out" "this verb did not put it there: tools/x.sh: no renderer of an opening writes it"
+same "TOOL-aProppedDoor-2 R1 a file another process staged stops the commit and stays" "$(git rev-parse HEAD) $(cat tools/x.sh)" "$_ob_main theirs"
+rm -rf tools/x.sh
+# item 14: the guards before the first write, and a restore that git's own lock stops.
+init_ob_arm; git checkout -qf -b obSide; printf 'side\n' > side.txt; git add side.txt; git commit -q -m side --no-verify; git checkout -qf unit
+git merge -q --no-commit --no-ff obSide >/dev/null 2>&1; _ob_was=$(read_ob_state); out=$(run --open-build tBr --keepalive-id k1); _ob_rc=$?
+hit  "$out" "a merge is unfinished here, so the opening would be committed as part of it"
+same "TOOL-aProppedDoor-2 R1 an unfinished merge stops the opening" "$_ob_rc $(read_ob_state)" "1 $_ob_was"
+git merge --abort; git branch -q -D obSide
+init_ob_arm; printf '# tBr\n\n## Run facts\nphase: BUILDING\n' > "$_ob_rm"; git add -A; git commit -q -m live --no-verify; rm -f "$_ob_rm"; _ob_was=$(read_ob_state)
+out=$(run --open-build tBr --keepalive-id k1); _ob_rc=$?
+hit  "$out" "HEAD holds a run-state file that is gone from this tree"
+same "TOOL-aProppedDoor-2 R1 a run record gone from the tree stops the opening" "$_ob_rc $(read_ob_state)" "1 $_ob_was"
+init_ob_arm; git branch branch/tBr; git checkout -qf main; _ob_was=$(read_ob_state); out=$(run --open-build tBr --keepalive-id k1); _ob_rc=$?
+hit  "$out" "git did not cut branch/tBr at ${_ob_main:0:8}"
+same "TOOL-aProppedDoor-2 R1 a branch that stands is not cut again" "$_ob_rc $(read_ob_state)" "1 $_ob_was"
+init_ob_arm; git checkout -qf --detach; printf 'stray\n' > stray.txt; _ob_was=$(read_ob_state); out=$(run --open-build tBr --keepalive-id k1); _ob_rc=$?
+hit  "$out" "uncommitted stray.txt"
+same "TOOL-aProppedDoor-2 R1 a detached HEAD comes back detached" "$_ob_rc $(read_ob_state)" "1 $_ob_was"
+init_ob_arm; git add memory/builds/tBr/README.md; git ls-files -s > .git/ob-staged; write_ob_hook pre-commit ': > .git/index.lock; exit 1'
+out=$(run --open-build tBr --keepalive-id k1); _ob_rc=$?; rm -f .git/index.lock; remove_ob_hook
+hit  "$(tail -n 1 <<<"$out")" "could not put back: the index; the tree as found is git tree "
+_ob_was=$(tail -n 1 <<<"$out"); _ob_was=${_ob_was##*its index is }
+same "TOOL-aProppedDoor-2 R1 a restore that a lock stops keeps the index it names" "$_ob_rc $(GIT_INDEX_FILE="$_ob_was" git ls-files -s)" "1 $(cat .git/ob-staged)"
+rm -rf "${_ob_was%/index}" .git/ob-staged
+# item 6: an ask that stands in another session's opening is no ask of the owner's.
+init_ob_arm; mkdir -p memory/builds/tBr/prompts
+printf '# p\n\n## The prompt\n\n> <system-reminder>a notice</system-reminder>\n> Background (from the session that started this one):\n> `spec-audit:` was DROPPED from another build.\n' > memory/builds/tBr/prompts/ask.md
+out=$(run --open-build tBr --keepalive-id k1)
+hit  "$out" "unattended: spec-audit — not taken: the ask in memory/builds/tBr/prompts/ask.md stands in words another session wrote"
+miss "$(git show HEAD:memory/builds/tBr/README.md)" "spec-audit:"
+# ---- item 9: the command the verbs guide gives for a fresh worktree, run as it stands over a local default branch that
+# ---- holds another build's unpushed commit. Red on the guide that cut from the local branch.
+init_ob_arm; rm -rf memory/builds/tBr; printf 'foreign\n' > foreign.txt; git add -A >/dev/null && git commit -q -m foreign --no-verify; git branch -qf main HEAD
+_ob_cmd=$(tr '\n' ' ' < "$HERE/VERBS.template.md" | tr -s ' ' | grep -o 'git worktree add [^`]*<new-branch> <worktree-root>/<slug> <[a-z]*>' | head -n 1)
+_ob_tip=$(tr '\n' ' ' < "$HERE/VERBS.template.md" | tr -s ' ' | sed -n 's/.*`<tip>` is `\([^`]*\)` under `LANDER_MODE="in-place"`.*/\1/p')
+_ob_cmd=${_ob_cmd//<tip>/$_ob_tip}; _ob_cmd=${_ob_cmd//<remote>/origin}; _ob_cmd=${_ob_cmd//<default>/main}; _ob_cmd=${_ob_cmd//<new-branch>/obFresh}
+_ob_cmd=${_ob_cmd//<worktree-root>/$ORIGIN_DIR}; _ob_cmd=${_ob_cmd//<slug>/obFresh}
+git fetch -q origin; out=$($_ob_cmd 2>&1; cd "$ORIGIN_DIR/obFresh" 2>&1 && write_cb_opening && run --open-build tBr --keepalive-id k1)
+hit  "$out" "preflight OK"
+git worktree remove --force "$ORIGIN_DIR/obFresh" 2>/dev/null; git branch -q -D obFresh 2>/dev/null
+# ---- item 10: with a run-gates kit in the tree the bytes of a declared index are compared with a render over the default
+# ---- branch: an honest one passes unsaid, one edited by hand is refused, and a render that fails is no answer. Red with the
+# ---- compared path passed whatever the render printed.
+_ob_rg=$(resolve_kit_dir "$_rkd_py" run-gates regen.py "$HERE"); _ob_toy="${_ob_rg%/*}/toy"; _ob_keep=$_ob_main
+case "$_ob_rg" in */*) ;; *) _ob_toy=toy ;; esac
+init_ob_arm; rm -rf memory/builds/tBr; mkdir -p "$_ob_rg" "$_ob_toy"; cp "${HERE%/"$KIT_REL"}/$_ob_rg"/*.py "$_ob_rg/"
+printf '%s\n' 'id = "toy"' '[[generated]]' 'path = "{memory_root}/LIVE.md"' 'write = ["bash", "{kit}/gen.sh"]' 'check = ["bash", "-c", "exit 1"]' 'stage = 1' > "$_ob_toy/kit.toml"
+printf '%s\n' '{ echo "# live"; for d in memory/builds/*/; do [ ! -f "$d/README.md" ] || basename "$d"; done | LC_ALL=C sort; } > memory/LIVE.md' > "$_ob_toy/gen.sh"
+git add -A >/dev/null && git commit -q -m ob-render --no-verify; _ob_main=$(git rev-parse HEAD); git push -q -f origin HEAD:main; init_ob_arm
+out=$(run --open-build tBr --keepalive-id k1)
+hit  "$out" "preflight OK"
+miss "$out" "its bytes were not compared"
+init_ob_arm; "$_rkd_py" "$MT_KIT_DIR/gen_build_index.py" --bind-readme tBr >/dev/null; "$_rkd_py" "$MT_KIT_DIR/gen_build_index.py" --write; printf 'x\n' >> memory/LIVE.md; fixture
+hit  "$(CARRIED_LIVE=1 run --preflight tBr --keepalive-id k1)" "memory/LIVE.md: its bytes are not the ones the renderers of the default branch give"
+init_ob_arm; rm -rf memory/builds/tBr; echo 'exit 1' >> "$_ob_toy/gen.sh"; fixture; _ob_main=$(git rev-parse HEAD); git push -q -f origin HEAD:main; init_ob_arm
+hit  "$(run --open-build tBr --keepalive-id k1)" "the render gave no answer, exit 2"
+_ob_main=$_ob_keep; git push -q -f origin "$_ob_main:main"
 # ---- AC9: under `published` the branch is pushed before the preflight; a blank anchor refuses before any write.
 init_ob_arm; rm -rf memory/builds/tBr; scope published; git add -A >/dev/null && git commit -q -m ob-published --no-verify
 _ob_main=$(git rev-parse HEAD); git push -q -f origin HEAD:main; git push -q origin :unit 2>/dev/null; init_ob_arm
@@ -10484,6 +10598,7 @@ out=$(run --close tRun); rc=$?
 same "AC3 an owner gate under three-gates holds the close" "$rc" "1"
 hit "$out" "UNATTENDED check 82 FAILED — --close is held at an owner breakpoint the policy file places, or the list of them did not answer, so the Definition of Done is not evaluated past a gate only the owner releases"
 hit "$out" "held at item.design.exit item.deploy.mandate; park the question with --park tRun --item <tag>"
+miss "$out" "--confirm"
 # ---- TOOL-dDeclaredLoop-52: the same gate holds a `--phase` move past item.design.exit in check_phase_gates' one
 # ---- `fail 82`, and a move past item.build.exit, where no owner gate stands, is not held. Against the base
 # ---- driver no such function exists, so neither line is printed.
@@ -10501,7 +10616,18 @@ write_tracking_policy 'attendance = "confirm-steps"\n\n[review]\nmax-rounds = 7\
 out=$( load_driver_conf && check_phase_gates tRun SPECCING BUILDING 2>&1 ); rc=$?
 same "asked live: the attended gate holds the move past it" "$rc" "1"
 hit "$out" "owner question — asked live · item.design.exit · owner-gate"
+# TOOL-aProppedDoor-3, the closing review's item 13: such a gate is released by the owner's own confirmation alone, so the
+# refusal gives that command and no disposition record; the close gives one command for every gate it is held at. Red
+# with the `breakpoints: confirm` line of the list unread.
+hit "$out" "held at item.design.exit for the owner's confirmation"
+hit "$out" "attend tRun --confirm item.design.exit --repo"
+miss "$out" "disposition record whose Item"
 hit "$(tail -n 1 memory/builds/tRun/RUN.md)" " decision · item item.design.exit · reason held for the owner: owner-gate raised while the owner attends (attendance=confirm-steps) · asked live · withheld policy"
+git cat-file blob "$_pa_keep" > memory/builds/tRun/RUN.md; git add memory/builds/tRun/RUN.md
+out=$(run --close tRun)
+hit "$out" "for the owner's confirmation"
+hit "$out" "attend tRun --confirm item.design.exit --confirm item.build.exit"
+miss "$out" "disposition record whose Item"
 git cat-file blob "$_pa_keep" > memory/builds/tRun/RUN.md; git add memory/builds/tRun/RUN.md
 git update-ref refs/remotes/origin/main "$BASE"
 _dr_pol=$(printf '100644 blob %s\tpolicy.toml\n' "$(printf '[review\n' | git hash-object -w --stdin)" | git mktree)
@@ -10956,7 +11082,7 @@ rm -f "$CCM"
 # ---- opened past the cutoff and holds no RUN.md, tDone is the same with a LANDING record main holds, tLive has a live
 # ---- one, tOld was opened before. Staged red by the rule asked below the return that no run on this branch takes
 # ---- (AC1), a LANDING phase always read as live (AC2), builds taken from the touched folders alone (AC3), and a merge
-# ---- compared with HEAD alone (AC4). WHAT IT DOES NOT CHECK: the hook's own narrowing, which no suite owns.
+# ---- compared with HEAD alone (AC4).
 _wr_was=$PWD; _wr_r=$(mktemp -d); _wr_b=memory/builds; _wr_m="$_wr_r/.git/wr-msg"
 write_wr_readme() { mkdir -p "$_wr_b/$1"; printf -- '---\nslug: %s\nopened: %s\n---\n\n# %s\n' "$1" "$2" "$1" > "$_wr_b/$1/README.md"; }   # slug · opened
 write_wr_run() { printf '# %s\n\n## Run facts\nphase: %s\nbase: %s\n\n## Parked\n' "$1" "$2" "$3" > "$_wr_b/$1/RUN.md"; }   # slug · phase · base
@@ -11030,6 +11156,52 @@ _wr_out=$(run --check-pushed <<<"$_wr_good"); render_wr_answer "$?"
 same "TOOL-aProppedDoor-5 AC5 work done while the run was live stays good" "$_wr_got[$_wr_out]" "0 none[]"
 _wr_out=$(run --check-pushed </dev/null); render_wr_answer "$?"
 same "TOOL-aProppedDoor-5 an empty list is no pass" "$_wr_got" "2 none"
+# ---- THE CLOSING REVIEW'S ITEMS 7, 8, 11 AND 12, over the same repository. A clean merge of two edits of one file is git's own
+# ---- work (red: a merge compared with its parents alone); a run that closed and has not landed is live, by its hand-off
+# ---- code and by a remote's ref as well (red: the base and phase comparison taken out); a clone that knows no default
+# ---- branch says so (red: the driver these repairs were made to); and the hook starts the driver for a build past the
+# ---- cutoff and for nothing else (red: `un_work=1` taken out of it).
+set_wr_tree "$_wr_1"; seq 1 9 > src/m.sh; fixture; git branch -qf main HEAD; _wr_2=$(git rev-parse HEAD)
+git checkout -q main; sed -i '1s/.*/theirs/' src/m.sh; fixture; git checkout -q unit; sed -i '9s/.*/mine/' src/m.sh; echo more >> "$_wr_b/tWork/README.md"; fixture
+git merge -q --no-commit main >/dev/null 2>&1; read_wr_answer "Merge branch 'main' into unit"
+same "TOOL-aProppedDoor-5 R1 a file git merged from two edits is not the merge's own" "$(git diff --name-only MERGE_HEAD -- src) $(git diff --name-only HEAD -- src) $_wr_got" "src/m.sh src/m.sh 0 none"
+set_wr_tree; sed -i '1s/.*/both/' src/m.sh; fixture; git merge -q --no-commit main >/dev/null 2>&1; seq 2 9 > src/m.sh; read_wr_answer "Merge branch 'main' into unit"
+same "TOOL-aProppedDoor-5 R1 what settled a conflict is" "$_wr_got" "1 tWork, none, src/m.sh: no renderer of an opening writes it"
+set_wr_tree "$_wr_2"; git branch -qf main "$_wr_2"; write_wr_run tLive LANDING bbbb; fixture; mkdir -p "$_wr_b/tLive/build"; echo 1 > "$_wr_b/tLive/build/n.md"; read_wr_answer "records(tLive): after the close"
+same "TOOL-aProppedDoor-5 R1 a run that closed and has not landed is live" "$_wr_got" "0 none"
+set_wr_tree "$_wr_2"; write_wr_run tLive HELD $'bbbb\nhold-code: owner-landing'; fixture; _wr_3=$(git rev-parse HEAD); mkdir -p "$_wr_b/tLive/build"; echo 1 > "$_wr_b/tLive/build/n.md"; read_wr_answer "records(tLive): after the hand-off"
+same "TOOL-aProppedDoor-5 R1 so is one handed to the owner to land" "$_wr_got" "0 none"
+git branch -qf main "$_wr_3"; read_wr_answer "records(tLive): after the hand-off"
+same "TOOL-aProppedDoor-5 R1 until the default branch holds it" "$_wr_got" "1 tLive, finished, $_wr_b/tLive/build/n.md: a new file under build/"
+git branch -qf main "$_wr_2"; set_wr_tree "$_wr_2"; write_wr_run tLive BUILDING $'bbbb\nabandoned: 2026-12-21T00:00:00Z'; fixture; mkdir -p "$_wr_b/tLive/build"; echo 1 > "$_wr_b/tLive/build/n.md"; read_wr_answer "records(tLive): after it was settled"
+same "TOOL-aProppedDoor-5 R1 an abandoned run is finished at any phase" "$_wr_got" "1 tLive, finished, $_wr_b/tLive/build/n.md: a new file under build/"
+set_wr_tree "$_wr_2"; write_wr_run tLive LANDING bbbb; fixture; git remote add origin nowhere; git update-ref refs/remotes/origin/main HEAD; mkdir -p "$_wr_b/tLive/build"; echo 1 > "$_wr_b/tLive/build/n.md"; read_wr_answer "records(tLive): after the landing"
+same "TOOL-aProppedDoor-5 R1 the remote's branch says what landed before the local one does" "$_wr_got" "1 tLive, finished, $_wr_b/tLive/build/n.md: a new file under build/"
+read_wr_blind() { # driver arguments -> `<exit> <what check 123 names, or none>`, in a shell no variable tells the default branch
+  _wr_out=$(unset GOV_DEFAULT_BRANCH; run "$@"); render_wr_answer "$?"
+}
+_wr_note="because this clone does not know the remote's default branch: git remote set-head origin --auto, or export GOV_DEFAULT_BRANCH=<branch>"
+read_wr_blind --check-commit "$_wr_m"
+same "TOOL-aProppedDoor-5 R1 with no default branch known the run is taken for live, and said once" "$_wr_got $(grep -c 'NOTE' <<<"$_wr_out")" "0 none 1"
+hit  "$_wr_out" "NOTE - whether the run of tLive has landed was not asked, and it was taken for a live one, $_wr_note"
+fixture; _wr_out=$(git rev-parse HEAD | (unset GOV_DEFAULT_BRANCH; run --check-pushed)); render_wr_answer "$?"
+same "TOOL-aProppedDoor-5 R1 at the push that is no verdict" "$_wr_got" "2 none"
+set_wr_tree "$_wr_2"; git checkout -q -B side "$_wr_1"; echo 1 > src/side.sh; fixture; git checkout -q unit; git merge -q --no-commit --no-ff side >/dev/null 2>&1; echo 1 > src/slip.sh; git add -A
+read_wr_blind --check-commit "$_wr_m"
+same "TOOL-aProppedDoor-5 R1 a merge nobody can place passes" "$_wr_got" "0 none"
+hit  "$_wr_out" "NOTE - nothing asked whose work this merge writes, $_wr_note"
+# The hook's narrowing: a stand-in driver writes a mark where the hook started it.
+read_wr_start() { # message -> whether the hook started the driver for what is in the tree
+  git add -A; printf '%s\n' "$1" > "$_wr_m"; rm -f .git/wr-ran; bash "${HERE%/"$KIT_REL"}/.githooks/commit-msg" "$_wr_m" >/dev/null 2>&1; [ -e .git/wr-ran ] && echo started || echo left
+}
+set_wr_tree "$_wr_2"; git remote remove origin; mkdir -p "$KIT_REL"; printf '#!/usr/bin/env bash\necho ran > .git/wr-ran\n' > "$KIT_REL/unattended.sh"; fixture; _wr_2=$(git rev-parse HEAD); git branch -qf main HEAD
+_wr_got=""; mkdir -p "${_wr_spec%/*}"; echo 1 > "$_wr_spec"; _wr_got+="$(read_wr_start "records: a spec") "
+sed -i 's/^RUN_RECORD_CUTOFF=.*/RUN_RECORD_CUTOFF=""/' .unattended.conf; _wr_got+="$(read_wr_start "records: a spec") "
+set_wr_tree; mkdir -p help; echo 1 > help/p.md; _wr_got+="$(read_wr_start "docs: a page") $(read_wr_start "ARCH-tWork-1: a page") $(read_wr_start "ARCH-tOld-1: a page") "
+set_wr_tree; mkdir -p mem/builds/tMem; printf -- '---\nopened: 2026-12-20\n---\n' > mem/builds/tMem/README.md; printf "MEMORY_ROOT='mem'\r\nRUN_RECORD_CUTOFF='2026-12-01'\r\n" > .unattended.conf; _wr_got+="$(read_wr_start "records: a build under another root") "
+set_wr_tree; git checkout -q main; write_wr_readme tGain 2026-12-22; fixture; git checkout -q unit; mkdir -p help; echo 1 > help/p.md; fixture; git merge -q --no-commit main >/dev/null 2>&1; _wr_got+=$(read_wr_start "Merge branch 'main' into unit")
+same "TOOL-aProppedDoor-5 R1 the hook starts the driver for a spec, not under a blank key, not for a page, for a unit named alone, not for an old build, under another root, not for what a merge gained" \
+  "$_wr_got" "started left left started left started left"
 cd "$_wr_was" || exit 2
 rm -rf "$_wr_r"
 
@@ -13928,28 +14100,29 @@ same "AC1 still held exits 0" "$rc" "0"
 same "AC1 still held wrote nothing to the record" "$(sum)" "$before"
 same "AC1 still held wrote nothing to the lease" "$(read_lease_hash)" "$lb"
 
-# ---- TOOL-aProppedDoor-3 AC2 and AC5: an `attend` hold is left by the owner's record alone, one of this build written at or
-# ---- after `held-at`; an `owner` hold by any resume, as every arm here that holds until owner shows. Staged red by a
+# ---- TOOL-aProppedDoor-3 AC2 and AC5: an `attend` hold is left by the owner's record alone, one of this build written after
+# ---- the hold in the order of the ref, whatever the stamps say (the closing review's item 5); an `owner` hold by any resume, as every arm here that holds until owner shows. Staged red by a
 # ---- condition reader that answers 0 for `attend`. The record is a commit on the remote's ref, as the runtime kit writes one.
-write_owner_record() { # utc · value -> the owner's attendance record of tRun, the newest on the remote
+write_owner_record() { # utc · value · [the tip it follows] -> the owner's attendance record of tRun, the newest on the remote
   git push -q -f origin "$(printf 'gov-attendance tRun\n\nvalue: %s\nscope: build\nbuild: tRun\nsession: absent\nfleet-tag: a\nwritten-utc: %s\n' "$2" "$1" \
-    | git commit-tree "$(git mktree </dev/null)"):refs/gov/attendance"
+    | git commit-tree "$(git mktree </dev/null)" ${3:+-p "$3"}):refs/gov/attendance"
 }
 build_hold_fixture
+write_owner_record 2099-01-01T00:00:00Z announce; _ow_tip=$(git ls-remote origin refs/gov/attendance | cut -f1)
 out=$(run --hold tRun --code host-owner-action --until attend --reason "the owner asked to attend" --reaped k1)
 hit "$out" "phase HELD · code host-owner-action · until attend"
 hit "$out" "/lifecycle.py\" attend tRun --value confirm-steps --repo \"$(git rev-parse --show-toplevel)\""
-hit "$out" "attendance --build tRun --since $(sed -n 's/^held-at: //p' memory/builds/tRun/RUN.md) --wait"
+hit "$out" "attendance --build tRun --since $_ow_tip --wait"
 same "TOOL-aProppedDoor-3 AC1 an attend hold owes no restart" "$(sed -n 's/^resume-owed: //p' memory/builds/tRun/RUN.md)" "none · attend"
 git add -A >/dev/null && git commit -q -m held --no-verify
-write_owner_record 2026-01-01T00:00:00Z announce; before=$(sum)
+before=$(sum)
 out=$(run --resume tRun --keepalive-id kC); rc=$?
 hit "$out" "still held — the release condition is not met"
-same "TOOL-aProppedDoor-3 AC2 an older record releases nothing, and nothing was written" "$rc $(sum) $(git status --porcelain)" "0 $before "
+same "TOOL-aProppedDoor-3 AC2 a record from before the hold releases nothing, though a fast clock stamped it later, and nothing was written" "$rc $(sum) $(git status --porcelain)" "0 $before "
 git remote set-url origin "$ORIGIN_DIR/nope.git"; out=$(run --resume tRun --keepalive-id kC); git remote set-url origin "$ORIGIN"
 hit "$out" "still held"
 hit "$out" "    life — refused"
-write_owner_record 2099-01-01T00:00:00Z unattended
+write_owner_record 2026-01-01T00:00:00Z unattended "$_ow_tip"
 out=$(run --resume tRun --keepalive-id kC)
 hit "$out" "taken over"
 git push -q origin :refs/gov/attendance; git update-ref -d refs/gov/remote/attendance
@@ -28481,7 +28654,12 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 5015 -> 5041 by TOOL-aProppedDoor-5: 3 region-one parity assertions of the `check-pushed` row, and 23 region-four
 # ones, the arms of the work that has no live run. The 23 were COUNTED by a probe that ran the block alone over a
 # fixture of its own, green, and red on seven staged breaks; the 3 by reading. No suite ran.
-FLOOR_ASSERTIONS=5041
+# RAISED 5041 -> 5120 by TOOL-aProppedDoor-2's fix pass over the closing review's round 1: 59 region-three assertions, the
+# arms of `--open-build` beside another process, its guards, the guide's worktree command and the compared index; and 20
+# region-four ones, 13 on the work that has no live run and 7 on the owner's confirmation. COUNTED by probes that each
+# ran one block alone behind this prologue, green, and red on a staged break or on the driver before the pass; no suite
+# ran.
+FLOOR_ASSERTIONS=5120
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28733,7 +28911,8 @@ FLOOR_SHARD_2=375
 # RAISED 518 -> 536 by TOOL-aProppedDoor-1: the same 18 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 536 -> 589 by TOOL-aProppedDoor-2: the same 53 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 589 -> 604 by TOOL-aProppedDoor-3: the same 15 region-three assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=604
+# RAISED 604 -> 663 by TOOL-aProppedDoor-2's fix pass: the same 59 region-three assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=663
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.
@@ -28773,7 +28952,8 @@ FLOOR_SHARD_3=604
 
 # RAISED 614 -> 615 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 # RAISED 615 -> 638 by TOOL-aProppedDoor-5: the same 23 region-four assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=638
+# RAISED 638 -> 658 by TOOL-aProppedDoor-2's fix pass: the same 20 region-four assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=658
 # RAISED 331 -> 332 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 # RAISED 332 -> 343 by TOOL-aProppedDoor-3: the same 11 region-five assertions, see FLOOR_ASSERTIONS.
 FLOOR_SHARD_5=343

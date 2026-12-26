@@ -357,9 +357,18 @@ def run_case_attend(scope):
     return run
 
 
+def write_fast_record(w):
+    """The owner's newest record written again behind itself, as a node whose clock runs a minute fast would stamp it."""
+    tip = w.run_git(w.origin, "rev-parse", "refs/gov/attendance")
+    fast = re.sub(r"^written-utc: .*$", f"written-utc: {waits.derive_utc(time.time() + 60)}",
+                  w.read_tip("refs/gov/attendance"), flags=re.M)
+    w.run_git(w.clone, "push", "-q", FX_REMOTE,
+              w.run_git(w.clone, "commit-tree", "HEAD^{tree}", "-p", tip, "-m", fast) + ":refs/gov/attendance")
+
+
 def run_case_attend_release(w):
     """TOOL-aProppedDoor-3 AC3, AC4 and AC7: `attend --repo` from another folder, the owner's record as a release read
-    since an instant, the wait that ends on it, the confirmation of a held tag, and the cached reads."""
+    since an instant and past a tip, the wait that ends on it, the confirmation of a held tag, and the cached reads."""
     rc_old, _out = w.run_life("attend", FX, "--value", "confirm-steps")
     old = w.read_tip("refs/gov/attendance")
     time.sleep(PAST_S)
@@ -384,8 +393,14 @@ def run_case_attend_release(w):
         said = "the wait did not end within 60 s"
     took = time.monotonic() - t0
     found = w.run_life(*read, proof=False)
+    write_fast_record(w)
+    mark = w.run_life("attendance", "--build", FX, "--tip", proof=False)[1].strip().split("\n")[-1]
+    stood = mark == w.run_git(w.origin, "rev-parse", "refs/gov/attendance")
+    held = w.run_life("attendance", "--build", FX, "--since", mark, proof=False)
+    lost = w.run_life("attendance", "--build", FX, "--since", "0" * 40, proof=False)
     odd = w.run_life("attend", FX, "--confirm", "item.build.nothing")
     yes = w.run_life("attend", FX, "--confirm", "item.design.exit")
+    past = w.run_life("attendance", "--build", FX, "--since", mark, proof=False)
     head = w.run_git(w.clone, "rev-parse", "HEAD")
     url = w.run_git(w.clone, "remote", "get-url", FX_REMOTE)
     w.run_git(w.clone, "remote", "set-url", FX_REMOTE, str(w.top / "unreachable.git"))
@@ -399,6 +414,10 @@ def run_case_attend_release(w):
             ("PD3 AC3 attend --repo writes from another folder", wrote == 0 and w.read_tip("refs/gov/attendance") != old,
              (wrote, p.stdout)),
             ("PD3 AC4 the record since the instant: exit 0, its value", found[0] == 0 and "confirm-steps" in found[1], found),
+            ("PD3 R1 a record the hold found on the ref is none, though a fast clock stamped it later",
+             stood and held[0] == 1, (stood, mark, held)),
+            ("PD3 R1 the next record past that tip: exit 0", past[0] == 0, past),
+            ("PD3 R1 a tip this clone does not hold: exit 2, never an answer", lost[0] == 2, lost),
             ("PD3 AC7 an unheld tag is refused, the held ones named",
              odd[0] == 2 and "item.build.nothing" in odd[1] and "held: item.design.exit" in odd[1], odd),
             ("PD3 the confirmation prints its tag and HEAD, from the cache too with the remote gone",
