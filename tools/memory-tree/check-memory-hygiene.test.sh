@@ -5772,6 +5772,80 @@ sed -i 's/^SPEC_AGREEMENT_CUTOFF=.*/SPEC_AGREEMENT_CUTOFF=""/' "$TMP/agree-inter
 out_ag=$(run_agr interface); check_agr "AC5 a blank key" 0 "$?" "design-lib: agreement off"
 n=$((n+1)); [ "$(grep -c . <<<"$out_ag")" = 1 ] || { echo "FAIL [spec agreement] AC5 a blank key printed more than its one line: $out_ag"; st=1; }
 
+# ---- TOOL-dIndexedDesign-4 AC2 to AC7 — THE SECTION 10 PROBE JOIN, in a tree of its own: one spec whose outcome line and
+# ---- rejected candidates each call plants, beside scout records holding a MUST, a SHOULD and no match, one serving another
+# ---- unit and one bound `research`. The CLI names each broken fact, check 12 prints the CLI's lines from the key's date on,
+# ---- and a date no calendar holds is refused before any check. RED at the close by dropping the `--reuse` call from check 12.
+RJ=$TMP/probejoin; RJB=memory/builds/tRj; RJR=$RJB/build/2026-11-01-build-ARCH-tRj-1-reuse-scout; RJF=""
+mkdir -p "$RJ/$RJB/spec" "$RJ/$RJB/build" "$RJ/kits" && git -C "$RJ" init -q --template= .
+printf 'def build_a(): pass\n' > "$RJ/kits/a.py"; printf 'the reuse-first waiver\n' > "$RJ/$RJB/build/waiver.md"
+# The tree's conf, the probe key set to $1 as spelled.
+write_rj_conf() {
+  printf 'MEMORY_ROOT=memory\nDISCIPLINES="architecture"\nFAMILIES="architecture:ARCH"\nSPEC_FORMAT_CUTOFF="2026-07-15"\nSPEC10_EVIDENCE_CUTOFF="2026-08-24"\nSPEC10_PROBE_CUTOFF="%s"\n' "$1" > "$RJ/.memory-tree.conf"
+}
+# One scout record: its name tail $1, the kind and ids it is bound to $2, its Matches line $3.
+write_rj_record() { printf '**Serves:** %s\n**Index:** 0badc0de\n\n## Matches\n%s\n\n## Unmet\nnone\n' "$2" "$3" > "$RJ/$RJR-$1.md"; }
+write_rj_record must 'seams ARCH-tRj-1' '- MUST kits/a.py :: build_a — call it · duplicates c1'
+write_rj_record should 'seams ARCH-tRj-1' '- SHOULD kits/a.py :: build_a — extend it'
+write_rj_record none 'seams ARCH-tRj-1' none
+write_rj_record torn 'seams ARCH-tRj-1' '- kits/a.py is close'
+write_rj_record other 'seams ARCH-tRj-2' '- SHOULD kits/a.py :: build_a — extend it'
+write_rj_record plain 'research ARCH-tRj-1' '- SHOULD kits/a.py :: build_a — extend it'
+# The one spec, dated $3 or past the key: its section 10 finding $1, its rejected candidates $2; staged, its path in RJF.
+write_rj_spec() {
+  local d=${3:-2026-11-02}
+  rm -f "$RJ/$RJB/spec/"*.md; RJF=$RJB/spec/$d-spec-ARCH-tRj-1.md
+  { printf '# ARCH-tRj-1 — a unit\n\n**Status:** SPECCED · rev-1 · %s · node a · Tier-2 · base 0123abcd · streams architecture\n\n## 1. Goal\n\nG.\n\n' "$d"
+    printf '## 2. Scope (IN)\n\n- **S1** — s. Observed by AC1.\n\n## 3. Non-goals (OUT)\n\nN.\n\n## 4. Design\n\n### Alternatives rejected\n\n%s\n\n' "$2"
+    printf '## 5. Production-readiness checklist\n\nP.\n\n## 6. Acceptance criteria\n\n- **AC1** — When `true` runs, it exits 0.\n\n## 7. Gates\n\nG.\n\n'
+    printf '## 8. Open questions\n\nnone\n\n## 9. Revision log\n\n- rev-1 · %s · initial draft.\n\n## 10. Reuse audit\n\n%s\n\nRecall terms used: alpha beta gamma delta.\n' "$d" "$1"
+  } > "$RJ/$RJF"
+  git -C "$RJ" add -A 2>/dev/null
+}
+# The exit $2 against the one wanted $1, then each later text held by $out, $3 the label.
+check_rj() {
+  local _x=$1 _g=$2 _l=$3 _w; shift 3
+  n=$((n+1)); [ "$_g" = "$_x" ] || { echo "FAIL [probe join] $_l: exit $_g, wanted $_x: $out"; st=1; }
+  for _w in "$@"; do n=$((n+1)); [[ $out == *"$_w"* ]] || { echo "FAIL [probe join] $_l: no '$_w' in: $out"; st=1; }; done
+}
+# One plant through the CLI: label $1, exit wanted $2, section 10 finding $3, rejected candidates $4, then the texts.
+check_rj_plant() {
+  local _l=$1 _x=$2 _s=$3 _a=$4 _rc; shift 4
+  write_rj_spec "$_s" "$_a"
+  out=$(cd "$RJ" && "$_PY" "$HERE/design_lib.py" --reuse 2026-01-01 "$RJF" 2>&1); _rc=$?
+  check_rj "$_x" "$_rc" "$_l" "$@"
+}
+RJN='- none — lost to only one mechanism exists · kits/a.py'
+RJA='- extending `kits/a.py` — lost to its fixture · `python kits/a.py --check`'
+write_rj_conf 2026-11-01
+check_rj_plant 'AC2 no outcome line' 1 'No existing seam fits.' "$RJN" "$RJB/spec/2026-11-02-spec-ARCH-tRj-1.md (§10 carries no \`**Outcome:**\` line"
+check_rj_plant 'AC2 no scout record' 1 "**Outcome:** seam kits/a.py" "$RJN" '(§10 outcome seam cites kits/a.py, which is no tracked reuse scout record of tRj bound `seams`'
+check_rj_plant 'AC2 a research record' 1 "**Outcome:** seam $RJR-plain.md" "$RJN" 'reuse-scout-plain.md, which is no tracked reuse scout record of tRj bound `seams`'
+check_rj_plant 'AC2 another unit' 1 "**Outcome:** seam $RJR-other.md" "$RJN" 'which serves ARCH-tRj-2 and not ARCH-tRj-1'
+check_rj_plant 'AC2 two outcomes' 1 "**Outcome:** seam $RJR-should.md"$'\n'"**Outcome:** seam $RJR-must.md" "$RJN" '(§10 carries 2 `**Outcome:**` lines'
+check_rj_plant 'AC2 a waiver that does not say so' 1 '**Outcome:** reuse-first kits/a.py' "$RJN" 'which does not spell reuse-first'
+check_rj_plant 'AC2 the waiver' 0 "**Outcome:** reuse-first $RJB/build/waiver.md" '' 'reuse graded 1 spec(s) dated on or after 2026-01-01' '0 finding(s)'
+check_rj_plant 'AC3 a MUST' 1 "**Outcome:** no existing seam fits $RJR-must.md" "$RJA" 'whose MUST kits/a.py :: build_a is an implementation to reuse' ' 1 finding(s)'
+check_rj_plant 'AC3 a seam over none' 1 "**Outcome:** seam $RJR-none.md" "$RJN" 'whose `## Matches` reads none'
+check_rj_plant 'AC3 matches that do not parse' 1 "**Outcome:** seam $RJR-torn.md" "$RJN" 'whose `## Matches` section does not parse'
+check_rj_plant 'AC3 a SHOULD unanswered' 1 "**Outcome:** no existing seam fits $RJR-should.md" "$RJN" 'leaves kits/a.py, a SHOULD of' ' 1 finding(s)'
+check_rj_plant 'AC3 a SHOULD answered' 0 "**Outcome:** no existing seam fits $RJR-should.md" "$RJA" '0 finding(s)'
+check_rj_plant 'AC4 no test' 1 "**Outcome:** seam $RJR-should.md" '- a cache — slower' '(§10 rejects a candidate with no test it lost to: `- a cache — slower`'
+check_rj_plant 'AC4 evidence untracked' 1 "**Outcome:** seam $RJR-should.md" '- a cache — lost to its fixture · kits/gone.py' 'kits/gone.py is no tracked path' ' 1 finding(s)'
+check_rj_plant 'AC5 no candidate' 1 "**Outcome:** no existing seam fits $RJR-none.md" '' '`### Alternatives rejected` holds no bullet'
+check_rj_plant 'AC5 another absence' 1 "**Outcome:** no existing seam fits $RJR-none.md" '- none — lost to time · kits/a.py' 'the one admitted absence is `only one mechanism exists`'
+check_rj_plant 'AC5 the one absence' 0 "**Outcome:** no existing seam fits $RJR-none.md" "$RJN" '0 finding(s)'
+write_rj_spec 'No existing seam fits.' "$RJN"
+out=$(cd "$RJ" && bash "$SCRIPT" --only 12 2>/dev/null); check_rj 1 "$?" 'AC6 past the key' 'HYGIENE check 12 FAILED' "2026-11-02-spec-ARCH-tRj-1.md (§10 carries no \`**Outcome:**\` line"
+write_rj_spec 'No existing seam fits.' "$RJN" 2026-10-20
+out=$(cd "$RJ" && bash "$SCRIPT" --only 12 2>/dev/null); check_rj 0 "$?" 'AC6 before the key' 'the §10 probe join graded NO spec — SPEC10_PROBE_CUTOFF is 2026-11-01'
+write_rj_spec "**Outcome:** no existing seam fits $RJR-none.md" "$RJN"
+out=$(cd "$RJ" && bash "$SCRIPT" --only 12 2>/dev/null); check_rj 0 "$?" 'AC6 backed'
+write_rj_conf 2026-13-01; write_rj_spec 'No existing seam fits.' "$RJN"
+out=$(cd "$RJ" && bash "$SCRIPT" --only 12 2>/dev/null); check_rj 2 "$?" 'AC7 no calendar date' 'HYGIENE — cannot run: ' "SPEC10_PROBE_CUTOFF='2026-13-01' (no calendar date"
+write_rj_conf ''
+out=$(cd "$RJ" && bash "$SCRIPT" --only 12 2>/dev/null); check_rj 0 "$?" 'AC7 a blank key'
+
 # ---- TOOL-dIndexedDesign-9 AC3, AC4 — SECTIONS NAMED BY TAG, in a tree of its own. AC3 grades the canon: at or
 # ---- after SPEC_TAGS_CUTOFF both tiers want each heading as `## [section.<seg>] <Title>`, before it, or with the
 # ---- key blank, the numbered canon stands, and a mixed spec is red on either side; the spec's own date sits in
@@ -6480,7 +6554,10 @@ done
 
 # RAISED 960 -> 992 by TOOL-dIndexedDesign-13 on 2026-12-26: the scout return's thirty-two, top-level and never
 # skipped, and check 32's block in the scope partition, which adds none. COUNTED by a probe that ran the block alone; OWED: observed at the close.
-FLOOR_ASSERTIONS=992
+
+# RAISED 992 -> 1040 by TOOL-dIndexedDesign-4 on 2026-12-26: the probe join's forty-eight, top-level and never
+# skipped. COUNTED by a probe that ran the block alone; OWED: observed at the close.
+FLOOR_ASSERTIONS=1040
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"

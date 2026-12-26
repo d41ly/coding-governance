@@ -72,7 +72,7 @@ APPLY = "- **Apply:** "
 APPLY_SAID = "apply with: "
 POLICY_KEY = "reuse.propose"
 POLICY_VALUES = ("new-seam", "every-unit", "owner-asks")
-SEAM_FINDING = "no existing seam fits"
+SEAM_FINDING = design_lib.SEAM_FINDING
 ASK_F1 = ("the instruction layer lists no reuse part yet: TOOL-dLinkedLibrary-1's ask F1 to dOrderedCharter, "
           "`instructions_edit.py add --manifest <part>`, has not landed")
 PROPOSAL_RE = re.compile(r"\d{4}-\d{2}-\d{2}-build-.+-reuse-proposal-.+\.md$")
@@ -233,8 +233,9 @@ def read_spec_units(root, conf, slug) -> dict:
 
 
 def read_seam_finding(text) -> bool:
-    """True where the spec's Reuse audit, in either heading form, records that no existing seam fits."""
-    return SEAM_FINDING in (design_lib.read_spec_section(text, "section.reuse-audit") or "").lower()
+    """True where the spec's Reuse audit, in either heading form, records that no existing seam fits: its `**Outcome:**`
+    line, or with none the phrase before the recall terms, as check 12's join reads it (TOOL-dIndexedDesign-4 S6)."""
+    return design_lib.read_spec_reuse(text)["outcome"] == SEAM_FINDING
 
 
 def derive_owed_units(root, slug, value=None, conf=None) -> list:
@@ -468,9 +469,12 @@ def render_fixture_part(name, folder="features", tag=None, decision="TOOL-tFix-1
             f'build = "{FX_BUILD}"\ndecision = "{decision}"\n')
 
 
-def render_fixture_spec(unit, seam) -> str:
-    """A fixture spec whose §10 records `no existing seam fits` where `seam`."""
-    finding = SEAM_FINDING if seam else "the seam extended is the fixture's own reader"
+def render_fixture_spec(unit, n) -> str:
+    """The fixture spec of unit `n`: §10 names a seam on its outcome line, spells the finding as prose, or puts it on its
+    outcome line (TOOL-dIndexedDesign-4 AC8)."""
+    record = f"memory/builds/{FX_BUILD}/build/2026-10-26-build-{unit}-reuse-scout.md"
+    finding = {1: f"**Outcome:** seam {record}\n\nNot that {SEAM_FINDING}", 2: SEAM_FINDING,
+               3: f"**Outcome:** {SEAM_FINDING} {record}\n\nThe rest"}[n]
     return (f"# {unit} — a fixture unit\n\n**Status:** DEFERRED · rev-1 · 2026-10-26\n\n## 2. Scope\n\n"
             f"- **S1** — {SEAM_FINDING} is said here, outside §10.\n\n## 10. Reuse audit\n\n{finding}.\n")
 
@@ -488,7 +492,7 @@ def write_reuse_fixture(top, plant) -> pathlib.Path:
         f"{FX_FEATURE}{SUFFIX}": render_fixture_part("media-picker"),
         FX_CONVENTION: render_fixture_part("one-reader", "conventions"),
         **{f"memory/builds/{FX_BUILD}/spec/2026-10-26-spec-TOOL-{FX_BUILD}-{n}.md":
-           render_fixture_spec(f"TOOL-{FX_BUILD}-{n}", n == 2) for n in (1, 2, 3)},
+           render_fixture_spec(f"TOOL-{FX_BUILD}-{n}", n) for n in (1, 2, 3)},
         "stub/instructions_edit.py": STUB,
     }
     plants = {
@@ -646,9 +650,9 @@ def check_refile_plant(root) -> tuple:
 
 
 def check_owed_plant(root, plant) -> tuple:
-    """AC4: `owed tFix` under the plant's committed value prints one unit, all three, or the owner-asks line;
+    """AC4: `owed tFix` under the plant's committed value prints two units, all three, or the owner-asks line;
     under `owed-new-seam` the key unset first, which reads `new-seam`."""
-    want = {"owed-new-seam": [f"TOOL-{FX_BUILD}-2"], "owed-every-unit": [f"TOOL-{FX_BUILD}-{n}" for n in (1, 2, 3)],
+    want = {"owed-new-seam": [f"TOOL-{FX_BUILD}-{n}" for n in (2, 3)], "owed-every-unit": [f"TOOL-{FX_BUILD}-{n}" for n in (1, 2, 3)],
             "owed-owner-asks": [f"{POLICY_KEY}: owner-asks — the owner names the features to enter"]}[plant]
     lines, ok = [], True
     if plant == "owed-new-seam":

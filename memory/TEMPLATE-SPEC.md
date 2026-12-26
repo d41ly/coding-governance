@@ -180,7 +180,9 @@ an absent region cannot be told from a spec nobody has recorded against.
   `### Files touched (estimate)` · `### Bug classes` · `### Alternatives rejected`. `### Bug classes` holds one
   bullet per class, `` - `<name>` — <why this unit can hit it> ``, `<name>` the `name` key of a `kind: class`
   record chosen from `memory/gotchas/INDEX.md`; the builder's work order carries exactly those, and a name
-  with no such record refuses its render. A unit that names none leaves the sub-head out.
+  with no such record refuses its render. A unit that names none leaves the sub-head out. `### Alternatives rejected` holds
+  one bullet per candidate, `- <candidate> — lost to <test> · <evidence>`, the evidence a tracked path or a backticked command
+  naming a tracked script; `design_lib.py --reuse` grades it from `SPEC10_PROBE_CUTOFF`, §10 below.
 - **A watched path brings its manifest.** Where the project keeps a kickoff manifest, a unit that
   edits a path the manifest's `watch:` line names lists the manifest under
   `### Files touched (estimate)` as well, with its `last-audit` re-stamp named beside it. The
@@ -399,6 +401,19 @@ predicate necessarily contains the words that satisfy it.
   and step 5 of `doc.build-method#m7-regrounding` re-runs the query FROM that line — a §10 without it makes
   that step resolve to nothing.
 
+**From `SPEC10_PROBE_CUTOFF`** (`.memory-tree.conf`; blank turns it off) the probe result is ONE line at column 0, in place
+of a phrase, and `python tools/memory-tree/design_lib.py --reuse <cutoff> <spec>`, which check 12 runs, joins it to its record:
+
+- `**Outcome:** seam <record path>` — the scout's `seams` record lists a match.
+- `**Outcome:** no existing seam fits <record path>` — that record lists no MUST; each SHOULD it lists is a rejected
+  candidate named by path under `### Alternatives rejected`. With no candidate at all, the one bullet admitted there is
+  `- none — lost to only one mechanism exists · <evidence>`.
+- `**Outcome:** reuse-first <record path>` — a tracked record that spells the waiver.
+
+The record serves this unit in this build, and every rejected candidate names its test and evidence that resolves. What the
+join cannot see: that the scout searched well, that the evidence shows what the bullet says, that a command still runs, which
+unit a match of a shared record belongs to, or whether the code the unit writes uses the seam.
+
 **RECORD THE PROBE RESULT BEFORE THE TERMS.** That order is the rule, not a style note: the probe
 half is scanned over the section TRUNCATED AT THE FIRST TERMS MARKER, so a probe token written after
 that marker is not seen. The ordinary one-line form — the finding, then the terms — satisfies both,
@@ -414,9 +429,9 @@ writes the terms VALUES first and the marker last puts those values in the probe
 line can satisfy both arms. Nothing in this corpus is written that way and no gate catches it.
 
 Before this arm existed the section was graded on presence and non-emptiness alone, which made
-`N/A — none` a passing reuse audit. What the check still cannot see is whether either fact is TRUE:
-a citation naming the wrong seam satisfies it. That liveness belongs to whatever observes that a
-probe actually ran, which is outside this file.
+`N/A — none` a passing reuse audit. Before `SPEC10_PROBE_CUTOFF` the check cannot see whether either fact is TRUE:
+a citation naming the wrong seam satisfies it. Whether the recall ran is unseen on either side: that
+liveness belongs to whatever observes that a probe actually ran, which is outside this file.
 
 ## REV_SCOPE_CUTOFF — a revision entry names what it MOVED
 

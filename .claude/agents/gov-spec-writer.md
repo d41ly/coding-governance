@@ -160,7 +160,7 @@ taxonomy is in `tools/memory-tree/README.md`.
 **"No existing seam fits" is where M12 begins.** A build whose solution is already chosen stops here; one
 started from an owner's prose has not chosen yet, and M12 is how it does.
 
-#### doc.template-spec#3-edges-what-this-unit-takes-and-what-it-leaves — memory/TEMPLATE-SPEC.md:244-285
+#### doc.template-spec#3-edges-what-this-unit-takes-and-what-it-leaves — memory/TEMPLATE-SPEC.md:246-287
 
 Required on a Tier-2 spec whose FILENAME date is on or after `SPEC_EDGES_CUTOFF` (`.memory-tree.conf`;
 blank turns it off). A `### Edges` sub-head inside `## 3. Non-goals (OUT)`, holding one bullet per
@@ -202,7 +202,7 @@ not disagreement. And reciprocity proves the other author WROTE the line, never 
 covers the work; a rubber-stamped reciprocal passes, and it is worth having because writing the line
 requires reading the handoff.
 
-#### doc.template-spec#7-gates-the-shape-the-leg-join-reads-and-where-a-new-arm-lives — memory/TEMPLATE-SPEC.md:338-384
+#### doc.template-spec#7-gates-the-shape-the-leg-join-reads-and-where-a-new-arm-lives — memory/TEMPLATE-SPEC.md:340-386
 
 `tools/check-spec-tokens.py` resolves a §7 gate name against its own repo's gate-leg manifest, and
 it reads only lines that ARE the list: a line carrying nothing but backticked names and `·` or `,`
@@ -249,7 +249,7 @@ beside an id. A line without the field is legal and ungraded. The rest of the li
 not machine-graded, and it never satisfies the rule above — the `New arm:` prefix is exactly what
 keeps it out of the leg join. A §7 carrying only an arm-home line still names no leg.
 
-#### doc.template-spec#10-reuse-audit-the-two-facts-and-what-satisfies-each — memory/TEMPLATE-SPEC.md:385-420
+#### doc.template-spec#10-reuse-audit-the-two-facts-and-what-satisfies-each — memory/TEMPLATE-SPEC.md:387-435
 
 Required on a Tier-2 spec whose FILENAME date is on or after `SPEC10_EVIDENCE_CUTOFF`
 (`.memory-tree.conf`; blank turns it off). Check 12 refuses the section naming whichever is absent.
@@ -266,6 +266,19 @@ predicate necessarily contains the words that satisfy it.
   and step 5 of `doc.build-method#m7-regrounding` re-runs the query FROM that line — a §10 without it makes
   that step resolve to nothing.
 
+**From `SPEC10_PROBE_CUTOFF`** (`.memory-tree.conf`; blank turns it off) the probe result is ONE line at column 0, in place
+of a phrase, and `python tools/memory-tree/design_lib.py --reuse <cutoff> <spec>`, which check 12 runs, joins it to its record:
+
+- `**Outcome:** seam <record path>` — the scout's `seams` record lists a match.
+- `**Outcome:** no existing seam fits <record path>` — that record lists no MUST; each SHOULD it lists is a rejected
+  candidate named by path under `### Alternatives rejected`. With no candidate at all, the one bullet admitted there is
+  `- none — lost to only one mechanism exists · <evidence>`.
+- `**Outcome:** reuse-first <record path>` — a tracked record that spells the waiver.
+
+The record serves this unit in this build, and every rejected candidate names its test and evidence that resolves. What the
+join cannot see: that the scout searched well, that the evidence shows what the bullet says, that a command still runs, which
+unit a match of a shared record belongs to, or whether the code the unit writes uses the seam.
+
 **RECORD THE PROBE RESULT BEFORE THE TERMS.** That order is the rule, not a style note: the probe
 half is scanned over the section TRUNCATED AT THE FIRST TERMS MARKER, so a probe token written after
 that marker is not seen. The ordinary one-line form — the finding, then the terms — satisfies both,
@@ -281,11 +294,11 @@ writes the terms VALUES first and the marker last puts those values in the probe
 line can satisfy both arms. Nothing in this corpus is written that way and no gate catches it.
 
 Before this arm existed the section was graded on presence and non-emptiness alone, which made
-`N/A — none` a passing reuse audit. What the check still cannot see is whether either fact is TRUE:
-a citation naming the wrong seam satisfies it. That liveness belongs to whatever observes that a
-probe actually ran, which is outside this file.
+`N/A — none` a passing reuse audit. Before `SPEC10_PROBE_CUTOFF` the check cannot see whether either fact is TRUE:
+a citation naming the wrong seam satisfies it. Whether the recall ran is unseen on either side: that
+liveness belongs to whatever observes that a probe actually ran, which is outside this file.
 
-#### doc.template-spec#fork-item-cutoff-8-is-f-item-shaped-and-each-fork-is-graded-alone — memory/TEMPLATE-SPEC.md:448-473
+#### doc.template-spec#fork-item-cutoff-8-is-f-item-shaped-and-each-fork-is-graded-alone — memory/TEMPLATE-SPEC.md:463-488
 
 Required on a spec of EITHER tier whose FILENAME date is on or after `FORK_ITEM_CUTOFF`
 (`.memory-tree.conf`; blank turns it off). It supersedes the section-wide reading
