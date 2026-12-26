@@ -26,6 +26,7 @@
 - DEPL-dShippedRelease-148 · filed 2026-12-26 · THE POSITION ENGINE NEVER COUNTS A PASS BUILT IN A WORKTREE OF ITS OWN. `tools/loop/position.py` reads `Pass:` trailers along `--first-parent` alone, and `tools/unattended/pass-tree.sh` brings a parallel pass back as a `--no-ff` merge whose own trailer is `Pass: none`, so DEPL-dShippedRelease-66, CLOSED at 3444722e33, reads `designed` and `--plan` names it `READY - build it` · accept a unit whose pass commit reached the run branch through a pass-tree merge reads `built`, seen on a planted merge
 - DEPL-dShippedRelease-149 · filed 2026-12-26 · A LANDING BURIED WHILE ITS OWN LANDER RETURNS READS REFUSED. `tools/loop/deploy_items.py#derive_landing_class` compares the advertised tip with HEAD where the lander left no fresh record and its exit says nothing, so a landing another push has already covered reads `refused`; DEPL-dShippedRelease-70 moved `read_landing_outcome` to containment and its spec names that reader alone · accept that branch reads a contained commit `landed-ungated`, seen on a plant whose landing is buried before the class is derived
 - DEPL-dShippedRelease-150 · filed 2026-12-26 · AN ATTENDED LANDING'S OUTCOME RECORD NEVER READS GATED. `tools/push-main.sh` sets `LAND_SHA` and `LAND_TRIED` after the push of `cmd_land` alone, so the attended landing's `write_landing_outcome` finds no allow record of its own and writes `landed-ungated` where the default bar certified the push (DEPL-dShippedRelease-72's builder, seen in the fixture) · accept an attended landing over a green bar writes `landed-gated` with its run id, seen on a plant
+- DEPL-dShippedRelease-151 · filed 2026-12-26 · AN ATTENDED PUSH THE REMOTE NEVER ANSWERED IS RECORDED REFUSED. `tools/push-main.sh` sets `LAND_LOST` after a failed push in `cmd_land` alone, so the attended landing's outcome record would read `refused` where the remote was unreachable (DEPL-dShippedRelease-72's fix builder, by reading the code; not run) · accept an attended push over a remote gone after the fetch writes `unreachable`, seen on a plant
 
 ## Dispositions
 
@@ -77,3 +78,5 @@
 - KEEP · DEPL-dShippedRelease-149 · filed by an unattended run; DEPL-dShippedRelease-106 reworks this module and may take it
 - SEV · DEPL-dShippedRelease-150 · MED · the record later units read as the landing's evidence says no gate ran, on the route an owner's own landing takes
 - KEEP · DEPL-dShippedRelease-150 · filed by an unattended run, and owed to a fix pass of DEPL-dShippedRelease-72 in the same run
+- SEV · DEPL-dShippedRelease-151 · LOW · nothing lands wrong, and the class misnames why
+- KEEP · DEPL-dShippedRelease-151 · filed by an unattended run; DEPL-dShippedRelease-93 edits the same landing
