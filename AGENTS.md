@@ -28,7 +28,7 @@
 - level 5 · role · loads with its role — .claude/agents/*.md
 - level 6 · task · loads with the task — no registered document
 - level 7 · records · loads as evidence only — no registered document
-- preset — standard (the default) · 4 key(s) differ: policy.py preset --diff
+- preset — standard (the default) · 5 key(s) differ: policy.py preset --diff
 
 ## The core principles — fixed
 
