@@ -2141,7 +2141,7 @@ def build_close_fixture(memory_root, kits, files):
                                  encoding="utf-8")
 
         def write_hook(name, body):
-            path = root / "hooks" / name
+            path = root / "hook-dir" / name
             path.parent.mkdir(exist_ok=True)
             path.write_text("#!/bin/sh\n" + body, encoding="utf-8", newline="\n")
             path.chmod(0o755)
@@ -2157,7 +2157,7 @@ def build_close_fixture(memory_root, kits, files):
             return rc, out.getvalue().splitlines()
 
         run_git("init", "-q", "-b", "main")
-        for key, value in (("user.name", "fx"), ("user.email", "fx@fx.invalid"), ("core.hooksPath", (root / "hooks").as_posix()),
+        for key, value in (("user.name", "fx"), ("user.email", "fx@fx.invalid"), ("core.hooksPath", (root / "hook-dir").as_posix()),
                            ("commit.gpgSign", "false"), ("core.autocrlf", "false")):
             run_git("config", key, value)
         run_git("add", "-A")
@@ -2421,9 +2421,9 @@ def check_close_kits_arm(state):
     Where one of those kits does not resolve, one line says so and no case runs. WHAT IT DOES NOT CHECK: a map over this
     repository's own extractors, or the leg that reads the ledger."""
     import close_pass
-    sources, absent = {KIT_DIR.name: KIT_DIR}, []
+    sources, absent, mapper = {KIT_DIR.name: KIT_DIR}, [], "codebase-map"
     for home, anchor in (("memory-tree", "gov_record.py"), ("playbook", "positional.py"), ("policy", "policy.py"),
-                         ("gate-lint", "sh_hygiene.py"), ("codebase-map", "gen_map.py")):
+                         ("gate-lint", "sh_hygiene.py"), (mapper, "gen_map.py")):
         try:
             sources[home] = lib.resolve_kit_dir(home, anchor, KIT_DIR)
         except LookupError:
@@ -2448,12 +2448,12 @@ def check_close_kits_arm(state):
                 'seed = ["python", "-c", "pass"]\nkey = "site"\nfields = ["path", "line"]\ndrain = "hunk"\n'
                 'direction = "shrink-only"\nhome = "%s"\n' % lists,
             ".codebase-map.conf": "MAP_ROOT=memory/map\nGATE_FILE=gate.py\n", "src/mod.py": "def read_one():\n    return 1\n",
-            "%s/codebase-map/map_extractors.py" % FIXTURE_ROOT:
+            "%s/%s/map_extractors.py" % (FIXTURE_ROOT, mapper):
                 "import map_lib as m\ndef inventory_ids():\n    return ('mods',)\ndef all_inventories():\n"
                 "    return {'mods': m.module_inventory(m.repo_root() / 'src', 'mods')}\ndef all_symbols():\n"
                 "    return m.python_symbols(m.repo_root() / 'src', 'src')\n"}) as fx:
         root, run_git, write_pass, write_hook, run_close = fx.root, fx.run_git, fx.write_pass, fx.write_hook, fx.run_close
-        subprocess.run([sys.executable, str(root / FIXTURE_ROOT / "codebase-map" / "gen_map.py"), "--scaffold"], cwd=str(root),
+        subprocess.run([sys.executable, str(root / FIXTURE_ROOT / mapper / "gen_map.py"), "--scaffold"], cwd=str(root),
                        check=True, capture_output=True, timeout=120)
         run_git("add", "-A")
         run_git("commit", "-q", "-m", "the map")
@@ -2523,7 +2523,7 @@ def check_close_kits_arm(state):
         write_file(noted, "a note\n")
         write_file("stray.txt", "another agent's\n")
         write_file("src/mod.py", "def read_one():\n    return 1\n\n\ndef read_two():\n    return 2\n")
-        symbols, renderer = "memory/map/generated/symbols.json", "%s/codebase-map/gen_map.py" % FIXTURE_ROOT
+        symbols, renderer = "memory/map/generated/symbols.json", "%s/%s/gen_map.py" % (FIXTURE_ROOT, mapper)
         write_file(renderer, (root / renderer).read_text(encoding="utf-8").replace("## Layout\n", "## The layout\n", 1))
         whole = ["a.txt", "src/mod.py", renderer]
         hook = write_hook("pre-commit", "echo 'x-check: refused, once'\nexit 1\n")
@@ -2548,7 +2548,7 @@ def check_close_kits_arm(state):
                   "two checks with no seeded list are not two notes: %r" % lines)
         run_git("checkout", "-q", "--", *confs)
 
-        extractors, before = "%s/codebase-map/map_extractors.py" % FIXTURE_ROOT, run_git("rev-parse", "HEAD")
+        extractors, before = "%s/%s/map_extractors.py" % (FIXTURE_ROOT, mapper), run_git("rev-parse", "HEAD")
         write_file(extractors, "raise SystemExit('no extractor')\n")
         write_pass("a map that does not render")
         rc, lines = run_close()

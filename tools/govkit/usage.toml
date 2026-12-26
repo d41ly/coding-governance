@@ -171,6 +171,13 @@ entry = "{prefix}/memory-tree/record_origin.py"
 flags = ["--check", "--rank", "--of"]
 
 [[usage]]
+id = "script:{prefix}/memory-tree/gov_record.py#new"
+shape = "verb"
+entry = "{prefix}/memory-tree/gov_record.py"
+verb = "new"
+flags = ["--help"]
+
+[[usage]]
 id = "script:{prefix}/runlog/follow_through.py"
 shape = "verb"
 entry = "{prefix}/runlog/follow_through.py"
