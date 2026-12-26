@@ -6,6 +6,23 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-26-build-PLAY-aKeenWhetstone-3-10-arm-M.patch](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-10-arm-M.patch) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-3-11-arms.tsv](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-11-arms.tsv) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-3-12-score.txt](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-12-score.txt) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-3-3-replay.json](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-3-replay.json) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-3-4-pick.json](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-4-pick.json) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-3-5-trial-T.json](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-5-trial-T.json) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-3-6-trial-W.json](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-6-trial-W.json) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-3-7-trial-M.json](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-7-trial-M.json) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-3-8-arm-T.patch](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-8-arm-T.patch) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-3-9-arm-W.patch](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-9-arm-W.patch) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-3-1-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-3-2-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-2-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-3-3-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-3-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-3-4-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-4-builder.md) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-3-5-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-5-builder.md) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-3-6-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-6-builder.md) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-3-7-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-7-builder.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-spec-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
