@@ -10343,6 +10343,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "check_implements_target",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "check_import_line",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
@@ -22741,6 +22746,11 @@
       "id": "derive_table_fault",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.test.sh"
+    },
+    {
+      "id": "derive_tag_bundles",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "derive_tag_fault",
@@ -41463,6 +41473,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_spec_edge_lines",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "read_spec_edges",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
@@ -50438,6 +50453,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "resolve_playbook_file",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "resolve_position_engine",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -52750,6 +52770,11 @@
     {
       "id": "run_bundle_verb",
       "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "run_bundle_verb",
+      "kind": "function",
       "file": "tools/playbook/gov_tag.py"
     },
     {
@@ -54051,6 +54076,11 @@
       "id": "run_edges_plant",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
+    },
+    {
+      "id": "run_edges_verb",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "run_edit",

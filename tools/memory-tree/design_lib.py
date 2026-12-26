@@ -668,6 +668,90 @@ def read_spec_edges(text, verb):
     return [tuple(x) for x in out]
 
 
+def resolve_playbook_file(anchor):
+    """The path of the playbook kit's file `anchor`, found by the kit's inline `resolve_kit_dir` at call
+    time, or a DesignRefusal naming that kit, so this module loads where the kit is absent."""
+    from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
+    try:
+        return pathlib.Path(resolve_kit_dir("playbook", anchor, KIT)) / anchor
+    except LookupError as e:
+        raise DesignRefusal(f"{e}; install the playbook kit beside this one") from None
+
+
+#: the targets a spec's `implements=` takes (TOOL-dIndexedDesign-12 S2), as its refusal names them
+IMPLEMENTS_FORMS = "a unit id, a feature tag `feature.<seg>` or a pinned clause id `cl-d<Build>-NNNN@<hash8>`"
+
+
+def check_implements_target(target, form, ns):
+    """Whether a spec's `implements=` takes `target`, `form` and `ns` its `parse_edge_target` answer: one of
+    `IMPLEMENTS_FORMS`, a unit id read by the id grammar of the tree this file lives in."""
+    if form == "tag":
+        return ns == "feature" and target.count(".") == 1
+    if form == "pinned-id":
+        return bool(re.fullmatch(_CL, target.partition("@")[0]))
+    if form != "id":
+        return False
+    from backlog import load_id_grammar   # noqa: E402  the sibling that reaches the id grammar
+    grammar = load_id_grammar()
+    try:
+        grammar.parse_id_parts(target, None)
+    except grammar.ConfError as e:
+        raise DesignRefusal(str(e)) from None
+    except ValueError:
+        return False
+    return True
+
+
+def read_spec_edge_lines(text, path="<spec>"):
+    """Every typed edge a spec's `**Edges:**` lines declare, one dict per target in line order
+    (TOOL-dIndexedDesign-12 S1): `line`, `type`, `target`, `form` (the class `parse_edge_target` gives it)
+    and `section`, the tag of the section heading above the line, `header` where none is.
+
+    The playbook kit's `edge_grammar.parse_edge_lines` is the one parser of the line and the target; this
+    holds no grammar of its own, and its refusal is raised here as a DesignRefusal with its text. After
+    the parse, an `implements=` target outside `IMPLEMENTS_FORMS` is collected and one DesignRefusal names
+    each `path:line`. An edge type's registry row and whether a target resolves are the site-wide
+    `edge_grammar.py --check`'s, not read here."""
+    kit = resolve_playbook_file("edge_grammar.py").parent
+    from gen_build_index import load_edge_grammar   # noqa: E402  the kit's one route to that module
+    grammar = load_edge_grammar(kit)
+    try:
+        edges = grammar.parse_edge_lines(text, path)
+    except ValueError as e:
+        raise DesignRefusal(str(e)) from None
+    heads = read_spec_headings(text)
+    out, bad = [], []
+    for edge in edges:
+        section = next((tag for n, tag, _title in reversed(heads) if n < edge["line"]), "header")
+        for target in edge["targets"]:
+            form, ns = grammar.parse_edge_target(target)
+            if edge["type"] == "implements" and not check_implements_target(target, form, ns):
+                bad.append(f"{path}:{edge['line']}: implements={target} is a target a spec's `implements=` does "
+                           f"not take; it takes {IMPLEMENTS_FORMS}")
+            out.append({"line": edge["line"], "type": edge["type"], "target": target, "form": form,
+                        "section": section})
+    if bad:
+        raise DesignRefusal(f"{path}: {len(bad)} edge target(s) refused:\n" + "\n".join(f"  {b}" for b in bad))
+    return out
+
+
+def derive_tag_bundles(tags, root):
+    """`{tag: [manifest line, ...]}`, in the order given, each the lines the playbook kit's
+    `gov_tag.py bundle <tag>` prints when run at `root` (TOOL-dIndexedDesign-12 S5). The fold, the row
+    budget and the mode are that verb's own. A tag it refuses is a DesignRefusal naming the tag and what
+    the verb said."""
+    tool = resolve_playbook_file("gov_tag.py")
+    out = {}
+    for tag in tags:
+        r = subprocess.run([sys.executable, str(tool), "bundle", tag], cwd=str(root), capture_output=True, text=True,
+                           encoding="utf-8", errors="replace",
+                           env=dict(os.environ, PYTHONIOENCODING="utf-8"))   # a piped child takes the locale codec else
+        if r.returncode:
+            raise DesignRefusal(f"the bundle of {tag} was refused, exit {r.returncode}: {r.stderr.strip()}")
+        out[tag] = r.stdout.splitlines()
+    return out
+
+
 # The Gates walk, canonical here: the spec-token checker binds `extract_gates` from this kit, so its
 # covers join and the build-order write set read one slice (TOOL-dWellOiledMachine-97 S15).
 # >>> arm_walk -- canonical copy: design_lib.py in the memory-tree kit (byte-identical; gated)
@@ -1150,10 +1234,56 @@ def print_binding(path, b):
     print(f"  {path}:{b['line']} kind={b['kind']} line={b['line']} {fields} part={part} {rest}")
 
 
+def run_edges_verb(paths):
+    """`--edges`: each file's edges as `read_spec_edge_lines` reads them, then the counts; 1 where any file
+    was refused, 2 where the playbook kit does not resolve."""
+    try:
+        resolve_playbook_file("edge_grammar.py")
+    except DesignRefusal as e:
+        print(f"design-lib: REFUSING — {e}")
+        return 2
+    refused = count = 0
+    for path in paths:
+        try:
+            edges = read_spec_edge_lines(pathlib.Path(path).read_bytes().decode("utf-8").replace("\r\n", "\n"), path)
+        except (OSError, UnicodeDecodeError) as e:
+            print(f"design-lib: REFUSING — {path} cannot be read: {e}")
+            refused += 1
+            continue
+        except DesignRefusal as e:
+            print(f"design-lib: REFUSING — {e}")
+            refused += 1
+            continue
+        for e in edges:
+            print(f"{path}:{e['line']} · {e['type']} · {e['target']} · {e['form']} · {e['section']}")
+        count += len(edges)
+    print(f"design-lib: {len(paths)} file(s) · {count} edge(s) · {refused} refused")
+    return 1 if refused else 0
+
+
+def run_bundle_verb(tags):
+    """`--bundle`: each tag's manifest lines as `derive_tag_bundles` returns them, nothing added; 1 where a tag
+    was refused, 2 where the playbook kit does not resolve."""
+    try:
+        resolve_playbook_file("gov_tag.py")
+    except DesignRefusal as e:
+        print(f"design-lib: REFUSING — {e}")
+        return 2
+    try:
+        bundles = derive_tag_bundles(tags, read_repo_root())
+    except DesignRefusal as e:
+        print(f"design-lib: REFUSING — {e}")
+        return 1
+    for lines in bundles.values():
+        print("\n".join(lines))
+    return 0
+
+
 def main(argv):
     usage = ("usage: design_lib.py --parse <path>... | --design [--build <slug>] | --chain-specs <cutoff> | "
-             "--section <tag> <path>... | --section-table")
-    if not argv or argv[0] not in ("--parse", "--design", "--chain-specs", "--section", "--section-table"):
+             "--section <tag> <path>... | --section-table | --edges <path>... | --bundle <tag>...")
+    if not argv or argv[0] not in ("--parse", "--design", "--chain-specs", "--section", "--section-table",
+                                   "--edges", "--bundle"):
         print(f"design-lib: REFUSING — {usage}")
         return 1
     verb = argv[0]
@@ -1164,6 +1294,11 @@ def main(argv):
         for title, tag in SPEC_SECTION_TAGS.items():
             print(f"{tag} {title}")
         return 0
+    if verb in ("--edges", "--bundle"):
+        if len(argv) < 2:
+            print(f"design-lib: REFUSING — {verb} names no {'file' if verb == '--edges' else 'tag'}; {usage}")
+            return 1
+        return run_edges_verb(argv[1:]) if verb == "--edges" else run_bundle_verb(argv[1:])
     if verb == "--section":
         if len(argv) < 3 or argv[1] not in SPEC_SECTION_TAGS.values():
             print(f"design-lib: REFUSING — --section takes one tag of --section-table and a file; {usage}")

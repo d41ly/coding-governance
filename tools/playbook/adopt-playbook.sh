@@ -637,6 +637,9 @@ resolve-tag|0|edges: resolved · site.md:1 · layer=layer.memory · layer.memory
 resolve-section|0|edges: resolved · site.md:1 · part-of=doc.build-method#m5-recall-and-reuse · doc.build-method#m5-recall-and-reuse · memory/guides/BUILD-METHOD.md
 resolve-family|0|edges: resolved · site.md:1 · serves=PLAY-dOrderedCharter-28 · family-id PLAY-dOrderedCharter-28 (owner dOrderedCharter)
 resolve-clause|0|edges: resolved · site.md:1 · carries-clause=cl-dAlpha-0001 · clause-id cl-dAlpha-0001
+spec-implements-clause|1|edges: site.md:3 · implements · cl-dFix-0001@1a2b3c4d|edges: site.md:3 · implements=
+spec-implements-clause|1|edges: site.md:5 · tests=cl-dFix-0001@1a2b3c4d · pins a target, and tests's row says pin = "none"|edges: site.md:4 · implements=
+spec-implements-clause|1|edges: 3 edge(s), 1 red
 bad-section|1|site.md:5: `**Edges:** implements=doc.build-method#` holds the target 'doc.build-method#', a malformed section target
 bad-block|1|site.md:5: `**Edges:** tests=kit.y implements=kit.z` carries a second `type=` pair
 bad-note-refs|1|site.py:1: refs= holds the ref 'a b', and a ref holds no space, comma or bracket

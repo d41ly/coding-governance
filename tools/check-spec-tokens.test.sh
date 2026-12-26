@@ -2920,6 +2920,55 @@ check_input_arm "dLightToll-1 a warm read's input record keeps its digest across
 [[ $tl_three =~ ^[0-9a-f]{40}$ ]] && [ "$tl_three" != "$tl_one" ]
 check_input_arm "dLightToll-1 the same record's digest moves at a commit that changes the spec" $?
 
+# TOOL-dIndexedDesign-12 AC1 AC2 AC3 AC5: a spec's typed edge lines, through `design_lib.read_spec_edge_lines`,
+# in one process over the kit and one over $nd, the tool root holding it and no playbook kit. RED-first,
+# staged at the close: `check_implements_target` admitting every `pinned-id`, or the edges read off
+# `text.split("\n")`, which reads the fenced line.
+ed_out=$("$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import design_lib as d
+fence = chr(96) * 3
+text = "\n".join(["# TOOL-dFix-3 — x", "", "**Carries:** cl-dFix-0001@1a2b3c4d whole",
+    "**Edges:** implements=feature.record-door,cl-dFix-0002@9f8e7d6c", "**Edges:** decides=policy-key.design.overlap",
+    "", "## [section.design] Design", "", "**Edges:** implements=TOOL-dFix-2", "", fence,
+    "**Edges:** implements=feature.fenced", fence, ""])
+edges = d.read_spec_edge_lines(text)
+print("AC1", len(edges), " ".join("%d:%s:%s:%s" % (e["line"], e["type"], e["form"], e["section"]) for e in edges))
+def read_refusal(body):
+    try:
+        return "admitted %d" % len(d.read_spec_edge_lines(body, "s.md"))
+    except d.DesignRefusal as e:
+        return " ".join(str(e).split())
+print("AC2 unit", read_refusal("**Edges:** implements=TOOL-dFix-2@1a2b3c4d\n"))
+print("AC2 section", read_refusal("**Edges:** implements=section.goal\n"))
+print("AC2 malformed", read_refusal("**Edges:** implements\n"))
+import edge_grammar
+def raise_stub(*_a):
+    raise edge_grammar.EdgeRefusal("the stub refused")
+edge_grammar.parse_edge_lines = lambda *_a: []
+print("AC3 empty", d.read_spec_edge_lines(text))
+edge_grammar.parse_edge_lines = raise_stub
+print("AC3 raised", read_refusal(text))' "$MEMORY_TREE" 2>&1)
+[[ $ed_out == *"AC1 4 4:implements:tag:header 4:implements:pinned-id:header 5:decides:tag:header 9:implements:id:section.design"* ]]
+check_input_arm "TOOL-dIndexedDesign-12 AC1 header and section edges read with their forms and sections, a fenced line never" $?
+[[ $ed_out == *"AC2 unit "*"s.md:1: implements=TOOL-dFix-2@1a2b3c4d is a target"*"it takes a unit id, a feature tag"* ]]
+check_input_arm "TOOL-dIndexedDesign-12 AC2 a pinned unit id is refused naming its line and the three forms" $?
+[[ $ed_out == *"AC2 section "*"s.md:1: implements=section.goal is a target"* && $ed_out == *"AC2 malformed "*"s.md:1: "*"the grammar is"* ]]
+check_input_arm "TOOL-dIndexedDesign-12 AC2 a section target and a malformed line are each refused naming their line" $?
+[[ $ed_out == *"AC3 empty []"* && $ed_out == *"AC3 raised the stub refused"* ]]
+check_input_arm "TOOL-dIndexedDesign-12 AC3 the adapter finds no edge its parser did not, and passes a refusal through" $?
+ed_bare=$("$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import design_lib as d
+print("AC5 loads", d.read_spec_edges("", "hands-off"))
+for name, call in (("edges", lambda: d.read_spec_edge_lines("")), ("bundle", lambda: d.derive_tag_bundles(["kit.x"], "."))):
+    try:
+        print("AC5", name, "answered", call())
+    except d.DesignRefusal as e:
+        print("AC5", name, "refused", e)' "$nd/memory-tree" 2>&1)
+[[ $ed_bare == *"AC5 loads []"*"AC5 edges refused no playbook kit"*"AC5 bundle refused no playbook kit"* ]]
+check_input_arm "TOOL-dIndexedDesign-12 AC5 with no playbook kit the module loads and both functions refuse naming it" $?
+
 # TOOL-dGroundRules-32 S9, TOOL-dGroundRules-40: the build-order render's overlap rule is the
 # dispatcher's, and both are graded against the truth. Each OVERLAP_PAIRS row is two paths relative to
 # ${PFX} and the answer containment gives: design_lib's check_writes_intersect must print True, and

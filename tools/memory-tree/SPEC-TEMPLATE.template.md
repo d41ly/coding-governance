@@ -275,6 +275,30 @@ not disagreement. And reciprocity proves the other author WROTE the line, never 
 covers the work; a rubber-stamped reciprocal passes, and it is worth having because writing the line
 requires reading the handoff.
 
+## `**Edges:**` — a spec's typed edges
+
+A spec says what it implements and what it decides on lines a reader takes whole, one line per type, at
+column 0, under the `**Carries:**` and `**Derived:**` binding lines of its header:
+
+```markdown
+**Edges:** implements=<target>[,<target>]
+**Edges:** decides=<target>[,<target>]
+```
+
+- `implements=` takes three forms and no other: a unit id (`TOOL-dFix-2`), a feature tag
+  (`feature.<seg>`), or a pinned clause id (`cl-d<Build>-NNNN@<hash8>`).
+- `decides=` takes any target the edge grammar reads: the node, record or section the decision is about.
+
+The line may also sit under a section's heading, where it speaks for that section alone, and a line inside
+a fence is no edge. `**Carries:**` stays the clause binding of a chain spec, and only it can carry a part of
+a clause. `implements=<clause>@<hash8>` names a WHOLE carrier of the clause, the same fact as a `whole`
+`**Carries:**` line: a spec writes either, and both at one hash are one carrier.
+
+`python {{KIT_DIR}}/design_lib.py --edges <spec>` prints each edge with its target's form and its section,
+or the lines it refuses. The parser is the playbook kit's `edge_grammar.py`, the only one, so without that
+kit the command refuses and names it. The `### Edges` bullets above are another grammar, for hand-offs
+between units, and neither replaces the other.
+
 ## §7 Gates — the shape the leg join reads, and where a new arm lives
 
 {{SPEC_TOKEN_CHECKER}} resolves a §7 gate name against its own repo's gate-leg manifest, and
