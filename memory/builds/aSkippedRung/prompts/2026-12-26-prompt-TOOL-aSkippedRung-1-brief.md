@@ -25,7 +25,7 @@ ac1974b5 and a scratch default install, and both held there.
 2. **TOOL-aSkippedRung-2** — the wiring check reads a rule a source composes into its rule line. Files:
    `tools/check-wiring.sh`, `tools/check-wiring.test.sh`. It shares no file with unit 1.
 
-### Unit 1, what was found
+**Unit 1, what was found**
 
 - The cause: `derive_pending_steps` returns every row of every kit, whatever kits the target holds. U1 and U2, the two rows
   `runtime/unattended-hooks-to-packs` and `runtime/resume-tick-to-runtime`, are the only rows whose witness REFUSES where
@@ -46,7 +46,7 @@ ac1974b5 and a scratch default install, and both held there.
   would stop at it for ever.
 - `needs-kit = "unattended"` goes on the two rows of `tools/runtime/kit.toml`, nothing else in them moving.
 
-### Unit 2, what was found
+**Unit 2, what was found**
 
 - The cause: `check_packs` counts a rule as spelled only as a literal `rule — <rule>` or as a `renderRefusal(` key.
   `act-binding.js` writes `"rule — " + d.rule` and `inflight.py` writes `"rule — %s"` over `HOLD_RULE`, so their rules read
@@ -71,3 +71,15 @@ ac1974b5 and a scratch default install, and both held there.
   that stub still reads UNWIRED. A second arm grades the real `act-binding` and `inflight-admit` fragments and sources, the
   ones that failed. Both are RED on the check as it is at ac1974b5.
 - Both: the main loop runs the scratch default install end to end. The builder does not.
+
+### Non-goals
+
+- No new upgrade step, no edit of a frozen program or row field, and no change to how an attended step stops the walk.
+- No general inference of which kit a step concerns: the row declares it.
+- The rollback of an attended step the receipt records `applied` is left as it is.
+- No change to which packs gov wires, and none to the fifteen rules or the sources that hold them.
+
+### Gates
+
+`step-rows-frozen`, govkit selfcheck and `check-wiring`; the held suites `govkit selftest` and `check-wiring.test.sh` run
+only on the owner's typed opt-in, so each new arm is observed RED and GREEN by a direct run of the arm.
