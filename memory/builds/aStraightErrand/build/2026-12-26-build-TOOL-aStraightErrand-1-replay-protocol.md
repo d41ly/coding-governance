@@ -59,3 +59,15 @@ hook refuses a feature branch, so every arm lost its time to the same fault of t
 clone per task, which is what a real builder has. The runs draw their worktree from a queue in a shuffled order under a number, and
 the key that names the arm is not opened until a run is graded. The closing command of `finish` and `both` was run once by hand on the
 landed change of T7 first, to show that it works.
+
+## The second round, written after the first was graded and before any run of it
+
+The first round removed the paperwork and not the time. The agents of `finish` polled the closing command while the commit hooks ran,
+and looked the commit over once it had landed. So one arm is added.
+
+| Arm | What the inner work order holds | It loses if |
+|---|---|---|
+| closing | `finish`, plus the acceptance ledger in the same command, and two rules: never poll it, and return on `committed` | over all its runs and all the base runs, its mean calls or its mean wall is not below base on both tasks, or a run is graded worse |
+
+Three runs of it on each task, and one more of base on each, so each side of the comparison has three. The key was printed by a tool
+in the middle of the first round, so from there on the grader was not blind. Every point of the grade is a probe's own answer.
