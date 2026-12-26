@@ -35,3 +35,12 @@ Owed to the close: AC4, whose reader only the main loop may start, with the text
 gate, so here `--scaffold` was run again over its own output and changed nothing. The new arm of `tools/unattended/check-unattended.test.sh`, beside the
 arms of check 12, was observed by hand: over the fixture it writes the block printed nothing, and with the `--open-build` text of the fixture
 deleted, as the arm deletes it, it printed the message the arm quotes.
+
+The main loop ran what the builder could not, after the merge, 2026-12-26 on node a.
+
+**Evidences:** TOOL-aProppedDoor-4
+
+- AC4 — `handoff.py render --role gov-researcher` — two readers, one for each engine. Over the new one the first answered `--open-build <slug>
+  --keepalive-id <id>` for the opening of `aNarrowedTick` and `/build` with `--attended` for the typed words. Over the engine of `bafb40d4` the second
+  stopped for a go. The answers and what the trial cannot show are in `2026-12-26-build-TOOL-aProppedDoor-4-reader-trial.md`.
+- AC5 — `bash tools/roles/adopt-roles.sh --check` — exit 0 over the merged tree.

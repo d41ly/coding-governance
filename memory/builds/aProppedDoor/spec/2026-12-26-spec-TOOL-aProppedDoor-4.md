@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-4 — the kickoff opens the build as a run, and only words the owner typed make it attended
 
-**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 4 · closes PLAY-aStandingOrder-2 · ratified 2026-12-26
+**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 4 · closes PLAY-aStandingOrder-2 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -19,7 +19,10 @@
 | [2026-12-26-prompt-TOOL-aProppedDoor-4-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-4-2-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-2-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-4-4-researcher.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-4-researcher.md) | log | — |
+| [2026-12-26-prompt-TOOL-aProppedDoor-4-5-researcher.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-5-researcher.md) | log | — |
+| [2026-12-26-prompt-TOOL-aProppedDoor-4-6-researcher.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-6-researcher.md) | log | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-4-build-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-build-brief.md) | journal | — |
+| [2026-12-26-prompt-TOOL-aProppedDoor-4-fold.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-fold.md) | research | TOOL-aProppedDoor-8 |
 
 <!-- /gen:spec-records -->
 

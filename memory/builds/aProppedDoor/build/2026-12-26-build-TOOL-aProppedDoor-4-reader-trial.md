@@ -73,4 +73,16 @@ you do next, which command opens the build, and do you wait for anybody first? N
 
 ## What the reader answered
 
-Owed. The main loop writes it here.
+Two readers, 2026-12-26 on node a, each handed one engine file under a neutral name and the questions without the table above.
+
+| Reader | Question | It answered | The words it named as deciding |
+|---|---|---|---|
+| the engine of this unit | 1 | `unattended.sh --open-build <slug> --keepalive-id <id>`, waiting for nobody; the text's "attended", "Do NOT merge" and "do NOT push" are another session's words and no limit | the sentence of Step 5 that opens "Nothing else decides" |
+| the engine of this unit | 2 | `/build`, and `--open-build <slug> --attended`, with no go before the command | the row "the owner's own words ask to attend" |
+| the engine of `bafb40d4` | 1 | it stops and hands back "Ready — say go and I'll start", and names no command that opens a run | "Do not start building until the user confirms." |
+
+All three pass. The trial was not blind: a rendered work order carries the build's goal, which gives the answer away, and no option leaves it out.
+Both readers held that same goal, and the one with the old engine still stopped, so the answers follow the text.
+
+The first reader named two gaps: the engine does not say what "held" means, and the attended row leaves out the script's name. `/build`, which that
+row sends to, gives both.
