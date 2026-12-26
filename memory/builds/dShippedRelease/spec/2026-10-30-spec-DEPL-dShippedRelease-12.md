@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-12 — the landing queue, the landing turn, and the lander's outcome record
 
-**Status:** DEFERRED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 6 · advances DEPL-dShippedRelease-32
+**Status:** INPROGRESS · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 6 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0422@c488c531 whole
 **Carries:** node:item.deploy.land

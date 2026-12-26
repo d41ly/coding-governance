@@ -98,3 +98,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T17:25:16Z dispatch · item b95c33af DEPL-dShippedRelease-50 · reason tools/loop/deploy_items.py help/loop.md
 
 2026-12-26T17:25:19Z brief · item DEPL-dShippedRelease-50 · reason ae9c4be8bd47 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-build-brief.md
+
+2026-12-26T17:40:11Z dispatch · item 53eb28e6 DEPL-dShippedRelease-12 · reason help/landing.md help/loop.md help/reference/policy.md memory/project/docs-undocumented.txt tools/loop/deploy_items.py tools/loop/loop.toml tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt tools/push-main.sh tools/push-main.test.sh tools/runtime/owner_items.py tools/runtime/waits.py
+
+2026-12-26T17:40:14Z brief · item DEPL-dShippedRelease-12 · reason ae9c4be8bd47 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-build-brief.md
