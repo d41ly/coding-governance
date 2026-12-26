@@ -44,3 +44,17 @@ The main loop ran what the builder could not, after the merge, 2026-12-26 on nod
   --keepalive-id <id>` for the opening of `aNarrowedTick` and `/build` with `--attended` for the typed words. Over the engine of `bafb40d4` the second
   stopped for a go. The answers and what the trial cannot show are in `2026-12-26-build-TOOL-aProppedDoor-4-reader-trial.md`.
 - AC5 — `bash tools/roles/adopt-roles.sh --check` — exit 0 over the merged tree.
+
+## The opening's front matter
+
+A rehearsal found that the prompt path's step 3 in `tools/unattended/VERBS.template.md` ordered front matter that its own opening refuses. The fix
+pass of 2026-12-27 on node a corrected it and ran `tools/memory-tree/gen_build_index.py --write` in a scratch clone at `886d5d28`, since
+removed, over a new build folder `aFreshHinge`. No opening, suite, gate or bar ran.
+
+- As the old text orders, with `slug`, `node`, `opened`, `streams`, `roster`, `ids` and `authorized-by: prompt`: refused, "'node' is a derived
+  front-matter key", and it asks for the `node`, `roster` and `streams` lines to be deleted.
+- The same folder without those three: refused again, "no spec under this build carries a parseable **Status:** header, so the build status cannot be
+  derived".
+- As the new text orders, with `slug`, `opened`, `ids`, `authorized-by: prompt` and `status: OPEN`: written, and `--check` over the staged result was clean.
+- With a first spec added to that folder: `--write` took `status: OPEN` out by itself and refused nothing. With `status: CLOSED` typed there instead, it refused.
+  So the guide says that the generator removes the line, and not that it refuses it.

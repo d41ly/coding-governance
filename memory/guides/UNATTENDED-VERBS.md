@@ -1441,12 +1441,15 @@ the run, which makes "the owner was asked at the start" a property of the commit
    this node's root in the charter's node registry, or the charter's worktree bootstrap script where
    it names one. The session's own tree, and any edit in it, is never touched; the resume tick and
    the lander find the run in its new tree. A clean tree whose branch carries nothing starts in place.
-3. **Write the build folder**, `builds/<slug>/README.md` under the memory root, with ALL SIX required
-   front-matter keys — `slug`, `node`, `opened`, `streams`, `roster`, `ids` — plus
-   `authorized-by: prompt`, and the generated-region marker pair `gen:build-index` with its close, or
-   preflight refuses at step 5 that *the build README's generated markers are malformed*. **Write no
-   `spec-audit:` key yourself**: a run may not opt itself into the audit, and check 89 refuses the key.
-   Where the owner's prompt asks for the audit, step 4's verb writes it from the record.
+3. **Write the build folder**, `builds/<slug>/README.md` under the memory root, with the front-matter
+   keys `slug`, `opened`, `ids`, `authorized-by: prompt` and `status: OPEN`, and the generated-region
+   marker pair `gen:build-index` with its close, or preflight refuses at step 5 that *the build
+   README's generated markers are malformed*. **Type no `node`, `roster` or `streams`**: the index
+   generator derives them and refuses them typed. It wants `status: OPEN` only while no spec carries a
+   status header; from the first one on, `gen_build_index.py --write` takes that line out and refuses
+   any other value. **Write no `spec-audit:` key yourself**: a run may not opt itself into the audit,
+   and check 89 refuses the key. Where the owner's prompt asks for the audit, step 4's verb writes it
+   from the record.
    **The prompt goes to a RECORD, never into the README**: under `builds/<slug>/prompts/`, carrying
    its `**Serves:**` line and, where the value was a path, the path it came from — the bytes travel,
    because the authorization may not point at a file editable after the run starts. Not the README:
@@ -1510,9 +1513,10 @@ was to enforce this was withdrawn unbuilt, so it is prose you keep, on both entr
    globs admit more than one.
 2. **Decide whether to ask, ONCE**, as on the prompt path; from step 4 on nobody can answer. The field
    set is narrower, so the ordinary case is no question at all.
-3. **Write the build folder** with the six required keys and the marker pair, plus
-   `authorized-by: recipe`; `playbook: <repo-relative path>`, resolved at the pinned BASE and not at
-   HEAD, since a playbook this run wrote is not one anything older can vouch for; and `pieces: <n>`,
+3. **Write the build folder** with the keys and the marker pair of the prompt path's step 3, but
+   `authorized-by: recipe` in place of `prompt`; plus `playbook: <repo-relative path>`, resolved at the
+   pinned BASE and not at HEAD, since a playbook this run wrote is not one anything older can vouch
+   for; and `pieces: <n>`,
    the count the close is measured against, where absent, non-numeric or zero is a refusal.
 4. **Commit, then PUSH THE BRANCH**, in that order, where you authored the folder: `--open-build` does both
    and goes on into step 5.
