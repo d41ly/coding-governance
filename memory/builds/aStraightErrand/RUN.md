@@ -9,13 +9,23 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-refreshed-at: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f · park · 0 touching
+asks-at-landing: TOOL-aStraightErrand-4=OPEN TOOL-aStraightErrand-5=OPEN TOOL-aStraightErrand-6=OPEN TOOL-aStraightErrand-7=OPEN TOOL-aStraightErrand-9=OPEN
+units-at-landing: TOOL-aStraightErrand-3 TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-8
+hold-run: 
+hold-streak: 1 · at bc4996c9
+resume-owed: none · owner
+held-at: 2026-12-26T11:12:34Z
+hold-reason: the last bar's own reds are repaired but for two that need an owner's word: a waiver of the brief check over TOOL-aStraightErrand-8, and publishing the unpushed aNumberedPlace; the full bar has not run since the repairs
+hold-until: owner
+hold-code: owner-decision
+held-from: VERIFYING
+refreshed-at: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f · handoff · 0 touching
 gates-run: unattended-179827766044850327750-995582 026fa8d6
 parked-surfaced: yes
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: cbe19f8346019a53eccb2bc9cbb602acfa8d4805
-phase: VERIFYING
+witness: bc4996c9352f3e07f7be9ca1930b92ceb9da87ea
+phase: HELD
 may: none
 mode: prompt
 run-branch: refs/heads/branch/exciting-shtern-a1edfc
@@ -71,3 +81,7 @@ base: 23fb5e46cb4ade18fd28080c1692705e86557344
 2026-12-26T11:09:40Z decision · item May the brief-recorded check carry a waiver for TOOL-aStraightErrand-8, whose brief row was staged before its build commit and rode the next records commit? · reason The check reads RUN.md at the build commit e1fbf83a83, which cannot change, and the waiver would exempt this run's own unit from a check that grades this run · withheld safety
 
 2026-12-26T11:11:38Z decision · item May this landing publish the finished build aNumberedPlace, which sits unpushed on local main and is in this run's BASE? · reason Its owner session never pushed it, and landing this branch publishes its commits too · withheld permission
+
+2026-12-26T11:12:42Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aStraightErrand && bash tools/push-main.sh --land --slug aStraightErrand && bash tools/unattended/unattended.sh --settle aStraightErrand
+
+2026-12-26T11:12:42Z hold · item owner-decision · reason until owner · reaped c1290984 · resume none(owner)
