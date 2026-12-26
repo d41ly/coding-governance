@@ -29,6 +29,14 @@ Which exception records excuse a core red: any well-formed record a session wrot
 core.exceptions = "owner-only-expiring"
 ```
 
+## `design.forks`
+<!-- usage: policy:design.forks e527b0d6 -->
+Who may resolve a spec's open fork: an agent, whatever the fork's class; an agent for a fact or a goal, while a preference waits for the owner; or the owner alone.
+
+```text
+design.forks = "preference-forks-park"
+```
+
 ## `attendance`
 Documented on [help/loop.md](../loop.md).
 
@@ -618,9 +626,8 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (186)
+## Not yet summarised (185)
 - `preset`
-- `design.forks`
 - `design.reentry`
 - `autonomy`
 - `attendance.scope`

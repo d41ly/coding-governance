@@ -216,6 +216,13 @@ FORK_ITEM_CUTOFF=""
 # key above, so keep it a plain column-0 assignment.
 FORK_RECORD_CUTOFF=""
 
+# Fork-record-file ratchet (check 12): from this filename date each F-item a mark resolves, `agent` or `owner`, has a
+# `fork` record in the build's `build/` folder, whose `Resolver` is the mark's, whose `Options` and `Pick` repeat the
+# span's record, and whose `Class` the policy key `design.forks` admits for that mark. The same run joins each
+# feature design record to its units' specs. Whole builds, so `--staged` holds it and says so. Blank = never joined; set
+# it strictly ahead of your corpus as with the cutoffs above. It needs the policy kit, whose reader answers the key.
+SPEC_FORK_RECORD_CUTOFF=""
+
 # Review-verdict ratchet (check 22): a review record whose FILENAME date is on or after this must
 # open with one `## Verdict: <member>` line from the closed set. Blank = never required. Same
 # grandfathering rule; the wrap-up derivation reads these verdicts, so a corpus without them makes

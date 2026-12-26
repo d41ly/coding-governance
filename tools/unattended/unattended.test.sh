@@ -6042,7 +6042,7 @@ scope published; git add -A >/dev/null && git commit -q -m br --no-verify
 git push -q -f origin unit 2>/dev/null
 out=$(run --preflight tBr --keepalive-id k1)
 hit "$out" "unattended: spec-audit — opted in by policy review.design: owed · "
-hit "$(cat memory/builds/tBr/RUN.md)" "anchor-kind: run-branch"
+hit "$(<memory/builds/tBr/RUN.md)" "anchor-kind: run-branch"
 hit "$(run --plan tBr)" "breakpoint: spec audit · after item.design.reason · reviewer · owed"
 git checkout -qf main; git reset -q --hard "$_aw_main0"; git push -q -f origin main
 git checkout -qf unit

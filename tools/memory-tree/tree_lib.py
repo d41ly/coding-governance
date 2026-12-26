@@ -894,8 +894,10 @@ TYPED_RECORD_KINDS = ("deviation", "exception", "override", "change", "red-fix",
                       "transition", "recommendation", "widen", "leg-tail", "flake", "gate-health", "card",
                       "probe-trigger", "probe", "stream-plan", "shape-run", "mailbox-message", "act", "quiesce",
                       "census", "ruling")
-# `seams` (TOOL-dIndexedDesign-13 S3) is untyped: a scout's record keeps its `-reuse-scout[-<x>].md` name.
-RECORD_KIND_TOKENS = ("spec-audit", "coverage-lens", "diff-review", "log", "seams", "research") + TYPED_RECORD_KINDS
+# `seams` (TOOL-dIndexedDesign-13 S3) is untyped: a scout's record keeps its `-reuse-scout[-<x>].md` name. So are
+# `feature-design` and `fork` (TOOL-dIndexedDesign-8 S1, S6), a feature's design and one resolved fork, written by hand.
+RECORD_KIND_TOKENS = ("spec-audit", "coverage-lens", "diff-review", "log", "seams", "feature-design", "fork",
+                      "research") + TYPED_RECORD_KINDS
 #: The kinds whose ids pin a spec revision, `<id>@rev-<N>`, graded alike under SPEC_AUDIT_PIN_CUTOFF
 #: (TOOL-dIndexedDesign-16 S9). A `coverage-lens` record is no audit: no audit counter reads this tuple.
 PINNED_RECORD_KINDS = ("spec-audit", "coverage-lens")

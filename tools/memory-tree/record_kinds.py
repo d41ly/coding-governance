@@ -29,9 +29,9 @@ layer of the kit whose writer writes the kind), `home`, `schema`, `writer`, `rea
 `{ pending = "<id>" }`, which `memory.map-purpose` grades. `home` is one glob or a list of them, each a tracked-path glob,
 a ref glob `refs/gov/<glob>` or `<git-common-dir>/<glob>`; a `fields` row's is one tracked glob, the
 population it grades. A tracked-path glob never names a directory: one ending in `/`, or one with no `**`
-segment for which `<glob>/**` lists a tracked file, is red (TOOL-dTotalRecall-42 S4). `unarmed`, on a typed
-kind's `fields` or `fence` row alone, is the non-empty reason its empty home reads unarmed, naming the
-writer that will arm it, and is red once the row grades a record. `claims`, on a `CLAIMS_KINDS` row
+segment for which `<glob>/**` lists a tracked file, is red (TOOL-dTotalRecall-42 S4). `unarmed`, on any
+`fields` row or a typed kind's `fence` row (TOOL-dIndexedDesign-8 S14), is the non-empty reason its empty home
+reads unarmed, naming the writer that will arm it, and is red once the row grades a record. `claims`, on a `CLAIMS_KINDS` row
 alone (the `log` row), takes its one value `own-slug`, which check 13 reads, and an absent `claims`
 means every anchor claims (TOOL-dUnclaimedCitation-1, -2). A `member`'s `lines` are regexes read by Python's `re`,
 each of which matches some line of the record's text, and its `not` globs none of which admits its path, both beside
@@ -80,9 +80,9 @@ A typed kind's row grades only the paths its name grammar (`build_records.derive
 matches, and a path a typed grammar matches is graded by that kind's row alone. An untyped row grades a
 path its home admits unless `derive_record_kind` names another row, the row of the record's Serves kind
 when that row's home admits the path too; such a path is counted `other-kind` (TOOL-dTotalRecall-42 S5).
-A typed kind whose home matches nothing prints `render_unarmed_line`'s `<kind>: unarmed — no record yet`,
-then `; <unarmed>` where its row carries the key, and passes; any other empty home reds, read before the
-Serves kind narrows it. THE FENCE ARM, `check_fence_records`, runs each `fence` row's resolved validator over every
+A kind whose home matches nothing prints `render_unarmed_line`'s `<kind>: unarmed — no record yet`, then
+`; <unarmed>` where its row carries the key, and passes, a typed kind with or without the key and an untyped
+`fields` row with it; any other empty home reds, read before the Serves kind narrows it. THE FENCE ARM, `check_fence_records`, runs each `fence` row's resolved validator over every
 tracked record its home matches, narrowed as a `fields` row's is, each red prefixed `row <kind>: <path>:`
 and the row counted `<kind> fence <n> graded`; a validator that does not resolve is one red of the row
 and grades nothing. `check_stream_plan` is the `stream-plan` kind's: its one TOML fence of `[[stream]]`
@@ -960,7 +960,7 @@ def check_fence_records(root, rows: list[dict], typed_kinds) -> tuple[list[str],
 
 
 def render_unarmed_line(row: dict) -> str:
-    """TOOL-dTotalRecall-42 S3: a typed kind's line while its home holds no record, `<name>: unarmed — no
+    """TOOL-dTotalRecall-42 S3: a kind's line while its home holds no record, `<name>: unarmed — no
     record yet`, then `; <unarmed>` where the row carries the key, the reason naming its writer."""
     why = row.get(UNARMED)
     return f"{row.get('name')}: {UNARMED} — no record yet" + (f"; {why}" if isinstance(why, str) and why.strip() else "")
@@ -1685,18 +1685,22 @@ def check_record_kinds(root, typed_kinds=None, kit_rel: str | None = None) -> tu
     counts, unarmed, graded_paths = [], [], {}
     for row in rows:
         name, schema = row.get("name"), row.get("schema") if isinstance(row.get("schema"), dict) else {}
-        if UNARMED in row:   # TOOL-dTotalRecall-42 S2: a typed `fields` or `fence` row's reason, while it grades nothing
+        waits = False   # an untyped `fields` row whose key passes its empty home (TOOL-dIndexedDesign-8 S14)
+        if UNARMED in row:   # TOOL-dTotalRecall-42 S2: a `fields` row's or a typed `fence` row's reason, while it grades nothing
             why, held = row[UNARMED], population.get(name) or fenced.get(name) or []
             if not (isinstance(why, str) and why.strip()):
                 reds.append(f"row {name}: `{UNARMED}` is no non-empty string: name the writer that will arm the kind")
-            elif name not in typed_kinds:
-                reds.append(f"row {name}: `{UNARMED}` on an untyped row: only a typed kind's empty home reads unarmed")
             elif schema.get("form") not in GRADED_FORMS:
                 reds.append(f"row {name}: `{UNARMED}` on a {schema.get('form')!r} row: only a `fields` or `fence` "
                             f"row carries the key")
+            elif name not in typed_kinds and schema.get("form") != "fields":
+                reds.append(f"row {name}: `{UNARMED}` on an untyped `fence` row: only a `fields` row's or a typed kind's "
+                            f"empty home reads unarmed")
             elif held:
                 reds.append(f"row {name}: `{UNARMED}` beside {len(held)} graded record(s): the kind is armed, so "
                             f"delete the key")
+            else:
+                waits = True
         if name in fenced:   # S4: graded by `check_fence_records` below, 0 where its validator does not resolve
             counts.append(f"{name} fence {len(fenced[name]) if resolve_validator(schema.get('validator'))[0] else 0} graded")
             continue
@@ -1704,7 +1708,7 @@ def check_record_kinds(root, typed_kinds=None, kit_rel: str | None = None) -> tu
             counts.append(f"{name} {schema.get('form', '?')}")
             continue
         paths = population[name]
-        if not paths and name in typed_kinds:
+        if not paths and (waits or name in typed_kinds):
             unarmed.append(render_unarmed_line(row))
         elif not paths and not other_kind.get(name):   # the home's paths before the Serves kind narrows them
             reds.append(f"row {name}: its home {row.get('home')!r} matches no tracked record")
@@ -2345,7 +2349,7 @@ PLANTS = ("writer-missing", "check-unknown", "source-drift", "factory-kind-unrow
           "pending-closed", "value-refuse", "value-derive", "value-ledger", "value-ledger-unregistered",
           "value-refused", "stream-unordered", "stream-empty", "stream-order-text", "stream-unit-twice",
           "stream-fence-missing", "stream-validator-missing", "raw-alias-compare", "alias-compare-kept",
-          "unarmed-reason", "unarmed-with-record", "unarmed-untyped", "home-slash", "home-directory", "shared-home",
+          "unarmed-reason", "unarmed-with-record", "unarmed-untyped", "unarmed-untyped-empty", "home-slash", "home-directory", "shared-home",
           "homeless-record", "homeless-member-home", "owner-graded", "bad-field-key", "stream-name-twice", "stream-foreign-unit",
           "stream-two-fences", "unarmed-on-disallowed-form", "awk-regex-alias", "alias-constant", "homeless-empty",
           "unkept-build-alias", "marker-in-kept-script", "alias-row-drained", "alias-row-outside-domain",
@@ -2382,10 +2386,12 @@ FIXTURE_EDITABLE_ROW = "planted/editable.py"
 FIXTURE_NOT_RECORDS = "memory/project/**"
 #: TOOL-dTotalRecall-42's fixture: the `unarmed` plants' key, each its row, the directory homes the deviation
 #: row takes, and the record serving `log` that `shared-home` plants under the research row's home;
-#: `unarmed-on-disallowed-form` sets the key on the typed `stream-plan` row turned `header` (TOOL-dTotalRecall-53 S14)
+#: `unarmed-on-disallowed-form` sets the key on the typed `stream-plan` row turned `header` (TOOL-dTotalRecall-53 S14);
+#: `unarmed-untyped-empty` adds an untyped `sketch` row whose home matches no record, and sets the key there
+#: (TOOL-dIndexedDesign-8 S14), its check run once more with the key taken out
 FIXTURE_UNARMED = "the fixture's planner arms it"
 FIXTURE_UNARMED_ROWS = {"unarmed-reason": "stream-plan", "unarmed-with-record": "stream-plan", "unarmed-untyped": "research",
-                        "unarmed-on-disallowed-form": "stream-plan"}
+                        "unarmed-on-disallowed-form": "stream-plan", "unarmed-untyped-empty": "sketch"}
 FIXTURE_DIRECTORY_HOMES = {"home-slash": "memory/builds/*/build/", "home-directory": "memory/builds/*/build"}
 FIXTURE_SHARED = f"memory/builds/{FIXTURE_BUILD}/build/2026-01-06-build-TOOL-{FIXTURE_BUILD}-1-shared-notes.md"
 #: TOOL-dTotalRecall-25's fixture: the well-formed plan of two streams, and each stream plant's edit of its fence
@@ -2562,6 +2568,8 @@ def build_fixture(tmp, plant: str | None = None):
                        "purpose": {"text": "the fixture's pocket", "source": "owner"}} for n in ("stray", "foreign", "gone")}
     if plant == "pocket-registered":
         rows.append(pocket_rows["stray"])
+    if plant == "unarmed-untyped-empty":
+        rows.append({**rows[2], "name": "sketch", "tag": "record.sketch", "home": "memory/builds/*/build/*-sketch-*.md"})
     if plant == "homeless-member-home":   # a kind whose home admits every Markdown file, told by its `member` alone
         rows.append({**rows[0], "name": "wide", "tag": "record.wide", "home": "**/*.md", "readers": [],
                      "readers-none": "a fixture kind no role reads", "purpose": {"text": "a wide kind", "source": "owner"}})
@@ -2817,6 +2825,11 @@ def run_fixture(plant: str | None) -> tuple[list[str], int]:
         if plant == "pipe-cell":
             text = pathlib.Path(tmp, derive_kit_rel(), TEMPLATE).read_bytes().decode("utf-8")
             head += [f"{SAY}: fixture pipe-cell · region · {ln}" for ln in text.split("\n") if ln.startswith("| `research` |")]
+        if plant == "unarmed-untyped-empty":   # TOOL-dIndexedDesign-8 AC8: the same row with its key taken out reds its home
+            reg = pathlib.Path(tmp, derive_kit_rel(), REGISTRY)
+            reg.write_bytes(reg.read_bytes().replace(f"{UNARMED} = {json.dumps(FIXTURE_UNARMED)}\n".encode("utf-8"), b"", 1))
+            red = [ln for ln in check_record_kinds(tmp, typed)[0] if " RED " in ln]
+            lines = lines + [f"{SAY}: fixture {plant} · key out · {len(red)} red · {' '.join(red).replace(' RED ', ' ')}"]
         if plant == "marker-in-kept-script":   # TOOL-dTotalRecall-58 AC3
             from tree_lib import BIND_HEAD_LINES
             at = f"{FIXTURE_KEPT_SCRIPT}:{BIND_HEAD_LINES + 2}"
@@ -2933,6 +2946,8 @@ def run_selftest() -> int:
              # the widget row shares the research row's home, whose three records serve research (S5)
              "new-row": lambda ls: any(" rows · " in ln and "widget 0 graded 0 legacy 3 other-kind" in ln for ln in ls),
              "unarmed-reason": lambda ls: f"{SAY}: stream-plan: {UNARMED} — no record yet; {FIXTURE_UNARMED}" in ls,
+             "unarmed-untyped-empty": lambda ls: (f"{SAY}: sketch: {UNARMED} — no record yet; {FIXTURE_UNARMED}" in ls and any(
+                 " · key out · 1 red · " in ln and "row sketch: its home" in ln and "matches no tracked record" in ln for ln in ls)),
              "shared-home": lambda ls: any(" rows · " in ln and "log 1 graded 0 legacy 3 other-kind" in ln
                                            and "research 3 graded 0 legacy 1 other-kind" in ln for ln in ls),
              "pipe-cell": test_pipe_cell,

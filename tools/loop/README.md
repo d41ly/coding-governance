@@ -812,7 +812,9 @@ item a recorded move names. For every other it asks `WITNESS_READERS` in `witnes
 item tag, a reader `reader(repo, slug) -> (held, inputs)`, `held` a bool and `inputs` the witnessing commits, newest
 first; an item no entry names reads `unread` (TOOL-dIndexedDesign-1). The build that owns an item arms it in one
 landing: it adds the entry and deletes the item's `[[stand-in]]` row. An entry beside a kept row, or naming no
-declared item, answers `invalid-input`.
+declared item, answers `invalid-input`. One item is armed: `item.design.decompose`, held where the build holds a
+committed `feature-design` record and the memory-tree kit's `design_lib.py --decompose <slug>` exits 0
+(TOOL-dIndexedDesign-8).
 
 `<slug> --mail-interrupts [--local]` (KICK-dKeptSession-10) prints the build's open mail as `interrupt —
 mailbox` lines, `read_mail_interrupts` reading `mailbox.reads` through the policy kit's `resolve` and the
@@ -893,7 +895,8 @@ a subprocess, so this kit imports no playbook module; it exits 2, `unarmed`, whe
 resolve, the schema is absent, or HEAD holds no definition. It then grades the definition holding the
 composed rows: `check_program`, `check_witness_classes` and `check_item_declarations` above; the
 `[[fixed-row]]` set joined with the step exits and the floor item, both ways; each `[[record-version]]`
-row of the definition, its `fields` the hash of its kind's row in the memory-tree kit's record table,
+row of the definition, its `fields` the hash of its kind's row in the memory-tree kit's record table, or, for
+a kind that table does not type, of its record-kind registry row's schema fields (TOOL-dIndexedDesign-8),
 refused when the hash moved while the `version` did not; and each record input of a composed item,
 `<layer tag>:record-kind.<name>` or `...@<n>`, joined to an item of its needs closure returning that
 kind at that version, an unversioned value reading the kind's current version. `new` appends one gov

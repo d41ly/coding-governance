@@ -18,9 +18,9 @@
 # read as `false`, a boolean or red, read by the record door's cause refusal (TOOL-dTotalRecall-19);
 # `root-until`, after `root` on a `root = true` row alone, a quoted ISO date from which a record of the kind
 # is no root but graded for its cause by `record_causes.py --check`, one dated before it staying a root
-# (TOOL-dWellOiledMachine-27); `unarmed`, after them on a typed
-# kind's `fields` or `fence` row whose home holds no record yet, the reason its unarmed line gives, naming
-# the writer that will arm it, red once the row grades a record (TOOL-dTotalRecall-42), set by hand as
+# (TOOL-dWellOiledMachine-27); `unarmed`, after them on a
+# `fields` row or a typed kind's `fence` row whose home holds no record yet, the reason its unarmed line gives,
+# naming the writer that will arm it, red once the row grades a record (TOOL-dTotalRecall-42), set by hand as
 # `cardinality` is; `sections`, after `purpose` on the spec row alone, each section's { tag, required,
 # heading }, `heading` its title with its `<n>. ` stripped, read by `record_kinds.py`'s `read_sections`,
 # the door's scaffold refusing a new record lacking a required one (TOOL-dTotalRecall-9 S2); `claims`,
@@ -1191,3 +1191,47 @@ lifecycle = "current-state"
 check = "playbook set check"
 purpose = { text = "a playbook run's set record: its pieces joined by hash, the set identity derived from them, a verdict per set check", source = "owner" }
 member = { lines = ["^run:", "^set:"] }
+
+[[record-kind]]
+name = "feature-design"
+tag = "record.feature-design"
+layer = "layer.memory"
+home = "memory/builds/*/build/*-feature-*.md"
+id-rule = "<date>-build-<first unit id>-feature-<seg>.md"
+schema = { form = "fields", fields = ["Feature", "Units", "Interface", "Boundary"] }
+writer = "hand"
+readers = []
+readers-none = "no work-order read key hands a feature design; read_feature_designs selects it by binding"
+lifecycle = "current-state"
+check = "memory hygiene"
+purpose = { text = "a feature's design: its units, the interfaces between them by producer, consumers and contract, and its write bounds", source = "owner" }
+unarmed = "no feature design record yet; a build's decompose step writes the first by hand"
+
+[[record-kind]]
+name = "fork"
+tag = "record.fork"
+layer = "layer.memory"
+home = "memory/builds/*/build/*-fork-[0-9]*.md"
+id-rule = "<date>-build-<unit id>-fork-<n>.md"
+schema = { form = "fields", fields = ["Fork", "Level", "Class", "Resolver", "Options", "Pick"] }
+writer = "hand"
+readers = []
+readers-none = "no work-order read key hands a fork record; check_fork_records joins it to its F-item"
+lifecycle = "current-state"
+check = "memory hygiene"
+purpose = { text = "one resolved fork of a spec's open questions: its level, class, resolver, its ranked options and the pick", source = "owner" }
+unarmed = "no fork record yet; a spec writer writes the first from SPEC_FORK_RECORD_CUTOFF"
+
+[[record-kind]]
+name = "roster"
+tag = "record.roster"
+layer = "layer.memory"
+home = "memory/builds/*/README.md"
+id-rule = ""
+schema = { form = "rows", fields = [] }
+writer = "hand"
+readers = []
+readers-none = "no work-order read key hands the roster; read_roster_at and the packet renderer read its region"
+lifecycle = "current-state"
+check = "memory hygiene"
+purpose = { text = "a build's planned units: the README's authored Units table, the roster the build method detects", source = "owner" }

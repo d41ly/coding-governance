@@ -57,6 +57,8 @@ owner = "dOrderedCharter"
 name = "design.forks"
 allowed = ["agents-feature-rich-expandable", "preference-forks-park", "owner-decides-all"]
 default = "agents-feature-rich-expandable"
+summary = "Who may resolve a spec's open fork: an agent, whatever the fork's class; an agent for a fact or a goal, while a preference waits for the owner; or the owner alone."
+usage = 'design.forks = "preference-forks-park"'
 owner = "dIndexedDesign"
 
 [[key]]

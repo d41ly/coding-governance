@@ -84,6 +84,7 @@ Copy `.memory-tree.conf.example` to your repo root as `.memory-tree.conf` and ed
 - `SPEC_FORMAT_CUTOFF` — the date you adopt the kit; specs dated ≥ it must follow `TEMPLATE-SPEC.md` (check 12). Blank disables the check; older specs are grandfathered by filename date either way.
 - `SPEC10_EVIDENCE_CUTOFF` — a Tier-2 spec dated ≥ it must RECORD its reuse audit in §10: the recall terms used, AND the probe result (a reuse scout record citation, `<date>-build-<id>-reuse-scout-<x>.md`, an explicit "no existing seam fits", or a named `reuse-first` waiver; the retired lookup's citation counts only on a spec dated before the commit that deleted it, a cutoff derived from history, and a shallow clone announces that it skipped the cutoff). Blank disables it. Without it check 12 grades §10 on presence and non-emptiness alone, so `N/A — none` is a passing reuse audit and BUILD-METHOD M7's regrounding step 5 has no terms to re-run — measured on this kit's own corpus, a majority of specs recorded none. **Set it strictly ahead of every dated spec on every LIVE BRANCH, not just your own**: a cutoff on today's date reds this leg on the default branch for every in-flight branch carrying a spec dated today. What it does NOT check is whether either fact is true; `SPEC10_PROBE_CUTOFF` below joins the probe half to its record, and whether the recall ran needs something watching it.
 - `SPEC10_PROBE_CUTOFF` — inside the arm above, a Tier-2 spec dated ≥ it holds one `**Outcome:**` line in §10 naming `seam`, `no existing seam fits` or `reuse-first` and the record behind it, and check 12 runs `design_lib.py --reuse <cutoff> <spec>...` over it: the record is a `seams` scout record of the spec's build serving its unit, a `seam` has a match, `no existing seam fits` has no MUST and names each SHOULD as a rejected candidate, and each `### Alternatives rejected` bullet names the test it lost to and tracked evidence. Blank disables it; a set value that is no calendar date refuses the run. Set it strictly ahead of every dated spec, as above. What it does NOT check is that the scout searched well, that the evidence shows what the bullet says, or which unit a match of a shared record belongs to.
+- `SPEC_FORK_RECORD_CUTOFF` — each F-item of a spec dated ≥ it that a mark resolves has a `fork` record file, and check 12 runs `design_lib.py --decompose` over every build, "The feature level" below. It is not `FORK_RECORD_CUTOFF`, which grades the record in the span. Blank disables both joins; set it strictly ahead of every dated spec, and only where the policy kit is installed, since the join reads `design.forks` through it.
 - `READINESS_ROWS` — the §5 production-readiness row LABELS, in skeleton order, `|`-separated. This
   is the ONLY literal row set: the spec template renders it through `{{READINESS_ROWS}}` and no
   script carries a default copy. **IT IS YOURS TO CHANGE** — edit that one string and re-render, and
@@ -357,9 +358,9 @@ kind, or `[]` beside `readers-none`, the reason no role reads it; `lifecycle`, o
 `name`, `tag`, `schema`, `writer`, `check` and `purpose`; `root`, `sections`, `cardinality` and `claims` are
 admitted for their owners, `claims` on a `CLAIMS_KINDS` row alone, the `log` row, with its one value
 `own-slug`, which check 13 reads, and an absent `claims` meaning every anchor claims
-(TOOL-dUnclaimedCitation-1, -2); and `unarmed`, set by hand on a typed kind's `fields` or `fence` row whose home holds no
+(TOOL-dUnclaimedCitation-1, -2); and `unarmed`, set by hand on a `fields` row or a typed kind's `fence` row whose home holds no
 record yet, is the reason its unarmed line gives, naming the writer that will arm it (TOOL-dTotalRecall-42):
-red on an untyped row, on any other form, as an empty or non-string value, and once the row grades a
+red on an untyped `fence` row, on any other form, as an empty or non-string value, and once the row grades a
 record; and `root-until`, a quoted ISO date on a `root = true` row alone, is the date from which
 `record_causes.py` grades the kind's records (TOOL-dWellOiledMachine-27); and `member`,
 `{ lines = [<regex>, ...], not = [<glob>, ...] }`, tells a kind whose records carry no Serves line, as a
@@ -392,7 +393,7 @@ kit's `SERVES_ALIASES` is held to it.
 | `--print-purpose-pending` | prints the `purpose-pending` population, `<node> TAB 1` per registry row pending on it and per chain row with no purpose, for `legacy_ledger.py seed` |
 | `--seed-legacy` | prints the `record-kinds-legacy` population keyed by path, section and check, `check` each row's third key field: its `kind-schema` slice, `<path> TAB <row name> TAB kind-schema TAB 1` per record a `fields` row grades, then its `causes` slice, `record_causes.py`'s rows, `<path> TAB <section> TAB causes TAB 1`, for `legacy_ledger.py seed` (TOOL-dTotalRecall-52) |
 | `--print-gap-keys` | the `gap-key` native class's members, the first cells of every tracked gap register; exit 3 where none is tracked |
-| `--fixture [--plant <case>]` | builds a throwaway repository and runs `--check` there, its registry holding a typed `stream-plan` `fence` row and one well-formed plan of two streams; the `stream-unordered`, `stream-empty`, `stream-order-text`, `stream-unit-twice`, `stream-fence-missing` and `stream-validator-missing` plants each red the plan or the row; `unarmed-reason` prints the stream-plan row's key on its unarmed line, `unarmed-with-record` and `unarmed-untyped` red the key beside a plan and on the `research` row, `home-slash` and `home-directory` red a directory home, and `shared-home` grades a `log` record under the research home by the `log` row alone; `--selftest` asserts every plant red and `new`'s two `fence` refusals |
+| `--fixture [--plant <case>]` | builds a throwaway repository and runs `--check` there, its registry holding a typed `stream-plan` `fence` row and one well-formed plan of two streams; the `stream-unordered`, `stream-empty`, `stream-order-text`, `stream-unit-twice`, `stream-fence-missing` and `stream-validator-missing` plants each red the plan or the row; `unarmed-reason` prints the stream-plan row's key on its unarmed line, `unarmed-with-record` and `unarmed-untyped` red the key beside a plan and beside the `research` row's records, `unarmed-untyped-empty` prints an untyped row's key on its unarmed line and reds that row's home once the key is taken out, `home-slash` and `home-directory` red a directory home, and `shared-home` grades a `log` record under the research home by the `log` row alone; `--selftest` asserts every plant red and `new`'s two `fence` refusals |
 
 A typed kind's row grades only the records its `build_records.py` name grammar matches, so a
 `…-probe-design.md` its glob also matches falls to the `research` row. An untyped `fields` row grades a
@@ -400,7 +401,8 @@ record its home admits unless the record's Serves kind names another row whose h
 (`derive_record_kind`), so `spec-audit` and `diff-review`, sharing one home, each grade their own; such a
 record is counted `<kind> <n> graded <m> legacy <k> other-kind`, and a home every record of which is
 another kind's reds nothing. A typed kind with no record yet prints `<kind>: unarmed — no record yet`,
-then `; <reason>` from its row's `unarmed` key, and passes; any other empty population reds. A `fence`
+then `; <reason>` from its row's `unarmed` key, and passes, as an untyped `fields` row does only where it
+carries the key; any other empty population reds. A `fence`
 row's records are graded by its validator, each red prefixed `row <kind>: <path>:` and the row counted
 `<kind> fence <n> graded`; the `stream-plan` kind's, `check_stream_plan`, reds a missing or unparseable
 fence, a stream with no units, a unit with no `order` or one that is no whole number the spec header's
@@ -850,6 +852,18 @@ section lists the unacknowledged pairs by build under every value.
 `<date>-build-<first unit id>-overlap-<n>.md` in its `build/` folder: one row per pair, acknowledged or not, the
 value of `design.overlap` and the commit read. Each run writes the next `<n>`. The record's Serves kind, `overlap`, is not
 one the bindings reader admits yet, so a record committed before TOOL-dIndexedDesign-38 types the kind reds check 21.
+
+**The feature level** (TOOL-dIndexedDesign-8). A build may group its units into features, each with one `feature-design`
+record, `<date>-build-<first unit id>-feature-<seg>.md` in its `build/` folder, naming the feature's units, one
+`- **Interface:** <name> · producer <unit id> · consumers <unit id>[, <unit id>] · contract <token>` line per interface
+between them, and the paths it may write. A unit joins its feature by `**Edges:** implements=feature.<seg>` in its spec.
+`python <kit>/design_lib.py --decompose [<slug>]` joins the records to the README's `roster:units` table and to the specs:
+a unit off the roster, a feature no record designs, a listed unit that declares no membership, an interface naming a unit
+of no such feature, a `**hands-off**` bullet or `### Interfaces` row between two units of one feature that backticks no
+interface it declares, and a declared write outside the feature's boundary. A build with no such record is graded by none
+of these. It also joins each resolved F-item of a spec dated on or after `SPEC_FORK_RECORD_CUTOFF` to its `fork` record as
+`design.forks` admits. Exit 1 is a finding, 2 a record that cannot be read or a key that does not resolve.
+`--decompose-fixture <dir> --plant <case>` writes a scratch build for each case.
 
 `--doctor <slug>` prints every failing rule one build folder owes, in one run, and writes nothing.
 `--doctor` runs two graders past their first failure: `hygiene`, the gate's full `--offenders` run

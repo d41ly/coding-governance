@@ -658,6 +658,33 @@ for want_p in $MARK_WANT_PLAN; do
   [ "$got_p" = "$want_p" ] || { echo "FAIL [mark/$nm] plan_state said $got_p, contract says $want_p"; st=1; }
 done
 
+# THE THIRD READER (TOOL-dIndexedDesign-8 S7): `read_fork_items` of this kit's design_lib.py reads the same rows, every
+# one dated at or after FORK_ITEM_CUTOFF, its verdict FORKED where an item carries no mark, or from FORK_RECORD_CUTOFF an
+# agent mark and no record that holds. RED at the close by a reader that counts a quoted mark: `read_unquoted` returning
+# its text whole.
+"$PY" - "$KIT_MT" "$ITEM_CUT" "$REC_CUT" "$T" > "$T/fitems.out" <<'PYF' || true
+import pathlib, re, sys
+sys.path.insert(0, sys.argv[1])
+from design_lib import read_fork_items
+item_cut, rec_cut = sys.argv[2:4]
+rows = [(int(m[2]), m[1], p) for p in pathlib.Path(sys.argv[4]).glob("*-plan-*.md")
+        if (m := re.fullmatch(r"(\d{4}-\d{2}-\d{2})-plan-(\d+)\.md", p.name)) and m[1] >= item_cut]
+for n, date, path in sorted(rows):
+    items = read_fork_items(path.read_text(encoding="utf-8"))
+    held = all(i["marks"] and (date < rec_cut or all(who != "agent" for who, _date in i["marks"])
+                               or (i["record"] is not None and not i["record"]["fault"])) for i in items)
+    print(n, "READY" if held else "FORKED")
+PYF
+_fi_n=0
+while read -r _fi_row _fi_got; do
+  _fi_n=$((_fi_n+1)); ncase=$((ncase+1))
+  set -- $MARK_WANT_PLAN; shift $((_fi_row-1))
+  [ "${_fi_got%$'\r'}" = "$1" ] || { echo "FAIL [mark/${MARK_NAMES[_fi_row-1]}] read_fork_items said $_fi_got, contract says $1"; st=1; }
+done < "$T/fitems.out"
+ncase=$((ncase+1)); _fi_owed=0
+for _fi_d in "${MARK_DATES[@]}"; do [[ $_fi_d < $ITEM_CUT ]] || _fi_owed=$((_fi_owed+1)); done
+[ "$_fi_n" -gt 0 ] && [ "$_fi_n" = "$_fi_owed" ] || { echo "FAIL [mark/fitems] read_fork_items graded $_fi_n row(s) of the $_fi_owed dated at or after $ITEM_CUT"; st=1; }
+
 # THE FINDING NAMES THE FORK. A red row proves only that something about the section reddened; the
 # per-item reading exists to say WHICH F-item is open, and the row above has a marked F1 beside it.
 ncase=$((ncase+1))

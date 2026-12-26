@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-26T21:18:01+02:00 @ c96c633e0248fdaef7aca48abae0fbc562066e88
+last-audit: 2026-12-27T01:03:30+02:00 @ b582462e515128ba0779e5551d6f76cb029e687b
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 77fdd6fbb8bec86af52f9d93cb33bf2e569b925d
+last-body-change: b582462e515128ba0779e5551d6f76cb029e687b
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -145,10 +145,11 @@ correction> · prune when <condition>`. Starts empty; prune per-entry, never del
   once its owner build has landed, so a reader spelled in a form the scan does not know reds main after the landing
   and never the build; pass the key as a literal, or as a constant of the same file, in the call that reads it
   (TOOL-dFurnishedOrders-73) · prune when the arm grades an unlanded owner's keys.
-- 2026-12-26 · a green check 12 over a new spec · three of its rules wait behind blank keys of `.memory-tree.conf`:
-  `SPEC_TAGS_CUTOFF` (sections named by tag), `SPEC10_PROBE_CUTOFF` (the reuse outcome joined to its scout record) and
-  `SPEC_AGREEMENT_CUTOFF` (one build's specs cross-read); until a key holds a date the green says nothing about its rule,
-  which `design_lib.py --reuse` and `--agreement` read on demand (dIndexedDesign units 4, 6, 9) · prune when all three hold dates.
+- 2026-12-26 · a green check 12 over a new spec · four of its rules wait behind blank keys of `.memory-tree.conf`:
+  `SPEC_TAGS_CUTOFF` (sections named by tag), `SPEC10_PROBE_CUTOFF` (the reuse outcome joined to its scout record),
+  `SPEC_AGREEMENT_CUTOFF` (one build's specs cross-read) and `SPEC_FORK_RECORD_CUTOFF` (each resolved fork joined to its
+  `fork` record file); until a key holds a date the green says nothing about its rule, which `design_lib.py --reuse`,
+  `--agreement` and `--decompose` read on demand (dIndexedDesign units 4, 6, 8, 9) · prune when all four hold dates.
 
 
 ### Environment traps worth front-loading
