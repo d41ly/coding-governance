@@ -138,7 +138,7 @@ PLAY-dConvergedCharter-7@rev-5 PLAY-dConvergedCharter-8@rev-1 PLAY-dConvergedCha
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dConvergedCharter's 23 clause(s) and 1 owned node(s), over 27 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

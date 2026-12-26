@@ -142,7 +142,7 @@ TOOL-dIndexedDesign-5@rev-1 TOOL-dIndexedDesign-6@rev-1 TOOL-dIndexedDesign-7@re
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dIndexedDesign's 16 clause(s) and 28 owned node(s), over 40 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

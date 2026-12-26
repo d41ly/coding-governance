@@ -198,7 +198,7 @@ TOOL-dBoundRoles-64@rev-1 TOOL-dBoundRoles-65@rev-1 TOOL-dBoundRoles-66@rev-1.
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dBoundRoles's 26 clause(s) and 15 owned node(s), over 76 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

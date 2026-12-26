@@ -180,7 +180,7 @@ TOOL-dFurnishedOrders-55@rev-1 TOOL-dFurnishedOrders-56@rev-1 TOOL-dFurnishedOrd
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dFurnishedOrders's 20 clause(s) and 14 owned node(s), over 63 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

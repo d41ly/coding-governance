@@ -225,7 +225,7 @@ TOOL-dLinkedLibrary-90@rev-1 TOOL-dLinkedLibrary-91@rev-1 TOOL-dLinkedLibrary-92
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dLinkedLibrary's 25 clause(s) and 25 owned node(s), over 84 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

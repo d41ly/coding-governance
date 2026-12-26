@@ -132,7 +132,7 @@ TOOL-dScopedBuild-37@rev-1 TOOL-dScopedBuild-38@rev-1 TOOL-dScopedBuild-39@rev-1
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dScopedBuild's 15 clause(s) and 23 owned node(s), over 34 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

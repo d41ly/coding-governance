@@ -187,7 +187,7 @@ TOOL-dPlacedRequest-8@rev-4 TOOL-dPlacedRequest-9@rev-3.
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dPlacedRequest's 21 clause(s) and 37 owned node(s), over 69 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

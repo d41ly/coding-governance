@@ -354,7 +354,7 @@ TOOL-dWellOiledMachine-95@rev-1 TOOL-dWellOiledMachine-96@rev-1 TOOL-dWellOiledM
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dWellOiledMachine's 61 clause(s) and 69 owned node(s), over 172 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

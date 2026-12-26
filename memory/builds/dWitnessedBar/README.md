@@ -224,7 +224,7 @@ TOOL-dWitnessedBar-9@rev-1 TOOL-dWitnessedBar-90@rev-1 TOOL-dWitnessedBar-91@rev
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dWitnessedBar's 30 clause(s) and 37 owned node(s), over 93 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

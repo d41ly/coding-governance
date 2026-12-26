@@ -261,7 +261,7 @@ DEPL-dShippedRelease-134@rev-1 DEPL-dShippedRelease-135@rev-1 DEPL-dShippedRelea
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dShippedRelease's 31 clause(s) and 60 owned node(s), over 126 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

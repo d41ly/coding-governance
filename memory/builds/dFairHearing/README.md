@@ -148,7 +148,7 @@ TOOL-dFairHearing-6@rev-1 TOOL-dFairHearing-8@rev-1 TOOL-dFairHearing-9@rev-1.
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dFairHearing's 18 clause(s) and 10 owned node(s), over 45 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

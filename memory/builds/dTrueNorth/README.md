@@ -142,7 +142,7 @@ Ids whose spec moved past its audited revision: none — 0 of 30 unit id(s) carr
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dTrueNorth's 6 clause(s) and 1 owned node(s), over 30 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

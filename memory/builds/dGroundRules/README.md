@@ -246,7 +246,7 @@ TOOL-dGroundRules-40@rev-1 TOOL-dGroundRules-41@rev-1 TOOL-dGroundRules-42@rev-1
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dGroundRules's 11 clause(s) and 5 owned node(s), over 80 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

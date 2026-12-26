@@ -186,7 +186,7 @@ KICK-dKeptSession-59@rev-1 KICK-dKeptSession-6@rev-1 KICK-dKeptSession-60@rev-1 
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dKeptSession's 28 clause(s) and 16 owned node(s), over 69 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

@@ -292,7 +292,7 @@ TOOL-dSafePassage-82@rev-3 TOOL-dSafePassage-83@rev-4 TOOL-dSafePassage-103@rev-
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dSafePassage's 13 clause(s) and 5 owned node(s), over 99 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

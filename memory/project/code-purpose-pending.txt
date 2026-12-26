@@ -914,6 +914,7 @@ tools/check-spec-tokens.test.sh::scratch	none	1	a052fc6b1c3de8f630a8aa83d1662f22
 tools/check-spec-tokens.test.sh::seed_carries_repo	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-spec-tokens.test.sh::seed_supersede	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-spec-tokens.test.sh::write_arm_label	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/check-spec-tokens.test.sh::write_carries_policy	none	1	b43118b18830ee0a54759999e053b7fc75d21e3c	seeded
 tools/check-spec-tokens.test.sh::write_carries_spec	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-spec-tokens.test.sh::write_files_touched	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-spec-tokens.test.sh::write_grade_spec	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2562,8 +2563,11 @@ tools/memory-tree/gen_build_index.py::test_asbuilt_view.read_with_verdicts	none	
 tools/memory-tree/gen_build_index.py::test_asbuilt_view.write_conf	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::test_asbuilt_view.write_without_live	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::test_coverage_region.check_raises	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/gen_build_index.py::test_coverage_region.read_exit	none	1	b43118b18830ee0a54759999e053b7fc75d21e3c	seeded
 tools/memory-tree/gen_build_index.py::test_coverage_region.write_alpha	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::test_coverage_region.write_conf	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/gen_build_index.py::test_coverage_region.write_lens	none	1	b43118b18830ee0a54759999e053b7fc75d21e3c	seeded
+tools/memory-tree/gen_build_index.py::test_coverage_region.write_policy	none	1	b43118b18830ee0a54759999e053b7fc75d21e3c	seeded
 tools/memory-tree/gen_build_index.py::test_coverage_region.write_view	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::test_coverage_stub.read_memo	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::test_coverage_stub.read_memo.build_counted_stub	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5727,6 +5731,7 @@ tools/unattended/unattended.test.sh::run_dm_strict.add_gov_queue	none	1	a052fc6b
 tools/unattended/unattended.test.sh::run_dm_strict.read_claims	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_draw_arm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_draw_arm.run_loop_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::run_dx	none	1	b43118b18830ee0a54759999e053b7fc75d21e3c	seeded
 tools/unattended/unattended.test.sh::run_f4_filer	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_failing_git	none	1	db3d5ad2dd2b606ee84641842b4f92284d0a2d74	seeded
 tools/unattended/unattended.test.sh::run_fd_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5817,6 +5822,8 @@ tools/unattended/unattended.test.sh::write_chain_spec	none	1	a052fc6b1c3de8f630a
 tools/unattended/unattended.test.sh::write_dir_lock	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_dir_lock_wait	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_disposal_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::write_dx_policy	none	1	b43118b18830ee0a54759999e053b7fc75d21e3c	seeded
+tools/unattended/unattended.test.sh::write_dx_spec	none	1	b43118b18830ee0a54759999e053b7fc75d21e3c	seeded
 tools/unattended/unattended.test.sh::write_ff3_record	none	1	2c97cf8dc77e74b56665c3b0e49700ceae6354c5	seeded
 tools/unattended/unattended.test.sh::write_fixture_round	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::write_fold_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -6009,6 +6016,7 @@ tools/workflows/unattended-build.test.sh::read_writers_lu2	none	1	0ca4624f5cbc9d
 tools/workflows/unattended-build.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::render_pass_returns	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::run_attended_fa15	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/workflows/unattended-build.test.sh::run_cv16	none	1	b43118b18830ee0a54759999e053b7fc75d21e3c	seeded
 tools/workflows/unattended-build.test.sh::run_dispose	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::run_gh33	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/workflows/unattended-build.test.sh::run_gh35_command	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

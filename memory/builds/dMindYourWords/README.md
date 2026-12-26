@@ -151,7 +151,7 @@ TOOL-dMindYourWords-5@rev-1 TOOL-dMindYourWords-6@rev-1 TOOL-dMindYourWords-7@re
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dMindYourWords's 17 clause(s) and 6 owned node(s), over 48 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

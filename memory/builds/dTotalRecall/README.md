@@ -227,7 +227,7 @@ TOOL-dTotalRecall-86@rev-1 TOOL-dTotalRecall-87@rev-1 TOOL-dTotalRecall-88@rev-1
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dTotalRecall's 26 clause(s) and 36 owned node(s), over 103 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

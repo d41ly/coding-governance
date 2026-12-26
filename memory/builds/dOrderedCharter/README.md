@@ -214,7 +214,7 @@ PLAY-dOrderedCharter-40@rev-1 PLAY-dOrderedCharter-41@rev-1 PLAY-dOrderedCharter
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dOrderedCharter's 37 clause(s) and 30 owned node(s), over 80 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 

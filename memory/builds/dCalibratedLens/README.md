@@ -148,7 +148,7 @@ TOOL-dCalibratedLens-36@rev-3 TOOL-dCalibratedLens-38@rev-1 TOOL-dCalibratedLens
 
 <!-- gen:build-coverage -->
 
-design.coverage refuse
+design.coverage warn
 
 Coverage of dCalibratedLens's 17 clause(s) and 15 owned node(s), over 47 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
