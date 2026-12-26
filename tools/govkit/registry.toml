@@ -3491,3 +3491,16 @@ ceiling = 300
 subject = "kit"
 enforces = ["principle.p29"]
 stage = ["step.test"]
+
+[[exempt_leg]]
+name = "deploy items"
+tag = "leg.gov.deploy-items"
+why = "it runs `<prefix>/loop/deploy_fixture.py --all`, the core Deploy cases: a landing recorded in one clone and read in another, a second record of one landing, a take-over by a node with no outcome record, a record any push grant could forge, two field writes at once, a field no item may set, and RUN_CLAIMS off, each over a bare remote and two clones of its own. Its cases run the `unattended` kit's driver and the lander at the tool root, and read `build.closes` through the `policy` kit, which the loop kit reaches with no edge, so an adopter's copy would reach kits its descriptor does not require; on gov's bar each kit is present, and a case whose kit does not resolve is a miss, never a skip. The program ships with the loop kit's `**` include, but the LEG is gov's, as `loop budget fixtures` is. NOT a [[gate_leg]] in the descriptor, for the reason recorded beside `run-gates.gov.test.sh`: a descriptor row naming a leg the target cannot carry is what reds the deployer. DEPL-dShippedRelease-1."
+tests = ["feature.loop"]
+purpose = "drives the landing record through two clones"
+argv = ["python", "{prefix}/loop/deploy_fixture.py", "--all"]
+chunk = "product"
+ceiling = 300
+subject = "repo"
+enforces = ["practice.gate"]
+stage = ["step.test"]

@@ -6,7 +6,7 @@ home = "unattended"
 layer = "layer.runtime"
 scope = "repo"
 version_from = { file = "unattended.sh", pattern = "^KIT_UNATTENDED_VERSION=" }
-records = ["unattended-sidecars", "history-verdicts"]
+records = ["unattended-sidecars", "history-verdicts", "landing"]
 policies = [
   "deps.messaging", "flow.wait-ceiling", "hooks.bypass", "leases", "leases.expiry-hours",
   "leases.granularity", "leases.offer-seconds", "leases.offline", "leases.overlap",

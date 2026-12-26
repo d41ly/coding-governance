@@ -706,6 +706,22 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   every `refs/gov/mail/<slug>/` ref is deleted, then the build lease is released `withdrawn`:
   `unlease — <slug> · <n> unit lease(s) · <m> mail ref(s) · build lease withdrawn` exit 0;
   `unlease — not done · <why>` exit 2, re-runnable. A `landed` build lease ends at the lander.
+- `--deploy` — the landing record, `refs/gov/landing/<sha>`, one ref per landed SHA over the empty tree
+  (DEPL-dShippedRelease-1). `--deploy record <slug> <sha>` creates it: what landed, how it was gated,
+  and each field a later item fills, still unset. The outcome is the lander's own record on this node, and on
+  a node holding none it is what the remote says, `landed-ungated` with `pre-push: ungated · no outcome
+  record on this node`; the units are the `units-at-landing` fact of the build's run-state file at
+  `<sha>`. It prints `landing — <sha8> · recorded · from <the tip before>`, or `· already recorded` where
+  a record stands, whatever fields have moved since (exit 0); `· refused · <why>` where the commit is no
+  landing or the record there fails the reader's check (exit 1); `· not written · <why>` (exit 2).
+  `--deploy field <sha> <key> <text>` sets one of `core`, `patch-key`, `distill`, `review` and `carries`
+  by a commit on the tip read, re-read and applied again on a lost write, three attempts at most:
+  `· <key> set` or `· <key> unchanged`, which writes nothing (exit 0); `· absent` (exit 1); a key no
+  item sets, a value holding a line end, or a write that did not complete (exit 2); a refused record, or
+  a write lost three times (exit 3). The one reader is the loop kit's `deploy_items.py read-landing
+  <sha>`, which refuses a record whose SHA, fields or outcome do not hold and one whose commit the
+  default branch lacks, since any push grant can write the ref. Dark behind `RUN_CLAIMS`: both print
+  `landing — not written: RUN_CLAIMS is off` and exit 0.
 
 **The record door.** Every write to `refs/gov/leases|mail|requests|runs/` — `write_gov_ref`'s five
 copies, the lander's fence and notice, the commit queue's beat — first runs `gov_record.py door <ref>

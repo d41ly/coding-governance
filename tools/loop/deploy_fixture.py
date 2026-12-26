@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""deploy_fixture.py — the core Deploy cases (DEPL-dShippedRelease-1): the landing record written, taken over, forged,
+raced and dark, each over a scratch world of its own.
+
+    python deploy_fixture.py --all
+    python deploy_fixture.py --case <name>
+
+A case builds a bare remote and two clones of it, `deploy_items.py`'s `LandingWorld`, and drives this tree's own driver,
+lander and reader in them, one line per check. The exit is 0 where every check of every case held, else 1; a case that
+raises is a miss and the next case runs. `--all` ends on `deploy-fixture: <n> case(s) · <m> missed`.
+
+WHAT IT DOES NOT CHECK: a remote other than a local bare repository, so no slow or refusing host; the record door's scan,
+which the memory-tree kit's own fixture drives; and the default branch's bar, the clones' hook being a stub.
+"""
+import argparse
+import contextlib
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import traceback
+
+sys.dont_write_bytecode = True
+KIT = pathlib.Path(__file__).absolute().parent
+if str(KIT) not in sys.path:
+    sys.path.insert(0, str(KIT))
+import deploy_items as di  # noqa: E402
+from loop_witness import FIXTURE_REMOTE, read_clean_env, read_git, resolve_bash, run_fixture_git, write_fixture_files  # noqa: E402
+
+
+# >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A TREE REMOVAL THAT NEVER SWALLOWS A READ-ONLY FILE (TOOL-dQuietDisk-9 S1). git writes its objects
+# read-only, and on Windows an unlink of one raises, so `rmtree(..., ignore_errors=True)` left every
+# fixture repository's objects in the temp folder. The hook clears the bit on the failing path and
+# retries it once; a removal that still fails raises nothing and answers False, as `ignore_errors` did.
+def remove_tree(path) -> bool:
+    """`path` removed, read-only files included; True when it is gone. Never raises."""
+    def set_writable(func, failed, _exc):
+        try:
+            os.chmod(failed, 0o700)
+            func(failed)
+        except OSError:
+            pass
+    try:
+        shutil.rmtree(path, onexc=set_writable)
+    except OSError:
+        pass
+    return not os.path.lexists(path)
+
+
+@contextlib.contextmanager
+def build_scratch_dir(prefix=None):
+    """A fresh `tempfile.mkdtemp` directory for the `with` block, removed by `remove_tree` on exit."""
+    made = tempfile.mkdtemp(prefix=prefix)
+    try:
+        yield made
+    finally:
+        remove_tree(made)
+# <<< remove_tree_py
+
+
+DRIVER = di.resolve_kit_dir("unattended", "unattended.sh", KIT) / "unattended.sh"
+FX_UNITS = "TOOL-fixture-1 TOOL-fixture-2"
+FX_RUN = "memory/builds/%s/RUN.md" % di.FX_BUILD
+#: One `--deploy field` call whose first push waits for another clone's whole call, so the two overlap by construction
+#: and the first must lose its compare-and-swap once: `$2` the marker, `$3` the other clone, `$4` the driver, `$5` the
+#: sha, `$6` and `$7` the other's key and value, `$8` and `$9` this one's.
+FX_BEATEN = r'''load_driver_conf || exit 2
+eval "$(declare -f write_gov_ref | sed '1s/^write_gov_ref/write_gov_ref_held/')"
+MARK=$2 OTHER=$3 DRIVE=$4 SHA=$5 KEY=$6 VALUE=$7
+write_gov_ref() {
+  if [ ! -f "$MARK" ]; then : > "$MARK"; ( cd "$OTHER" && bash "$DRIVE" --deploy field "$SHA" "$KEY" "$VALUE" ); else echo again >> "$MARK"; fi
+  write_gov_ref_held "$@"
+}
+( main --deploy field "$SHA" "$8" "$9" )
+'''
+
+
+def write_run_commit(w):
+    """The run branch of the fixture build in the clone `a`, holding a run record that froze its units -> the commit."""
+    run_fixture_git(w.a, "checkout", "-q", "-B", "branch/%s-run" % di.FX_BUILD, FIXTURE_REMOTE + "/main")
+    return di.write_fixture_commit(w.a, {FX_RUN: di.render_fixture_run(di.FX_BUILD, "LANDING") + "units-at-landing: %s\n" %
+                                         FX_UNITS}, "TOOL-%s-1: work" % di.FX_BUILD)
+
+
+def write_landed_commit(w, cls="landed-gated"):
+    """That commit pushed to main past the lander, with the outcome record of the class `cls` the lander would have
+    left in the clone `a`, None for no record -> its sha."""
+    prior, sha = w.read_ref(di.FX_MAIN), write_run_commit(w)
+    run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+    if cls:
+        path = di.resolve_outcome_path(sha, w.a)
+        write_fixture_files(path.parent, {sha: "class: %s\nlanding_prior_tip: %s\nallow: %s\nrun: plant\nbar: default\n" % (
+            cls, prior, sha)})
+    return sha
+
+
+def run_deploy(w, clone, *argv):
+    """`(exit, output)` of the driver's `--deploy` in `clone`."""
+    return w.run_script(clone, DRIVER, "--deploy", *argv)
+
+
+def read_record(w, clone, sha):
+    """`(exit, output, fields)` of `read-landing` in `clone`, the fields in the order printed."""
+    rc, said = w.run_verb(clone, "read-landing", sha)
+    return rc, said, [tuple(ln.split("\t", 1)) for ln in said.splitlines() if "\t" in ln]
+
+
+def check_landing_written(w):
+    """AC1: a landing made by this tree's lander, recorded in one clone and read in the other."""
+    w.write_lander_clone(w.a, di.FX_BUILD)
+    prior = w.read_ref(di.FX_MAIN)
+    write_run_commit(w)
+    w.run_push_main(w.a, "--prepare", "--slug", di.FX_BUILD)
+    landed = w.run_push_main(w.a, "--land", "--slug", di.FX_BUILD)[0]
+    sha = read_git(w.a, "rev-parse", "HEAD")[1]
+    rc, said = run_deploy(w, w.a, "record", di.FX_BUILD, sha)
+    w.check("the record is written, the tip before it named", (landed, rc) == (0, 0) and
+            "landing — %s · recorded · from %s" % (sha[:8], prior[:8]) in said, said.strip()[-200:])
+    rc, _said, rows = read_record(w, w.b, sha)
+    want = dict(zip(di.LANDING_FIELDS, (sha, di.FX_BUILD, FX_UNITS, "landed-gated", "plant", "pending", "-", "at-landing",
+                                        "pending", "pending", "-")))
+    w.check("the other clone prints every field in order", rc == 0 and rows == list(want.items()), (rc, rows))
+
+
+def check_landing_idempotent(w):
+    """AC2: a second write is none, after a field moved too; a refused landing and one off the branch leave no record."""
+    sha = write_landed_commit(w)
+    ref = "%s/%s" % (di.LANDING_NS, sha)
+    first = run_deploy(w, w.a, "record", di.FX_BUILD, sha)[0]
+    stood = w.read_ref(ref)
+    rc, said = run_deploy(w, w.a, "record", di.FX_BUILD, sha)
+    w.check("a second record is already recorded", (first, rc) == (0, 0) and "· already recorded" in said and
+            w.read_ref(ref) == stood != "", (first, rc, said.strip()))
+    run_deploy(w, w.a, "field", sha, "core", "green")
+    stood = w.read_ref(ref)
+    rc, said = run_deploy(w, w.b, "record", di.FX_BUILD, sha)
+    w.check("and so from another clone once a field moved", rc == 0 and "· already recorded" in said and
+            w.read_ref(ref) == stood, (rc, said.strip()))
+    for cls in ("refused", "held", "unreachable"):
+        write_fixture_files(w.a / ".git" / di.OUTCOME_DIR, {sha: "class: %s\nlanding_prior_tip: -\n" % cls})
+        run_fixture_git(w.hub, "update-ref", "-d", ref)
+        rc, said = run_deploy(w, w.a, "record", di.FX_BUILD, sha)
+        w.check("the class %s is no landing" % cls, rc == 1 and cls in said and not w.read_ref(ref), (rc, said.strip()))
+    loose = di.write_fixture_commit(w.a, {"own.txt": "unpushed\n"}, "TOOL-%s-2: unpushed" % di.FX_BUILD)
+    rc, said = run_deploy(w, w.a, "record", di.FX_BUILD, loose)
+    w.check("a commit the default branch lacks is no landing", rc == 1 and "does not contain it" in said and
+            not w.read_ref("%s/%s" % (di.LANDING_NS, loose)), (rc, said.strip()))
+
+
+def check_landing_takeover(w):
+    """AC3: the node that takes over holds no outcome record, so it records what the remote says and no gate."""
+    sha = write_landed_commit(w)
+    run_fixture_git(w.b, "fetch", "-q", FIXTURE_REMOTE)
+    rc, said = run_deploy(w, w.b, "record", di.FX_BUILD, sha)
+    _rc, _said, rows = read_record(w, w.b, sha)
+    got = dict(rows)
+    w.check("the outcome is landed-ungated and the gate is not inferred",
+            rc == 0 and got.get("outcome") == "landed-ungated" and
+            got.get("pre-push", "").startswith("ungated · no outcome record"), (rc, said.strip(), rows))
+
+
+def check_landing_forged(w):
+    """AC4: a record at a true sha reads; the same text with one thing planted is refused, naming it."""
+    sha = write_landed_commit(w)
+    ref = "%s/%s" % (di.LANDING_NS, sha)
+    run_deploy(w, w.a, "record", di.FX_BUILD, sha)
+    true = read_git(w.hub, "log", "-1", "--format=%B", ref)[1] + "\n"
+    w.check("the record unplanted reads", read_record(w, w.b, sha)[0] == 0, sha[:8])
+    other = "0" * 40
+    plants = [("a sha field of another commit", true.replace(sha, other), "names %s" % other),
+              ("a header of another commit", true.replace(sha, other, 1), "of another sha"),
+              ("an unknown field", true + "cleared-by: me\n", "unknown field(s) cleared-by"),
+              ("a missing field", true.replace("carries: -\n", ""), "missing field(s) carries"),
+              ("a repeated field", true.replace("core: pending\n", "core: green\ncore: pending\n"), "repeated"),
+              ("an outcome that is no landing", true.replace("outcome: landed-gated", "outcome: held"), "outcome held")]
+    for what, text, needle in plants:
+        w.write_hub_commit(ref, text)
+        rc, said, _rows = read_record(w, w.b, sha)
+        w.check("%s is refused by name" % what, text != true and rc == 1 and "· refused · " in said and needle in said,
+                (rc, said.strip()))
+    loose = di.write_fixture_commit(w.a, {"own.txt": "unpushed\n"}, "unpushed")
+    w.write_hub_commit("%s/%s" % (di.LANDING_NS, loose), true.replace(sha, loose))
+    for name, clone in (("it holds", w.a), ("it does not hold", w.b)):
+        rc, said, _rows = read_record(w, clone, loose)
+        w.check("a sha the default branch lacks is refused in a clone %s" % name, rc == 1 and "does not contain it" in said,
+                (rc, said.strip()))
+
+
+def check_landing_field_race(w):
+    """AC5: one field write beaten to its push by another, then two started at once: every value stands on one line of
+    commits. An absent record and a dead remote read apart."""
+    sha = write_landed_commit(w)
+    ref = "%s/%s" % (di.LANDING_NS, sha)
+    rc, said = run_deploy(w, w.b, "field", sha, "core", "green")
+    w.check("a field of no record is absent", rc == 1 and "· absent" in said, (rc, said.strip()))
+    rc, said, _rows = read_record(w, w.b, sha)
+    w.check("no record reads absent", rc == 1 and said.strip() == "landing — %s · absent" % sha[:8], (rc, said.strip()))
+    run_deploy(w, w.a, "record", di.FX_BUILD, sha)
+    mark = w.top / "beaten"
+    rc, said = di.run_queue_driver(w.a, FX_BEATEN, mark.as_posix(), w.b.as_posix(), DRIVER.as_posix(), sha, "core",
+                                   "green", "distill", "confirmed · 2 row(s)")
+    lost = mark.read_text(encoding="utf-8").split() if mark.is_file() else None
+    w.check("the beaten write lost once and was applied again", rc == 0 and lost == ["again"], (rc, lost, said))
+    argv = [resolve_bash(DRIVER), DRIVER.as_posix(), "--deploy", "field", sha]
+    pair = [subprocess.Popen([*argv, key, value], cwd=str(clone), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, env=read_clean_env())
+            for clone, key, value in ((w.a, "review", "not-placed"), (w.b, "patch-key", "0123456789ab"))]
+    out = [p.communicate(timeout=di.WAIT_BOUND_S)[0].decode("utf-8", "replace").strip() for p in pair]
+    w.check("two started at once both land", [p.returncode for p in pair] == [0, 0], out)
+    got = dict(read_record(w, w.a, sha)[2])
+    want = {"core": "green", "distill": "confirmed · 2 row(s)", "review": "not-placed", "patch-key": "0123456789ab"}
+    w.check("every value stands on the tip", {k: got.get(k) for k in want} == want, got)
+    line = [ln.split() for ln in read_git(w.hub, "rev-list", "--parents", ref)[1].splitlines()]
+    w.check("the history is one line of parented commits", [len(c) for c in line] == [2, 2, 2, 2, 1], [len(c) for c in line])
+    run_fixture_git(w.b, "remote", "set-url", FIXTURE_REMOTE, (w.top / "gone.git").as_posix())
+    rc, said, _rows = read_record(w, w.b, sha)
+    w.check("a remote that does not answer is a dead probe", rc == 2 and "· dead probe · " in said, (rc, said.strip()))
+
+
+def check_landing_field_guard(w):
+    """AC6: no identity field moves, no value forges a line, and an equal value writes nothing."""
+    sha = write_landed_commit(w)
+    ref = "%s/%s" % (di.LANDING_NS, sha)
+    run_deploy(w, w.a, "record", di.FX_BUILD, sha)
+    stood = w.read_ref(ref)
+    for key in [k for k in di.LANDING_FIELDS if k not in di.LANDING_UNSET]:
+        rc, said = run_deploy(w, w.a, "field", sha, key, "x")
+        w.check("%s is not settable" % key, rc == 2 and "%s is not settable" % key in said, (rc, said.strip()))
+    for what, value in (("two lines", "green\noutcome: refused"), ("nothing", "")):
+        rc, said = run_deploy(w, w.a, "field", sha, "core", value)
+        w.check("a value of %s is refused" % what, rc == 2 and "the field core is" in said, (rc, said.strip()))
+    rc, said = run_deploy(w, w.a, "field", sha, "core", "pending")
+    w.check("an equal value writes no commit", rc == 0 and "· core unchanged" in said, (rc, said.strip()))
+    w.check("the ref never moved", w.read_ref(ref) == stood != "", stood[:8])
+
+
+def check_landing_dark(w):
+    """AC7: a project with RUN_CLAIMS off writes nothing to its remote."""
+    sha = write_landed_commit(w)
+    for argv in (("record", di.FX_BUILD, sha), ("field", sha, "core", "green")):
+        rc, said = run_deploy(w, w.a, *argv)
+        w.check("--deploy %s says it is off" % argv[0], rc == 0 and "not written: RUN_CLAIMS is off" in said, (rc, said.strip()))
+    refs = read_git(w.hub, "for-each-ref", "--format=%(refname)", "refs/gov/")[1]
+    w.check("the remote holds no governance ref", refs == "", refs)
+
+
+#: Each case: its text, its check and the world it takes.
+CASES = {
+    "landing-written": ("a landing recorded in one clone, read in the other", check_landing_written, {}),
+    "landing-idempotent": ("one landing recorded twice, and commits that are no landing", check_landing_idempotent, {}),
+    "landing-takeover": ("a landing recorded from the clone that never landed it", check_landing_takeover, {}),
+    "landing-forged": ("records any push grant could write", check_landing_forged, {}),
+    "landing-field-race": ("fields of one record written at once", check_landing_field_race, {}),
+    "landing-field-guard": ("fields no item may set and values no field may hold", check_landing_field_guard, {}),
+    "landing-dark": ("RUN_CLAIMS off", check_landing_dark, {"claims": "off"}),
+}
+
+
+def run_case(case):
+    """The case over a scratch world -> 0 held, 1 missed; an exception is a miss, its trace printed."""
+    text, check, world = CASES[case]
+    try:
+        with build_scratch_dir("dl-") as top:
+            return di.run_landing_plant(pathlib.Path(top), case, text, check, world)
+    except Exception:   # one broken case must not hide the ones after it
+        traceback.print_exc(file=sys.stdout)
+        print("deploy: fixture · %s · MISSED · it raised" % case)
+        return 1
+
+
+def main(argv):
+    """The command line: one case or every one -> the exit."""
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace", newline="\n")
+    ap = argparse.ArgumentParser(prog="deploy_fixture.py", description=__doc__.split("\n\n")[0])
+    how = ap.add_mutually_exclusive_group(required=True)
+    how.add_argument("--all", action="store_true", help="run every case")
+    how.add_argument("--case", choices=list(CASES))
+    args = ap.parse_args(argv)
+    if args.case:
+        return run_case(args.case)
+    missed = [case for case in CASES if run_case(case)]
+    print("deploy-fixture: %d case(s) · %d missed%s" % (len(CASES), len(missed), (": " + " ".join(missed)) if missed else ""))
+    return 1 if missed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

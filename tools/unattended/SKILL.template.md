@@ -128,13 +128,14 @@ unattended.sh --fork-state <slug> <unit>#<F-id>
 unattended.sh --lease acquire build <slug>
 unattended.sh --quiesce <slug>
 unattended.sh --unlease <slug>
+unattended.sh --deploy record <slug> <sha>
 unattended.sh --register problem <subject> <item> <file>
 unattended.sh --mail read <slug> --open
 unattended.sh --card-ref write <slug> --message <file>
 unattended.sh --request <file>
 unattended.sh --request-publish <key>
 unattended.sh --request-draw <key> --cause <c> --item <i>
-unattended.sh --entry-claim <slug> --request <key> [--pieces <n>]
+unattended.sh --entry-claim <slug> --request <key>
 unattended.sh --request-consent <key>
 unattended.sh --request-check <key>
 unattended.sh --overlaps  # local
@@ -178,7 +179,7 @@ the condition the line names, its reason, and `--reaped <id>`. `--hold` refuses 
 under `ANCHOR_SCOPE=published` an unpublished tip, so it comes last. When that push fails as the
 remote answers nothing, take the hold as `platform-unavailable` instead, accepted over an unpublished tip.
 
-Other items: `unattended.sh --close <slug> --override <item> --reason "<why>"`, per item.
+Other items: `unattended.sh --close <slug> --override <item> --reason "<why>"`.
 
 ## Record the run
 
@@ -195,7 +196,7 @@ After the lander returns:
 
 ```bash
 unattended.sh --landed <slug>
-unattended.sh --version   # which kit build
+unattended.sh --version
 ```
 
 ## If it cannot continue YET — hold it

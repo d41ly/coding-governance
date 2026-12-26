@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """deploy_items.py — the programs of Deploy's items: `parents` runs `item.deploy.parents` (DEPL-dShippedRelease-11),
-`land` runs `item.deploy.land` through the landing queue and the lander (DEPL-dShippedRelease-12).
+`land` runs `item.deploy.land` through the landing queue and the lander (DEPL-dShippedRelease-12), and `read-landing`
+reads the landing record `item.deploy.record` writes (DEPL-dShippedRelease-1).
 
     python deploy_items.py parents --build <slug> [--root <path>]
     python deploy_items.py admit --slug <slug> [--root <path>]
     python deploy_items.py land --build <slug> [--root <path>]
     python deploy_items.py outcome <sha> [--root <path>]
+    python deploy_items.py read-landing <sha> [--at <commit>] [--root <path>]
     python deploy_items.py --fixture --plant <case> [--value <v>]
     python deploy_items.py --selftest
 
 `parents` exits 0 for `land`, 3 for `awaiting`, 4 for `route`; `admit` 0 for admitted, 3 for not yet; `land` 0 for a
-landing the remote holds, 3 for one that waits, 4 for a route back; `outcome` 0. Each exits 2 on a refused read.
-README.md, "The Deploy items", states the reads and what they do not check.
+landing the remote holds, 3 for one that waits, 4 for a route back; `outcome` 0; `read-landing` 0 for a record, 1 for
+none or a refused one. Each exits 2 on a refused read. `landing-body` and `landing-change` are the unattended driver's:
+they print the text its `--deploy record` and `--deploy field` write, and write nothing. README.md, "The Deploy items", states the reads and what they do not check.
 """
 import argparse
 import contextlib
@@ -96,6 +99,26 @@ CLASS_OUTCOMES = {"nothing-pushed": "already-held"}
 EXIT_CLASSES = {2: "argument", 3: "unreachable", 5: "held", 6: "held"}
 LAND_EXITS = {"landed-gated": 0, "landed-ungated": 0, "already-held": 0, "held": 3, "unreachable": 3, "refused": 4,
               "argument": 2}
+
+
+#: The landing record's namespace, one ref per landed sha, and this node's copy of it.
+LANDING_NS, LANDING_CACHE = "refs/gov/landing", "refs/gov/remote/landing"
+#: The record's fields in the order written, a pure literal: the `landing` row of the record kinds holds the same list.
+LANDING_FIELDS = ("sha", "builds", "units", "outcome", "pre-push", "core", "patch-key", "closes", "distill", "review",
+                  "carries")
+#: The lander's classes that are a landing, and the fields a later item sets, with what each holds until then.
+LANDING_CLASSES = ("landed-gated", "landed-ungated", "nothing-pushed")
+LANDING_UNSET = {"core": "pending", "patch-key": "-", "distill": "pending", "review": "pending", "carries": "-"}
+#: The states `read_landing` answers and the exit of `read-landing` for each. A dead probe is no answer, never `absent`.
+RECORDED, ABSENT, REFUSED, DEAD = "recorded", "absent", "refused", "dead probe"
+LANDING_EXITS = {RECORDED: 0, ABSENT: 1, REFUSED: 1, DEAD: 2}
+#: The exits of `landing-change`: a key no item may set, no record, and a record that is refused.
+CHANGE_EXITS = {ABSENT: 1, DEAD: 2, REFUSED: 3}
+#: The driver's one read of a record's ref, sourced as the queue's is.
+READ_LANDING_SH = r'''load_driver_conf || exit 2
+read_landing_ref "$2" || { echo "$LANDING_WHY"; exit 2; }
+echo "tip ${LANDING_TIP:--}"
+'''
 
 
 def read_policy_value(key, root):
@@ -596,14 +619,20 @@ def read_outcome_stamp(sha, root):
     return path.stat().st_mtime_ns if path.is_file() else None
 
 
+def resolve_full_sha(sha, root):
+    """The full sha of the commit `sha` names here, or `sha` where it is a full one this clone lacks; else ValueError."""
+    full = resolve_commit(root, sha) or sha
+    if not re.fullmatch(r"[0-9a-f]{40}([0-9a-f]{24})?", full):
+        raise ValueError("%s names no commit here and is no full sha" % sha)
+    return full
+
+
 def read_landing_outcome(sha, root):
     """The outcome of the landing of `sha`, a dict holding `class` and `landing_prior_tip`: the record the lander wrote
     on this node, `from` `record`; else what the remote says, `from` `remote`, a commit at the tip it advertises
     reading `landed-ungated` with that commit's first parent, since no evidence of a bar is here, and any other
     `nothing-pushed`. ValueError where neither can be read."""
-    full = resolve_commit(root, sha) or sha
-    if not re.fullmatch(r"[0-9a-f]{40}([0-9a-f]{24})?", full):
-        raise ValueError("%s names no commit here and is no full sha" % sha)
+    full = resolve_full_sha(sha, root)
     path = resolve_outcome_path(full, root)
     if path.is_file():
         fields = dict(ln.split(": ", 1) for ln in path.read_text(encoding="utf-8").splitlines() if ": " in ln)
@@ -682,6 +711,141 @@ def run_deploy_land(build, root):
                                             "refs/gov/landing-ticket/%s" % branch, hours, root)
     print("%s — %s · %s · %s · lander exit %d · route %s%s" % (SAY_LAND, build, sha[:8], outcome, rc, routes[outcome], waits))
     return LAND_EXITS[outcome]
+
+
+# --------------------------------------------------------------------------------------- the landing record
+def render_landing_body(fields):
+    """The record's text: the header, a blank line and one `<key>: <value>` line per field of `LANDING_FIELDS`, in that
+    order. ValueError on a missing, unknown or empty field, and on a value holding a control character, a line end
+    among them, so no value can write a second line."""
+    for what, odd in (("unknown", set(fields) - set(LANDING_FIELDS)), ("missing", set(LANDING_FIELDS) - set(fields))):
+        if odd:
+            raise ValueError("it has the %s field(s) %s" % (what, ", ".join(sorted(odd))))
+    for key in LANDING_FIELDS:
+        if not fields[key].strip() or re.search(r"[\x00-\x1f\x7f\x85\u2028\u2029]", fields[key]):
+            raise ValueError("the field %s is empty or holds a control character" % key)
+    return "gov-landing %s\n\n%s\n" % (fields["sha"], "\n".join("%s: %s" % (k, fields[k]) for k in LANDING_FIELDS))
+
+
+def parse_landing_body(text):
+    """`render_landing_body`'s fields back from its text. ValueError naming what is wrong: a field unknown or missing,
+    or any other text its own fields do not render, a repeated or misplaced line and a header of another sha among
+    them."""
+    fields = dict(ln.split(": ", 1) for ln in text.split("\n")[2:] if ": " in ln)
+    if render_landing_body(fields).strip() != text.strip():
+        raise ValueError("its text is not what its own fields render, a line repeated, out of order or of another sha")
+    return fields
+
+
+def check_landing_body(text, sha):
+    """The fields of the record `text` read at the ref of `sha`. ValueError where it does not parse, names another
+    sha, or its outcome is no landing: any push grant can write the ref, so what it says is a claim."""
+    fields = parse_landing_body(text)
+    if fields["sha"] != sha:
+        raise ValueError("its sha field names %s" % fields["sha"][:40])
+    if fields["outcome"] not in LANDING_CLASSES:
+        raise ValueError("its outcome %s is none of %s" % (fields["outcome"], ", ".join(LANDING_CLASSES)))
+    return fields
+
+
+def check_landing_held(sha, root):
+    """None where the default branch, as the remote advertises it now, contains `sha`, else why not. ValueError where
+    the remote does not say."""
+    tip, why = read_advertised_tip(root)
+    if not tip:
+        raise ValueError("the advertised tip is unread: %s" % why)
+    held = read_git(root, "merge-base", "--is-ancestor", sha, tip)[0] == 0
+    return None if held else "the default branch does not contain it, its tip %s" % tip[:8]
+
+
+def read_landing(sha, root, at=None):
+    """`(state, got)` of the landing record of the full `sha`, the one reader of `refs/gov/landing/`: `recorded` with
+    its fields, `absent` with None, `refused` with why the claim fails, or `dead probe` with why nothing was read.
+    `at` names the record's commit where the caller has just fetched it; otherwise the ref is fetched here. What it
+    does not check: `core`, `review` and the rest against what they stand for, which a true sha does not vouch for."""
+    try:
+        if at is None:
+            rc, said = run_queue_driver(root, READ_LANDING_SH, sha)
+            if rc != 0:
+                return DEAD, said[-1]
+            at = said[-1].removeprefix("tip ")
+        if at == "-":
+            return ABSENT, None
+        rc, text = read_git(root, "log", "-1", "--format=%B", at, "--")
+        if rc != 0:
+            return DEAD, "the record's commit %s is not here" % at[:8]
+        try:
+            fields = check_landing_body(text, sha)
+        except ValueError as e:
+            return REFUSED, str(e)
+        why = check_landing_held(sha, root)
+    except (ValueError, LookupError) as e:
+        return DEAD, str(e)
+    return (REFUSED, why) if why else (RECORDED, fields)
+
+
+def print_landing(sha, root, at=None):
+    """`read_landing` printed: a `<key><TAB><value>` line per field, or one `landing — <sha8> · <state>` line -> the
+    state's exit."""
+    full = resolve_full_sha(sha, root)
+    state, got = read_landing(full, root, at)
+    if state == RECORDED:
+        print("\n".join("%s\t%s" % (key, got[key]) for key in LANDING_FIELDS))
+    else:
+        print("landing — %s · %s%s" % (full[:8], state, " · %s" % got if got else ""))
+    return LANDING_EXITS[state]
+
+
+def derive_landing_gate(got):
+    """The `pre-push` value of a landing whose outcome is `got`: the gate run id the lander recorded, else `ungated`
+    and why. A node with no outcome record says so and infers no gate."""
+    if got["from"] == "remote":
+        return "ungated · no outcome record on this node"
+    if got["class"] == "nothing-pushed":
+        return "ungated · the default branch held it already"
+    if got["class"] == "landed-ungated":
+        return "ungated · %s" % ("no allow record names it" if got.get("allow", "none") == "none" else
+                                 "the pre-push bar read %s" % got.get("bar", "none"))
+    run = got.get("run", "none")
+    return run if run != "none" else "gated · the outcome record names no gate run"
+
+
+def run_deploy_record(build, sha, root):
+    """`item.deploy.record`'s text for the landing of `sha` by `build`: the tip before it on the first line, then the
+    record's body, which the unattended driver writes -> 0; 1 naming why it is no landing, nothing written. The units
+    are the ones the run froze at its close, read at `sha`. ValueError where a source does not read."""
+    full = resolve_full_sha(sha, root)
+    got = read_landing_outcome(full, root)
+    why = ("its outcome is %s" % got["class"] if got["class"] not in LANDING_CLASSES else check_landing_held(full, root))
+    if why:
+        print("landing — %s · refused · %s" % (full[:8], why))
+        return 1
+    path = "%s/builds/%s/RUN.md" % (resolve_memory_root(root), build)
+    rc, text = read_git(root, "show", "%s:%s" % (full, path))
+    _policy, guard = read_policy_kit()
+    units = guard.read_run_fact(text, "units-at-landing") if rc == 0 else None
+    if not units:
+        raise ValueError("%s at %s holds no units-at-landing fact, so what landed is unsaid" % (path, full[:8]))
+    fields = {"sha": full, "builds": build, "units": " ".join(units.split()), "outcome": got["class"],
+              "pre-push": derive_landing_gate(got), "closes": read_policy_value("build.closes", root), **LANDING_UNSET}
+    print("%s\n%s" % (got["landing_prior_tip"], render_landing_body(fields)), end="")
+    return 0
+
+
+def print_landing_change(sha, key, value, at, root):
+    """The body of the record at the commit `at` with `key` set to `value`, printed for the driver to write, and nothing
+    where it holds that value -> 0; else one line and `CHANGE_EXITS`'s exit. ValueError on a key no item sets and on a
+    value the record cannot hold."""
+    full = resolve_full_sha(sha, root)
+    if key not in LANDING_UNSET:
+        raise ValueError("%s is not settable: %s are" % (key, ", ".join(LANDING_UNSET)))
+    state, got = read_landing(full, root, at)
+    if state != RECORDED:
+        print("landing — %s · %s%s" % (full[:8], state, " · %s" % got if got else ""))
+        return CHANGE_EXITS[state]
+    if got[key] != value:
+        print(render_landing_body({**got, key: value}), end="")
+    return 0
 
 
 # ------------------------------------------------------------------------------------------ the plants
@@ -1055,7 +1219,10 @@ class LandingWorld:
 
     def run_push_main(self, clone, *argv):
         """`(exit, output)` of the lander in `clone`."""
-        script = KIT.parent / LANDER
+        return self.run_script(clone, KIT.parent / LANDER, *argv)
+
+    def run_script(self, clone, script, *argv):
+        """`(exit, output)` of the shell `script` run with `argv` in `clone`."""
         p = subprocess.run([resolve_bash(script), script.as_posix(), *argv], cwd=str(clone), stdin=subprocess.DEVNULL,
                            capture_output=True, encoding="utf-8", errors="replace", env=read_clean_env(),
                            timeout=WAIT_BOUND_S)
@@ -1302,22 +1469,26 @@ LANDING_PLANTS = {
 PLANTS.update({case: row[0] for case, row in LANDING_PLANTS.items()})
 
 
-def run_landing_fixture(case):
-    """The plant `case` of `LANDING_PLANTS` over a scratch world -> 0 where every check of it holds, else 1. The
-    fixture is one session on fleet tag `a`, whatever node and session run it, and waits for no ticket."""
-    text, check, world = LANDING_PLANTS[case]
-    top = pathlib.Path(tempfile.mkdtemp(prefix="dl-"))
+def run_landing_plant(top, case, text, check, world):
+    """The plant `case`, its `check` run over a world of the keywords `world` at `top` -> 0 where every check of it holds,
+    else 1. The fixture is one session on fleet tag `a`, whatever node and session run it, and waits for no ticket."""
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GOV_"))}
     env.update(CLAUDE_CODE_SESSION_ID=FX_SID, GOV_NODE="a", GOV_RUNLOG="0", GOV_LANDING_TICKET_WAIT="0",
                GOV_NODE_HOME=str(top / "node-home"), PYTHONIOENCODING="utf-8")
+    with mock.patch.dict(os.environ, env, clear=True):
+        print("deploy: fixture · plant %s · %s" % (case, text))
+        w = LandingWorld(top, case, **world)
+        w.bar.write_text("default", encoding="utf-8")
+        check(w)
+    print("deploy: fixture · %s · %s" % (case, "MISSED · %d check(s)" % w.missed if w.missed else "held"))
+    return 1 if w.missed else 0
+
+
+def run_landing_fixture(case):
+    """The plant `case` of `LANDING_PLANTS` over a scratch world -> `run_landing_plant`'s exit."""
+    top = pathlib.Path(tempfile.mkdtemp(prefix="dl-"))
     try:
-        with mock.patch.dict(os.environ, env, clear=True):
-            print("deploy: fixture · plant %s · %s" % (case, text))
-            w = LandingWorld(top, case, **world)
-            w.bar.write_text("default", encoding="utf-8")
-            check(w)
-        print("deploy: fixture · %s · %s" % (case, "MISSED · %d check(s)" % w.missed if w.missed else "held"))
-        return 1 if w.missed else 0
+        return run_landing_plant(top, case, *LANDING_PLANTS[case])
     finally:
         remove_tree(top)
 
@@ -1420,6 +1591,19 @@ def main(argv):
     po = sub.add_parser("outcome", help="print the outcome of the landing of a commit")
     po.add_argument("sha")
     po.add_argument("--root", default=".")
+    pd = sub.add_parser("read-landing", help="print the landing record of a commit")
+    pd.add_argument("sha")
+    pd.add_argument("--at", help="the record's commit, already fetched, or - for none; without it the ref is fetched")
+    pd.add_argument("--root", default=".")
+    pb = sub.add_parser("landing-body", help="print the record the driver's --deploy record writes, and write nothing")
+    pb.add_argument("build")
+    pb.add_argument("sha")
+    pb.add_argument("--root", default=".")
+    pc = sub.add_parser("landing-change", help="print a record with one field set, its value on stdin, and write nothing")
+    pc.add_argument("sha")
+    pc.add_argument("key")
+    pc.add_argument("--at", required=True)
+    pc.add_argument("--root", default=".")
     args = ap.parse_args(argv)
     if args.selftest:
         if args.fixture or args.verb:
@@ -1430,8 +1614,9 @@ def main(argv):
     if args.fixture:
         return run_fixture(args.plant, args.value)
     if not args.verb:
-        ap.error("a verb, parents, admit, land or outcome, or --fixture --plant <case>, or --selftest")
-    root, say = pathlib.Path(args.root), "deploy.%s" % args.verb
+        ap.error("a verb, parents, admit, land, outcome or read-landing, or --fixture --plant <case>, or --selftest")
+    root = pathlib.Path(args.root)
+    say = "landing" if "landing" in args.verb else "deploy.%s" % args.verb
     try:
         if args.verb == "admit":
             return check_landing_admitted(args.slug, root)
@@ -1439,6 +1624,13 @@ def main(argv):
             return run_deploy_land(args.build, root)
         if args.verb == "outcome":
             return print_landing_outcome(args.sha, root)
+        if args.verb == "read-landing":
+            return print_landing(args.sha, root, args.at)
+        if args.verb == "landing-body":
+            return run_deploy_record(args.build, args.sha, root)
+        if args.verb == "landing-change":
+            value = sys.stdin.buffer.read().decode("utf-8")
+            return print_landing_change(args.sha, args.key, value, args.at, root)
         return run_deploy_parents(args.build, root)
     except LookupError as e:
         print("%s — unarmed · %s" % (say, e))

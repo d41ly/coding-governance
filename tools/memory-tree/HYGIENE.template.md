@@ -901,7 +901,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-77 kinds · 28 purposes pending
+78 kinds · 28 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -982,6 +982,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `answered-calls` | `record.answered-calls` | `<git-common-dir>/gov/answered-calls/*` | `answered-calls.js` | — | — | `answered-calls self-test` | one line per role agent's call its work order already answered, with what the hook did, and per hook failure |
 | `adopter-register` | `record.adopter-register` | `**/adopters.toml` | `govkit.py register` | — | — | `govkit selfcheck` | one row per adopter gov ships into: its neutral key, its banned names, and the remote, branch and grant it gave |
 | `adopters` | `record.adopters` | `refs/gov/adopters/*` | `kits.adopters` | — | — | `record-kinds` | gov's reading of one adopter against one release: how far its kits are behind and which upgrade steps wait |
+| `landing` | `record.landing` | `refs/gov/landing/*` | `unattended.sh --deploy record` | — | `item.deploy.record` | `deploy items` | one landing on the default branch: what landed, how it was gated and what its checks said |
 
 <!-- /gen:record-kinds -->
 
