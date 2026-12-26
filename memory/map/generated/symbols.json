@@ -9593,6 +9593,21 @@
       "file": "tools/runtime/session_binding.py"
     },
     {
+      "id": "check_field_definitions",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "check_field_interfaces",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.py"
+    },
+    {
+      "id": "check_field_invariants",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.py"
+    },
+    {
       "id": "check_field_keys",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
@@ -35056,6 +35071,11 @@
       "id": "read_field_decl",
       "kind": "function",
       "file": "tools/playbook/overlay_rows.py"
+    },
+    {
+      "id": "read_field_entries",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.py"
     },
     {
       "id": "read_field_fa12",
@@ -61683,6 +61703,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "scan_spec_fields",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.py"
+    },
+    {
       "id": "scan_spec_marks",
       "kind": "function",
       "file": "tools/runlog/model.py"
@@ -67721,6 +67746,11 @@
       "id": "write_ff3_record",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_fields_spec",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.test.sh"
     },
     {
       "id": "write_file",

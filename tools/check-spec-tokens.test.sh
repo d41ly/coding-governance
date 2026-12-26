@@ -170,7 +170,7 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # refusal, top-level. Counted by reading; OWED: observed at the close.
 # RAISED 303 -> 304 by TOOL-aUntrackedPacket-1's fix pass: its one packet-join arm, the registry that
 # names no chain build, top-level. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=318
+FLOOR_ASSERTIONS=332
 # RAISED 304 -> 318 by TOOL-dIndexedDesign-16: 14 assertions, the design.coverage arms, counted by a probe of that
 # block alone, not by a run: the pass runs no suite.
 # RAISED 132 -> 168 at TOOL-dTrueNorth-2, by its 36 carries-join `arm` calls: the clean line, each
@@ -3035,6 +3035,45 @@ check_input_arm "TOOL-dIndexedDesign-16 AC15 the one list key is answered as a l
 check_input_arm "TOOL-dIndexedDesign-16 AC1 a key outside the seven is refused by name" $?
 [[ $cp_out == *"S2 {'design.coverage': 'refuse', 'design.coverage.semantic': 'every-exit'} {'dAlpha': {}, 'dBeta': {}}"* ]]
 check_input_arm "TOOL-dIndexedDesign-16 S2 the value holds the policy, and by_spec is empty over a clean set" $?
+
+# TOOL-dIndexedDesign-7 AC5 AC6 AC7: the fields join. The spec beside scratch()'s own opts in by carrying a
+# sub-head, SPEC_TAGS_CUTOFF blank, or is owed the three by that key alone. The staged breaks, at the close:
+# the `read_spec_edges` test cut from `check_field_interfaces`, which passes the AC5 red; and `owed` held at
+# False in `scan_spec_fields`, which passes the AC7 one. These 14 assertions, counted by reading, raised the floor.
+FD_SPEC="$SPECDIR/$HCUT-spec-EXMP-tOne-1.md"
+FD_ROW=('| Interface | Direction | Spelling | Counterpart |' '|---|---|---|---|' '| the reader | takes | `read_x` | `EXMP-tOne-2` |')
+write_fields_spec() {   # $1 dir · $2 the Invariants entry · $3 the Edges entry · $4 the Definitions body · rest: the Interfaces lines
+  local d=$1 inv=$2 edge=$3 defs=$4; shift 4
+  write_handoff_spec "$d" "$FD_SPEC" EXMP-tOne-1 OPEN '## 3. Non-goals (OUT)' '' '- Nothing else.' '' '### Invariants' '' "$inv" '' \
+    '### Edges' '' "$edge" '' '## 4. Design' '' 'The alpha is read once.' '' '### Definitions' '' "$defs" '' '### Interfaces' '' "$@" '' \
+    '## 6. Acceptance criteria' '' '- **AC1** — `gate` prints.' '' '## 7. Gates' '' '`real leg`.'
+  git -C "$d" add -A >/dev/null
+}
+d=$base/fields; scratch "$d"
+write_fields_spec "$d" none none none "${FD_ROW[@]}"
+arm "TOOL-dIndexedDesign-7 AC5 a declared interface with no matching edge REDS, naming the row" 1 "$d" "spec-tokens: fields · $FD_SPEC · Interfaces · the row that takes \`read_x\` with EXMP-tOne-2 has no"
+arm "TOOL-dIndexedDesign-7 AC5 and is a hit in the shape --dispatch counts" 1 "$d" "spec-tokens: $FD_SPEC [fields] \`fields <- $FD_SPEC Interfaces:read_x EXMP-tOne-2\`"
+write_fields_spec "$d" none '- **hands-off** `EXMP-tOne-2` — it reads `read_x`.' none "${FD_ROW[@]}"
+arm "TOOL-dIndexedDesign-7 AC5 the other verb does not answer the row" 1 "$d" "no \`### Edges\` bullet **consumes-from**"
+write_fields_spec "$d" none '- **consumes-from** `EXMP-tOne-2` — `read_x`, the reader.' none "${FD_ROW[@]}"
+arm "TOOL-dIndexedDesign-7 AC5 with the bullet carrying the spelling the spec passes, graded by its shape alone" 0 "$d" "fields · 1 of 2 live spec(s) · 1 not graded · 1 entr(ies) read · 0 finding(s) · SPEC_TAGS_CUTOFF blank" "[fields]"
+write_fields_spec "$d" '- **V1** — the reader stays one. Held by AC9.' none $'- **alpha** — one.\n- **alpha** — two.\n- **betamax** — three.' none
+arm "TOOL-dIndexedDesign-7 AC6 an invariant held by an undefined criterion REDS" 1 "$d" "fields · $FD_SPEC · Invariants · V1 is held by AC9, which the Acceptance section does not define"
+arm "TOOL-dIndexedDesign-7 AC6 a term defined twice REDS" 1 "$d" "fields · $FD_SPEC · Definitions · \`alpha\` is defined 2 times"
+arm "TOOL-dIndexedDesign-7 AC6 a defined term used nowhere else REDS" 1 "$d" "fields · $FD_SPEC · Definitions · \`betamax\` is defined and used nowhere else"
+arm "TOOL-dIndexedDesign-7 AC6 and the three are the only findings" 1 "$d" "4 entr(ies) read · 3 finding(s)"
+write_fields_spec "$d" 'Prose stands here.' none none '- takes `read_x`'
+arm "TOOL-dIndexedDesign-7 S5 a sub-head holding prose alone is a finding, never a skip" 1 "$d" "Invariants · it holds neither an entry nor the single word"
+arm "TOOL-dIndexedDesign-7 S5 and a bullet where the table goes is one" 1 "$d" "Interfaces · 1 line(s) or item(s) are not in this field's form, a table"
+write_handoff_spec "$d" "$FD_SPEC" EXMP-tOne-1 OPEN '## [section.non-goals] Non-goals (OUT)' '' '### Edges' '' none '' '## [section.design] Design' '' 'It runs.' '' \
+  '## [section.acceptance] Acceptance criteria' '' '- **AC1** — `gate` prints.' '' '## [section.gates] Gates' '' '`real leg`.'
+git -C "$d" add -A >/dev/null
+arm "TOOL-dIndexedDesign-7 AC7 with the key blank a spec carrying no field is counted and not graded" 0 "$d" "fields · 0 of 2 live spec(s) · 2 not graded"
+arm "TOOL-dIndexedDesign-7 S5 and the run says it graded nothing" 0 "$d" "fields · 0 live spec(s) · nothing graded"
+printf 'SPEC_TAGS_CUTOFF="%s"\n' "$HCUT" > "$d/.memory-tree.conf"
+arm "TOOL-dIndexedDesign-7 AC7 at the cutoff the tagged Tier-2 spec REDS, naming the absent field" 1 "$d" "Interfaces · no \`### Interfaces\` sub-head in the [section.design] section"
+printf 'SPEC_TAGS_CUTOFF="2026-9-2"\n' > "$d/.memory-tree.conf"
+arm "TOOL-dIndexedDesign-7 S6 a key that is no ISO date is REFUSED" 1 "$d" "REFUSING — SPEC_TAGS_CUTOFF 2026-9-2 is not an ISO date"
 
 # TOOL-dGroundRules-32 S9, TOOL-dGroundRules-40: the build-order render's overlap rule is the
 # dispatcher's, and both are graded against the truth. Each OVERLAP_PAIRS row is two paths relative to

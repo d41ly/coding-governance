@@ -35,7 +35,7 @@ tools/check-playbook-parity.sh	347	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seed
 tools/check-playbook-parity.test.sh	420	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-remote-literals.sh	68	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/check-remote-literals.test.sh	178	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
-tools/check-spec-tokens.test.sh	2212	e21eee3d24b46758d53e08133c4f198c96b8df55	widened:2026-12-26-build-TOOL-dIndexedDesign-16-widen-7
+tools/check-spec-tokens.test.sh	2246	34079f0c861cf37df852ea149d2c32ade2b70ae1	widened:2026-12-26-build-TOOL-dIndexedDesign-7-widen-9
 tools/check-template-size.sh	336	99c65d5e352d061e856a81d01d00f3454294071c	widened:2026-11-20-build-TOOL-dWitnessedBar-51-widen-1
 tools/check-template-size.test.sh	297	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-testsuite-counts.sh	85	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
