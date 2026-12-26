@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-1 — one definition of what opening a build may write, measured against the tip the remote advertises
 
-**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,7 @@
 | [2026-12-26-build-TOOL-aProppedDoor-1-deviation-3.md](../build/2026-12-26-build-TOOL-aProppedDoor-1-deviation-3.md) | deviation | — |
 | [2026-12-26-build-TOOL-aProppedDoor-1-deviation-4.md](../build/2026-12-26-build-TOOL-aProppedDoor-1-deviation-4.md) | deviation | — |
 | [2026-12-26-build-TOOL-aProppedDoor-1-deviation-5.md](../build/2026-12-26-build-TOOL-aProppedDoor-1-deviation-5.md) | deviation | — |
+| [2026-12-26-build-TOOL-aProppedDoor-1-red-fix-1.md](../build/2026-12-26-build-TOOL-aProppedDoor-1-red-fix-1.md) | red-fix | — |
 | [2026-12-26-build-TOOL-aProppedDoor-1-widen-1.md](../build/2026-12-26-build-TOOL-aProppedDoor-1-widen-1.md) | widen | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-2-orienter.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-2-orienter.md) | log | — |

@@ -19,7 +19,7 @@ fixture repository with a bare remote, the driver, the run-gates kit and one kit
 - AC3 — `regen.py --expected af9541cbab^ af9541cbab memory/builds/dWitnessedBar` — both hook files read `expected`. Over a tree
   with two commands of `.claude/hook-packs.json` altered that file read `differs`. In the fixture, with the programs and the
   fragments taken from the tree, the altered command read `expected`.
-- AC4 — `check_opening_writes` — this build's row is admitted, in another place too. A row that names another build, a second line
+- AC4 — `memory/project/readme-contract.txt` — asked of `check_opening_writes`, this build's row is admitted, in another place too. A row that names another build, a second line
   changed, the base's last row gone and a row whose sha is no commit each returned 1 with the path. Before, a first `--preflight` over
   the honest row printed check 114.
 - AC5 — `--preflight tNew` — with another build's commit on local `main` alone, before printed `preflight OK` and wrote `RUN.md`. After,
@@ -35,3 +35,6 @@ fixture repository with a bare remote, the driver, the run-gates kit and one kit
 
 Owed to the close, because only a suite observes them: the arms 1t-m to 1t-p of `tools/run-gates/run-gates.test.sh`, and the in-place
 arms beside those of check 114 in `tools/unattended/unattended.test.sh`, each red first.
+
+The main loop asked AC4's five cases again after `4d3fd9bdda`, which trims the row's newlines in bash: the row at the end and in the middle
+are admitted, and another build's row, a second changed line and a missing last row are refused.

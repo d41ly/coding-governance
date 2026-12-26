@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-8 — the stop guard's refusals start again when the run makes a commit
 
-**Status:** SPECCED · rev-1 · 2026-12-26 · node a · Tier-1 · base bafb40d4 · streams tooling · order 1
+**Status:** SPECCED · rev-1 · 2026-12-26 · node a · Tier-1 · base bafb40d4 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
