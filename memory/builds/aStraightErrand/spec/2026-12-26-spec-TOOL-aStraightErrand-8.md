@@ -1,6 +1,6 @@
 # TOOL-aStraightErrand-8 — a pass file's state belongs to one build and one unit
 
-**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-1 · base 04dc1950 · streams tooling · order 4
+**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-1 · base 04dc1950 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,8 @@
 | [2026-12-26-build-TOOL-aStraightErrand-8-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-aStraightErrand-8-1-acceptance-ledger.md) | log | — |
 | [2026-12-26-build-TOOL-aStraightErrand-8-deviation-8.md](../build/2026-12-26-build-TOOL-aStraightErrand-8-deviation-8.md) | deviation | — |
 | [2026-12-26-build-TOOL-aStraightErrand-8-deviation-9.md](../build/2026-12-26-build-TOOL-aStraightErrand-8-deviation-9.md) | deviation | — |
+| [2026-12-26-prompt-TOOL-aStraightErrand-8-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-8-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aStraightErrand-8-2-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-8-2-builder.md) | log | — |
 
 <!-- /gen:spec-records -->
 

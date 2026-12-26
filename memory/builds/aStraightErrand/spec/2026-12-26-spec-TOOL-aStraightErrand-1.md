@@ -1,6 +1,6 @@
 # TOOL-aStraightErrand-1 — one command closes a builder's pass
 
-**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams tooling · order 2 · ratified 2026-12-26
+**Status:** INPROGRESS · rev-2 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams tooling · order 2 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 

@@ -49,3 +49,7 @@ base: 23fb5e46cb4ade18fd28080c1692705e86557344
 2026-12-26T06:11:23Z rescope · item add TOOL-aStraightErrand-8 · reason blocker B1 of the closing review round 1: a second unit's close overwrites the first unit's committed ledger
 
 2026-12-26T06:11:41Z review · item aStraightErrand · reason verdict BLOCKED · blockers 1
+
+2026-12-26T06:16:35Z dispatch · item ff19cd2f TOOL-aStraightErrand-8 · reason tools/roles/close_pass.py tools/roles/render_agents.py tools/roles/README.md help/roles.md
+
+2026-12-26T06:21:05Z brief · item TOOL-aStraightErrand-8 · reason d2169f6e9c4a memory/builds/aStraightErrand/prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-brief.md
