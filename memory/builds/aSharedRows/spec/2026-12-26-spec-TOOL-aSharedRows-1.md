@@ -1,6 +1,6 @@
 # TOOL-aSharedRows-1 — the tag index stores each set of rows once, and each extractor version records which sets it is served
 
-**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-2 · base 141c5bbc · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-2 · base 141c5bbc · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -18,6 +18,8 @@
 | [2026-12-26-prompt-TOOL-aSharedRows-1-4-builder.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-4-builder.md) | log | — |
 | [2026-12-26-prompt-TOOL-aSharedRows-1-5-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-5-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aSharedRows-1-6-builder.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-6-builder.md) | log | — |
+| [2026-12-26-prompt-TOOL-aSharedRows-1-7-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-7-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aSharedRows-1-8-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-8-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aSharedRows-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-brief.md) | research | — |
 | [2026-12-26-prompt-TOOL-aSharedRows-1-fix-round1.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-fix-round1.md) | research | — |
 | [2026-12-26-prompt-TOOL-aSharedRows-1-fold.md](../prompts/2026-12-26-prompt-TOOL-aSharedRows-1-fold.md) | research | — |
@@ -233,7 +235,8 @@ tag-index — collected: <n> rows of <m> versions
 The second is printed when a version was collected, and nothing is printed when none was dead. `read_live_versions`
 drops the `--gc:` that opens its messages, since two callers now print them. It refuses first of all a `kit_rel` that is
 absolute or starts with `..`, in the words of `run_gc`'s refusal, which leaves `run_gc`. Without that a build by such
-a kit would read one registry for every worktree and collect the others' versions.
+a kit would read one registry for every worktree and collect the others' versions. `read_namespaces` refuses, with a
+`TagError`, a `namespace` that is not a list of tables, so a worktree whose registry has that shape cannot be read.
 
 A build killed between its commit and the collection leaves the dead versions until the next version is added, or
 until `--gc`. No answer depends on a collection.
@@ -257,7 +260,10 @@ tree already holds the extractor of step 3.
    blobs holding a `layer.memory` line, a set that is not empty, and other `.tags` blobs gained none.
 3. That extractor names a path and gives a tag relative to the name. One worktree edits its naming half alone.
    `blob_row` gains no row, `path_row` gains some, and each worktree resolves its own name and not the other's.
-4. Each worktree's dump equals the dump of its own build from nothing. The last line ends
+4. The second then carries `RETOLD_EXTRACTOR`, which gives the same tag, kind and line another end line and another
+   text, and stores its rows last. `read_text_of`, and `VIEW_JOIN` with `TEXT_JOIN`, serve the first and the second
+   each its own text alone.
+5. Each worktree's dump equals the dump of its own build from nothing. The last line ends
    `equal answers stored once, and each served its own`.
 
 **`dead-on-build`** grades the collection. A wrapper around `ti.read_live_versions` counts its calls and, at each
@@ -268,18 +274,21 @@ one, takes and rolls back `BEGIN IMMEDIATE` on a second connection with no timeo
 | 1 | the first build of an empty index | no call |
 | 2 | a second worktree builds at `EDITED_EXTRACTOR` | one call, both versions stored, nothing printed |
 | 3 | the second is removed and pruned, and the first commits a guide and builds | no call, the dead version still stored |
-| 4 | a third, holding a registry in HEAD and none on disk, stands by; the first builds with a comment line added | the build answers, one `collected nothing` line names the third, and every ledger row stored before is still there |
-| 5 | the third's registry is restored, and the first builds with a second comment line added | one `collected` line, no ledger row at a dead version, no row a ledger does not name, and the shared rows keep their `rowid` |
+| 4 | a third, holding a registry in HEAD, none on disk and `THIRD_EXTRACTOR` uncommitted, a version no build has stored, stands by; the first builds with a comment line added | the build answers, one `collected nothing` line names the third, and every ledger row stored before is still there |
+| 5 | the third's registry is restored; the first builds under a conf naming another charter, a conf key no live worktree derives once that conf is restored, and then builds with a second comment line added | one `collected` line that counts three dead versions, the first build's among them, no ledger row at a dead version, no `path_named` row at the dead conf key, which held rows of extractors whose versions live, no row a ledger does not name, and the shared rows keep their `rowid` |
 | 6 | the first builds at another version, and a fourth worktree stores one of its own once the live read has its answer and before it returns | the fourth's ledger rows stay, and its next build parses 0 blobs |
-| 7 | the first's module file is edited after its context is derived, and that context builds | its own ledger rows stay |
+| 7 | the first's context is derived under a conf naming a charter no other worktree's names; its module file is then edited and its conf restored, and that context builds | its own ledger rows stay, those at its conf key among them |
 | 8 | a context of a kit copied outside the repository builds at a version of its own | one `collected nothing` line, every other version stored |
+| 9 | the third's registry is given a `namespace` that is a table, then a list of strings, then a number, and the first builds at a new version after each | each build answers with one `collected nothing` line that names the third, and every ledger row stored before is still there |
 
 In every step the call took the second connection's lock, which it could not while the build held it. After steps 5
 and 6 the live dump equals a build from nothing. The last line ends `dead versions left with the build that added one`.
 
 **The standing plants** keep what they prove. The `INSERT`s into, counts of and joins over the row tables in `schema`,
 `two-versions`, `outside-kit`, `gc-predates`, `released-rows` and `released-cost` move to the ledgers, and a count
-that took three tables takes the two ledgers and asks that no row is unnamed. Three need more:
+that took three tables takes the two ledgers and asks that no row is unnamed. `memory-records` joins the blob rows
+through `TEXT_JOIN`, and `extractor-removed` counts the removed extractor's rows through `blob_parsed`. Each exits 0.
+Three need more:
 
 - `gc-predates` builds its third worktree while the fourth cannot be read, so the build collects nothing and step
   3's `--gc` is still what clears the dead rows.
@@ -435,6 +444,12 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-26 · initial draft.
+- rev-2 · 2026-12-26 · §4 · fold: The plants re-key `memory-records` and `extractor-removed`, give the third worktree of
+  `dead-on-build` an extractor of its own, and hold the new step 4 of `shared-rows` and steps 5, 7 and 9 of
+  `dead-on-build`; Collection says which registry shape `read_namespaces` refuses, per
+  2026-12-26-build-TOOL-aSharedRows-1-deviation-1,
+  2026-12-26-build-TOOL-aSharedRows-1-deviation-2,
+  2026-12-26-build-TOOL-aSharedRows-1-deviation-3.
 
 ## 10. Reuse audit
 

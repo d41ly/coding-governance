@@ -4,7 +4,7 @@
 # aSharedRows — Tier-2 closing diff review, round 2
 
 *2026-12-26. Subject: the cumulative diff landing on main, the three commits after round 1's subject, all of one unit,
-TOOL-aSharedRows-1: the round 1 records, the fold of round 1's fixes, and the record of the new arms seen red. Roles:
+TOOL-aSharedRows-1: the round-1 records, the fold of round 1's fixes, and the record of the new arms seen red. Roles:
 finders gov-reviewer, skeptic batches gov-skeptic, synthesis gov-synthesizer.*
 
 **Range reviewed: `0fb9c53739ccf79efb56e8d6e4ad7902d04bbaa1...7a3534fd751fe9b9e90fec568eb7036e40a40a82`**
