@@ -24,6 +24,7 @@ Build the one unit your task names, from its spec, on this branch, and commit it
 5. `TOOL-dIndexedDesign-8` and the units that consume from it are held for the owner. Build nothing that only they would use, and keep every stand-in or blank key your spec leaves for them.
 
 6. A page under `help/` that spells a command needs that command's `[[usage]]` row in `tools/govkit/usage.toml` and its usage anchor on the page: `python tools/govkit/docs_leg.py --fingerprints` prints the anchor's hash. A row name in a page that already has both needs nothing.
+7. Unit 13's pass commit already serves S1: `seams` stands in `RECORD_KIND_TOKENS` and in the kind list of the hygiene guide and its template. Observe it, record nothing as built here that stands already, and build the arm §7 declares.
 
 ### Acceptance
 

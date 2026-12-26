@@ -85,3 +85,11 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T14:50:01Z brief · item TOOL-dIndexedDesign-13 · reason b8ed612f4be4 memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-13-build-brief.md
 
 2026-12-26T14:54:52Z brief · item TOOL-dIndexedDesign-13 · reason 4feaa91537cf memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-13-build-brief.md
+
+2026-12-26T15:25:19Z dispatch · item 7f1ca3cb TOOL-dIndexedDesign-33 · reason memory/HYGIENE.md memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-33-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-33.md tools/memory-tree/HYGIENE.template.md tools/memory-tree/gen_build_index.py tools/memory-tree/tree_lib.py
+
+2026-12-26T15:25:25Z brief · item TOOL-dIndexedDesign-33 · reason 95b0a257971e memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-33-build-brief.md
+
+2026-12-26T15:26:00Z dispatch · item 7f1ca3cb TOOL-dIndexedDesign-5 · reason .claude/roles.json .governance/instructions.toml help/README.md help/experiments.md help/reuse.md memory/builds/aScoutedSeam/build/2026-10-11-build-TOOL-aScoutedSeam-1-3-cases-variants.md memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-5-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-5.md memory/map/features/codebase-map.md memory/project/code-purpose-pending.txt tools/codebase-map/README.md tools/gate-legs.json tools/govkit/registry.toml tools/loop/loop.toml tools/loop/loop_lib.py tools/roles/README.md tools/roles/adopt-roles.test.sh tools/roles/handoff.py tools/roles/workflows.toml tools/workflows/README.md tools/workflows/check-protocol-parity.test.sh tools/workflows/experiment.js tools/workflows/experiment.template.js tools/workflows/kit.toml tools/workflows/replay_scorer.py tools/workflows/reuse-bench.js tools/workflows/unattended-build.test.sh
+
+2026-12-26T15:26:02Z brief · item TOOL-dIndexedDesign-5 · reason 8e79babe023d memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-5-build-brief.md
