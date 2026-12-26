@@ -238,7 +238,7 @@ ids DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 D
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 114 bound to this build, across 4 record folder(s).
+Records: 115 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -355,7 +355,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-26-prompt-DEPL-dShippedRelease-95-1-spec-writer.md`, `2026-12-26-prompt-DEPL-dShippedRelease-87-1-spec-writer.md` and 49 more under prompts/ |
+| briefs | `2026-12-26-prompt-DEPL-dShippedRelease-95-1-spec-writer.md`, `2026-12-26-prompt-DEPL-dShippedRelease-87-1-spec-writer.md` and 50 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-26-build-DEPL-dShippedRelease-10-deviation-790.md`, `2026-12-26-build-DEPL-dShippedRelease-10-deviation-789.md` and 24 more under build/ |
 | widen | `2026-12-26-build-DEPL-dShippedRelease-10-widen-5.md`, `2026-12-26-build-DEPL-dShippedRelease-10-widen-4.md` and 3 more under build/ |
