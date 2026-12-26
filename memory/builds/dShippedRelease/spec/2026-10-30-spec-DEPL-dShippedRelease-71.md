@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-71 — a queue entry leaves by a written exit, so a refused or held head blocks no other landing
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-26-build-DEPL-dShippedRelease-71-deviation-844.md](../build/2026-12-26-build-DEPL-dShippedRelease-71-deviation-844.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-71-deviation-845.md](../build/2026-12-26-build-DEPL-dShippedRelease-71-deviation-845.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-71-deviation-846.md](../build/2026-12-26-build-DEPL-dShippedRelease-71-deviation-846.md) | deviation | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-71-1-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-71-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-71-2-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-71-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-71-fold.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-71-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
 
@@ -32,21 +34,32 @@ indefinitely. The owner item the `landing-turn` wait raises names no action that
 
 ## 2. Scope (IN)
 
-- **S1** — The exit row. `write_queue_exit(slug, tree, why)` in `tools/loop/deploy_items.py` appends
-  one commit to `refs/gov/landing-queue/<branch>` with keys `exit`, `slug`, `tree`, `why`.
-  `derive_landing_queue` passes over every entry with a later exit row. Observed by AC1, AC3.
-- **S2** — The class. `run_deploy_land` writes an exit row on `refused`, `why` `refused`, so the
-  head leaves as its build returns to Test, and a re-test's new tree queues anew at the tail.
-  Observed by AC1.
+- **S1** — The exit row. `write_queue_exit(slug, tree, why, root)` in `tools/loop/deploy_items.py` appends
+  one commit to `refs/gov/landing-queue/<branch>` with keys `exit`, `slug`, `tree`, `why`, and the landed
+  driver call adds `fleet-tag` after them, as it does on an entry. `write_queue_exit` and
+  `write_queue_entry` both append through `write_queue_row`.
+  `derive_landing_queue` passes over every entry with a later exit row of its own slug and tree.
+  Observed by AC1, AC3.
+- **S2** — The class. `run_deploy_land` writes an exit row on `refused`, `why` `refused`, one for each
+  tree of the build still standing (`write_build_exits`), since a build prepared again on a moved branch
+  has an older entry too, which would stay at the head. So the head leaves as its build returns to Test,
+  and a re-test's new tree queues anew at the tail. `write_refused_exit` asks the queue again first, and
+  where that read is refused it writes no row and the build keeps its place (§3 Edges, unit 72). Observed
+  by AC1, and the refused read by the plant `admission-refused`.
 - **S3** — A held build. S2's skip reads `held` too: a `held` lease keeps its place and is passed
   over. Observed by AC2.
-- **S4** — The owner's action. The `landing-turn` wait's outcome gains the option `leave-queue`, which
-  writes an exit row for the head with `why` `owner`. The landed outcome `owner-item` raises
-  `wait-deadline` with two fixed options, `keep-waiting` and `default`
+- **S4** — The owner's action. The `landing-turn` wait's outcome gains the option `leave-queue`. The
+  runtime kit only posts the answer, and admission acts on it: when another build asks, under any
+  `landing.order` but `owner-orders`, `check_landing_admitted` calls `write_owner_exit` for the head.
+  Where a `wait-deadline` item of the head is answered `leave-queue`, that writes an exit row with `why`
+  `owner` for each tree of the head still standing, as S2 does, and the queue is read again. An answer is
+  spent once: a build whose chain holds an `owner` row keeps the place of a tree it queues later. The
+  landed outcome `owner-item` raises `wait-deadline` with two fixed options, `keep-waiting` and `default`
   (`tools/runtime/waits.py#run_owner_item`), so the option takes an outcome row of its own, `turn-ceiling`
   in `WAIT_OUTCOMES` there, in the shape of `pause-ceiling`: `run_turn_ceiling(wait)` raises
   `wait-deadline` keyed by the wait id with `keep-waiting`, `leave-queue` and `default`, recommended
-  `default`, and the `landing-turn` row names it in place of `owner-item` (§8 F1). Observed by AC3.
+  `default`, with one line saying what `leave-queue` does, and the `landing-turn` row names it in place
+  of `owner-item` (§8 F1). Observed by AC3.
 
 ## 3. Non-goals (OUT)
 
@@ -60,7 +73,7 @@ indefinitely. The owner item the `landing-turn` wait raises names no action that
 - **hands-off** `DEPL-dShippedRelease-93` — `write_queue_exit`, which that unit calls with `why` `landed` (review id 7)
 - **hands-off** `DEPL-dShippedRelease-103` — S1's match and S2's caller, which that unit states (review id 91)
 - **hands-off** `DEPL-dShippedRelease-106` — the text and code which the round-2 minors batch repairs (review ids 46, 53, 68, 84, 108)
-- **consumes-from** `DEPL-dShippedRelease-72` — S1's admission exits, the `admission-error` class, which stay off this unit's exit row (review id 68)
+- **consumes-from** `DEPL-dShippedRelease-72` — S1's admission exits, which that unit landed as the class `refused`. `write_refused_exit` asks the queue again and writes no exit row where the read is refused; an admission that crashed or was stubbed still writes one, and unit 103 S3 owns that rest (review id 68)
 
 ## 4. Design
 
@@ -75,13 +88,17 @@ indefinitely. The owner item the `landing-turn` wait raises names no action that
 | Minted | Kind | Naming cell |
 |---|---|---|
 | `write_queue_exit` | function, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at writing |
+| `write_queue_row`, `write_build_exits`, `write_refused_exit`, `write_owner_exit` | functions, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at `1a00f3e833` |
 | `leave-queue` | owner-item option | none |
 | `turn-ceiling`, `run_turn_ceiling` | wait outcome and its function, `tools/runtime/waits.py` | none; `py.function`, OK by `--suggest` at `04fefcde5c` |
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`: S1, S2, S3
+- `tools/loop/deploy_items.py`: S1, S2, S3, and S4's reader of the answer
 - `tools/runtime/waits.py`: S4's outcome row and its function
+- `help/loop.md`: how a build leaves the queue, what `leave-queue` does, and the paused build passed over
+- `help/runtime.md`: `turn-ceiling` as the outcome of `landing-turn`
+- `tools/loop/README.md`: the exit row and who writes it, S1 to S4
 
 ## 5. Production-readiness checklist
 
@@ -93,7 +110,8 @@ indefinitely. The owner item the `landing-turn` wait raises names no action that
   re-test by design.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `help/loop.md` says how a build leaves the queue, what `leave-queue` does and that a paused
+  build is passed over, and `help/runtime.md` names `turn-ceiling` as the outcome of `landing-turn`.
 
 ## 6. Acceptance criteria
 
@@ -128,6 +146,7 @@ New arm: tools/loop/deploy_items.py · covers AC1 AC2 AC3 · the three plants, t
 - rev-1 · 2026-10-30 · initial draft, promoted from review id 77 (HIGH, item H15) of the round-1 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 72, 93, 103, 106); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §1, §2 S4, §4, §7, §8 F1, §10 · re-grounded on HEAD `04fefcde5c`: the owner item a wait raises carries fixed options in the landed `waits.py`, so S4 mints the outcome row that offers `leave-queue` (F1) and `tools/runtime/waits.py` takes the place of `owner_items.py` in Files touched, the leg line gains the legs that path trips, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-26 · §2 S1, S2 and S4, §3 Edges, §4 Inventory and Files touched, §5 user docs · the built unit's deviation records folded, each checked against the pass commit `1a00f3e833`: 2026-12-26-build-DEPL-dShippedRelease-71-deviation-842 (admission reads the owner's `leave-queue` answer and writes the exit), 2026-12-26-build-DEPL-dShippedRelease-71-deviation-843 (a refused build leaves with every tree it queued), 2026-12-26-build-DEPL-dShippedRelease-71-deviation-844 (no exit row where the queue refuses its own read, so S2 says so too), 2026-12-26-build-DEPL-dShippedRelease-71-deviation-845 (an exit row carries `fleet-tag`, and its writer takes the root) and 2026-12-26-build-DEPL-dShippedRelease-71-deviation-846 (the help pages and the loop kit's README state the exits); no status, label or number moved.
 
 ## 10. Reuse audit
 
