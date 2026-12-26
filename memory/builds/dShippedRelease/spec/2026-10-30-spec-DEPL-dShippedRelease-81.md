@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-81 — A queue entry carries its own parents' answer, so the skip and `deploy.parents` read one rule
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -14,6 +14,8 @@
 | [2026-12-26-build-DEPL-dShippedRelease-81-1-acceptance-ledger.md](../build/2026-12-26-build-DEPL-dShippedRelease-81-1-acceptance-ledger.md) | log | — |
 | [2026-12-26-build-DEPL-dShippedRelease-81-deviation-847.md](../build/2026-12-26-build-DEPL-dShippedRelease-81-deviation-847.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-81-deviation-848.md](../build/2026-12-26-build-DEPL-dShippedRelease-81-deviation-848.md) | deviation | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-81-1-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-81-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-81-2-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-81-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-81-fold.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-81-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
 
@@ -73,9 +75,12 @@ unbuilt, the outcome unit 50 §8 F1 rejected. This unit puts the exemption where
 slug: <slug>
 tree: <tree>
 sha: <sha>
-fleet-tag: <tag>
 parents-admit: yes | no
+fleet-tag: <tag>
 ```
+
+The driver call that commits a queue row appends this node's own `fleet-tag` as its last line, for an
+entry and an exit row alike. The entry is read by key, so the order decides nothing.
 
 ### Supersedes
 
@@ -94,6 +99,8 @@ parents-admit: yes | no
 
 - `tools/loop/deploy_items.py`: S1, S2, S3
 - `help/loop.md`: the queue's parent clause
+- `tools/loop/README.md`: the new key, the skip that reads it and the one rule
+- `memory/map/generated/symbols.json`: rendered again, for the functions the unit adds
 
 ### Alternatives rejected
 
@@ -125,7 +132,7 @@ parents-admit: yes | no
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `recall floor` · `recall floor arms`
 
 New arm: tools/loop/deploy_items.py · covers AC1 AC2 AC3 · `parents-one-rule` and the two `admit` plants, their failing case the skip reading `not landed` alone · none
 
@@ -142,6 +149,7 @@ New arm: tools/loop/deploy_items.py · covers AC1 AC2 AC3 · `parents-one-rule` 
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 2 (BLOCKER, item B2) of the round-2 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 S1, §10 · re-grounded on HEAD `04fefcde5c`: the verb's word `land` is tied to the landed item row's outcome, and the loop kit exists, so §10 rests on the scout's record and on the absent `deploy_items.py`, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §6 AC1 to AC3: the fixture build is `fixture`, since the slug grammar refuses the two-letter `fx`, as it refuses `fy`, now `fixtureTwo`.
+- rev-4 · 2026-12-26 · §4 The entry and Files touched, §7 · the built unit's deviation records folded, each checked against the pass commit `7d188515d8`: 2026-12-26-build-DEPL-dShippedRelease-81-deviation-847 (the entry writes `parents-admit` before `fleet-tag`) and 2026-12-26-build-DEPL-dShippedRelease-81-deviation-848 (the loop kit's README and the generated symbol map move with the key), whose symbol map trips the guards of the `recall floor` and `recall floor arms` legs, so §7 names both; no status, label or number moved.
 
 ## 10. Reuse audit
 
