@@ -41,3 +41,7 @@ base: b6ce1ea539aae838f5cdd45623970f3d264f2820
 2026-12-26T11:22:10Z dispatch · item 02627412 TOOL-aProppedDoor-7 · reason tools/runtime/run.py help/runtime.md memory/map/generated/symbols.json
 
 2026-12-26T11:22:15Z brief · item TOOL-aProppedDoor-7 · reason b7ac07d280eb memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-7-build-brief.md
+
+2026-12-26T11:39:22Z dispatch · item 268d5752 TOOL-aProppedDoor-2 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/VERBS.template.md tools/unattended/SKILL.template.md memory/guides/UNATTENDED-VERBS.md .claude/skills/unattended/SKILL.md tools/template-size-limits.txt tools/memory-tree/gen_build_index.py tools/memory-tree/README.md tools/runlog/extract.py tools/runlog/model.py tools/runlog/selftest.py help/README.md memory/project/shell-role.txt memory/map/generated/symbols.json help/open-build.md
+
+2026-12-26T11:39:26Z brief · item TOOL-aProppedDoor-2 · reason bd2dbd8facae memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-2-build-brief.md

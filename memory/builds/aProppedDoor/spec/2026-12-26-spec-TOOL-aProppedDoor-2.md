@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-2 — one command opens a build, and reopens one that has landed
 
-**Status:** SPECCED · rev-1 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 2 · ratified 2026-12-26
+**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 2 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
