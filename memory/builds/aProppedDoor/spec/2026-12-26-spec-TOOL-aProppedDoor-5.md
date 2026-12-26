@@ -6,6 +6,13 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-26-build-TOOL-aProppedDoor-5-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-aProppedDoor-5-1-acceptance-ledger.md) | log | — |
+| [2026-12-26-build-TOOL-aProppedDoor-5-deviation-17.md](../build/2026-12-26-build-TOOL-aProppedDoor-5-deviation-17.md) | deviation | — |
+| [2026-12-26-build-TOOL-aProppedDoor-5-deviation-18.md](../build/2026-12-26-build-TOOL-aProppedDoor-5-deviation-18.md) | deviation | — |
+| [2026-12-26-build-TOOL-aProppedDoor-5-deviation-19.md](../build/2026-12-26-build-TOOL-aProppedDoor-5-deviation-19.md) | deviation | — |
+| [2026-12-26-build-TOOL-aProppedDoor-5-deviation-20.md](../build/2026-12-26-build-TOOL-aProppedDoor-5-deviation-20.md) | deviation | — |
+| [2026-12-26-build-TOOL-aProppedDoor-5-widen-4.md](../build/2026-12-26-build-TOOL-aProppedDoor-5-widen-4.md) | widen | — |
+| [2026-12-26-build-TOOL-aProppedDoor-5-widen-5.md](../build/2026-12-26-build-TOOL-aProppedDoor-5-widen-5.md) | widen | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-5-build-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-5-build-brief.md) | journal | — |

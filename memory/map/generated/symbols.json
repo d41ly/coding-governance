@@ -12433,6 +12433,11 @@
       "file": "tools/hooks/annotations-read.test.sh"
     },
     {
+      "id": "check_pushed_work",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_pytest_ini_probe",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -14028,6 +14033,11 @@
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
+      "id": "check_staged_work",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_staged_write",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -15411,6 +15421,11 @@
       "id": "check_work_orders",
       "kind": "function",
       "file": "tools/roles/check_roles.py"
+    },
+    {
+      "id": "check_work_recorded",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "check_worksheets_fresh",
@@ -23376,6 +23391,11 @@
       "id": "derive_witness_adapter",
       "kind": "function",
       "file": "tools/runtime/ratify.py"
+    },
+    {
+      "id": "derive_work_builds",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "derive_worktree_blob",
@@ -39733,6 +39753,11 @@
       "file": "tools/runlog/extract.py"
     },
     {
+      "id": "read_records_root",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "read_red_counts",
       "kind": "function",
       "file": "tools/run-gates/pass_legs.py"
@@ -42578,6 +42603,11 @@
       "file": "tools/playbook/instructions_edit.py"
     },
     {
+      "id": "read_tree_run",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "read_tree_sha",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
@@ -43426,6 +43456,11 @@
       "id": "read_worktrees",
       "kind": "function",
       "file": "tools/runtime/workspace.py"
+    },
+    {
+      "id": "read_wr_answer",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_writer_binding",
@@ -48303,6 +48338,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "render_wr_answer",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "render_write_signature",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
@@ -50081,6 +50121,11 @@
       "id": "resolve_landed_tip",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
+      "id": "resolve_landed_tip",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "resolve_lander_kit",
@@ -62888,6 +62933,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "set_wr_tree",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "set_writable",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
@@ -70816,6 +70866,16 @@
       "id": "write_worktree_hooks_path",
       "kind": "function",
       "file": "tools/check-wiring.sh"
+    },
+    {
+      "id": "write_wr_readme",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_wr_run",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_writer_binding",

@@ -625,6 +625,21 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   nothing; a `--no-verify` commit skips it, and check 23 still grades that pass at the close. An
   AMEND of a pass commit is graded too, and every undeclared path in it is refused, held or not:
   a `--dispatch` would anchor at the commit the amend replaces, which check 23 never grades.
+  **WORK WITH NO RUN IS ASKED FIRST, run or no run on this branch** (`TOOL-aProppedDoor-5`). A commit belongs
+  to each build whose folder it touches and each whose unit id stands in its subject or a `Pass:` trailer. For
+  one opened on or after `RUN_RECORD_CUTOFF` with no live run, check 123 refuses a new file under its `spec/`,
+  `build/` or `reviews/`, and a path outside every build folder that opening it may not write, an index passing
+  by its name. The run is read in the commit's own tree: none with no `RUN.md`; finished at `LANDED` or
+  `ABORTED`, with `abandoned` set, or at `LANDING` or a hand-off's `HELD` once the last fetched default branch
+  holds that record; else live, as is the run a commit itself ends. A merge of the default branch is judged by
+  what the merge wrote, any other merge and a `Red-fix:` commit not at all. A blank key asks nothing. A
+  question git does not answer is said and passes, since the push asks again.
+- `--check-pushed` — `--check-pushed`, commits on stdin, one per line, run by the `pre-push` hook over what a
+  push publishes where `RUN_RECORD_CUTOFF` is declared. It asks check 123 of each, by its own tree and its first
+  parent, so a commit whose hook was skipped is refused here, and work done while a run was live stays good
+  after it. It prints one refusal per commit and the way out: a branch from what has landed, the run opened there,
+  the commits picked onto it. Exit 1 refuses, and the hook then refuses the push as `work-unrecorded`; exit 2
+  is a list that did not read, no commit on stdin among them, said and never taken for a pass.
 - `--claims` — every run claim and lease on the remote, one TAB-separated row each: name, node or
   fleet tag, status, beat age in seconds and verdict, `live`, `stale`, `held`, `terminal` or
   `unknown`, sorted by name. The name is the slug of a build lease or a legacy claim and the tail

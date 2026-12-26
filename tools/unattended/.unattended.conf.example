@@ -497,6 +497,14 @@ PROMPT_BRIEF_CUTOFF=""
 # BLANK in the example for the same reason; blank keeps the five and `--preflight` announces that it did.
 PROMPT_BRIEF_SKELETON_CUTOFF=""
 
+# RUN_RECORD_CUTOFF - the README `opened:` date from which a commit that does a build's work is refused
+# while that build has no live run, by the commit-msg hook through `--check-commit` and by the pre-push
+# hook through `--check-pushed`. Work is a new file under the build's spec/, build/ or reviews/, or a
+# path outside every build folder that opening the build may not write. Anything but an ISO date refuses
+# at load. BLANK in the example, like every sibling cutoff here and for the same reason; blank turns
+# the refusal OFF and prints nothing, because the hook asks at every commit.
+RUN_RECORD_CUTOFF=""
+
 # RUNLOG_SESSION_VARS - the NAMES of environment variables whose values each run-log START line
 # records as `sess.<NAME>=`, space-separated, eight at most. The run log is the driver's own
 # machine-local journal (protocol section 2); this key only says which session wrote a line. A value

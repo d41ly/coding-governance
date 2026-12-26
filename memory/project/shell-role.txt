@@ -1,11 +1,11 @@
 # ledger · shell-role · key site path · direction shrink-only · drain hunk
-.githooks/commit-msg	126	fd894650f0cd99062cc8f9dfff04fb216635672e	widened:2026-12-25-build-TOOL-aLapsedWaiver-2-widen-2
+.githooks/commit-msg	172	22622516e1e6a03f15692017f19bcb34ffa56838	widened:2026-12-26-build-TOOL-aProppedDoor-5-widen-5
 .githooks/gate-env.sh	5	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 .githooks/pre-commit	391	e95c6f382d78c3a02fb5d0c749afdf2e13c1356f	widened:2026-12-24-build-TOOL-aSingleRefusal-5-widen-5
 .githooks/pre-commit.test.sh	601	e95c6f382d78c3a02fb5d0c749afdf2e13c1356f	widened:2026-12-24-build-TOOL-aSingleRefusal-5-widen-5
-.githooks/pre-push	1942	969db45c01393b0fc36879b1c8f5e31573a799ae	widened:2026-12-25-build-TOOL-aLapsedWaiver-2-widen-3
+.githooks/pre-push	1973	22622516e1e6a03f15692017f19bcb34ffa56838	widened:2026-12-26-build-TOOL-aProppedDoor-5-widen-5
 .githooks/pre-push.runlog.test.sh	1113	1ba15b1e67757c09c833fa1247ef0c94c66684e8	widened:2026-12-23-build-TOOL-dSteadyBar-7-widen-3
-.githooks/pre-push.test.sh	3059	b14252c99135cee5e5dfa6827974db01d98bd531	widened:2026-12-25-build-TOOL-aLapsedWaiver-2-widen-4
+.githooks/pre-push.test.sh	3104	22622516e1e6a03f15692017f19bcb34ffa56838	widened:2026-12-26-build-TOOL-aProppedDoor-5-widen-5
 .githooks/pre-rebase	63	8b65075e2b8745eee445748292769490c36ca56d	widened:2026-12-23-build-TOOL-dSteadyBar-8-widen-4
 .githooks/straggler-guard.sh	204	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 .githooks/straggler-guard.test.sh	452	fd894650f0cd99062cc8f9dfff04fb216635672e	widened:2026-12-25-build-TOOL-aLapsedWaiver-2-widen-2
@@ -140,8 +140,8 @@ tools/unattended/run-unattended-gates.sh	381	b2f64d07b37ddad277fa13d3e4339253612
 tools/unattended/runlog-writer.test.sh	790	427090f93885d4808787181ba125a1f26b13deae	widened:2026-12-25-build-TOOL-dRedeemedHarness-4-widen-2
 tools/runtime/stall-recorder.test.sh	401	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/runtime/stop-guard.test.sh	692	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/unattended/unattended.sh	14060	032c667cbf937bbf4e6aad528197d4f26d87652c	widened:2026-12-26-build-TOOL-aProppedDoor-3-widen-3
-tools/unattended/unattended.test.sh	19557	032c667cbf937bbf4e6aad528197d4f26d87652c	widened:2026-12-26-build-TOOL-aProppedDoor-3-widen-3
+tools/unattended/unattended.sh	14285	22622516e1e6a03f15692017f19bcb34ffa56838	widened:2026-12-26-build-TOOL-aProppedDoor-5-widen-5
+tools/unattended/unattended.test.sh	19631	22622516e1e6a03f15692017f19bcb34ffa56838	widened:2026-12-26-build-TOOL-aProppedDoor-5-widen-5
 tools/workflows/check-protocol-parity.test.sh	731	435d79e24994ea28cfd48b342d6db627418961c0	widened:2026-12-22-build-TOOL-dFurnishedOrders-5-widen-2
 tools/workflows/check-review-join.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/workflows/check-review-join.test.sh	531	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-3-widen-6

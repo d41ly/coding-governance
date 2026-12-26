@@ -8,13 +8,13 @@ description: Start, resume, or close a run that will merge and push with NO owne
 # Unattended runs
 
 The contract is `memory/guides/UNATTENDED-PROTOCOL.md` with
-`memory/guides/UNATTENDED-VERBS.md`. This Skill is a ROUTER: pick a path below, then follow
-its steps in that verbs file's section `The paths, in order`, which wins any difference. Every
+`memory/guides/UNATTENDED-VERBS.md`. This Skill is a ROUTER: pick a path and follow
+its steps in that file's section `The paths, in order`, and that file wins. Every
 `unattended.sh` here is `bash tools/unattended/unattended.sh`.
 
 ## Before any path — schedule the idle-wake NOW
 
-First act, before orienting: `CronCreate` at every 10 minutes (cron 3-59/10 * * * *); keep the id. Each tick
+First, before orienting: `CronCreate` at every 10 minutes (cron 3-59/10 * * * *); keep the id. Each tick
 runs `unattended.sh --wake <slug> --keepalive-id <id>`. `HEALTHY` ends the turn. `FULL` runs
 `unattended.sh --resume <slug> --keepalive-id <id>`, then `unattended.sh --audit <slug>`. A
 background task's starter runs `unattended.sh --register-task <slug> --task <name> --heartbeat <path>`,
@@ -88,7 +88,7 @@ Only with `--prompt`, under a `published` or `local` anchor; this project's is `
 ## Start a PLAYBOOK run
 
 For declared content; there is no machine half: an ordinary code build takes the
-slug or the prompt path. Record each piece and the set:
+slug or prompt path. Record each piece and the set:
 `unattended.sh --record-piece <slug> --path <piece> --leg <name> --verdict PASS|FAIL|NA` and
 `unattended.sh --record-set <slug> --leg <name> --verdict PASS`.
 
@@ -149,6 +149,7 @@ unattended.sh --exhausted <slug>
 unattended.sh --record-round <slug> --subject <s> --audited "<ids>" --blockers <N> --highs <N>
 unattended.sh --record-round <slug> --owner-stop <path>
 unattended.sh --chain-verdict <slug>
+unattended.sh --check-pushed <shas
 ```
 
 A pass commit's `Pass: <unit-id>` trailer is graded by `unattended.sh --check-commit "$1"`.
