@@ -27,6 +27,8 @@ Build the one unit your task names, from its spec, on this branch, and commit it
 7. A page under `help/` that spells a command needs that command's `[[usage]]` row in `tools/govkit/usage.toml` and its usage anchor on the page: `python tools/govkit/docs_leg.py --fingerprints` prints the anchor's hash.
 8. Do not write the build's `BACKLOG.md`: return each ask the spec has you file as its text in your summary, and the main loop files it.
 9. An assertion of a `fail` branch spells its whole signature, as `python tools/memory-tree/check-arms.py --report` prints it, and no loop in a shell file is fed by a here-string or heredoc over a command substitution.
+10. The policy guard admits `.governance/instructions.toml` on the run's own branch alone. Do not stage it: write your row, prove it in a scratch clone, save it as a patch at `D:/tmp/claude/s/412824295917/scratchpad/TOOL-dIndexedDesign-14-overlay-row.patch`, restore the file, and name the patch first in your return. The main loop applies it after the merge and re-renders `.claude/roles.json`.
+11. A `FLOOR_ASSERTIONS=<n>` line carries no comment, and no shipped file names an adopter.
 
 ### Acceptance
 

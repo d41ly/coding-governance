@@ -107,3 +107,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T16:57:00Z dispatch · item 918ea7a0 TOOL-dIndexedDesign-31 · reason memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-31-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-31.md tools/workflows/replay_scorer.py tools/workflows/unattended-build.test.sh
 
 2026-12-26T16:57:02Z brief · item TOOL-dIndexedDesign-31 · reason 5fdfa38cc6ba memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-31-build-brief.md
+
+2026-12-26T17:12:10Z dispatch · item d55bf1c0 TOOL-dIndexedDesign-14 · reason .claude/agents/gov-reuse-scout.md .claude/roles.json .governance/instructions.toml help/experiments.md memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-14-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-14.md tools/codebase-map/house_index.py tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/gen_build_index.py tools/memory-tree/gotchas.py tools/memory-tree/tree_lib.py tools/roles/README.md tools/roles/adopt-roles.test.sh tools/roles/agents/gov-reuse-scout.agent.md tools/roles/handoff.py tools/roles/roles_lib.py tools/workflows/replay_scorer.py
+
+2026-12-26T17:12:12Z brief · item TOOL-dIndexedDesign-14 · reason ae752d8074df memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-14-build-brief.md

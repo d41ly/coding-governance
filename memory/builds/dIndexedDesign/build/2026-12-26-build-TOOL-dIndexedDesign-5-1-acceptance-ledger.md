@@ -26,6 +26,7 @@ alone, so the main loop commits it.
 - AC7 — `--blind scouted-seam` — over the case blob no printed `input` held `ground_truth` or `control`; `review-replay`
   exited 2 as not dispatchable, a set with no control exited 2 naming the rule, and the held-out file printed; with
   `--trees` each input held its `tree` and `index`, and a removed index exited 2 naming its path.
+  TOOL-dIndexedDesign-31 S3 supersedes the two-key clause: `SCOUTED_SEAM_INPUT_KEYS` names every key a printed `input` may hold.
 - AC8 — `git ls-files "*reuse-bench.js"` — printed nothing; the `research` entry names `experiment.js`, the clone's
   `experiment-args reuse-bench` printed `scouted-seam`, and the committed `.claude/roles.json` lists the harness as its
   render at the base's overlay. OWED to the main loop: the row, then `render_agents.py --write` and `--check` over it.
