@@ -29,7 +29,7 @@ it builds and removes, and printed its `PASS` line.
   need and `record-kind.stream-plan` as the return.
 - AC11 — `python tools/roles/handoff.py stage-efforts plan` — `{"planner":"medium"}`; `check_roles.py --write`, which grades
   before it writes, exited 0 with no defect over the entry; the `harness-run` case's call with no `roles` threw naming
-  `roles` and spawned nothing. OWED to the main loop: `check_roles.py` with no flag.
+  `roles` and spawned nothing. The driver ran `check_roles.py` with no flag at the merge: exit 0.
 
 The staged break the spec names was seen by the builder: with the pairing arm asking only two units of one order,
 `pair-cross-stream` printed `FAIL` and `pair-same-order` still passed.

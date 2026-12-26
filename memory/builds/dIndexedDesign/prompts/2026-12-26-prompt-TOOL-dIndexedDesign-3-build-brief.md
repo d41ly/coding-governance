@@ -28,6 +28,8 @@ Build the one unit your task names, from its spec, on this branch, and commit it
 8. Do not write the build's `BACKLOG.md`: return each ask the spec has you file as its text in your summary, and the main loop files it.
 9. An assertion of a `fail` branch spells its whole signature, as `python tools/memory-tree/check-arms.py --report` prints it, and no loop in a shell file is fed by a here-string or heredoc over a command substitution.
 10. The commit subject names `TOOL-dIndexedDesign-3` and no other unit id.
+20. A `FLOOR_ASSERTIONS=<n>` line carries no comment, no shipped file names an adopter, and `.governance/instructions.toml` is never staged: save a change to it as a patch in the scratch root and name it first in your return.
+21. A plant added to a `PLANTS` table owes a new count in `tools/run-gates/selftest-budgets.txt`, which this pass does not write: name the module and its new plant count in your return, and the main loop re-prices the row.
 
 ### Acceptance
 

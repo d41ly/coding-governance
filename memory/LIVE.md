@@ -13,7 +13,7 @@ Landed-unclosed: the build's non-terminal units whose id tracked product source 
 | [aDietedBar](builds/aDietedBar/README.md) | OPEN | a | 2026-12-02 | tooling | 4 | 2026-12-20 | active | 0 |
 | [dClosedLoop](builds/dClosedLoop/README.md) | INPROGRESS | d | 2026-10-14 | playbook+tooling | 50 | 2026-12-26 | active | 0 |
 | [dDeclaredLoop](builds/dDeclaredLoop/README.md) | DEFERRED | d | 2026-10-21 | tooling | 124 | 2026-12-15 | active | 0 |
-| [dIndexedDesign](builds/dIndexedDesign/README.md) | INPROGRESS | d | 2026-10-21 | tooling | 63 | 2026-12-26 | active | 1 |
+| [dIndexedDesign](builds/dIndexedDesign/README.md) | INPROGRESS | d | 2026-10-21 | tooling | 63 | 2026-12-26 | active | 0 |
 | [dSettledAccounts](builds/dSettledAccounts/README.md) | OPEN | d | 2026-12-23 | deployer+playbook+tooling | 0 | 2026-12-23 | active | 0 |
 | [dShippedRelease](builds/dShippedRelease/README.md) | DEFERRED | d | 2026-10-21 | deployer | 145 | 2026-12-26 | active | 0 |
 | [dWitnessedBar](builds/dWitnessedBar/README.md) | DEFERRED | d | 2026-10-21 | tooling | 119 | 2026-12-13 | active | 0 |
@@ -48,30 +48,30 @@ Landed-unclosed: the build's non-terminal units whose id tracked product source 
 
 ## Design overlaps
 
-- aBatchedLintel · 42 unacknowledged unit pair(s) · with aQuarriedLantern, dCalibratedLens, dConvergedCharter, +8 · paths: memory/HYGIENE.md, tools/check-kit-versions.sh, tools/memory-tree/HYGIENE.template.md, +3
+- aBatchedLintel · 41 unacknowledged unit pair(s) · with aQuarriedLantern, dCalibratedLens, dConvergedCharter, +8 · paths: memory/HYGIENE.md, tools/check-kit-versions.sh, tools/memory-tree/HYGIENE.template.md, +3
 - aClearedLedger · 67 unacknowledged unit pair(s) · with aGradedDoorway, aHoistedArms, aQuarriedLantern, +16 · paths: memory/guides/SESSION-KICKOFF.md, tools/gate-legs.json, tools/run-gates/ceiling-evidence.txt, +1
 - aDeclaredBound · 73 unacknowledged unit pair(s) · with aTunedCompass, dConvergedCharter, dMindYourWords, +6 · paths: kit.toml, memory/guides/REVIEW-PROTOCOL.md, tools/drift-audit/drift_report.py, +6
 - aGradedDoorway · 107 unacknowledged unit pair(s) · with aClearedLedger, aHoistedArms, aOrientedCast, +17 · paths: tools/gate-legs.json, tools/run-gates/README.md, tools/run-gates/adopt-run-gates.test.sh, +31
 - aHoistedArms · 58 unacknowledged unit pair(s) · with aClearedLedger, aGradedDoorway, aOrientedCast, +11 · paths: tools/run-gates/selftest-budgets.txt, tools/unattended/check-driver-populations.sh, tools/unattended/check-driver-populations.test.sh, +1
 - aMeasuredDrag · 2 unacknowledged unit pair(s) · with aOrientedCast, dConvergedCharter · paths: tools/unattended/stop-guard.js
-- aOrientedCast · 120 unacknowledged unit pair(s) · with aGradedDoorway, aHoistedArms, aMeasuredDrag, +15 · paths: .claude/settings.json, .claude/skills/build/SKILL.md, .claude/skills/unattended/SKILL.md, +47
-- aPacedTurnstile · 85 unacknowledged unit pair(s) · with aGradedDoorway, aHoistedArms, aOrientedCast, +14 · paths: .memory-tree.conf, memory/backlog/TOOL.md, memory/map/features/build-readme-surface.md, +4
+- aOrientedCast · 119 unacknowledged unit pair(s) · with aGradedDoorway, aHoistedArms, aMeasuredDrag, +15 · paths: .claude/settings.json, .claude/skills/build/SKILL.md, .claude/skills/unattended/SKILL.md, +47
+- aPacedTurnstile · 84 unacknowledged unit pair(s) · with aGradedDoorway, aHoistedArms, aOrientedCast, +14 · paths: .memory-tree.conf, memory/backlog/TOOL.md, memory/map/features/build-readme-surface.md, +4
 - aQuarriedLantern · 84 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aGradedDoorway, +14 · paths: .claude/skills/memory-recall/SKILL.md, .gitattributes, AGENTS.md, +18
 - aShelvedLeg · 59 unacknowledged unit pair(s) · with aOrientedCast, aPacedTurnstile, aTunedCompass, +9 · paths: memory/gotchas/, memory/gotchas/INDEX.md, memory/gotchas/a-version-claim-names-the-descriptor-not-its-carrier.md, +6
 - aTunedCompass · 158 unacknowledged unit pair(s) · with aClearedLedger, aDeclaredBound, aOrientedCast, +16 · paths: .memory-tree.conf, .unattended.conf, WIRE-INTO-PROJECT.md, +15
 - aWalkedCorpus · 79 unacknowledged unit pair(s) · with aClearedLedger, aGradedDoorway, aPacedTurnstile, +16 · paths: .memory-tree.conf, AGENTS.md, memory/guides/SESSION-KICKOFF.md, +14
-- dCalibratedLens · 1611 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aGradedDoorway, +21 · paths: .claude/agents/*.md, .claude/agents/gov-builder.md, .claude/agents/gov-deployer.md, +95
-- dConvergedCharter · 2474 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aDeclaredBound, +23 · paths: .claude/agents/*.md, .claude/agents/gov-orienter.md, .claude/settings.json, +281
-- dDeclaredLoop · 114 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aGradedDoorway, +15 · paths: gen_map.py, help/reference/policy.md, memory/HYGIENE.md, +13
-- dIndexedDesign · 1202 unacknowledged unit pair(s) · with aBatchedLintel, aGradedDoorway, aHoistedArms, +19 · paths: .claude/roles.json, .governance/policy.json, .memory-tree.conf, +59
-- dMindYourWords · 1769 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aDeclaredBound, +22 · paths: .claude/skills/lexicon/SKILL.md, .gitattributes, .githooks/pre-commit, +109
-- dPinnedHandoff · 130 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aPacedTurnstile, +14 · paths: .memory-tree.conf, memory/HYGIENE.md, memory/TEMPLATE-SPEC.md, +14
-- dQuietDisk · 89 unacknowledged unit pair(s) · with aClearedLedger, aDeclaredBound, aGradedDoorway, +16 · paths: .governance/policy.json, help/reference/policy.md, memory/guides/SESSION-KICKOFF.md, +6
-- dRankedPlan · 1569 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aDeclaredBound, +22 · paths: .claude/agents/gov-planner.md, .gitattributes, .githooks/pre-commit, +79
-- dSafePassage · 156 unacknowledged unit pair(s) · with aClearedLedger, aGradedDoorway, aOrientedCast, +18 · paths: .gitattributes, .governance/policy.json, .governance/policy.toml, +25
+- dCalibratedLens · 1601 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aGradedDoorway, +21 · paths: .claude/agents/*.md, .claude/agents/gov-builder.md, .claude/agents/gov-deployer.md, +95
+- dConvergedCharter · 2459 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aDeclaredBound, +23 · paths: .claude/agents/*.md, .claude/agents/gov-orienter.md, .claude/settings.json, +279
+- dDeclaredLoop · 113 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aGradedDoorway, +15 · paths: gen_map.py, help/reference/policy.md, memory/HYGIENE.md, +13
+- dIndexedDesign · 1075 unacknowledged unit pair(s) · with aBatchedLintel, aGradedDoorway, aHoistedArms, +19 · paths: .governance/policy.json, .memory-tree.conf, WIRE-INTO-PROJECT.md, +51
+- dMindYourWords · 1760 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aDeclaredBound, +22 · paths: .claude/skills/lexicon/SKILL.md, .gitattributes, .githooks/pre-commit, +109
+- dPinnedHandoff · 128 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aPacedTurnstile, +14 · paths: .memory-tree.conf, memory/HYGIENE.md, memory/TEMPLATE-SPEC.md, +14
+- dQuietDisk · 88 unacknowledged unit pair(s) · with aClearedLedger, aDeclaredBound, aGradedDoorway, +16 · paths: .governance/policy.json, help/reference/policy.md, memory/guides/SESSION-KICKOFF.md, +6
+- dRankedPlan · 1550 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aDeclaredBound, +22 · paths: .claude/agents/gov-planner.md, .gitattributes, .githooks/pre-commit, +79
+- dSafePassage · 155 unacknowledged unit pair(s) · with aClearedLedger, aGradedDoorway, aOrientedCast, +18 · paths: .gitattributes, .governance/policy.json, .governance/policy.toml, +25
 - dScaffoldedMirror · 290 unacknowledged unit pair(s) · with aClearedLedger, aDeclaredBound, aGradedDoorway, +15 · paths: .lexicon.conf, WIRE-INTO-PROJECT.md, tools/codebase-map/selftest.py, +9
-- dScopedBuild · 1744 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aDeclaredBound, +22 · paths: .claude/agents/gov-builder.md, .claude/skills/build/SKILL.md, .claude/skills/unattended/SKILL.md, +70
-- dShippedRelease · 3755 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aDeclaredBound, +22 · paths: .claude/agents/gov-deployer.md, .claude/roles.json, .claude/skills/unattended/SKILL.md, +170
-- dTendedCadence · 1797 unacknowledged unit pair(s) · with aClearedLedger, aDeclaredBound, aGradedDoorway, +21 · paths: .claude/agents/gov-maintainer.md, .claude/roles.json, .claude/settings.json, +90
-- dTotalRecall · 383 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aGradedDoorway, +20 · paths: .governance/policy.json, help/README.md, help/reference/kinds.md, +28
+- dScopedBuild · 1729 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aDeclaredBound, +22 · paths: .claude/agents/gov-builder.md, .claude/skills/build/SKILL.md, .claude/skills/unattended/SKILL.md, +70
+- dShippedRelease · 3724 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aDeclaredBound, +22 · paths: .claude/agents/gov-deployer.md, .claude/roles.json, .claude/skills/unattended/SKILL.md, +170
+- dTendedCadence · 1780 unacknowledged unit pair(s) · with aClearedLedger, aDeclaredBound, aGradedDoorway, +21 · paths: .claude/agents/gov-maintainer.md, .claude/roles.json, .claude/settings.json, +90
+- dTotalRecall · 380 unacknowledged unit pair(s) · with aBatchedLintel, aClearedLedger, aGradedDoorway, +20 · paths: .governance/policy.json, help/README.md, help/reference/kinds.md, +28
 - dWitnessedBar · 115 unacknowledged unit pair(s) · with aClearedLedger, aGradedDoorway, aOrientedCast, +14 · paths: gen_map.py, help/overlay-rows.md, leg_factory.py, +13
