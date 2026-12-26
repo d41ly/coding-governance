@@ -5,6 +5,16 @@ home = "unattended"
 layer = "layer.runtime"
 scope = "repo"
 version_from = { file = "unattended.sh", pattern = "^KIT_UNATTENDED_VERSION=" }
+records = ["unattended-sidecars", "history-verdicts"]
+policies = [
+  "deps.messaging", "flow.wait-ceiling", "hooks.bypass", "leases", "leases.expiry-hours",
+  "leases.granularity", "leases.offer-seconds", "leases.offline", "leases.overlap",
+  "leases.queued-claim-days", "leases.renewal", "mailbox.fetch-seconds", "mailbox.notice",
+  "review.design.rounds", "review.recommendation", "review.recommendation.source",
+  "review.spec-audit.chain-ceiling", "review.spec-audit.chain-stop", "review.spec-audit.disposal",
+  "runtime.act-ceiling", "runtime.harnesses", "transitions.record", "verdict.blocks",
+]
+resolves = ["policy", "run-gates", "runtime"]
 # No `toolchain` and no `settings-merge` since TOOL-dWellOiledMachine-28 S1: its four hooks and their fragments
 # moved into the runtime kit, which declares both, so this kit ships no fragment node runs.
 # `kickoff-manifest` since TOOL-aRoutedQuill-7: past PROMPT_BRIEF_SKELETON_CUTOFF a prompt-mode preflight
@@ -370,24 +380,6 @@ stage = ["step.test"]
 
 [gate_leg.gov]
 chunk = "declarations"
-ceiling = 300
-
-[[gate_leg]]
-tag = "leg.unattended.unattended-skill-wiring"
-tests = ["feature.unattended"]
-name = "unattended skill wiring"
-subject = "repo"
-purpose = "verifies the unattended Skill still matches kit and conf"
-argv = ["bash", "{kit}/adopt-unattended.sh", "--check"]
-precommit = ["bash", "{kit}/adopt-unattended.sh", "--check"]
-guard = []
-red_after_land = true
-stage = ["step.build", "step.test"]
-enforces = ["practice.derive"]
-
-[gate_leg.gov]
-guard = []
-chunk = "wiring"
 ceiling = 300
 
 # the structural group linter's self-test (TOOL-aBatchedArm-2). A KIT leg, held off the automatic

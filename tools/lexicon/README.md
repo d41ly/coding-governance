@@ -639,13 +639,13 @@ Read `/tmp/proposed.lexicon.conf`, decide, and only then scaffold into the repo 
 
 `SKILL.template.md` renders into `.claude/skills/lexicon/SKILL.md`, carrying the whole table so an
 agent has it without opening the conf. It is a GENERATED second carrier and its gate re-renders and
-byte-compares, so a declaration edit nobody re-rendered REDS with `DRIFTED`. The leg
-(`lexicon wiring`) carries NO guard — its answer changes when the declaration moves, and a
+byte-compares, so a declaration edit nobody re-rendered REDS with `DRIFTED`. The leg that
+runs it, run-gates' `kit wiring (every descriptor's check)`, carries NO guard — its answer changes when the declaration moves, and a
 kit-directory guard would leave exactly that edit unchecked.
 
 ### Which leg grades the declaration
 
-`lexicon wiring` does, and that is a correction rather than a description. `lexicon naming
+`adopt-lexicon.sh --check` does, on the `kit wiring (every descriptor's check)` leg, and that is a correction rather than a description. `lexicon naming
 predicates` runs the engine over the corpus, but it was guarded on `tools/` and three sibling
 directories while `.lexicon.conf` sits at the repo ROOT — so a branch whose entire diff was the
 declaration skipped the only leg that would have graded it. Raising `VERB_OFFENDER_PIN`, flipping a
@@ -655,14 +655,14 @@ and the gate's own red text tells an author to produce exactly that commit shape
 The guard could not simply be widened then. `govkit` partitioned every declared guard into classes —
 memory-root-relative, verbatim-repo-root, renamed, exempt, kit-relative — and a root-level conf fell
 into none of them, so declaring one redded `govkit selfcheck` instead of scoping anything; it was
-struck twice during the build. What was left was `adopt-lexicon.sh --check`, which is the argv of the
+struck twice during the build. What was left was `adopt-lexicon.sh --check`, which was the argv of the
 leg with the empty guard and already read the declaration on every bar. It runs `lexicon.py` too and
 fails on a non-zero grade. Closing review B1.
 
 It can be widened now, and is. TOOL-dDerivedDocket-21 gave that partition a sixth class, `root-conf`,
 whose population is every descriptor's declared `[config] file`, and `lexicon naming predicates`
 carries `.lexicon.conf` in its guard, so a conf-only commit runs it. `govkit selfcheck` reds a guarded
-bar leg whose argv names a declared root conf its guard lacks. `lexicon wiring` keeps the grade
+bar leg whose argv names a declared root conf its guard lacks. The wiring leg keeps the grade
 anyway: unguarded, it binds on every bar however a guard is narrowed later, and the guarded leg is the
 early signal under its own name.
 

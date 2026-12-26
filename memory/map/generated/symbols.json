@@ -418,6 +418,11 @@
       "file": "tools/loop/factories.py"
     },
     {
+      "id": "KitRefused",
+      "kind": "class",
+      "file": "tools/playbook/kit_factory.py"
+    },
+    {
       "id": "LandingRefused",
       "kind": "class",
       "file": "tools/unattended/landing_run.py"
@@ -521,6 +526,11 @@
       "id": "NeedsCycle",
       "kind": "class",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "NeedsCycle",
+      "kind": "class",
+      "file": "tools/playbook/kit_factory.py"
     },
     {
       "id": "NeedsCycle",
@@ -2015,11 +2025,6 @@
     {
       "id": "arm",
       "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.test.sh"
-    },
-    {
-      "id": "arm",
-      "kind": "function",
       "file": "tools/workflows/check-review-join.test.sh"
     },
     {
@@ -3316,11 +3321,6 @@
       "id": "before",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
-    },
-    {
-      "id": "behav_in",
-      "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.sh"
     },
     {
       "id": "blk",
@@ -4803,9 +4803,19 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "build_kit_fixture",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
+    },
+    {
       "id": "build_kit_pair",
       "kind": "function",
       "file": "tools/runtime/resume-tick.test.sh"
+    },
+    {
+      "id": "build_kit_text",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
     },
     {
       "id": "build_landed_fixture",
@@ -5931,6 +5941,11 @@
       "id": "build_scratch_dir",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
+    },
+    {
+      "id": "build_scratch_dir",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
     },
     {
       "id": "build_scratch_dir",
@@ -9328,11 +9343,6 @@
       "file": "tools/gate-lint/eol_class.py"
     },
     {
-      "id": "check_epoch_verb",
-      "kind": "function",
-      "file": "tools/govkit/selftest.py"
-    },
-    {
       "id": "check_eq",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
@@ -9561,6 +9571,11 @@
       "id": "check_field",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "check_field_grammar",
+      "kind": "function",
+      "file": "tools/playbook/row_checks.py"
     },
     {
       "id": "check_field_keys",
@@ -10198,6 +10213,11 @@
       "file": "tools/memory-tree/library_views.py"
     },
     {
+      "id": "check_hole_open",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "check_home",
       "kind": "function",
       "file": "tools/gate-lint/legacy_ledger.py"
@@ -10596,6 +10616,16 @@
       "id": "check_kit_cites",
       "kind": "function",
       "file": "tools/workflows/check-protocol-parity.test.sh"
+    },
+    {
+      "id": "check_kit_markers",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "check_kits",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
     },
     {
       "id": "check_knob_classes",
@@ -11278,6 +11308,11 @@
       "file": "tools/process-monitor/reap.py"
     },
     {
+      "id": "check_named_rows",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
+    },
+    {
       "id": "check_names",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -11573,11 +11608,6 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
-      "id": "check_owed_at_lander",
-      "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.sh"
-    },
-    {
       "id": "check_owed_plant",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
@@ -11588,7 +11618,7 @@
       "file": "tools/memory-tree/reuse_entries.py"
     },
     {
-      "id": "check_own_delegates",
+      "id": "check_own_dates",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
     },
@@ -12573,11 +12603,6 @@
       "file": "tools/govkit/selftest.py"
     },
     {
-      "id": "check_receipt_vintage",
-      "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.sh"
-    },
-    {
       "id": "check_recipient_bound",
       "kind": "function",
       "file": "tools/runtime/session_node.py"
@@ -13068,6 +13093,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_retired_version_kit",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_retirements",
       "kind": "function",
       "file": "tools/memory-tree/check-arms.py"
@@ -13281,6 +13311,11 @@
       "id": "check_row_changed",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "check_row_fields",
+      "kind": "function",
+      "file": "tools/playbook/row_checks.py"
     },
     {
       "id": "check_row_on_default",
@@ -13691,6 +13726,11 @@
       "id": "check_shrink_row",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "check_sibling_edges",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
     },
     {
       "id": "check_sibling_kit",
@@ -14325,11 +14365,6 @@
     {
       "id": "check_suite_grant",
       "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.test.sh"
-    },
-    {
-      "id": "check_suite_grant",
-      "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
     },
     {
@@ -14641,6 +14676,11 @@
       "id": "check_template_arm",
       "kind": "function",
       "file": "tools/memory-tree/asbuilt_view.py"
+    },
+    {
+      "id": "check_template_marker",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "check_template_twin",
@@ -15208,6 +15248,16 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "check_version_line",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "check_version_verb",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_view",
       "kind": "function",
       "file": "tools/memory-tree/asbuilt_view.py"
@@ -15341,6 +15391,11 @@
       "id": "check_wiring",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_wiring_exemption",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "check_wiring_runnable",
@@ -15916,11 +15971,6 @@
       "id": "cmd_emit_pin",
       "kind": "function",
       "file": "tools/memory-tree/check-arms.py"
-    },
-    {
-      "id": "cmd_epoch",
-      "kind": "function",
-      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "cmd_extract",
@@ -16523,6 +16573,11 @@
       "file": "tools/runlog/runlog.py"
     },
     {
+      "id": "cmd_version",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "cmd_watch",
       "kind": "function",
       "file": "tools/process-monitor/tether.py"
@@ -16646,11 +16701,6 @@
       "id": "commit_all",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
-    },
-    {
-      "id": "commit_engine",
-      "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.test.sh"
     },
     {
       "id": "common_git_dir",
@@ -19443,11 +19493,6 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
-      "id": "derive_import_closure",
-      "kind": "function",
-      "file": "tools/memory-tree/import_walk.py"
-    },
-    {
       "id": "derive_impure_reason",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -20396,6 +20441,11 @@
       "id": "derive_needs_order",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "derive_needs_order",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
     },
     {
       "id": "derive_needs_order",
@@ -21653,6 +21703,11 @@
       "file": "tools/memory-tree/annotations.py"
     },
     {
+      "id": "derive_resolver_edges",
+      "kind": "function",
+      "file": "tools/playbook/check_layers.py"
+    },
+    {
       "id": "derive_response_name",
       "kind": "function",
       "file": "tools/run-gates/remote_verdict.py"
@@ -22161,11 +22216,6 @@
       "id": "derive_self_rel",
       "kind": "function",
       "file": "tools/memory-tree/check-method-carriers.test.sh"
-    },
-    {
-      "id": "derive_self_rel",
-      "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.test.sh"
     },
     {
       "id": "derive_self_rel",
@@ -23208,6 +23258,11 @@
       "file": "tools/memory-tree/backlog.py"
     },
     {
+      "id": "derive_version_findings",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "derive_version_order",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -23551,11 +23606,6 @@
       "id": "endings",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.test.sh"
-    },
-    {
-      "id": "engine",
-      "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.test.sh"
     },
     {
       "id": "engine",
@@ -27110,11 +27160,6 @@
     {
       "id": "main",
       "kind": "function",
-      "file": "tools/memory-tree/import_walk.py"
-    },
-    {
-      "id": "main",
-      "kind": "function",
       "file": "tools/memory-tree/legacy_ledger.py"
     },
     {
@@ -27256,6 +27301,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
     },
     {
       "id": "main",
@@ -27436,6 +27486,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/run-gates/keep_tails.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/run-gates/kit_wiring.py"
     },
     {
       "id": "main",
@@ -28915,11 +28970,6 @@
     {
       "id": "mkfixture",
       "kind": "function",
-      "file": "tools/check-placeholders.test.sh"
-    },
-    {
-      "id": "mkfixture",
-      "kind": "function",
       "file": "tools/unattended/check-brief-recorded.test.sh"
     },
     {
@@ -28968,11 +29018,6 @@
       "file": "tools/codebase-map/map_lib.py"
     },
     {
-      "id": "moved_files",
-      "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.sh"
-    },
-    {
       "id": "msg",
       "kind": "function",
       "file": "tools/workflows/check-verifier-fanout.test.sh"
@@ -28998,11 +29043,6 @@
       "file": "tools/check-playbook-parity.sh"
     },
     {
-      "id": "need",
-      "kind": "function",
-      "file": "tools/check-kit-versions.sh"
-    },
-    {
       "id": "needed_answers",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -29026,11 +29066,6 @@
       "id": "newrepo",
       "kind": "function",
       "file": "tools/memory-recall/recall-opened.test.sh"
-    },
-    {
-      "id": "newrepo",
-      "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.test.sh"
     },
     {
       "id": "next_anchor",
@@ -33658,6 +33693,11 @@
       "file": "tools/unattended/commit_trailers.py"
     },
     {
+      "id": "read_check_rows",
+      "kind": "function",
+      "file": "tools/run-gates/kit_wiring.py"
+    },
+    {
       "id": "read_checked_text",
       "kind": "function",
       "file": "tools/policy/policy.py"
@@ -36648,9 +36688,24 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "read_kit_rows",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
+    },
+    {
+      "id": "read_kit_schema",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
+    },
+    {
       "id": "read_kit_version",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "read_kits",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
     },
     {
       "id": "read_kits",
@@ -36816,6 +36871,11 @@
       "id": "read_layers",
       "kind": "function",
       "file": "tools/playbook/check_layers.py"
+    },
+    {
+      "id": "read_layout",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
     },
     {
       "id": "read_layout",
@@ -39343,6 +39403,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "read_python_floor",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
+    },
+    {
       "id": "read_question",
       "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
@@ -40706,6 +40771,11 @@
       "id": "read_scenario_value",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "read_schema_file",
+      "kind": "function",
+      "file": "tools/playbook/overlay_rows.py"
     },
     {
       "id": "read_schema_source",
@@ -43510,11 +43580,6 @@
     {
       "id": "refuse_wrong_shell",
       "kind": "function",
-      "file": "tools/check-kit-versions.sh"
-    },
-    {
-      "id": "refuse_wrong_shell",
-      "kind": "function",
       "file": "tools/check-line-length.sh"
     },
     {
@@ -43636,11 +43701,6 @@
       "id": "refuse_wrong_shell",
       "kind": "function",
       "file": "tools/memory-tree/check-method-carriers.sh"
-    },
-    {
-      "id": "refuse_wrong_shell",
-      "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.sh"
     },
     {
       "id": "refuse_wrong_shell",
@@ -43971,11 +44031,6 @@
       "id": "release_write_lock",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
-    },
-    {
-      "id": "remedy",
-      "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.sh"
     },
     {
       "id": "remove_aged",
@@ -44596,6 +44651,11 @@
       "id": "remove_tree",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
+    },
+    {
+      "id": "remove_tree",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
     },
     {
       "id": "remove_tree",
@@ -46708,6 +46768,11 @@
       "file": "tools/playbook/adopt_instructions.py"
     },
     {
+      "id": "render_list",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
+    },
+    {
       "id": "render_list_rows",
       "kind": "function",
       "file": "tools/codebase-map/map_lib.py"
@@ -48758,11 +48823,6 @@
       "file": "tools/roles/handoff.py"
     },
     {
-      "id": "resolve_carrier_kit",
-      "kind": "function",
-      "file": "tools/check-kit-versions.sh"
-    },
-    {
       "id": "resolve_cell",
       "kind": "function",
       "file": "tools/lexicon/lexicon.py"
@@ -49426,11 +49486,6 @@
       "id": "resolve_kit_dir",
       "kind": "function",
       "file": "tools/check-install-prefix.sh"
-    },
-    {
-      "id": "resolve_kit_dir",
-      "kind": "function",
-      "file": "tools/check-kit-versions.sh"
     },
     {
       "id": "resolve_kit_dir",
@@ -50580,11 +50635,6 @@
     {
       "id": "resolve_python",
       "kind": "function",
-      "file": "tools/check-kit-versions.sh"
-    },
-    {
-      "id": "resolve_python",
-      "kind": "function",
       "file": "tools/check-line-length.sh"
     },
     {
@@ -50706,11 +50756,6 @@
       "id": "resolve_python",
       "kind": "function",
       "file": "tools/memory-tree/check-method-carriers.sh"
-    },
-    {
-      "id": "resolve_python",
-      "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.sh"
     },
     {
       "id": "resolve_python",
@@ -51131,11 +51176,6 @@
       "id": "resolve_remote_sh",
       "kind": "function",
       "file": "tools/lib/resolve-remote.sh"
-    },
-    {
-      "id": "resolve_remote_sh",
-      "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.sh"
     },
     {
       "id": "resolve_remote_sh",
@@ -53553,6 +53593,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "run_check_rows",
+      "kind": "function",
+      "file": "tools/run-gates/kit_wiring.py"
+    },
+    {
       "id": "run_checks",
       "kind": "function",
       "file": "tools/run-gates/regen.py"
@@ -54371,6 +54416,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
     },
     {
       "id": "run_fixture",
@@ -56706,6 +56756,11 @@
       "id": "run_plant",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
+    },
+    {
+      "id": "run_plant",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
     },
     {
       "id": "run_plant",
@@ -60495,6 +60550,11 @@
     {
       "id": "scan_cycles",
       "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
+    },
+    {
+      "id": "scan_cycles",
+      "kind": "function",
       "file": "tools/runtime/wait_graph.py"
     },
     {
@@ -61291,6 +61351,11 @@
       "id": "scan_rescope_gaps",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
+    },
+    {
+      "id": "scan_resolver_calls",
+      "kind": "function",
+      "file": "tools/playbook/check_layers.py"
     },
     {
       "id": "scan_retired_args",
@@ -66118,11 +66183,6 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
-      "id": "verat",
-      "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.sh"
-    },
-    {
       "id": "verb_abort",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -69418,11 +69478,6 @@
       "file": "tools/check-wiring.test.sh"
     },
     {
-      "id": "write_receipt",
-      "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.test.sh"
-    },
-    {
       "id": "write_receipt_pin",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -70403,6 +70458,11 @@
       "file": "tools/push-main.test.sh"
     },
     {
+      "id": "write_tool_kit",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
+    },
+    {
       "id": "write_tracked_fixture",
       "kind": "function",
       "file": "tools/run-gates/leg_factory.py"
@@ -70680,11 +70740,6 @@
     {
       "id": "wrong_shell_at",
       "kind": "function",
-      "file": "tools/check-kit-versions.sh"
-    },
-    {
-      "id": "wrong_shell_at",
-      "kind": "function",
       "file": "tools/check-line-length.sh"
     },
     {
@@ -70841,11 +70896,6 @@
       "id": "wrong_shell_at",
       "kind": "function",
       "file": "tools/memory-tree/check-method-carriers.sh"
-    },
-    {
-      "id": "wrong_shell_at",
-      "kind": "function",
-      "file": "tools/memory-tree/check-verdict-epoch.sh"
     },
     {
       "id": "wrong_shell_at",

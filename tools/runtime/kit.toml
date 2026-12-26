@@ -8,6 +8,20 @@ scope = "repo"
 
 # Pinned at the launcher, which lands in the same unit as this descriptor.
 version_from = { file = "launch.py", pattern = "^KIT_RUNTIME_VERSION = " }
+records = ["intake", "workspace", "return", "lifecycle-request", "attendance-override"]
+policies = [
+  "attendance", "attendance.scope", "build.push", "build.spend-cap", "build.unit-holders", "build.worktree",
+  "commits.edge-check", "flow.on-exhausted", "flow.wait-ceiling", "kits.cadence", "kits.watch-cadence",
+  "maintain.cadence", "memory.mirror", "memory.project-map", "notify.channel", "notify.owner-items",
+  "roles.retries", "roles.shape-enforce", "run.host", "run.on-owner-silence", "run.owner-deadline",
+  "runtime.act-auth", "runtime.act-ceiling", "runtime.act-harness", "runtime.admission-scope",
+  "runtime.agents-in-flight", "runtime.attended-allowance", "runtime.attended-judge", "runtime.binary",
+  "runtime.harnesses", "runtime.hold-ceiling", "runtime.hook-failure", "runtime.journal",
+  "runtime.no-progress", "runtime.owner-harness", "runtime.refusal-repeats", "runtime.relaunch",
+  "runtime.restarts", "runtime.secret-home", "runtime.secret-scan", "runtime.spawn-backend", "trace.cost",
+  "trace.identity", "trace.rows",
+]
+resolves = ["loop", "memory-tree", "playbook-render", "review-harness", "roles", "unattended"]
 
 # The launcher reads `runtime.spawn-backend` through the policy kit's `get` verb at each act's launch,
 # found by the inline resolve_kit_dir block; a kit imports no sibling kit (PLAY-dOrderedCharter-7).

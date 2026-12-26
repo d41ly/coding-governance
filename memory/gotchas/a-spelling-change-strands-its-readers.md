@@ -27,7 +27,7 @@ path gets an empty file and `continue`s. The first two are loud only when their 
 `aRepatriatedFork`'s round-1 closing diff review, where eight of twelve confirmed findings were this
 one migration. `tools/gate-legs.json` moved to the `{prefix}` token and the run-gates canary's
 guard arm read 114 guards as untracked while its hardcoded-path arm could no longer fire.
-`tools/check-kit-versions.sh` moved to resolver-fed `${XX_DIR}` carriers and govkit selfcheck 5b
+The version-marker gate, since retired, moved to resolver-fed `${XX_DIR}` carriers and govkit selfcheck 5b
 turned into 28 notes of noise. `tools/govkit/registry.toml` moved its descriptors to the token and
 the adopter-fixture regenerator read every one as empty and returned no homes. The playbook
 renderer's bar deriver read `prefix` from the `[answers]` table when intake writes it at the top.

@@ -89,7 +89,7 @@ SCRATCH_KITS = ["playbook", "playbook-render", "check-microformats", "check-line
 #: keys in both directions, so a leg added to one of these entries reds until someone states what it
 #: prints in a scratch install.
 SCRATCH_EXPECT = {
-    "playbook render wiring": "render-playbook OK — region matches a fresh render",
+    "kit conformance": "kit-factory: conform · green",
     # The arm COUNT is deliberately not stated: it moves every time the engine gains a predicate,
     # and a number here would make each new arm red this table for no reason it can name.
     "playbook render selftest": "render_playbook.selftest OK",

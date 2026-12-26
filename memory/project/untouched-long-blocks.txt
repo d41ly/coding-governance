@@ -116,7 +116,6 @@ tools/check-hook-destinations.sh	4189f864	42	9bca85ec571a85496a4f7f8645670849e8d
 tools/check-install-prefix.sh	4189f864	71	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/check-install-prefix.test.sh	4189f864	18	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/check-kit-placeholders.py	c8a5e92d	51	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/check-kit-versions.sh	ed99c1b2	14	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/check-line-length.sh	4189f864	51	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/check-line-length.test.sh	4189f864	25	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/check-microformats.sh	4189f864	26	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
@@ -826,11 +825,6 @@ tools/memory-tree/check-memory-hygiene.test.sh	df41aee3	18	9bca85ec571a85496a4f7
 tools/memory-tree/check-memory-hygiene.test.sh	e49f7096	18	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/memory-tree/check-method-carriers.sh	1c525813	20	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/memory-tree/check-method-carriers.sh	4189f864	19	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/memory-tree/check-verdict-epoch.sh	0643b6fc	31	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/memory-tree/check-verdict-epoch.sh	4189f864	51	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/memory-tree/check-verdict-epoch.sh	47a2708d	17	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/memory-tree/check-verdict-epoch.sh	7cf2a905	19	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
-tools/memory-tree/check-verdict-epoch.test.sh	bd7e7ffb	14	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/memory-tree/commit_trailers.py	1bdeff39	13	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/memory-tree/commit_trailers.py	42db3f34	33	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded
 tools/memory-tree/convert_registry.py	c8a5e92d	35	9bca85ec571a85496a4f7f8645670849e8deb34c	seeded

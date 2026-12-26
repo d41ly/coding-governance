@@ -1104,7 +1104,7 @@ def resolve_remote(root):
 def derive_relation_base(root, base=None, check=None):
     """-> the commit check 27 measures from: `base` resolved, or the mainline merge-base.
 
-    `check-verdict-epoch.sh`'s derivation: the merge-base of `<remote>/<branch>` and HEAD, then of
+    The derivation: the merge-base of `<remote>/<branch>` and HEAD, then of
     `<branch>` and HEAD, with `<branch>` from GOV_DEFAULT_BRANCH or `main`. The remote first, so a
     stale local `main` cannot widen the range. No base while armed is a RED naming it, because the
     bar judges a leg by its exit code and a zero-status skip would read as a pass. `check` names the

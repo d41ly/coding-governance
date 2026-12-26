@@ -13,8 +13,6 @@ stage = ["step.test"]
 gate-legs = [
   "lexicon naming predicates",
   "lexicon selftest",
-  "lexicon wiring",
-  "playbook placeholder catalogue",
   "placeholder-catalogue self-test",
 ]
 kits = ["lexicon"]

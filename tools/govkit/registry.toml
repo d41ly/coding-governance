@@ -187,11 +187,6 @@ descriptor = "{prefix}/govkit/entries/push-main.kit.toml"
 kind = "flat"
 
 [[entry]]
-id = "check-kit-versions"
-descriptor = "{prefix}/govkit/entries/check-kit-versions.kit.toml"
-kind = "flat"
-
-[[entry]]
 id = "check-agent-cap-restatement"
 descriptor = "{prefix}/govkit/entries/check-agent-cap-restatement.kit.toml"
 kind = "flat"
@@ -334,6 +329,19 @@ id = "workflows/steps-own-recorded-text"
 successor = "none"
 surfaces = ["unit:unit.harness.unattended-unit.steps-own-recorded.p1"]
 
+# DEPL-dShippedRelease-10 S9: the version check is gov's alone, `govkit.py version`, since versions are minted
+# in gov; an adopter's copies of the two scripts are released. The `epoch` verb is `version` now.
+[[retired]]
+id = "check-kit-versions"
+successor = "none"
+surfaces = [
+  "entry:check-kit-versions",
+  "file:{prefix}/check-kit-versions.sh", "installable:{prefix}/check-kit-versions.sh",
+  "file:{prefix}/memory-tree/check-verdict-epoch.sh", "installable:{prefix}/memory-tree/check-verdict-epoch.sh",
+  "file:{prefix}/playbook/check-kit-versions.kit.toml", "installable:{prefix}/playbook/check-kit-versions.kit.toml",
+  "verb:govkit.py:epoch",
+]
+
 # ------------------------------------------------------------------------------------- exemptions
 # Each carries a non-empty reason. `selfcheck` reds on an exemption whose path no longer exists, so
 # a stale exemption cannot quietly widen the surface.
@@ -370,8 +378,8 @@ grades gov's OWN spec corpus against gov's OWN gate manifest. Its leg join reads
 which registry.toml already exempts as gov-specific by construction, and its waiver registry is seeded
 from THIS tree's measured hits. An adopter's specs are theirs and their manifest lives elsewhere;
 shipping this would red on install day for a population gov never measured. Prescribed for copy nowhere.
-No kit ships it, yet hygiene check 29 runs it, so it is a delegate of memory-tree's verdict-epoch gate:
-a move of it is dated by the memory-tree version, through `version_from.delegates`. TOOL-aDatedDelegate-1.
+No kit ships it, yet hygiene check 29 runs it, so a move of it is dated by the memory-tree version, through that
+descriptor's `dates`. TOOL-aDatedDelegate-1.
 """
 
 [[exempt]]
@@ -926,19 +934,20 @@ ceiling = 310
 stage = ["step.test"]
 
 [[exempt_leg]]
-name = "kit epoch (shipped bytes move, the version moves)"
+name = "kit version (one check)"
 why = """
-the deployer grading gov's own history: it reads this registry, the descriptors' shipped rows and gov's commits, none of which travels into a target. An adopter's copy of a kit is never where a forgotten bump is made, so the check has to live where the kit is authored. TOOL-aRepatriatedFork-15.
+the deployer grading gov's own kits: it reads this registry, the descriptors' shipped rows and gov's commits, none of which travels into a target. Versions are minted in gov alone, so an adopter's copy of a kit is never where a forgotten bump, a drifted marker or a malformed constant is made. It folds the four checks DEPL-dShippedRelease-10 S9 retired.
 """
-tag = "leg.gov.kit-epoch-shipped-bytes-move-the-version-moves"
+tag = "leg.gov.kit-version-one-check"
 tests = ["feature.govkit"]
-purpose = "requires a version move when shipped or delegate bytes move"
-argv = ["python", "{prefix}/govkit/govkit.py", "epoch"]
+purpose = "grades every kit's version line, markers and epoch"
+argv = ["python", "{prefix}/govkit/govkit.py", "version"]
 reads = { base = "it grades from GATE_PUSH_BASE, else the merge-base with the default branch (TOOL-aSparedSpawn-13 S3).", history = "it asks `merge-base --is-ancestor` of the commits HEAD carries (TOOL-aSparedSpawn-13 S3)." }
 chunk = "declarations"
 subject = "repo"
 ceiling = 300
 stage = ["step.test"]
+enforces = ["practice.one-fact"]
 
 [[exempt_leg]]
 name = "govkit selftest"
@@ -983,8 +992,6 @@ guard = [
   "{prefix}/memory-tree/tree_lib.py",
   "{prefix}/memory-tree/gen_build_index.py",
   "{prefix}/memory-tree/kit-dogfood-parity.test.sh",
-  "{prefix}/memory-tree/check-verdict-epoch.sh",
-  "{prefix}/memory-tree/check-verdict-epoch.test.sh",
   "{prefix}/memory-tree/.memory-tree.conf.example",
   "{prefix}/drift-audit/kit.toml",
   "{prefix}/drift-audit/drift_signals.py",
@@ -1038,7 +1045,6 @@ guard = [
   "{prefix}/branch-reconcile/",
   "{prefix}/check-agent-cap-restatement.sh",
   "{prefix}/check-agent-cap-restatement.test.sh",
-  "{prefix}/check-kit-versions.sh",
   "{prefix}/check-microformats.sh",
   "{prefix}/check-microformats.test.sh",
   "{prefix}/check-testsuite-counts.sh",
@@ -1346,27 +1352,6 @@ ceiling = 7500
 stage = ["step.test"]
 
 [[exempt_leg]]
-name = "agent-instructions wiring"
-why = "it runs `<prefix>/playbook/render_playbook.py --check-render --scope entry-files --aliases claude`, the renderer's `entry-files` check over gov's own entry files, which the retired agent-instructions kit's `--check` reached. NOT a [[gate_leg]] on the `playbook-render` descriptor: that row would hand it to every target selecting that entry, where it reds while the target's aliases are unwired, and no path of `apply` wires them (section 8, F3). PLAY-dOrderedCharter-39."
-tag = "leg.gov.agent-instructions-wiring"
-tests = ["feature.playbook"]
-purpose = "compares the rendered CLAUDE.md entry file with its render"
-argv = [
-  "python",
-  "{prefix}/playbook/render_playbook.py",
-  "--check-render",
-  "--scope",
-  "entry-files",
-  "--aliases",
-  "claude",
-]
-chunk = "wiring"
-subject = "repo"
-ceiling = 300
-stage = ["step.test"]
-enforces = ["practice.derive"]
-
-[[exempt_leg]]
 name = "codebase-map kit selftest"
 why = "it runs `selftest.py`, which `<prefix>/codebase-map/kit.toml` withholds with `role = \"project-owned\"`: the suite stages a break into a copy of a checker in that directory, so its subject is the checker and it has a job only when that source changes -- and none at all in a tree that copy-installs the kit and never edits it. Owner ruling 2026-08-23, applied to what SHIPS. It stays a leg on GOV's bar and is held there like every other self-test. NOT a [[gate_leg]] in the descriptor, for the reason recorded beside `run-gates.gov.test.sh`: a descriptor row naming a leg the target cannot carry is what reds the deployer, and it also made every adopter apply exit 1 with one silenced-leg problem per suite. TOOL-aQuenchedHarness-3."
 tag = "leg.gov.codebase-map-kit-selftest"
@@ -1645,20 +1630,6 @@ chunk = "selftests"
 subject = "kit"
 ceiling = 2730
 stage = ["step.test"]
-
-[[exempt_leg]]
-name = "verdict-epoch self-test"
-why = "it runs `check-verdict-epoch.test.sh`, which `<prefix>/memory-tree/kit.toml` withholds with `role = \"project-owned\"`: the suite stages a break into a copy of a checker in that directory, so its subject is the checker and it has a job only when that source changes -- and none at all in a tree that copy-installs the kit and never edits it. Owner ruling 2026-08-23, applied to what SHIPS. It stays a leg on GOV's bar and is held there like every other self-test. NOT a [[gate_leg]] in the descriptor, for the reason recorded beside `run-gates.gov.test.sh`: a descriptor row naming a leg the target cannot carry is what reds the deployer, and it also made every adopter apply exit 1 with one silenced-leg problem per suite. TOOL-aQuenchedHarness-3."
-tag = "leg.gov.verdict-epoch-self-test"
-tests = ["feature.memory-tree-hygiene"]
-purpose = "self-tests the verdict-epoch check in throwaway repos"
-argv = ["bash", "{prefix}/memory-tree/check-verdict-epoch.test.sh"]
-guard = ["{prefix}/lib/", "{prefix}/memory-tree/"]
-chunk = "selftests"
-subject = "kit"
-ceiling = 1130
-stage = ["step.test"]
-enforces = ["practice.gate"]
 
 [[exempt_leg]]
 name = "memory-hygiene self-test"
@@ -2805,7 +2776,7 @@ tag = "leg.gov.step-rows-frozen"
 tests = ["feature.govkit"]
 purpose = "refuses an edit to a frozen upgrade step row"
 argv = ["python", "{prefix}/govkit/upgrade_steps.py", "frozen"]
-reads = { base = "it grades from GATE_PUSH_BASE, else the merge-base with the default branch, through the step module's resolve_landing_base, the base kit epoch reads (TOOL-dSafePassage-1, -26).", history = "it reads every landed row and program at that base out of the object store and compares them with HEAD's (TOOL-dSafePassage-1)." }
+reads = { base = "it grades from GATE_PUSH_BASE, else the merge-base with the default branch, through the step module's resolve_landing_base, the base `govkit.py version` reads (TOOL-dSafePassage-1, -26).", history = "it reads every landed row and program at that base out of the object store and compares them with HEAD's (TOOL-dSafePassage-1)." }
 chunk = "declarations"
 subject = "repo"
 ceiling = 120
@@ -2819,7 +2790,7 @@ tag = "leg.gov.step-gate"
 tests = ["feature.govkit"]
 purpose = "diffs the adopter-visible surface between base and tip"
 argv = ["python", "{prefix}/govkit/step_gate.py"]
-reads = { base = "it grades from GATE_PUSH_BASE, else the merge-base with the default branch, through govkit's resolve_landing_base, the base kit epoch reads (TOOL-dSafePassage-10).", history = "it checks the base out in a detached sparse worktree and reads the adopter-visible population there with the tip's readers (TOOL-dSafePassage-10)." }
+reads = { base = "it grades from GATE_PUSH_BASE, else the merge-base with the default branch, through govkit's resolve_landing_base, the base `govkit.py version` reads (TOOL-dSafePassage-10).", history = "it checks the base out in a detached sparse worktree and reads the adopter-visible population there with the tip's readers (TOOL-dSafePassage-10)." }
 chunk = "declarations"
 subject = "repo"
 ceiling = 130

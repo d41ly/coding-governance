@@ -30,6 +30,12 @@ never fall; gov's own value that is no number ranks below every number. `changes
 the word TOOL-dWitnessedBar-28 S4 specs) reads every value other than gov's as widening, so the row checks
 admit the patch and leave its judgement to the kind's own check. `derive_widenings` lists the operations
 that widen.
+
+THE FIELD CHECK (DEPL-dShippedRelease-10). `check_row_fields` grades rows against a schema whose fields
+carry `type` and `required`, over any `[[field]]` file `overlay_rows.read_schema_file` reads: a key no field
+names, an absent field `required = "every"`, and a value that is none of its field's types. A `type` is one
+word of `FIELD_TYPES` or a list of them, since a descriptor's `toolchain` is a list in one kit and a table in
+another. It grades the row's top level alone.
 """
 from __future__ import annotations
 
@@ -49,6 +55,15 @@ SAY = "row-checks"
 REF_ROLES = ("needs", "actor", "grants")
 SCALAR_DIRECTIONS = ("rises-only", "changes")
 POLICY_SELF = "instructions.exclude"
+#: the words a field's `type` admits, each with its test; an empty list is both a `list` and `rows`
+FIELD_TYPES = {
+    "text": lambda v: isinstance(v, str),
+    "bool": lambda v: isinstance(v, bool),
+    "table": lambda v: isinstance(v, dict),
+    "list": lambda v: isinstance(v, list) and not any(isinstance(x, dict) for x in v),
+    "rows": lambda v: isinstance(v, list) and all(isinstance(x, dict) for x in v),
+}
+REQUIRED_WORDS = ("every", "optional")
 #: one tag segment, the tag grammar's `seg`, spelled here since this module imports no `tag_index`
 SEG_RE = re.compile(r"[a-z0-9][a-z0-9-]*")
 
@@ -195,6 +210,39 @@ def check_rows(schema, entries, rows, exclude, policy, legs=None) -> tuple:
     counts = {"fixed": len(entries) + len(exclude), "classify": sum(1 for e in entries if e[3]),
               "exclude": len(rows) if exclude else 0, "policy": len(policy) if exclude else 0}
     return reds, {"operations": operations, "counts": counts}
+
+
+def check_field_grammar(more) -> list:
+    """The faults of a field's `type` and `required`, `more` holding whichever of the two its kind's schema
+    admits: a `type` that is neither a word of FIELD_TYPES nor a non-empty list of them, and a `required`
+    outside REQUIRED_WORDS."""
+    out = []
+    if "type" in more:
+        words = derive_set_value(more["type"])
+        if not words or any(w not in FIELD_TYPES for w in words):
+            out.append(f"type {more['type']!r} is none of {', '.join(FIELD_TYPES)}, nor a list of them")
+    if "required" in more and more["required"] not in REQUIRED_WORDS:
+        out.append(f"required {more['required']!r} is none of {', '.join(REQUIRED_WORDS)}")
+    return out
+
+
+def check_row_fields(rows, schema, where) -> list:
+    """DEPL-dShippedRelease-10 S1: `(arm, name, red)` per fault of `rows`, `{name: row}`, against `schema`,
+    `read_schema_file`'s, whose `decl` carries each field's `type` and `required`. The arms are
+    `unknown-key`, `required` and `type`; each red opens with `where` and the row's name."""
+    decl, out = schema["decl"], []
+    for name, row in rows.items():
+        at = f"{where} {name}"
+        out += [("unknown-key", name, f"{at} · key `{k}` is no field of {schema['path']} · remedy: declare it "
+                                      f"there with its reader, or drop it") for k in row if k not in decl]
+        for field, d in decl.items():
+            if field not in row:
+                if d.get("required") == "every":
+                    out.append(("required", name, f"{at} · key `{field}` is absent, and every row carries it"))
+            elif not any(FIELD_TYPES[w](row[field]) for w in derive_set_value(d.get("type"))):
+                out.append(("type", name, f"{at} · key `{field}` is {type(row[field]).__name__} "
+                                          f"{str(row[field])[:60]!r}, not {' or '.join(derive_set_value(d.get('type')))}"))
+    return out
 
 
 def derive_widenings(checks) -> list:

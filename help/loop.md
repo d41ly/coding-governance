@@ -2247,7 +2247,9 @@ prints them as `loop: program adopt`.
 
 The program has no step and so no exit item, so its terminal outcomes route to `end`: a practice past
 your deadline, `defaulted`, a ratification and a reconstruction each end there. `end` is admitted on an
-`item.adopt.` row alone, and the check refuses it on any other row, naming the row. A census and a
+`item.adopt.` row, and on an `item.kits.` row at step `none`, and the check refuses it on any other row, naming the
+row. An `item.kits.` row is the distribution's: at step `none` it sits in the `kits` program, and at a gov step in
+that step, as `item.kits.version`, the lander's version mint, sits in `step.test`. A census and a
 practice ruling route to the ledger seed's tool, `legacy_ledger.py`, which imports or translates each
 practice its ruling names. `item.adopt.practices` waits on you through its `pending` outcome, and
 `item.adopt.decisions` comes back to itself on `below-floor`, drawing `re-dispatch` on the build's
@@ -2576,7 +2578,7 @@ outside the flow, one that lives in code with a deadline of its own.
   loop: workflow spec-review · order 4 · step step.design · reach review
   loop: dispositions continue amend new patch repeat unit breakpoint ask none
   loop: disposition-alias defer · means ask
-  loop: program step.test · 10 item(s) · item.test.merge item.test.select item.test.verdict ...
+  loop: program step.test · 11 item(s) · item.test.merge item.kits.version item.test.select ...
   loop: program review · 6 item(s) · item.review.trigger item.review.pin item.review.report item.review.cost item.review.dispose item.review.fold
   loop: item item.plan.place · command:plan.place · inputs from item · allowance the plan view from item · returns from item
   loop: item item.build.unit-pass · role:gov-builder · inputs from role:gov-builder · allowance product from role:gov-builder · returns from role:gov-builder

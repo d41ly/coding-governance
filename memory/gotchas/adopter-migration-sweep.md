@@ -43,8 +43,8 @@ record answers, from the seat of an adopter on the prior version:
 
 Each file below is an anchor of at least one member, so the sweep reaches a review only where a
 recorded defect of the domain already landed: `skills/session-kickoff/manifest-check.sh`,
-`WIRE-INTO-PROJECT.md`, `tools/memory-tree/check-memory-hygiene.sh`, `tools/govkit/registry.toml`
-and `tools/check-kit-versions.sh`.
+`WIRE-INTO-PROJECT.md`, `tools/memory-tree/check-memory-hygiene.sh` and
+`tools/govkit/registry.toml`.
 
 ## Gate
 

@@ -403,8 +403,7 @@ def resolve_prefix_token(spelled, troot):
 
 
 # The sibling-kit resolver (TOOL-aRepatriatedFork-2 S3), INLINED byte-identically from the canonical
-# copy named on its marker line and gated by the resolve-python self-test. Selfcheck 5b resolves the
-# version gate's carrier directories through it, as the gate itself does (closing review round 1 M3).
+# copy named on its marker line and gated by the resolve-python self-test.
 # >>> resolve_kit_dir — canonical copy: resolve_kit_dir.py in gov's lib dir (byte-identical; gated)
 def resolve_kit_dir(home, anchor, here):
     """The directory holding <anchor> of the kit gov homes at <tool root>/<home>, in THIS install.
@@ -1054,10 +1053,10 @@ def derive_marker_basis(root: pathlib.Path, descs: dict[str, tuple[dict, str]]) 
     """TOOL-aMendedFleet-64 S1. Each entry's `gov:kit` marker population: every tracked path its
     `entry_members` claim, plus its declared `marker_carriers`, `*.test.sh` excluded.
 
-    ONE function because two readers need the same set: `selfcheck` check 5c grades it and
+    ONE function because two readers need the same set: `check_kit_markers` grades it and
     `write_version_carriers` writes it, so a file the fixer would miss is a file the check misses too.
-    `*.test.sh` is out because `check-verdict-epoch.test.sh` carries a marker inside a `sed` that
-    mutates a scratch fixture — noise in a deployer's grep, not a wrong claim.
+    `*.test.sh` is out because a suite's marker sits in a scratch fixture it writes — noise in a
+    deployer's grep, not a wrong claim.
     """
     # `-z` AND A NUL SPLIT, never a whitespace one: git quotes a non-ASCII path and prints a spaced
     # one raw, so a bare `.split()` here loses both. Same defect as the renormalize guards, one
@@ -2439,198 +2438,8 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
                 r.fail(f"entry '{eid}' declares opt_in {_oi!r} on a '{rule.get('role')}' rule, which "
                        f"never lands, so the target's choice would change nothing")
 
-    # ---- 5: version_from resolves to EXACTLY one line, or declares an explicit `none` with a reason.
-    for eid, (d, _dpath) in descs.items():
-        vf = d.get("version_from")
-        if vf is None:
-            r.fail(f"entry '{eid}' declares no version_from — declare the constant, or declare "
-                   f"`version_from = {{ none = \"<reason>\" }}`; silence is not a third option")
-            continue
-        if "none" in vf:
-            if not str(vf.get("none")).strip():
-                r.fail(f"entry '{eid}' declares version_from.none with an empty reason")
-            continue
-        home = (d.get("home") or "").rstrip("/")
-        f, pat = vf.get("file"), vf.get("pattern")
-        if not f or not pat:
-            r.fail(f"entry '{eid}' version_from needs both `file` and `pattern`")
-            continue
-        target = root / (f"{home}/{f}" if home else f)
-        if not target.is_file():
-            r.fail(f"entry '{eid}' version_from names a file that does not exist: {f}")
-            continue
-        rx = re.compile(pat)
-        hits = [ln for ln in target.read_text(encoding="utf-8", errors="replace").splitlines()
-                if rx.search(ln)]
-        if len(hits) != 1:
-            r.fail(f"entry '{eid}' version_from pattern matches {len(hits)} lines in {f}, not "
-                   f"exactly one — a pattern matching none is unfillable and one matching several "
-                   f"cannot say which is the version")
-        # DEPL-dGaugedVintage-1. EXISTING IN GOV IS NOT SHIPPING. Everything above asks whether the
-        # constant is here; nothing asked whether an adopter RECEIVES it. A kit whose version_from
-        # names a file its own `[[files]]` rules exclude is unpinnable in the target while every
-        # gate stays green, which is the shape this repo calls green-by-absence.
-        #
-        # Resolved through `resolve_entry`, the resolver `apply` itself uses, rather than a second
-        # walk over the same rules — a re-implementation would be a second answer to the question
-        # "what does this entry ship".
-        _src = f"{home}/{f}" if home else f
-        try:
-            _w = resolve_entry(root, d, canonical_ctx(eid))["writes"]
-        except Exception:                      # a descriptor too broken to resolve is check 4's
-            _w = None
-        if _w is not None and not any(row.get("src") == _src for row in _w.values()):
-            r.fail(f"entry '{eid}' declares its version constant in '{_src}', which its own "
-                   f"[[files]] rules do not land — an adopter receives the kit without the constant "
-                   f"they pin against, and every version gate here would still be green")
-
-    # ---- 5b: the version claims cross-checked against the repo's OWN version gate, BOTH directions.
-    #
-    # This arm exists because without it the registry is a SECOND POPULATION describing the same
-    # fact as `check-kit-versions.sh`'s `need` list, and nothing would assert they agree — which is
-    # exactly the defect class this unit was built to close, reproduced inside the unit. It is not a
-    # tautology: the two sides are authored independently, in different languages, by different
-    # units. A disagreement is REPORTED rather than repaired; repairing gov's own version bookkeeping
-    # is a stated non-goal of this unit and is filed as its own backlog row.
-    gate = resolve_tool_path(root, "check-kit-versions.sh")
-    gate_name = gate.relative_to(root).as_posix()
-    if gate.is_file():
-        gate_txt = gate.read_text(encoding="utf-8", errors="replace")
-        # TOOL-aRepatriatedFork-29 S3: the gate names each carrier kit-relatively under `${K}`, the
-        # tool root it derives from its own location; joined here to the one this process derived.
-        _k = (derive_tool_root(root) + "/") if derive_tool_root(root) else ""
-        # THE GATE'S OWN CARRIER VARIABLES, resolved as the gate resolves them (closing review round 1
-        # M3, TOOL-aRepatriatedFork-46). A `need` line names its file under a directory the gate asks
-        # the sibling-kit resolver for, `MT_DIR=$(resolve_carrier_kit memory-tree ...)`, and a scrape
-        # that substituted `${K}` alone matched no registry file: every kit read as a pair of notes.
-        # Each resolver-fed variable is resolved here by the same resolver from the gate's own
-        # directory, then each plain alias (`T2R="${WF_DIR}/tier2-review.js"`) in source order.
-        _vars = {"K": _k}
-        for _name, _home, _anchor in re.findall(
-                r'^(\w+)=\$\(resolve_carrier_kit (\S+) (\S+)\)\s*$', gate_txt, re.M):
-            try:
-                _vars[_name] = resolve_kit_dir(_home, _anchor, gate.parent).relative_to(
-                    root.resolve()).as_posix()
-            except (LookupError, ValueError):
-                pass                           # left unresolved, so the need line below FAILS by name
-
-        def _resolve_vars(text: str) -> str:
-            return re.sub(r'\$\{?(\w+)\}?', lambda m: _vars.get(m.group(1), m.group(0)),
-                          text.strip('"'))
-        for _name, _val in re.findall(r'^(\w+)="?(\$[^"\s]*)"?\s*$', gate_txt, re.M):
-            _vars.setdefault(_name, _resolve_vars(_val))
-        gate_files = {_resolve_vars(f) for f in re.findall(r'^need\s+"[^"]*"\s+(\S+)', gate_txt, re.M)}
-        # A LIVENESS ASSERTION, not a note: a carrier still spelled through a variable names no file
-        # this check can compare, so a scrape that resolved nothing would otherwise read as twenty
-        # notes of drift and stay green.
-        for f in sorted(x for x in gate_files if "$" in x):
-            r.fail(f"{gate_name} asserts a constant in '{f}', a carrier this check could not "
-                   f"resolve — selfcheck 5b compares nothing for it")
-        gate_files = {x for x in gate_files if "$" not in x}
-        reg_files: dict[str, str] = {}
-        for eid, (d, _dpath) in descs.items():
-            vf = d.get("version_from") or {}
-            if "none" in vf or not vf.get("file"):
-                continue
-            home = (d.get("home") or "").rstrip("/")
-            reg_files[f"{home}/{vf['file']}" if home else vf["file"]] = eid
-        for f, eid in sorted(reg_files.items()):
-            if f not in gate_files:
-                r.note(f"entry '{eid}' declares a version constant in '{f}' that "
-                       f"{gate_name} does not assert — reported, not repaired")
-        for f in sorted(gate_files - set(reg_files)):
-            r.note(f"{gate_name} asserts a constant in '{f}' that no registry entry "
-                   f"claims — reported, not repaired")
-
-    # ---- 5c: DEPL-dGaugedVintage-4. EVERY `gov:kit <id>@<n>` MARKER AGREES WITH ITS ENTRY'S
-    # ---- CONSTANT, over a DERIVED basis and a DECLARED cross-entry allowance.
-    #
-    # THE BASIS IS NAMED rather than left implicit, because the implicit answer is wrong here:
-    # `<prefix>/workflows/kit.toml` is entry `review-harness` and claims BOTH drift-audit workflow
-    # harnesses through its own `**`, while those two files carry `gov:kit drift-audit@`. No
-    # per-entry resolution can reach them. So a descriptor may declare `marker_carriers` — paths
-    # outside its own claim that carry its marker — DECLARED, never inferred, so the exception is
-    # visible. It works around `TOOL-aScouredKit-26`: no cross-entry destination token exists.
-    #
-    # THE POPULATION IS DECLARED TOO. A bare `git grep` for the marker returns spec and review PROSE
-    # under `memory/builds/**` — including the records of the unit that asked for this check — so
-    # that set is self-referential and cannot be the population. This walks each entry's own claim.
-    #
-    # `*.test.sh` is excluded: `check-verdict-epoch.test.sh` carries a marker inside a `sed` that
-    # mutates a scratch fixture. It is noise in a deployer's grep, not a wrong claim.
-    _mk = re.compile(r"gov:kit ([a-z0-9-]+)@([0-9]+(?:\.[0-9]+)*)")
-    _numv = re.compile(r"([0-9]+(?:\.[0-9]+)+)")
-    # `-z` AND A NUL SPLIT, never a whitespace one: git quotes a non-ASCII path and prints a spaced
-    # one raw, so a bare `.split()` here loses both. Same defect as the renormalize guards, one
-    # repository over — a tree carrying no such path never exercises the split, which is exactly
-    # why it would rot.
-    # The basis is `derive_marker_basis`, which `selfcheck --fix` writes through too
-    # (TOOL-aMendedFleet-64 S1): one population, so the fixer writes exactly what is graded.
-    _claimed = derive_marker_basis(root, descs)
-    _owner: dict[str, str] = {}
-    for eid, files in _claimed.items():
-        for f in files:
-            _owner.setdefault(f, eid)
-    for eid, (d, _dp) in sorted(descs.items()):
-        vf = d.get("version_from") or {}
-        if "none" in vf or not vf.get("file"):
-            continue
-        _line = entry_version(root, d) or ""
-        _m = _numv.search(_line)
-        if not _m:
-            continue
-        want, seen = _m.group(1), 0
-        for f in sorted(_claimed[eid]):
-            fp = root / f
-            if not fp.is_file():
-                continue
-            try:
-                txt = fp.read_text(encoding="utf-8", errors="replace")
-            except OSError:
-                continue
-            for hit in _mk.finditer(txt):
-                if hit.group(1) != eid:
-                    continue
-                seen += 1
-                if hit.group(2) != want:
-                    r.fail(f"entry '{eid}': {f} carries `gov:kit {eid}@{hit.group(2)}` but the "
-                           f"constant is {want}. Basis: entry_members + declared marker_carriers")
-        if seen == 0:
-            # DEPL-dGaugedVintage-5 S2/S3. A REFUSAL, not a note: an entry with a constant and no
-            # marker is a kit a deployer cannot read a version out of in an adopting tree, which is
-            # what `<prefix>/check-kit-versions.sh` calls the marker's whole job.
-            #
-            # ONE exemption and it is DECLARED, never special-cased by id: `version_from.kind`.
-            # `playbook` versions by a `governance-template: vN.N` marker rather than a `gov:kit`
-            # one, and its descriptor has said so since it was written — the key was simply read by
-            # nothing. Consuming it here is what makes the declaration true. A descriptor omitting
-            # `kind` is NOT exempted, which is the half that keeps this an assertion.
-            if (vf.get("kind") or "") == "marker":
-                r.note(f"entry '{eid}' is exempt from the gov:kit marker rule by its own declared "
-                       f"version_from.kind = \"marker\" — it versions by another convention")
-            else:
-                r.fail(f"entry '{eid}' declares a version constant and carries NO gov:kit marker in "
-                       f"its derived set, so a deployer cannot read its version from an adopting "
-                       f"tree. Add one, or declare version_from.kind if it versions another way")
-
-    # S3, the REVERSE direction, over the same declared population and no other. A file carrying a
-    # marker for an entry that neither claims it nor declares it a carrier is a marker nothing can
-    # keep true: whichever entry bumps, this file is not in its basis. Scoped to KNOWN entry ids, so
-    # a marker for something outside the registry is not read as a claim about the registry.
-    for f in sorted(_owner):
-        fp = root / f
-        if not fp.is_file():
-            continue
-        try:
-            txt = fp.read_text(encoding="utf-8", errors="replace")
-        except OSError:
-            continue
-        for hit in _mk.finditer(txt):
-            mid = hit.group(1)
-            if mid in descs and f not in _claimed.get(mid, set()):
-                r.fail(f"'{f}' carries `gov:kit {mid}@{hit.group(2)}` but entry '{mid}' neither "
-                       f"claims that path nor declares it in marker_carriers, so no bump can keep "
-                       f"it true")
+    # ---- 5, 5b and 5c left with DEPL-dShippedRelease-10 S9: every claim about a kit's VERSION, its line, its
+    #         markers and its date, is graded by the one check, `govkit.py version`.
 
     # ---- 6: every declared hole carries a discharge probe. A hole observed by NEITHER flag is the
     #         majority case measured across the shipped kits, and there the probe is the only
@@ -4135,7 +3944,7 @@ DESCRIPTOR_KEYS: dict[str, dict[str, str]] = {
     for table, rows in {
         "": (("{prefix}/govkit/govkit.py",
               "adopt check config contract files gate_leg gate_runner_seed generated hole home "
-              "home_root_relative id kind lf_pin marker_carriers outcome regenerate requires "
+              "dates home_root_relative id kind lf_pin marker_carriers outcome regenerate requires "
               "requires_if scope selectable sentinel version_from why_conditional"),
              ("{prefix}/playbook/check_layers.py", "layer optional"),
              ("{prefix}/playbook/render_playbook.py", "block drive placeholder"),
@@ -4145,11 +3954,14 @@ DESCRIPTOR_KEYS: dict[str, dict[str, str]] = {
              ("{prefix}/loop/factories.py", "command"),
              ("{prefix}/runtime/conformance.py", "toolchain"),
              ("{prefix}/govkit/upgrade_steps.py", "upgrade"),
+             ("{prefix}/playbook/kit_factory.py", "policies records resolves"),
              (DOC_ONLY, "why_two_ids")),
         "adopt": (("{prefix}/govkit/govkit.py", "argv mutates_index via why_no_regenerate"),
                   ("{prefix}/check-kit-placeholders.py", "why_no_adopter")),
         "block": (("{prefix}/playbook/render_playbook.py", "legacy name why"),),
-        "check": (("{prefix}/govkit/govkit.py", "argv none"),),
+        "check": (("{prefix}/govkit/govkit.py", "argv none"),
+                  ("{prefix}/run-gates/kit_wiring.py", "gov")),
+        "check.gov": (("{prefix}/run-gates/kit_wiring.py", "argv"),),
         "command": (("{prefix}/loop/factories.py", "run verb"),
                     ("{prefix}/runtime/next.py", "terminal")),
         "config": (("{prefix}/govkit/govkit.py",
@@ -4200,7 +4012,7 @@ DESCRIPTOR_KEYS: dict[str, dict[str, str]] = {
         "verdict_backend": (("{prefix}/run-gates/verdict_backends.py",
                              "name off_node owner reader workflow"),
                             ("{prefix}/run-gates/remote_verdict.py", "job step")),
-        "version_from": (("{prefix}/govkit/govkit.py", "delegates file none pattern"),),
+        "version_from": (("{prefix}/govkit/govkit.py", "file none pattern"),),
     }.items()
 }
 
@@ -7076,6 +6888,68 @@ def derive_parity_lines(target: pathlib.Path, receipt: dict, descs: dict[str, tu
     return out
 
 
+#: The one leg that runs every kit's own `[check]` (DEPL-dShippedRelease-10 S10), known by the script it runs.
+WIRING_RUNNER = "kit_wiring.py"
+
+
+def check_hole_open(eid: str, d: dict, selection: list[str], target: pathlib.Path, name: str,
+                    deploy: dict) -> bool | None:
+    """Whether kit `eid` holds a gate-blocking hole that is undischarged right now, by RUNNING its probe. `name`
+    is the red leg asked about. None where a probe could not start, which grants nothing."""
+    for h in d.get("hole", []):
+        # A stood-down hole's probe is not run, so it grants no exemption either.
+        if not h.get("blocks_gate") or resolve_stand_down(h, selection):
+            continue
+        cmd = (h.get("discharge") or {}).get("command")
+        if not cmd:
+            continue
+        # TOOL-aScouredKit-12, third half, and the first two made this one URGENT.
+        #
+        # THE REAL CONTEXT, not a hardcoded four-key stand-in. This dict spelled `tools/`
+        # and `memory` literally, so at any other prefix or memory root the probe ran
+        # against paths the target does not have; and it carried none of the target's
+        # ANSWERS, so `{manifest_path}` — which this build had just added to the kickoff
+        # probe — resolved to nothing at all.
+        #
+        # AND THE MISSING LIST IS READ. `resolve_tokens(a, ctx)[0]` dropped it, so a command
+        # holding an unresolved token was EXECUTED with a literal brace in its argv, exited
+        # non-zero for that reason, and the function returned True — granting the leg a
+        # standing exemption on the strength of a probe that never ran. That is the
+        # dangerous direction: an exemption is not coverage, and this one silenced the
+        # default-selection leg the same build had just fixed. The sibling defect, same
+        # token, is documented as already-fixed at `rule_destinations`.
+        #
+        # A probe that cannot be resolved yields NO exemption. Fail closed: the leg stays
+        # red, which is visible, rather than exempt, which is not.
+        # TOOL-aScouredKit-32: `deploy` is REQUIRED, not defaulted. The `None` fallback
+        # here rebuilt the very hardcoded `tools/` + `memory` context the paragraph above
+        # condemns, and no caller ever passed None — a dead branch that preserved the
+        # defect in case anyone reached it.
+        ctx = target_context(target, deploy, eid, d)
+        resolved, missing = [], []
+        for a in cmd:
+            _s, _m = resolve_tokens(a, ctx)
+            resolved.append(_s)
+            missing += _m
+        if missing:
+            # TOOL-aScouredKit-32: `continue`, not `return False`. This probe cannot grant
+            # an exemption — that half was right — but returning exited the WHOLE function,
+            # vetoing every later hole of this kit AND the independent `red_after_land`
+            # window below, neither of which has anything to do with an unresolvable token.
+            # One probe's inability to answer is not an answer about the others.
+            print(f"govkit: leg '{name}' — the hole probe for '{eid}' holds unresolved "
+                  f"token(s) {', '.join(sorted(set(missing)))}, so it cannot be run and "
+                  f"cannot grant an exemption. Other exemption routes are still checked.")
+            continue
+        try:
+            if subprocess.run(resolve_shell_argv(resolved), cwd=str(target),
+                              capture_output=True).returncode != 0:
+                return True          # the hole is genuinely undischarged, right now
+        except OSError:
+            return None
+    return False
+
+
 def exempt_leg(descs: dict, selection: list[str], target: pathlib.Path, name: str,
                configure_skipped: set[str], deploy: dict) -> bool:
     """Is a leg that is red AFTER the install exempt? Two ways, and nothing else.
@@ -7093,57 +6967,19 @@ def exempt_leg(descs: dict, selection: list[str], target: pathlib.Path, name: st
         for leg in d.get("gate_leg", []):
             if leg.get("name") != name:
                 continue
-            for h in d.get("hole", []):
-                # A stood-down hole's probe is not run, so it grants no exemption either.
-                if not h.get("blocks_gate") or resolve_stand_down(h, selection):
-                    continue
-                cmd = (h.get("discharge") or {}).get("command")
-                if not cmd:
-                    continue
-                # TOOL-aScouredKit-12, third half, and the first two made this one URGENT.
-                #
-                # THE REAL CONTEXT, not a hardcoded four-key stand-in. This dict spelled `tools/`
-                # and `memory` literally, so at any other prefix or memory root the probe ran
-                # against paths the target does not have; and it carried none of the target's
-                # ANSWERS, so `{manifest_path}` — which this build had just added to the kickoff
-                # probe — resolved to nothing at all.
-                #
-                # AND THE MISSING LIST IS READ. `resolve_tokens(a, ctx)[0]` dropped it, so a command
-                # holding an unresolved token was EXECUTED with a literal brace in its argv, exited
-                # non-zero for that reason, and the function returned True — granting the leg a
-                # standing exemption on the strength of a probe that never ran. That is the
-                # dangerous direction: an exemption is not coverage, and this one silenced the
-                # default-selection leg the same build had just fixed. The sibling defect, same
-                # token, is documented as already-fixed at `rule_destinations`.
-                #
-                # A probe that cannot be resolved yields NO exemption. Fail closed: the leg stays
-                # red, which is visible, rather than exempt, which is not.
-                # TOOL-aScouredKit-32: `deploy` is REQUIRED, not defaulted. The `None` fallback
-                # here rebuilt the very hardcoded `tools/` + `memory` context the paragraph above
-                # condemns, and no caller ever passed None — a dead branch that preserved the
-                # defect in case anyone reached it.
-                ctx = target_context(target, deploy, eid, d)
-                resolved, missing = [], []
-                for a in cmd:
-                    _s, _m = resolve_tokens(a, ctx)
-                    resolved.append(_s)
-                    missing += _m
-                if missing:
-                    # TOOL-aScouredKit-32: `continue`, not `return False`. This probe cannot grant
-                    # an exemption — that half was right — but returning exited the WHOLE function,
-                    # vetoing every later hole of this kit AND the independent `red_after_land`
-                    # window below, neither of which has anything to do with an unresolvable token.
-                    # One probe's inability to answer is not an answer about the others.
-                    print(f"govkit: leg '{name}' — the hole probe for '{eid}' holds unresolved "
-                          f"token(s) {', '.join(sorted(set(missing)))}, so it cannot be run and "
-                          f"cannot grant an exemption. Other exemption routes are still checked.")
-                    continue
-                try:
-                    if subprocess.run(resolve_shell_argv(resolved), cwd=str(target),
-                                      capture_output=True).returncode != 0:
-                        return True          # the hole is genuinely undischarged, right now
-                except OSError:
-                    return False
+            # DEPL-dShippedRelease-10 S10. The wiring leg is red for ANY kit whose check fails, and the kit that
+            # owns the leg holds no hole for the others, so each selected kit whose check fails now answers for
+            # itself: by its own open hole, or by a configure this run skipped, the window `red_after_land`
+            # is. One failing kit with neither leaves the leg red, and so does a red no selected kit owns.
+            if any(str(a).rsplit("/", 1)[-1] == WIRING_RUNNER for a in leg.get("argv") or []):
+                failing = [k for k in selection if (descs[k][0].get("check") or {}).get("argv") and run_kit_check(
+                    k, descs[k][0], target_context(target, deploy, k, descs[k][0]), target)[0] == "landed-but-inert"]
+                return bool(failing) and all(
+                    k in configure_skipped or check_hole_open(k, descs[k][0], selection, target, name, deploy)
+                    for k in failing)
+            opened = check_hole_open(eid, d, selection, target, name, deploy)
+            if opened or opened is None:
+                return bool(opened)
             if leg.get("red_after_land") and eid in configure_skipped:
                 return True
     return False
@@ -14694,7 +14530,7 @@ def resolve_descriptor_paths(desc: dict, tool_root: str) -> dict:
     """TOOL-aRepatriatedFork-29 S1, §8 F2 — a descriptor's gov-side paths, joined to the tool root ONCE.
 
     A descriptor spells its `home` kit-relatively (`.` for a flat entry, whose home IS the tool
-    root) and every other gov-side path — a `root_relative` include, a `claims` row, a
+    root) and every other gov-side path — a `root_relative` include, a `claims` row, a `dates` row, a
     `marker_carriers` row — through the `{prefix}` token. This is the one seam that joins them, at
     load, so every reader downstream keeps receiving the repo-relative spelling it always has.
     Destination templates (`to`) are NOT touched: their `{prefix}` is the TARGET's, resolved later.
@@ -14714,6 +14550,8 @@ def resolve_descriptor_paths(desc: dict, tool_root: str) -> dict:
                 rule["include"] = resolve_prefix_token(inc, tool_root)
         if isinstance(rule.get("claims"), list):
             rule["claims"] = [resolve_prefix_token(c, tool_root) for c in rule["claims"]]
+    if isinstance(desc.get("dates"), list):
+        desc["dates"] = [resolve_prefix_token(p, tool_root) if isinstance(p, str) else p for p in desc["dates"]]
     return desc
 
 
@@ -14738,7 +14576,7 @@ def cmd_shipped(root: pathlib.Path, epoch: bool = False) -> int:
 
     `epoch` (the `--epoch` flag, TOOL-aSparedSpawn-12 S6) keeps only the rows whose role is in
     `EPOCH_ROLES`, the filter `derive_epoch_state` applies to these same survivors. That is the
-    SHIPPED half of the set the version-bump rule measures: the delegates a descriptor declares are
+    SHIPPED half of the set the version-bump rule measures: the paths a descriptor's `dates` names are
     no rows here, so the run-gates held-tier selection does not see a move of one no kit ships.
     """
     try:
@@ -14764,9 +14602,8 @@ def resolve_version_value_at(root: pathlib.Path, desc: dict, commit: str) -> str
     """The VALUE on an entry's version line at a commit, not the line.
 
     `resolve_entry_version_at` returns the whole line, and a line that carries a comment beside its
-    constant changes when the comment does. A comment reflow is not a bump, the same point
-    `check-verdict-epoch.sh` makes about its own candidates, so the first dotted number after the
-    pattern is the value. A line with none keeps its whole text, which still compares honestly.
+    constant changes when the comment does. A comment reflow is not a bump, so the first dotted number
+    after the pattern is the value. A line with none keeps its whole text, which still compares honestly.
     """
     return derive_version_value(desc, resolve_entry_version_at(root, desc, commit))
 
@@ -14803,57 +14640,33 @@ def derive_regenerate_argvs(root: pathlib.Path, eid: str, desc: dict) -> list[li
 
 
 def read_delegates(root: pathlib.Path, desc: dict) -> tuple[list[str], str]:
-    """The files the gate `version_from.delegates` names scans: `(paths, why)` (TOOL-aDatedDelegate-1).
-
-    The key names a file in the entry's home, and its one `DELEGATES="${_kit}<path> ..."` line, read
-    from the working tree as TEXT, is the list: the gate's own line, never a copy. Each word resolves
-    as the gate resolves it: `${_kit}` is the home, `..` is folded, and a path above the repository or
-    absent from the tree is passed over. A non-empty `why` names the file and what this reader does
-    not cover, and the caller answers `broken`, so a list it cannot read is never a shorter one.
+    """The files outside an entry's claim whose moves its version dates: `(paths, why)`, its descriptor's
+    `dates` list (TOOL-aDatedDelegate-1, DEPL-dShippedRelease-10 S2). `resolve_descriptor_paths` has joined
+    each to the tool root. A non-empty `why` names the row this reader cannot take, a value that is no list
+    of paths or a path no file of the tree holds, and the caller answers `broken`, so a list it cannot read
+    is never a shorter one.
     """
-    name = (desc.get("version_from") or {}).get("delegates")
-    if name is None:
+    dates = desc.get("dates")
+    if dates is None:
         return [], ""
-    home = (desc.get("home") or "").rstrip("/")
-    kit = f"{home}/" if home else ""
-    src = f"{kit}{name}"
-    try:
-        text = (root / src).read_text(encoding="utf-8")
-    except (OSError, UnicodeDecodeError) as exc:
-        return [], f"{src} does not read as UTF-8 text ({type(exc).__name__})"
-    # Every line that is no comment and holds a `DELEGATES=` or `DELEGATES+=` counts, wherever on the
-    # line it stands (indented, after `&&` or `export`): it changes the list the first line states.
-    lines = [ln for ln in text.split("\n") if not ln.lstrip().startswith("#")
-             and re.search(r"(?<![A-Za-z0-9_])DELEGATES\+?=", ln)]
-    if len(lines) != 1:
-        return [], f"{src} holds {len(lines)} DELEGATES= lines, not one"
-    m = re.fullmatch(r'DELEGATES="([^"]*)"[ \t]*', lines[0])
-    if not m:
-        return [], f"{src} has a DELEGATES= line that is not one double-quoted value"
-    words = re.findall(r"[^ \t]+", m.group(1))
-    if not words:
-        return [], f"{src} has an empty DELEGATES list; a kit with no delegate drops the key"
-    paths = set()
-    for w in words:
-        wm = re.fullmatch(r"\$\{_kit\}([A-Za-z0-9_.-][A-Za-z0-9_./-]*)", w)
-        if not wm:
-            return [], f"{src} has the DELEGATES word {w}, which is not ${{_kit}} and a plain relative path"
-        path = posixpath.normpath(kit + wm.group(1))
-        if path.split("/", 1)[0] != ".." and (root / path).is_file():
-            paths.add(path)
-    return sorted(paths), ""
+    if not isinstance(dates, list) or not all(isinstance(p, str) and p for p in dates):
+        return [], f"dates is {dates!r}, no list of paths"
+    lost = [p for p in dates if not (root / p).is_file()]
+    if lost:
+        return [], f"dates names {', '.join(lost)}, which is no file of the tree"
+    return sorted(set(dates)), ""
 
 
 def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head: str = "HEAD",
                        now: str | None = None) -> tuple[str, str, str, int]:
     """One entry's epoch verdict over `<base>..<head>`: `(kind, text, mover, files)`.
 
-    The measured paths are the entry's shipped sources in `EPOCH_ROLES` and the delegates its
-    descriptor declares, shipped or not (`read_delegates`, TOOL-aDatedDelegate-1).
+    The measured paths are the entry's shipped sources in `EPOCH_ROLES` and the files its
+    descriptor's `dates` names, shipped or not (`read_delegates`, TOOL-aDatedDelegate-1).
     `kind` is `clean`, `skip`, `moved` (a move no bump dates, the one fault a minted value cures) or
     `broken` (no source to measure, an unreadable version or delegate list). `text` is the line
-    `epoch` prints after `epoch: <eid> · `. `now` is the value to grade as the head's; None reads it
-    at `head`, and `mint` passes the working tree's. TOOL-aMendedFleet-65 S2: the leg that grades and the verb
+    `version` prints after `version: <eid> · `. `now` is the value to grade as the head's; None reads it
+    at `head`, and `mint` passes the working tree's. TOOL-aMendedFleet-65 S2: the check that grades and the verb
     that mints call this one function, so they cannot disagree about which entry owes a bump.
     """
     rng = f"{base}..{head}"
@@ -14879,7 +14692,7 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
         return "broken", f"FAILED · version {now} at {where}", "", 0
     delegates, why = read_delegates(root, desc)
     if why:
-        return "broken", f"FAILED · delegates: {why}", "", 0
+        return "broken", f"FAILED · {why}", "", 0
     paths = sorted({*paths, *delegates})
     movers = git(root, "rev-list", "--full-history", "--no-merges", rng, "--", *paths).split()
     if not movers:
@@ -14914,41 +14727,158 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
 
 
 # The landing's one base ladder lives in `upgrade_steps.py` (TOOL-dSafePassage-26 S1), which
-# `cmd_epoch`, `upgrade_steps.py frozen` and the step gate all call.
+# `cmd_version`, `upgrade_steps.py frozen` and the step gate all call.
 resolve_landing_base = upgrade_steps.resolve_landing_base
 
 
-def cmd_epoch(root: pathlib.Path, base: str | None) -> int:
-    """TOOL-aRepatriatedFork-15 S1, S5 — a kit whose shipped or delegate bytes move bumps its version.
+#: The charter template an entry ships, and its version marker: the one kit file that versions by a marker of
+#: its own rather than by a `gov:kit` one.
+TEMPLATE_NAME = "coding-governance-agents.template.md"
+TEMPLATE_MARKER_RX = re.compile(r"<!-- governance-template: v[0-9]+\.[0-9]+ -->")
+KIT_MARKER_RX = re.compile(r"gov:kit ([a-z0-9-]+)@([0-9]+(?:\.[0-9]+)*)")
 
-    `check-verdict-epoch.sh`'s TOPOLOGICAL rule, lifted from one engine to every registry entry.
-    Over `<base>..HEAD`, every commit that changes a byte of the entry's measured set — the
-    `govkit.py shipped` rows in EPOCH_ROLES, and the files its `version_from.delegates` gate scans
-    (`read_delegates`) — must be an ancestor of, or equal to, a commit that changes the entry's
-    version VALUE. Asked as one `rev-list HEAD ^base ^S...`: whatever is left
-    is a move no bump dates. That is stricter than "the newest move precedes the newest bump" on a
-    branchy range, and identical to it on a line.
 
-    BYTES, NOT BEHAVIOUR. An adopter's comparison reads blob ids, so a comment-only move reds it
-    exactly as a logic change does; counting every measured byte over-counts on purpose.
+def check_version_line(root: pathlib.Path, eid: str, desc: dict) -> list[str]:
+    """The findings on one entry's `version_from`: declared, resolving to exactly one line of a file the
+    entry itself ships, that line holding a dotted number; or an explicit `none` with a reason. Whether a
+    `none` is allowed is the kit conformance gate's question, not this one's."""
+    vf = desc.get("version_from")
+    if vf is None:
+        return [f"entry '{eid}' declares no version_from — declare the constant, or declare "
+                f"`version_from = {{ none = \"<reason>\" }}`; silence is not a third option"]
+    if "none" in vf:
+        return [] if str(vf.get("none")).strip() else [
+            f"entry '{eid}' declares version_from.none with an empty reason"]
+    home = (desc.get("home") or "").rstrip("/")
+    f, pat = vf.get("file"), vf.get("pattern")
+    if not f or not pat:
+        return [f"entry '{eid}' version_from needs both `file` and `pattern`"]
+    src = f"{home}/{f}" if home else f
+    if not (root / src).is_file():
+        return [f"entry '{eid}' version_from names a file that does not exist: {f}"]
+    try:
+        rx = re.compile(pat)
+    except re.error as e:
+        return [f"entry '{eid}' version_from pattern is no regular expression: {e}"]
+    out = []
+    hits = [ln for ln in (root / src).read_text(encoding="utf-8", errors="replace").splitlines() if rx.search(ln)]
+    if len(hits) != 1:
+        out.append(f"entry '{eid}' version_from pattern matches {len(hits)} lines in {f}, not exactly one — a "
+                   f"pattern matching none is unfillable and one matching several cannot say which is the version")
+    elif not re.fullmatch(r"\d+(?:\.\d+)+", derive_version_value(desc, hits[0])):
+        out.append(f"entry '{eid}' version line in {f} holds no dotted number: {hits[0].strip()[:80]}")
+    # DEPL-dGaugedVintage-1. EXISTING IN GOV IS NOT SHIPPING: a constant the entry's own rules do not land
+    # is one no adopter can pin against. Resolved through `resolve_entry`, the resolver `apply` uses.
+    try:
+        writes = resolve_entry(root, desc, canonical_ctx(eid))["writes"]
+    except Exception:  # a descriptor too broken to resolve is selfcheck's finding
+        return out
+    if not any(row.get("src") == src for row in writes.values()):
+        out.append(f"entry '{eid}' declares its version constant in '{src}', which its own [[files]] rules do "
+                   f"not land — an adopter receives the kit without the constant they pin against")
+    return out
 
-    Merges are not moves (`--no-merges`): a merge introduces no byte its parents did not carry.
-    An entry declaring no version is not graded: it prints an announced `skip` naming what moved.
 
-    DOES NOT CHECK: that the bump is the RIGHT size, that every marker carrying the value moved with
-    it (`<prefix>/check-kit-versions.sh` owns that), or files a descriptor withholds from its survivors,
-    unless one is a declared delegate, which is measured whether or not a kit ships it.
-    Nor a move made inside a merge's own resolution, and a merge that brings a new value in counts
-    as a bump for every move it contains: over a long branchy range that is lenient, and on the
-    push-boundary range the base check above is what closes it.
+def check_kit_markers(root: pathlib.Path, descs: dict[str, tuple[dict, str]]) -> list[str]:
+    """DEPL-dGaugedVintage-4: every `gov:kit <id>@<n>` marker agrees with its entry's constant, over
+    `derive_marker_basis`, the population `selfcheck --fix` writes: an entry's own claim, plus the paths
+    outside it that its `marker_carriers` declare. An entry with a constant and no marker is refused, since a
+    deployer greps the marker in an adopting tree. The reverse half refuses a marker in the population naming an entry that neither claims the
+    file nor declares it a carrier, which no bump can keep true. A marker outside the population, in a
+    record's prose, is not read."""
+    claimed, out = derive_marker_basis(root, descs), []
+    texts: dict[str, str] = {}
+    for f in sorted({f for files in claimed.values() for f in files}):
+        try:
+            texts[f] = (root / f).read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+    for eid, (d, _dp) in sorted(descs.items()):
+        vf = d.get("version_from") or {}
+        if "none" in vf or not vf.get("file"):
+            continue
+        want = derive_version_value(d, entry_version(root, d))
+        if not re.fullmatch(r"\d+(?:\.\d+)+", want):
+            continue  # `check_version_line`'s finding
+        seen = 0
+        for f in sorted(claimed[eid]):
+            for hit in KIT_MARKER_RX.finditer(texts.get(f, "")):
+                if hit.group(1) != eid:
+                    continue
+                seen += 1
+                if hit.group(2) != want:
+                    out.append(f"entry '{eid}': {f} carries `gov:kit {eid}@{hit.group(2)}` but the constant is "
+                               f"{want}. Basis: entry_members + declared marker_carriers")
+        if not seen:
+            out.append(f"entry '{eid}' declares a version constant and carries NO gov:kit marker in its derived "
+                       f"set, so a deployer cannot read its version from an adopting tree. Add one")
+    for f, text in texts.items():
+        for hit in KIT_MARKER_RX.finditer(text):
+            if hit.group(1) in descs and f not in claimed.get(hit.group(1), set()):
+                out.append(f"'{f}' carries `gov:kit {hit.group(1)}@{hit.group(2)}` but entry '{hit.group(1)}' "
+                           f"neither claims that path nor declares it in marker_carriers, so no bump can keep it true")
+    return out
+
+
+def check_template_marker(root: pathlib.Path, descs: dict[str, tuple[dict, str]]) -> list[str]:
+    """The charter template carries exactly one well-formed `governance-template: vN.N` marker, which the
+    kickoff engine and an upstream re-pull read. Asked only where an entry ships the template, so a registry
+    of other kits has nothing to answer."""
+    if not any(TEMPLATE_NAME in rule_sources(d, rule) for d, _p in descs.values() for rule in d.get("files") or []):
+        return []
+    try:
+        n = len(TEMPLATE_MARKER_RX.findall((root / TEMPLATE_NAME).read_text(encoding="utf-8", errors="replace")))
+    except OSError:
+        return [f"{TEMPLATE_NAME} is shipped by an entry and is no file of the tree"]
+    if n == 1:
+        return []
+    return [f"{TEMPLATE_NAME} carries {n or 'NO'} governance-template marker(s), not exactly one of the form "
+            f"<!-- governance-template: vN.N -->"]
+
+
+def derive_version_findings(root: pathlib.Path, descs: dict[str, tuple[dict, str]], base: str,
+                            boundary: bool) -> tuple[list[str], list[str]]:
+    """DEPL-dShippedRelease-10 S8 — every claim a kit makes about its version, in one answer: `(lines,
+    findings)`, `lines` one per entry that owes nothing here and `findings` the reds.
+
+    FIVE CHECKS, one function: each entry's version line (`check_version_line`); every marker against its
+    constant (`check_kit_markers`); the epoch over `<base>..HEAD` (`derive_epoch_state`, which `mint` calls
+    too), its paths the entry's shipped sources and its descriptor's `dates`; and the template's marker.
+    Off the push boundary (`boundary` False) a move no bump dates is a line reading `owed at the lander`,
+    since the lander mints it."""
+    lines, findings = [], []
+    for eid in sorted(descs):
+        findings += check_version_line(root, eid, descs[eid][0])
+        kind, text, w, n = derive_epoch_state(root, eid, descs[eid][0], base)
+        if kind == "moved" and not boundary:
+            lines.append(f"{eid} · owed at the lander · moved in {w[:10]} ({n} files)")
+        else:
+            (findings if kind in ("moved", "broken") else lines).append(f"{eid} · {text}")
+    return lines, findings + check_kit_markers(root, descs) + check_template_marker(root, descs)
+
+
+def cmd_version(root: pathlib.Path, base: str | None) -> int:
+    """`govkit.py version [--base <rev>]` — the one version check (DEPL-dShippedRelease-10 S8): prints
+    `derive_version_findings`' lines and findings, each after `version: `, and exits 1 on any finding. It took the
+    place of the `epoch` verb and its `cmd_epoch`, whose rule it keeps.
+
+    THE EPOCH RULE (TOOL-aRepatriatedFork-15) is topological: over `<base>..HEAD` every commit changing a
+    byte of an entry's measured set, its `govkit.py shipped` rows in EPOCH_ROLES and the files its `dates`
+    names, must be an ancestor of, or equal to, a commit that changes the entry's version VALUE. BYTES, NOT
+    BEHAVIOUR: an adopter's comparison reads blob ids, so a comment-only move counts. Merges are not moves.
+    An entry declaring no version prints an announced `skip` naming what moved.
 
     WHERE THE BUMP IS MADE (TOOL-aMendedFleet-65 S6). The lander mints it, `govkit.py mint`, into the
-    prepared merge or the attended landing's mint commit, so a branch owes none. The obligation
-    therefore binds at the PUSH BOUNDARY: `GATE_PUSH_BASE`, which `.githooks/pre-push` exports for a
-    default-branch push, is the base, and every FAILED line stands. An explicit `--base` grades the
-    same way. With neither, a move no bump dates prints `owed at the lander` and does not fail, so
-    an off-boundary run does NOT check that a branch bumped — only that nothing else is broken.
-    Exit 1 on any FAILED line or an unresolvable base, 2 on an unreadable registry, else 0.
+    prepared merge or the attended landing's mint commit, so a branch owes none. The obligation binds at the
+    PUSH BOUNDARY: `GATE_PUSH_BASE`, which `.githooks/pre-push` exports for a default-branch push, is the
+    base, and every move no bump dates fails. An explicit `--base` grades the same way. With neither, it
+    prints `owed at the lander` and passes, so an off-boundary run does NOT check that a branch bumped.
+
+    DOES NOT CHECK: that a bump is the RIGHT size; a file a descriptor withholds from its survivors, unless
+    `dates` names it; a move made inside a merge's own resolution. A merge that brings a new value in counts
+    as a bump for every move it contains: lenient over a long branchy range, and closed at the push boundary
+    by the base check in `derive_epoch_state`.
+    Exit 1 on any finding or an unresolvable base, 2 on an unreadable registry, else 0.
     """
     r = Report()
     descs = read_descriptors(root, load_registry(root), r)
@@ -14958,24 +14888,22 @@ def cmd_epoch(root: pathlib.Path, base: str | None) -> int:
         return 2
     base, boundary, why = resolve_landing_base(root, base)
     if not base:
-        print(f"epoch: FAILED · no base to compare against{why}")
+        print(f"version: FAILED · no base to compare against{why}")
         return 1
-    failed = 0
-    for eid in sorted(descs):
-        kind, text, w, n = derive_epoch_state(root, eid, descs[eid][0], base)
-        if kind == "moved" and not boundary:
-            print(f"epoch: {eid} · owed at the lander · moved in {w[:10]} ({n} files)")
-            continue
-        print(f"epoch: {eid} · {text}")
-        failed += kind in ("moved", "broken")
-    return 1 if failed else 0
+    lines, findings = derive_version_findings(root, descs, base, boundary)
+    for ln in lines:
+        print(f"version: {ln}")
+    for f in findings:
+        print(f"version: {f if ' · FAILED · ' in f else 'FAILED · ' + f}")
+    print(f"version: {len(descs)} entr{'y' if len(descs) == 1 else 'ies'} graded · {len(findings)} finding(s)")
+    return 1 if findings else 0
 
 
 def cmd_mint(root: pathlib.Path, base: str, head: str | None) -> int:
-    """TOOL-aMendedFleet-65 S1 — the lander's half of the epoch rule: mint what `epoch` would fail.
+    """TOOL-aMendedFleet-65 S1 — the lander's half of the epoch rule: mint what `version` would fail.
 
     For every entry declaring a version, the `derive_epoch_state` verdict over `<base>..<head>`, its
-    declared delegates measured beside its shipped sources, with the value read from the WORKING
+    `dates` measured beside its shipped sources, with the value read from the WORKING
     TREE, which is the tree the lander is about to commit. A `moved`
     entry gets its value's last dotted component plus one, written on its `version_from` line; then
     `write_version_carriers` moves every other carrier and each minted entry's `[[regenerate]]`
@@ -15077,7 +15005,7 @@ def cmd_mint(root: pathlib.Path, base: str, head: str | None) -> int:
 USAGE = """usage:
   govkit.py selfcheck [--write] [--fix]
   govkit.py shipped [--epoch]
-  govkit.py epoch [--base <rev>]
+  govkit.py version [--base <rev>]
   govkit.py mint --base <rev> [--head <rev>]
   govkit.py plan --target <path> [--kits a,b | --all] [--coverage] [--emit-declines] [--run-discharge]
   govkit.py check --target <path> [--run-discharge]
@@ -15087,12 +15015,13 @@ USAGE = """usage:
                    [--staged] [--suggest-pins]
   govkit.py intake --target <path> [--kits a,b | --all] [--answer key=value ...]
 
-`selfcheck --fix` writes every kit-version carrier in check 5c's basis (markers, same-line constant
+`selfcheck --fix` writes every kit-version carrier `version` grades (markers, same-line constant
 copies, a harness `version:` field) from its entry's `version_from` constant, then grades as plain
 `selfcheck`; it prints each moved entry's `[[regenerate]]` argv and leaves running it to you.
-`epoch` with no `--base` and no `GATE_PUSH_BASE` reports a move no bump dates as `owed at the
+`version` is the one version check: each entry's version line, every marker against it, the bytes and the
+`dates` paths its value must date, and the template's marker. `version` with no `--base` and no `GATE_PUSH_BASE` reports a move no bump dates as `owed at the
 lander` and passes it: `mint`, which `push-main.sh` runs while it prepares a landing, writes the
-next value of every kit `epoch` would fail over `<base>..<head>` into the working tree, every
+next value of every kit `version` would fail over `<base>..<head>` into the working tree, every
 carrier and `[[regenerate]]` argv included. It stages and commits nothing.
 `plan`, `check`, `update` and `adopt` are READ-ONLY and none writes a byte; `update --write` performs
 what `update` printed. `adopt` is the BOOTSTRAP: it writes the receipt an already-installed tree
@@ -15563,11 +15492,11 @@ def main(argv: list[str]) -> int:
             if argv[1:] not in ([], ["--epoch"]):
                 raise Refusal("shipped takes no arguments except --epoch")
             return cmd_shipped(repo_root(), epoch=len(argv) == 2)
-        if argv[0] == "epoch":
+        if argv[0] == "version":
             # Parsed here and not in `parse_args`: `--base` is this verb's alone.
             if len(argv) not in (1, 3) or (len(argv) == 3 and argv[1] != "--base"):
-                raise Refusal("epoch takes no arguments except --base <rev>")
-            return cmd_epoch(repo_root(), argv[2] if len(argv) == 3 else None)
+                raise Refusal("version takes no arguments except --base <rev>")
+            return cmd_version(repo_root(), argv[2] if len(argv) == 3 else None)
         if argv[0] == "mint":
             # TOOL-aMendedFleet-65 S1. `--base` is required: the lander names the tip it lands
             # onto, and a minter that guessed one could mint against a tip nobody is landing on.

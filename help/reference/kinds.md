@@ -3,11 +3,11 @@
 # Kinds
 
 ## `kind.tool-kit`
-<!-- usage: kind:kind.tool-kit 4915fc1b -->
-A deployable kit: a directory under the tool root with a kit.toml descriptor and its own adopter.
+<!-- usage: kind:kind.tool-kit 7da329e9 -->
+A deployable kit: a descriptor under the tool root, a kit directory's kit.toml or a flat entry's own.
 
 ```text
-a directory <prefix>/<kit>/ holding kit.toml, its adopter and its engine, with an [[entry]] row in the govkit registry
+python <prefix>/playbook/core.py new tool-kit <name> --layer <layer tag>
 ```
 
 ## `kind.command`

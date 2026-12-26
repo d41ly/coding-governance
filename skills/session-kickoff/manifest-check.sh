@@ -71,7 +71,7 @@
 set -u
 KIT_MANIFEST_VERSION="1.54"   # gov:kit kickoff-manifest@1.54 — the registry id
 # TWO NUMBERS, not one (TOOL-aRepatriatedFork-15 S4). KIT_MANIFEST_VERSION above is the kit's
-# VINTAGE: it bumps whenever a shipped byte of this kit moves, which is what `govkit.py epoch` grades.
+# VINTAGE: it bumps whenever a shipped byte of this kit moves, which is what `govkit.py version` grades.
 # MANIFEST_FORMAT is the manifest FORMAT, the only number an adopter's `kickoff-manifest: v<N>`
 # marker and the shipped seed's marker are compared with. It was one number, so every vintage bump
 # told every adopter to upgrade a format that had not moved. Raise it only with an upgrade step.

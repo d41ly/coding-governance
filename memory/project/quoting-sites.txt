@@ -72,7 +72,6 @@ tools/lib/resolve-python.test.sh	tab-ifs-read	1	b2f64d07b37ddad277fa13d3e4339253
 tools/lib/suite-grant.sh	tab-ifs-read	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-8
 tools/memory-tree/check-memory-hygiene.test.sh	tab-ifs-read	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-8
 tools/memory-tree/check-method-carriers.test.sh	tab-ifs-read	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-8
-tools/memory-tree/check-verdict-epoch.test.sh	tab-ifs-read	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-8
 tools/memory-tree/merge-rows.test.sh	tab-ifs-read	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-8
 tools/process-monitor/adopt-process-monitor.test.sh	tab-ifs-read	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-8
 tools/push-main.test.sh	tab-ifs-read	1	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-8

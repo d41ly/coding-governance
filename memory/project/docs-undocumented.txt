@@ -32,7 +32,6 @@ entry:agent-cap	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 entry:branch-reconcile	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 entry:check-agent-cap-restatement	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 entry:check-install-prefix	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-entry:check-kit-versions	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 entry:check-line-length	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 entry:check-microformats	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 entry:check-placeholders	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -258,7 +257,6 @@ policy:transitions.record	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 verb:govkit.py:adopt	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 verb:govkit.py:apply	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 verb:govkit.py:check	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-verb:govkit.py:epoch	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 verb:govkit.py:intake	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 verb:govkit.py:mint	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 verb:govkit.py:plan	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

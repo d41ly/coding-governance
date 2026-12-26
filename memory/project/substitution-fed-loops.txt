@@ -6,7 +6,6 @@ tools/check-wiring.sh	EOF	4	b31f3bd112652dd6c6310c7b16c800664a90ae03	widened:202
 tools/lib/resolve-python.test.sh	<<<	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/memory-tree/check-memory-hygiene.sh	<<<	7	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/memory-tree/check-method-carriers.sh	EOF	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/memory-tree/check-verdict-epoch.sh	EOF	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/memory-tree/merge-rows.test.sh	EOF	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/adopt-run-gates.sh	EOF	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/run-gates.sh	<<<	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

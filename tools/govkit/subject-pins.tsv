@@ -14,7 +14,6 @@ adopt instructions selftest	kit	selftests
 adopt program selftest	kit	selftests
 agent-cap restatement	repo	product
 agent-cap restatement self-test	kit	selftests
-agent-instructions wiring	repo	wiring
 annotations	repo	declarations
 annotations selftest	kit	selftests
 annotations-read self-test	kit	selftests
@@ -31,7 +30,6 @@ charter size	repo	product
 check-arms selftest	kit	selftests
 check-wiring self-test	kit	selftests
 cleanup posture (a tree removal that swallows its error)	repo	product
-cleanup skill wiring	repo	wiring
 code record	repo	product
 codebase-map adopter e2e	kit	e2e
 codebase-map coverage + freshness	repo	declarations
@@ -50,7 +48,6 @@ dead-path carriers self-test	kit	selftests
 docs	repo	declarations
 drift-audit records	repo	declarations
 drift-audit selftest	kit	selftests
-drift-audit wiring	repo	wiring
 driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)	repo	declarations
 edge cardinality (per source and per target, over the merged tree)	repo	declarations
 edges (every declared edge parses, is registered and resolves)	repo	declarations
@@ -87,9 +84,10 @@ instruction units (schema, one fact)	repo	declarations
 instruction units selftest	kit	selftests
 kickoff engine size <=18KiB	repo	product
 kickoff-manifest ratchet	repo	records
-kit epoch (shipped bytes move, the version moves)	repo	declarations
+kit conformance	repo	declarations
 kit placeholders (a declared token its adopter substitutes)	repo	declarations
-kit version markers	repo	declarations
+kit version (one check)	repo	declarations
+kit wiring (every descriptor's check)	repo	wiring
 kit-placeholders self-test	kit	selftests
 kit/dogfood doc parity	repo	declarations
 layer dependencies (the core never depends on an expansion)	repo	declarations
@@ -98,7 +96,6 @@ leg ceilings clear their evidenced maximum	repo	declarations
 leg-factory selftest	kit	selftests
 lexicon naming predicates	repo	declarations
 lexicon selftest	kit	selftests
-lexicon wiring	repo	wiring
 line length	repo	product
 line-length gate selftest	kit	selftests
 loop adapt fixtures	kit	selftests
@@ -135,7 +132,6 @@ memory hygiene	repo	records
 memory hygiene (the pass checks)	repo	records
 memory-hygiene self-test	kit	selftests
 memory-recall kit selftest	kit	selftests
-memory-recall skill wiring	repo	wiring
 method carriers (every pointer declared)	repo	declarations
 method-carriers self-test	kit	selftests
 micro-format definitions	repo	product
@@ -145,9 +141,7 @@ pass-order history	repo	declarations
 placeholder-catalogue self-test	kit	selftests
 playbook parity	repo	product
 playbook parity selftest	kit	selftests
-playbook placeholder catalogue	repo	product
 playbook render selftest	kit	selftests
-playbook render wiring	repo	wiring
 playbook validity gate	repo	declarations
 policy check	repo	declarations
 policy fixtures	kit	selftests
@@ -163,7 +157,6 @@ pre-push run-log line	repo	selftests
 pre-push self-test	kit	selftests
 process-monitor adopter selftest	kit	selftests
 process-monitor census selftest	kit	selftests
-process-monitor wiring	repo	records
 product-test contract (tests.product)	repo	declarations
 profile-bar selftest	kit	selftests
 push-main self-test	kit	selftests
@@ -197,7 +190,6 @@ review-replay selftest	kit	selftests
 roles adopter self-test	kit	selftests
 roles catalogue	repo	declarations
 roles render selftest	kit	selftests
-roles render wiring	repo	wiring
 routed commits name a specced unit	repo	declarations
 routed-commits selftest	kit	selftests
 row-driver view refusal	repo	declarations
@@ -209,11 +201,9 @@ run-gates evidence	kit	selftests
 run-gates gov canary	repo	selftests
 run-gates run-log line	kit	selftests
 run-gates turnstile	kit	selftests
-run-gates wiring	repo	wiring
 run-selftests self-test	kit	selftests
 runlog record schema	repo	declarations
 runlog selftest	kit	selftests
-runlog skill wiring	repo	wiring
 runtime bindings fixtures	kit	selftests
 runtime graph fixtures	kit	selftests
 runtime hook-cap fixtures	kit	selftests
@@ -261,11 +251,8 @@ transition-audit arms	repo	declarations
 unattended kit gate	kit	declarations
 unattended protocol size	repo	product
 unattended skill size	repo	product
-unattended skill wiring	repo	wiring
 unattended-build self-test	kit	selftests
 upgrade-walk	kit	e2e
-verdict epoch (kit version dates the engine)	repo	declarations
-verdict-epoch self-test	kit	selftests
 verifier fan-out	repo	declarations
 verifier fan-out self-test	kit	selftests
 workflow script syntax	repo	wiring

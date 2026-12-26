@@ -10,7 +10,7 @@
 
 [[marker]]
 word = "kit"
-reader = "{prefix}/check-kit-versions.sh"
+reader = "{prefix}/govkit/govkit.py"
 reads = "each kit's version marker against its constant"
 kind = "marker"
 owner = "TOOL-dLinkedLibrary-12"

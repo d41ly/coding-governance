@@ -163,7 +163,8 @@ bash <this kit>/adopt-branch-reconcile.sh --check      # the wiring leg: is the 
 ```
 
 `--check` re-renders the template and compares, stripping CR from the working copy, so a template
-edit nobody re-rendered reds the `cleanup skill wiring` leg. `govkit update` re-renders it
+edit nobody re-rendered reds the kit's line of the
+`kit wiring (every descriptor's check)` leg. `govkit update` re-renders it
 through the kit's `[[regenerate]]` unless `GOVKIT_RERENDER=0` is exported.
 
 The skill was `/branch-reconcile` until kit 1.4 renamed it `/cleanup`, and `govkit update` does not

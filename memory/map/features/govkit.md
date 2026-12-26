@@ -10,8 +10,8 @@ decisions = []
 stage = ["step.test"]
 
 [claims]
-gate-legs = ["govkit selfcheck", "govkit selftest", "govkit refusal join", "govkit acceptance matrix", "govkit runbook parity",
-  "kit epoch (shipped bytes move, the version moves)", "step-rows-frozen", "step-gate", "docs",
+gate-legs = ["kit version (one check)", "govkit selfcheck", "govkit selftest", "govkit refusal join", "govkit acceptance matrix", "govkit runbook parity",
+  "step-rows-frozen", "step-gate", "docs",
   "help page commands", "upgrade-walk"]
 kits = ["govkit"]
 git-hooks = []

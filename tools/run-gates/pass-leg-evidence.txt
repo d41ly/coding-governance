@@ -34,11 +34,9 @@ install-prefix (shipped surface)	28	13.4
 install-prefix self-test	3	212.8
 instruction edits (manifest checks)	7	-
 kickoff-manifest ratchet	29	16.2
-kit epoch (shipped bytes move, the version moves)	5	14.7
 kit placeholders (a declared token its adopter substitutes)	1	1.5
 leg ceilings clear their evidenced maximum	2	1.7
 lexicon naming predicates	22	10.6
-lexicon wiring	22	15.8
 manifest-check self-test	1	2162.0
 memory hygiene	48	632.7
 memory hygiene (the pass checks)	48	91.8
@@ -48,7 +46,6 @@ pass-order history	5	141.4
 placeholder-catalogue self-test	1	39.8
 playbook parity	3	10.7
 playbook parity selftest	2	338.4
-playbook render wiring	6	10.0
 policy check	10	13.0
 positional (the citation check alone)	7	50.0
 pre-push run-log line	2	-
@@ -61,7 +58,6 @@ python resolver (behaviour + inline parity + idiom ban)	1	35.2
 remote literals (kit code names no remote)	5	0.9
 roles adopter self-test	1	-
 roles catalogue	1	0.5
-roles render wiring	1	2.0
 routed commits name a specced unit	18	411.3
 row-keyed merge driver replay	1	886.4
 run-gates canary	1	1340.4
@@ -86,6 +82,4 @@ transition-audit arms	5	198.9
 unattended kit gate	10	3147.3
 unattended protocol size	4	6.7
 unattended-build self-test	5	-
-verdict epoch (kit version dates the engine)	1	7.8
-verdict-epoch self-test	1	278.8
 writing practice (records and units)	2	20.6

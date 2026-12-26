@@ -12,6 +12,9 @@ THE SCHEMA. `read_kind_schema` finds a kind's schema through `pins.read_row_kind
 `name` and `shape` (`set` or `scalar`). PLAY-dOrderedCharter-36 adds each field's `ref`, `fixed-by` and
 `widens` and the `[[fixed-row]]` table, refusing an unknown key, a typed `class`, both class keys on one
 field, a field whose `widens` declares no direction and every `fixed-by` source `check_fixed_sources` reds.
+`read_schema_file` is its file half, which a kind no overlay row may name reads its own schema through,
+with that kind's own field keys: `kit-schema.toml`, whose fields add `type` and `required`
+(DEPL-dShippedRelease-10).
 A scalar's `widens` is an order of values or a word of `row_checks.SCALAR_DIRECTIONS`: `rises-only`
 (TOOL-dBoundRoles-82) lets a patch raise the field's number and never lower it, and `changes`
 (TOOL-dBoundRoles-84) reads every value other than gov's as widening.
@@ -117,14 +120,17 @@ def check_schema_sources(where, sources, root) -> list:
     return [f"{where} · {r.split(' · ', 1)[1]}" for r in ov.check_fixed_sources(sources or [], root)]
 
 
-def read_field_decl(where, shape, field, root) -> tuple:
+def read_field_decl(where, shape, field, root, field_keys=FIELD_KEYS) -> tuple:
     """PLAY-dOrderedCharter-36 S1, S2, S5: `(decl, reds)`, the field's `ref`, `fixed-by` and `widens`. A
     `ref` outside the three roles, both class keys, a set's `widens` not `add` or `remove`, a scalar's
     neither an order of two or more distinct values nor a word of `row_checks.SCALAR_DIRECTIONS`
     (`rises-only`, TOOL-dBoundRoles-82; `changes`, TOOL-dBoundRoles-84), and every `fixed-by` red refuse,
-    naming `where`."""
+    naming `where`. A key `field_keys` adds to FIELD_KEYS, `type` or `required`, joins the declaration, its
+    value one `row_checks.check_field_grammar` admits (DEPL-dShippedRelease-10)."""
     ref, by, widens = field.get("ref"), field.get("fixed-by"), field.get("widens")
-    reds = check_schema_keys(where, field, FIELD_KEYS)
+    reds = check_schema_keys(where, field, field_keys)
+    more = {k: field.get(k) for k in field_keys if k not in FIELD_KEYS}
+    reds += [f"{where} · {why}" for why in rc.check_field_grammar(more)]
     if ref is not None and ref not in rc.REF_ROLES:
         reds.append(f"{where} · ref {ref!r} is none of {', '.join(rc.REF_ROLES)}")
     if by is not None and widens is not None:
@@ -137,7 +143,7 @@ def read_field_decl(where, shape, field, root) -> tuple:
                     f"least two distinct values, or by one of {', '.join(rc.SCALAR_DIRECTIONS)}")
     elif by is not None:
         reds += check_schema_sources(where, by, root)
-    return {"ref": ref, "fixed-by": by, "widens": widens}, reds
+    return {"ref": ref, "fixed-by": by, "widens": widens, **more}, reds
 
 
 def read_kind_schema(root, kind) -> dict:
@@ -149,7 +155,13 @@ def read_kind_schema(root, kind) -> dict:
     row = next((r for r in pins.read_row_kinds(root) if r.get("tag") == f"kind.{kind}"), None)
     if row is None:
         check_reds([f"{SAY}: red · kind {kind} · the kinds register lists no such kind with a `schema`"])
-    rel = resolve_prefix_token(row["schema"], iu.derive_kit_prefix())
+    return read_schema_file(root, resolve_prefix_token(row["schema"], iu.derive_kit_prefix()), kind, FIELD_KEYS)
+
+
+def read_schema_file(root, rel, kind, field_keys, seat_owed=True) -> dict:
+    """The file half of `read_kind_schema` (DEPL-dShippedRelease-10 S1): the schema of `kind` at `rel` under
+    `root`, each `[[field]]` row's keys bound by `field_keys`, refused as that reader refuses. `seat_owed`
+    False is a kind no overlay row may name, whose `[kind]` table owes no `owner-seat`."""
     path = pathlib.Path(root) / rel
     try:
         doc = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -164,7 +176,7 @@ def read_kind_schema(root, kind) -> dict:
     elif head.get("name") != kind:
         reds.append(f"{SAY}: red · {rel} · [kind] name · {head.get('name')!r} is not the kind {kind}")
     seats = seat if isinstance(seat, list) and seat else [seat]
-    if isinstance(head, dict) and any(type(s) is not int or s < 1 for s in seats):
+    if isinstance(head, dict) and (seat_owed or seat is not None) and any(type(s) is not int or s < 1 for s in seats):
         reds.append(f"{SAY}: red · {rel} · [kind] owner-seat · {seat!r} is no positive integer nor a non-empty "
                     f"list of them")
     rows = doc.get("field") or []
@@ -179,7 +191,7 @@ def read_kind_schema(root, kind) -> dict:
             reds.append(f"{SAY}: red · {rel} · field {name} · shape {shape!r} is neither set nor scalar")
         else:
             fields[name] = shape
-            decl[name], more = read_field_decl(f"{SAY}: red · {rel} · field {name}", shape, f, root)
+            decl[name], more = read_field_decl(f"{SAY}: red · {rel} · field {name}", shape, f, root, field_keys)
             reds += more
     pinned = doc.get("fixed-row") or []
     for i, r in enumerate(pinned if isinstance(pinned, list) else [pinned], 1):

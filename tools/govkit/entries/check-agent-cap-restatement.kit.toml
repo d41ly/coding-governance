@@ -9,7 +9,9 @@ layer = "layer.flow"
 # a dependent of the default set that no declared selection reaches. `--all` reaches it now; the
 # default does not, because it polices PROSE about the fan-out bound and is worth installing only in
 # a target that writes governance prose of its own.
-version_from = { none = "no version constant exists; measured 2026-08-18." }
+version_from = { file = "check-agent-cap-restatement.sh", pattern = "^KIT_CHECK_AGENT_CAP_RESTATEMENT_VERSION=" }
+records = []
+policies = []
 requires = ["agent-cap"]
 sentinel = "check-agent-cap-restatement.sh"
 

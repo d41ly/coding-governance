@@ -280,10 +280,11 @@ refuse_wrong_shell() {
 refuse_wrong_shell || exit 2
 PY=$(resolve_python) || exit 2
 
-FLOOR_ASSERTIONS=23
+FLOOR_ASSERTIONS=27
 # RAISED 17 -> 23 by TOOL-dWitnessedBar-56 on 2026-11-20 for TOOL-dWitnessedBar-45, whose pass left the
 # floor where it was: section 8's six, the no-govkit target's one, AC1's two, AC2's two and AC3's one.
 # Counted one per `ok … || nope` pair; this pass runs no suite.
+# RAISED 23 -> 27 by DEPL-dShippedRelease-10: the wiring verdict's four, one per `ok … || nope` pair.
 n=0
 bad=0
 ok()   { n=$((n+1)); echo "  ok   — $1"; }
@@ -473,6 +474,33 @@ out=$( cd "$T/$TK" && "$PY" leg_factory.py --conform 2>&1 ); rc=$?
   && printf '%s' "$out" | grep -qF 'enforces: not graded here — no govkit' \
   && ok "AC3 --conform exits 0 over the target's descriptors, naming fresh and enforces ungraded" \
   || nope "AC3 --conform did not grade the target's descriptors green (rc=$rc): $out"
+
+# ---- 9: THE WIRING VERDICT (DEPL-dShippedRelease-10 S10). Two fixture kits join the target above: one passing, one whose
+# [check] is staged to exit 1, then green again with a [check.gov] row, which only a tree holding govkit reads.
+FXR="$T/${TK%/*}"
+mkdir -p "$FXR/fxgood" "$FXR/fxred"
+printf 'id = "fxgood"\n[check]\nargv = ["bash", "{kit}/ask.sh"]\n' > "$FXR/fxgood/kit.toml"
+printf 'echo fine\n' > "$FXR/fxgood/ask.sh"
+printf 'id = "fxred"\n[check]\nargv = ["bash", "{kit}/ask.sh", "own"]\n[check.gov]\nargv = ["bash", "{kit}/ask.sh", "gov"]\n' > "$FXR/fxred/kit.toml"
+printf 'echo "planted red"; exit 1\n' > "$FXR/fxred/ask.sh"
+( cd "$T" && git add -A ) >/dev/null 2>&1
+out=$( cd "$T" && "$PY" "$TK/kit_wiring.py" 2>&1 ); rc=$?
+[ "$rc" = 1 ] && [[ $out == *'RED  fxred · exit 1'* ]] && [[ $out == *'| planted red'* ]] \
+  && ok "AC12 one kit's failing check reds the verdict, naming the kit and printing its output" \
+  || nope "AC12 the failing check did not red by name (rc=$rc): $out"
+[[ $out == *'ok   fxgood'* ]] \
+  && ok "AC12 the passing kit keeps its own line beside the red" \
+  || nope "AC12 the passing kit printed no line: $out"
+printf 'echo "ran $1"; [ "$1" = own ]\n' > "$FXR/fxred/ask.sh"
+out=$( cd "$T" && "$PY" "$TK/kit_wiring.py" 2>&1 ); rc=$?
+[ "$rc" = 0 ] && [[ $out == *'ok   fxred'* ]] \
+  && ok "AC12 with no govkit the [check.gov] row is not read, and every kit passes" \
+  || nope "AC12 the target did not run each kit's own check green (rc=$rc): $out"
+GKN=${GK%/*}; GKN=${GKN##*/}; mkdir -p "$FXR/$GKN" && : > "$FXR/$GKN/${GK##*/}"
+out=$( cd "$T" && "$PY" "$TK/kit_wiring.py" 2>&1 ); rc=$?
+[ "$rc" = 1 ] && [[ $out == *'[check.gov]'* ]] && [[ $out == *'| ran gov'* ]] \
+  && ok "AC12 where govkit sits the [check.gov] argv replaces the kit's" \
+  || nope "AC12 the [check.gov] argv did not replace the kit's (rc=$rc): $out"
 
 echo
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "adopt-e2e: executed $n assertions, below the pinned floor $FLOOR_ASSERTIONS"; bad=1; }

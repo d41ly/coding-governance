@@ -267,7 +267,7 @@ init_plant_rows
 
 # THE SIBLING KITS EACH PLANT BLOCK REACHES (PLAY-dOrderedCharter-77 S11). A block's arms reach a kit this
 # one does not carry: the layer and tag blocks `memory-tree`, the edge block `roles`, the load-set block
-# `roles` and `policy`, the policy-namespace block `memory-tree` and `policy`, the number-arm block
+# `roles` and `policy`, the kit-factory block `memory-tree` and `policy`, the policy-namespace block `memory-tree` and `policy`, the number-arm block
 # `memory-tree`, `roles` and `govkit`. Where one does not resolve, as at a `playbook-render` install without it, the
 # block prints `UNARMED — the <block> plants: no <home> kit in this install` and runs none of its arms;
 # at gov every kit resolves and every arm runs. What this does not check: a block whose arms reach a kit
@@ -311,6 +311,42 @@ roles-on-core|1|layers: RED row 'layer.core': a core row carries a `roles` list
 PLANTS
 if [ "$_tf" != 0 ]; then echo "FAIL — $_tf layer-check arm(s) failed"; exit 1; fi
 echo "PASS — the layer check's plants"
+fi
+
+# THE KIT FACTORY'S ARMS (DEPL-dShippedRelease-10, its New arm line). Each row runs `kit_factory.py --fixture` over
+# one plant in its own scratch tree, the same row shape: each conformance arm's failing case, an empty population
+# refused, a tree holding neither registry not red, `none` admitted only on a kit shipping nothing, a sibling
+# edge graded both ways, the factory's kit passing its own gate and its three refusals, a `requires` cycle
+# named, and a floor declaration of one number refused. `none` is the control.
+_uk=; check_sibling_kit memory-tree import_walk.py || _uk=memory-tree
+check_sibling_kit policy policy.py || _uk=${_uk:-policy}
+if [ -n "$_uk" ]; then echo "UNARMED — the kit factory's plants: no $_uk kit in this install"; else
+_tf=0
+run_plant_rows kit-factory "$HERE/kit_factory.py" none <<'PLANTS'
+none|0|conform · green · 2 descriptor(s) graded, 0 red
+unknown-key|1|red · unknown-key · kit beta (
+missing-required|1|key `scope` is absent, and every row carries it
+wrong-type|1|key `requires` is str 'alpha', not list
+no-descriptors|2|refused · no kit descriptor under
+unresolved-record|1|records names 'no-such-record', which no row of record-kinds.toml holds
+unresolved-policy|1|policies names 'no.such.key', which no row of catalogue.toml holds
+no-registries|0|not graded here · arm records
+no-registries|0|not graded here · arm policies|red ·
+none-version|1|version_from declares none and the kit ships
+none-no-files|0|conform · green
+undeclared-edge|1|probes for the kit alpha, which requires, requires_if and resolves leave out
+resolved-edge|0|conform · green
+stale-resolves|1|resolves names alpha, which no file it ships probes for
+requires-cycle|2|alpha -> beta -> alpha
+malformed-floor|2|the interpreter floor does not read
+new-kit|0|conform · green · 3 descriptor(s) graded, 0 red
+new-kit|0|added the [[entry]] row to
+new-taken|2|fixture-kit is taken
+new-layer|2|'layer.nosuch' is no layer of layers.toml
+new-name|2|'Bad_Name' is outside
+PLANTS
+if [ "$_tf" != 0 ]; then echo "FAIL — $_tf kit-factory arm(s) failed"; exit 1; fi
+echo "PASS — the kit factory's plants"
 fi
 
 # THE TAG RESOLVER'S ARMS (PLAY-dOrderedCharter-19 S13, S14). Each row runs `gov_tag.py --fixture` over one

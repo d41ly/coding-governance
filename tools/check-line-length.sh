@@ -49,6 +49,7 @@
 # as it did before, and the gate says so once. Checks 1, 2, 4, 5 and 6 are correctness: never switched.
 #
 # Exit 0 = every subject within its limit, a warned breach, or not adopted · 1 = an offender or a stale row · 2 = could not run.
+KIT_CHECK_LINE_LENGTH_VERSION=1.0   # gov:kit check-line-length@1.0 — the deployer's read
 set -u
 _self_dir=$(cd "$(dirname "$0")" 2>/dev/null && pwd) || _self_dir=""
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "check-line-length: not a git tree"; exit 2; }

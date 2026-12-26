@@ -3215,7 +3215,7 @@ check_arm "arm 45 AC2 ...and over gov-orienter with its reads key indented fails
 # ---- `derive_harness_paths` listing an unheld harness again (ac8), and the `schema` keys dropped from the
 # ---- kinds register (ac11 activatable). WHAT IT DOES NOT CHECK: an overlay row the composition marks
 # ---- `stale` or `orphaned`; a repository role spawned as an agent type, which renders none; or the role
-# ---- render byte for byte at gov's own tree, which the `roles render wiring` leg reads.
+# ---- render byte for byte at gov's own tree, which `adopt-roles.sh --check` reads.
 A46=$("$PY" -B - "$REPO" "$HERE" "$TMP_ROOT/fx46" "$MR" "$CH" <<'PY'
 import json, os, pathlib, shutil, subprocess, sys, tomllib
 repo, kit, fx = (pathlib.Path(a).resolve() for a in sys.argv[1:4])

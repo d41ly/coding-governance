@@ -46,7 +46,7 @@
 # the landing owes INTO the prepared merge; the attended landing mints over the fetched tip and
 # commits the result as `mint: kit versions onto <remote>/<branch> at <sha8> for <unit>`, the
 # newest unit the pushed range names, with a `Pass: none` trailer (TOOL-aRoutedQuill-3). A branch therefore
-# owes no bump: the epoch legs grade one only at the push boundary. Where no deployer resolves beside
+# owes no bump: the version check grades one only at the push boundary. Where no deployer resolves beside
 # this lander, which is every adopter, both paths say so in one line and land as before. What a mint
 # does NOT do: re-stamp the kickoff manifest, so a minted carrier on its watch line still reds C5.
 #
@@ -2231,12 +2231,12 @@ run_minter() {  # base · [head] -> 0 minted, clean or announced-skipped · 1 th
   local py dir out rc got
   got=$(resolve_lander_kit govkit govkit.py); rc=$?
   if [ "$rc" = 1 ]; then
-    echo "push-main: kit versions were NOT minted — no usable python launcher; the push bar's epoch legs grade the landing."
+    echo "push-main: kit versions were NOT minted — no usable python launcher; the version check of the push bar grades the landing."
     return 0
   fi
   # A missing deployer is a skip, never a refusal.
   if [ "$rc" != 0 ]; then
-    echo "push-main: slot point.flow.version · not-installed: the push bar's epoch legs grade the landing — no govkit deployer beside this lander, so kit versions were NOT minted."
+    echo "push-main: slot point.flow.version · not-installed: the version check of the push bar grades the landing — no govkit deployer beside this lander, so kit versions were NOT minted."
     return 0
   fi
   py=${got%%$'\t'*} dir=${got#*$'\t'}

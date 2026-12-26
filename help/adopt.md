@@ -130,7 +130,7 @@ its text. `adopt instructions` keeps the text instead:
 - **The list.** Each pair is one row of `instructions-legacy.txt` under the memory root's `project/` folder,
   keyed `AGENTS.md#legacy:<path>` and counting the pair's paragraphs. The list is shrink-only from install
   on: the `ratchet (never gains)` leg reds a row added after it. The charter's check, which the
-  `playbook render wiring` leg runs, reds a pair with no row, a row with no pair, a count the pair does not
+  `kit wiring (every descriptor's check)` leg runs in your tree, reds a pair with no row, a row with no pair, a count the pair does not
   hold, and a pair whose markers do not parse, naming its line.
 - **Ruling a paragraph.** With no flag the verb lists each paragraph still in a pair: its key
   `<path>#p<sha8>`, the first eight hex digits of the SHA-256 of its text with whitespace folded, so a

@@ -1,0 +1,251 @@
+# kit-schema.toml — the kit descriptor's row schema (DEPL-dShippedRelease-10 S1): one [[field]] row per
+# top-level key a `kit.toml` may carry, read through `overlay_rows.read_schema_file` and graded by
+# `kit_factory.py --conform`. `[kind]` names the kind, which the reader compares with the register's.
+# `shape` is the reader's grammar; `type` is `text`, `list`, `table`, `rows` (an array of tables) or
+# `bool`, or a list of those words; `required` is `every` or `optional`. No row declares `widens`, so
+# every field reads fixed, and the kinds register gives `kind.tool-kit` no `schema` key, so an overlay
+# table naming a kit is refused. Nested keys are not graded here: gov's own selfcheck grades them.
+# Its key list is joined to the deployer's `DESCRIPTOR_KEYS` by the deployer's selftest.
+
+[kind]
+name = "tool-kit"
+
+[[field]]  # the entry id, the registry row's own
+name = "id"
+shape = "scalar"
+type = "text"
+required = "every"
+
+[[field]]  # what an install of the kit covers
+name = "scope"
+shape = "scalar"
+type = "text"
+required = "every"
+
+[[field]]  # the layer it belongs to, a row of `layers.toml`
+name = "layer"
+shape = "scalar"
+type = "text"
+required = "every"
+
+[[field]]  # where its version constant sits; `none` only on a kit that ships no byte
+name = "version_from"
+shape = "scalar"
+type = "table"
+required = "every"
+
+[[field]]  # its adopter argv, or why it has none
+name = "adopt"
+shape = "scalar"
+type = "table"
+required = "every"
+
+[[field]]  # its wiring check argv, or `none` and why; `[check.gov]` replaces the argv where govkit sits
+name = "check"
+shape = "scalar"
+type = "table"
+required = "every"
+
+[[field]]  # its directory under the tool root; absent on an entry that lands no file
+name = "home"
+shape = "scalar"
+type = "text"
+required = "optional"
+
+[[field]]  # `home` is spelled from the repository root
+name = "home_root_relative"
+shape = "scalar"
+type = "bool"
+required = "optional"
+
+[[field]]  # `flat` for an entry with no directory of its own
+name = "kind"
+shape = "scalar"
+type = "text"
+required = "optional"
+
+[[field]]  # the kits it cannot run without, by id
+name = "requires"
+shape = "set"
+type = "list"
+required = "optional"
+
+[[field]]  # the kits one of its parts reads, each with why
+name = "requires_if"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # the sibling kits, by id, it probes for and degrades without
+name = "resolves"
+shape = "set"
+type = "list"
+required = "optional"
+
+[[field]]  # the edges the core keeps, each through a declared point
+name = "optional"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # the record kinds it writes, each a `name` of memory-tree's `record-kinds.toml`
+name = "records"
+shape = "set"
+type = "list"
+required = "optional"
+
+[[field]]  # the policy keys it reads, each a `name` of the policy kit's `catalogue.toml`
+name = "policies"
+shape = "set"
+type = "list"
+required = "optional"
+
+[[field]]  # the paths outside its claim whose moves its version dates
+name = "dates"
+shape = "set"
+type = "list"
+required = "optional"
+
+[[field]]  # the paths outside its claim that carry its `gov:kit` marker
+name = "marker_carriers"
+shape = "set"
+type = "list"
+required = "optional"
+
+[[field]]  # its file rules
+name = "files"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # the project conf it reads and its keys
+name = "config"
+shape = "scalar"
+type = "table"
+required = "optional"
+
+[[field]]  # what a target authors by hand, each with its probe
+name = "hole"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # what its adopter's exit codes mean
+name = "outcome"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # the argvs that re-render its rendered output
+name = "regenerate"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # its generated outputs, each with its writer and its check
+name = "generated"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # the gate legs an adopter receives
+name = "gate_leg"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # the runner declaration an intake seeds
+name = "gate_runner_seed"
+shape = "scalar"
+type = "table"
+required = "optional"
+
+[[field]]  # the clauses its consumers hold it to
+name = "contract"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # the exception populations it registers
+name = "ledger"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # the paths a target pins to LF
+name = "lf_pin"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # its upgrade steps
+name = "upgrade"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # the drive section's rows
+name = "drive"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # the template blocks it declares
+name = "block"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # the template placeholders it declares
+name = "placeholder"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # the commands it declares
+name = "command"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # the product-test runner adapters it declares
+name = "test_runner"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # the verdict backends it declares
+name = "verdict_backend"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # the toolchains it needs, a list; the runtime kit's own floor is a table
+name = "toolchain"
+shape = "scalar"
+type = ["list", "table"]
+required = "optional"
+
+[[field]]  # `conditional` for an entry `--all` leaves out
+name = "selectable"
+shape = "scalar"
+type = "text"
+required = "optional"
+
+[[field]]  # why it is conditional
+name = "why_conditional"
+shape = "scalar"
+type = "text"
+required = "optional"
+
+[[field]]  # the path that shows it is installed
+name = "sentinel"
+shape = "scalar"
+type = "text"
+required = "optional"
+
+[[field]]  # why one directory versions under two ids
+name = "why_two_ids"
+shape = "scalar"
+type = "text"
+required = "optional"

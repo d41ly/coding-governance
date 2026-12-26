@@ -18,10 +18,11 @@ kind = "flat"
 home = "."
 layer = "layer.flow"
 requires = ["playbook-render"]
-# No constant: this gate versions with the CHARTER whose block it grades, not on its own clock. A
-# second version to keep in step would be a second thing to drift, and the grammar it enforces is
-# stated in that document rather than here.
-version_from = { none = "it grades a block in the charter and versions with it, carrying no independent constant" }
+# Its own constant since DEPL-dShippedRelease-10 S7: a kit that ships a byte carries a version, and the
+# lander mints it. The grammar it enforces stays the charter's.
+version_from = { file = "check-microformats.sh", pattern = "^KIT_CHECK_MICROFORMATS_VERSION=" }
+records = []
+policies = []
 
 [[files]]
 include = ["check-microformats.sh", "check-microformats.test.sh"]

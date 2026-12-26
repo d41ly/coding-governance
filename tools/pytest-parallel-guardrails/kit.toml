@@ -5,6 +5,8 @@ home = "pytest-parallel-guardrails"
 layer = "layer.flow.leg-packs"
 scope = "repo"
 version_from = { file = "crashprobe.py", pattern = "^KIT_PYTEST_GUARDRAILS_VERSION = " }
+records = []
+policies = []
 requires = []
 
 [[files]]

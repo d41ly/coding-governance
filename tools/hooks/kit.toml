@@ -7,6 +7,8 @@ scope = "repo"
 # TOOL-dBoundRoles-25 S8: the hook file this entry was named for retired into the roles kit's spawn guard, and the
 # entry keeps its registry id `agent-cap` (§8 F5); its version is the constant scratch-guard.js carries.
 version_from = { file = "scratch-guard.js", pattern = "KIT_AGENT_CAP_VERSION = " }
+records = ["hook-state", "suite-grants"]
+policies = ["actions.free", "annotations.grammar", "bar.inline-red-fixes", "driver.reads"]
 # TOOL-aRoutedQuill-5 S2: kickoff-manifest is the card writer whose `## route` the gate reads, so the
 # gate never installs without it.
 requires = ["settings-merge", "kickoff-manifest"]

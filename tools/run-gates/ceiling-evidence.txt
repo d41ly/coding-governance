@@ -55,7 +55,6 @@ docs	7.7	1	a	2026-11-13	runner
 docs	3.4	1	d	2026-11-22	runner
 drift-audit records	96.7	1	a	2026-11-13	runner
 drift-audit selftest	292.5	1	a	2026-09-24	runner
-drift-audit wiring	9.8	1	a	2026-09-06	runner
 edge cardinality (per source and per target, over the merged tree)	14.3	1	d	2026-11-22	edge_grammar.py --cardinality by direct CLI on the worktree at 1ca91e849 with the pass applied, timed by bash time, 14.3s wall, the --registry form run untimed beside it adding one TOML read, build pass of TOOL-dTotalRecall-22
 edges (every declared edge parses, is registered and resolves)	35.0	1	d	2026-11-03	edge_grammar.py --check --base ce13efbe on the worktree with the pass applied and the tag index warm, 35s wall by date arithmetic, under a concurrent foreign gate run, build pass of PLAY-dOrderedCharter-28
 encoding posture (text IO names its encoding)	6.2	1	a	2026-11-13	runner
@@ -84,11 +83,8 @@ instruction edits (manifest checks)	110.0	1	a	2026-11-12	gov_tag.py check raced 
 kickoff engine size <=18KiB	7.6	1	a	2026-09-06	runner
 kickoff-manifest ratchet	15.6	1	a	2026-09-24	runner
 kickoff-manifest ratchet	2.3	1	d	2026-11-22	runner
-kit epoch (shipped bytes move, the version moves)	30.1	2	a	2026-09-24	runner
-kit epoch (shipped bytes move, the version moves)	4.0	1	d	2026-11-22	runner
 kit placeholders (a declared token its adopter substitutes)	1.7	1	a	2026-11-13	runner
 kit placeholders (a declared token its adopter substitutes)	0.9	1	d	2026-11-22	runner
-kit version markers	22.0	1	a	2026-09-06	runner
 kit-placeholders self-test	9.8	2	a	2026-09-24	runner
 kit/dogfood doc parity	5.2	2	a	2026-09-24	runner
 layer dependencies (the core never depends on an expansion)	3.6	1	a	2026-11-02	check_layers.py on the worktree at 64454cba with the pass staged, timed by bash time, 3.6s wall, build pass of PLAY-dOrderedCharter-16
@@ -97,8 +93,6 @@ leg ceilings clear their evidenced maximum	0.2	1	d	2026-11-22	runner
 lexicon naming predicates	11.5	1	a	2026-11-13	runner
 lexicon naming predicates	7.5	1	d	2026-11-22	runner
 lexicon selftest	287.5	2	a	2026-09-24	runner
-lexicon wiring	16.2	1	a	2026-11-13	runner
-lexicon wiring	9.4	1	d	2026-11-22	runner
 line length	8.9	1	a	2026-09-06	runner
 line-length gate selftest	86.2	2	a	2026-09-24	runner
 loop budget fixtures	669.0	1	a	2026-12-20	the gate sweep ran this leg alone on node a 2026-12-19 over ce47cf6a0, before TOOL-dWellOiledMachine-1011 repaired its request plants
@@ -109,7 +103,6 @@ memory hygiene	86.8	1	a	2026-09-24	runner
 memory hygiene (the pass checks)	91.0	1	a	2026-11-13	runner
 memory-hygiene self-test	1970.5	2	a	2026-09-24	runner
 memory-recall kit selftest	270.0	2	a	2026-09-24	runner
-memory-recall skill wiring	6.1	1	a	2026-09-06	runner
 method carriers (every pointer declared)	16.2	1	a	2026-11-13	runner
 method carriers (every pointer declared)	6.4	1	d	2026-11-22	runner
 method-carriers self-test	32.0	2	a	2026-09-24	runner
@@ -120,10 +113,7 @@ placeholder-catalogue self-test	13.7	2	a	2026-09-24	runner
 playbook parity	16.1	1	a	2026-09-06	runner
 playbook parity	2.8	1	d	2026-11-22	runner
 playbook parity selftest	128.1	2	a	2026-09-24	runner
-playbook placeholder catalogue	3.7	1	a	2026-09-06	runner
 playbook render selftest	1.5	2	a	2026-09-24	runner
-playbook render wiring	8.1	1	a	2026-11-13	runner
-playbook render wiring	4.1	1	d	2026-11-22	runner
 playbook validity gate	231.1	1	a	2026-09-06	runner
 policy check	171.0	1	a	2026-12-24	direct run of the leg's own argv at c2f460779a, exit 0, the slowest of 25 completed runs that took 46.8 to 171.0 s, on a node loaded by other sessions; a loaded upper bound, no quiet reading exists; runs under a bar were killed at the 180 s ceiling
 policy fixtures	1210.0	1	a	2026-11-13	the leg's own argv alone on a scratch clone of 2ba17e9d6 on node a, one whole run, timed by date arithmetic, close of TOOL-aNimbleMend-15
@@ -134,7 +124,6 @@ pre-push run-log line	258.2	1	a	2026-09-24	runner
 pre-push self-test	278.4	2	a	2026-09-24	runner
 process-monitor adopter selftest	207.6	1	a	2026-09-24	runner
 process-monitor census selftest	13.9	1	a	2026-09-24	runner
-process-monitor wiring	8.3	2	a	2026-09-24	runner
 profile-bar selftest	298.1	1	a	2026-09-06	runner
 push-main self-test	120.6	2	a	2026-09-24	runner
 pytest-guardrails self-test	7.9	2	a	2026-09-24	runner
@@ -157,11 +146,9 @@ run-gates evidence	1385.1	1	a	2026-09-06	runner
 run-gates gov canary	17.9	1	a	2026-09-06	runner
 run-gates run-log line	389.7	2	a	2026-09-24	runner
 run-gates turnstile	1280.5	1	a	2026-09-06	runner
-run-gates wiring	6.7	1	a	2026-09-06	runner
 run-selftests self-test	1010.5	2	a	2026-09-24	runner
 runlog record schema	2.1	5	a	2026-09-21	runner
 runlog selftest	352.4	2	a	2026-09-24	runner
-runlog skill wiring	3.9	2	a	2026-09-24	runner
 scratch-guard self-test	187.0	1	a	2026-11-13	the leg's own argv alone on a scratch clone of 2ba17e9d6 on node a, one whole run, timed by date arithmetic, close of TOOL-aNimbleMend-15
 selftest harness self-test	26.8	2	a	2026-09-24	runner
 settings-merge selftest	6.8	2	a	2026-09-24	runner
@@ -186,12 +173,8 @@ tier2-review self-test	1.7	2	a	2026-09-24	runner
 unattended kit gate	1922.0	2	a	2026-09-24	runner
 unattended protocol size	5.2	1	a	2026-11-13	runner
 unattended protocol size	0.7	1	d	2026-11-22	runner
-unattended skill wiring	10.8	2	a	2026-09-24	runner
 unattended-build self-test	332.0	1	a	2026-09-24	alone in the worktree at 386f168b beside three concurrent suites (govkit selftest, memory-hygiene self-test, check-unattended self-test), real 332s; killed at its 300 s ceiling under the width-8 full bar
 upgrade-walk	7177.0	1	a	2026-10-28	python <prefix>/govkit/upgrade_walk.py, whole leg, timed by date over this worktree at 83817478f, 7177s wall, rc 0 GREEN, under load from a closing review and three suite researchers, close of dSafePassage
-verdict epoch (kit version dates the engine)	5.2	1	a	2026-11-13	runner
-verdict epoch (kit version dates the engine)	1.5	1	d	2026-11-22	runner
-verdict-epoch self-test	112.0	2	a	2026-09-24	runner
 verifier fan-out	7.1	1	a	2026-09-06	runner
 verifier fan-out self-test	51.8	2	a	2026-09-24	runner
 workflow script syntax	0.9	2	a	2026-09-24	runner

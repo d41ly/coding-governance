@@ -4901,8 +4901,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"drift-report: {exc}", file=sys.stderr)
         return 2
 
-    # THE NAME comes from the ladder `push-main.sh`, `.githooks/pre-push` and `check-verdict-epoch.sh`
-    # share; the BASE it names is the remote-tracking ref. `resolve_base_ref` carries both halves.
+    # THE NAME comes from the ladder `push-main.sh`, `.githooks/pre-push` and govkit's
+    # `resolve_landing_base` share; the BASE it names is the remote-tracking ref. `resolve_base_ref` carries both halves.
     try:
         base_ref = resolve_base_ref(root, args.base_ref)
     except DriftError as exc:

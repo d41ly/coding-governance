@@ -2817,7 +2817,7 @@ def resolve_landing_base(root, base: str | None) -> tuple[str, bool, str]:
     branch, the remote's first, then the local branch. `boundary` is True for the first two. On no
     base `sha` is "" and `why` completes the line `no base to compare against`, because no base is a
     FAILED exit 1 for every caller and never a zero-status skip: run-gates judges a leg by its exit
-    code, and a silent 0 reads as a pass forever. Extracted from `cmd_epoch` at its second caller,
+    code, and a silent 0 reads as a pass forever. Extracted from govkit's version verb at its second caller,
     `upgrade_steps.py frozen` (TOOL-dSafePassage-1); the step gate is its third (TOOL-dSafePassage-10
     S6), so the legs grading a landing read one base. It lives here, beside the inline remote
     ladder, so this module imports nothing from govkit for it (TOOL-dSafePassage-26 S1, S4).
@@ -2828,7 +2828,7 @@ def resolve_landing_base(root, base: str | None) -> tuple[str, bool, str]:
     if base is None and os.environ.get("GATE_PUSH_BASE", "").strip("0"):
         base, boundary = os.environ["GATE_PUSH_BASE"], True
     if base is None:
-        # The default base is `check-verdict-epoch.sh`'s. The remote and its branch are the
+        # The default base is the merge-base with the default branch. The remote and its branch are the
         # ladder's (TOOL-dLadderedRemote-2); a refusal is the failed exit, naming it, and no remote
         # at all leaves only the local branch.
         remote, dflt, _observed, refusal = resolve_remote(root)

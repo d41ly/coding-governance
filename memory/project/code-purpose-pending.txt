@@ -863,9 +863,6 @@ tools/check-kit-placeholders.test.sh::arm	none	1	a052fc6b1c3de8f630a8aa83d1662f2
 tools/check-kit-placeholders.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-kit-placeholders.test.sh::run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-kit-placeholders.test.sh::scratch	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/check-kit-versions.sh::need	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/check-kit-versions.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/check-kit-versions.sh::resolve_carrier_kit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-line-length.sh::count_over	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-line-length.sh::fail	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-line-length.sh::read_line_mode	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1276,7 +1273,6 @@ tools/govkit/govkit.py::selfcheck	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc3351
 tools/govkit/govkit.py::selfcheck._check_exists_refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/govkit.py::selfcheck._read_shell_generated_rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/govkit.py::selfcheck._read_shell_generated_rows._read_quoted_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/govkit/govkit.py::selfcheck._resolve_vars	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/matrix.py::check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/matrix.py::check_outcome_probes.derive_probe_paths	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/matrix.py::git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1300,8 +1296,7 @@ tools/govkit/selftest.py::check_blob_batch.StandInBatch.init_process	none	1	a052
 tools/govkit/selftest.py::check_ceiling_emission.read_emitted	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_ceiling_emission.read_rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_conf_reader_parity.read_bash_value	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/govkit/selftest.py::check_descriptor_catalog_arms.read_wiring_findings	none	1	df09346b61a18d351b17445df3bfed04defd064b	seeded
-tools/govkit/selftest.py::check_epoch_verb.run_epoch	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/selftest.py::check_descriptor_catalog_arms.read_leg_findings	none	1	cd41f2aebad491aa30a64578c1cdfefe877b4a83	seeded
 tools/govkit/selftest.py::check_fanout_step.build_capped	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_fanout_step.read_limit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_fanout_step.read_tree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -1404,6 +1399,7 @@ tools/govkit/selftest.py::check_upgrade_steps.run_steps	none	1	a052fc6b1c3de8f63
 tools/govkit/selftest.py::check_upgrade_steps.write_file	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_upgrade_steps.write_image72	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_upgrade_steps.write_link72	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/govkit/selftest.py::check_version_verb.run_version	none	1	cd41f2aebad491aa30a64578c1cdfefe877b4a83	seeded
 tools/govkit/selftest.py::check_when_forms_agree.extract_labels	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_when_forms_agree.extract_refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/govkit/selftest.py::check_when_forms_agree.render_w62_rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2377,12 +2373,6 @@ tools/memory-tree/check-method-carriers.test.sh::hit	none	1	a052fc6b1c3de8f630a8
 tools/memory-tree/check-method-carriers.test.sh::run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-method-carriers.test.sh::same	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-method-carriers.test.sh::seed	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/memory-tree/check-verdict-epoch.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/memory-tree/check-verdict-epoch.sh::remedy	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/memory-tree/check-verdict-epoch.sh::verat	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/memory-tree/check-verdict-epoch.test.sh::commit_engine	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/memory-tree/check-verdict-epoch.test.sh::engine	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/memory-tree/check-verdict-epoch.test.sh::newrepo	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/commit_trailers.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/commit_trailers.py::remove_tree.set_writable	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/convert_registry.py::cmd_convert	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2688,7 +2678,6 @@ tools/memory-tree/id_grammar.py::refusal	none	1	a052fc6b1c3de8f630a8aa83d1662f22
 tools/memory-tree/id_grammar.py::render_slug_record	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/id_grammar.py::run_flip_probe.run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/id_grammar.py::terms	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/memory-tree/import_walk.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/kit-dogfood-parity.test.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/kit-dogfood-parity.test.sh::render	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/legacy_ledger.py::_print_finding	none	1	bade9808d35a148ff3de284d62cd9d38d23dd581	seeded
@@ -3201,6 +3190,9 @@ tools/playbook/instructions_edit.py::run_verb	none	1	a052fc6b1c3de8f630a8aa83d16
 tools/playbook/instructions_edit.py::write_guarded.write_target	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/instructions_edit.py::write_points	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/instructions_edit.py::write_policy	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/playbook/kit_factory.py::NeedsCycle.__init__	none	1	cd41f2aebad491aa30a64578c1cdfefe877b4a83	seeded
+tools/playbook/kit_factory.py::main	none	1	cd41f2aebad491aa30a64578c1cdfefe877b4a83	seeded
+tools/playbook/kit_factory.py::remove_tree.set_writable	none	1	cd41f2aebad491aa30a64578c1cdfefe877b4a83	seeded
 tools/playbook/load_sets.py::derive_load_set.add_part	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/load_sets.py::derive_load_set.add_unarmed	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/load_sets.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3816,6 +3808,8 @@ tools/run-gates/keep_tails.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33
 tools/run-gates/keep_tails.py::read_run_tails.read_keys	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/keep_tails.py::read_tracked_tails.read_leg_tail	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/keep_tails.py::write_fixture_repo.run_fixture_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/kit_wiring.py::main	none	1	cd41f2aebad491aa30a64578c1cdfefe877b4a83	seeded
+tools/run-gates/kit_wiring.py::run_check_rows.run_row	none	1	cd41f2aebad491aa30a64578c1cdfefe877b4a83	seeded
 tools/run-gates/leg_factory.py::check_precommit_trigger.run_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/leg_factory.py::check_precommit_trigger.write_edit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/leg_factory.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

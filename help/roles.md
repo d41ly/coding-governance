@@ -955,7 +955,7 @@ needs the kickoff and memory-tree kits.
   `roles.json` lists only the harnesses the install holds, so the spawn guard never admits a path
   that does not exist; an index naming one the install lacks reads out of sync under
   `adopt-roles.sh --check` until `--scaffold` renders it again.
-  `render_agents.py`, run by `adopt-roles.sh --check` and the `roles render wiring` leg, is the one
+  `render_agents.py`, run by `adopt-roles.sh --check` and the `kit wiring (every descriptor's check)` leg, is the one
   reader that prints `misplaced`. It does so for a harness absent where the resolver looks, while
   a file of its name sits directly inside a directory under the tool root beside the harness's
   template or a `kit.toml` declaring its home: its kit holds it elsewhere, and the leg fails on it.

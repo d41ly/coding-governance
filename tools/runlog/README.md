@@ -686,7 +686,7 @@ comparing it. The template must spell no literal segment, the render must be non
 surviving double brace, and it must name the CLI by a path that exists and the folder under the
 rendered root. `--check` then compares that render with the committed one, CR stripped from the
 committed copy. A moved memory root or a template edit that nobody re-rendered reds the
-`runlog skill wiring` leg. The self-test's Skill arms run the adopter in a scratch tree under another
+kit's line of the `kit wiring (every descriptor's check)` leg. The self-test's Skill arms run the adopter in a scratch tree under another
 prefix and root, and hold the render to an independent one.
 
 ## What this kit does NOT check

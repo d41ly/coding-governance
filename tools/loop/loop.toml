@@ -110,7 +110,8 @@
 #   step       the [[step]] tag its tag opens; "none" for a tag `item.review.<name>`, the breakpoint
 #              program's, `item.probe.<name>`, the probe program's, `item.entry.<name>`, the entry
 #              program's, or `item.adopt.<name>`, the adopt program's, each sitting in no step
-#              (TOOL-dDeclaredLoop-50, TOOL-dPlacedRequest-7, -3, TOOL-dLinkedLibrary-8)
+#              (TOOL-dDeclaredLoop-50, TOOL-dPlacedRequest-7, -3, TOOL-dLinkedLibrary-8); an
+#              `item.kits.<name>` row names "none" or a gov step's tag (DEPL-dShippedRelease-10)
 #   actor      `<kind>:<name>`, one actor of one kind: role, command, executor, hook or owner, or the
 #              bare `executor` or `owner`; a role's name is its role file's stem, such as gov-builder
 #   needs     the items it waits for: each entry a tag, or a list of tags any one of which meets it; []
@@ -124,8 +125,8 @@
 #   owner      the build that owns it
 #   routes     an inline table, one `<outcome> = "<target>"` per outcome: a declared item tag,
 #              "transition" for a cross-step move, or "stand-in:{prefix}/<home>/<file>", today's tool
-#              where the route reaches a later build; "end", on an `item.adopt.` row alone, ends the
-#              adopt program. Inline, never an [item.routes] table, so the
+#              where the route reaches a later build; "end", on an `item.adopt.` row or an `item.kits.`
+#              row at step "none", ends that program. Inline, never an [item.routes] table, so the
 #              tag index reads each row as one span.
 #   upstream   optional, the items whose returns' `## Establishes` rows it is handed and answers in its
 #              own `## Upstream`: one-line inline tables { item = "<tag>", gate = "record" | "measured" },
@@ -1963,6 +1964,22 @@ outcomes = ["prepared", "conflict", "refused"]
 witness = { class = "history", by = "the prepared merge's SHA and tree hash, or the tip's" }
 owner = "dWitnessedBar"
 routes = { prepared = "item.test.select", conflict = "item.build.resolve", refused = "stand-in:{prefix}/memory-tree/backlog.py" }
+
+# DEPL-dShippedRelease-10 S11: the version mint of a landing, `push-main.sh`'s `run_minter` over the slot
+# `point.flow.version`. A `kits` row at a gov step is that step's. Its need reaches it, so nothing routes here, and
+# `refused` returns to the merge, whose own refusal names the minter's.
+[[item]]
+tag = "item.kits.version"
+step = "step.test"
+actor = "command:kits.version"
+needs = ["item.test.merge"]
+inputs = ["layer.distribution:the kit descriptors"]
+allowance = "the prepared merge's version carriers"
+returns = "none"
+outcomes = ["minted", "clean", "skipped", "refused"]
+witness = { class = "hook-record", by = "the version check's verdict at the push boundary" }
+owner = "dShippedRelease"
+routes = { minted = "item.test.select", clean = "item.test.select", skipped = "item.test.select", refused = "item.test.merge" }
 
 [[item]]
 tag = "item.test.select"

@@ -12,7 +12,6 @@ stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 [claims]
 gate-legs = [
   "memory-recall kit selftest",
-  "memory-recall skill wiring",
   "recall floor",
   "recall floor arms",
 ]

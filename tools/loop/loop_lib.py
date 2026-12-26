@@ -65,7 +65,9 @@ one of which meets it. The breakpoint program's rows, tagged `item.review.<name>
 program's, tagged `item.probe.<name>`, the entry program's, tagged `item.entry.<name>`, and the adopt
 program's, tagged `item.adopt.<name>`, carry the step `none` and sit in no step, each segment one of
 `PROGRAM_SEGMENTS` (TOOL-dDeclaredLoop-50, TOOL-dPlacedRequest-7, TOOL-dPlacedRequest-3,
-TOOL-dLinkedLibrary-8). An `item.adopt.` row alone may route an outcome to `ROUTE_END`, `end`, which ends the
+TOOL-dLinkedLibrary-8). The distribution's own rows, tagged `item.kits.<name>`, sit in the `kits` program at
+step `none` or in the gov step they name, never in both (DEPL-dShippedRelease-10). An `item.adopt.` row, or an
+`item.kits.` row at no step, may route an outcome to `ROUTE_END`, `end`, which ends its
 program, since that program has no step and so no exit item; `end` on any other row is refused.
 `check_program` grades the rows as one needs graph,
 ordered by the needs-graph helper below: every need declared, no cycle, each outcome set closed
@@ -243,12 +245,15 @@ NO_STEP = "none"
 #: The programs that sit in no step: each its rows' tag segment, `item.<segment>.<name>`, each row at step
 #: `NO_STEP`, and its key in `check_program`'s return: the breakpoint program (TOOL-dDeclaredLoop-50),
 #: the probe program (TOOL-dPlacedRequest-7) and the entry program, the flow's router before any step
-#: (TOOL-dPlacedRequest-3), and the adopt program, the core's own `adopt` command (TOOL-dLinkedLibrary-8 S9).
-PROGRAM_SEGMENTS = ("review", "probe", "entry", "adopt")
-#: The route target that ends the adopt program, admitted on an `item.adopt.` row alone (TOOL-dLinkedLibrary-8 S9).
+#: (TOOL-dPlacedRequest-3), the adopt program, the core's own `adopt` command (TOOL-dLinkedLibrary-8 S9), and the
+#: kits program, the distribution's work outside the loop (DEPL-dShippedRelease-10 S13).
+PROGRAM_SEGMENTS = ("review", "probe", "entry", "adopt", "kits")
+#: The one segment whose row may name a gov step instead of `NO_STEP`: it is then that step's, and in no program here.
+KITS_SEGMENT = "kits"
+#: The route target that ends a program holding no step, admitted on the rows below alone (TOOL-dLinkedLibrary-8 S9).
 ROUTE_END = "end"
-#: The tag opening of the rows `ROUTE_END` is admitted on.
-END_ROWS = "item.adopt."
+#: The tag openings of the rows `ROUTE_END` is admitted on, each only at step `NO_STEP`.
+END_ROWS = ("item.adopt.", "item.kits.")
 #: The route of a role item's `probe` outcome: the probe tool, whose line names the asker (TOOL-dPlacedRequest-7 S8).
 PROBE_STAND_IN = "stand-in:{prefix}/loop/probe.py"
 #: The reach words that are no gov step: the entry step and the review breakpoint.
@@ -335,6 +340,8 @@ PLANTS = {"missing-step": "the step.deploy row taken out",
           "probe-route": "item.plan.research's probe outcome routed to item.probe.trigger",
           "adopt-need": "item.adopt.practices given a need on item.adopt.inventory, which no row declares",
           "end-on-step": "item.plan.place's placed outcome routed to end, the adopt program's terminal",
+          "kits-no-step": "item.kits.version's step taken out",
+          "end-on-kits-step": "item.kits.version, a kits row at step.test, given its minted outcome routed to end",
           "mail-kinds-repeated": "the mail kind confirm-request given twice in the [mail] kinds",
           "attendance-actor": "the confirm-acts attendance row given actor = { item.build.unit-pass = owner }, an "
                               "actor swapped for the owner",
@@ -410,8 +417,11 @@ PLANT_OWED = {"missing-step": (1, "loop: ", "the step step.deploy is missing"),
                                                      "'item.probe.trigger', not "),
               "adopt-need": (1, "loop: ", "the item item.adopt.practices needs item.adopt.inventory, which no "
                                           "[[item]] row declares"),
-              "end-on-step": (1, "loop: ", "the item item.plan.place routes placed to end, which ends the adopt "
-                                           "program alone"),
+              "end-on-step": (1, "loop: ", "the item item.plan.place routes placed to end, which ends a program "
+                                           "holding no step"),
+              "kits-no-step": (1, "loop: ", "the item item.kits.version step None is neither none nor a gov step"),
+              "end-on-kits-step": (1, "loop: ", "the item item.kits.version routes minted to end, which ends a "
+                                                "program holding no step"),
               "mail-kinds-repeated": (1, "loop: ", "the mail kind confirm-request is given twice"),
               "attendance-actor": (1, "loop: refused · ", "the attendance row confirm-acts carries actor"),
               "attendance-member": (1, "loop: refused · ", "adds driver:owner, no member of"),
@@ -1548,13 +1558,15 @@ def check_program(data, where, layers, stages=()):
     five. An item tagged `item.<segment>.<name>`, the segment one of `PROGRAM_SEGMENTS`, is that program's,
     its `step` `none`, and the program is returned under the key `<segment>`: the breakpoint program's
     `review` (TOOL-dDeclaredLoop-50), the probe program's `probe` (TOOL-dPlacedRequest-7) and the entry
-    program's `entry` (TOOL-dPlacedRequest-3) and the adopt program's `adopt` (TOOL-dLinkedLibrary-8). LoopError
+    program's `entry` (TOOL-dPlacedRequest-3) and the adopt program's `adopt` (TOOL-dLinkedLibrary-8). An
+    `item.kits.<name>` row names `none`, then it is returned under `kits`, or a gov step, then under that step
+    alone (DEPL-dShippedRelease-10 S13). LoopError
     naming `where`, the item and the field that does not hold: a tag opening no `item.<step>.` of a gov
     step, no `item.adopter.<stage>.` of a composed stage and no `item.<segment>.`, a `step` other than that one, or a
     tag given
     twice; a need naming no declared item, or a needs cycle, each cycle named once; an outcome set that
     does not hold; routes that are not exactly the outcomes, or a target that is no declared item,
-    `transition` or `stand-in:{prefix}/<home>/<file>`, or `end` outside an `item.adopt.` row; an input naming
+    `transition` or `stand-in:{prefix}/<home>/<file>`, or `end` outside a step-less row `END_ROWS` opens; an input naming
     no layer tag; and a step whose
     `exit` is no declared item of that step."""
     members = check_loop(data, where)["dispositions"]
@@ -1573,7 +1585,11 @@ def check_program(data, where, layers, stages=()):
                 raise LoopError(where, "the item %s step %r is not %s, the stage its tag opens" % (
                     tag, row.get("step"), stage))
         elif len(parts) == 3 and parts[0] == "item" and parts[1] in PROGRAM_SEGMENTS and parts[2]:
-            if row.get("step") != NO_STEP:
+            if parts[1] == KITS_SEGMENT:
+                if row.get("step") != NO_STEP and row.get("step") not in STEP_TAGS:
+                    raise LoopError(where, "the item %s step %r is neither %s nor a gov step: %s" % (
+                        tag, row.get("step"), NO_STEP, " ".join(STEP_TAGS)))
+            elif row.get("step") != NO_STEP:
                 raise LoopError(where, "the item %s step %r is not %s, the %s program's step" % (
                     tag, row.get("step"), NO_STEP, parts[1]))
         elif len(parts) != 3 or parts[0] != "item" or parts[1] not in steps or not parts[2]:
@@ -1617,9 +1633,9 @@ def check_program(data, where, layers, stages=()):
             if word not in outcomes:
                 raise LoopError(where, "the item %s routes %s, which is no outcome of its set: %s" % (
                     tag, word, " ".join(outcomes)))
-            if target == ROUTE_END and not tag.startswith(END_ROWS):
-                raise LoopError(where, "the item %s routes %s to %s, which ends the adopt program alone, on an %s "
-                                       "row" % (tag, word, ROUTE_END, END_ROWS))
+            if target == ROUTE_END and not (tag.startswith(END_ROWS) and row.get("step") == NO_STEP):
+                raise LoopError(where, "the item %s routes %s to %s, which ends a program holding no step, on an "
+                                       "%s row at step %s" % (tag, word, ROUTE_END, " or ".join(END_ROWS), NO_STEP))
             if target not in declared and target not in (ROUTE_TRANSITION, ROUTE_END) and not (
                     isinstance(target, str) and ROUTE_STAND_IN.fullmatch(target)):
                 raise LoopError(where, "the item %s routes %s to %r, which is no declared item, %s or "
@@ -1637,7 +1653,7 @@ def check_program(data, where, layers, stages=()):
             raise LoopError(where, "the step %s exit %r is no declared item of that step" % (row.get("tag"), exit_tag))
     program = {s: [t for t in order if declared[t]["step"] == s] for s in (*STEP_TAGS, *stages)}
     for segment in PROGRAM_SEGMENTS:
-        program[segment] = [t for t in order if t.split(".")[1] == segment]
+        program[segment] = [t for t in order if t.split(".")[1] == segment and declared[t]["step"] == NO_STEP]
     return program
 
 
@@ -2312,6 +2328,10 @@ def write_loop_plant(data, case, rows, base_rows):
             items["item.adopt.practices"]["needs"].append("item.adopt.inventory")
         elif case == "end-on-step":   # TOOL-dLinkedLibrary-8 S9: `end` outside the adopt program
             items["item.plan.place"]["routes"]["placed"] = ROUTE_END
+        elif case == "kits-no-step":   # DEPL-dShippedRelease-10 S13
+            items["item.kits.version"].pop("step")
+        elif case == "end-on-kits-step":
+            items["item.kits.version"]["routes"]["minted"] = ROUTE_END
         else:
             plan["exit"] = "item.design.exit"
 

@@ -6,6 +6,8 @@ kind = "flat"
 home = "."
 layer = "layer.runtime"
 version_from = { file = "settings-merge.py", pattern = "^KIT_SETTINGS_MERGE_VERSION = " }
+records = []
+policies = ["runtime.attended-judge", "runtime.hook-failure"]
 # Every entry the render writes runs the runtime kit's dispatch.js (TOOL-dWellOiledMachine-10 S3).
 requires = ["runtime"]
 # PLAY-dOrderedCharter-17: the selftest's edge to the recall kit is a declared slot with its fallback.

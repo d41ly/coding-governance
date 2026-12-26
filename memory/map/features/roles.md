@@ -10,7 +10,7 @@ decisions = ["TOOL-aOrientedCast-1", "TOOL-aOrientedCast-2", "TOOL-aOrientedCast
 stage = ["step.test"]
 
 [claims]
-gate-legs = ["answered-calls self-test", "roles adopter self-test", "roles catalogue", "roles render selftest", "roles render wiring", "spawn-guard self-test"]
+gate-legs = ["answered-calls self-test", "roles adopter self-test", "roles catalogue", "roles render selftest", "spawn-guard self-test"]
 kits = ["roles"]
 git-hooks = []
 harness-hooks = ["PreToolUse tools/roles/answered-calls.js", "PreToolUse tools/roles/spawn-guard.js", "SubagentStop tools/roles/return-check.sh"]

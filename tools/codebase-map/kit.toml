@@ -5,6 +5,9 @@ home = "codebase-map"
 layer = "layer.memory.map"
 scope = "repo"
 version_from = { file = "map_lib.py", pattern = "^KIT_CODEBASE_MAP_VERSION = " }
+records = ["annotation-index"]
+policies = ["reuse.delivery", "reuse.house-index-dirs", "reuse.house-index-kinds"]
+resolves = ["playbook-render", "policy", "roles"]
 requires = ["memory-tree"]
 
 [[files]]

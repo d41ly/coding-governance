@@ -15,12 +15,13 @@
 # ratchet: the twenty-eighth suite lands silent and nobody notices.
 #
 # THE POPULATION IS DERIVED from `<prefix>/gate-legs.json`, never hand-kept. A hand-maintained second
-# list is how `check-kit-versions.sh` grew a duplicate assertion that printed two messages for one
+# list is how the retired kit-versions gate grew a duplicate assertion that printed two messages for one
 # defect, and the manifest is already the single source for what the bar runs — `run-gates.test.sh`
 # treats it that way. A suite nobody runs has no count worth checking.
 #
 # IT RUNS NOTHING. Executing 27 suites to read their output would re-run the whole bar inside one
 # leg; the shape is asserted by reading the file, which costs milliseconds.
+KIT_CHECK_TESTSUITE_COUNTS_VERSION=1.0   # gov:kit check-testsuite-counts@1.0 — the deployer's read
 set -u
 # The manifest sits BESIDE this gate in every install, so its path is derived from this script's own
 # directory (captured before the `cd`) and `GATE_LEGS` outranks it, as it does for the runner. A

@@ -159,9 +159,12 @@ tag `item.probe.<name>` the probe program's (TOOL-dPlacedRequest-7), a tag `item
 entry program's, the flow's router before any step (TOOL-dPlacedRequest-3), and a tag `item.adopt.<name>`
 the adopt program's, the core's own `adopt` command (TOOL-dLinkedLibrary-8), each segment one of
 `PROGRAM_SEGMENTS`: its `step` is `NO_STEP`, `none`, and any other step on it is refused, while `none`
-on a gov step's row stays refused. The adopt program has no step and so no exit item, so an
-`item.adopt.` row alone may route an outcome to `ROUTE_END`, `end`, and `end` on any other row is refused
-naming the row; the plants `adopt-need`, an adopt row needing an undeclared item, and `end-on-step`,
+on a gov step's row stays refused. A tag `item.kits.<name>` is the distribution's (DEPL-dShippedRelease-10):
+its `step` is `none`, and it sits in the `kits` program, or a gov step, and it sits in that step alone, as
+`item.kits.version`, the lander's version mint, sits in `step.test`; a row naming neither is refused, the
+plant `kits-no-step`. A program with no step has no exit item, so an `item.adopt.` row, or an `item.kits.` row
+at step `none`, may route an outcome to `ROUTE_END`, `end`, and `end` on any other row is refused
+naming the row, the plant `end-on-kits-step` among them; the plants `adopt-need`, an adopt row needing an undeclared item, and `end-on-step`,
 `end` on a step's row, each stage a row the check refuses. It refuses a tag opening no `item.<step>.` of a gov step or a `step` other than
 that one, a tag declared twice, a need naming no declared item, and a needs cycle, each cycle named
 once and a self-need a cycle of one. Per item it refuses an outcome set `derive_outcome_set` refuses,
@@ -170,7 +173,7 @@ item, `transition` or a stand-in; and, where `layers` is not `None`, an input wh
 first `:` is no layer tag. Each `[[step]]` row's `exit` must be a declared item of that step. It
 returns `{step tag: [item tags in needs order]}`, one order filtered per step, and each program of
 `PROGRAM_SEGMENTS` under its segment, which `--check` prints as `loop: program review`,
-`loop: program probe`, `loop: program entry` and `loop: program adopt`. A review, probe, entry or adopt row is graded for its needs, outcomes, routes and inputs, and is no step's exit. The order and the
+`loop: program probe`, `loop: program entry`, `loop: program adopt` and `loop: program kits`. A review, probe, entry, adopt or step-less kits row is graded for its needs, outcomes, routes and inputs, and is no step's exit. The order and the
 cycles come from the needs-graph helper, `derive_needs_order` and `scan_cycles`, the `needs_graph_py`
 block this module carries inline beside govkit's and the memory-tree kit's backlog copies.
 

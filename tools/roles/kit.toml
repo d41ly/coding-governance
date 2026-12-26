@@ -29,6 +29,17 @@ requires_if = [{ kit = "review-harness", why = "TOOL-aOrientedCast-8 section 8 F
 
 # Pinned at the library module, which lands in the SAME unit as this descriptor.
 version_from = { file = "roles_lib.py", pattern = "^KIT_ROLES_VERSION = " }
+records = ["handoff-calls", "return-check", "answered-calls"]
+policies = [
+  "annotations.delivery", "build.divergence", "builds.agent-root", "instructions.exclude",
+  "instructions.slices", "instructions.task-charter", "memory.code-budget", "memory.code-roles",
+  "memory.map-unfold", "memory.project-map", "notices.record", "policy-file.guard", "prompts.author",
+  "prompts.batch", "retrofit.slot-bytes", "reuse.delivery", "roles.answered-calls", "roles.effort.default",
+  "roles.handoff-inputs", "roles.no-spawn", "roles.on-contradiction", "roles.orientation.house-index",
+  "roles.retries", "roles.trust", "roles.verifier-context", "run.on-owner-question", "runtime.act-auth",
+  "runtime.act-harness", "runtime.agents-in-flight",
+]
+resolves = ["playbook-render", "runtime"]
 # TOOL-dWellOiledMachine-36 S8: spawn-guard's fragment names no interpreter, so node runs it; the floor is the
 # runtime kit's `[toolchain] node`, and `conformance.py --check-toolchain` reads this key both ways.
 toolchain = ["node"]
@@ -142,25 +153,6 @@ reads = { base = "R5 reads the role sources at the compare base to grade an over
 guard = []
 chunk = "declarations"
 
-# THE RENDER'S WIRING LEG SHIPS. One leg grades the agent types, the role index and the Skill
-# together; its subject is the target's own render, which goes stale when an overlay, the conf or the
-# governing doc moves with nobody touching this kit.
-[[gate_leg]]
-tag = "leg.roles.roles-render-wiring"
-tests = ["feature.roles"]
-name = "roles render wiring"
-subject = "repo"
-purpose = "grades the agent types, role index and Skill renders"
-argv = ["bash", "{kit}/adopt-roles.sh", "--check"]
-guard = []
-ceiling = 300
-stage = ["step.test"]
-enforces = ["practice.derive"]
-
-[gate_leg.gov]
-guard = []
-chunk = "wiring"
-
 [[gate_leg]]
 tag = "leg.roles.roles-render-selftest"
 tests = ["feature.roles"]
@@ -194,11 +186,11 @@ why = "the role index the role-aware write gate and spawn guard read, rendered b
 # THREE [[lf_pin]] rows, one per artifact `--check` byte-compares.
 [[lf_pin]]
 pattern = ".claude/agents/*.md"
-why = "rendered agent types the roles render wiring leg byte-compares"
+why = "rendered agent types this kit's check byte-compares"
 
 [[lf_pin]]
 pattern = ".claude/roles.json"
-why = "a rendered index the roles render wiring leg byte-compares"
+why = "a rendered index this kit's check byte-compares"
 
 [[lf_pin]]
 pattern = "{skill_home}/build/SKILL.md"

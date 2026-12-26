@@ -1,7 +1,7 @@
 """import_walk — every import a Python file makes, by kind (PLAY-dOrderedCharter-16 S5).
 
-Lifted from `check-verdict-epoch.sh`'s inline import-closure walk at its second instance, the layer
-check in the playbook kit, so a lexer bug in the walk moves both gates at once.
+Lifted out of a gate at its second instance, the layer check in the playbook kit, so a lexer bug in the
+walk moves every reader at once.
 
 `scan_imports(path)` reads one file as UTF-8, parses it with `ast` and returns `[(name, line, kind)]`
 in `ast.walk` order, nested imports included, since a lazy import in a function is reached the moment
@@ -10,10 +10,6 @@ a relative one is no other module's and is skipped), and `dynamic`: a literal `_
 `importlib.import_module("<n>")`, or an `importlib.util.spec_from_file_location(_, "<path>")`, whose
 name is the literal path. It raises what the read or the parse raises, so a caller can say the file's
 imports were not read.
-
-`derive_import_closure(kit, scan)` is the verdict-epoch gate's closure, its message strings verbatim:
-
-    python import_walk.py --closure <kit-prefix> <scanned file>...
 
 `derive_module_closure(path, dirs)` is one module's own closure, the tag index's extractor version
 (PLAY-dOrderedCharter-55 S15): each static import's first name `<n>` resolves to the first `<dir>/<n>.py`
@@ -27,7 +23,6 @@ import ast
 import functools
 import hashlib
 import os
-import sys
 
 DYNAMIC_CALLS = ("__import__", "import_module", "spec_from_file_location")
 
@@ -104,53 +99,3 @@ def derive_closure_version(paths, dirs, key=""):
             digest.update(fh.read())
     digest.update(key.encode("utf-8"))
     return digest.hexdigest()[:12]
-
-
-def derive_import_closure(kit, scan):
-    """-> (lines, rc). The scan set's sibling closure: a first name `<n>` of a static import is a
-    sibling when `<kit><n>.py` is a file, and each sibling reached is walked the same way. rc 2 when a
-    reached sibling is not in the scan set or a scanned module does not parse, else 0."""
-    queue = [p for p in scan if p.endswith(".py")]
-    read, importer, missing, broken = set(queue), {}, [], []
-    for path in queue:
-        try:
-            rows = scan_imports(path)
-        except (OSError, UnicodeDecodeError, SyntaxError, ValueError) as e:
-            broken.append((path, " ".join(("%s: %s" % (type(e).__name__, e)).split())))
-            continue
-        for name, _line, kind in rows:
-            if kind == "dynamic":
-                continue
-            sib = kit + name.split(".")[0] + ".py"
-            if sib in read or not os.path.isfile(sib):
-                continue
-            read.add(sib)
-            queue.append(sib)
-            importer[sib] = path
-            missing.append(sib)
-    dash, tick = chr(0x2014), chr(0x27)
-    lines = []
-    for sib in missing:
-        lines.append("verdict-epoch: FAILED %s %s is imported by %s and is not in DELEGATES, so a change to it moves a verdict this gate never dates; add it to DELEGATES" % (dash, sib, importer[sib]))
-    for path, why in broken:
-        lines.append("verdict-epoch: FAILED %s %s does not parse, so its imports were not read and the import closure is unknown (%s)" % (dash, path, why))
-    if missing or broken:
-        return lines, 2
-    sibs = sum(1 for p in read if p.startswith(kit) and "/" not in p[len(kit):])
-    lines.append("verdict-epoch: the delegates%s import closure is %d sibling module(s) and %d other scanned file(s), every sibling in DELEGATES" % (tick, sibs, len(read) - sibs))
-    return lines, 0
-
-
-def main(argv):
-    if len(argv) < 2 or argv[0] != "--closure":
-        sys.stderr.write("usage: import_walk.py --closure <kit-prefix> <scanned file>...\n")
-        return 2
-    lines, rc = derive_import_closure(argv[1], argv[2:])
-    for line in lines:
-        sys.stdout.buffer.write((line + "\n").encode("utf-8"))
-        sys.stdout.buffer.flush()
-    return rc
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))

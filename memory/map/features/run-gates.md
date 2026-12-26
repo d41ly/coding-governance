@@ -10,7 +10,7 @@ decisions = ["TOOL-aPacedTurnstile-1", "TOOL-aPacedTurnstile-2", "TOOL-aPacedTur
 stage = ["step.test"]
 
 [claims]
-gate-legs = ["run-gates gov canary", "run-gates adopter e2e", "run-gates wiring",
+gate-legs = ["kit wiring (every descriptor's check)", "run-gates gov canary", "run-gates adopter e2e", 
   "profile-bar selftest",
   "every held leg is budgeted, every budget row resolves", "run-selftests self-test",
   "selftest harness self-test", "extract-arms self-test",

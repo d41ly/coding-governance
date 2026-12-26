@@ -1372,7 +1372,7 @@ if [ -n "$_mt_gk" ] && [ -n "$_ml_lex" ]; then
   )
   # PLAY-dOrderedCharter-17 AC4: each hidden kit is a slot whose line names its point and fallback.
   case "$out25" in *"slot point.flow.leg-pack · not-installed: the pre-push hook grades the landing again — no lexicon kit beside this lander"*) l25=1 ;; *) l25=0 ;; esac
-  case "$out25" in *"slot point.flow.version · not-installed: the push bar's epoch legs grade the landing — no govkit deployer beside this lander"*) g25=1 ;; *) g25=0 ;; esac
+  case "$out25" in *"slot point.flow.version · not-installed: the version check of the push bar grades the landing — no govkit deployer beside this lander"*) g25=1 ;; *) g25=0 ;; esac
   case "$out25" in *"DEAD PROBE"*|*"REFUSED"*) x25=1 ;; *) x25=0 ;; esac
   # TOOL-dSafePassage-8 AC6: the same prepare names the skipped gov-first walk once, with its reason.
   printf '%s\n' "$out25" >"$tmp/out25.txt"
@@ -2139,13 +2139,13 @@ nl38=$'\n'; top38="$tmp/lk38"
 want38="== nopy
 merge-losses: push-main: the merge-loss check did NOT run — no usable python launcher; the pre-push hook grades the landing again.${nl38}rc=0
 regen: push-main: generated outputs were NOT regenerated — no usable python launcher; the push bar's preflight grades them.${nl38}rc=0
-minter: push-main: kit versions were NOT minted — no usable python launcher; the push bar's epoch legs grade the landing.${nl38}rc=0
+minter: push-main: kit versions were NOT minted — no usable python launcher; the version check of the push bar grades the landing.${nl38}rc=0
 gov-first: push-main: slot point.flow.version · not-installed: the gov-first walk is skipped as not gov's tree — no govkit deployer beside this lander.${nl38}rc=0
 mint-unit: rc=0
 == nokit
 merge-losses: push-main: slot point.flow.leg-pack · not-installed: the pre-push hook grades the landing again — no lexicon kit beside this lander.${nl38}rc=0
 regen: push-main: generated outputs were NOT regenerated — no regen.py beside this lander; the push bar's preflight grades them.${nl38}rc=0
-minter: push-main: slot point.flow.version · not-installed: the push bar's epoch legs grade the landing — no govkit deployer beside this lander, so kit versions were NOT minted.${nl38}rc=0
+minter: push-main: slot point.flow.version · not-installed: the version check of the push bar grades the landing — no govkit deployer beside this lander, so kit versions were NOT minted.${nl38}rc=0
 gov-first: push-main: slot point.flow.version · not-installed: the gov-first walk is skipped as not gov's tree — no govkit deployer beside this lander.${nl38}rc=0
 mint-unit: rc=0
 == kit

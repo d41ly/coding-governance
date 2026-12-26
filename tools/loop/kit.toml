@@ -17,6 +17,21 @@ optional = [
 ]
 # The kit's version constant; README.md's first line carries the marker that equals it.
 version_from = { file = "loop_lib.py", pattern = "^KIT_LOOP_VERSION = " }
+records = ["acceptance", "transition", "probe-trigger", "probe", "mailbox-message", "request-records"]
+policies = [
+  "attendance", "autonomy", "decisions.major", "deps.coordination", "deps.early-build",
+  "deps.on-parent-withdrawn", "flow.adapt", "flow.on-exhausted", "flow.rework-budget", "flow.route-backs",
+  "flow.scenario-conflict", "flow.scenario-default", "flow.wait-ceiling", "hooks.bypass",
+  "instructions.exclude", "leases.offline", "mailbox.reads", "notify.owner", "patch.ratify",
+  "placement.check", "policy-file.guard", "policy-file.on-invalid", "policy-file.on-missing-expansion",
+  "policy-file.proof", "probe.experiment.authority", "probe.observations", "probe.points", "probe.raise",
+  "review.blocks", "review.breakpoints", "review.design-audit.runs", "review.design-audit.seed",
+  "review.design.round-count", "review.design.rounds", "review.findings", "review.follow-up",
+  "review.left-shift", "review.max-rounds", "review.opt-in", "review.twin", "review.unclassed",
+  "review.unverified", "run.owner-deadline", "runtime.agents-in-flight", "transitions.record",
+  "verdict.peer.signers", "verdict.remote.pin",
+]
+resolves = ["agent-cap", "playbook-render", "policy", "roles", "runtime", "unattended"]
 # The definition names no other kit's file. Its reader is stdlib only but for `read_actor_base`, which
 # imports the memory-tree kit's compare base to read the actor-witness list at it (TOOL-dDeclaredLoop-5),
 # and `read_builds_dir`, which imports that kit's conf reader to find the builds folder of a tree whose

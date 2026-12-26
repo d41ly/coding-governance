@@ -264,9 +264,39 @@ carried across lines; a script whose quoting does not balance is read line by li
 claims, a path that names no file the kit ships (a journal under the git directory, an id shaped
 like a path, a file a non-core kit writes but does not track), or a bare kit name inside a string or
 a here-document, and says so on every run. `--new` appends a row the contract admits and prints the
-descriptor key a kit adds to join it. The imports come from memory-tree's `import_walk.py`, the walk
-the verdict-epoch gate shares, and the shell lexer from its `check-arms.py`. The leg is gov's own; `adopt-playbook.sh --selftest` runs every
+descriptor key a kit adds to join it. The imports come from memory-tree's `import_walk.py`, and the shell lexer from its `check-arms.py`. The leg is gov's own; `adopt-playbook.sh --selftest` runs every
 fixture plant.
+
+## The kit factory
+
+DEPL-dShippedRelease-10. `kit-schema.toml` declares the kit descriptor's top-level keys, one `[[field]]`
+row each with its `type` and whether every descriptor carries it, read through
+`overlay_rows.read_schema_file`. No row declares `widens` and the kinds register gives `kind.tool-kit` no
+`schema` key, so no overlay row may name a kit. `kit_factory.py` holds the kind's gate, its factory and
+two readers:
+
+```
+python kit_factory.py --conform                    # the gate, leg `kit conformance`
+python kit_factory.py --list                       # every kit, in install order
+python kit_factory.py --fixture [--plant <case>]   # one planted fault in a throwaway tree
+python core.py new tool-kit <name> --layer <tag>   # the factory, through the kinds register
+```
+
+The gate grades every descriptor `check_layers.read_descriptors` returns: a key no field names, a key
+every kit carries and this one lacks, a value off its type, a `records` or `policies` member its registry
+has no row for, `version_from.none` on a kit that ships a file, and each sibling kit a shipped file names
+in a literal `resolve_kit_dir` call against `requires`, `requires_if`, `resolves` and the `optional` rows,
+both ways. A sibling goes in `resolves` where the kit still installs and passes its own `[check]` without
+it, and in `requires` where it does not. A registry the tree lacks prints one `not graded here` line, so
+the leg runs in an adopter; no descriptor at all is a refusal.
+
+What it does not check is a nested key, which the deployer's selfcheck grades in gov, joined to this
+schema by that kit's own selftest; the layer and the points, which `check_layers.py` grades; whether a
+kit lists every record and policy it uses; and a sibling reached by a path literal or a computed home.
+
+`read_kit_rows(root, ids)` answers the descriptors in install order, each kit after what it `requires`,
+refusing a cycle by name, and `read_python_floor(root)` answers the interpreter floor gov declares once,
+refusing where the declaration is absent or malformed.
 
 ## Tags, the index and the resolver
 

@@ -1089,7 +1089,7 @@ longer renders and rewrites the index last; it never touches any other file unde
 `.claude/agents/`, where your own definitions may live. `--check` writes nothing, names every
 `missing`, `drift` or `stale` owned path and the remedy, and strips carriage returns from the
 on-disk side, so a CRLF checkout of a correct render reads fresh. The adopter's `--check` runs it
-beside the Skill's compare as the `roles render wiring` leg, so editing a role, an overlay, a
+beside the Skill's compare, the kit's line of the `kit wiring (every descriptor's check)` leg, so editing a role, an overlay, a
 cited rule line or a carried section without a re-render reds the bar: a rule edit stales exactly
 the types whose role cites its tag, and a carried-section edit stales every type.
 `--selftest` runs the renderer's arms over a catalogue it builds in a temporary directory and is the
@@ -1133,7 +1133,8 @@ Protocols section lists.
 - The adopter, `bash adopt-roles.sh --scaffold`, runs at install and again at every update unless
   `GOVKIT_RERENDER=0` declines it. It renders the `/build` Skill, one agent type per agent role
   under `.claude/agents/` and the role index `.claude/roles.json`, the file the role-aware write
-  gate and spawn guard arm on. `--check` grades all three and is the `roles render wiring` leg.
+  gate and spawn guard arm on. `--check` grades all three and is the kit's line of the
+  `kit wiring (every descriptor's check)` leg.
 - Start a new session after an install or an update that moved an agent type: a running session
   cannot spawn a type written after it started.
 - `/build` drives the three harnesses the workflow table names, which ship in the `review-harness`

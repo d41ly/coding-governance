@@ -47,6 +47,7 @@
 # A BOUND WORD must be adjacent to the number. That is what separates an ASSERTION from a
 # MEASUREMENT: this corpus records four runaway reviews at "79 / 54 / 48 / 37 agents" and a tier
 # table reading "~22 agents", and none of those becomes wrong when the cap moves.
+KIT_CHECK_AGENT_CAP_RESTATEMENT_VERSION=1.0   # gov:kit check-agent-cap-restatement@1.0 — the deployer's read
 set -u
 _self_dir=$(cd "$(dirname "$0")" 2>/dev/null && pwd) || _self_dir=""
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "agent-cap-restatement: not a git repo"; exit 2; }

@@ -67,7 +67,7 @@ The sites `TOOL-dSweptBranches-20` classified, with their verdicts in that build
   merge that brings one in is read as adding it.
 - `tools/unattended/unattended.sh` reads a staged run-state archive in `read_pinned_base`, which a
   merge can stage; it fails closed, as a doubt.
-- `tools/runlog/model.py`, `tools/memory-tree/row_grammar.py` and `tools/memory-tree/check-verdict-epoch.sh`
+- `tools/runlog/model.py`, `tools/memory-tree/row_grammar.py` and `tools/govkit/govkit.py`'s version check
   read ranges in shapes the table marks safe.
 - `tools/push-main.sh` builds the prepared merge in `--prepare`, first parent the advertised tip,
   so a check run there on the merge reads the shapes of "A merge onto the default tip".

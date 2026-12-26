@@ -13,6 +13,14 @@ home = "run-gates"
 layer = "layer.flow"
 scope = "repo"
 version_from = { file = "run-gates.sh", pattern = "^KIT_RUN_GATES_VERSION=" }
+records = ["leg-tail", "flake", "gate-ledger"]
+policies = [
+  "flow.route-backs", "flow.wait-ceiling", "pass.fast-legs", "tests.landing-levels", "tests.product",
+  "tests.without-cadence", "trace.leg-output", "verdict.flakes", "verdict.flakes.entry",
+  "verdict.flakes.release", "verdict.held", "verdict.peer.signers", "verdict.red-route",
+  "verdict.remote.pin", "verdict.remote.pin-scope", "verdict.remote.trust",
+]
+resolves = ["policy", "process-monitor"]
 requires = []
 requires_if = [{ kit = "memory-tree", why = "TOOL-dTotalRecall-5 S8: run-gates.sh's attribution reads its owner's unit id through the memory-tree kit's slug grammar, its hygiene script's --print-slug-re found through the inline resolve_kit_dir block and asked once, only when a red leg is attributed. Where the kit does not resolve, the inline slug_legacy_sh block, the legacy shape, applies and one stderr line says so. This row is a DECLARATION `govkit selfcheck` grades and nothing else: it SELECTS no kit, since a plain `requires` would add an install dependency to a kit an adopter may run alone (§8 F2 of that spec)" }]
 # PLAY-dOrderedCharter-17: the selection's govkit read is a declared slot with its fallback.
@@ -20,6 +28,7 @@ optional = [
   { part = "run-gates.sh", point = "point.flow.version", fallback = "the owner and epoch columns read unreachable" },
   { part = "keep_tails.py", point = "point.memory.record-home", fallback = "with no run log's secret scanner the tail is refused, and none is committed unscanned" },
   { part = "leg_factory.py", point = "point.flow.leg-pack", fallback = "with no deployer kit --write, --check, --list and new exit 2 naming the places looked" },
+  { part = "kit_wiring.py", point = "point.flow.leg-pack", fallback = "with no deployer kit each kit's own [check] argv runs and no [check.gov] row is read" },
   { part = "product_tests.py", point = "point.flow.leg-pack", fallback = "its gov-only fixture refuses where the guardrails kit does not resolve" },
   { part = "verdict_flow.py", point = "point.runtime.reading", fallback = "with no drift kit the flakes line reads gate-health and names the absence, never a refusal" },
 ]
@@ -223,19 +232,28 @@ means = "adopted"
 # in the same commit as that manifest row — a descriptor row naming a leg the manifest lacks reds
 # selfcheck at the adding unit's own landing. The count is DERIVED by govkit and is deliberately
 # not written here; the number that used to sit in this sentence was wrong one commit later.
+#
+# THE ONE WIRING VERDICT (DEPL-dShippedRelease-10 S10). `kit_wiring.py` runs every installed kit's own
+# `[check]` and prints one line per kit, so a rendered Skill, an agent type or a declaration that went stale
+# is one leg's red naming its kit, and a kit that joins is graded with no row of its own. UNGUARDED: what it
+# asks moves when a conf, an overlay or a template does, which no list of paths here bounds.
+# `precommit` keeps the one kit check that ran at commit time, the unattended kit's, announced as not
+# installed where that kit is absent.
 [[gate_leg]]
-tag = "leg.run-gates.run-gates-wiring"
+tag = "leg.run-gates.kit-wiring-every-descriptor-s-check"
 tests = ["feature.run-gates"]
-name = "run-gates wiring"
+name = "kit wiring (every descriptor's check)"
 subject = "repo"
-purpose = "checks the run-gates kit's adopted declaration for drift"
-argv = ["bash", "{kit}/adopt-run-gates.sh", "--check"]
+purpose = "runs every installed kit's own check, one line per kit"
+argv = ["python", "{kit}/kit_wiring.py"]
+precommit = ["python", "{kit}/kit_wiring.py", "--kits", "unattended"]
 guard = []
-stage = ["step.test"]
+stage = ["step.build", "step.test"]
+enforces = ["practice.derive"]
 
 [gate_leg.gov]
 chunk = "wiring"
-ceiling = 300
+ceiling = 900
 
 # THE INTEGRITY HALF OF `check`, ON A BAR THAT NEEDS NO GOV CHECKOUT. `check` answers three
 # questions and two of them — descriptor and provenance — resolve only against gov's own blobs, so

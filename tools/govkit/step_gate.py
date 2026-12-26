@@ -15,7 +15,7 @@ spells the tool root as `{prefix}`, so one id names one member at every install 
 the plants and the witnesses are loaded from the TIP's tree and run over both sides, so one predicate
 grades the base and the tip and a class joining in the range is never red for its own arrival.
 
-THE BASE is `resolve_landing_base`, the step module's, the one `epoch` grades from: `--base`, else a
+THE BASE is `resolve_landing_base`, the step module's, the one `govkit.py version` grades from: `--base`, else a
 non-zero `GATE_PUSH_BASE`, else the merge-base with the default branch. The base side is read in a detached
 worktree at that commit, sparse past `memory/` (no class reads it), removed in a `finally`.
 

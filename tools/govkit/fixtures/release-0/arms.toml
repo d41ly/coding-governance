@@ -47,7 +47,7 @@ name = "held-shim"
 needle = "is gone from the walked target"
 case = "shims"
 with = ["drops-shim"]
-shim = { id = "upgrade-walk/held-shim", kind = "command", from = "{prefix}/check-kit-versions.sh", to = "{prefix}/check-kit-versions-moved.sh", closed = false }
+shim = { id = "upgrade-walk/held-shim", kind = "command", from = "{prefix}/check-testsuite-counts.sh", to = "{prefix}/check-testsuite-counts-moved.sh", closed = false }
 
 [[arm]]
 name = "drops-shim"

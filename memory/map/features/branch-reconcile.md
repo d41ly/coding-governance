@@ -11,7 +11,7 @@ decisions = ["TOOL-dSweptBranches-1", "TOOL-dSweptBranches-2", "TOOL-dSweptBranc
 stage = ["step.test"]
 
 [claims]
-gate-legs = ["branch-reconcile selftest", "cleanup skill wiring"]
+gate-legs = ["branch-reconcile selftest"]
 kits = ["branch-reconcile"]
 git-hooks = []
 harness-hooks = []

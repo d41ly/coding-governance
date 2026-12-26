@@ -11,7 +11,6 @@ stage = ["step.plan", "step.design", "step.build", "step.test", "step.deploy"]
 
 [claims]
 gate-legs = [
-  "process-monitor wiring",
   "process-monitor census selftest",
   "process-monitor adopter selftest",
   "leak shapes (every leftover ends within its bound)",

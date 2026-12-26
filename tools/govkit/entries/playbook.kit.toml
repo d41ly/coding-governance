@@ -5,6 +5,8 @@ layer = "layer.instruction"
 scope = "repo"
 kind = "flat"
 version_from = { none = "the entry lands no file since PLAY-dOrderedCharter-31 retired its seeded template, so no file of it carries a constant; the template versions with the playbook-render kit that ships it beside its engine" }
+records = []
+policies = []
 requires = []
 
 # NO FILE since PLAY-dOrderedCharter-31. The entry seeded the charter template at an owner-chosen

@@ -10,6 +10,11 @@ layer = "layer.flow"
 # the kickoff engine sits at machine-junction discovery's fixed path, which no install prefix moves.
 home_root_relative = true
 version_from = { file = "manifest-check.sh", pattern = "^KIT_MANIFEST_VERSION=" }
+records = ["card", "orientation-cards"]
+policies = [
+  "card.follows", "card.pointers", "card.snapshot", "card.store", "context.on-full", "context.threshold",
+  "memory.default-load", "resume.context", "resume.partial",
+]
 # TOOL-dWellOiledMachine-73 S4: the runtime kit is an optional reach, resolved at run time, never required.
 # Where it resolves the session card is stored in its session binding; where it does not, the card is
 # written and read at its legacy home `<git-common-dir>/orientation/<sid>.md`, as before that store.

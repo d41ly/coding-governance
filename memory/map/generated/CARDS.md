@@ -36,7 +36,7 @@ One read-only report giving every worktree, branch and stash entry a verdict wit
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/branch-reconcile.md`
 - decisions 5: `TOOL-dSweptBranches-1`, `TOOL-dSweptBranches-2`, `TOOL-dSweptBranches-3`, `TOOL-dSweptBranches-4`, `TOOL-dSweptBranches-5`
-- gate-legs 2: `branch-reconcile selftest`, `cleanup skill wiring`
+- gate-legs 1: `branch-reconcile selftest`
 - kits 1: `branch-reconcile`
 - rendered-skills 1: `cleanup`
 - gotcha-classes 1: `a-merge-of-the-default-branch-read-as-additions.md`
@@ -103,7 +103,7 @@ govkit — a declared kit population, and the selfcheck that keeps it honest
 
 - status `building` · streams `deployer`, `tooling` · dossier `memory/map/features/govkit.md`
 - decisions 0
-- gate-legs 11: `govkit selfcheck`, `govkit selftest`, `govkit refusal join`, `govkit acceptance matrix`, `govkit runbook parity`, `kit epoch (shipped bytes move, the version moves)`, `step-rows-frozen`, `step-gate`, `docs`, `help page commands`, `upgrade-walk`
+- gate-legs 11: `kit version (one check)`, `govkit selfcheck`, `govkit selftest`, `govkit refusal join`, `govkit acceptance matrix`, `govkit runbook parity`, `step-rows-frozen`, `step-gate`, `docs`, `help page commands`, `upgrade-walk`
 - kits 1: `govkit`
 - skill-engines 1: `deploy-governance`
 - gotcha-classes 5: `fixture-lacks-a-gate-the-consumer-has.md`, `a-new-local-collides-in-a-long-function.md`, `guard-above-a-fold-makes-its-fallback-dead.md`, `verdict-printed-before-the-step-that-reverts-it.md`, `a-suite-types-a-count-the-tree-grows.md`
@@ -134,13 +134,12 @@ Naming predicates over a per-repo DECLARATION — a closed verb table, a banned-
 
 - status `shipped` · streams `tooling`, `playbook` · dossier `memory/map/features/lexicon.md`
 - decisions 0
-- gate-legs 5: `lexicon naming predicates`, `lexicon selftest`, `lexicon wiring`, `playbook placeholder catalogue`, `placeholder-catalogue self-test`
+- gate-legs 3: `lexicon naming predicates`, `lexicon selftest`, `placeholder-catalogue self-test`
 - kits 1: `lexicon`
 - rendered-skills 1: `lexicon`
 - gotcha-classes 3: `armed-but-unreachable-rule.md`, `naming-leg-grades-what-python-named.md`, `line-keyed-registry-reds-on-a-file-that-grew.md`
 - lexicon-verbs 23: `add`, `arm`, `cmd`, `build`, `check`, `derive`, `extract`, `init`, `load`, `main`, `measure`, `parse`, `print`, `read`, `remove`, `render`, `resolve`, `run`, `scan`, `seed`, `set`, `test`, `write`
-- globs 4: `tools/lexicon/*`, `tools/check-placeholders.sh`, `tools/check-placeholders.test.sh`
-- cut 1 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- globs 4: `tools/lexicon/*`, `tools/check-placeholders.sh`, `tools/check-placeholders.test.sh`, `tools/govkit/entries/check-placeholders.kit.toml`
 
 ## loop
 
@@ -159,7 +158,7 @@ Conf-driven retrieval over the memory tree, and a merge-bar floor over a committ
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/memory-recall.md`
 - decisions 0
-- gate-legs 4: `memory-recall kit selftest`, `memory-recall skill wiring`, `recall floor`, `recall floor arms`
+- gate-legs 3: `memory-recall kit selftest`, `recall floor`, `recall floor arms`
 - kits 1: `memory-recall`
 - harness-hooks 1: `PostToolUse tools/memory-recall/recall-opened.js`
 - rendered-skills 1: `memory-recall`
@@ -181,12 +180,12 @@ check-memory-hygiene.sh: the memory tree's structural gate, its per-class size c
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/memory-tree-hygiene.md`
 - decisions 3: `TOOL-aRelaxedShard-1`, `TOOL-aWidenedGuide-1`, `TOOL-dDerivedDocket-31`
-- gate-legs 29: `memory hygiene`, `memory hygiene (the pass checks)`, `memory-hygiene self-test`, `verdict epoch (kit version dates the engine)`, `verdict-epoch self-test`, `kit version markers`, `kit/dogfood doc parity`, `transition-audit arms`, `backlog migration selftest`, `straggler-guard arms`, `routed commits name a specced unit`, `routed-commits selftest`, `ratchet (never gains)`, `ratchet (both ways)`, `ratchet (unarmed)`, `ratchet (populated)`, `ratchet (seed laundering)`, `ratchet (rename)`, `ratchet (keys, not a scalar)`, `ratchet (key shape)`
+- gate-legs 26: `memory hygiene`, `memory hygiene (the pass checks)`, `memory-hygiene self-test`, `kit/dogfood doc parity`, `transition-audit arms`, `backlog migration selftest`, `straggler-guard arms`, `routed commits name a specced unit`, `routed-commits selftest`, `ratchet (never gains)`, `ratchet (both ways)`, `ratchet (unarmed)`, `ratchet (populated)`, `ratchet (seed laundering)`, `ratchet (rename)`, `ratchet (keys, not a scalar)`, `ratchet (key shape)`, `ratchet selftest`, `record-kinds`, `shape-run records (each record equals its review line)`
 - kits 1
 - git-hooks 2
 - gotcha-classes 31
-- globs 11
-- cut 54 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- globs 10
+- cut 50 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## memory-tree-merge-driver
 
@@ -204,11 +203,11 @@ The governance playbook — the shipped template + companions, and the gates ove
 
 - status `shipped` · streams `playbook`, `tooling` · dossier `memory/map/features/playbook.md`
 - decisions 1: `TOOL-aSiftedPlaybook-1`
-- gate-legs 36: `template size gate selftest`, `playbook parity`, `playbook parity selftest`, `playbook render wiring`, `agent-instructions wiring`, `playbook render selftest`, `charter size`, `micro-format definitions`, `micro-format gate selftest`, `line length`, `line-length gate selftest`, `layer dependencies (the core never depends on an expansion)`, `instruction units (schema, one fact)`, `instruction render (one renderer of record)`, `help reference pages`, `instruction units selftest`, `instruction edits (manifest checks)`, `instruction edits selftest`, `tags (the resolver's checks)`, `positional (the citation check alone)`
-- kits 1: `playbook`
+- gate-legs 35: `kit conformance`, `template size gate selftest`, `playbook parity`, `playbook parity selftest`, `playbook render selftest`, `charter size`, `micro-format definitions`, `micro-format gate selftest`, `line length`, `line-length gate selftest`, `layer dependencies (the core never depends on an expansion)`, `instruction units (schema, one fact)`, `instruction render (one renderer of record)`, `help reference pages`, `instruction units selftest`, `instruction edits (manifest checks)`, `instruction edits selftest`, `tags (the resolver's checks)`, `positional (the citation check alone)`, `tags positional selftest`, `tags bundle selftest`
+- kits 1
 - gotcha-classes 3
 - globs 8
-- cut 27 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 26 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## playbook-mode
 
@@ -237,7 +236,7 @@ identify, report and kill the processes an agent session launched and forgot
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/process-monitor.md`
 - decisions 3: `TOOL-aReapedSpinner-8`, `TOOL-aReapedSpinner-9`, `TOOL-aReapedSpinner-10`
-- gate-legs 4: `process-monitor wiring`, `process-monitor census selftest`, `process-monitor adopter selftest`, `leak shapes (every leftover ends within its bound)`
+- gate-legs 3: `process-monitor census selftest`, `process-monitor adopter selftest`, `leak shapes (every leftover ends within its bound)`
 - kits 1: `process-monitor`
 - harness-hooks 2: `SessionStart tools/process-monitor/procmon-hook.js`, `PostToolUse tools/process-monitor/procmon-hook.js`
 - gotcha-classes 3: `merge-keeps-both-sides-of-one-derivation.md`, `refusal-message-prints-a-figure-its-check-does-not-compare.md`, `vacuous-any-over-an-empty-input.md`
@@ -273,10 +272,10 @@ The role catalogue: one owner-editable agent definition per role with an empty h
 
 - status `building` · streams `tooling` · dossier `memory/map/features/roles.md`
 - decisions 13: `TOOL-aOrientedCast-1`, `TOOL-aOrientedCast-2`, `TOOL-aOrientedCast-3`, `KICK-aOrientedCast-2`, `TOOL-aOrientedCast-8`, `TOOL-aOrientedCast-10`, `TOOL-aOrientedCast-11`, `TOOL-aOrientedCast-16`, `TOOL-aOrientedCast-17`, `TOOL-aOrientedCast-20`, `TOOL-aOrientedCast-27`, `TOOL-dRenderedAnchor-1`, `TOOL-dRenderedAnchor-2`
-- gate-legs 6: `answered-calls self-test`, `roles adopter self-test`, `roles catalogue`, `roles render selftest`, `roles render wiring`, `spawn-guard self-test`
+- gate-legs 5: `answered-calls self-test`, `roles adopter self-test`, `roles catalogue`, `roles render selftest`, `spawn-guard self-test`
 - kits 1: `roles`
-- harness-hooks 3: `PreToolUse tools/roles/answered-calls.js`, `PreToolUse tools/roles/spawn-guard.js`
-- rendered-skills 1: `build`
+- harness-hooks 3: `PreToolUse tools/roles/answered-calls.js`, `PreToolUse tools/roles/spawn-guard.js`, `SubagentStop tools/roles/return-check.sh`
+- rendered-skills 1
 - gotcha-classes 4
 - globs 1
 - cut 6 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
@@ -297,8 +296,8 @@ The gate runner, its harnesses, and the adopter that keeps a target's verdict re
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/run-gates.md`
 - decisions 9: `TOOL-aPacedTurnstile-1`, `TOOL-aPacedTurnstile-2`, `TOOL-aPacedTurnstile-4`, `TOOL-aPacedTurnstile-5`, `TOOL-aPacedTurnstile-6`, `TOOL-aPacedTurnstile-3`, `TOOL-aPacedTurnstile-7`, `TOOL-aPacedTurnstile-16`, `TOOL-dLoggedFlight-3`
-- gate-legs 19: `run-gates gov canary`, `run-gates adopter e2e`, `run-gates wiring`, `profile-bar selftest`, `every held leg is budgeted, every budget row resolves`, `run-selftests self-test`, `selftest harness self-test`, `extract-arms self-test`, `leg ceilings clear their evidenced maximum`, `run-gates run-log line`, `receipt sync (installed files match the receipt)`, `pre-push bar self-test`, `held-halves selftest`, `measure-legs selftest`
-- kits 1
+- gate-legs 19: `kit wiring (every descriptor's check)`, `run-gates gov canary`, `run-gates adopter e2e`, `profile-bar selftest`, `every held leg is budgeted, every budget row resolves`, `run-selftests self-test`, `selftest harness self-test`, `extract-arms self-test`, `leg ceilings clear their evidenced maximum`, `run-gates run-log line`, `receipt sync (installed files match the receipt)`, `pre-push bar self-test`, `held-halves selftest`
+- kits 1: `run-gates`
 - gotcha-classes 20
 - guides 1
 - globs 33
@@ -321,12 +320,12 @@ The line grammar the three run-log producers write, the one reader every consume
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/runlog.md`
 - decisions 13: `TOOL-dLoggedFlight-1`, `TOOL-dLoggedFlight-2`, `TOOL-dLoggedFlight-4`, `TOOL-dLoggedFlight-5`, `TOOL-dLoggedFlight-6`, `TOOL-dLoggedFlight-8`, `TOOL-dLoggedFlight-9`, `TOOL-dLoggedFlight-10`, `TOOL-dLoggedFlight-12`, `TOOL-dLoggedFlight-14`, `TOOL-dLoggedFlight-16`, `TOOL-dLoggedFlight-21`, `TOOL-dLoggedFlight-24`
-- gate-legs 4: `runlog selftest`, `pre-push run-log line`, `runlog record schema`, `runlog skill wiring`
+- gate-legs 3: `runlog selftest`, `pre-push run-log line`, `runlog record schema`
 - kits 1: `runlog`
 - rendered-skills 1: `runlog`
 - gotcha-classes 8: `nt-against-a-missing-file-is-true.md`, `trapped-signal-waits-for-the-foreground-child.md`, `fixed-sleep-does-not-place-a-signal.md`, `staged-break-runs-stale-bytecode.md`
-- globs 3
-- cut 7 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- globs 3: `tools/runlog/**`
+- cut 6 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## runtime
 
@@ -380,15 +379,15 @@ Unattended runs — a mandate on disk, not a block of chat
 
 - status `shipped` · streams `tooling`, `playbook`, `kickoff`, `deployer` · dossier `memory/map/features/unattended.md`
 - decisions 1: `TOOL-aOrientedCast-22`
-- gate-legs 7: `unattended kit gate`, `unattended skill wiring`, `pass-order history`, `brief-recorded`, `unattended protocol size`, `unattended skill size`, `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`
+- gate-legs 6: `unattended kit gate`, `pass-order history`, `brief-recorded`, `unattended protocol size`, `unattended skill size`, `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`
 - kits 1: `unattended`
 - workflow-scripts 3: `unattended-build.js`, `unattended-unit.js`, `unit-harness-probe.js`
 - skill-engines 1: `session-kickoff`
 - rendered-skills 1: `unattended`
 - gotcha-classes 35: `reflowed-prompt-string-reads-as-a-deleted-stop.md`, `text-mode-read-eats-a-bare-cr.md`, `path-identity-compared-by-its-spelling.md`, `remedy-rewrites-the-sha-a-record-is-keyed-on.md`, `new-record-overwrites-the-one-of-its-name.md`
-- guides 4
+- guides 4: `UNATTENDED-PROTOCOL.md`
 - globs 3
-- cut 37 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 36 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## unattended-mandate
 

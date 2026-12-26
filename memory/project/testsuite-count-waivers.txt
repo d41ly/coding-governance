@@ -8,7 +8,6 @@ tools/check-wiring.test.sh
 tools/codebase-map/adopt-codebase-map.test.sh
 tools/lib/resolve-python.test.sh
 tools/memory-tree/check-method-carriers.test.sh
-tools/memory-tree/check-verdict-epoch.test.sh
 tools/memory-tree/kit-dogfood-parity.test.sh
 tools/memory-tree/marker-contract.test.sh
 tools/memory-tree/merge-rows.test.sh

@@ -13,8 +13,7 @@ decisions = ["TOOL-dLoggedFlight-1", "TOOL-dLoggedFlight-2", "TOOL-dLoggedFlight
 stage = ["step.test"]
 
 [claims]
-gate-legs = ["runlog selftest", "pre-push run-log line", "runlog record schema",
-  "runlog skill wiring"]
+gate-legs = ["runlog selftest", "pre-push run-log line", "runlog record schema"]
 kits = ["runlog"]
 git-hooks = []
 harness-hooks = []

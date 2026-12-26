@@ -10,7 +10,7 @@ the agent-cap hook's views (see "The rules that left the hook" below):
 | `check-workflow-syntax.js` | every workflow script parses, and a second pass reds a pathless `git commit` on any code line, `git -C` included, printing how many lines it graded; a zero beside the build harness render is a dead probe |
 
 `tier2-review.js` is the ready-made harness they exist to protect. It carries this directory's
-version under **two** kit ids, and both are paired — see its line 3 and `check-kit-versions.sh`.
+version under **two** kit ids, and both are paired — see its line 3 and `govkit.py version`, gov's one version check.
 
 ## What this kit RENDERS, and its one renderer
 

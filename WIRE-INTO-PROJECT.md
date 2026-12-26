@@ -724,9 +724,10 @@ exits 0, so an installed-but-undeclared kit is a legal state rather than a red.
    `ratified="<date> node <tag>"`. Re-render with `--render` after any conf edit; the wiring check
    byte-compares, so an edit nobody re-rendered reds.
 4. `bash <project>/<prefix>/lexicon/adopt-lexicon.sh --check` — the drift mode, green when the conf
-   parses, the stamp is present and the Skill is in sync. `govkit apply` emits two gate legs
-   (`lexicon naming predicates`, `lexicon wiring`), and so does `govkit update --write`; a `cp -r`
-   install wires them into your own gate runner by hand.
+   parses, the stamp is present and the Skill is in sync. `govkit apply` emits the kit's gate
+   leg, `lexicon naming predicates`, and so does `govkit update --write`; this drift mode is one line of
+   the run-gates kit's `kit wiring (every descriptor's check)` leg. A `cp -r` install wires both into
+   your own gate runner by hand.
 5. Commit `<prefix>/lexicon/`, `.lexicon.conf`, the two waiver registries and
    `.claude/skills/lexicon/SKILL.md` as one landing. Pin the Skill to LF — it is a rendered artifact
    its own gate byte-compares.
@@ -744,7 +745,7 @@ a tree whose receipt predates it, printing `default-gained`.
    writes `.claude/skills/build/SKILL.md`, one agent type per agent role under `.claude/agents/`,
    and `.claude/roles.json`, the role index the hooks kit's write gate and spawn guard arm on. Your
    own definitions under `.claude/agents/` are never touched. `--check` grades all three and runs
-   as the `roles render wiring` leg.
+   as the roles line of the `kit wiring (every descriptor's check)` leg.
 2. **A role's project rules are overlay units.** Put your project's rules for a role in your overlay,
    `.governance/instructions.toml`, as a level-5 unit selecting `role.<role>`, written through the
    overlay's door (`instructions_edit.py add --manifest overlay`); the base files under `agents/` are
@@ -819,7 +820,7 @@ CLI runs by path and reads the repository it is pointed at.
    `rm -f <project>/<prefix>/branch-reconcile/selftest.py`, gov's own suite, which `kit.toml`
    withholds from `govkit apply` but a `cp -r` does not.
 2. `bash <prefix>/branch-reconcile/adopt-branch-reconcile.sh --scaffold` renders the
-   `/cleanup` skill, and the kit's `cleanup skill wiring` leg runs its `--check`.
+   `/cleanup` skill, and the `kit wiring (every descriptor's check)` leg runs its `--check`.
 3. `git fetch`, then `python <prefix>/branch-reconcile/branch_reconcile.py`. A node whose remote is
    not `origin` needs nothing: the remote comes from the same ladder every kit inlines, and
    `GOV_REMOTE` names it where several remotes leave the choice open. `--write` deletes only what
@@ -827,7 +828,7 @@ CLI runs by path and reads the repository it is pointed at.
 4. An adopter that installed the kit before its skill became `/cleanup` (kit 1.4): `govkit update`
    runs `--scaffold`, which withdraws the old `.claude/skills/branch-reconcile/SKILL.md`; commit the
    removal. Then delete the manifest's `branch-reconcile skill wiring` leg row, which the
-   `cleanup skill wiring` row replaces with the same `--check`.
+   `kit wiring (every descriptor's check)` leg replaces with the same `--check`.
 
 <!-- govkit:entry policy -->
 ## 3i — Adopt the policy kit (with the review harness)
@@ -1023,11 +1024,10 @@ Only if the project runs multiple nodes/worktrees (the charter's `[isolate]` pra
 
 **Also copy, if you want the gates this repo runs on itself** (each is a leg, none is wired for you):
 
-- `<prefix>/check-kit-versions.sh` — asserts every kit's version constant and its doc marker agree, which
-  is what makes an installed kit's version detectable at all. Edit its `need` list to your kit subset;
-  it is a hardcoded list by design, not an enumeration. If your project ships kits onward, the rule
-  that goes with it is that **a kit whose shipped bytes move bumps its version**: gov grades it with
-  the deployer's `govkit.py epoch` verb, which reads gov's registry and history and so stays in gov.
+- Nothing for kit versions. Gov mints every kit's version and grades it with the deployer's
+  `govkit.py version` verb, which reads gov's registry and history and so stays in gov: a kit you
+  installed carries the constant and the `gov:kit` marker you grep, and nothing in your tree edits
+  them. An older install's own version-marker script is released by `govkit update`.
 - `<prefix>/gate-lint/` — the gate-authoring lints. It ships no legs of its own; its README hands leg
   wiring to the consuming project.
 - `<prefix>/push-main.sh` + `<prefix>/push-main.test.sh` + `.githooks/pre-push` — §5 already tells you to

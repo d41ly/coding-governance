@@ -15,11 +15,11 @@
 tag = "kind.tool-kit"
 owner = "dShippedRelease"
 binds = ["principle.p16"]
-population = "{prefix}/*/kit.toml"
-factory = ""
-gate = ""
-summary = "A deployable kit: a directory under the tool root with a kit.toml descriptor and its own adopter."
-usage = "a directory {prefix}/<kit>/ holding kit.toml, its adopter and its engine, with an [[entry]] row in the govkit registry"
+population = "{prefix}/*kit.toml"
+factory = "python {prefix}/playbook/kit_factory.py new"
+gate = "kit conformance"
+summary = "A deployable kit: a descriptor under the tool root, a kit directory's kit.toml or a flat entry's own."
+usage = "python {prefix}/playbook/core.py new tool-kit <name> --layer <layer tag>"
 
 [[kind]]
 tag = "kind.command"

@@ -27,7 +27,7 @@ imports. An adopter's gate breaks on update. A new descriptor joins a population
 
 dClosedLoop's whole-design audit, 2026-10-18
 (`memory/builds/dClosedLoop/reviews/2026-10-18-review-PLAY-dClosedLoop-1-design-audit.md`, H4, M9 and M16):
-- the id grammar's move left `check-verdict-epoch.sh` scanning `extract.py`;
+- the id grammar's move left the verdict-epoch gate, since retired, scanning `extract.py`;
 - the `map_lib` move named no consumer;
 - a `kit.toml` for gov's internal lib would join every kit glob.
 

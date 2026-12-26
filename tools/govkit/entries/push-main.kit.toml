@@ -6,13 +6,15 @@ kind = "flat"
 home = "."
 layer = "layer.flow"
 version_from = { file = "push-main.sh", pattern = "^PUSH_MAIN_VERSION=" }
+records = ["lander-marker"]
+policies = ["hooks.bypass", "memory.staged-render", "verdict", "verdict.blocks", "verdict.held", "verdict.tree"]
 # The lander runs the bar's kit at the push boundary (TOOL-dWellOiledMachine-10 S14).
 requires = ["run-gates"]
 sentinel = "push-main.sh"
 # PLAY-dOrderedCharter-17: each edge to a non-core kit is a declared slot with its fallback.
 optional = [
   { part = "{prefix}/push-main.sh", point = "point.flow.leg-pack", fallback = "the pre-push hook grades the landing again" },
-  { part = "{prefix}/push-main.sh", point = "point.flow.version", fallback = "the push bar's epoch legs grade the landing; the gov-first walk is skipped as not gov's tree" },
+  { part = "{prefix}/push-main.sh", point = "point.flow.version", fallback = "the version check of the push bar grades the landing; the gov-first walk is skipped as not gov's tree" },
   { part = ".githooks/pre-commit", point = "point.flow.leg-pack", fallback = "a staged build instrument's names are graded at the bar alone, said" },
   { part = ".githooks/pre-push", point = "point.flow.leg-pack", fallback = "no merge in this push is graded, said" },
   { part = ".githooks/pre-push.test.sh", point = "point.flow.leg-pack", fallback = "the merge-loss arm skips, said" },

@@ -10,7 +10,7 @@ decisions = ["TOOL-aRelaxedShard-1", "TOOL-aWidenedGuide-1", "TOOL-dDerivedDocke
 stage = ["step.build", "step.test"]
 
 [claims]
-gate-legs = ["memory hygiene", "memory hygiene (the pass checks)", "memory-hygiene self-test", "verdict epoch (kit version dates the engine)", "verdict-epoch self-test", "kit version markers", "kit/dogfood doc parity", "transition-audit arms", "backlog migration selftest", "straggler-guard arms", "routed commits name a specced unit", "routed-commits selftest", "ratchet (never gains)", "ratchet (both ways)", "ratchet (unarmed)", "ratchet (populated)", "ratchet (seed laundering)", "ratchet (rename)", "ratchet (keys, not a scalar)", "ratchet (key shape)", "ratchet selftest", "record-kinds", "shape-run records (each record equals its review line)", "record causes (causes and orphans over the legacy population)", "record door fixtures", "retrofit progress selftest", "record origin (stored origin against history)", "record origin selftest", "adopt program selftest"]
+gate-legs = ["memory hygiene", "memory hygiene (the pass checks)", "memory-hygiene self-test", "kit/dogfood doc parity", "transition-audit arms", "backlog migration selftest", "straggler-guard arms", "routed commits name a specced unit", "routed-commits selftest", "ratchet (never gains)", "ratchet (both ways)", "ratchet (unarmed)", "ratchet (populated)", "ratchet (seed laundering)", "ratchet (rename)", "ratchet (keys, not a scalar)", "ratchet (key shape)", "ratchet selftest", "record-kinds", "shape-run records (each record equals its review line)", "record causes (causes and orphans over the legacy population)", "record door fixtures", "retrofit progress selftest", "record origin (stored origin against history)", "record origin selftest", "adopt program selftest"]
 kits = ["memory-tree"]
 git-hooks = ["commit-msg", "pre-rebase"]
 harness-hooks = []
@@ -41,7 +41,6 @@ lexicon-verbs = []
 globs = [
   "tools/memory-tree/check-memory-hygiene.sh",
   "tools/memory-tree/check-memory-hygiene.test.sh",
-  "tools/memory-tree/check-verdict-epoch.sh",
   "tools/memory-tree/transition_audit.py",
   "tools/memory-tree/transition-audit.test.sh",
   "tools/memory-tree/migrate_backlog.py",

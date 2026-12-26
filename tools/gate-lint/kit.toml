@@ -4,7 +4,9 @@ id = "gate-lint"
 home = "gate-lint"
 layer = "layer.flow.leg-packs"
 scope = "repo"
-version_from = { none = "no version constant exists in this kit; measured 2026-08-11. --all-selectable, so AC8's predicate falls back to the sentinel path below." }
+version_from = { file = "sh_hygiene.py", pattern = "^KIT_GATE_LINT_VERSION = " }
+records = ["baseline"]
+policies = []
 requires = []
 sentinel = "ps-hygiene.py"
 

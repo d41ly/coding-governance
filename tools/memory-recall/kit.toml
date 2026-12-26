@@ -5,6 +5,9 @@ home = "memory-recall"
 layer = "layer.memory.recall"
 scope = "repo"
 version_from = { file = "recall_conf.py", pattern = "^KIT_MEMORY_RECALL_VERSION = " }
+records = ["recall-cache", "recall-index"]
+policies = []
+resolves = ["policy"]
 requires = ["memory-tree", "playbook-render"]
 # TOOL-dWellOiledMachine-36 S8: its fragment names no interpreter, so node runs it; the floor is the runtime
 # kit's `[toolchain] node`, and `conformance.py --check-toolchain` reads this key both ways.
@@ -105,22 +108,6 @@ argv = ["bash", "{kit}/adopt-memory-recall.sh", "--check"]
 code = 0
 probe = { must_exist = "{skill_home}/memory-recall/SKILL.md" }
 means = "adopted"
-
-[[gate_leg]]
-tag = "leg.memory-recall.memory-recall-skill-wiring"
-tests = ["feature.memory-recall"]
-name = "memory-recall skill wiring"
-subject = "repo"
-purpose = "checks the memory-recall Skill has not drifted"
-argv = ["bash", "{kit}/adopt-memory-recall.sh", "--check"]
-guard = []
-stage = ["step.test"]
-enforces = ["practice.derive"]
-
-[gate_leg.gov]
-guard = []
-chunk = "wiring"
-ceiling = 300
 
 # Line-ending pins this kit needs in a TARGET. Emitted into the target's own
 # .gitattributes as one govkit-owned block; the renormalize that follows reads git's

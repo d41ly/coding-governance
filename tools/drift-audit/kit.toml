@@ -5,6 +5,9 @@ home = "drift-audit"
 layer = "layer.observability"
 scope = "repo"
 version_from = { file = "drift_report.py", pattern = "^KIT_DRIFT_AUDIT_VERSION = " }
+records = ["gate-health", "drift-history"]
+policies = []
+resolves = ["codebase-map", "lexicon"]
 # DEPL-dGaugedVintage-4 S1. The two workflow harnesses carry `gov:kit drift-audit@` but live under
 # `<prefix>/workflows/`, which entry `review-harness` claims through its own `**` — so no resolution of
 # THIS entry reaches them and its marker assertion would be blind to two of its own sites. Declared
@@ -143,26 +146,12 @@ why = "The drift-pins population ships no row and the reader defaults tolerance 
 discharge = { command = ["bash", "-c", "python {kit}/drift_report.py --check"] }
 
 # TOOL-aScouredKit-30. NO SIBLING PATH IN ANY ARGV HERE, and the reason is a constraint rather than
-# a preference. `govkit selfcheck` refuses a gate-leg argv naming a path this entry does not ship,
-# correctly — an adopter may install drift-audit alone. So the LEG cannot carry the answer, and an
+# a preference. `govkit selfcheck` refuses an argv naming a path this entry does not ship,
+# correctly — an adopter may install drift-audit alone. So the `[check]` cannot carry the answer, and an
 # answer given only to `[adopt]` makes adopt and `--check` resolve DIFFERENT values, which reds the
 # template-drift arm with a remedy that overwrites the correct Skill. One derivation for both is
 # the only shape that is self-consistent. The pointer is therefore still wrong in a deployed tree,
 # and the script now SAYS SO instead of being silent; the real fix is `TOOL-aScouredKit-26`.
-[[gate_leg]]
-tag = "leg.drift-audit.drift-audit-wiring"
-name = "drift-audit wiring"
-subject = "repo"
-purpose = "checks the drift-audit kit's wiring has not drifted"
-argv = ["bash", "{kit}/adopt-drift-audit.sh", "--check"]
-guard = []
-stage = ["step.test"]
-
-[gate_leg.gov]
-guard = []
-chunk = "wiring"
-ceiling = 300
-
 # Line-ending pins this kit needs in a TARGET. Emitted into the target's own
 # .gitattributes as one govkit-owned block; the renormalize that follows reads git's
 # answer about which paths they govern, never these pattern strings.

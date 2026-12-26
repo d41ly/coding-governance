@@ -7,6 +7,8 @@ scope = "repo"
 # The TEMPLATE, since TOOL-aRepatriatedFork-7: `tier2-review.js` is a render now, and a version constant
 # the [[files]] rules do not land is one an adopter cannot pin against. Both carry the same line.
 version_from = { file = "tier2-review.template.js", pattern = "version: " }
+records = ["spec-audit", "diff-review", "review-lenses"]
+policies = ["build.divergence", "roles.retries", "runtime.agents-in-flight"]
 # TOOL-dWellOiledMachine-36 S8: spec-audit-optin's fragment names no interpreter, so node runs it; the floor is
 # the runtime kit's `[toolchain] node`, and `conformance.py --check-toolchain` reads this key both ways.
 toolchain = ["node"]

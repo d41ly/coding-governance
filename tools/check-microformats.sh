@@ -24,6 +24,7 @@
 # is perfectly well-formed and semantically wrong passes.
 #
 # Exit 0 = every definition satisfies the grammar · 1 = an offender · 2 = could not run.
+KIT_CHECK_MICROFORMATS_VERSION=1.0   # gov:kit check-microformats@1.0 — the deployer's read
 set -u
 # The interpreter the sibling-kit resolver runs under, INLINED byte-identically from the
 # canonical copy named on its marker line, since this gate ships alone (PLAY-dOrderedCharter-80 S4).

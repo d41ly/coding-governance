@@ -18,7 +18,6 @@ tools/check-hook-destinations.sh	exit	hook-dest: REFUSING — no adopter script 
 tools/check-install-prefix.sh	exit	install-prefix: no kit directories under	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-install-prefix.sh	exit	install-prefix: govkit's shipped verb failed, so the templates the render rule matches against	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-install-prefix.sh	exit	install-prefix: so it measured nothing. Refusing to read that as a tree carrying zero literals	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/check-kit-versions.sh	exit	declared carrier(s) under	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-playbook-parity.sh	exit	PLAYBOOK-PARITY: stopping — S1 cannot be evaluated without the registry.	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-playbook-parity.sh	exit	PLAYBOOK-PARITY: stopping — S2 cannot be evaluated without a writable results file.	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-wiring.sh	exit	[ "$unwired" = 0 ] && exit 0 || exit 1	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -78,7 +77,6 @@ tools/memory-tree/check-memory-hygiene.sh	status	[ "$_tarc" -ne 0 ] && status=1	
 tools/memory-tree/check-memory-hygiene.sh	status	but READINESS_ROWS is empty, so the §5 row arm would grade no row and report the same zero as a conforming tree.	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/memory-tree/check-memory-hygiene.sh	status	[ "$_gotrc" -ne 0 ] && status=1	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/memory-tree/check-memory-hygiene.sh	status	' "$rowg"; status=1	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/memory-tree/check-verdict-epoch.sh	exit	behaviour-bearing line(s) of the engine moved in	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/push-main.sh	exit	moved again between the re-prepare and this attempt.	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/push-main.sh	exit	check_carry_set "$R" || exit 1	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/push-main.sh	exit	write_lander_marker || exit 1	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -171,3 +169,4 @@ tools/playbook/adopt-playbook.sh	exit	role and field namespace arm(s) failed	1	0
 tools/memory-recall/adopt-memory-recall.sh	exit	/memory-recall/SKILL.md has DRIFTED from .memory-tree.conf.	1	11dd22e85b77fac48523aeaf9c427488192eaba9	widened:2026-12-05-build-TOOL-dWellOiledMachine-14-widen-21
 tools/playbook/adopt-playbook.sh	exit	typed-edge site arm(s) failed	1	6eceed2a860334f04cd2eb320a9c06e6d9f02a4f	widened:2026-12-07-build-TOOL-dLinkedLibrary-17-widen-14
 tools/playbook/adopt-playbook.sh	exit	number-arm arm(s) failed	1	5b8aca1627a75265cfc31f375135ab5b58ba282a	widened:2026-12-23-build-TOOL-aScopedCheck-1-widen-3
+tools/playbook/adopt-playbook.sh	exit	kit-factory arm(s) failed	1	cd41f2aebad491aa30a64578c1cdfefe877b4a83	widened:2026-12-26-build-DEPL-dShippedRelease-10-widen-3

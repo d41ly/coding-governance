@@ -934,6 +934,19 @@ entry = "{prefix}/govkit/step_gate.py"
 flags = ["--base=", "--list", "--print-base", "--fixture", "--plant=", "--with-row"]
 
 [[usage]]
+id = "script:{prefix}/playbook/core.py#new"
+shape = "verb"
+entry = "{prefix}/playbook/core.py"
+verb = "new"
+flags = ["--layer="]
+
+[[usage]]
+id = "script:{prefix}/playbook/kit_factory.py"
+shape = "verb"
+entry = "{prefix}/playbook/kit_factory.py"
+flags = ["--conform", "--list", "--fixture", "--plant="]
+
+[[usage]]
 id = "script:{prefix}/govkit/upgrade_walk.py"
 shape = "verb"
 entry = "{prefix}/govkit/upgrade_walk.py"

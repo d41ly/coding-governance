@@ -24,7 +24,7 @@ text = "MUST declare a drive row as a [[drive]] row of its kit's descriptor, nev
 owner = "dOrderedCharter"
 usage = "python <prefix>/playbook/instruction_units.py drive --check"
 help = "The kits' drive rows render the charter's drive section and the drive reference page, so a row typed into the charter drifts from both."
-enforced-by = ["playbook render wiring"]
+enforced-by = ["kit wiring (every descriptor's check)", "instruction render (one renderer of record)"]
 
 [[unit]]
 tag = "unit.kinds-register"

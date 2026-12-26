@@ -4,7 +4,6 @@
 .memory-tree.conf	tools/check-dead-paths.sh:6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	tools/check-hook-destinations.sh:5	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	tools/check-install-prefix.sh:3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-.memory-tree.conf	tools/check-kit-versions.sh:1	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	tools/check-line-length.sh:6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	tools/check-microformats.sh:9	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	tools/check-playbook-parity.sh:13	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -19,7 +18,6 @@
 .memory-tree.conf	tools/memory-tree/adopt-memory-tree.sh:5	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	tools/memory-tree/check-memory-hygiene.sh:44	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	tools/memory-tree/check-method-carriers.sh:6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-.memory-tree.conf	tools/memory-tree/check-verdict-epoch.sh:3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	tools/policy/adopt-policy.sh:3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	tools/policy/adopt-policy.sh:4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 .memory-tree.conf	tools/push-main.sh:11	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded

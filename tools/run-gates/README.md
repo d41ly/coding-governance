@@ -1,7 +1,7 @@
 # run-gates kit
 
 `gov:kit run-gates@1.87` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
-`run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
+`run-gates.sh` and asserted EQUAL by gov's `govkit.py version`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
 

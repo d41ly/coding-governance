@@ -69,6 +69,7 @@
 # proves a file is a render for SOME token values and not which ones: the owning kit's parity leg
 # re-renders with the real values. The homonym rules in rules 3 and 4 are context heuristics, and
 # each states its ceiling where it lives in the counter.
+KIT_CHECK_INSTALL_PREFIX_VERSION=1.0   # gov:kit check-install-prefix@1.0 — the deployer's read
 set -u
 # --offenders: stdout is KEYS and nothing else, so prose goes to /dev/null from the first line and the
 # counter's keys to fd 3. Decided before anything can print, the not-a-repo refusal included.

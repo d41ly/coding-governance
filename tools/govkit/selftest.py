@@ -29,6 +29,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import time
 import types
 import atexit
@@ -1366,8 +1367,8 @@ def check_shipped_verb(tmp: pathlib.Path) -> None:
           not check_epoch_rows(p.stdout.splitlines()), p.stdout)
 
 
-def check_epoch_verb(tmp: pathlib.Path) -> None:
-    """TOOL-aRepatriatedFork-15 AC1, AC3, AC6 — `epoch` over a fixture registry on a real branch.
+def check_version_verb(tmp: pathlib.Path) -> None:
+    """TOOL-aRepatriatedFork-15 AC1, AC3, AC6 — `version` over a fixture registry on a real branch.
 
     One versioned entry (`vk`) and one that declares none (`nk`). Edit without a bump, bump, edit
     after the bump, then a decoy edit of the version line: observed FAILED, clean, FAILED, FAILED.
@@ -1408,70 +1409,69 @@ def check_epoch_verb(tmp: pathlib.Path) -> None:
     base = subprocess.run(["git", "-C", str(fx), "rev-parse", "HEAD"],
                           capture_output=True, text=True, encoding="utf-8").stdout.strip()
 
-    def run_epoch(*args: str) -> subprocess.CompletedProcess:
-        return subprocess.run([sys.executable, str(fx / PFX / KIT_NAMES["govkit"] / "govkit.py"), "epoch",
+    def run_version(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(fx / PFX / KIT_NAMES["govkit"] / "govkit.py"), "version",
                                *args], capture_output=True, text=True, encoding="utf-8",
                               env={**os.environ, "GOV_DEFAULT_BRANCH": "no-such-branch"})
 
     (fx / PFX / "vk" / "lib.sh").write_text("echo two\n", encoding="utf-8", newline="\n")
     (fx / PFX / "nk" / "nk.sh").write_text("echo nk2\n", encoding="utf-8", newline="\n")
     settle(fx, "edit, no bump")
-    p = run_epoch("--base", base)
+    p = run_version("--base", base)
     check("[aRF-15 AC1] an edit of a shipped engine with no bump is a FAILED naming the entry, exit 1",
-          p.returncode == 1 and "epoch: vk · FAILED · moved in" in p.stdout
+          p.returncode == 1 and "version: vk · FAILED · moved in" in p.stdout
           and "no value change" in p.stdout and "(still 1.0)" in p.stdout, p.stdout + p.stderr)
     check("[aRF-15 AC6] an unversioned kit that moved prints an announced skip naming its file",
-          f"epoch: nk · skip · no declared version · moved: {PFX}nk/nk.sh" in p.stdout, p.stdout)
+          f"version: nk · skip · no declared version · moved: {PFX}nk/nk.sh" in p.stdout, p.stdout)
     check("[PLAY-dOrderedCharter-80 AC6] a fileless entry declaring no version reads a skip, never FAILED",
-          "epoch: fk · skip · no declared version · moved: none" in p.stdout
-          and "epoch: fk · FAILED" not in p.stdout, p.stdout)
+          "version: fk · skip · no declared version · moved: none" in p.stdout
+          and "version: fk · FAILED" not in p.stdout, p.stdout)
 
     (fx / PFX / "vk" / "vk.sh").write_text("KIT_VK_VERSION=1.1   # gov:kit vk@1.1\n",
                                               encoding="utf-8", newline="\n")
     settle(fx, "bump")
     bump = subprocess.run(["git", "-C", str(fx), "rev-parse", "HEAD"],
                           capture_output=True, text=True, encoding="utf-8").stdout.strip()
-    p = run_epoch("--base", base)
+    p = run_version("--base", base)
     check("[aRF-15 AC1] ...and the bump in a later commit makes it clean, exit 0",
-          p.returncode == 0 and "epoch: vk · clean · 1.1" in p.stdout, p.stdout + p.stderr)
+          p.returncode == 0 and "version: vk · clean · 1.1" in p.stdout, p.stdout + p.stderr)
     check("[aRF-15 AC6] ...with the unversioned kit's skip still printed on the exit-0 run",
-          f"epoch: nk · skip · no declared version · moved: {PFX}nk/nk.sh" in p.stdout, p.stdout)
+          f"version: nk · skip · no declared version · moved: {PFX}nk/nk.sh" in p.stdout, p.stdout)
 
     (fx / PFX / "vk" / "lib.sh").write_text("echo three\n", encoding="utf-8", newline="\n")
     settle(fx, "edit after the bump")
-    p = run_epoch("--base", base)
+    p = run_version("--base", base)
     check("[aRF-15 AC3] a bump BEFORE a later edit does not excuse it: 'last bump precedes last move'",
-          p.returncode == 1 and f"epoch: vk · FAILED · last bump {bump[:10]} precedes last move"
+          p.returncode == 1 and f"version: vk · FAILED · last bump {bump[:10]} precedes last move"
           in p.stdout, p.stdout + p.stderr)
 
     (fx / PFX / "vk" / "vk.sh").write_text("KIT_VK_VERSION=1.1   # gov:kit vk@1.1, reflowed\n",
                                               encoding="utf-8", newline="\n")
     settle(fx, "decoy: the version line moves, the value does not")
-    p = run_epoch("--base", base)
+    p = run_version("--base", base)
     check("[aRF-15 S1] a decoy edit of the version line with the same value is not a bump",
-          p.returncode == 1 and "epoch: vk · FAILED · last bump" in p.stdout, p.stdout + p.stderr)
+          p.returncode == 1 and "version: vk · FAILED · last bump" in p.stdout, p.stdout + p.stderr)
 
-    p = run_epoch()
+    p = run_version()
     check("[aRF-15 S1] no resolvable base is a FAILED exit 1, never a zero-status skip",
-          p.returncode == 1 and "epoch: FAILED · no base" in p.stdout, p.stdout + p.stderr)
-    p = run_epoch("--all")
-    check("[aRF-15 S1] `epoch` refuses an argument other than --base",
-          p.returncode == 2 and "epoch takes no arguments except --base" in p.stderr, p.stderr)
+          p.returncode == 1 and "version: FAILED · no base" in p.stdout, p.stdout + p.stderr)
+    p = run_version("--all")
+    check("[aRF-15 S1] `version` refuses an argument other than --base",
+          p.returncode == 2 and "version takes no arguments except --base" in p.stderr, p.stderr)
 
 
 def check_mint_verb(tmp: pathlib.Path) -> None:
     """TOOL-aMendedFleet-65 S1, S6 — `mint` over a fixture registry with one moved kit.
 
-    `vk` moves a shipped byte with no bump; `nk` declares no version. Off the push boundary `epoch`
+    `vk` moves a shipped byte with no bump; `nk` declares no version. Off the push boundary `version`
     reports `vk` owed at the lander and exits 0; with GATE_PUSH_BASE it FAILS. `mint` then writes
-    1.1 on the constant AND its same-line marker, after which `epoch` grades the tree clean and a
+    1.1 on the constant AND its same-line marker, after which `version` grades the tree clean and a
     second `mint` writes nothing. Observed RED against the base govkit, which has no `mint` verb and
     printed FAILED with exit 1 off the boundary.
 
-    TOOL-aDatedDelegate-1 S5: `dk` names a delegate no kit ships, through a `..` segment on its gate's
-    `DELEGATES` line. A move of it alone owes `dk` a version, and a line the reader does not cover, or a
-    gate it cannot read, is FAILED from both verbs over a range that moved nothing. Observed RED against
-    the base govkit, which ignores the key and reads `dk` clean.
+    TOOL-aDatedDelegate-1 S5, DEPL-dShippedRelease-10 S2: `dk`'s descriptor dates a file no kit ships. A
+    move of it alone owes `dk` a version, and a `dates` the reader cannot take is FAILED from both verbs over
+    a range that moved nothing.
     """
     fx = tmp / "mint-fx"
     for d in (f"{PFX}{KIT_NAMES['govkit']}/entries", f"{PFX}vk", f"{PFX}nk", f"{PFX}dk"):
@@ -1494,10 +1494,9 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
             '[[files]]\ninclude = ["nk.sh"]\nrole = "engine"\nto = "{prefix}/{relpath}"\n',
         f"{PFX}{KIT_NAMES['govkit']}/entries/dk.kit.toml":
             'id = "dk"\nhome = "dk"\n'
-            'version_from = { file = "dk.sh", pattern = "^KIT_DK_VERSION=", delegates = "gate.sh" }\n\n'
-            '[[files]]\ninclude = ["dk.sh", "gate.sh"]\nrole = "engine"\nto = "{prefix}/{relpath}"\n',
-        # Beside the delegate, one path no tree holds and one above the repository: both passed over.
-        f"{PFX}dk/gate.sh": 'DELEGATES="${_kit}../side.py ${_kit}gone.py ${_kit}../../../out.py"\n',
+            'version_from = { file = "dk.sh", pattern = "^KIT_DK_VERSION=" }\n'
+            'dates = ["{prefix}/side.py"]\n\n'
+            '[[files]]\ninclude = ["dk.sh"]\nrole = "engine"\nto = "{prefix}/{relpath}"\n',
         f"{PFX}dk/dk.sh": "KIT_DK_VERSION=1.0   # gov:kit dk@1.0\n",
         f"{PFX}side.py": "one = 1\n",
         f"{PFX}vk/vk.sh": "KIT_VK_VERSION=1.0   # gov:kit vk@1.0\n",
@@ -1506,8 +1505,6 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
     }
     for rel, text in files.items():
         (fx / rel).write_text(text, encoding="utf-8", newline="\n")
-    # The file above the repository exists, so the `..` rule alone passes its word over.
-    (tmp / "out.py").write_text("out = 1\n", encoding="utf-8", newline="\n")
     git(fx, "init", "-q")
     git(fx, "config", "user.email", "fixture@example.invalid")
     git(fx, "config", "user.name", "fixture")
@@ -1526,18 +1523,18 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
     (fx / PFX / "vk" / "lib.sh").write_text("echo two\n", encoding="utf-8", newline="\n")
     (fx / PFX / "nk" / "nk.sh").write_text("echo nk2\n", encoding="utf-8", newline="\n")
     settle(fx, "move, no bump")
-    p = run_gk("epoch")
+    p = run_gk("version")
     check("[aMF-65 S6] off the push boundary an undated move is `owed at the lander`, exit 0",
-          p.returncode == 0 and "epoch: vk · owed at the lander · moved in" in p.stdout
+          p.returncode == 0 and "version: vk · owed at the lander · moved in" in p.stdout
           and "FAILED" not in p.stdout, p.stdout + p.stderr)
-    p = run_gk("epoch", push_base=base)
+    p = run_gk("version", push_base=base)
     check("[aMF-65 S6] ...and with GATE_PUSH_BASE set the same move is FAILED, exit 1",
-          p.returncode == 1 and "epoch: vk · FAILED · moved in" in p.stdout, p.stdout + p.stderr)
+          p.returncode == 1 and "version: vk · FAILED · moved in" in p.stdout, p.stdout + p.stderr)
     # TOOL-aMendedFleet-111 AC4: forty zeros, the hook's export on a push creating the default
     # branch, reads as UNSET. Observed RED against the base govkit: FAILED, no base, exit 1.
-    p = run_gk("epoch", push_base="0" * 40)
+    p = run_gk("version", push_base="0" * 40)
     check("[aMF-111 S3] ...and an all-zero GATE_PUSH_BASE reads as unset: owed at the lander, exit 0",
-          p.returncode == 0 and "epoch: vk · owed at the lander · moved in" in p.stdout
+          p.returncode == 0 and "version: vk · owed at the lander · moved in" in p.stdout
           and "FAILED" not in p.stdout, p.stdout + p.stderr)
     p = run_gk("mint", "--base", base)
     vk = (fx / PFX / "vk" / "vk.sh").read_text(encoding="utf-8")
@@ -1546,9 +1543,9 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
           and "mint: nk · skip · no declared version" in p.stdout
           and vk == "KIT_VK_VERSION=1.1   # gov:kit vk@1.1\n", p.stdout + p.stderr + vk)
     settle(fx, "minted")
-    p = run_gk("epoch", push_base=base)
+    p = run_gk("version", push_base=base)
     check("[aMF-65 S2] ...and the leg that grades reads the minted tree as clean",
-          p.returncode == 0 and "epoch: vk · clean · 1.1" in p.stdout, p.stdout + p.stderr)
+          p.returncode == 0 and "version: vk · clean · 1.1" in p.stdout, p.stdout + p.stderr)
     p = run_gk("mint", "--base", base)
     check("[aMF-65 S1] a second `mint` over the bumped range writes nothing",
           p.returncode == 0 and "mint: vk · clean" in p.stdout
@@ -1562,59 +1559,111 @@ def check_mint_verb(tmp: pathlib.Path) -> None:
 
     base = run_gov_git(fx, "rev-parse", "HEAD")
     (fx / PFX / "side.py").write_text("two = 2\n", encoding="utf-8", newline="\n")
-    settle(fx, "move a delegate no kit ships")
-    p = run_gk("epoch", push_base=base)
-    check("[aDD-1 AC2] a move of a file only the DELEGATES line names is FAILED at the push boundary",
-          p.returncode == 1 and "epoch: dk · FAILED · moved in" in p.stdout
-          and "epoch: vk · clean" in p.stdout, p.stdout + p.stderr)
+    settle(fx, "move a dated file no kit ships")
+    p = run_gk("version", push_base=base)
+    check("[aDD-1 AC2] a move of a file only `dates` names is FAILED at the push boundary",
+          p.returncode == 1 and "version: dk · FAILED · moved in" in p.stdout
+          and "version: vk · clean" in p.stdout, p.stdout + p.stderr)
     p = run_gk("mint", "--base", base)
     check("[aDD-1 AC2] ...`mint` writes the next version for it",
           p.returncode == 0 and "mint: dk · 1.0 -> 1.1" in p.stdout, p.stdout + p.stderr)
-    settle(fx, "minted for the delegate")
-    p = run_gk("epoch", push_base=base)
-    check("[aDD-1 AC2] ...and `epoch` then reads it clean, exit 0",
-          p.returncode == 0 and "epoch: dk · clean · 1.1" in p.stdout, p.stdout + p.stderr)
+    settle(fx, "minted for the dated file")
+    p = run_gk("version", push_base=base)
+    check("[aDD-1 AC2] ...and `version` then reads it clean, exit 0",
+          p.returncode == 0 and "version: dk · clean · 1.1" in p.stdout, p.stdout + p.stderr)
     base = run_gov_git(fx, "rev-parse", "HEAD")   # an empty range: no kit moved at all
-    good = '"${_kit}../side.py"'
-    for form, text in (("no DELEGATES line", "echo gate\n"),
-                       ("two lines", f"DELEGATES={good}\nDELEGATES={good}\n"),
-                       ("an appending line", f'DELEGATES={good}\nDELEGATES+=" ${{_kit}}x.py"\n'),
-                       ("an empty value", 'DELEGATES=""\n'),
-                       ("an unquoted value", "DELEGATES=${_kit}../side.py\n"),
-                       ("a word not opening with ${_kit}", 'DELEGATES="${_kit}../side.py side.py"\n'),
-                       ("a second assignment after `&&`",
-                        f'DELEGATES={good}\n[ -f x ] && DELEGATES="$DELEGATES ${{_kit}}x.py"\n'),
-                       ("an exported second line", f'DELEGATES={good}\nexport DELEGATES="${{_kit}}x.py"\n'),
-                       ("an indented second line", f'DELEGATES={good}\n  DELEGATES="${{_kit}}x.py"\n'),
-                       ("a byte that is not UTF-8", b'DELEGATES="\xff"\n'),
-                       ("no file", None)):
-        gate = fx / PFX / "dk" / "gate.sh"
-        if text is None:
-            gate.unlink()
-        else:
-            gate.write_bytes(text if isinstance(text, bytes) else text.encode("utf-8"))
-        for verb, p in (("epoch", run_gk("epoch", push_base=base)), ("mint", run_gk("mint", "--base", base))):
-            check(f"[aDD-1 AC3] {form}: `{verb}` prints FAILED naming the kit and the file, exit 1",
-                  p.returncode == 1 and f"{verb}: dk · FAILED · delegates: {PFX}dk/gate.sh" in p.stdout,
-                  p.stdout + p.stderr)
+    dk = fx / PFX / KIT_NAMES["govkit"] / "entries" / "dk.kit.toml"
+    good = dk.read_text(encoding="utf-8")
+    for form, dates in (("no list", 'dates = "{prefix}/side.py"'), ("a member that is no path", "dates = [1]"),
+                        ("a path no file holds", 'dates = ["{prefix}/gone.py"]')):
+        dk.write_text(good.replace('dates = ["{prefix}/side.py"]', dates), encoding="utf-8", newline="\n")
+        for verb, p in (("version", run_gk("version", push_base=base)), ("mint", run_gk("mint", "--base", base))):
+            check(f"[aDD-1 AC3] {form}: `{verb}` prints FAILED naming the kit and `dates`, exit 1",
+                  p.returncode == 1 and f"{verb}: dk · FAILED · dates " in p.stdout, p.stdout + p.stderr)
+    dk.write_text(good, encoding="utf-8", newline="\n")
+
+    # DEPL-dShippedRelease-10 S8, AC9: the three checks beside the epoch, each a staged break over the clean
+    # tree, named in one line and gone once restored. The rule for each: one marker a value behind, a constant
+    # with no number, and the charter template losing the marker the entry that ships it owes.
+    p = run_gk("version", push_base=base)
+    check("[dSR-10 AC9] LIVENESS the restored fixture is clean", p.returncode == 0, p.stdout + p.stderr)
+    vk = fx / PFX / "vk" / "lib.sh"
+    vkeep = vk.read_text(encoding="utf-8")
+    vk.write_text(vkeep + "# gov:kit vk@1.0\n", encoding="utf-8", newline="\n")
+    p = run_gk("version", push_base=base)
+    check("[dSR-10 AC9] a marker one value behind its constant is FAILED naming the file, exit 1",
+          p.returncode == 1 and f"{PFX}vk/lib.sh carries `gov:kit vk@1.0` but the constant is 1.1" in p.stdout,
+          p.stdout + p.stderr)
+    vk.write_text(vkeep, encoding="utf-8", newline="\n")
+    const = fx / PFX / "vk" / "vk.sh"
+    ckeep = const.read_text(encoding="utf-8")
+    const.write_text("KIT_VK_VERSION=next\n", encoding="utf-8", newline="\n")
+    p = run_gk("version", push_base=base)
+    check("[dSR-10 AC9] a constant with no dotted number is FAILED naming the entry, exit 1",
+          p.returncode == 1 and "entry 'vk' version line in vk.sh holds no dotted number" in p.stdout,
+          p.stdout + p.stderr)
+    const.write_text(ckeep, encoding="utf-8", newline="\n")
+    tpl = fx / "coding-governance-agents.template.md"
+    nk = fx / PFX / KIT_NAMES["govkit"] / "entries" / "nk.kit.toml"
+    nk.write_text(nk.read_text(encoding="utf-8") + f'\n[[files]]\ninclude = ["{tpl.name}"]\nroot_relative = true\n'
+                  f'role = "engine"\nto = "{{prefix}}/nk/{tpl.name}"\n', encoding="utf-8", newline="\n")
+    for text, want, said in (("<!-- governance-template: v1.0 -->\n", 0, "0 finding(s)"),
+                             ("no marker\n", 1, "carries NO governance-template marker(s)"),
+                             ("<!-- governance-template: v1.0 -->\n" * 2, 1, "carries 2 governance-template marker(s)")):
+        tpl.write_text(text, encoding="utf-8", newline="\n")
+        p = run_gk("version", push_base=base)
+        check(f"[dSR-10 AC9] the shipped template: exit {want}, `{said}`",
+              p.returncode == want and said in p.stdout, p.stdout + p.stderr)
 
 
-def check_own_delegates() -> None:
-    """TOOL-aDatedDelegate-1 AC4 — this repository's memory-tree descriptor reaches its gate's list.
-
-    One path per word of the `DELEGATES` line, the spec-token checker among them, which no kit ships.
-    Observed RED with the `delegates` key removed from the descriptor. DOES NOT run the gate, so it
-    does not check that the gate spells each path the same.
-    """
+def check_own_dates() -> None:
+    """TOOL-aDatedDelegate-1 AC4 — this repository's memory-tree descriptor dates the spec-token checker,
+    which hygiene check 29 runs and no kit ships. Observed RED with the `dates` key removed."""
     gk = govkit_module()
     desc = gk.read_shipped_descriptors(GOV_ROOT)["memory-tree"][0]
     paths, why = gk.read_delegates(GOV_ROOT, desc)
-    line = next(ln for ln in (KIT_DIRS["memory-tree"] / "check-verdict-epoch.sh").read_text(
-        encoding="utf-8").split("\n") if ln.startswith("DELEGATES="))
-    check("[aDD-1 AC4] memory-tree's delegates resolve, one path per word of the gate's line",
-          not why and len(paths) == len(set(paths)) == line.count("${_kit}") > 0, f"{why} {paths}")
-    check("[aDD-1 AC4] ...the spec-token checker among them",
-          f"{PFX}check-spec-tokens.py" in paths, f"{why} {paths}")
+    check("[aDD-1 AC4] memory-tree dates the spec-token checker", not why and f"{PFX}check-spec-tokens.py" in paths,
+          f"{why} {paths}")
+
+
+def check_retired_version_kit() -> None:
+    """DEPL-dShippedRelease-10 AC11 — gov's own registry releases a claim on the retired version kit, and its manifest
+    holds none of the four legs `version` folded."""
+    gk = govkit_module()
+    reg = gk.load_registry(GOV_ROOT)
+    got = gk.resolve_retired_kits(["check-kit-versions", "run-gates"], {e.get("id") for e in reg["entry"]},
+                                  reg.get("retired"))
+    check("[dSR-10 AC11] a claim on the retired version kit is dropped, its successor none", got == ["run-gates"], str(got))
+    names = {r.get("name") for r in json.loads((GOV_ROOT / PFX / "gate-legs.json").read_text(encoding="utf-8"))}
+    left = names & {"kit version markers", "kit epoch (shipped bytes move, the version moves)",
+                    "verdict epoch (kit version dates the engine)", "playbook placeholder catalogue"}
+    check("[dSR-10 AC11] ...and the manifest holds the one version leg and none of the four",
+          "kit version (one check)" in names and not left, str(sorted(left)))
+
+
+def check_wiring_exemption(tmp: pathlib.Path) -> None:
+    """DEPL-dShippedRelease-10 S10 — the wiring leg is red for ANY kit whose check fails, so `exempt_leg` excuses it
+    only where each failing kit is excused itself. `open` fails its check behind an undischarged gate hole and
+    `bare` fails with no hole: alone, `open` is excused; beside `bare`, nothing is; and `bare` is excused in a run
+    that skipped its configure."""
+    gk = govkit_module()
+    t = tmp / "wiring-exempt"
+    t.mkdir()
+    leg = "kit wiring (every descriptor's check)"
+    bad = [sys.executable, "-c", "raise SystemExit(1)"]
+    hole = {"id": "h", "blocks_gate": True, "discharge": {"command": bad}}
+    descs = {"owner": ({"id": "owner", "check": {"none": "x"}, "gate_leg": [
+                {"name": leg, "argv": ["python", "{kit}/" + gk.WIRING_RUNNER]}]}, "o"),
+             "open": ({"id": "open", "check": {"argv": bad}, "hole": [hole]}, "p"),
+             "bare": ({"id": "bare", "check": {"argv": bad}}, "b"),
+             "fine": ({"id": "fine", "check": {"argv": [sys.executable, "-c", "pass"]}}, "f")}
+    for kits, skipped, want, what in (
+            (["owner", "open", "fine"], set(), True, "the one failing kit holds an open hole"),
+            (["owner", "open", "bare"], set(), False, "a second kit fails with no hole of its own"),
+            (["owner", "open", "bare"], {"bare"}, True, "that kit's configure was skipped this run"),
+            (["owner", "fine"], set(), False, "no selected kit's check fails, so the red is nobody's to excuse")):
+        got = gk.exempt_leg(descs, kits, t, leg, skipped, {"prefix": "tools"})
+        check(f"[dSR-10 S10] the wiring leg: {what} -> exempt {want}", got is want, str(got))
 
 
 def check_fix_carriers(tmp: pathlib.Path) -> None:
@@ -2419,7 +2468,7 @@ def check_descriptor_key_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
 #: joined to `DESCRIPTOR_KEYS` by `derive_catalog_gaps`, so the two spellings cannot drift apart
 #: unseen. Each row is (catalog, where it is read, the tables DESCRIPTOR_KEYS must declare it for,
 #: {excluded key: why}). `where` is `govkit`, `govkit.upgrade_steps`, or a `{prefix}` path loaded by
-#: file. The rows were found by a grep for module constants named *KEYS, *FIELDS, *CLASSES or *ORDER
+#: file, a `.toml` one read as data, the catalog then the `name` of every row of the table it names. The rows were found by a grep for module constants named *KEYS, *FIELDS, *CLASSES or *ORDER
 #: over the files DESCRIPTOR_KEYS cites, each hit kept only where it lists a descriptor table's keys.
 #: Nothing re-runs that grep: a new reader catalog joins only once its row is added here.
 CATALOG_JOINS = (
@@ -2435,6 +2484,9 @@ CATALOG_JOINS = (
      ("gate_leg.reads", "gate_leg.gov.reads"), {}),
     ("DRIVE_FIELDS", f"{{prefix}}/{KIT_NAMES['playbook']}/render_playbook.py", ("drive",), {}),
     ("LEDGER_FIELDS", "{prefix}/lib/legacy_ledger.py", ("ledger",), {}),
+    # DEPL-dShippedRelease-10 §8 F11: the kit schema's fields, the list an adopter's tree can grade, against the
+    # top-level table gov's own arm 3e reads.
+    ("field", f"{{prefix}}/{KIT_NAMES['playbook']}/kit-schema.toml", ("",), {}),
 )
 
 
@@ -2475,9 +2527,16 @@ def read_catalog_keys(root, where: str, name: str) -> set[str]:
     """DEPL-dBlankedReceipt-3 S4: the keys of catalog `name`, read from the module `where` names.
 
     `LEG_KEYS` lives on the run-gates canary's line, so it is read through the loaded module's
-    `read_leg_keys`, the one reader of that line. Every other name is a module attribute: a tuple,
+    `read_leg_keys`, the one reader of that line. A `.toml` `where` is a schema file, and the catalog is each
+    `[[<name>]]` row's `name` (DEPL-dShippedRelease-10 §8 F11). Every other name is a module attribute: a tuple,
     list or set gives its members, a dict its keys. Raises LookupError on a module that will not load,
     an attribute it lacks, or any other value."""
+    if where.endswith(".toml"):
+        path = pathlib.Path(root) / resolve_prefix_token(where, PFX.rstrip("/"))
+        try:
+            return {str(r["name"]) for r in tomllib.loads(path.read_text(encoding="utf-8"))[name]}
+        except (OSError, tomllib.TOMLDecodeError, KeyError, TypeError) as e:
+            raise LookupError(f"{path.as_posix()} holds no [[{name}]] rows: {type(e).__name__}: {e}") from None
     mod = load_catalog_module(root, where)
     if name == "LEG_KEYS":
         reader = getattr(mod, "read_leg_keys", None)
@@ -2535,7 +2594,7 @@ def derive_catalog_gaps(root, declared: dict, joins=CATALOG_JOINS) -> tuple[list
 def check_descriptor_catalog_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
     """DEPL-dBlankedReceipt-3 S6 — the catalog join, `derive_catalog_gaps`, observed green over gov,
     red on one catalog key deleted from each joined table and on each of the join's own refusals;
-    then `reads = { paths = [...] }` planted on the drift-audit wiring leg's row and gov table in a
+    then `reads = { paths = [...] }` planted on the kit wiring leg's row and gov table in a
     COPY of gov, which selfcheck arm 3e and the copy's leg factory both accept, with a control
     showing each half can fire. WHAT IT DOES NOT CHECK: a reader catalog `CATALOG_JOINS` does not
     name, and a declared key no catalog holds."""
@@ -2572,11 +2631,12 @@ def check_descriptor_catalog_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
         check(f"[dBR-3 S6] the join's own refusal for {row[0]} at {row[1]} prints its finding once",
               len(got) == 1 and want in got[0] and got[0].startswith(f"catalog {row[0]} ({row[1]})"), str(got))
 
-    kt = gcopy / PFX / KIT_NAMES["drift-audit"] / "kit.toml"
+    kt = gcopy / PFX / KIT_NAMES["run-gates"] / "kit.toml"
     kbytes = kt.read_bytes()
     keep = kbytes.decode("utf-8")
     plant = 'reads = { paths = ["{kit}/"] }\n'
-    head = 'name = "drift-audit wiring"\n'
+    leg = "kit wiring (every descriptor's check)"
+    head = f'name = "{leg}"\n'
     at = keep.find(head)
     gov_at = keep.find("[gate_leg.gov]\n", at) if at >= 0 else -1
     staged = (keep[:at + len(head)] + plant + keep[at + len(head):gov_at + len("[gate_leg.gov]\n")] + plant
@@ -2594,19 +2654,19 @@ def check_descriptor_catalog_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
         try:
             decls = lfc.read_declarations(gcopy, gk)
 
-            def read_wiring_findings():
+            def read_leg_findings():
                 rows, f1 = lfc.render_rows(gcopy, gk, decls)
-                return [m for _a, n, m in f1 + lfc.check_declarations(decls, rows) if n == "drift-audit wiring"]
-            dc = next((x for x in decls if x["name"] == "drift-audit wiring"), None)
+                return [m for _a, n, m in f1 + lfc.check_declarations(decls, rows) if n == leg]
+            dc = next((x for x in decls if x["name"] == leg), None)
             check("[dBR-3 S6] LIVENESS the copy's leg factory reads the planted reads.paths on both sides",
                   dc is not None and "paths" in (dc["base"].get("reads") or {})
                   and "paths" in (dc["gov"].get("reads") or {}), str(dc))
-            got = read_wiring_findings()
+            got = read_leg_findings()
             check("[dBR-3 S6] the copy's leg factory renders and grades the planted leg with no finding",
                   not got, str(got))
             if dc is not None:
                 dc["gov"]["reads"] = {"history": "h", "paths": ["{kit}/"]}
-                got = read_wiring_findings()
+                got = read_leg_findings()
                 check("[dBR-3 S6] control: the leg factory names reads.paths beside history",
                       any("reads.paths beside history" in m for m in got), str(got))
         finally:
@@ -2615,7 +2675,7 @@ def check_descriptor_catalog_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
         try:
             del gk.DESCRIPTOR_KEYS["gate_leg.reads"]["paths"]
             descs = gk.read_descriptors(gcopy, gk.load_registry(gcopy), gk.Report())
-            got, _ = gk.check_descriptor_keys(gcopy, {"drift-audit": descs["drift-audit"]})
+            got, _ = gk.check_descriptor_keys(gcopy, {"run-gates": descs["run-gates"]})
             check("[dBR-3 S6] control: with paths undeclared, arm 3e names the planted key",
                   any("table gate_leg.reads: undeclared key 'paths'" in g for g in got), str(got))
         finally:
@@ -9934,9 +9994,11 @@ def main() -> int:
         check_answers_parity(tmp / "ap")
         check_conf_reader_parity(tmp / "crp")
         check_shipped_verb(tmp)
-        check_epoch_verb(tmp)
+        check_version_verb(tmp)
         check_mint_verb(tmp)
-        check_own_delegates()
+        check_own_dates()
+        check_retired_version_kit()
+        check_wiring_exemption(tmp)
         check_fix_carriers(tmp)
         check_adopter_owned(tmp / "own")
         check_apply_owned(tmp / "ao")
@@ -13645,7 +13707,7 @@ user_skills = "/tmp/gk-fake-skills"
 
         # ---- D4 (TOOL-dThriftyLanding-12, closing review M6 and M3): the writer, INSTALLED ---------
         # D2 reads the helper and the source; this applies a real entry whose leg declares
-        # `doc_reads = []` into a fixture target and reads the row it wrote. Then it hand-edits that
+        # its `doc_reads` into a fixture target and reads the row it wrote. Then it hand-edits that
         # row's doc_reads and applies again: the edit is the adopter's coverage, so it must be reported
         # as drift and kept, never overwritten. The below-floor half stays D1's: a target holding a
         # run-gates install needs a receipt claiming it, which a fixture cannot plant without tripping
@@ -13658,7 +13720,7 @@ user_skills = "/tmp/gk-fake-skills"
             encoding="utf-8", newline="\n")
         (_d4 / PFX / "runner.sh").write_text('echo "GATE ok    control"\n', encoding="utf-8", newline="\n")
         (_d4 / ".governance" / "deploy.toml").write_text(
-            f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["check-kit-versions"]\n\n'
+            f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["lexicon"]\n\n'
             '[answers]\nmemory_root = "memory"\n\n'
             f'[gate_runner]\nkind = "manifest"\nfile = "{PFX}legs.json"\n'
             'grammar = "json-array"\ndedupe_key = "name"\n'
@@ -13669,19 +13731,19 @@ user_skills = "/tmp/gk-fake-skills"
             encoding="utf-8", newline="\n")
         git(_d4, "init", "-q", "-b", "main"); git(_d4, "config", "user.email", "t@e")
         git(_d4, "config", "user.name", "t"); git(_d4, "add", "-A"); git(_d4, "commit", "-qm", "b")
-        _p4 = run("apply", "--target", str(_d4), "--kits", "check-kit-versions")
+        _p4 = run("apply", "--target", str(_d4), "--kits", "lexicon")
         _rows4 = json.loads((_d4 / PFX / "legs.json").read_text(encoding="utf-8"))
-        _kv = next((r for r in _rows4 if r.get("name") == "kit version markers"), None)
+        _kv = next((r for r in _rows4 if r.get("name") == "lexicon naming predicates"), None)
         check("D4: an applied entry's leg carries the doc_reads its descriptor declares",
-              _kv is not None and _kv.get("doc_reads") == [], str(_rows4) + _p4.stdout[-600:])
+              _kv is not None and _kv.get("doc_reads") == ["memory/builds/"], str(_rows4) + _p4.stdout[-600:])
         for _r in _rows4:
-            if _r.get("name") == "kit version markers":
+            if _r.get("name") == "lexicon naming predicates":
                 _r["doc_reads"] = ["memory/"]
         (_d4 / PFX / "legs.json").write_text(json.dumps(_rows4, indent=2) + "\n",
                                               encoding="utf-8", newline="\n")
-        _p4b = run("apply", "--target", str(_d4), "--kits", "check-kit-versions")
+        _p4b = run("apply", "--target", str(_d4), "--kits", "lexicon")
         _rows4b = json.loads((_d4 / PFX / "legs.json").read_text(encoding="utf-8"))
-        _kvb = next((r for r in _rows4b if r.get("name") == "kit version markers"), {})
+        _kvb = next((r for r in _rows4b if r.get("name") == "lexicon naming predicates"), {})
         check("D4: a hand-edited doc_reads on an owned row is reported as drift",
               "differs from what the receipt recorded" in (_p4b.stdout + _p4b.stderr),
               _p4b.stdout[-600:] + _p4b.stderr[-300:])
@@ -23057,10 +23119,10 @@ user_skills = "/tmp/gk-fake-skills"
         _qm = run("apply", "--target", str(_qmt), "--kits", "memory-tree")
         if _qm.returncode == 0:
             _qkeep = _qmt / PFX / KIT_NAMES["memory-tree"] / "kit-dogfood-parity.test.sh"
-            # check-verdict-epoch.test.sh, not check-memory-hygiene.test.sh: TOOL-aRepatriatedFork-18
+            # hygiene-parity.test.sh, not check-memory-hygiene.test.sh: TOOL-aRepatriatedFork-18
             # S1 ships every self-test that is a shipped gate's check-arms sibling, and the hygiene
             # gate's is one. This suite arms no shipped gate, so the withholding rule still takes it.
-            _qdrop = _qmt / PFX / KIT_NAMES["memory-tree"] / "check-verdict-epoch.test.sh"
+            _qdrop = _qmt / PFX / KIT_NAMES["memory-tree"] / "hygiene-parity.test.sh"
             check("aQuenchedHarness-3 AC4: kit-dogfood-parity.test.sh STILL SHIPS — its leg is "
                   "subject = repo and is graded on the adopter's own tree",
                   _qkeep.is_file(),
@@ -23439,7 +23501,7 @@ user_skills = "/tmp/gk-fake-skills"
               in _u13i.stdout, _u13i.stdout[-1400:])
         # AC13's first half. The runner holds the leg with the descriptor's own resolved argv and
         # the receipt records no emitted legs at all: the leg is gov's by construction.
-        _g13c = build_gov13("claim", leg_name="agent-instructions wiring")
+        _g13c = build_gov13("claim", leg_name="demo wiring")
         _t13c = build_target13("claim")
         run_gov13(_g13c, "apply", "--target", str(_t13c))
         settle(_t13c, "after apply")
@@ -23452,12 +23514,12 @@ user_skills = "/tmp/gk-fake-skills"
               ["bash", "scripts/demo/engine.sh"] in [
                   e.get("argv") for e in json.loads(
                       (_t13c / "scripts" / "gate-legs.json").read_text(encoding="utf-8"))
-                  if e.get("name") == "agent-instructions wiring"], str(read_legs13(_t13c)))
+                  if e.get("name") == "demo wiring"], str(read_legs13(_t13c)))
         write_vintage13(_g13c)
         _u13c = run_gov13(_g13c, "update", "--target", str(_t13c), "--write")
         check("[aRF-17 AC13] update --write CLAIMS the identical leg and records it as emitted",
-              "claimed   leg 'agent-instructions wiring'" in _u13c.stdout
-              and ("agent-instructions wiring", "demo") in read_owned13(_t13c)
+              "claimed   leg 'demo wiring'" in _u13c.stdout
+              and ("demo wiring", "demo") in read_owned13(_t13c)
               and "the gate-leg step refused" not in _u13c.stdout,
               _u13c.stdout[-1400:] + _u13c.stderr[-600:])
 

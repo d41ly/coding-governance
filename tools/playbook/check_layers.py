@@ -146,7 +146,7 @@ def resolve_prefix_token(spelled, troot):
 HERE = pathlib.Path(__file__).absolute().parent
 MEMORY_TREE = resolve_kit_dir("memory-tree", "import_walk.py", HERE)
 sys.path.insert(0, str(MEMORY_TREE))
-import import_walk  # noqa: E402  the one AST walk, shared with the verdict-epoch gate
+import import_walk  # noqa: E402  the one AST walk
 
 _arms_spec = importlib.util.spec_from_file_location("layers_check_arms", str(MEMORY_TREE / "check-arms.py"))
 check_arms = importlib.util.module_from_spec(_arms_spec)
@@ -162,6 +162,8 @@ ROLE_INDEX = ".claude/roles.json"
 COPY_CALLS = ("copy", "copy2", "copyfile", "copytree")
 NOT_READ = ("layers: not read: a path computed at run time, JavaScript, a file no descriptor claims, "
             "a path that names no file the kit ships, and a bare kit name inside a string or a here-document")
+#: A `resolve_kit_dir` call in shell or in Python source text: the home it names is group 1.
+RESOLVER_CALL = re.compile(r"""resolve_kit_dir(?:\(\s*|\s+(?:"[^"]*"|\S+)\s+)["']?([\w.-]+)""")
 VAR = re.compile(r"\$\{[^}]*\}?|\$\w*|%[sdr]|\{[^}]*\}?")  # a variable inside a spelled path
 
 
@@ -227,7 +229,7 @@ def read_descriptors(root, tool_root, tracked):
                      and not any(fnmatch.fnmatchcase(p[len(home_d) + 1:], w) for w in pats_w)]
         optional = [o for o in d.get("optional") or [] if isinstance(o, dict)]
         kits.append({"path": dpath, "id": d.get("id") or dpath, "home": home_d, "layer": d.get("layer"),
-                     "optional": optional,
+                     "optional": optional, "desc": d,
                      "parts": {resolve_prefix_token(o.get("part"), tool_root) for o in optional},
                      "requires_if": [e for e in d.get("requires_if") or [] if isinstance(e, dict)],
                      "files": sorted(set(files))})
@@ -270,7 +272,6 @@ def derive_edges(root, kits, rows, tracked, unread=None):
     far_paths = {}
     # ponytail: precedence keeps one edge per file, line and target, the kind that names it most exactly
     precedence = ("requires-if", "import", "dynamic", "copy", "shell", "probe")
-    rkd = re.compile(r"""resolve_kit_dir(?:\(\s*|\s+(?:"[^"]*"|\S+)\s+)["']?([\w.-]+)""")
     token = re.compile(r"[\w.-]+\.(?:py|sh)\b")
     runs = re.compile(r"""(?:^|[\s;&|(`])(?:bash|sh|exec|source|python3?|"?\$\{?\w*(?:py|PY)\w*\}?"?)\s+["'$\w./{-]""")
     cp = re.compile(r"(?:^|[\s;&|(])cp\s")
@@ -337,13 +338,12 @@ def derive_edges(root, kits, rows, tracked, unread=None):
                         continue
                     fn = node.func
                     called = fn.id if isinstance(fn, ast.Name) else (fn.attr if isinstance(fn, ast.Attribute) else "")
-                    if called == "resolve_kit_dir" and node.args and isinstance(node.args[0], ast.Constant) \
-                            and node.args[0].value in far:
-                        add_edge(f, node.lineno, "probe", k, node.args[0].value)
-                    elif called in COPY_CALLS and node.args:
+                    if called in COPY_CALLS and node.args:
                         for v, _l in derive_string_constants(node.args[0]):
                             for h in derive_named_homes(v) + derive_module_homes(v.rsplit("/", 1)[-1], own):
                                 add_edge(f, node.lineno, "copy", k, h)
+                for h, line in scan_resolver_calls(tree, far):
+                    add_edge(f, line, "probe", k, h)
                 for v, line in derive_string_constants(tree):
                     for h in derive_named_homes(v):
                         add_edge(f, line, "probe", k, h)
@@ -374,7 +374,7 @@ def derive_edges(root, kits, rows, tracked, unread=None):
                         inline = t.startswith("# >>> ")
                     if inline or t.lstrip().startswith(("#", "echo ")):
                         continue
-                    probed = [m.group(1) for m in rkd.finditer(t) if m.group(1) in far]
+                    probed = [m.group(1) for m in RESOLVER_CALL.finditer(t) if m.group(1) in far]
                     copied = cp.search(t)
                     kind = "probe" if probed else "copy" if copied else "shell" if runs.search(t) else "probe"
                     code = scan[line - 1][1] if scan else re.sub(r""""[^"]*"|'[^']*'""", '""', t)
@@ -389,6 +389,54 @@ def derive_edges(root, kits, rows, tracked, unread=None):
         rel = f[len(src["home"]) + 1:] if src["home"] and f.startswith(src["home"] + "/") else f
         out.append((f, line, kind, src["id"], target, f in parts or rel in parts))
     return out, notes
+
+
+def scan_resolver_calls(tree, homes):
+    """-> [(home, line)] of each `resolve_kit_dir` call in a parsed module whose first argument is a literal of
+    `homes`: the `probe` kind's detector over Python."""
+    out = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Constant) \
+                and node.args[0].value in homes:
+            fn = node.func
+            if (fn.id if isinstance(fn, ast.Name) else fn.attr if isinstance(fn, ast.Attribute) else "") == "resolve_kit_dir":
+                out.append((node.args[0].value, node.lineno))
+    return out
+
+
+def derive_resolver_edges(root, kits, unread=None):
+    """-> [(file, line, source kit id, target kit id)], sorted: every `resolve_kit_dir` call in a file a kit
+    ships, its suites aside, that names another kit's home, the `probe` detector handed EVERY kit's home where
+    `derive_edges` hands it the non-core ones (DEPL-dShippedRelease-10 S3). A path literal is no edge here. An
+    inline copy of a shared primitive, `# >>> ` to `# <<< ` nested, is the shared directory's and is not read.
+    A file that cannot be read or parsed lands in `unread` as `(file, why)`."""
+    unread = [] if unread is None else unread
+    homes = {k["home"].rsplit("/", 1)[-1]: k["id"] for k in kits if k["home"]}
+    out = set()
+    for k in kits:
+        for f in k["files"]:
+            path = root / f
+            is_py = f.endswith(".py")
+            if ".test." in f or not (is_py or f.endswith(".sh") or check_shell_file(path)):
+                continue
+            try:
+                body = path.read_text(encoding="utf-8")
+                tree = ast.parse(body, filename=f) if is_py else None
+            except (OSError, UnicodeDecodeError, SyntaxError, ValueError) as exc:
+                unread.append((f, f"{type(exc).__name__}: {exc}"))
+                continue
+            depth, inline, hits = 0, set(), []
+            for line, t in enumerate(body.split("\n"), 1):
+                depth += t.startswith("# >>> ")
+                if depth:
+                    inline.add(line)
+                elif not is_py and not t.lstrip().startswith("#"):
+                    hits += [(m.group(1), line) for m in RESOLVER_CALL.finditer(t) if m.group(1) in homes]
+                depth -= depth > 0 and t.startswith("# <<< ")
+            if is_py:
+                hits = [h for h in scan_resolver_calls(tree, homes) if h[1] not in inline]
+            out |= {(f, line, k["id"], homes[h]) for h, line in hits if homes[h] != k["id"]}
+    return sorted(out)
 
 
 def check_shell_file(path):

@@ -187,6 +187,8 @@ import subprocess
 import sys
 import tempfile
 
+KIT_GATE_LINT_VERSION = "1.0"  # gov:kit gate-lint@1.0
+
 # The baseline ledger factory, this kit's own inline copy (TOOL-dWitnessedBar-13 S9): the registry's
 # rows are read by `read_rows` and graded by `compare_counts`, and the two adapters below keep this
 # scanner's signatures, messages and four-field grammar.

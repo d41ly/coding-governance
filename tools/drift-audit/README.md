@@ -1,8 +1,8 @@
 # drift-audit kit
 
 `gov:kit drift-audit@1.44` — the marker a deployer greps; paired with `KIT_DRIFT_AUDIT_VERSION` in
-`drift_report.py` and asserted equal by `<prefix>/check-kit-versions.sh`, which also holds each Tier-2
-harness's own `meta.version` to the same number.
+`drift_report.py` and asserted equal by gov's `govkit.py version`, over every file the kit claims or names
+in `marker_carriers`.
 
 **Migrating 1.10 → 1.11 (additive, no caller edit).** One new signal,
 `run_records_nonterminal_but_merged`, report-only, so `--check` cannot red on it. A repo with no run

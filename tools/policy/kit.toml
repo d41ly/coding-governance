@@ -6,8 +6,17 @@ home = "policy"
 layer = "layer.instruction"
 scope = "repo"
 # The kit's version constant; README.md's first line carries the marker that equals it
-# (TOOL-dGroundRules-21 S3), which govkit selfcheck 5 and 5c and `check-kit-versions.sh` read.
+# (TOOL-dGroundRules-21 S3), which gov's `govkit.py version` reads.
 version_from = { file = "policy.py", pattern = "^KIT_POLICY_VERSION = " }
+records = []
+policies = [
+  "bar.inline-red-fixes", "budgets.enforce", "budgets.pinned", "build.closes", "deps.messaging",
+  "flow.adapt", "hooks.bypass", "leases.expiry-hours", "maintain.fixes", "memory.map-purpose",
+  "orient.budget", "pass.fast-legs", "policy-file.guard", "policy-file.on-invalid", "prompts.author",
+  "review.design.round-count", "review.max-rounds", "roles.retries", "runtime.agents-in-flight",
+  "runtime.owner-harness",
+]
+resolves = ["loop", "roles"]
 # A sibling kit is reached through the inlined `resolve_kit_dir` and a declared `requires`, and a miss
 # refuses: reader coverage reads the memory-tree kit's `tree_lib` (TOOL-dGroundRules-21 S26).
 requires = ["memory-tree"]

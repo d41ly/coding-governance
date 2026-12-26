@@ -19,7 +19,7 @@ kits = [
   "playbook", "playbook-render", "kickoff-manifest", "memory-tree", "codebase-map",
   "memory-recall", "drift-audit", "agent-instructions", "unattended", "lexicon",
   "pytest-parallel-guardrails", "gate-lint", "agent-cap", "review-harness",
-  "settings-merge", "check-wiring", "push-main", "check-kit-versions", "check-install-prefix",
+  "settings-merge", "check-wiring", "push-main", "check-install-prefix",
   "runlog",
   "process-monitor",
   "roles",

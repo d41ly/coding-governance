@@ -20,8 +20,8 @@
 # The floor below derives that epoch from KIT_MEMORY_TREE_VERSION, and that only works if the
 # constant is honest. It was not: the 1.5 engine changed check 5's selector, the §9 rev range and the
 # index set while the constant sat still, so the floor pointed before those changes and this harness
-# accepted a baseline it could not legally compare. `<prefix>/memory-tree/check-verdict-epoch.sh` is
-# now a merge-bar leg that reds when the engine's non-comment lines move and the constant does not.
+# accepted a baseline it could not legally compare. gov's `govkit.py version`
+# now reds at the push boundary when a shipped byte of the kit moves and the constant does not.
 #
 # EXPECT A GAP AFTER A BUMP. Immediately after the bump commit C the only baseline at-or-after the
 # floor is C itself, and passing C trips the same-bytes guard below. That is correct fork-collapse

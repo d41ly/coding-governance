@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 260 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 229 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 247 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 229 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -14,7 +14,6 @@ Inventories: gate-legs: 260 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `adopt program selftest` | memory-tree-hygiene |
 | `agent-cap restatement` | agent-cap |
 | `agent-cap restatement self-test` | agent-cap |
-| `agent-instructions wiring` | playbook |
 | `annotations` | annotation-style |
 | `annotations selftest` | annotation-style |
 | `annotations-read self-test` | annotation-style |
@@ -31,7 +30,6 @@ Inventories: gate-legs: 260 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `check-arms selftest` | baseline |
 | `check-wiring self-test` | baseline |
 | `cleanup posture (a tree removal that swallows its error)` | gate-lint |
-| `cleanup skill wiring` | branch-reconcile |
 | `code record` | playbook |
 | `codebase-map adopter e2e` | codebase-map |
 | `codebase-map coverage + freshness` | codebase-map |
@@ -50,7 +48,6 @@ Inventories: gate-legs: 260 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `docs` | govkit |
 | `drift-audit records` | baseline |
 | `drift-audit selftest` | baseline |
-| `drift-audit wiring` | baseline |
 | `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` | unattended |
 | `edge cardinality (per source and per target, over the merged tree)` | playbook |
 | `edges (every declared edge parses, is registered and resolves)` | playbook |
@@ -87,9 +84,10 @@ Inventories: gate-legs: 260 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `instruction units selftest` | playbook |
 | `kickoff engine size <=18KiB` | session-kickoff |
 | `kickoff-manifest ratchet` | baseline |
-| `kit epoch (shipped bytes move, the version moves)` | govkit |
+| `kit conformance` | playbook |
 | `kit placeholders (a declared token its adopter substitutes)` | kit-placeholders |
-| `kit version markers` | memory-tree-hygiene |
+| `kit version (one check)` | govkit |
+| `kit wiring (every descriptor's check)` | run-gates |
 | `kit-placeholders self-test` | kit-placeholders |
 | `kit/dogfood doc parity` | memory-tree-hygiene |
 | `layer dependencies (the core never depends on an expansion)` | playbook |
@@ -98,7 +96,6 @@ Inventories: gate-legs: 260 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `leg-factory selftest` | run-gates |
 | `lexicon naming predicates` | lexicon |
 | `lexicon selftest` | lexicon |
-| `lexicon wiring` | lexicon |
 | `line length` | playbook |
 | `line-length gate selftest` | playbook |
 | `loop adapt fixtures` | loop |
@@ -135,7 +132,6 @@ Inventories: gate-legs: 260 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `memory hygiene (the pass checks)` | memory-tree-hygiene |
 | `memory-hygiene self-test` | memory-tree-hygiene |
 | `memory-recall kit selftest` | memory-recall |
-| `memory-recall skill wiring` | memory-recall |
 | `method carriers (every pointer declared)` | build-method |
 | `method-carriers self-test` | build-method |
 | `micro-format definitions` | playbook |
@@ -145,9 +141,7 @@ Inventories: gate-legs: 260 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `placeholder-catalogue self-test` | lexicon |
 | `playbook parity` | playbook |
 | `playbook parity selftest` | playbook |
-| `playbook placeholder catalogue` | lexicon |
 | `playbook render selftest` | playbook |
-| `playbook render wiring` | playbook |
 | `playbook validity gate` | playbook-mode |
 | `policy check` | policy |
 | `policy fixtures` | policy |
@@ -163,7 +157,6 @@ Inventories: gate-legs: 260 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `pre-push self-test` | push-main |
 | `process-monitor adopter selftest` | process-monitor |
 | `process-monitor census selftest` | process-monitor |
-| `process-monitor wiring` | process-monitor |
 | `product-test contract (tests.product)` | run-gates |
 | `profile-bar selftest` | run-gates |
 | `push-main self-test` | push-main |
@@ -197,7 +190,6 @@ Inventories: gate-legs: 260 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `roles adopter self-test` | roles |
 | `roles catalogue` | roles |
 | `roles render selftest` | roles |
-| `roles render wiring` | roles |
 | `routed commits name a specced unit` | memory-tree-hygiene |
 | `routed-commits selftest` | memory-tree-hygiene |
 | `row-driver view refusal` | memory-tree-merge-driver |
@@ -209,11 +201,9 @@ Inventories: gate-legs: 260 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `run-gates gov canary` | run-gates |
 | `run-gates run-log line` | run-gates |
 | `run-gates turnstile` | run-gates-turnstile |
-| `run-gates wiring` | run-gates |
 | `run-selftests self-test` | run-gates |
 | `runlog record schema` | runlog |
 | `runlog selftest` | runlog |
-| `runlog skill wiring` | runlog |
 | `runtime bindings fixtures` | runtime |
 | `runtime graph fixtures` | runtime |
 | `runtime hook-cap fixtures` | runtime |
@@ -261,11 +251,8 @@ Inventories: gate-legs: 260 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `unattended kit gate` | unattended |
 | `unattended protocol size` | unattended |
 | `unattended skill size` | unattended |
-| `unattended skill wiring` | unattended |
 | `unattended-build self-test` | review-harnesses |
 | `upgrade-walk` | govkit |
-| `verdict epoch (kit version dates the engine)` | memory-tree-hygiene |
-| `verdict-epoch self-test` | memory-tree-hygiene |
 | `verifier fan-out` | agent-cap |
 | `verifier fan-out self-test` | agent-cap |
 | `workflow script syntax` | review-harnesses |

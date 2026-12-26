@@ -350,7 +350,7 @@ fi
 
 _roots_n=0; for _r in $PROCMON_ROOTS; do _roots_n=$((_roots_n + 1)); done
 # ---------------------------------------------------------------- 6b. is the hook actually wired?
-# The leg is named "process-monitor wiring" and until now it graded the CONF and nothing else, while
+# The leg was named "process-monitor wiring" and at first it graded the CONF and nothing else, while
 # printing "wiring ok". A leg whose name overstates what it checks is worse than no leg.
 #
 # PER EVENT, since TOOL-aReplayedCard-2. The hook is wired twice — the PostToolUse report and the
@@ -400,7 +400,7 @@ check_owner_conf() {
 
 if [ "$MODE" = "--check" ]; then
   # IT DECIDES, it does not merely report. The first fold printed this and exited 0, which is the
-  # could-not-fail shape on a leg whose NAME is "process-monitor wiring": an unwired kit reports
+  # could-not-fail shape on a check whose job is wiring: an unwired kit reports
   # nothing to any session, and a green leg over that is worse than no leg. The file's own exit
   # contract at the top says 1 = unwired. Each event is decided on its own, and the remedy names
   # the fragment for the event that is missing — the merger takes one fragment per run.

@@ -1702,7 +1702,7 @@ check_eol() {
   # harness unlaunchable, and nothing on the wiring side looked at them. It is named beside the Skill
   # glob, so the "every eol=lf path under .claude/" selector the paragraph above forbids stays unwritten.
   # A THIRD NAMED GLOB (TOOL-aOrientedCast-8 S8): the roles kit's rendered agent types and its role
-  # index, which `roles render wiring` byte-compares, so a CRLF render is reported here and `--fix`
+  # index, which that kit's own `--check` byte-compares, so a CRLF render is reported here and `--fix`
   # rewrites it as it does a rendered Skill. The run's one attribute read answers it
   # (TOOL-dQuietDisk-26 S3): every path's `eol` line, captured, then the globs. Each glob sits inside
   # one of the four directories the per-site `ls-files` named, so the population and its order hold.
@@ -2258,8 +2258,8 @@ try {
 # alone, which `adopt-roles.sh --check` prints, so the note names that command: a shell twin of its
 # marker test here would derive one decision twice, where python may be absent (TOOL-dRenderedAnchor-2).
 #
-# WHAT THIS DOES NOT CHECK: whether a rendered file is FRESH, which is the `roles render wiring`
-# leg's byte compare; and whether a house overlay is sensible, which is `roles catalogue`'s. Presence
+# WHAT THIS DOES NOT CHECK: whether a rendered file is FRESH, which is the roles kit's own
+# `--check`, a byte compare; and whether a house overlay is sensible, which is `roles catalogue`'s. Presence
 # is cheap and this runs at SessionStart on hosts that may have no python; freshness is not.
 check_roles() {
   local wf kit f name n=0 miss="" py harn h c

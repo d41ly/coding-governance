@@ -17,7 +17,10 @@ home = "."
 layer = "layer.flow"
 selectable = "conditional"
 why_conditional = "gov's <prefix>/line-length-limits.txt names gov's own two subjects and neither path exists in an adopter tree, where a row naming an absent path is a stale red — so a default install would red on install day. The target authors its own declaration first."
-version_from = { none = "it grades whatever a target declares and carries no behaviour of its own to version" }
+version_from = { file = "check-line-length.sh", pattern = "^KIT_CHECK_LINE_LENGTH_VERSION=" }
+records = []
+policies = []
+resolves = ["policy"]
 
 [[files]]
 include = ["check-line-length.sh"]

@@ -47,14 +47,13 @@ tools/check-install-prefix.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf
 tools/check-install-prefix.test.sh	printf-subst	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-install-prefix.test.sh	var-pipe	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-kit-placeholders.test.sh	path-subst	5	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/check-kit-versions.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-line-length.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-line-length.sh	var-pipe	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-line-length.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-microformats.sh	var-pipe	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-microformats.test.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-microformats.test.sh	var-pipe	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/check-placeholders.sh	path-subst	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/check-placeholders.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-placeholders.test.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-playbook-parity.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-playbook-parity.sh	printf-subst	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -126,10 +125,6 @@ tools/memory-tree/check-memory-hygiene.test.sh	var-pipe	80	ea0c6868d78283c542daa
 tools/memory-tree/check-method-carriers.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/memory-tree/check-method-carriers.sh	var-pipe	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/memory-tree/check-method-carriers.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/memory-tree/check-verdict-epoch.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/memory-tree/check-verdict-epoch.sh	var-pipe	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/memory-tree/check-verdict-epoch.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/memory-tree/check-verdict-epoch.test.sh	var-pipe	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/memory-tree/hygiene-parity.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/memory-tree/hygiene-parity.test.sh	printf-subst	5	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/memory-tree/hygiene-parity.test.sh	pure-fn-subst	25	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

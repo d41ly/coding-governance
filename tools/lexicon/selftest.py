@@ -6462,7 +6462,7 @@ check("dEV6 AC3: the same instrument moved by `git mv` is graded against its sou
 # ---- TOOL-aMendedFleet-6: the conf reader writes UTF-8 whatever the host's code page -----------
 #
 # `adopt-lexicon.sh` reads the glosses from `--print-rows` through a pipe. Outside Python's UTF-8
-# mode a Windows pipe is the ANSI code page, so the em dash arrived as 0x97 and `lexicon wiring`
+# mode a Windows pipe is the ANSI code page, so the em dash arrived as 0x97 and the wiring leg
 # redded on the hosted runner while passing on a node exporting PYTHONUTF8=1. The child runs with
 # that mode OFF and PYTHONIOENCODING gone, and the arm reads BYTES: a text decode would hide the
 # codec it grades. Where the redirected stdout is UTF-8 anyway, nothing here can red, so it says so.

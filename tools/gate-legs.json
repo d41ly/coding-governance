@@ -1,27 +1,5 @@
 [
   {
-    "name": "cleanup skill wiring",
-    "tag": "leg.branch-reconcile.cleanup-skill-wiring",
-    "tests": [
-      "feature.branch-reconcile"
-    ],
-    "purpose": "checks the rendered cleanup Skill has not gone stale",
-    "argv": [
-      "bash",
-      "{prefix}/branch-reconcile/adopt-branch-reconcile.sh",
-      "--check"
-    ],
-    "chunk": "wiring",
-    "subject": "repo",
-    "ceiling": 300,
-    "enforces": [
-      "practice.derive"
-    ],
-    "stage": [
-      "step.test"
-    ]
-  },
-  {
     "name": "codebase-map coverage + freshness",
     "pass_leg": true,
     "tag": "leg.codebase-map.codebase-map-coverage-freshness",
@@ -91,6 +69,7 @@
   },
   {
     "name": "drift-audit records",
+    "pass_leg": true,
     "tag": "leg.drift-audit.drift-audit-records",
     "purpose": "checks the repo's record of its state still matches reality",
     "argv": [
@@ -110,22 +89,6 @@
     "chunk": "declarations",
     "subject": "repo",
     "ceiling": 540,
-    "stage": [
-      "step.test"
-    ]
-  },
-  {
-    "name": "drift-audit wiring",
-    "tag": "leg.drift-audit.drift-audit-wiring",
-    "purpose": "checks the drift-audit kit's wiring has not drifted",
-    "argv": [
-      "bash",
-      "{prefix}/drift-audit/adopt-drift-audit.sh",
-      "--check"
-    ],
-    "chunk": "wiring",
-    "subject": "repo",
-    "ceiling": 300,
     "stage": [
       "step.test"
     ]
@@ -585,25 +548,6 @@
     ]
   },
   {
-    "name": "kit version markers",
-    "tag": "leg.check-kit-versions.kit-version-markers",
-    "tests": [
-      "feature.memory-tree-hygiene"
-    ],
-    "purpose": "checks every kit carries a well-formed version constant",
-    "argv": [
-      "bash",
-      "{prefix}/check-kit-versions.sh"
-    ],
-    "chunk": "declarations",
-    "subject": "repo",
-    "ceiling": 660,
-    "doc_reads": [],
-    "stage": [
-      "step.test"
-    ]
-  },
-  {
     "name": "line length",
     "tag": "leg.check-line-length.line-length",
     "tests": [
@@ -668,33 +612,12 @@
     ]
   },
   {
-    "name": "playbook placeholder catalogue",
-    "tag": "leg.check-placeholders.playbook-placeholder-catalogue",
-    "tests": [
-      "feature.lexicon"
-    ],
-    "purpose": "holds the playbook's version markers in lockstep",
-    "argv": [
-      "bash",
-      "{prefix}/check-placeholders.sh"
-    ],
-    "chunk": "product",
-    "subject": "repo",
-    "ceiling": 300,
-    "enforces": [
-      "practice.one-fact"
-    ],
-    "stage": [
-      "step.test"
-    ]
-  },
-  {
     "name": "placeholder-catalogue self-test",
     "tag": "leg.check-placeholders.placeholder-catalogue-self-test",
     "tests": [
       "feature.lexicon"
     ],
-    "purpose": "arms the placeholder gate, each arm asserting its message",
+    "purpose": "arms the placeholder predicate, each arm asserting its message",
     "argv": [
       "bash",
       "{prefix}/check-placeholders.test.sh"
@@ -941,30 +864,6 @@
     ]
   },
   {
-    "name": "lexicon wiring",
-    "pass_leg": true,
-    "tag": "leg.lexicon.lexicon-wiring",
-    "tests": [
-      "feature.lexicon"
-    ],
-    "purpose": "verifies the repository's naming-lexicon declaration",
-    "argv": [
-      "bash",
-      "{prefix}/lexicon/adopt-lexicon.sh",
-      "--check"
-    ],
-    "guard": [],
-    "chunk": "wiring",
-    "subject": "repo",
-    "ceiling": 330,
-    "doc_reads": [
-      "memory/builds/"
-    ],
-    "stage": [
-      "step.test"
-    ]
-  },
-  {
     "name": "loop definition",
     "tag": "leg.loop.loop-definition",
     "tests": [
@@ -1013,28 +912,6 @@
     ]
   },
   {
-    "name": "memory-recall skill wiring",
-    "tag": "leg.memory-recall.memory-recall-skill-wiring",
-    "tests": [
-      "feature.memory-recall"
-    ],
-    "purpose": "checks the memory-recall Skill has not drifted",
-    "argv": [
-      "bash",
-      "{prefix}/memory-recall/adopt-memory-recall.sh",
-      "--check"
-    ],
-    "chunk": "wiring",
-    "subject": "repo",
-    "ceiling": 300,
-    "enforces": [
-      "practice.derive"
-    ],
-    "stage": [
-      "step.test"
-    ]
-  },
-  {
     "name": "memory hygiene",
     "tag": "leg.memory-tree.memory-hygiene",
     "tests": [
@@ -1060,29 +937,6 @@
     "ceiling": 12720,
     "stage": [
       "step.build",
-      "step.test"
-    ]
-  },
-  {
-    "name": "verdict epoch (kit version dates the engine)",
-    "pass_leg": true,
-    "tag": "leg.memory-tree.verdict-epoch-kit-version-dates-the-engine",
-    "tests": [
-      "feature.memory-tree-hygiene"
-    ],
-    "purpose": "requires the version that dates the engine to move with it",
-    "argv": [
-      "bash",
-      "{prefix}/memory-tree/check-verdict-epoch.sh"
-    ],
-    "reads": {
-      "base": "it grades from GATE_PUSH_BASE, else the mainline merge-base (TOOL-aSparedSpawn-13 S3).",
-      "history": "it walks `rev-list` and `git log` from that base to HEAD (TOOL-aSparedSpawn-13 S3)."
-    },
-    "chunk": "declarations",
-    "subject": "repo",
-    "ceiling": 300,
-    "stage": [
       "step.test"
     ]
   },
@@ -1688,25 +1542,23 @@
     ]
   },
   {
-    "name": "playbook render wiring",
-    "pass_leg": true,
-    "tag": "leg.playbook-render.playbook-render-wiring",
+    "name": "kit conformance",
+    "tag": "leg.playbook-render.kit-conformance",
     "tests": [
       "feature.playbook"
     ],
-    "purpose": "asserts the rendered charter region still matches",
+    "purpose": "grades every kit descriptor against the kit schema",
     "argv": [
-      "bash",
-      "{prefix}/playbook/adopt-playbook.sh",
-      "--target",
-      ".",
-      "--check"
+      "python",
+      "{prefix}/playbook/kit_factory.py",
+      "--conform"
     ],
-    "chunk": "wiring",
+    "guard": [],
+    "chunk": "declarations",
     "subject": "repo",
     "ceiling": 300,
     "enforces": [
-      "practice.derive"
+      "principle.p16"
     ],
     "stage": [
       "step.test"
@@ -1838,26 +1690,6 @@
     ]
   },
   {
-    "name": "process-monitor wiring",
-    "tag": "leg.process-monitor.process-monitor-wiring",
-    "tests": [
-      "feature.process-monitor"
-    ],
-    "purpose": "checks the process-monitor kit's wiring has not drifted",
-    "argv": [
-      "bash",
-      "{prefix}/process-monitor/adopt-process-monitor.sh",
-      "--check"
-    ],
-    "chunk": "records",
-    "subject": "repo",
-    "ceiling": 180,
-    "doc_reads": [],
-    "stage": [
-      "step.test"
-    ]
-  },
-  {
     "name": "roles catalogue",
     "tag": "leg.roles.roles-catalogue",
     "tests": [
@@ -1876,28 +1708,6 @@
     "ceiling": 120,
     "enforces": [
       "principle.p16"
-    ],
-    "stage": [
-      "step.test"
-    ]
-  },
-  {
-    "name": "roles render wiring",
-    "tag": "leg.roles.roles-render-wiring",
-    "tests": [
-      "feature.roles"
-    ],
-    "purpose": "grades the agent types, role index and Skill renders",
-    "argv": [
-      "bash",
-      "{prefix}/roles/adopt-roles.sh",
-      "--check"
-    ],
-    "chunk": "wiring",
-    "subject": "repo",
-    "ceiling": 300,
-    "enforces": [
-      "practice.derive"
     ],
     "stage": [
       "step.test"
@@ -1923,23 +1733,32 @@
     ]
   },
   {
-    "name": "run-gates wiring",
-    "tag": "leg.run-gates.run-gates-wiring",
+    "name": "kit wiring (every descriptor's check)",
+    "tag": "leg.run-gates.kit-wiring-every-descriptor-s-check",
     "tests": [
       "feature.run-gates"
     ],
-    "purpose": "checks the run-gates kit's adopted declaration for drift",
+    "purpose": "runs every installed kit's own check, one line per kit",
     "argv": [
-      "bash",
-      "{prefix}/run-gates/adopt-run-gates.sh",
-      "--check"
+      "python",
+      "{prefix}/run-gates/kit_wiring.py"
     ],
     "guard": [],
     "chunk": "wiring",
     "subject": "repo",
-    "ceiling": 300,
+    "ceiling": 900,
+    "enforces": [
+      "practice.derive"
+    ],
     "stage": [
+      "step.build",
       "step.test"
+    ],
+    "precommit": [
+      "python",
+      "{prefix}/run-gates/kit_wiring.py",
+      "--kits",
+      "unattended"
     ]
   },
   {
@@ -2019,28 +1838,6 @@
     "chunk": "declarations",
     "subject": "repo",
     "ceiling": 180,
-    "stage": [
-      "step.test"
-    ]
-  },
-  {
-    "name": "runlog skill wiring",
-    "tag": "leg.runlog.runlog-skill-wiring",
-    "tests": [
-      "feature.runlog"
-    ],
-    "purpose": "checks the rendered runlog Skill has not gone stale",
-    "argv": [
-      "bash",
-      "{prefix}/runlog/adopt-runlog.sh",
-      "--check"
-    ],
-    "chunk": "wiring",
-    "subject": "repo",
-    "ceiling": 300,
-    "enforces": [
-      "practice.derive"
-    ],
     "stage": [
       "step.test"
     ]
@@ -2502,34 +2299,6 @@
     "ceiling": 300,
     "stage": [
       "step.test"
-    ]
-  },
-  {
-    "name": "unattended skill wiring",
-    "tag": "leg.unattended.unattended-skill-wiring",
-    "tests": [
-      "feature.unattended"
-    ],
-    "purpose": "verifies the unattended Skill still matches kit and conf",
-    "argv": [
-      "bash",
-      "{prefix}/unattended/adopt-unattended.sh",
-      "--check"
-    ],
-    "chunk": "wiring",
-    "subject": "repo",
-    "ceiling": 300,
-    "enforces": [
-      "practice.derive"
-    ],
-    "stage": [
-      "step.build",
-      "step.test"
-    ],
-    "precommit": [
-      "bash",
-      "{prefix}/unattended/adopt-unattended.sh",
-      "--check"
     ]
   },
   {
@@ -3224,17 +2993,16 @@
     ]
   },
   {
-    "name": "kit epoch (shipped bytes move, the version moves)",
-    "pass_leg": true,
-    "tag": "leg.gov.kit-epoch-shipped-bytes-move-the-version-moves",
+    "name": "kit version (one check)",
+    "tag": "leg.gov.kit-version-one-check",
     "tests": [
       "feature.govkit"
     ],
-    "purpose": "requires a version move when shipped or delegate bytes move",
+    "purpose": "grades every kit's version line, markers and epoch",
     "argv": [
       "python",
       "{prefix}/govkit/govkit.py",
-      "epoch"
+      "version"
     ],
     "reads": {
       "base": "it grades from GATE_PUSH_BASE, else the merge-base with the default branch (TOOL-aSparedSpawn-13 S3).",
@@ -3243,6 +3011,9 @@
     "chunk": "declarations",
     "subject": "repo",
     "ceiling": 300,
+    "enforces": [
+      "practice.one-fact"
+    ],
     "stage": [
       "step.test"
     ]
@@ -3289,8 +3060,6 @@
       "{prefix}/memory-tree/tree_lib.py",
       "{prefix}/memory-tree/gen_build_index.py",
       "{prefix}/memory-tree/kit-dogfood-parity.test.sh",
-      "{prefix}/memory-tree/check-verdict-epoch.sh",
-      "{prefix}/memory-tree/check-verdict-epoch.test.sh",
       "{prefix}/memory-tree/.memory-tree.conf.example",
       "{prefix}/drift-audit/kit.toml",
       "{prefix}/drift-audit/drift_signals.py",
@@ -3336,7 +3105,6 @@
       "{prefix}/branch-reconcile/",
       "{prefix}/check-agent-cap-restatement.sh",
       "{prefix}/check-agent-cap-restatement.test.sh",
-      "{prefix}/check-kit-versions.sh",
       "{prefix}/check-microformats.sh",
       "{prefix}/check-microformats.test.sh",
       "{prefix}/check-testsuite-counts.sh",
@@ -3723,32 +3491,6 @@
     "chunk": "selftests",
     "subject": "repo",
     "ceiling": 7500,
-    "stage": [
-      "step.test"
-    ]
-  },
-  {
-    "name": "agent-instructions wiring",
-    "tag": "leg.gov.agent-instructions-wiring",
-    "tests": [
-      "feature.playbook"
-    ],
-    "purpose": "compares the rendered CLAUDE.md entry file with its render",
-    "argv": [
-      "python",
-      "{prefix}/playbook/render_playbook.py",
-      "--check-render",
-      "--scope",
-      "entry-files",
-      "--aliases",
-      "claude"
-    ],
-    "chunk": "wiring",
-    "subject": "repo",
-    "ceiling": 300,
-    "enforces": [
-      "practice.derive"
-    ],
     "stage": [
       "step.test"
     ]
@@ -4169,31 +3911,6 @@
     "chunk": "selftests",
     "subject": "kit",
     "ceiling": 2730,
-    "stage": [
-      "step.test"
-    ]
-  },
-  {
-    "name": "verdict-epoch self-test",
-    "tag": "leg.gov.verdict-epoch-self-test",
-    "tests": [
-      "feature.memory-tree-hygiene"
-    ],
-    "purpose": "self-tests the verdict-epoch check in throwaway repos",
-    "argv": [
-      "bash",
-      "{prefix}/memory-tree/check-verdict-epoch.test.sh"
-    ],
-    "guard": [
-      "{prefix}/lib/",
-      "{prefix}/memory-tree/"
-    ],
-    "chunk": "selftests",
-    "subject": "kit",
-    "ceiling": 1130,
-    "enforces": [
-      "practice.gate"
-    ],
     "stage": [
       "step.test"
     ]
@@ -6002,7 +5719,7 @@
       "frozen"
     ],
     "reads": {
-      "base": "it grades from GATE_PUSH_BASE, else the merge-base with the default branch, through the step module's resolve_landing_base, the base kit epoch reads (TOOL-dSafePassage-1, -26).",
+      "base": "it grades from GATE_PUSH_BASE, else the merge-base with the default branch, through the step module's resolve_landing_base, the base `govkit.py version` reads (TOOL-dSafePassage-1, -26).",
       "history": "it reads every landed row and program at that base out of the object store and compares them with HEAD's (TOOL-dSafePassage-1)."
     },
     "chunk": "declarations",
@@ -6027,7 +5744,7 @@
       "{prefix}/govkit/step_gate.py"
     ],
     "reads": {
-      "base": "it grades from GATE_PUSH_BASE, else the merge-base with the default branch, through govkit's resolve_landing_base, the base kit epoch reads (TOOL-dSafePassage-10).",
+      "base": "it grades from GATE_PUSH_BASE, else the merge-base with the default branch, through govkit's resolve_landing_base, the base `govkit.py version` reads (TOOL-dSafePassage-10).",
       "history": "it checks the base out in a detached sparse worktree and reads the adopter-visible population there with the tip's readers (TOOL-dSafePassage-10)."
     },
     "chunk": "declarations",
