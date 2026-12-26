@@ -126,6 +126,7 @@ _SPEC10_SHIPPED="$SPEC10_CUTOFF"   # captured BEFORE the source, so the fallback
 # every adopter tree whose .memory-tree.conf predates the key, which is a checker that fails to RUN
 # rather than one that fails. Its four siblings are preset above for exactly this reason.
 SPEC10_EVIDENCE_CUTOFF=""   # date; a Tier-2 spec dated >= this must RECORD its reuse audit (check 12); blank = never required
+SPEC10_PROBE_CUTOFF=""      # date; past SPEC10_EVIDENCE_CUTOFF, a spec dated >= this joins its `**Outcome:**` line to the scout record it cites, `design_lib.py --reuse` (check 12); blank = never joined
 # The SIXTH cutoff, same semantics as the three RULE cutoffs and preset here for the same adopter
 # argument the paragraph above states (TOOL-aJoinedCanon-1).
 REV_SCOPE_CUTOFF=""     # date; specs dated >= this: every rev-2+ revision-log entry must name a section, scope id or acceptance id (the template-conformance check); blank = never required
@@ -254,6 +255,20 @@ if [ -n "$RECORD_SERVES_CUTOFF" ]; then
   if [ "$RECORD_SERVES_CUTOFF" ">" "$_today" ]; then
     _cfgbad="$_cfgbad RECORD_SERVES_CUTOFF='$RECORD_SERVES_CUTOFF' (dated after today, $_today: every record would be exempt)"
   fi
+fi
+# Whether a value is one real calendar date written YYYY-MM-DD, tested with no spawn, since no python is resolved yet
+# (TOOL-dIndexedDesign-4 S5). Only the key below asks: 2026-13-01 has the digit shape and sorts past every spec of the year.
+check_calendar_date() { # <value> -> 0 on a real date
+  [[ $1 =~ ^([0-9]{4})-([0-9]{2})-([0-9]{2})$ ]] || return 1
+  local y=$((10#${BASH_REMATCH[1]})) m=$((10#${BASH_REMATCH[2]})) d=$((10#${BASH_REMATCH[3]})) last=31
+  case $m in
+    4|6|9|11) last=30 ;;
+    2) last=28; if [ $((y % 4)) = 0 ] && { [ $((y % 100)) != 0 ] || [ $((y % 400)) = 0 ]; }; then last=29; fi ;;
+  esac
+  [ "$y" -ge 1 ] && [ "$m" -ge 1 ] && [ "$m" -le 12 ] && [ "$d" -ge 1 ] && [ "$d" -le "$last" ]
+}
+if [ -n "$SPEC10_PROBE_CUTOFF" ] && ! check_calendar_date "$SPEC10_PROBE_CUTOFF"; then
+  _cfgbad="$_cfgbad SPEC10_PROBE_CUTOFF='$SPEC10_PROBE_CUTOFF' (no calendar date written YYYY-MM-DD)"
 fi
 case "${ENTRY_CAP_UNIT:-}" in
   ""|chars|bytes) ;;
@@ -2443,7 +2458,7 @@ if [ -n "$c12_sel" ]; then
 # portability would have to be argued rather than read. Interval expressions are spelled out
 # character by character for the same reason: on a build that does not honour `{8}` the header regex
 # would demand those literal bytes and never match, redding every post-cutoff spec.
-bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v canon10="$SPEC_CANON10" -v tagcut="$SPEC_TAGS_CUTOFF" -v canont="$SPEC_CANON_T" -v canon10t="$SPEC_CANON10_T" -v cut10="$SPEC10_CUTOFF" -v mroot="$M" -v discalt="$DISC_ALT" -v scut="$STREAMS_CUTOFF" -v wcut="$SPEC_WITNESS_CUTOFF" -v fcut="$FORK_MARK_CUTOFF" -v icut="$FORK_ITEM_CUTOFF" -v frcut="$FORK_RECORD_CUTOFF" -v preg="$PRINCIPLE_TAGS" -v ecut="$SPEC10_EVIDENCE_CUTOFF" -v lcut="$c12_lcut" -v lside=" $c12_lside" -v revscopecut="$REV_SCOPE_CUTOFF" -v jcut="$SCOPE_JOIN_CUTOFF" -v fmcut="$SPEC_FAILURE_MODE_CUTOFF" -v edgecut="$SPEC_EDGES_CUTOFF" -v rrows="$READINESS_ROWS" -v bcut="$BASE_RESOLVE_CUTOFF" -v rcut="$READINESS_ROWS_CUTOFF" -v t1cut="$SPEC_TIER1_CUTOFF" -v stg="$STAGED" -v slug="$SLUG_ERE" '
+bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v canon10="$SPEC_CANON10" -v tagcut="$SPEC_TAGS_CUTOFF" -v canont="$SPEC_CANON_T" -v canon10t="$SPEC_CANON10_T" -v cut10="$SPEC10_CUTOFF" -v mroot="$M" -v discalt="$DISC_ALT" -v scut="$STREAMS_CUTOFF" -v wcut="$SPEC_WITNESS_CUTOFF" -v fcut="$FORK_MARK_CUTOFF" -v icut="$FORK_ITEM_CUTOFF" -v frcut="$FORK_RECORD_CUTOFF" -v preg="$PRINCIPLE_TAGS" -v ecut="$SPEC10_EVIDENCE_CUTOFF" -v pcut="$SPEC10_PROBE_CUTOFF" -v lcut="$c12_lcut" -v lside=" $c12_lside" -v revscopecut="$REV_SCOPE_CUTOFF" -v jcut="$SCOPE_JOIN_CUTOFF" -v fmcut="$SPEC_FAILURE_MODE_CUTOFF" -v edgecut="$SPEC_EDGES_CUTOFF" -v rrows="$READINESS_ROWS" -v bcut="$BASE_RESOLVE_CUTOFF" -v rcut="$READINESS_ROWS_CUTOFF" -v t1cut="$SPEC_TIER1_CUTOFF" -v stg="$STAGED" -v slug="$SLUG_ERE" '
   # ---- The §8 grammar, ONCE for this program (TOOL-dDerivedDocket-31): the documented mark, the
   # ---- F-item opener, and a span resolved by its own mark. Removing code spans and double-quoted
   # ---- spans only DELETES text, so a stray delimiter pairing with a later one can hide a real mark,
@@ -3280,6 +3295,9 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
                      : (index(s10p, "reuse_lookup") > 0 || index(s10p, "reuse-lookup") > 0)) \
               || index(s10p, "no existing seam") > 0 || index(s10p, "no seam fits") > 0 \
               || index(s10p, "reuse-first") > 0)
+      # ---- Past SPEC10_PROBE_CUTOFF the outcome line answers the probe half, joined to its record by
+      # ---- `design_lib.py --reuse` below this pass, and the terms half stands (TOOL-dIndexedDesign-4 S5).
+      if (pcut != "" && fdate >= pcut) hasP = 1
       miss = ""
       if (!hasT) miss = "the recall terms used"
       if (!hasP) miss = (miss == "" ? "" : miss " AND ") \
@@ -3424,6 +3442,20 @@ if [ -n "$SPEC_AGREEMENT_CUTOFF" ]; then
   else
     fail 12 "specs of one build disagree on an interface or a scope, or a spec's tier is below its change's class (SPEC_AGREEMENT_CUTOFF $SPEC_AGREEMENT_CUTOFF):
 ${_ag_out%$'\n'design-lib: agreement graded *}"
+  fi
+fi
+# TOOL-dIndexedDesign-4 S5 - the section 10 probe join, one call over the specs the evidence arm grades and the key
+# reaches, their paths on standard input because a selection grows past a command line. Its findings, or the refusal
+# that graded nothing, join this check's own; its last line is its population, which is no offender.
+if [ -n "$SPEC10_PROBE_CUTOFF" ]; then
+  _rj_sel=""; _rj_out="design-lib: reuse graded 0 spec(s)"
+  [ -z "$SPEC10_EVIDENCE_CUTOFF" ] || _rj_sel=$(awk -F'\t' -v p="$SPEC10_PROBE_CUTOFF" -v e="$SPEC10_EVIDENCE_CUTOFF" -v c="$SPEC10_CUTOFF" \
+    '$1 == "P" { b = $2; sub(/.*\//, "", b); d = substr(b, 1, 10); if (d >= p && d >= e && d >= c) print $2 }' <<<"$c12_sel")
+  if [ -n "$_rj_sel" ] && ! _rj_out=$("$_PY" -B "$HERE/design_lib.py" --reuse "$SPEC10_PROBE_CUTOFF" - 2>&1 <<<"$_rj_sel"); then
+    bad12="${bad12:+$bad12$'\n'}${_rj_out%$'\n'design-lib: reuse graded *}"
+  fi
+  if [ "$STAGED" = 0 ] && [ "$SCOPED" = 0 ] && [[ $_rj_out == *"reuse graded 0 spec(s)"* ]]; then
+    echo "memory-hygiene: the §10 probe join graded NO spec — SPEC10_PROBE_CUTOFF is $SPEC10_PROBE_CUTOFF, SPEC10_EVIDENCE_CUTOFF, whose arm it sits in, is '$SPEC10_EVIDENCE_CUTOFF', and no tracked Tier-2 spec is dated on or after both. That is the intended state at adoption; the join's coverage is its self-test fixtures, not this corpus."
   fi
 fi
 [ -n "$bad12" ] && fail 12 "spec files dated >= $SPEC_FORMAT_CUTOFF not conforming to $M/TEMPLATE-SPEC.md:

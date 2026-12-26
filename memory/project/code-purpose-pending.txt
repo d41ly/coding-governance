@@ -2458,6 +2458,7 @@ tools/memory-tree/design_lib.py::DesignRefusal.__init__	none	1	a052fc6b1c3de8f63
 tools/memory-tree/design_lib.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/design_lib.py::print_binding	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/design_lib.py::read_agreement_specs.add_spec	none	1	24f1023b51a33a05b4e7c6b46e78719399163ec6	seeded
+tools/memory-tree/design_lib.py::run_reuse_verb	none	1	79561c11bb27c7ea241eea5e8e390d53b538de50	seeded
 tools/memory-tree/design_lib.py::write_agreement_fixture.run_fixture_git	none	1	24f1023b51a33a05b4e7c6b46e78719399163ec6	seeded
 tools/memory-tree/design_lib.py::write_agreement_fixture.write_commit	none	1	24f1023b51a33a05b4e7c6b46e78719399163ec6	seeded
 tools/memory-tree/deviation_join.py::Fixture.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

@@ -100,6 +100,7 @@ Usage (from the repository root):
   python design_lib.py --parse <path>...           every binding of each file, or its refusal
   python design_lib.py --design [--build <slug>]   the counts read; with --build, that build's rows
   python design_lib.py --chain-specs <cutoff>      the chain builds' tracked specs dated on or after it
+  python design_lib.py --reuse <cutoff> <spec>...  each Tier-2 spec's reuse audit joined to its scout record
 Exit 0 clean · 1 on a malformed line or a refusal · 2 when a DESIGN_* key is blank, so nothing was read.
 
 What it does not read: whether a spec carries a clause it names, which is the carries join's; which
@@ -111,6 +112,7 @@ from __future__ import annotations
 import datetime
 import hashlib
 import importlib.util
+import itertools
 import json
 import os
 import pathlib
@@ -123,8 +125,8 @@ KIT =os.path.dirname(os.path.abspath(__file__))
 if KIT not in sys.path:
     sys.path.insert(0, KIT)
 from tree_lib import (  # noqa: E402
-    GIT_ENV_LEAKS, STATUS_TOKENS, TERMINAL, _id_alternation, build_git_env, build_spec_path_re, parse_conf,
-    read_batch_objects, read_blobs_at, read_git_output, unfenced, unfenced_lines)
+    GIT_ENV_LEAKS, STATUS_TOKENS, TERMINAL, _id_alternation, build_git_env, build_spec_path_re, parse_conf, parse_spec_h1,
+    read_batch_objects, read_blobs_at, read_git_output, read_reuse_scouts, scan_scout_sections, unfenced, unfenced_lines)
 
 _CL = r"cl-d[A-Z]\w+-\d{4}"
 _DECISION = r"[A-Z]+-d[A-Z]\w+-\d+"
@@ -714,6 +716,166 @@ def read_spec_edges(text, verb):
     return [tuple(x) for x in out]
 
 
+# TOOL-dIndexedDesign-4 — §10's outcome line and the bullets of §4's `### Alternatives rejected`, one reader and one join.
+#: The outcome a spec records where its probe found no seam, on its outcome line or, with none, as §10's prose.
+SEAM_FINDING = "no existing seam fits"
+OUTCOME_LINE = re.compile(r"\*\*Outcome:\*\*[ \t]*(.*?)[ \t]*")
+OUTCOME = re.compile(rf"(seam|{SEAM_FINDING}|reuse-first)(?:[ \t]+(.*))?")
+ALTERNATIVES_HEAD = re.compile(r"### Alternatives rejected\b")
+ALTERNATIVE = re.compile(r"[-*][ \t]+(\S.*?) — lost to (\S.*) · (\S.*)")
+#: What marks the recall terms: a phrase after the first of them is a query's word and records no outcome.
+TERMS_MARKERS = ("recall terms", "--terms")
+#: The one absence `no existing seam fits` admits in place of a rejected candidate.
+ONLY_MECHANISM = "only one mechanism exists"
+
+
+def scan_bullets(lines):
+    """Each `-` or `*` bullet among `lines`, joined with the lines indented two spaces under it, the continuation rule
+    `read_spec_edges` holds."""
+    out, held = [], False
+    for line in lines:
+        if re.match(r"[-*][ \t]", line):
+            out.append(line)
+            held = True
+        elif held and line.startswith("  "):
+            out[-1] += "\n" + line
+        else:
+            held = False
+    return out
+
+
+def read_spec_reuse(text):
+    """THE ONE READER of what a spec's reuse audit records (TOOL-dIndexedDesign-4 S1), found by section tag: `outcome`,
+    `seam`, `no existing seam fits`, `reuse-first` or None; `record`, the one path it cites, or None; `detail`, the outcome
+    line after its key; `legacy`, True with no `**Outcome:**` line, whose outcome is then the phrase before the first
+    recall-terms marker, line breaks folded; `alternatives`, `[(candidate, test, evidence)]` of the
+    `- <candidate> — lost to <test> · <evidence>` bullets; and `malformed`, each other bullet there and each outcome line
+    after the first. A fenced line is none of these. WHAT IT DOES NOT CHECK: any of it against the tree, `check_spec_reuse`'s."""
+    text = text.replace("\r", "")
+    audit = [line for _n, line in unfenced_lines(read_spec_section(text, "section.reuse-audit") or "") if line is not None]
+    said = [(line, m[1]) for line in audit if (m := OUTCOME_LINE.fullmatch(line))]
+    out = {"outcome": None, "record": None, "detail": said[0][1] if said else "", "legacy": not said, "alternatives": [],
+           "malformed": [line for line, _rest in said[1:]]}
+    if said:
+        if m := OUTCOME.fullmatch(out["detail"]):
+            record = (m[2] or "").strip("`")
+            out["outcome"], out["record"] = m[1], record if re.fullmatch(r"[^\s`]+", record) else None
+    else:
+        prose = " ".join(" ".join(audit).lower().split())
+        cut = min((at for at in map(prose.find, TERMS_MARKERS) if at >= 0), default=len(prose))
+        out["outcome"] = SEAM_FINDING if SEAM_FINDING in prose[:cut] else None
+    held, inside = [], False
+    for _n, line in unfenced_lines(read_spec_section(text, "section.design") or ""):
+        if line is not None and line.startswith("### "):
+            inside = bool(ALTERNATIVES_HEAD.match(line))
+        elif line is not None and inside:
+            held.append(line)
+    for bullet in scan_bullets(held):
+        bullet = " ".join(bullet.split())
+        if m := ALTERNATIVE.fullmatch(bullet):
+            out["alternatives"].append(m.groups())
+        else:
+            out["malformed"].append(bullet)
+    return out
+
+
+def derive_evidence_path(evidence):
+    """The path an alternative's evidence names: the evidence itself, or in a backticked command the first token ending
+    `.py`, `.sh` or `.js` or holding a `/`; None where a command holds no such token."""
+    if not (m := re.fullmatch(r"`([^`]+)`", evidence)):
+        return evidence
+    words = (w.strip("\"'") for w in m[1].split())
+    return next((w for w in words if w.endswith((".py", ".sh", ".js")) or "/" in w), None)
+
+
+def check_spec_reuse(root, path, text, tracked=None, scouts=None):
+    """THE PROBE JOIN of one spec (TOOL-dIndexedDesign-4 S2, S3), `path` repo-relative: `["<spec> (§10 <fact>)", ...]`, one
+    per broken fact, [] for a spec whose outcome its record backs. The record of a `seam` or a `no existing seam fits` is a
+    `seams` record `read_reuse_scouts` returns for the spec's build, serving the spec's unit, and does not contradict the
+    outcome; `reuse-first` cites a tracked file spelling it; and each rejected candidate names the test it lost to and
+    evidence that resolves. `tracked` and the memo `scouts` let one run read each once. A path that is no spec of a build is
+    a DesignRefusal, a git call that failed an OSError.
+
+    WHAT IT DOES NOT CHECK: that the scout searched well, that an alternative's evidence shows what its bullet says, that a
+    command still runs, which unit of a record serving several a match belongs to, or the code the unit goes on to write."""
+    conf = read_design_conf(root)
+    memory_root = (conf.get("MEMORY_ROOT") or "memory").replace("\\", "/").strip("/")
+    place = build_spec_path_re(memory_root).match(path)
+    if not place:
+        raise DesignRefusal(f"{path} is no spec under {memory_root}/builds/<slug>/spec/, so no scout record can back it")
+    slug = place[0].split("/")[-3]
+    if tracked is None:
+        tracked = read_tracked_files(root)
+    scouts = {} if scouts is None else scouts
+    said, facts = read_spec_reuse(text), []
+    outcome, record = said["outcome"], said["record"]
+    doubled = [x for x in said["malformed"] if OUTCOME_LINE.fullmatch(x)]
+    if said["legacy"]:
+        facts.append(f"carries no `**Outcome:**` line, so its reuse audit cites no recorded probe; write `**Outcome:** seam|"
+                     f"{SEAM_FINDING}|reuse-first <record path>`")
+    elif outcome is None:
+        facts.append(f"outcome `{said['detail']}` is none of seam, {SEAM_FINDING} and reuse-first")
+    elif record is None:
+        facts.append(f"outcome `{said['detail']}` cites no one record path after `{outcome}`")
+    elif outcome == "reuse-first":
+        if record not in tracked:
+            facts.append(f"outcome reuse-first cites {record}, which git does not track")
+        elif "reuse-first" not in pathlib.Path(root, record).read_bytes().decode("utf-8", "replace"):
+            facts.append(f"outcome reuse-first cites {record}, which does not spell reuse-first")
+    else:
+        if slug not in scouts:
+            scouts[slug] = {row[0]: row for row in read_reuse_scouts(root, slug)}
+        row = scouts[slug].get(record)
+        families = [pair.split(":", 1)[1] for pair in (conf.get("FAMILIES") or "").split() if ":" in pair]
+        unit = parse_spec_h1(path, text, memory_root, families)
+        if row is None or row[3] is None:
+            facts.append(f"outcome {outcome} cites {record}, which is no tracked reuse scout record of {slug} bound `seams`")
+        elif unit is None or unit[1] not in row[1]:
+            facts.append(f"outcome {outcome} cites {record}, which serves {', '.join(row[1])} and not "
+                         f"{unit[1] if unit else 'a unit id the H1 of this spec defines'}")
+        else:
+            facts += check_outcome_matches(root, outcome, record, row[3]["matches"], said["alternatives"])
+    if doubled:
+        facts.append(f"carries {len(doubled) + 1} `**Outcome:**` lines, and a spec records one")
+    facts += [f"rejects a candidate with no test it lost to: `{x.replace('`', '')}` is not "
+              "`- <candidate> — lost to <test> · <evidence>`" for x in said["malformed"] if x not in doubled]
+    for candidate, test, evidence in said["alternatives"]:
+        named = derive_evidence_path(evidence)
+        if named not in tracked:
+            facts.append(f"rejects `{candidate.replace('`', '')}` on evidence that does not resolve: " + (
+                f"{named} is no tracked path" if named else f"the command {evidence} names no script"))
+        if outcome == SEAM_FINDING and candidate == "none" and test != ONLY_MECHANISM:
+            facts.append(f"rejects no candidate for `{test}`, and the one admitted absence is `{ONLY_MECHANISM}`")
+    if outcome == SEAM_FINDING and not (said["alternatives"] or set(said["malformed"]) - set(doubled)):
+        facts.append(f"outcome {SEAM_FINDING} rejects no candidate: `### Alternatives rejected` holds no bullet, not even "
+                     f"`- none — lost to {ONLY_MECHANISM} · <evidence>`")
+    return [f"{path} (§10 {fact})" for fact in facts]
+
+
+def check_outcome_matches(root, outcome, record, matches, alternatives):
+    """The facts of one outcome against its record's `## Matches` (TOOL-dIndexedDesign-4 S2), `matches` its parsed lines: a
+    section that did not parse whole; a `seam` over none; and under `no existing seam fits` each MUST, and each SHOULD whose
+    path no `alternatives` candidate names."""
+    text = pathlib.Path(root, record).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")
+    lines = next((held for heading, _at, held in scan_scout_sections(text) if heading == "Matches"), None)
+    if not lines or len(matches) != sum(1 for _n, line in lines if line != "none"):
+        return [f"outcome {outcome} cites {record}, whose `## Matches` section does not parse"]
+    if outcome == "seam":
+        return [] if matches else [f"outcome seam cites {record}, whose `## Matches` reads none"]
+    out = [f"outcome {outcome} is contradicted by {record}, whose MUST {m['path']} :: {m['symbol']} is an implementation "
+           "to reuse" for m in matches if m["binding"] == "MUST"]
+    for seam in dict.fromkeys(m["path"] for m in matches if m["binding"] == "SHOULD"):
+        named = re.compile(rf"(?<![\w./-]){re.escape(seam)}(?![\w/-]|\.\w)")
+        if not any(named.search(candidate) for candidate, _test, _evidence in alternatives):
+            out.append(f"outcome {outcome} leaves {seam}, a SHOULD of {record}, unanswered: no rejected candidate names it")
+    return out
+
+
+def read_tracked_files(root):
+    """The set of every tracked path at `root`, repo-relative POSIX; OSError naming the call git failed."""
+    return {p for p in read_git_output(root, ("ls-files", "-z")).decode("utf-8", "replace").split("\0") if p}
+
+
 def resolve_playbook_file(anchor):
     """The path of the playbook kit's file `anchor`, found by the kit's inline `resolve_kit_dir` at call
     time, or a DesignRefusal naming that kit, so this module loads where the kit is absent."""
@@ -1137,19 +1299,10 @@ UNIT_ID = re.compile(r"[A-Z][A-Z0-9]*-([A-Za-z0-9-]+)-[0-9]+(?:@[A-Za-z0-9-]+)?"
 
 def scan_non_goal_bullets(text):
     """Each bullet of a spec's Non-goals section above its `### Edges`, joined with the lines indented two spaces under
-    it, the continuation rule `read_spec_edges` holds; a fenced line is none."""
-    out, held = [], False
-    for _n, line in unfenced_lines(read_spec_section(text, "section.non-goals") or ""):
-        if line is None or re.match(r"### Edges[ \t]*$", line):
-            break
-        if re.match(r"[-*][ \t]", line):
-            out.append(line)
-            held = True
-        elif held and line.startswith("  "):
-            out[-1] += "\n" + line
-        else:
-            held = False
-    return out
+    it, `scan_bullets`' continuation rule; a fenced line is none."""
+    lines = (line for _n, line in unfenced_lines(read_spec_section(text, "section.non-goals") or ""))
+    return scan_bullets(itertools.takewhile(
+        lambda line: line is not None and not re.match(r"### Edges[ \t]*$", line), lines))
 
 
 def derive_tier_classes(writes, root, conf):
@@ -1776,6 +1929,39 @@ def run_agreement_verb(argv):
     return 1 if findings else 0
 
 
+def run_reuse_verb(argv):
+    """`--reuse <cutoff> (<spec>... | -)`: each finding of `check_spec_reuse` over the Tier-2 specs named, dated on or after
+    `<cutoff>` by filename, then the count line, last; `-` reads the paths from standard input, one per line, so a caller's
+    selection meets no command-line bound (TOOL-dIndexedDesign-4 S4). 1 on a finding, 0 on none, 2 where nothing was graded."""
+    if len(argv) < 2 or not check_iso_date(argv[0]) or ("-" in argv[1:] and len(argv) > 2):
+        print("design-lib: REFUSING — usage: design_lib.py --reuse <cutoff, an ISO date> (<spec>... | -)")
+        return 2
+    cutoff, named = argv[0], argv[1:]
+    if named == ["-"]:
+        named = [line for line in sys.stdin.buffer.read().decode("utf-8", "replace").splitlines() if line.strip()]
+    root = read_repo_root()
+    named = list(dict.fromkeys(a.strip().replace("\\", "/").removeprefix("./") for a in named))
+    findings, graded, scouts = [], 0, {}
+    try:
+        tracked = read_tracked_files(root)
+        for path in named:
+            text = pathlib.Path(root, path).read_bytes().decode("utf-8").replace("\r\n", "\n")
+            date = SPEC_FILE_DATE.search(path)
+            status = next((line for line in list(unfenced(text))[:5] if line.startswith("**Status:** ")), "")
+            if date and date[1] >= cutoff and "· Tier-2 ·" in status:
+                graded += 1
+                findings += check_spec_reuse(root, path, text, tracked, scouts)
+    except (DesignRefusal, OSError, UnicodeDecodeError) as e:
+        print(f"design-lib: REFUSING — {e}")
+        return 2
+    for finding in findings:
+        print(finding)
+    print(f"design-lib: reuse graded {graded} spec(s) dated on or after {cutoff} · {len(named) - graded} passed over, dated "
+          f"before it or not Tier-2 · {len(findings)} finding(s) · does not check that a scout searched well or that an "
+          "alternative's evidence shows what its bullet says")
+    return 1 if findings else 0
+
+
 def run_agreement_fixture(argv):
     """`--agreement-fixture <dir> --plant <case>`: `write_agreement_fixture`, its commit printed; 2 on a refusal."""
     if len(argv) != 3 or argv[1] != "--plant" or argv[2] not in AGREEMENT_PLANTS:
@@ -1793,7 +1979,9 @@ def main(argv):
     usage = ("usage: design_lib.py --parse <path>... | --design [--build <slug>] | --chain-specs <cutoff> | "
              "--section <tag> <path>... | --section-table | --edges <path>... | --bundle <tag>... | "
              "--overlaps [<spec>...] | --overlaps --record <slug> | --agreement [<slug>] [--ref <sha>]... | "
-             "--agreement-fixture <dir> --plant " + "|".join(AGREEMENT_PLANTS))
+             "--agreement-fixture <dir> --plant " + "|".join(AGREEMENT_PLANTS) + " | --reuse <cutoff> (<spec>... | -)")
+    if argv[:1] == ["--reuse"]:
+        return run_reuse_verb(argv[1:])
     if argv[:1] == ["--overlaps"]:
         return run_overlaps_verb(argv[1:])
     if argv[:1] == ["--agreement"]:
