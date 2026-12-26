@@ -2976,6 +2976,10 @@ supervisor drives every pass, and the session watches with `unattended.sh --stat
   prints one line per held run naming the durable tasks an agent may have filed, which sit in your harness's
   scheduler and must be deleted by hand.
 
+In a repository that does not install the unattended kit, the first two have nothing to move: their witnesses print
+`does not apply` and exit 0, so `update` passes over them. A repository that installs it and not the runtime kit is
+refused, naming the missing kit.
+
 A fourth step, `runtime/node-salt-to-secret-ref` (`govkit/steps/node_salt.py`), carries a node salt stored
 under the old names to the secret reference `node_salt`, printing `upgrade — node_salt carried from the old
 store name`. It keeps the old entry, so its `down` writes nothing, and it never prints the salt.

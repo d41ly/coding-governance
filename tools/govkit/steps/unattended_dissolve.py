@@ -9,6 +9,12 @@ U1 is the runtime descriptor's `runtime/unattended-hooks-to-packs`, U2 its `runt
 the unattended descriptor's `unattended/resume-schedule-retired`. `<prefix>` is the target's install prefix; a
 kit is found under it by `resolve_kit_dir`, the receipt first, so a renamed home is followed.
 
+A TARGET THAT INSTALLS NO UNATTENDED KIT has no moved hook to unwire and no forwarder to compare, so U1's up and
+witness and U2's witness print that the step does not apply and exit 0, nothing written: every step is pending for
+every target, whatever kits it claims, and a refusal there stopped each `update` for good. A settings line such a
+target still holds for a hook of a kit it removed is not looked for. A target holding the unattended kit and no
+runtime kit is refused, by the same three.
+
 U1 UP. No settings hook command and no pack row naming one of the four moved hooks under the unattended kit's
 directory: exit 0, nothing written. Otherwise the before-image of `.claude/settings.json` and
 `.claude/hook-packs.json` is written through the step reader's `write_before_image`, the after-state computed
@@ -55,7 +61,7 @@ four hooks, one commit, and per case:
 Each case prints `fixture — <case> · <dir>`. WHAT IT DOES NOT PLANT: the harness's scheduler store, so U3's
 printed line is graded on its shape alone.
 
-Exit 0 done, 1 refused or not applied, naming why, 2 a usage error.
+Exit 0 done or not applicable, 1 refused or not applied, naming why, 2 a usage error.
 """
 
 import importlib.util
@@ -103,6 +109,10 @@ def load_steps():
 
 STEPS = load_steps()
 Refusal = STEPS.Refusal
+
+
+class StepNotApplicable(Exception):
+    """The target holds nothing the step moves, so the verb writes nothing and exits 0, printing why."""
 
 
 def resolve_kit_rel(target: pathlib.Path, prefix: str, home: str, anchor: str) -> str | None:
@@ -191,12 +201,15 @@ def run_merges(target: pathlib.Path, merger: pathlib.Path, settings: pathlib.Pat
 
 
 def read_kit_dirs(target: pathlib.Path, prefix: str) -> tuple[str, str]:
-    """The unattended kit's and the runtime kit's target-relative directories, or a refusal naming the absent one."""
+    """The unattended kit's and the runtime kit's target-relative directories. A target with no unattended kit
+    raises StepNotApplicable, and one holding it with no runtime kit is refused."""
     ud = resolve_kit_rel(target, prefix, "unattended", "unattended.sh")
+    if ud is None:
+        raise StepNotApplicable(f"the target installs no unattended kit under {prefix or '.'}/, so it holds nothing "
+                                f"the step moves")
     rt = resolve_kit_rel(target, prefix, "runtime", "dispatch.js")
-    if ud is None or rt is None:
-        raise Refusal(f"the target installs no {'unattended' if ud is None else 'runtime'} kit under "
-                      f"{prefix or '.'}/, so there is no hook to move or no pack to wire")
+    if rt is None:
+        raise Refusal(f"the target installs no runtime kit under {prefix or '.'}/, so there is no pack to wire")
     return ud, rt
 
 
@@ -552,6 +565,9 @@ def main(argv: list[str]) -> int:
         return 2
     try:
         return verbs[argv[0]][argv[1]](pathlib.Path(argv[2]).resolve(), prefix)
+    except StepNotApplicable as e:
+        print(f"{SAY}: {argv[0]} {argv[1]} · does not apply · {e}")
+        return 0
     except Refusal as e:
         sys.stderr.write(f"{SAY}: {argv[0]} {argv[1]} refused · {e}\n")
         return 1

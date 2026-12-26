@@ -7063,7 +7063,9 @@ def check_unattended_dissolve_steps(tmp: pathlib.Path) -> None:
     each down leaves `git diff --exit-code` at 0. U2's up writes nothing, so its witness flips across the
     forwarder's landing, copied in as an update lands it. Its RED is a down staged to skip one path. Then a tick
     that sleeps past a small bound is ended at it (TOOL-dWellOiledMachine-1019 S2), red by its time where the
-    runner waits for what the tick's shell started. WHAT IT DOES NOT CHECK: that no process outlives the bound."""
+    runner waits for what the tick's shell started. Last, a target with no unattended kit is answered as not
+    applicable by U1's up and both witnesses, and one holding it with no runtime kit is refused, no file written
+    either way (DEPL-dShippedRelease-10). WHAT IT DOES NOT CHECK: that no process outlives the bound."""
     prog = HERE / "steps" / "unattended_dissolve.py"
 
     def run_step(*args) -> subprocess.CompletedProcess:
@@ -7103,6 +7105,18 @@ def check_unattended_dissolve_steps(tmp: pathlib.Path) -> None:
     got, took = step_mod.run_tick(tmp, tmp / "slow-tick.sh"), time.monotonic() - began
     check("[dWOM-1019 AC2] a tick that sleeps past its bound answers 124 at the bound, not when its sleep ends",
           got == (124, "") and took < 15, f"{got} after {took:.1f} s")
+    for case, kit, owed, says in (("no-unattended", "runtime/dispatch.js", 0, "does not apply"),
+                                  ("no-runtime", "unattended/unattended.sh", 1, "installs no runtime kit")):
+        bare = tmp / case
+        home, anchor = kit.split("/")
+        only = bare / prefix / KIT_NAMES[home] / anchor
+        only.parent.mkdir(parents=True)
+        only.write_text("", encoding="utf-8")
+        got = [run_step(*verb, bare, prefix) for verb in (("U1", "witness"), ("U1", "up"), ("U2", "witness"))]
+        check(f"[dSR-10 AC11] {case}: U1's up and both witnesses exit {owed}, say so and write no file",
+              all(p.returncode == owed and says in p.stdout + p.stderr for p in got)
+              and [p for p in bare.rglob("*") if p.is_file()] == [only],
+              " | ".join(p.stdout + p.stderr for p in got))
 
 
 def check_kickoff_facts_step() -> None:

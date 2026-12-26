@@ -60,7 +60,9 @@ ANCHOR = re.compile(r"<!--\s*govkit:entry\s+([a-z0-9-]+)\s*-->")
 # a registry entry with no anchored runbook section. Writing those sections is a separate build.
 # RE-MEASURED 2026-11-11 for PLAY-dOrderedCharter-80 S6: `17 problem(s)` once PLAY-dOrderedCharter-31
 # retired the `agent-instructions` entry, which had carried no anchored section; the pin falls with it.
-PROBLEM_PIN = 17
+# RE-MEASURED 2026-12-26 for DEPL-dShippedRelease-10 S9: `16 problem(s)` once it retired the
+# `check-kit-versions` entry, which had carried no anchored section either; the pin falls with it.
+PROBLEM_PIN = 16
 
 
 def main() -> int:

@@ -1078,6 +1078,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "StepNotApplicable",
+      "kind": "class",
+      "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
       "id": "StepRefused",
       "kind": "class",
       "file": "tools/runtime/step.py"
