@@ -95,7 +95,7 @@ ids TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dI
 | [TOOL-dIndexedDesign-39 — unit 35's coverage stage lands inside unit 16's pass, so no commit of the build holds a six-entry `SPEC_LENSES`](spec/2026-10-28-spec-TOOL-dIndexedDesign-39.md) | 5 | 2 | CLOSED | rev-4 | 2026-12-26 |
 | [TOOL-dIndexedDesign-44 — the coverage stage is a finder in every count, dead label, finding join and durable file the Find stage keeps](spec/2026-10-28-spec-TOOL-dIndexedDesign-44.md) | 5 | 2 | CLOSED | rev-5 | 2026-12-26 |
 | [TOOL-dIndexedDesign-7 — the spec measured, recommendations emitted, and the spec redesigned as a structured, tagged contract](spec/2026-10-28-spec-TOOL-dIndexedDesign-7.md) | 5 | 2 | CLOSED | rev-6 | 2026-12-26 |
-| [TOOL-dIndexedDesign-2 — the design index: overlaps between live designs, as `design.overlap` says](spec/2026-10-28-spec-TOOL-dIndexedDesign-2.md) | 6 | 2 | CLOSED | rev-6 | 2026-12-26 |
+| [TOOL-dIndexedDesign-2 — the design index: overlaps between live designs, as `design.overlap` says](spec/2026-10-28-spec-TOOL-dIndexedDesign-2.md) | 6 | 2 | CLOSED | rev-7 | 2026-12-26 |
 | [TOOL-dIndexedDesign-45 — the unattended protocol stops saying `--dispatch` refuses only MISSING and THIN, with no byte added under its size row](spec/2026-10-28-spec-TOOL-dIndexedDesign-45.md) | 6 | 2 | CLOSED | rev-3 | 2026-12-26 |
 | [TOOL-dIndexedDesign-50 — unit 44's finder bookkeeping lands in unit 16's pass commit, so a `coverage: 'only'` run writes its record from that commit on](spec/2026-10-28-spec-TOOL-dIndexedDesign-50.md) | 6 | 2 | CLOSED | rev-4 | 2026-12-26 |
 | [TOOL-dIndexedDesign-6 — agreement and tier checks: the interface and scope axes, the tier rule as a predicate, and sibling specs read from unmerged refs](spec/2026-10-28-spec-TOOL-dIndexedDesign-6.md) | 7 | 2 | INPROGRESS | rev-5 | 2026-12-26 |
@@ -128,7 +128,7 @@ ids TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dI
 | [TOOL-dIndexedDesign-53 — the round-1 audit of units 39 to 46: its 20 minors batched, one home for each record number, one reader per opt-in, and every criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-53.md) | 21 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 197 bound to this build, across 4 record folder(s).
+Records: 203 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -204,7 +204,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-26-prompt-TOOL-dIndexedDesign-9-fold.md`, `2026-12-26-prompt-TOOL-dIndexedDesign-9-build-brief.md` and 67 more under prompts/ |
+| briefs | `2026-12-26-prompt-TOOL-dIndexedDesign-9-fold.md`, `2026-12-26-prompt-TOOL-dIndexedDesign-9-build-brief.md` and 73 more under prompts/ |
 | reviews | `2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md` (BLOCKED), `2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-26-build-TOOL-dIndexedDesign-9-deviation-534.md`, `2026-12-26-build-TOOL-dIndexedDesign-9-deviation-533.md` and 77 more under build/ |
 | red-fix | `2026-12-26-build-TOOL-dIndexedDesign-2-red-fix-2.md`, `2026-12-26-build-TOOL-dIndexedDesign-1-red-fix-1.md` |

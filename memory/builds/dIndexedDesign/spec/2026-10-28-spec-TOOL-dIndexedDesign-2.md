@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-2 — the design index: overlaps between live designs, as `design.overlap` says
 
-**Status:** CLOSED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 6 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 6 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0384@372bd58d whole
 **Carries:** node:item.design.overlaps
@@ -35,6 +35,8 @@
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-2-1-spec-writer.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-2-1-spec-writer.md) | journal | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-2-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-2-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-2-2-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-2-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-2-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-2-fold.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
 
@@ -98,9 +100,11 @@ view alone.
   to, or the single line `none`, rendered under every value of `design.overlap`. Observed by AC5.
 - **S6** — The overlap record, kind `overlap`, written by `design_lib.py --overlaps --record <slug>`
   for the build's roster: `memory/builds/<slug>/build/<date>-build-<first unit id>-overlap-<n>.md`, its
-  Serves line naming each unit of the build with a row, one row per pair
-  `- <unit id> · <unit id> · <path> · acknowledged|unacknowledged`, the value of `design.overlap` and
-  the commit it read; `<n>` the next free sequence. Its Serves kind binds from TOOL-dIndexedDesign-38
+  Serves line naming each unit of the build with a row, a `**Caused-by:**` line naming the first of them,
+  one row per pair `- <unit id> · <unit id> · <path> · acknowledged|unacknowledged`, the value of
+  `design.overlap` and the commit it read; `<n>` the next free sequence. A build that meets no other
+  build gets a record too: its one row is `- none` and its Serves line names every live unit of the
+  build, so `item.design.overlaps` has its witness there. Its Serves kind binds from TOOL-dIndexedDesign-38
   S10, which adds `overlap` to the kinds `read_bindings` admits. Observed by AC6.
 - **S7** — The kind's row. `overlap` appended by hand to `tools/memory-tree/record-kinds.toml`, because the
   factory, `tools/memory-tree/record_kinds.py#add_record_kind`, writes the forms `fields`, `fence` and
@@ -120,15 +124,17 @@ view alone.
 - **S8** — The row of `design.overlap` in `tools/policy/catalogue.toml` gains its `summary` and `usage`,
   and `python tools/policy/policy.py lists --write` drains its name from
   `tools/policy/unsummarised-keys.txt`; the values `warn`, `refuse`, `index-only` and the default
-  `warn` stay as written. `help/reference/policy.md`, the catalogue's render, then documents the key, and
-  its row leaves the shrink-only `memory/project/docs-undocumented.txt`. S3's and S4's calls are its
+  `warn` stay as written. `help/reference/policy.md`, one render of the whole catalogue, then documents the key,
+  and with it `design.handoff`, `design.coverage` and `design.coverage.semantic`, whose summaries had
+  landed with no re-render; the row of each key so documented leaves the shrink-only
+  `memory/project/docs-undocumented.txt`. S3's and S4's calls are its
   literal readers. Observed by AC8.
 - **S9** — The docs: the §3 section of `tools/memory-tree/SPEC-TEMPLATE.template.md` and its render
   `memory/TEMPLATE-SPEC.md` state the third verb and its payloads; the `--overlaps` entry of
   `tools/unattended/VERBS.template.md`, copied to `memory/guides/UNATTENDED-VERBS.md`, names the
   design-index block; `help/policy.md` names the key's consumers; `tools/memory-tree/README.md` names
-  the join, the arm and the record; `KIT_MEMORY_TREE_VERSION` and `KIT_UNATTENDED_VERSION` move.
-  Observed by AC10.
+  the join, the arm and the record. Neither `KIT_MEMORY_TREE_VERSION` nor `KIT_UNATTENDED_VERSION` moves
+  in the pass: a version line is the lander's to mint. Observed by AC10.
 - **S10** — The item names its program. The `witness` of `item.design.overlaps`' row in
   `tools/loop/loop.toml`, `{ class = "history", by = "the overlap record" }` today, takes a `by` naming
   `design_lib.py --overlaps`; its needs, outcomes and routes stay as TOOL-dDeclaredLoop-12 transcribed
@@ -200,8 +206,10 @@ Read at `04fefcde5c`.
 | `index-only` | one announce line | one announce line | rendered | written on demand |
 
 Under `refuse` the exit reaches the commit that runs the checker and every `--dispatch`, so a unit
-with an unacknowledged overlap is not built until a bullet acknowledges it. A refused policy read is a
-refusal in S3 and an `UNAVAILABLE` line in S4, never a guessed value.
+with an unacknowledged overlap is not built until a bullet acknowledges it. A policy kit that
+refuses the key is a refusal in S3 and an `UNAVAILABLE` line in S4, never a guessed value. Where no
+policy kit resolves beside the checker, S3's arm prints that it is off and grades nothing, the rule its
+size join follows, and S4 prints its `UNAVAILABLE` line.
 
 ### The acknowledgement
 
@@ -248,18 +256,23 @@ every LIVE spec until each acknowledges its paths, which §5 names.
 - `tools/check-spec-tokens.py`: S3
 - `tools/check-spec-tokens.test.sh`: S3's arm cases
 - `tools/memory-tree/gen_build_index.py`: S5 and its selftest arm; `memory/LIVE.md` re-rendered
-- `tools/memory-tree/check-memory-hygiene.sh`: S2's verb, `KIT_MEMORY_TREE_VERSION`
+- `tools/memory-tree/check-memory-hygiene.sh`: S2's verb
 - `tools/memory-tree/check-memory-hygiene.test.sh`: S2's arm cases
 - `tools/memory-tree/SPEC-TEMPLATE.template.md` and its render `memory/TEMPLATE-SPEC.md`: S9
-- `tools/unattended/unattended.sh`: S4, `KIT_UNATTENDED_VERSION`
+- `tools/unattended/unattended.sh`: S4
 - `tools/unattended/unattended.test.sh`: S4's arm cases
 - `tools/unattended/VERBS.template.md` and its copy `memory/guides/UNATTENDED-VERBS.md`: S9
 - `tools/memory-tree/record-kinds.toml`: S7's row, by hand
 - `tools/memory-tree/HYGIENE.template.md` and its render `memory/HYGIENE.md`: S7's kind region
 - `tools/loop/loop.toml`: S10, the overlaps item's witness
 - `tools/policy/catalogue.toml` and `tools/policy/unsummarised-keys.txt`: S8
-- `help/reference/policy.md` and `memory/project/docs-undocumented.txt`: S8's render and the drained row
+- `help/reference/policy.md` and `memory/project/docs-undocumented.txt`: S8's render and the drained rows
 - `help/policy.md` and `tools/memory-tree/README.md`: S9
+- `memory/project/shell-role.txt`: the row of each shell file grown here, moved through a widen record by
+  `tools/memory-tree/ratchet.py`
+- `memory/map/generated/symbols.json`: the generated map, re-rendered for the new functions
+- `memory/guides/SESSION-KICKOFF.md`: its audit line, since the kickoff manifest watches the hygiene gate; no
+  claim in it names the edge verbs, so its body stands
 
 ### Alternatives rejected
 
@@ -282,7 +295,8 @@ every LIVE spec until each acknowledges its paths, which §5 names.
   non-terminal spec one of the checker's inputs, so an edit of any of them re-keys the next dispatch's
   check; S4 shares the card's ten-second bound (PINNED, `CARD_OVERLAP_BOUND`) with the ref walk.
 - error / empty / loading states — no subject spec prints the population count; a spec with no Files
-  touched joins nothing and is counted; a refused policy read refuses in S3.
+  touched joins nothing and is counted; a policy kit that refuses the key refuses in S3, and with
+  no policy kit S3's arm says it is off.
 - observability — every line names the unit, the count, the paths and the other builds; S5 renders on
   every `--write`.
 - risks — `refuse` at today's population reds every LIVE spec with an overlap until it acknowledges;
@@ -297,7 +311,9 @@ every LIVE spec until each acknowledges its paths, which §5 names.
   where `TOOL-tA-1` and a DEFERRED `TOOL-tB-1` write `<root>/<path-a>`, `TOOL-tB-2` writes the root `<root>/`,
   `TOOL-tB-3` writes `<root>/<dir>/` beside `TOOL-tA-1`'s `<root>/<dir>/<path-b>`, a CLOSED `TOOL-tB-4` writes `<root>/<path-a>`
   and a DEFERRED `TOOL-tA-2` writes `<root>/<path-a>` too, it prints exactly the rows `TOOL-tA-1 · TOOL-tB-1 · <root>/<path-a>`,
-  `TOOL-tA-2 · TOOL-tB-1 · <root>/<path-a>` and `TOOL-tA-1 · TOOL-tB-3 · <root>/<dir>/<path-b>`, each `unacknowledged`.
+  `TOOL-tA-2 · TOOL-tB-1 · <root>/<path-a>` and `TOOL-tA-1 · TOOL-tB-3 · <root>/<dir>/<path-b>`, each `unacknowledged`, and then
+  one `design-lib: overlaps ·` line counting the subject specs, the live designs, the unit pairs and the
+  unacknowledged ones, those with a LIVE side apart.
   Red when: a DEFERRED side is dropped, the root joins, a CLOSED side joins, or a same-build pair prints.
   fixture: the suite builds the repository; none exists in the tree. `<root>` is a one-segment
   directory, `<path-a>` a file directly under it and `<dir>/<path-b>` a file one level down, each a
@@ -428,6 +444,16 @@ New arm: tools/unattended/unattended.test.sh · covers AC4 · `--overlaps` in a 
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test`, `scratch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-04 · §3 Edges · §6 AC9, AC11 · the external edge and the two fixture lines re-cite `tools/memory-tree/record_kinds.py#add_record_kind` and `tools/loop/loop.toml`, landed, and drop the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 3.
 - rev-6 · 2026-12-26 · §2 S1 to S10 · §3, its Edges · §4 Evidence, Rollout, Files touched, Alternatives rejected · §5 · AC3, AC4, AC8, AC9, AC11 · §7 · §8 F6 · §10 · the registry factory writes no `rows` row, so S7's is by hand; `item.design.overlaps` holds no stand-in row to delete; a `refuse` finding prints as a hit line the dispatch filter reads; the kickoff block goes ahead of the probe inside the card's cut; the summary moves the policy reference and the undocumented ledger; the populations are re-measured; the leg line gains `govkit selftest`, `docs`, `record-kinds` and `loop definition`; S7 says its hand-written `rows` row becomes a typed `fields` row when TOOL-dIndexedDesign-38 S10 types the kind, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-7 · 2026-12-26 · §2 S6, S8, S9 · §4 The policy table, Files touched · §5 · AC1 · folds
+  `2026-12-26-build-TOOL-dIndexedDesign-2-deviation-548`,
+  `2026-12-26-build-TOOL-dIndexedDesign-2-deviation-549`,
+  `2026-12-26-build-TOOL-dIndexedDesign-2-deviation-550`,
+  `2026-12-26-build-TOOL-dIndexedDesign-2-deviation-551`,
+  `2026-12-26-build-TOOL-dIndexedDesign-2-deviation-552` and
+  `2026-12-26-build-TOOL-dIndexedDesign-2-deviation-553`: with no policy kit the
+  overlap arm is off and says so; the overlaps verb closes with a counts line; a build that meets no other
+  records `none`; the reference page documents the keys earlier units summarised; no version line moves,
+  and the pass writes the shell-role ledger, the generated map and the kickoff manifest's audit line.
 
 ## 10. Reuse audit
 
