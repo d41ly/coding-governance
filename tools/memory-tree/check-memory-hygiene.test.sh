@@ -3773,6 +3773,49 @@ out=$(grep -m1 '^\*\*Serves:\*\*' "$GRD/a/memory/builds/dTotalRecall/build/2026-
 out=$(run_record_door a research --build dTotalRecall --unit TOOL-dTotalRecall-2 --title t --caused-by TOOL-dTotalRecall-2); hit 'refused research: --name <stem> is required'
 out=$(run_record_door a research --build dTotalRecall --unit TOOL-dTotalRecall-2 --title t --caused-by TOOL-dTotalRecall-2 --name 2026-11-22-build-TOOL-dTotalRecall-2-deviation-9)
 hit 'is a deviation record'"'"'s name, graded by that kind alone'
+# TOOL-aStraightErrand-2 (AC1 to AC3): `new <kind> --help` of every kind the generic door writes, the kinds derived,
+# never listed, holds the kind's fields, a typed kind's from `KINDS` with its closed sets and any other's from its row,
+# and the `--name` sentence where the row has no `id-rule`; and its printed command line, run, writes. Red on a field or
+# a sentence the help misses, or a line the door refuses, which the last case stages by cutting the `example` map.
+git clone -q "$GRD/r.git" "$GRD/h"
+out=$(cd "$GRD/h" && CLAUDE_CODE_SESSION_ID=s-mine "$_PY" - "$HERE" 2>&1 <<'PY'
+import os, shlex, subprocess, sys
+kit = sys.argv[1]
+sys.path.insert(0, kit)
+import build_records, gov_record
+from record_kinds import read_record_kinds
+door = os.path.join(kit, "gov_record.py")
+CUT = ("import sys; sys.path.insert(0, sys.argv[1]); import build_records, gov_record; "
+       "del build_records.KINDS['deviation']['example']; sys.argv = [sys.argv[2]]; "
+       "sys.stdout.reconfigure(encoding='utf-8'); gov_record.main(['new', 'deviation', '--help'])")
+def run(*args):
+    p = subprocess.run([sys.executable, *args], capture_output=True, text=True, encoding="utf-8")
+    return p.returncode, p.stdout + p.stderr
+def run_printed(text, stem=""):
+    line = text.rstrip().splitlines()[-1].replace("<slug>", "dTotalRecall").replace("<unit id>", "TOOL-dTotalRecall-2")
+    line = line.replace("<stem>", stem)
+    return run(*shlex.split(line)[1:])
+for row in read_record_kinds("."):
+    kind = row["name"]
+    if row["writer"] != build_records.DOOR_WRITER.format(kind) or kind in gov_record.KIND_HANDLERS:
+        continue
+    entry, (rc, text) = build_records.KINDS.get(kind, {}), run(door, "new", kind, "--help")
+    fields = entry.get("required") or [f for f in row["schema"]["fields"] if f != "Serves"]
+    wants = [", in order: " + (" · ".join(fields) or "none") + "\n"] + [f"{f} is one of: " + " · ".join(v) + "\n" for f, v in entry.get("closed", ())]
+    wants += [] if row["id-rule"] else [f"--name <stem> is needed: the record is <stem>.md, and its path matches {row['home']}\n"]
+    missed = [w for w in wants if w not in text]
+    stem = os.path.basename(row["home"])[:-3].replace("*", "2026-11-23-build-TOOL-dTotalRecall-2-" + kind, 1).replace("*", "1")
+    code, said = run_printed(text, stem) if rc == 0 else (rc, text)
+    ok = rc == 0 and not missed and code == 0 and "\nwrote " in "\n" + said
+    print("kind help:", "PASS" if ok else "FAIL", kind, "" if ok else (rc, missed, code, said))
+print("example cut:", *run_printed(run("-c", CUT, kit, door)[1]))
+print("another door:", *run(door, "new", "exception", "--help"))
+print("planted row:", *run(door, "new", "planted-ask", "--help"))
+PY
+)
+for _grh in deviation act quiesce census ruling log research design-record; do hit "kind help: PASS $_grh"; done; miss 'kind help: FAIL'
+hit 'example cut: 2 refused deviation: Departs from'; hit 'another door: 2 refused exception: its door is build_records.py new exception'
+hit 'the fields of planted-ask, each required, in order: Text'
 run_record_door a spec TOOL-xNew-1 --tier 2 >/dev/null; (cd "$GRD/b" && "$_PY" "$HERE/gen_build_index.py" --new-spec TOOL-xNew-1 --tier 2 >/dev/null 2>&1)   # AC7, the twins
 out=$(cmp "$GRD/a/memory/builds/xNew/spec/"*-spec-TOOL-xNew-1.md "$GRD/b/memory/builds/xNew/spec/"*-spec-TOOL-xNew-1.md 2>&1 && echo twins-equal); hit 'twins-equal'
 out=$("$_PY" - "$HERE" "$GRD/rd" 2>&1 <<'PY'
@@ -6275,7 +6318,12 @@ done
 # RAISED 927 -> 929 by TOOL-aQueuedLanding-2 on 2026-12-23: the override-reds plant's two assertions, its PASS line and
 # no FAIL line, top-level and skipped aloud with n_skip carrying them where a kit the command runs beside is absent.
 # Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=929
+# RAISED 929 -> 938 by TOOL-aStraightErrand-2 on 2026-12-26: the record door's help, five kinds' PASS lines, no FAIL
+# line, the example cut, another door's kind and the planted row, each top-level and never skipped. Counted by
+# reading; OWED: observed at the close.
+# RAISED 938 -> 941 by TOOL-aStraightErrand-1 on 2026-12-26: the help's log, research and design-record PASS lines, each
+# top-level and never skipped. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=941
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"
