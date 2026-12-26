@@ -5681,6 +5681,35 @@ out_t1=$(cd "$T1" && bash "$SCRIPT" --staged 2>/dev/null)
 n=$((n+1))
 grep -qF 'Tier-1 micro-spec sections' <<<"$out_t1" && { echo "FAIL AC5: the micro-spec arm fired with SPEC_TIER1_CUTOFF BLANK, the declared off state every adopter ships with"; st=1; }
 
+# ---- TOOL-dIndexedDesign-6 AC1 to AC6 — THE SPEC AGREEMENT AXES, each plant of `--agreement-fixture` graded by the CLI
+# ---- and by check 12: the planted axis red, the clean plant green. RED at the close by dropping the backtick on the
+# ---- consumer's name in the clean plant, which `build_agreement_spec` writes.
+AGR="$HERE/design_lib.py"
+run_agr() { ( cd "$TMP/agree-$1" && shift && "$_PY" "$AGR" --agreement tAgree "$@" 2>&1 ); }   # <plant> [args]
+check_agr() { # <label> <want exit> <got exit> [<text the output must hold>]...
+  local _w _l=$1 _x=$2 _g=$3; shift 3
+  n=$((n+1)); [ "$_g" = "$_x" ] || { echo "FAIL [spec agreement] $_l: exit $_g, wanted $_x"; st=1; }
+  for _w in "$@"; do n=$((n+1)); grep -qF -- "$_w" <<<"$out_ag" || { echo "FAIL [spec agreement] $_l: no '$_w' in: $out_ag"; st=1; }; done
+}
+for _ag_p in interface scope tier ref clean; do
+  _ag_c=$("$_PY" "$AGR" --agreement-fixture "$TMP/agree-$_ag_p" --plant "$_ag_p"); [ "$_ag_p" != ref ] || _ag_ref=${_ag_c##* }
+done
+_ag_ref=${_ag_ref%$'\r'}
+out_ag=$(run_agr interface); check_agr "AC1 interface" 1 "$?" "agreement interface memory/builds/tAgree/spec/2026-11-02-spec-TOOL-tAgree-1.md — TOOL-tAgree-1 hands TOOL-tAgree-2 \`fixture_token\`"
+out_ag=$(run_agr scope); check_agr "AC2 scope" 1 "$?" "agreement scope memory/builds/tAgree/spec/2026-11-02-spec-TOOL-tAgree-1.md — TOOL-tAgree-1 leaves \`kits/kit-a/a.py\` to TOOL-tAgree-2"
+out_ag=$(run_agr tier); check_agr "AC3 tier" 1 "$?" "TOOL-tAgree-6 is Tier-1 and its write set is cross-kit by" "TOOL-tAgree-7 is Tier-1 and its write set is kit-contract by" "TOOL-tAgree-8 is Tier-1 and its write set is declared by" "3 finding(s)"
+out_ag=$(run_agr ref); check_agr "AC4 the ref unread" 0 "$?" "0 finding(s)"
+out_ag=$(run_agr ref --ref "$_ag_ref"); check_agr "AC4 the ref read" 1 "$?" "agreement interface ${_ag_ref:0:8}:memory/builds/tAgree/spec/" "- TOOL-tAgree-1 · TOOL-tOther-1 · kits/kit-a/shared.py · unacknowledged"
+out_ag=$(run_agr clean); check_agr "AC1 AC2 AC5 clean" 0 "$?" "0 finding(s)" "graded 5 spec(s)" "TOOL-tAgree-1, " "does not check"
+out_ag=$(cd "$TMP/agree-interface" && bash "$SCRIPT" --only 12 2>/dev/null); check_agr "AC6 check 12 over the interface plant" 1 "$?" "HYGIENE check 12 FAILED — specs of one build disagree" "design-lib: agreement interface "
+out_ag=$(cd "$TMP/agree-clean" && bash "$SCRIPT" --only 12 2>/dev/null); check_agr "AC6 check 12 over the clean plant" 0 "$?"
+out_ag=$(cd "$TMP/agree-interface" && bash "$SCRIPT" --staged 2>/dev/null)
+n=$((n+1)); grep -qF 'the spec agreement axes, interface, scope and tier, are HELD on this run' <<<"$out_ag" && ! grep -qF 'agreement interface ' <<<"$out_ag" \
+  || { echo "FAIL [spec agreement] AC6 --staged did not hold the axes with its one line"; st=1; }
+sed -i 's/^SPEC_AGREEMENT_CUTOFF=.*/SPEC_AGREEMENT_CUTOFF=""/' "$TMP/agree-interface/.memory-tree.conf"
+out_ag=$(run_agr interface); check_agr "AC5 a blank key" 0 "$?" "design-lib: agreement off"
+n=$((n+1)); [ "$(grep -c . <<<"$out_ag")" = 1 ] || { echo "FAIL [spec agreement] AC5 a blank key printed more than its one line: $out_ag"; st=1; }
+
 # ---- TOOL-dIndexedDesign-9 AC3, AC4 — SECTIONS NAMED BY TAG, in a tree of its own. AC3 grades the canon: at or
 # ---- after SPEC_TAGS_CUTOFF both tiers want each heading as `## [section.<seg>] <Title>`, before it, or with the
 # ---- key blank, the numbered canon stands, and a mixed spec is red on either side; the spec's own date sits in
@@ -6383,7 +6412,10 @@ done
 
 # RAISED 929 -> 933 by TOOL-dIndexedDesign-2 on 2026-12-26: the acknowledgement verb's four, top-level and never
 # skipped. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=933
+
+# RAISED 933 -> 960 by TOOL-dIndexedDesign-6 on 2026-12-26: the agreement axes' twenty-seven, top-level and never
+# skipped. COUNTED by a probe that ran the block alone; OWED: observed at the close.
+FLOOR_ASSERTIONS=960
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"

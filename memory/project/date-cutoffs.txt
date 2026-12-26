@@ -42,3 +42,4 @@
 .memory-tree.conf	RESEARCH_RETURN_CUTOFF	20261205	fa87cf9f3ed83f31e1746accc9ce4e2b7a2d3259	widened:2026-12-15-build-TOOL-dLinkedLibrary-13-widen-33
 .memory-tree.conf	DEVIATION_BUILDS_CUTOFF	20261214	6525dcf853698799534050649d16804c94b939ef	widened:2026-12-14-build-TOOL-dFreeFlow-2-widen-3
 .memory-tree.conf	SPEC_TAGS_CUTOFF	99991231	5d8f444b81a9447aa512e57221dd66aeb680ceff	widened:2026-12-26-build-TOOL-dIndexedDesign-9-widen-1
+.memory-tree.conf	SPEC_AGREEMENT_CUTOFF	99991231	e4c5204597dbe96a705d26f2744f77dbc59c9921	widened:2026-12-26-build-TOOL-dIndexedDesign-6-widen-11

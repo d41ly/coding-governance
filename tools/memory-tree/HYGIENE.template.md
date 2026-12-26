@@ -361,6 +361,12 @@ Carried from the charter's v3.5 node section when v4.0 cut it to one `[ids]` pra
     set; it owes a payload and is joined to nothing. The SHAPE arm
     runs under `--staged`; there the reciprocity, order and payload JOINS read each staged spec's
     whole build from the worktree and report an edge either of whose ends is staged.
+    The live specs of one build dated on or after `SPEC_AGREEMENT_CUTOFF` are cross-read on three axes
+    by `design_lib.py --agreement`. Interface: a sibling backticks at least one of the names a
+    `**hands-off**` bullet hands it. Scope: a non-goal naming one sibling and a path leaves that path to a
+    sibling that writes it, where some sibling does. Tier: a Tier-1 spec's write set falls in no class of
+    `TEMPLATE-SPEC.md`'s Tiers section. Held under `--staged`, `--spec` and `--build`, since it grades
+    whole builds; an empty population is announced likewise.
     Every §2 scope item must name the acceptance criterion that observes it, or carry `NOT OBSERVED`
     and a reason, once the filename date reaches `SCOPE_JOIN_CUTOFF`, on either tier — and only for a
     spec carrying BOTH headings, matched by heading TEXT rather than by ordinal. SHAPE only.

@@ -7343,7 +7343,7 @@ print_path_tokens() { # [--any-status] · rev · spec... -> one declared path pe
   return 0
 }
 check_cross_run_overlap() { # slug · [acquire] -> 0; 1 with OV_WHY under `leases: refuse` at an acquisition
-  local slug="$1" acq="${2:-}" anc="${ASHA:-}" rem d now ref sha ct age secs n=0 a=0 u=0 s=0 _co_q _co_g _co_ps=() gran=files fin=0 tr=""
+  local slug="$1" acq="${2:-}" anc="${ASHA:-}" rem d now ref sha ct age secs n=0 a=0 u=0 s=0 _co_q _co_g _co_ps=() _co_ag=() gran=files fin=0 tr=""
   OV_WHY=""
   if [ "$acq" = acquire ] && read_lease_policy leases >/dev/null && [ "$LP_VALUE" = refuse ]; then fin=1; fi
   if [ -z "$anc" ] || ! GIT rev-parse --verify --quiet "$anc^{commit}" >/dev/null 2>&1; then
@@ -7404,6 +7404,7 @@ check_cross_run_overlap() { # slug · [acquire] -> 0; 1 with OV_WHY under `lease
         if ($1 !~ /^D/ && index($2, m) == 1 && $2 ~ /\/spec\/.*\.md$/) print $2 > sf }
       END { printf "" > df; printf "" > sf }' "$d/ns"
     if ! read_files_touched "$sha" "$d/tspecs" > "$d/tdecl"; then u=$((u + 1)); continue; fi
+    if [ -n "$slug" ] && [ "$acq" != acquire ]; then _co_ag+=(--ref "$sha"); fi
     # THE JOIN, one process: equal, or one a directory the other sits under, after the same
     # normalisation `normpath` applies. Prints `path<TAB>diff|declared|diff+declared`.
     awk -F'\t' -v xf="$d/excl" -v of="$d/ours" -v tf="$d/tdiff" -v cf="$d/tdecl" -v gran="$gran" -v tr="$tr" '
@@ -7470,7 +7471,23 @@ check_cross_run_overlap() { # slug · [acquire] -> 0; 1 with OV_WHY under `lease
     OV_WHY="$s unmerged branch(es) share a path under leases.overlap $gran:$(head -n 1 "$d/lines")"
   else echo "$s sharing a path; this run is NOT blocked"; cat "$d/lines"; fi
   rm -rf "$d"
+  [ "${#_co_ag[@]}" = 0 ] || print_spec_agreement "$slug" "${_co_ag[@]}"
   [ "$s" -eq 0 ] || return "$fin"
+  return 0
+}
+# `print_spec_agreement` - the build's specs cross-read with those of the refs the walk above read, the memory kit's
+# `design_lib.py --agreement` (TOOL-dIndexedDesign-6 S8), each line of it printed. It announces, whatever its exit.
+print_spec_agreement() { # slug · --ref <sha>... -> the lines; always 0
+  local _sa_py _sa_gen _sa_out
+  if ! _sa_py=$(resolve_python 2>/dev/null) || [ -z "$_sa_py" ] || ! _sa_gen=$(resolve_index_generator) || [ -z "$_sa_gen" ]; then
+    echo "unattended: agreement — UNAVAILABLE, no usable python or no memory-tree generator resolves beside this kit"
+    return 0
+  fi
+  [ -f "$_sa_gen" ] || _sa_gen="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$_sa_gen"
+  case "$_sa_gen" in */*) _sa_gen=${_sa_gen%/*} ;; *) _sa_gen=. ;; esac
+  _sa_out=$("$_sa_py" "$_sa_gen/design_lib.py" --agreement "$@" 2>&1) || :
+  _sa_out=${_sa_out//$'\r'/}
+  echo "unattended: agreement — ${_sa_out//$'\n'/$'\n'unattended: agreement — }"
   return 0
 }
 # `print_design_overlaps` - THE DESIGN-INDEX BLOCK (TOOL-dIndexedDesign-2 S4), at most three lines: how many pairs of

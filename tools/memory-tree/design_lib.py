@@ -123,8 +123,8 @@ KIT =os.path.dirname(os.path.abspath(__file__))
 if KIT not in sys.path:
     sys.path.insert(0, KIT)
 from tree_lib import (  # noqa: E402
-    GIT_ENV_LEAKS, STATUS_TOKENS, TERMINAL, build_git_env, build_spec_path_re, parse_conf, read_batch_objects,
-    read_blobs_at, read_git_output, unfenced, unfenced_lines)
+    GIT_ENV_LEAKS, STATUS_TOKENS, TERMINAL, _id_alternation, build_git_env, build_spec_path_re, parse_conf,
+    read_batch_objects, read_blobs_at, read_git_output, unfenced, unfenced_lines)
 
 _CL = r"cl-d[A-Z]\w+-\d{4}"
 _DECISION = r"[A-Z]+-d[A-Z]\w+-\d+"
@@ -1008,10 +1008,27 @@ def check_overlap_path(tok):
     return not NOT_A_TOKEN.match(tok) and ("/" in tok or bool(re.search(r"\.[A-Za-z0-9]+$", tok)))
 
 
+def read_spec_uid(path, text):
+    """The unit id a spec's first unfenced H1 opens with, else its file stem."""
+    return next((m[1] for line in unfenced(text) if (m := re.match(r"# ([A-Za-z][A-Za-z0-9-]*) ", line))),
+                pathlib.PurePosixPath(path).stem)
+
+
+def parse_live_design(path, text, build):
+    """The `LiveDesign` of one spec's text, or None where its status is CLOSED, WONTDO or none. The status is the first
+    unfenced `**Status:**` line's word. A `New arm:` suite path is not a declared path here."""
+    status = next((m[1] for line in unfenced(text) if (m := re.match(r"\*\*Status:\*\*\s*([A-Z]+)", line))), "")
+    if status not in STATUS_TOKENS or status in TERMINAL:
+        return None
+    writes = read_spec_writes(text)
+    acks = [t for t, _bullet in read_spec_edges(text, "overlaps")] if "**overlaps**" in text else []
+    return LiveDesign(read_spec_uid(path, text), build, path, status,
+                      None if writes is None else [w for w in writes if check_overlap_path(w)], acks)
+
+
 def read_live_designs(root, files, memory_root="memory"):
-    """Every spec among `files` whose status is neither CLOSED nor WONTDO, DEFERRED included, as `LiveDesign`s in
-    path order, read from the working tree (TOOL-dIndexedDesign-2 S1). The status is the first unfenced
-    `**Status:**` line's word; a spec with none is no design. A `New arm:` suite path is not a declared path here."""
+    """Every spec among `files` whose status is neither CLOSED nor WONTDO, DEFERRED included, as `parse_live_design`
+    reads it, in path order, read from the working tree (TOOL-dIndexedDesign-2 S1)."""
     spec = build_spec_path_re(str(memory_root).replace("\\", "/").rstrip("/"))
     out = []
     for path in sorted(set(files)):
@@ -1021,19 +1038,9 @@ def read_live_designs(root, files, memory_root="memory"):
             text = pathlib.Path(root, path).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")
         except OSError:
             continue   # tracked and deleted in the working tree: no design to join
-        status = unit = ""
-        for line in unfenced(text):
-            unit = unit or (m[1] if (m := re.match(r"# ([A-Za-z][A-Za-z0-9-]*) ", line)) else "")
-            if m := re.match(r"\*\*Status:\*\*\s*([A-Z]+)", line):
-                status = m[1]
-                break
-        if status not in STATUS_TOKENS or status in TERMINAL:
-            continue
-        writes = read_spec_writes(text)
-        acks = [t for t, _bullet in read_spec_edges(text, "overlaps")] if "**overlaps**" in text else []
-        build = spec.match(path)[0].split("/")[-3]
-        out.append(LiveDesign(unit or pathlib.PurePosixPath(path).stem, build, path, status,
-                              None if writes is None else [w for w in writes if check_overlap_path(w)], acks))
+        design = parse_live_design(path, text, spec.match(path)[0].split("/")[-3])
+        if design:
+            out.append(design)
     return out
 
 
@@ -1090,6 +1097,12 @@ def render_overlap_names(names, shown=3):
     return ", ".join(names[:shown]) + (f", +{len(names) - shown}" if len(names) > shown else "")
 
 
+def render_overlap_row(row):
+    """One row of `derive_design_overlaps` in the overlap record's row grammar, less the record's `- `."""
+    a, b, path, said = row
+    return f"{a} · {b} · {path} · {'' if said else 'un'}acknowledged"
+
+
 def write_overlap_record(root, build, designs, rows, today=None, memory_root="memory"):
     """The next overlap record of `build` (TOOL-dIndexedDesign-2 S6), its repo-relative path returned:
     `<date>-build-<first unit id>-overlap-<n>.md` in the build's `build/` folder, one row per pair, the value of
@@ -1108,7 +1121,7 @@ def write_overlap_record(root, build, designs, rows, today=None, memory_root="me
     taken = [int(m[1]) for p in (folder / "build").glob("*-overlap-*.md") if (m := re.search(r"-overlap-([0-9]+)\.md$", p.name))]
     n = max(taken, default=0) + 1
     rel = f"{memory_root}/builds/{build}/build/{today or datetime.date.today().isoformat()}-build-{units[0]}-overlap-{n}.md"
-    body = [f"- {a} · {b} · {path} · {'' if said else 'un'}acknowledged" for a, b, path, said in rows] or ["- none"]
+    body = [f"- {render_overlap_row(row)}" for row in rows] or ["- none"]
     text = "\n".join([f"# {units[0]} overlap {n} — the write sets of {build} that meet another build's", "",
                       f"**Serves:** overlap {' '.join(units)}", f"**Caused-by:** {units[0]}", "",
                       f"`design.overlap` {value} · read at commit {at.stdout.decode('ascii').strip()}", "", *body, ""])
@@ -1116,6 +1129,223 @@ def write_overlap_record(root, build, designs, rows, today=None, memory_root="me
     with open(pathlib.Path(root, rel), "x", encoding="utf-8", newline="\n") as fh:
         fh.write(text)
     return rel
+
+
+#: A unit id as a spec spells one, with its optional pin; group 1 is the slug.
+UNIT_ID = re.compile(r"[A-Z][A-Z0-9]*-([A-Za-z0-9-]+)-[0-9]+(?:@[A-Za-z0-9-]+)?")
+
+
+def scan_non_goal_bullets(text):
+    """Each bullet of a spec's Non-goals section above its `### Edges`, joined with the lines indented two spaces under
+    it, the continuation rule `read_spec_edges` holds; a fenced line is none."""
+    out, held = [], False
+    for _n, line in unfenced_lines(read_spec_section(text, "section.non-goals") or ""):
+        if line is None or re.match(r"### Edges[ \t]*$", line):
+            break
+        if re.match(r"[-*][ \t]", line):
+            out.append(line)
+            held = True
+        elif held and line.startswith("  "):
+            out[-1] += "\n" + line
+        else:
+            held = False
+    return out
+
+
+def derive_tier_classes(writes, root, conf):
+    """The change classes a write set falls in, `{class: [path, ...]}` (TOOL-dIndexedDesign-6 S4), `writes` a
+    `read_spec_writes` answer: `cross-kit`, one path for each of two or more directories holding a `kit.toml` in `root`;
+    `kit-contract`, each path that is a `kit.toml`; `declared`, each path equal to or under a `TIER2_PATHS` value of
+    `conf`. A Tier-1 spec in any class owes Tier-2. WHAT THIS DOES NOT CHECK: a changed contract inside one kit's file."""
+    paths = [w for w in writes or () if check_overlap_path(w)]
+    kits = {}
+    for p in paths:
+        parts = p.rstrip("/").split("/")
+        above = ("/".join(parts[:n]) for n in range(len(parts), 0, -1))
+        kit = next((d for d in above if d and pathlib.Path(root, d, "kit.toml").is_file()), None)
+        if kit:
+            kits.setdefault(kit, p)
+    named = str(conf.get("TIER2_PATHS") or "").split()
+    out = {"cross-kit": list(kits.values()) if len(kits) > 1 else [],
+           "kit-contract": [p for p in paths if p.split("/")[-1] == "kit.toml"],
+           "declared": [p for p in paths if any(check_guard_trips(p.rstrip("/"), t) for t in named)]}
+    return {name: held for name, held in out.items() if held}
+
+
+def check_spec_agreement(specs, root=".", conf=None):
+    """THE CROSS-READ'S DETERMINISTIC HALF over one build's `specs` (TOOL-dIndexedDesign-6 S1), each `{path, uid, tier,
+    order, text}`: `[(axis, path, detail)]`, by axis then path. `interface`: a Tier-2 spec's `**hands-off**` bullet to a
+    sibling here whose text backticks NONE of the names the bullet hands it. `scope`: a Tier-2 non-goal naming one
+    sibling and a path another sibling writes and that one does not. `tier`: a Tier-1 spec `derive_tier_classes` finds a
+    class for, `root` and `conf` its two inputs. What it does not check is the CLI's population line."""
+    conf = read_design_conf(root) if conf is None else conf
+    specs = sorted(specs, key=lambda s: s["path"])
+    texts = {s["uid"]: s["text"] for s in specs}
+    writes = {s["uid"]: read_spec_writes(s["text"]) or [] for s in specs}
+    paths = {uid: [w for w in held if check_overlap_path(w)] for uid, held in writes.items()}
+    interface, scope, tier = [], [], []
+    for s in specs:
+        path, uid = s["path"], s["uid"]
+        if str(s["tier"]) != "2":
+            classes = derive_tier_classes(writes[uid], root, conf)
+            if classes:
+                tier.append(("tier", path, f"{uid} is Tier-1 and its write set is " + " · ".join(
+                    f"{name} by {', '.join(f'`{p}`' for p in held)}" for name, held in classes.items())))
+            continue
+        for target, bullet in read_spec_edges(s["text"], "hands-off"):
+            if target == uid or target not in texts:
+                continue
+            handed = [t for t in dict.fromkeys(TICKED.findall(bullet)) if not UNIT_ID.fullmatch(t)]
+            if handed and not set(handed) & set(TICKED.findall(texts[target])):
+                interface.append(("interface", path, f"{uid} hands {target} "
+                                  f"{', '.join(f'`{t}`' for t in handed)}, and {target} backticks none of them"))
+        slug = UNIT_ID.fullmatch(uid)
+        if not slug:
+            continue
+        sibling = re.compile(WHOLE_TOKEN % (r"[A-Z][A-Z0-9]*-" + re.escape(slug[1]) + r"-[0-9]+"))
+        for bullet in scan_non_goal_bullets(s["text"]):
+            named = set(sibling.findall(bullet)) - {uid}
+            if len(named) != 1 or not named <= set(paths):
+                continue
+            to = named.pop()
+            for p in dict.fromkeys(TICKED.findall(bullet)):
+                if "/" not in p or not check_overlap_path(p) or check_writes_intersect([p], paths[to]):
+                    continue
+                writers = [u for u in paths if u not in (uid, to) and check_writes_intersect([p], paths[u])]
+                if writers:
+                    scope.append(("scope", path, f"{uid} leaves `{p}` to {to}, whose write set does not hold it; "
+                                  f"written by {render_overlap_names(writers)}"))
+    return interface + scope + tier
+
+
+def read_agreement_specs(root, conf, memory_root, cutoff, slug=None, refs=()):
+    """`({build: [spec, ...]}, [LiveDesign of a unit only a ref holds, ...])`, the populations of `--agreement`
+    (TOOL-dIndexedDesign-6 S5, S6): each tracked spec dated on or after `cutoff` and not CLOSED or WONTDO, as
+    `check_spec_agreement` takes it, and with `refs` the specs of `slug` at each commit, a unit id the tree already holds
+    keeping the tree's text and its path else printed `<sha8>:<path>`. A spec or a ref that cannot be read is a
+    DesignRefusal naming it."""
+    from gen_build_index import Problem, parse_spec_head   # noqa: E402  the one status-header reader
+    place, alt, graded, held, designs = build_spec_path_re(memory_root), _id_alternation(conf), {}, set(), []
+
+    def add_spec(build, path, text, shown):
+        date = SPEC_FILE_DATE.search(path)
+        if not date or date[1] < cutoff:
+            return
+        try:
+            unit = parse_spec_head(list(unfenced(text))[:5], shown, alt)
+        except Problem as e:
+            raise DesignRefusal(str(e)) from None
+        if unit and unit["status"] not in TERMINAL:
+            graded.setdefault(build, []).append({"path": shown, "uid": unit["id"], "tier": unit["tier"],
+                                                 "order": unit["order"], "text": text})
+
+    for path in read_tracked_builds(root, memory_root):
+        m = place.match(path)
+        build = m[0].split("/")[-3] if m and path.endswith(".md") else None
+        date = SPEC_FILE_DATE.search(path)
+        if build is None or slug not in (None, build) or not (refs or (date and date[1] >= cutoff)):
+            continue
+        try:
+            text = pathlib.Path(root, path).read_bytes().decode("utf-8").replace("\r\n", "\n")
+        except FileNotFoundError:
+            continue   # tracked and deleted in the working tree: no spec to grade
+        except (OSError, UnicodeDecodeError) as e:
+            raise DesignRefusal(f"{path} cannot be read: {e}") from None
+        held.add(read_spec_uid(path, text))
+        add_spec(build, path, text, path)
+    for sha in refs:
+        listed = run_git(root, "ls-tree", "-r", "-z", "--name-only", sha, "--", f"{memory_root}/builds/{slug}/spec")
+        if listed.returncode:
+            raise DesignRefusal(f"the ref {sha} cannot be read: {listed.stderr.decode('utf-8', 'replace').strip()}")
+        names = [n for n in listed.stdout.decode("utf-8", "replace").split("\0") if n.endswith(".md")]
+        try:
+            blobs = read_blobs_at(root, [(sha, n) for n in names])
+        except OSError as e:
+            raise DesignRefusal(f"the ref {sha} cannot be read: {e}") from None
+        for name in names:
+            text, shown = blobs[(sha, name)], f"{sha[:8]}:{name}"
+            if text is None:
+                raise DesignRefusal(f"{shown} cannot be read as UTF-8 text")
+            uid = read_spec_uid(name, text)
+            if uid in held:
+                continue
+            held.add(uid)
+            add_spec(slug, name, text, shown)
+            design = parse_live_design(shown, text, slug)
+            if design:
+                designs.append(design)
+    return graded, designs
+
+
+AGREEMENT_PLANTS = ("interface", "scope", "tier", "ref", "clean")
+
+
+def build_agreement_spec(uid, tier, writes, non_goal="Nothing else.", edges=("none",)):
+    """One spec of the agreement fixture, `(path, text)`, conforming to check 12's numbered canon."""
+    day = "2026-11-02"
+    body = {"Scope (IN)": "- **S1** — the unit. Observed by AC1.",
+            "Non-goals (OUT)": f"- {non_goal}\n\n### Edges\n\n" + "\n".join(edges),
+            "Design": "### Files touched (estimate)\n\n" + "\n".join(f"- `{w}`: S1" for w in writes),
+            "Acceptance criteria": "- **AC1** — When `true` runs, it exits 0.\n  Red when: it exits 1.",
+            "Open questions": "none", "Revision log": f"- rev-1 · {day} · initial draft."}
+    head = (f"# {uid} — a unit of the fixture\n\n**Status:** SPECCED · rev-1 · {day} · node t · Tier-{tier} · "
+            "base 0123abcd · streams tooling\n")
+    parts = [f"\n## {n}. {title}\n\n{body.get(title, 'Text.')}\n" for n, title in enumerate(SPEC_SECTION_TAGS, 1)]
+    return f"memory/builds/{uid.split('-')[1]}/spec/{day}-spec-{uid}.md", head + "".join(parts)
+
+
+def write_agreement_fixture(top, plant):
+    """`--agreement-fixture`: a scratch repository at `top` holding the build `tAgree` with one planted case of
+    `AGREEMENT_PLANTS`, its conf setting the cutoffs check 12 needs, committed on `main`; the ref case's producer spec is
+    only on `refs/remotes/origin/other`, whose commit is returned, else HEAD. A `top` holding anything is refused."""
+    root = pathlib.Path(top)
+    if root.exists() and (not root.is_dir() or any(root.iterdir())):
+        raise DesignRefusal(f"{top} is not an empty directory, so no fixture is written there")
+    root.mkdir(parents=True, exist_ok=True)
+
+    def run_fixture_git(*args):
+        r = run_git(root, "-c", "user.name=t", "-c", "user.email=t@t.test", "-c", "commit.gpgsign=false", *args)
+        if r.returncode:
+            raise DesignRefusal(f"the fixture's git {args[0]} failed: {r.stderr.decode('utf-8', 'replace').strip()}")
+        return r.stdout.decode("ascii", "replace").strip()
+
+    def write_commit(files, subject):
+        for rel, text in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_bytes(text.encode("utf-8"))
+        run_fixture_git("add", "-A")
+        run_fixture_git("commit", "-q", "--no-verify", "-m", subject)
+
+    used = "`fixtureToken`" if plant in ("interface", "ref") else "`fixture_token`"
+    producer = dict([build_agreement_spec(
+        "TOOL-tAgree-1", 2, ["kits/kit-a/shared.py"],
+        f"`kits/kit-a/a.py`: {'TOOL-tAgree-2' if plant == 'scope' else 'TOOL-tAgree-3'} writes it.",
+        ["- **hands-off** `TOOL-tAgree-2` — `fixture_token`, the name it reads"])])
+    specs = [("TOOL-tAgree-2", 2, ["kits/kit-a/use.py"], "Nothing else.",
+              [f"- **consumes-from** `TOOL-tAgree-1` — {used}, the name it reads"]),
+             ("TOOL-tAgree-3", 2, ["kits/kit-a/a.py"]),
+             ("TOOL-tAgree-4", 1, ["kits/kit-a/one.py", "kits/kit-a/two.py"]),
+             ("TOOL-tAgree-5", 2, ["kits/kit-a/five.py", "kits/kit-b/five.py"])]
+    if plant == "tier":
+        specs += [("TOOL-tAgree-6", 1, ["kits/kit-a/six.py", "kits/kit-b/six.py"]),
+                  ("TOOL-tAgree-7", 1, ["kits/kit-a/kit.toml"]), ("TOOL-tAgree-8", 1, ["kits/declared.sh"])]
+    if plant == "ref":
+        specs.append(("TOOL-tOther-1", 2, ["kits/kit-a/shared.py"]))
+    conf = ('MEMORY_ROOT=memory\nDISCIPLINES="tooling"\nFAMILIES="tooling:TOOL"\nSPEC_FORMAT_CUTOFF="2026-11-01"\n'
+            'SPEC_EDGES_CUTOFF="2026-11-01"\nSPEC_AGREEMENT_CUTOFF="2026-11-01"\nTIER2_PATHS="kits/declared.sh"\n')
+    files = {".memory-tree.conf": conf, "memory/HYGIENE.md": "# rules\n",
+             "kits/kit-a/kit.toml": 'name = "kit-a"\n', "kits/kit-b/kit.toml": 'name = "kit-b"\n'}
+    files.update(build_agreement_spec(*spec) for spec in specs)
+    run_fixture_git("init", "-q", "--template=")
+    run_fixture_git("symbolic-ref", "HEAD", "refs/heads/main")
+    run_fixture_git("config", "core.autocrlf", "false")
+    write_commit(files if plant == "ref" else {**files, **producer}, f"the {plant} plant")
+    if plant == "ref":
+        write_commit(producer, "the producer, on the ref alone")
+        run_fixture_git("update-ref", "refs/remotes/origin/other", "HEAD")
+        run_fixture_git("reset", "-q", "--hard", "HEAD~1")
+        return run_fixture_git("rev-parse", "refs/remotes/origin/other")
+    return run_fixture_git("rev-parse", "HEAD")
 
 
 def resolve_revision_paths(paths, memory_root="memory"):
@@ -1479,20 +1709,97 @@ def run_overlaps_verb(argv):
         return 1
     parked = {d.unit for d in designs if d.status == "DEFERRED"}
     pairs, bare = {(a, b) for a, b, _path, _said in rows}, {(a, b) for a, b, _path, said in rows if not said}
-    for a, b, path, said in rows:
-        print(f"{a} · {b} · {path} · {'' if said else 'un'}acknowledged")
+    for row in rows:
+        print(render_overlap_row(row))
     print(f"design-lib: overlaps · {len(subjects)} subject spec(s) of {len(designs)} live design(s) · "
           f"{sum(1 for d in designs if d.writes is None)} with no Files touched · {len(pairs)} unit pair(s) · "
           f"{len(bare)} unacknowledged · {sum(1 for p in bare if not parked.issuperset(p))} with a LIVE side")
     return 0
 
 
+def check_iso_date(value):
+    """Whether `value` is one real date written YYYY-MM-DD."""
+    try:
+        return bool(re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value) and datetime.date.fromisoformat(value))
+    except ValueError:
+        return False
+
+
+def run_agreement_verb(argv):
+    """`--agreement [<slug>] [--ref <sha>]...`: `check_spec_agreement` over each build, or the one named, then the
+    population line, last. With a ref, one overlap row per pair between a spec only that ref holds and a live spec of the
+    tree, announced and never a finding. 1 on a finding, 0 on none or with the key blank, 2 where nothing was graded."""
+    rest, slug, refs, bad = list(argv), None, [], ""
+    while rest and not bad:
+        word = rest.pop(0)
+        if word == "--ref":
+            refs.append(rest.pop(0) if rest else "")
+            bad = "" if re.fullmatch(r"[0-9a-f]{40}", refs[-1]) else f"--ref takes a 40-hex commit, not [{refs[-1]}]"
+        elif slug is None and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]*", word):
+            slug = word
+        else:
+            bad = f"[{word}] is no build slug"
+    if refs and slug is None and not bad:
+        bad = "--ref reads one build's specs, so it takes a slug"
+    root = read_repo_root()
+    conf = read_design_conf(root)
+    cutoff = str(conf.get("SPEC_AGREEMENT_CUTOFF") or "").strip()
+    if not bad and not cutoff:
+        print("design-lib: agreement off — SPEC_AGREEMENT_CUTOFF is blank, so no spec is graded")
+        return 0
+    if not bad and not check_iso_date(cutoff):
+        bad = f"SPEC_AGREEMENT_CUTOFF is {cutoff}, no ISO date"
+    if bad:
+        print(f"design-lib: REFUSING — {bad}; usage: design_lib.py --agreement [<slug>] [--ref <sha>]...")
+        return 2
+    memory_root = (conf.get("MEMORY_ROOT") or "memory").replace("\\", "/").strip("/")
+    try:
+        graded, extra = read_agreement_specs(root, conf, memory_root, cutoff, slug, refs)
+        findings = [f for build in sorted(graded) for f in check_spec_agreement(graded[build], root, conf)]
+        rows = []
+        if extra:
+            designs = read_live_designs(root, read_tracked_builds(root, memory_root), memory_root) + extra
+            rows = derive_design_overlaps(root, (), {d.path for d in extra}, memory_root, designs)
+    except (DesignRefusal, OSError) as e:
+        print(f"design-lib: REFUSING — {e}")
+        return 2
+    for axis, path, detail in findings:
+        print(f"design-lib: agreement {axis} {path} — {detail}")
+    for row in rows:
+        print(f"- {render_overlap_row(row)}")
+    names = [s["uid"] for build in sorted(graded) for s in graded[build]]
+    print(f"design-lib: agreement graded {len(names)} spec(s) dated on or after {cutoff}"
+          + (f" ({render_overlap_names(names)})" if names else "") + f" · {len(refs)} ref(s) read"
+          + (f" ({', '.join(r[:8] for r in refs)})" if refs else "") + f" · {len(findings)} finding(s) · does not check "
+          "that a handed name means one thing in both specs, any section but Non-goals for scope, the acceptance axis, a "
+          "tier class the write set cannot show, or a spec on a ref not passed here or never pushed")
+    return 1 if findings else 0
+
+
+def run_agreement_fixture(argv):
+    """`--agreement-fixture <dir> --plant <case>`: `write_agreement_fixture`, its commit printed; 2 on a refusal."""
+    if len(argv) != 3 or argv[1] != "--plant" or argv[2] not in AGREEMENT_PLANTS:
+        print("design-lib: REFUSING — usage: design_lib.py --agreement-fixture <dir> --plant " + "|".join(AGREEMENT_PLANTS))
+        return 2
+    try:
+        print(f"design-lib: agreement fixture {argv[2]} at {write_agreement_fixture(argv[0], argv[2])}")
+    except (DesignRefusal, OSError) as e:
+        print(f"design-lib: REFUSING — {e}")
+        return 2
+    return 0
+
+
 def main(argv):
     usage = ("usage: design_lib.py --parse <path>... | --design [--build <slug>] | --chain-specs <cutoff> | "
              "--section <tag> <path>... | --section-table | --edges <path>... | --bundle <tag>... | "
-             "--overlaps [<spec>...] | --overlaps --record <slug>")
+             "--overlaps [<spec>...] | --overlaps --record <slug> | --agreement [<slug>] [--ref <sha>]... | "
+             "--agreement-fixture <dir> --plant " + "|".join(AGREEMENT_PLANTS))
     if argv[:1] == ["--overlaps"]:
         return run_overlaps_verb(argv[1:])
+    if argv[:1] == ["--agreement"]:
+        return run_agreement_verb(argv[1:])
+    if argv[:1] == ["--agreement-fixture"]:
+        return run_agreement_fixture(argv[1:])
     if not argv or argv[0] not in ("--parse", "--design", "--chain-specs", "--section", "--section-table",
                                    "--edges", "--bundle"):
         print(f"design-lib: REFUSING — {usage}")
@@ -1559,11 +1866,7 @@ def main(argv):
         build = rest[1] if rest else None
     else:
         cutoff = argv[1] if len(argv) == 2 else ""
-        try:
-            if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", cutoff):
-                raise ValueError(cutoff)
-            datetime.date.fromisoformat(cutoff)
-        except ValueError:
+        if not check_iso_date(cutoff):
             print(f"design-lib: REFUSING — --chain-specs takes one ISO date (YYYY-MM-DD), not [{cutoff}]")
             return 1
     root = read_repo_root()

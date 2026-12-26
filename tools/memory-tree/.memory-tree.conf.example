@@ -105,6 +105,17 @@ LEDGER_TOKEN_CUTOFF=""
 # strictly ahead of your corpus as with the cutoffs above.
 SPEC_EDGES_CUTOFF=""
 
+# Spec-agreement ratchet (check 12): from this filename date each build's live specs are cross-read on
+# three axes by `design_lib.py --agreement`. INTERFACE: a `**hands-off**` bullet to a sibling that
+# backticks none of the names it is handed. SCOPE: a non-goal naming one sibling and a path another
+# writes and that one does not. TIER: a Tier-1 spec whose write set spans two kits, holds a `kit.toml`
+# or holds one of `TIER2_PATHS` below. Whole builds, so `--staged` holds it and says so. Blank = never
+# read; set it strictly ahead of your corpus as with the cutoffs above.
+SPEC_AGREEMENT_CUTOFF=""
+# The files of yours whose change is always Tier-2, space-separated, a directory covering what is under
+# it: your governance template, for one. Blank = the two `kit.toml` classes alone.
+TIER2_PATHS=""
+
 # The §5 production-readiness row LABELS, in skeleton order, `|`-separated. This is the ONLY literal
 # row set — the spec template renders it through `{{READINESS_ROWS}}` and no script carries a default
 # copy. IT IS YOURS TO CHANGE: edit this one string and re-run the render. The ten below are a

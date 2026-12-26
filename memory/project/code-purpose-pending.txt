@@ -2369,6 +2369,7 @@ tools/memory-tree/check-memory-hygiene.test.sh::rk	none	1	a052fc6b1c3de8f630a8aa
 tools/memory-tree/check-memory-hygiene.test.sh::rows	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::rr	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::run_across_leg	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/check-memory-hygiene.test.sh::run_agr	none	1	24f1023b51a33a05b4e7c6b46e78719399163ec6	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::run_cont28_gate	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::run_cov29_gate	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/check-memory-hygiene.test.sh::run_dated_commit	none	1	df09346b61a18d351b17445df3bfed04defd064b	seeded
@@ -2452,6 +2453,9 @@ tools/memory-tree/decision_rubric.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f
 tools/memory-tree/design_lib.py::DesignRefusal.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/design_lib.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/design_lib.py::print_binding	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/design_lib.py::read_agreement_specs.add_spec	none	1	24f1023b51a33a05b4e7c6b46e78719399163ec6	seeded
+tools/memory-tree/design_lib.py::write_agreement_fixture.run_fixture_git	none	1	24f1023b51a33a05b4e7c6b46e78719399163ec6	seeded
+tools/memory-tree/design_lib.py::write_agreement_fixture.write_commit	none	1	24f1023b51a33a05b4e7c6b46e78719399163ec6	seeded
 tools/memory-tree/deviation_join.py::Fixture.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/deviation_join.py::Fixture.add_run_row	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/deviation_join.py::Fixture.derive_spec_path	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5737,6 +5741,7 @@ tools/unattended/unattended.test.sh::restore_dd_origin	none	1	a052fc6b1c3de8f630
 tools/unattended/unattended.test.sh::rreset	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_ac15_witness	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::run_ag	none	1	24f1023b51a33a05b4e7c6b46e78719399163ec6	seeded
 tools/unattended/unattended.test.sh::run_cf_defer	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_cf_preflight	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::run_deadline_arm	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
