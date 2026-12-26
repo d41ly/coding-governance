@@ -79,14 +79,15 @@ is `published`, holds the run until the owner attends, and commits that. No keep
 stop the one you made.
 
 The hold prints two commands. The first is the owner's, and runs from any folder of a terminal. The second is the
-session's: leave it running in the background and end the turn. When it returns, the owner has answered.
+session's: leave it running in the background and end the turn. When it returns with exit 0, the owner has answered.
 Schedule a keepalive and run `--resume <slug> --keepalive-id <id>`. Until the owner's own record is there, that call
 prints `still held` and writes nothing.
 
 The hold asks the remote where the owner's records stand and waits for one written after that, which is the commit,
 or the word `none`, after `--since` in the second line. So a record from before the hold releases nothing, whatever
 clock stamped it. Where the remote does not answer, the hold is refused. If somebody rewrites the ref of the owner's
-records meanwhile, its order tells nothing any more, and the resume says so: take the `attendance-tip` line out of the
+records meanwhile, its order tells nothing any more. The second command then ends with exit 2, and it and the resume say
+what to do: take the `attendance-tip` line out of the
 build's `RUN.md` and commit, and attend again. The run then waits for a record written after the time of its hold.
 
 [The runtime page](runtime.md#lifecycle-requests-pause-resume-withdraw-supersede-attend-and-unattend) says what the
@@ -123,7 +124,9 @@ a generated view, which come back as git writes them.
 
 **What somebody else writes meanwhile stays.** The verb takes minutes, and an editor or another session may save in
 the same tree. The verb commits what it found and judged as it began and what it wrote itself, and nothing that came
-later. A file such a writer stages, of whatever name, stops the opening, and the refusal names it. A stop gives back its
+later. A file such a writer stages, of whatever name, stops the opening, and the refusal names it. So does a line saved in the
+README registry, or in a README that is to get the `spec-audit:` line, before the verb writes there. The registry then
+keeps that line and the row of this build, and the next call takes the row as it is. A stop gives back its
 own writes alone, so a file that was ignored or untracked is never touched. What it left alone is named:
 
 ```text

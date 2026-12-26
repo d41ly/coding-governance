@@ -6445,6 +6445,7 @@ if in_shard 3; then
 git reset -q --hard "$_cb_main"; git clean -qfd; scope local; printf 'GENERATED_INDEXES="memory/LIVE.md:%s/gen_build_index.py"\n' "$MT_KIT_DIR" >> .unattended.conf
 write_generator_stub . ARCH 'import os, subprocess' 'M = "memory/builds/"' 'reg = "memory/project/readme-contract.txt"' \
   'if "--bind-readme" in sys.argv:' '    rel = M + sys.argv[2] + "/README.md"' \
+  '    if os.path.exists(".git/ob-bind"): exec(open(".git/ob-bind").read())' \
   '    head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()' \
   '    old = open(reg, encoding="utf-8").read()' '    if rel not in old:' \
   '        open(reg, "w", encoding="utf-8", newline="\n").write(old + "\t".join([rel, "bound", "1", head, "seeded"]) + "\n")' \
@@ -6577,7 +6578,8 @@ same "TOOL-aProppedDoor-2 AC7 main stands and the branch holds no foreign commit
 # ---- THE CLOSING REVIEW'S ITEMS 1 TO 3 AND 14: another process writes in this tree while the verb runs. A stop gives back
 # ---- what the verb wrote and touches nothing else, the stage holds the verb's own writes alone, and each guard before the
 # ---- first write leaves the tree as it was. Each arm was seen red on the driver these repairs were made to, or with the
-# ---- guard it names taken out. `.git/ob-gen` runs inside the stand-in generator, after its render.
+# ---- guard it names taken out. `.git/ob-gen` runs inside the stand-in generator, after its render, and `.git/ob-bind`
+# ---- before it reads the registry.
 write_ob_hook() { # hook · its body -> that hook alone, installed
   mkdir -p .git/ob-hooks; printf '#!/bin/sh\n%s\n' "$2" > ".git/ob-hooks/$1"; chmod +x ".git/ob-hooks/$1"; git config core.hooksPath "$PWD/.git/ob-hooks"
 }
@@ -6622,6 +6624,53 @@ git checkout -qf main; write_cb_opening; printf 'two\n' > moved.txt; git add mov
 out=$(run --open-build tBr --keepalive-id k1); git push -q -f origin "$_ob_main:main"
 hit  "$out" "the tree, the index and the branch are as it found them"
 same "TOOL-aProppedDoor-2 R2 an edit made on top of a staged change comes back too" "$(cat moved.txt)|$(read_ob_state)" "three|$_ob_was"
+# items 1 and 6 of round 3: the entry itself is set aside, so what comes back is a folder, a link or a file with its mode, and
+# nothing is written through a name that leads elsewhere. Red on the driver that kept the bytes read through the name.
+init_ob_staged() { # commands that make and stage a change · [more for the upstream commit] -> the advertised tip holds it, and main's index too
+  init_ob_arm; eval "$1; ${2:-:}"; git commit -q -m upstream --no-verify; git push -q -f origin HEAD:main; git checkout -qf main; write_cb_opening; eval "$1"
+}
+_ob_two='printf "two\n" > moved.txt; git add moved.txt'
+init_ob_staged "$_ob_two"; rm -f moved.txt; mkdir moved.txt; printf 'mine\n' > moved.txt/x; _ob_was=$(read_ob_state)
+out=$(run --open-build tBr --keepalive-id k1); git push -q -f origin "$_ob_main:main"
+hit  "$out" "the tree, the index and the branch are as it found them"
+same "TOOL-aProppedDoor-2 R3 a folder made in place of a staged file comes back" "$(cat moved.txt/x)|$(read_ob_state)" "mine|$_ob_was"
+rm -rf moved.txt
+# ...a folder that is a file now: the staged name under it is nobody's entry, so nothing is moved or written over there and git
+# refuses the switch. Red with the walk over the folders of a path taken out.
+init_ob_staged 'mkdir -p side; printf "two\n" > side/f.txt; git add side/f.txt'; rm -rf side; printf 'mine\n' > side
+out=$(run --open-build tBr --keepalive-id k1); git push -q -f origin "$_ob_main:main"
+hit  "$(tail -n 1 <<<"$out")" "could not put back: HEAD, the index and the branch"
+same "TOOL-aProppedDoor-2 R3 a file made in place of a staged file's folder is left alone" "$(cat side)" "mine"
+rm -rf side
+# ...and a switch back that git refuses, over a file a hook made meanwhile, gives the edit back all the same. Red with the edit
+# moved back only where the switch went through.
+init_ob_staged "$_ob_two" 'git rm -q --cached content/pb.md'; printf 'three\n' > moved.txt
+write_ob_hook post-checkout '[ "$(git symbolic-ref -q HEAD)" != refs/heads/branch/tBr ] || echo theirs > content/pb.md'
+out=$(run --open-build tBr --keepalive-id k1); remove_ob_hook; git push -q -f origin "$_ob_main:main"
+hit  "$(tail -n 1 <<<"$out")" "could not put back: HEAD, the index and the branch"
+same "TOOL-aProppedDoor-2 R3 an edit comes back though the switch back is refused" "$(cat moved.txt)|$(git symbolic-ref HEAD)" "three|refs/heads/branch/tBr"
+if ln -s nowhere .git/ob-link 2>/dev/null && [ -L .git/ob-link ]; then
+  printf 'theirs\n' > "$ORIGIN_DIR/ob-outside"
+  init_ob_staged 'ln -sfn "$ORIGIN_DIR/ob-outside" moved.txt; git add moved.txt'; rm -f moved.txt; printf 'mine\n' > moved.txt; printf 'stray\n' > stray.txt; _ob_was=$(read_ob_state)
+  out=$(run --open-build tBr --keepalive-id k1); git push -q -f origin "$_ob_main:main"
+  hit  "$out" "the tree, the index and the branch are as it found them"
+  same "TOOL-aProppedDoor-2 R3 a file made in place of a staged link comes back, and the link's target is not written" \
+    "$(cat "$ORIGIN_DIR/ob-outside")|$([ -L moved.txt ] && echo link)$(cat moved.txt)|$(read_ob_state)" "theirs|mine|$_ob_was"
+  init_ob_staged "$_ob_two"; ln -sfn nowhere moved.txt; _ob_was=$(read_ob_state)
+  out=$(run --open-build tBr --keepalive-id k1); git push -q -f origin "$_ob_main:main"
+  same "TOOL-aProppedDoor-2 R3 a dangling link made in place of a staged file comes back" "$(readlink moved.txt)|$(read_ob_state)" "nowhere|$_ob_was"
+  rm -f "$ORIGIN_DIR/ob-outside"
+else
+  n=$((n+7)); echo "  SKIP the link arms of a stopped opening: this platform makes no symbolic link here; their 7 assertions, 4 of them the fixture's, are counted, not run"
+fi
+rm -f .git/ob-link
+if [ "$(git config core.filemode)" = true ]; then
+  init_ob_staged "$_ob_two"; chmod +x moved.txt; _ob_was=$(read_ob_state)
+  out=$(run --open-build tBr --keepalive-id k1); git push -q -f origin "$_ob_main:main"
+  same "TOOL-aProppedDoor-2 R3 an executable bit added to a staged file comes back" "$([ -x moved.txt ] && echo executable)|$(read_ob_state)" "executable|$_ob_was"
+else
+  n=$((n+3)); echo "  SKIP the mode arm of a stopped opening: this file system keeps no executable bit; its 3 assertions, 2 of them the fixture's, are counted, not run"
+fi
 # item 2 of round 2: a render that reports a view, writes it and then fails is put back like any other stop. Red where the
 # lines of a render that failed are not read.
 init_ob_arm; printf 'sys.exit(1)\n' > .git/ob-gen; _ob_was=$(read_ob_state)
@@ -6659,6 +6708,36 @@ same "TOOL-aProppedDoor-3 R2 nor in the held record's" "$(git log -1 --format=%s
 # ...and an entry is its mode as well as its bytes: the registry the verb wrote, made executable by another process.
 init_ob_arm; printf 'subprocess.run(["git", "update-index", "--chmod=+x", reg])\n' > .git/ob-gen
 hit  "$(run --open-build tBr --keepalive-id k1)" "so another process staged it while the verb ran: $_cb_reg"; rm -f .git/ob-gen
+# item 2 of round 3: a row that another process saves before the generator reads the registry is in the bytes the generator writes.
+# The opening stops, that row stays, and this build's own is taken by the next run. Red on the driver that took the
+# registry for its own by the blob alone, and, where the generator fails, on the one that wrote the older bytes back.
+init_ob_arm; printf 'open(reg, "a", newline="\\n").write("memory/builds/tOther/README.md\\tbound\\t1\\t%s\\tseeded\\n")\n' "$_ob_main" > .git/ob-bind
+out=$(run --open-build tBr --keepalive-id k1)
+hit  "$out" "the registry was changed while the verb ran, so its row for this build was not committed: $_cb_reg: it changes more than this build's one row"
+hit  "$(tail -n 1 <<<"$out")" "but for what another process changed meanwhile, left as it is: $_cb_reg"
+same "TOOL-aProppedDoor-2 R3 a foreign registry row stops the commit and stays" "$(git rev-parse HEAD) $(grep -c 'tOther' "$_cb_reg")" "$_ob_main 1"
+rm -f .git/ob-bind; mutate "$_cb_reg" '/tOther/d'; out=$(run --open-build tBr --keepalive-id k1)
+hit  "$out" "preflight OK"
+init_ob_arm; printf 'open(reg, "a", newline="\\n").write("# theirs\\n"); sys.exit(1)\n' > .git/ob-bind
+out=$(run --open-build tBr --keepalive-id k1); rm -f .git/ob-bind
+hit  "$out" "the index generator did not write the README's registry row, exit 1"
+same "TOOL-aProppedDoor-2 R3 nor is a line of theirs taken back where the generator fails" "$(tail -n 1 "$_cb_reg")" "# theirs"
+# ...and the README is asked the same before the audit line goes into it. Red with that question taken out.
+init_ob_arm; mkdir -p memory/builds/tBr/prompts; printf '# p\n\n## The prompt\n\n> opt in to the spec audit for this build\n' > memory/builds/tBr/prompts/ask.md
+out=$( read_readme_opened() { [ -z "$OB_JUDGED" ] || echo theirs >> "$2"; echo 2026-08-01; }; run_inproc --open-build tBr --keepalive-id k1 2>&1 )
+hit  "$out" "the README was changed while the verb ran, so the spec-audit line the owner's prompt asks for was not written into it: memory/builds/tBr/README.md"
+same "TOOL-aProppedDoor-2 R3 an edit of the README that came meanwhile stays, and no line is added" \
+  "$(git rev-parse HEAD) $(tail -n 1 memory/builds/tBr/README.md) $(grep -c '^spec-audit:' memory/builds/tBr/README.md)" "$_ob_main theirs 0"
+# item 7 of round 3: a removal is the verb's own where the generator named it, and another process's where nothing did. Red with a
+# path nobody named read as removed, and with the case that admits a removal taken out.
+init_ob_arm; printf 'subprocess.run(["git", "rm", "-q", "--cached", "moved.txt"])\n' > .git/ob-gen
+out=$(run --open-build tBr --keepalive-id k1); rm -f .git/ob-gen
+hit  "$out" "so another process staged it while the verb ran: moved.txt"
+same "TOOL-aProppedDoor-2 R3 a removal another process staged is in no commit" "$(git rev-parse HEAD)" "$_ob_main"
+init_ob_arm; printf 'os.remove("memory/LIVE.md"); print("build-index: rendered - memory/LIVE.md")\n' > .git/ob-gen
+out=$(run --open-build tBr --keepalive-id k1); rm -f .git/ob-gen
+hit  "$out" "preflight OK"
+same "TOOL-aProppedDoor-2 R3 a view the generator removed is removed by the opening" "$(git log -1 --format=%s)|$(git ls-tree --name-only HEAD memory/LIVE.md)" "records(tBr): the build opens|"
 # ...while what the verb wrote passes by the blob git stores for it: a view with other line ends under `core.autocrlf`, whose
 # bytes on disk have another name. Red where those bytes alone are compared.
 init_ob_arm; git config core.autocrlf true
@@ -6676,6 +6755,12 @@ mkdir -p src; printf 'stray\n' > src/stray.sh; git add src/stray.sh; git commit 
 write_ob_hook commit-msg "exec bash \"$SCRIPT\" --check-commit \"\$1\""; out=$(run --open-build tBr --keepalive-id k1); remove_ob_hook
 hit  "$out" "preflight OK"
 same "TOOL-aProppedDoor-2 R2 a stray file taken back goes with the opening" "$(git log -1 --format=%s)|$(git ls-tree --name-only HEAD src/)" "records(tBr): the build opens|"
+# item 4 of round 3: so is a stray row of the registry, which this build's own row keeps from reading as it did there. Red with
+# 123 asking the registry of HEAD alone.
+init_ob_arm; printf 'memory/builds/tOther/README.md\tbound\t1\t%s\tseeded\n' "$_ob_main" >> "$_cb_reg"; git add "$_cb_reg"; git commit -q -m stray --no-verify
+mutate "$_cb_reg" '/tOther/d'; write_ob_hook commit-msg "exec bash \"$SCRIPT\" --check-commit \"\$1\""; out=$(run --open-build tBr --keepalive-id k1); remove_ob_hook
+hit  "$out" "preflight OK"
+same "TOOL-aProppedDoor-5 R3 a stray registry row taken back goes with the opening" "$(git show "HEAD:$_cb_reg" | grep -c 'tBr') $(git show "HEAD:$_cb_reg" | grep -c 'tOther')" "1 0"
 _ob_main=$_ob_keep; git push -q -f origin "$_ob_main:main"
 # item 14: the guards before the first write, and a restore that git's own lock stops.
 init_ob_arm; git checkout -qf -b obSide; printf 'side\n' > side.txt; git add side.txt; git commit -q -m side --no-verify; git checkout -qf unit
@@ -11193,6 +11278,28 @@ set_wr_tree; echo 1 > src/stray.sh; fixture; echo 2 > src/stray.sh; read_wr_answ
 same "TOOL-aProppedDoor-5 R2 a stray file changed again is work" "$_wr_got" "1 tWork, none, src/stray.sh: no renderer of an opening writes it"
 rm -f src/stray.sh; read_wr_answer "records(ARCH-tWork-1): a stray file taken back"
 same "TOOL-aProppedDoor-5 R2 the same file taken back is none" "$_wr_got" "0 none"
+# item 3 of round 3: the remote's branch is behind the local main, whose own landed work is no stray change to take back, by a file
+# or by a registry row. Red with the commit measured from the remote's branch alone.
+git reset -q --hard "$_wr_0"; mkdir -p memory/project; _wr_reg=memory/project/readme-contract.txt; echo "# ledger" > "$_wr_reg"; fixture; _wr_1=$(git rev-parse HEAD)
+git remote add origin nowhere; git update-ref refs/remotes/origin/main "$_wr_1"
+echo 5 > src/a.sh; printf '%s\tbound\t1\t%s\tseeded\n' "$_wr_b/tOld/README.md" "$_wr_1" >> "$_wr_reg"; fixture; git branch -qf main HEAD; _wr_2=$(git rev-parse HEAD)
+echo 1 > src/a.sh; read_wr_answer "records(ARCH-tWork-1): a landed file taken back"
+same "TOOL-aProppedDoor-5 R3 undoing what landed on the local default branch alone is work" "$_wr_got" "1 tWork, none, src/a.sh: no renderer of an opening writes it"
+set_wr_tree; printf '# ledger\n%s\tbound\t1\t%s\tseeded\n' "$_wr_b/tWork/README.md" "$_wr_1" > "$_wr_reg"; read_wr_answer "records(ARCH-tWork-1): a landed row taken back"
+same "TOOL-aProppedDoor-5 R3 so is a registry row that landed there" "$_wr_got" "1 tWork, none, $_wr_reg: it changes more than this build's one row"
+# ...and the commit and the push answer alike, once the local main holds the commit: a stray file taken back passes both. Red with
+# the push measured from the local main too. A file that main changed and a stray commit changed again is refused by both,
+# the commit first, where it can be put right. Red with the commit measured from the second point alone.
+read_wr_both() { # message -> what the commit check answers, and what the push check answers once main holds that commit
+  read_wr_answer "$1"; _wr_both="$_wr_got|"; git commit -q --no-verify -m "$1"; git branch -qf main HEAD
+  _wr_out=$(git rev-parse HEAD | run --check-pushed); render_wr_answer "$?"; _wr_both+=${_wr_got#* }; git branch -qf main "$_wr_2"
+}
+set_wr_tree; echo 1 > src/stray.sh; fixture; rm -f src/stray.sh; read_wr_both "records(ARCH-tWork-1): a stray file taken back"
+same "TOOL-aProppedDoor-5 R3 a stray file taken back passes the commit and the push" "$_wr_both" "0 none|none"
+git reset -q --hard "$_wr_2"; echo 6 > src/a.sh; fixture; echo 5 > src/a.sh; read_wr_both "records(ARCH-tWork-1): a stray edit taken back"
+same "TOOL-aProppedDoor-5 R3 one the push would refuse is refused at the commit" "${_wr_both%%|*}|$([[ $_wr_both == *"|"*"no renderer of an opening writes it" ]] && echo refused)" \
+  "1 tWork, none, src/a.sh: no renderer of an opening writes it|refused"
+git remote remove origin; git branch -qf main "$_wr_0"
 git reset -q --hard "$_wr_0"
 set_wr_tree; sed -i 's/^RUN_RECORD_CUTOFF=.*/RUN_RECORD_CUTOFF="soon"/' .unattended.conf; read_wr_answer "records: x"
 same "TOOL-aProppedDoor-5 AC7 a cutoff that is no date is misconfigured" "$_wr_got" "2 none"

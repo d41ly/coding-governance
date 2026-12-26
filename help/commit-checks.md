@@ -292,8 +292,12 @@ first, then add it. A `Red-fix:` commit is not asked, and keeps [its own limits]
 
 **What still commits with no run.** The opening of a build and its repair, a change to a record that exists already,
 an ask filed in a `BACKLOG.md`, the taking back of a stray change, so that its file reads again as it does where the
-branch left the default branch, a commit that touches no build and names no unit, and the commit that ends a run together
+branch left the default branch, or the README registry as it does there with this build's row added, a commit that touches no build and names no unit, and the commit that ends a run together
 with that run's own record.
+
+Undoing what has landed is no taking back. Under a `LANDER_MODE` other than `in-place` that holds for what landed on your
+local default branch and is not pushed yet, so a commit must read as it does where the branch left both. A stray change to a
+file that such unpushed work changed too is therefore refused: take it back first, in a commit that names no unit and touches no build.
 
 **At a merge.** Only a merge of the default branch into another branch is asked, and only about what the merge itself
 wrote: a path that neither side holds as it is, and that git's own merge of the two would not give. What the default

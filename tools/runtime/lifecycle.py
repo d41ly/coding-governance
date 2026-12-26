@@ -73,11 +73,13 @@ stood at on the remote or `none`, and the ref's own order then decides: a record
 answer, whatever clock stamped it. A ref rewritten since, one that does not descend from the mark, orders nothing and
 is refused, exit 2. A UTC instant is a mark too, compared with the stamp of the clock that wrote the record, which
 orders the two events only as well as the two clocks agree. `--wait` repeats that read until it finds one: this
-clone's cached ref every WAIT_LOOK_S seconds, a fetch every WAIT_FETCH_S, a failed one or a refused mark said once and
-the wait going on, exit 1 past `flow.wait-ceiling`. `--cached` fetches nothing. `attend --confirm <tag>` writes the
-value in force again with two more keys, `confirms`, the tags, and `at`, HEAD of the repository; a tag `breakpoints.py
-list` does not name held for the attendance is refused first. `--confirms` prints each as `confirm · <tag> · <at> ·
-<record>`, newest first. An older kit ignores both keys.
+clone's cached ref every WAIT_LOOK_S seconds, a fetch every WAIT_FETCH_S, a failed one said once and the wait going on,
+exit 1 past `flow.wait-ceiling`. A refused mark is waited out only while the last fetch failed: behind one that answered
+no later record can meet it, so refused at two looks running it ends the wait, exit 2, which wakes the session; one
+look alone can be git's own failure. `--cached` fetches nothing. `attend --confirm <tag>` writes the value in force
+again with two more keys, `confirms`, the tags, and `at`, HEAD of the repository; a tag `breakpoints.py list` does not
+name held for the attendance is refused first. `--confirms` prints each as `confirm · <tag> · <at> · <record>`, newest
+first. An older kit ignores both keys.
 
 Exit 0 done; 1 a witness not standing or a lost compare-and-swap; 2 a refusal, printed on one line; 3 waiting.
 
@@ -611,24 +613,31 @@ def print_tip(repo):
 
 def run_wait(repo, build, since):
     """The owner's newest record of `build` past the mark `since`, once there is one, or None past
-    `flow.wait-ceiling`. No read that fails ends the wait: the first of each kind is said, and the next look goes on."""
+    `flow.wait-ceiling`. No read that fails ends the wait: the first of each kind is said, and the next look goes on.
+    A mark refused at two looks running behind a fetch that answered does end it, since no later record can meet it."""
     ends, fetched, said, doubted = time.monotonic() + read_wait_seconds(repo), None, False, False
+    answered = refused = False
     while True:
         try:
             if fetched is None or time.monotonic() - fetched >= WAIT_FETCH_S:
-                fetched = time.monotonic()
+                fetched, answered = time.monotonic(), False
                 read_node_tag(repo)
+                answered = True
         except (waits.Refused, OSError, subprocess.SubprocessError) as exc:
             if not said:
                 print(f"{SAY} — the wait goes on without the remote, which did not answer · {exc}", flush=True)
             said = True
         try:
-            hit = next(iter(read_owner_records(repo, build, since)), None)
+            hit, refused = next(iter(read_owner_records(repo, build, since)), None), False
         except (Refused, OSError, subprocess.SubprocessError) as exc:
             hit = None
-            if not doubted:
+            if answered and isinstance(exc, Refused):
+                if refused:
+                    raise
+                refused = True
+            elif not doubted:
                 print(f"{SAY} — the wait goes on, though the records did not answer · {exc}", flush=True)
-            doubted = True
+                doubted = True
         left = ends - time.monotonic()
         if hit or left <= 0:
             return hit
