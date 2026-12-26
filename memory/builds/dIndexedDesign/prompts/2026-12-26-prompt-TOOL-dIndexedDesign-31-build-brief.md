@@ -26,6 +26,9 @@ Build the one unit your task names, from its spec, on this branch, and commit it
 6. A page under `help/` that spells a command needs that command's `[[usage]]` row in `tools/govkit/usage.toml` and its usage anchor on the page: `python tools/govkit/docs_leg.py --fingerprints` prints the anchor's hash.
 7. Do not write the build's `BACKLOG.md`: return each ask the spec has you file as its text in your summary, and the main loop files it.
 8. An assertion of a `fail` branch spells its whole signature, as `python tools/memory-tree/check-arms.py --report` prints it, and no loop in a shell file is fed by a here-string or heredoc over a command substitution.
+9. First repair two fast legs unit 5 left red, and carry the repair in your pass commit with one deviation record naming it:
+   - `testsuite counts`: `tools/workflows/unattended-build.test.sh` puts a comment on its `FLOOR_ASSERTIONS=` line, and the leg reads a bare `FLOOR_ASSERTIONS=<n>` line alone. Move the comment to the line above and leave the number.
+   - `govkit selfcheck`: `tools/workflows/replay_scorer.py` names an adopter by its product name in two places, and a shipped file may not. Say what the code needs with a record id or `adopter ic`; where the name is data the code matches on, derive it from the cases or the manifest instead of spelling it.
 
 ### Acceptance
 

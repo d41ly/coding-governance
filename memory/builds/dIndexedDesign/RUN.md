@@ -101,3 +101,9 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T16:41:34Z dispatch · item 550476ee TOOL-dIndexedDesign-31 · reason memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-31-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-31.md tools/workflows/replay_scorer.py
 
 2026-12-26T16:41:36Z brief · item TOOL-dIndexedDesign-31 · reason 5017f0d67129 memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-31-build-brief.md
+2026-12-26T16:57:00Z budget · frozen · 40 unit(s) · 84
+2026-12-26T16:57:00Z draw · re-dispatch · TOOL-dIndexedDesign-31 · 1/84 · 20261226T165700Z-e0ef03
+
+2026-12-26T16:57:00Z dispatch · item 918ea7a0 TOOL-dIndexedDesign-31 · reason memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-31-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-31.md tools/workflows/replay_scorer.py tools/workflows/unattended-build.test.sh
+
+2026-12-26T16:57:02Z brief · item TOOL-dIndexedDesign-31 · reason 5fdfa38cc6ba memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-31-build-brief.md
