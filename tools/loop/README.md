@@ -436,7 +436,9 @@ python <prefix>/loop/loop_parents.py --selftest
 first; `derive_parent_state` holds the test, first match wins: `absent`, `landed`, `superseded`, `withdrawn`,
 `held`. `link` is the replacement's slug on `superseded`. A remote that does not answer reads `held`. The
 withdrawal is `loop_parents.py`'s, `check_parent_ended` over `read_parent_run` and `read_parent_move`, the
-readers `read_withdrawn_parents` is built from, given the tip's copy of the run record.
+readers `read_withdrawn_parents` is built from, given the tip's copy of the run record, or that record reading
+`phase: ABORTED` under any halt code. A build status of DEFERRED is no end, so a
+parent carried forward by a spec run reads `held`.
 
 `run_deploy_parents(build, root)` prints a line per parent and the verdict, whose word maps to the item
 row's outcome:
@@ -446,6 +448,10 @@ row's outcome:
 | `land` | 0 | `landed` |
 | `awaiting` | 3 | `held`, or `moved` where the link was rewritten this pass |
 | `route` | 4 | `withdrawn` |
+
+A spec run's landing is exempt: where `test_spec_run_landing` finds at least one unit row in the build's own README
+at HEAD and every row DEFERRED, the verb prints `deploy.parents — land · spec run · 0 unit(s) built` and reads
+neither a parent nor `deps.landing`.
 
 A refused read exits 2. Under `deps.landing = "test-decides"` a parent not landed admits the landing where
 `check_carries_unlanded` finds no commit both `<tip>..<head>` and `<tip>..<the parent's kept branch>` hold,
@@ -458,7 +464,8 @@ declared is said on the parent's line and the hold stands.
 
 What it does not check: work the parent landed under other commits, a squash or a cherry-pick, which
 `test-decides` reads as neither carried nor landed; why the parent's mailbox moved, so any mail wakes the wait,
-and the next run declares it again with a full ceiling; a wait left open past a landing no notice announced,
+and the next run declares it again with a full ceiling; product a build committed before it deferred every unit,
+which lands as a spec run; a wait left open past a landing no notice announced,
 which the sweep raises and whose route reads `none`; and a terminal move recorded on no commit HEAD reaches.
 
 ```bash

@@ -596,10 +596,13 @@ landing somebody has not pushed yet does not count. Each parent reads as one of 
   replacement: your README's own line is rewritten to name it, in the working tree, and you commit that
   before the landing. A build that ended `merged` moves the same way to the build whose `patches:` or
   `amends:` names one of its units. Two replacements, or replacements that form a circle, are refused.
-- **`withdrawn`**: the parent ended without landing: withdrawn, incomplete, deferred, retired, refused or
-  answered.
+- **`withdrawn`**: the parent ended without landing. Its run record reads `phase: ABORTED`, or its last
+  recorded move is to withdrawn, incomplete, deferred, retired, refused or answered. A README there reading
+  `**Build status:** DEFERRED` is no such end: its units wait for a build run, so that parent reads `held`, or
+  `landed` where a build run shipped the rest.
 - **`absent`**: the default branch holds no folder for it.
-- **`held`**: none of these. The parent is still being built, is paused, or your remote did not answer.
+- **`held`**: none of these. The parent is still being built, is paused, has landed only its specs, or your
+  remote did not answer. A rotated `RUN.LANDED.<hash>.md` beside a live `RUN.md` reads `held` too.
 
 The policy key `deps.landing` says what an unlanded parent does to your landing: <!-- usage: policy:deps.landing 804362ed -->
 
@@ -613,7 +616,13 @@ The policy key `deps.landing` says what an unlanded parent does to your landing:
 landing = "test-decides"
 ```
 
-A withdrawn parent never holds you: under both values the build is routed as `deps.on-parent-withdrawn`
+A landing of specs alone waits for no parent, since it carries no product. When every unit row in your build's
+own README reads `DEFERRED` at the commit you land, the verb prints
+`deploy.parents — land · spec run · 0 unit(s) built` and exits 0 under both values, without reading a parent.
+One unit in any other status, or a README listing no unit, ends the exemption. The rows are all it reads: commits
+of product under a build that then deferred every unit pass as a spec run.
+
+Otherwise a withdrawn parent never holds you: under both values the build is routed as `deps.on-parent-withdrawn`
 says, in the section above.
 
 While you are held, each such parent gets one wait, `parent-landing`, which the node tick watches. It

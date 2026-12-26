@@ -33358,6 +33358,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "read_build_rows",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_build_slot",
       "kind": "function",
       "file": "tools/policy/policy.py"
@@ -65851,6 +65856,11 @@
       "id": "test_spec_probes_matched_delimiter",
       "kind": "function",
       "file": "tools/memory-recall/test_recall_floor.py"
+    },
+    {
+      "id": "test_spec_run_landing",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "test_spend",
