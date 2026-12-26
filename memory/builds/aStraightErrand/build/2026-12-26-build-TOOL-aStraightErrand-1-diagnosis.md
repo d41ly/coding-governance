@@ -26,6 +26,18 @@ building, and a spec writer 56 to 68%. The verifiers do their job: a reviewer 17
 The line at 24 December noon is where dFurnishedOrders landed. It was built to end this, and it moved nothing. The next
 section but one says why.
 
+The same split by calls and by the characters the tools hand back, means a run over the whole eleven days, every row PINNED:
+
+| Role | Calls | Not its job | Characters read | Not its job |
+|---|---|---|---|---|
+| builder | 63.6 | 24.4 | 329,000 | 132,000 |
+| spec writer | 36.6 | 15.6 | 281,000 | 116,000 |
+| reviewer | 17.8 | 4.0 | 235,000 | 45,000 |
+| skeptic | 9.3 | 2.5 | 95,000 | 29,000 |
+| prompt writer | 5.4 | 2.3 | 50,000 | 15,000 |
+| researcher | 50.2 | 15.4 | 470,000 | 128,000 |
+| synthesizer | 10.2 | 5.2 | 92,000 | 56,000 |
+
 ## What the time that is not the job goes to
 
 Share of the role's wall, with the calls an agent makes:

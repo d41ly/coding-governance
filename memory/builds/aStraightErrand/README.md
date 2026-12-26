@@ -1,8 +1,7 @@
 ---
 slug: aStraightErrand
 opened: 2026-12-26
-status: OPEN
-ids: TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-3
+ids: TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-3 TOOL-aStraightErrand-4 TOOL-aStraightErrand-5 TOOL-aStraightErrand-6 TOOL-aStraightErrand-7
 authorized-by: prompt
 ---
 
@@ -47,25 +46,35 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-26 · streams tooling
-ids TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-3
+**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-26 · streams tooling
+ids TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-3 TOOL-aStraightErrand-4 TOOL-aStraightErrand-5 TOOL-aStraightErrand-6 TOOL-aStraightErrand-7
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-aStraightErrand-1 — one command closes a builder's pass](spec/2026-12-26-spec-TOOL-aStraightErrand-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-26 |
+| [TOOL-aStraightErrand-2 — a record door's help says what the kind wants](spec/2026-12-26-spec-TOOL-aStraightErrand-2.md) | 2 | 1 | INPROGRESS | rev-1 | 2026-12-26 |
+| [TOOL-aStraightErrand-3 — the commit hook writes the Gov trailers ahead of the charter's](spec/2026-12-26-spec-TOOL-aStraightErrand-3.md) | 3 | 1 | INPROGRESS | rev-1 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 14 bound to this build, across 2 record folder(s).
+Records: 16 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-3.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-aStraightErrand-1` | no |
+| 2 | `TOOL-aStraightErrand-2` | no |
+| 3 | `TOOL-aStraightErrand-3` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -78,7 +87,9 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
-| briefs | `2026-12-26-prompt-TOOL-aStraightErrand-1-brief.md`, `2026-12-26-prompt-TOOL-aStraightErrand-1-8-builder.md` and 7 more under prompts/ |
+| the units | the units table above |
+| briefs | `2026-12-26-prompt-TOOL-aStraightErrand-1-brief.md`, `2026-12-26-prompt-TOOL-aStraightErrand-1-9-prompt-writer.md` and 9 more under prompts/ |
 | research | `2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md`, `2026-12-26-build-TOOL-aStraightErrand-1-replay-protocol.md` and 3 more under build/ |
+| open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/aStraightErrand/card` |
 <!-- /gen:build-routes -->

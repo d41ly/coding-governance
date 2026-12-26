@@ -29,3 +29,7 @@ anchor-ref: refs/heads/main
 base: 23fb5e46cb4ade18fd28080c1692705e86557344
 
 ## Parked
+
+2026-12-26T04:03:55Z rescope · item add TOOL-aStraightErrand-2 · reason the diagnosis found 53% of builders reading the record door source for fields its help omits
+
+2026-12-26T04:03:59Z rescope · item add TOOL-aStraightErrand-3 · reason a commit made inside a run is refused over the order of its trailers, met on this run second commit
