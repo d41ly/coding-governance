@@ -478,16 +478,21 @@ python <prefix>/loop/deploy_items.py --selftest
 ### The landing queue and the landing
 
 THE QUEUE is one ref per default branch, `refs/gov/landing-queue/<branch>`, whose first-parent chain is its order:
-each commit, over the empty tree, is one entry with the keys `slug`, `tree`, `sha` and `fleet-tag`.
-`write_queue_entry(slug, tree, sha, root)` appends one unless the chain holds one of that slug and tree. It reads
+each commit, over the empty tree, is one entry with the keys `slug`, `tree`, `sha` and `fleet-tag`, or one exit row
+with `exit`, `slug`, `tree` and `why`. `write_queue_entry(slug, tree, sha, root)` appends an entry unless the chain
+holds one of that slug and tree. `write_queue_exit(slug, tree, why, root)` appends an exit row
+(DEPL-dShippedRelease-71), after which every entry of that slug and tree before it is passed over; no entry is taken
+off the chain. Both append through `write_queue_row`, which reads
 and writes through the unattended driver, sourced by `breakpoints.py`'s `run_sourced`: `read_gov_namespace`,
 `build_gov_commit` and `write_gov_ref`, whose lost compare-and-swap is read again and retried once. The record door scans
 the ref and judges no writer, since an entry grants nothing.
 
 `derive_landing_queue(root)` answers the value of `landing.order` and the entries, each with a `skip`. A build's
-newest entry is judged once: `idle` where its build lease reads neither `live` nor `held` in `--claims`; `over` where
+newest entry still standing is judged once: `idle` where its build lease does not read `live` in `--claims`, the
+`held` of a paused build included, so its place is kept and it holds nobody back; `over` where
 the lease reads `terminal`, or `derive_parent_state` reads the build `landed`, `withdrawn` or `superseded`; `parent`
-where a parent its README names, at the commit it queued, is not `landed`. The first entry with no skip is the head.
+where a parent its README names, at the commit it queued, is not `landed`. An entry that left by an exit row reads
+`left`, or `over` once its build's lease is not `live`. The first entry with no skip is the head.
 The leases are read first, so an old entry costs no read of its build.
 
 `check_landing_admitted(build, root)`, the verb `admit --slug <slug>`, exits 0 where `build` is the head's, or where
@@ -497,10 +502,17 @@ admits it once the answer opens `owner land-next` or `decided land-next`. A refu
 read, and a remote that does not answer exits 4, `RemoteUnanswered`, which the driver's own offline flag decides. The
 lander lands on 0 alone: 3 is its `held`, 4 its `unreachable`, and every other exit its `refused`.
 
+THE OWNER'S EXIT. A `landing-turn` wait past its deadline raises a `wait-deadline` item for its build, the runtime
+kit's `turn-ceiling` outcome, whose option `leave-queue` no other wait offers. When another build asks `admit` and
+that build is the head, `write_owner_exit` reads the answer, writes the exit rows with `why` `owner` and the queue is
+read again. One answer is spent once: a tree the build queues afterwards keeps its place.
+
 THE LANDING. `run_deploy_land(build, root)` queues HEAD, runs the lander at the tool root with one attempt, and maps its
 class to the outcome and the route of the item's own row. The lander asks `admit` itself, so a landing typed by
 hand meets the same queue; on its exit 5 or 6 the outcome is `held` and one `landing-turn` wait is declared,
-`on` the landing ticket; on `refused` the ticket is released. `read_landing_outcome(sha, root)`, the verb `outcome
+`on` the landing ticket; on `refused` the ticket is released and the build leaves the queue, an exit row with `why`
+`refused` for each tree of it still standing. No row is written where the queue itself refuses the read, since
+admission, not a gate, refused that landing. `read_landing_outcome(sha, root)`, the verb `outcome
 <sha>`, reads the record the lander wrote on this node, `<git common dir>/gov/landing-outcome/<sha>`, and derives from the
 remote where there is none.
 
@@ -511,8 +523,10 @@ remote where there is none.
 | `refused` | 4 |
 | `argument`, and a refused read | 2 |
 
-What it does not check: that a queued tree is green, since the push bar is that check; who wrote an entry or an owner's
-answer, which the mailbox's own verbs keep; an entry's node, which is written for a reader; a build that landed once and
+What it does not check: that a queued tree is green, since the push bar is that check; who wrote an entry, an exit row
+or an owner's answer, which the mailbox's own verbs keep; an admission that crashed, whose `refused` still writes the
+exit row; a refused landing typed by hand, which writes none; a head no `landing-turn` wait was declared for, which
+has no owner item; an entry's node, which is written for a reader; a build that landed once and
 runs again, which reads `landed` and so holds nobody back; and, from another node, whether a bar ran.
 
 ```bash

@@ -68,8 +68,15 @@ READ_BOUND_S, FETCH_BOUND_S, WAIT_BOUND_S = 60, 300, 600
 QUEUE_NS, QUEUE_CACHE = "refs/gov/landing-queue", "refs/gov/remote/landing-queue"
 #: The keys of one entry, in the order written; the driver names the last, this node's own tag.
 QUEUE_KEYS = ("slug", "tree", "sha", "fleet-tag")
-#: The build lease verdicts of `--claims` that keep an entry in its place, and the one a finished build reads.
-LEASE_HELD, LEASE_OVER = ("live", "held"), "terminal"
+#: The keys of one exit row, in the order written, the first telling it from an entry, and the two reasons written here:
+#: a landing the lander refused, and the owner's answer (DEPL-dShippedRelease-71). The driver adds this node's tag.
+EXIT_KEYS = ("exit", "slug", "tree", "why")
+LEFT_REFUSED, LEFT_OWNER = "refused", "owner"
+#: The owner item a wait past its deadline raises, and the option of a `landing-turn` wait's that takes its build out of
+#: the queue; the runtime kit's `waits.py` offers it on that wait alone.
+WAIT_ITEM, LEAVE_OPTION = "wait-deadline", "leave-queue"
+#: The one build lease verdict of `--claims` that lets an entry hold the others back, and the one a finished build reads.
+LEASE_LIVE, LEASE_OVER = "live", "terminal"
 #: The parent states that take a build out of the queue.
 QUEUE_ENDS = ("landed", "withdrawn", "superseded")
 #: The default of `landing.order` and the line every run under it prints, no plan priority existing yet
@@ -458,9 +465,10 @@ def run_queue_driver(root, script, *args):
 
 def read_queue_entries(root):
     """`(ref, tip, entries)` of the default branch's landing queue as the remote holds it now: the entries oldest
-    first, each a dict of `QUEUE_KEYS`, `tip` empty where there is no queue yet, and `entries` None where this
-    repository takes no leases. The chain position is the only order; no clock is read. `RemoteUnanswered` where the
-    remote did not answer; ValueError on no default branch, a read refused here, or a commit that is no entry."""
+    first, each a dict of `QUEUE_KEYS` and `left`, the `why` of the first exit row of its slug and tree after it, else
+    empty; `tip` empty where there is no queue yet, and `entries` None where this repository takes no leases. The chain
+    position is the only order; no clock is read. `RemoteUnanswered` where the remote did not answer; ValueError on no
+    default branch, a read refused here, or a commit that is neither an entry nor an exit row."""
     branch = resolve_remote(root)[1]
     if not branch:
         raise ValueError("the landing queue has no name: this clone's remote names no default branch, so set it with "
@@ -478,33 +486,62 @@ def read_queue_entries(root):
     for record in read_git(root, "log", "--first-parent", "--reverse", "--format=%H%n%B%x00", tip)[1].split("\0"):
         lines = record.replace("\r", "").strip().splitlines()
         entry = dict(ln.split(": ", 1) for ln in lines[2:] if ": " in ln)
-        if lines and not all(entry.get(k) for k in QUEUE_KEYS):
+        if lines and not all(entry.get(k) for k in (EXIT_KEYS if "exit" in entry else QUEUE_KEYS)):
             raise ValueError("the landing queue holds %s, which is no entry of it" % lines[0][:8])
-        if lines:
-            entries.append(entry)
+        if "exit" in entry:
+            for e in entries:
+                if (e["slug"], e["tree"]) == (entry["slug"], entry["tree"]):
+                    e["left"] = e["left"] or entry["why"]
+        elif lines:
+            entries.append({**entry, "left": ""})
     return ref, tip, entries
 
 
-def write_queue_entry(slug, tree, sha, root):
-    """One entry of `slug` for the tree `tree` appended to the landing queue, unless the chain holds one -> what was
-    done, one line. A lost compare-and-swap reads again and tries once more; ValueError where that is lost too, or
-    the write did not complete. The entry carries no authority: it names a build, a tree, a commit and a node."""
+def write_queue_row(slug, root, derive_row):
+    """One commit about `slug` appended to the landing queue -> what was done, one line. `derive_row(entries)` answers
+    `(the key lines or None for no write, the line to answer)`. A lost compare-and-swap reads again and tries once more;
+    ValueError where that is lost too, or the write did not complete."""
     from breakpoints import check_slug
     check_slug(slug)
     for _attempt in range(2):
         ref, tip, entries = read_queue_entries(root)
         if entries is None:
             return "not queued: RUN_CLAIMS is not on in .unattended.conf"
-        place = next((n for n, e in enumerate(entries, 1) if (e["slug"], e["tree"]) == (slug, tree)), None)
-        if place:
-            return "already queued, entry %d" % place
-        text = "gov-landing-queue %s\n\nslug: %s\ntree: %s\nsha: %s" % (ref[len(QUEUE_NS) + 1:], slug, tree, sha)
+        row, done = derive_row(entries)
+        if row is None:
+            return done
+        text = "gov-landing-queue %s\n\n%s" % (ref[len(QUEUE_NS) + 1:], row)
         rc, said = run_queue_driver(root, WRITE_QUEUE_SH, ref, tip, text)
         if rc == 0:
-            return "queued, entry %d" % (len(entries) + 1)
+            return done
         if rc != 1:
             break
-    raise ValueError("the landing queue took no entry of %s: %s" % (slug, said[-1]))
+    raise ValueError("the landing queue took no row of %s: %s" % (slug, said[-1]))
+
+
+def write_queue_entry(slug, tree, sha, root):
+    """One entry of `slug` for the tree `tree` appended by `write_queue_row`, unless the chain holds one -> what was
+    done, one line. The entry carries no authority: it names a build, a tree, a commit and a node."""
+    def derive_entry(entries):
+        place = next((n for n, e in enumerate(entries, 1) if (e["slug"], e["tree"]) == (slug, tree)), None)
+        return (None, "already queued, entry %d" % place) if place else (
+            "slug: %s\ntree: %s\nsha: %s" % (slug, tree, sha), "queued, entry %d" % (len(entries) + 1))
+    return write_queue_row(slug, root, derive_entry)
+
+
+def write_queue_exit(slug, tree, why, root):
+    """One exit row appended by `write_queue_row`: the entries of `slug` for the tree `tree` before it are passed over
+    from now on, for the reason `why` -> what was done, one line. No entry is taken off the chain."""
+    row = "exit: yes\nslug: %s\ntree: %s\nwhy: %s" % (slug, tree, why)
+    return write_queue_row(slug, root, lambda _entries: (row, "tree %s left the queue, %s" % (tree[:8], why)))
+
+
+def write_build_exits(slug, why, entries, root):
+    """An exit row for each tree of `slug` still standing in `entries`: a build re-prepared on a moved branch queued more
+    than one, and the oldest would keep its place at the head -> what was done, one line. ValueError where a write did
+    not complete, its entry still standing."""
+    trees = dict.fromkeys(e["tree"] for e in entries if e["slug"] == slug and not e["left"])
+    return "; ".join(write_queue_exit(slug, tree, why, root) for tree in trees) or "no entry to leave"
 
 
 def read_build_leases(root):
@@ -517,13 +554,16 @@ def read_build_leases(root):
 
 
 def derive_queue_skip(entry, leases, root, tip):
-    """`(kind, why)` where the queue passes over `entry`, else None: `over` where its build is finished with the
-    queue, `idle` where nobody holds its lease and `parent` where a parent of it has not landed, the last two keeping
-    its place. The lease is read first, since it costs nothing more and an old entry's is gone. The parents are read
-    off its README at the commit it queued, else at the tip `tip`."""
+    """`(kind, why)` where the queue passes over `entry`, else None: `left` where an exit row took it out, `over` where
+    its build is finished with the queue, `idle` where nobody runs its build, a paused one's `held` lease included, and
+    `parent` where a parent of it has not landed, the last two keeping its place. The lease is read first, since it
+    costs nothing more and an old entry's is gone. The parents are read off its README at the commit it queued, else at
+    the tip `tip`."""
     slug = entry["slug"]
     lease = leases.get(slug, "absent")
-    if lease not in LEASE_HELD:
+    if entry["left"]:
+        return "left" if lease == LEASE_LIVE else "over", "it left at an exit row, %s" % entry["left"]
+    if lease != LEASE_LIVE:
         return "over" if lease == LEASE_OVER else "idle", "its build lease reads %s" % lease
     state = derive_parent_state(slug, root, tip)[0]
     if state in QUEUE_ENDS:
@@ -544,20 +584,21 @@ def derive_queue_skip(entry, leases, root, tip):
 
 def derive_landing_queue(root):
     """`(the value of landing.order, the entries)`: `read_queue_entries`' rows in chain order, each with a `skip`,
-    `derive_queue_skip`'s answer over its build's newest entry, so the head is the first with none; None for the
-    entries where this repository takes no leases. ValueError where the value, the queue or the leases do not read, and
-    `RemoteUnanswered` where the remote is why or the advertised tip is unread, since that would pass over nothing."""
+    `derive_queue_skip`'s answer: an entry that left by an exit row on its own, every other over its build's newest
+    entry still standing. So the head is the first with none; None for the entries where this repository takes no
+    leases. ValueError where the value, the queue or the leases do not read, and `RemoteUnanswered` where the remote is
+    why or the advertised tip is unread, since that would pass over nothing."""
     value = read_policy_value("landing.order", root)
     _ref, _tip, entries = read_queue_entries(root)
     if not entries:
         return value, entries
     leases = read_build_leases(root)
-    newest = {e["slug"]: e for e in entries}
-    tip, why = read_advertised_tip(root) if any(leases.get(b) in LEASE_HELD for b in newest) else (None, "")
+    newest = {e["slug"]: e for e in entries if not e["left"]}
+    tip, why = read_advertised_tip(root) if any(leases.get(b) == LEASE_LIVE for b in newest) else (None, "")
     if why and not tip:
         raise RemoteUnanswered("the advertised tip is unread: %s" % why)
     skips = {slug: derive_queue_skip(e, leases, root, tip) for slug, e in newest.items()}
-    return value, [{**e, "skip": skips[e["slug"]]} for e in entries]
+    return value, [{**e, "skip": derive_queue_skip(e, leases, root, tip) if e["left"] else skips[e["slug"]]} for e in entries]
 
 
 def read_mail_table(who, root, *flags):
@@ -569,24 +610,44 @@ def read_mail_table(who, root, *flags):
     return [dict(zip(MAIL_COLUMNS, ln.split("\t"))) for ln in said if ln.count("\t") >= len(MAIL_COLUMNS) - 1]
 
 
-def read_order_item(build, root):
-    """`(id, option)` of `build`'s `landing-order` owner item: `(None, None)` where none was raised, the option None
-    while none is disposed. The disposition is the first word pair of the answer, `owner <option>` from the owner or
-    `decided <option>` from the silence rule."""
-    item = next((r for r in read_mail_table("project", root) if r["kind"] == "question" and r["from-build"] == build
-                 and r["subject"].split()[:4] == ["owner", "item", ORDER_ITEM, build]), None)
-    if item is None or item["state"] != "answered":
-        return item and item["id"], None
-    reply = next((r for r in read_mail_table(build, root, "--local") if r["id"] == item["reply"]), None)
-    text = read_git(root, "log", "-1", "--format=%B", reply["commit"])[1] if reply else ""
-    said = re.search(r"^(?:owner|decided) (\S+)", text, re.M)
-    return item["id"], said and said[1]
+def read_build_items(kind, build, root):
+    """`(id, option)` of each owner item of `kind` that `build` raised, the option None while none is disposed. The
+    disposition is the first word pair of the answer, `owner <option>` from the owner or `decided <option>` from the
+    silence rule."""
+    items = [r for r in read_mail_table("project", root) if r["kind"] == "question" and r["from-build"] == build
+             and r["subject"].split()[:4] == ["owner", "item", kind, build]]
+    replies = {r["id"]: r["commit"] for r in (read_mail_table(build, root, "--local") if any(
+        r["state"] == "answered" for r in items) else ())}
+    found = []
+    for item in items:
+        at = replies.get(item["reply"]) if item["state"] == "answered" else None
+        said = re.search(r"^(?:owner|decided) (\S+)", read_git(root, "log", "-1", "--format=%B", at)[1] if at else "", re.M)
+        found.append((item["id"], said and said[1]))
+    return found
+
+
+def write_owner_exit(head, entries, root):
+    """Whether the owner took `head`, a build holding another back, out of the queue, its line printed: a `wait-deadline`
+    item of it answered `leave-queue`, the option its `landing-turn` wait alone offers. One answer is spent once: a build
+    whose chain holds an exit row for the owner keeps the place it queues for afterwards. An item that does not read, or
+    an exit that is not written, is said and answers False, since the queue's own answer stands without it."""
+    if any(e["slug"] == head and e["left"] == LEFT_OWNER for e in entries):
+        return False
+    try:
+        if LEAVE_OPTION not in [option for _id, option in read_build_items(WAIT_ITEM, head, root)]:
+            return False
+        said = write_build_exits(head, LEFT_OWNER, entries, root)
+    except (ValueError, LookupError) as e:
+        print("admit — %s · no exit by its owner item · %s" % (head, e))
+        return False
+    print("admit — %s · the owner answered %s · %s" % (head, LEAVE_OPTION, said))
+    return True
 
 
 def check_owner_order(build, root):
     """Whether the owner ordered `build` to land, one line printed: its one `landing-order` item, raised here on the
     first ask through the runtime kit's `owner_items.py`, disposes `land-next`."""
-    item, option = read_order_item(build, root)
+    item, option = next(iter(read_build_items(ORDER_ITEM, build, root)), (None, None))
     said = "item %s · %s" % (item, option or "not disposed")
     if item is None:
         _rc, lines = run_runtime_verb(root, "owner_items.py", "raise", ORDER_ITEM, build, "--option", *ORDER_OPTIONS,
@@ -602,7 +663,8 @@ def check_landing_admitted(build, root):
     `EXIT_UNANSWERED` where the remote did not answer. A refused read raises, and no failure is ever a 0 or a 3. Under
     `owner-orders` its owner item alone decides. Otherwise the first entry not passed over is the head and admits its
     build; a build with no entry, or one passed over for its lease or its end, is admitted where there is no head,
-    since it would wait for nobody. A build whose parent has not landed waits, the reason said."""
+    since it would wait for nobody. A build whose parent has not landed waits, the reason said. Another build at the
+    head whose owner answered `leave-queue` is taken out by `write_owner_exit`, and the queue read again."""
     try:
         value, entries = derive_landing_queue(root)
     except RemoteUnanswered as e:
@@ -611,15 +673,20 @@ def check_landing_admitted(build, root):
     if entries is None:
         print("admit — %s · admitted · no landing queue: RUN_CLAIMS is not on in .unattended.conf" % build)
         return EXITS["land"]
+    head = next((e["slug"] for e in entries if not e["skip"]), None)
+    if value != OWNER_ORDER and head not in (None, build) and write_owner_exit(head, entries, root):
+        return check_landing_admitted(build, root)
     if value == PLAN_ORDER:
         print(PLAN_REASON)
     if value == OWNER_ORDER:
         return EXITS["land" if check_owner_order(build, root) else "awaiting"]
-    skips = {e["slug"]: e["skip"] for e in entries if e["skip"]}
+    # a standing entry speaks for its build, and one that left only where the build has no other
+    said = {e["slug"]: e["skip"] for e in sorted(entries, key=lambda e: not e["left"])}
+    skips = {slug: skip for slug, skip in said.items() if skip}
     for slug, (kind, why) in skips.items():
         if kind != "over":
-            print("admit — %s · passed over, its place kept · %s" % (slug, why))
-    head = next((e["slug"] for e in entries if not e["skip"]), None)
+            place = "out of the queue" if kind == "left" else "its place kept"
+            print("admit — %s · passed over, %s · %s" % (slug, place, why))
     admitted = head in (None, build) and skips.get(build, ("",))[0] != "parent"
     print("admit — %s · %s · head %s · landing.order: %s" % (build, "admitted" if admitted else "not yet", head or "none", value))
     return EXITS["land" if admitted else "awaiting"]
@@ -701,12 +768,23 @@ def derive_landing_class(rc, before, root):
     return head, "landed-ungated" if tip == head else "refused"
 
 
+def write_refused_exit(build, root):
+    """The exit rows of `build`, whose landing was refused -> what was done, one line. The queue is asked first, as
+    admission asks it: where it refuses the read, admission is what refused the landing, no gate judged the tree, and
+    the build keeps its place (DEPL-dShippedRelease-72). What this does not see: an admission that crashed."""
+    try:
+        entries = derive_landing_queue(root)[1]
+        return "no landing queue" if entries is None else write_build_exits(build, LEFT_REFUSED, entries, root)
+    except (ValueError, LookupError) as e:
+        return "queue exit not written · %s" % e
+
+
 def run_deploy_land(build, root):
     """`item.deploy.land` for `build`: its entry written to the landing queue, then the lander, which asks the queue
     for admission itself, then the outcome's route off the item's own row -> the exit `LAND_EXITS` gives it. A
     landing that waits declares the one `landing-turn` wait of its build on the landing ticket, and a refused one
-    gives its ticket back, so a build going back to Test holds the branch from nobody. ValueError on a refused read
-    before the lander ran; LookupError where a kit is missing."""
+    gives its ticket back and leaves the queue, so a build going back to Test holds the branch from nobody. ValueError
+    on a refused read before the lander ran; LookupError where a kit is missing."""
     from loop_items import read_composed_items
     routes = next(r["routes"] for r in read_composed_items(root) if r["tag"] == LAND_ITEM)
     hours = read_policy_value("leases.expiry-hours", root)   # read now, so no refusal comes after the push
@@ -719,15 +797,15 @@ def run_deploy_land(build, root):
     before = {head: read_outcome_stamp(head, root)}
     rc = run_lander(root, "--land", "--slug", build)
     sha, cls = derive_landing_class(rc, before, root)
-    outcome = CLASS_OUTCOMES.get(cls, cls)
+    outcome, tail = CLASS_OUTCOMES.get(cls, cls), ""
     if outcome == "refused":
         run_lander(root, "--release", "--slug", build)
-    waits = ""
+        tail = " · %s" % write_refused_exit(build, root)
     if outcome == "held":
         branch = resolve_remote(root)[1]
-        waits = " · %s" % write_deploy_wait("landing-turn", branch.replace("/", "-"), build,
-                                            "refs/gov/landing-ticket/%s" % branch, hours, root)
-    print("%s — %s · %s · %s · lander exit %d · route %s%s" % (SAY_LAND, build, sha[:8], outcome, rc, routes[outcome], waits))
+        tail = " · %s" % write_deploy_wait("landing-turn", branch.replace("/", "-"), build,
+                                           "refs/gov/landing-ticket/%s" % branch, hours, root)
+    print("%s — %s · %s · %s · lander exit %d · route %s%s" % (SAY_LAND, build, sha[:8], outcome, rc, routes[outcome], tail))
     return LAND_EXITS[outcome]
 
 
@@ -1312,6 +1390,88 @@ def check_queue_skips(w):
     w.check("the entry stays", w.read_queue() == [FX_BUILD, FX_TWO], w.read_queue())
 
 
+def check_queue_out(w, why, rows):
+    """The queue's `rows` read back as `(slug, left)`, the head `FX_BUILD` out by `why`, and the build behind admitted."""
+    got = [(e["slug"], e["left"]) for e in read_queue_entries(w.b)[2]]
+    w.check("the queue holds the exit, and takes no entry off the chain", got == rows, got)
+    keys = [ln.partition(": ") for ln in read_git(w.hub, "log", "-1", "--format=%b", FX_QUEUE)[1].splitlines()]
+    row = {key: value for key, _sep, value in keys}
+    w.check("the chain ends on an exit row naming %s" % why, [key for key, _sep, _v in keys if key][:4] == list(EXIT_KEYS)
+            and (row["slug"], row["why"]) == (FX_BUILD, why), row)
+    rc, said = w.run_verb(w.b, "admit", "--slug", FX_TWO)
+    w.check("the build behind is admitted, the exit said", rc == 0 and
+            "admit — %s · passed over, out of the queue · it left at an exit row, %s" % (FX_BUILD, why) in said, rc)
+
+
+def check_head_refused(w):
+    """DEPL-dShippedRelease-71 AC1: a head queued for an older tree, then for the one the bar refuses, leaves with both;
+    the build behind is admitted while the head's lease is live, and the head's new tree queues behind it."""
+    w.write_lander_clone(w.a, FX_BUILD)
+    head = read_git(w.a, "rev-parse", "HEAD")[1]
+    w.write_lease(FX_BUILD)
+    write_queue_entry(FX_BUILD, read_git(w.a, "rev-parse", FIXTURE_REMOTE + "/main^{tree}")[1], head, w.a)
+    w.write_queue(FX_TWO)
+    held = w.run_verb(w.b, "admit", "--slug", FX_TWO)[0]
+    w.check("before the refusal the head holds the build behind", held == 3, held)
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    w.bar.write_text("red", encoding="utf-8")
+    rc, said = w.run_verb(w.a, "land", "--build", FX_BUILD)
+    w.check("the head's landing is refused and says it left", rc == 4 and " · refused · lander exit 1 · " in said and
+            said.count("left the queue, refused") == 2, (rc, said.splitlines()[-1]))
+    w.check("its lease still reads live", read_build_leases(w.a)[FX_BUILD] == LEASE_LIVE, read_build_leases(w.a))
+    check_queue_out(w, LEFT_REFUSED, [(FX_BUILD, LEFT_REFUSED), (FX_TWO, ""), (FX_BUILD, LEFT_REFUSED)])
+    write_fixture_commit(w.a, {"memory/builds/%s/own.txt" % FX_BUILD: "tested again\n"}, "TOOL-%s-1: again" % FX_BUILD)
+    again = write_queue_entry(FX_BUILD, *(read_git(w.a, "rev-parse", name)[1] for name in ("HEAD^{tree}", "HEAD")), w.a)
+    w.check("the re-test appends at the tail", (again, w.read_queue()[-1]) == ("queued, entry 4", FX_BUILD), again)
+    order = [w.run_verb(w.a, "admit", "--slug", slug)[0] for slug in (FX_TWO, FX_BUILD)]
+    w.check("and waits behind the build it held", order == [0, 3], order)
+
+
+def check_head_held(w):
+    """DEPL-dShippedRelease-71 AC2: a paused head is passed over with its place kept, and holds the others again on
+    resume, a build queued meanwhile included."""
+    w.write_queue(FX_BUILD, FX_TWO)
+    held = w.run_verb(w.a, "admit", "--slug", FX_TWO)[0]
+    w.write_lease(FX_BUILD, "held")
+    paused, said = w.run_verb(w.a, "admit", "--slug", FX_TWO)
+    w.check("the build behind waits for a live head and not for a paused one", (held, paused) == (3, 0), (held, paused))
+    w.check("the skip is said", "admit — %s · passed over, its place kept · its build lease reads held" % FX_BUILD in said, paused)
+    w.write_queue(FX_NEXT)
+    w.write_lease(FX_BUILD)
+    order = [w.run_verb(w.a, "admit", "--slug", slug)[0] for slug in (FX_BUILD, FX_TWO, FX_NEXT)]
+    w.check("on resume the head is admitted ahead of the tail", order == [0, 3, 3], order)
+
+
+def check_owner_leave(w):
+    """DEPL-dShippedRelease-71 AC3: the head's `landing-turn` wait past its deadline raises the item the owner answers.
+    The build behind asks from the other clone; an open item moves nothing, and an answer is spent once."""
+    run_runtime_verb(w.a, "session_binding.py", "set", FX_SID, "node", "a")
+    w.write_queue(FX_BUILD, FX_TWO)
+    print(write_deploy_wait("landing-turn", "main", FX_BUILD, FX_TICKET, 1 / 3600, w.a))
+    time.sleep(3)
+    print("\n".join(run_runtime_verb(w.a, "waits.py", "sweep")[1]))
+    items = [r for r in read_mail_table("project", w.a) if r["subject"].split()[2:4] == [WAIT_ITEM, FX_BUILD]]
+    body = read_git(w.a, "log", "-1", "--format=%B", items[0]["commit"])[1] if items else ""
+    w.check("the wait raises one item offering the option", len(items) == 1 and
+            "\noptions: keep-waiting+%s+default\nrecommended: default\n" % LEAVE_OPTION in body, [r["id"] for r in items])
+    rc = w.run_verb(w.b, "admit", "--slug", FX_TWO)[0]
+    w.check("with no answer the live head holds the build behind", rc == 3 and w.read_queue() == [FX_BUILD, FX_TWO], rc)
+    write_fixture_files(w.top, {"answer.txt": "owner %s\n" % LEAVE_OPTION})
+    for item in items[:1]:
+        run_queue_driver(w.a, '( load_driver_conf && main --mail answer project "$2" "$3" )', item["id"],
+                         (w.top / "answer.txt").as_posix())
+    rc, said = w.run_verb(w.b, "admit", "--slug", FX_TWO)
+    w.check("answered, the build behind is admitted by its next ask", rc == 0 and "admit — %s · the owner answered %s · tree " % (
+        FX_BUILD, LEAVE_OPTION) in said, rc)
+    check_queue_out(w, LEFT_OWNER, [(FX_BUILD, LEFT_OWNER), (FX_TWO, "")])
+    head = read_git(w.a, "rev-parse", "HEAD")[1]
+    write_queue_entry(FX_BUILD, head, head, w.a)   # any object id the queue has not seen, for a tree tested again
+    w.write_landed(FX_TWO)
+    w.write_queue(FX_NEXT)
+    rc = w.run_verb(w.b, "admit", "--slug", FX_NEXT)[0]
+    w.check("one answer takes out no tree queued after it", rc == 3 and read_queue_entries(w.b)[2][2]["left"] == "", rc)
+
+
 def check_owner_orders(w):
     """AC4: no disposition holds the build and raises one item over two runs; the owner's answer decides."""
     run_runtime_verb(w.a, "session_binding.py", "set", FX_SID, "node", "a")
@@ -1428,7 +1588,8 @@ def check_no_turn(w):
 
 def check_admission_refused(w):
     """DEPL-dShippedRelease-72 AC2: a `landing.order` its row refuses is an exit 2 naming the key, never an answer, and
-    the lander, asking the same `admit`, lands nothing on it."""
+    the lander, asking the same `admit`, lands nothing on it. Once a valid revision precedes the refused one, so `land`
+    reads its other key, it is refused and writes no exit row, since no gate judged the tree (DEPL-dShippedRelease-71)."""
     w.write_queue(FX_BUILD)
     rc, said = w.run_verb(w.a, "admit", "--slug", FX_BUILD)
     w.check("a refused policy value exits 2 and names its key", rc == EXIT_REFUSED and "landing.order" in said and
@@ -1439,6 +1600,15 @@ def check_admission_refused(w):
     rc, said = w.run_push_main(w.a, "--land", "--slug", FX_BUILD)
     w.check("the lander exits 1 on it, naming the exit and the key, nothing pushed", rc == 1 and "admit exit 2" in said and
             "landing.order" in said and w.read_ref(FX_MAIN) == prior, rc)
+    for order in ("first-verified", "nonsense"):
+        write_fixture_commit(w.b, {".governance/policy.toml": '[landing]\norder = "%s"\n' % order}, "policy")
+    run_fixture_git(w.b, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+    w.run_push_main(w.a, "--release", "--slug", FX_BUILD)
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    rc, said = w.run_verb(w.a, "land", "--build", FX_BUILD)
+    left = [e["left"] for e in read_queue_entries(w.a)[2]]
+    w.check("land is refused on it and the build keeps its place", rc == 4 and left == ["", ""] and
+            " · queue exit not written · landing.order " in said, (rc, left, said.splitlines()[-1]))
 
 
 def check_admission_unanswered(w):
@@ -1641,6 +1811,9 @@ LANDING_PLANTS = {
     "queue-default": ("no policy file, two builds queued", check_queue_order, {}),
     "queue-parent-held": ("the first queued build's parent not landed", check_queue_skips, {"parent": FX_PARENT}),
     "queue-lease-gone": ("the first queued build's lease released", check_queue_skips, {}),
+    "head-refused": ("the head's landing refused, its lease live", check_head_refused, {}),
+    "head-held": ("the head's lease held, then live again", check_head_held, {}),
+    "owner-leave": ("the owner answering leave-queue on a live head", check_owner_leave, {}),
     "owner-orders-no-order": ("landing.order = owner-orders, no disposition, then land-next", check_owner_orders,
                               {"order": OWNER_ORDER}),
     "owner-orders-hold": ("landing.order = owner-orders, the item answered hold", check_owner_orders, {"order": OWNER_ORDER}),

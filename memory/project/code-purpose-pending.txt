@@ -2004,6 +2004,7 @@ tools/loop/deploy_fixture.py::remove_tree.set_writable	none	1	164c563f09916049ed
 tools/loop/deploy_items.py::LandingWorld.__init__	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
 tools/loop/deploy_items.py::LandingWorld.write_lease	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
 tools/loop/deploy_items.py::check_two_enqueue.run_beaten	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
+tools/loop/deploy_items.py::write_queue_entry.derive_entry	none	1	ed1d2307ab192e5400f3edf9100edc776b750e50	seeded
 tools/loop/factories.py::KindGateRed.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/factories.py::check_one_line	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/factories.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

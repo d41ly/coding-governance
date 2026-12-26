@@ -10158,9 +10158,19 @@
       "file": "tools/memory-tree/library_views.py"
     },
     {
+      "id": "check_head_held",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_head_reaches",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
+    },
+    {
+      "id": "check_head_refused",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_head_verdict",
@@ -11858,6 +11868,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_owner_leave",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_owner_order",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -12664,6 +12679,11 @@
     },
     {
       "id": "check_queue_order",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_queue_out",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
     },
@@ -33535,6 +33555,11 @@
     {
       "id": "read_build_items",
       "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "read_build_items",
+      "kind": "function",
       "file": "tools/loop/position.py"
     },
     {
@@ -38601,11 +38626,6 @@
       "id": "read_oracle_answer",
       "kind": "function",
       "file": "tools/lexicon/selftest.py"
-    },
-    {
-      "id": "read_order_item",
-      "kind": "function",
-      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_order_names",
@@ -60143,6 +60163,11 @@
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
+      "id": "run_turn_ceiling",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "run_unarmed",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -67318,6 +67343,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "write_build_exits",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "write_bypass_line",
       "kind": "function",
       "file": "tools/push-main.sh"
@@ -69663,6 +69693,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "write_owner_exit",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "write_owner_hold",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -70113,6 +70148,16 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "write_queue_exit",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "write_queue_row",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "write_range_spec",
       "kind": "function",
       "file": "tools/unattended/check-pass-order.test.sh"
@@ -70256,6 +70301,11 @@
       "id": "write_refusal_line",
       "kind": "function",
       "file": "tools/runtime/breaker.py"
+    },
+    {
+      "id": "write_refused_exit",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "write_region",

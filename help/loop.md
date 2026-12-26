@@ -681,8 +681,17 @@ order = "owner-orders"
 ```
 
 The queue passes over a build that cannot land yet, so it holds up nobody, and keeps its place: one whose parent has not
-landed, and one whose build lease nobody holds. A build that landed, was withdrawn or was superseded is out of
-the queue. A build that never joined it lands when nobody is waiting.
+landed, one that is paused, and one whose build lease nobody holds. A build that landed, was withdrawn or was
+superseded is out of the queue. A build that never joined it lands when nobody is waiting.
+
+Two things take a build out while it is still running, and each leaves a row in the queue that says why:
+
+- **Its landing was refused.** `land` writes the row, `refused`. The builds behind it can land while it is tested
+  again, and its next tree joins at the end.
+- **You said so.** When a build has waited for its landing longer than `leases.expiry-hours`, you get an owner item for
+  it with the options `keep-waiting`, `leave-queue` and `default`. If you answer `leave-queue`, the build leaves the
+  queue, with the row `owner`, as soon as it is first in line and another build asks to land. One answer counts once:
+  a tree the build brings later joins at the end and keeps its place.
 
 - **Ask whether a build may land now:** `python tools/loop/deploy_items.py admit --slug <slug>` <!-- usage: script:tools/loop/deploy_items.py#admit 40ac4f3c -->
   exits 0 when it may and 3 when it must wait, naming the build at the head. It exits 2 on a read it refuses,
@@ -702,7 +711,8 @@ the queue. A build that never joined it lands when nobody is waiting.
   joins the queue, runs the lander once and prints what became of the landing and where the build goes next.
   Run `push-main.sh --prepare --slug <slug>` first. It exits 0 once the remote holds the landing, 3 when it has
   to wait, 4 when the build goes back to Test and 2 when the call itself was wrong. A landing that waits also
-  declares one wait, `landing-turn`; if nothing moves for `leases.expiry-hours`, you get an owner item.
+  declares one wait, `landing-turn`; if nothing moves for `leases.expiry-hours`, you get an owner item. A refused one
+  takes the build out of the queue.
 
   <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
   ```bash
@@ -731,7 +741,7 @@ the git common directory, one small file for each commit it tried. Nothing delet
 | `landed-gated` | the remote holds the commit, and the merge bar certified it | goes on to the post-merge check |
 | `landed-ungated` | the remote holds the commit, and nothing here shows that a real bar ran | the same, recorded as ungated |
 | `nothing-pushed` | the remote held the commit already | the same, as the outcome `already-held` |
-| `refused` | a check said no, or another push won the race | gives the landing ticket back; the build returns to Test |
+| `refused` | a check said no, or another push won the race | gives the landing ticket back and leaves the queue; the build returns to Test |
 | `unreachable` | the remote did not answer | try again |
 | `held` | the queue, or another landing's ticket, comes first | try again |
 | `argument` | the call was wrong, so no commit was tried and no file is written | an ask on the caller |
