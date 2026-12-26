@@ -58,3 +58,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T14:21:33Z brief · item DEPL-dShippedRelease-66 · reason ae9c4be8bd47 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-build-brief.md
 
 2026-12-26T14:38:34Z brief · item DEPL-dShippedRelease-100 · reason ae9c4be8bd47 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-build-brief.md
+2026-12-26T15:18:26Z draw · fix-pass · DEPL-dShippedRelease-21 · 3/256 · 20261226T151826Z-edd38e
+
+2026-12-26T15:18:26Z dispatch · item 0512ef10 DEPL-dShippedRelease-21 · reason help/kits.md help/README.md tools/lib/resolve-python.test.sh memory/map/generated/symbols.json
+
+2026-12-26T15:18:27Z brief · item DEPL-dShippedRelease-21 · reason d81980a52a3a memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-21-fix-brief.md

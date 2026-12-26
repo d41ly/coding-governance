@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-21 — a purpose on every kit, descriptors for govkit and lib, and inline copies generated
 
-**Status:** INPROGRESS · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 2 · advances DEPL-dShippedRelease-32
+**Status:** INPROGRESS · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 2 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0431@56a21084 whole
 
@@ -30,6 +30,9 @@
 | [2026-12-04-prompt-DEPL-dShippedRelease-21-1-prompt-writer.md](../prompts/2026-12-04-prompt-DEPL-dShippedRelease-21-1-prompt-writer.md) | log | — |
 | [2026-12-04-prompt-DEPL-dShippedRelease-21-2-spec-writer.md](../prompts/2026-12-04-prompt-DEPL-dShippedRelease-21-2-spec-writer.md) | log | — |
 | [2026-12-04-prompt-DEPL-dShippedRelease-21-askfold-brief.md](../prompts/2026-12-04-prompt-DEPL-dShippedRelease-21-askfold-brief.md) | journal | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-21-1-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-21-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-21-2-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-21-2-spec-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-21-fix-brief.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-21-fix-brief.md) | research | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-21-fold.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-21-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
@@ -48,10 +51,14 @@ how it treats one. It also closes `gap-tool-04`: lib's descriptor declares the i
 
 - **S1** — The fields (I4). `tools/playbook/kit-schema.toml` (DEPL-dShippedRelease-10 S1) gains
   `purpose` (`text`, `required = "every"`), `installable` (`bool`, optional, absent reading true),
-  `why_not_installable` (`text`, optional) and `inline` (`rows`, optional). `kit_factory.py --conform`
-  gains one arm, `check_not_installable`: an `installable = false` row with an empty
-  `why_not_installable`, a `[[files]]` row a target would land, or a `[[gate_leg]]` row is a red
-  naming the descriptor; `new tool-kit` takes `--purpose`. Each new key, and the table `inline` with
+  `why_not_installable` (`text`, optional) and `inline` (`rows`, optional). That file's `layer`
+  field reads `optional`, since lib's descriptor carries none (S2), and `check_layers.py` alone holds which descriptor
+  owes one. `kit_factory.py --conform` gains one arm, `check_not_installable`: an `installable = false` row
+  with an empty `why_not_installable`, a `[[files]]` row a target would land, or a `[[gate_leg]]` row is a
+  red naming the descriptor. Its `required` arm also reds a `purpose` that is blank, over one line or past
+  `PURPOSE_BYTES`, and its two sibling-edge arms, `requires` and `resolves`, pass over a probe for a kit
+  marked not installable, since no install holds it. `new tool-kit` takes `--purpose`. Each new key,
+  and the table `inline` with
   `stem`, `source` and `exclude`, gains its row in `tools/govkit/govkit.py#DESCRIPTOR_KEYS` naming the file
   that reads it, since selfcheck arm 3e refuses an undeclared key. Observed by AC1 and AC2.
 - **S2** — `tools/lib/kit.toml` and `tools/govkit/kit.toml`: `id`, `home`, `scope`, `kind`, `purpose`,
@@ -60,9 +67,10 @@ how it treats one. It also closes `gap-tool-04`: lib's descriptor declares the i
   and `requires = []`. govkit's carries `layer = "layer.distribution"`, and lib's no `layer` (§8 F4).
   lib's `version_from` is `{ none = … }`, which conformance admits because it ships no byte; govkit's is
   `{ file = "govkit.py", pattern = "^KIT_GOVKIT_VERSION = " }`, the constant
-  `tools/govkit/govkit.py#KIT_GOVKIT_VERSION`, which `check-kit-versions.sh` alone reads today. Arm 5's
-  rule, that an entry's own `[[files]]` land its constant, passes over an `installable = false` entry, as
-  DEPL-dShippedRelease-78 S29 states. Observed by AC2 and AC3.
+  `tools/govkit/govkit.py#KIT_GOVKIT_VERSION`, which `govkit.py version` reads. That check's version line,
+  its marker basis and its epoch (`tools/govkit/govkit.py#derive_epoch_state`) each pass over an
+  `installable = false` entry, the exemption DEPL-dShippedRelease-78 S29 rests on, and the marker of such an
+  entry's own constant is still held. Observed by AC2 and AC3.
 - **S3** — The registry. Both become `[[entry]]` rows carrying `installable = false` beside `id` and
   `descriptor`, because `tools/govkit/registry.toml` travels to adopters and a descriptor under
   `tools/lib` does not (`tools/playbook/kit.toml` ships the registry); selfcheck compares the two
@@ -74,11 +82,12 @@ how it treats one. It also closes `gap-tool-04`: lib's descriptor declares the i
   --purpose-review --write`. The landed verb reviews two populations, the record-kind rows and the chain
   rows, so `tools/memory-tree/record_kinds.py#scan_purpose_nodes` gains a third (§8 F7): each tracked
   descriptor with no `purpose`, tried on the H1 of the README beside it and then on the `--from` row its
-  `id` names, and `#write_purposes` there writes one `purpose =` line after the `id` line. A purpose holds
-  at most `PURPOSE_BYTES`. The verb prints its lines and writes no record, so they are the body of the
-  review record committed with them,
-  `memory/builds/dShippedRelease/build/<date>-build-DEPL-dShippedRelease-21-purpose-review.md`. The
-  `kit` row of `tools/playbook/namespaces.toml` moves its `purpose-source` from
+  `id` names. The README's text is what follows its H1's dash, and an H1 with no dash says nothing.
+  `#write_purposes` there writes one `purpose =` line after the `id` line. A purpose holds at most
+  `PURPOSE_BYTES`. The verb prints its lines and writes no record, so the review record committed with them,
+  `memory/builds/dShippedRelease/build/<date>-build-DEPL-dShippedRelease-21-purpose-review.md`, holds the
+  `--from` table above those printed lines: one row per kit no README speaks for, each naming the file its
+  words are taken from. The `kit` row of `tools/playbook/namespaces.toml` moves its `purpose-source` from
   `tools/govkit/registry.toml` to `#purpose`, a field each member's own file carries, a form
   `tools/playbook/tag_index.py#check_namespace_purpose` grades, and
   `tools/playbook/tag_index.py#read_toml_field` reads the top-level table too where its `id` names the
@@ -87,29 +96,39 @@ how it treats one. It also closes `gap-tool-04`: lib's descriptor declares the i
   with both descriptors: `regen.py`, `check-kit-placeholders.py`, `run-gates.sh`,
   `check-hook-destinations.sh`, `render_playbook.py` and govkit's descriptor checks, the six the
   clause first named, and `lib-unattended.sh`, `render_agents.py` and `map_extractors.py`, the three
-  §8 F3 added, with `gate-guard.js`, landed since. Observed by AC5, AC6, AC7, AC8 and AC9.
+  §8 F3 added, with `gate-guard.js`, landed since. Four more read every registry entry or its
+  `[[exempt]]` rows, and name theirs too: `govkit.py shipped` prints no row of a
+  not-installable entry, selfcheck's bare-target and policy arms leave it out, and `practice_census.py` reads its home as gov's alone. The registry gains a
+  `[[runbook_exempt]]` row for each of the two, so the runbook owes neither a section. Observed by AC5, AC6,
+  AC7, AC8 and AC9.
 - **S6** — Selection. `tools/govkit/govkit.py#all_kits` and `#resolve_selection` there read
   `installable`: `--all` omits a not-installable entry, and `--kits lib`, or a target's own `kits` naming it, refuses naming its
   `why_not_installable`. Selfcheck arm 7b reads the same test. Observed by AC8.
 - **S7** — `check_layers.py`. A descriptor whose home is a `shared` entry of
-  `tools/playbook/layers.toml` carries no `layer`, and the `homes` entry for `govkit` leaves, since it
-  now holds a descriptor. Observed by AC10.
+  `tools/playbook/layers.toml` carries no `layer`, is red where it carries one, and is no end of any edge.
+  The `homes` entry for `govkit` leaves, since it now holds a descriptor. Observed by AC10.
 - **S8** — The inline rows. `tools/lib/kit.toml` carries one `[[inline]]` row per row of `PARITY_ROWS`
-  at the pass: `stem`, `source` and `exclude`. `tools/lib/inline_blocks.py` reads them: `--write`
+  at the pass: `stem`, `source` and `exclude`, both paths opening with the prefix token (§4 "The
+  descriptor"). `tools/lib/inline_blocks.py` reads them: `--write`
   rewrites every marked block in every copy from its canonical bytes, keeping each file's line ending,
   `--check` names each drifted copy, each row with no copy and each canonical with no block, and
-  `--rows` prints the rows in `PARITY_ROWS`' grammar. A `[[generated]]` row on lib's descriptor, stage
-  1, makes regen run both, so `regen.py --check` is the byte-identity gate. `PARITY_ROWS` in
+  `--rows` prints the rows in `PARITY_ROWS`' grammar. A `[[generated]]` row on lib's descriptor makes
+  regen run both, so `regen.py --check` is the byte-identity gate. The row is stage 0, ahead of the renders
+  of stage 1, which run at once and may each carry a block their template also carries, and
+  `tools/run-gates/regen.py#check_stage` admits a stage of 0 or more. The row names no `path`, so
+  selfcheck's arm 6c passes a pathless row of a not-installable entry that holds `write`, `check`, `stage`
+  and `why`, and reds one that lacks any, with a planted arm for each half. `PARITY_ROWS` in
   `tools/lib/resolve-python.test.sh` is assigned from `--rows`, so a later primitive is one `[[inline]]`
   row, and the table's name, which older specs spell, stays. `tools/lib/region.py#read_parity_stems`
   reads the literal table out of that suite's text today, and an assigned one would answer it the empty
   set, so it reads the `[[inline]]` rows instead. Observed by AC11 and AC12.
 - **S10** — The departure, recorded (§8 F4). S7's exception departs from PLAY-dOrderedCharter-16 S2,
   which gives every descriptor a `layer`, and dOrderedCharter is terminal, so this unit records the
-  departure in its parent's place: deviation 212, written by `gov_record.py new deviation` and committed
+  departure in its parent's place: deviation 791, the number `gov_record.py new deviation` gave it, committed
   with S7's change, Departs from `PLAY-dOrderedCharter-16@rev-4 [S2]`, Before "every descriptor carries
   a `layer`", After "a descriptor whose home is a `shared` entry of `tools/playbook/layers.toml` carries
-  none", Risk `loosening`, Follow-through `ask DEPL-dShippedRelease-42`. Observed by AC13.
+  none, is red where it carries one, and is no end of any edge", Risk `loosening`, Follow-through
+  `ask DEPL-dShippedRelease-42`. Observed by AC13.
 - **S9** — The docs. `help/kits.md` gains what not installable means, and `tools/lib/resolve-python.sh`'s
   header and `tools/run-gates/README.md`'s regen section name the generator. NOT OBSERVED as behaviour:
   prose.
@@ -134,7 +153,7 @@ how it treats one. It also closes `gap-tool-04`: lib's descriptor declares the i
 - **consumes-from** external — PLAY-dOrderedCharter-22 (`namespaces.toml`'s `purpose-source`), TOOL-dTotalRecall-16 (`--purpose-review --write`, which S4 widens), each landed at `04fefcde5c`
 - **hands-off** `DEPL-dShippedRelease-64` — `[[inline]]` rows and `inline_blocks.py --check`, which carry that unit's block (review id 92)
 - **hands-off** `DEPL-dShippedRelease-67` — `installable`, read inside `resolve_selection` (review id 45)
-- **hands-off** `DEPL-dShippedRelease-78` — arm 6c, the factory flag and the figures, which the minors batch repairs (review ids 9, 19, 20, 33, 59, 67)
+- **hands-off** `DEPL-dShippedRelease-78` — the factory flag and the figures, which the minors batch repairs (review ids 19, 20, 33, 59, 67), and arm 6c as S8 changed it, which that batch re-observes (review id 9)
 - **hands-off** `DEPL-dShippedRelease-125` — the text and code which the round-3 minors batch repairs (round-3 ids 37)
 
 ## 4. Design
@@ -167,7 +186,8 @@ Read at `04fefcde5c`.
 | `tools/run-gates/run-gates.sh`, its regen preflight | filesystem glob, existence | counts it, by a comment naming why: regen has work wherever lib's descriptor is tracked, and that is gov's tree alone | `run-gates canary` |
 | `tools/check-hook-destinations.sh` | the registry, through govkit | skips it in both loops, so its home reads as no `{here}` destination | `hook destinations (every declared hook path ships)` |
 | `tools/playbook/render_playbook.py` | `playbook.kit.toml` and the registry | a `kit` fence or a `kits` member naming an `installable = false` row refuses | `playbook render selftest` |
-| `tools/govkit/govkit.py` | the registry | `--all` omits it, `--kits` refuses it, `read_descriptors` returns it, selfcheck grades it | `govkit selfcheck` |
+| `tools/govkit/govkit.py` | the registry | `--all` omits it, `--kits` refuses it, `read_descriptors` returns it, selfcheck grades it and leaves it out of its bare-target and policy arms, `shipped` prints no row of it, and `version` passes over it (S2) | `govkit selfcheck` |
+| `tools/playbook/practice_census.py`, `read_census_tree` | the registry and each entry's descriptor | reads its home as gov's alone, as an `[[exempt]]` path is | none: no leg runs the census |
 | `tools/unattended/lib-unattended.sh`, `resolve_generated_indexes` | tracked `kit.toml` by awk | reads its `[[generated]]` row, which names no `path`, so it adds no index pair | `unattended kit gate` |
 | `tools/roles/render_agents.py`, `read_kit_home` | `home` of `<dir>/kit.toml` | none needed: it asks a directory's home, and neither directory holds a harness | `roles catalogue` |
 | `tools/codebase-map/map_extractors.py`, `_tool_kits` | directories | none needed: its docstring's "kits" is now true of lib | `codebase-map kit selftest` |
@@ -210,16 +230,18 @@ none = "not installable: its primitives are graded by their copies"
 why = "every inline block, rewritten from its canonical copy (gap-tool-04)"
 write = ["python", "{kit}/inline_blocks.py", "--write"]
 check = ["python", "{kit}/inline_blocks.py", "--check"]
-stage = 1
+stage = 0
 
 [[inline]]
 stem = "resolve_python"
-source = "lib/resolve-python.sh"
-exclude = "lib/resolve-python"
+source = "{prefix}/lib/resolve-python.sh"
+exclude = "{prefix}/lib/resolve-python"
 ```
 
-`source` and `exclude` are relative to the tool root, as `$KIT_REL` and `$RUNGATES_DIR` make them in
-the table today; `mempause_sh` and `kickoff_region` keep their kit-file canonicals.
+`source` and `exclude` each open with the prefix token, which stands for the tool root, and
+`derive_inline_rows` refuses a row that does not: the install-prefix ban reads a bare kit path in any
+tracked file under the tool root and has no waiver. The table's rows at the pass are carried as they stand,
+so a row whose canonical is a kit's own file, such as `mempause_sh`, keeps it.
 
 ### Inventory
 
@@ -228,7 +250,7 @@ the table today; `mempause_sh` and `kickoff_region` keep their kit-file canonica
 | `tools/lib/kit.toml`, `tools/govkit/kit.toml`, `tools/lib/inline_blocks.py` | files | none |
 | `purpose`, `installable`, `why_not_installable`, `[[inline]]` with `stem`, `source`, `exclude` | descriptor keys | none |
 | `check_not_installable`, `derive_inline_rows`, `write_inline_blocks`, `check_inline_blocks` | functions | `py.function`, each OK by `--suggest` at `04fefcde5c` |
-| deviation 212, a `deviation` record in this build's `build/` folder | record | none: its file name's grammar is memory hygiene's "Deviation records" |
+| deviation 791, a `deviation` record in this build's `build/` folder | record | none: its file name's grammar is memory hygiene's "Deviation records" |
 
 ### Migration
 
@@ -244,18 +266,24 @@ Live at landing. Later units add a primitive as an `[[inline]]` row.
 ### Files touched (estimate)
 
 - `tools/playbook/kit-schema.toml`, `tools/playbook/kit_factory.py`: S1
+- `tools/playbook/kinds.toml`, `tools/govkit/usage.toml`, for the factory's new flag: S1
 - `tools/lib/kit.toml` (new), `tools/govkit/kit.toml` (new), `tools/lib/inline_blocks.py` (new): S2, S8
 - `tools/govkit/registry.toml`, `tools/govkit/govkit.py`, `tools/govkit/selftest.py`: S3, S5, S6
 - every `tools/*/kit.toml` and `tools/govkit/entries/*.kit.toml`: S4
 - `tools/playbook/namespaces.toml`, `tools/playbook/tag_index.py`, `tools/memory-tree/record_kinds.py`: S4
+- `tools/playbook/gov_tag.py`, for a planted `#purpose` arm: S4
 - `tools/run-gates/regen.py`, `tools/run-gates/run-gates.sh`, `tools/check-kit-placeholders.py`,
   `tools/check-hook-destinations.sh`, `tools/playbook/render_playbook.py`,
-  `tools/unattended/lib-unattended.sh`: S5
+  `tools/unattended/lib-unattended.sh`, `tools/playbook/practice_census.py`: S5
 - `tools/playbook/check_layers.py`, `tools/playbook/layers.toml`: S7
-- deviation 212, a new record in this build's `build/` folder: S10
+- deviation 791, a new record in this build's `build/` folder: S10
 - `tools/lib/resolve-python.test.sh`, `tools/lib/region.py`, `tools/lib/resolve-python.sh`,
   `tools/run-gates/README.md`: S8, S9
+- `tools/gate-legs.json`, re-rendered for the leg guard that names lib's descriptor and its generator: S8
 - `help/kits.md`: S9
+- `tools/playbook/README.md`, `tools/memory-tree/README.md`, `help/tags.md`, `help/runtime.md` and
+  `help/reference/kinds.md`, each stating what S1 or S4 moved: S9
+- `memory/guides/SESSION-KICKOFF.md`, the kickoff manifest's audit stamp alone
 
 ### Alternatives rejected
 
@@ -338,10 +366,10 @@ Live at landing. Later units add a primitive as an `[[inline]]` row.
 
 ## 7. Gates
 
-`adopt instructions selftest` · `process-monitor census selftest` · `routed-commits selftest` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `kit placeholders (a declared token its adopter substitutes)` · `kit-placeholders self-test` · `hook destinations (every declared hook path ships)` · `hook destinations self-test` · `playbook render selftest` · `govkit selfcheck` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `python resolver (behaviour + inline parity + idiom ban)` · `measure-legs selftest` · `straggler-guard arms` · `policy fixtures` · `layer dependencies (the core never depends on an expansion)` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`adopt instructions selftest` · `process-monitor census selftest` · `routed-commits selftest` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `kit placeholders (a declared token its adopter substitutes)` · `kit-placeholders self-test` · `hook destinations (every declared hook path ships)` · `hook destinations self-test` · `playbook render selftest` · `govkit selfcheck` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `python resolver (behaviour + inline parity + idiom ban)` · `measure-legs selftest` · `straggler-guard arms` · `policy fixtures` · `layer dependencies (the core never depends on an expansion)` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
 
 New arm: tools/playbook/adopt-playbook.sh · covers AC1 AC2 · the playbook-render selftest runs `kit_factory.py --fixture` under the `no-purpose` and three `lib-` plants, its failing case `lib-landable` · none
-New arm: tools/govkit/selftest.py · covers AC3 AC8 · a scratch registry whose row and descriptor disagree, and `--kits lib`, its failing case a row with `installable` removed · none
+New arm: tools/govkit/selftest.py · covers AC3 AC8 · a scratch registry whose row and descriptor disagree, `--kits lib`, and lib's pathless `[[generated]]` row with no `check` or no `why`, its failing case a row with `installable` removed · none
 New arm: tools/lib/resolve-python.test.sh · covers AC11 AC12 · the parity arm over `inline_blocks.py --check`, its failing case a one-byte edit in a copy · none
 New arm: tools/check-kit-placeholders.test.sh · covers AC6 · a fixture tree with one not-installable descriptor, its failing case that descriptor read as silent · none
 New arm: tools/check-hook-destinations.test.sh · covers AC7 · a fixture registry with a not-installable row, its failing case its home read as shipping · none
@@ -369,7 +397,7 @@ New arm: tools/check-hook-destinations.test.sh · covers AC7 · a fixture regist
   (agent, 2026-10-30, delegated): (a), rung 1, v2's "a kit implements layers" and OC-16 S1. The ask
   for dOrderedCharter is withdrawn, and this unit builds the deliverable: dOrderedCharter is terminal,
   `tools/playbook/check_layers.py#check_layers` still reds every descriptor with no `layer` at HEAD
-  `04fefcde5c`, S7 changes it here, and S10's deviation 212 is the follow-up record the ask's accept line
+  `04fefcde5c`, S7 changes it here, and S10's deviation 791 is the follow-up record the ask's accept line
   names, written in the parent's place. PLAY-dOrderedCharter-16 rev-4 S2 already counts its population
   at the pass, so the pinned-count half needs nothing. The build run closes the filed ask row
   DEPL-dShippedRelease-42 when this unit lands. widens: none · relaxes: none
@@ -401,6 +429,7 @@ New arm: tools/check-hook-destinations.test.sh · covers AC7 · a fixture regist
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-4 · 2026-12-04 · §2, §3, §4, §6, §7, §8 · F4's ask withdrawn, and S10, AC13, deviation 212 and the `layer dependencies` leg added, so this unit records its own departure from PLAY-dOrderedCharter-16 S2, and the Edges re-cite that unit to the landed `check_layers`, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-21-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 11.
 - rev-5 · 2026-12-26 · §2 S1 to S6 and S8, §3, §4, §5, §6 AC1 and AC4, §7, §8 F2, F4, F5 and new F7 and F8, §10 · re-grounded on HEAD `04fefcde5c`: line citations become symbols, the parents read as landed, each new key owes a `DESCRIPTOR_KEYS` row, the purpose review gains the descriptors as a population (F7), the `kit` namespace reads `#purpose` (F8), `read_parity_stems` joins S8, `gate-guard.js` joins the consumers, and the leg line gains `adopt instructions selftest` and `process-monitor census selftest`, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-6 · 2026-12-26 · §2 S1, S2, S4, S5, S7, S8 and S10, §3, §4, §7, §8 F4 · folded to what the pass built: the `layer` field reads optional and the conformance gate reads a not-installable kit in its other arms, `govkit.py version` holds the version rules S2 names, the purpose review's README and `--from` readings are stated, four more readers name their treatment, the inline row is stage 0 with token-spelled paths, arm 6c admits it here, the departure record rev-4 called 212 is deviation 791, and Files touched gains what the pass also moved, which adds the leg `recall floor`. S5, F3 and F5 already state deviation 211. No criterion moved, by the records 2026-10-30-build-DEPL-dShippedRelease-21-deviation-211, 2026-12-26-build-DEPL-dShippedRelease-21-deviation-791, 2026-12-26-build-DEPL-dShippedRelease-21-deviation-792, 2026-12-26-build-DEPL-dShippedRelease-21-deviation-793, 2026-12-26-build-DEPL-dShippedRelease-21-deviation-794, 2026-12-26-build-DEPL-dShippedRelease-21-deviation-795, 2026-12-26-build-DEPL-dShippedRelease-21-deviation-796, 2026-12-26-build-DEPL-dShippedRelease-21-deviation-797, 2026-12-26-build-DEPL-dShippedRelease-21-deviation-798, 2026-12-26-build-DEPL-dShippedRelease-21-deviation-799, 2026-12-26-build-DEPL-dShippedRelease-21-deviation-800 and 2026-12-26-build-DEPL-dShippedRelease-21-deviation-801.
 
 ## 10. Reuse audit
 
