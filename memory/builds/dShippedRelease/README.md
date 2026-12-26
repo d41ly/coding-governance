@@ -111,7 +111,7 @@ ids DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 D
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [DEPL-dShippedRelease-10 — the kit factory, its conformance gate, and one version and one wiring verdict](spec/2026-10-30-spec-DEPL-dShippedRelease-10.md) | 1 | 2 | CLOSED | rev-10 | 2026-12-26 |
-| [DEPL-dShippedRelease-100 — The ended-leg record holds a deleted path too, so the `[path]` arm reads what the `[leg]` arm reads](spec/2026-10-30-spec-DEPL-dShippedRelease-100.md) | 2 | 2 | CLOSED | rev-4 | 2026-12-26 |
+| [DEPL-dShippedRelease-100 — The ended-leg record holds a deleted path too, so the `[path]` arm reads what the `[leg]` arm reads](spec/2026-10-30-spec-DEPL-dShippedRelease-100.md) | 2 | 2 | CLOSED | rev-5 | 2026-12-26 |
 | [DEPL-dShippedRelease-21 — a purpose on every kit, descriptors for govkit and lib, and inline copies generated](spec/2026-10-30-spec-DEPL-dShippedRelease-21.md) | 2 | 2 | CLOSED | rev-6 | 2026-12-26 |
 | [DEPL-dShippedRelease-65 — every failure line of `check-kit-versions.sh` gets a home in `derive_version_findings` or a named retirement](spec/2026-10-30-spec-DEPL-dShippedRelease-65.md) | 2 | 2 | INPROGRESS | rev-3 | 2026-12-26 |
 | [DEPL-dShippedRelease-66 — a retired leg stays resolvable for a live spec older than its retirement, by a row naming its successor](spec/2026-10-30-spec-DEPL-dShippedRelease-66.md) | 2 | 2 | CLOSED | rev-4 | 2026-12-26 |
@@ -238,7 +238,7 @@ ids DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 D
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 151 bound to this build, across 4 record folder(s).
+Records: 153 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -355,7 +355,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-26-prompt-DEPL-dShippedRelease-95-1-spec-writer.md`, `2026-12-26-prompt-DEPL-dShippedRelease-87-1-spec-writer.md` and 63 more under prompts/ |
+| briefs | `2026-12-26-prompt-DEPL-dShippedRelease-95-1-spec-writer.md`, `2026-12-26-prompt-DEPL-dShippedRelease-87-1-spec-writer.md` and 65 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-26-build-DEPL-dShippedRelease-66-deviation-793.md`, `2026-12-26-build-DEPL-dShippedRelease-66-deviation-792.md` and 40 more under build/ |
 | widen | `2026-12-26-build-DEPL-dShippedRelease-66-widen-6.md`, `2026-12-26-build-DEPL-dShippedRelease-21-widen-7.md` and 6 more under build/ |

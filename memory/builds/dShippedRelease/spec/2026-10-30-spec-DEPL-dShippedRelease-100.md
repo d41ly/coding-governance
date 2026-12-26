@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-100 — The ended-leg record holds a deleted path too, so the `[path]` arm reads what the `[leg]` arm reads
 
-**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 2 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 2 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,6 +17,8 @@
 | [2026-12-26-build-DEPL-dShippedRelease-100-widen-8.md](../build/2026-12-26-build-DEPL-dShippedRelease-100-widen-8.md) | widen | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-100-1-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-100-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-100-2-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-100-2-spec-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-100-3-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-100-3-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-100-4-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-100-4-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-100-fold.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-100-fold.md) | research | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-100-order-brief.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-100-order-brief.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
@@ -37,8 +39,9 @@ red.
 
 - **S1** — The row. `memory/project/ended-legs.txt` admits a row whose first cell is a path, told by
   `check_path_shaped`, with the same `<ended-on>` and `<retiring unit>` cells and a `<successor>` that
-  is a tracked path or `none`. Unit 10 S9's two scripts get a row each, by the join of §4. Observed by
-  AC1.
+  is a tracked path or `none`. Of unit 10 S9's scripts, by the join of §4,
+  `tools/check-kit-versions.sh` has a row and `tools/memory-tree/check-verdict-epoch.sh` has none: no
+  live spec names the second in its §6, so S4 would red a row for it. Observed by AC1.
 - **S2** — The arm. `read_ended_legs(root)` returns both kinds, and the path arm of
   `tools/check-spec-tokens.py#scan_live_spec` counts a word on a path row as held, in a spec whose filename date
   is on or before that row's `ended-on`. A later spec naming the path is a hit. The rows reach the arm through the context unit 66 S2 adds.
@@ -84,6 +87,8 @@ For every path S9 ends: every live spec whose §6 holds that word in a backticke
 - `memory/project/ended-legs.txt`: S1
 - `tools/check-spec-tokens.test.sh`: the arm of §7
 - `memory/map/features/spec-tokens.md`: the arm's sentence
+- `memory/map/generated/symbols.json`: re-rendered by its own write mode, for the function `read_ended_row` the checker gains
+- `memory/project/shell-role.txt`: the suite's row, widened to the measured lines through `ratchet.py widen`, with its record `2026-12-26-build-DEPL-dShippedRelease-100-widen-8`
 
 ## 5. Production-readiness checklist
 
@@ -129,6 +134,7 @@ New arm: tools/check-spec-tokens.test.sh · covers AC1 AC2 AC3 · a fixture tree
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §1, §2 S2, §3, §4, §6 AC1, §10 · re-grounded on HEAD `04fefcde5c`: line citations become symbols, the population is re-measured, and the waiver file reads as the ledger population it became, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-26 · Status header alone, held against the §3 Edges · order 3 becomes 2: unit 65, at order 2, names `tools/check-kit-versions.sh`, which unit 10 deleted, so the spec-token checker reds on it and `--dispatch` refuses it until this unit's path rows hold the name, while order 3 made this unit wait on unit 65. Its consumed units 10 and 66 are both CLOSED, so no edge breaks; no scope, design or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-100-order-brief.
+- rev-5 · 2026-12-26 · §2 S1 · §4 Files touched · the deviation records of the pass `7e9a18fde7` are folded in: `2026-12-26-build-DEPL-dShippedRelease-100-deviation-802` (one of the scripts has a row, since no live spec's §6 names the other) and `2026-12-26-build-DEPL-dShippedRelease-100-deviation-803` (the symbols render and the shell ledger row move in the pass commit); no criterion moved.
 
 ## 10. Reuse audit
 
