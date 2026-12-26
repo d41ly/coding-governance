@@ -64,7 +64,7 @@ ids PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2 PLAY-aKeenWhetstone-3
 | [PLAY-aKeenWhetstone-3 — the trial run and the comparison the owner decides from](spec/2026-12-26-spec-PLAY-aKeenWhetstone-3.md) | 3 | 2 | INPROGRESS | rev-1 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 45 bound to this build, across 3 record folder(s).
+Records: 50 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -96,8 +96,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-26-prompt-PLAY-aKeenWhetstone-3-spec-brief.md`, `2026-12-26-prompt-PLAY-aKeenWhetstone-3-7-builder.md` and 19 more under prompts/ |
-| deviation | `2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-5.md`, `2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-4.md` and 3 more under build/ |
+| deviation | `2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-8.md`, `2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-7.md` and 6 more under build/ |
 | research | `2026-12-26-build-PLAY-aKeenWhetstone-1-1-research.md` |
-| logs | `2026-12-26-build-PLAY-aKeenWhetstone-3-9-arm-W.patch`, `2026-12-26-build-PLAY-aKeenWhetstone-3-8-arm-T.patch` and 16 more under build/ |
+| logs | `2026-12-26-build-PLAY-aKeenWhetstone-3-9-arm-W.patch`, `2026-12-26-build-PLAY-aKeenWhetstone-3-8-arm-T.patch` and 18 more under build/ |
 | card ref | `refs/gov/builds/aKeenWhetstone/card` |
 <!-- /gen:build-routes -->
