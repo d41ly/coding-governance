@@ -22,10 +22,11 @@ place. Each criterion was observed by the command it names, or over a scratch re
 - AC5 — the same repository, the set record deleted — `--sets` exit 0, `no set record` and `sets 0 record(s) read`.
 - AC6 — the `python -c` read over `tools/gate-legs.json` — `['playbook set check', 'playbook validity gate']`; the grep over
   `tools/unattended/run-unattended-gates.sh` finds the `run_one` row.
-- AC7 — the row prints the columns the criterion names, `check_row` returned no red for it, and with the leg's name
-  withheld it named the leg. `derive_record_kind` over every tracked Markdown path with its text returned the `playbook-set`
-  row for `tools/unattended/fixture-records/set-dScriptedRepeat.md` alone. The count line of `record_kinds.py --check` is
-  OWED to the close: the command is a gate leg, and a hook refuses it to a role agent.
+- AC7 — `python tools/memory-tree/record_kinds.py --check` — exit 0 at `a3ad909d20`, its count line holding `playbook-set header`; the
+  driver ran it at the merge, since a hook refuses the leg to a role agent. The builder's own readings: the row prints the
+  columns the criterion names, `check_row` returned no red for it, and with the leg's name withheld it named the leg;
+  `derive_record_kind` over every tracked Markdown path with its text returned the `playbook-set` row for
+  `tools/unattended/fixture-records/set-dScriptedRepeat.md` alone.
 
 The `--sets` block of `tools/unattended/check-playbook.test.sh` was run alone outside its suite: it held, and with
 `check_set_records` reporting nothing under strict each of its superseded, failed and orphan cases failed.

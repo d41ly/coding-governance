@@ -632,7 +632,7 @@ Cite ids, never line numbers.
 | [TOOL-dHonouredPark-8](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | --review keys its convergence loop on --subject alone, so a build's… |
 | [TOOL-dHonouredPark-9](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | The verdict-epoch bump is only ever discovered AFTER a red bar.… |
 | [TOOL-dHonouredPark-10](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | check 29 has no terminal-run exemption, so an ABORTED run that used the… |
-| [TOOL-dIndexedDesign-17](../builds/dIndexedDesign/BACKLOG.md) | INPROGRESS | MED | TOOL-dIndexedDesign-11 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
+| [TOOL-dIndexedDesign-17](../builds/dIndexedDesign/BACKLOG.md) | INPROGRESS | MED | TOOL-dIndexedDesign-15 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dIndexedDesign-21](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-3 | 2026-10-28 | THE DESIGN AUDIT'S POLICY KEY IS READ AT THE LANDED REVISION.… |
 | [TOOL-dIndexedDesign-22](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-3 | 2026-10-28 | AN UNSET DERIVED-DEFAULT KEY IS A ROLES ERROR. TOOL-dBoundRoles-21 S1… |
 | [TOOL-dIndexedDesign-27](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-15 | 2026-10-28 | THE plan WORKFLOW HAS NO HARNESS. TOOL-dBoundRoles-1 S4 gives the plan… |
