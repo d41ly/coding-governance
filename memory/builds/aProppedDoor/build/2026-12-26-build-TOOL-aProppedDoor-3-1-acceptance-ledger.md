@@ -97,3 +97,54 @@ of this pass's file with the one change named. No suite, gate or bar ran.
 Owed to the close, because only a suite observes them inside it: the arms marked `R2` in regions 3, 4 and 5 of `tools/unattended/unattended.test.sh`; the
 `R2` checks of the case `attend-release` in the leg `runtime lifecycle fixtures`; the two arms after `TOOL-aTrimmedWait-8 AC3` in
 `gen_build_index.py --selftest`; and the plant `skill-answers` in the leg `runtime selftest`.
+
+## Round 3's repairs
+
+The fix pass over `2026-12-26-review-TOOL-aProppedDoor-1-diff-review-round3`, its items 1 to 8. Each arm's own text ran outside its suite, behind
+the suite's fixture functions: on this node, and in a Linux container with no network, whose file system keeps links and modes. "Before" is
+the file at `1434be06`; "broken" is a copy of this pass's file with the one change named. On this node, which makes no symbolic link and keeps no
+executable bit, the arms of both print that they were skipped, so the container alone shows those three. No suite, gate or bar ran.
+
+- Item 1, the entry set aside and not its bytes. Before: a regular file over a staged link was written through the link, the file it points at read
+  `mine`, and the path was a link again; a dangling link was gone; an added executable bit was lost; a folder in the file's place left the user on
+  `branch/tBr`. Now each comes back with the status, the index and the branch. A staged path whose folder is now a file is left to git, which refuses
+  the switch; before, and broken so that the folders of a path are not looked at, that file was deleted.
+- Item 2, a row saved before the generator reads the registry. Before: the foreign row was in the opening commit. Now check 122 names the registry,
+  `HEAD` stays, both rows stay in the file, and the next call opens with the row it finds. Where the generator then fails, the foreign line stays; before,
+  the older bytes were written over it. An edit of the README saved before the audit line goes in stops the opening, with no line added; before,
+  and broken by that question taken out, the edit was committed.
+- Item 3, a file and a registry row that landed on the local default branch alone, undone. Before: check 123 passed the file. Now it names each. Broken so
+  that the commit is measured from the remote's branch alone, both pass. A stray file taken back passes the commit and, once the local
+  default branch holds that commit, the push; broken so that the push is measured from the local branch too, the push refuses it. A stray edit of a
+  file that local work changed is refused by both; broken so that the commit is measured from the second point alone, it passes the commit and
+  is refused at the push.
+- Item 4, a stray registry row taken back, with the hook and the cutoff in force. Before, and broken by the registry left in the question put to
+  `HEAD`: the hook refuses at check 123. Now `preflight OK`, and the commit holds this build's row and not the stray one.
+- Item 5, `attendance --since <mark> --wait` after the ref is rewritten. Before: still waiting after 60 s (PINNED), killed. Now exit 2 at the second look,
+  with the way out. The wait of the clone that lacks the marked commit still outlasts its outage. One failed look behind a fetch that
+  answered does not end the wait; broken so that the first refusal ends it, it does.
+- Item 6, a switch back that git refuses, over a file a `post-checkout` hook made. The edit is back, `HEAD` stays on `branch/tBr` and the last line says
+  `could not put back`. Broken so that the entry is moved back only after a switch that went through, the file reads `two`.
+- Item 7, a removal. One that another process staged stops the commit; broken so that a path nobody named reads as removed, it is committed. One
+  that the generator names is committed; broken by the case `*" 000000"` taken out, it is refused.
+- Item 8, the wait with its second line taken out. The named row fails with the one line that was read, and the 15 rows (DERIVED) beside it print. Before, the
+  same break printed no row within 300 s (PINNED), and was killed.
+
+The exits walked for each function that changed:
+
+- `remove_opening_writes`: a branch or `HEAD` moved by another process, where nothing is touched; a held index lock and a default branch that moved, where
+  nothing is set aside; a switch refused, and one that went through, with the found index put back or not, after each of which every entry is moved back;
+  an entry that cannot be moved aside, which stays for the switch to refuse; one that cannot be moved back, which is named, with the scratch
+  directory that holds it kept.
+- `write_opening_commit`, whose one caller is `run_open_build`: a generator that fails before its write, after it, and not at all, each with the registry
+  its own, foreign or unmoved. Each stop goes on into `remove_opening_writes`.
+- `write_audit_opt_in`: the four returns that write nothing, a README that moved, a write that fails, and the line written.
+- `check_work_recorded`, called for the commit being made and for each commit of a push: a build with a live run, one below the cutoff and a `Red-fix:`
+  commit, which are never compared; no landed tip; one point, two, and one git does not compare, where nothing is left out; the registry admitted by
+  each point, by one, and by the parent; and a comparison with no answer. For a merge of the default branch the parent is that branch's
+  commit, so the second point is the parent itself and leaves nothing out.
+- `run_wait`: the owner's record; the ceiling; a refusal behind a fetch that failed, which goes on, and behind one that answered, which ends it at the
+  second look running; and any other failure of the read, which goes on.
+
+Owed to the close, because only a suite observes them inside it: the arms marked `R3` in regions 3 and 4 of `tools/unattended/unattended.test.sh`, and
+the `R3` check of the case `attend-release` in the leg `runtime lifecycle fixtures`.

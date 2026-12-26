@@ -90,7 +90,8 @@ What each means at `--resume`:
   record, or a remote that gives no answer, the resume prints `still held` and writes nothing. So it does where the
   ref was rewritten and no longer descends from `attendance-tip`: take that line out of the record, which is then asked
   by `held-at`, and the owner attends again. `--hold <slug> --until attend` prints the
-  owner's command and the line the session leaves running in the background, whose end wakes it. A session that
+  owner's command and the line the session leaves running in the background, whose end wakes it: exit 0 with the
+  owner's record, 2 where the ref was rewritten, 1 past `flow.wait-ceiling`. A session that
   closed meanwhile is resumed by hand. Where no runtime kit is installed nobody could write the record, and where
   the remote does not answer nothing could tell a new record from an old one, so `--hold` refuses the condition.
 

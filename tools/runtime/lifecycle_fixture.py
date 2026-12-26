@@ -37,10 +37,13 @@ import argparse
 import contextlib
 import os
 import pathlib
+import queue
 import re
 import subprocess
 import sys
+import threading
 import time
+from unittest import mock
 
 sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).resolve().parent
@@ -370,7 +373,7 @@ def run_case_attend_release(w):
     """TOOL-aProppedDoor-3 AC3, AC4 and AC7: `attend --repo` from another folder, the owner's record as a release read
     since an instant and past a tip, the wait that ends on it, the confirmation of a held tag, and the cached reads. Round
     2 of the closing review adds the word `none` as a mark, a wait that outlasts a mark its clone lacks, and a ref
-    rewritten since the mark."""
+    rewritten since the mark; round 3, that such a ref ends the wait too."""
     since_none = ("attendance", "--build", FX, "--since", lifecycle.NO_TIP)
     bare, unmet = w.run_life("attendance", "--build", FX, "--tip", proof=False), w.run_life(*since_none, proof=False)
     rc_old, _out = w.run_life("attend", FX, "--value", "confirm-steps")
@@ -411,13 +414,23 @@ def run_case_attend_release(w):
                              "lifecycle", "attendance", "--build", FX, "--since", mark, "--wait"], cwd=str(far),
                             env=w.read_env("b"), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
-    doubts = [late.stdout.readline(), late.stdout.readline()]
+    # read by a thread, since a wait that says one reason alone would hold a read of its pipe to its own ceiling
+    lines, doubts = queue.Queue(), []
+    pump = threading.Thread(target=lambda: [lines.put(line) for line in late.stdout], daemon=True)
+    pump.start()
+    with contextlib.suppress(queue.Empty):
+        while len(doubts) < 2:
+            doubts.append(lines.get(timeout=60))
+    if len(doubts) < 2:
+        late.kill()
     w.run_git(far, "remote", "set-url", FX_REMOTE, home)
     odd = w.run_life("attend", FX, "--confirm", "item.build.nothing")
     yes = w.run_life("attend", FX, "--confirm", "item.design.exit")
     past = w.run_life("attendance", "--build", FX, "--since", mark, proof=False)
     try:
-        outlast, _ = late.communicate(timeout=120)
+        late.wait(timeout=120)
+        pump.join(timeout=60)
+        outlast = "".join(lines.queue)
     except subprocess.TimeoutExpired:
         late.kill()
         outlast = "the wait did not end within 120 s"
@@ -432,12 +445,33 @@ def run_case_attend_release(w):
     w.run_git(w.clone, "push", "-q", "-f", FX_REMOTE, w.run_git(
         w.clone, "commit-tree", "HEAD^{tree}", "-m", w.read_tip("refs/gov/attendance")) + ":refs/gov/attendance")
     again = w.run_life("attendance", "--build", FX, "--since", mark, proof=False)
+    stuck = subprocess.Popen([sys.executable, str(HERE / "lifecycle_fixture.py"), "--child", "no", w.plant or "-",
+                              "lifecycle", "attendance", "--build", FX, "--since", mark, "--wait"], cwd=str(w.clone),
+                             env=w.read_env("a"), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
+    try:
+        ended, _ = stuck.communicate(timeout=60)
+    except subprocess.TimeoutExpired:
+        stuck.kill()
+        ended = "the wait did not end within 60 s"
+    # one look that git failed, behind a fetch that answered, and the record at the next
+    looks = mock.Mock(side_effect=[lifecycle.Refused("one failed look"), [{"value": "confirm-steps"}]])
+    with mock.patch.multiple(lifecycle, read_owner_records=looks, read_node_tag=mock.Mock(), WAIT_LOOK_S=0,
+                             read_wait_seconds=lambda repo: 60):
+        try:
+            once = lifecycle.run_wait(str(w.clone), FX, mark)
+        except lifecycle.Refused as exc:
+            once = exc
     return [("R2 where no record is: --tip prints none, exit 0, and --since none exits 1",
              (bare[0], bare[1].strip(), unmet[0]) == (0, lifecycle.NO_TIP, 1), (bare, unmet)),
             ("R2 the first record of the repository is past none: exit 0", first[0] == 0 and "confirm-steps" in first[1], first),
             ("R2 a wait whose clone lacks the marked commit outlasts the outage, both reasons said",
              late.returncode == 0 and all("the wait goes on" in d for d in doubts) and "confirm-steps" in outlast,
              (late.returncode, doubts, outlast)),
+            ("R3 one failed look does not end the wait", once == {"value": "confirm-steps"}, once),
+            ("R3 a wait on a rewritten ref ends at its second look: exit 2, saying so",
+             stuck.returncode == 2 and "does not descend from" in ended and "the wait goes on" not in ended,
+             (stuck.returncode, ended)),
             ("R2 a record moved to a rewritten ref is no answer: exit 2, saying so",
              again[0] == 2 and "does not descend from" in again[1], again),
             ("PD3 AC4 a record older than the instant is none: exit 1", rc_old == 0 and old and none[0] == 1, none),

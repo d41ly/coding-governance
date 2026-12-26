@@ -12416,12 +12416,18 @@ write_opening_commit() { # slug -> 0 the opening is committed, or was already; 1
   run_bounded "$py" -B "$gen" --bind-readme "$slug"; rc=$?
   RB_OUT=${RB_OUT//$'\r'/}
   # The generator stages the registry as it writes it, so the index says whether it wrote one, and what; one that
-  # failed may have written and not staged.
-  if [ "$rc" = 0 ]; then
-    was=$(GIT rev-parse -q --verify "$OB_JUDGED:$reg") || was=-
-    out=$(GIT rev-parse -q --verify ":$reg") || out=-
-  else was=${OB_HAD[$reg]}; out=$(read_path_blob "$reg"); fi
-  [ "$out" = "$was" ] || OB_PUT[$reg]=$out
+  # failed may have written and not staged. It adds its row to whatever the file holds by then, so the result is the
+  # verb's own only where the one row is all that moved from the judged tree. A registry that is not is in no list, and
+  # the stop leaves it as it is, this build's row included, which a second run takes (round 3's item 2).
+  [ "$rc" = 0 ] || GIT add -- "$reg" >/dev/null 2>&1
+  was=$(GIT rev-parse -q --verify "$OB_JUDGED:$reg") || was=-
+  out=$(GIT rev-parse -q --verify ":$reg") || out=-
+  if [ "$out" != "$was" ]; then
+    if check_opening_writes "$slug" "$OB_JUDGED" "$(GIT write-tree 2>/dev/null)" paths <<<"$reg"; then OB_PUT[$reg]=$out
+    elif [ "$rc" = 0 ]; then
+      OB_WHY="the registry was changed while the verb ran, so its row for this build was not committed: $reg: $OW_WHY"; return 1
+    fi
+  fi
   [ "$rc" = 0 ] || { OB_WHY="the index generator did not write the README's registry row, exit $rc: ${RB_OUT##*$'\n'}"; return 1; }
   echo "unattended: --open-build — ${RB_OUT#build-index: }"
   # THE STAGE IS ASKED TWICE, before the render and after it, on git's own three answers: 0 holds nothing, 1
@@ -12493,6 +12499,10 @@ write_audit_opt_in() { # slug · tree -> 0, or 1 with OB_WHY where the line coul
     echo "unattended: spec-audit — not taken: the ask in $rec is in a build opened by ${mode:-slug}, where only the owner's landed README opts in"; return 0
   fi
   opened=$(read_readme_opened "$tree" "$rd")
+  # The line goes into the README as it stands, so one another process changed since the tree was judged is not written.
+  if ! GIT --literal-pathspecs diff --quiet "$tree" -- "$rd" 2>/dev/null; then
+    OB_WHY="the README was changed while the verb ran, so the spec-audit line the owner's prompt asks for was not written into it: $rd"; return 1
+  fi
   if ! awk -v d="$opened" '{ print } !w && NR > 1 && /^---/ { w = 1 } !w && /^authorized-by:/ { w = 1; print "spec-audit: " d (/\r$/ ? "\r" : "") }' "$rd" > "$OB_DIR/readme" \
      || ! OB_PUT[$rd]=$(read_path_blob "$OB_DIR/readme") || ! cat "$OB_DIR/readme" > "$rd" || ! GIT add -- "$rd" >/dev/null 2>&1; then
     OB_WHY="the spec-audit line the owner's prompt asks for could not be written and staged: $rd"; return 1
@@ -12505,12 +12515,14 @@ write_audit_opt_in() { # slug · tree -> 0, or 1 with OB_WHY where the line coul
 # only while it still holds the bytes the verb wrote: no other file is touched, an ignored or untracked one never.
 # Then the index is the one the cut left, and a plain `git switch` leaves the new branch: it carries what is not
 # committed and refuses where it would write over it. The one thing it drops is a staged change the new branch holds
-# too, which it reads as unchanged, so that is written again from the index as found; and where such a file was edited
-# further, which the switch would refuse, its bytes are kept, the index's stand in for the switch, and they come back
-# after it, whatever it answered (round 2's item 6). A branch, or a HEAD, that somebody moved meanwhile is somebody's
-# work: there nothing is moved back, and the last line says so.
+# too, which it reads as unchanged, so that is written again from the index as found; and where such a path was changed
+# further, which the switch would refuse, the entry itself is moved aside, a link, a folder or a file with its mode, the
+# index's stands in for the switch, and it is moved back after it, whatever it answered (round 2's item 6, round 3's
+# item 1). One whose folder is now a link or a file is not moved, since that name leads elsewhere: the switch refuses it.
+# A branch, or a HEAD, that somebody moved meanwhile is somebody's work: there nothing is moved back, and the last line
+# says so.
 remove_opening_writes() { # slug -> 0 with the tree, the index and the branch as they were found, 1 naming what is not
-  local left="" at="$OB_HEAD" on="$OB_ON" to="${OB_ON#refs/heads/}" p now out=""
+  local left="" at="$OB_HEAD" on="$OB_ON" to="${OB_ON#refs/heads/}" p q now out=""
   local -a moved=(); local -A held=() kept=()
   if [ -n "$OB_CUT" ]; then at=$OB_FROM; on="refs/heads/branch/$1"; fi
   if [ -n "$OB_CUT$OB_WROTE" ]; then
@@ -12534,8 +12546,11 @@ remove_opening_writes() { # slug -> 0 with the tree, the index and the branch as
           left="$left HEAD, the index and the branch, because another process moved $OB_ON from ${OB_HEAD:0:8}"
         else
           for p in "${moved[@]}"; do
-            ! GIT --literal-pathspecs diff --quiet -- "$p" 2>/dev/null && now=$(read_path_blob "$p") || continue
-            kept[$p]=$now; GIT checkout-index -f -- "$p"
+            ! GIT --literal-pathspecs diff --quiet -- "$p" 2>/dev/null || continue
+            q=$p; while [[ $q == */* ]]; do q=${q%/*}; if [ -L "$q" ] || { [ -e "$q" ] && [ ! -d "$q" ]; }; then continue 2; fi; done
+            now=$(mktemp -u "$OB_DIR/kept.XXXXXX") || continue
+            [ ! -e "$p" ] && [ ! -L "$p" ] || mv -- "$p" "$now" || continue
+            kept[$now]=$p; GIT checkout-index -f -- "$p"
           done
           if out=$(GIT switch -q --no-overwrite-ignore $to 2>&1); then at=""
           else echo "    ${out//$'\n'/$'\n'    }"; left="$left HEAD, the index and the branch"; fi
@@ -12550,7 +12565,11 @@ remove_opening_writes() { # slug -> 0 with the tree, the index and the branch as
         else left="$left the index"; fi
         [ -z "$OB_CUT" ] || GIT update-ref -d "$on" "$OB_FROM" || left="$left the branch"
       fi
-      for p in "${!kept[@]}"; do write_path_back "$p" "${kept[$p]}" || left="$left $p"; done
+      # A path with nothing set aside for it is one the user had deleted.
+      for now in "${!kept[@]}"; do
+        p=${kept[$now]}; q=.; [[ $p != */* ]] || q=${p%/*}
+        rm -f -- "$p" && { [ ! -e "$now" ] && [ ! -L "$now" ] || { mkdir -p -- "$q" && mv -- "$now" "$p"; }; } || left="$left $p"
+      done
     fi
   fi
   if [ -n "$left" ]; then
@@ -21333,13 +21352,17 @@ derive_work_builds() { # the subject and the Pass: values · a path… -> WR_BUI
 # THE RULE. For a build opened on or after the cutoff whose run is not live, a new file under its spec/, build/ or
 # reviews/ is refused; and so is a path outside every build folder that opening it may not write, as
 # `check_opening_writes` answers under `paths`, asked only where no build of the commit has a live run, since the path
-# is that run's otherwise. Of several judged builds one that admits every such path is enough. A path that reads as it
-# does where the commit's branch left the landed tip is left out: check 114 asks the opening against that same commit,
-# so taking back a stray change is no work under either check (round 2's item 4).
+# is that run's otherwise. Of several judged builds one that admits every such path is enough.
+# TAKING BACK A STRAY CHANGE IS NO WORK (round 2's item 4). A path that reads as it does where the commit's branch left
+# the landed tip is left out, and so is the registry where this build's one row is all that sets it apart from there.
+# The commit being made is measured from where it left the local default branch as well, unless LANDER_MODE is
+# `in-place`, and must read so at both: check 114 measures an opening from the second, and what landed on that branch alone is
+# work to undo (round 3's item 3). A push is measured by the remote's tip alone, because the local branch may hold the
+# very commits it publishes; what the commit let through passes there too.
 # A `Red-fix:` commit is not judged: `routed_commits.py` holds it to its own limits.
-check_work_recorded() { # tree-ish · the commit it is compared with · its builds · 1 with a Red-fix: trailer · the parent a run it ends is read at · [its name]; WR_PATHS and WR_NEW -> 0, 1 after check 123, 2 no answer, said
-  local tree="$1" base="$2" who="${6:-}" s p k o ask="" live="" hit="" out="" rc untold="" said=0
-  local -a judged=() raw=(); local -A moved=()
+check_work_recorded() { # tree-ish · the commit it is compared with · its builds · 1 with a Red-fix: trailer · the parent a run it ends is read at · [its name] · [1 where it is being made]; WR_PATHS and WR_NEW -> 0, 1 after check 123, 2 no answer, said
+  local tree="$1" base="$2" who="${6:-}" s p k o ask="" live="" hit="" out="" rc untold="" said=0 reg="$M/project/readme-contract.txt"
+  local -a judged=() raw=() from=(); local -A moved=()
   [ -n "$RUN_RECORD_CUTOFF" ] && [ -z "$4" ] && [ -n "${3// /}" ] || return 0
   for s in $3; do k="$tree $s"; [ -n "${WR_RUN[$k]+x}" ] || ask+="$tree $s $5"$'\n'; done
   if [ -n "$ask" ] && ! read_tree_run <<<"${ask%$'\n'}"; then
@@ -21366,14 +21389,25 @@ check_work_recorded() { # tree-ish · the commit it is compared with · its buil
     esac
   done
   if [ -z "$hit" ] && [ -z "$live" ] && [ -n "$out" ]; then
-    if [ -n "$WR_TIP" ] && k=$(GIT merge-base "$base" "$WR_TIP" 2>/dev/null) \
-       && GIT diff-tree -r -z --no-renames --name-only "$k" "$tree" >"$CC_TMP" 2>/dev/null; then
-      mapfile -t raw <<<"${out%$'\n'}"; out=""
-      while IFS= read -r -d '' p; do moved[$p]=1; done <"$CC_TMP"
-      for p in "${raw[@]}"; do [ -z "${moved[$p]+x}" ] || out+=$p$'\n'; done
+    if [ -n "$WR_TIP" ] && k=$(GIT merge-base "$base" "$WR_TIP" 2>/dev/null); then
+      from=("$k")
+      if [ -n "${7:-}" ] && [ "$LANDER_MODE" != in-place ] && o=$(GIT merge-base "$base" "$WR_TIP" "refs/heads/$WR_DEF" 2>/dev/null) \
+         && [ "$o" != "$k" ]; then from+=("$o"); fi
     fi
+    for k in "${from[@]}"; do
+      if GIT diff-tree -r -z --no-renames --name-only "$k" "$tree" >"$CC_TMP" 2>/dev/null; then
+        while IFS= read -r -d '' p; do moved[$p]=1; done <"$CC_TMP"
+      else from=(); fi
+    done
+    mapfile -t raw <<<"${out%$'\n'}"; out=$'\n'
+    for p in "${raw[@]}"; do [ -n "${from[*]}" ] && [ -z "${moved[$p]+x}" ] || out+=$p$'\n'; done
     for s in "${judged[@]}"; do
-      check_opening_writes "$s" "$base" "$tree" paths <<<"${out%$'\n'}"; rc=$?
+      ask=$out; o=""
+      if [[ $out == *$'\n'"$reg"$'\n'* ]]; then
+        for k in "${from[@]}"; do o=1; check_opening_writes "$s" "$k" "$tree" paths <<<"$reg" || { o=""; break; }; done
+        [ -z "$o" ] || ask=${out/$'\n'"$reg"$'\n'/$'\n'}
+      fi
+      check_opening_writes "$s" "$base" "$tree" paths <<<"$ask"; rc=$?
       case "$rc" in
         0) hit=""; break ;;
         1) [ -n "$hit" ] || hit="$s, ${WR_RUN[$tree $s]}, $OW_PATH: $OW_WHY" ;;
@@ -21451,7 +21485,7 @@ check_staged_work() { # commit message file -> 0, or 1 after check 123; a questi
   done <"$CC_TMP"
   [ "${#mhs[@]}" = 0 ] || subj=""
   derive_work_builds "$subj" "${all[@]}"
-  check_work_recorded "$tree" "$base" "$WR_BUILDS" "$red" "$par"
+  check_work_recorded "$tree" "$base" "$WR_BUILDS" "$red" "$par" "" 1
   [ "$?" != 1 ]
 }
 

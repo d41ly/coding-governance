@@ -25083,6 +25083,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "init_ob_staged",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "init_owned_tempdir",
       "kind": "function",
       "file": "tools/branch-reconcile/selftest.py"
@@ -39558,6 +39563,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_readme_opened",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_readme_slugs",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
@@ -43514,6 +43524,11 @@
     },
     {
       "id": "read_wr_blind",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_wr_both",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
     },
