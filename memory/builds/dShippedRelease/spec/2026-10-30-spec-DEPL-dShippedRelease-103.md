@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-103 — An exit row is keyed by slug and tree, and an exited tree can queue again
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 8 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 8 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-27-build-DEPL-dShippedRelease-103-deviation-856.md](../build/2026-12-27-build-DEPL-dShippedRelease-103-deviation-856.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-103-deviation-857.md](../build/2026-12-27-build-DEPL-dShippedRelease-103-deviation-857.md) | deviation | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-103-build-brief.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-103-build-brief.md) | research | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-103-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-103-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-103-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-103-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-103-fold.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-103-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
 
@@ -24,21 +26,30 @@
 ## 1. Goal
 
 Close finding id 91 of `reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md`, HIGH, item H11. An exit row hides an entry, and `write_queue_entry`
-refuses a second entry for the same slug and tree. Unit 71 S1 does not say whether an exit row matches
-by slug or by slug and tree, and unit 72 S1 makes every unknown admission exit `refused`, which writes
+refuses a second entry for the same slug and tree. Unit 71 S1, as that audit read it, did not say whether
+an exit row matches by slug or by slug and tree, and unit 72 S1 makes every unknown admission exit `refused`, which writes
 an exit row with no tree change. The re-run's `write_queue_entry` is a no-op, `derive_landing_queue`
 passes over the old entry, and unit 59 S2's enqueue-at-the-call is the same no-op, so `admit` answers 3
 for ever with no entry and no owner item.
 
+The key was settled before this unit's pass: DEPL-dShippedRelease-71 built it on slug and tree for `refused`
+and `owner`, and DEPL-dShippedRelease-93 on slug alone for `landed`. What this unit builds is the key's plant,
+the re-entry and the rule of who exits.
+
 ## 2. Scope (IN)
 
-- **S1** — The key. An exit row with `why` `refused` or `owner` passes over the entries of that slug and
-  tree earlier on the chain, and over no others. A `landed` row keeps DEPL-dShippedRelease-93's
-  slug-wide scope. Observed by AC1, AC2.
+- **S1** — The key's plant. An exit row with `why` `refused` or `owner` passes over the entries of that slug
+  and tree earlier on the chain, and over no others, as DEPL-dShippedRelease-71 built it. A `landed` row
+  keeps DEPL-dShippedRelease-93's slug-wide scope. This unit adds the plant `exit-key` over all three and
+  moves no line of the match, which is `read_queue_entries`. Observed by AC1, AC2.
 - **S2** — The re-entry. `write_queue_entry`'s "already present" test ignores an entry with a later exit
   row, so the same tree appends at the tail. Observed by AC1.
-- **S3** — Who exits. Unit 71 S2's row is written on a `refused` the lander reached, and never on
-  admission's exit 1 or 2. Observed by AC3.
+- **S3** — Who exits. Unit 71 S2's row is written only where admission answered its exit 0.
+  `run_queued_lander` hands the lander a path in the environment name `GOV_ADMIT_MARK`, and `run_admit`, the
+  verb `admit`, makes that file where it admits. Without the file `write_refused_exit` writes no row, the
+  build keeps its place and `land` says `its place kept`: on admission's exit 1 or 2, on any other exit, and
+  on an admission not reached. `write_refused_exit` still reads the queue for the trees to write, and no
+  longer to tell admission's refusal from a gate's, as unit 71 S2 had it. Observed by AC3.
 
 ## 3. Non-goals (OUT)
 
@@ -48,12 +59,12 @@ for ever with no entry and no owner item.
 
 ### Edges
 
-- **consumes-from** `DEPL-dShippedRelease-93` — the `landed` row's slug-wide scope, beside which this unit states the (slug, tree) key
-- **consumes-from** `DEPL-dShippedRelease-71` — S1 and S2, whose key and caller this unit states
+- **consumes-from** `DEPL-dShippedRelease-93` — the `landed` row's slug-wide scope, which the plant `exit-key` observes beside the (slug, tree) key
+- **consumes-from** `DEPL-dShippedRelease-71` — S1's (slug, tree) key, which this unit plants and does not move, and S2's caller, which S3 narrows
 - **consumes-from** `DEPL-dShippedRelease-12` — `write_queue_entry`'s presence test
 - **consumes-from** `DEPL-dShippedRelease-72` — S1's admission exits, which S3 keeps off the row
 - **hands-off** `DEPL-dShippedRelease-59` — the re-entry rule, which that unit's enqueue-at-the-call inherits
-- **hands-off** `DEPL-dShippedRelease-106` — the exit row's key, on which the minors batch rests (review ids 13, 68, 108)
+- **hands-off** `DEPL-dShippedRelease-106` — the exit row's key, as `exit-key` observes it, on which the minors batch rests (review ids 13, 68, 108)
 - **hands-off** `DEPL-dShippedRelease-125` — the text and code which the round-3 minors batch repairs (round-3 ids 55, 56)
 
 ## 4. Design
@@ -61,18 +72,19 @@ for ever with no entry and no owner item.
 ### Evidence
 
 - Unit 12 S1: `write_queue_entry` appends "unless one for that slug and tree is present".
-- Unit 71 S1: `derive_landing_queue` "passes over every entry with a later exit row", keyed on no stated match; AC1 re-tests only a new tree.
+- Unit 71 S1: `derive_landing_queue` "passes over every entry with a later exit row of its own slug and tree", so the key stands; AC1 re-tests only a new tree.
 - Unit 72 S1: "Exit 2 and every other exit stop as `refused`".
 
 ### Supersedes
 
-- Unit 71 S1's "every entry with a later exit row".
-- Unit 71 S2's "writes an exit row on `refused`", narrowed by S3.
+- Unit 71 S2's "writes an exit row on `refused`", narrowed by S3, and its second ask of the queue as the test of who refused. Unit 71 S1's key is not superseded.
 - Unit 12 S1's presence test.
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`: S1, S2, S3
+- `tools/loop/deploy_items.py`: S1's plant, S2, S3
+- `help/loop.md`: a tree that left joins again at the end, and a landing the queue could not judge keeps its place
+- `tools/loop/README.md`: the same two, S3's file and what the queue does not check
 
 ## 5. Production-readiness checklist
 
@@ -83,7 +95,7 @@ for ever with no entry and no owner item.
 - risks — a tree refused twice appends twice, which is one more entry per refusal; each is passed over by its own row.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `help/loop.md` says that a refused build run again joins at the end, with the same tree or a new one, and that a landing the queue could not judge keeps its place.
 
 ## 6. Acceptance criteria
 
@@ -112,6 +124,7 @@ none
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 91 (HIGH, item H11) of the round-2 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §10 · re-grounded on HEAD `04fefcde5c`: the retired reuse lookup gives way to the scout's record, and the sentences of units 12, 71 and 72 this spec quotes were re-read and still stand, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §6 AC1: the fixture build is `fixture`, since the slug grammar refuses the two-letter `fx`.
+- rev-4 · 2026-12-27 · §1, §2 S1 and S3, §3 Edges, §4 Evidence, Supersedes and Files touched, §5 user docs · the built unit's deviation records folded, each checked against the pass commit `2a640d1f17`: 2026-12-27-build-DEPL-dShippedRelease-103-deviation-855 (the exit row's key already stood, so S1 is its plant), 2026-12-27-build-DEPL-dShippedRelease-103-deviation-856 (a row is written only where admission answered its exit 0, told by the file `GOV_ADMIT_MARK` names) and 2026-12-27-build-DEPL-dShippedRelease-103-deviation-857 (the help page and the loop kit's README state the re-entry and the kept place); no status, label or number moved.
 
 ## 10. Reuse audit
 

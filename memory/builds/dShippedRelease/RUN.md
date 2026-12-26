@@ -153,3 +153,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T21:54:17Z dispatch · item dd8ed7dd DEPL-dShippedRelease-103 · reason tools/loop/deploy_items.py
 
 2026-12-26T21:54:19Z brief · item DEPL-dShippedRelease-103 · reason ef54f0a39cc4 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-103-build-brief.md
+
+2026-12-26T22:11:53Z dispatch · item 603f4aa0 DEPL-dShippedRelease-2 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/loop/loop.toml tools/unattended/unattended.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md help/deploy.md tools/govkit/registry.toml tools/gate-legs.json
+
+2026-12-26T22:11:56Z brief · item DEPL-dShippedRelease-2 · reason 7280970ecb7c memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-2-build-brief.md
