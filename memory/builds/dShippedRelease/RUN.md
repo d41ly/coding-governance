@@ -79,3 +79,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T15:59:52Z dispatch · item b20bceaf DEPL-dShippedRelease-31 · reason tools/govkit/adopters.toml tools/govkit/govkit.py tools/govkit/selftest.py tools/memory-tree/record-kinds.toml tools/codebase-map/README.md tools/codebase-map/map_lib.py tools/codebase-map/test_codebase_map.py tools/codebase-map/test_codebase_map.template.py WIRE-INTO-PROJECT.md help/kits.md tools/unattended/check-unattended.sh tools/unattended/check-unattended.test.sh tools/unattended/cross-component.test.sh tools/unattended/.unattended.conf.example tools/unattended/PROTOCOL.template.md .unattended.conf memory/guides/UNATTENDED-PROTOCOL.md tools/drift-audit/drift_report.py tools/drift-audit/selftest.py tools/drift-audit/README.md tools/process-monitor/README.md tools/process-monitor/procmon-hook.js
 
 2026-12-26T15:59:54Z brief · item DEPL-dShippedRelease-31 · reason ae9c4be8bd47 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-build-brief.md
+2026-12-26T16:34:45Z draw · fix-pass · DEPL-dShippedRelease-23 · 4/256 · 20261226T163445Z-8f6c11
+
+2026-12-26T16:34:45Z dispatch · item 312d02c5 DEPL-dShippedRelease-23 · reason tools/run-gates/selftest-budgets.txt tools/policy/guarded-paths.txt
+
+2026-12-26T16:34:47Z brief · item DEPL-dShippedRelease-23 · reason ab80194a34f7 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-23-fix-brief.md
