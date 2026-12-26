@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-3 — an owner who asks to attend gets a held run, and only the owner's record releases it
 
-**Status:** INPROGRESS · rev-2 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 3 · ratified 2026-12-26
+**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 3 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
