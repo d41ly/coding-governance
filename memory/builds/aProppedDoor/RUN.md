@@ -37,3 +37,7 @@ base: b6ce1ea539aae838f5cdd45623970f3d264f2820
 2026-12-26T10:50:26Z brief · item TOOL-aProppedDoor-1 · reason f3766de816b1 memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-build-brief.md
 
 2026-12-26T10:50:30Z brief · item TOOL-aProppedDoor-6 · reason 6ac943676d98 memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-6-build-brief.md
+
+2026-12-26T11:22:10Z dispatch · item 02627412 TOOL-aProppedDoor-7 · reason tools/runtime/run.py help/runtime.md memory/map/generated/symbols.json
+
+2026-12-26T11:22:15Z brief · item TOOL-aProppedDoor-7 · reason b7ac07d280eb memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-7-build-brief.md
