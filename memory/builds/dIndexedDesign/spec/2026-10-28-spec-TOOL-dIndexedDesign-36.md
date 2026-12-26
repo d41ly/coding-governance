@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-36 — BUILD-METHOD M6 names the refusals `--dispatch` gained, and stops saying it refuses "on nothing else"
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 5 · advances TOOL-dIndexedDesign-17 · ratified 2026-10-28
+**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 5 · advances TOOL-dIndexedDesign-17 · ratified 2026-10-28
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -94,7 +94,8 @@ one step after it, at order 5.
 
 ### Inventory
 
-Minted: no identifier. One sentence in one template and its render. Naming cells: none apply.
+Minted: no identifier. One sentence in one template, its render, and the role agent files that carry
+the M6 slice. Naming cells: none apply.
 
 ### Migration
 
@@ -110,6 +111,14 @@ headroom this leaves, 86 bytes when S1 lands at its counted size (DERIVED from t
 
 - `tools/memory-tree/BUILD-METHOD.template.md`: S1
 - `memory/guides/BUILD-METHOD.md`: its render, S2
+- `.claude/agents/gov-builder.md`, `.claude/agents/gov-reviewer.md`, `.claude/agents/gov-skeptic.md`,
+  `.claude/agents/gov-synthesizer.md` and `.claude/agents/gov-tester.md`: they carry the M6 slice, re-rendered
+  by `tools/roles/render_agents.py#main`
+- `.claude/agents/gov-spec-writer.md`: re-rendered with them, for the `memory/TEMPLATE-SPEC.md` spans it cites,
+  which earlier units of this build had moved; the commit guard admits an agent file only while the whole
+  render is fresh
+- `memory/guides/SESSION-KICKOFF.md`: its audit line, since the kickoff manifest watches the rendered method;
+  no orientation claim in it names the refusal set, so its body stands
 
 ### Alternatives rejected
 
@@ -150,7 +159,7 @@ headroom this leaves, 86 bytes when S1 lands at its counted size (DERIVED from t
 
 ## 7. Gates
 
-`kit/dogfood doc parity` · `build-method size` · `recall floor` · `recall floor arms` · `memory hygiene`
+`kit/dogfood doc parity` · `build-method size` · `recall floor` · `recall floor arms` · `memory hygiene` · `check-wiring self-test` · `lexicon naming predicates`
 
 ## 8. Open questions
 
@@ -179,6 +188,11 @@ headroom this leaves, 86 bytes when S1 lands at its counted size (DERIVED from t
   edges of TOOL-dIndexedDesign-45 and TOOL-dIndexedDesign-46, promoted by the round-1 spec audit of
   units 31 to 38; nothing else moved.
 - rev-3 · 2026-12-26 · §1 · S1, S3 · §3 Non-goals · §4 Evidence, Rollout, Alternatives rejected · §5 · AC1, AC2, AC3 · §8 F2 · the budget row and the render's size are re-read at `04fefcde5c`, `--dispatch` already refuses a FORKED and a DEFERRED unit, and the sentence names all six states inside the bytes left, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-4 · 2026-12-26 · §4 Inventory, Files touched · §7 · folds
+  `2026-12-26-build-TOOL-dIndexedDesign-36-deviation-545` and
+  `2026-12-26-build-TOOL-dIndexedDesign-36-deviation-546`: the role agent files are re-rendered, and the
+  kickoff manifest's audit line is re-stamped, in the pass commit; the leg line gains the two legs whose
+  guard the agent files trip.
 
 ## 10. Reuse audit
 

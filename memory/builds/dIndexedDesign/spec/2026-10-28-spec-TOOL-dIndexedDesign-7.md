@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-7 — the spec measured, recommendations emitted, and the spec redesigned as a structured, tagged contract
 
-**Status:** CLOSED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 5 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 5 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0389@158d7ac4 whole
 **Carries:** node:record-kind.spec
@@ -23,7 +23,10 @@
 | [2026-12-26-build-TOOL-dIndexedDesign-7-widen-9.md](../build/2026-12-26-build-TOOL-dIndexedDesign-7-widen-9.md) | widen | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-7-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-7-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-7-2-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-7-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-7-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-7-build-brief.md) | research | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-7-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-7-fold.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
 
 <!-- /gen:spec-records -->
@@ -65,8 +68,8 @@ be trialled against the old before it becomes the default (walkthrough:445-469).
   the checker's `read_cutoff_key`, so one date makes the tagged canon and the fields the default
   together; this unit adds no key and leaves the key as unit 9 declares it, blank. Observed by AC7.
 - **S7** — The trial: the instrument's `trial` verb partitions the CLOSED Tier-2 specs dated on or
-  after this unit's landing into the field form and the old form and prints `PENDING`, `WIN` or `LOSE`
-  by §4 "The trial". The pass runs it once into S3's record, and files an ask in this build's
+  after this unit's first build commit into the field form and the old form and prints `PENDING`, `WIN`
+  or `LOSE` by §4 "The trial". The pass runs it once into S3's record, and files an ask in this build's
   `BACKLOG.md` to set `SPEC_TAGS_CUTOFF` when the verdict reads `WIN`, the arming unit 9 hands to this
   unit. Observed by AC9.
 - **S8** — The skeleton writer: `gen_build_index.py --new-spec` gains `--fields`, and writes the three
@@ -74,8 +77,9 @@ be trialled against the old before it becomes the default (walkthrough:445-469).
   `SPEC_TAGS_CUTOFF`, through `tools/memory-tree/gen_build_index.py#render_spec_skeleton`; the flag joins
   `NEW_SPEC_USAGE`.
   Observed by AC8.
-- **S9** — The docs: `tools/memory-tree/README.md` names the `fields` arm, the cutoff and the trial;
-  `KIT_MEMORY_TREE_VERSION` moves. NOT OBSERVED by a criterion: prose, graded by `kit/dogfood doc parity`.
+- **S9** — The docs: `tools/memory-tree/README.md` names the `fields` arm, the cutoff and the trial, and
+  `tools/memory-tree/.memory-tree.conf.example` says the key asks for the fields too; the kit's version line
+  is left to the lander. NOT OBSERVED by a criterion: prose, graded by `kit/dogfood doc parity`.
 
 ## 3. Non-goals (OUT)
 
@@ -162,13 +166,17 @@ off its grammar; a term defined twice; a defined term the rest of the spec never
 naming an `AC<n>` the Acceptance section does not define; and an Interfaces row whose counterpart is
 a unit of the same build with no §3 `### Edges` bullet of the matching verb (`takes` to
 **consumes-from**, `produces` to **hands-off**) naming that unit and carrying the row's spelling.
-Each finding prints `spec-tokens: fields · <path> · <field> · <finding>`. An unparseable section is a
-finding, never a skip.
+Each finding prints two lines: `spec-tokens: fields · <path> · <field> · <finding>`, and the hit line every
+other join prints, the spec path, `[fields]` and a token, `fields <- <path> <field>:<what>`. The token holds
+the path, so a waiver row reaches the finding, and the hit line is the one
+`tools/unattended/unattended.sh#check_spec_token_hits` counts at `--dispatch`, so a finding in another build
+holds no dispatch of this one. An unparseable section is a finding, never a skip.
 
 ### The trial
 
-`trial` reads the CLOSED Tier-2 specs dated on or after the landing commit's date that carry a
-spec-audit record. Field form carries all three sub-heads; old form carries none; a spec with some is
+`trial` reads the CLOSED Tier-2 specs dated on or after the date of this unit's first build commit that
+carry a spec-audit record. That commit is found by the rule M2 uses for every unit, and while there is none
+the population is empty. Field form carries all three sub-heads; old form carries none; a spec with some is
 listed apart and counted in neither.
 
 - `PENDING` while either form holds fewer than 8 such specs.
@@ -177,8 +185,8 @@ listed apart and counted in neither.
 - `WIN` otherwise.
 
 The observation that makes the redesign lose is the first two lines: fields that do not lower
-findings or rework are cost without a return. Expected at the pass: `PENDING`, since no field-form spec
-exists before this unit lands.
+findings or rework are cost without a return. Expected at the pass: `PENDING`, since its base holds no
+build commit of this unit, so no spec is in the population.
 
 ### Inventory
 
@@ -209,7 +217,12 @@ until S7's ask is answered.
 - `tools/memory-tree/gen_build_index.py`: S8 and its selftest arm
 - `tools/memory-tree/SPEC-TEMPLATE.template.md` and its render `memory/TEMPLATE-SPEC.md`: S4
 - `tools/memory-tree/README.md`: S9
-- `tools/memory-tree/check-memory-hygiene.sh`: `KIT_MEMORY_TREE_VERSION` only
+- `tools/memory-tree/.memory-tree.conf.example`: S9, the comment of `SPEC_TAGS_CUTOFF`
+- `memory/project/shell-role.txt`: the row of the grown suite, moved through the widen record
+  `2026-12-26-build-TOOL-dIndexedDesign-7-widen-9`
+- `memory/map/generated/symbols.json`, `memory/LIVE.md` and the build's `README.md`: rendered, never edited
+
+No kit version line is among them: it is left to the lander.
 
 ### Alternatives rejected
 
@@ -333,6 +346,10 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC8 · the `--selftest` 
 - rev-3 · 2026-12-03 · §7 · the leg line gains `branch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-04 · §3 Edges · the external edge re-cites the landed `spec` row of `tools/memory-tree/record-kinds.toml` and drops the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 10.
 - rev-5 · 2026-12-26 · §2 S8 · §3, its Edges · §4 Evidence, Alternatives rejected · §7 · §8 F1, F5 · §10 · code re-cited by symbol; the findings readers of M1 moved to `tools/workflows/replay_scorer.py`, which keys an item on its `[tag]` first; two counts of the corpus are reworded away; the leg line gains `govkit selftest`, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
+- rev-6 · 2026-12-26 · §2 S7, S9 · §4 The check, The trial, Files touched · folds
+  `2026-12-26-build-TOOL-dIndexedDesign-7-deviation-545`, `2026-12-26-build-TOOL-dIndexedDesign-7-deviation-546`
+  and `2026-12-26-build-TOOL-dIndexedDesign-7-deviation-547`: a finding prints the checker's hit line too; the
+  trial dates its population from this unit's first build commit; the files the pass wrote, with no version line.
 
 ## 10. Reuse audit
 
