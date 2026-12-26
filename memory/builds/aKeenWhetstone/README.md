@@ -63,7 +63,7 @@ ids PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2 PLAY-aKeenWhetstone-3
 | [PLAY-aKeenWhetstone-2 — the five plans, their losing conditions and the two instruments](spec/2026-12-26-spec-PLAY-aKeenWhetstone-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 18 bound to this build, across 3 record folder(s).
+Records: 26 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -94,8 +94,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-26-prompt-PLAY-aKeenWhetstone-3-spec-brief.md`, `2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief.md` and 11 more under prompts/ |
-| deviation | `2026-12-26-build-PLAY-aKeenWhetstone-1-deviation-1.md` |
+| deviation | `2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-5.md`, `2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-4.md` and 3 more under build/ |
 | research | `2026-12-26-build-PLAY-aKeenWhetstone-1-1-research.md` |
-| logs | `2026-12-26-build-PLAY-aKeenWhetstone-1-4-acceptance-ledger.md`, `2026-12-26-build-PLAY-aKeenWhetstone-1-3-methodology-check.py` and 1 more under build/ |
+| logs | `2026-12-26-build-PLAY-aKeenWhetstone-2-4-judge.py`, `2026-12-26-build-PLAY-aKeenWhetstone-2-3-replay.py` and 5 more under build/ |
 | card ref | `refs/gov/builds/aKeenWhetstone/card` |
 <!-- /gen:build-routes -->
