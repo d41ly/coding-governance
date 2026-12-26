@@ -1,6 +1,6 @@
 # TOOL-aStraightErrand-8 — a pass file's state belongs to one build and one unit
 
-**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-1 · base 04dc1950 · streams tooling · order 4
+**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-1 · base 04dc1950 · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -62,8 +62,10 @@ S2 runs once a new run is certain, before `run_pass` writes anything: where `git
 succeeds and the kept hash is not this pass file's, `records["ledger"]` becomes `None`. `derive_ledger_path`
 then takes the next free number. A faulted run's ledger is not in HEAD, so its corrected rerun still rewrites it.
 
-S3 runs before S2. It is one predicate, `check_state_record`, over the ledger and each deviation path the state
-names. It compares the path's parent folder and name as text, so a path with `..` in it fails. A path that fails is dropped from
+S3 runs before S2. It is one predicate, `check_state_record`, over each record path the state names: the ledger,
+the deviation records and the widen records. It compares the path's parent folder as text and matches the whole
+name: a date, `-build-<unit>-`, then only word characters, dots and hyphens, ending `.md`. So a `..` fails, and so
+does a backslash, which Windows reads as a separator. A path that fails is dropped from
 the state and left untouched on disk, with one `note:` line naming it. A fault would come back on every run,
 since the state would keep the path.
 
@@ -75,6 +77,7 @@ Name minted: `check_state_record`, graded by the lexicon cell `py.function`.
 - `tools/roles/render_agents.py`
 - `tools/roles/README.md`
 - `help/roles.md`
+- `memory/map/generated/symbols.json`, which the new function and the moved lines change
 
 ### Bug classes
 
@@ -105,7 +108,7 @@ The first three criteria are observed over a scratch git repository holding the 
 
 ## 6. Gates
 
-`roles render selftest` · `roles catalogue` · `lexicon naming predicates` · `docs` · `policy fixtures`
+`roles render selftest` · `roles catalogue` · `lexicon naming predicates` · `docs` · `policy fixtures` · `recall floor` · `recall floor arms`
 
 New arm: tools/roles/render_agents.py · covers AC1 AC2 AC3 AC4 · arm 31's second unit, fix pass and edited state, seen red against the program before this unit · none
 
@@ -116,3 +119,7 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-26 · initial draft, from item B1 of the closing review's round 1.
+- rev-2 · 2026-12-26 · §4 · §6 · fold: §4 states the whole-name match and lists the codebase map, and §6 the two
+  legs that path trips, per
+  `2026-12-26-build-TOOL-aStraightErrand-8-deviation-8`,
+  `2026-12-26-build-TOOL-aStraightErrand-8-deviation-9`.

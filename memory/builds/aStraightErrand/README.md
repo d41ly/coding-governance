@@ -54,9 +54,9 @@ ids TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-3 TOOL-aS
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aStraightErrand-3 — the commit hook writes the Gov trailers ahead of the charter's](spec/2026-12-26-spec-TOOL-aStraightErrand-3.md) | 1 | 1 | CLOSED | rev-2 | 2026-12-26 |
-| [TOOL-aStraightErrand-1 — one command closes a builder's pass](spec/2026-12-26-spec-TOOL-aStraightErrand-1.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-26 |
-| [TOOL-aStraightErrand-2 — a record door's help says what the kind wants](spec/2026-12-26-spec-TOOL-aStraightErrand-2.md) | 3 | 1 | CLOSED | rev-2 | 2026-12-26 |
-| [TOOL-aStraightErrand-8 — a pass file's state belongs to one build and one unit](spec/2026-12-26-spec-TOOL-aStraightErrand-8.md) | 4 | 1 | CLOSED | rev-1 | 2026-12-26 |
+| [TOOL-aStraightErrand-1 — one command closes a builder's pass](spec/2026-12-26-spec-TOOL-aStraightErrand-1.md) | 2 | 2 | CLOSED | rev-3 | 2026-12-26 |
+| [TOOL-aStraightErrand-2 — a record door's help says what the kind wants](spec/2026-12-26-spec-TOOL-aStraightErrand-2.md) | 3 | 1 | CLOSED | rev-3 | 2026-12-26 |
+| [TOOL-aStraightErrand-8 — a pass file's state belongs to one build and one unit](spec/2026-12-26-spec-TOOL-aStraightErrand-8.md) | 4 | 1 | CLOSED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
 Records: 57 bound to this build, across 4 record folder(s).

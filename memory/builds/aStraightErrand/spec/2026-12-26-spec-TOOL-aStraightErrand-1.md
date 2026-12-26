@@ -1,6 +1,6 @@
 # TOOL-aStraightErrand-1 — one command closes a builder's pass
 
-**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams tooling · order 2 · ratified 2026-12-26
+**Status:** CLOSED · rev-3 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams tooling · order 2 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -84,9 +84,10 @@ replays: the command is its last act, and it does none of that work by hand.
 - A rule of its own. Each check is the owning kit's program, and the hooks still judge the commit.
 - The return template, the deviation kind, the hooks, and who writes a spec's status.
 - Filling the `code` slot, a rendered recipe of commands, and the spec writer's own paperwork.
-- Rendering the build index or the codebase map. The commit hook does both.
+- Rendering the build index, which the commit hook does. The codebase map is the command's, §4 "The acts".
 - The place of the `Gov-*` trailers, which is unit 3.
-- A change to `kit.toml`. Its `**` row already ships the program, and it already requires memory-tree.
+- A change to `kit.toml` beyond one `optional` row, which declares the program's edge to the codebase map. Its
+  `**` row already ships the program, and it already requires memory-tree.
 
 ### Edges
 
@@ -111,15 +112,19 @@ Every key of a list entry is needed. `risk` is one of the `Risk` set, read from
 
 Three files sit beside the pass file: `<pass file>.log`, every child's command, exit and full output;
 `<pass file>.mark`, whose modification time says a run is alive; and `<pass file>.state.json`, which holds
-the records this pass file's runs wrote, the last answer with its exit, the input key it answers, and
-whether a later call has printed it. The input key is a hash of the pass file's bytes and of each listed
+the records this pass file's runs wrote, each widen beside its shell file, the paths the command staged, the
+last answer with its exit, the input key it answers, and whether a call has printed it to a caller. The input key is a hash of the pass file's bytes and of each listed
 file's bytes. The state file is replaced whole through `os.replace`.
 
 ### The acts
 
-1. Stage `files` by name. A path that does not exist and is no deletion git knows is a fault.
-2. For each listed path ending `.sh` or under `.githooks/`, run `ratchet.py widen shell-role --key <path>
-   --reason <grown> --unit <id>`. Its "at or below" refusal means nothing is owed.
+1. Unstage each path an earlier run of this pass file staged and `files` no longer lists. Then stage `files` by
+   name. A path that does not exist and is no deletion git knows is a fault.
+2. Take back every widen an earlier run made and HEAD does not hold, its record and its row. Then, for each
+   listed path that ends `.sh`, or has no extension and opens with a shell shebang, wherever it sits, run
+   `ratchet.py widen shell-role --key <path> --reason <grown> --unit <id>`. Its "at or below" and "measures no
+   row for" refusals mean nothing is owed. `ratchet.py#run_widen` measures a key before it tests
+   `retrofit.widen`, so under `refuse` a shell file that did not grow still reads "at or below".
 3. Where `acceptance` is given, write `<date>-build-<unit>-<n>-acceptance-ledger.md` in the build's `build/`
    folder, in the grammar of HYGIENE's "Acceptance ledger": `**Serves:** log <unit>`, `**Caused-by:** <unit>`,
    `**Evidences:** <unit>`, then one observed line per entry. `<n>` is the next free number, and a rerun of
@@ -133,19 +138,24 @@ file's bytes. The state file is replaced whole through `os.replace`.
 6. Stage what steps 2 to 4 wrote, by the paths the tools print: the widen record from the `widened` line
    and the ledger row's file, which is the population's declared home.
 7. Run `positional.py check` and `writing_practice.py check pinned-facts` over the staged files that exist.
-8. With no fault so far, commit with `git commit -F`: the subject, the body, then one trailer block of
+8. With no fault so far and a file outside the memory tree staged, run the codebase-map kit's `gen_map.py
+   --write` and stage the map's `generated` folder, and the map's README only where the renderer prints that it
+   wrote it. The map's root is `MAP_ROOT` of `.codebase-map.conf`, or `memory/map` where that names none. With no
+   map installed this is one note, and a render that fails is a fault. The commit hook declines to render where
+   the work tree holds anything the commit does not, which one untracked work order does.
+9. With no fault so far, commit with `git commit -F`: the subject, the body, then one trailer block of
    `Pass: <unit>` and the line memory-tree's `commit_trailers.read_charter_trailer` returns, last. The
    charter is the file `CHARTER` of `.memory-tree.conf` names. No `--no-verify`, no amend.
 
 Every child is run as an argument list, never through a shell, and its exit status is read. A stage that
-fails is a fault. A step after a fault still runs, except the commit, so one answer carries every fault.
+fails is a fault. A step after a fault still runs, except the map render and the commit, so one answer carries every fault.
 
 ### The answer and the join
 
 | Exit | First line | Then |
 |---|---|---|
 | 0 | `committed <sha>` | one line per file of the commit |
-| 1 | `not committed` | one line per fault; the hook's output cut to its last list of faults |
+| 1 | `not committed` | one line per fault; the hook's output cut to its last list of faults, the refusing lines above it first where an entry says its own lines are above, or those lines alone where no list prints |
 | 2 | the usage, or the pass file's defects | nothing was written |
 | 3 | `still going: run the same line again` | |
 
@@ -155,14 +165,21 @@ after which Claude Code moves a sub-agent's command to the background. One run i
 fault naming the step, so a hung hook cannot hold the mark fresh for ever. The mark is made with an
 exclusive create, so of two calls that start together one runs and one joins.
 
-A call that finds no fresh mark first reads the state file. It prints the kept answer again where the answer
-is `committed`, the pass file is unchanged, and no listed file differs from that commit; or where it is a
-fault no later call has printed and the input key is unchanged. Otherwise it starts anew.
+A call that finds no fresh mark first reads the state file, and otherwise starts anew.
+
+- A kept `committed` is printed again where the pass file is unchanged, no listed file differs from that
+  commit, and HEAD still holds it.
+- A kept fault is printed again where the input key is unchanged and no call has printed it to a caller. It
+  then ends in one line saying that nothing was run and that the same line once more starts anew.
+- A run that ends inside the join wait marks the fault it printed as read, so the next call starts anew. Past
+  the wait its caller may be gone, so the fault stays unread.
+- A call that joined a run prints that run's answer, read or not, where the two rules above on the files hold.
 
 ### The role text
 
 In `gov-builder.agent.md` the verify bullet keeps its first sentence and its last, and loses the two checks
-and the lexicon sentence. The commit bullet goes. In their place stand these bullets:
+and the lexicon sentence. The commit bullet goes, and the first bullet loses `Stage by name`, since the new text
+tells the builder to run no `git add`. In their place stand these bullets:
 
 ```text
 - One command closes the pass, and it is your last act: `python {{KIT_DIR}}/close_pass.py <pass file> --build
@@ -209,12 +226,17 @@ In `tools/workflows/instructions.toml`, then rendered into `unattended-unit.js` 
   completion notice, which an agent inside a `Workflow` never gets. It gains one exception: the closing
   command is joined by running the same line again.
 
-A slot the new words no longer carry leaves the `renderHarnessPrompt` call too.
+A slot the new words no longer carry leaves the `renderHarnessPrompt` call and
+`tools/playbook/templates/harness-prompt.template.md` too: `craft-recorded` drops `slug` and `role`. A slot the
+template declares and the call gives no value throws.
 
 ### Inventory
 
-`close_pass.py` mints `read_pass_file`, `derive_input_key`, `write_mark`, `write_ledger`, `render_message` and
-`run_pass`; `check_roles.py` mints `check_closing_command`; `render_agents.py` mints `check_close_pass_arm`.
+`close_pass.py` mints `read_pass_file`, `derive_input_key`, `read_state`, `write_state`, `read_mark_age`,
+`write_mark`, `derive_kept_answer`, `check_shell_source`, `derive_ledger_path`, `write_ledger`, `render_message`,
+`derive_refusal`, `run_pass` and `main`. `check_roles.py` mints `check_closing_command`, which returns R19's
+defects and how many roles it graded, a count the checker's summary prints. `render_agents.py` mints
+`check_close_pass_arm` and `check_close_kits_arm`.
 All are graded by the lexicon cell `py.function`, and the verbs are declared.
 
 ### Migration
@@ -232,6 +254,11 @@ keeps the old builder text until it restarts.
 - `tools/roles/render_agents.py`
 - `tools/roles/adopt-roles.test.sh`
 - `tools/roles/README.md`
+- `tools/roles/kit.toml`
+- `tools/memory-tree/ratchet.py`
+- `tools/memory-tree/README.md`
+- `tools/memory-tree/check-memory-hygiene.test.sh`
+- `tools/playbook/templates/harness-prompt.template.md`
 - `.claude/agents/gov-builder.md`
 - `.claude/roles.json`
 - `tools/workflows/instructions.toml`
@@ -315,8 +342,9 @@ The fixture of AC1 to AC6 is a scratch clone of this repository on a branch no r
 R19 stands in `roles catalogue`, which every bar runs, so the bar reds when the builder's text stops naming
 the command. The self-test legs are held: they run on the owner's typed opt-in and are named owed until then.
 
-New arm: tools/roles/render_agents.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · a fixture repository, with the second start, the stale mark and the trailer order each broken in turn · none
-New arm: tools/roles/adopt-roles.test.sh · covers AC8 · a kit copy whose builder body lost the command · the suite's assertion floor
+New arm: tools/roles/render_agents.py · covers AC1 AC2 AC3 AC4 AC5 AC6 · `check_close_pass_arm` over a fixture repository, less the widened row of AC1 and the refused text of AC3, with the second start, the stale mark and the trailer order each broken in turn · none
+New arm: tools/roles/render_agents.py · covers AC1 AC3 · `check_close_kits_arm` over the real kits, for that widened row, that refused text and the map render, or skipped with a printed line where a kit does not resolve · none
+New arm: tools/roles/adopt-roles.test.sh · covers AC7 AC8 · arm 78, which runs the checker itself, over a kit copy whose builder body lost the command and one with no role to grade · the suite's assertion floor
 New arm: tools/workflows/unattended-build.test.sh · covers AC9 · the arm `FF2 AC2`, whose needles move from the door's fields to the pass file's · none
 
 ## 8. Open questions
@@ -339,6 +367,20 @@ New arm: tools/workflows/unattended-build.test.sh · covers AC9 · the arm `FF2 
 - rev-1 · 2026-12-26 · initial draft, from the design, instruments and replay-results records of this unit.
 - rev-2 · 2026-12-26 · §3 · the header's order moves from 1 to 2, since unit 3 now builds first, and §3 drops
   the sentences on a commit refused until unit 3 lands.
+- rev-3 · 2026-12-26 · §3 · §4 · §7 · fold: §3 and §4 give the map render to the command, §4 states the acts, the
+  kept answers, the names and the files as built, and §7 the arms as built, per
+  `2026-12-26-build-TOOL-aStraightErrand-1-deviation-1`,
+  `2026-12-26-build-TOOL-aStraightErrand-1-deviation-2`,
+  `2026-12-26-build-TOOL-aStraightErrand-1-deviation-3`,
+  `2026-12-26-build-TOOL-aStraightErrand-1-deviation-4`,
+  `2026-12-26-build-TOOL-aStraightErrand-1-deviation-5`,
+  `2026-12-26-build-TOOL-aStraightErrand-1-deviation-10`,
+  `2026-12-26-build-TOOL-aStraightErrand-1-deviation-11`,
+  `2026-12-26-build-TOOL-aStraightErrand-1-deviation-12`,
+  `2026-12-26-build-TOOL-aStraightErrand-1-deviation-13`,
+  `2026-12-26-build-TOOL-aStraightErrand-1-deviation-14`,
+  `2026-12-26-build-TOOL-aStraightErrand-1-deviation-15`,
+  `2026-12-26-build-TOOL-aStraightErrand-1-deviation-16`.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-aStraightErrand-2 — a record door's help says what the kind wants
 
-**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-1 · base 04dc1950 · streams tooling · order 3 · ratified 2026-12-26
+**Status:** CLOSED · rev-3 · 2026-12-26 · node a · Tier-1 · base 04dc1950 · streams tooling · order 3 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -27,7 +27,9 @@ line that passes.
 
 - **S1** — For every kind the generic door writes, `new <kind> --help` also prints the kind's required
   fields in order and each closed set with its values. Observed by AC1.
-- **S2** — It prints one command line that passes once `<slug>` and `<unit id>` are filled in. Observed by AC2.
+- **S2** — It prints one command line that passes once `<slug>` and `<unit id>` are filled in. For `log`,
+  `research` and `design-record`, whose rows have an empty `id-rule`, the line also holds `--name "<stem>"`, a
+  third value to fill in, and the help says so and names the home the path must match. Observed by AC2.
 - **S3** — A kind with no row, or another door's, is refused under `--help` as it is without it. Observed by AC3.
 - **S4** — `tools/memory-tree/README.md` and `help/record-origin.md` say that the help names the fields.
   Observed by AC4.
@@ -69,6 +71,8 @@ Names minted: `render_kind_help`, graded by the lexicon cell `py.function`.
 - `tools/memory-tree/check-memory-hygiene.test.sh`
 - `tools/memory-tree/README.md`
 - `help/record-origin.md`
+- `memory/project/shell-role.txt`, the row the grown suite needs, with its record
+  `memory/builds/aStraightErrand/build/2026-12-26-build-TOOL-aStraightErrand-2-widen-3.md`
 
 ### Bug classes
 
@@ -91,7 +95,7 @@ Names minted: `render_kind_help`, graded by the lexicon cell `py.function`.
 
 ## 6. Gates
 
-`record-kinds` · `memory hygiene` · `memory-hygiene self-test` · `record door fixtures` · `lexicon naming predicates` · `policy fixtures`
+`record-kinds` · `memory hygiene` · `memory-hygiene self-test` · `record door fixtures` · `lexicon naming predicates` · `policy fixtures` · `recall floor` · `recall floor arms`
 
 New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC1 AC2 AC3 · every typed kind of the generic door, its printed line run in the record-door clone, with the `example` map cut · the suite's assertion floor
 
@@ -106,3 +110,7 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC1 AC2 AC3 ·
 
 - rev-1 · 2026-12-26 · initial draft, from the design record of `TOOL-aStraightErrand-1`.
 - rev-2 · 2026-12-26 · the header's order moves from 2 to 3, since unit 3 now builds first; §3 Edges stay none.
+- rev-3 · 2026-12-26 · §2 S2 · §4 · §6 · fold: S2 states the name three kinds need, §4 lists the suite's size row,
+  and §6 the two legs that row trips, per
+  `2026-12-26-build-TOOL-aStraightErrand-2-deviation-6`,
+  `2026-12-26-build-TOOL-aStraightErrand-2-deviation-7`.
