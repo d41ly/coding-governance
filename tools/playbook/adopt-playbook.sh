@@ -310,6 +310,8 @@ unshipped|1|0 allowed, 1 red;
 unparsable|2|layers: UNREADABLE tools/corekit/core.py (SyntaxError
 role-on-expansion|1|layers: RED role gov-builder: a role file at layer 'layer.core', a slot the expansion row(s) 'layer.exp' register
 roles-on-core|1|layers: RED row 'layer.core': a core row carries a `roles` list
+core-programs|1|layers: RED row 'layer.core': a core row carries a `programs` list
+bad-program|1|layers: RED row 'layer.exp': its `programs` entry 'item.kits' is not a
 PLANTS
 if [ "$_tf" != 0 ]; then echo "FAIL — $_tf layer-check arm(s) failed"; exit 1; fi
 echo "PASS — the layer check's plants"

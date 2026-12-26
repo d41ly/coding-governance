@@ -80,7 +80,7 @@ tools/memory-tree/marker-contract.test.sh	483	5d48ce2e2a042c7068cc5fa95ff8055d12
 tools/memory-tree/merge-rows.sh	153	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/merge-rows.test.sh	1731	7bf7ca3ea80436ecff5852b36fba2c27830605ac	widened:2026-12-22-build-TOOL-dSummedRow-2-widen-2
 tools/memory-tree/transition-audit.test.sh	596	969db45c01393b0fc36879b1c8f5e31573a799ae	widened:2026-12-25-build-TOOL-aLapsedWaiver-2-widen-3
-tools/playbook/adopt-playbook.sh	582	87b63e2eb1f397dfc312f99eb899c50cd4160867	widened:2026-12-26-build-DEPL-dShippedRelease-21-widen-7
+tools/playbook/adopt-playbook.sh	584	d158bb1e9353501b7527a872f7141c2dfc1a9bf1	widened:2026-12-26-build-DEPL-dShippedRelease-23-widen-10
 tools/policy/adopt-policy.sh	238	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/policy/adopt-policy.test.sh	69	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/policy/policy-shim.sh	205	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -90,7 +90,7 @@ tools/push-main.sh	2013	fd894650f0cd99062cc8f9dfff04fb216635672e	widened:2026-12
 tools/push-main.test.sh	2598	969db45c01393b0fc36879b1c8f5e31573a799ae	widened:2026-12-25-build-TOOL-aLapsedWaiver-2-widen-3
 tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/roles/adopt-roles.sh	297	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-17-widen-34
-tools/roles/adopt-roles.test.sh	5145	4e4acaa11ca0be70e9fe729dcb0ebadd9482da8f	widened:2026-12-24-build-TOOL-dFurnishedOrders-73-widen-71
+tools/roles/adopt-roles.test.sh	5210	d158bb1e9353501b7527a872f7141c2dfc1a9bf1	widened:2026-12-26-build-DEPL-dShippedRelease-23-widen-10
 tools/run-gates/adopt-run-gates.sh	103	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/adopt-run-gates.test.sh	400	cd41f2aebad491aa30a64578c1cdfefe877b4a83	widened:2026-12-26-build-DEPL-dShippedRelease-10-widen-2
 tools/run-gates/fixtures/measure-legs/forks.sh	9	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded

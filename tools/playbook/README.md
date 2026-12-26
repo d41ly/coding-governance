@@ -221,6 +221,10 @@ would be the cross-kit edge the contract forbids.
 or `expansion`), `of` (the core row an `optional` row belongs to), its `definition`, the extension
 points it `declares` and the ones it `uses`, and `homes` for a tool directory with no descriptor. A
 top-level `shared` list names the directories of inline-copied primitives, which hold no layer.
+An expansion row also registers what it owns: `roles` and `lenses`, by slot and by name
+(TOOL-dBoundRoles-1), and `programs`, the item programs its roles act on, each an item tag's second
+segment (DEPL-dShippedRelease-23). The loop kit's item check admits a registered role on an item of a
+listed program and refuses it on every other. No core row carries any of the three.
 
 Every kit descriptor joins a layer with two keys of its own, so a layer's kits are derived and never
 typed in the register:

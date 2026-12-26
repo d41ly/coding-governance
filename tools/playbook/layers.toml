@@ -7,7 +7,9 @@
 # `shared` lists the tool directories that hold inline-copied primitives and no layer, so a descriptor whose
 # home is one carries no `layer` (DEPL-dShippedRelease-21).
 # An expansion row registers the roles and the review lenses it owns, by slot and by name, in `roles` and
-# `lenses` (TOOL-dBoundRoles-1): no role file defines them, and no core row carries either list.
+# `lenses` (TOOL-dBoundRoles-1): a role file of a registered slot names a registering row as its `layer`, and
+# no core row carries either list. `programs` lists the item programs, the tag's second segment, on whose items
+# the loop kit's item arm admits the row's roles; no core row carries it (DEPL-dShippedRelease-23).
 #
 # The rows' definitions are the dClosedLoop architecture's `[layers]` table cells, and the points are the
 # eight `[core-points]` of its layer-expansions record, each spelled point.<layer>.<seg>, and the three
@@ -99,6 +101,7 @@ uses = ["point.runtime.cadence", "point.runtime.reading", "point.memory.record-h
 tag = "layer.integrations"
 kind = "expansion"
 roles = ["gov-deployer"]
+programs = ["release"]
 definition = "adapters to outside services, each registered at the core point it serves under one header: remote CI as a verdict backend, notifications, cloud hosts, and deploy engines that promote a landed tree through environments"
 declares = []
 uses = ["point.flow.verdict-backend", "point.flow.release", "point.runtime.grant", "point.memory.record-home"]
@@ -107,6 +110,7 @@ uses = ["point.flow.verdict-backend", "point.flow.release", "point.runtime.grant
 tag = "layer.distribution"
 kind = "expansion"
 roles = ["gov-deployer"]
+programs = ["kits"]
 definition = "the product's delivery across a repository boundary"
 declares = []
 uses = ["point.runtime.install-target", "point.flow.version", "point.runtime.cadence", "point.memory.record-home"]

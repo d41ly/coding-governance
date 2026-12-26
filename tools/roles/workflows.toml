@@ -1,11 +1,11 @@
-# workflows.toml — the twelve workflows a governed session runs its LLM work through: WHO drives each.
+# workflows.toml — the workflows a governed session runs its LLM work through: WHO drives each.
 # Read through roles_lib.py's `load_workflows` only, and graded by check_roles.py (rules R6 to R9).
 #
 # WHERE a workflow sits is not here. Its build order and the step its work serves are the loop
 # definition's, `loop.toml` in the loop kit, read through roles_lib.py's `read_workflow_order`; R6
 # joins the two files by `name` both ways, and refuses a `stage` or a `step` key here as unknown.
 #
-#   name         one of the twelve; each exactly once, and the join key to the loop definition's row
+#   name         one word, each exactly once, and the join key to the loop definition's row
 #   driver       agent | workflow | program | main-loop
 #   harness      a {prefix}-relative script path, a command, or "none"
 #   roles        the slot keys of the role files that drive it
@@ -329,3 +329,14 @@ checklist = "unit.checklist.for-paths"
 orientation = "unit.orient.producer"
 enforced-by = ["spawn-guard.js spawn guard"]
 trigger = "any time a build's scope is inventoried or decomposed into units, before its specs are written"
+
+[[workflow]]
+name = "deploy"
+driver = "agent"
+harness = "none"
+roles = ["gov-deployer"]
+kind = "single"
+checklist = "none"
+orientation = "unit.orient.verifier-cold"
+enforced-by = "none — an expansion's item spawns the role, and the item arm admits it only there"
+trigger = "when an item of an expansion's program names the role as its actor"

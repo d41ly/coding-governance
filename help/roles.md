@@ -5,7 +5,8 @@ orientation, research, reuse, spec writing, spec review, building, the closing r
 handoffs and bookkeeping. Spec writing, spec review, building and the closing review run only inside
 role agents. The main session orients, hands work off and keeps the records. Hooks refuse the
 bypasses, so this holds without anyone remembering it. The charter states this as its `[roles]`
-rule and lists every role under `## Agent roles`, a section generated from the role files.
+rule and lists every core role under `## Agent roles`, a section generated from the role files. A role an
+expansion owns, today `gov-deployer`, is left out of that list and is described below.
 
 The kit is `<prefix>/roles/`, which is `tools/roles/` in this repository. Its README is the full
 reference; this page is the short version.
@@ -529,9 +530,9 @@ unchanged from `handoff.py agents --handoff <path>` for an agent it spawned itse
   for a session file that was edited, is never used.
 
 An agent's own text says what it trusts. Its role file's `verifies` names the inputs its job is to
-check again: `subject`, the artifact a reviewer reads; `claim`, a finding a skeptic judges or a claimed
-probe verdict a tester judges; `verdict`, a red a tester judges; or `none`, for a role that acts on what
-it is handed. Beside it, `subject-reads` names the slots a verifier re-checks, `input:diff` for one, or
+check again: `subject`, the artifact a reviewer reads; `claim`, a finding a skeptic judges, a claimed
+probe verdict a tester judges or the release notes a deployer judges; `verdict`, a red a tester judges or a
+failed verify a deployer judges; or `none`, for a role that acts on what it is handed. Beside it, `subject-reads` names the slots a verifier re-checks, `input:diff` for one, or
 `none`: these, and the code handed under `input:code`, are the only reads the answered-call hook never refuses it. Every
 role that verifies something may read its `input:code` again with nothing to declare, and a role that verifies nothing is
 refused it. No prompt hands a `subject-reads` slot by line range today, so that half waits until one does. Slots joined by `|`, as the
@@ -572,6 +573,21 @@ The `gov-planner` role drafts and judges a build's plan, and the `gov-architect`
 build's scope and decomposes it into units. Both write records only, under the build's folder.
 <!-- usage: agent:gov-planner --> <!-- usage: agent:gov-architect -->
 
+The `gov-deployer` role belongs to an expansion, the distribution and integrations layers, and not to the
+core. It judges and changes nothing: it writes no file, runs no gate, and promotes or rolls back no
+environment. It does one of two jobs, and the input it is handed says which: <!-- usage: agent:gov-deployer -->
+
+- **Judge a release's notes.** It is handed the notes a command generated as `notes`, and the landing
+  records and version changes since the last tag as `landing`. It answers `accurate`, or `inaccurate` with
+  each landing or version it found missing or wrong. It never writes the notes itself.
+- **Judge a failed check of a deployed release.** It is handed one verify's output as `verify`. It answers
+  `real-failure` when the release is at fault, `probe-failure` when the check itself could not answer, or
+  `undecided` when the output does not settle it.
+
+Pass each input as a file in the repository, `--input notes=<path>`. Only an item of its expansion's own
+programs may name it as actor: `loop_items.py check` refuses it on a core item, such as one of the Build
+step. No item names it yet, so nothing spawns it today.
+
 ## Which items a role acts in
 
 Run `python tools/loop/loop_items.py matrix` to see who acts where. <!-- usage: script:tools/loop/loop_items.py#matrix fa8887f6 -->
@@ -581,7 +597,7 @@ your overlay's items and roles included, and is stored nowhere.
 
 - **One role:** add `--role gov-builder` to print that role's items alone, each with its inputs and its return.
 - **For a script:** add `--json`.
-- **A role with an empty row** acts in no item. `gov-reviewer`, `gov-skeptic` and `gov-synthesizer` are spawned by
+- **A role with an empty row** acts in no item. `gov-deployer` waits for its expansion's items. `gov-reviewer`, `gov-skeptic` and `gov-synthesizer` are spawned by
   the review workflows instead, and `gov-prompt-writer` works around an item. A role that acts nowhere at all
   fails `check_roles.py`.
 - **A line opening `loop: undeclared`** names an item whose role your install does not hold.
@@ -1005,8 +1021,8 @@ See [overlay rows](overlay-rows.md) for the edge grammar, pins and exclusions ev
 Gov's own rows are the ones your rows compose beside: each role is `role.<name>` and each workflow
 entry `workflow.<name>`, the tags an `amends`, a `supersedes` or an `instructions.exclude` names.
 Run `python tools/roles/check_roles.py` to grade the composition. <!-- usage: script:tools/roles/check_roles.py 59023e37 -->
-<!-- usage: role:role.gov-architect --> <!-- usage: role:role.gov-builder --> <!-- usage: role:role.gov-orienter --> <!-- usage: role:role.gov-planner --> <!-- usage: role:role.gov-prompt-writer --> <!-- usage: role:role.gov-researcher --> <!-- usage: role:role.gov-reuse-scout --> <!-- usage: role:role.gov-reviewer --> <!-- usage: role:role.gov-skeptic --> <!-- usage: role:role.gov-spec-writer --> <!-- usage: role:role.gov-synthesizer --> <!-- usage: role:role.gov-tester -->
-<!-- usage: workflow:workflow.orient --> <!-- usage: workflow:workflow.reuse --> <!-- usage: workflow:workflow.spec-write --> <!-- usage: workflow:workflow.spec-review --> <!-- usage: workflow:workflow.build --> <!-- usage: workflow:workflow.closing-review --> <!-- usage: workflow:workflow.gate-bar --> <!-- usage: workflow:workflow.research --> <!-- usage: workflow:workflow.handoff --> <!-- usage: workflow:workflow.bookkeeping --> <!-- usage: workflow:workflow.plan --> <!-- usage: workflow:workflow.design -->
+<!-- usage: role:role.gov-architect --> <!-- usage: role:role.gov-builder --> <!-- usage: role:role.gov-deployer --> <!-- usage: role:role.gov-orienter --> <!-- usage: role:role.gov-planner --> <!-- usage: role:role.gov-prompt-writer --> <!-- usage: role:role.gov-researcher --> <!-- usage: role:role.gov-reuse-scout --> <!-- usage: role:role.gov-reviewer --> <!-- usage: role:role.gov-skeptic --> <!-- usage: role:role.gov-spec-writer --> <!-- usage: role:role.gov-synthesizer --> <!-- usage: role:role.gov-tester -->
+<!-- usage: workflow:workflow.orient --> <!-- usage: workflow:workflow.reuse --> <!-- usage: workflow:workflow.spec-write --> <!-- usage: workflow:workflow.spec-review --> <!-- usage: workflow:workflow.build --> <!-- usage: workflow:workflow.closing-review --> <!-- usage: workflow:workflow.gate-bar --> <!-- usage: workflow:workflow.research --> <!-- usage: workflow:workflow.handoff --> <!-- usage: workflow:workflow.bookkeeping --> <!-- usage: workflow:workflow.plan --> <!-- usage: workflow:workflow.design --> <!-- usage: workflow:workflow.deploy -->
 
 - **Your own role** is a `[[role]]` row tagged `role.adopter.<name>`, its `name` that `<name>`. It
   carries every key a role file's front matter carries, each a TOML value: `tools`, `shapes`, `reads`,
