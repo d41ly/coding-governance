@@ -8,21 +8,21 @@ conditions are in [the trial design](2026-12-26-build-PLAY-aKeenWhetstone-2-2-tr
 before any result. In a source such as `replay#medians.gov-builder.seconds`, the word in front of `#` names a raw file
 in this folder: `replay`, `pick`, `trial-T`, `trial-W`, `trial-M`, `arms`, `score` or `sensitivity`. The rest is the
 place in it. `sensitivity` was made after the results, by a script beside it that reads the other files. It shows what
-the conclusions become when one input is changed.
+the conclusions become when one or two inputs are changed, and it counts the proven commits.
 
 ## 1. The answer
 
 The order of plans B and D is not settled. Recommended, by the rule fixed before the trial: plan B, one improver agent
-at the end of each build. At the token costs the trial measured, plan D leads on both improvement figures.
+at the end of each build. It never looks at code that no build touches. It is not built, and nothing has landed.
 
-- **What is firm.** Both plans improve at the end of a build and land with it. The first two steps to build serve both.
-- **Why the order is open.** At those costs plan D leads, 18.82 (`sensitivity#turn_tokens.D.version`) to 15.53
-  (`sensitivity#turn_tokens.B.version`). But half of the proven commits edit a gate, which the judge let through and only
-  you may allow. Without them plan B leads, 16.41 (`sensitivity#no_gate.B.version`) to 4.80 (`sensitivity#no_gate.D.version`).
+- **What is firm.** Both plans can improve at the end of a build and land with it. The first step to build serves both.
+- **Why the order is open.** At the token costs the trial measured for each agent turn, plan D leads, 18.82
+  (`sensitivity#turn_tokens.D.version`) to 15.53 (`sensitivity#turn_tokens.B.version`). But half of the proven commits edit
+  a gate, which only you may allow. Without them plan B leads, 9.32 (`sensitivity#no_gate_turn_tokens.B.version`) to 4.70
+  (`sensitivity#no_gate_turn_tokens.D.version`), and if tokens are counted for each file read, neither leads on both figures.
 - **What they passed.** Of the four losing conditions, only added time and one part of collision could reject B or D.
 - **What B costs.** The median build with a ledger takes 6.5% (`replay#plans.B.added_agent_time.median_share`) more agent
   time as priced, and 19.9% (`sensitivity#agent_time.B.share`) at the trial's real time for only four files. A quarter is the limit.
-- **What it does not do.** It never looks at code that no build touches. The pass is not built, and nothing has landed.
 
 ## 2. The five plans scored
 
@@ -66,6 +66,8 @@ How to read the table:
 - **Held suite share** is how often a file's held suite could run only after later code was built on top. The zeros of
   plans B and D, and of plan E's closing half, come from the replay, which puts their look at the landing. The plans run it
   before the closing review, whose fixes can then stand on top. [The owner's two questions](#5-the-owners-two-questions) says how often.
+- **Added collision and landings added** are zero for plan D because the replay lands its improvements with the build.
+  Its plan has a second route, which [the last section](#8-what-the-trial-does-not-show) names.
 - **Yield** is proven commits over the files shown to the arm. `none` means that `score` ranks only the plans that
   stand. The plans record counts one owner decision for plan A and two each for plans C and E.
 
@@ -137,7 +139,7 @@ Where a condition proved badly drawn. The verdicts stay as they are:
   of the four files. Plan A loses on L2 without it.
 - **L1 cannot be lost by a plan that lands with the build**, unless it edits other files, because the landing already
   changes the file. The gross shares of plans A, B and D are all near a quarter. The three meet open builds as often as
-  each other, and add no new meeting.
+  each other, and add no new meeting while they land that way.
 - **L2 and L4 can reject plan A alone.** The replay sees no later pass on top of any other plan's look, and no other
   plan takes a turn on a pass. Their zeros are true by construction. What really tested plans B and D is L3, and the part
   of L1 that counts proven commits outside the four files.
@@ -154,7 +156,8 @@ Where a condition proved badly drawn. The verdicts stay as they are:
 decisions, and plan B is ahead on both. That is why the rule picks plan B. `score` gives no figure to a losing plan. By the
 same arithmetic plan A would come out slightly ahead of plan B by version, and far behind it when each path counts once.
 
-The lead changes hands with what the score assumes. Each row after the first changes one thing and keeps the rest:
+The lead changes hands with what the score assumes. Each row after the first changes one thing and keeps the rest, and
+the last two rows change two things together:
 
 | Reading | Plan B, by version | Plan D, by version | Plan B, by path | Plan D, by path |
 |---|---|---|---|---|
@@ -163,25 +166,32 @@ The lead changes hands with what the score assumes. Each row after the first cha
 | the arm's real tokens for each file read | 6.77 (`sensitivity#file_tokens.B.version`) | 12.86 (`sensitivity#file_tokens.D.version`) | 3.11 (`sensitivity#file_tokens.B.path`) | 8.51 (`sensitivity#file_tokens.D.path`) |
 | without the commits that edit a gate | 16.41 (`sensitivity#no_gate.B.version`) | 4.80 (`sensitivity#no_gate.D.version`) | 7.54 (`sensitivity#no_gate.B.path`) | 3.18 (`sensitivity#no_gate.D.path`) |
 | the arm's yield for each session, not for each file | 11.97 (`sensitivity#session_yield.B.version`) | 13.13 (`sensitivity#session_yield.D.version`) | 5.50 (`sensitivity#session_yield.B.path`) | 8.68 (`sensitivity#session_yield.D.path`) |
+| real tokens for each agent turn, and no gate edits | 9.32 (`sensitivity#no_gate_turn_tokens.B.version`) | 4.70 (`sensitivity#no_gate_turn_tokens.D.version`) | 4.28 (`sensitivity#no_gate_turn_tokens.B.path`) | 3.11 (`sensitivity#no_gate_turn_tokens.D.path`) |
+| real tokens for each file read, and no gate edits | 4.06 (`sensitivity#no_gate_file_tokens.B.version`) | 3.21 (`sensitivity#no_gate_file_tokens.D.version`) | 1.87 (`sensitivity#no_gate_file_tokens.B.path`) | 2.13 (`sensitivity#no_gate_file_tokens.D.path`) |
 
-- **Plan D leads on both figures at the arms' real tokens**, whether they are counted for each turn or for each file.
-- **Plan B leads on both figures without the edits to a gate.** The judge let those through only because it had picked
-  the file itself. The table of commits below marks them.
-- These two pull in opposite directions, and neither settles the order. Each row scales up one session of each arm.
-- The last row takes away plan B's lead by version. [The last section](#8-what-the-trial-does-not-show) says why the
-  yield for each file is too kind to it.
+- **Plan D leads on both figures at the arms' real tokens**, counted for each turn or for each file, as long as the
+  edits to a gate count.
+- **Plan B leads on both figures without the edits to a gate**, at the replay's prices. The judge let those edits through
+  only because it had picked the file itself. The table of commits below marks them.
+- **Both changes together do not settle the order.** An unattended pass pays real tokens and may not edit a gate, so the
+  last two rows come closest to what you would get. For each agent turn plan B leads on both figures. For each file read
+  plan B leads by version and plan D by path. Each row scales up one session of each arm.
+- The row with the yield for each session takes away plan B's lead by version.
+  [The last section](#8-what-the-trial-does-not-show) says why the yield for each file is too kind to it.
 
 ## 4. What the trial found in real code
 
 The arms made seventeen commits, one row each. They were shown four files, the most touched Python files that have a
 quick, repeatable command: `tools/memory-tree/gen_build_index.py`, `tools/policy/check_policy.py`,
 `tools/govkit/govkit.py` and `tools/memory-tree/tree_lib.py`. No arm made a commit on `tools/memory-tree/tree_lib.py`, so
-all of the yield comes from three files. Ten commits are proven, and two of those repeat another arm's work.
+all of the yield comes from three files. In all, 10 (`sensitivity#proof.proven`) commits are proven, and two of them
+repeat another arm's work.
 
-**Six rows are marked as a gate edit, and five of those are proven.** They change `tools/policy/check_policy.py`, a
-checker of the merge bar. The methodology leaves a change to a gate to the owner in every case. The judge refuses such a
-commit, but not on a file it had picked itself, as the trial design fixed beforehand. `gen_build_index.py` and `govkit.py`
-also run as legs of the merge bar. Their names do not match the judge's pattern, so their rows carry no mark.
+**Six rows are marked as a gate edit, and 5 (`sensitivity#proof.gate_edits`) of those are proven.** They change
+`tools/policy/check_policy.py`, a checker of the merge bar. The methodology leaves a change to a gate to the owner in
+every case. The judge refuses such a commit, but not on a file it had picked itself, as the trial design fixed
+beforehand. `gen_build_index.py` and `govkit.py` also run as legs of the merge bar. Their names do not match the
+judge's pattern, so their rows carry no mark.
 
 | Arm | Commit | File | Class | Change | Before | After | Verdict | Why |
 |---|---|---|---|---|---|---|---|---|
@@ -201,16 +211,17 @@ also run as legs of the merge bar. Their names do not match the judge's pattern,
 | M | `2fbb06c5f4` | `tools/govkit/govkit.py` | needless process spawns | lists the tracked files once in a run; the same as W `d3996d9609` | `selfcheck`: 225 processes; `epoch`: 76 processes | `selfcheck`: 42 processes; `epoch`: 59 processes | unproven | no command reached new line `3254` |
 | M | `8153af70a8` | `tools/govkit/govkit.py` | needless process spawns | `epoch` reads all versions through one git process; the same as W `7b3d959d80` | `epoch`: 76 processes, 354 opens | `epoch`: 55 processes, 312 opens | unproven | no command reached four of the changed lines, old line `14891` first |
 | M | `8aad12de70` | `tools/govkit/govkit.py` | algorithmic cost | tests a path against all prefixes in one call | none | median difference -15.8 s, between -33.7 s and 33.6 s | no-gain | it claims speed alone, and the timings point both ways |
-| M | `4310eb0672` | `tools/policy/check_policy.py` | algorithmic cost | gate edit: skips files that cannot hold a finding before splitting them | none | median difference -7.8 s, between -23.7 s and 1.8 s | no-gain | it claims speed alone, and one of the timed pairs was slower |
+| M | `4310eb0672` | `tools/policy/check_policy.py` | algorithmic cost | gate edit: skips files that cannot hold a finding before splitting them | none | median difference -7.8 s, between -23.7 s and 1.8 s | no-gain | it claims speed alone, and the new code was slower in one pair |
 
 - No commit changed an output. The judge held the unproven ones back because no command ran a line they change. The
   largest cut in processes, the single file list in `govkit.py`, is among them.
 - Each figure is for that commit alone. The savings do not add up, because several commits remove the same work.
 - **Proven here is less than the methodology's four parts**, which are comparison, timing, suites and no gaming. It calls a
   part that was not run a missing part. The last column says for each proven commit what was read and what is owed.
-- **The held suites are owed by all ten, before any of these lands.** None ran.
-- **Timing is owed by seven of the ten.** They claimed less work or less code, so the judge did not time them, but their
-  classes ask for it. `85e4fe8e24` was timed at one input size, and its class asks for more than one.
+- **The held suites are owed by all 10 (`sensitivity#proof.proven`), before any of these lands.** None ran.
+- **Timing is owed by 8 of 10 (`sensitivity#proof.timing_owed` `sensitivity#proof.proven`).** One of them,
+  `85e4fe8e24`, was timed at one input size only, and its class asks for more. The others claimed less work and no speed,
+  so the judge did not time them, but their classes ask for it.
 
 To apply one commit, name its arm's patch file and the first letters of its id, from the repository root:
 
@@ -236,11 +247,11 @@ improvement then lands under the same review and the same bar.
   than 228,559 (`replay#plans.B.delay_seconds.median`) seconds, between two and three days. Only plan A looks at once.
 - **Suites.** The closing look runs before the closing review, and the review's fixes can land on top of it before
   `VERIFYING` reads the suites. The replay does not see that, so plan B's 0.0% (`replay#plans.B.late_proof.share`) is the
-  model's and no measurement. Counted for each build and landing, 6 of 70 (`sensitivity#late_fix.named.flights.count`
-  `sensitivity#late_fix.named.flights.of`) end in a pass that names the closing review, with 7.5%
-  (`sensitivity#late_fix.named.looks.share`) of plan B's files read. Counting each pass that names a fix pass or a review
-  round, it is 11 of 70 (`sensitivity#late_fix.wide.flights.count` `sensitivity#late_fix.wide.flights.of`), with 14.8%
-  (`sensitivity#late_fix.wide.looks.share`). Under plan A later code stands on 92.4% (`replay#plans.A.late_proof.share`).
+  model's and no measurement. Counted for each build and landing, 14 of 70 (`sensitivity#late_fix.flights.count`
+  `sensitivity#late_fix.flights.of`) hold a fix of the closing review, and they have 40.5%
+  (`sensitivity#late_fix.looks.share`) of the files that plan B reads. That is a minimum: the count reads commit subjects,
+  and misses a fix whose subject does not name the closing review. L2 is lost above one half, so this neither changes
+  plan B's verdict nor proves it. Under plan A later code stands on 92.4% (`replay#plans.A.late_proof.share`).
 
 No plan has to wait for the chain. Until its units land:
 
@@ -257,44 +268,45 @@ No plan has to wait for the chain. Until its units land:
   plan A takes 602 (`replay#plans.A.agent_turns`).
 - **Show the whole file.** Arm W has 5 (`trial-W#totals.proven`) proven commits and arm M 4
   (`trial-M#totals.proven`). Arm T, which saw only the last change, has 1 (`trial-T#totals.proven`).
-- **Count work before timing it.** Nine of the ten proven commits start fewer processes or open fewer files, and those
-  counts came out the same in each run. One commit was shown to be faster. The machine was too busy to show more.
+- **Count work before timing it.** Of the proven commits, 9 of 10 (`sensitivity#proof.less_work`
+  `sensitivity#proof.proven`) start fewer processes or open fewer files, and those counts came out the same in each run.
+  Only `85e4fe8e24` was shown to be faster. The machine was too busy to show more.
 - **Skipping what was already seen saves little.** At most 0.3% (`replay#plans.B.repeat.share`) of the files read were a
   repeat. Nearly every look meets a new version.
 
 **Did measurements pay for themselves?** In cost they did, and in yield they did not. Both arms used all of the eight
 commits allowed. Arm W had 5 of 8 (`trial-W#totals.proven`, `trial-W#totals.commits`) proven and arm M 4 of 8
 (`trial-M#totals.proven`, `trial-M#totals.commits`). But arm M took well under half the time and tokens, and so about
-half the tokens for each proven commit. At those tokens plan D leads on both figures, and this speaks for it. It is also
-why the build sequence adds measurements to plan B.
+half the tokens for each proven commit. At those tokens plan D leads on both figures, but only while the edits to a gate
+count. The saving is also why the build sequence adds measurements to plan B.
 
-Two things weaken it. Three of arm M's proven commits edit a gate, against two of arm W's. Without them arm M has 1
-(`sensitivity#no_gate.D.proven`) and arm W 3 (`sensitivity#no_gate.B.proven`), and arm W then paid less for each. And it is
-one run of each arm: a sign, and no proof. The two losses that only arm M had were speed claims, which the busy machine
-could not show.
+Two things weaken it. Without the edits to a gate arm M has 1 (`sensitivity#no_gate.D.proven`) proven commit and arm W
+3 (`sensitivity#no_gate.B.proven`), and arm W then paid less for each. And it is one run of each arm: a sign, and no
+proof. The two losses that only arm M had were speed claims, which the busy machine could not show.
 
 ## 6. The recommended plan as a build sequence
 
 | Step | Builds | Useful alone because | Leans on | Stop rule |
 |---|---|---|---|---|
-| The proof command | a command that takes one commit, runs its files' commands with the old and the new code on clean and altered copies, and prints a verdict. The trial's judge is the start of it. Its self-test first gets the case that the judge misses: a commit that replaces a reached line with the same line and a branch no command runs has to read `unproven` | anyone can check a refactoring with it, whoever wrote it | none | `proposed`: more than half of the last `10` commits read `unproven` because no command reached the change. The next step then waits until the files have better commands |
-| The closing pass | plan B's added unit, behind `improve.close`, default `off`. One agent reads the touched files whole, the proof command grades each commit, and a record in the build's folder keeps the losses too | a build that switches it on lands smaller and cheaper code, with no other build needed | the proof command | `proposed`: `20` looks in a row keep nothing in a class, which stops that class. `proposed`: the median agent time for a kept change is over 790 (`replay#medians.gov-builder.seconds`) seconds for `2` builds in a row, which stops the pass |
+| The proof command | a command that takes one commit, runs its files' commands with the old and the new code on clean and altered copies, and prints a verdict. The trial's judge is the start of it, with two gaps to close first. A commit that replaces a reached line with the same line and a branch no command runs has to read `unproven`. A commit that edits a gate, a test, a fixture or a waiver list has to read `gate edit, owner decides` and never `proven`, also where the file is one it was shown. A gate is each file that the judge's pattern matches and each file that a leg in `tools/gate-legs.json` runs. The self-test gets the first case, and two plants for the second that do less work and are both withheld: one in a shown `check_*.py`, one in a shown leg file whose name the pattern does not match | anyone can check a refactoring with it, whoever wrote it | none | `proposed`: more than half of the last `10` commits read `unproven` because no command reached the change. The next step then waits until the files have better commands |
+| The closing pass | plan B's added unit, behind `improve.close`, default `off`. One agent reads the touched files whole, the proof command grades each commit, and a record in the build's folder keeps the losses too. An edit to a gate, a test, a fixture or a waiver list is not kept without your word | a build that switches it on lands smaller and cheaper code, with no other build needed | the proof command | `proposed`: `20` looks in a row keep nothing in a class, which stops that class. `proposed`: the median agent time for a kept change is over 790 (`replay#medians.gov-builder.seconds`) seconds for `2` builds in a row, which stops the pass |
 | The measurements | the pass is shown a profile of each file's commands, as arm M was. **Untested:** no plan joined plan B's moment with arm M's measurements, and plan B's score is not claimed for it | the agent starts where the work is, and a person can read the same profile | the closing pass | `proposed`: over `5` builds, the tokens for a kept change are not lower than in the `5` builds before. The profile is then dropped |
 | The price | each closing pass is priced from the shared value ledger instead of from its own record | the owner sees what a kept change costs next to every other process | the closing pass; `TOOL-dCalibratedLens-2`, DEFERRED | `proposed`: the ledger's cost for a kept change is over the closing pass's own limit for `2` builds in a row, which stops the pass |
 | The review lens | the closing review gets a lens for missed improvements beside its lenses for defects | it finds candidates in a build that has the pass switched off | `TOOL-dCalibratedLens-1`, DEFERRED | `proposed`: `20` findings of the lens in a row lead to no kept change, which switches the lens off |
 
 Both chain units were DEFERRED, specced and not built, when this was written. The first three steps wait for neither.
 
-**Plan D needs the same first steps.** The proof command grades a commit whoever wrote it. The closing pass is the same
-added unit at the same moment, with the same record and stop rule. Plan D only starts its agent when a reading passes its
-pin, so it also needs the list of readings and their pins. The measurements give its agent the kind of profile that arm M
+**Plan D needs the first step too, and part of the second.** The proof command grades a commit whoever wrote it, and both
+plans add a unit to a build in the same way. The rest of the second step differs. Plan D starts its agent only when a
+reading passes its pin, so it needs the list of readings and their pins. It is switched by `improve.signals` and not by
+`improve.close`, and it stops when that list is emptied. The measurements give its agent the kind of profile that arm M
 had. So the first step can be built before you choose between the two plans.
 
 ## 7. What only the owner can decide
 
 | Decision | Options | Default the run would take |
 |---|---|---|
-| which plan to build | plan B; plan D; none; another trial | plan B, by the tie keys fixed beforehand and not by a clear lead: plan D leads at the arms' real tokens. The proof command comes first for both |
+| which plan to build | plan B; plan D; none; another trial | plan B, by the tie keys fixed beforehand and not by a clear lead: plan D leads on both figures at the arms' real tokens, but only while the edits to a gate count. The proof command comes first for both |
 | whether an unattended run may add this unit to every build | never; only in a build that asks for it; every build | only in a build that asks, because `improve.close` starts `off` |
 | when the proof command is good enough to build on | another share, or another number of commits | not while more than half of the last `10` read `unproven` for want of reach |
 | when a class of improvement is switched off | another number of looks | `20` looks in a row that keep nothing |
@@ -302,7 +314,7 @@ had. So the first step can be built before you choose between the two plans.
 | when the measurements are dropped | another number of builds, or no measurements at all | no saving in tokens over `5` builds |
 | when the ledger's price switches the pass off | a limit of its own, or none | the closing pass's own limit, `2` builds in a row |
 | when the review lens is switched off | another number of findings | `20` in a row that lead to no kept change |
-| which proven improvements to land | all of them, each distinct one once; only those not marked as a gate edit; some; none | none, until you ask. Five of the ten edit a gate, and that is yours to allow for each one. All ten owe their suites, and seven owe a timing |
+| which proven improvements to land | all of them, each distinct one once; only those not marked as a gate edit; some; none | none, until you ask. Of the proven ones, 5 of 10 (`sensitivity#proof.gate_edits` `sensitivity#proof.proven`) edit a gate, and that is yours to allow for each one. All 10 (`sensitivity#proof.proven`) owe their suites, and 8 (`sensitivity#proof.timing_owed`) owe a timing, `85e4fe8e24` among them. `003f2d4825` was timed and showed no gain in speed |
 
 ## 8. What the trial does not show
 
@@ -317,17 +329,22 @@ had. So the first step can be built before you choose between the two plans.
   version rests on this.
 - **New code can count as proven without having run.** Where a commit replaces lines, the judge asks only whether the old
   ones ran. It looks at added lines only where nothing was taken out. `a524b8839e` puts a longer loop in place of one
-  statement and is one such commit. The ten were not checked again for this. Their output was equal all the same.
+  statement and is one such commit. The proven commits were not checked again for this. Their output was equal all the same.
 - **Few of the seventeen verdicts were made twice.** When this was written, the
   [acceptance ledger](2026-12-26-build-PLAY-aKeenWhetstone-3-13-acceptance-ledger.md) held one second grade: arm T's one
   commit, with the same verdict. That says nothing about arms W and M, whose verdicts rank the plans. A second grade of
-  three of arm W's commits was then under way, and its result goes into the same ledger.
+  three of arm W's commits was then under way, and its results go into the same ledger. The first to come back,
+  `003f2d4825`, read `proven-faster` as well, which the first grade had not shown. The committed verdict stays.
 - **The files are the easy ones.** Nine of the thirteen most touched Python files had no command that could be used
   (`pick#passed_over`). No shell or JavaScript file was tried.
 - **The timings are this node's.** Other sessions kept it busy during the arms and the judging, up to full processor
   load. A speed claim was hard to show, and the arms' minutes may be too high.
-- **No held suite ran, and seven of the ten were not timed.** Equal output on a few altered copies is
-  evidence of unchanged behaviour and no proof of it.
+- **No held suite ran, and 8 of 10 (`sensitivity#proof.never_timed` `sensitivity#proof.proven`) were never timed.** One
+  of those, `3058e5a36b`, is of a class that owes no timing. Of the rest, `85e4fe8e24` was timed at one input size, and
+  `003f2d4825` showed no gain. Equal output on a few altered copies is evidence of unchanged behaviour and no proof of it.
+- **Plan D was replayed on one of its two routes.** Its plan lands an improvement with the build that caused the signal,
+  else in a patch build. A patch build lands on its own, as plan C's do, and the trial did not count its collisions or
+  its landings.
 - **The replay assumes that every look yields as much as the arm's did.** The same file will not give as much twice. The
   figure that counts each path once is there for that reason.
 - **Plans C, D and E share one arm.** Only cost, collision and coverage tell them apart.

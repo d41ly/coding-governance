@@ -11,13 +11,16 @@ A source is `<tag>#<path>`, or the tag alone for the two text files. A cell or a
 5/4, names one source for each, in the same order. In prose at most three words, the unit, stand between a figure and
 its source, and the plan or arm that a text source is read for is the last one named before the figure.
 
-A commit whose file the judge's gate pattern matches carries the mark `gate edit` in its Change cell and no other
-commit does, and section 4 names each file the arms were shown.
+A commit whose file the judge's gate pattern matches opens its Change cell with the mark `gate edit:` and no other
+commit does, and section 4 names each file the arms were shown. The ranking in section 3 has fixed columns and rows, and
+each cell cites the place of its own row and column. The Why cell of a proven commit ends in the parts of the proof that
+its verdict and its class leave owed. `proof` in the sensitivity file is counted here from the verdict files again, and
+a count of proven, timed or owing commits that is written in words is refused, so that it has to cite that place.
 
-What it does NOT see: a gate that the judge's pattern does not match, whether the sensitivity file is what its script
-prints, whether a Why cell is right about the parts of the proof that were read, a measurement put in backticks or
-written in words, a digit inside a word that starts with a letter, a true figure used for a wrong argument, a figure
-that a text file holds on the right line under another column, and tone.
+What it does NOT see: a gate that the judge's pattern does not match, whether the rest of the sensitivity file is what
+its script prints, whether a Why cell is right about the parts of the proof that were read, a measurement put in
+backticks, any other measurement written in words, a digit inside a word that starts with a letter, a true figure used
+for a wrong argument, a figure that a text file holds on the right line under another column, and tone.
 """
 import json
 import os
@@ -41,10 +44,20 @@ MEASURES = ("agent turns", "files read", "bytes read", "input tokens", "agent se
             "coverage", "gross collision", "added collision", "added agent time per build", "delay from touch to look",
             "landings added", "held suite share", "own turn share", "yield", "improvements",
             "improvements counting each path once", "owner decisions", "score")
+READINGS = {"as `score` prints it": "priced", "the arm's real tokens for each agent turn": "turn_tokens",
+            "the arm's real tokens for each file read": "file_tokens", "without the commits that edit a gate": "no_gate",
+            "the arm's yield for each session, not for each file": "session_yield",
+            "real tokens for each agent turn, and no gate edits": "no_gate_turn_tokens",
+            "real tokens for each file read, and no gate edits": "no_gate_file_tokens"}
+RANKED = {"Plan B, by version": "B.version", "Plan D, by version": "D.version", "Plan B, by path": "B.path",
+          "Plan D, by path": "D.path"}
 COMMITS = ("Arm", "Commit", "File", "Class", "Change", "Before", "After", "Verdict", "Why")
 NUMBER = r"(?<![\w.:#-])-?\d+(?:,\d{3})*(?:\.\d+)?%?(?![\w:-])"
 CITED = re.compile(rf"({NUMBER}(?:(?:/| of ){NUMBER})*)(?: [a-z]+){{0,3}} \((`[^`]+`(?:,? `[^`]+`)*)\)")
-GATE_MARK = "gate edit"  # stands in the Change cell of a commit whose file the judge's gate pattern matches
+GATE_MARK = "gate edit:"  # opens the Change cell of a commit whose file the judge's gate pattern matches
+SIZE_CLASSES = ("dead code", "true duplication", "verbose code", "stale flexibility")  # the methodology asks no timing
+WORD = "(?:one|two|three|four|five|six|seven|eight|nine|ten)"
+TALLY = re.compile(rf"\b(?:the|all) ten\b|\b{WORD}(?: of (?:the|those|them))?(?: \w+){{0,2}} (?:proven|timed|owe)\b", re.I)
 COUNTED = re.compile(rf"({NUMBER}) (processes|opens|code lines?|s)\b")
 VERDICT = re.compile(r"plan [A-E] .* · (?:LOSES|stands)|\s+L\d+ · (?:not )?met · ")
 
@@ -164,6 +177,41 @@ def check_scores(raw, table):
     return found, len(rows), cells
 
 
+def check_ranking(table):
+    """Return the findings of the ranking's shape: its columns, its rows, and the place that each cell cites."""
+    header, *rows = table or [[]]
+    found = [("measure", f"the ranking's columns are {header}")] if header != ["Reading", *RANKED] else []
+    if [row[0] for row in rows] != list(READINGS) or any(len(row) != len(RANKED) + 1 for row in rows):
+        found.append(("measure", f"the ranking's rows are {[row[0] for row in rows]}"))
+    for name, *cells in rows:
+        for (column, place), cell in zip(RANKED.items(), cells):
+            source = f"`sensitivity#{READINGS.get(name)}.{place}`"
+            if not re.fullmatch(rf"{NUMBER} \({re.escape(source)}\)", cell):
+                found.append(("source", f"the ranking, {name}, {column}: the cell is not a figure from {source}"))
+    return found
+
+
+def derive_owed(entry):
+    """Return the parts of the proof that a proven commit still owes, as its Why cell names them."""
+    kind, timing = entry["trailers"]["Class"], []
+    if kind not in SIZE_CLASSES and entry["speed"] is None:
+        timing = ["timing"]
+    elif kind == "algorithmic cost":
+        timing = ["timing at another input size"]  # the judge times one command, at the one size of the tree
+    return [*timing, "suites"]  # no held suite ran for any commit
+
+
+def derive_proof(raw):
+    """Return the counts of proven commits that the record quotes, from the verdict files."""
+    proven = [entry for arm in "TWM" for entry in raw[f"trial-{arm}"]["commits"] if entry["proven"]]
+    gate = raw["pick"]["params"]["gate"]
+    return {"proven": len(proven),
+            "gate_edits": sum(any(re.search(gate, path) for path in entry["files"]) for entry in proven),
+            "less_work": sum("proven-less-work" in entry["verdicts"] for entry in proven),
+            "never_timed": sum(entry["speed"] is None for entry in proven),
+            "timing_owed": sum(derive_owed(entry) != ["suites"] for entry in proven)}
+
+
 def check_counts(entry, before, after):
     """Return what is wrong with a row's Before and After figures, set against its own entry."""
     old, new = COUNTED.findall(before), COUNTED.findall(after)
@@ -201,8 +249,11 @@ def check_commits(raw, table, body):
             found.append(("commit", f"{sha}: the verdict is {entry['verdicts']}"))
         if [cells["File"].strip("`")] != entry["files"]:
             found.append(("commit", f"{sha}: the file is {entry['files']}"))
-        if any(re.search(raw["pick"]["params"]["gate"], path) for path in entry["files"]) != (GATE_MARK in cells["Change"]):
+        if any(re.search(raw["pick"]["params"]["gate"], path) for path in entry["files"]) != cells["Change"].startswith(GATE_MARK):
             found.append(("commit", f"{sha}: the mark `{GATE_MARK}` and the judge's gate pattern do not agree"))
+        owed = "owed: " + ", ".join(derive_owed(entry))
+        if entry["proven"] and cells["Why"].split("; ")[-1] != owed:
+            found.append(("commit", f"{sha}: the Why cell does not end in `{owed}`"))
         found += [("commit", f"{sha}: not in its entry: {why}")
                   for why in check_counts(entry, cells["Before"], cells["After"])]
     found += [("commit", f"arm {arm}, {entry['sha'][:10]} stands {seen.count(entry['sha'])} times")
@@ -244,7 +295,7 @@ def check_prose(raw, text, place):
     rest = re.sub(r"`[^`]*`|\[[^\]]*\]\([^)]*\)|^\s*\d+\.\s", " ", rest)
     found += [("uncited", f"{place}: {token}") for token in re.findall(r"[^\s()]*\d[^\s()]*", rest)
               if not re.match(r"[\W_]*[A-Za-z]", token)]
-    return found, figures
+    return found + [("uncited", f"{place}: a count in words: {hit[0]}") for hit in TALLY.finditer(rest)], figures
 
 
 def parse_sections(text):
@@ -287,7 +338,9 @@ def check_record(text, raw):
     more, rows = check_commits(raw, commits, "\n".join(bodies.get(SECTIONS[3], [])))
     found += more
     more, quoted = check_verdicts(raw, bodies.get(SECTIONS[2], []))
-    found += more
+    found += more + check_ranking(next(iter(read_tables(bodies.get(SECTIONS[2], []))), []))
+    if raw["sensitivity"].get("proof") != (proof := derive_proof(raw)):
+        found.append(("figure", f"sensitivity#proof is not what the verdict files give: {proof}"))
 
     figures = 0
     for name, body in [("the head", head), *sections]:

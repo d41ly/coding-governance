@@ -11,15 +11,18 @@ and reads no clock, so two runs print the same bytes. The parts, for plans B and
     no_gate        the same without the proven commits that edit a file the judge's gate pattern matches
     turn_tokens    the scores when each agent turn costs the tokens the plan's arm really used
     file_tokens    the scores when each file read costs the arm's tokens over the files the arm was shown
+    no_gate_turn_tokens, no_gate_file_tokens    each of the two above without the commits that `no_gate` leaves out
     session_yield  the scores when each agent turn yields what the arm's one session yielded
     agent_time     the added share of L3 at the arm's session time, and the turn time at which L3 would be met
     reach          for each plan, the touches whose file is looked at in the end, with no limit of one day
-    late_fix       the flights, and plan B's looks in them, whose last pass is a fix of the closing review
+    late_fix       the flights that hold a fix of the closing review at any place, and plan B's looks in them
+    proof          the proven commits of all arms: edits to a gate, less work, never timed, a timing still owed
 
 Exit 2 with a REFUSING line means nothing was worked out: an input is missing, or does not agree with another.
 
-What it does NOT see: tokens read back from the cache, and a review fix whose commit subject does not say so. Each
-measured cost and yield is one session of one arm, so every scaled figure is an extrapolation.
+What it does NOT see: tokens read back from the cache, and a review fix whose commit subject does not name the closing
+review, so `late_fix` is a minimum. Each measured cost and yield is one session of one arm, so every scaled figure is an
+extrapolation.
 """
 import csv
 import importlib.util
@@ -31,11 +34,18 @@ import sys
 sys.dont_write_bytecode = True  # loading the replay must leave no file in the records folder
 HERE = pathlib.Path(__file__).resolve().parent
 PREFIX = "2026-12-26-build-PLAY-aKeenWhetstone-"
-SPEC = importlib.util.spec_from_file_location("replay", HERE / f"{PREFIX}2-3-replay.py")
-replay = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(replay)
 NAMED = "closing review"
-WIDE = r"closing review|fix pass|\bround\b"
+
+
+def load_script(name):
+    """Return the module of a script that stands beside this one."""
+    spec = importlib.util.spec_from_file_location(name.rpartition("-")[2], HERE / f"{PREFIX}{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+replay, checker = load_script("2-3-replay"), load_script("3-2-comparison-check")
 
 
 def read_body(name):
@@ -53,7 +63,7 @@ def derive_score(measures, rate, tokens):
 
 
 def measure_late_fixes(replayed):
-    """Return the flights whose last pass has a subject that names a review fix, and plan B's looks in them."""
+    """Return the flights with a pass, at any place, whose subject names the closing review, and plan B's looks in them."""
     params = replayed["params"]
     ask_git = replay.run_git
     # the function-context diff of every pass feeds plans A and D alone and takes minutes, so it is not asked for
@@ -64,36 +74,37 @@ def measure_late_fixes(replayed):
     finally:
         replay.run_git = ask_git
     since = replay.derive_epoch(params["since"])
-    flights = replay.derive_flights([p for p in passes if p.time >= since], [t for t in touches if t[0].time >= since],
-                                    history)
-    looks = [sum(1 for item in flight["files"].values() if item["blob"]) for flight in flights]
+    passes = [p for p in passes if p.time >= since]
+    flights = replay.derive_flights(passes, [t for t in touches if t[0].time >= since], history)
+    looks = {(flight["build"], flight["landing"]): sum(1 for item in flight["files"].values() if item["blob"])
+             for flight in flights}
     known = (replayed["populations"]["flights"], replayed["plans"]["B"]["looks"])
-    if (len(flights), sum(looks)) != known:
-        raise replay.Refused(f"git gives {len(flights)} flights and {sum(looks)} looks, the replay holds {known}")
-    commits = {place: commit for commit, place in history["order"].items()}
+    if (len(looks), sum(looks.values())) != known:
+        raise replay.Refused(f"git gives {len(looks)} flights and {sum(looks.values())} looks, the replay holds {known}")
     subjects = replay.run_git(HERE, "log", "--no-walk=unsorted", "--stdin", "--format=%s",
-                              stdin="\n".join(commits[f["last"]] for f in flights).encode()).decode("utf-8").splitlines()
-    found = {}
-    for name, pattern in (("named", NAMED), ("wide", WIDE)):
-        hits = [n for n, subject in enumerate(subjects) if re.search(pattern, subject)]
-        found[name] = {"pattern": pattern, "flights": replay.derive_share(len(hits), len(flights)),
-                       "looks": replay.derive_share(sum(looks[n] for n in hits), sum(looks)),
-                       "last_passes": [{"build": flights[n]["build"], "commit": commits[flights[n]["last"]][:10],
-                                        "looks": looks[n], "subject": subjects[n]} for n in hits]}
-    return found
+                              stdin="\n".join(p.commit for p in passes).encode()).decode("utf-8").splitlines()
+    hits = [(p, (p.build, history["landing"][p.commit]), subject)
+            for p, subject in zip(passes, subjects, strict=True) if NAMED in subject]
+    held = {flight for _, flight, _ in hits}  # a flight with two such passes counts once
+    return {"named": NAMED, "flights": replay.derive_share(len(held), len(looks)),
+            "looks": replay.derive_share(sum(looks[flight] for flight in held), sum(looks.values())),
+            "passes": [{"build": p.build, "commit": p.commit[:10], "looks": looks[flight], "subject": subject}
+                       for p, flight, subject in hits]}
 
 
 def derive_sensitivity():
     """Return every part of the object this file prints."""
-    replayed, pick = json.loads(read_body("3-replay.json")), json.loads(read_body("4-pick.json"))
+    raw = {tag: json.loads(read_body(checker.RAW[tag])) for tag in ("replay", "pick", "trial-T", "trial-W", "trial-M")}
+    replayed, pick = raw["replay"], raw["pick"]
     arms = {row["arm"]: row for row in csv.DictReader(read_body("11-arms.tsv").splitlines(), delimiter="\t")}
     score, params, gate = read_body("12-score.txt"), replayed["params"], pick["params"]["gate"]
-    names = ("priced", "no_gate", "turn_tokens", "file_tokens", "session_yield", "agent_time")
+    names = ("priced", "no_gate", "turn_tokens", "file_tokens", "no_gate_turn_tokens", "no_gate_file_tokens",
+             "session_yield", "agent_time")
     found = {name: {} for name in names}
     found["no_gate"] = {"pattern": gate, "files": [s["path"] for s in pick["subjects"] if re.search(gate, s["path"])]}
     for plan in "BD":
         arm, m = params["arm"][plan], replayed["plans"][plan]
-        trial = json.loads(read_body({"W": "6-trial-W.json", "M": "7-trial-M.json"}[arm]))
+        trial = raw[f"trial-{arm}"]
         shown, proven = len(trial["subjects"]), [c for c in trial["commits"] if c["proven"]]
         kept = [c for c in proven if not any(re.search(gate, path) for path in c["files"])]
         rate, tokens = len(proven) / shown, m["input_tokens"] + m["output_tokens"]
@@ -105,10 +116,13 @@ def derive_sensitivity():
         found["priced"][plan] = priced
         found["no_gate"][plan] = {"proven": len(kept), "files_shown": shown, "left_out": [
             c["sha"][:10] for c in proven if c not in kept], **derive_score(m, len(kept) / shown, tokens)}
-        found["turn_tokens"][plan] = {"arm": arm, "arm_tokens": used, "agent_turns": m["agent_turns"],
-                                      **derive_score(m, rate, used * m["agent_turns"])}
-        found["file_tokens"][plan] = {"arm": arm, "arm_tokens": used, "files_shown": shown, "looks": m["looks"],
-                                      **derive_score(m, rate, used / shown * m["looks"])}
+        for name, inputs, total in (
+                ("turn_tokens", {"agent_turns": m["agent_turns"]}, used * m["agent_turns"]),
+                ("file_tokens", {"files_shown": shown, "looks": m["looks"]}, used / shown * m["looks"])):
+            inputs = {"arm": arm, "arm_tokens": used, **inputs}
+            found[name][plan] = {**inputs, **derive_score(m, rate, total)}
+            found[f"no_gate_{name}"][plan] = {"proven": len(kept), "files_shown": shown, **inputs,
+                                              **derive_score(m, len(kept) / shown, total)}
         each_turn = len(proven) * m["agent_turns"] / m["new_versions"]  # the arm's session, spread over a turn's files
         found["session_yield"][plan] = {
             "proven_each_session": len(proven), "commits_each_session": len(trial["commits"]),
@@ -122,7 +136,7 @@ def derive_sensitivity():
             "minutes_at_limit": round(price / 60 * limit / share, 4)}
     found["reach"] = {plan: replay.derive_share(m["delay_seconds"]["touches"], m["coverage"]["of"])
                       for plan, m in replayed["plans"].items()}
-    return {**found, "late_fix": measure_late_fixes(replayed)}
+    return {**found, "late_fix": measure_late_fixes(replayed), "proof": checker.derive_proof(raw)}
 
 
 def main():
