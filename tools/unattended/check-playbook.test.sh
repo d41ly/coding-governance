@@ -115,7 +115,7 @@ seed() { # dir
   export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
   ( cd "$1" && git init -q -b main . && git config user.email t@t.test && git config user.name t \
       && git config core.autocrlf false )
-  cp "$HERE/check-playbook.sh" "$HERE/PLAYBOOK-TEMPLATE.template.md" "$1/${PFX}${KIT_NAME}/"
+  cp "$HERE/check-playbook.sh" "$HERE/lib-unattended.sh" "$HERE/PLAYBOOK-TEMPLATE.template.md" "$1/${PFX}${KIT_NAME}/"
   cp "$HERE/playbook.fixture.md" "$1/${PFX}${KIT_NAME}/"
   # The PIECES and their records. Without them the reader's population is empty in the scratch tree,
   # its five states are unreachable, and the arms below would each pass by finding nothing — which is
@@ -909,13 +909,70 @@ n=$((n+1))
 grep -qF -- "population $PBR_SET playbook(s)" <<<"$(run)" && [ "$PBR_SET" -gt 0 ] && [ "$PBR_ALL" -gt "$PBR_SET" ] \
   || bad "the population is not the paths --resolve admits: it admitted $PBR_SET of $PBR_ALL"
 
+# ---- `--sets` (TOOL-dIndexedDesign-11): the set check, which reds a superseded, failed or orphaned set record and
+# ---- only notes a run that owes one. Staged red at the close by `check_set_records` comparing nothing under strict.
+SET_REL="${PFX}${KIT_NAME}/fixture-records/set-dScriptedRepeat.md"
+check_sets() { # wanted exit · what the case stages · the leg's arguments... -> OUT, and one assertion on the exit
+  local w=$1 l=$2 r; shift 2
+  OUT=$( cd "$W" && bash "$KIT_REL/check-playbook.sh" "$@" 2>&1 ); r=$?
+  if [ "$r" = "$w" ]; then ok; else bad "the set check over $l: want exit $w, got $r [$OUT]"; fi
+}
+check_sets_line() { # what the case stages · a line's text -> one assertion that OUT holds it
+  n=$((n+1)); grep -qF -- "$2" <<<"$OUT" || { st=1; echo "FAIL the set check over $1 did not print [$2]: [$OUT]"; }
+}
+remove_sets_edits() { ( cd "$W" && git reset -q --hard && git clean -qfd ); }
+( cd "$W" && git add -A && { git diff --cached --quiet || git commit -qm "before the set cases"; } ) >/dev/null
+check_sets 0 "the shipped fixture" --sets
+check_sets_line "the shipped fixture" "sets 1 record(s) read · superseded 0 · failed 0 · orphan 0"
+
+sed -i 's/^set: \(.*\),\(.*\)$/set: \2,\1/' "$SR"
+check_sets 1 "a member list whose hashes are swapped" --sets
+n=$((n+1)); grep -qF -- "a set record is superseded - its member list is not its run's pieces as they now stand, so its verdicts were taken over another set; run the set checks again and record them with the driver's --record-set, which re-stamps the list - record, recorded list and derived list follow: $SET_REL" <<<"$OUT" \
+  || bad "a superseded set record passed the set check, or was refused without its path"
+check_sets 0 "the same record in the plain mode"
+check_sets_line "the same record in the plain mode" "set superseded — $SET_REL"
+remove_sets_edits
+
+sed -i 's/^leg fixture-distinct · verdict PASS$/leg fixture-distinct · verdict FAIL/' "$SR"
+check_sets 1 "a FAIL verdict" --sets
+n=$((n+1)); grep -qF -- "a set record holds a failed set check - its verdict is over all of the run's pieces, which each piece passing alone does not answer; record and playbook follow: $SET_REL" <<<"$OUT" \
+  || bad "a failing set verdict passed the set check, or was refused without its path"
+remove_sets_edits
+
+printf 'run: ghost\nset: abc\n\n## Verdicts\nleg fixture-distinct · verdict PASS\n' > "$W/${PFX}${KIT_NAME}/fixture-records/set-ghost.md"
+( cd "$W" && git add -A ) >/dev/null
+check_sets 1 "a set no piece belongs to" --sets
+n=$((n+1)); grep -qF -- "a set record is an orphan - no piece record under its records root carries its run, so its verdicts describe pieces this tree does not hold; record and playbook follow: ${PFX}${KIT_NAME}/fixture-records/set-ghost.md" <<<"$OUT" \
+  || bad "a set record whose run has no piece record passed the set check"
+check_sets_line "a set no piece belongs to" "sets 2 record(s) read · superseded 0 · failed 0 · orphan 1"
+check_sets 0 "the same orphan in the plain mode"
+check_sets_line "the same orphan in the plain mode" "set orphan — ${PFX}${KIT_NAME}/fixture-records/set-ghost.md"
+remove_sets_edits
+
+( cd "$W" && git rm -q "$SET_REL" )
+check_sets 0 "a run that has recorded no set" --sets
+check_sets_line "a run that has recorded no set" "no set record — run dScriptedRepeat"
+check_sets_line "a run that has recorded no set" "sets 0 record(s) read — no playbook run has recorded a set, so this check graded nothing"
+remove_sets_edits
+
+# ...a piece record whose name holds a space stays in the identity, and a conf that aborts reds the plain mode alone.
+( cd "$W" && git mv "$PREC" "${PFX}${KIT_NAME}/fixture-records/tools~a b~c.md" && printf 'exit 0\nBYPASS_BAN="--no-verify"\n' > .unattended.conf )
+check_sets 0 "a spaced piece record beside a conf that does not source" --sets
+remove_sets_edits
+check_sets 2 "an argument after the mode" --sets extra
+( cd "$W" && rm -f "$KIT_REL/lib-unattended.sh" )
+check_sets 2 "a kit missing its library" --sets
+check_sets_line "a kit missing its library" "the kit library is missing beside this script"
+remove_sets_edits
+
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, in the shape the bar's
 # `check-testsuite-counts.sh` leg requires of every self-test. Without it a block of arms stranded
 # past an exit leaves the suite reporting success over the arms it never reached, which is the same
 # green-by-absence this leg's own subject is about. RE-MEASURED at the round-3 fold: 72 executed,
 # same absolute headroom as the pin it replaces. RE-MEASURED again at the round-4 fold: 86 executed, and at the round-5 fold: 90.
 # RAISED 82 -> 101 by TOOL-dIndexedDesign-10: the resolver block's 19, COUNTED by a probe that ran it alone.
-FLOOR_ASSERTIONS=101
+# RAISED 101 -> 121 by TOOL-dIndexedDesign-11: the set check block's 20, COUNTED by a probe that ran it alone.
+FLOOR_ASSERTIONS=121
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 # THE TRAILER IS UNCONDITIONAL: a red-but-complete run must still carry one, or the pooled runner
 # reads it as untrailed and writes no reading (aBatchedArm closing D4).

@@ -1498,9 +1498,10 @@ the proposals acted on, and say which were declined and why.
 
 An owner is in the loop: no authorization, run-state file, phase, idle-wake or Definition of Done.
 The merge bar still sees what was PRODUCED: the per-piece and set records are tracked files the
-playbook leg reads without knowing who wrote them. That leg CLASSIFIES and reports; what BLOCKS on
-its counts is `--close`, which this path never calls, so on this path they are evidence a human
-reads, and only a record shape the leg refuses reds the bar. Both writers take a records ROOT instead
+playbook leg reads without knowing who wrote them. That leg CLASSIFIES and reports the pieces; what
+BLOCKS on its counts is `--close`, which this path never calls. The set record is graded here too: the
+`playbook set check` leg reds one that is superseded, failed or an orphan, so record the set again
+after any piece is recorded again. Both writers take a records ROOT instead
 of a slug — `--record-piece - --records-root <root> ... --run <label>` and `--record-set -
 --records-root <root> ... --run <label> --set <hash,hash>` — the root being the playbook's own
 `records` declaration. `--set` is a CLAIM here rather than a derivation: take the hashes from the

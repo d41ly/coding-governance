@@ -10,7 +10,7 @@ decisions = []
 stage = ["step.test"]
 
 [claims]
-gate-legs = ["playbook validity gate"]
+gate-legs = ["playbook validity gate", "playbook set check"]
 kits = []
 git-hooks = []
 harness-hooks = []

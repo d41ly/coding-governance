@@ -17731,10 +17731,7 @@ dod_met() { # slug · run-state file · item · checker
       # path is ordinary: record a set PASS, then re-record any piece, which re-stamps that piece's
       # hash, and the verdict now describes a set that no longer exists. Derived the same way the
       # writer derives it, so the two cannot disagree about what the set IS.
-      _live=$(for _r in $(GIT ls-files -- "$_rr/*.md"); do
-                [ "$(sed -n 's/^run: //p' "$_r" | head -1)" = "$slug" ] || continue
-                sed -n 's/^hash: //p' "$_r" | head -1
-              done | LC_ALL=C sort | tr '\n' ',' | sed 's/,$//')
+      _live=$(derive_set_identity "$_rr" "$slug")
       _rec=$(sed -n 's/^set: //p' "$_set" | head -1)
       if [ "$_rec" != "$_live" ]; then
         DOD_OUT="the set verdict describes a SUPERSEDED set - its recorded member list is not this run's pieces as they now stand, so a passing set check was taken over a population that has since changed: $_set"
@@ -20083,10 +20080,7 @@ verb_record_set() { # slug · leg · verdict
   [ -n "$rr_root" ] || { fail 47 "the playbook this run is bound to declares no records root at the pinned BASE, so a set verdict has nowhere to be written that the merge bar will read"; return 1; }
   # The set IDENTITY is the ORDERED list of this run's piece hashes, DERIVED here rather than
   # supplied: a caller that names its own set could name a set it did not produce.
-  hashes=$(for r in $(GIT ls-files -- "$rr_root/*.md"); do
-             [ "$(sed -n 's/^run: //p' "$r" | head -1)" = "$slug" ] || continue
-             sed -n 's/^hash: //p' "$r" | head -1
-           done | LC_ALL=C sort | tr '\n' ',' | sed 's/,$//')
+  hashes=$(derive_set_identity "$rr_root" "$slug")
   record_set "$rr_root" "$slug" "$leg" "$verdict" "$hashes"
 }
 verb_record_piece() { # slug · piece · leg · verdict

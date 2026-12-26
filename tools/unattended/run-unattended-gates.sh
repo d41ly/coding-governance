@@ -353,6 +353,7 @@ BUDGET_kit_gate=660           # measured 435 s IDLE on node `a` 2026-09-07 on a 
                               # holding half the records
 
 BUDGET_playbook_validity_gate=120   # measured 13 s
+BUDGET_playbook_set_check=60        # measured 3 s
 BUDGET_skill_wiring=60        # measured 0 s
 BUDGET_pass_order_history=1800 # TOOL-aStagedLane-1 widened the population to builds carrying no
                               # run-state file and added a pre-anchor probe per unresolved unit.
@@ -598,6 +599,7 @@ run_one() { # label · kind · argv...
 
 run_one "kit gate"                  checks bash "$HERE/check-unattended.sh"
 run_one "playbook validity gate"    checks bash "$HERE/check-playbook.sh"
+run_one "playbook set check"        checks bash "$HERE/check-playbook.sh" --sets
 run_one "skill wiring"              checks bash "$HERE/adopt-unattended.sh" --check
 run_one "pass-order history"        checks bash "$HERE/check-pass-order.sh"
 run_one "brief-recorded"            checks bash "$HERE/check-brief-recorded.sh"

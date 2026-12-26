@@ -60,7 +60,9 @@ records      = ""    # where per-piece evidence records are written. DECLARED, b
                      # new subdir there and a new top-level directory.
 piece_checks = []    # the checks that run over ONE piece.
 set_checks   = []    # the checks that run over ALL N. See section 8; this is the one
-                     # population a per-piece review structurally cannot see.
+                     # population a per-piece review structurally cannot see. The
+                     # `playbook set check` leg reds a set record that is superseded
+                     # (its pieces changed since), failed, or an orphan (no pieces).
 legs         = {}    # leg NAME -> something runnable: an argv, or a path that resolves
                      # in this repo. Every `GATE <leg>` tag names a key here.
 coverage     = ""    # how completely `legs` can decide runnability. One of:
@@ -115,7 +117,7 @@ and you will ship one register five times.
 | 5 | The step checklist | the numbered steps, each tagged, in the order they run |
 | 6 | The producer recipe | the scaffold and which slots vary; `none — <why>` where there is no fixed recipe |
 | 7 | Per-piece checks | the passes over ONE piece, each with a binary anchored verdict |
-| 8 | Set-scoped checks | the passes over ALL N |
+| 8 | Set-scoped checks | the passes over ALL N, their verdicts in the run's set record; the `playbook set check` leg reds a record that is superseded, failed or an orphan |
 | 9 | Declared gate legs | what each leg name in section 5 actually runs |
 | 10 | Ruled out — do not re-try | what was tried, what it cost, who ruled, and when |
 | 11 | Measured failure modes | failure classes with observed RATES, not impressions |

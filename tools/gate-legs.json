@@ -2427,6 +2427,29 @@
     ]
   },
   {
+    "name": "playbook set check",
+    "tag": "leg.unattended.playbook-set-check",
+    "tests": [
+      "feature.playbook-mode"
+    ],
+    "purpose": "reds a superseded, failed or orphaned playbook set record",
+    "argv": [
+      "bash",
+      "{prefix}/unattended/check-playbook.sh",
+      "--sets"
+    ],
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 300,
+    "pack": "design",
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "pass-order history",
     "tag": "leg.unattended.pass-order-history",
     "tests": [
