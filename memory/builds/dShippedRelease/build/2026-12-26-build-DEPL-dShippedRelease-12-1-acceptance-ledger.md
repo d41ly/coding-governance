@@ -11,7 +11,7 @@ where the case lands, runs this tree's lander in them.
 - AC1 — `two-enqueue` — the clone that read first wrote last: its compare-and-swap was lost, its retry appended behind the
   winner, whose commit is dated years ahead, and a repeat of a slug and tree added no entry.
 - AC2 — `queue-first-verified` — the second queued build exits 3 and the first 0; with the first landed the second exits 0.
-- AC3 — `queue-default` — no policy file: the same order, the line naming the absent plan priority printed on each run.
+- AC3 — `queue-default` — no policy file: `admit` keeps the same order, the `landing.order: plan-priority-then-first-verified reads first-verified — no plan priority in this tree` line naming the absent plan priority printed on each run.
 - AC4 — `owner-orders-no-order` — two runs exit 3 and raise a single `landing-order` item, and answered `land-next` the
   build exits 0; `owner-orders-hold`, answered `hold`: exit 3. With an undisposed item read as an order the first plant
   is MISSED.
