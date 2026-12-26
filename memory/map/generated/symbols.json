@@ -46623,6 +46623,11 @@
       "file": "tools/process-monitor/reap.py"
     },
     {
+      "id": "render_kind_help",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
+    },
+    {
       "id": "render_kind_region",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"

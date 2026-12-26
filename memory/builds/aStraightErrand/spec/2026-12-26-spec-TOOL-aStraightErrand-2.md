@@ -7,6 +7,10 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-26-build-TOOL-aStraightErrand-1-design.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-design.md) | research | TOOL-aStraightErrand-1 TOOL-aStraightErrand-3 |
+| [2026-12-26-build-TOOL-aStraightErrand-2-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-aStraightErrand-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-26-build-TOOL-aStraightErrand-2-deviation-6.md](../build/2026-12-26-build-TOOL-aStraightErrand-2-deviation-6.md) | deviation | — |
+| [2026-12-26-build-TOOL-aStraightErrand-2-deviation-7.md](../build/2026-12-26-build-TOOL-aStraightErrand-2-deviation-7.md) | deviation | — |
+| [2026-12-26-build-TOOL-aStraightErrand-2-widen-3.md](../build/2026-12-26-build-TOOL-aStraightErrand-2-widen-3.md) | widen | — |
 
 <!-- /gen:spec-records -->
 
