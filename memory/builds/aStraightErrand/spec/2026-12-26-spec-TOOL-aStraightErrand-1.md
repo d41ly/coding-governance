@@ -32,6 +32,8 @@
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-8-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-8-builder.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-9-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-9-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-brief.md) | research | — |
+| [2026-12-26-prompt-TOOL-aStraightErrand-1-fix.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-fix.md) | research | — |
+| [2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round1.md](../reviews/2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round1.md) | diff-review | TOOL-aStraightErrand-2 TOOL-aStraightErrand-3 |
 
 <!-- /gen:spec-records -->
 

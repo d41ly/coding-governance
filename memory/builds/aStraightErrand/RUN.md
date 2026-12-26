@@ -45,3 +45,7 @@ base: 23fb5e46cb4ade18fd28080c1692705e86557344
 2026-12-26T05:32:34Z dispatch · item ccd46f15 TOOL-aStraightErrand-2 · reason tools/memory-tree/gov_record.py tools/memory-tree/build_records.py tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/README.md help/record-origin.md memory/project/shell-role.txt
 
 2026-12-26T05:32:38Z brief · item TOOL-aStraightErrand-2 · reason d2169f6e9c4a memory/builds/aStraightErrand/prompts/2026-12-26-prompt-TOOL-aStraightErrand-1-brief.md
+
+2026-12-26T06:11:23Z rescope · item add TOOL-aStraightErrand-8 · reason blocker B1 of the closing review round 1: a second unit's close overwrites the first unit's committed ledger
+
+2026-12-26T06:11:41Z review · item aStraightErrand · reason verdict BLOCKED · blockers 1

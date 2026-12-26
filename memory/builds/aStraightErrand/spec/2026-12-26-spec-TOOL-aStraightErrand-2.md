@@ -13,6 +13,7 @@
 | [2026-12-26-build-TOOL-aStraightErrand-2-widen-3.md](../build/2026-12-26-build-TOOL-aStraightErrand-2-widen-3.md) | widen | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-2-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-2-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aStraightErrand-2-2-builder.md](../prompts/2026-12-26-prompt-TOOL-aStraightErrand-2-2-builder.md) | log | — |
+| [2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round1.md](../reviews/2026-12-26-review-TOOL-aStraightErrand-1-closing-diff-round1.md) | diff-review | TOOL-aStraightErrand-1 TOOL-aStraightErrand-3 |
 
 <!-- /gen:spec-records -->
 
