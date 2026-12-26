@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-1 — the landing record, one ref per landed SHA and its one reader
 
-**Status:** CLOSED · rev-8 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-9 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0413@7914d7c9 whole
 **Carries:** node:record-kind.landing
@@ -48,6 +48,8 @@
 | [2026-12-26-prompt-DEPL-dShippedRelease-1-1-orienter.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-1-1-orienter.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-1-2-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-1-2-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-1-3-orienter.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-1-3-orienter.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-1-4-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-1-4-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-1-5-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-1-5-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-1-fold.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-1-fold.md) | research | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.md) | journal | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -77,9 +79,15 @@ pin C2 for the home.
 - **S2** — The writer, `unattended.sh --deploy record <slug> <sha>`, the shell verb of `deploy.record`.
   It takes `outcome`, `pre-push` and `landing_prior_tip` from `read_landing_outcome <sha>`
   (DEPL-dShippedRelease-12), `units` from the `units-at-landing` fact of the build's run-state file at
-  `<sha>`, and `closes` from `read_policy_value("build.closes", root)`. It writes `core`, `distill` and
-  `review` as `pending`, `patch-key` and `carries` as `-`. A class of `refused`, `unreachable`, `held` or
-  `argument` is no landing: the verb exits 1 naming the class and writes nothing. Observed by AC1, AC2.
+  `<sha>`, and `closes` from `read_policy_value("build.closes", root)`. The outcome record the lander
+  writes, `tools/push-main.sh#write_landing_outcome`, gains a `run` line for it: the gate run id the
+  pre-push hook's allow record of that SHA names, else `none`, and `pre-push` copies that id. The verb
+  writes `core`, `distill` and `review` as `pending`, `patch-key` and `carries` as `-`. A class of
+  `refused`, `unreachable`, `held` or `argument` is no landing, and neither is a commit the advertised
+  default branch does not contain, which `run_deploy_record` asks by the reader's own check (S5): the verb
+  exits 1 naming the class or that check and writes nothing. The check stands in the writer too because a
+  node with no outcome record reads an unlanded commit as `nothing-pushed`, and nothing replaces a record
+  its own reader refuses. Observed by AC1, AC2.
 - **S3** — The take-over reading: where this node holds no local outcome record, as a second node
   after a take-over does not, `read_landing_outcome` derives from the remote and answers `landed-ungated`
   (DEPL-dShippedRelease-12 S8). This verb copies that class and writes `pre-push: ungated · no outcome
@@ -94,7 +102,8 @@ pin C2 for the home.
 - **S5** — The claim check, inside `read_landing`, because a ref write is no tree change and no bar
   grades the record's content (pin C2). It refuses a record whose header or `sha` field differs from
   the ref's name, a missing or unknown field, an `outcome` outside the three landed classes, and a
-  `sha` the advertised default branch does not contain. Observed by AC4.
+  `sha` the advertised default branch does not contain. S2's writer runs that last check as well.
+  Observed by AC4.
 - **S6** — The field write, `set_landing_field <sha> <key> <value>` in `unattended.sh`, reached as
   `unattended.sh --deploy field <sha> <key> <value>`: it reads the tip, builds a commit parented on
   it through `build_gov_commit <tip> <message>` with the one field changed, and writes through
@@ -107,10 +116,12 @@ pin C2 for the home.
 - **S8** — The dark switch: `RUN_CLAIMS` off, as `tools/unattended/unattended.sh#run_lease_verb` reads it, prints
   `landing — not written: RUN_CLAIMS is off` and exits 0, the switch every lease write honours.
   Observed by AC7.
-- **S9** — The kind: a `landing` row in `tools/memory-tree/record-kinds.toml` through `python
-  record_kinds.py new` (TOOL-dTotalRecall-1 S9), §4 "The kind row", its `purpose` and its `readers-none`
-  given, since the door refuses a row with neither; its `<!-- gen:record-kinds -->`
-  region moves in `tools/memory-tree/HYGIENE.template.md` by `record_kinds.py --write`. Observed by AC8.
+- **S9** — The kind: a `landing` row in `tools/memory-tree/record-kinds.toml`, the row §4 "The kind row"
+  states. `python record_kinds.py new` (TOOL-dTotalRecall-1 S9) appends it, its `purpose` and its
+  `readers-none` given, since the door refuses a row with neither; its `id-rule`, its `form` and its
+  `source` are then set by hand, since the factory writes the forms `fields`, `fence` and `generated`
+  alone and takes no id rule and no source. Its `<!-- gen:record-kinds -->` region moves in
+  `tools/memory-tree/HYGIENE.template.md` by `record_kinds.py --write`. Observed by AC8.
 - **S10** — The item armed, narrowed to nothing to write: the landed `item.deploy.record` row of
   `tools/loop/loop.toml` (TOOL-dDeclaredLoop-12 S2) already carries `returns = "record-kind.landing"` and the
   witness "the landing record", and no `[[stand-in]]` row names it, since
@@ -119,9 +130,10 @@ pin C2 for the home.
 - **S11** — The leg `deploy items`: one `[[exempt_leg]]` row of `tools/govkit/registry.toml` with its `why`,
   `subject = "repo"` and no guard, running `python {prefix}/loop/deploy_fixture.py --all`, made by
   `leg_factory.py new "deploy items" --exempt <why>` (TOOL-dWitnessedBar-11), rendered
-  into `tools/gate-legs.json`, the home of this build's core Deploy cases (§8 F5). `deploy_fixture.py` builds
-  a bare remote and two clones with short names, as `door_fixture.py` does
-  (TOOL-dWellOiledMachine-58 S10), under the owned scratch root of
+  into `tools/gate-legs.json`, the home of this build's core Deploy cases (§8 F5). Each case of
+  `deploy_fixture.py` runs in `LandingWorld`, the bare remote and two clones `tools/loop/deploy_items.py`
+  holds already (DEPL-dShippedRelease-12), through `run_landing_plant`, the plant runner factored out of
+  `run_landing_fixture` there, and under the owned scratch root of
   `tools/lib/owned_scratch.py#build_scratch_dir`, whose block it carries inline. Observed by AC9.
 - **S12** — The docs: `tools/unattended/VERBS.template.md`, rendered to
   `memory/guides/UNATTENDED-VERBS.md`, gains `--deploy record` and `--deploy field`; `help/deploy.md`
@@ -135,8 +147,9 @@ pin C2 for the home.
 **Build-run preconditions**: `write_gov_ref` and
 `build_gov_commit` (TOOL-dPlacedRequest-11), `record-kinds.toml` (TOOL-dTotalRecall-1),
 `tools/loop/loop.toml` and its stand-in rows (TOOL-dDeclaredLoop-12, -13) and `leg_factory.py`
-(TOOL-dWitnessedBar-11), each landed at `04fefcde5c`, and `read_landing_outcome` (DEPL-dShippedRelease-12),
-unbuilt and ordered before this unit.
+(TOOL-dWitnessedBar-11), each landed at `04fefcde5c`, and `tools/loop/deploy_items.py` with
+`read_landing_outcome` and `LandingWorld` (DEPL-dShippedRelease-11, -12), built at `0730e98d15`, the
+parent of this unit's pass.
 
 ## 3. Non-goals (OUT)
 
@@ -189,7 +202,10 @@ Read at `04fefcde5c`.
 - `units-at-landing` is written by `--close` (`tools/unattended/unattended.sh#verb_close`) and read by the
   missing-facts check (`tools/unattended/lib-unattended.sh#read_missing_landed_facts`), so it is on the landed
   commit in the run-state file.
-- The driver's `--deploy` and `deploy_items.py` do not exist, and no ref sits under `refs/gov/landing/`.
+- The driver's `--deploy` does not exist, and no ref sits under `refs/gov/landing/`.
+- `tools/loop/deploy_items.py` stands at `0730e98d15`, made by DEPL-dShippedRelease-11 and
+  DEPL-dShippedRelease-12, and holds `LandingWorld`, which drives this tree's lander in two clones. The
+  record joins that module and S11's fixture reuses that world, since a second one would be its copy.
 
 ### Data model
 
@@ -287,6 +303,15 @@ DEPL-dShippedRelease-4's wiring.
 - `tools/memory-tree/HYGIENE.template.md`, rendered to `memory/HYGIENE.md`: S9's region
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`: S12
 - `help/deploy.md` (new), `help/README.md`: S12
+- `tools/push-main.sh`: the `run` line of S2
+- `tools/unattended/SKILL.template.md`, rendered to `.claude/skills/unattended/SKILL.md`: the call of
+  `--deploy record` the kit gate wants, its size row kept by dropping asides
+- `tools/govkit/usage.toml`: the usage row of `read-landing`
+- `tools/govkit/subject-pins.tsv`: the pin of S11's leg
+- `tools/loop/kit.toml`: the policy key the kit now reads, `build.closes`
+- `tools/unattended/kit.toml`: the record its driver now writes, `landing`
+- `tools/loop/README.md`: the kit's own page, the landing record
+- `memory/map/features/loop.md`: the loop dossier's claim of S11's leg
 
 ### Alternatives rejected
 
@@ -306,7 +331,8 @@ DEPL-dShippedRelease-4's wiring.
   and DEPL-dShippedRelease-13 re-reads `core`. The body is a closed field set with no free text beyond
   `pre-push`'s reason, and no secret reaches it.
 - perf / scale — one bounded fetch per read; one ref per landing, so `refs/gov/` grows by one per landing.
-- error / empty / loading states — `absent` and `dead probe` are distinct; a non-landing class writes nothing.
+- error / empty / loading states — `absent` and `dead probe` are distinct; a non-landing class, or a
+  commit the default branch lacks, writes nothing.
 - observability — every verb prints one `landing —` line naming the short SHA.
 - risks — a record a pusher forged with a true SHA and a false `core`: S5 cannot see it, and the unit
   that reads `core` for a decision reads `read_core_verdict` as well.
@@ -346,13 +372,14 @@ DEPL-dShippedRelease-4's wiring.
   `fields` equal `LANDING_FIELDS`, and `python loop_table.py check` exits 0 printing no
   `loop: stand-in item.deploy.record` line, as it prints none at `04fefcde5c`.
   Red when: the two field lists differ, or a stand-in row names the armed item.
-- **AC9** — When `git grep -n "deploy_fixture.py --all" -- tools/gate-legs.json` runs at the pass, it
-  prints the argv of the `deploy items` row.
+- **AC9** — When `python -c "import json,sys; print([r['argv'] for r in json.load(sys.stdin.buffer) if r['name'] == 'deploy items'])" < tools/gate-legs.json`
+  parses the manifest at the pass, it prints one argv, ending in `deploy_fixture.py` and `--all`. The
+  factory renders an argv one element a line, so no pattern over one line reads it.
   Red when: the fixture is held by no leg, so its cases never run at the bar.
 
 ## 7. Gates
 
-`memory hygiene` · `kit/dogfood doc parity` · `unattended kit gate` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit version markers` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `adopt instructions selftest` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `docs` · `record-kinds`
+`memory hygiene` · `kit/dogfood doc parity` · `unattended kit gate` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit version markers` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `policy fixtures` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `adopt instructions selftest` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `docs` · `record-kinds` · `check-wiring self-test` · `record door fixtures`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · each planted case above, its failing case `landing-forged` staged against `read_landing` with S5 removed · none
 
@@ -396,15 +423,18 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 · e
 - rev-6 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 141); no scope, design or criterion moved.
 - rev-7 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-8 · 2026-12-26 · §1, §2 S1, S2, S8 to S12, §3, §4, §5, §6 AC8, §7, §8 F1 and F5, §10 · re-grounded on HEAD `04fefcde5c`: the parents read as landed, the item row already carries its return and witness and never had a stand-in row, so S10 narrows and AC8 reads the table check's own lines, `held` joins the classes that write no record, the kind row takes the `purpose`, `readers-none`, `{prefix}` source and layer the registry now requires, the leg is a registry row as every loop fixture leg is (F5), no kit version is typed, and line citations become symbols, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-9 · 2026-12-26 · §2 S2, S5, S9, S11 and the preconditions, §4 Evidence and Files touched, §5, §6 AC9, §7, §10 · the built unit's deviation records folded, each checked against the pass commit `ad10a19807`: 2026-12-26-build-DEPL-dShippedRelease-1-deviation-832 (the lander's outcome record names the gate run id), 2026-12-26-build-DEPL-dShippedRelease-1-deviation-833 (the writer refuses a commit the default branch lacks), 2026-12-26-build-DEPL-dShippedRelease-1-deviation-834 (the kind row is edited after the factory writes it), 2026-12-26-build-DEPL-dShippedRelease-1-deviation-835 (Files touched gains the files the verb, the leg and the reader need), 2026-12-26-build-DEPL-dShippedRelease-1-deviation-836 (AC9 parses the manifest), 2026-12-26-build-DEPL-dShippedRelease-1-deviation-837 (the record joins the standing module and the fixture reuses its scratch world); no status, label or number moved.
 
 ## 10. Reuse audit
 
 The seams are `write_gov_ref` and `build_gov_commit` (TOOL-dPlacedRequest-11, landed) for the write,
 the claim record's shape (`tools/unattended/unattended.sh#write_claim`)
-for the message grammar, and the bounded fetch into a cache namespace of `#read_gov_namespace` there
-for the read. The scout's record, `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, finds no landing writer a
-second node can read, and at `04fefcde5c` none has landed, so no existing seam fits
-beyond those shapes. Scout A's row 1 holds against source, `write_landed_observation` being called from
+for the message grammar, the bounded fetch into a cache namespace of `#read_gov_namespace` there
+for the read, and `tools/loop/deploy_items.py` (DEPL-dShippedRelease-11, -12), the module the record joins,
+whose `LandingWorld` the fixture reuses. The scout's record,
+`2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, finds no landing writer a second node can
+read, and at `04fefcde5c` none has landed, so no existing seam fits the record itself beyond those
+shapes. Scout A's row 1 holds against source, `write_landed_observation` being called from
 `#verb_landed`. The recall probe's top hits were this
 build's own scout record and `TOOL-aFrugalTurnstile-8`'s brief for the marker; no hit disagreed with source.
 

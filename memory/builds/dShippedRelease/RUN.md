@@ -118,3 +118,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T18:38:07Z draw · re-dispatch · DEPL-dShippedRelease-1 · 6/256 · 20261226T183807Z-44d802
 
 2026-12-26T18:38:07Z dispatch · item 57084b08 DEPL-dShippedRelease-1 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/govkit/registry.toml tools/gate-legs.json tools/memory-tree/record-kinds.toml tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md help/deploy.md help/README.md
+
+2026-12-26T19:08:48Z dispatch · item c6373c70 DEPL-dShippedRelease-70 · reason tools/loop/deploy_items.py help/loop.md
+
+2026-12-26T19:08:49Z brief · item DEPL-dShippedRelease-70 · reason ae9c4be8bd47 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-build-brief.md
