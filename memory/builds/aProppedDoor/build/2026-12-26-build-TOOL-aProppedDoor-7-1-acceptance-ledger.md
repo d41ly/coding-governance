@@ -27,3 +27,11 @@ AC5, which takes the live build lease, by the main loop after the merge; and the
 
 The case beside them, a tick refused over a live supervisor, printed `this session drives` with the liveness read taken out, and prints the
 supervisor line with it.
+
+The main loop ran the last criterion after the merge, 2026-12-26 on node a.
+
+**Evidences:** TOOL-aProppedDoor-7
+
+- AC5 — `python tools/runtime/run.py aProppedDoor` — one `run —` line, reading `this session drives · not started: run.host requesting-node not
+  registered` and ending in the `next.py` command, exit 0, and the marker holds `driver session`. The same command printed
+  `supervisor · epoch 1` on this node when the build opened.
