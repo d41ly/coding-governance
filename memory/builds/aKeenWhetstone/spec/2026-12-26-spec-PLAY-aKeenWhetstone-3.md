@@ -1,11 +1,13 @@
 # PLAY-aKeenWhetstone-3 — the trial run and the comparison the owner decides from
 
-**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams playbook · order 3
+**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams playbook · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-26-build-PLAY-aKeenWhetstone-1-agent-ledger.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-1-agent-ledger.md) | log | PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2 |
+| [2026-12-26-build-PLAY-aKeenWhetstone-1-role-metrics.tsv](../build/2026-12-26-build-PLAY-aKeenWhetstone-1-role-metrics.tsv) | log | PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2 |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-1-comparison.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-1-comparison.md) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-10-arm-M.patch](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-10-arm-M.patch) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-11-arms.tsv](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-11-arms.tsv) | log | — |
@@ -28,6 +30,8 @@
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-1-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-10-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-10-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-11-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-11-builder.md) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-3-12-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-12-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-3-13-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-13-builder.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-2-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-2-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-3-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-3-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-4-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-4-builder.md) | log | — |

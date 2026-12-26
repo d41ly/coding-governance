@@ -9,3 +9,6 @@
 - SEV · PLAY-aKeenWhetstone-4 · LOW · the instances are repaired in this build; what is missing is the reminder for the next one
 - SEV · PLAY-aKeenWhetstone-5 · LOW · the refusal names the line and costs one retry
 - SEV · PLAY-aKeenWhetstone-6 · MED · the first step of the recommended sequence is of little use on the busiest files until it is answered
+- KEEP · PLAY-aKeenWhetstone-4 · filed by PLAY-aKeenWhetstone-3 as the class-level half of the review's H2, M6 and M7; this build writes only in its own folder
+- KEEP · PLAY-aKeenWhetstone-5 · met by this run and outside its goal; open for the session that owns the unattended kit's commit check
+- KEEP · PLAY-aKeenWhetstone-6 · found by the trial's pick; open for the build that makes the proof command, if the owner orders one

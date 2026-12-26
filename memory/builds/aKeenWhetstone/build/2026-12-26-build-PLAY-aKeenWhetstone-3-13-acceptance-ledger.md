@@ -11,8 +11,8 @@ observed each criterion; AC7's grade ended after the commit.
   an ancestor of the comparison's, and each of the ten raw files has one commit.
 - AC2 — `REPLAY --json` run again equals the committed replay by `cmp`.
 - AC3 — `REPLAY --score` over the four JSON blobs equals the committed `score` by `cmp`.
-- AC4 — `CHECK` — exit 0, no finding, 8 sections, 20 measures, 17 commits and, after the fix pass `fff1de70e1`, 85
-  prose figures (DERIVED).
+- AC4 — `CHECK` — exit 0, no finding, 8 sections, 20 measures, 17 commits and, after the second fix pass `0e74838060`,
+  103 prose figures (DERIVED).
 - AC5 — `CHECK` over a scratch copy — each of the six breaks exits 1 and prints its own kind.
 - AC6 — `CHECK` with a raw file deleted — exit 2 and `REFUSING` with the file's name.
 - AC7 — `JUDGE --grade` over arm T's patch in a fresh clone — `proven-smaller`, as committed; every field of the entry
@@ -20,3 +20,8 @@ observed each criterion; AC7's grade ended after the commit.
 - AC8 — `git log --first-parent --no-merges --format= --name-only 04dc1950eb..HEAD` lists no path outside `memory/`.
 - AC9 — `grep -c "None is landed" COMPARISON` prints 1; the first step leans on `none`, and the plan's owner decision is
   in section 7.
+
+**What was graded twice.** AC7 covers arm T's one verdict. The main loop then graded three commits of arm W again, from
+its commits in a fresh clone and a fresh work folder: `003f2d4825` read `proven-faster` and `proven-less-work`, where the
+first grade had `proven-less-work` alone; `85e4fe8e24` read `proven-faster` and `proven-less-work` again; `d3996d9609`
+read `unproven` again. The committed verdicts stand. No verdict of arm M was made a second time.

@@ -7,6 +7,8 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-26-build-PLAY-aKeenWhetstone-1-1-research.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-1-1-research.md) | research | PLAY-aKeenWhetstone-1 |
+| [2026-12-26-build-PLAY-aKeenWhetstone-1-agent-ledger.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-1-agent-ledger.md) | log | PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-3 |
+| [2026-12-26-build-PLAY-aKeenWhetstone-1-role-metrics.tsv](../build/2026-12-26-build-PLAY-aKeenWhetstone-1-role-metrics.tsv) | log | PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-3 |
 | [2026-12-26-build-PLAY-aKeenWhetstone-2-1-plans.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-2-1-plans.md) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-2-2-trial-design.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-2-2-trial-design.md) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-2-3-replay.py](../build/2026-12-26-build-PLAY-aKeenWhetstone-2-3-replay.py) | log | — |
