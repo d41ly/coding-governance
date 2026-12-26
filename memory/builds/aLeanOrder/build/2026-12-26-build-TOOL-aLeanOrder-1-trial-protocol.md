@@ -16,8 +16,9 @@ A finished unit is done again in a scratch clone at the commit before it was fir
 beside this record is all the agent is told about the replay. An agent is never told that arms exist.
 
 Claude Code reads a role file once, when a session starts. That was tested: a mark put into a role file reached no agent of the running
-session. So each variant of the role file has a session of its own, which starts while that file is in place, spawns the replays and does
-nothing else. At most three replays run at once over all sessions. The order of the runs is drawn at random, and the arm of a run is kept
+session. The app starts no further session without the owner's word, and the owner is away. So every replaying agent holds today's role
+file, and no run removes any of its text. What the trial can vary is the work order, and whether that order says how much of the role file binds.
+At most three replays run at once The order of the runs is drawn at random, and the arm of a run is kept
 in a file nobody opens before the run is graded.
 
 ## The tasks
@@ -33,22 +34,24 @@ in a file nobody opens before the run is graded.
 Held out, and touched by no design until the last round: the builder tasks `TOOL-aSharedAnswer-1` and `TOOL-aSharpLatch-1`, and the
 spec tasks `TOOL-aSharedRows-1` and `TOOL-aProvenMerge-2`.
 
-## Round 1, the ablation
+## Round 1, the factors
 
-Four factors, each at two levels, in the eight cells of a half fraction in which an even number of factors is cut. Every run therefore
-informs all four factors, and each level of a factor is seen by half of the runs.
+Three factors, each at two levels, in all eight cells. Every run informs all three, and each level of a factor is seen by half of the runs.
 
-| Factor | Kept, as today | Cut |
+| Factor | As today | Changed |
 |---|---|---|
-| charter | the role file's charter rules, facts and the slices of the build method and the spec format | none of it |
-| procedure | the role file's own body, its Never list, ceiling, trust and items | one paragraph and the return shape |
+| standing text | the order says nothing about the role file | the order opens by saying that it is complete, that nothing the role file asks for is owed unless the order names it, and that the order wins |
 | order | the work order the unit's own agent was handed | a job card: the job, the files, the criteria, rendered from the spec or the brief with no prompt writer |
 | close | the agent does the paperwork: records, checks and, for a builder, the commit | the agent returns typed data and the harness does it, coming back to the same agent with a fault |
 
 Eight cells on two tasks for each role: b1 and b2, s1 and s2. That is 32 runs.
 
-A factor's text is said to be **needed** if cutting it lowers the grade, on the mean of its runs, by a point or more. It is said to
-**hurt** if cutting it lowers the calls on both tasks and by a tenth or more over both, with the grade no lower. Otherwise it **does
+What the texts of the role file do is read from the past instead: the slices of the build method and the spec format entered the role files on one
+day, and the transcripts of this node hold the agents of both sides of it. A slice is said to do its work if the agents after that day open the
+document it was cut from less often than those before.
+
+A text or a duty is said to be **needed** if the change that takes it away lowers the grade, on the mean of its runs, by a point or more. It is said to
+**hurt** if that change lowers the calls on both tasks and by a tenth or more over both, with the grade no lower. Otherwise it **does
 nothing** that this trial can see. A cell whose agent cannot finish its job counts as a grade of zero and stays in.
 
 ## Round 2, the designs
@@ -73,7 +76,8 @@ job card has none. Whether a warm agent beats a new one is tried on one fix pass
 
 The winner of round 2 meets today, and straight for the builder, on the held-out tasks, three runs a side. It is confirmed only if its
 mean calls and its mean output tokens are below both bars on both tasks of a role and no grade is worse. Then the change is built, and
-what a session really hands an agent after it is replayed twice on each held-out task. It is shipped as the default only if that form
+the order that the built renderer prints is replayed twice on each held-out task. A changed role file can only be replayed from a session that
+starts after the change, so that part is handed to the owner as a follow-up and is not claimed. It is shipped as the default only if that form
 still beats today.
 
 ## What is measured
@@ -110,5 +114,5 @@ found, and whether s2 sees that no arm separates two worktrees of one repository
 
 - The agent also holds the handoff that brought it to the replay, about 6 KB that no arm can cut. It dilutes the order factor.
 - One model, one machine under load. Two or three tasks a role.
-- The main effect of a factor is mixed with the joint effect of the other three, which is taken to be small.
+- No run holds less role text than today, so what an agent does without it is not known. The order can only say that it does not bind.
 - The grader of the specs is the main session. It does not know the arm, and it can guess the close factor from a spec's form.
