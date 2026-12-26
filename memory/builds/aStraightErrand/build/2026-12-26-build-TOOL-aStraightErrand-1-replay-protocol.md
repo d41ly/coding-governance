@@ -71,3 +71,11 @@ and looked the commit over once it had landed. So one arm is added.
 
 Three runs of it on each task, and one more of base on each, so each side of the comparison has three. The key was printed by a tool
 in the middle of the first round, so from there on the grader was not blind. Every point of the grade is a probe's own answer.
+
+## The third round, of the shipped form, written before any run of it
+
+The shipped command joins a run in flight where the tested prototype told the agent to end its turn, and it does more: it renders the
+map and grades more faults. So the shipped program, `ratchet.py` beside it and the shipped bullets of the role text are replayed as the
+arm `shipped`, two runs on each task, against the six base runs already counted.
+
+It loses if its mean calls or its mean wall over a task is not below that task's base, or a run is graded worse.
