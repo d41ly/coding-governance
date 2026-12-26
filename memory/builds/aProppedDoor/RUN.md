@@ -103,3 +103,5 @@ base: b6ce1ea539aae838f5cdd45623970f3d264f2820
 2026-12-26T23:09:42Z dispatch · item ecf8e8b2 TOOL-aProppedDoor-4 · reason tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/unattended/SKILL.template.md .claude/skills/unattended/SKILL.md skills/session-kickoff/SKILL.md help/open-build.md help/unattended.md
 
 2026-12-26T23:09:46Z brief · item TOOL-aProppedDoor-4 · reason 34075c0aee36 memory/builds/aProppedDoor/prompts/2026-12-27-prompt-TOOL-aProppedDoor-4-fix-guide.md
+
+2026-12-26T23:29:41Z fix-pass · item TOOL-aProppedDoor-4 · reason reds 0 · CONVERGED

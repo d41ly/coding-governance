@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-4 — the kickoff opens the build as a run, and only words the owner typed make it attended
 
-**Status:** INPROGRESS · rev-3 · 2026-12-27 · node a · Tier-2 · base bafb40d4 · streams tooling · order 4 · closes PLAY-aStandingOrder-2 · ratified 2026-12-26
+**Status:** CLOSED · rev-3 · 2026-12-27 · node a · Tier-2 · base bafb40d4 · streams tooling · order 4 · closes PLAY-aStandingOrder-2 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
