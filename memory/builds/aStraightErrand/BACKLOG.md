@@ -11,3 +11,7 @@
 - SEV · TOOL-aStraightErrand-5 · LOW · it costs about a minute a review
 - SEV · TOOL-aStraightErrand-6 · MED · dFurnishedOrders built the slot and no builder has been handed it filled
 - SEV · TOOL-aStraightErrand-7 · MED · the suite is held, so nobody sees the red
+- KEEP · TOOL-aStraightErrand-4 · found by this build's replays and outside its scope; it waits for its own build
+- KEEP · TOOL-aStraightErrand-5 · found by this build's replays and outside its scope; it waits for its own build
+- KEEP · TOOL-aStraightErrand-6 · found by this build's replays and outside its scope; it waits for its own build
+- KEEP · TOOL-aStraightErrand-7 · found by this build's replays and outside its scope; it waits for its own build

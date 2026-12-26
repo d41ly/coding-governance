@@ -46,7 +46,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-26 · streams tooling
+**Build status:** CLOSED · 3 unit(s) · node a · opened 2026-12-26 · streams tooling
 ids TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-3 TOOL-aStraightErrand-4 TOOL-aStraightErrand-5 TOOL-aStraightErrand-6 TOOL-aStraightErrand-7
 
 <!-- gen:build-units -->
@@ -54,10 +54,10 @@ ids TOOL-aStraightErrand-1 TOOL-aStraightErrand-2 TOOL-aStraightErrand-3 TOOL-aS
 |---|---|---|---|---|---|
 | [TOOL-aStraightErrand-3 — the commit hook writes the Gov trailers ahead of the charter's](spec/2026-12-26-spec-TOOL-aStraightErrand-3.md) | 1 | 1 | CLOSED | rev-2 | 2026-12-26 |
 | [TOOL-aStraightErrand-1 — one command closes a builder's pass](spec/2026-12-26-spec-TOOL-aStraightErrand-1.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-26 |
-| [TOOL-aStraightErrand-2 — a record door's help says what the kind wants](spec/2026-12-26-spec-TOOL-aStraightErrand-2.md) | 3 | 1 | INPROGRESS | rev-2 | 2026-12-26 |
+| [TOOL-aStraightErrand-2 — a record door's help says what the kind wants](spec/2026-12-26-spec-TOOL-aStraightErrand-2.md) | 3 | 1 | CLOSED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 33 bound to this build, across 3 record folder(s).
+Records: 35 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -88,7 +88,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-26-prompt-TOOL-aStraightErrand-3-2-builder.md`, `2026-12-26-prompt-TOOL-aStraightErrand-3-1-prompt-writer.md` and 13 more under prompts/ |
+| briefs | `2026-12-26-prompt-TOOL-aStraightErrand-3-2-builder.md`, `2026-12-26-prompt-TOOL-aStraightErrand-3-1-prompt-writer.md` and 15 more under prompts/ |
 | deviation | `2026-12-26-build-TOOL-aStraightErrand-2-deviation-7.md`, `2026-12-26-build-TOOL-aStraightErrand-2-deviation-6.md` and 5 more under build/ |
 | widen | `2026-12-26-build-TOOL-aStraightErrand-2-widen-3.md`, `2026-12-26-build-TOOL-aStraightErrand-1-widen-2.md` and 1 more under build/ |
 | research | `2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md`, `2026-12-26-build-TOOL-aStraightErrand-1-replay-protocol.md` and 3 more under build/ |
