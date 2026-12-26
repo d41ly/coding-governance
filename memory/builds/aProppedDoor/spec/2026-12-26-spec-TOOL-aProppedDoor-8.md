@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-8 — the stop guard's refusals start again when the run makes a commit
 
-**Status:** SPECCED · rev-1 · 2026-12-26 · node a · Tier-1 · base bafb40d4 · streams tooling · order 5
+**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-1 · base bafb40d4 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 |
+| [2026-12-26-prompt-TOOL-aProppedDoor-8-build-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-8-build-brief.md) | journal | — |
 
 <!-- /gen:spec-records -->
 

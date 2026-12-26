@@ -57,3 +57,7 @@ base: b6ce1ea539aae838f5cdd45623970f3d264f2820
 2026-12-26T14:44:12Z dispatch · item 6e65d2f2 TOOL-aProppedDoor-4 · reason skills/session-kickoff/SKILL.md skills/session-kickoff/manifest-check.sh memory/guides/SESSION-KICKOFF.md tools/roles/SKILL.template.md .claude/skills/build/SKILL.md tools/roles/README.md tools/unattended/VERBS.template.md tools/unattended/PROTOCOL.template.md tools/unattended/SKILL.template.md memory/guides/UNATTENDED-VERBS.md memory/guides/UNATTENDED-PROTOCOL.md .claude/skills/unattended/SKILL.md tools/unattended/check-unattended.sh tools/unattended/check-unattended.test.sh help/open-build.md help/roles.md help/parallel-passes.md WIRE-INTO-PROJECT.md memory/builds/aProppedDoor/BACKLOG.md
 
 2026-12-26T14:44:15Z brief · item TOOL-aProppedDoor-4 · reason 1c20185ac957 memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-build-brief.md
+
+2026-12-26T15:13:04Z dispatch · item cdaf22dc TOOL-aProppedDoor-8 · reason tools/runtime/stop-guard.js tools/runtime/stop-guard.test.sh tools/unattended/PROTOCOL.template.md tools/unattended/.unattended.conf.example memory/guides/UNATTENDED-PROTOCOL.md memory/guides/SESSION-KICKOFF.md .unattended.conf help/runtime.md memory/project/shell-role.txt memory/map/generated/symbols.json
+
+2026-12-26T15:13:07Z brief · item TOOL-aProppedDoor-8 · reason 028192633c46 memory/builds/aProppedDoor/prompts/2026-12-26-prompt-TOOL-aProppedDoor-8-build-brief.md
