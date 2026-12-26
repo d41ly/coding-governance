@@ -2421,6 +2421,7 @@
     "chunk": "declarations",
     "subject": "repo",
     "ceiling": 4940,
+    "pack": "design",
     "stage": [
       "step.test"
     ]

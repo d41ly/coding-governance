@@ -360,7 +360,10 @@ admitted for their owners, `claims` on a `CLAIMS_KINDS` row alone, the `log` row
 record yet, is the reason its unarmed line gives, naming the writer that will arm it (TOOL-dTotalRecall-42):
 red on an untyped row, on any other form, as an empty or non-string value, and once the row grades a
 record; and `root-until`, a quoted ISO date on a `root = true` row alone, is the date from which
-`record_causes.py` grades the kind's records (TOOL-dWellOiledMachine-27). A tracked-path home names its records' glob: one ending in `/`, or one with no `**` segment for
+`record_causes.py` grades the kind's records (TOOL-dWellOiledMachine-27); and `member`,
+`{ lines = [<regex>, ...], not = [<glob>, ...] }`, tells a kind whose records carry no Serves line, as a
+playbook does: a file is the row's where its `home` admits the path, no `not` glob does, and each regex of
+`lines`, read by Python's `re`, matches a line of the text (TOOL-dIndexedDesign-10). A tracked-path home names its records' glob: one ending in `/`, or one with no `**` segment for
 which `<glob>/**` lists a tracked file, names a directory, which `:(glob)` reads as no file, and is red.
 A `pending` is graded by the policy key `memory.map-purpose`: under `review`, its default, an open
 ask of a tracked `BACKLOG.md`; under `ledger` `purpose-pending`, the node a row of that ledger

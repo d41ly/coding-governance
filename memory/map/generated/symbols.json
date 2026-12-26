@@ -10568,6 +10568,11 @@
       "file": "tools/runtime/ratify.py"
     },
     {
+      "id": "check_is_playbook",
+      "kind": "function",
+      "file": "tools/unattended/check-playbook.sh"
+    },
+    {
       "id": "check_is_root",
       "kind": "function",
       "file": "tools/process-monitor/scope.py"
@@ -11180,7 +11185,17 @@
     {
       "id": "check_member",
       "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "check_member",
+      "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "check_member_cell",
+      "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
     },
     {
       "id": "check_members_only",
@@ -12171,6 +12186,11 @@
       "id": "check_playbook_hole_modes",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_playbook_record",
+      "kind": "function",
+      "file": "tools/loop/placement.py"
     },
     {
       "id": "check_pockets",
@@ -49256,6 +49276,11 @@
       "id": "resolve_carrier_kit",
       "kind": "function",
       "file": "tools/check-kit-versions.sh"
+    },
+    {
+      "id": "resolve_case",
+      "kind": "function",
+      "file": "tools/unattended/check-playbook.test.sh"
     },
     {
       "id": "resolve_cell",

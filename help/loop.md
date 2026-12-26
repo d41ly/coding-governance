@@ -407,8 +407,8 @@ and builds.
   ```
 
   A disposition no single row fires prints `?`, and each break is refused on a line opening `entry
-  rows · `. A `repeat` request names its playbook by path, a repo-relative path the placement check
-  holds, until the playbook record kind lands. It exits 2
+  rows · `. A `repeat` request names a `record-kind.playbook` record by its repo-relative path, which
+  the placement check holds. It exits 2
   when the file holds no transition row, so it never admits a move over nothing. `check --selftest`
   runs `check`, every case below and each kind of answer, and the `loop transition tables` gate
   runs it on every push and landing.
@@ -2116,7 +2116,9 @@ block written. Where the return names an observation and `probe.observations` re
 **The check**, `placement.py check --request <key>`, re-reads every fact the disposition rests on from
 its source, never from the scout's text: the build exists and is live, and its build lease is free or
 yours, for `continue` and `amend`; the request's words are held for `new`; the build is terminal for
-`patch`; the playbook is in the tree for `repeat`; the ask is filed for `ask`; your session card routes
+`patch`; for `repeat`, the path names a `record-kind.playbook` record at `HEAD`, a tracked Markdown file with
+a `step_selector` line and a `toml` declaration block that is no template, as the unattended kit's playbook
+gate answers, and a path that names none is refused with the gate's reason; the ask is filed for `ask`; your session card routes
 no unit for `none`; and for `breakpoint`, the block's `breakpoint:` line names one review, `spec audit`,
 `gate review`, `closing review` or `landing review`, or `item <tag>` for a tag the build's composed rows
 declare, the build is live, and the request is your own words, typed in this session on this machine:

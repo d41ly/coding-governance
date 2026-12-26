@@ -135,7 +135,7 @@ def extract_record(ctx, path, text=None):
     _t, id_grammar, record_kinds, _g = load_memory_modules()
     lines = text.splitlines()
     row = record_kinds.derive_record_kind(path, read_tree_written_kinds(str(ctx["root"])).get(path),
-                                          list(read_kind_rows(str(ctx["root"]))))
+                                          list(read_kind_rows(str(ctx["root"]))), text)
     tag = f"record.{row['name']}" if row else ""
     out = []
     if check_record_file(ctx, path):

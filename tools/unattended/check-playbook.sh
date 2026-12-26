@@ -54,9 +54,74 @@ if [ -n "$COUNTS_FOR" ] && [ -z "$COUNTS_AT" ]; then
   exit 2
 fi
 
+# --resolve <path> [--at <sha>] — whether that repo-relative path is a playbook in the tree at <sha>,
+# HEAD where none is given. One line: `playbook: <path>`, exit 0, or `not a playbook: <path> — <reason>`,
+# exit 1. Exit 2 is a refusal and never an answer: a bad argument, refused here before any git call, or
+# a sha that names no commit. The conf is never sourced for it, so no conf can change the answer.
+RESOLVE_PATH=""
+RESOLVE_AT=HEAD
+for _a in "$@"; do
+  [ "$_a" = --resolve ] || continue
+  if [ "${1:-}" = --counts ]; then
+    echo "check-playbook: --resolve and --counts are two modes and take no part of each other; run one of them"
+    exit 2
+  fi
+  case "$#:${1:-}:${3:-}" in
+    2:--resolve:) ;;
+    4:--resolve:--at) RESOLVE_AT=$4 ;;
+    *) echo "usage: check-playbook.sh --resolve <path> [--at <sha>]"; exit 2 ;;
+  esac
+  RESOLVE_PATH=$2
+  case "$RESOLVE_PATH" in
+    ''|-*|*$'\n'*|..|../*|*/..|*/../*)
+      echo "check-playbook: --resolve takes a repo-relative path with no newline, no leading dash and no .. segment, and nothing was read: [$RESOLVE_PATH]"
+      exit 2 ;;
+  esac
+  case "$RESOLVE_AT" in
+    ''|-*) echo "check-playbook: --at takes a commit, and nothing was read: [$RESOLVE_AT]"; exit 2 ;;
+  esac
+  break
+done
+
 command -v git >/dev/null 2>&1 || { echo "check-playbook: no git on PATH"; exit 2; }
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "check-playbook: not a git work tree"; exit 2; }
 cd "$ROOT" || exit 2
+
+# THE PINNED READ, and both suppressions: a replace ref rewrites what a sha dereference returns and only
+# `-c core.useReplaceRefs=false` stops it; a graft file needs GIT_GRAFT_FILE. This leg inherits the
+# driver's exported graft pin and not its `-c`, so the pin is spelled here, and check 28c holds it. It
+# produces every declaration the `--counts` census grades, the sole evidence for `pieces-complete`.
+# CR-stripped like the on-disk read it stands in for, so a CRLF playbook parses one way through both.
+export GIT_GRAFT_FILE=/dev/null
+GITSHOW() { git -c core.useReplaceRefs=false -c advice.graftFileDeprecated=false show "$1" 2>/dev/null | tr -d '\r'; }
+
+# IS THIS PATH, HOLDING THIS TEXT, A PLAYBOOK — the one predicate, which the population below and
+# `--resolve` both ask. The record-kind registry's `playbook` row declares the same one as its `member`.
+# ANY `*.template.md` is out and not the canon alone: a template's values are a SPECIMEN, and a rendered
+# artifact's template carries unresolved braces, so grading one reds check 6 on a target that is not
+# meant to resolve until render time (TOOL-dRetiredFork-12's fixture template redded this gate).
+check_is_playbook() { # path · text -> 0; else one reason printed and 1
+  case "$1" in
+    *.template.md|*/PLAYBOOK-TEMPLATE.md|PLAYBOOK-TEMPLATE.md) echo "a template is the canon, never a playbook"; return 1 ;;
+    *.md) ;;
+    *) echo "not a Markdown file"; return 1 ;;
+  esac
+  grep -qE '^step_selector[[:space:]]*=' <<< "$2" || { echo "no step_selector line"; return 1; }
+  grep -q '^```toml' <<< "$2" || { echo "no toml declaration block"; return 1; }
+}
+
+if [ -n "$RESOLVE_PATH" ]; then
+  _sha=$(git -c core.useReplaceRefs=false rev-parse --verify --quiet "$RESOLVE_AT^{commit}" 2>/dev/null) \
+    || { echo "check-playbook: --at names no commit of this repository, so nothing was read: [$RESOLVE_AT]"; exit 2; }
+  # `pipefail` in the subshell, so a path absent at that commit is told from a file that is empty there.
+  if ! _text=$(set -o pipefail; GITSHOW "$_sha:$RESOLVE_PATH"); then _why="not tracked at ${_sha:0:8}"
+  elif _why=$(check_is_playbook "$RESOLVE_PATH" "$_text"); then
+    echo "playbook: $RESOLVE_PATH"
+    exit 0
+  fi
+  echo "not a playbook: $RESOLVE_PATH — $_why"
+  exit 1
+fi
 
 # ---------------------------------------------------------------- the CANON, derived
 # From the shipped template's own section table, never a second list. A canon spelled here and in the
@@ -181,14 +246,7 @@ _pb_sel=$(git -c core.quotePath=false ls-files -z -- '*.md' \
 PLAYBOOKS=""
 while IFS= read -r f; do
   [ -n "$f" ] || continue
-  # WIDENED from the two PLAYBOOK-TEMPLATE spellings to ANY `*.template.md`. The reason above is
-  # not specific to that one file: a template's values are a SPECIMEN, and a rendered artifact's
-  # template necessarily carries unresolved `{{TOKEN}}` braces, so grading one reds check 6 on a
-  # target that is not meant to resolve until render time. Found the moment a second template
-  # existed -- `playbook.fixture.template.md`, TOOL-dRetiredFork-12 -- which redded this gate in
-  # gov's own tree.
-  case "$f" in *.template.md|*/PLAYBOOK-TEMPLATE.md) continue ;; esac
-  grep -q '^```toml' "$f" 2>/dev/null || continue
+  check_is_playbook "$f" "$(<"$f")" >/dev/null || continue
   PLAYBOOKS="$PLAYBOOKS$f
 "
 done <<EOF
@@ -218,22 +276,6 @@ fi
 # ---- all of it. `core.quotePath=false` alone still splits on a path containing a newline, which is
 # ---- why `-z` is not optional and every consumer reads with `-d ''`.
 GITLS() { git -c core.quotePath=false ls-files -z -- "$1" 2>/dev/null; }
-# CR-stripped like the on-disk read it stands in for, so a CRLF-committed playbook parses the same
-# way through both paths — two readers of one file giving two answers is the class this replaces.
-# THE PINNED READ, and both suppressions, because they are not interchangeable and neither covers
-# both. A forced replace ref rewrites what a sha dereference returns without touching one tracked
-# byte, and ONLY `-c core.useReplaceRefs=false` suppresses that; a graft file needs GIT_GRAFT_FILE,
-# and a `-c` is per-invocation so nothing propagates it to a child. This leg is SPAWNED by the driver
-# and inherits the driver's exported graft pin but not its `-c`, which is why the pin is spelled here
-# and not assumed.
-#
-# This is the single read producing every declaration the `--counts` census grades, and that census
-# is the sole evidence for `pieces-complete`, which takes no override. Round 4 measured the lever end
-# to end: one replace ref flipped the census from verified=0 to verified=2 at an unchanged, honest
-# sha. Round 3 filed it, and the fold recorded the fix in three documents without it reaching this
-# line - check 28c is why that cannot happen again.
-export GIT_GRAFT_FILE=/dev/null
-GITSHOW() { git -c core.useReplaceRefs=false -c advice.graftFileDeprecated=false show "$1" 2>/dev/null | tr -d '\r'; }
 # The record is found by its OWN `piece:` field rather than by re-deriving the writer's path rule.
 # Re-deriving would be a second implementation of the writer's naming, which confirms it rather than
 # checks it — and the two would drift the first time either changed.

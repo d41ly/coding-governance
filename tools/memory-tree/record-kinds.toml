@@ -26,9 +26,12 @@
 # the door's scaffold refusing a new record lacking a required one (TOOL-dTotalRecall-9 S2); `claims`,
 # after `purpose`, `own-slug` its one value, on a kind whose anchors claim an id for the record's build
 # folder only where the id carries that folder's slug or none, so memory-hygiene check 13 reads a
-# foreign-slug anchor there as a citation, absent read as every anchor claiming (TOOL-dUnclaimedCitation-1). A
+# foreign-slug anchor there as a citation, absent read as every anchor claiming (TOOL-dUnclaimedCitation-1);
+# `member`, after `purpose`, { lines = [<regex>, ...], not = [<glob>, ...] }, on a kind whose records carry no
+# Serves line: a file is the row's where `home` admits its path, no `not` glob does, and each regex of `lines`,
+# read by Python's `re`, matches a line of its text (TOOL-dIndexedDesign-10). A
 # tracked-path home names its records' glob, never a directory. Every column but
-# `id-rule`, `root`, `root-until`, `cardinality`, `sections`, `unarmed` and `claims` is required and non-empty. A kind
+# `id-rule`, `root`, `root-until`, `cardinality`, `sections`, `unarmed`, `claims` and `member` is required and non-empty. A kind
 # joins through `python <prefix>/memory-tree/record_kinds.py new`, a `fence` row through its
 # `--form fence --validator <module>:<function>`, a `generated` row through its `--form generated` with no
 # field and no validator (TOOL-dTotalRecall-8), and `record_kinds.py --check` grades
@@ -1158,3 +1161,18 @@ readers = ["task:reuse"]
 lifecycle = "append-only"
 check = "memory hygiene"
 purpose = { text = "a reuse scout's return: needs, sketch, anchors, census, up to twelve seams and five MUSTs, unmet needs, seams as rows", source = "owner" }
+
+[[record-kind]]
+name = "playbook"
+tag = "record.playbook"
+layer = "layer.memory"
+home = "**/*.md"
+id-rule = ""
+schema = { form = "header", fields = [] }
+writer = "hand"
+readers = []
+readers-none = "no work-order read key hands a playbook; recipe mode and the repeat check read it by the path a README or a placement names"
+lifecycle = "current-state"
+check = "playbook validity gate"
+purpose = { text = "a playbook: dScriptedRepeat's twelve-section canon and declaration block, followed by recipe-mode runs and repeats", source = "owner" }
+member = { lines = ['^step_selector\s*=', '^```toml'], not = ["**/*.template.md", "**/PLAYBOOK-TEMPLATE.md"] }
