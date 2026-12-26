@@ -1,0 +1,6 @@
+# **Serves:** log PLAY-aStandingOrder-1 PLAY-aStandingOrder-5
+# **Caused-by:** PLAY-aStandingOrder-1
+round 1: refused · LaunchRefused · launch — refused · preset-session-id unmeasured · the act's session cannot be known
+round 2: minted · backend headless
+  argv: claude -p Act on item.build.unit-pass of build aProbe for unit TOOL-aProbe-1, as the role gov-builder. --output-format json --agent gov-builder --settings {"permissions":{"ask":["Bash","PowerShell","Write","Edit","MultiEdit","NotebookEdit","Agent","Workflow"]}} --session-id 42719618-fe9a-47e1-994d-a6d3fa82d035
+  the act's whole task, 92 characters: Act on item.build.unit-pass of build aProbe for unit TOOL-aProbe-1, as the role gov-builder.
