@@ -306,7 +306,9 @@ METHOD_MARKS = ("judge claimed", "visual")   # a method entry's optional trailin
 METHOD_LINE = re.compile(r"- method · (?P<exit>-?\d+|timeout):(?P<hash>[0-9a-f]{12}) · (?P<command>(?:(?! · )\S)"
                          r"(?:(?! · ).)*)(?P<marks>(?: · (?:judge claimed|visual))*)")
 
-# kind -> its required fields and its closed sets, `(field, allowed values)` in refusal order
+# kind -> its required fields and its closed sets, `(field, allowed values)` in refusal order; and, optional,
+# `example`, a value the kind's check passes for each field with a pattern of its own, which the record door's
+# `--help` prints (TOOL-aStraightErrand-2)
 KINDS = {
     "deviation": {
         "required": ("Departs from", "Hand-off", "Before", "After", "Cause", "Reason", "Evidence", "Risk",
@@ -315,6 +317,7 @@ KINDS = {
                                  "code-to-record")),
                    ("Cause", ("design defect", "owner ruling", "builder discovery", "review finding", "external")),
                    ("Risk", ("editorial", "additive", "stricter", "loosening", "breaking"))),
+        "example": {"Departs from": "<unit id>@rev-1", "Follow-through": "usage spec-revised"},
     },
     "exception": {
         "required": ("Principle", "Excuses", "Reason", "Caused-by"),

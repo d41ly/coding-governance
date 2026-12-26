@@ -5,6 +5,11 @@ value means is the adopt page's section [What `origin` means on a record](adopt.
 This page says where you see a record's origin, how the check re-derives it from history, and how the
 values are ranked.
 
+To write a record, ask the door what its kind wants: `python tools/memory-tree/gov_record.py new <kind> --help`
+names the kind's fields in order, the values a closed field takes, and one command line that passes once you
+fill in `<slug>` and `<unit id>`, and `<stem>` for a kind you name yourself. `build-readme`, `spec`, `ask` and
+`shape-run` take flags of their own, which the same call prints.
+
 ## Where a record shows its origin
 
 `gov_record.py find` prints one row per record, `key · kind · build · origin · bytes · path:line`. The

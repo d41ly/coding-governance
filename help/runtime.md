@@ -2685,8 +2685,9 @@ Three places write them, all through that one command:
 - the **lander**, `push-main.sh`, into the prepared merge, and in the attended landing into the reconcile
   merge and its `mint:`, `steps:` and `regen:` commits; with no binding it prints
   `push-main: no binding to take Gov-* trailers from (<why>)` and writes none;
-- **`.githooks/prepare-commit-msg`**, in your own session (its binding reads `owner: yes`, or `machine`): it appends what
-  is missing and never touches a message that already carries a `Gov-*` trailer, a merge or a squash.
+- **`.githooks/prepare-commit-msg`**, in your own session (its binding reads `owner: yes`, or `machine`): it writes what
+  is missing ahead of the message's other trailers, so the charter's stays the last line, and never
+  touches a message that already carries a `Gov-*` trailer, a merge or a squash.
 
 `trace.identity` decides `Gov-Session` (never set by a preset):
 

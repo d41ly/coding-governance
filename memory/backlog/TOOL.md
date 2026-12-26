@@ -348,6 +348,11 @@ Cite ids, never line numbers.
 | [TOOL-aStandingWrit-6](../builds/aStandingWrit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-11 | the leg's BASE path now OBSERVES the remote (TOOL-aBranchedMandate-3),… |
 | [TOOL-aStandingWrit-7](../builds/aStandingWrit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-11 | nothing binds the EXECUTING kit code to code an owner approved: a run… |
 | [TOOL-aStandingWrit-9](../builds/aStandingWrit/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-11 | --plan's FORKED axis reads only §8's first non-blank line, so a spec… |
+| [TOOL-aStraightErrand-4](../builds/aStraightErrand/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE SPEC WRITER STILL LEARNS ITS PAPERWORK FROM GUIDES AND OLD SPECS.… |
+| [TOOL-aStraightErrand-5](../builds/aStraightErrand/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE SYNTHESIZER OPENS AN OLDER REVIEW TO COPY ITS FORM. 98 percent of… |
+| [TOOL-aStraightErrand-6](../builds/aStraightErrand/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE CODE SLOT OF A WORK ORDER STAYS EMPTY ON THE ROUTE SESSIONS USE.… |
+| [TOOL-aStraightErrand-7](../builds/aStraightErrand/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | ARMS DW69 AC2 AND AC4 OF THE CHECK-WIRING SUITE FAIL IN GIT BASH ON… |
+| [TOOL-aStraightErrand-9](../builds/aStraightErrand/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE CLOSING COMMAND CARRIES THREE SMALL COPIES OF HELPERS THE HOUSE… |
 | [TOOL-aSurfacedLexicon-15](../builds/aSurfacedLexicon/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-04 | THE Q3 RENAME UNIT, named by three specs and filed nowhere until now.… |
 | [TOOL-aSurfacedLexicon-16](../builds/aSurfacedLexicon/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-04 | REVIEW FINDING D25, raised by the rebuild research pass and filed… |
 | [TOOL-aSurfacedLexicon-17](../builds/aSurfacedLexicon/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-05 | THE GENERATED BUILD-ORDER TABLE'S Parallel COLUMN IS DERIVED FROM THE… |
