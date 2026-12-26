@@ -8,3 +8,4 @@
 - AC2 — `gov_record.py new deviation --help` — the printed line, filled in, exited 0 with `wrote` for deviation, act, quiesce, census and ruling in a scratch clone; with the `example` map cut the door refused `Departs from`
 - AC3 — `gov_record.py new exception --help` — exit 2 naming `build_records.py new exception`, and no usage
 - AC4 — `new <kind> --help` — `grep -e --help` prints the line in `help/record-origin.md` and in the record door's section of the kit's README
+- seen-red — `memory-hygiene self-test` — red `05787ead25` — green `05787ead25` — the `--name` branch of the help switched off, under the help arm's own lines

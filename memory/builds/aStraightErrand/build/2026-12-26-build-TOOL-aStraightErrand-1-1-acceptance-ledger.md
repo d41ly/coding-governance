@@ -16,3 +16,7 @@ The builder's observations at 4a53b3ed62, in a scratch clone and by single probe
 - AC8 — `check_closing_command` — no R19 defect as built, one naming the role file with the command taken out, one with the program taken out
 - AC9 — `tools/workflows/unattended-unit.js` — its `craft-recorded` text names the pass file and `deviations` and holds no `gov_record.py new deviation`, and its `orders` text names the closing command
 - AC10 — `close_pass.py` — `grep -l` prints all three pages, and `help/roles.md` takes the reviewer's M6 as its slice example
+- seen-red — `roles render selftest` — red `4a53b3ed62` — green `4a53b3ed62` — three breaks of `close_pass.py` under arm 31: the trailers reversed, a dead mark read as fresh, a live mark ignored
+- seen-red — `roles render selftest` — red `05787ead25` — green `05787ead25` — fifteen breaks of `close_pass.py`, one for each repaired item, each red in its own case of the two arms
+- seen-red — `roles adopter self-test` — red `05787ead25` — green `05787ead25` — the wiring of R19, its unarmed note and the `{{KIT_DIR}}` replacement each cut under arm 78, run by its own lines
+- seen-red — `unattended-build self-test` — red `05787ead25` — green `05787ead25` — the sentence that exempts the closing command cut, under the lines of `FF2 AC2`
