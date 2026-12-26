@@ -10063,6 +10063,16 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_handoff_unit",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_handoff_units",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_handoffs",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
@@ -15403,6 +15413,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "check_witness_readers",
+      "kind": "function",
+      "file": "tools/loop/witness_readers.py"
+    },
+    {
       "id": "check_witness_sha",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
@@ -15689,6 +15704,11 @@
     },
     {
       "id": "cmd_asks",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "cmd_audit_pins",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
     },
@@ -32698,6 +32718,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_audit_pins",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "read_authored_anchors",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -36426,6 +36451,11 @@
       "id": "read_item_tag",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "read_item_witness",
+      "kind": "function",
+      "file": "tools/loop/witness_readers.py"
     },
     {
       "id": "read_items",
@@ -55633,6 +55663,11 @@
       "file": "tools/runtime/resume-tick.sh"
     },
     {
+      "id": "run_ho",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "run_hold",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -68376,6 +68411,21 @@
       "id": "write_held_stamp",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
+    },
+    {
+      "id": "write_ho_commit",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_ho_policy",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_ho_spec",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_hold_rounds",

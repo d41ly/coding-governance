@@ -34,6 +34,11 @@ consumers today, each family documented on its own page:
   a one-lens review must have read each spec against the clauses it carries: `every-exit`, the default,
   for every unit; `with-spec-audit`, only in a build that declares a spec audit; `off`, never. The review
   harness's `coverage` argument runs that lens;
+- `design.handoff`, which the unattended driver reads at the move into `BUILDING` and at each `--dispatch`. It says
+  what a unit owes before its build starts. `derived-ready`, the default, wants its spec READY, with every fork
+  resolved and every carried clause current; `ready-plus-audit` also wants a spec audit of the current revision for
+  a Tier-2 unit; `status-and-tier` refuses only a spec with no scope, acceptance or gates. A dispatch still holds a
+  unit with an open fork under every value, by `run.on-owner-question`;
 - `memory.staged-render`, which the pre-commit hook and the build-index generator's `--write-staged` read
   ([the commit render](commit-render.md));
 - `build.divergence`, which the main loop reads before it dispatches a typed builder, deciding

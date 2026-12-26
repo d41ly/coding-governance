@@ -1084,6 +1084,8 @@ owner = "dRankedPlan"
 name = "design.handoff"
 allowed = ["derived-ready", "ready-plus-audit", "status-and-tier"]
 default = "derived-ready"
+summary = "What a unit's spec must show before Design hands it to Build: a READY derived state, that and a spec audit of its current revision for Tier-2, or today's floor."
+usage = 'design.handoff = "ready-plus-audit"'
 owner = "dIndexedDesign"
 
 [[key]]

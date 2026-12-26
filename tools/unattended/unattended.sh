@@ -8675,6 +8675,38 @@ plan_state() { # spec file · FORK_ITEM_CUTOFF, blank = off · [delegated|open|s
       }
     }' "$1"
 }
+# TOOL-dIndexedDesign-1 S1 - WHETHER THE HAND-OFF TO BUILD ADMITS ONE UNIT under `design.handoff`'s value. Pure and
+# sliceable as `plan_state` above is: its arguments and the spec's status header are all it reads. MISSING and THIN
+# are refused under every value, a value outside the three admits nothing, and only a header naming Tier-1 is
+# spared the audit, so a header naming no tier owes it.
+check_handoff_unit() { # design.handoff value · unit · spec file · design state · audit verdict, - where unread -> 0 · 1 with one reason line
+  local _hu_fix="" _hu_tier _hu_said=""
+  case "$4" in
+    MISSING) _hu_fix="write the unit's spec first" ;;
+    THIN) _hu_fix="fill the spec's scope, acceptance criteria and gates, which no value of the key waives" ;;
+    *) case "$1" in
+         status-and-tier) case "$4" in FORKED|UNCARRIED|READY) return 0 ;; esac ;;
+         derived-ready|ready-plus-audit) ;;
+         *) _hu_fix="set design.handoff in .governance/policy.toml to derived-ready, ready-plus-audit or status-and-tier" ;;
+       esac ;;
+  esac
+  if [ -z "$_hu_fix" ]; then
+    case "$4" in
+      FORKED) _hu_fix="resolve the open forks of section 8, or set design.handoff in .governance/policy.toml" ;;
+      UNCARRIED) _hu_fix="carry the clause the coverage read names, or set design.handoff in .governance/policy.toml" ;;
+      READY)
+        [ "$1" = ready-plus-audit ] || return 0
+        _hu_tier=$(awk '/^\*\*Status:/ { n = split($0, f, / · /); for (i = 1; i <= n; i++) { gsub(/[[:space:]]/, "", f[i]); if (f[i] ~ /^Tier-[0-9]+$/) { print f[i]; exit } } exit }' "$3" 2>/dev/null)
+        [ "$_hu_tier" != Tier-1 ] || return 0
+        [ "$5" != current ] || return 0
+        _hu_said=" · audit $5"
+        _hu_fix="run a spec audit pinning $2@rev-<N> at the spec's header revision, or set design.handoff in .governance/policy.toml" ;;
+      *) _hu_fix="the design state is none this gate knows" ;;
+    esac
+  fi
+  printf '%s\n' "hand-off refused — $2 · $4 · design.handoff $1$_hu_said: $_hu_fix"
+  return 1
+}
 # TOOL-dIndexedDesign-16 S6 - THE `design.ready` STATE: `plan_state`'s token, or UNCARRIED where that token is READY,
 # `design.coverage` is `refuse` and the coverage read names the spec, so THIN and FORKED outrank it. `plan_state`
 # itself keeps its one-token contract, which two harnesses slice. The second argument is a file of the lines
@@ -8715,10 +8747,10 @@ read_design_exit() { # slug · [unit] -> _de_out, its lines or the reason; its e
 }
 # TOOL-dIndexedDesign-16 S7 - THE DESIGN EXIT, read where a build enters BUILDING and again at each unit's dispatch, so
 # a spec revised past the exit is graded before its unit builds. It holds no refusal site (TOOL-dIndexedDesign-41 S1):
-# it composes the refusal in `_dx_msg`, each cause a literal of its own, and its caller refuses. The per-unit
-# loop is where a later exit condition of one unit is read.
+# it composes the refusal in `_dx_msg`, each cause a literal of its own, and its caller refuses. Coverage is
+# answered first and the hand-off after it, over every build, a chain build or not (TOOL-dIndexedDesign-1 S2).
 check_design_exit() { # slug · [unit] -> 0 admitted · 1 with the refusal in _dx_msg, empty where one was already printed
-  local slug="$1" unit="${2:-}" _dx_rc _dx_l _dx_first="" _dx_u _dx_sp _dx_held=""
+  local slug="$1" unit="${2:-}" _dx_rc _dx_l _dx_first="" _dx_u _dx_sp _dx_st _dx_held="" _dx_grade=()
   _dx_msg=""
   read_design_exit "$slug" "$unit"; _dx_rc=$?
   if [ "$_dx_rc" = 2 ]; then
@@ -8734,21 +8766,65 @@ check_design_exit() { # slug · [unit] -> 0 admitted · 1 with the refusal in _d
       done <<<"$_de_out" ;;
     *) printf '%s\n' "$_de_out" ;;
   esac
-  case "$_de_out" in "design-exit: $slug"*" · design.coverage "*) ;; *) return 0 ;; esac
-  # The states, over the one read above: the build's roster units, or the one unit.
+  # The states, over the one read above: the build's roster units, or the one unit. A terminal unit of the
+  # roster is handed to no build, so the hand-off below leaves it out; a unit named alone is graded whatever it reads.
   if [ -z "$unit" ]; then
     load_fork_cutoff || return 1
     load_spec_facts $(GIT ls-files -- "$MEMORY_ROOT/builds/$slug/spec/*.md" 2>/dev/null) >/dev/null 2>&1 || true
   fi
   for _dx_u in ${unit:-$(unit_ids_of "$slug")}; do
     _dx_sp=${SPEC_PATH[$_dx_u]:-}; [ -n "$_dx_sp" ] || continue
-    [ "$(derive_ready_state "$_dx_sp" /dev/stdin <<<"$_de_out")" != UNCARRIED ] || _dx_held="$_dx_held $_dx_u"
+    _dx_st=$(derive_ready_state "$_dx_sp" /dev/stdin <<<"$_de_out")
+    [ "$_dx_st" != UNCARRIED ] || _dx_held="$_dx_held $_dx_u"
+    case "$unit:${SPEC_ST[$_dx_sp]:-}" in :CLOSED|:WONTDO) ;; *) _dx_grade+=("$_dx_u $_dx_st $_dx_sp") ;; esac
   done
   [ -z "$_dx_held" ] || echo "design-exit: UNCARRIED —$_dx_held"
-  [ "$_dx_rc" = 1 ] || return 0
-  _dx_l=${_de_out#*$'\n'}; _dx_l=${_dx_l%%$'\n'*}
-  _dx_msg="design.coverage refuse holds the Design exit, whose first finding is: ${_dx_l#design-exit: } · build $slug"
+  if [ "$_dx_rc" = 1 ]; then
+    _dx_l=${_de_out#*$'\n'}; _dx_l=${_dx_l%%$'\n'*}
+    _dx_msg="design.coverage refuse holds the Design exit, whose first finding is: ${_dx_l#design-exit: } · build $slug"
+    return 1
+  fi
+  check_handoff_units "$slug" ${_dx_grade[@]+"${_dx_grade[@]}"}
+}
+# TOOL-dIndexedDesign-1 S2 - THE HAND-OFF, the policy read once and each unit graded by `check_handoff_unit`. Where no
+# policy kit resolves the catalogue default holds, with one NOTE, as `read_lease_policy` reads its keys; a refused
+# read refuses. The audit pins are read once too, and only under `ready-plus-audit`.
+check_handoff_units() { # slug · `<unit> <state> <spec>`... -> 0 · 1 with the refusal in _dx_msg
+  local slug="$1" _hopy _hopol _hov _hoa _hol _hou _host _hosp _hon=0 _hofirst="" _horows=""; shift
+  if [ $# = 0 ]; then echo "design-exit: hand-off — no unit graded"; return 0; fi
+  if ! _hopy=$(resolve_python 2>/dev/null) || [ -z "$_hopy" ] \
+     || ! _hopol=$(resolve_kit_dir "$_hopy" policy policy.py "$KIT_DIR" 2>/dev/null) || [ -z "$_hopol" ]; then
+    _hov=derived-ready
+    echo "unattended: NOTE - no policy kit resolves beside this kit, so design.handoff takes its catalogue default, derived-ready." >&2
+  else
+    [ -f "$_hopol/policy.py" ] || _hopol="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$_hopol"
+    if ! _hov=$("$_hopy" "$_hopol/policy.py" get design.handoff 2>&1); then
+      _dx_msg="design.handoff could not be read, so the hand-off is refused rather than passed: ${_hov//$'\n'/ } · build $slug"
+      return 1
+    fi
+    _hov=${_hov%$'\r'}
+  fi
+  [ "$_hov" != ready-plus-audit ] || read_audit_pins "$slug"
+  for _hol in "$@"; do
+    read -r _hou _host _hosp <<<"$_hol"; _hoa=-
+    if [ "$_hov" = ready-plus-audit ]; then
+      _hoa=$'\n'$_ap_out; case "$_hoa" in *$'\n'"$_hou"$'\t'*) _hoa=${_hoa#*$'\n'"$_hou"$'\t'}; _hoa=${_hoa%%$'\n'*}; _hoa=${_hoa#*$'\t'} ;; *) _hoa=unread ;; esac
+    fi
+    _hol=$(check_handoff_unit "$_hov" "$_hou" "$_hosp" "$_host" "$_hoa") && continue
+    _hon=$((_hon + 1)); [ -n "$_hofirst" ] || _hofirst=$_hol
+    _horows="$_horows${_horows:+$'\n'}design-exit: $_hol"
+  done
+  [ "$_hon" != 0 ] || return 0
+  [ "$_hon" = 1 ] || printf '%s\n' "$_horows"
+  _dx_msg="the hand-off from Design to Build admits no such unit: $_hofirst · $_hon unit(s) refused of $# graded · build $slug"
   return 1
+}
+read_audit_pins() { # slug -> _ap_out, the lines of the memory kit's `--audit-pins`, empty where it did not answer
+  local py gen
+  _ap_out=""
+  if ! py=$(resolve_python 2>/dev/null) || [ -z "$py" ] || ! gen=$(resolve_index_generator) || [ -z "$gen" ]; then return 0; fi
+  [ -f "$gen" ] || gen="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$gen"
+  if run_bounded "$py" "$gen" --audit-pins "$1"; then _ap_out=${RB_STDOUT//$'\r'/}; fi
 }
 
 # TOOL-dDerivedDocket-31 S5 - the planning side's ONE read of the memory kit's FORK_ITEM_CUTOFF, and

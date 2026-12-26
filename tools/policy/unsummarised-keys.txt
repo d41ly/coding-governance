@@ -32,7 +32,6 @@ deps.early-build
 deps.landing
 deps.on-parent-withdrawn
 design.forks
-design.handoff
 design.overlap
 design.reentry
 design.streams-when
