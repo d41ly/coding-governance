@@ -18,7 +18,7 @@ beside this record is all the agent is told about the replay. An agent is never 
 Claude Code reads a role file once, when a session starts. That was tested: a mark put into a role file reached no agent of the running
 session. The app starts no further session without the owner's word, and the owner is away. So every replaying agent holds today's role
 file, and no run removes any of its text. What the trial can vary is the work order, and whether that order says how much of the role file binds.
-At most three replays run at once The order of the runs is drawn at random, and the arm of a run is kept
+At most three replays run at once. The order of the runs is drawn at random, and the arm of a run is kept
 in a file nobody opens before the run is graded.
 
 ## The tasks
@@ -72,9 +72,25 @@ one thing to it, and is named here with what makes it lose. A design is run twic
 Two more questions need no design of their own. Whether the prompt writer's pass is worth its cost is read off the order factor, since a
 job card has none. Whether a warm agent beats a new one is tried on one fix pass, with two runs of each.
 
+### Changed after round 1, before any run of round 2
+
+- **The starting points.** For the builder it is the cell with all three changes, the one with the fewest calls. For the spec writer the cells differ by less than two
+  runs of one cell do, so the fewest calls would pick noise. The main effects pick instead: the order that says it is complete, today's work order, and the
+  harness's close. The job card made a spec writer read and call more, not less, so it is dropped for that role.
+- **Two lines of the spec writer's close text.** Six of its eight closes by the harness came back for the same two faults: a line of prose that opened with a criterion's
+  label, and a figure with no pin. The text now names both.
+- **Example, for the builder, is not run.** No builder's close came back with a fault, so an example has nothing to mend. It is run for the spec writer.
+- **Effort is added**, since the owner's task lists it: the starting point at medium effort where today's policy says high. It loses if a grade is lower, or its
+  output tokens and its calls are not both below the starting point's.
+- **Fewer repeats of what is known.** aStraightErrand ran today's form three times and its own shipped form twice on b1 and on b2, on this node, on the same day, with the
+  same measures. Those ten runs are used, and only b3 is run again for both. On b3 and the held-out tasks the trees are older than the library its command
+  imports, so a stand-in of the same name and the same contract answers for it.
+- **One run first.** Each added design runs once on each task. It gets its second run only if its mean calls are below the starting point's.
+- **The scratch clones are warm.** The recall index of each spec clone is built before the round. In round 1 it was cold, and a query took over four minutes or never answered.
+
 ## Round 3, the held-out tasks, and round 4, the shipped form
 
-The winner of round 2 meets today, and straight for the builder, on the held-out tasks, three runs a side. It is confirmed only if its
+The winner of round 2 meets today, and straight for the builder, on the held-out tasks, two runs a side, a third where the two disagree on the sign. It is confirmed only if its
 mean calls and its mean output tokens are below both bars on both tasks of a role and no grade is worse. Then the change is built, and
 the order that the built renderer prints is replayed twice on each held-out task. A changed role file can only be replayed from a session that
 starts after the change, so that part is handed to the owner as a follow-up and is not claimed. It is shipped as the default only if that form
