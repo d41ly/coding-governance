@@ -1150,14 +1150,27 @@ def check_writes_intersect(a, b):
     return any(check_guard_trips(p, q) or check_guard_trips(q, p) for p in a for q in b)
 
 
+def check_meet_path(tok):
+    """Whether a write-set word names a path two write sets can meet on (TOOL-dIndexedDesign-37 S1): a directory of
+    two or more real segments by `check_dir_shaped`, a file path with no empty, `.` or `..` segment, or a root file,
+    which is a word with no `/` and a `.` in it. A word with a space or a glob, or one `NOT_A_TOKEN` matches, is none.
+    WHAT THIS DOES NOT CHECK: that the file exists, so a policy key such as `design.forks` or a bare basename reads
+    as a root file, and a root file with no `.` in its name, `Makefile` say, reads as none."""
+    if NOT_A_TOKEN.match(tok) or " " in tok or "*" in tok or "?" in tok:
+        return False
+    if tok.endswith("/"):
+        return check_dir_shaped(tok)
+    if "/" in tok:
+        return not any(part in ("", ".", "..") for part in tok.split("/"))
+    return "." in tok and tok not in (".", "..")
+
+
 def derive_write_meet(a, b):
     """The first pair `(p, q)`, `p` a word of write set `a` and `q` one of `b`, that meet by `check_writes_intersect`,
     else None: the one overlap rule of two units of a build (TOOL-dIndexedDesign-15 S1), which the build-order region
-    and the stream planner both ask. Only a word of two or more non-empty segments is read, so prose naming a root
-    declares nothing. WHAT THIS DOES NOT CHECK: a file at the repository root, which has one segment."""
-    def scan_paths(words):
-        return [w for w in words or () if len(w.rstrip("/").split("/")) >= 2 and all(w.rstrip("/").split("/"))]
-    return next(((p, q) for p in scan_paths(a) for q in scan_paths(b) if check_writes_intersect([p], [q])), None)
+    and the stream planner both ask, over the words `check_meet_path` reads as paths."""
+    one, two = ([w for w in words or () if check_meet_path(w)] for words in (a, b))
+    return next(((p, q) for p in one for q in two if check_writes_intersect([p], [q])), None)
 
 
 class LiveDesign(NamedTuple):

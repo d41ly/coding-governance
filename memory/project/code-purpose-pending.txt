@@ -2456,7 +2456,6 @@ tools/memory-tree/coverage_join.py::resolve_compare_base.read	none	1	a052fc6b1c3
 tools/memory-tree/coverage_join.py::resolve_remote.read	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/decision_rubric.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/design_lib.py::DesignRefusal.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/memory-tree/design_lib.py::derive_write_meet.scan_paths	none	1	240f259fe6c11e4c81a4ad4e3bcb0d8fdce62d21	seeded
 tools/memory-tree/design_lib.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/design_lib.py::print_binding	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/design_lib.py::read_agreement_specs.add_spec	none	1	24f1023b51a33a05b4e7c6b46e78719399163ec6	seeded

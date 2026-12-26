@@ -2724,8 +2724,8 @@ def _wrap_ids(roster: list) -> list:
 def derive_parallel_step(units: list) -> str:
     """`yes` where one step's units may run concurrently by M6's first two clauses, else `no`: a step
     of one unit; two units one of which consumes from the other; or two whose write sets meet by
-    `design_lib.derive_write_meet`, the dispatcher's containment rule over the words of two or
-    more segments (TOOL-dGroundRules-25 S37, S38; TOOL-dGroundRules-32 S9). `unknown` for a step of two
+    `design_lib.derive_write_meet`, the dispatcher's containment rule over the words that name a path, a root
+    file included (TOOL-dGroundRules-25 S37, S38; TOOL-dGroundRules-32 S9). `unknown` for a step of two
     or more units one of which has no Files touched sub-head, whose write set nobody declared
     (TOOL-dGroundRules-32 S13). `yes` says only that the estimates are disjoint; `--dispatch` still
     decides."""
@@ -11800,7 +11800,8 @@ def cmd_selftest() -> int:
         arm(f"TOOL-dLinkedLibrary-6 — library_views.py --fixture{' --plant ' + case if case else ''}",
             f"fixture {case or 'none'} · PASS", lambda case=case: "\n".join(library_views.run_fixture(case)[0]))
     # TOOL-dIndexedDesign-15 — the stream planner's fixture, one arm per case, each reading the case's PASS line; the
-    # `pair-cross-stream` case fails where the pairing arm asks only two units of one order. A harness case where no
+    # `pair-cross-stream` case fails where the pairing arm asks only two units of one order, and `pair-root-file` and
+    # `parallel-step` fail where the write sets drop a root file (TOOL-dIndexedDesign-37). A harness case where no
     # review harness is installed is printed `unarmed` and counts as no arm that held.
     import plan_streams  # noqa: PLC0415 — it imports this module, so never at the top
     for case in (None, *plan_streams.PLANTS):
