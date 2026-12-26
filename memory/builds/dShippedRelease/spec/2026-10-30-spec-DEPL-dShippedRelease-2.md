@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-2 — `deploy.distill` unarmed, recording that it measured nothing
 
-**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 8 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 8 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0507@e74286a1 whole
 **Carries:** node:item.deploy.distill
@@ -20,6 +20,8 @@
 | [2026-12-27-build-DEPL-dShippedRelease-2-deviation-861.md](../build/2026-12-27-build-DEPL-dShippedRelease-2-deviation-861.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-2-widen-14.md](../build/2026-12-27-build-DEPL-dShippedRelease-2-widen-14.md) | widen | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
+| [2026-12-27-prompt-DEPL-dShippedRelease-2-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-2-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-2-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-2-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-2-build-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-2-build-brief.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-2-fold.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-2-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -36,13 +38,16 @@ and routes on to `deploy.recommend` (the owner's FK-4-8).
 
 ## 2. Scope (IN)
 
-- **S1** — The verb, `unattended.sh --deploy distill <slug> <sha>`, over `run_deploy_distill(slug, sha,
-  root)` in `tools/loop/deploy_items.py` (pin C1). It reads `read_stand_ins`
-  (`tools/loop/loop_table.py`, TOOL-dDeclaredLoop-13 S8), handed the definition
-  `tools/loop/loop_lib.py#read_definition` parses, for the row `item.build.distill`. With the
-  row present it derives the line `distill: unarmed · <reason> · <sha>`, `<reason>` reading `stand-in
-  <owner>` from the row, and sets the record's `distill` field to everything after `distill: ` through
-  `set_landing_field` (DEPL-dShippedRelease-1 S6). It prints the line and exits 0. Observed by AC1.
+- **S1** — The verb, `unattended.sh --deploy distill <slug> <sha>` (pin C1), in two halves. The loop kit
+  derives the line: `run_deploy_distill(slug, sha, root, at)` in `tools/loop/deploy_items.py`, behind the
+  verb `landing-distill`, reads `read_stand_ins` (`tools/loop/loop_table.py`, TOOL-dDeclaredLoop-13 S8),
+  handed the definition `tools/loop/loop_lib.py#read_definition` parses, for the row `item.build.distill`.
+  With the row present it prints `distill: unarmed · <reason> · <sha>`, `<reason>` reading `stand-in
+  <owner>` from the row, and like `landing-body` and `landing-change` it writes no ref. The driver writes
+  the line: `write_landing_distill` in `tools/unattended/unattended.sh` sets the record's `distill` field to
+  everything after `distill: ` through `set_landing_field` (DEPL-dShippedRelease-1 S6), reads it back by S3,
+  prints the line and exits 0. A landing of another build is refused, exit 2, and nothing is written there.
+  Observed by AC1, whose case also plants the other build.
 - **S2** — Never green: the verb has no green exit. Its one outcome today is `unarmed`, which the
   landed `item.deploy.distill` row already routes to `item.deploy.recommend`. That row's `witness` names the
   joined rows alone, so this unit adds to its `by` the words "or, unarmed, the landing record's line that it
@@ -50,10 +55,13 @@ and routes on to `deploy.recommend` (the owner's FK-4-8).
   outcomes (TOOL-dDeclaredLoop-12's transcription of flow-steps:440), are unreachable until the armed
   path of S5 exists. Observed by AC1, AC3.
 - **S3** — The read-back, `check_distill_field(record, stand_ins)` in `deploy_items.py`, reached as
-  `python deploy_items.py check-distill <sha>`, run by the verb after its write. It reds, exit 1, a
-  record whose `distill` value reads anything but `unarmed · …` while the stand-in row holds, which is
-  a green with nothing joined, printing `distill — <sha8> · empty join read green`. A `pending` value
-  on a record past this item reds the same way. Observed by AC2.
+  `python deploy_items.py check-distill <sha>`, run by the driver after its write. It reds, exit 1, a
+  record whose `distill` value reads anything but `unarmed · <reason> · <sha>` with the record's own SHA,
+  which is a green with nothing joined, printing `distill — <sha8> · empty join read green`. An unarmed
+  line that names another commit reds, and a `pending` value on a record past this item reds the same way.
+  It refuses these until `test_distill_armed` holds, the stand-in row gone and `read_distill_join` in the
+  module, because a gone row with no reader is still an empty join (S5). Observed by AC2, and by the case of
+  AC5 for the day the row is gone.
 - **S4** — Idempotence: the item is `idempotent` in flow-steps:440. A re-run on a record already
   holding the line writes nothing, `set_landing_field`'s equal-value rule. Observed by AC4.
 - **S5** — The one armed behaviour specified here, since the join is dScopedBuild's, is what
@@ -66,8 +74,11 @@ and routes on to `deploy.recommend` (the owner's FK-4-8).
   none. The row for `item.build.distill` stays, dScopedBuild's. Observed by AC6.
 - **S7** — The docs: `tools/unattended/VERBS.template.md`, rendered to
   `memory/guides/UNATTENDED-VERBS.md`, and `help/deploy.md` state the verb, the line and that
-  `unarmed` is not green. No kit version is typed: the lander mints what a landing owes. NOT OBSERVED by a
-  criterion: prose, read by the memory hygiene leg at the close.
+  `unarmed` is not green. `tools/loop/README.md` states the item, its read-back and how the fixture's cases
+  run, and `tools/govkit/usage.toml` declares `check-distill`, which the help page anchors: the `docs` leg
+  refuses a page that shows a verb no usage row declares. No kit version is typed: the lander mints what a
+  landing owes. NOT OBSERVED by a criterion: prose and its usage row, read by the memory hygiene and `docs`
+  legs at the close.
 
 **Build-run preconditions**: `read_stand_ins` and the `item.build.distill` stand-in row
 (TOOL-dDeclaredLoop-13 S8) and the `item.deploy.distill` row (TOOL-dDeclaredLoop-12 S2), each landed at
@@ -114,15 +125,18 @@ distill: unarmed · no join reader · 4f1c9e2a…
 ```
 
 The field's value is the text after `distill: `, the shared interface I2. It carries the full SHA, so
-a copied line says which landing measured nothing. A `·`-separated grammar with three parts, parsed by
-`check_distill_field` and by nothing else.
+a copied line says which landing measured nothing, and S3 refuses one on another landing's record. A
+`·`-separated grammar with three parts, parsed by `check_distill_field` and by nothing else.
 
 ### Inventory
 
 | Minted | Kind | Lexicon cell |
 |---|---|---|
 | `run_deploy_distill`, `check_distill_field`, `derive_distill_line` | functions, `deploy_items.py` | `py.function`, each answered OK by `--suggest` at `04fefcde5c` |
+| `test_distill_armed`, `print_distill_check`, `print_landing_state` | functions, `deploy_items.py` | `py.function`, each answered OK by `--suggest` at `1d417e70af` |
+| `write_landing_distill` | function, `unattended.sh` | `sh.function`, answered OK by `--suggest` at `1d417e70af` |
 | `--deploy distill` | driver verb | none |
+| `python deploy_items.py landing-distill` | CLI verb, the driver's: it prints the line and writes nothing | none |
 | `python deploy_items.py check-distill` | CLI verb | none |
 | `distill-unarmed`, `distill-empty-join`, `distill-idempotent`, `distill-no-reader` | fixture cases of `deploy_fixture.py` | none |
 
@@ -137,12 +151,18 @@ a defect in the program, seen at the read-back and by the fixture.
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`: S1, S2, S3, S4, S5
-- `tools/loop/deploy_fixture.py`: the cases of §6
+- `tools/loop/deploy_items.py`: S1's line, S2, S3, S5
+- `tools/loop/deploy_fixture.py`: the cases of §6, and DEPL-dShippedRelease-153, which rides this unit:
+  `run_every_case` runs `CASE_JOBS` cases at once, each in a process, an environment and a temp directory of
+  its own, prints each case's lines whole and in the declared order, and names a case that crashed or passed
+  `CASE_BOUND_S` as a miss
 - `tools/loop/loop.toml`: S2's witness
-- `tools/unattended/unattended.sh`: the verb
+- `tools/unattended/unattended.sh`: the verb, S1's write and S4
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`: S7
-- `help/deploy.md`: S7
+- `help/deploy.md`, `tools/loop/README.md`, `tools/govkit/usage.toml`: S7
+- `tools/govkit/registry.toml`, rendered to `tools/gate-legs.json`: the `deploy items` ceiling, priced again
+  for the cases run beside each other
+- `memory/guides/SESSION-KICKOFF.md`: the kickoff manifest, stamped again for that leg row
 
 ### Alternatives rejected
 
@@ -157,15 +177,15 @@ a defect in the program, seen at the read-back and by the fixture.
 ## 5. Production-readiness checklist
 
 - security — N/A: no new write path beyond `set_landing_field`, and the line holds only a row's owner and a SHA.
-- perf / scale — one TOML read and one field write per landing.
-- error / empty / loading states — a landing with no record exits 1 `absent`; the empty join is the
-  whole subject of S3.
+- perf / scale — per landing, one field write, and the definition read once for the line and once for its read-back.
+- error / empty / loading states — a landing with no record exits 1 `absent`, and one of another
+  build exits 2; the empty join is the whole subject of S3.
 - observability — the line is printed and is on the record; `NOTE` names the missing reader.
 - risks — a retired row with no reader keeps reading unarmed for ever: S5's `NOTE` is what surfaces it,
   and dScopedBuild's unit owes the reader.
 - testing — `deploy_fixture.py`, one case per criterion.
 - migration — none.
-- user docs — `help/deploy.md`, `memory/guides/UNATTENDED-VERBS.md`.
+- user docs — `help/deploy.md`, `memory/guides/UNATTENDED-VERBS.md`, and the loop kit's `tools/loop/README.md`.
 
 ## 6. Acceptance criteria
 
@@ -193,7 +213,7 @@ a defect in the program, seen at the read-back and by the fixture.
 
 ## 7. Gates
 
-`memory hygiene` · `unattended kit gate` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit version markers` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`memory hygiene` · `unattended kit gate` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit version markers` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `docs` · `adopt instructions selftest` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `run-gates gov canary` · `run-gates canary` · `measure-legs selftest` · `policy fixtures`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC4 AC5 · the four `distill-` cases, the failing case `distill-empty-join` staged against `check_distill_field` with the unarmed test removed · none
 
@@ -216,6 +236,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC4 AC5 · the four `dis
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-26 · §1, §2 S1, S2, S5 to S7, §3, §4, §6 AC6, §8 F2, §10 · re-grounded on HEAD `04fefcde5c`: the landed `item.deploy.distill` row already routes `unarmed` on, names its third outcome `missing` and has no stand-in row, so S2 and S6 narrow and AC6 reads the table check's own lines, `read_stand_ins` takes the parsed definition, dScopedBuild holds specs now, no kit version is typed, and the parents read as landed, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-5 · 2026-12-27 · §2 S1, S3 and S7, §4 The line, Inventory and Files touched, §5, §7 · the built unit's deviation records folded, each checked against the pass commit `58e47ff159`: 2026-12-27-build-DEPL-dShippedRelease-2-deviation-858 (the loop kit prints the line behind `landing-distill`, and the driver's `write_landing_distill` sets it and reads it back), 2026-12-27-build-DEPL-dShippedRelease-2-deviation-859 (the read-back refuses until the stand-in row is gone and the reader is here, and refuses a line of another commit), 2026-12-27-build-DEPL-dShippedRelease-2-deviation-860 (the deploy fixture runs its cases beside each other, and its leg's ceiling is priced again) and 2026-12-27-build-DEPL-dShippedRelease-2-deviation-861 (the loop kit's README and the usage rows state the verb); the §7 leg line gains `docs`, which S7 names, and the legs whose guards the added paths trip, as the spec-token checker named them; no status, label or number moved.
 
 ## 10. Reuse audit
 
