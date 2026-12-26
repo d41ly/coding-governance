@@ -76,7 +76,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 40 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** DEFERRED · 40 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13
 ids TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-17 TOOL-dIndexedDesign-18 TOOL-dIndexedDesign-19 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-21 TOOL-dIndexedDesign-22 TOOL-dIndexedDesign-23 TOOL-dIndexedDesign-24 TOOL-dIndexedDesign-25
 ids TOOL-dIndexedDesign-26 TOOL-dIndexedDesign-27 TOOL-dIndexedDesign-28 TOOL-dIndexedDesign-29 TOOL-dIndexedDesign-30 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37
@@ -115,7 +115,7 @@ ids TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63
 | [TOOL-dIndexedDesign-10 — the playbook record kind: its row, its one resolver, the `repeat` route resolving through it, and `check-playbook` as Design's pack](spec/2026-10-28-spec-TOOL-dIndexedDesign-10.md) | 13 | 2 | CLOSED | rev-7 | 2026-12-26 |
 | [TOOL-dIndexedDesign-11 — the playbook set record as a kind, its identity derived once, and a set check that reds at the bar, registered at Test's leg-pack point](spec/2026-10-28-spec-TOOL-dIndexedDesign-11.md) | 14 | 2 | CLOSED | rev-6 | 2026-12-26 |
 | [TOOL-dIndexedDesign-15 — the planner's `design.streams` item: the planning workflow, its run decision under `design.streams-when`, and the stream plan checked against order, write sets and the overlap record](spec/2026-10-28-spec-TOOL-dIndexedDesign-15.md) | 15 | 2 | CLOSED | rev-6 | 2026-12-26 |
-| [TOOL-dIndexedDesign-3 — design review by policy: `review.design` read at the guarded revision, its effort, and the opt-in guard](spec/2026-10-28-spec-TOOL-dIndexedDesign-3.md) | 16 | 2 | INPROGRESS | rev-7 | 2026-12-26 |
+| [TOOL-dIndexedDesign-3 — design review by policy: `review.design` read at the guarded revision, its effort, and the opt-in guard](spec/2026-10-28-spec-TOOL-dIndexedDesign-3.md) | 16 | 2 | CLOSED | rev-7 | 2026-12-26 |
 | [TOOL-dIndexedDesign-37 — one write-set path predicate, `check_meet_path`, that keeps root files, so the stream plan and the build order refuse two writers of one root file](spec/2026-10-28-spec-TOOL-dIndexedDesign-37.md) | 16 | 2 | CLOSED | rev-3 | 2026-12-26 |
 | [TOOL-dIndexedDesign-38 — the round-1 spec audit's 42 minors batched: shared budgets priced, one resolver and one path rule, readers that refuse what they cannot read, and every unbuildable criterion restated](spec/2026-10-28-spec-TOOL-dIndexedDesign-38.md) | 17 | 2 | DEFERRED | rev-8 | 2026-12-26 |
 | [TOOL-dIndexedDesign-40 — the three new cutoff keys ship blank in the passes that add them, so `cutoff_keys_armed` holds its pin at every pass tip](spec/2026-10-28-spec-TOOL-dIndexedDesign-40.md) | 18 | 2 | DEFERRED | rev-2 | 2026-12-26 |

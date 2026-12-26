@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-3 — design review by policy: `review.design` read at the guarded revision, its effort, and the opt-in guard
 
-**Status:** INPROGRESS · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 16 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 16 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0385@7bdb7329 whole
 
