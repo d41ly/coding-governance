@@ -12,6 +12,7 @@
     python <prefix>/memory-tree/gen_build_index.py --latest-records <slug>  # the newest bound record of each base kind
     python <prefix>/memory-tree/gen_build_index.py --units         # every build's units, status and order, read-only
     python <prefix>/memory-tree/gen_build_index.py --new-spec <ID> --tier <1|2>  # forwarded to `gov_record.py new spec`
+    python <prefix>/memory-tree/gen_build_index.py --bind-readme <slug>  # the registry row of a README already written
     python <prefix>/memory-tree/gen_build_index.py --print-relations  # every README relation edge and its state
     python <prefix>/memory-tree/gen_build_index.py --print-front-matter-findings  # each README key the schema refuses
     python <prefix>/memory-tree/gen_build_index.py --selftest      # fixtures, in a temp dir
@@ -5467,20 +5468,23 @@ def render_new_build_readme(slug: str, ids: list, opened: str, at: str, grammar:
     return "\n".join(head + body) + "\n"
 
 
-def add_contract_row(root: str, conf: dict, rel: str) -> None:
-    """Append `rel` to the registry as a BOUND ledger row, at HEAD's sha. The exempt rows are NOT touched.
+def add_contract_row(root: str, conf: dict, rel: str) -> bool:
+    """Append `rel` to the registry as a BOUND ledger row, at HEAD's sha, unless a row of either binding
+    names it already: a README both bound and exempt is refused by `check_contract_registry`
+    (TOOL-aProppedDoor-2 S5). The exempt rows are NOT touched. -> whether a row was added.
 
     Bound and not exempt, because an exemption is not coverage and a brand-new README has no
     history to be grandfathered for — it is written by this very function, to the canon's shape.
     """
     path = os.path.join(root, conf["MEMORY_ROOT"], CONTRACT_REGISTRY)
     text = read_text(path)
-    if any(line.split("\t")[:2] == [rel, "bound"] for line in text.split("\n")):
-        return
+    if any(line.split("\t", 1)[0] == rel for line in text.split("\n")):
+        return False
     sha, why = LL.read_head_sha(root)
     if not sha:
         raise Problem(f"{CONTRACT_REGISTRY}: {why}, so the bound row for {rel} has no sha to carry")
     write_text(path, text.rstrip("\n") + "\n" + "\t".join([rel, "bound", "1", sha, "seeded"]) + "\n")
+    return True
 
 
 def read_slug_grammar(root: str):
@@ -5724,6 +5728,27 @@ def render_placed_build_readme(slug: str, args: dict, opened: str, grammar: str)
         MARK_OPEN,
         MARK_CLOSE,
     ]) + "\n"
+
+
+def cmd_bind_readme(root: str, conf: dict, slug: str) -> int:
+    """`--bind-readme <slug>`: the registry row of a build README a person or an agent wrote, added through
+    `add_contract_row` and staged (TOOL-aProppedDoor-2 S5). The unattended driver's `--open-build` calls it
+    before its render, which refuses a README no row names. It writes no README and renders nothing."""
+    m = conf["MEMORY_ROOT"]
+    if not read_slug_grammar(root).BUILD_SLUG_RE.match(slug):
+        raise Problem(f"--bind-readme: `{slug}` is not a build slug, so it names no README to bind")
+    rel = f"{m}/builds/{slug}/README.md"
+    if not os.path.isfile(os.path.join(root, rel)):
+        raise Problem(f"--bind-readme {slug}: {rel} is not in this tree, so there is nothing to bind")
+    registry = f"{m}/{CONTRACT_REGISTRY}"
+    # Read whole first, so an absent registry, or one in the old grammar, is that reader's named refusal.
+    read_contract_rows(root, conf)
+    if not add_contract_row(root, conf, rel):
+        print(f"build-index: {registry} already names {rel}, so no row was added")
+        return 0
+    run("git", "add", "--", registry, cwd=root)
+    print(f"build-index: added the row of {rel} to {registry} and staged it")
+    return 0
 
 
 def cmd_placed_build(root: str, conf: dict, args: dict) -> int:
@@ -10797,6 +10822,31 @@ def cmd_selftest() -> int:
         arm("a placed patch whose README exists is refused", "already exists, so nothing was written",
             lambda: _read_placed_fm("zFixPatch", ["--request", "3f9c2a7d01be", "--origin", "aFoo"]))
 
+        # TOOL-aProppedDoor-2 AC8 — `--bind-readme` adds one bound row for a README somebody wrote and stages the
+        # registry; a second call adds none, and neither does one for a README an exempt row names. RED, observed at
+        # the close, is `add_contract_row` looking for a bound row alone, which binds the exempt README too.
+        def _read_bind(slug, *exempt):
+            """What one `--bind-readme` call adds for `slug`, its README named by an exempt row first where asked."""
+            home = f"memory/builds/{slug}/README.md"
+            path = os.path.join(sc, "memory", CONTRACT_REGISTRY)
+            if exempt:
+                write_text(path, "".join(x + "\n" for x in read_text(path).splitlines() if not x.startswith(home + "\t"))
+                           + "\t".join([home, "exempt", "1", "abcdef12", "seeded"]) + "\n")
+            before = read_text(path)
+            rc, _out = _read_mode(cmd_bind_readme, sc, _pb_conf, slug)
+            after = read_text(path)
+            return (f"rc={rc} added={[x.split(chr(9))[1] for x in after.splitlines() if x not in before.splitlines()]} "
+                    f"rows={sum(x.startswith(home + chr(9)) for x in after.splitlines())}")
+
+        write_text(os.path.join(sc, "memory/builds/zWrittenByHand/README.md"), "---\nslug: zWrittenByHand\n---\n")
+        arm("TOOL-aProppedDoor-2 AC8 — --bind-readme adds one bound row for a README already written",
+            "rc=0 added=['bound'] rows=1", lambda: _read_bind("zWrittenByHand"))
+        arm("TOOL-aProppedDoor-2 AC8 — a second call adds none", "rc=0 added=[] rows=1", lambda: _read_bind("zWrittenByHand"))
+        arm("TOOL-aProppedDoor-2 AC8 — a README an exempt row names gains no bound row beside it",
+            "rc=0 added=[] rows=1", lambda: _read_bind("aFoo", "exempt"))
+        arm("TOOL-aProppedDoor-2 AC8 — a slug whose README is not in the tree is refused",
+            "is not in this tree, so there is nothing to bind", lambda: cmd_bind_readme(sc, _pb_conf, "zNotWritten"))
+
         # TOOL-dTotalRecall-5 AC3 — both doors check a new slug against the grammar in force's
         # `mint_re`, which refuses a dated slug under the default `date=none`, before any write; and
         # a placed patch's `--origin` is read against BUILD_SLUG_RE, every grammar a build was minted
@@ -11960,7 +12010,8 @@ def main(argv: list) -> int:
         return cmd_selftest()
     if mode not in ("--check", "--write", "--write-staged", "--check-format", "--print-bindings", "--survey",
                     "--check-asbuilt",
-                    "--report", "--bump", "--asks", "--new-build", "--placed-build", "--new-spec", "--doctor",
+                    "--report", "--bump", "--asks", "--new-build", "--placed-build", "--bind-readme", "--new-spec",
+                    "--doctor",
                     "--check-coverage", "--print-front-matter", "--print-typed-derived", "--print-relations",
                     "--print-front-matter-findings", "--latest-records", "--units", "--reuse-scouts"):
         print("usage: gen_build_index.py "
@@ -11969,7 +12020,7 @@ def main(argv: list) -> int:
               "--check-format|--survey|--report|--bump|"
               "--print-bindings|--print-front-matter <slug>|--print-typed-derived|--print-relations|"
               "--print-front-matter-findings|"
-              "--asks|--new-build|--placed-build|--new-spec|--doctor|--latest-records <slug>|--units|--reuse-scouts <slug>|"
+              "--asks|--new-build|--placed-build|--bind-readme <slug>|--new-spec|--doctor|--latest-records <slug>|--units|--reuse-scouts <slug>|"
               "--selftest]")
         return 2
     # TOOL-dTrueNorth-27 S4: `--with-verdicts` is `--check`'s alone, and never beside `--staged`, whose
@@ -12095,6 +12146,10 @@ def main(argv: list) -> int:
             return run_shim_new_build_to_record(argv[2:])
         if mode == "--placed-build":
             return cmd_placed_build(root, conf, read_placed_build_args(argv[2:]))
+        if mode == "--bind-readme":
+            if len(argv) != 3:
+                raise Problem("usage: gen_build_index.py --bind-readme <slug>")
+            return cmd_bind_readme(root, conf, argv[2])
         if mode == "--new-spec":
             return run_shim_new_spec_to_record(argv[2:])
         if mode == "--check-format":

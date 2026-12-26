@@ -771,6 +771,10 @@ them by severity then newest filing, and caps them at `--limit <n>` (`ASK_PATH_L
 revision. `--new-build <slug> --asks <IDLIST>` scaffolds the build README an owner lands: it prints
 the readiness table first, refuses when an id is filed nowhere or every id grades `no`, and
 otherwise writes and stages that README and its contract row, then renders.
+`--bind-readme <slug>` adds the contract row of a build README somebody already wrote, and stages the
+registry alone (TOOL-aProppedDoor-2). It adds nothing where a row of either binding names the README, an
+exempt one included, and refuses a slug whose README is not in the tree. The unattended kit's `--open-build`
+calls it before its render, which refuses a README that no row names.
 
 `--new-spec <ID> --tier <1|2> [--order <n>] [--base <sha>]` writes one spec skeleton,
 `<MEMORY_ROOT>/builds/<slug>/spec/<today>-spec-<ID>.md`, and prints its path and its slot count. The
