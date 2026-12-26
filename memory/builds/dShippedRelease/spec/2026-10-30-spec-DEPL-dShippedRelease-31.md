@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-31 — the adopter register, and the word fleet left to node units
 
-**Status:** CLOSED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 4 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 4 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0441@1aab6ce8 whole
 **Carries:** node:record-kind.adopter-register
@@ -22,6 +22,8 @@
 | [2026-12-26-build-DEPL-dShippedRelease-31-deviation-811.md](../build/2026-12-26-build-DEPL-dShippedRelease-31-deviation-811.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-31-deviation-812.md](../build/2026-12-26-build-DEPL-dShippedRelease-31-deviation-812.md) | deviation | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 |
+| [2026-12-26-prompt-DEPL-dShippedRelease-31-1-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-31-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-31-2-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-31-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-31-fold.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-31-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
@@ -43,7 +45,8 @@ adopter sense and its all-builds sense are renamed, a node's sense stays.
   never a value. Observed by AC1.
 - **S2** — The one reader, `read_adopter_rows(root)` in `tools/govkit/govkit.py`, I6's `adopter_rows`
   (§8 F1): every row, or a refusal naming the row for a missing `key`, a repeated `key`, empty `names`,
-  a key spelling a name, a `grant` off the set, or a `remote` carrying a credential. Each returned row
+  a key spelling a name, a `grant` off the set, a `remote` carrying a credential, any column the register
+  does not declare, or a `remote`, `branch` or `grant` that is not text. Each returned row
   carries `registered`, true only when `remote`, `branch` and `grant` are all present. Arm 10 of
   `tools/govkit/govkit.py#selfcheck` reads through it and drops its `an adopter` fallback, since every
   row now has a key. Observed by AC1 and AC2.
@@ -56,11 +59,13 @@ adopter sense and its all-builds sense are renamed, a node's sense stays.
   finds no such ref, and only then writes the row, adding to an existing `key` or appending one.
   Observed by AC3 and AC4.
 - **S4** — The record kinds, one row each in `tools/memory-tree/record-kinds.toml`: `adopters`
-  (`fields`, gov's reading of one adopter per release, home `refs/gov/adopters/*`, id rule
-  `refs/gov/adopters/<key>`, writer `kits.adopters`, check `record-kinds`) through `record_kinds.py new --form fields`, one `--field` per
-  row of §4's table; and `adopter-register` (`rows`, home `tools/govkit/adopters.toml`, writer
-  `govkit.py register`, check `govkit selfcheck`), a row written as the landed `rows` kinds are, since the
-  factory writes `fields`, `fence` and `generated` rows alone, then `record_kinds.py --write`. Both carry
+  (`header`, gov's reading of one adopter per release, home `refs/gov/adopters/*`, id rule
+  `refs/gov/adopters/<key>`, writer `kits.adopters`, check `record-kinds`), its field names those of §4's
+  table; and `adopter-register` (`rows`, home `**/adopters.toml`, which matches the one tracked register,
+  since the registry ships and may spell no kit path, writer `govkit.py register`, check `govkit
+  selfcheck`). Both rows are written by hand: the factory writes `fields`, `fence` and `generated` rows
+  alone, and `tools/memory-tree/record_kinds.py#check_home` reds a `fields` row whose home is a ref, as
+  that form grades tracked files. Then `record_kinds.py --write` re-renders the view. Both carry
   `readers-none`, naming `kits.adopters` in its reason: `--reader` admits a role's `reads` key and no
   program. Observed by AC5.
 - **S5** — The adopter sense renamed to "adopters": the grace sentence of
@@ -78,7 +83,8 @@ adopter sense and its all-builds sense are renamed, a node's sense stays.
   `tools/unattended/cross-component.test.sh`, `tools/unattended/.unattended.conf.example`,
   `tools/unattended/PROTOCOL.template.md` and its render `memory/guides/UNATTENDED-PROTOCOL.md`,
   `.unattended.conf`, `tools/drift-audit/drift_report.py`, `tools/drift-audit/selftest.py`,
-  `tools/drift-audit/README.md`, and the two generated records of `memory/map/generated/` · by value: `_parse_fleet_line`'s three readings, the `over` field, the
+  `tools/drift-audit/README.md`, and `memory/map/generated/symbols.json`, re-rendered, the one file of the
+  generated map that named them · by value: `_parse_fleet_line`'s three readings, the `over` field, the
   record count and the `at` sha, unchanged but for the head they anchor on. A run record written
   before the update holds the old head and reads DEAD PROBE until the next bar, which is the honest
   answer and needs no second spelling.
@@ -109,7 +115,7 @@ adopter sense and its all-builds sense are renamed, a node's sense stays.
 ### Edges
 
 - **hands-off** `DEPL-dShippedRelease-7` — `read_adopter_rows`, I6's `adopter_rows`, the one reader of the register that `kits.adopters` walks, and the `adopters` record's home and `registered` flag
-- **consumes-from** external — TOOL-dTotalRecall-1 (`record-kinds.toml`, `record_kinds.py new`) and TOOL-dSafePassage-38 (`test_credential_bearing`), each landed at `04fefcde5c`
+- **consumes-from** external — TOOL-dTotalRecall-1 (`record-kinds.toml`, `record_kinds.py --write`) and TOOL-dSafePassage-38 (`test_credential_bearing`), each landed at `04fefcde5c`
 - **hands-off** `DEPL-dShippedRelease-78` — AC6, `register`, the kinds and the protocol line, which the minors batch repairs (review ids 10, 38, 64, 69, 100, 101)
 - **hands-off** `DEPL-dShippedRelease-106` — the text and code which the round-2 minors batch repairs (review ids 19, 40)
 
@@ -193,13 +199,17 @@ Live at landing. `kits.adopters` reads every row `unregistered` until an owner r
 ### Files touched (estimate)
 
 - `tools/govkit/adopters.toml`, `tools/govkit/govkit.py`, `tools/govkit/selftest.py`: S1, S2, S3, S5, S7
-- `tools/memory-tree/record-kinds.toml`: S4
+- `tools/memory-tree/record-kinds.toml`, `tools/memory-tree/HYGIENE.template.md` and its render
+  `memory/HYGIENE.md`: S4, the template's kind region re-rendered by `record_kinds.py --write` and the
+  render by `tools/memory-tree/adopt-memory-tree.sh`
 - `tools/codebase-map/README.md`, `tools/codebase-map/map_lib.py`,
   `tools/codebase-map/test_codebase_map.py`, `tools/codebase-map/test_codebase_map.template.py`: S5
 - `WIRE-INTO-PROJECT.md`, `help/kits.md`: S5, S8
 - `tools/unattended/check-unattended.sh`, `tools/unattended/check-unattended.test.sh`,
   `tools/unattended/cross-component.test.sh`, `tools/unattended/.unattended.conf.example`,
   `tools/unattended/PROTOCOL.template.md`, `.unattended.conf`: S6
+- `memory/guides/SESSION-KICKOFF.md`: a new `last-audit` stamp and no other change, since the manifest
+  watches `.unattended.conf`
 - `memory/guides/UNATTENDED-PROTOCOL.md`, rendered by `tools/unattended/adopt-unattended.sh` from its
   template
 - `tools/drift-audit/drift_report.py`, `tools/drift-audit/selftest.py`, `tools/drift-audit/README.md`: S6
@@ -269,7 +279,7 @@ Live at landing. `kits.adopters` reads every row `unregistered` until an owner r
 
 ## 7. Gates
 
-`branch-guard self-test` · `manifest-check self-test` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `recall floor` · `recall floor arms` · `drift-audit selftest` · `govkit selfcheck` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `process-monitor census selftest`
+`branch-guard self-test` · `manifest-check self-test` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `recall floor` · `recall floor arms` · `drift-audit selftest` · `govkit selfcheck` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `kit/dogfood doc parity` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `process-monitor census selftest`
 
 New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 AC4 · a scratch register and a local bare repository, its failing case a keyless row; a planted shipped name for arm 10 · none
 New arm: tools/unattended/check-unattended.test.sh · covers AC7 · the line's head asserted, its failing case the old head · none
@@ -305,12 +315,14 @@ New arm: tools/drift-audit/selftest.py · covers AC8 · a fixture run record und
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 106); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` and `process-monitor census selftest`, whose guards Files touched's `tools/unattended/.unattended.conf.example` and `tools/process-monitor/procmon-hook.js` trip, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-26 · §2 S1 to S7, §3, §4, §5, §6 AC1, AC5 and AC6, §7, §10 · re-grounded on HEAD `04fefcde5c`: line citations become symbols or the text they point at, the retired reuse lookup leaves S7 and Files touched, the `adopter-register` row is written by hand since the factory writes no `rows` kind, AC5 names the landed `--check`, AC6 states the node-sense lines its grep prints, and the leg line gains `branch-guard self-test` and `manifest-check self-test`, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-6 · 2026-12-26 · §2 S2, S4 and S6, §3, §4, §7, §10 · the built unit's deviation records folded, each checked against the pass commit `336d88c0cd`: 2026-12-26-build-DEPL-dShippedRelease-31-deviation-807 (S4, and the passages of the Edges and §10 that named the factory for the `adopters` kind), 2026-12-26-build-DEPL-dShippedRelease-31-deviation-808 (S4), 2026-12-26-build-DEPL-dShippedRelease-31-deviation-809 (S2), 2026-12-26-build-DEPL-dShippedRelease-31-deviation-810 and 2026-12-26-build-DEPL-dShippedRelease-31-deviation-812 (§4 Files touched), and 2026-12-26-build-DEPL-dShippedRelease-31-deviation-811 (S6); the leg line gains `kit/dogfood doc parity`, whose guard the render `memory/HYGIENE.md` trips; no criterion moved.
 
 ## 10. Reuse audit
 
 The seams extended are `tools/govkit/adopters.toml` with its reader in arm 10 of
 `tools/govkit/govkit.py#selfcheck`, `tools/govkit/govkit.py#resolve_measurer_currency` for the probe, and
-`record_kinds.py new` for the `adopters` kind. No existing seam holds a register: the scout's record,
+the landed `header` rows of `tools/memory-tree/record-kinds.toml` whose homes are refs, `lifecycle-request`
+among them, for the `adopters` kind. No existing seam holds a register: the scout's record,
 `2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, names `tools/govkit/census.py`, which needs a
 checkout, so it is shape reference only. Scout D's disagreement 13 holds with three additions found by
 reading each `git grep` hit: the `map_lib.py` and `tools/govkit/selftest.py` adopter-sense sites it

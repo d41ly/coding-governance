@@ -116,7 +116,7 @@ ids DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 D
 | [DEPL-dShippedRelease-65 — every failure line of `check-kit-versions.sh` gets a home in `derive_version_findings` or a named retirement](spec/2026-10-30-spec-DEPL-dShippedRelease-65.md) | 2 | 2 | CLOSED | rev-4 | 2026-12-26 |
 | [DEPL-dShippedRelease-66 — a retired leg stays resolvable for a live spec older than its retirement, by a row naming its successor](spec/2026-10-30-spec-DEPL-dShippedRelease-66.md) | 2 | 2 | CLOSED | rev-4 | 2026-12-26 |
 | [DEPL-dShippedRelease-23 — the deployer's definition, registered as an expansion's item role](spec/2026-10-30-spec-DEPL-dShippedRelease-23.md) | 3 | 2 | CLOSED | rev-5 | 2026-12-26 |
-| [DEPL-dShippedRelease-31 — the adopter register, and the word fleet left to node units](spec/2026-10-30-spec-DEPL-dShippedRelease-31.md) | 4 | 2 | CLOSED | rev-5 | 2026-12-26 |
+| [DEPL-dShippedRelease-31 — the adopter register, and the word fleet left to node units](spec/2026-10-30-spec-DEPL-dShippedRelease-31.md) | 4 | 2 | CLOSED | rev-6 | 2026-12-26 |
 | [DEPL-dShippedRelease-11 — a dependent's landing held until its parent lands](spec/2026-10-30-spec-DEPL-dShippedRelease-11.md) | 5 | 2 | INPROGRESS | rev-4 | 2026-12-26 |
 | [DEPL-dShippedRelease-12 — the landing queue, the landing turn, and the lander's outcome record](spec/2026-10-30-spec-DEPL-dShippedRelease-12.md) | 6 | 2 | DEFERRED | rev-6 | 2026-12-26 |
 | [DEPL-dShippedRelease-49 — `read_parent_state` reads `landed` only for a parent whose units shipped](spec/2026-10-30-spec-DEPL-dShippedRelease-49.md) | 6 | 2 | DEFERRED | rev-3 | 2026-12-26 |
@@ -238,7 +238,7 @@ ids DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 D
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 183 bound to this build, across 4 record folder(s).
+Records: 185 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -355,7 +355,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-26-prompt-DEPL-dShippedRelease-95-1-spec-writer.md`, `2026-12-26-prompt-DEPL-dShippedRelease-87-1-spec-writer.md` and 73 more under prompts/ |
+| briefs | `2026-12-26-prompt-DEPL-dShippedRelease-95-1-spec-writer.md`, `2026-12-26-prompt-DEPL-dShippedRelease-87-1-spec-writer.md` and 75 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-26-build-DEPL-dShippedRelease-66-deviation-793.md`, `2026-12-26-build-DEPL-dShippedRelease-66-deviation-792.md` and 56 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
