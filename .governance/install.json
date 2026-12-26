@@ -1775,6 +1775,12 @@
       "source": "tools/roles/check_roles.py"
     },
     {
+      "path": "tools/roles/close_pass.py",
+      "kit": "roles",
+      "role": "engine",
+      "source": "tools/roles/close_pass.py"
+    },
+    {
       "path": "tools/roles/handoff.py",
       "kit": "roles",
       "role": "engine",

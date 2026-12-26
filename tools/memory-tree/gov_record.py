@@ -58,6 +58,9 @@ to edit, or the row to write by hand where the ask has none of its class;
 or `--act <act id> --build <slug> --unit <anchor unit id>` with the act form's `--field`s, `Kind` `act`, `Act`
 and `Caused-by` the door's own (TOOL-dWellOiledMachine-962), each graded by `check_shape_run_fields`.
 
+`new <kind> --help` of a kind with no handler also prints the kind's fields, its closed sets and one command line
+that passes, each read from the row and `build_records.KINDS` (`render_kind_help`, TOOL-aStraightErrand-2).
+
 Exit and stdout: 0 `wrote <path> key <content key>` · 0 `exists <path> key <content key>` · 2 `refused
 <kind>: <why>` · 4 `waiting offline <ref>`, nothing written. A handler prints its scaffold's lines.
 The read verbs write nothing in the tree (TOOL-dTotalRecall-9): `find` lists at most 40 records, or every
@@ -437,6 +440,28 @@ def run_shape_run(root, argv):
     if not a.build or not a.unit:
         ap.error("--act takes --build <slug> and --unit <anchor unit id>")
     return write_act_shape_run(root, a.act, a.build, a.unit, read_field_flags(a.field))
+
+
+def render_kind_help(row):
+    """What the kind of the registry `row` wants, the epilog of `new <kind> --help` (TOOL-aStraightErrand-2): its
+    fields in order without `Serves`, which the door writes, each closed set of its `build_records.KINDS` entry, the
+    `--name` a row with an empty `id-rule` needs, and one command line, a closed field at its set's first value,
+    any other at the entry's `example` or `<text>`."""
+    kind, entry = row["name"], build_records.KINDS.get(row["name"], {})
+    fields = [f for f in (row.get("schema") or {}).get("fields", []) if f != "Serves"]
+    closed = dict(entry.get("closed", ()))
+    values = {**{f: allowed[0] for f, allowed in closed.items()}, **entry.get("example", {})}
+    lines = [f"the fields of {kind}, each required, in order: {' · '.join(fields) or 'none'}"]
+    lines += [f"  {f} is one of: {' · '.join(allowed)}" for f, allowed in closed.items()]
+    command = [f'python "{pathlib.Path(sys.argv[0]).as_posix()}" new {kind} --build "<slug>" --unit "<unit id>"',
+               '--title "<text>" --caused-by "<unit id>"']
+    fill = "<slug> and <unit id>"
+    if not row.get("id-rule"):
+        fill = "<slug>, <unit id> and <stem>"
+        lines.append(f"--name <stem> is needed: the record is <stem>.md, and its path matches {row['home']}")
+        command.append('--name "<stem>"')
+    command += [f'--field "{f}={values.get(f, "<text>")}"' for f in fields if f != "Caused-by"]
+    return "\n".join([*lines, "", f"a command line that passes once {fill} are filled in, <text> being any one line:", "  " + " ".join(command)])
 
 
 def print_written(word, said, key, lines):
@@ -928,14 +953,15 @@ def main(argv):
         return 2
     root = pathlib.Path(p.stdout.strip())
     try:
+        row = build_records.read_kind_row(root, kind)
         if kind in KIND_HANDLERS:
             import gen_build_index as gbi  # noqa: E402  its Problem is a handler's refusal
-            build_records.read_kind_row(root, kind)
             try:
                 return KIND_HANDLERS[kind](root, rest)
             except gbi.Problem as exc:
                 raise ValueError(str(exc)) from None
-        ap = argparse.ArgumentParser(prog=f"gov_record.py new {kind}", allow_abbrev=False)
+        ap = argparse.ArgumentParser(prog=f"gov_record.py new {kind}", allow_abbrev=False,
+                                     epilog=render_kind_help(row), formatter_class=argparse.RawDescriptionHelpFormatter)
         for flag in ("--build", "--unit", "--title", "--name", "--caused-by", "--reconstructed-from", "--imported-from"):
             ap.add_argument(flag)
         ap.add_argument("--field", action="append", default=[])

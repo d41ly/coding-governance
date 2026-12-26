@@ -673,7 +673,8 @@ def build_hooks_clone(fx, top):
 def run_plant_hooks(fx, top):
     """AC3, AC5: the filler writes `Gov-Session` and no `Gov-Act:` into the owner's commit, and into a machine
     session's (TOOL-dWellOiledMachine-90 S31), and leaves a message
-    carrying a `Gov-*` trailer byte for byte; strict's `commit-msg` arm refuses an unmarked act commit, HEAD
+    carrying a `Gov-*` trailer byte for byte; it writes ahead of a message's other trailers, so the charter's
+    stays the last line (TOOL-aStraightErrand-3); strict's `commit-msg` arm refuses an unmarked act commit, HEAD
     unmoved, while the default preset makes it and the push leg reds it."""
     built = build_hooks_clone(fx, top)
     if built is None:
@@ -693,6 +694,9 @@ def run_plant_hooks(fx, top):
     _rc, body, _err = run_commit(kept, owner)
     same = body == kept
     seen.append(f"a Gov-* message {'unchanged' if same else 'CHANGED: ' + repr(body)}")
+    _rc, body, err = run_commit(f"t\n\nPass: none\n{FX_CHARTER}", owner)
+    ahead = body == f"t\n\nGov-Session: {FX_SID}\nPass: none\n{FX_CHARTER}"
+    seen.append(f"a trailered message {'filled ahead of its trailers' if ahead else 'NOT FILLED AHEAD: ' + repr(body) + ' ' + err[-200:]}")
     # TOOL-dWellOiledMachine-90 S31: a machine-launched session's binding, `owner: machine`, is filled as the owner's
     session_binding.set_binding(FX_SID, lambda header, sections: header.update(owner=session_binding.MACHINE), repo=a)
     _rc, body, err = run_commit("m", owner)
@@ -711,7 +715,7 @@ def run_plant_hooks(fx, top):
     crc, out = run_keys_cli(a, "--check")
     leg = rc == 0 and crc == 1 and f"act — {sha[:8]} · unmarked" in out
     seen.append(f"default act commit exit {rc}, the push leg exit {crc}{'' if leg else ': ' + (err + out)[-200:]}")
-    return filled and same and machine and refused and leg, "; ".join(seen)
+    return filled and same and ahead and machine and refused and leg, "; ".join(seen)
 
 
 PLANTS = {"queue": run_plant_queue, "unmarked": run_plant_unmarked, "session": run_plant_session,

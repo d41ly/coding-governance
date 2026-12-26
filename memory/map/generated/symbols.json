@@ -953,6 +953,11 @@
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
+      "id": "RunCut",
+      "kind": "class",
+      "file": "tools/roles/close_pass.py"
+    },
+    {
       "id": "RunModel",
       "kind": "class",
       "file": "tools/runlog/model.py"
@@ -3926,6 +3931,11 @@
       "id": "build_closable_run",
       "kind": "function",
       "file": "tools/unattended/runlog-writer.test.sh"
+    },
+    {
+      "id": "build_close_fixture",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
     },
     {
       "id": "build_clusters",
@@ -8633,6 +8643,16 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_close_kits_arm",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
+      "id": "check_close_pass_arm",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "check_close_recorded",
       "kind": "function",
       "file": "tools/runtime/lifecycle.py"
@@ -8641,6 +8661,11 @@
       "id": "check_closed_arms",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "check_closing_command",
+      "kind": "function",
+      "file": "tools/roles/check_roles.py"
     },
     {
       "id": "check_closing_writer",
@@ -10156,6 +10181,11 @@
       "id": "check_hold_live",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
+    },
+    {
+      "id": "check_hold_live",
+      "kind": "function",
+      "file": "tools/push-main.sh"
     },
     {
       "id": "check_hold_plant",
@@ -11928,6 +11958,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "check_place_wait",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "check_placeholder",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -13658,6 +13693,11 @@
       "file": "tools/playbook/check_layers.py"
     },
     {
+      "id": "check_shell_source",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
+    },
+    {
       "id": "check_shim_parity",
       "kind": "function",
       "file": "tools/govkit/shims.py"
@@ -14026,6 +14066,11 @@
       "id": "check_stash",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "check_state_record",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
     },
     {
       "id": "check_statement",
@@ -19488,6 +19533,11 @@
       "file": "tools/roles/handoff.py"
     },
     {
+      "id": "derive_input_key",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
+    },
+    {
       "id": "derive_insert_at",
       "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
@@ -19646,6 +19696,11 @@
       "id": "derive_kappa",
       "kind": "function",
       "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
+      "id": "derive_kept_answer",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
     },
     {
       "id": "derive_key",
@@ -19911,6 +19966,11 @@
       "id": "derive_lease_renews",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "derive_ledger_path",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
     },
     {
       "id": "derive_leg_argv",
@@ -21381,6 +21441,11 @@
       "id": "derive_refreshed_at",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "derive_refusal",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
     },
     {
       "id": "derive_refusal_count",
@@ -27391,6 +27456,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/roles/check_roles.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
     },
     {
       "id": "main",
@@ -35988,6 +36058,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_hold_message",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "read_hold_seconds",
       "kind": "function",
       "file": "tools/runtime/inflight.py"
@@ -36721,6 +36796,11 @@
       "id": "read_landing_commit",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "read_landing_places",
+      "kind": "function",
+      "file": "tools/push-main.sh"
     },
     {
       "id": "read_landing_ticket",
@@ -37551,6 +37631,11 @@
       "id": "read_margin",
       "kind": "function",
       "file": "tools/run-gates/run-selftests.sh"
+    },
+    {
+      "id": "read_mark_age",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
     },
     {
       "id": "read_marked_results",
@@ -38388,6 +38473,11 @@
       "file": "tools/run-gates/pass_legs.py"
     },
     {
+      "id": "read_pass_file",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
+    },
+    {
       "id": "read_pass_spec",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
@@ -38736,6 +38826,11 @@
       "id": "read_pl_token",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_place_lines",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "read_placed_breakpoints",
@@ -41673,6 +41768,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "read_state",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
+    },
+    {
       "id": "read_state_listing",
       "kind": "function",
       "file": "tools/codebase-map/extract_code.py"
@@ -44283,6 +44383,11 @@
       "file": "tools/unattended/pass-tree.sh"
     },
     {
+      "id": "remove_place_refs",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "remove_procs_ledger",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -46558,6 +46663,11 @@
       "file": "tools/process-monitor/reap.py"
     },
     {
+      "id": "render_kind_help",
+      "kind": "function",
+      "file": "tools/memory-tree/gov_record.py"
+    },
+    {
       "id": "render_kind_region",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -46826,6 +46936,11 @@
       "id": "render_memory_slot",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "render_message",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
     },
     {
       "id": "render_message_section",
@@ -56526,6 +56641,11 @@
       "id": "run_pass",
       "kind": "function",
       "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "run_pass",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
     },
     {
       "id": "run_pass_lane_case",
@@ -68193,6 +68313,11 @@
       "file": "tools/run-gates/held_halves.py"
     },
     {
+      "id": "write_hold_commit",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "write_hold_rounds",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -68428,6 +68553,16 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "write_landing_place",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
+      "id": "write_landing_ref",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "write_landing_ticket",
       "kind": "function",
       "file": "tools/push-main.sh"
@@ -68511,6 +68646,11 @@
       "id": "write_ledger",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "write_ledger",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
     },
     {
       "id": "write_ledger_files",
@@ -68786,6 +68926,11 @@
       "id": "write_map_read",
       "kind": "function",
       "file": "tools/runtime/map_reads.py"
+    },
+    {
+      "id": "write_mark",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
     },
     {
       "id": "write_memory_fixture",
@@ -69076,6 +69221,11 @@
       "id": "write_pl_verdict",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "write_place_plant",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "write_placement",
@@ -70266,6 +70416,11 @@
       "id": "write_start_unit",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_state",
+      "kind": "function",
+      "file": "tools/roles/close_pass.py"
     },
     {
       "id": "write_stdout_bytes",
