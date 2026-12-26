@@ -1,0 +1,10 @@
+One live call, node a, 2026-12-26 at about 00:58 UTC, made twice: in this session's environment, and with every
+CLAUDE, ANTHROPIC and AI_AGENT variable removed. Both gave the same answer. The id is replaced here.
+  claude -p "Reply with the single word ok." --session-id <id> --output-format json --model haiku     (claude 2.1.332)
+  session_id equals the id given · is_error true · total_cost_usd 0
+  result: Failed to authenticate: OAuth session expired and could not be refreshed
+
+The dry run of the tick, bash tools/runtime/resume-tick.sh --dry-run, ran on this node from 02:58 to 03:18 local and
+was stopped with nothing printed. Its output was piped, so a partial line would not have shown.
+
+Neither was run by an instrument kept here: both were observed by hand.

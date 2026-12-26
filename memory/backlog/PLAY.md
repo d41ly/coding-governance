@@ -16,6 +16,9 @@ Cite ids, never line numbers.
 
 | Ask | Status | Sev | Decided by | Filed | Summary |
 |---|---|---|---|---|---|
+| [PLAY-aStandingOrder-2](../builds/aStandingOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-26 | EVERY BUILD OPENS AS A RUN, AND ATTENDING ADDS PAUSE POINTS TO IT.… |
+| [PLAY-aStandingOrder-3](../builds/aStandingOrder/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE SUPERVISOR CARRIES ONE SMALL BUILD FROM REQUEST TO MAIN. It has… |
+| [PLAY-aStandingOrder-4](../builds/aStandingOrder/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | SIX BUG CLASSES THE CLOSING REVIEW NAMED HAVE NO RECORD:… |
 | [PLAY-dClosedLoop-11](../builds/dClosedLoop/BACKLOG.md) | OPEN | MED | — | 2026-10-21 | THE UNATTENDED KIT'S OWN SELF-TEST SUITES GO UNREAD AT dTrueNorth'S… |
 | [PLAY-dClosedLoop-12](../builds/dClosedLoop/BACKLOG.md) | OPEN | MED | — | 2026-10-21 | THE UNATTENDED KIT'S OWN SELF-TEST SUITES GO UNREAD AT… |
 | [PLAY-dClosedLoop-13](../builds/dClosedLoop/BACKLOG.md) | OPEN | MED | — | 2026-10-21 | THE UNATTENDED KIT'S OWN SELF-TEST SUITES GO UNREAD AT dDeclaredLoop'S… |
