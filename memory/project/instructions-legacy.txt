@@ -35,3 +35,4 @@ skills/session-kickoff/SKILL.md	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seede
 .claude/agents/gov-planner.md	1	aecbe6466b1b68ec40acad6322b1277de7ce56b0	widened:2026-11-29-build-TOOL-dBoundRoles-1-widen-24
 .claude/agents/gov-prompt-writer.md	1	aecbe6466b1b68ec40acad6322b1277de7ce56b0	widened:2026-11-29-build-TOOL-dBoundRoles-1-widen-24
 .claude/agents/gov-reviewer.md	1	aecbe6466b1b68ec40acad6322b1277de7ce56b0	widened:2026-11-29-build-TOOL-dBoundRoles-1-widen-24
+.claude/agents/gov-deployer.md	1	d158bb1e9353501b7527a872f7141c2dfc1a9bf1	widened:2026-12-26-build-DEPL-dShippedRelease-23-widen-9

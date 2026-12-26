@@ -447,12 +447,13 @@ def check_catalogue_region(text, region):
     return None
 
 
-def read_register_field(home, name, table, field, kit_dir):
+def read_register_field(home, name, table, field, kit_dir, **where):
     """`(values, "")`, the string `field` of each `[[<table>]]` row of the TOML register `name` of the kit gov
     homes at `home`, the kit found from `kit_dir` through `resolve_kit_dir`; `(None, why)` where it does not
     resolve or does not read, so the join over it is a note and never a pass. The factory of a sibling kit's
     register read (TOOL-dFreeFlow-13 S4): R2's layer join reads the playbook kit's layers (TOOL-dBoundRoles-1
-    S1), R17 the policy kit's catalogue key names."""
+    S1), R17 the policy kit's catalogue key names. Each `where` keyword keeps the rows holding that value alone,
+    as `handoff.py roster` keeps the expansion layers (DEPL-dShippedRelease-23)."""
     try:
         path = lib.resolve_kit_dir(home, name, kit_dir) / name
         with open(path, "rb") as fh:
@@ -461,7 +462,8 @@ def read_register_field(home, name, table, field, kit_dir):
         return None, str(e)
     except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError) as e:
         return None, "the %s register does not read: %s" % (table, e)
-    return {r.get(field) for r in rows if isinstance(r, dict) and isinstance(r.get(field), str)}, ""
+    return {r.get(field) for r in rows if isinstance(r, dict) and isinstance(r.get(field), str)
+            and all(r.get(k) == v for k, v in where.items())}, ""
 
 
 def read_unit_tags(root, kit_dir):

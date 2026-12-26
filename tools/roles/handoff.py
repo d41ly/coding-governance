@@ -244,7 +244,7 @@ passed through, and `F` each stage key's `fan` from `derive_stage_rows`, the row
 `experiment` entry's JSON adds `"experiment": {"cases", "fan", "reruns", "variants"}`, `cases` the blob id of
 its table's cases file at HEAD (TOOL-dWellOiledMachine-30 S1). It
 exits 1 where the workflow is no entry the harness serves (TOOL-dWellOiledMachine-19 S1). `roster` prints the charter's roles
-section, one line per role, ``- `<slot>`: <description> <when>. Output: <output>.``, where `<when>`
+section, one line per role whose `layer` is no expansion's, ``- `<slot>`: <description> <when>. Output: <output>.``, where `<when>`
 is `Optional` for a `mandatory` of `no`, `Optional, <text>` for `no — <text>`, else `Mandatory
 <value>`, `{{MEMORY_ROOT}}` is the conf's value, and the order is the workflow table's; a line past
 200 characters, a missing key or an empty catalogue refuses with nothing printed. It reads no
@@ -539,7 +539,9 @@ CODE_INPUT = "code"
 #: `code` slot, which no `reads` value names. The typed names are the library's `ARGUMENT_INPUTS`, which
 #: `derive_fact_class` reads (TOOL-dBoundRoles-13).
 INPUT_NAMES = tuple(n for n in lib.READ_FAMILIES["input"] if n not in RENDER_FILLED_INPUTS) + (CODE_INPUT,)
-PATH_INPUTS = ("spec", "prompt", CODE_INPUT)
+#: The names whose value is a file's path, its text handed in a fence; the deployer's three among them, since a
+#: release's notes open on headings the authored-line rule refuses in a typed value (DEPL-dShippedRelease-23).
+PATH_INPUTS = ("spec", "prompt", "notes", "landing", "verify", CODE_INPUT)
 #: The typed inputs (TOOL-dBoundRoles-45 S1): the names whose value is the caller's argument, derived from the two
 #: constants above and never typed a third time. Each is authored text, written unfenced under the
 #: authored-line rule, `lib.check_authored_lines`.
@@ -1148,8 +1150,8 @@ def render_route_line(slug, unit, spec):
 
 
 def derive_input_facts(root, inputs, mode):
-    """`{"input:<name>": (key, text)}` of each `--input`, in the order given (TOOL-dBoundRoles-13 S3): `spec`
-    and `prompt` hand the file's text keyed `record:<path>@<sha12>`, `code` the file's text keyed
+    """`{"input:<name>": (key, text)}` of each `--input`, in the order given (TOOL-dBoundRoles-13 S3): each name of
+    `PATH_INPUTS` but `code` hands the file's text keyed `record:<path>@<sha12>`, `code` the file's text keyed
     `blob:<path>@<blob12>:1-<n>` (§8 F4), and a typed argument its value keyed `cmd:` over the fixed argv
     `--input`, NUL, `<name>`. Under `mode` `reference` a `REFERENCE_INPUTS` file keys the same way and its text
     is `render_reference_line`'s, no line of the file (TOOL-dFreeFlow-4 S3). `render_handoff` and the `facts`
@@ -2839,15 +2841,20 @@ def print_role_efforts(model, root):
 
 
 def print_roster(memory_root):
-    """Print one charter line per role, `- `<slot>`: <description> <when>. Output: <output>.`, in the
+    """Print one charter line per core role, `- `<slot>`: <description> <when>. Output: <output>.`, in the
     workflow table's order (TOOL-aOrientedCast-17); RolesError naming every role whose line is past
     its cap or lacks a key, and on an empty catalogue, with nothing printed.
+
+    A role whose `layer` is an expansion row of the playbook kit's `layers.toml` is left out, its line ungraded:
+    the core roster names no expansion's role (DEPL-dShippedRelease-23 S6). With no register that reads, every
+    role prints and one note on stderr says why.
 
     THE CAP OBEYS THE SWITCH (TOOL-dGroundRules-9): the census cap `roster-line`, ROSTER_LINE_MAX
     handed in as its default, answered once by `lib.read_cap_answer` in the working directory's
     repository. Under `warn` a line past it renders, and its `BUDGET WARN` line goes to stderr, never
     into the roster a render reads; under `refuse` it refuses as before, naming the rule."""
-    from check_roles import NOT_MANDATORY_RE  # the checker's one reading of an optional role
+    # the checker's one reading of an optional role, and its one read of a sibling kit's register
+    from check_roles import NOT_MANDATORY_RE, read_register_field
     roles, workflows = load_composition(".")
     if not roles:
         raise lib.RolesError("%s holds no role file, so the roster is empty"
@@ -2863,10 +2870,16 @@ def print_roster(memory_root):
         listed = hit[1]
         return (0, hit[0], listed.index(slot) if slot in listed else len(listed), slot)
 
+    expansions, why = read_register_field("playbook", "layers.toml", "layer", "tag", KIT_DIR, kind="expansion")
+    if expansions is None:
+        print("handoff: note — no layer register answered, so the roster prints an expansion's roles too: %s" % why,
+              file=sys.stderr)
     lines, bad, warned = [], [], []
     cap, mode, rule = lib.read_cap_answer("roster-line=default:%d" % ROSTER_LINE_MAX, ".", KIT_DIR)
     for slot in sorted(roles, key=derive_rank):
         keys = roles[slot]["keys"]
+        if keys.get("layer") in (expansions or ()):
+            continue
         missing = [k for k in ("description", "mandatory", "output") if not keys.get(k)]
         if missing:
             bad.append("role %s has no %s, so its roster line cannot be composed"

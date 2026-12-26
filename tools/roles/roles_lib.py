@@ -58,8 +58,11 @@ READ_FAMILIES = {"task": ("title", "goal", "in", "out", "todo", "reuse", "accept
                  "brief": ("prompt", "goal", "items", "acceptance", "gates", "non-goals", "limitations"),
                  # `work-order`, the destination's resolved work order, is filled only by `handoff.py render
                  # --for <role>`, never by an `--input` (TOOL-dBoundRoles-4 S1); so is `spec-drift`, what moved
-                 # under the destination's spec (TOOL-aCountedHours-27)
-                 "input": ("spec", "diff", "question", "prompt", "work-order", "spec-drift"),
+                 # under the destination's spec (TOOL-aCountedHours-27). `notes`, `landing` and `verify` are the
+                 # deployer's: a release's generated notes, the landing records and version deltas they are judged
+                 # against, and one verify's output (DEPL-dShippedRelease-23)
+                 "input": ("spec", "diff", "question", "prompt", "work-order", "spec-drift", "notes", "landing",
+                           "verify"),
                  # the rows an item's upstream items established, handed on by `handoff.py render --upstream`,
                  # legal only optional since only an item naming upstream items has them (TOOL-dDeclaredLoop-29)
                  "upstream": ("rows",)}

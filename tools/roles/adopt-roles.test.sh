@@ -15,7 +15,7 @@
 # definition no heading names; a token surviving the substitution; a byte appended to a rendered agent type; an unknown
 # argument; the renderer's task part sent to the hooks kit's spawn guard (arm 6, which SKIPs out loud
 # without that kit or node); an `export` conf line with a trailing comment (arm 7); the roster verb's
-# one line per role and its refusal of a line past 200 characters (arm 8); the agents verb's two
+# one line per core role and its refusal of a line past 200 characters (arm 8); the agents verb's two
 # lines for a direct spawn, its tokens counted once per message id, each added to the build's agent
 # ledger exactly once across two runs, a run without `--write` writing nothing, a harness run's two
 # agent lines and one returned line, a prompt opening with a blank line still matching, and a
@@ -265,7 +265,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +1 for arm 70's command case, +1 for arm 68's twohomes case and -1 for arm 65's excerpt case (TOOL-dFurnishedOrders-73).
 # +3 for arm 77 (TOOL-dUncutBrief-1).
 # +1 for arm 6's check of its copy of the policy kit (TOOL-dFullSatchel-3).
-FLOOR_ASSERTIONS=444
+# +7 for arm 78 (DEPL-dShippedRelease-23).
+FLOOR_ASSERTIONS=451
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -627,14 +628,15 @@ check_arm "arm 7 ...the rendered Skill carries no comment" \
 check_arm "arm 7 ...and the Skill and every agent type name the root the plain conf rendered, byte for byte" \
    "$(diff -r -q "$TMP_ROOT/a7/skills" "$FX/.claude/skills" >/dev/null && diff -r -q "$TMP_ROOT/a7/agents" "$FX/.claude/agents" >/dev/null && echo 1 || echo 0)"
 
-# ---- arm 8: the roster verb prints one line per role, and refuses an over-long one --------------
+# ---- arm 8: the roster verb prints one line per core role, and refuses an over-long one ---------
 # TOOL-aOrientedCast-17 S8: `handoff.py roster` is what the playbook's derived placeholder reads, so
 # a line past the one-line region's 200 characters must refuse with nothing on stdout.
 build_fixture; check_arm "arm 8 the fixture scaffolds and checks clean" "$([ $? = 0 ] && run_adopter --check >/dev/null && echo 1 || echo 0)"
-_nr=$(ls "$FX/$KREL/agents/"*.agent.md | wc -l | tr -d ' ')
+# The core roster omits an expansion's role (DEPL-dShippedRelease-23), so the count is of the files at layer.roles.
+_nr=$(grep -l '^layer: layer\.roles' "$FX/$KREL/agents/"*.agent.md | wc -l | tr -d ' ')
 out=$(cd "$FX" && "$PY" -B "$KREL/handoff.py" roster 2>/dev/null); rc=$?; mapfile -t _l8 <<< "$out"
 _re8='^- `[a-z-]*`: '; _nl=0; for _x8 in "${_l8[@]}"; do [[ $_x8 =~ $_re8 ]] && _nl=$((_nl+1)); done
-check_arm "arm 8 roster exits 0 with one backticked-slot line per role file" \
+check_arm "arm 8 roster exits 0 with one backticked-slot line per core role file" \
    "$([ "$rc" = 0 ] && [ "$_nr" -gt 0 ] && [ "$_nl" = "$_nr" ] && _nb=${out//[!$'\n']/} && [ "$(( ${#_nb} + 1 ))" = "$_nr" ] && echo 1 || echo 0)"
 _pad=$(printf '%200s' '' | tr ' ' 'x')
 sed -i "s/^description: \(.*\)\.\(\r\{0,1\}\)\$/description: \1$_pad.\2/" "$FX/$KREL/agents/gov-builder.agent.md"
@@ -4201,7 +4203,8 @@ import roles_lib as lib
 reads = {slot: [lib.parse_read_key(e)[0] for e in r["keys"]["reads"].split(",")] for slot, r in lib.load_roles(kit).items()}
 subjects = {slot: r.get("subject-reads") for slot, r in index.items()}
 say("subjects", {s: v for s, v in subjects.items() if v != []} == {"gov-reviewer": ["input:diff|input:spec"],
-    "gov-skeptic": ["input:diff", "input:spec"], "gov-tester": ["input:diff", "input:question"]}
+    "gov-skeptic": ["input:diff", "input:spec"], "gov-tester": ["input:diff", "input:question"],
+    "gov-deployer": ["input:notes|input:verify"]}
     and all(m.startswith("input:") and m in reads[s] for s, v in subjects.items() for e in v for m in e.split("|")), subjects)
 got = [run(next(tools.glob("*/policy.py")), "get", key) for key in ("roles.trust", "roles.verifier-context")]
 say("fallback", got == [(0, value + "\n") for value in lib.ROLE_POSTURE], got)
@@ -6563,6 +6566,84 @@ _v=0; [[ $A77 == *$'\nfilled 1\n'* ]] && _v=1; _a77+=$_v; check_arm "arm 77 fill
 _v=0; [[ $A77 == *$'\nabsent 1\n'* ]] && _v=1; _a77+=$_v; check_arm "arm 77 absent: with no limitations section each still renders, the key named on its Not supplied line" "$_v"
 _v=0; [[ $A77 == *$'\nplaceholder 1\n'* ]] && _v=1; _a77+=$_v; check_arm "arm 77 placeholder: ...and so with the skeleton's slot left unfilled" "$_v"
 [ "$_a77" = 111 ] || printf '    %s\n' "${A77//$'\n'/$'\n'    }"
+
+# ---- arm 78 (DEPL-dShippedRelease-23 AC1 AC2 AC5 AC6): the deployer, an expansion's role. The fixture holds the layer
+# ---- register, so each line is `<case> <0|1>`:
+# ----   clean     check_roles.py counts one role at layer.distribution and prints no defect line naming the deployer
+# ----   never     its `never` line cut: exit 1, one R2 line naming the role file and the key
+# ----   unlisted  the `deploy` entry cut from both workflow tables: exit 1, an R7 line naming the role file
+# ----   index     the scaffold's render wrote its agent file, and the role index holds its layer, `acts-as` `item`, `writes`
+# ----             `none` and an empty `gates`
+# ----   notes     a release's notes opening on a heading are handed to it fenced, under a `record:` fact line
+# ----   roster    `handoff.py roster` names no gov-deployer and every core role
+# ----   bare      ...and with the layer register removed it names gov-deployer too, one note on stderr saying why
+# ---- The failing cases, owed at the close and not observed by the pass that wrote this: `print_roster` with its layer
+# ---- test cut, under which roster prints 0, and `PATH_INPUTS` without `notes`, under which notes does. WHAT IT DOES NOT
+# ---- CHECK: what the role answers, or that an item names it, which the loop kit's item check grades.
+build_fixture; _rc78=$?
+A78=$("$PY" -B -c 'import json, pathlib, re, subprocess, sys
+fx, kit = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]).resolve()
+loop, layers = pathlib.Path(sys.argv[3]).resolve() / "loop.toml", pathlib.Path(sys.argv[4]).resolve() / "layers.toml"
+mr, role, table = sys.argv[5], kit / "agents" / "gov-deployer.agent.md", kit / "workflows.toml"
+def run(name, *args):
+    p = subprocess.run([sys.executable, "-B", str(kit / name), *args], cwd=str(fx), capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")
+    return p.returncode, p.stdout, p.stderr
+def say(case, ok, got):
+    print("%s %d" % (case, ok))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+def grade():
+    rc, out, err = run("check_roles.py", "--root", str(fx))
+    return rc, [ln for ln in out.splitlines() if role.name in ln and re.search(r": R[0-9]+ ", ln)], out + err
+def plant(edits):
+    before = {p: p.read_bytes() for p, _e in edits}
+    for p, edit in edits:
+        p.write_bytes(edit(before[p].decode("utf-8").replace("\r\n", "\n")).encode("utf-8"))
+        assert p.read_bytes() != before[p].replace(b"\r\n", b"\n"), p.name
+    try:
+        return grade()
+    finally:
+        for p, held in before.items():
+            p.write_bytes(held)
+rc, red, out = grade()
+say("clean", "layer.distribution=1" in out and not red, out)
+rc, red, out = plant([(role, lambda t: re.sub(r"(?m)^never: .*\n", "", t))])
+say("never", rc == 1 and len([ln for ln in red if ": R2 " in ln and "never" in ln]) == 1, red or out)
+cut = lambda t: re.sub(r"(?ms)^\[\[workflow\]\]\nname = \"deploy\"\n.*?(?=^\[|^#|\Z)", "", t)
+rc, red, out = plant([(table, cut), (loop, cut)])
+say("unlisted", rc == 1 and any(": R7 " in ln for ln in red), red or out)
+row = json.loads((fx / ".claude/roles.json").read_text(encoding="utf-8"))["roles"].get("gov-deployer", {})
+say("index", (fx / ".claude/agents/gov-deployer.md").is_file() and [row.get(k) for k in ("layer", "acts-as", "writes", "gates")]
+    == ["layer.distribution", "item", "none", []], row)
+notes = fx / mr / "builds" / "tFix" / "notes.md"
+notes.parent.mkdir(parents=True, exist_ok=True)
+notes.write_text("# Release 2.0\n\n## Changes\n\n- one landing\n", encoding="utf-8", newline="\n")
+rc, out, err = run("handoff.py", "render", "--role", "gov-deployer", "--build", "tFix", "--unit", "TOOL-tFix-1", "--input",
+                   "notes=" + notes.relative_to(fx).as_posix(), "--part", "task", "--stdout")
+say("notes", rc == 0 and re.search(r"\n### input:notes\n\n<!-- gov:fact key=record:\S+/notes\.md@[0-9a-f]{12} class=claimed.*? -->"
+                                   r"\n\n(`{3,})\n# Release 2\.0\n(?:.*\n)*?\1\n", out) is not None, (rc, out, err))
+core = {p.name[:-len(".agent.md")] for p in (kit / "agents").glob("*.agent.md")} - {"gov-deployer"}
+def roster():
+    rc, out, err = run("handoff.py", "roster")
+    return rc, set(re.findall(r"(?m)^- `([a-z-]+)`: ", out)), err
+got = roster()
+say("roster", got[:2] == (0, core) and len(core) > 1 and "no layer register" not in got[2], got)
+layers.unlink()
+got = roster()
+say("bare", got[:2] == (0, core | {"gov-deployer"}) and got[2].count("no layer register answered") == 1, got)
+' "$FX" "$FX/$FXK" "$FX/$FXL" "$FX/$FXP" "$MR" 2>&1); A78=$'\n'${A78//$'\r'/}$'\n'
+[ "$_rc78" = 0 ] || A78=$'\n'"the fixture's scaffold exited $_rc78"$'\n'; _a78=""
+for _c78 in "clean|AC1 the deployer grades clean, counted at the layer its file names" \
+  "never|AC1 ...and with its never line cut it is one R2 line naming the key" \
+  "unlisted|AC1 ...and with the deploy entry cut it is an R7 line" \
+  "index|AC6 its agent file renders, and the index grants it no write and no gate" \
+  "notes|a release's notes reach it as fenced content under a record: fact line" \
+  "roster|AC5 the core roster names every core role and no gov-deployer" \
+  "bare|AC5 ...and with no layer register it names gov-deployer, a note saying why"; do
+  _v=0; [[ $A78 == *$'\n'"${_c78%%|*} 1"$'\n'* ]] && _v=1; _a78+=$_v; check_arm "arm 78 ${_c78#*|}" "$_v"
+done
+[ "$_a78" = 1111111 ] || printf '    %s\n' "${A78//$'\n'/$'\n'    }"
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

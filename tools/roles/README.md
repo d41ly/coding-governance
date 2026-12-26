@@ -1,9 +1,9 @@
 <!-- gov:kit roles@1.41 -->
 # roles — the role catalogue: one agent definition per role, the workflow table, and the checker
 
-A governed session runs its LLM work through twelve declared WORKFLOWS — `orient`, `research`, `reuse`,
-`handoff`, `spec-write`, `spec-review`, `build`, `closing-review`, `gate-bar`, `bookkeeping`, `plan`
-and `design` —
+A governed session runs its LLM work through thirteen declared WORKFLOWS — `orient`, `research`, `reuse`,
+`handoff`, `spec-write`, `spec-review`, `build`, `closing-review`, `gate-bar`, `bookkeeping`, `plan`,
+`design` and `deploy` —
 each driven by an agent ROLE, a harness, a program or the main loop. A role is an agent-definition
 file under `agents/`: a CONSTANT block its agent starts from, plus front matter saying which
 workflow it serves, which inputs it reads, which path class it may write, which sections of the
@@ -78,10 +78,12 @@ later key is one row there. Each row's `shape` is one of this closed table (TOOL
   in none (TOOL-dBoundRoles-1). R2 joins `layer` to a row of that register where it resolves, and
   prints a note where it does not; the summary counts the roles per layer and per `acts-as`. Every
   role carries both, so a role file of your own that lacks them is an R2 defect on update, and the
-  role factory, `core.py new role`, writes them from its `--layer` and `--acts-as` flags. The twelve
-  core roles sit at `layer.roles`. The expansion roles, the
-  deployer and the maintainer, have no file here: the playbook kit's layer rows register them, and
-  the loop kit refuses a core item naming one.
+  role factory, `core.py new role`, writes them from its `--layer` and `--acts-as` flags. The core
+  roles sit at `layer.roles`. An expansion's role is registered by the playbook kit's layer rows, in
+  `roles`, and its file's `layer` is one of the rows registering it: `gov-deployer` names
+  `layer.distribution` and is registered by `layer.integrations` too. The loop kit refuses one on a
+  core item and admits it on an item of a program its registering row lists under `programs`
+  (DEPL-dShippedRelease-23). The maintainer is registered and has no file yet.
 - `shapes` is the workflow kinds the role runs in, comma-separated, each one of the five under "The
   workflow shapes" (TOOL-dBoundRoles-16), required on every agent role and graded by R2. R9 refuses a
   stage row whose kind the role does not declare, one line per role and kind naming every such
@@ -89,8 +91,9 @@ later key is one row there. Each row's `shape` is one of this closed table (TOOL
   the kind of its `--workflow` entry, and refuses, writing nothing, where that entry carries none.
   The role index, `.claude/roles.json`, lists each role's `shapes`.
 - `verifies` is the input classes the role re-checks, comma-separated, each one of `subject` (the pinned
-  artifact a reviewer reads), `claim` (a finding a skeptic judges, or a claimed probe verdict a tester
-  judges) and `verdict` (a red a tester judges),
+  artifact a reviewer reads), `claim` (a finding a skeptic judges, a claimed probe verdict a tester
+  judges, or the generated notes a deployer judges) and `verdict` (a red a tester judges, or a failed
+  verify a deployer judges),
   or `none` alone (TOOL-dFurnishedOrders-5). A role with a class is a verifier; every other role acts on
   what it is handed. It is required on every role and graded by R2, which refuses a class outside the set,
   `none` beside a class and a class named twice. A role file of your own that lacks it is an R2 defect on
@@ -104,7 +107,8 @@ later key is one row there. Each row's `shape` is one of this closed table (TOOL
   verifies nothing. An entry may be a group, two or more slots joined by `|` (TOOL-dFurnishedOrders-32): it names
   one subject, the first slot the work order hands, and R3 holds each member to the same rules and refuses a group
   of one. The reviewer's `input:diff|input:spec` is one: a diff review's subject is its diff and the spec beside it
-  the criterion, while a spec review, handed no diff, has its spec as subject. It is required on every role, so a role file of your own that lacks it is an R2 defect on
+  the criterion, while a spec review, handed no diff, has its spec as subject. The deployer's
+  `input:notes|input:verify` is the other, one slot per job. It is required on every role, so a role file of your own that lacks it is an R2 defect on
   update; `core.py new role` writes `none`. The role index lists it under the same name, an empty list for `none`.
 - `effort` is the role's declared reasoning effort, one of the five levels under "The effort
   policy" at or above the floor `medium`, required on every agent role and graded by R2
@@ -153,13 +157,20 @@ scratch path its task names, and its `writes` is `none`, so the hooks kit's role
 repository. A visual check runs only where the harness grants a browser tool; no harness declares one yet, so the
 tester designs such a check as unrunnable.
 
+`gov-deployer` is an expansion's role (DEPL-dShippedRelease-23), so it acts on that expansion's items and on no core
+item. It holds two jobs, told apart by the input handed. Given `input:notes`, a release's generated notes, beside
+`input:landing`, the landing records and version deltas since the previous tag, it returns `accurate` or `inaccurate`,
+`misses` naming each landing or delta misstated; it writes no notes, a command does. Given `input:verify`, one verify's
+output for a SHA and an environment, it returns `real-failure`, `probe-failure` or `undecided`. It writes nothing, runs
+no gate, and promotes or rolls back nothing. No gov item names it yet, so its agent file carries no `## Items` block.
+
 ## Where the enforcement points live
 
 Each workflow's `enforced-by` names, by description, what refuses a bypass once the catalogue is
 wired: the kickoff kit's card writer for `orient`; the hooks kit's write gate, keyed on a role's
 `writes`, for `spec-write` and `build`, beside the routed-commits leg for `build`; this kit's
 spawn guard for `research`, `spec-review` and `closing-review`; the pre-push hook for `gate-bar`;
-the memory-tree hygiene leg for `bookkeeping`. `handoff` and `reuse` read `none` with the reason.
+the memory-tree hygiene leg for `bookkeeping`. `handoff`, `reuse` and `deploy` read `none` with the reason.
 The checker grades that each entry names something, not that the thing exists.
 
 ### The spawn guard
@@ -275,10 +286,11 @@ The card is `--card`, else the file the kickoff checker's `--card --path` prints
 
 **Inputs handed as content** (TOOL-dBoundRoles-13). Every `reads` value is handed as its content, never
 as a path the role must open: `--input spec=` and `--input prompt=` hand the file's text, CRLF folded,
-as `input:code` already did. Each block opens with one fact line, `<!-- gov:fact key=<key>
+as `input:code` already did, and so do the deployer's `notes`, `landing` and `verify`. Each block opens with one fact line, `<!-- gov:fact key=<key>
 class=<class> -->`, `roles_lib.FACT_RE`'s grammar, then the content. The key is
 `roles_lib.derive_fact_key`'s, the one deriver: `record:<path>@<sha12>` for `input:spec`,
-`input:prompt`, a `brief:` value and the `upstream:rows` file, its contract after the rows unkeyed;
+`input:prompt`, `input:notes`, `input:landing`, `input:verify`, a `brief:` value and the `upstream:rows` file, its
+contract after the rows unkeyed;
 `record:card/<session id>` for a `task:` or `card:` value, a `--card` inside the repository keyed by its
 own path and one outside by `card/<stem>`; `blob:<path>@<blob12>:1-<n>` for `input:code`, the tree's own
 bytes cut whole; and `cmd:<argv12>:<out12>` for a typed `question` or `diff`, over the fixed argv
@@ -325,8 +337,8 @@ block, so appending to the card no longer refuses a rendered handoff. `card:rout
 `build <slug> · unit <unit> · spec <path>`, `-` for a missing unit or spec, card or no card; any other
 `card:` or `task:` value the card holds is one line naming the section or field and the card's path. Both
 are authored text with no fact line, and the card is resolved only where such a pointer needs its path,
-so the builder's render runs no kickoff checker. A `brief:` value, `input:code`, `upstream:rows` and
-`input:work-order` are content under both values. Under `content` the render is the one before the key,
+so the builder's render runs no kickoff checker. A `brief:` value, `input:code`, the deployer's three inputs,
+`upstream:rows` and `input:work-order` are content under both values. Under `content` the render is the one before the key,
 byte for byte: set `roles.handoff-inputs = "content"` in `.governance/policy.toml` to keep it. What
 `reference` does not check: that the role reads the file the line names, that the file is unchanged
 between the spawn and that read (on the harness route no spawn guard re-cuts it, as before), and that a
@@ -399,7 +411,7 @@ block, the item's
 blocks around their inputs, and the value of every typed `--input`, so a grammar span quoted in a typed value such as
 `--input diff=` is graded and refuses, since that value is authored for the order; its remedy is to hand the file as
 `input:spec` or to fence the quotation. The handed content is left out of the graded text, each handed block keeping
-its `### <key>` heading and its fact line: the content of a path input (`spec`, `prompt`, `code`), of a card `task:`
+its `### <key>` heading and its fact line: the content of a path input (`handoff.PATH_INPUTS`), of a card `task:`
 or `card:` value, of a `brief:` section, of every excerpt an item's `### inputs` block holds, of `input:work-order`,
 and the practices and card blocks that lead the task, each kept as its first line alone. A handed spec quoting the key
 grammar in its prose therefore renders, whether or not its fence parses. The marker still hashes the whole section.
@@ -688,8 +700,10 @@ section's.
 Exit 0, 1 on a refusal, 2 on usage or an unarmed tree; the script's header states what it does not
 check.
 
-`python handoff.py roster` prints the charter's roles section, one line per role, every role
-included, `agent: false` too (TOOL-aOrientedCast-17):
+`python handoff.py roster` prints the charter's roles section, one line per core role, `agent: false`
+ones too (TOOL-aOrientedCast-17). A role whose `layer` is an expansion row of the playbook kit's
+`layers.toml` is left out (DEPL-dShippedRelease-23); where no such register reads, every role prints and
+one `handoff: note — ` line on stderr says why. Each line reads
 ``- `<slot>`: <description> <when>. Output: <output>.``, where `<when>` is `Optional` for a
 `mandatory` of `no`, `Optional, <text>` for `no — <text>`, and `Mandatory <value>` otherwise, and
 `{{MEMORY_ROOT}}` is the conf's value. The order is the workflow table's: by the file position of
@@ -1401,6 +1415,7 @@ key holds.
 | bookkeeping | main-loop | none | — | — | memory hygiene | any time a record, an index or the run state is updated | — | — | — | — | — | — | — |
 | plan | agent | none | gov-planner | — | spawn-guard.js spawn guard | any time a build's plan is drafted, judged or recorded, before its specs are written | single | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
 | design | agent | none | gov-architect | — | spawn-guard.js spawn guard | any time a build's scope is inventoried or decomposed into units, before its specs are written | single | unit.checklist.for-paths | unit.orient.producer | — | — | — | — |
+| deploy | agent | none | gov-deployer | — | none — an expansion's item spawns the role, and the item arm admits it only there | when an item of an expansion's program names the role as its actor | single | none | unit.orient.verifier-cold | — | — | — | — |
 
 **Roles**, from `agents/*.agent.md`:
 
@@ -1408,6 +1423,7 @@ key holds.
 |---|---|---|---|---|---|---|
 | `gov-architect` | design | records | field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?, field.task.reuse? | yagni, reuse, core, derive, verify, small, memory | true | outcome:inventoried\|decomposed\|fact-fork\|goal-fork, record:path?, reason:text |
 | `gov-builder` | build | product | field.input.spec, field.card.route?, field.brief.non-goals?, field.brief.limitations?, field.upstream.rows? | yagni, reuse, core, derive, verify, gate, docs, security, portable, tools | true | outcome:committed\|returned, commit:sha?, why:text?, checks:list, deviations:list? |
+| `gov-deployer` | deploy | none | field.input.notes?, field.input.landing?, field.input.verify? | verify, gate, class, security | true | outcome:accurate\|inaccurate\|real-failure\|probe-failure\|undecided, subject:text, evidence:text, misses:list? |
 | `gov-orienter` | orient | none | field.input.question, field.input.prompt? | small, ids, memory, tokens, tools | true | outcome:oriented\|placed, card:text?, disposition:text?, build:text?, breakpoint:text?, playbook:text?, reason:text?, evidence:text?, observations:text?, scenarios:text?, facts:text? |
 | `gov-planner` | plan | records | field.input.question, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?, field.card.route? | yagni, reuse, derive, verify, memory | true | outcome:select\|defer\|retire\|refuse\|drafted\|research\|owner-question\|review\|no-review\|grouped, record:path?, reason:text |
 | `gov-prompt-writer` | handoff | none | field.input.question, field.input.work-order, field.input.spec-drift? | small, ids, tokens | true | outcome:framed, job:text?, open:text?, population:text?, added:text?, nostop:text?, spawn:text?, description:text?, tasks:list? |

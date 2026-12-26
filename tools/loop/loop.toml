@@ -285,6 +285,11 @@ name = "design"
 order = 0
 step = "step.design"
 
+[[workflow]]
+name = "deploy"
+order = 0
+step = "none"
+
 [dispositions]
 set = ["continue", "amend", "new", "patch", "repeat", "unit", "breakpoint", "ask", "none"]
 

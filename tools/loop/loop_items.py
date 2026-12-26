@@ -24,7 +24,9 @@ that version. The stage kind is composed after the item kind answers, through th
 `check_program` admits the items of each composed stage; a stage composition answering unarmed admits none
 (TOOL-dDeclaredLoop-25). `check_item_roles`, the P28 matrix arm (TOOL-dBoundRoles-1 S7), refuses every
 composed item, gov's or the repository's, whose `role:<slot>` actor an expansion row of the playbook kit's
-`layers.toml` registers, whose role's `layer` is no core row, or whose role acts as `cycle`; it prints
+`layers.toml` registers, whose role's `layer` is no core row, or whose role acts as `cycle`; the first two
+let by an item whose program, its tag's second segment, a row registering the role lists under `programs`
+(DEPL-dShippedRelease-23 S5); it prints
 `loop: item roles · <n> role item(s) graded`, or `unarmed` with no register or no role item. The schema
 opens a gov item's `actor` on the direction `changes`, so an actor patch passes the row checks, and
 `check_actor_patches`, the actor-patch seat, judges each classified operation on `actor`: a value other
@@ -146,6 +148,10 @@ PLANTS = {
     "role-layer": "gov items acting as role:gov-deployer and role:gov-prompt-writer, and the repository item "
                   "item.build.adopter.ship acting as role:gov-deployer",
     "role-core": "the same three items, each acting as role:gov-builder",
+    "role-program": "the gov item item.kits.fixture, at no step, acting as role:gov-deployer, whose registering row "
+                    "lists the program kits",
+    "role-program-core": "the same role on the gov item item.build.fixture, a core step's",
+    "role-program-other": "item.kits.fixture acting as role:gov-maintainer, a role no row listing kits registers",
     "ghost-actor": "the repository item item.build.adopter.ghost acting as role:gov-ghost, which the role catalogue "
                    "does not hold, so the matrix lists it undeclared and its declaration line reads pending",
     "declaration-repo": "the declaration of the repository item item.build.adopter.ship, acting as role:gov-builder",
@@ -188,6 +194,11 @@ CASES = (("check", 0, "loop: items composed", "row(s)"),
          ("definition-uncommitted", 2, "loop: fixture · render after the commit", "gov:item"),
          ("role-layer", 1, "loop: refused", "layer.distribution"),
          ("role-core", 0, "loop: item roles", "role item(s) graded"),
+         ("role-program", 0, "loop: item roles", "role item(s) graded"),
+         ("role-program-core", 1, "loop: refused", "item.build.fixture names role.gov-deployer, whose layer "
+                                                   "layer.distribution"),
+         ("role-program-other", 1, "loop: refused", "item.kits.fixture names role.gov-maintainer, which "
+                                                    "layer.observability"),
          ("ghost-actor", 0, "loop: fixture · matrix", "item.build.adopter.ghost · role:gov-ghost"),
          ("declaration-repo", 0, "loop: fixture · declaration · exit 0",
           "item.build.adopter.ship · role:gov-builder · allowance product from role:gov-builder · outcomes done"),
@@ -377,27 +388,32 @@ def check_item_roles(items, roles, layers):
     whose actor is `role:<slot>`, gov's rows and the repository's alike, is refused where an expansion row
     of `layers`, the register's `[[layer]]` rows, holds the slot in its `roles`; where the catalogue
     `roles` holds the slot at a `layer` that is no core row; and where it holds the slot acting as
-    `cycle`. A slot neither the register nor the catalogue knows is no refusal: the declaration check
+    `cycle`. An item whose program, the second segment of its tag, a row registering the slot lists under
+    `programs` meets neither of the first two (DEPL-dShippedRelease-23 S5): the role acts on its own expansion's
+    items, and a core item, or a repository's under a core step, still refuses it. A slot neither the register
+    nor the catalogue knows is no refusal: the declaration check
     prints it `pending`. `roles` None, the roles kit unresolved, grades the register half alone."""
     kinds = {r.get("tag"): r.get("kind") for r in layers}
-    registered = {}
+    registered, programs = {}, {}
     for r in layers:
         if r.get("kind") == "expansion" and isinstance(r.get("roles"), list):
             for slot in r["roles"]:
                 registered.setdefault(slot, []).append(r.get("tag"))
+                programs.setdefault(slot, set()).update(r["programs"] if isinstance(r.get("programs"), list) else ())
     refusals = []
     for row in items:
         actor = row.get("actor")
         if not (isinstance(actor, str) and actor.startswith("role:")):
             continue
         slot, tag = actor[len("role:"):], row.get("tag")
-        if slot in registered:
+        admitted = str(tag).partition(".")[2].partition(".")[0] in programs.get(slot, ())
+        if slot in registered and not admitted:
             refusals.append("item %s names role.%s, which %s %s as an expansion role"
                             % (tag, slot, " and ".join(registered[slot]),
                                "registers" if len(registered[slot]) == 1 else "register"))
         keys = (roles or {}).get(slot, {}).get("keys", {})
         layer = keys.get("layer")
-        if slot in (roles or {}) and kinds.get(layer) != "core":
+        if slot in (roles or {}) and kinds.get(layer) != "core" and not admitted:
             refusals.append("item %s names role.%s, whose layer %s is not core" % (tag, slot, layer or "(none)"))
         if keys.get("acts-as") == "cycle":
             refusals.append("item %s names role.%s, a cycle role, which acts in no item" % (tag, slot))
@@ -532,7 +548,7 @@ def check_actor_patches(operations, rows=(), root=None):
 
 
 def read_layer_rows(kit_dir):
-    """The `[[layer]]` rows of the playbook kit's `layers.toml`, with their `kind` and `roles`, from the
+    """The `[[layer]]` rows of the playbook kit's `layers.toml`, with their `kind`, `roles` and `programs`, from the
     file `read_layer_tags` resolves: LookupError where it does not resolve, LoopError where it does not read."""
     path = resolve_kit_dir("playbook", "layers.toml", kit_dir) / "layers.toml"
     try:
@@ -1044,6 +1060,11 @@ def write_fixture_plant(top, case, pins, bad):
                              derive_role_item("item.build.fx-prompt", actors[1])])
         write_fixture_files(top, {OVERLAY: render_item_row(derive_role_item("item.build.%s.ship" % ADOPTER,
                                                                             actors[2]))})
+    elif case in ("role-program", "role-program-core", "role-program-other"):
+        # DEPL-dShippedRelease-23 AC3: one gov item of the expansion's own program, or of a core step
+        row = derive_role_item("item.build.fixture" if case == "role-program-core" else "item.kits.fixture",
+                               "role:gov-maintainer" if case == "role-program-other" else "role:gov-deployer")
+        add_definition_rows([row if case == "role-program-core" else dict(row, step="none", routes={"done": "end"})])
     elif case == "repo-input-produced-gov-row":
         add_definition_rows([dict(produced, tag="item.test.fx-reader")])
     elif case == "factory":

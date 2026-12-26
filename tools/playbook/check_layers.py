@@ -26,8 +26,9 @@ name its file as `part`; every other edge is red. Exit 0 green, 1 red, 2 an unre
 descriptor.
 
 THE ROLE REGISTRATION (TOOL-dBoundRoles-1 S5). An expansion row registers the roles and lenses it owns in
-`roles` and `lenses` lists, each entry one tag segment. `check_layer_roles` adds its reds to the contract's:
-either list on a core row, an entry outside that shape, a role of the role index `.claude/roles.json` at the
+`roles` and `lenses` lists, and in `programs` the item programs its roles act on, which the loop kit's item arm
+reads (DEPL-dShippedRelease-23 S5), each entry one tag segment. `check_layer_roles` adds its reds to the contract's:
+any of the three on a core row, an entry outside that shape, a role of the role index `.claude/roles.json` at the
 checked root whose slot an expansion registers and whose `layer` is none of the registering rows, and a role
 no expansion registers whose `layer` names a non-core row. The index is read as JSON data, so this kit imports
 no roles module; with no index the role half prints one `unarmed` line. An index older than its role files
@@ -493,21 +494,22 @@ def check_point(point, who, declared):
 
 
 def check_layer_roles(root, rows):
-    """-> (reds, notes) of the register's role registration (TOOL-dBoundRoles-1 S5): a `roles` or
-    `lenses` list on a core row; an entry of either outside the `seg` shape; and, read as JSON data from
+    """-> (reds, notes) of the register's role registration (TOOL-dBoundRoles-1 S5): a `roles`, `lenses`
+    or `programs` list on a core row; an entry of any outside the `seg` shape, a program no item carries
+    being no red (DEPL-dShippedRelease-23 S5); and, read as JSON data from
     the role index `.claude/roles.json` at root, each role whose slot an expansion row registers while
     its `layer` is none of the registering rows, and each role no expansion registers whose `layer`
     names a non-core row. With no index, or one that does not read, the role half is one `unarmed` note."""
     reds, notes, registered = [], [], {}
     kinds = {r.get("tag"): r.get("kind") for r in rows}
     for r in rows:
-        for key in ("roles", "lenses"):
+        for key in ("roles", "lenses", "programs"):
             listed = r.get(key)
             if listed is None:
                 continue
             if r.get("kind") == "core":
-                reds.append("row '%s': a core row carries a `%s` list; only an expansion row registers a role "
-                            "or a lens" % (r.get("tag"), key))
+                reds.append("row '%s': a core row carries a `%s` list; only an expansion row registers a role, "
+                            "a lens or a role's program" % (r.get("tag"), key))
             if not isinstance(listed, list):
                 reds.append("row '%s': its `%s` is not a list" % (r.get("tag"), key))
                 continue
@@ -638,7 +640,8 @@ def write_layer_row(register, tag, kind, of, definition):
 
 PLANTS = ("import", "dynamic", "probe", "copy", "shell", "requires-if", "unslotted", "slotted",
           "ex1-pair", "no-layer", "shared-layer", "unknown-layer", "undeclared-point", "quoted", "unshipped",
-          "flat-slotted", "flat-literal", "unparsable", "role-on-expansion", "roles-on-core")
+          "flat-slotted", "flat-literal", "unparsable", "role-on-expansion", "roles-on-core", "core-programs",
+          "bad-program")
 
 
 def build_layers_fixture(top, plant):
@@ -653,13 +656,17 @@ def build_layers_fixture(top, plant):
     if plant == "ex1-pair":
         rows.append(("layer.exp2", "expansion", None, ["point.exp.hook"], []))
     # TOOL-dBoundRoles-1 S5: a role registered by the expansion row while the fixture's role index holds it at
-    # the core row, and a `roles` list on the core row.
-    registers = {"role-on-expansion": "layer.exp", "roles-on-core": "layer.core"}.get(plant)
+    # the core row, and a `roles` list on the core row; DEPL-dShippedRelease-23 S5: a `programs` list on the core
+    # row, and one on the expansion row holding an entry that is no segment.
+    held, listed = {"role-on-expansion": ("layer.exp", 'roles = ["gov-builder"]\n'),
+                    "roles-on-core": ("layer.core", 'roles = ["gov-builder"]\n'),
+                    "core-programs": ("layer.core", 'programs = ["kits"]\n'),
+                    "bad-program": ("layer.exp", 'programs = ["item.kits"]\n')}.get(plant, (None, ""))
     reg = "shared = [\"govkit\"]\n"  # the flat plants' entries directory
     for tag, kind, of, dec, use in rows:
         reg += "\n[[layer]]\ntag = %s\nkind = %s\n%sdefinition = \"fixture\"\ndeclares = %s\nuses = %s\n%s" % (
             json.dumps(tag), json.dumps(kind), "of = %s\n" % json.dumps(of) if of else "", json.dumps(dec), json.dumps(use),
-            "roles = [\"gov-builder\"]\n" if tag == registers else "")
+            listed if tag == held else "")
     (top / "layers.toml").write_text(reg, encoding="utf-8")
     if plant == "role-on-expansion":
         index = top / ROLE_INDEX

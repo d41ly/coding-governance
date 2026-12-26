@@ -10,6 +10,7 @@
       "roles": {
         "gov-architect": "medium",
         "gov-builder": "high",
+        "gov-deployer": "medium",
         "gov-orienter": "high",
         "gov-planner": "medium",
         "gov-prompt-writer": "medium",
@@ -65,6 +66,7 @@
         "roles": {
           "gov-architect": "medium",
           "gov-builder": "medium",
+          "gov-deployer": "medium",
           "gov-orienter": "medium",
           "gov-planner": "medium",
           "gov-prompt-writer": "medium",
@@ -163,6 +165,25 @@
       "verifies": [],
       "workflow": "build",
       "writes": "product"
+    },
+    "gov-deployer": {
+      "acts-as": "item",
+      "agent": true,
+      "gates": [],
+      "layer": "layer.distribution",
+      "role-sha": "4a735b0038e2",
+      "shapes": [
+        "single"
+      ],
+      "subject-reads": [
+        "input:notes|input:verify"
+      ],
+      "verifies": [
+        "claim",
+        "verdict"
+      ],
+      "workflow": "deploy",
+      "writes": "none"
     },
     "gov-orienter": {
       "acts-as": "item",
