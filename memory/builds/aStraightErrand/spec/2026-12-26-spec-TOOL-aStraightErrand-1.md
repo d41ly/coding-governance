@@ -30,6 +30,11 @@
 | [2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-4.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-4.md) | leg-tail | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-8.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-8.md) | leg-tail | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-9.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-9.md) | leg-tail | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-red-fix-1.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-red-fix-1.md) | red-fix | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-red-fix-2.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-red-fix-2.md) | red-fix | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-red-fix-3.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-red-fix-3.md) | red-fix | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-red-fix-4.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-red-fix-4.md) | red-fix | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-red-fix-5.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-red-fix-5.md) | red-fix | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-replay-protocol.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-replay-protocol.md) | research | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md) | research | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-reuse-scout.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-reuse-scout.md) | research | — |
