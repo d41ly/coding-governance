@@ -39,3 +39,10 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T13:27:02Z dispatch · item 724545df DEPL-dShippedRelease-10 · reason tools/govkit/check_runbook_parity.py tools/run-gates/selftest-budgets.txt tools/govkit/steps/unattended_dissolve.py help/upgrade-steps.md tools/runtime/README.md memory/map/generated/symbols.json memory/builds/dShippedRelease/build/2026-12-26-build-DEPL-dShippedRelease-10-1-acceptance-ledger.md
 
 2026-12-26T13:27:40Z brief · item DEPL-dShippedRelease-10 · reason 446c8b93c484 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-fix-brief.md
+
+2026-12-26T13:43:20Z fix-pass · item DEPL-dShippedRelease-10 · reason reds 2
+2026-12-26T13:43:54Z draw · fix-pass · DEPL-dShippedRelease-10 · 2/256 · 20261226T134354Z-994e46
+
+2026-12-26T13:43:54Z dispatch · item 7f31c0c0 DEPL-dShippedRelease-10 · reason tools/govkit/upgrade_steps.py tools/govkit/govkit.py tools/govkit/selftest.py tools/govkit/steps/node_salt.py tools/govkit/step_gate.py help/upgrade-steps.md help/step-gate.md memory/map/generated/symbols.json memory/builds/dShippedRelease/build/2026-12-26-build-DEPL-dShippedRelease-10-1-acceptance-ledger.md
+
+2026-12-26T13:44:04Z brief · item DEPL-dShippedRelease-10 · reason f1c2d3268c60 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-fix-brief-2.md
