@@ -493,7 +493,9 @@ The leases are read first, so an old entry costs no read of its build.
 `check_landing_admitted(build, root)`, the verb `admit --slug <slug>`, exits 0 where `build` is the head's, or where
 there is no head and its own skip is not `parent`, and 3 otherwise. Under `owner-orders` the order is the owner's:
 `check_owner_order` raises one `landing-order` item for the build through the runtime kit's `owner_items.py` and
-admits it once the answer opens `owner land-next` or `decided land-next`.
+admits it once the answer opens `owner land-next` or `decided land-next`. A refused read exits 2, naming the key or the
+read, and a remote that does not answer exits 4, `RemoteUnanswered`, which the driver's own offline flag decides. The
+lander lands on 0 alone: 3 is its `held`, 4 its `unreachable`, and every other exit its `refused`.
 
 THE LANDING. `run_deploy_land(build, root)` queues HEAD, runs the lander at the tool root with one attempt, and maps its
 class to the outcome and the route of the item's own row. The lander asks `admit` itself, so a landing typed by

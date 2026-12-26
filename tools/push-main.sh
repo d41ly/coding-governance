@@ -117,14 +117,18 @@
 # 5 the landing queue holds this build back: another build lands first, or its owner has not said
 # `land-next`. Nothing was pushed, and this build's ticket is given back (DEPL-dShippedRelease-12).
 # The no-argument invocation keeps BASE's codes, its own exit 2 included, and adds the 6; with `--slug`
-# it adds the 5.
+# it adds the 5. A queue that could not be asked is no 5: a remote that did not answer it is the 3, and any
+# other failure of it the 1 (DEPL-dShippedRelease-72).
 #
 # THE LANDING QUEUE AND THE FENCED TURN (DEPL-dShippedRelease-12). Under `--slug`, `--land` and the attended
-# landing ask the loop kit's `deploy_items.py admit --slug <slug>` once, before they take the ticket: its exit 3
-# is the exit 5 above. Where RUN_CLAIMS is not on, with no `--slug`, with no loop kit beside this lander, or
-# where the queue does not answer, one `push-main: no landing turn — <why>` line says so and the landing goes on
-# as it did. The push of a landing that holds the ticket carries the ticket too, renewed, under a lease on the
-# ticket read, in one `--atomic` push: a holder another landing replaced lands nothing, and reads as a race.
+# landing ask the loop kit's `deploy_items.py admit --slug <slug>` once, before they take the ticket, and ONLY ITS
+# EXIT 0 LANDS (DEPL-dShippedRelease-72): its exit 3 is the exit 5 above, `held`; its exit 4, a remote that did not
+# answer, the observation code, `unreachable`; and every other exit, a refused read or a crash, the exit 1,
+# `refused`, as is no python to ask with. Each names the exit and pushes nothing. Where RUN_CLAIMS is not on, with
+# no `--slug`, or with no loop kit beside this lander, there is no queue to ask: one `push-main: no landing turn —
+# <why>` line says so and the landing goes on as it did. The push of a landing that holds the
+# ticket carries the ticket too, renewed, under a lease on the ticket read, in one `--atomic` push: a holder
+# another landing replaced lands nothing, and reads as a race.
 #
 # THE OUTCOME RECORD (DEPL-dShippedRelease-12). `--land` and the attended landing write
 # `<common-dir>/gov/landing-outcome/<sha>` at every exit but an argument refusal: `key: value` lines of `class`,
@@ -1622,18 +1626,22 @@ print_ticket_breach() { # the tip this landing stood on, or empty for none known
 }
 
 # ---- THE LANDING QUEUE AND THE OUTCOME RECORD — DEPL-dShippedRelease-12 ---------------------------
-# Asks the loop kit whether the landing queue admits this build, once per landing. Its exit 3 alone holds the
-# landing back: the ticket an earlier `--prepare` took is read and set to drop, since the queue's head would
-# otherwise wait on a build the queue holds back. Every other state is no turn, said in one line, and the landing
-# goes on. WHAT THIS DOES NOT CHECK: that a queue which did not answer would have admitted this build.
+# Asks the loop kit whether the landing queue admits this build, once per landing. Only its exit 0 goes on
+# (DEPL-dShippedRelease-72). On its exit 3 the ticket an earlier `--prepare` took is read and set to drop, since the
+# queue's head would otherwise wait on a build the queue holds back; every other stop leaves that ticket as any
+# failure of `--land` does. The three states with no queue to ask are no turn, said in one line, and the landing
+# goes on. WHAT THIS DOES NOT CHECK: that a queue which did not answer would have held this build back.
 QUEUE_ASKED=""
-check_queue_admission() { # -> 0 go on; 1 the queue holds this build back, its lines printed
+check_queue_admission() { # -> 0 go on; else the lander's exit, its lines printed: 5 held · $obs no answer, LAND_LOST set · 1 refused
   local got="" out rc why=""
   [ -z "$QUEUE_ASKED" ] || return 0
   QUEUE_ASKED=1
   if [ "$TICKET_ON" != on ]; then why="RUN_CLAIMS reads '$TICKET_ON' in .unattended.conf, not 'on'"
   elif [ -z "$SLUG" ]; then why="this landing names no build with --slug"
-  elif ! got=$(resolve_lander_kit loop deploy_items.py); then why=$got
+  elif got=$(resolve_lander_kit loop deploy_items.py); rc=$?; [ "$rc" = 2 ]; then why=$got
+  elif [ "$rc" != 0 ]; then
+    echo "push-main: the landing queue could not be asked about '$SLUG', $got, so nothing was pushed (exit 1)." >&2
+    return 1
   else
     out=$("${got%%$'\t'*}" "$top/${got#*$'\t'}/deploy_items.py" admit --slug "$SLUG" 2>&1 </dev/null); rc=$?
     out=${out//$'\r'/}
@@ -1643,8 +1651,14 @@ check_queue_admission() { # -> 0 go on; 1 the queue holds this build back, its l
          read_landing_ticket || :   # an unread ticket is read once more by the drop itself
          TICKET_DROP=1
          echo "push-main: the landing queue holds '$SLUG' back, so nothing was pushed (exit 5). Run the same command again once it is this build's turn." >&2
+         return 5 ;;
+      4) printf '%s\n' "$out" >&2
+         LAND_LOST=1
+         echo "push-main: $remote did not answer the landing queue's read for '$SLUG', admit exit 4, so nothing was pushed (exit $obs). Run the same command again once it answers." >&2
+         return "$obs" ;;
+      *) printf '%s\n' "$out" >&2
+         echo "push-main: the landing queue did not admit '$SLUG', admit exit $rc, so nothing was pushed (exit 1). Only its exit 0 lands: repair what it names above, then run the same command again." >&2
          return 1 ;;
-      *) why="the landing queue did not answer, exit $rc: ${out##*$'\n'}" ;;
     esac
   fi
   echo "push-main: no landing turn — $why" >&2
@@ -2803,7 +2817,7 @@ cmd_land() {
         check_push_allow "$R" "$R"
         exit 0
       fi
-      check_queue_admission || exit 5
+      check_queue_admission || exit $?
       [ -z "$taken" ] && [ "$TICKET_ON" = on ] || break
       run_ticket_take || exit $?
       taken=1
@@ -3002,7 +3016,7 @@ while [ "$attempt" -le "$max" ]; do
   # exit: this path makes its merge and lands it in one run, so nothing is left to hold it for. The landing
   # queue is asked first (DEPL-dShippedRelease-12 S6).
   LAND_SHA=""; LAND_TRIED=""
-  check_queue_admission || exit 5
+  check_queue_admission || exit $?
   run_ticket_take || exit $?
   TICKET_DROP=1
   git fetch "$remote" "$def" 2>/dev/null || { echo "push-main: 'git fetch $remote $def' failed." >&2; LAND_LOST=1; exit 2; }

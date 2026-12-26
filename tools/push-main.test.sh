@@ -307,7 +307,8 @@ fail=0
 # 199 = 198 + TOOL-aLapsedWaiver-2's one row, 68b, counted off the block; no suite ran in the pass.
 # 200 = 199 + its closing review's one row, 28b, counted off the block; no suite ran in the pass.
 # 206 = 200 + DEPL-dShippedRelease-12's six rows, 92 to 97, counted off the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=206
+# 207 = 206 + DEPL-dShippedRelease-72's one row, 98, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=207
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -3067,17 +3068,21 @@ fi
 #      Staged: 92 the live rule of `run_ticket_take` always false, so two landings hold one turn; 93 the `--release`
 #      taken out of `run_deploy_land`; 94 the ticket's lease and refspec taken out of `write_effect_push`; 95 and 96
 #      the `no landing turn` line taken out; 97 TICKET_DROP not set on the queue's exit 3.
+# 98 — DEPL-dShippedRelease-72: ONLY AN ADMISSION EXIT 0 LANDS. The plant stubs `deploy_items.py` beside the lander to
+#      exit 1, 2, 7, 4 and 3 under `--land` and the attended landing, each stopping with nothing pushed and its class
+#      recorded, then 0, which lands. Staged: every exit but 3 read as `no landing turn`, exit 5 on 3 alone.
 #      WHAT THIS DOES NOT CHECK: a remote over a network, or two machines whose clocks differ.
 _dq_k=$(cd "$HERE" && for d in */; do [ -f "$d/deploy_items.py" ] && { printf '%s' "${d%/}"; break; }; done)
 if [ -z "$_dq_k" ] || [ -z "$_fn_k" ] || [ -z "$_py_arms" ] || [ ! -f "$HERE/$_mt_rc/gov_record.py" ] || [ ! -d "$HERE/runtime" ] || [ ! -d "$HERE/policy" ]; then
-  skipped=1; echo "  skip — 92-97 no loop, unattended, memory-tree, runtime or policy kit beside this lander, or no python launcher, so the landing-queue arms did not run"
+  skipped=1; echo "  skip — 92-98 no loop, unattended, memory-tree, runtime or policy kit beside this lander, or no python launcher, so the landing-queue arms did not run"
 else
   for a92 in "92 AC5 two-nodes-one-turn" "93 AC6 turn-released-on-failure" "94 AC7 stale-holder" "95 AC8 no-turn-claims-off" \
-             "96 AC8 no-turn-no-kit" "97 S6 class-queue"; do
+             "96 AC8 no-turn-no-kit" "97 S6 class-queue" "98 AC1 AC3 admission-exits"; do
+    u92=DEPL12; [ "${a92%% *}" != 98 ] || u92=DEPL72
     out92=$("$_py_arms" "$HERE/$_dq_k/deploy_items.py" --fixture --plant "${a92##* }" 2>&1); rc92=$?
     [ "$rc92" = 0 ] && [[ $out92 == *"deploy: fixture · ${a92##* } · held"* ]] \
-      && ok "${a92% *} DEPL12 the plant ${a92##* } holds" \
-      || bad "${a92% *} DEPL12 the plant ${a92##* } exited $rc92: $(printf '%s\n' "$out92" | grep -E 'MISSED|Error' | tr '\n' ' ')$(printf '%s\n' "$out92" | tail -n 3)"
+      && ok "${a92% *} $u92 the plant ${a92##* } holds" \
+      || bad "${a92% *} $u92 the plant ${a92##* } exited $rc92: $(printf '%s\n' "$out92" | grep -E 'MISSED|Error' | tr '\n' ' ')$(printf '%s\n' "$out92" | tail -n 3)"
   done
 fi
 unset GOV_RUNLOG; export USERNAME="$_fn_u" CLAUDE_CODE_SESSION_ID="$_fn_sid"

@@ -685,7 +685,8 @@ landed, and one whose build lease nobody holds. A build that landed, was withdra
 the queue. A build that never joined it lands when nobody is waiting.
 
 - **Ask whether a build may land now:** `python tools/loop/deploy_items.py admit --slug <slug>` <!-- usage: script:tools/loop/deploy_items.py#admit 40ac4f3c -->
-  exits 0 when it may and 3 when it must wait, naming the build at the head. It exits 2 on a read it refuses.
+  exits 0 when it may and 3 when it must wait, naming the build at the head. It exits 2 on a read it refuses,
+  naming what it refused, and 4 when the remote does not answer. The lander lands on 0 alone.
 
   <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
   ```bash

@@ -34,8 +34,16 @@ With `--slug`, `--land` and the attended landing ask the queue before they take 
 comes first, the lander names it, gives back a ticket your `--prepare` took, and exits 5. Nothing was pushed: run
 the same command again when it is your build's turn.
 
-Without `--slug`, without the loop kit installed, or where the queue does not answer, the lander says
-`no landing turn — <why>` and lands without asking.
+The lander lands only when the queue says yes. If the queue cannot be asked, it stops, pushes nothing and leaves
+your ticket as it was:
+
+| What went wrong | Exit of `--land` | Exit of the attended landing | Then |
+|---|---|---|---|
+| the remote did not answer the queue's read | 3 | 2 | run the same command again |
+| the queue refused a read, such as an invalid `landing.order`, or its program failed | 1 | 1 | repair what the lines above name |
+
+Without `--slug`, without the loop kit installed, or where `RUN_CLAIMS` is not `on`, there is no queue to ask. The
+lander then says `no landing turn — <why>` and lands without asking.
 
 ## When another landing takes your ticket
 
