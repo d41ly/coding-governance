@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-11 — the playbook set record as a kind, its identity derived once, and a set check that reds at the bar, registered at Test's leg-pack point
 
-**Status:** DEFERRED · rev-4 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 14 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 14 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0393@c8409a33 whole
 **Carries:** node:record-kind.playbook-set
@@ -17,6 +17,7 @@
 | [2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-build-TOOL-dIndexedDesign-11-deviation-111.md](../build/2026-11-05-build-TOOL-dIndexedDesign-11-deviation-111.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-fix-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
@@ -28,13 +29,13 @@
 
 ## 1. Goal
 
-A playbook run's set record (`<records>/set-<run>.md`, written by `record_set`,
-`tools/unattended/unattended.sh:13181`) carries the ordered hashes of the run's pieces and one verdict
-per set-scoped check. Only the driver's `--close` grades it (`set-checks-recorded`, :11423, its
-superseded compare at :11592-11606), so on the attended path, which never calls `--close`, a set
-verdict describing pieces that have since changed lands green, and the leg that reads set records
-reports and never fails (`tools/unattended/check-playbook.sh:662-710`). The set's identity is derived
-twice, by the writer (:13248-13251) and by the close (:11598-11601). This unit registers the set
+A playbook run's set record (`<records>/set-<run>.md`, written by
+`tools/unattended/unattended.sh#record_set`) carries the ordered hashes of the run's pieces and one verdict
+per set-scoped check. Only the driver's `--close` grades it (its `set-checks-recorded` item, which ends
+in the superseded compare), so on the attended path, which never calls `--close`, a set
+verdict describing pieces that have since changed lands green, and the leg that reads set records,
+`tools/unattended/check-playbook.sh`, reports and never fails. The set's identity is derived
+twice, by the writer's verb and by the close. This unit registers the set
 record as `record-kind.playbook-set`, derives its identity in one function, and adds the set check
 that can go red at the merge bar, registered at Test's leg-pack point (night pass, point 6; layer-memory
 "playbook set" row, :429).
@@ -45,12 +46,13 @@ that can go red at the merge bar, registered at Test's leg-pack point (night pas
   `tools/unattended/lib-unattended.sh` prints the `LC_ALL=C`-sorted, comma-joined `hash:` values of
   every tracked `*.md` directly under `<records-root>` whose first `run:` line equals `<run>`, read
   split-safe (`GIT -c core.quotePath=false ls-files -z`, each name read with `read -r -d ''`), and
-  prints nothing for a run with no piece record. `verb_record_set` (`unattended.sh:13231`) and the
-  `set-checks-recorded` arm of `--close` (:11598) each call it in place of their inline loops, their
+  prints nothing for a run with no piece record. `tools/unattended/unattended.sh#verb_record_set` and the
+  `set-checks-recorded` arm of `--close` each call it in place of their inline loops, their
   verdicts unchanged. Observed by AC1 and AC2.
 - **S2** — The set reader sources the library. `tools/unattended/check-playbook.sh` sources
-  `lib-unattended.sh` beside it, behind the missing-file refusal `check-pass-order.sh:53-59` uses, and its
-  set block (:662-710) becomes one function, `check_set_records <records-root> <playbook> <set-checks>
+  `lib-unattended.sh` beside it, behind the missing-file refusal `tools/unattended/check-pass-order.sh`
+  uses, exit 2 naming the file, and its
+  block under the comment "THE SET RECORD, READ AND REPORTED" becomes one function, `check_set_records <records-root> <playbook> <set-checks>
   <strict>`, which derives each run's identity through `derive_set_identity`. With `<strict>` empty it
   prints today's notes, and one more, `set superseded — <record> …`, where a record's `set:` line
   differs from the derived identity. Observed by AC3.
@@ -66,25 +68,32 @@ that can go red at the merge bar, registered at Test's leg-pack point (night pas
   `tools/unattended/kit.toml`, argv `["bash", "{kit}/check-playbook.sh", "--sets"]`, `guard = []`,
   `red_after_land = true` and `pack = "design"`, the pack key PLAY-dOrderedCharter-19 S12 adds and the
   pack TOOL-dIndexedDesign-10 S5 opens, so the leg is one of the pack legs Test's leg-pack point composes
-  (PLAY-dOrderedCharter-17 §4; the slot grammar of TOOL-dWitnessedBar-28 S10); `tools/gate-legs.json`
-  rendered from it by `leg_factory.py --write` (TOOL-dWitnessedBar-11 S1, S8). The rows a new leg owes:
-  `run_one "playbook set check"` and its budget line in `tools/unattended/run-unattended-gates.sh`
-  (beside :202, :430), its row in `tools/govkit/subject-pins.tsv` and in
+  (PLAY-dOrderedCharter-17 §4; the slot grammar of TOOL-dWitnessedBar-28 S10). The row is written by the
+  landed factory, `tools/run-gates/leg_factory.py#run_new`: `new "playbook set check" --kit unattended
+  --argv '["bash", "{kit}/check-playbook.sh", "--sets"]' --subject repo --purpose "reds a superseded,
+  failed or orphaned playbook set record" --enforces practice.gate --tests feature.playbook-mode --stage
+  step.test --chunk declarations`, the purpose inside `PURPOSE_MAX_CHARS` and its tag derived, and its
+  `red_after_land` and `pack` keys, which `new` takes no flag for, by hand; `tools/gate-legs.json` is
+  then rendered from it by `leg_factory.py --write`. The rows a new leg owes:
+  `run_one "playbook set check"` and its budget line in `tools/unattended/run-unattended-gates.sh`,
+  beside the validity gate's two, its row in `tools/govkit/subject-pins.tsv` and in
   `tools/run-gates/ceiling-evidence.txt`, and its name in the `gate-legs` claim of
-  `memory/map/features/playbook-mode.md`. The leg factory and its `pack` key are landed at HEAD
-  418a4dfed, `tools/run-gates/leg_factory.py#run_write`. Observed by AC6.
-- **S5** — The kind's row. `playbook-set` appended to `tools/memory-tree/record-kinds.toml` through
-  TOOL-dTotalRecall-1 S9's factory, `python record_kinds.py new playbook-set --tag record.playbook-set
-  --writer "unattended.sh --record-set" --check "playbook set check" --purpose "a playbook run's set
-  record: its pieces joined by hash, the set identity derived from them, a verdict per set check"`,
-  within TOOL-dTotalRecall-16 S1's 120-byte cap, with TOOL-dTotalRecall-18's columns set through its landed verb: layer
-  `layer.memory`, home `**/set-*.md` (§8 F2), id-rule `set-<run>.md`, schema `{ form = "header" }`,
-  lifecycle `current-state`, and `readers = []` with `readers-none = "read by the set check and by
-  --close's set-checks-recorded, under the root its playbook declares"`. Its node is
-  `record-kind.playbook-set`. The factory is landed at HEAD 418a4dfed,
-  `tools/memory-tree/record_kinds.py#add_record_kind`. The row declares `member = { lines = ["^run:", "^set:"] }`,
-  TOOL-dIndexedDesign-10 S7's predicate, so a set record, which carries no Serves line, is tagged
-  `record.playbook-set`. Observed by AC7.
+  `memory/map/features/playbook-mode.md`. Observed by AC6.
+- **S5** — The kind's row. `playbook-set` appended by hand to `tools/memory-tree/record-kinds.toml`, as
+  TOOL-dIndexedDesign-10 S1 appends its own, because
+  `tools/memory-tree/record_kinds.py#add_record_kind` refuses the `header` form, the kind region of
+  `tools/memory-tree/HYGIENE.template.md` then re-rendered by `record_kinds.py --write` and
+  `memory/HYGIENE.md` from it. Its columns: tag `record.playbook-set`, layer `layer.runtime`, the layer
+  the unattended kit's `kit.toml` declares, since the column names the kit whose writer writes the kind;
+  home `**/set-*.md` (§8 F2), id-rule `set-<run>.md`, schema `{ form = "header", fields = [] }`, writer
+  `unattended.sh --record-set`, `readers = []` with `readers-none = "read by the set check and by
+  --close's set-checks-recorded, under the root its playbook declares"`, lifecycle `current-state`, check
+  `playbook set check`, and the purpose text "a playbook run's set record: its pieces joined by hash, the
+  set identity derived from them, a verdict per set check", within `PURPOSE_BYTES`, its source `owner`.
+  Its node is `record-kind.playbook-set`. The row declares `member = { lines = ["^run:", "^set:"] }`,
+  TOOL-dIndexedDesign-10 S7's predicate, so `derive_record_kind` answers `record.playbook-set` for a set
+  record, which carries no Serves line, and its home homes no other file under the memory root.
+  Observed by AC7.
 - **S6** — The docs. `tools/unattended/PLAYBOOK-TEMPLATE.template.md`'s section 8 row and the
   `set_checks` comment name the set check leg and the three states it reds, rendered into
   `memory/guides/PLAYBOOK-TEMPLATE.md`; `KIT_UNATTENDED_VERSION` moves. NOT OBSERVED by a criterion:
@@ -109,24 +118,25 @@ that can go red at the merge bar, registered at Test's leg-pack point (night pas
 
 - **consumes-from** `TOOL-dIndexedDesign-10` — `record.playbook`, whose declared `records` root is where every set record this check reads lives, and whose `design` pack this leg joins
 - **consumes-from** `TOOL-dIndexedDesign-10` — S7's `member` column and `derive_record_kind`'s `text`, the row-declared predicate S5's row declares so a set record with no Serves line is tagged `record.playbook-set`
-- **consumes-from** external — the factory `tools/memory-tree/record_kinds.py#add_record_kind` and the leg factory `tools/run-gates/leg_factory.py#run_write` with its `pack` key, each landed at HEAD 418a4dfed
+- **consumes-from** external — the registry `tools/memory-tree/record-kinds.toml` and the leg factory's `tools/run-gates/leg_factory.py#run_new` and `tools/run-gates/leg_factory.py#run_write`, with its `pack` key, each landed
 - **hands-off** external — dWitnessedBar's `test.verdict` reads the set record through this leg (night-pass instruments, FK-11-1)
 
 ## 4. Design
 
 ### Evidence
 
-- The two identity derivations at `4bf0f400d` differ in one respect a merge-bar reader must not
+- The two identity derivations at `04fefcde5c` share one fault a merge-bar reader must not
   inherit: both walk `for r in $(GIT ls-files -- "$root/*.md")`, which splits a path holding a space
-  into two names, the class the leg fixed for its own reads in round 7 (`check-playbook.sh:242-243`, :685-686).
+  into two names, the class the leg fixed for its own reads in `record_for` and in its set block.
   S1's one function reads NUL-separated.
-- `check-playbook.sh` sources nothing at base, and its comment on the declared-list twins says each
-  kit script installs standalone (:262-264); `check-pass-order.sh`, `check-brief-recorded.sh` and
+- `check-playbook.sh` sources nothing today, and its comment on the declared-list twins says each
+  kit script installs standalone; `check-pass-order.sh`, `check-brief-recorded.sh` and
   `check-unattended.sh` each source `lib-unattended.sh` from beside them, so a leg of this kit sourcing
-  the library is the kit's own pattern, and the twins stay as they are.
+  the library is the kit's own pattern, and the twins stay as they are. Of the suites that copy
+  `check-playbook.sh` into a scratch kit, `check-playbook.test.sh` alone copies no library beside it.
 - The kit's fixture set record, `tools/unattended/fixture-records/set-dScriptedRepeat.md`, records
   `set: 44433e00…,57787f3e…`, the sorted `hash:` lines of the fixture's two piece records, and one
-  `PASS`; `--sets` reads it green at base (PINNED, read at writing).
+  `PASS`; `--sets` reads it green (PINNED at `04fefcde5c`, by its bytes).
 
 ### The states
 
@@ -165,9 +175,10 @@ that can go red at the merge bar, registered at Test's leg-pack point (night pas
 - `tools/unattended/run-unattended-gates.sh`: S4's `run_one` and budget
 - `tools/govkit/subject-pins.tsv`, `tools/run-gates/ceiling-evidence.txt`: S4's rows
 - `memory/map/features/playbook-mode.md`: S4's `gate-legs` claim
-- `tools/memory-tree/record-kinds.toml`: S5's row, written by its factory
+- `tools/memory-tree/record-kinds.toml`: S5's row
+- `tools/memory-tree/HYGIENE.template.md`: S5's region, rendered by `record_kinds.py --write`; `memory/HYGIENE.md` its render
 - `tools/unattended/PLAYBOOK-TEMPLATE.template.md` and its render `memory/guides/PLAYBOOK-TEMPLATE.md`: S6
-- `tools/unattended/check-playbook.test.sh` and `tools/unattended/unattended.test.sh`: the arms of §7
+- `tools/unattended/check-playbook.test.sh` and `tools/unattended/unattended.test.sh`: the arms of §7, and the library copied into the first's scratch kits
 
 ### Alternatives rejected
 
@@ -176,20 +187,20 @@ that can go red at the merge bar, registered at Test's leg-pack point (night pas
 - **Red the set states in the default mode.** Two legs would then red on one fact; the default mode
   keeps classifying and `--sets` is the one that fails.
 - **Inline twins of the identity in the driver and the leg, byte-compared by check 28.** The library
-  already exists for "the predicates the driver and the gate leg must answer IDENTICALLY"
-  (`lib-unattended.sh:1`); a third twin pair would be a copy where a source is available.
+  already exists for "the predicates the driver and the gate leg must answer IDENTICALLY", its own
+  first line; a third twin pair would be a copy where a source is available.
 
 ## 5. Production-readiness checklist
 
 - security — no new write path; the leg reads tracked records, and `record_set`'s three field guards
-  (:13196-13201) still govern what reaches a record.
+  still govern what reaches a record.
 - perf / scale — one `ls-files` per records root and one read per set and piece record; the fixture
   root holds three.
 - error / empty / loading states — an empty set population prints its `graded nothing` line, never a
   silent green; a missing library is exit 2 naming it.
 - observability — each finding names the record, its state and, for `superseded`, both lists.
 - risks — a landed set record already superseded reds the bar on the first run; gov's one record is
-  green at base (§4 "Evidence"), and an adopter's red names the record and the verb that re-stamps it.
+  green today (§4 "Evidence"), and an adopter's red names the record and the verb that re-stamps it.
 - testing — AC1 to AC7 by the pass; the arms of §7 at the close.
 - migration — none: no record changes, and the leg reads what `record_set` already writes.
 - user docs — the playbook template (S6); no `help/` page covers recipe mode (`help/README.md`).
@@ -202,7 +213,8 @@ that can go red at the merge bar, registered at Test's leg-pack point (night pas
   of `set-dScriptedRepeat.md`; with the run `nobody` it prints nothing.
   Red when: the order, the separator or the run filter differs from the writer's.
 - **AC2** — When `grep -c 'derive_set_identity' tools/unattended/unattended.sh` runs, it prints at
-  least 2, and `grep -c "sed -n 's/^hash: //p'" tools/unattended/unattended.sh` prints 0.
+  least 2, and `grep -c "sed -n 's/^hash: //p'" tools/unattended/unattended.sh` prints 0, where it
+  prints one line per inline loop today.
   Red when: either call site keeps its own loop, so the identity is derived in two places.
 - **AC3** — In a scratch clone whose fixture set record's `set:` line has its two hashes swapped and
   committed, `bash tools/unattended/check-playbook.sh --sets` exits 1 printing `superseded` and the
@@ -222,18 +234,19 @@ that can go red at the merge bar, registered at Test's leg-pack point (night pas
   runs at the pass tip, it prints `['playbook set check', 'playbook validity gate']`, and
   `grep -c 'playbook set check' tools/unattended/run-unattended-gates.sh` prints at least 1.
   Red when: the leg carries no `pack`, or the kit's own runner never runs it.
-- **AC7** — When `python record_kinds.py --check` runs at the pass tip, it lists `playbook-set` with
-  tag `record.playbook-set`, home `**/set-*.md`, form `header` and check `playbook set check`, and
-  exits 0; and a `python -c` call of `derive_record_kind` over
+- **AC7** — When `python record_kinds.py --check` runs at the pass tip, its count line holds
+  `playbook-set header` and it exits 0; `grep -A14 'name = "playbook-set"' record-kinds.toml` prints
+  tag `record.playbook-set`, home `**/set-*.md`, form `header` and check `playbook set check`;
+  and a `python -c` call of `derive_record_kind` over
   `tools/unattended/fixture-records/set-dScriptedRepeat.md`, its text and no written kind, returns the
   `playbook-set` row.
-  Red when: the row lacks a column TOOL-dTotalRecall-16 or -18 requires, or names no leg.
-  fixture: the registry `tools/memory-tree/record-kinds.toml`, landed at HEAD 418a4dfed.
+  Red when: the row lacks a column `check_row` requires, or names no leg.
+  fixture: the registry `tools/memory-tree/record-kinds.toml`.
 
 ## 7. Gates
 
 The leg S4 adds, `playbook set check`, joins the manifest at this unit's pass and is kept green from
-then on; the line below names the legs that exist at base.
+then on; the line below names the legs that exist today.
 
 `playbook validity gate` · `unattended kit gate` · `unattended skill wiring` · `routed-commits selftest` · `memory hygiene` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `measure-legs selftest` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `govkit acceptance matrix` · `govkit refusal join` · `govkit selftest` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
 
@@ -257,12 +270,12 @@ New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 · the record-set
   (a), rung 3, the most feature-rich survivor and the shape TOOL-dIndexedDesign-10 §8 F1 takes for the
   playbook itself: the set check's population decides membership and the home only admits, the
   registry grading no `header` row's fields (TOOL-dTotalRecall-1 §4 "Data model"). The registry's
-  classifier at HEAD 418a4dfed, `tools/memory-tree/record_kinds.py#derive_record_kind`, returns None for
+  classifier today, `tools/memory-tree/record_kinds.py#derive_record_kind`, returns None for
   a record with no Serves kind, and a set record carries none. The ask TOOL-dIndexedDesign-10 §8 F1 once
   named for dTotalRecall is withdrawn: that unit's S7 builds the row-declared predicate, which S5's row
   declares, so the kind is tagged with no Serves line; (b) moves every
-  adopter's set records and the fixture's, which `record_set` writes under the declared root
-  (:13203); (c) makes the registry change with each adopter playbook. widens: none · relaxes: none
+  adopter's set records and the fixture's, which `record_set` writes under the declared root;
+  (c) makes the registry change with each adopter playbook. widens: none · relaxes: none
 - **F3 — Is the set check a new leg or a verdict of the existing one?** Options: (a) a new leg, a mode
   of `check-playbook.sh`; (b) red the set states in `playbook validity gate`; (c) a new script.
   RESOLVED (agent, 2026-10-28, delegated): (a), rung 3: the clause registers "its set check" at Test's
@@ -281,21 +294,21 @@ New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 · the record-set
   the pieces by hash, the derived identity and the per-check verdict, no AC quoting it, and by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground-followup.md
 - rev-3 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test`, `tier2-review self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-04 · §2 S4, S5 · §3 Edges · §6 AC7 · §8 F2 · the landed preconditions re-cite `tools/run-gates/leg_factory.py#run_write` and `tools/memory-tree/record_kinds.py#add_record_kind` and drop the wait, and F2's ask is withdrawn: S5's row declares TOOL-dIndexedDesign-10 S7's `member` predicate through a new consumes-from edge and AC7 observes the tag, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 17, 18.
+- rev-5 · 2026-12-26 · §1 · §2 S1, S2, S4, S5 · §3 Edges · §4 Evidence, Files touched, Alternatives rejected · §5 security, risks · §6 AC2, AC7 · §7 · §8 F2 · §10 · code re-cited by symbol; the leg's row is written by `tools/run-gates/leg_factory.py#run_new`, which requires a purpose and a rule it enforces; the record-kind factory refuses the `header` form, so S5's row is appended by hand, its layer the unattended kit's own, `layer.runtime`; `check-playbook.test.sh` copies the library its subject now sources, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
 
 ## 10. Reuse audit
 
-The seams extended are the set writer `record_set` and its verb `verb_record_set`
-(`tools/unattended/unattended.sh:13181`, :13231), whose identity derivation (:13248-13251) and the close's
-copy (:11598-11601) become one library function in `lib-unattended.sh`, the kit's home for predicates
-the driver and a leg must answer identically; the leg's set block (`check-playbook.sh:662-710`),
-made one function both modes call; and the leg factory for the registration.
+The seams extended are the set writer `tools/unattended/unattended.sh#record_set` and its verb
+`tools/unattended/unattended.sh#verb_record_set`, whose identity derivation and the close's
+copy become one library function in `lib-unattended.sh`, the kit's home for predicates
+the driver and a leg must answer identically; the set block of `check-playbook.sh`,
+made one function both modes call; and `tools/run-gates/leg_factory.py#run_new` for the registration.
 `python tools/codebase-map/reuse_lookup.py "derive a playbook set identity from its piece record
 hashes and red a superseded set"` ranked name stems (`records` in `gotchas.py`, `derive_clause_hash`,
 `read_records` in `deviation_join.py`), none of which reads a set record: no seam fits beyond the two
-copies the scout found, which S1 folds. Scout D's lines held at `4bf0f400d` except the set reader's
-`declared_list` call, at :670 rather than :668, and its range, :662-710; its proposed home for the
+copies the scout found, which S1 folds. Scout D's proposed home for the
 identity, `lib-unattended.sh`, is kept, and its note that `check-playbook.sh` carries no library is
-true at base and changed by S2. A dScriptedRepeat round-1 diff review asked for exactly this compare
+true today and changed by S2. A dScriptedRepeat round-1 diff review asked for exactly this compare
 of the `set:` line against the derived list (`memory/builds/dScriptedRepeat/reviews/2026-08-21-review-TOOL-dScriptedRepeat-5-diff-round1.md`, line 158); the close took it and the leg did not.
 
 Recall terms used: `python tools/memory-recall/query.py "where is a playbook set record graded and its identity compared" --terms "playbook set record set_checks record_set verb_record_set superseded identity leg-pack set-checks-recorded check-playbook hash"`

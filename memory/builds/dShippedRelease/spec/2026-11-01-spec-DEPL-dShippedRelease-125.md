@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-125 — the round-3 spec audit's 45 MEDIUM and 7 LOW findings, one batch
 
-**Status:** DEFERRED · rev-4 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 34 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 34 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,6 +10,7 @@
 |---|---|---|
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-01-build-DEPL-dShippedRelease-108-round3-disposal-return.md](../build/2026-11-01-build-DEPL-dShippedRelease-108-round3-disposal-return.md) | research | DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-78 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-122 |
 
@@ -28,23 +29,23 @@ Every id: M1 36; M2 63; M3 51; M4 10, 24, 41; M5 11, 26; M6 15, 25, 33, 64; M7 1
 ## 2. Scope (IN)
 
 - **S1** — id 36, M1, landing on units 88, 89 and DEPL-dShippedRelease-120. `tools/govkit/matrix.py` gains a `check_outcome_states` row for `integrations` exit 3: ACCEPTED with `{kit}/ci/ci_emit.py` present and `gov-bar.yml` absent, REFUSED with the kit's file absent. Observed by AC1.
-- **S2** — id 63, M2, landing on unit 102 and DEPL-dShippedRelease-119. The census reads `*.sh` by one line regex, a resolved govkit path followed by a verb, `(govkit\.py|\$\{?GOVKIT\}?)["' ]+(apply|adopt|update)\b`, skipping a comment line, and unit 102 §5's "does not parse" reads for `*.py` alone. Observed by AC2.
+- **S2** — id 63, M2, landing on unit 102 and DEPL-dShippedRelease-119. The census reads `*.sh` by one line regex, a resolved govkit path followed by a verb, `(govkit\.py|\$\{?(GOVKIT|GK)\}?)["' ]+(apply|adopt|update)\b`, skipping a comment line and the two files `CENSUS_NOT_A_HARNESS` names (§8 F5), and unit 102 §5's "does not parse" reads for `*.py` alone. `tools/run-gates/adopt-run-gates.test.sh`, the one shell harness at `04fefcde5c`, spawns through `GK`, and this pass assigns `GOVKIT_INSTALL_FROM` there. Observed by AC2.
 - **S3** — id 51, M3, landing on unit 85 and DEPL-dShippedRelease-116. `--case review-cell-pipe` plants a `ref` cell holding `\|`, and the count equals the rows, the door's parse answering it. Observed by AC3.
-- **S4** — id 10, M4, landing on unit 106 S44. `tools/unattended/VERBS.template.md:924` is the source S44 moves, its render following, and the landing sequence at `tools/unattended/PROTOCOL.template.md:430-432` reads `--deploy land <slug>`. Unit 106 AC24 is spelled per site. Observed by AC4.
-- **S5** — id 24, M4, landing on unit 106 S44. The grep over `tools/unattended/VERBS.template.md` matches the literal with its closing backtick, so the `--records-after-close` mode units 68 and 106 add reads no hit. Observed by AC4.
-- **S6** — id 41, M4, landing on unit 106 S44. The move reaches `tools/unattended/unattended.sh:7116` and `:10719`, their pins `tools/unattended/unattended.test.sh:10422` and `:10430`, and `.claude/skills/unattended/SKILL.md:164`. Each prints `--deploy land <slug>` where `deploy_items.py` resolves and the lander's line where it does not, the answer for an adopter with no loop kit. Observed by AC4.
+- **S4** — id 10, M4, landing on unit 106 S44. The `### Land` section of `tools/unattended/VERBS.template.md` is the source S44 moves, its render following, and the `in-place` sequence under "6. Landing" of `tools/unattended/PROTOCOL.template.md` reads `--deploy land <slug>`. Unit 106 AC24 is spelled per site. Observed by AC4.
+- **S5** — id 24, M4, landing on unit 106 S44. The read of `tools/unattended/VERBS.template.md` folds its line breaks, since the literal wraps, and matches it with its closing backtick, so the `--records-after-close` mode units 68 and 106 add reads no hit. Observed by AC4.
+- **S6** — id 41, M4, landing on unit 106 S44. The move reaches `tools/unattended/unattended.sh#render_handoff_recipe` and `#write_close_commit` there, the hand-off recipe's two pins in `tools/unattended/unattended.test.sh`, and the `## Land` section of `.claude/skills/unattended/SKILL.md`. Each prints `--deploy land <slug>` where `deploy_items.py` resolves and the lander's line where it does not, the answer for an adopter with no loop kit. Observed by AC4.
 - **S7** — id 11, M5, landing on unit 106 AC36. An `ast` walk reads that exactly one function of `deploy_items.py` builds an argv holding both `--first-parent` and `--min-parents=2`, and that it is `derive_landing_merge`. Observed by AC5.
 - **S8** — id 26, M5, landing on unit 106 AC36. The walk reads list literals, so a docstring or a shell string satisfies nothing, and the criterion's stated output is that function's name. Observed by AC5.
-- **S9** — id 15, M6, landing on unit 104 S3. `read_receipt_writers` keys on the write: every function holding a `write_atomic(receipt_path, ...)` call or a `gov_commit` key or subscript store. Observed by AC6.
+- **S9** — id 15, M6, landing on unit 104 S3. `read_receipt_writers` keeps the key unit 104 S3 states, an envelope literal holding both `gov_commit` and `kits`, and gains one term, a subscript store to `gov_commit`, by which it finds `_cmd_update`. The write is no key: the verbs share one writer. Observed by AC6.
 - **S10** — id 25, M6, landing on unit 104 AC3. The population is `_cmd_apply`, `_cmd_adopt` and `_cmd_update`, §4 "The receipt writers", each reaching `check_install_from`. Observed by AC6.
 - **S11** — id 33, M6, landing on unit 104 AC3. A scratch copy with the call cut from `_cmd_update` reds the arm naming it. Observed by AC6.
-- **S12** — id 64, M6, landing on units 104 and 101. Unit 101 S1's check sits in `_cmd_update` after the resolve at `tools/govkit/govkit.py:9178-9182`. Where unit 62 S1's pre-write pass sits in a helper, the walk follows that one call, so `_cmd_apply`'s credit is read on the tree at this pass. Observed by AC6.
+- **S12** — id 64, M6, landing on units 104 and 101. Unit 101 S1's check sits in `tools/govkit/govkit.py#_cmd_update` below the source-mode branch and after the adopter branch resolves `to_commit`, as unit 101 S2 now states. Where unit 62 S1's pre-write pass sits in a helper, the walk follows that one call, so `_cmd_apply`'s credit is read on the tree at this pass. Observed by AC6.
 - **S13** — id 16, M7, landing on units 99, 101 and 104. Each reads with `tools/govkit/steps/receipt_schema_5.py` in its §4, as this unit's §4 holds. NOT OBSERVED: an estimate, and the §3 edge names it for their dispatch.
 - **S14** — id 43, M7, landing on units 99, 101 and 104. Each `New arm:` home stands: `tools/govkit/selftest.py` drives the fixture's cases by one arm spawning `receipt_schema_5.py --fixture --case <name>`. Observed by AC7.
-- **S15** — id 8, M8, landing on units 95, 1 and DEPL-dShippedRelease-123. The landing row of `tools/memory-tree/record-kinds.toml` gains `handover-epoch` and `record-epoch`, and unit 1 §4's `fields` and AC1's "eleven" read thirteen. Observed by AC8.
+- **S15** — id 8, M8, landing on units 95, 1 and DEPL-dShippedRelease-123. Units 95 S1 and 123 S2 now each add their own field, `handover-epoch` and `record-epoch`, to the landing row of `tools/memory-tree/record-kinds.toml`, so what is left is the count: unit 1 §4's `fields` and AC1's "eleven" read thirteen. Observed by AC8.
 - **S16** — id 32, M8, landing on unit 95. `help/deploy.md` states both fields, and `tools/memory-tree/HYGIENE.template.md`'s region holds no field, so `record_kinds.py --write` leaves it. Observed by AC8.
-- **S17** — id 14, M9, landing on unit 94 S1. `test_late_records_lease` is spelled positively: terminal, or a true `test_carry_forward_landing` with the fence reading `released` or a refusal whose cause says held by another. The session is read through `--lease fence`, which compares the record with this node and harness. Observed by AC9.
-- **S18** — id 57, M9, landing on unit 94 S2. Every other read refuses, and `late-records` exits 2 on an unreadable or dead read, so `run_deploy_close` holds as `dead probe`. Unit 94 §4's table gains both rows. Observed by AC9.
+- **S17** — id 14, M9, landing on unit 94 S1. `test_late_records_lease` is spelled positively, which unit 94 S1 now does by the causes the landed `tools/unattended/unattended.sh#write_fence_beat` names, the session read through `--lease fence`. What is left is AC9's plant of a malformed lease ref, which no cause admits. Observed by AC9.
+- **S18** — id 57, M9, landing on unit 94 S2. Every other read refuses, and `late-records` exits 2 on an unreadable or dead read, where unit 94 S2 exits 1, so `run_deploy_close` holds as `dead probe`. Unit 94 §4's table holds the row, and gains that exit. Observed by AC9.
 - **S19** — id 7, M10, landing on units 59, 69, 94, 95 and 106 S65. `records-landing --slug` is minted with unit 59 and `carry-forward --slug` with unit 69, both order 11, each named on that unit's §3 edge, and they leave unit 106 S65. Unit 106 AC34 stands. Observed by AC10.
 - **S20** — id 9, M11, landing on units 50, 81, 82 and 106 S36. S36's landing list gains units 81 and 82. Each all-DEFERRED plant gains a spec-run base: run-state `base:`, an open ask at it and a roster unit MISSING there. With no unattended kit or no run-state file the test reads false, printing `spec run — no kit` or `no run state`. Observed by AC11.
 - **S21** — id 12, M12, landing on units 90 and 14. The door is DEPL-dShippedRelease-109's `read_pin_range`, on DEPL-dShippedRelease-116's `resolves` row. With no workflows kit `dispose-landing` exits 2 and the term holds, each printing `no workflows kit`. Observed by AC12.
@@ -52,9 +53,9 @@ Every id: M1 36; M2 63; M3 51; M4 10, 24, 41; M5 11, 26; M6 15, 25, 33, 64; M7 1
 - **S23** — id 17, M14, landing on units 92 and 68. Unit 68 S2's commit carries `Pass: none`, the value DEPL-dShippedRelease-92's `test_records_commit` reads, and a late-route commit joins that unit's range. Observed by AC14.
 - **S24** — id 18, M15, landing on units 89, 87 and 8. `render` reads the marker first, and `stale` needs a `# gov:ci-emit` marker, §4 "How `render` ends". Observed by AC15.
 - **S25** — id 72, M15, landing on units 89 and 88. With no table and a file holding no marker, `render` prints `ci emit — not declared · gov-bar.yml is the adopter's own` and exits `EXIT_NOT_OURS`, 4, an accepted stop by one more `[[outcome]]` row, §8 F3. Observed by AC15.
-- **S26** — id 31, M16, landing on unit 95. `--lease epoch build <slug>`, an act beside TOOL-dPlacedRequest-15's fence, prints the `epoch` of the row `read_claims` validated and exits non-zero on `CL_WHY`. `read_lease_epoch` shells to it, unit 95 S3's `dead probe` maps from that exit, and unit 95 §10 reads `read_claims`. Observed by AC16.
+- **S26** — id 31, M16, landing on unit 95. No act is minted: unit 95 S2 calls the landed `tools/unattended/unattended.sh#print_lease_status`, whose exit 2 is its `dead probe`. What is left is the malformed record: `read_claims` marks it `unknown`, as it does an unsighted lease, and the act prints the bad `epoch` as its sixth field, exit 0. So `read_lease_epoch` reads a sixth field that is no positive decimal integer as a dead read. Observed by AC16.
 - **S27** — id 34, M17, landing on unit 106 S60. `tools/policy/check_policy.py` gains an arm: each `POLICY_DEFAULTS` row equals the catalogue row's `default`, and a key outside the catalogue is a finding. Observed by AC17.
-- **S28** — id 37, M18, landing on units 102 and 21. `install-from census` is an `[[exempt_leg]]` row in `tools/govkit/registry.toml` with its `why`, reached by `leg_factory.py new --exempt <why>`, with `subject = repo` and a chunk other than `selftests`. Observed by AC18.
+- **S28** — id 37, M18, landing on units 102 and 21. `install-from census` is an `[[exempt_leg]]` row in `tools/govkit/registry.toml`, which unit 102 S3 now states. What is left is its reach: `subject = repo` and a chunk other than `selftests`, so no bar holds it. Observed by AC18.
 - **S29** — id 44, M19, landing on unit 106 S39. `run-gates adopter e2e` is on this unit's §7 line, and after S39's row lands the join prints no hit on a `tools/integrations/` path. Observed by AC19.
 - **S30** — id 52, M20, landing on units 83 and 90. A failed fetch of the tip prints `held · check_landing_review · dead probe`, and a refused pin `held · check_landing_review · pin refused · <class>`, each exit 3. A path's shape and a blob absent from a fetched tip stay `forged · path`. Observed by AC20.
 - **S31** — id 53, M21, landing on units 80, 90 and 106 S49. In the `unfired` arm with a row, the verb reads the pin ahead of `--trigger`. A refused pin fires nothing, leaves `unfired` and raises unit 106 S49's item, naming the class. Its disposal is `dispose-with-reason` alone, whose report states no range, and `test_report_names_landing` admits that only while the pin refuses with that class. Observed by AC21.
@@ -63,11 +64,11 @@ Every id: M1 36; M2 63; M3 51; M4 10, 24, 41; M5 11, 26; M6 15, 25, 33, 64; M7 1
 - **S34** — id 56, M24, landing on units 93, 59 and 103. A landing `test_records_landing` calls true writes no `landed` row, since it takes no queue place. Observed by AC24.
 - **S35** — id 58, M25, landing on units 94, 68, 69 and 106 S65. `late-records` and `carry-forward` take `--sha <sha>`, `run_late_records_landing` passes it, and the region is read at that SHA by `git show`. Observed by AC25.
 - **S36** — id 60, M26, landing on unit 95 and DEPL-dShippedRelease-123. `run_unlease` on a true test with the field `-` finds the `released` record at or above `record-epoch`, by `--lease released build <slug> --from <record-epoch>`, and writes that epoch with no lease write. Observed by AC26.
-- **S37** — id 61, M27, landing on unit 98. `{prefix}/lib/remote_userinfo.py` joins the `govkit selftest` guard in `tools/gate-legs.json`, and the `[[exempt_leg]]` row of `tools/govkit/registry.toml` carries that declaration once TOOL-dWitnessedBar-11 applies. Observed by AC27.
+- **S37** — id 61, M27, landing on unit 98. `{prefix}/lib/remote_userinfo.py` joins the `govkit selftest` guard on its `[[exempt_leg]]` row of `tools/govkit/registry.toml`, from which `leg_factory.py --write` renders `tools/gate-legs.json`. Observed by AC27.
 - **S38** — id 62, M28, landing on units 102, 84 and 106 S15. `install-from census` carries `guard = []`. `deploy items selftest` holds `{prefix}/loop/`, `{prefix}/memory-tree/check-memory-hygiene.sh` and `{prefix}/workflows/tier2-review.js`, the two siblings its compares read. Observed by AC27.
 - **S39** — id 65, M29, landing on units 105, 6, 15, 77 and 106 S27. After the override or env file is written, a failed `daemon-reload`, `restart` or `up -d` exits 5. Unit 15 S8's retry after exit 4 stays `promote`, and a retry exiting 3 runs `read-current`: a digest equal to the target routes as exit 5, and any other stays stale. Observed by AC28.
 - **S40** — id 66, M30, landing on units 105 and 15. On the exit-5 route, a failed `read-current`, or `rollback` exiting 2, 4 or 5, ends `halted` and raises one `release-halted`. `rollback` exiting 3 keeps unit 15 S8's stale reading and records nothing. Observed by AC29.
-- **S41** — id 68, M31, landing on units 98 and 97. Unit 97 S1 reads "every match" and pins the regex to TOOL-dSafePassage-38's `[^/\s@]+@`. `REMOTE_SHAPES` gains `https://example.invalid/g?x=https://tok@example.invalid/g` and `ssh://git@example.invalid/g?x=https://tok@example.invalid/g`, and unit 98 AC1 reads ten. Observed by AC30.
+- **S41** — id 68, M31, landing on units 98 and 97. Unit 97 S1 reads "every match" and pins the regex to TOOL-dSafePassage-38's `[^/\s@]+@`, landed as `tools/govkit/upgrade_steps.py#CONFIG_USERINFO_RE`. `REMOTE_SHAPES` gains `https://example.invalid/g?x=https://tok@example.invalid/g` and `ssh://git@example.invalid/g?x=https://tok@example.invalid/g`, and unit 98 AC1 reads ten. Observed by AC30.
 - **S42** — id 69, M32, landing on unit 106 S46. Unit 106 S46 takes no signal trap and no replaced EXIT trap: cleanup chains through the driver's EXIT handling, and a killed run's leftovers are the opening removal's. Observed by AC31.
 - **S43** — id 70, M33, landing on units 106 S46, S47 and 94. A per-slug lock under the common dir precedes the forced removal, its staleness read from a recorded pid. A live holder prints `records — held · late landing in flight`, exit 3. Observed by AC32.
 - **S44** — id 71, M34, landing on unit 106 S29, S30 and S31. Each reads `git diff --no-renames --name-only <advertised tip>...HEAD`, the landing's own change, and the hand-merge plant stays red. Observed by AC33.
@@ -75,7 +76,7 @@ Every id: M1 36; M2 63; M3 51; M4 10, 24, 41; M5 11, 26; M6 15, 25, 33, 64; M7 1
 - **S46** — id 19, L1, landing on unit 101. S1 and S2 spell `_cmd_update`, and unit 62 S2 reads the same way. NOT OBSERVED: a name, and S47 observes the effect.
 - **S47** — id 35, L1, landing on units 101 and 104. The check sits in `_cmd_update`'s body and never in the `cmd_update` wrapper, the place unit 104 S3's walk credits. Observed by AC6.
 - **S48** — id 20, L2, landing on unit 106. "S46" at its S48 and §4 Evidence read "unit 78 S46". NOT OBSERVED: a reference.
-- **S49** — id 27, L3, landing on unit 104 S1. `_cmd_adopt`'s check is unconditional, because `tools/govkit/govkit.py:12645` has already refused the source target, and "by the same key" reads for `update` alone. NOT OBSERVED: no input reaches the difference.
+- **S49** — id 27, L3, landing on unit 104 S1. `_cmd_adopt`'s check is unconditional, because `tools/govkit/govkit.py#_cmd_adopt` has already refused the source target, and "by the same key" reads for `update` alone. NOT OBSERVED: no input reaches the difference.
 - **S50** — id 28, L4, landing on units 86 and 55. Unit 55 S3's `lacks` term retires under the stop: unit 86 §4's column goes, and unit 55 AC2 observes the stop alone. Observed by AC35.
   **Readers:** by name: READER NOT IN TREE, the term is specced and unbuilt; by value: NO VALUE READERS, a grep of the set found units 15, 55 and 86 alone.
 - **S51** — id 45, L5, landing on unit 93. The lander's arm gains its `New arm:` line, §7 here. NOT OBSERVED: a declaration, and unit 93 AC1 and AC3 observe the arm.
@@ -145,8 +146,8 @@ Every id: M1 36; M2 63; M3 51; M4 10, 24, 41; M5 11, 26; M6 15, 25, 33, 64; M7 1
 ### Why one unit and not two
 
 M4 admits two batches only when the minors split into two disjoint write sets by M6. They do not. A loop
-half and a deployer half both write `tools/gate-legs.json` (S37, S38), and moving S38 to the deployer half
-makes both write `tools/loop/kit.toml`'s rows (S21, S38), which fails clause 1. With every leg row in the
+half and a deployer half both write `tools/govkit/registry.toml`'s leg rows and the `tools/gate-legs.json`
+rendered from them (S28, S37, S38), which fails clause 1. With every leg row in the
 loop half, the deployer half writes `tools/integrations/kit.toml` (S1, S25), a generator input
 `leg_factory.py --write` reads, which fails clause 2. The batch builds after every other unit, so a second
 unit buys no concurrency.
@@ -169,11 +170,11 @@ Every other item is a repair of built code at this pass, and the builder re-read
 
 ### The receipt writers
 
-PINNED at `3f8ecfad` by an `ast` walk of `tools/govkit/govkit.py`: `write_atomic(receipt_path, ...)` sits in `_cmd_apply` (`:7991`, `:8296`, `:8402`), `_cmd_update` (`:12400`, `:12437`, `:12443`) and `_cmd_adopt` (`:13072`), and in no other function. `receipt["gov_commit"]` is a subscript store at `:12440`.
+PINNED at `04fefcde5c` by an `ast` walk of `tools/govkit/govkit.py`: a dict literal holding both `gov_commit` and `kits` sits in `_cmd_apply` and `_cmd_adopt`, one holding `gov_commit` alone in `derive_kit_attestations`, and the one subscript store to `gov_commit` in `_cmd_update`. Each verb writes through `write_install_receipt`, and the source-mode receipt of `_cmd_update` holds no `gov_commit`.
 
 ### The size crossing
 
-Unit 106 measured 57112 bytes, CR-stripped, at the audit, against the `memory/builds/*/spec/` row of 49152 in `tools/template-size-limits.txt`. It is one unit by its §4, a batch of 79 items, and the crossing is a recorded high-water and no raise, because that row is a class row. This unit is written under the ceiling.
+Unit 106 measured 57112 bytes, CR-stripped, at the audited rev (PINNED), against the `memory/builds/*/spec/` row of 49152 in `tools/template-size-limits.txt`; `--bump` records it as it stands. It is one unit by its §4, a batch of 79 items, and the crossing is a recorded high-water and no raise, because that row is a class row. This unit is written under the ceiling.
 
 ### Supersedes
 
@@ -181,30 +182,33 @@ Each scope item names the unit it lands on and the sentence it restates, and eac
 
 ### Evidence
 
-- `tools/unattended/unattended.sh:14043-14046` forbids a signal trap, because a trapped TERM waits for the foreground child, and `:14416` sets the driver's EXIT trap.
-- `tools/unattended/VERBS.template.md:924` holds `` `LANDER --land --slug <slug>` `` with its closing backtick, and `git grep -F -- '--land --slug'` printed each site S4 to S6 name at `3f8ecfad`.
-- `tools/gate-legs.json` gives `govkit selftest` the guard `{prefix}/govkit/`, `{prefix}/hooks/kit.toml`, `{prefix}/settings-merge.py` and `{prefix}/codebase-map/kit.toml`.
-- `git grep` of the shell regex of S2 over `*.sh` printed nothing at `3f8ecfad`.
-- `tools/check-template-size.sh:12` is `--bump`, and `tools/template-size-limits.txt` says it records and never raises.
-- `tools/govkit/matrix.py:150` is `check_outcome_states`, and `tools/govkit/registry.toml` holds 77 `[[exempt_leg]]` rows.
+Read at `04fefcde5c`.
+
+- The comment "NO SIGNAL TRAP, ON PURPOSE" of `tools/unattended/unattended.sh` forbids a signal trap, because a trapped TERM waits for the foreground child, and the driver's EXIT trap runs `#write_runlog_end` there.
+- The `### Land` section of `tools/unattended/VERBS.template.md` holds `` `LANDER --land --slug <slug>` `` broken over two lines, so `git grep -F -- '--land --slug'` prints the sites S6 names and none there.
+- The `govkit selftest` row of `tools/govkit/registry.toml` guards the `{prefix}/lib/` blocks it reads one by one, so a new block joins by name.
+- The shell regex of S2 over `*.sh` prints three lines: `tools/run-gates/adopt-run-gates.test.sh`'s `"$GK" apply`, the `update` of `tools/push-main.sh#run_gov_first`, and the text of that call `tools/push-main.test.sh` pins. PINNED at that sha.
+- `--bump` of `tools/check-template-size.sh` records the high-water and never raises a limit.
+- `tools/govkit/registry.toml` holds 161 `[[exempt_leg]]` rows, PINNED at that sha.
 
 ### Inventory
 
 | Minted | Kind | Naming cell |
 |---|---|---|
 | `EXIT_NOT_OURS` | module constant, `tools/integrations/ci/ci_emit.py` | none |
-| `--lease epoch`, `--sha`, `--from` | an act and two flags | none |
+| `CENSUS_NOT_A_HARNESS` | module constant, `tools/govkit/harness_census.py` | none |
+| `--sha`, `--from` | two flags | none |
 | `not-placed · policy moved`, `pin refused` | close-term lines | none |
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`, `tools/loop/deploy_fixture.py`, `tools/loop/kit.toml`
+- `tools/loop/deploy_items.py`, `tools/loop/deploy_fixture.py`
 - `tools/push-main.sh`, `tools/push-main.test.sh`, `tools/unattended/unattended.sh`, `tools/unattended/unattended.test.sh`
 - `tools/unattended/SKILL.template.md`, `tools/unattended/PROTOCOL.template.md`, `tools/unattended/VERBS.template.md`
 - `memory/guides/UNATTENDED-PROTOCOL.md`, `memory/guides/UNATTENDED-VERBS.md`, the renders, and `.claude/skills/unattended/SKILL.md`
 - `tools/govkit/harness_census.py`, `tools/govkit/matrix.py`, `tools/govkit/selftest.py`, `tools/govkit/steps/receipt_schema_5.py`, `tools/govkit/registry.toml`
 - `tools/integrations/release.py`, `tools/integrations/release_fixture.py`, `tools/integrations/ci/ci_emit.py`, `tools/integrations/kit.toml`, `tools/integrations/engines/compose_systemd.py`, `tools/integrations/engines/compose-systemd-host.sh`
-- `tools/policy/check_policy.py`, `tools/memory-tree/record-kinds.toml`
+- `tools/policy/check_policy.py`, `tools/memory-tree/record-kinds.toml`, `tools/run-gates/adopt-run-gates.test.sh`
 - `tools/check-spec-tokens.py`, `tools/check-spec-tokens.test.sh`
 - `tools/gate-legs.json`, `tools/template-size-highwater.txt`
 - `help/deploy.md`, `help/release.md`
@@ -224,11 +228,11 @@ Each scope item names the unit it lands on and the sentence it restates, and eac
 
 - **AC1** — When `python -c` calls `check_outcome_states` for `integrations` exit 3 over the two states of S1, the first is ACCEPTED and the second REFUSED.
   Red when: the stop holds with the kit's file gone, or the presence term is cut.
-- **AC2** — When `python harness_census.py --selftest` plants a shell file running `python "$gov/govkit.py" update`, it is listed, and a comment line holding that text is not.
-  Red when: a shell harness spawning a verb passes unseen.
+- **AC2** — When `python harness_census.py --selftest` plants a shell file running `python "$gov/govkit.py" update` and one running `"$PY" "$GK" apply`, each is listed, and a comment line holding that text is not; on the tree it lists S2's one shell harness, `declared`, and not the lander.
+  Red when: a shell harness spawning a verb passes unseen, or the lander is listed as one.
 - **AC3** — When `python deploy_fixture.py --case review-cell-pipe` disposes a report of two confirmed rows, one `ref` holding `\|`, the field reads `disposed · 2 finding(s)`.
   Red when: a plain split shifts the verdict cell and writer and term agree on the wrong number.
-- **AC4** — When ``git grep -n -F -- '--land --slug <slug>`' -- tools/unattended/VERBS.template.md tools/unattended/SKILL.template.md`` runs at the close it prints nothing, `git grep -c -F -- '--deploy land' -- tools/unattended/PROTOCOL.template.md` prints a non-zero count, and `git grep -n 'Land it with' -- tools/unattended/unattended.sh` holds `--deploy land`; each site restored in a scratch copy reds.
+- **AC4** — When ``git grep -n -F -- '--land --slug <slug>`' -- tools/unattended/SKILL.template.md`` runs at the close it prints nothing, `python -c` reading `tools/unattended/VERBS.template.md` with each run of white space folded to one space finds no `` LANDER --land --slug <slug>` ``, which it finds once at `04fefcde5c`, `git grep -c -F -- '--deploy land' -- tools/unattended/PROTOCOL.template.md` prints a non-zero count, and `git grep -n 'Land it with' -- tools/unattended/unattended.sh` holds `--deploy land`; each site restored in a scratch copy reds.
   Red when: a run following its binding instructions bypasses `run_deploy_land`.
 - **AC5** — When `python -c` walks `deploy_items.py` by `ast`, it prints `derive_landing_merge` alone; with a docstring holding both flags in a second function it still prints one name.
   Red when: the count measures spelling, not whether two walks exist.
@@ -238,7 +242,7 @@ Each scope item names the unit it lands on and the sentence it restates, and eac
   Red when: a case's named arm home runs no case.
 - **AC8** — When `python record_kinds.py --check` runs, it exits 0, and `read-landing` prints thirteen lines, and `grep -c 'record-epoch' deploy.md` prints at least 1.
   Red when: a field joins `LANDING_FIELDS` and not the row that must equal it.
-- **AC9** — When `python deploy_items.py late-records --slug fx --sha <sha>` runs on a malformed lease ref, and with the remote killed, it exits 2; `--deploy close` then prints `dead probe`.
+- **AC9** — When `python deploy_items.py late-records --slug fxLand --sha <sha>` runs on a malformed lease ref, and with the remote killed, it exits 2; `--deploy close` then prints `dead probe`.
   Red when: an outage admits a landing.
 - **AC10** — When `git grep -n 'records-landing --slug' -- tools/push-main.sh` and `git grep -n 'carry-forward --slug' -- tools/unattended/unattended.sh` run at the close, each prints a line, and the two verbs exit 0 on true and 1 on false on unit 106 AC34's fixtures.
   Red when: a shell caller at order 12 invents its own spelling.
@@ -253,7 +257,7 @@ Each scope item names the unit it lands on and the sentence it restates, and eac
 - **AC15** — When `python ci_emit.py --fixture --case apply-unmarked-file` runs `apply` with no table and an unmarked `gov-bar.yml`, it exits 0 printing `the adopter's own`, and the bytes are unchanged; with a marked file it reds naming `gov-bar.yml stale`.
   Red when: an adopter that never opted in fails `apply` over its own file.
 - **AC16** — When `python deploy_fixture.py --case engine-epoch-malformed` plants a record whose `epoch` is not a positive integer, `--deploy close` exits 3 printing `dead probe`.
-  Red when: a second parser passes a value `read_claims` refuses.
+  Red when: the status act's exit 0 passes a value `read_claims` marks `unknown`.
 - **AC17** — When `python tools/policy/check_policy.py` runs on a scratch copy with one `POLICY_DEFAULTS` value respelled, it reds naming the key.
   Red when: a printed default is stale and nothing compares it.
 - **AC18** — When `python -c` reads `tools/govkit/registry.toml` by `tomllib`, an `[[exempt_leg]]` row is named `install-from census`, and `tools/gate-legs.json`'s row reads `subject` `repo`.
@@ -270,7 +274,7 @@ Each scope item names the unit it lands on and the sentence it restates, and eac
   Red when: a stale `no` holds a build behind its own entry.
 - **AC24** — When `python deploy_fixture.py --case queue-records-landing` lands a late records commit with a build-run entry queued, the queue ref gains no `landed` row and that entry keeps its place.
   Red when: a records landing passes over the build run.
-- **AC25** — When `python deploy_items.py late-records --slug fx --sha <sha>` runs where the tip's region differs from that SHA's, it reads that SHA's.
+- **AC25** — When `python deploy_items.py late-records --slug fxLand --sha <sha>` runs where the tip's region differs from that SHA's, it reads that SHA's.
   Red when: the lander and the close decide one route from two inputs.
 - **AC26** — When `python deploy_fixture.py --case engine-kill-before-witness` kills `run_unlease` between the release and the field, a re-walk writes the epoch with no lease write, and the close passes.
   Red when: a failed witness holds the close for ever.
@@ -297,7 +301,7 @@ Each scope item names the unit it lands on and the sentence it restates, and eac
 
 ## 7. Gates
 
-`memory-hygiene self-test` · `build-index selftest` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `unattended kit gate` · `push-main self-test` · `run-gates adopter e2e` · `policy check` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`memory-hygiene self-test` · `build-index selftest` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `unattended kit gate` · `push-main self-test` · `run-gates adopter e2e` · `policy check` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `adopt instructions selftest` · `record door fixtures`
 
 New arm: tools/loop/deploy_fixture.py · covers AC3 AC12 AC14 AC16 AC20 AC21 AC22 AC23 AC24 AC26 AC31 AC32 AC33 · one planted case per criterion, its failing case each item's change cut out in turn · none
 
@@ -335,6 +339,12 @@ New arm: tools/check-spec-tokens.test.sh · covers AC34 · a DEFERRED path carri
 - **F4 — A policy move after `not-placed`, S32?** Options: (a) the arm and a non-forged line; (b) the arm alone;
   (c) the line alone. (b) leaves the close printing `forged` until a re-walk, and (c) leaves no route.
   RESOLVED (agent, 2026-11-01, delegated): (a), rung 3, both halves of the report's fix. widens: none · relaxes: none
+- **F5 — What does the shell census do with the lander, S2?** At `04fefcde5c` `tools/push-main.sh#run_gov_first`
+  spawns `govkit.py update` over gov's own tree at every landing, which source mode answers ahead of the check
+  (unit 101 S1), and `tools/push-main.test.sh` pins that call as text. Options: (a) name both in
+  `CENSUS_NOT_A_HARNESS`; (b) read `*.test.sh` alone; (c) declare the override in both. (b) still lists the
+  pinned text, and (c) puts in the lander an override its run never reads. RESOLVED (agent, 2026-12-26, delegated): (a), rung 3, deny by default.
+  widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -342,14 +352,16 @@ New arm: tools/check-spec-tokens.test.sh · covers AC34 · a DEFERRED path carri
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 131, 138); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 144); the bullet to unit 144 carries the sentence this unit's own pass needs, because that batch builds last, and no other section moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-26 · §2 S2, S4 to S6, S9, S12, S15, S17, S18, S26, S28, S37, S41 and S49, §4, §6 AC2, AC4, AC9, AC16 and AC25, §7, §8 F5, §10 · re-grounded on HEAD `04fefcde5c`: S9, S12, S15, S17, S26 and S28 narrow to what their targets do not state yet, S9 keys on the envelope and the store, S26 grades the epoch the landed lease read prints unchecked, the shell census reads `GK` and passes the lander by (F5), the VERBS read folds line breaks, leg rows sit in the registry, fixture slugs and the leg line follow the tree, and symbols and the scouts' records replace lines and the retired lookup, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seams extended are named per item by the report's fixes, each a seam of the unit it lands on.
-`python tools/codebase-map/reuse_lookup.py "batch of spec audit minors landing queue lander release engine census"`
-ranked name-stem helpers (`audit`, `census`, `engine`, `queue`) and no second home for any item.
-`check_outcome_states` (`tools/govkit/matrix.py:150`), `read_claims` (`tools/unattended/unattended.sh:2118`) and
-`--bump` (`tools/check-template-size.sh:12`) are read from source, where the probe ranked none of them.
+The seams extended are named per item by the report's fixes, each of the unit it lands on.
+The scouts' records, `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`,
+`2026-10-30-build-DEPL-dShippedRelease-11-reuse-scout-b.md` and
+`2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md` among them, name no second home for any item, so no existing seam fits outside the units.
+`tools/govkit/matrix.py#check_outcome_states`, `tools/unattended/unattended.sh#print_lease_status` and
+`--bump` of `tools/check-template-size.sh` are read from source, which no record names.
 The recall probe surfaced units 12 and 1 and TOOL-dPlacedRequest-11, which agree with this reading.
 
 Recall terms used:

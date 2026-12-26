@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-109 — the landing term reads the range the report's own opening states
 
-**Status:** DEFERRED · rev-4 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,6 +10,8 @@
 |---|---|---|
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-01-build-DEPL-dShippedRelease-108-round3-disposal-return.md](../build/2026-11-01-build-DEPL-dShippedRelease-108-round3-disposal-return.md) | research | DEPL-dShippedRelease-108 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
+| [2026-12-26-prompt-DEPL-dShippedRelease-109-1-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-109-1-spec-writer.md) | log | — |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-122 DEPL-dShippedRelease-125 |
 
 <!-- /gen:spec-records -->
@@ -18,18 +20,19 @@
 
 Close finding id 2 of `reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md`, HIGH, which shares item H1
 with ids 29, 38 and 48 (DEPL-dShippedRelease-110, -111, -112). Unit 90 says a harness-written report
-holds no range line. `tools/workflows/tier2-review.js:1844` orders one, in words the synthesis agent
-spells freely, and unit 90 S1 and S2 fix one exact spelling, so an honest report is refused or carries a
-second line and prints `forged · landing`. This unit reads the range by the grammar the repo already
+need not hold a range line. The `harness.tier2-review.synth-record-diff` prompt of
+`tools/workflows/tier2-review.js` orders one, in words the synthesis agent spells freely, and unit 90 S1
+and S2 fix one exact spelling, so an honest report is refused or carries a second line and prints
+`forged · landing`. This unit reads the range by the grammar the repo already
 holds and compares it with the pin.
 
 ## 2. Scope (IN)
 
-- **S1** — The read. `read_report_range(text)` in `tools/workflows/review_replay.py` takes the opening
-  block, the lines after the first non-blank line and ahead of the first `## Verdict:` line, and
-  collects every `RANGE` token in it (`:75`). One distinct pair is the range, none reads `none`, and two
+- **S1** — The read. `read_report_range(text)` in `tools/workflows/replay_scorer.py`, beside the `RANGE` it
+  reads, takes the opening block, the lines after the first non-blank line and ahead of the first
+  `## Verdict:` line, and collects every `RANGE` token in it. One distinct pair is the range, none reads `none`, and two
   distinct pairs read `ambiguous`. A line past the verdict heading cannot match. It rides
-  DEPL-dShippedRelease-116's `--facts` door as the key `range`. Observed by AC1, AC2.
+  DEPL-dShippedRelease-116's `--facts` door of `tools/workflows/review_replay.py` as the key `range`. Observed by AC1, AC2.
 - **S2** — The spellings. The read takes the token and never the label, so `**Reviewed range:**`,
   `Range reviewed`, `Range:`, a `. **ROUND 1.**` tail, two dots and any 7-to-40-hex end all read alike.
   Observed by AC1.
@@ -48,7 +51,7 @@ holds and compares it with the pin.
 - What `dispose-landing` does with the range: DEPL-dShippedRelease-110.
 - A `...HEAD` spelling and a report with no binding line: DEPL-dShippedRelease-112.
 - The fixture's planted reports: DEPL-dShippedRelease-111.
-- A normalised spelling pinned at `tools/workflows/tier2-review.js:1844`: §8 F1.
+- A normalised spelling pinned in the harness's prompt: §8 F1.
 - A refused pin: review ids 12 and 52, in the minors batch.
 
 ### Edges
@@ -72,9 +75,9 @@ holds and compares it with the pin.
 
 ### Evidence
 
-- `tools/workflows/tier2-review.js:1829` says the range line is what `closing-review-recorded` joins on, `:1844` orders it, and `:1853` orders the record's opening: the binding line, the title and provenance, the range line, then `## Verdict:`.
-- A case-insensitive search reaches `:1844`; unit 90's case-sensitive `git grep 'Reviewed range'` printed nothing (report ids 2, 29, 48).
-- `tools/workflows/review_replay.py:75` is `RANGE`, hex..hex or hex...hex of 7 to 40 digits, and `:139` is `extract_range`, the first such token, a symbolic end matching nothing.
+- In `tools/workflows/tier2-review.js` a comment beside the render of the `harness.tier2-review.synth-record-diff` prompt says the range line is what `closing-review-recorded` joins on, and that prompt orders the line and the record's opening: the binding line, the `**Caused-by:**` line, the title and provenance, the range line, then `## Verdict:`. The cause line holds one unit id, so it adds no `RANGE` token to S1's block.
+- A case-insensitive search reaches that prompt; unit 90's case-sensitive `git grep 'Reviewed range'` printed nothing (report ids 2, 29, 48).
+- `RANGE` in `tools/workflows/replay_scorer.py` is hex..hex or hex...hex of 7 to 40 digits, and `#extract_range` there answers the first such token, a symbolic end matching nothing. The scoring core moved there, and `review_replay.py`, its adapter, imports it.
 - Report id 48 tallied `**Reviewed range:** `H...H`. **ROUND 1.**` 13 times and `Reviewed range: `H...H` · ROUND 1` 7 times among the tracked records. PINNED at the audit.
 
 ### The read, as this round leaves it
@@ -92,8 +95,8 @@ prints `held · check_landing_review · forged · <term>`, except where the row 
 
 ### Supersedes
 
-- Unit 90 §1's "no file under `tools/` writes one, so a harness-written report holds none".
-- Unit 90 S2 whole, and §4's first two Evidence bullets, its Alternatives and §10's "no writer of the line".
+- Unit 90 §1's "a harness-written report need not hold the line": S1 reads the range whatever its label.
+- Unit 90 S2 whole, and §4's first two Evidence bullets, its Alternatives and §10's "no writer of the line stands under `tools/`".
 - Unit 90 AC1's "stamped with that landing's range", which reads "stating that landing's range".
 - Unit 90 §3's non-goal on the harness stands: nothing here changes it.
 - The term table of units 83, 84, 85 and 90: the table above.
@@ -102,12 +105,13 @@ prints `held · check_landing_review · forged · <term>`, except where the row 
 
 | Minted | Kind | Naming cell |
 |---|---|---|
-| `read_report_range` | function, `tools/workflows/review_replay.py` | `py.function`, OK by `--suggest` at writing |
+| `read_report_range` | function, `tools/workflows/replay_scorer.py` | `py.function`, OK by `--suggest` at writing |
 | `read_pin_range` | function, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at writing |
 
 ### Files touched (estimate)
 
-- `tools/workflows/review_replay.py`: S1, S2
+- `tools/workflows/replay_scorer.py`: S1, S2
+- `tools/workflows/review_replay.py`: the key on the door, and its arms
 - `tools/loop/deploy_items.py`: S3, S4, S5
 - `tools/loop/deploy_fixture.py`: the cases of §6
 
@@ -148,14 +152,14 @@ prints `held · check_landing_review · forged · <term>`, except where the row 
 
 `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test`
 
-New arm: tools/workflows/review_replay.py · covers AC1 AC2 · the spelling plants, their failing case the read run over the whole text · none
+New arm: tools/workflows/review_replay.py · covers AC1 AC2 · the spelling plants, their failing case the read run over the whole text · `ARMS_DECLARED` there rises by the arms added
 
 New arm: tools/loop/deploy_fixture.py · covers AC3 · `review-range-spellings`, its failing case an exact-line compare · none
 
 ## 8. Open questions
 
 - **F1 — Where does the binding come from?** Options: (a) the report's own opening, by `RANGE`; (b) a stamp
-  under a key the harness never writes; (c) one spelling pinned at `tools/workflows/tier2-review.js:1844`.
+  under a key the harness never writes; (c) one spelling pinned in the harness's prompt.
   (b) keeps the term grading the disposal's own write, and (c) changes a harness prompt this build does
   not own and leaves every spelling already in the corpus. RESOLVED (agent, 2026-11-01, delegated): (a),
   rung 3, the report's corrected fix. widens: none · relaxes: none
@@ -166,13 +170,14 @@ New arm: tools/loop/deploy_fixture.py · covers AC3 · `review-range-spellings`,
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 130, 131, 132, 138); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 142, 144); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, whose guard Files touched's `tools/workflows/review_replay.py` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-26 · §1, §2 S1, §3, §4, §7, §8 F1, §10 · re-grounded on HEAD `04fefcde5c`: the range grammar moved from `review_replay.py` to `replay_scorer.py`, so the read lands beside it and Files touched follows, the harness's opening gained a `**Caused-by:**` line, unit 90 is quoted as it now reads, and line citations become names; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seam extended is `RANGE` and `extract_range` at `tools/workflows/review_replay.py:75` and `:139`, beside `check_review_field` (unit 73).
-`python tools/codebase-map/reuse_lookup.py "read the commit range a report's opening line states"`
-ranked the name-stem helper `read` and missed `extract_range`, the seam a grep of the report's cited
-lines found, so the probe and the source disagree here and the source stands. The recall probe surfaced
+The seam extended is `RANGE` and `extract_range` in `tools/workflows/replay_scorer.py`, beside
+`check_review_field` (unit 73). The scout's record, `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`,
+names no reader of a report's range, so no existing seam fits inside `tools/loop/`; a read of the harness's kit
+found this one, reached through DEPL-dShippedRelease-116's door because a kit imports no sibling. The recall probe surfaced
 TOOL-aBoundedVerdict-16 and unit 90, which agree with this reading.
 
 Recall terms used:

@@ -4,7 +4,7 @@ node: d
 opened: 2026-10-14
 streams: playbook+kickoff+tooling+deployer
 roster: PLAY
-ids: PLAY-dClosedLoop-1 PLAY-dClosedLoop-2 PLAY-dClosedLoop-3 PLAY-dClosedLoop-4 PLAY-dClosedLoop-5 PLAY-dClosedLoop-6 PLAY-dClosedLoop-7 PLAY-dClosedLoop-8 PLAY-dClosedLoop-9 PLAY-dClosedLoop-10 PLAY-dClosedLoop-11 PLAY-dClosedLoop-12 PLAY-dClosedLoop-13 PLAY-dClosedLoop-14 PLAY-dClosedLoop-15 PLAY-dClosedLoop-16 PLAY-dClosedLoop-17 PLAY-dClosedLoop-18 PLAY-dClosedLoop-19 PLAY-dClosedLoop-20 PLAY-dClosedLoop-21 PLAY-dClosedLoop-22 PLAY-dClosedLoop-23 PLAY-dClosedLoop-24 PLAY-dClosedLoop-25 PLAY-dClosedLoop-26 PLAY-dClosedLoop-27 PLAY-dClosedLoop-28 PLAY-dClosedLoop-29 PLAY-dClosedLoop-30 PLAY-dClosedLoop-31 PLAY-dClosedLoop-32 PLAY-dClosedLoop-33 PLAY-dClosedLoop-34 PLAY-dClosedLoop-35 PLAY-dClosedLoop-36 PLAY-dClosedLoop-37 PLAY-dClosedLoop-38 PLAY-dClosedLoop-39 PLAY-dClosedLoop-40 PLAY-dClosedLoop-41 PLAY-dClosedLoop-1001 PLAY-dClosedLoop-1002 PLAY-dClosedLoop-1003 PLAY-dClosedLoop-1004 PLAY-dClosedLoop-1005 TOOL-dClosedLoop-1
+ids: PLAY-dClosedLoop-1 PLAY-dClosedLoop-2 PLAY-dClosedLoop-3 PLAY-dClosedLoop-4 PLAY-dClosedLoop-5 PLAY-dClosedLoop-6 PLAY-dClosedLoop-7 PLAY-dClosedLoop-8 PLAY-dClosedLoop-9 PLAY-dClosedLoop-10 PLAY-dClosedLoop-11 PLAY-dClosedLoop-12 PLAY-dClosedLoop-13 PLAY-dClosedLoop-14 PLAY-dClosedLoop-15 PLAY-dClosedLoop-16 PLAY-dClosedLoop-17 PLAY-dClosedLoop-18 PLAY-dClosedLoop-19 PLAY-dClosedLoop-20 PLAY-dClosedLoop-21 PLAY-dClosedLoop-22 PLAY-dClosedLoop-23 PLAY-dClosedLoop-24 PLAY-dClosedLoop-25 PLAY-dClosedLoop-26 PLAY-dClosedLoop-27 PLAY-dClosedLoop-28 PLAY-dClosedLoop-29 PLAY-dClosedLoop-30 PLAY-dClosedLoop-31 PLAY-dClosedLoop-32 PLAY-dClosedLoop-33 PLAY-dClosedLoop-34 PLAY-dClosedLoop-35 PLAY-dClosedLoop-36 PLAY-dClosedLoop-37 PLAY-dClosedLoop-38 PLAY-dClosedLoop-39 PLAY-dClosedLoop-40 PLAY-dClosedLoop-41 PLAY-dClosedLoop-1001 PLAY-dClosedLoop-1002 PLAY-dClosedLoop-1003 PLAY-dClosedLoop-1004 PLAY-dClosedLoop-1005 TOOL-dClosedLoop-1 TOOL-dClosedLoop-2 TOOL-dClosedLoop-3 TOOL-dClosedLoop-4
 spec-audit: 2026-10-14
 authorized-by: prompt
 ---
@@ -68,7 +68,7 @@ asks, 435 of them unlabelled. The owner's prompt is recorded verbatim under `pro
 ids PLAY-dClosedLoop-1 PLAY-dClosedLoop-2 PLAY-dClosedLoop-3 PLAY-dClosedLoop-4 PLAY-dClosedLoop-5 PLAY-dClosedLoop-6 PLAY-dClosedLoop-7 PLAY-dClosedLoop-8 PLAY-dClosedLoop-9 PLAY-dClosedLoop-10 PLAY-dClosedLoop-11 PLAY-dClosedLoop-12 PLAY-dClosedLoop-13 PLAY-dClosedLoop-14 PLAY-dClosedLoop-15
 ids PLAY-dClosedLoop-16 PLAY-dClosedLoop-17 PLAY-dClosedLoop-18 PLAY-dClosedLoop-19 PLAY-dClosedLoop-20 PLAY-dClosedLoop-21 PLAY-dClosedLoop-22 PLAY-dClosedLoop-23 PLAY-dClosedLoop-24 PLAY-dClosedLoop-25 PLAY-dClosedLoop-26 PLAY-dClosedLoop-27 PLAY-dClosedLoop-28 PLAY-dClosedLoop-29
 ids PLAY-dClosedLoop-30 PLAY-dClosedLoop-31 PLAY-dClosedLoop-32 PLAY-dClosedLoop-33 PLAY-dClosedLoop-34 PLAY-dClosedLoop-35 PLAY-dClosedLoop-36 PLAY-dClosedLoop-37 PLAY-dClosedLoop-38 PLAY-dClosedLoop-39 PLAY-dClosedLoop-40 PLAY-dClosedLoop-41 PLAY-dClosedLoop-1001 PLAY-dClosedLoop-1002
-ids PLAY-dClosedLoop-1003 PLAY-dClosedLoop-1004 PLAY-dClosedLoop-1005 TOOL-dClosedLoop-1
+ids PLAY-dClosedLoop-1003 PLAY-dClosedLoop-1004 PLAY-dClosedLoop-1005 TOOL-dClosedLoop-1 TOOL-dClosedLoop-2 TOOL-dClosedLoop-3 TOOL-dClosedLoop-4
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -111,6 +111,6 @@ Ids whose spec moved past its audited revision: none — 0 of 4 unit id(s) carry
 | widen | `2026-12-22-build-TOOL-dClosedLoop-1-widen-2.md`, `2026-12-21-build-PLAY-dClosedLoop-40-widen-1.md` |
 | research | `2026-12-23-build-PLAY-dClosedLoop-1-instrument-pins.md`, `2026-12-04-build-PLAY-dClosedLoop-1-askfold.md` and 369 more under build/ |
 | logs | `2026-10-21-build-PLAY-dClosedLoop-1-agent-ledger.md` |
-| open asks | `BACKLOG.md`, 24 open |
+| open asks | `BACKLOG.md`, 27 open |
 | card ref | `refs/gov/builds/dClosedLoop/card` |
 <!-- /gen:build-routes -->

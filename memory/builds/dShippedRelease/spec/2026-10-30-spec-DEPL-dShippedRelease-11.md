@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-11 — a dependent's landing held until its parent lands
 
-**Status:** DEFERRED · rev-3 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 5 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 5 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0421@62dc6590 whole
 **Carries:** node:item.deploy.parents
@@ -13,6 +13,7 @@
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-build-DEPL-dShippedRelease-11-reuse-scout-b.md](../build/2026-10-30-build-DEPL-dShippedRelease-11-reuse-scout-b.md) | research | DEPL-dShippedRelease-12 DEPL-dShippedRelease-27 DEPL-dShippedRelease-30 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-78 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-125 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -36,7 +37,7 @@ parent's state and holds, routes or admits the landing as `deps.landing` says.
 - **S2** — `run_deploy_parents(build, root)`, the item's program, and `python
   tools/loop/deploy_items.py parents --build <slug>`, one line per parent and one verdict line, per
   §4 "The program". It reads `deps.landing` by `read_policy_value("deps.landing", root)`, the literal
-  call the reader-coverage arm counts. Observed by AC5, AC6, AC7 and AC8.
+  first argument `tools/policy/check_policy.py#READER_SHAPES` counts. Observed by AC5, AC6, AC7 and AC8.
 - **S3** — `hold-until-parent-lands`, the default: every parent `landed` answers `land`; any parent
   `held` or `absent` answers `awaiting`; `withdrawn` answers `route`. Observed by AC5 and AC7.
 - **S4** — `test-decides`: a parent not `landed` admits the landing when `check_carries_unlanded`
@@ -44,24 +45,28 @@ parent's state and holds, routes or admits the landing as `deps.landing` says.
   for the head's tree is green (TOOL-dWitnessedBar-4 S1); otherwise it answers as the default does.
   Observed by AC6.
 - **S5** — The wait. A `WAIT_KINDS` row `parent-landing` in `tools/runtime/waits.py`
-  (TOOL-dWellOiledMachine-18 S7), wake none, default outcome `parent-route`, a `WAIT_OUTCOMES` row
-  flagged `holder-only`. `run_deploy_parents` declares one wait per held parent, `on` the build's
+  beside the landed three, wake none, default outcome `parent-route`, a `WAIT_OUTCOMES` row
+  flagged `holder-only`, as `hand-over` is. `run_deploy_parents` declares one wait per held parent, `on` the build's
   mailbox prefix `refs/gov/mail/<build>/`, where the `landed` notice arrives (KICK-dKeptSession-7 S5),
-  the deadline `flow.wait-ceiling`. Its `parent-route` outcome runs `derive_parent_route`
-  (TOOL-dDeclaredLoop-15 S6). Observed by AC9.
+  the deadline `flow.wait-ceiling`. Its `parent-route` outcome runs `run_parent_route(wait)`, the loop
+  kit's `loop_parents.py route --build <build> --state deploying`, the kit found by `resolve_kit_dir`,
+  since the runtime kit imports no sibling; it is the command over
+  `tools/loop/loop_parents.py#derive_parent_route`. Observed by AC9.
 - **S6** — The link move. On `superseded`, `write_parent_link` rewrites the build's `parents:` front
   matter to the replacement in the run's branch, as flow-steps:77 gives this item, and the read
   repeats on the replacement once, a chain being followed to its end with a cycle refused. Observed
   by AC4.
 - **S7** — The item armed. The `[[stand-in]]` row for `item.deploy.parents` leaves
-  `tools/loop/loop.toml` (TOOL-dDeclaredLoop-13 S8), and the row carries `deadline =
-  "policy.flow.wait-ceiling"` and `on-deadline` for its `awaiting` outcome (TOOL-dDeclaredLoop-33 S5).
+  `tools/loop/loop.toml`. The landed `[[item]]` row already carries `waits = ["held", "moved"]`,
+  `deadline = "policy.flow.wait-ceiling"` and `on-deadline = "withdrawn"`, so nothing on it moves (§8 F5).
   Observed by AC10.
-- **S8** — The key. The `deps.landing` row (`tools/policy/catalogue.toml:580`) gains `summary` and
-  `usage`, its allowed values and default untouched, and `python tools/policy/policy.py lists --write`
-  drains the name from `tools/policy/unsummarised-keys.txt`. Observed by AC11 and AC12.
-- **S9** — The docs: `help/loop.md` gains the hold, its five states and the two values. NOT OBSERVED
-  as behaviour: prose.
+- **S8** — The key. The `deps.landing` row of `tools/policy/catalogue.toml` gains `summary` and
+  `usage`, its allowed values and default untouched, `python tools/policy/policy.py lists --write`
+  drains the name from `tools/policy/unsummarised-keys.txt`, and `help/reference/policy.md` re-renders,
+  its entry moving out of the list of keys with no usage. Observed by AC11 and AC12.
+- **S9** — The docs: `help/loop.md` gains the hold, its five states and the two values, with the
+  `usage:` comment that drains `policy:deps.landing` from `memory/project/docs-undocumented.txt`.
+  NOT OBSERVED as behaviour: prose.
 
 ## 3. Non-goals (OUT)
 
@@ -77,7 +82,7 @@ parent's state and holds, routes or admits the landing as `deps.landing` says.
 ### Edges
 
 - **hands-off** `DEPL-dShippedRelease-12` — `read_parent_state`, which the queue reads so it never admits a build whose parents have not landed
-- **consumes-from** external — TOOL-dDeclaredLoop-12 and -13 (the `item.deploy.parents` row, `[[stand-in]]`), TOOL-dDeclaredLoop-15 (`read_withdrawn_parents`, `derive_parent_route`), TOOL-dDeclaredLoop-33 (`deadline`), TOOL-dWellOiledMachine-18 (`WAIT_KINDS`, `WAIT_OUTCOMES`, `declare_wait`), KICK-dKeptSession-7 S5 (the `landed` notice), TOOL-dTotalRecall-6 (`parse_relations`, `supersedes`), TOOL-dWitnessedBar-4 (the per-tree verdict), each specced and unbuilt at this base, so each is a build-run precondition
+- **consumes-from** external — TOOL-dDeclaredLoop-12 and -13 (the `item.deploy.parents` row, `[[stand-in]]`), TOOL-dDeclaredLoop-15 (`read_withdrawn_parents`, `derive_parent_route`), TOOL-dDeclaredLoop-33 (`deadline`), TOOL-dWellOiledMachine-18 (`WAIT_KINDS`, `WAIT_OUTCOMES`, `declare_wait`), KICK-dKeptSession-7 S5 and TOOL-dWellOiledMachine-60 (the `landed` notice, pushed with the landing), TOOL-dTotalRecall-6 (`parse_relations`, `supersedes`), TOOL-dWitnessedBar-4 (the per-tree verdict), each landed at `04fefcde5c`
 - **hands-off** `DEPL-dShippedRelease-49` — `read_parent_state`'s `landed` row, which `test_parent_landed` re-keys (review id 28)
 - **hands-off** `DEPL-dShippedRelease-50` — the `withdrawn` row and `run_deploy_parents`, which that unit narrows and gives a spec-run exemption (review id 70)
 - **hands-off** `DEPL-dShippedRelease-58` — `run_deploy_parents`, the program under `--deploy parents` (review id 2)
@@ -87,16 +92,21 @@ parent's state and holds, routes or admits the landing as `deps.landing` says.
 
 ### Evidence
 
-Read at `5d1c82ac`; no product file differs from base `f4597719`.
+Read at `04fefcde5c`.
 
-- `parents:` is parsed at `tools/memory-tree/gen_build_index.py:1212`.
-- `read_landing_commit` (`tools/unattended/lib-unattended.sh:1688`) names the commit carrying a run
-  record at `phase: LANDING`, and `check_work_landed` (`:1814`) tests a run's own witness on a tip;
-  neither reads another build's state.
-- The `deps.landing` row is `tools/policy/catalogue.toml:580`, on `unsummarised-keys.txt:49`.
+- `parents:`, and its other spelling `depends-on:`, are read by
+  `tools/memory-tree/gen_build_index.py#parse_relations(fm, rows, root)` as `after` edges, and
+  `supersedes:` as its own.
+- `tools/unattended/lib-unattended.sh#read_landing_commit` names the commit carrying a run record at
+  `phase: LANDING`, and `tools/unattended/lib-unattended.sh#check_work_landed` tests a run's own witness on
+  a tip; neither reads another build's state.
+- `tools/loop/position.py#derive_parent_reach` answers `landed` from the parent's newest recorded move,
+  read in the local tree, for Build's gate alone.
+- The `deps.landing` row holds no `summary` and stands on `unsummarised-keys.txt`.
 - flow-steps:436 gives the outcomes; flow-roles:228 records the owner's FR-7, hold by default.
-- TOOL-dDeclaredLoop-15 S5 reads `phase: ABORTED` from a parent's `RUN.md` as the `withdrawn` stand-in
-  and §4 there leaves the hold past `flow.wait-ceiling` to TOOL-dDeclaredLoop-33.
+- `tools/loop/loop_parents.py#read_withdrawn_parents` reads `withdrawn` off the parent's `RUN.md` phase, at
+  its run branch's tip where one holds it, and off its newest recorded move to `withdrawn` or
+  `incomplete`; it names a parent with no run record as `None`, which is no withdrawal.
 - A build README may declare `supersedes` (TOOL-dTotalRecall-6 S1, `parse_relations`).
 
 ### The state read
@@ -108,7 +118,7 @@ Read from the advertised tip, fetched first, never from a local branch:
 | `absent` | `memory/builds/<slug>/README.md` is not in the tip's tree |
 | `landed` | the tip's README reads `**Build status:** CLOSED`, or the tip's run record for the slug reads `phase: LANDING` or later, or a rotated `RUN.LANDED.<hash>.md` sits in its folder |
 | `superseded` | a README in the tip's tree declares `supersedes` naming the slug, read through `parse_relations`; `link` is that README's slug. The `merged` terminal reads the same way, by a `patches` or `amends` relation |
-| `withdrawn` | `read_withdrawn_parents` names it, or its terminal state is `deferred`, `retired`, `refused` or `answered` (flow-steps:436) |
+| `withdrawn` | `read_withdrawn_parents` maps it to a text, or its terminal state is `deferred`, `retired`, `refused` or `answered` (flow-steps:436) |
 | `held` | none of the above |
 
 The tip is `git ls-remote` for the default branch through the remote ladder. An unreachable remote
@@ -121,11 +131,11 @@ deploy.parents — <parent> · <state> · <detail>                       per par
 deploy.parents — land|awaiting|route · <n> parent(s) (deps.landing: <value>)
 ```
 
-| Outcome | Route on the row |
-|---|---|
-| `land` | `item.deploy.land` |
-| `awaiting` | held; past the deadline as `deps.on-parent-withdrawn` says |
-| `route` | `transition`, through P1 where `derive_parent_route` answers a move |
+| Verdict | The row's outcome (§8 F5) | Route on the row |
+|---|---|---|
+| `land` | `landed` | `item.deploy.land` |
+| `awaiting` | `held`, or `moved` where S6 rewrote the link this pass | `item.deploy.parents` itself; past the deadline `withdrawn` |
+| `route` | `withdrawn` | `transition`, through P1 where `derive_parent_route` answers a move |
 
 `run_deploy_parents` exits 0 for `land`, 3 for `awaiting` and 4 for `route`, so the verb's caller
 never reads a hold as a pass, and 2 on a refused read.
@@ -142,7 +152,7 @@ carrying: the hold stands.
 ```python
 # tools/runtime/waits.py
 WAIT_KINDS["parent-landing"] = {"outcome": "parent-route", "wake": None}
-WAIT_OUTCOMES["parent-route"] = {"holder-only": True, "run": "<runs derive_parent_route>"}
+WAIT_OUTCOMES["parent-route"] = {"holder-only": True, "run": run_parent_route}
 ```
 
 `record` is the parent's slug and `deadline-seconds` the ceiling's hours times 3600. The hold survives
@@ -153,12 +163,13 @@ a supervisor's death: the wait is a ref a second node's sweep reads.
 | Minted | Kind | Naming cell |
 |---|---|---|
 | `tools/loop/deploy_items.py` | module | none |
-| `read_parent_state`, `run_deploy_parents`, `check_carries_unlanded`, `write_parent_link`, `read_policy_value` | functions | `py.function`, each OK by `--suggest` at `5d1c82ac` |
+| `read_parent_state`, `run_deploy_parents`, `check_carries_unlanded`, `write_parent_link`, `read_policy_value`; `run_parent_route` in `tools/runtime/waits.py` | functions | `py.function`, each OK by `--suggest` at `04fefcde5c` |
 | `parents` | verb of `deploy_items.py` | none |
 | `parent-landing`, `parent-route` | wait kind and outcome | none |
 
-`read_policy_value` here is the loop kit's own thin adapter over `policy.py get`, the shape
-PLAY-dOrderedCharter-7 §4 and KICK-dKeptSession-7 S6 give theirs, since a kit imports no sibling kit.
+`read_policy_value` here takes the key first, over the policy kit's `resolve` reached through
+`tools/loop/loop_parents.py#read_policy_kit`, the loop kit's landed way in. `loop_transition.py` holds a
+function of that name whose key is its second argument, which the coverage arm would not count.
 
 ### Migration
 
@@ -173,18 +184,18 @@ Live at landing, under the default `hold-until-parent-lands`.
 - `tools/loop/deploy_items.py` (new): S1 to S4, S6
 - `tools/loop/loop.toml`: S7
 - `tools/runtime/waits.py`: S5
-- `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`: S8
+- `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`, `help/reference/policy.md`: S8
 - `help/loop.md`: S9
 
 ### Alternatives rejected
 
 - **Reading the landing record for `landed`.** DEPL-dShippedRelease-1 lands after this unit, and the
   record is a claim a reader must check, so the tip's own tree is the witness and the notice the wake.
-- **Reading the parent's build lease.** TOOL-dPlacedRequest-16 S2 and pin C4 hold it live until
+- **Reading the parent's build lease.** `check_fence_beat` in the lander and pin C4 hold it live until
   `deploy.unlease`, well after the push, so a lease reads a landed parent as unlanded for hours.
 - **Extending `derive_parent_reach`.** It answers a three-way `landed`, `reachable`, `unreachable` for
-  Build's gate, and tests no withdrawal or supersession; this unit's read is the wider question, so
-  that function may call this one once both exist, which is left to a later unit.
+  Build's gate from the local tree, and tests no withdrawal, no supersession and no advertised tip; this
+  unit's read is the wider question, so that function may call this one, which is left to a later unit.
 - **A new `tools/deploy/` kit**, scout B's home. Pin C1 rejects a new core kit.
 
 ## 5. Production-readiness checklist
@@ -216,7 +227,7 @@ Live at landing, under the default `hold-until-parent-lands`.
   answers `superseded` with the replacement's slug, `write_parent_link` rewrites the fixture's
   `parents:`, and the read follows it; `--plant supersede-cycle` exits 2 naming the cycle.
   Red when: the hold keeps reading a dead parent, or a loop of links spins.
-- **AC5** — When `python deploy_items.py parents --build fx` runs on a fixture with one landed parent it
+- **AC5** — When `python deploy_items.py parents --build fixture` runs on a fixture with one landed parent it
   exits 0 printing `land`; with one held parent it exits 3 printing `awaiting` and `(deps.landing:
   hold-until-parent-lands)`.
   Red when: a held parent admits the landing under the default.
@@ -236,9 +247,9 @@ Live at landing, under the default `hold-until-parent-lands`.
   reads `woken` from the `landed` notice; with the deadline passed and no notice it reads `raised` and
   `derive_parent_route` is called once; a second sweep writes nothing.
   Red when: the hold has no wake, or a ceiling raises twice.
-  fixture: TOOL-dWellOiledMachine-18 S10's `waits_fixture.py`.
+  fixture: the landed `tools/runtime/waits_fixture.py`, one `--case` more.
 - **AC10** — When `python loop_lib.py --check` and `python loop_table.py check` run on the tree, each
-  exits 0 with `item.deploy.parents` no `[[stand-in]]` row and its `deadline` declared.
+  exits 0 with `item.deploy.parents` no `[[stand-in]]` row and its landed `deadline` kept.
   Red when: the item stays a stand-in, or a wait row carries no deadline.
 - **AC11** — When `python tools/policy/policy.py get deps.landing` runs with no policy file it prints
   `hold-until-parent-lands`; `grep -c "deps.landing" unsummarised-keys.txt` prints 0, and `git grep -c
@@ -250,7 +261,7 @@ Live at landing, under the default `hold-until-parent-lands`.
 
 ## 7. Gates
 
-`policy fixtures` · `policy check` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `runtime waits fixtures` · `help reference pages` · `policy fixtures` · `policy check` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
 
 New arm: tools/loop/deploy_items.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC12 · its `--selftest` running every plant over a bare remote, its failing case `parent-branch-only` read as landed · none
 New arm: tools/runtime/waits_fixture.py · covers AC9 · the `parent-landing` case, its failing case a second sweep raising twice · none
@@ -273,9 +284,15 @@ New arm: tools/runtime/waits_fixture.py · covers AC9 · the `parent-landing` ca
 - **FACT-QUESTION · F4 — Does a `supersedes` relation exist at a tip for this read to find?** Probe:
   `git grep -n "supersedes" -- memory/builds/*/README.md` at the pass, and TOOL-dTotalRecall-6 S1's row;
   the observation that decides is a tracked README or a fixture declaring the key through
-  `parse_relations`; the probe can read negative, since at `5d1c82ac` the tree holds no such key.
+  `parse_relations`; the probe can read negative, since at `04fefcde5c` the tree holds no such key.
   RESOLVED (agent, 2026-10-30, delegated): the fixture of AC4 supplies the positive, and the tree's
   negative reads as no `superseded` parent. widens: none · relaxes: none
+- **F5 — The verdict words against the landed row's outcomes.** `item.deploy.parents` landed with
+  `landed`, `held`, `withdrawn` and `moved`, and §4 prints `land`, `awaiting` and `route`. Options: (a)
+  the verb keeps its words and exits, which four sibling units read, and §4 maps each to the row's
+  outcome; (b) the row takes the verb's words, moving transition P1 with it; (c) the verb takes the row's
+  words, moving the siblings. RESOLVED (agent, 2026-12-26, delegated): (a), rung 3, no landed row and no
+  sibling moved. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -283,17 +300,17 @@ New arm: tools/runtime/waits_fixture.py · covers AC9 · the `parent-landing` ca
   v2:1232, scout B's row and fork F3, and the spec brief's I7 and pin C1.
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 49, 50, 58); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 81); no scope, design or criterion moved.
+- rev-4 · 2026-12-26 · §2 S2, S5, S7 and S8, §3, §4, §6 AC9 and AC10, §7, §8 F4 and new F5, §10 · re-grounded on HEAD `04fefcde5c`: the parents read as landed, line citations become symbols, the landed item row already carries its deadline and its own outcome words, which F5 maps, `run_parent_route` is the runtime half of the wait, the reference page joins S8, and the leg line gains the legs `waits.py` and that page trip, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §6 AC5: the fixture build is `fixture`, since the slug grammar refuses the two-letter `fx`, and the wait a held parent declares runs a driver verb on it; AC8's build has no parent and keeps its name.
 
 ## 10. Reuse audit
 
-The seams extended are TOOL-dWellOiledMachine-18's `WAIT_KINDS` and `WAIT_OUTCOMES`,
-TOOL-dDeclaredLoop-15's `read_withdrawn_parents` and `derive_parent_route`, the `parents:` front matter
-through `parse_relations`, and KICK-dKeptSession-7's `landed` notice as the wake. `python
-tools/codebase-map/reuse_lookup.py "read whether another build has landed on the default branch"`
-ranked name-stem hits (`read`, `build_commit`, `read_journal`); the two readers scout B names,
+The seams extended are `tools/runtime/waits.py#WAIT_KINDS` and `#WAIT_OUTCOMES` there,
+`tools/loop/loop_parents.py#read_withdrawn_parents` and `#derive_parent_route` there, the `parents:` front
+matter through `parse_relations`, and the `landed` notice as the wake. The scout's record,
+`2026-10-30-build-DEPL-dShippedRelease-11-reuse-scout-b.md`, finds no existing seam that reads another build's
+landing on the tip; the two readers it names,
 `read_landing_commit` and `check_work_landed`, each read a run's own record, so neither is this read. Scout B's row holds with two corrections: pin C1 replaces
 its proposed `tools/deploy/parents.py` with `tools/loop/deploy_items.py`, and `read_parent_state`
-returns a link with the state, since `superseded` alone could not move one. Its `:1212` for `parents:`
-holds where TOOL-dDeclaredLoop-30's `:1204` does not.
+returns a link with the state, since `superseded` alone could not move one.
 
 Recall terms used: `python tools/memory-recall/query.py "how does a dependent build's landing wait for its parent" --terms "deps.landing deploy.parents parent state landed notice wait kind hold-until-parent-lands test-decides withdrawn superseded"`

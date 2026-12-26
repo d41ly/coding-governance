@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-133 — `dispose-landing` reduces the harness's absolute `report` path to its repo-relative form
 
-**Status:** DEFERRED · rev-2 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 15 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -12,6 +12,7 @@
 | [2026-11-01-build-DEPL-dShippedRelease-126-round4-disposal-return.md](../build/2026-11-01-build-DEPL-dShippedRelease-126-round4-disposal-return.md) | research | DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 |
 | [2026-11-01-build-DEPL-dShippedRelease-133-token-fix-brief.md](../build/2026-11-01-build-DEPL-dShippedRelease-133-token-fix-brief.md) | research | — |
 | [2026-11-01-build-DEPL-dShippedRelease-133-token-fix-return.md](../build/2026-11-01-build-DEPL-dShippedRelease-133-token-fix-return.md) | research | DEPL-dShippedRelease-128 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-138 DEPL-dShippedRelease-106 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-132 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-134 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-131 DEPL-dShippedRelease-138 |
 
 <!-- /gen:spec-records -->
@@ -55,8 +56,8 @@ unit 83 S1 requires it directly under `memory/builds/<slug>/reviews/`, so an hon
 
 ### Evidence
 
-- `tools/workflows/tier2-review.js:1911` ends the synthesis prompt with `Return JSON {path, items, summary} with a FORWARD-SLASH path.`, and the success return carries `report: synth?.path || null` and `root: repo`.
-- Report id 23 read `"path": "C:/projects/..."` in dRedressedBar's agent returns and `"report": "C:/projects/..."` in aMendedFleet-93-arm-a.json:23. PINNED at the audit.
+- The `harness.tier2-review.synth-return` prompt of `tools/workflows/tier2-review.js` asks for `Return JSON {path, items, summary …} with a FORWARD-SLASH path` and names no root, and the success return carries `report: synth?.path || null` and `root: repo`.
+- Report id 23 read `"path": "C:/projects/..."` in dRedressedBar's agent returns and `"report": "C:/projects/..."` in aMendedFleet-93-arm-a.json, that review run in another worktree. PINNED at the audit.
 - Unit 83 S1 fails anything not directly under `memory/builds/<slug>/reviews/` as `forged · path`.
 
 ### Supersedes
@@ -97,8 +98,8 @@ unit 83 S1 requires it directly under `memory/builds/<slug>/reviews/`, so an hon
 ## 6. Acceptance criteria
 
 - **AC1** — When `python deploy_fixture.py --case review-harness-return` drives a return whose `report` reads
-  C:/.../memory/builds/fx/reviews/<file>.md, `read-landing` prints `review<TAB>disposed · <n> finding(s) · ...`
-  ending in the repo-relative memory/builds/fx/reviews/<file>.md, and `--deploy close` passes `path`.
+  C:/.../memory/builds/fxLand/reviews/<file>.md, `read-landing` prints `review<TAB>disposed · <n> finding(s) · ...`
+  ending in the repo-relative memory/builds/fxLand/reviews/<file>.md, and `--deploy close` passes `path`.
   Red when: an honest review with findings prints `forged · path`.
 - **AC2** — When `python deploy_items.py dispose-landing <sha> <report> --root <other>` runs on a path outside
   `<other>`, and on a reduced path absent from the tree, each exits 2 and `review` keeps its value.
@@ -124,14 +125,16 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · an absolute `report` 
 
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 23 (HIGH, item H5) of the round-4 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 144); no scope, design or criterion moved.
+- rev-3 · 2026-12-26 · §4, §6 AC1, §10 · re-grounded on HEAD `04fefcde5c`: the harness's return prompt is cited by name and still names no root, the fixture's build takes a slug the driver's grammar admits, and §10 names the two landed path folds and why neither strips a root; no scope moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seam extended is `dispose-landing` (unit 14 S4) and the `review-harness-return` case (unit 114 S2).
-`python tools/codebase-map/reuse_lookup.py "reduce an absolute path to a repo relative path"`
-ranked `repo_root`, `build_spec_path_re` and `resolveRepo`, none of which reduces a spelled path, so no
-existing seam fits and S1 is new. The recall probe surfaced TOOL-dTotalRecall-87, TOOL-dFairHearing-8 and this
-round's report, which agree with this reading.
+The seam extended is `dispose-landing` (unit 14 S4) and the `review-harness-return` case (unit 114 S2). The
+scout's record, `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names no path reader. Two
+folds named `derive_path_key` stand at `04fefcde5c`: `tools/runlog/model.py#derive_path_key`, another kit's, folds
+a path's spelling, and `tools/workflows/replay_scorer.py#derive_path_key` lower-cases a repo-relative one. Neither
+strips a root, so no existing seam fits and S1 is new. The recall probe surfaced TOOL-dTotalRecall-87,
+TOOL-dFairHearing-8 and this round's report, which agree with this reading.
 
 Recall terms used:
 `python tools/memory-recall/query.py "what path spelling does a harness return carry" --terms "report path absolute forward-slash repo-relative root return drive-letter toplevel normalise dispose field"`

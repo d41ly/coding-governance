@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-12 — the landing queue, the landing turn, and the lander's outcome record
 
-**Status:** DEFERRED · rev-5 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 6 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 6 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0422@c488c531 whole
 **Carries:** node:item.deploy.land
@@ -14,6 +14,7 @@
 | [2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-build-DEPL-dShippedRelease-11-reuse-scout-b.md](../build/2026-10-30-build-DEPL-dShippedRelease-11-reuse-scout-b.md) | research | DEPL-dShippedRelease-11 DEPL-dShippedRelease-27 DEPL-dShippedRelease-30 |
 | [2026-10-30-build-DEPL-dShippedRelease-12-deviation-121.md](../build/2026-10-30-build-DEPL-dShippedRelease-12-deviation-121.md) | deviation | — |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-11 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-78 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-125 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -24,15 +25,17 @@
 
 Landing order among verified builds is undefined, the first landing silently stales the others'
 verdicts, and no queue exists: the turnstile is a host semaphore `push-main.sh` never takes
-(`gap-flow-08`). This unit builds the queue, ordered as `landing.order` says, and one landing turn at
-a time across nodes, taken by compare-and-swap. It also closes `gap-deploy-09`'s gated half: exit 0
+(`gap-flow-08`). One landing turn at a time across nodes, taken by compare-and-swap, landed since as the
+landing ticket, which orders no waiter. This unit builds the queue, ordered as `landing.order` says, and
+fences the turn into the push. It also closes `gap-deploy-09`'s gated half: exit 0
 covers three landings and exit 1 many refusals, so a reader must scrape lines, and the lander now
 writes one outcome record by SHA.
 
 ## 2. Scope (IN)
 
 - **S1** — The queue, `refs/gov/landing-queue/<branch>`, one ref whose commits are its entries, each
-  built by `build_gov_commit` and written by `write_gov_ref` (TOOL-dPlacedRequest-11 S1, S2) with the
+  built by `build_gov_commit` and written by `write_gov_ref` (TOOL-dPlacedRequest-11), both reached
+  through the sourced unattended driver, as `tools/loop/breakpoints.py#run_sourced` reaches it, with the
   keys `slug`, `tree`, `sha` and `fleet-tag`. `write_queue_entry` appends one when a build first
   reaches `deploy.land`, unless one for that slug and tree is present; a lost compare-and-swap
   re-reads and retries once. Chain position is the only order: no clock is read (§8 F3). Observed by
@@ -45,53 +48,68 @@ writes one outcome record by SHA.
   Observed by AC2, AC3 and AC4.
 - **S3** — Admission, `check_landing_admitted(build, root)` and `python deploy_items.py admit --slug
   <slug>`, exit 0 admitted, 3 not yet, naming the head and the value. `owner-orders` raises the
-  `landing-order` item once per build through `raise_owner_item` (TOOL-dWellOiledMachine-48 S1), a row
-  of `OWNER_ITEM_KINDS`, options `land-next` and `hold`, recommended `hold`, and admits only a build
-  whose item disposes `land-next`. Observed by AC3 and AC4.
-- **S4** — The turn. `write_landing_turn acquire|release` in `tools/push-main.sh` runs `unattended.sh
-  --lease acquire run landing <branch>` before `:967` and before `check_claim_push_clear`, outside the
-  marker window, and `--lease release run landing <branch>` with no `--as`, a hand-over, in the EXIT
-  trap. The trap splits, EXIT alone releasing, since `INT` and `TERM` resume over a push in flight
-  (`:214`). A refused acquire exits 5, nothing pushed. Observed by AC5 and AC6.
-  **Readers:** by name: `tools/push-main.sh`'s trap at `:217` · by value: `tools/push-main.test.sh`'s
-  trap cases, which read the marker's removal and keep it.
-- **S5** — The fence (§8 F1). The landing push under `--slug` gains a fourth lease: `--lease fence run
-  landing <branch>`, TOOL-dPlacedRequest-15 S2's act generalised past `build`, prints a beat, and the
-  atomic push carries `--force-with-lease=<turn ref>:<turn tip>` and `<beat>:<turn ref>` beside
-  TOOL-dWellOiledMachine-60 S3's refspecs, so a stale holder's push is rejected whole. Observed by AC7.
+  `landing-order` item once per build through `tools/runtime/owner_items.py#raise_owner_item`, a word
+  added to `OWNER_ITEM_KINDS` there, options `land-next` and `hold`, recommended `hold`, and admits only a
+  build whose item disposes `land-next`. Observed by AC3 and AC4.
+- **S4** — The turn, landed as the landing ticket and narrowed here (§8 F6).
+  `tools/push-main.sh#run_ticket_take` takes `refs/gov/landing-ticket/<branch>` for one landing a branch,
+  waits for a live holder and exits 6 past the wait, nothing pushed, and the EXIT trap alone drops it
+  through `tools/push-main.sh#remove_landing_ticket`, since `INT` and `TERM` resume over a push in flight.
+  What is left: `--land` keeps the ticket on a failure, so `run_deploy_land` runs `push-main.sh --release
+  --slug <slug>` on `refused`, and a build returning to Test holds the branch from nobody. Observed by AC5
+  and AC6.
+  **Readers:** by name: `tools/push-main.sh`'s two traps, unchanged · by value: `cmd_release`, which this
+  unit gains as a caller and does not move.
+- **S5** — The fence (§8 F1). The landing push under `--slug` gains a fourth lease:
+  `tools/push-main.sh#write_effect_push` carries `--force-with-lease=<ticket ref>:<ticket tip>` and
+  `<renewed ticket>:<ticket ref>` beside its landed branch, lease and mail refspecs, the renewed ticket
+  built by `build_ticket_commit`, factored out of `run_ticket_take`, and passed through
+  `check_push_door`, so a stale holder's push is rejected whole. A re-push of an unchanged tip sends no
+  command, hence the renewal. `tools/push-main.sh#derive_push_failure` reads the ticket after the lease,
+  names its new holder and answers `race`, never `unfenced`. Observed by AC7.
+  **Readers:** by name: `write_effect_push` and `derive_push_failure`, both landing paths · by value:
+  `tools/push-main.test.sh`'s fenced-push and ticket cases, which count the refspecs sent.
 - **S6** — The lander's admission. `cmd_land` and the attended landing given `--slug` run
-  `check_landing_admitted` first and exit 5 on 3. With `RUN_CLAIMS` off, as the `--lease` verb reports
-  it, with no `--slug`, or with no loop kit beside the lander, each prints one `push-main: no landing
-  turn — <why>` line and lands as before.
-  `tools/push-main.sh`'s header states exit 5. Observed by AC8.
+  `check_landing_admitted` before `run_ticket_take` and exit 5 on 3. An exit 5 first reads the ticket
+  and sets `TICKET_DROP`: `--prepare` may have left this build the ticket, and the queue's head would wait
+  on a build the queue holds back. With `RUN_CLAIMS` off, with no `--slug`, or with no loop kit beside the lander, each prints
+  one `push-main: no landing turn — <why>` line and lands as before.
+  `tools/push-main.sh`'s header states exit 5, a code it does not use today. Observed by AC8.
 - **S7** — The outcome record (I8). `write_landing_outcome` writes
   `<git common dir>/gov/landing-outcome/<sha>` on every exit past argument parsing: `class`,
   `landing_prior_tip`, `allow`, `bar`, `remote-before` and `remote-after`. The classes are §4 "The
-  classes". `landing_prior_tip` is `R` at `:956` or `was` at `:1127`, the tip before the push, since
-  `<current default>..HEAD` is empty once pushed. Exit codes keep their meanings. Observed by AC9.
+  classes". `landing_prior_tip` is `R` in `cmd_land` or `was` in the attended path, the tip before the
+  push, since `<current default>..HEAD` is empty once pushed. Exit codes keep their meanings. Observed by AC9.
 - **S8** — The reader, `read_landing_outcome(sha, root)` in `tools/loop/deploy_items.py` and `python
   deploy_items.py outcome <sha>`. Where the local record is absent, on a second node, it derives from
   the remote: the SHA on the tip reads `landed-ungated`, with `landing_prior_tip` the SHA's first
   parent; neither present reads `nothing-pushed`. Observed by AC10.
 - **S9** — The item armed. `run_deploy_land(build, root)` and `python deploy_items.py land --build
   <slug>` enqueue, admit, run the lander with `GOV_PUSH_MAIN_MAX_RETRIES=1` and route by class per §4.
-  The `[[stand-in]]` row for `item.deploy.land` leaves `tools/loop/loop.toml`. A `WAIT_KINDS` row
-  `landing-turn` (TOOL-dWellOiledMachine-18 S7), `on` the queue ref and the turn ref, wake none,
-  outcome `owner-item`, deadline `leases.expiry-hours`. Observed by AC11.
-- **S10** — The key. The `landing.order` row (`tools/policy/catalogue.toml:180`) gains `summary` and
-  `usage`, values and default untouched, and `policy.py lists --write` drains it from
-  `tools/policy/unsummarised-keys.txt`. Observed by AC12.
-- **S11** — The docs: `help/loop.md` gains the queue, the turn and the classes. NOT OBSERVED as
-  behaviour: prose.
+  The `[[stand-in]]` row for `item.deploy.land` leaves `tools/loop/loop.toml`, and its landed `[[item]]`
+  row gains the outcome `held`, routed to itself and listed in `waits`, beside the six it declares, whose
+  `already-held` is the class `nothing-pushed`. A `WAIT_KINDS` row `landing-turn` in
+  `tools/runtime/waits.py`, `on` the ticket ref, one ref being all a wait names, wake none, outcome
+  `owner-item`, deadline `leases.expiry-hours`. Observed by AC11.
+- **S10** — The key. The `landing.order` row of `tools/policy/catalogue.toml` gains `summary` and
+  `usage`, values and default untouched, `policy.py lists --write` drains it from
+  `tools/policy/unsummarised-keys.txt`, and `help/reference/policy.md` re-renders with the key's anchor, so
+  the row `policy:landing.order` leaves `memory/project/docs-undocumented.txt`, which
+  `tools/govkit/docs_leg.py` reds while it stays. Observed by AC12.
+- **S11** — The docs: `help/loop.md` gains the queue and the classes, and `help/landing.md`, which states
+  the ticket and exit 6, gains exit 5, the fence and the release on `refused`. NOT OBSERVED as behaviour:
+  prose.
 
 ## 3. Non-goals (OUT)
 
 - The landing record, which reads the outcome: DEPL-dShippedRelease-1.
 - `deploy.core` and the post-merge bar: DEPL-dShippedRelease-13.
-- The notice and the beat in the push: TOOL-dWellOiledMachine-60 and TOOL-dPlacedRequest-15, the two
-  refspec sets S5 joins.
+- The notice and the beat in the push: TOOL-dWellOiledMachine-60 and TOOL-dPlacedRequest-15, both
+  landed, the two refspec sets S5 joins.
+- The ticket's own rules, its life, its wait and `--release`: TOOL-aQueuedLanding-1, which leaves the order
+  among verified builds to this unit.
 - Plan priority. Its field is dRankedPlan's, outside this build's closure (§8 F4).
-- The turnstile. It is a host semaphore (`tools/run-gates/run-gates.sh:1467`) and stays untouched.
+- The turnstile. It is a host semaphore of `tools/run-gates/run-gates.sh` and stays untouched.
 - `gap-deploy-09`'s adapter half, routing a class to an item: the record is the interface, and each
   route is the reader's.
 
@@ -100,7 +118,7 @@ writes one outcome record by SHA.
 - **consumes-from** `DEPL-dShippedRelease-11` — `read_parent_state`, without which the queue could admit a build whose parent has not landed
 - **hands-off** `DEPL-dShippedRelease-1` — `read_landing_outcome` and `landing_prior_tip`, the class and the tip the landing record copies
 - **hands-off** `DEPL-dShippedRelease-27` — `landing_prior_tip`, from which `carries` reads its range
-- **consumes-from** external — TOOL-dPlacedRequest-1 (`--lease`, `derive_lease_ref`), -11 (`write_gov_ref`, `build_gov_commit`), -15 (the fence, the atomic push), -18 (the cadence segment), TOOL-dWellOiledMachine-18 (`WAIT_KINDS`), -48 (`raise_owner_item`), -60 (the landing push), TOOL-dDeclaredLoop-12 and -13 (the item row, `[[stand-in]]`), each specced and unbuilt at this base, so each is a build-run precondition
+- **consumes-from** external — TOOL-aQueuedLanding-1 (the landing ticket, `run_ticket_take`, exit 6), TOOL-dPlacedRequest-11 (`write_gov_ref`, `build_gov_commit`), -15 (the fence, the atomic push), TOOL-dWellOiledMachine-18 (`WAIT_KINDS`), -48 (`raise_owner_item`), -58 (the record door), -60 (the landing push), TOOL-dDeclaredLoop-12 and -13 (the item row, `[[stand-in]]`), each landed at `04fefcde5c`
 - **hands-off** `DEPL-dShippedRelease-51` — `landing_prior_tip`, the recorded base of a landing review (review id 29)
 - **hands-off** `DEPL-dShippedRelease-58` — `run_deploy_land`, the program under `--deploy land` (review id 2)
 - **hands-off** `DEPL-dShippedRelease-59` — `check_landing_admitted` and `write_queue_entry`, which that unit gives the records rule (review id 3)
@@ -119,22 +137,21 @@ writes one outcome record by SHA.
 
 ### Evidence
 
-Read at `5d1c82ac`; no product file differs from base `f4597719`.
+Read at `04fefcde5c`.
 
-- `cmd_land` is `tools/push-main.sh:952`: tip `:956`, carry check `:962`, marker `:967`, push `:978`,
-  landed path `:981-983`, marker removal `:988`; attended push `:1128`, `was` `:1127`.
-- `:981` and `:982` exit without passing `:988`, and `:956-957` before it, so only the trap sees every
-  path; the trap is `:217` and resumes on `INT` and `TERM` on purpose (`:213-216`).
-- `derive_push_failure` is `:262`, returning `refused`, `unreachable`, `unchanged` or `race`.
-- `write_claim` refuses while `push-main-active` exists (`tools/unattended/unattended.sh:2415`) and
-  the hook clears verdict files on every push (`.githooks/pre-push:494`), hence S4's placement.
-- TOOL-dPlacedRequest-1 S6: `acquire` refuses `tombstone` on a foreign terminal lease, so a release
-  `--as landed` would stop the next node; a hand-over has no `--as` (pin C11's form).
-- A bar runs 16 to 65 minutes (`tools/push-main.sh:231-233`), and `leases.expiry-hours` defaults to
-  24.
-- The default's input has no home: TOOL-dPlacedRequest-1's `witness` is the progress witness and
-  TOOL-dWitnessedBar-4 S6 puts `tree` on `test.exit`'s transition, so no cross-node reader of a
-  verified tree exists, which S1's entry supplies.
+- `tools/push-main.sh#cmd_land` reads the tip, takes the ticket, reads the tip again, then runs the carry
+  checks, the verdict check, the fence and the notice, and only then touches the marker and pushes; the
+  attended path runs the same reads in its own loop. A landed push whose allow record is missing exits 4,
+  and a tip or a ticket nothing can read exits 3, so only the EXIT trap sees every path.
+- `derive_push_failure` returns `refused`, `unreachable`, `unchanged`, `refenced`, `fenced`, `unfenced`
+  or `race`.
+- The ticket names its holder `build:<slug>`, lives 10800 seconds by default (PINNED at `04fefcde5c`,
+  `GOV_LANDING_TICKET_LIFE`), is taken where `.unattended.conf` reads `RUN_CLAIMS="on"`, and is no lease of
+  the driver's: the push carries no lease on it, so a push that ignored it is only reported afterwards.
+- Every write under `refs/gov/` passes the record door, which judges the writer of the namespaces it
+  lists and scans the rest; the queue ref is one of the rest, as `refs/gov/waits/` is.
+- `leases.expiry-hours` defaults to 24.
+- No cross-node reader of a verified tree exists, which S1's entry supplies.
 
 ### The values
 
@@ -150,10 +167,10 @@ Read at `5d1c82ac`; no product file differs from base `f4597719`.
 |---|---|---|---|
 | `landed-gated` | remote-after holds the SHA, remote-before did not, the allow record names it and the bar record is a real bar | 0 | `item.deploy.core` |
 | `landed-ungated` | as above, with no such allow record, or a bar record reading a stub | 0 or 4 | `item.deploy.core`, recorded ungated |
-| `nothing-pushed` | remote-before held the SHA | 0 | `item.deploy.core`, recorded as held |
+| `nothing-pushed` | remote-before held the SHA | 0 | the outcome `already-held`, to `item.deploy.core` |
 | `refused` | nothing reached the remote and a check refused, a race included | 1 | `transition`, to Test |
-| `unreachable` | a failed probe, after no refusal | 1 | held, as `stale-remote` is |
-| `held` | the queue or the turn stopped it before any push | 5 | `awaiting` |
+| `unreachable` | a failed probe, after no refusal | 1 or 3 | itself, past the deadline `refused` |
+| `held` | the queue, exit 5, or the turn, exit 6, stopped it before any push | 5 or 6 | itself, S9's new outcome |
 | `argument` | exit 2, keyed by no SHA, so the verb reads the exit and no record | 2 | an ask on the adapter |
 
 `held` is a seventh class beside I8's six. flow-steps:437 says the queue admits a landing, and an
@@ -163,38 +180,40 @@ Test for nothing.
 ### The turn, in order
 
 ```
-check_landing_admitted → exit 5 if not
-write_landing_turn acquire → exit 5 if refused
+check_landing_admitted → exit 5 if not, the ticket dropped
+run_ticket_take → exit 6 where another holder kept it past the wait
 loop attempts:
-  fence (build lease, mail ref, turn) → beat, chain, turn beat
-  touch "$marker"; check_claim_push_clear; clear verdict files
-  git push --atomic … <branch refspec> <beat>:<lease> <chain>:<mail> <turn beat>:<turn ref>
+  read_fence_line, read_notice_line, build_ticket_commit → beat, chain, renewed ticket
+  touch "$marker"; clear verdict files
+  git push --atomic … <branch refspec> <beat>:<lease> <chain>:<mail> <renewed ticket>:<ticket ref>
   write_landing_outcome
-EXIT trap: rm marker; write_landing_turn release
+EXIT trap: rm marker; remove_landing_ticket where TICKET_DROP is set
 ```
 
 ### Inventory
 
 | Minted | Kind | Naming cell |
 |---|---|---|
-| `derive_landing_queue`, `check_landing_admitted`, `read_landing_outcome`, `run_deploy_land` | functions, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at `5d1c82ac` |
-| `write_landing_turn`, `write_landing_outcome`, `write_queue_entry` | functions, `tools/push-main.sh` and the module | `sh.function`, OK by `--suggest`; `write_queue_entry` also `py.function` |
+| `derive_landing_queue`, `check_landing_admitted`, `read_landing_outcome`, `run_deploy_land` | functions, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at `04fefcde5c` |
+| `build_ticket_commit`, `write_landing_outcome`, `write_queue_entry` | functions, `tools/push-main.sh` and the module | `sh.function`, OK by `--suggest`; `write_queue_entry` is `py.function` |
 | `admit`, `outcome`, `land` | verbs of `deploy_items.py` | none |
 | `refs/gov/landing-queue/<branch>` | ref namespace | none |
 | `landing-turn`, `landing-order` | wait kind, owner-item kind | none |
 | `landing_prior_tip` | record field | none |
 
-The turn's ref needs no name of its own: `derive_lease_ref run landing <branch>`.
+The turn's ref is the ticket's landed one, `refs/gov/landing-ticket/<branch>`, and mints nothing.
 
 ### Migration
 
-None for a repository with `RUN_CLAIMS` off, which lands exactly as before, saying so. The outcome
-directory is new, untracked, local and pruned with the verdict files.
+None for a repository with `RUN_CLAIMS` off, which lands as before, saying so. The outcome
+directory is new, untracked and local, and nothing prunes it: it holds one small file per SHA a landing
+attempted, a second attempt at one SHA replacing the first. The runner's sweep of `gate-verdict/` keys on trees
+and never reads it, and a removed record would make a gated landing read `landed-ungated` (S8).
 
 ### Rollout
 
-Live at landing, under the default order. `refs/gov/landing-queue/` joins the namespaces
-TOOL-dWellOiledMachine-58's door does not cover, as `refs/gov/waits/` is: it carries no authority.
+Live at landing, under the default order. `refs/gov/landing-queue/` joins the namespaces the
+record door scans and applies no writer rule to, as `refs/gov/waits/` is: it carries no authority.
 
 ### Files touched (estimate)
 
@@ -202,22 +221,21 @@ TOOL-dWellOiledMachine-58's door does not cover, as `refs/gov/waits/` is: it car
 - `tools/push-main.test.sh`: the arms of §7
 - `tools/loop/deploy_items.py`: S1, S2, S3, S8, S9
 - `tools/loop/loop.toml`: S9
-- `tools/unattended/unattended.sh`: S5's act generalised
 - `tools/runtime/waits.py`, `tools/runtime/owner_items.py`: `landing-turn`, `landing-order`
-- `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`: S10
-- `help/loop.md`: S11
+- `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`, `help/reference/policy.md`, `memory/project/docs-undocumented.txt`: S10
+- `help/loop.md`, `help/landing.md`: S11
 
 ### Alternatives rejected
 
-- **The turnstile's FIFO.** Rejected on its own evidence: `tools/run-gates/run-gates.sh:1467` keys on a
-  host directory and cannot order two nodes.
+- **The turnstile's FIFO.** Rejected on its own evidence: it keys on a host directory and cannot order
+  two nodes.
 - **Ordering by a timestamp on each lease.** It needs a clock two nodes agree on, and
   TOOL-dPlacedRequest-17's declared clock judges deadlines, not order; a chain on one ref needs none.
 - **Releasing the turn only inside the atomic push.** A failed landing still needs a separate release,
   so the trap must exist either way, and a release in the push fights TOOL-dWellOiledMachine-60 S4's
   rule that the landing push releases nothing.
-- **A short turn bound of this unit's own.** It needs a value no catalogue row owns; the fence makes a
-  stale holder harmless, so the bound is only how long the others wait.
+- **A turn bound of this unit's own.** The ticket's life is the landed bound; the fence makes a stale
+  holder harmless, so the bound is only how long the others wait.
 - **`tools/deploy/landing_queue.py`, scout B's home.** Pin C1 rejects a new core kit.
 
 ## 5. Production-readiness checklist
@@ -226,14 +244,14 @@ TOOL-dWellOiledMachine-58's door does not cover, as `refs/gov/waits/` is: it car
   means a stale holder cannot land, and `owner-orders` defaults to `hold` on silence.
 - perf / scale — one bounded fetch of two refs per admission; the queue's chain grows by one commit a
   landing, read from its tip back to the oldest unlanded entry.
-- error / empty / loading states — an empty queue admits its only entry; a failed fence or a lost
-  acquire exits 5 and pushes nothing; a local record absent derives from the remote.
+- error / empty / loading states — an empty queue admits its only entry; a failed fence exits 1, a
+  refused admission 5 and a kept ticket 6, and each pushes nothing; a local record absent derives from the remote.
 - observability — the reason line on every default run; the `held` class names the head; the outcome
   record holds both remote readings.
-- risks — a node dying between its push and its trap holds the turn until `leases.expiry-hours`, 24
-  hours by default, and every other landing waits; the `landing-turn` wait raises an owner item then.
-  Since `take-over` refuses a live lease, nothing shorter is safe to automate, and the fence keeps a
-  revived holder from landing.
+- risks — a node dying between its push and its trap holds the turn until the ticket's life ends, and
+  every other landing waits; the `landing-turn` wait raises an owner item past its own deadline. The fence
+  keeps a revived holder from landing. A lander older than S6 takes the ticket with no admission, so the
+  order binds a landing only once each node runs this one.
 - testing — fixtures with one bare remote and two clones, per §6.
 - migration — none.
 - user docs — `help/loop.md`.
@@ -256,39 +274,42 @@ TOOL-dWellOiledMachine-58's door does not cover, as `refs/gov/waits/` is: it car
   run; with `land-next` disposed it exits 0; with `hold` it exits 3.
   Red when: an `owner-orders` landing is admitted with no order, the clause's second seen-red case.
 - **AC5** — When `--plant two-nodes-one-turn` runs, two clones running `bash push-main.sh --land --slug`
-  at once against one bare remote, exactly one holds the turn and pushes, and the other exits 5 having
-  pushed nothing; after the first's exit the turn reads released and the second lands.
+  at once against one bare remote with `GOV_LANDING_TICKET_WAIT=0`, exactly one holds the turn and pushes,
+  and the other exits 6 having pushed nothing; after the first's exit the ticket ref is gone and the
+  second lands.
   Red when: two nodes hold one turn, the clause's first seen-red case.
-- **AC6** — When `--plant turn-released-on-failure` runs, a landing that exits 1 at the carry check, at
-  a race, and at exit 4, the turn reads released in each; when `INT` arrives mid-push the turn is not
-  released until the process exits.
+- **AC6** — When `--plant turn-released-on-failure` runs, a landing that exits 1 at the carry check and
+  at a race, and one that exits 4, each through `python deploy_items.py land`, leaves no ticket of its own
+  on the remote; when `INT` arrives mid-push the ticket is not dropped until the process exits.
   Red when: a failed landing keeps the turn, or a signal frees it under a live push.
 - **AC7** — When `--plant stale-holder` runs, a turn taken over between one clone's fence and its push,
-  that push is rejected whole: neither the branch nor the build lease moves.
+  that push is rejected whole: neither the branch nor the build lease moves, and the line printed names
+  the ticket's new holder.
   Red when: a stale holder lands.
-- **AC8** — When `bash push-main.sh --land --slug fx` runs in a fixture with `RUN_CLAIMS` off, or with
+- **AC8** — When `bash push-main.sh --land --slug fixture` runs in a fixture with `RUN_CLAIMS` off, or with
   no loop kit beside it, it prints `no landing turn —` naming why and lands as before.
   Red when: an adopter without the kit is refused, or the skip is silent.
 - **AC9** — When a fixture drives each class, `python deploy_items.py outcome <sha>` prints `landed-gated`
   with a real bar, `landed-ungated` with a stub, `nothing-pushed` on a re-push, `refused` on a planted
-  red, `unreachable` on a dead remote and `held` on exit 5; `landing_prior_tip` equals the tip read
+  red, `unreachable` on a dead remote and `held` on exits 5 and 6; `landing_prior_tip` equals the tip read
   before the push on each landed class.
   Red when: two classes share one reading, or the prior tip is the landed SHA.
 - **AC10** — When the record is deleted, `outcome <sha>` on a landed SHA prints `landed-ungated` and the
   SHA's first parent.
   Red when: a second node cannot read a landing, or reads it gated with no evidence.
 - **AC11** — When `python loop_lib.py --check` and `python loop_table.py check` run, each exits 0 with
-  `item.deploy.land` no `[[stand-in]]` row; `python deploy_items.py land --build fx` maps each class to
+  `item.deploy.land` no `[[stand-in]]` row; `python deploy_items.py land --build fixture` maps each class to
   the route of §4.
   Red when: the item stays a stand-in, or a class has no route.
 - **AC12** — When `python tools/policy/policy.py get landing.order` runs with no policy file it prints
-  `plan-priority-then-first-verified`; `grep -c "landing.order" unsummarised-keys.txt` prints 0; and
+  `plan-priority-then-first-verified`; `grep -c "landing.order" unsummarised-keys.txt` prints 0, and so does
+  `grep -c "policy:landing.order" memory/project/docs-undocumented.txt`; and
   `git grep -c 'read_policy_value("landing.order"'` over the loop kit prints at least 1.
-  Red when: the row lacks `summary` or `usage`, or no literal reader exists.
+  Red when: the row lacks `summary` or `usage`, a list still holds its name, or no literal reader exists.
 
 ## 7. Gates
 
-`push-main self-test` · `policy fixtures` · `policy check` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`push-main self-test` · `govkit selftest` · `record door fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `runtime waits fixtures` · `runtime owner fixtures` · `loop item kind` · `loop termination` · `help reference pages` · `docs` · `recall floor` · `recall floor arms` · `policy fixtures` · `policy check` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
 
 New arm: tools/loop/deploy_items.py · covers AC1 AC2 AC3 AC4 AC9 AC10 AC11 · its `--selftest` over a bare remote and two clones, its failing case `owner-orders-no-order` · none
 New arm: tools/push-main.test.sh · covers AC5 AC6 AC7 AC8 · two clones against one bare remote, its failing case two holders of one turn · none
@@ -318,6 +339,13 @@ New arm: tools/push-main.test.sh · covers AC5 AC6 AC7 AC8 · two clones against
   remote as a second node's reading; (b) a ref; (c) lines on stdout. (c) is what `gap-deploy-09`
   refuses, and (b) moves every refusal to the remote. RESOLVED (agent, 2026-10-30, delegated): (a),
   rung 3. widens: none · relaxes: none
+- **F6 — The turn, now that TOOL-aQueuedLanding-1 landed one.** Options: (a) the landing ticket is the
+  turn, S4 narrowed to the release on `refused` and S5's fourth lease put on the ticket ref; (b) the
+  driver's run lease beside it, as first written; (c) the run lease in its place. (b) is two locks on one
+  act, which two landings can take in opposite orders, and (c) takes out a landed feature for the same
+  exclusion. F1's fence and F1's EXIT release both hold under (a); F2's bound is the ticket's life rather
+  than `leases.expiry-hours`, which stays the owner item's deadline. RESOLVED (agent, 2026-12-26,
+  delegated): (a), rung 3, `[reuse]`. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -328,17 +356,16 @@ New arm: tools/push-main.test.sh · covers AC5 AC6 AC7 AC8 · two clones against
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 81, 82, 93, 103, 106); no scope, design or criterion moved.
 - rev-4 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-5 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
+- rev-6 · 2026-12-26 · §1 to §8, §10 · re-grounded on HEAD `04fefcde5c`: TOOL-aQueuedLanding-1's landing ticket is the turn (F6), so S4 narrows to the release on `refused`, S5 fences the ticket ref and exit 6 joins the class `held`; an exit 5 drops the ticket; the landed item row's outcomes are mapped and gain `held`; line citations become symbols; `tools/unattended/unattended.sh` leaves Files touched with the legs it brought, and the leg line gains the legs the write set trips, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §2 S10, §4, §6 AC8, AC11 and AC12, §7: Migration says the outcome directory is never pruned, as DEPL-dShippedRelease-78 S74 has it, documenting `landing.order` drains its row of the docs ledger too, and the fixture build is `fixture`, since the slug grammar refuses the two-letter `fx`.
 
 ## 10. Reuse audit
 
-The seams extended are `--lease acquire run landing <branch>` (TOOL-dPlacedRequest-1 S5, S1), the
-fence act and atomic push (TOOL-dPlacedRequest-15, TOOL-dWellOiledMachine-60), `write_gov_ref`,
-`derive_push_failure` and the EXIT trap (`tools/push-main.sh:262`, `:217`), and `WAIT_KINDS`.
-`python tools/codebase-map/reuse_lookup.py "order concurrent landings across nodes by compare and
-swap"` ranked name-stem hits (`read_landing_commit`, `scan_landing_nodes`, `resolve_compare_base`);
-none orders anything. The compare-and-swap shape is `write_claim`
-(`tools/unattended/unattended.sh:2396`) and `write_red_ref` (`tools/run-gates/post-merge.sh:275`),
-read at source, and `write_gov_ref` absorbs both; no queue exists. Scout B's row holds at source, with these corrections:
+The seams extended are the landing ticket, `tools/push-main.sh#run_ticket_take` and
+`#remove_landing_ticket` there, the fenced atomic push, `tools/push-main.sh#write_effect_push`,
+`tools/push-main.sh#derive_push_failure`, `write_gov_ref`, and `tools/runtime/waits.py#WAIT_KINDS`. The
+scout's record, `2026-10-30-build-DEPL-dShippedRelease-11-reuse-scout-b.md`, finds no existing seam that
+orders landings, and the ticket, landed since, states that it orders no waiter; no queue exists. Scout B's row
+holds at source, with these corrections:
 pin C1 replaces its `tools/deploy/landing_queue.py`, I8's six classes gain `held`, and its trap note
 misses that `INT` and `TERM` resume, so the release must sit on EXIT alone.
 

@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-45 — the unattended protocol stops saying `--dispatch` refuses only MISSING and THIN, with no byte added under its size row
 
-**Status:** DEFERRED · rev-2 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 6 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 6 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,6 +10,7 @@
 |---|---|---|
 | [2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-build-TOOL-dIndexedDesign-45-deviation-451.md](../build/2026-10-28-build-TOOL-dIndexedDesign-45-deviation-451.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-46 |
 
 <!-- /gen:spec-records -->
@@ -20,11 +21,12 @@ The round-1 spec audit of units 31 to 38
 (`memory/builds/dIndexedDesign/reviews/2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md`)
 confirmed finding **id 27 at HIGH**, report item **H7**, the item's only id.
 `TOOL-dIndexedDesign-36` fixes the stale refusal claim in BUILD-METHOD M6 only.
-`tools/unattended/PROTOCOL.template.md:707` and its render `memory/guides/UNATTENDED-PROTOCOL.md:707`
-still say `--dispatch` refuses "on a MISSING or a THIN unit, and on no other state of a unit". Lines
-708-709 add "Those two states are the whole of what the verb inspects". No spec of the build names
-either carrier. The render measures 66859 bytes against its row of 66860
-(`tools/template-size-limits.txt:146`), a row only owner rulings have raised (`:143-145`).
+Section 12 of `tools/unattended/PROTOCOL.template.md` and of its render
+`memory/guides/UNATTENDED-PROTOCOL.md` still says `--dispatch` refuses "on a MISSING or a THIN unit, and
+on no other state of a unit", and adds "Those two states are the whole of what the verb inspects". No
+other spec of the build names either carrier. The render measures 68373 bytes (PINNED at `04fefcde5c`)
+against its row of 68374 in `tools/template-size-limits.txt`, whose comment block allows no headroom
+and which a run may raise only on that file's four terms.
 
 This unit rewrites those two clauses in the template and its render together, so the protocol points at
 the verbs guide for the refusal set, and the render shrinks. It repairs `TOOL-dIndexedDesign-36` and
@@ -39,15 +41,17 @@ takes order 6, one above unit 36's 5.
   unchanged. Observed by AC1.
 - **S2** — The render. `memory/guides/UNATTENDED-PROTOCOL.md` re-renders from the template in the same
   commit, so the two carry the same text. Observed by AC2.
-- **S3** — The budget. The two edits net about 45 bytes fewer, so the render stays at or under its row
-  of 66860 and below its base size at this unit's pass tip. Observed by AC3.
+- **S3** — The budget. The two edits net 46 bytes fewer, PINNED by a count of the strings, so the render
+  stays at or under its row of 68374 and below its base size at this unit's pass tip. Observed by AC3.
 
 ## 3. Non-goals (OUT)
 
-- The refusal set itself: units 1 and 16 own it, and the verbs guide lists it (unit 1 S6, unit 16 S12).
-  The protocol points there and restates no list.
+- The refusal set itself: units 1 and 16 own what they add, the FORKED hold and the DEFERRED refusal are
+  landed, and the verbs guide lists them (its `--dispatch` entry, unit 1 S6, unit 16 S12). The protocol
+  points there and restates no list.
 - BUILD-METHOD M6: `TOOL-dIndexedDesign-36`.
-- The size row: unchanged. A raise is an owner ruling (`tools/template-size-limits.txt:143-145`).
+- The size row: unchanged. A run may raise it only where its own change takes the render past it
+  (`tools/template-size-limits.txt`, "WHEN A RUN MAY RAISE A ROW"), and S1 shrinks the render.
 - The verbs guide's two missing refusals: report id 9, LOW, in `TOOL-dIndexedDesign-46`.
 - The report's left-shift checklist entry. No clause of this build names it.
 
@@ -60,12 +64,14 @@ takes order 6, one above unit 36's 5.
 
 ### Evidence
 
-- `tools/unattended/PROTOCOL.template.md:705-710` and `memory/guides/UNATTENDED-PROTOCOL.md:705-710`,
-  read 2026-10-28, carry both stale clauses at the same lines.
-- `tr -d '\r' | wc -c` printed 66859 for the render and 66859 for the template on 2026-10-28; PINNED, and
-  AC3 re-derives it at the pass tip. `tools/template-size-limits.txt:146` holds the row 66860.
-- `tools/gate-legs.json:129-138`, `unattended protocol size`, runs `check-template-size.sh` over the render.
-  `tools/unattended/check-unattended.sh:3150-3151` pairs the template with its render for the
+- Section 12 of `tools/unattended/PROTOCOL.template.md` and of `memory/guides/UNATTENDED-PROTOCOL.md`,
+  read at `04fefcde5c`, carries both stale clauses, each on one line, at the same line numbers.
+- `tr -d '\r' | wc -c` printed 68373 for the render and 68373 for the template; PINNED at `04fefcde5c`,
+  and AC3 re-derives it at the pass tip. `tools/template-size-limits.txt` holds the row 68374.
+- `--dispatch` inspects more than those two states today: it refuses a DEFERRED unit and holds a FORKED
+  one (`tools/unattended/unattended.sh#verb_dispatch`), so the second sentence is false before unit 1.
+- The leg `unattended protocol size` of `tools/gate-legs.json` runs `check-template-size.sh` over the
+  render. `tools/unattended/check-unattended.sh` pairs the template, its `SHIP`, with the render for the
   `unattended kit gate` leg.
 
 ### Inventory
@@ -114,9 +120,9 @@ no protocol carrier.
   and 1.
   Red when: the render lags the template.
 - **AC3** — When `tr -d '\r' < memory/guides/UNATTENDED-PROTOCOL.md | wc -c` runs at this unit's pass
-  tip, it prints at most 66860 and less than the same count at the pass's base.
+  tip, it prints at most 68374 and less than the same count at the pass's base.
   Red when: the edit grows the render or breaches its row.
-  figure: the base count is DERIVED from the pass's base commit; it read 66859 on 2026-10-28.
+  figure: the base count is DERIVED from the pass's base commit; it read 68373 at `04fefcde5c`.
 
 ## 7. Gates
 
@@ -138,15 +144,17 @@ no protocol carrier.
 - rev-2 · 2026-10-28 · §3 · the Edges block gains the hands-off bullet mirroring the consumes-from
   edge of TOOL-dIndexedDesign-53, promoted by the round-1 spec audit of units 39 to 46; nothing else
   moved.
+- rev-3 · 2026-12-26 · §1 · S3 · §3 Non-goals · §4 Evidence · AC3 · §10 · the render and its row are re-read at 68373 and 68374 (PINNED at `04fefcde5c`), a run may now raise that row on the file's four terms, and `--dispatch` already refuses FORKED and DEFERRED, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
 
 ## 10. Reuse audit
 
 The seam is the pointer style `TOOL-dIndexedDesign-36` S1 gives M6, "the verbs guide lists which", here
 applied to the protocol. No new carrier is written. The probe
 `python tools/codebase-map/reuse_lookup.py "rewrite a stale sentence in a guide without growing its byte budget"`
-ranked `derive_budget_cut`, `build_live_builds_without_activity`, `build_stale_dossiers`,
+(retired since by TOOL-dLinkedLibrary-3) ranked `derive_budget_cut`, `build_live_builds_without_activity`, `build_stale_dossiers`,
 `check_budgets` and `check_claim_push_lock_stale`. None is a prose carrier, so no existing seam fits
 beyond the paragraph and its pointer. The recall query returned scout A's note that `--dispatch` refuses
-MISSING and THIN at base (`unattended.sh:13648-13656`), which source confirms.
+MISSING and THIN, which `tools/unattended/unattended.sh#check_unit_spec` confirms; scout A read it before
+the FORKED and DEFERRED refusals landed.
 
 Recall terms used: `python tools/memory-recall/query.py "where does the unattended protocol say what dispatch refuses" --terms "UNATTENDED-PROTOCOL dispatch refuses MISSING THIN no other state verbs guide template size row byte cap"`
