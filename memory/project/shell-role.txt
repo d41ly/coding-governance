@@ -93,7 +93,7 @@ tools/push-main.sh	2013	fd894650f0cd99062cc8f9dfff04fb216635672e	widened:2026-12
 tools/push-main.test.sh	2598	969db45c01393b0fc36879b1c8f5e31573a799ae	widened:2026-12-25-build-TOOL-aLapsedWaiver-2-widen-3
 tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/roles/adopt-roles.sh	297	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-17-widen-34
-tools/roles/adopt-roles.test.sh	5233	60b8f2c7f53309a5f4cb48542a89e3c8dd2d3d28	widened:2026-12-26-build-TOOL-dIndexedDesign-14-widen-17
+tools/roles/adopt-roles.test.sh	5254	1ac2c960d516a692e9be7ea48920d1af36c4695c	widened:2026-12-26-build-TOOL-dIndexedDesign-3-widen-32
 tools/run-gates/adopt-run-gates.sh	103	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/adopt-run-gates.test.sh	376	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/run-gates/fixtures/measure-legs/forks.sh	9	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -140,8 +140,8 @@ tools/unattended/run-unattended-gates.sh	383	8ecd268a63ff7677a91f4facd7e341a0517
 tools/unattended/runlog-writer.test.sh	790	427090f93885d4808787181ba125a1f26b13deae	widened:2026-12-25-build-TOOL-dRedeemedHarness-4-widen-2
 tools/runtime/stall-recorder.test.sh	401	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/runtime/stop-guard.test.sh	692	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/unattended/unattended.sh	13894	e4c5204597dbe96a705d26f2744f77dbc59c9921	widened:2026-12-26-build-TOOL-dIndexedDesign-6-widen-12
-tools/unattended/unattended.test.sh	19573	8ecd268a63ff7677a91f4facd7e341a0517af4b1	widened:2026-12-26-build-TOOL-dIndexedDesign-11-widen-26
+tools/unattended/unattended.sh	13916	1ac2c960d516a692e9be7ea48920d1af36c4695c	widened:2026-12-26-build-TOOL-dIndexedDesign-3-widen-30
+tools/unattended/unattended.test.sh	19625	1ac2c960d516a692e9be7ea48920d1af36c4695c	widened:2026-12-26-build-TOOL-dIndexedDesign-3-widen-31
 tools/workflows/check-protocol-parity.test.sh	733	c96c633e0248fdaef7aca48abae0fbc562066e88	widened:2026-12-26-build-TOOL-dIndexedDesign-15-widen-27
 tools/workflows/check-review-join.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/workflows/check-review-join.test.sh	531	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-3-widen-6

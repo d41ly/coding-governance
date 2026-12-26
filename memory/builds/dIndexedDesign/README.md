@@ -115,8 +115,8 @@ ids TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63
 | [TOOL-dIndexedDesign-10 — the playbook record kind: its row, its one resolver, the `repeat` route resolving through it, and `check-playbook` as Design's pack](spec/2026-10-28-spec-TOOL-dIndexedDesign-10.md) | 13 | 2 | CLOSED | rev-7 | 2026-12-26 |
 | [TOOL-dIndexedDesign-11 — the playbook set record as a kind, its identity derived once, and a set check that reds at the bar, registered at Test's leg-pack point](spec/2026-10-28-spec-TOOL-dIndexedDesign-11.md) | 14 | 2 | CLOSED | rev-6 | 2026-12-26 |
 | [TOOL-dIndexedDesign-15 — the planner's `design.streams` item: the planning workflow, its run decision under `design.streams-when`, and the stream plan checked against order, write sets and the overlap record](spec/2026-10-28-spec-TOOL-dIndexedDesign-15.md) | 15 | 2 | CLOSED | rev-6 | 2026-12-26 |
-| [TOOL-dIndexedDesign-3 — design review by policy: `review.design` read at the guarded revision, its effort, and the opt-in guard](spec/2026-10-28-spec-TOOL-dIndexedDesign-3.md) | 16 | 2 | CLOSED | rev-7 | 2026-12-26 |
-| [TOOL-dIndexedDesign-37 — one write-set path predicate, `check_meet_path`, that keeps root files, so the stream plan and the build order refuse two writers of one root file](spec/2026-10-28-spec-TOOL-dIndexedDesign-37.md) | 16 | 2 | CLOSED | rev-3 | 2026-12-26 |
+| [TOOL-dIndexedDesign-3 — design review by policy: `review.design` read at the guarded revision, its effort, and the opt-in guard](spec/2026-10-28-spec-TOOL-dIndexedDesign-3.md) | 16 | 2 | CLOSED | rev-8 | 2026-12-26 |
+| [TOOL-dIndexedDesign-37 — one write-set path predicate, `check_meet_path`, that keeps root files, so the stream plan and the build order refuse two writers of one root file](spec/2026-10-28-spec-TOOL-dIndexedDesign-37.md) | 16 | 2 | CLOSED | rev-4 | 2026-12-26 |
 | [TOOL-dIndexedDesign-38 — the round-1 spec audit's 42 minors batched: shared budgets priced, one resolver and one path rule, readers that refuse what they cannot read, and every unbuildable criterion restated](spec/2026-10-28-spec-TOOL-dIndexedDesign-38.md) | 17 | 2 | DEFERRED | rev-8 | 2026-12-26 |
 | [TOOL-dIndexedDesign-40 — the three new cutoff keys ship blank in the passes that add them, so `cutoff_keys_armed` holds its pin at every pass tip](spec/2026-10-28-spec-TOOL-dIndexedDesign-40.md) | 18 | 2 | DEFERRED | rev-2 | 2026-12-26 |
 | [TOOL-dIndexedDesign-41 — the design-exit refusals add no net `fail` site, so `unattended.sh` stays within its refusal ceiling at every pass tip](spec/2026-10-28-spec-TOOL-dIndexedDesign-41.md) | 18 | 2 | DEFERRED | rev-4 | 2026-12-26 |
@@ -129,7 +129,7 @@ ids TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63
 | [TOOL-dIndexedDesign-53 — the round-1 audit of units 39 to 46: its 20 minors batched, one home for each record number, one reader per opt-in, and every criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-53.md) | 21 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 327 bound to this build, across 4 record folder(s).
+Records: 332 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -205,12 +205,12 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-26-prompt-TOOL-dIndexedDesign-9-fold.md`, `2026-12-26-prompt-TOOL-dIndexedDesign-9-build-brief.md` and 108 more under prompts/ |
+| briefs | `2026-12-26-prompt-TOOL-dIndexedDesign-9-fold.md`, `2026-12-26-prompt-TOOL-dIndexedDesign-9-build-brief.md` and 110 more under prompts/ |
 | reviews | `2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md` (BLOCKED), `2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-26-build-TOOL-dIndexedDesign-9-deviation-534.md`, `2026-12-26-build-TOOL-dIndexedDesign-9-deviation-533.md` and 127 more under build/ |
 | change | `2026-12-26-build-TOOL-dIndexedDesign-38-change-1.md` |
 | red-fix | `2026-12-26-build-TOOL-dIndexedDesign-3-red-fix-4.md`, `2026-12-26-build-TOOL-dIndexedDesign-2-red-fix-2.md` and 2 more under build/ |
-| widen | `2026-12-26-build-TOOL-dIndexedDesign-9-widen-6.md`, `2026-12-26-build-TOOL-dIndexedDesign-9-widen-4.md` and 30 more under build/ |
+| widen | `2026-12-26-build-TOOL-dIndexedDesign-9-widen-6.md`, `2026-12-26-build-TOOL-dIndexedDesign-9-widen-4.md` and 33 more under build/ |
 | research | `2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.py`, `2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.md` and 18 more under build/ |
 | logs | `2026-12-26-build-TOOL-dIndexedDesign-9-1-acceptance-ledger.md`, `2026-12-26-build-TOOL-dIndexedDesign-7-1-acceptance-ledger.md` and 26 more under build/ |
 | open asks | `BACKLOG.md`, 9 open |

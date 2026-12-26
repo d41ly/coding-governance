@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-37 — one write-set path predicate, `check_meet_path`, that keeps root files, so the stream plan and the build order refuse two writers of one root file
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 16 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 16 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -125,7 +125,11 @@ meets this unit's on no path.
 - `tools/memory-tree/design_lib.py`: S1, S2
 - `tools/memory-tree/plan_streams.py`: S4's plants
 - `tools/memory-tree/gen_build_index.py`: the selftest arm §7 declares
+- `tools/memory-tree/README.md`: the stream-planner section, which said the meet reads no file at the
+  repository root, states the paths `check_meet_path` admits
 - `memory/builds/aRepatriatedFork/README.md`: S3's re-rendered region, as measured
+- `memory/LIVE.md`: the index's re-render, whose landed-unclosed count reads this unit's id in product
+  source while the unit is not terminal
 - `memory/builds/dIndexedDesign/build/`: S4's ledger note, at the close
 
 ### Alternatives rejected
@@ -190,6 +194,7 @@ none
   edge of TOOL-dIndexedDesign-46, promoted by the round-1 spec audit of units 31 to 38; nothing else
   moved.
 - rev-3 · 2026-12-26 · §1 · §2 S1 · §3 · §4 Evidence, What it does not check, Rollout · §6 AC2, AC4 · §7 · §10 · code re-cited by symbol; the flip probe re-run over a write set that now holds each `New arm:` suite path, one step still flipping; AC2 takes unit 15's `--fixture --plant <case>` form; the leg line gains `branch-guard self-test` and `govkit selftest`, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
+- rev-4 · 2026-12-26 · §4 Files touched · folds `2026-12-26-build-TOOL-dIndexedDesign-37-deviation-597` against the pass commit e8c3e86c9b: the kit README's stream-planner section and the live index's re-render join the list, by `2026-12-26-prompt-TOOL-dIndexedDesign-3-fold`.
 
 ## 10. Reuse audit
 

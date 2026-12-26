@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-3 — design review by policy: `review.design` read at the guarded revision, its effort, and the opt-in guard
 
-**Status:** CLOSED · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 16 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-8 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 16 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0385@7bdb7329 whole
 
@@ -20,9 +20,14 @@
 | [2026-12-26-build-TOOL-dIndexedDesign-3-deviation-598.md](../build/2026-12-26-build-TOOL-dIndexedDesign-3-deviation-598.md) | deviation | — |
 | [2026-12-26-build-TOOL-dIndexedDesign-3-deviation-599.md](../build/2026-12-26-build-TOOL-dIndexedDesign-3-deviation-599.md) | deviation | — |
 | [2026-12-26-build-TOOL-dIndexedDesign-3-red-fix-4.md](../build/2026-12-26-build-TOOL-dIndexedDesign-3-red-fix-4.md) | red-fix | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-3-widen-30.md](../build/2026-12-26-build-TOOL-dIndexedDesign-3-widen-30.md) | widen | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-3-widen-31.md](../build/2026-12-26-build-TOOL-dIndexedDesign-3-widen-31.md) | widen | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-3-widen-32.md](../build/2026-12-26-build-TOOL-dIndexedDesign-3-widen-32.md) | widen | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-fix-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-3-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-3-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-3-2-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-3-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-3-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-3-build-brief.md) | research | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-3-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-3-fold.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 |
@@ -99,14 +104,17 @@ the guard's remedy text, the effort, and the list's revision.
   `tools/unattended/unattended.sh#print_breakpoint_lines` and
   `tools/unattended/unattended.sh#read_held_gates`, pass it. Both run where no `check_authorization` has
   run in their shell, under `--plan` and ahead of the close's anchor read, so `AUTH_CONF_AT` is blank there
-  and the revision is derived from the run-state file: `derive_conf_rev <anchor kind> <anchor sha> <base>`
-  in `unattended.sh` prints the base, or, where the kind is `run-branch` or `local`, the merge-base of the
-  sha and the base, nothing where that cannot be computed. It is the rule `check_authorization` holds
-  inline for `AUTH_CONF_AT`, which calls it with what it observed, and the two sites with the file's
-  `anchor-kind`, `anchor-sha` and `base` facts; an empty answer, or no run-state file, passes no flag and
-  the list reads the landed revision as today. The `list` row `tools/govkit/usage.toml` holds for `breakpoints.py`
+  and one helper, `tools/unattended/unattended.sh#read_list_rev`, derives the revision for both from the
+  run-state file: it reads the file's `anchor-kind`, `anchor-sha` and `base` facts, calls
+  `derive_conf_rev <anchor kind> <anchor sha> <base>` and sets the flag each site hands the list.
+  `derive_conf_rev`, in `unattended.sh`, prints the base, or, where the kind is `run-branch` or `local`, the
+  merge-base of the sha and the base, nothing where that cannot be computed. It is the one rule for
+  `AUTH_CONF_AT` too: `check_authorization` calls it with what it observed. The helper sets no flag, and the
+  list reads the landed revision as today, where there is no run-state file, the answer is empty, or the
+  commit does not resolve in this clone, a shallow one say, since a refusal there would hold the close.
+  The `list` row `tools/govkit/usage.toml` holds for `breakpoints.py`
   gains the flag, and `help/loop.md`'s entry for the verb says what it reads and takes the row's new usage
-  hash. `KIT_LOOP_VERSION` moves. The build run closes ask
+  hash. No kit version line moves: the lander mints it. The build run closes ask
   TOOL-dIndexedDesign-21 in `memory/builds/dIndexedDesign/BACKLOG.md` when this unit lands. Observed by
   AC9.
 
@@ -203,6 +211,7 @@ stage key. `closing-review` shares `skeptic` and `synthesis` and is the Build re
 |---|---|---|
 | `DESIGN_REVIEW_WORKFLOWS` | Python constant, `tools/roles/roles_lib.py` | `py.constant`, asked of `python tools/lexicon/lexicon.py --suggest` at the pass |
 | `derive_conf_rev` | shell function, `unattended.sh`, S8 | `sh.function`, asked at the pass |
+| `read_list_rev` | shell function, `unattended.sh`, S8's helper for both list sites | `sh.function`, asked at the pass |
 | `--rev` of `breakpoints.py list` | flag, S8, spelled as `stage`'s | none |
 | `list-pinned-rev` | `breakpoints.py --fixture --plant` case, S8 | none |
 
@@ -228,7 +237,6 @@ One landing, after both parents. A repository whose policy file sets neither key
 - `tools/roles/adopt-roles.test.sh`
 - `help/policy.md`
 - `tools/loop/breakpoints.py`: S8's `rev`, the `--rev` flag of `list` and its plant case
-- `tools/loop/loop_lib.py`: `KIT_LOOP_VERSION` only
 - `tools/govkit/usage.toml`, `help/loop.md`: S8's flag in the usage row and its page
 
 `memory/guides/UNATTENDED-VERBS.md` is the render of `tools/unattended/VERBS.template.md`; the template
@@ -339,7 +347,7 @@ is the edit.
 
 `unattended kit gate` · `roles catalogue` · `roles adopter self-test` · `policy fixtures` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `tier2-review self-test` · `unattended-build self-test` · `loop breakpoint fixtures` · `kit version markers` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix`
 
-New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 · a run-branch policy commit, a landing past BASE, an unreadable policy file and a prompt-mode README key; AC1 to AC3 staged by `read_design_review` dropping its `--rev` and its refusal arm, since the landed driver already holds them, AC4 and S1's line by the driver as it stands · none
+New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 · a run-branch policy commit, a landing past BASE, an unreadable policy file and a prompt-mode README key; AC1 staged by `read_design_review` handing `--rev=HEAD` and by `derive_conf_rev` printing BASE for a `run-branch`, AC2 by `read_design_review` dropping its `--rev`, AC3 by it dropping its refusal arm, since the landed driver already holds them, AC4 and S1's line by the driver as it stands · none
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC5 AC6 · a fixture policy file setting `review.design.effort`, a stage key beside it, no key, an unknown level and one below the floor, staged against the resolver as it stands, which reads no review key · none
 
@@ -374,6 +382,7 @@ New arm: tools/loop/breakpoints.py · covers AC9 · the `list-pinned-rev` plant 
 - rev-5 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test`, `spawn-guard self-test`, `tier2-review self-test`, `unattended-build self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-6 · 2026-12-04 · §2 S8, Parents · §3 non-goal, Edges · §4 Inventory, Files touched · §5 risks · §6 AC1, AC5, AC9 · §7 · §8 F2, F5, F8 · §10 · the precondition and F8 re-cite `tools/unattended/unattended.sh#read_design_review` and `tools/roles/roles_lib.py#read_policy_setting` and drop the wait with AC1's and AC5's permission lines, F5's ask is withdrawn against `read_policy_setting`, and F2's ask is withdrawn as S8 threads the pinned revision into `tools/loop/breakpoints.py#read_breakpoints`, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 4, 5, 6.
 - rev-7 · 2026-12-26 · §1 · §2 preamble, S1 to S6, S8, Parents · §3, its Edges · §4 The read and its refusal, The guard, The effort order, Inventory, Files touched, Alternatives rejected · §5 perf, risks, testing · §6 AC1, AC3, AC5 to AC7, AC9 · §7 · §8 F2, F3, F5, F8, F9, F10 · §10 · TOOL-dDeclaredLoop-19 landed S1's guarded read and S2's refusal as `tools/unattended/unattended.sh#read_design_review` and its fail 55, so S1 keeps the unread key's announcement, S2 nothing, and no fail code is minted; S8 derives the revision from the run-state file, `AUTH_CONF_AT` being blank at both list sites, and moves `review.design` alone (F10); a level below the effort floor is refused (F9); the usage row and page of `breakpoints.py list` join Files touched, and the leg line gains `govkit selftest`, `govkit refusal join` and `govkit acceptance matrix`, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
+- rev-8 · 2026-12-26 · §2 S8 · §4 Inventory, Files touched · §7 · folds `2026-12-26-build-TOOL-dIndexedDesign-3-deviation-597`, `2026-12-26-build-TOOL-dIndexedDesign-3-deviation-598`, `2026-12-26-build-TOOL-dIndexedDesign-3-deviation-599` against the pass commit a7454533e9: no kit version line moves, so `loop_lib.py` leaves Files touched; `read_list_rev` hands both list sites their revision, and a commit this clone does not resolve passes no flag; AC1, AC2 and AC3 are each staged by a break of their own, by `2026-12-26-prompt-TOOL-dIndexedDesign-3-fold`.
 
 ## 10. Reuse audit
 
