@@ -224,6 +224,8 @@ TOOL-dWitnessedBar-9@rev-1 TOOL-dWitnessedBar-90@rev-1 TOOL-dWitnessedBar-91@rev
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dWitnessedBar's 30 clause(s) and 37 owned node(s), over 93 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 30
@@ -233,6 +235,7 @@ Coverage of dWitnessedBar's 30 clause(s) and 37 owned node(s), over 93 spec(s) a
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-25-spec-TOOL-dWitnessedBar-40.md` (PLAY-dClosedLoop-2), `spec/2026-10-25-spec-TOOL-dWitnessedBar-41.md` (PLAY-dClosedLoop-2), `spec/2026-10-25-spec-TOOL-dWitnessedBar-42.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-25-spec-TOOL-dWitnessedBar-43.md` (PLAY-dClosedLoop-2), `spec/2026-10-25-spec-TOOL-dWitnessedBar-44.md` (PLAY-dClosedLoop-2), `spec/2026-10-25-spec-TOOL-dWitnessedBar-45.md` (PLAY-dClosedLoop-2), `spec/2026-10-25-spec-TOOL-dWitnessedBar-46.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-25-spec-TOOL-dWitnessedBar-47.md` (PLAY-dClosedLoop-2), `spec/2026-10-25-spec-TOOL-dWitnessedBar-48.md` (PLAY-dClosedLoop-2), `spec/2026-10-25-spec-TOOL-dWitnessedBar-49.md` (PLAY-dClosedLoop-2), `spec/2026-10-25-spec-TOOL-dWitnessedBar-50.md` (PLAY-dClosedLoop-2),

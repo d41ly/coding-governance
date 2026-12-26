@@ -1102,12 +1102,16 @@ owner = "dIndexedDesign"
 name = "design.coverage"
 allowed = ["refuse", "warn", "off"]
 default = "refuse"
+summary = "What a design clause no spec carries, or a stale or dropped carrier, does at each spec revision and each Design exit: refuses it, warns with an ask to file, or is not read."
+usage = 'design.coverage = "warn"'
 owner = "dIndexedDesign"
 
 [[key]]
 name = "design.coverage.semantic"
 allowed = ["every-exit", "with-spec-audit", "off"]
 default = "every-exit"
+summary = "When the coverage lens reads each spec against the clauses it carries: owed at every Design exit, owed only where the build declares a spec audit, or never."
+usage = 'design.coverage.semantic = "with-spec-audit"'
 owner = "dIndexedDesign"
 
 [[key]]

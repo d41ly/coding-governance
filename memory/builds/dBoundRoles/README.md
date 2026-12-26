@@ -198,6 +198,8 @@ TOOL-dBoundRoles-64@rev-1 TOOL-dBoundRoles-65@rev-1 TOOL-dBoundRoles-66@rev-1.
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dBoundRoles's 26 clause(s) and 15 owned node(s), over 76 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 26
@@ -207,6 +209,7 @@ Coverage of dBoundRoles's 26 clause(s) and 15 owned node(s), over 76 spec(s) at 
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-26-spec-TOOL-dBoundRoles-37.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dBoundRoles-38.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dBoundRoles-39.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-26-spec-TOOL-dBoundRoles-40.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dBoundRoles-41.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dBoundRoles-42.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dBoundRoles-43.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-26-spec-TOOL-dBoundRoles-44.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dBoundRoles-45.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dBoundRoles-46.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dBoundRoles-47.md` (PLAY-dClosedLoop-2),

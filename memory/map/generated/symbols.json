@@ -3478,6 +3478,16 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "buildDeferredReturn",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.js"
+    },
+    {
+      "id": "buildDeferredReturn",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.template.js"
+    },
+    {
       "id": "buildDeny",
       "kind": "function",
       "file": "tools/runtime/act-binding.js"
@@ -7968,6 +7978,11 @@
       "file": "tools/memory-recall/check-recall.py"
     },
     {
+      "id": "check_audit_declared",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "check_audit_fold",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
@@ -9061,6 +9076,11 @@
       "id": "check_design_blank",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "check_design_exit",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "check_deviation_fields",
@@ -13378,6 +13398,11 @@
       "file": "tools/policy/guard.py"
     },
     {
+      "id": "check_run_markers",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_run_state",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -15836,6 +15861,11 @@
       "id": "cmd_derive_list",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "cmd_design_exit",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
     },
     {
       "id": "cmd_doctor",
@@ -21196,6 +21226,11 @@
       "id": "derive_ready_point",
       "kind": "function",
       "file": "tools/runlog/extract.py"
+    },
+    {
+      "id": "derive_ready_state",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "derive_recall_digest",
@@ -31318,6 +31353,11 @@
       "file": "tools/run-gates/check-receipt.py"
     },
     {
+      "id": "print_unready_refusal",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "print_usage",
       "kind": "function",
       "file": "tools/check-spec-tokens.py"
@@ -33838,6 +33878,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "read_clause_bindings",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "read_clause_values",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
@@ -34208,6 +34253,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "read_coverage_semantic",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "read_credential_manager",
       "kind": "function",
       "file": "tools/runtime/secret_scan.py"
@@ -34483,12 +34533,22 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "read_design_exit",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "read_design_heads",
       "kind": "function",
       "file": "tools/playbook/core.py"
     },
     {
       "id": "read_design_keys",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "read_design_policy",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
     },
@@ -34681,6 +34741,11 @@
       "id": "read_duplicate_rows",
       "kind": "function",
       "file": "tools/memory-tree/row_grammar.py"
+    },
+    {
+      "id": "read_dx_state",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_edge_types",
@@ -37131,6 +37196,11 @@
       "id": "read_legs_for",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "read_lens_readings",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
     },
     {
       "id": "read_levels",
@@ -53858,6 +53928,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "run_cv16",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
       "id": "run_cycle_items",
       "kind": "function",
       "file": "tools/runtime/wait_graph.py"
@@ -54066,6 +54141,11 @@
       "id": "run_driver_verb",
       "kind": "function",
       "file": "tools/unattended/landing_run.py"
+    },
+    {
+      "id": "run_dx",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "run_edge_arm",
@@ -66543,6 +66623,11 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
+      "id": "write_args_cv16",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.test.sh"
+    },
+    {
       "id": "write_arm_label",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"
@@ -66896,6 +66981,11 @@
       "id": "write_card_view",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
+      "id": "write_carries_policy",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.test.sh"
     },
     {
       "id": "write_carries_spec",
@@ -67366,6 +67456,16 @@
       "id": "write_drive_tree",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "write_dx_policy",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_dx_spec",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_edge_spec",

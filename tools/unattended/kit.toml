@@ -13,7 +13,8 @@ version_from = { file = "unattended.sh", pattern = "^KIT_UNATTENDED_VERSION=" }
 # class through that kit's `loop_lib.py --grade-site`, the one reader of the alias rows and the actor list.
 # `playbook-render` since KICK-dKeptSession-44 S27: `check_fleet_tag` reads the fleet registry through
 # that kit's `read_fleet` for every `node:<tag>` recipient `check_mail_recipient` admits (KICK-dKeptSession-28).
-requires = ["memory-tree", "review-harness", "kickoff-manifest", "loop", "playbook-render"]
+# `policy` since TOOL-dIndexedDesign-16: each Design exit reads `design.coverage`, which refuses where it is not read.
+requires = ["memory-tree", "review-harness", "kickoff-manifest", "loop", "playbook-render", "policy"]
 # PLAY-dOrderedCharter-17: each edge to a non-core kit is a declared slot with its fallback.
 optional = [
   { part = "unattended.sh", point = "point.runtime.reading", fallback = "the close prints no drift delta, said" },

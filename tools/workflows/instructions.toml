@@ -688,6 +688,39 @@ help = "Unbounded or heavy commands from many agents at once can stall the machi
 owner = "dWellOiledMachine"
 
 [[unit]]
+tag = "unit.harness.tier2-review.coverage.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.coverage"]
+budget = "block"
+text = "Coverage: does each subject spec MEAN the design clauses it says it carries? The build's coverage join already finds a dropped, unbound or stale carrier, so report the one thing it cannot see: a carrier that keeps every token of its clause and contradicts it. A subject's clauses are the ids on its `**Carries:**` lines and the pinned ids of its `**Edges:** implements=` lines."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "The join compares names and hashes, so a spec that says the opposite of its clause in the clause's own words passes it."
+owner = "dIndexedDesign"
+
+[[unit]]
+tag = "unit.harness.tier2-review.coverage.p2"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.coverage"]
+budget = "block"
+text = "- Read each clause's text from the design view, never from the spec. Find the parser with `git -C \"{repo}\" ls-files \"*design_lib.py\"`, and in {repo} run `python <parser> --design --build <slug>`, <slug> being the build the clause id names, `cl-<slug>-<n>`: its first line names the view file, whose row for the id holds the text.\n- Read the sections the clause rests on with `python <parser> --section section.scope <spec>`, then `section.design` and `section.acceptance` the same way."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "A spec that misread its clause quotes it wrongly too, so the lens compares the spec with the design's own words."
+owner = "dIndexedDesign"
+
+[[unit]]
+tag = "unit.harness.tier2-review.coverage.p3"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.coverage"]
+budget = "block"
+text = "- `Report` each statement of those sections that contradicts its clause as a finding of severity blocker, its claim holding the clause id, the clause's words and the spec's, and its evidence the two lines read. A spec that says less than its clause without denying it, or that carries no clause, is no finding of this lens."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "A contradicted clause means the build would make the opposite of the design, and a reader needs both wordings to judge it."
+owner = "dIndexedDesign"
+
+[[unit]]
 tag = "unit.harness.tier2-review.walk-brief.p1"
 level = 6
 type = "constraint"
@@ -1912,6 +1945,17 @@ text = "Intensity: light - `the` {skipped} lens(es) were NOT run, so their class
 enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
 help = "A light review is cheap because it skips things, and later readers forget that unless the report keeps saying it."
 owner = "dWellOiledMachine"
+
+[[unit]]
+tag = "unit.harness.tier2-review.synth-coverage-only.p1"
+level = 6
+type = "constraint"
+scope = ["message.harness.tier2-review.synth-coverage-only"]
+budget = "line"
+text = "Coverage: only - `the` {skipped} lens(es) were NOT run, and this record reads the carried clauses alone; do NOT describe this run as a spec audit."
+enforced-by = "none — a prompt line the agent reads; the return schema holds what it returns"
+help = "A one-lens reading counts as no audit, and a report that forgets to say so would later be taken for one."
+owner = "dIndexedDesign"
 
 [[unit]]
 tag = "unit.harness.tier2-review.synth-intent-specs.p1"

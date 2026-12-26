@@ -237,6 +237,8 @@ TOOL-dDeclaredLoop-91@rev-1 TOOL-dDeclaredLoop-92@rev-1 TOOL-dDeclaredLoop-93@re
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dDeclaredLoop's 34 clause(s) and 49 owned node(s), over 102 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 34
@@ -246,6 +248,7 @@ Coverage of dDeclaredLoop's 34 clause(s) and 49 owned node(s), over 102 spec(s) 
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-24-spec-TOOL-dDeclaredLoop-100.md` (PLAY-dClosedLoop-2), `spec/2026-10-24-spec-TOOL-dDeclaredLoop-36.md` (PLAY-dClosedLoop-2), `spec/2026-10-24-spec-TOOL-dDeclaredLoop-37.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-24-spec-TOOL-dDeclaredLoop-38.md` (PLAY-dClosedLoop-2), `spec/2026-10-24-spec-TOOL-dDeclaredLoop-39.md` (PLAY-dClosedLoop-2), `spec/2026-10-24-spec-TOOL-dDeclaredLoop-40.md` (PLAY-dClosedLoop-2), `spec/2026-10-24-spec-TOOL-dDeclaredLoop-41.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-24-spec-TOOL-dDeclaredLoop-42.md` (PLAY-dClosedLoop-2), `spec/2026-10-24-spec-TOOL-dDeclaredLoop-43.md` (PLAY-dClosedLoop-2), `spec/2026-10-24-spec-TOOL-dDeclaredLoop-44.md` (PLAY-dClosedLoop-2), `spec/2026-10-24-spec-TOOL-dDeclaredLoop-45.md` (PLAY-dClosedLoop-2),

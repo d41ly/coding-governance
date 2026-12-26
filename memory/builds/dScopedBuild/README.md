@@ -132,6 +132,8 @@ TOOL-dScopedBuild-37@rev-1 TOOL-dScopedBuild-38@rev-1 TOOL-dScopedBuild-39@rev-1
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dScopedBuild's 15 clause(s) and 23 owned node(s), over 34 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 15
@@ -141,6 +143,7 @@ Coverage of dScopedBuild's 15 clause(s) and 23 owned node(s), over 34 spec(s) at
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-11-01-spec-TOOL-dScopedBuild-25.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-TOOL-dScopedBuild-26.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-TOOL-dScopedBuild-27.md` (PLAY-dClosedLoop-2),
   `spec/2026-11-01-spec-TOOL-dScopedBuild-28.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-TOOL-dScopedBuild-29.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-TOOL-dScopedBuild-30.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-TOOL-dScopedBuild-31.md` (PLAY-dClosedLoop-2),
   `spec/2026-11-01-spec-TOOL-dScopedBuild-32.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-TOOL-dScopedBuild-33.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-TOOL-dScopedBuild-34.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-TOOL-dScopedBuild-35.md` (PLAY-dClosedLoop-2),

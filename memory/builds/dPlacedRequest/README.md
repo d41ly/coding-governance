@@ -187,6 +187,8 @@ TOOL-dPlacedRequest-8@rev-4 TOOL-dPlacedRequest-9@rev-3.
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dPlacedRequest's 21 clause(s) and 37 owned node(s), over 69 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 21
@@ -196,6 +198,7 @@ Coverage of dPlacedRequest's 21 clause(s) and 37 owned node(s), over 69 spec(s) 
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-25-spec-TOOL-dPlacedRequest-23.md` (PLAY-dClosedLoop-2), `spec/2026-10-25-spec-TOOL-dPlacedRequest-24.md` (PLAY-dClosedLoop-2), `spec/2026-10-25-spec-TOOL-dPlacedRequest-25.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-25-spec-TOOL-dPlacedRequest-26.md` (PLAY-dClosedLoop-2), `spec/2026-10-25-spec-TOOL-dPlacedRequest-27.md` (PLAY-dClosedLoop-2), `spec/2026-10-25-spec-TOOL-dPlacedRequest-28.md` (PLAY-dClosedLoop-2), `spec/2026-10-25-spec-TOOL-dPlacedRequest-29.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-25-spec-TOOL-dPlacedRequest-30.md` (PLAY-dClosedLoop-2), `spec/2026-10-25-spec-TOOL-dPlacedRequest-31.md` (PLAY-dClosedLoop-2), `spec/2026-10-25-spec-TOOL-dPlacedRequest-32.md` (PLAY-dClosedLoop-2), `spec/2026-10-25-spec-TOOL-dPlacedRequest-33.md` (PLAY-dClosedLoop-2),

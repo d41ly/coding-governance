@@ -184,6 +184,8 @@ TOOL-dRankedPlan-69@rev-1.
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dRankedPlan's 16 clause(s) and 18 owned node(s), over 81 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 16
@@ -193,6 +195,7 @@ Coverage of dRankedPlan's 16 clause(s) and 18 owned node(s), over 81 spec(s) at 
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-26-spec-TOOL-dRankedPlan-19.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dRankedPlan-20.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dRankedPlan-21.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-26-spec-TOOL-dRankedPlan-22.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dRankedPlan-23.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dRankedPlan-24.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dRankedPlan-25.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-26-spec-TOOL-dRankedPlan-26.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dRankedPlan-27.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dRankedPlan-28.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dRankedPlan-29.md` (PLAY-dClosedLoop-2),

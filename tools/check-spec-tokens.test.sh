@@ -170,7 +170,9 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # refusal, top-level. Counted by reading; OWED: observed at the close.
 # RAISED 303 -> 304 by TOOL-aUntrackedPacket-1's fix pass: its one packet-join arm, the registry that
 # names no chain build, top-level. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=304
+FLOOR_ASSERTIONS=318
+# RAISED 304 -> 318 by TOOL-dIndexedDesign-16: 14 assertions, the design.coverage arms, counted by a probe of that
+# block alone, not by a run: the pass runs no suite.
 # RAISED 132 -> 168 at TOOL-dTrueNorth-2, by its 36 carries-join `arm` calls: the clean line, each
 # plant's red arm and its green-once-restored arm, the composite waiver, its --list row, the
 # bare-path row, the blank key, the non-ISO key, the blank design key, the WONTDO pair and the moved pair.
@@ -2625,10 +2627,13 @@ check_input_arm "dLightToll-5 AC3 the same row over a green packet is stale once
 pd=$base/pgrade; pc=$base/pgcache/c; po=$base/pgout; mkdir -p "$pd" "$base/pgcache" "$po"
 git init -q "$pd"; git -C "$pd" symbolic-ref HEAD refs/heads/main
 git -C "$pd" config user.email t@t.test; git -C "$pd" config user.name t
-printf '%s\n' "${PFX}check-spec-tokens.py" "${PFX}memory-tree/" .memory-tree.conf >> "$pd/.git/info/exclude"
+# The policy kit too, by the name it has in this install: the armed carries join reads `design.coverage` through it.
+pg_pol=$(resolve_kit_dir "$PY" policy policy.py "$HERE") || exit 2
+printf '%s\n' "${PFX}check-spec-tokens.py" "${PFX}memory-tree/" "${PFX}${pg_pol##*/}/" .memory-tree.conf >> "$pd/.git/info/exclude"
 mkdir -p "$pd/${PFX}" "$pd/memory/project" "$pd/memory/builds/tOne/spec" "$pd/memory/builds/tTwo/spec" \
   "$pd/memory/builds/dAlpha/spec" "$pd/memory/builds/dClosedLoop/build" "$pd/memory/design"
 cp "$LINT" "$pd/${PFX}check-spec-tokens.py"; cp -r "$MEMORY_TREE" "$pd/${PFX}memory-tree"
+cp -r "${MEMORY_TREE%"$MEMORY_TREE_DIR"}$pg_pol" "$pd/${PFX}${pg_pol##*/}"
 printf '[{"name":"real leg"}]\n' > "$pd/${PFX}gate-legs.json"
 printf '#!/bin/sh\n' > "$pd/${PFX}gate.sh"
 printf 'one\ntwo\nthree\n' > "$pd/${PFX}cited.txt"
@@ -2968,6 +2973,68 @@ for name, call in (("edges", lambda: d.read_spec_edge_lines("")), ("bundle", lam
         print("AC5", name, "refused", e)' "$nd/memory-tree" 2>&1)
 [[ $ed_bare == *"AC5 loads []"*"AC5 edges refused no playbook kit"*"AC5 bundle refused no playbook kit"* ]]
 check_input_arm "TOOL-dIndexedDesign-12 AC5 with no playbook kit the module loads and both functions refuse naming it" $?
+
+# TOOL-dIndexedDesign-16 AC1 AC2 AC5 AC8 AC15: the carries join under each `design.coverage` value, over the chain
+# repository the carries arms seed, its stale pin planted. The policy is read at the landed revision, local main
+# here, so each value is COMMITTED. RED-first, staged at the close: the join ignoring the key, which reds the
+# warn and off arms; `read_clause_bindings` returning the binding lines alone, which reds the edge arms.
+d=$base/carries-policy; seed_carries_repo "$d"
+A1="$d/$CSPEC/$CCUT-spec-TOOL-dAlpha-1.md"; A2="$d/$CSPEC/$CCUT-spec-TOOL-dAlpha-2.md"
+cp "$A1" "$base/carries-a1"; cp "$A2" "$base/carries-a2"
+write_carries_policy() {   # $1 the policy file's text, committed
+  mkdir -p "$d/.governance"; printf '%s\n' "$1" > "$d/.governance/policy.toml"
+  git -C "$d" add -A >/dev/null; git -C "$d" commit -qm policy --no-verify
+}
+sed -i "s/@$HA1 whole/@deadbeef whole/" "$A1"
+write_carries_policy ''
+arm "TOOL-dIndexedDesign-16 AC2 with design.coverage unset, refuse, a stale pin REDS" 1 "$d" "[carries] \`carries <- stale:cl-dAlpha-0001\`"
+printf 'design.coverage = "off"\n' > "$d/.governance/policy.toml"
+arm "TOOL-dIndexedDesign-16 AC1 an uncommitted policy edit changes nothing" 1 "$d" "[carries] \`carries <- stale:cl-dAlpha-0001\`"
+write_carries_policy 'design.coverage = "warn"'
+arm "TOOL-dIndexedDesign-16 AC2 under warn the same pin is no hit, said on the join's line" 0 "$d" "design.coverage warn, no finding is a hit" "[carries] \`"
+ARM_ARGS=(--list)
+arm "TOOL-dIndexedDesign-16 AC2 ...and --list names it NEAR" 0 "$d" "[carries] $CSPEC/$CCUT-spec-TOOL-dAlpha-1.md :: carries <- stale:cl-dAlpha-0001 — design.coverage warn, not graded"
+ARM_ARGS=()
+write_carries_policy 'design.coverage = "off"'
+arm "TOOL-dIndexedDesign-16 AC2 under off no join is read and its line says so" 0 "$d" "carries join · design.coverage off, so no join was read · 2 chain spec(s)" "[carries]"
+write_carries_policy ''
+# AC5 — a view row an amendment replaced: its hash is the carried one, and the baseline text's is stale.
+cp "$base/carries-a1" "$A1"; cp "$d/memory/design/view.md" "$base/carries-view"
+CA1N='The checker reads `alpha-one` last.'; HA1N=$(derive_carries_pin "$CA1N")
+sed -i "s/^| dAlpha | \`cl-dAlpha-0001\` | .*/| dAlpha | \`cl-dAlpha-0001\` | $CA1N | deviation \`2026-09-03-build-TOOL-dAlpha-1-deviation-1\` |/" "$d/memory/design/view.md"
+arm "TOOL-dIndexedDesign-16 AC5 a pin of the clause's baseline text is stale once a deviation amends it" 1 "$d" "pins cl-dAlpha-0001@$HA1, and the clause's text in the view hashes $HA1N"
+sed -i "s/@$HA1 whole/@$HA1N whole/" "$A1"
+arm "TOOL-dIndexedDesign-16 AC5 and a pin of the amended text is carried" 0 "$d" "$CLINE" "[carries]"
+cp "$base/carries-view" "$d/memory/design/view.md"
+# AC8 — a pinned `implements=` edge is a whole carrier: alone, beside its own binding line, and at another hash.
+sed "s/^\*\*Carries:\*\* cl-dAlpha-0001@$HA1 whole/**Edges:** implements=cl-dAlpha-0001@$HA1/" "$base/carries-a1" > "$A1"
+arm "TOOL-dIndexedDesign-16 AC8 a clause carried by its implements= edge alone is carried whole" 0 "$d" "$CLINE" "[carries]"
+sed "s/^\*\*Carries:\*\* cl-dAlpha-0001@$HA1 whole/&\n**Edges:** implements=cl-dAlpha-0001@$HA1/" "$base/carries-a1" > "$A1"
+arm "TOOL-dIndexedDesign-16 AC8 beside its binding line at one hash it is one carrier" 0 "$d" "$CLINE" "[carries]"
+sed "s/^\*\*Carries:\*\* cl-dAlpha-0001@$HA1 whole/&\n**Edges:** implements=cl-dAlpha-0001@deadbeef/" "$base/carries-a1" > "$A1"
+arm "TOOL-dIndexedDesign-16 AC8 at another hash the two pins are ambiguous" 1 "$d" "[carries] \`carries <- ambiguous:cl-dAlpha-0001\`"
+sed "s/^\*\*Carries:\*\* cl-dAlpha-0001@$HA1 whole/&\n**Edges:** implements=section.goal/" "$base/carries-a1" > "$A1"
+arm "TOOL-dIndexedDesign-16 S4 an edge line the adapter refuses is the spec's malformed finding" 1 "$d" "[carries] \`carries <- malformed:$CSPEC/$CCUT-spec-TOOL-dAlpha-1.md\`"
+cp "$base/carries-a1" "$A1"
+cp_out=$(cd "$d" && "$PY" -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import design_lib as d, tree_lib
+print("AC15 list", d.read_design_policy("design.reentry", ".") == tree_lib.read_policy_value("design.reentry", ".", many=True) != [])
+for name, call in (("AC1 unknown", lambda: d.read_design_policy("design.nope", ".")), ("AC15 one", lambda: tree_lib.read_policy_value("design.reentry", "."))):
+    try:
+        print(name, "answered", call())
+    except ValueError as e:
+        print(name, "refused", e)
+import importlib.util
+s = importlib.util.spec_from_file_location("cst", sys.argv[2]); cst = importlib.util.module_from_spec(s); s.loader.exec_module(cst)
+v = cst.derive_carries_coverage(".")
+print("S2", v["policy"], {b: e["by_spec"] for b, e in v["builds"].items()})' "$MEMORY_TREE" "$LINT" 2>&1)
+[[ $cp_out == *"AC15 list True"* && $cp_out == *"AC15 one refused design.reentry"* ]]
+check_input_arm "TOOL-dIndexedDesign-16 AC15 the one list key is answered as a list, and refused as one token" $?
+[[ $cp_out == *"AC1 unknown refused design.nope is no design policy key"* ]]
+check_input_arm "TOOL-dIndexedDesign-16 AC1 a key outside the seven is refused by name" $?
+[[ $cp_out == *"S2 {'design.coverage': 'refuse', 'design.coverage.semantic': 'every-exit'} {'dAlpha': {}, 'dBeta': {}}"* ]]
+check_input_arm "TOOL-dIndexedDesign-16 S2 the value holds the policy, and by_spec is empty over a clean set" $?
 
 # TOOL-dGroundRules-32 S9, TOOL-dGroundRules-40: the build-order render's overlap rule is the
 # dispatcher's, and both are graded against the truth. Each OVERLAP_PAIRS row is two paths relative to

@@ -8033,7 +8033,7 @@ none
 ' > memory/builds/tRun/spec/one.md
 git add memory/builds/tRun/spec/one.md >/dev/null 2>&1
 o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh)
-n=$((n+1)); case "$o" in *"--dispatch declares a build pass for a unit whose spec grades THIN — its scope, its acceptance criteria or its gates section is empty or names nothing observable, so nothing states what done MEANS for it"*) echo "ok   dispatch: a THIN unit is refused" ;; *) echo "FAIL dispatch: a THIN unit is refused -- $o"; st=1 ;; esac
+n=$((n+1)); case "$o" in *"--dispatch refuses a build pass for a unit not ready to build: whose spec grades THIN — its scope, its acceptance criteria or its gates section is empty or names nothing observable, so nothing states what done MEANS for it"*) echo "ok   dispatch: a THIN unit is refused" ;; *) echo "FAIL dispatch: a THIN unit is refused -- $o"; st=1 ;; esac
 printf '# ARCH-tRun-1 — u
 
 **Status:** SPECCED · rev-1 · 2026-09-01 · node d · Tier-2 · base 0123abcd · order 2x
@@ -8818,7 +8818,7 @@ o=$(run --check-specs tCsA ARCH-tCsA-1); same "check-specs: a clean untracked bu
 hit "$o" "unattended: --check-specs tCsA — ARCH-tCsA-1: none carries a refusal --dispatch makes from its spec files"
 miss "$o" "UNATTENDED check"
 o=$(run --check-specs tCsB ARCH-tCsB-1); same "check-specs: a THIN spec exits 1" "$?" 1
-hit "$o" "--dispatch declares a build pass for a unit whose spec grades THIN — its scope, its acceptance criteria or its gates section is empty or names nothing observable, so nothing states what done MEANS for it: ARCH-tCsB-1"
+hit "$o" "--dispatch refuses a build pass for a unit not ready to build: whose spec grades THIN — its scope, its acceptance criteria or its gates section is empty or names nothing observable, so nothing states what done MEANS for it: ARCH-tCsB-1"
 o=$(run --check-specs tCsC ARCH-tCsC-1); same "check-specs: a malformed order verb exits 1" "$?" 1
 hit "$o" "and a reader taking its numeric prefix would sequence the build on a value nobody wrote: memory/builds/tCsC/spec/2026-11-14-spec-ARCH-tCsC-1.md spells [· order 2x]"
 o=$(run --check-specs tCsD ARCH-tCsD-1); same "check-specs: an unreadable Edges line exits 1" "$?" 1
@@ -8855,6 +8855,71 @@ hit "$o" "which is M2's MISSING"
 hit "$o" "ARCH-tCsH-3 $cs_f"
 hit "$o" "ARCH-tCsH-3 $cs_d"
 rm -rf memory/builds/tCsA memory/builds/tCsB memory/builds/tCsC memory/builds/tCsD memory/builds/tCsE memory/builds/tCsG memory/builds/tCsH
+# ---- TOOL-dIndexedDesign-16 AC6 AC7 - THE DESIGN EXIT, over a chain build of its own repository: dFix's view holds two
+# ---- clauses and its one spec is carried as each arm writes it. The policy is read at the fixture's `main`, so
+# ---- each value is committed. RED staged at the close by `check_design_exit` admitting under `refuse`.
+dx_d=$(mktemp -d); dx_s=memory/builds/dFix/spec/2026-10-22-spec-ARCH-dFix-1.md
+dx_a='The run holds `dx-one`.'; dx_b='The run holds `dx-two`.'
+dx_ha=$(printf '%s' "$dx_a" | sha256sum); dx_ha=${dx_ha:0:8}; dx_hb=$(printf '%s' "$dx_b" | sha256sum); dx_hb=${dx_hb:0:8}
+write_dx_spec() { # the second clause's hash, or - for uncarried · [section 8, none by default]
+  write_ready_spec "$dx_d/$dx_s" ARCH-dFix-1
+  { printf '\n**Carries:** cl-dFix-0001@%s whole\n' "$dx_ha"; [ "$1" = - ] || printf '**Carries:** cl-dFix-0002@%s whole\n' "$1"
+    printf '\n%s %s\n' "$dx_a" "$dx_b"; } > "$dx_d/.git/dx-lines"
+  sed -i -e "/^\*\*Status:/r $dx_d/.git/dx-lines" -e "s/^none\$/${2:-none}/" "$dx_d/$dx_s"
+  git -C "$dx_d" add -A; git -C "$dx_d" commit -q --allow-empty -m "spec $1" --no-verify
+}
+write_dx_policy() { # design.coverage's value
+  mkdir -p "$dx_d/.governance"; printf 'design.coverage = "%s"\n' "$1" > "$dx_d/.governance/policy.toml"
+  git -C "$dx_d" add -A; git -C "$dx_d" commit -q --allow-empty -m "policy $1" --no-verify
+}
+run_dx() { printf . >>"$DRV_PROC_TALLY"; ( cd "$dx_d" && bash "$SCRIPT" "$@" 2>&1 ); }   # argv... -> the driver over that repository
+git init -q --template= "$dx_d"; git -C "$dx_d" symbolic-ref HEAD refs/heads/main
+git -C "$dx_d" config user.email t@t.test; git -C "$dx_d" config user.name t; git -C "$dx_d" config core.autocrlf false
+mkdir -p "$dx_d/memory/design" "$dx_d/memory/builds/dFix/spec" "$dx_d/memory/builds/dFix/reviews"
+printf '# r\n\n## [clause-ids]\n\nNo baseline.\n' > "$dx_d/memory/design/record.md"
+printf '| Build | Clause | Text | Since |\n|---|---|---|---|\n| dFix | `cl-dFix-0001` | %s | baseline |\n| dFix | `cl-dFix-0002` | %s | baseline |\n' "$dx_a" "$dx_b" > "$dx_d/memory/design/view.md"
+printf 'OWNED = ("item",)\n\n\ndef derive():\n    return None, {"item": []}\n' > "$dx_d/memory/design/nodes.py"
+printf -- '---\nslug: dFix\nopened: 2026-10-22\nids: ARCH-dFix-1\n---\n\n# dFix\n\n<!-- gen:build-index -->\n%s\n| ARCH-dFix-1 |\n%s\n<!-- /gen:build-index -->\n' "$UNITS_OPEN" "$UNITS_CLOSE" > "$dx_d/memory/builds/dFix/README.md"
+printf '## Verdict: CLEAN\n\n**Serves:** coverage-lens ARCH-dFix-1@rev-1\n' > "$dx_d/memory/builds/dFix/reviews/2026-10-23-review-ARCH-dFix-1-lens.md"
+printf 'MEMORY_ROOT=memory\n' > "$dx_d/.unattended.conf"
+git -C "$dx_d" add -A; git -C "$dx_d" commit -q -m design --no-verify; dx_base=$(git -C "$dx_d" rev-parse HEAD)
+printf 'MEMORY_ROOT=memory\nDISCIPLINES="arch"\nFAMILIES="arch:ARCH"\nSPEC_CARRIES_CUTOFF="2026-10-21"\nDESIGN_RECORD="memory/design/record.md"\nDESIGN_BASELINE="%s"\nDESIGN_VIEW="memory/design/view.md"\nDESIGN_NODES="memory/design/nodes.py"\n' "$dx_base" > "$dx_d/.memory-tree.conf"
+printf '# dFix - run state\n\n<!-- run:generated -->\n<!-- /run:generated -->\n\n## Run facts\nphase: RESEARCHING\nwitness: %s\nbase: %s\nmode: slug\n\n## Parked decisions\n' "$dx_base" "$dx_base" > "$dx_d/memory/builds/dFix/RUN.md"
+write_dx_spec -
+o=$(run_dx --phase dFix BUILDING --witness "$dx_base"); same "design exit: an uncarried clause refuses the move into BUILDING" "$?" 1
+hit  "$o" "the move into BUILDING is refused by the Design exit: design.coverage refuse holds the Design exit, whose first finding is: build · uncarried cl-dFix-0002"
+same "design exit: ...and the phase is as it was" "$(grep -c '^phase: RESEARCHING$' "$dx_d/memory/builds/dFix/RUN.md")" 1
+write_dx_spec deadbeef
+o=$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes a.sh); same "design exit: a stale pin refuses the unit's dispatch" "$?" 1
+hit  "$o" "UNATTENDED check 49 FAILED"
+hit  "$o" "design.coverage refuse holds the Design exit, whose first finding is: spec $dx_s · stale cl-dFix-0002"
+hit  "$o" "design-exit: UNCARRIED — ARCH-dFix-1"
+write_dx_policy warn
+o=$(run_dx --phase dFix BUILDING --witness "$dx_base"); same "design exit: warn admits the move" "$?" 0
+hit  "$o" "WARN design-exit: spec $dx_s · stale cl-dFix-0002 · admitted under design.coverage warn, file an ask for it in memory/builds/dFix/BACKLOG.md"
+o=$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes a.sh); same "design exit: warn admits the dispatch" "$?" 0
+hit  "$o" "WARN design-exit: spec $dx_s · stale cl-dFix-0002"
+# AC6 - the state alone, over a file of the lines a caller already read, and reading its own where it is given none.
+read_dx_state() { ( cd "$dx_d" && load_driver_conf >/dev/null 2>&1; load_fork_cutoff; derive_ready_state "$dx_s" "$@" 2>/dev/null ); }
+for dx_v in 'refuse UNCARRIED' 'warn READY' 'off READY'; do
+  printf 'design-exit: dFix · design.coverage %s · x\ndesign-exit: spec %s · stale cl-dFix-0002\n' "${dx_v% *}" "$dx_s" > "$dx_d/.git/dx-exit"
+  same "design.ready: a READY spec the exit names, under ${dx_v% *}" "$(read_dx_state "$dx_d/.git/dx-exit")" "${dx_v#* }"
+done
+write_dx_policy refuse
+same "design.ready: with no lines given it reads its own unit" "$(read_dx_state)" UNCARRIED
+write_dx_spec deadbeef '- **F1 — a question?** options, and no mark.'
+printf 'design-exit: dFix · design.coverage refuse · x\ndesign-exit: spec %s · stale cl-dFix-0002\n' "$dx_s" > "$dx_d/.git/dx-exit"
+same "design.ready: FORKED outranks UNCARRIED" "$(read_dx_state "$dx_d/.git/dx-exit")" FORKED
+write_dx_spec "$dx_hb"
+o=$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes b.sh); same "design exit: a carried unit with a current reading dispatches under refuse" "$?" 0
+write_dx_policy off
+hit  "$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes c.sh)" "design-exit: coverage off"
+sed -i 's|^DESIGN_VIEW=.*|DESIGN_VIEW="memory/design/gone.md"|' "$dx_d/.memory-tree.conf"
+o=$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes d.sh); same "design exit: a coverage nobody could read refuses" "$?" 1
+hit  "$o" "design.coverage could not be read, so the Design exit is refused rather than passed: "
+sed -i 's|^SPEC_CARRIES_CUTOFF=.*|SPEC_CARRIES_CUTOFF=""|' "$dx_d/.memory-tree.conf"
+hit  "$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes e.sh)" "design-exit: off — SPEC_CARRIES_CUTOFF is blank, so no coverage is read for dFix"
+rm -rf "$dx_d"
 # ---- region 3 ends HERE rather than at the old seam above the spec-token arm group: that group runs
 # ---- over the dispatch fixture the arms before it left, so it cannot open a region (TOOL-aGraftedHelix-41).
 fi   # ---- end REGION 3 ------------------------------------------------------------------------
@@ -28147,7 +28212,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # from another repository (h9c). COUNTED by a probe that ran the block alone; no suite ran.
 # RAISED 4902 -> 4903 by TOOL-dFullSatchel-3: its 1 region-one check of the policy kit's copy, counted either way by
 # the skip branch above it. Counted by reading; no suite ran, and the arm's RED-first observation is the close's.
-FLOOR_ASSERTIONS=4903
+# RAISED 4903 -> 4924 by TOOL-dIndexedDesign-16: 21 region-three assertions, the design exit's. COUNTED by a probe
+# that ran the block alone; no suite ran, and the arm's RED-first observation is the close's.
+FLOOR_ASSERTIONS=4924
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28393,7 +28460,8 @@ FLOOR_SHARD_2=363
 # RAISED 505 -> 517 by TOOL-aPunctualDriver-6: the same 9 and 3 region-three assertions, see FLOOR_ASSERTIONS.
 
 # RAISED 517 -> 518 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=518
+# RAISED 518 -> 539 by TOOL-dIndexedDesign-16: the same 21 region-three assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=539
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.

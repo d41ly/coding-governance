@@ -232,6 +232,26 @@ def extract_clause_tokens(text):
     return sorted(set(re.findall(r"`([^`\s][^`]*)`", body)))
 
 
+#: The seven `design.*` keys `read_design_policy` answers (TOOL-dIndexedDesign-16 S1), `design.reentry` as a list.
+DESIGN_POLICY_KEYS = ("design.forks", "design.reentry", "design.handoff", "design.overlap", "design.streams-when",
+                      "design.coverage", "design.coverage.semantic")
+
+
+def read_design_policy(key, root):
+    """The value of one of `DESIGN_POLICY_KEYS` at `root`'s landed revision, through the kit's one policy read,
+    `tree_lib.read_policy_value` (TOOL-dIndexedDesign-16 S1): a list for `design.reentry`, else a string. Each
+    caller passes the key as a string literal first, the shape the policy kit's reader coverage counts. A key
+    outside the seven, a read the policy kit refuses and an install without that kit are each a DesignRefusal
+    naming the key, never a default."""
+    import tree_lib   # noqa: E402  by attribute, so a caller's stand-in for the read is the one called
+    if key not in DESIGN_POLICY_KEYS:
+        raise DesignRefusal(f"{key} is no design policy key; the keys are {', '.join(DESIGN_POLICY_KEYS)}")
+    try:
+        return tree_lib.read_policy_value(key, root, many=key == "design.reentry")
+    except (LookupError, ValueError, OSError) as e:
+        raise DesignRefusal(f"the policy key {key} was not read: {e}") from None
+
+
 def read_design_view(view, root="."):
     """Every row of the as-built view's table, `[(build, clause id, text, hash8, since)]` in view order.
 
@@ -457,6 +477,32 @@ def parse_binding_lines(text, path, strict=True):
         bindings.append(b)
     if bad and strict:
         raise DesignRefusal(f"{path}: {len(bad)} binding line(s) refused:\n" + "\n".join(f"  {x}" for x in bad))
+    return bindings
+
+
+def read_clause_bindings(text, path, strict=True):
+    """`parse_binding_lines`' bindings of `text`, then one whole `carries` binding per pinned clause an
+    `implements=` edge names (TOOL-dIndexedDesign-16 S4), in the same fields. A spec names a clause once: an
+    edge whose clause and hash a **Carries:** line or an earlier edge already holds adds nothing, and one at
+    another hash is a second pin. An edge line the adapter refuses is a DesignRefusal, or no edge at all
+    under `strict=False`, for reading a past revision a later one corrected."""
+    bindings = parse_binding_lines(text, path, strict)
+    if "**Edges:**" not in text:    # the playbook kit is needed only by a spec that declares an edge
+        return bindings
+    try:
+        edges = read_spec_edge_lines(text, path)
+    except DesignRefusal:
+        if strict:
+            raise
+        return bindings
+    held = {(b["clause"], b["hash"]) for b in bindings if b["kind"] == "carries" and b["clause"]}
+    for edge in edges:
+        clause, _, pin = edge["target"].partition("@")
+        if edge["type"] != "implements" or edge["form"] != "pinned-id" or (clause, pin) in held:
+            continue
+        held.add((clause, pin))
+        bindings.append({"kind": "carries", "line": edge["line"], "clause": clause, "hash": pin, "part": None,
+                         "node": None, "decision": None, "to": None})
     return bindings
 
 
@@ -1011,7 +1057,7 @@ def derive_whole_tallies(root, paths, memory_root="memory"):
         ids = {}
         for text in texts:
             if text not in carried:
-                carried[text] = {b["clause"] for b in parse_binding_lines(text, path, strict=False)
+                carried[text] = {b["clause"] for b in read_clause_bindings(text, path, strict=False)
                                  if b["kind"] == "carries" and b["clause"]}
             for cid in carried[text]:
                 ids[cid] = ids.get(cid, 0) + 1
@@ -1092,8 +1138,9 @@ def add_revision_tallies(root, tallies, span, pathspec, carried):
             text = body.decode("utf-8").replace("\r\n", "\n")
         except UnicodeDecodeError:
             continue
-        carried[blob] = {b["clause"] for b in parse_binding_lines(text, blob, strict=False)
-                         if b["kind"] == "carries" and b["clause"]} if "**Carries:**" in text else set()
+        carried[blob] = {b["clause"] for b in read_clause_bindings(text, blob, strict=False)
+                         if b["kind"] == "carries" and b["clause"]} \
+            if "**Carries:**" in text or "**Edges:**" in text else set()
     moved = set()
     for path, blob, sign in revs:
         if carried[blob] is None:

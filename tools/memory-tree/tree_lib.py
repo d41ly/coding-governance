@@ -894,7 +894,10 @@ TYPED_RECORD_KINDS = ("deviation", "exception", "override", "change", "red-fix",
                       "transition", "recommendation", "widen", "leg-tail", "flake", "gate-health", "card",
                       "probe-trigger", "probe", "stream-plan", "shape-run", "mailbox-message", "act", "quiesce",
                       "census", "ruling")
-RECORD_KIND_TOKENS = ("spec-audit", "diff-review", "log", "research") + TYPED_RECORD_KINDS
+RECORD_KIND_TOKENS = ("spec-audit", "coverage-lens", "diff-review", "log", "research") + TYPED_RECORD_KINDS
+#: The kinds whose ids pin a spec revision, `<id>@rev-<N>`, graded alike under SPEC_AUDIT_PIN_CUTOFF
+#: (TOOL-dIndexedDesign-16 S9). A `coverage-lens` record is no audit: no audit counter reads this tuple.
+PINNED_RECORD_KINDS = ("spec-audit", "coverage-lens")
 # TOOL-dTotalRecall-18 S7: `journal` was the evidence kind's name until the kind became `log`. The old
 # token is a READ-ONLY alias: a record written under it is bound as written, so no records region
 # re-renders, and every comparison by value reads it through `resolve_kind`. No writer emits it.

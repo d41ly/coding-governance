@@ -151,6 +151,8 @@ TOOL-dMindYourWords-5@rev-1 TOOL-dMindYourWords-6@rev-1 TOOL-dMindYourWords-7@re
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dMindYourWords's 17 clause(s) and 6 owned node(s), over 48 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 17
@@ -160,6 +162,7 @@ Coverage of dMindYourWords's 17 clause(s) and 6 owned node(s), over 48 spec(s) a
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-29-spec-TOOL-dMindYourWords-22.md` (PLAY-dClosedLoop-2), `spec/2026-10-29-spec-TOOL-dMindYourWords-23.md` (PLAY-dClosedLoop-2), `spec/2026-10-29-spec-TOOL-dMindYourWords-24.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-29-spec-TOOL-dMindYourWords-25.md` (PLAY-dClosedLoop-2), `spec/2026-10-29-spec-TOOL-dMindYourWords-26.md` (PLAY-dClosedLoop-2), `spec/2026-10-29-spec-TOOL-dMindYourWords-27.md` (PLAY-dClosedLoop-2), `spec/2026-10-29-spec-TOOL-dMindYourWords-28.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-29-spec-TOOL-dMindYourWords-29.md` (PLAY-dClosedLoop-2), `spec/2026-10-29-spec-TOOL-dMindYourWords-30.md` (PLAY-dClosedLoop-2), `spec/2026-10-29-spec-TOOL-dMindYourWords-31.md` (PLAY-dClosedLoop-2), `spec/2026-10-29-spec-TOOL-dMindYourWords-32.md` (PLAY-dClosedLoop-2),

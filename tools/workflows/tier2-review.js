@@ -8,6 +8,7 @@ export const meta = {
   phases: [
     { title: 'Resume', detail: 'one probe reads the key directory; a lens or batch whose file carries the key is reused' },
     { title: 'Find', detail: '5 finder lenses on either kind (3 on a light diff run), one wave, ≤6 concurrent' },
+    { title: 'Coverage', detail: 'under `coverage: with` or `only`, one agent reads each clause a spec carries against its sections' },
     { title: 'Verify', detail: 'skeptics refute findings in at most MAX_VERIFIERS BATCHES — agent count fixed' },
     { title: 'Synthesize', detail: 'one pass → report file' },
   ],
@@ -171,6 +172,12 @@ const PROMPTS = {
     "text": "`Sweep` EACH class above against {subject} and report only a FRESH hit: a defect of that class {subject} introduces or touches. Begin such a finding's claim with its C<n> label. A class with no hit needs no finding.\n{subject}",
     "slots": [
       "subject"
+    ]
+  },
+  "harness.tier2-review.coverage": {
+    "text": "Coverage: does each subject spec MEAN the design clauses it says it carries? The build's coverage join already finds a dropped, unbound or stale carrier, so report the one thing it cannot see: a carrier that keeps every token of its clause and contradicts it. A subject's clauses are the ids on its `**Carries:**` lines and the pinned ids of its `**Edges:** implements=` lines.\n- Read each clause's text from the design view, never from the spec. Find the parser with `git -C \"{repo}\" ls-files \"*design_lib.py\"`, and in {repo} run `python <parser> --design --build <slug>`, <slug> being the build the clause id names, `cl-<slug>-<n>`: its first line names the view file, whose row for the id holds the text.\n- Read the sections the clause rests on with `python <parser> --section section.scope <spec>`, then `section.design` and `section.acceptance` the same way.\n- `Report` each statement of those sections that contradicts its clause as a finding of severity blocker, its claim holding the clause id, the clause's words and the spec's, and its evidence the two lines read. A spec that says less than its clause without denying it, or that carries no clause, is no finding of this lens.\n{repo}",
+    "slots": [
+      "repo"
     ]
   },
   "harness.tier2-review.durability-find": {
@@ -806,6 +813,12 @@ const PROMPTS = {
       "impact",
       "fix-line",
       "reason"
+    ]
+  },
+  "harness.tier2-review.synth-coverage-only": {
+    "text": "Coverage: only - `the` {skipped} lens(es) were NOT run, and this record reads the carried clauses alone; do NOT describe this run as a spec audit.\n{skipped}",
+    "slots": [
+      "skipped"
     ]
   },
   "harness.tier2-review.synth-cross-pair": {
@@ -1495,8 +1508,9 @@ function buildKeyedSchema(schema, extra) {
 // TOOL-dDeclaredLoop-20 S3 - `review.cost`'s four fields after `out-tokens=`, so a reader of the older line reads
 // every field it read before: `trigger=` the cause the trigger fired on, and `shape=`, `efforts=` and `role-sha=`,
 // which print `-` until a shape registry supplies them. An absent value is `-`, never `0`.
+// TOOL-dIndexedDesign-16 S8 - `coverage` after `intensity`, the argument's value on every line.
 function renderShapeLine(fields) {
-  return `review-shape kind=${fields.kind} round=${fields.round} intensity=${fields.intensity} at=${fields.at} ` +
+  return `review-shape kind=${fields.kind} round=${fields.round} intensity=${fields.intensity} coverage=${fields.coverage} at=${fields.at} ` +
     ['raw', 'confirmed', 'refuted', 'merged', 'unverified', 'blocker', 'high', 'medium', 'low']
       .map((k) => `${k}=${fields[k] === null || fields[k] === undefined ? '-' : fields[k]}`).join(' ') +
     ` agents=${fields.agents} out-tokens=${fields.outTokens === null || fields.outTokens === undefined ? 'unknown' : fields.outTokens} ` +
@@ -1570,6 +1584,10 @@ function readOutputTokens() {
 //                                         // literal's entry only; a note for a default a swap displaced is unread
 //   intensity: "full" | "light",          // DEFAULTS to "full"; only the CALLER picks light, which runs
 //                                         // LIGHT_LENSES and names the lenses it skipped; a spec-audit refuses light
+//   coverage: "with" | "only" | "skip",  // DEFAULTS to "skip": whether the coverage stage runs, one agent
+//                                         // reading each clause a subject spec carries against its sections;
+//                                         // "only" runs it alone and binds the record `coverage-lens`. "with" and
+//                                         // "only" are refused on a diff review and off preset unit-spec
 //   preset: "unit-spec" | "design-audit" | "whole-design", // spec-audit ONLY, DEFAULTS to "unit-spec": the
 //                                         // CALLER's choice of lens literal, design-audit running DESIGN_LENSES,
 //                                         // aimed at a design or architecture record, and whole-design the five
@@ -1791,6 +1809,20 @@ if (!isSpec && a.preset !== undefined)
   throw new Error('tier2-review: `preset` picks a spec-audit lens literal, and a diff-review has none; leave it out. Got ' + JSON.stringify(a.preset) + '.')
 if (typeof preset !== 'string' || PRESETS.indexOf(preset) === -1)
   throw new Error('tier2-review: `preset` must be one of ' + PRESETS.join(' | ') + '. Got ' + JSON.stringify(a.preset) + '.')
+// TOOL-dIndexedDesign-16 S8 - `coverage`, in the shape of `intensity`: a closed set refused outside it before any
+// agent. `with` and `only` read a spec's carried clauses, which a diff and a design record do not hold, so each is
+// refused off a spec audit's `unit-spec` preset (that spec's section 8 F6) rather than recorded over nothing.
+const COVERAGES = ['with', 'only', 'skip']
+const coverage = a.coverage === undefined ? 'skip' : a.coverage
+if (typeof coverage !== 'string' || COVERAGES.indexOf(coverage) === -1)
+  throw new Error('tier2-review: `coverage` must be one of ' + COVERAGES.join(' | ') + '. Got ' + JSON.stringify(a.coverage) + '.')
+if (coverage !== 'skip' && (!isSpec || preset !== 'unit-spec'))
+  throw new Error('tier2-review: `coverage` ' + coverage + ' reads the clauses a spec carries, so it needs a spec-audit under preset unit-spec; ' +
+    'leave it out of ' + (isSpec ? 'preset ' + preset : 'a diff-review') + '.')
+const coverageRuns = coverage !== 'skip'
+// The coverage stage's key: its label `find:coverage`, its file `find-coverage.json` and its findings' lens. It is a
+// member of no lens literal, so the five-slot receiver and the checklist split never see it (TOOL-dIndexedDesign-35 S1).
+const COVERAGE_KEY = 'coverage'
 // TOOL-dFairHearing-18 S1 - `walk`, the whole-design walk's grid, checked ONCE, here, before the resume probe:
 // required under `whole-design` and refused under any other preset, each refusal naming its field. The anchored
 // shapes keep a newline, a pipe and a backtick out of every prompt line and table cell a tag, step or id reaches;
@@ -2147,14 +2179,16 @@ function renderAgentLabel(scope, stage) {
 // document has no rev header to pin. Each id is rendered once, in first-seen order, and an id a spec
 // subject pins is never repeated bare beside its pin.
 const SPEC_SUBJECT_PATH = /(?:^|\/)builds\/[^/]+\/spec\//
-function renderAuditBinding(subjects) {
+// TOOL-dIndexedDesign-16 S8 - `record` names the kind served, `spec-audit` where it is absent: a `coverage: only` run
+// serves `coverage-lens`, so a one-lens reading never counts as an audit.
+function renderAuditBinding(subjects, record) {
   const pins = {}
   const ids = []
   subjects.forEach(function (x) {
     if (SPEC_SUBJECT_PATH.test(String(x.path))) pins[x.id] = x.rev
     if (ids.indexOf(x.id) === -1) ids.push(x.id)
   })
-  return '**Serves:** spec-audit ' + ids.map(function (id) {  // census: kept cause-writer its cause line is renderCauseLine, written under it
+  return '**Serves:** ' + (record || 'spec-audit') + ' ' + ids.map(function (id) {  // census: kept cause-writer its cause line is renderCauseLine, written under it
     return Object.prototype.hasOwnProperty.call(pins, id) ? id + '@rev-' + pins[id] : id
   }).join(' ')
 }
@@ -2650,6 +2684,9 @@ const SEVERITY_RUBRIC = isSpec
 // `harness.tier2-review.walk-brief`, held once and rendered into each walker prompt above that walker's own slice.
 // Built once, after `scratch` is validated; '' on the diff kind.
 const probeBlock = isSpec ? renderHarnessPrompt('harness.tier2-review.probe-policy', { repo: repo, scratch: scratch }) : ''
+// TOOL-dIndexedDesign-35 S2 - what the coverage stage's one agent is told to look for, in the place a lens's brief
+// takes in the finder prompt. A section of the harness-prompt template, never a row of the lens catalogue.
+const COVERAGE_BRIEF = isSpec ? renderHarnessPrompt('harness.tier2-review.coverage', { repo: repo }) : ''
 
 // S3 - the spec kind's schema. `where` replaces `line` and is REQUIRED, so the address obligation is
 // machine-enforced on both kinds rather than relaxed on one.
@@ -2986,13 +3023,19 @@ if (intentAbsent)
 // TOOL-dFairHearing-18 S2 - on a whole-design run, the walker slots whose slice is empty: a slot with no cell is not
 // dispatched, and RUN INTEGRITY reads it as an idle walker slot, never as a light run.
 const walkSlices = isWalk ? deriveWalkSlices(walk.items, walk.scenarios, walk.run) : null
+// TOOL-dIndexedDesign-35 S3 - and under `coverage: only` all five, the coverage stage being that run's one finder.
 const skippedLenses = isWalk ? LENSES.filter((L, i) => !walkSlices[i].length).map((L) => L.key)
+  : coverage === 'only' ? LENS_KEYS.slice()
   : !isSpec && intensity === 'light' ? LENSES.filter((L) => LIGHT_LENSES.indexOf(L.replaces || L.key) === -1).map((L) => L.key) : []
 const runningLensKeys = LENS_KEYS.filter((k) => skippedLenses.indexOf(k) === -1)
 const lensesRunning = runningLensKeys.length
 // TOOL-dFairHearing-11 S6 - every finder agent the run dispatches, both runs on a twinned one.
-const findersRunning = lensesRunning * (twinned ? 2 : 1)
-if (skippedLenses.length && !isWalk)
+// TOOL-dIndexedDesign-44 S1 - and the coverage stage's one, which runs once however the lenses are twinned.
+const findersRunning = lensesRunning * (twinned ? 2 : 1) + (coverageRuns ? 1 : 0)
+if (coverageRuns)
+  log(coverage === 'only' ? `coverage only — the ${skippedLenses.join(', ')} lens(es) are NOT run; the coverage stage is this run's one finder and its record serves coverage-lens`
+    : 'coverage with — the coverage stage runs after the lenses, one agent, and its findings join theirs')
+if (skippedLenses.length && !isWalk && coverage !== 'only')
   log(`WARNING: intensity light — the ${skippedLenses.join(', ')} lens(es) were NOT run; their classes are swept only through the checklist shares`)
 if (isWalk)
   log(`walk: run ${walk.run} of ${walk.runs}, sliced by ${WALK_SLICING[walk.run - 1]}, seed ${walk.seed} — ` +
@@ -3088,12 +3131,15 @@ if (!byDesignSources.length)
   byDesignSources.push('none supplied — no caller byDesign and ' + (byDesignBlock.entries ? 'a block of 0' : 'no block'))
 for (const s of byDesignSources) log('by-design: ' + s)
 // What RUN INTEGRITY's `Checklist:` line says where nothing was swept, worded per cause.
-const checklistAbsence = checklistWhy !== null ? 'not acquired: ' + checklistWhy
+// TOOL-dIndexedDesign-35 S3 - under `coverage: only` no lens runs to take a share, whatever checklist came.
+const checklistAbsence = coverage === 'only' ? 'coverage only, so no lens that takes a share ran'
+  : checklistWhy !== null ? 'not acquired: ' + checklistWhy
   : acquiredChecklist !== null ? 'acquired with no item' : a.checklist === undefined ? 'absent' : 'supplied with no item'
 // TOOL-aSightedSkeptic-4 S2-S6 - THE SPLIT, deriveChecklistShares, defined in the prelude beside the walk slicer.
 // TOOL-aSightedSkeptic-7 S7 - over the RUNNING keys, so a skipped lens takes no share and no item is
 // lost with it. On a full run these are LENS_KEYS, and the split is unchanged.
-const checklistShares = deriveChecklistShares(CHECKLIST_ITEMS, runningLensKeys)
+// TOOL-dIndexedDesign-35 S3 - and never over an empty set, which the split cannot deal to.
+const checklistShares = deriveChecklistShares(runningLensKeys.length ? CHECKLIST_ITEMS : [], runningLensKeys)
 const checklistSubject = isSpec ? renderHarnessPrompt('harness.tier2-review.checklist-subject-spec', {})
   : renderHarnessPrompt('harness.tier2-review.checklist-subject-diff', {})
 // One block per lens, built here rather than in the prompt. Skeptics get none (S3).
@@ -3112,7 +3158,8 @@ for (const k of runningLensKeys) {
       : renderHarnessPrompt('harness.tier2-review.checklist-none', { total: CHECKLIST_ITEMS.length })].filter(Boolean).join('\n') })
 }
 // S4/S5 - the assignment is recoverable from the log; an absence is ANNOUNCED, worded per cause.
-if (CHECKLIST_ITEMS.length)
+if (coverage === 'only') log(`checklist: not swept — ${checklistAbsence}`)
+else if (CHECKLIST_ITEMS.length)
   log(`checklist: ${CHECKLIST_ITEMS.length} item(s) over ${lensesRunning} lens(es), each swept by exactly one — ` +
     runningLensKeys.map((k) => k + ' ' + (checklistShares[k].length ? checklistShares[k].map((x) => 'C' + x.n).join(' ') : 'none')).join('; '))
 // A reason the checklist agent gave was announced where it returned, so it is not announced twice.
@@ -3202,7 +3249,7 @@ function deriveReviewKey(b, h) {
 const tokensAtStart = readOutputTokens()
 function renderStageShape(at, counts, agents) {
   const now = readOutputTokens()
-  return renderShapeLine(Object.assign({ kind: kind, round: round, intensity: intensity, at: at, agents: agents,
+  return renderShapeLine(Object.assign({ kind: kind, round: round, intensity: intensity, coverage: coverage, at: at, agents: agents,
     outTokens: tokensAtStart === null || now === null ? null : now - tokensAtStart, trigger: trigger }, counts))
 }
 // `phase('Resume')` opened above the checklist agent (TOOL-dFairHearing-15 S1).
@@ -3332,6 +3379,17 @@ for (const run of FINDER_RUNS)
       log(`${renderLensStage(L, run)}: a file is present under another key (${file.key}) — dispatched`)
     }
   }
+
+// TOOL-dIndexedDesign-44 S4 - and the coverage stage's own file, by the same key test.
+if (coverageRuns) {
+  const L = { key: COVERAGE_KEY }
+  const name = renderLensFileName(L, 'a')
+  const file = presentFinds.find((f) => f && f.name === name && f.lens === COVERAGE_KEY && Array.isArray(f.findings))
+  if (file && file.key === reviewKey) {
+    reusedLens.set(name, file)
+    log(`reused ${renderLensStage(L, 'a')} from ${keyDir}/${name} — not dispatched`)
+  } else if (file) log(`${renderLensStage(L, 'a')}: a file is present under another key (${file.key}) — dispatched`)
+}
 
 // TOOL-aSightedSkeptic-1 - THE BRIEF, one copy, opening every finder AND every skeptic prompt. The
 // skeptic used to be handed none of it, so it read whatever checkout its working directory was and
@@ -3490,9 +3548,21 @@ const finderResultsB = !twinned ? [] : await boundedParallel(
     return c.ready ? Promise.resolve(c.ready) : agent(c.prompt, Object.assign(c.opts, findOpts))
   }),
 )
+// TOOL-dIndexedDesign-35 S2 - THE COVERAGE STAGE, one agent reached through no fan, so the five-slot receiver keeps its
+// shape. It takes a lens's prompt with COVERAGE_BRIEF as the brief, and a dead one is re-run as the probe is.
+const coverageReturns = []
+if (coverageRuns) {
+  phase('Coverage')
+  const L = { key: COVERAGE_KEY, brief: COVERAGE_BRIEF }
+  const reused = reusedLens.get(renderLensFileName(L, 'a'))
+  coverageReturns.push(reused || await runWithRetries(buildLensCall(L, 'a').prompt,
+    Object.assign({ label: renderAgentLabel(reviewScope, renderLensStage(L, 'a')), phase: 'Coverage', schema: LENS_SCHEMA }, findOpts)))
+}
 // Every finder slot, run a's then run b's, beside the return each one gave: what every count below reads.
-const FINDER_SLOTS = FINDER_RUNS.flatMap((run) => LENSES.map((L) => ({ L: L, run: run })))
-const finderReturns = finderResults.concat(finderResultsB)
+// TOOL-dIndexedDesign-44 S1 - the coverage slot directly after run a's lenses, so each run stays one contiguous id range.
+const FINDER_SLOTS = FINDER_RUNS.flatMap((run) => LENSES.map((L) => ({ L: L, run: run }))
+  .concat(run === 'a' && coverageRuns ? [{ L: { key: COVERAGE_KEY }, run: 'a' }] : []))
+const finderReturns = finderResults.concat(coverageReturns, finderResultsB)
 
 // S1 (TOOL-aGuardedTally-1): a dead lens returns null and filter(Boolean) drops it silently, so an
 // all-dead run used to be indistinguishable from an all-clean one. Observed live: a review returned
@@ -4241,7 +4311,7 @@ const facts = [
   roles[finderKey] || roles.skeptic || roles.synthesis
     ? renderHarnessPrompt('harness.tier2-review.synth-roles', { 'find-type': findType, 'verify-type': verifyType, 'synth-type': synthType }) : null,
   // TOOL-dFairHearing-2 S5 - spec kind only, so the report says which lens literal ran.
-  isSpec ? renderHarnessPrompt('harness.tier2-review.synth-preset', { preset: preset, 'lens-keys': LENS_KEYS.join(', ') }) : null,
+  isSpec ? renderHarnessPrompt('harness.tier2-review.synth-preset', { preset: preset, 'lens-keys': (coverage === 'only' ? [] : LENS_KEYS).concat(coverageRuns ? [COVERAGE_KEY] : []).join(', ') }) : null,
   // TOOL-dFairHearing-18 S2/S6 - the walk's run, its idle walker slots, the clean cells and the gaps; none off the preset.
   !isWalk ? null : skippedLenses.length
     ? renderHarnessPrompt('harness.tier2-review.synth-walk', { run: walk.run, runs: walk.runs, slicing: WALK_SLICING[walk.run - 1], seed: walk.seed,
@@ -4253,14 +4323,15 @@ const facts = [
   // TOOL-dFairHearing-3 S5 - a run where a swap ran names each, and the default whose coverage it dropped.
   swappedLenses.length ? renderHarnessPrompt('harness.tier2-review.synth-optin', { swaps: swappedLenses.map((L) => `${L.key} ran in the slot of ${L.replaces}`).join(', ') }) : null,
   // TOOL-aSightedSkeptic-7 S6 - a light run names every skipped lens; a full run carries no clause.
-  skippedLenses.length && !isWalk ? renderHarnessPrompt('harness.tier2-review.synth-light', { skipped: skippedLenses.join(', ') }) : null,
+  coverage === 'only' ? renderHarnessPrompt('harness.tier2-review.synth-coverage-only', { skipped: skippedLenses.join(', ') })
+    : skippedLenses.length && !isWalk ? renderHarnessPrompt('harness.tier2-review.synth-light', { skipped: skippedLenses.join(', ') }) : null,
   // TOOL-aSightedSkeptic-3 S4 - where intent came from, stated on EVERY run.
   SPECS.length ? renderHarnessPrompt('harness.tier2-review.synth-intent-specs', { count: SPECS.length, whose: intentWhose })
     : a.context ? renderHarnessPrompt('harness.tier2-review.synth-intent-context', { whose: intentWhose })
       : renderHarnessPrompt('harness.tier2-review.synth-intent-none', { whose: intentWhose }),
   // TOOL-aSightedSkeptic-4 S4/S5 - which lens held which share, or that nothing was swept.
   // TOOL-dFairHearing-15 S3 - a checklist the agent did not hand over is named by its reason, never as absent.
-  !CHECKLIST_ITEMS.length ? renderHarnessPrompt('harness.tier2-review.synth-checklist-none', { absence: checklistAbsence })
+  !CHECKLIST_ITEMS.length || coverage === 'only' ? renderHarnessPrompt('harness.tier2-review.synth-checklist-none', { absence: checklistAbsence })
     : acquiredChecklist !== null
       ? renderHarnessPrompt('harness.tier2-review.synth-checklist-acquired', { count: CHECKLIST_ITEMS.length, base: base, head: head, lenses: lensesRunning,
         shares: runningLensKeys.map((k) => `${k} ${checklistShares[k].length}`).join(', ') })
@@ -4307,7 +4378,7 @@ const facts = [
         record: isSpec
           ? renderHarnessPrompt('harness.tier2-review.synth-record-spec', { round: round, reviewed: renderReviewedLine(subjects),
             opening: renderHarnessPrompt('harness.tier2-review.synth-record-opening', {
-              serves: renderAuditBinding(subjects) + '\n' + renderCauseLine(subjects.map(function (x) { return x.id })),
+              serves: renderAuditBinding(subjects, coverage === 'only' ? 'coverage-lens' : 'spec-audit') + '\n' + renderCauseLine(subjects.map(function (x) { return x.id })),
               'items-ask': renderHarnessPrompt('harness.tier2-review.synth-record-items', {
                 'specs-ask': addressOwed ? renderHarnessPrompt('harness.tier2-review.synth-specs-ask', {}) : '' }) }) })
           : renderHarnessPrompt('harness.tier2-review.synth-record-diff', { base: baseSha, head: headSha, round: round, kind: kind }),

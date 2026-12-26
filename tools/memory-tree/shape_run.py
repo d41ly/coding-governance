@@ -9,8 +9,8 @@
 
 THE GRAMMAR. Every review exit prints one byte-stable `review-shape` line, rendered by the review
 harness's `renderShapeLine`, and `SHAPE_RE` is that line's one grammar: the kind, round, intensity and
-stage, the nine counts, `agents` and `out-tokens`, with `merged=` optional (lines before TOOL-dFairHearing-5
-lack it) and the four `review.cost` fields `trigger=`, `shape=`, `efforts=` and `role-sha=` optional together
+stage, the nine counts, `agents` and `out-tokens`, with `coverage=` optional (only a run given that
+argument writes it) and `merged=` optional (lines before TOOL-dFairHearing-5 lack it) and the four `review.cost` fields `trigger=`, `shape=`, `efforts=` and `role-sha=` optional together
 at the end (lines before TOOL-dDeclaredLoop-20 lack them). A count the stage has not produced is `-` and
 stays `-`, never `0`. `SHAPE_FIELDS` is the table the regex is compiled from, and the refusal reads the
 same table left to right, so a refused line names the first field whose sub-pattern does not match. The
@@ -69,6 +69,7 @@ SHAPE_FIELDS = (
     ("kind", "|".join(build_records.SHAPE_LINE_KINDS), None),
     ("round", r"\d+", None),
     ("intensity", "|".join(build_records.SHAPE_INTENSITIES), None),
+    ("coverage", "with|only|skip", "coverage"),    # TOOL-dIndexedDesign-16 S8, the review harness's argument
     ("at", "|".join(build_records.SHAPE_STAGES), None),
     ("raw", _N, None), ("confirmed", _N, None), ("refuted", _N, None),
     ("merged", _N, "merged"),

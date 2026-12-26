@@ -128,7 +128,7 @@ ids TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dI
 | [TOOL-dIndexedDesign-53 — the round-1 audit of units 39 to 46: its 20 minors batched, one home for each record number, one reader per opt-in, and every criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-53.md) | 21 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 138 bound to this build, across 4 record folder(s).
+Records: 144 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -142,6 +142,8 @@ TOOL-dIndexedDesign-5@rev-1 TOOL-dIndexedDesign-6@rev-1 TOOL-dIndexedDesign-7@re
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dIndexedDesign's 16 clause(s) and 28 owned node(s), over 40 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 15
@@ -151,6 +153,7 @@ Coverage of dIndexedDesign's 16 clause(s) and 28 owned node(s), over 40 spec(s) 
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-28-spec-TOOL-dIndexedDesign-31.md` (PLAY-dClosedLoop-2), `spec/2026-10-28-spec-TOOL-dIndexedDesign-32.md` (PLAY-dClosedLoop-2), `spec/2026-10-28-spec-TOOL-dIndexedDesign-33.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-28-spec-TOOL-dIndexedDesign-34.md` (PLAY-dClosedLoop-2), `spec/2026-10-28-spec-TOOL-dIndexedDesign-35.md` (PLAY-dClosedLoop-2), `spec/2026-10-28-spec-TOOL-dIndexedDesign-36.md` (PLAY-dClosedLoop-2), `spec/2026-10-28-spec-TOOL-dIndexedDesign-37.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-28-spec-TOOL-dIndexedDesign-38.md` (PLAY-dClosedLoop-2), `spec/2026-10-28-spec-TOOL-dIndexedDesign-39.md` (PLAY-dClosedLoop-2), `spec/2026-10-28-spec-TOOL-dIndexedDesign-40.md` (PLAY-dClosedLoop-2), `spec/2026-10-28-spec-TOOL-dIndexedDesign-41.md` (PLAY-dClosedLoop-2),
@@ -203,10 +206,10 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-26-prompt-TOOL-dIndexedDesign-9-build-brief.md`, `2026-12-26-prompt-TOOL-dIndexedDesign-9-2-spec-writer.md` and 48 more under prompts/ |
 | reviews | `2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md` (BLOCKED), `2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
-| deviation | `2026-12-26-build-TOOL-dIndexedDesign-9-deviation-534.md`, `2026-12-26-build-TOOL-dIndexedDesign-9-deviation-533.md` and 58 more under build/ |
-| widen | `2026-12-26-build-TOOL-dIndexedDesign-9-widen-6.md`, `2026-12-26-build-TOOL-dIndexedDesign-9-widen-4.md` and 4 more under build/ |
+| deviation | `2026-12-26-build-TOOL-dIndexedDesign-9-deviation-534.md`, `2026-12-26-build-TOOL-dIndexedDesign-9-deviation-533.md` and 62 more under build/ |
+| widen | `2026-12-26-build-TOOL-dIndexedDesign-9-widen-6.md`, `2026-12-26-build-TOOL-dIndexedDesign-9-widen-4.md` and 5 more under build/ |
 | research | `2026-12-04-build-TOOL-dIndexedDesign-1-askfold.md`, `2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md` and 11 more under build/ |
-| logs | `2026-12-26-build-TOOL-dIndexedDesign-9-1-acceptance-ledger.md`, `2026-12-26-build-TOOL-dIndexedDesign-12-1-acceptance-ledger.md` and 4 more under build/ |
+| logs | `2026-12-26-build-TOOL-dIndexedDesign-9-1-acceptance-ledger.md`, `2026-12-26-build-TOOL-dIndexedDesign-16-1-acceptance-ledger.md` and 5 more under build/ |
 | open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/dIndexedDesign/card` |
 <!-- /gen:build-routes -->

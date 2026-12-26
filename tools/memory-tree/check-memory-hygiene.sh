@@ -2106,8 +2106,8 @@ if check_selected 29; then
 # the one function the `build-coverage` region renders from, so this file spells no second reading of
 # it and the region and the refusal cannot disagree. The verb exits 1 naming each refused spec and each
 # finding's arm and reference, and 2 on a coverage it could not read; both fail here, because a
-# coverage nobody could read is no clearance. With SPEC_CARRIES_CUTOFF blank it prints one line, which
-# is printed here, and exits 0.
+# coverage nobody could read is no clearance. With SPEC_CARRIES_CUTOFF blank or `design.coverage` `off`
+# it prints one line, and under `warn` one per finding; each is printed here, and it exits 0.
 #
 # UNDER --staged THE VERB DECIDES (TOOL-dTrueNorth-16 S21): `--staged` is passed through, and the
 # verb's trigger is the render's — any staged path the build index reads by `check_index_input`, a

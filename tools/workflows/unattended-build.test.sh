@@ -4649,6 +4649,58 @@ check_refused_lu2 "$(build_args_lu2 '"commitSpecs":"false",' '' '' '')" 'commitS
 check_refused_lu2 "$(build_args_lu2 '"commitSpecs":null,' '' '' '')" 'commitSpecs as null' '`commitSpecs` must be true or false when present, got null' 'LU3 AC3'
 check_refused_lu2 "$(build_args_lu2 '"commitSpecs":false,"specAudit":"2026-09-20","base":"'"$FIX_B"'",' '' '' '')" 'commitSpecs false beside specAudit' '`commitSpecs: false` is present beside `specAudit`' 'LU3 AC3'
 
+# ================================ TOOL-dIndexedDesign-16 — THE COVERAGE READING, `coverageSemantic` under each value
+# RED staged at the close by `every-exit` with no `specAudit` scheduling no `only` review.
+printf -v CV16_B 'a%.0s' {1..40}
+# `write_args_cv16` leaves its answer in `_cv16_a`, and `run_cv16` runs the harness over it and the four doubles.
+write_args_cv16() { printf -v _cv16_a '{"repo":"/tmp/r","slug":"tBFix","scratch":"/tmp/s",%s"units":[{"id":"A-tBFix-1","order":1,"specPath":"s1","briefPath":"b1"%s},{"id":"A-tBFix-2","order":1,"specPath":"s2","briefPath":"b2"%s}]}' "$1" "${2:-}" "${2:-}"; }
+CV16_AUD='"specAudit":"2026-09-20","base":"'$FIX_B'",'
+CV16_SHAPE='review-shape kind=spec-audit round=1 intensity=full coverage=only at=find raw=0'
+run_cv16() { # the args between scratch and units · the review's return · [a tail on each unit] · [the ids authored]
+  local _cv16_r; write_args_cv16 "$1" "${3:-}"
+  printf -v _cv16_r '{"spec-write":{"authored":[%s],"alreadyPresent":["A-tBFix-1","A-tBFix-2"],"refused":[],"summary":"s"},"subjects":{"subjects":[{"path":"s1","blob":"%s","tree":"%s","rev":2},{"path":"s2","blob":"%s","tree":"%s","rev":1}]},"record":{"token":"CONVERGED","exitCode":0},"workflow":%s}' "${4:-}" "$CV16_B" "$CV16_B" "$CV16_B" "$CV16_B" "$2"
+  run_wf "$_cv16_a" "$_cv16_r"
+}
+CV16_CLEAN='{"exit":"complete","confirmed":[],"report":null,"blockers":null,"highs":null,"unverified":0,"lensesRun":1,"lensesDead":0,"note":"clean: 0 findings","shape":"'$CV16_SHAPE'"}'
+o=$(run_cv16 '"coverageSemantic":"every-exit",' "$CV16_CLEAN")
+w=$(grep '^wargs:' <<<"$o")
+same   "CV16 AC9 every-exit with no specAudit schedules one review" "$(grep -c '^workflow:' <<<"$o")" 1
+has    "CV16 ...and it is coverage only, over the pinned specs" "$w" '"coverage":"only"'
+has    "CV16 ...each subject carrying its pin" "$w" '"subjects":[{"path":"s1","blob":"'$CV16_B'","id":"A-tBFix-1","rev":2},{"path":"s2"'
+has    "CV16 ...a reading that found nothing is the caller's to record" "$o" 'line 1 exactly `**Serves:** coverage-lens A-tBFix-1@rev-2 A-tBFix-2@rev-1`'
+has    "CV16 ...with the shape line it returned" "$o" "then the line \`$CV16_SHAPE\`"
+has    "CV16 ...the roster is handed out behind it" "$o" '"roster":[{"id":"A-tBFix-1"'
+hasnt_ "CV16 ...and no audit round is recorded" "$o" 'agent:record'
+o=$(run_cv16 '"coverageSemantic":"every-exit",' '{"exit":"complete","confirmed":1,"report":"r.md","blockers":1,"highs":0,"unverified":0,"note":"complete","shape":"x"}')
+has    "CV16 a reading with a finding: its record is committed and its spec folded" "$o" 'COMMIT the coverage reading r.md under the recording filename grammar. Fold each contradiction'
+o=$(run_cv16 '"coverageSemantic":"every-exit",' '{"exit":"deferred-platform","key":"k","pending":["find:coverage"],"durable":true}')
+has    "CV16 a dead coverage agent defers the call" "$o" '"exit":"deferred-platform","key":"k","pending":["find:coverage"]'
+o=$(run_cv16 '"coverageSemantic":"every-exit",' '{}')
+has    "CV16 a review that returned nothing is no reading" "$o" 'THROW unattended-build: the coverage-only review returned nothing'
+for cv16 in '' '"coverageSemantic":"with-spec-audit",' '"coverageSemantic":"off",'; do
+  o=$(run_cv16 "$cv16" "$CV16_CLEAN")
+  hasnt_ "CV16 [${cv16:-absent}] with no specAudit runs no review" "$o" 'workflow:'
+done
+o=$(run_cv16 '' "$CV16_CLEAN")
+has    "CV16 an absent value is announced and read as off" "$o" 'log:coverage: off — no `coverageSemantic` was passed'
+o=$(run_cv16 '"coverageSemantic":"every-exit",' "$CV16_CLEAN" ',"planState":"DONE"')
+hasnt_ "CV16 every unit terminal: nothing to read" "$o" 'workflow:'
+o=$(run_cv16 '"coverageSemantic":"every-exit","commitSpecs":false,' "$CV16_CLEAN" '' '"A-tBFix-1"')
+has    "CV16 specs left to the caller: the reading is owed after its commit" "$o" '"nextAction":"READ COVERAGE once the authored specs are committed'
+hasnt_ "CV16 ...and none runs over a spec no blob pins" "$o" 'workflow:'
+for cv16 in every-exit with-spec-audit; do
+  o=$(run_cv16 "$CV16_AUD\"coverageSemantic\":\"$cv16\"," "$CV16_CLEAN")
+  has  "CV16 $cv16 beside specAudit: the audit reads coverage" "$(grep '^wargs:' <<<"$o")" '"coverage":"with"'
+  same "CV16 $cv16 ...in the one review" "$(grep -c '^workflow:' <<<"$o")" 1
+  has  "CV16 $cv16 ...and a clean round's record carries the shape line" "$o" "then a line that is exactly \`$CV16_SHAPE\`"
+done
+o=$(run_cv16 "$CV16_AUD\"coverageSemantic\":\"off\"," "$CV16_CLEAN")
+hasnt_ "CV16 off beside specAudit sends no coverage key" "$(grep '^wargs:' <<<"$o")" '"coverage"'
+o=$(run_cv16 "$CV16_AUD\"coverageSemantic\":\"every-exit\",\"preset\":\"design-audit\"," "$CV16_CLEAN")
+hasnt_ "CV16 an audit off the unit-spec preset sends none either, which the review would refuse" "$(grep '^wargs:' <<<"$o")" '"coverage"'
+write_args_cv16 '"coverageSemantic":"always",'
+check_refused_lu2 "$_cv16_a" 'a coverageSemantic outside the set' '`coverageSemantic` must be one of every-exit, with-spec-audit, off when present, got "always"' 'CV16'
+
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, not on the written one. Authored from a
 # static count of the `same`/`has`/`hasnt_` sites in this file — `grep -cE '^\s*(same|has|hasnt_) '`
 # over it, 326 at 1d8530e7 (TOOL-aWokenSentinel-21) — at ~10 % headroom, rounded down, because the
@@ -4863,7 +4915,9 @@ check_refused_lu2 "$(build_args_lu2 '"commitSpecs":false,"specAudit":"2026-09-20
 # RAISED 1155 -> 1156 by TOOL-dRedeemedHarness-6: its one `DBR90 AC4` row, a write ordered in a prompt unit. Counted
 # by reading, not measured by a run: the pass that wrote it runs no suite.
 # JOINED at 1276 when dRedeemedHarness merged main: 1275 and that build's 1 over the shared 1155.
-FLOOR_ASSERTIONS=1276
+# RAISED 1276 -> 1303 by TOOL-dIndexedDesign-16: its 27 `CV16` rows. Measured by running that group alone against
+# the render. The whole suite was not run: the pass that wrote it runs no suite.
+FLOOR_ASSERTIONS=1303
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

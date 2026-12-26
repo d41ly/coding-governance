@@ -186,6 +186,8 @@ KICK-dKeptSession-59@rev-1 KICK-dKeptSession-6@rev-1 KICK-dKeptSession-60@rev-1 
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dKeptSession's 28 clause(s) and 16 owned node(s), over 69 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 28
@@ -195,6 +197,7 @@ Coverage of dKeptSession's 28 clause(s) and 16 owned node(s), over 69 spec(s) at
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-26-spec-KICK-dKeptSession-30.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-KICK-dKeptSession-31.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-KICK-dKeptSession-32.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-26-spec-KICK-dKeptSession-33.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-KICK-dKeptSession-34.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-KICK-dKeptSession-35.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-KICK-dKeptSession-36.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-26-spec-KICK-dKeptSession-37.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-KICK-dKeptSession-38.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-KICK-dKeptSession-39.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-KICK-dKeptSession-40.md` (PLAY-dClosedLoop-2),

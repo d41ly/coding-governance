@@ -354,6 +354,8 @@ TOOL-dWellOiledMachine-95@rev-1 TOOL-dWellOiledMachine-96@rev-1 TOOL-dWellOiledM
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dWellOiledMachine's 61 clause(s) and 69 owned node(s), over 172 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 61
@@ -363,6 +365,7 @@ Coverage of dWellOiledMachine's 61 clause(s) and 69 owned node(s), over 172 spec
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-27-spec-TOOL-dWellOiledMachine-100.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-101.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-102.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-27-spec-TOOL-dWellOiledMachine-103.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-104.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-105.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-27-spec-TOOL-dWellOiledMachine-106.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-107.md` (PLAY-dClosedLoop-2), `spec/2026-10-27-spec-TOOL-dWellOiledMachine-108.md` (PLAY-dClosedLoop-2),

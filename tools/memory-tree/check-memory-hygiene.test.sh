@@ -5984,6 +5984,8 @@ if [ -f "$HERE/../check-spec-tokens.py" ]; then
   mkdir -p "$C29/$KIT_REL" "$C29/memory/builds/dAlpha/spec" "$C29/memory/project" "$C29/memory/design"
   cp "$HERE"/*.sh "$HERE"/*.py "$C29/$KIT_REL"/
   cp "$HERE/../check-spec-tokens.py" "$C29/$KIT_REL/../"
+  # The policy kit beside them: an armed join reads `design.coverage` through it and refuses without it (TOOL-dIndexedDesign-16).
+  C29P=$(resolve_kit_dir "$_PY" policy policy.py "$HERE") && cp -r "$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$C29P" "$C29/$KIT_REL/../"
   write_cov29_view ''
   write_cov29_spec INPROGRESS
   (

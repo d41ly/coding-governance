@@ -37,6 +37,9 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   written, while an owner gate at that exit reads `held` in the loop kit's breakpoint list, or while
   that kit's phase map refuses either phase; the refusal names the gate and the act that releases it,
   as at `--close`. Where the loop kit does not resolve, nothing is read and the move goes on.
+  The move into `BUILDING` is the build's Design exit: under `design.coverage` `refuse` it is refused, check 19,
+  while a design clause of the build is carried by no spec or carried wrongly, or a unit's coverage reading is
+  missing, naming the first finding and `design.coverage`; `warn` and `off` read as at `--dispatch`.
   While the owner attends, by `handoff.py owner-question` asked with the run's session and lease start, each held
   gate is also written as a `decision` row
   ending ` · asked live · withheld policy`, and `owner question — asked live · <item tag> · owner-gate` prints
@@ -348,6 +351,11 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   its spec and the build's README as the brief. A route that cannot be written costs one stderr line with the
   reason, and the dispatch stands. A later unit is admitted by its dispatch row and needs no append, except where
   a spawn's marker names an `item=` tag, whose unit must stand on the card.
+  The Design exit is read here for this unit, after the FORKED hold below. Under `design.coverage` `refuse`,
+  its spec's own finding, a clause carried stale, dropped or in conflict, or a coverage reading its revision
+  owes and lacks, is refused at check 49 naming the first one and `design.coverage`. Under `warn` each prints
+  as a `WARN` line and the dispatch stands: file the ask the line names. Under `off` nothing is read, and it
+  says so. A coverage that cannot be read refuses. Only a build the design view names is read.
   A unit whose spec grades FORKED is refused at check 49, `run.on-owner-question` naming the next act. While the
   owner attends, by `handoff.py owner-question` asked with the run's session and lease start,
   that act is theirs whatever the key reads: each open F-item is
@@ -1268,6 +1276,7 @@ one are two acts with two authorizations.
    disposition record of `item.entry.place` disposed `breakpoint` that `placement.py breakpoint`
    writes (`TOOL-dPlacedRequest-5`), the line reads `unattended: spec-audit — opted in by placement,
    the owner's placed spec audit at BASE, so it is owed: <date>`, the date BASE's; it only adds.
+   Each ends ` · design.coverage.semantic <value>`, which says when a Design exit owes a coverage reading.
    The audit is OPT-IN per build (owner ruling of
    2026-09-20, `TOOL-aBlindedTrial-6`); the README key is read at BASE and the project default at
    the default-branch side of it, so a working-copy edit opts nothing in or out, and a value that is
@@ -1579,7 +1588,8 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   back the ordered roster on a terminal `--review` verdict, or at SPEC completion when the audit is
   off. Pass `specAudit: <date>` when the preflight line read `opted in by README spec-audit: <date>`
   or `opted in by project default SPEC_AUDIT_DEFAULT: <date>`, or any other `opted in by` line, and omit
-  it on `not owed (opt-in)`;
+  it on `not owed (opt-in)`; pass `coverageSemantic`, the value that same line ends on after
+  `design.coverage.semantic`, so the coverage lens runs where the next Design exit owes its reading;
   the fan-out hook compares the value with the run's pinned `spec-audit` fact and refuses any other.
   A caller passes `disposal`, the value of the `spec-disposal:` line `--plan <slug> --paths` prints,
   and omits the arg on `absent`. That line is the one answer `SPEC_FOLD_CUTOFF`, the run's first-commit

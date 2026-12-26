@@ -292,6 +292,8 @@ TOOL-dSafePassage-82@rev-3 TOOL-dSafePassage-83@rev-4 TOOL-dSafePassage-103@rev-
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dSafePassage's 13 clause(s) and 5 owned node(s), over 99 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 11
@@ -301,6 +303,7 @@ Coverage of dSafePassage's 13 clause(s) and 5 owned node(s), over 99 spec(s) at 
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-23-spec-TOOL-dSafePassage-15.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dSafePassage-16.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dSafePassage-17.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-23-spec-TOOL-dSafePassage-18.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dSafePassage-19.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dSafePassage-20.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dSafePassage-21.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-23-spec-TOOL-dSafePassage-22.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dSafePassage-23.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dSafePassage-24.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dSafePassage-25.md` (PLAY-dClosedLoop-2),

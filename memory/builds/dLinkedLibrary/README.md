@@ -225,6 +225,8 @@ TOOL-dLinkedLibrary-90@rev-1 TOOL-dLinkedLibrary-91@rev-1 TOOL-dLinkedLibrary-92
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dLinkedLibrary's 25 clause(s) and 25 owned node(s), over 84 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 24
@@ -234,6 +236,7 @@ Coverage of dLinkedLibrary's 25 clause(s) and 25 owned node(s), over 84 spec(s) 
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-26-spec-TOOL-dLinkedLibrary-37.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dLinkedLibrary-38.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dLinkedLibrary-39.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-26-spec-TOOL-dLinkedLibrary-42.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dLinkedLibrary-43.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dLinkedLibrary-44.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dLinkedLibrary-45.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-26-spec-TOOL-dLinkedLibrary-46.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dLinkedLibrary-47.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dLinkedLibrary-48.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dLinkedLibrary-49.md` (PLAY-dClosedLoop-2),

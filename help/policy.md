@@ -24,6 +24,16 @@ consumers today, each family documented on its own page:
 - `pass.fast-legs`, which the pass-leg runner reads ([the pass legs](pass-legs.md));
 - `bar.inline-red-fixes`, which the write gate and the commit grader read
   ([the red-fix lane](red-fix-lane.md));
+- `design.coverage`, which the spec-token check, hygiene check 29, the build index's coverage region and
+  the unattended driver read. It says what a design clause no spec carries, or a stale or dropped one,
+  does. `refuse`, the default, fails the check and refuses the move into `BUILDING` and each
+  `--dispatch`; `warn` prints each finding and goes on; `off` reads nothing and says so. It applies only
+  where `SPEC_CARRIES_CUTOFF` is set in `.memory-tree.conf`. `python tools/memory-tree/gen_build_index.py
+  --design-exit <build>` prints what an exit would find;
+- `design.coverage.semantic`, which that same command and the driver's preflight line read. It says when
+  a one-lens review must have read each spec against the clauses it carries: `every-exit`, the default,
+  for every unit; `with-spec-audit`, only in a build that declares a spec audit; `off`, never. The review
+  harness's `coverage` argument runs that lens;
 - `memory.staged-render`, which the pre-commit hook and the build-index generator's `--write-staged` read
   ([the commit render](commit-render.md));
 - `build.divergence`, which the main loop reads before it dispatches a typed builder, deciding

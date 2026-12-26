@@ -8675,6 +8675,82 @@ plan_state() { # spec file · FORK_ITEM_CUTOFF, blank = off · [delegated|open|s
       }
     }' "$1"
 }
+# TOOL-dIndexedDesign-16 S6 - THE `design.ready` STATE: `plan_state`'s token, or UNCARRIED where that token is READY,
+# `design.coverage` is `refuse` and the coverage read names the spec, so THIN and FORKED outrank it. `plan_state`
+# itself keeps its one-token contract, which two harnesses slice. The second argument is a file of the lines
+# `--design-exit` printed, given by a caller grading many units over one read; absent, this reads its own unit.
+derive_ready_state() { # spec file · [file of --design-exit lines] -> the state on stdout; 1 with none where coverage did not read
+  local _rs_tok _rs_l _rs_head="" _rs_slug _rs_id=${SPEC_ID[$1]:-}
+  _rs_tok=$(plan_state "$1" "$FORK_CUTOFF" "" "$FORK_RECORD_CUTOFF")
+  if [ "$_rs_tok" != READY ]; then printf '%s\n' "$_rs_tok"; return 0; fi
+  if [ -n "${2:-}" ]; then _de_out=$(<"$2")
+  else
+    _rs_slug=${1#*builds/}; _rs_slug=${_rs_slug%%/*}
+    [ -n "$_rs_id" ] || while IFS= read -r _rs_l; do
+      case "$_rs_l" in '# '*) _rs_id=${_rs_l#'# '}; _rs_id=${_rs_id%%[!A-Za-z0-9-]*}; break ;; esac
+    done < "$1"
+    read_design_exit "$_rs_slug" "$_rs_id"; [ $? -lt 2 ] || return 1
+  fi
+  while IFS= read -r _rs_l; do
+    [ -n "$_rs_head" ] || { _rs_head=$_rs_l; case "$_rs_head" in *" · design.coverage refuse · "*) ;; *) break ;; esac; }
+    case "$_rs_l" in "design-exit: spec $1 · "*) _rs_tok=UNCARRIED; break ;; esac
+  done <<<"$_de_out"
+  printf '%s\n' "$_rs_tok"
+}
+# THE COVERAGE READ AT A DESIGN EXIT, the memory kit's `--design-exit` run once (TOOL-dIndexedDesign-16 S5). With no
+# value on SPEC_CARRIES_CUTOFF, an adopter's state, nothing is spawned; a line this test takes for set and the kit
+# reads as blank is the kit's to answer, which prints that it is off.
+read_design_exit() { # slug · [unit] -> _de_out, its lines or the reason; its exit 0 or 1, 2 where nothing was read
+  local py gen rc
+  _de_out="design-exit: off — SPEC_CARRIES_CUTOFF is blank, so no coverage is read for $1"
+  grep -Eqs "^[^#]*SPEC_CARRIES_CUTOFF=[\"']?[^\"'[:space:]#]" "$ROOT/.memory-tree.conf" || return 0
+  if ! py=$(resolve_python 2>/dev/null) || [ -z "$py" ] || ! gen=$(resolve_index_generator) || [ -z "$gen" ]; then
+    _de_out="no memory-tree generator resolves beside this kit"; return 2
+  fi
+  [ -f "$gen" ] || gen="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$gen"
+  run_bounded "$py" "$gen" --design-exit "$1" ${2:+--unit "$2"}; rc=$?
+  _de_out=${RB_OUT//$'\r'/}
+  case $rc in 0|1) return $rc ;; esac
+  _de_out="--design-exit exited $rc: ${_de_out//$'\n'/ }"; return 2
+}
+# TOOL-dIndexedDesign-16 S7 - THE DESIGN EXIT, read where a build enters BUILDING and again at each unit's dispatch, so
+# a spec revised past the exit is graded before its unit builds. It holds no refusal site (TOOL-dIndexedDesign-41 S1):
+# it composes the refusal in `_dx_msg`, each cause a literal of its own, and its caller refuses. The per-unit
+# loop is where a later exit condition of one unit is read.
+check_design_exit() { # slug · [unit] -> 0 admitted · 1 with the refusal in _dx_msg, empty where one was already printed
+  local slug="$1" unit="${2:-}" _dx_rc _dx_l _dx_first="" _dx_u _dx_sp _dx_held=""
+  _dx_msg=""
+  read_design_exit "$slug" "$unit"; _dx_rc=$?
+  if [ "$_dx_rc" = 2 ]; then
+    _dx_msg="design.coverage could not be read, so the Design exit is refused rather than passed: $_de_out · build $slug"
+    return 1
+  fi
+  case "${_de_out%%$'\n'*}" in
+    *" · design.coverage off · "*) echo "design-exit: coverage off" ;;
+    *" · design.coverage warn · "*)
+      while IFS= read -r _dx_l; do
+        [ -n "$_dx_first" ] || { _dx_first=$_dx_l; printf '%s\n' "$_dx_l"; continue; }
+        printf 'WARN %s · admitted under design.coverage warn, file an ask for it in %s\n' "$_dx_l" "$MEMORY_ROOT/builds/$slug/BACKLOG.md"
+      done <<<"$_de_out" ;;
+    *) printf '%s\n' "$_de_out" ;;
+  esac
+  case "$_de_out" in "design-exit: $slug"*" · design.coverage "*) ;; *) return 0 ;; esac
+  # The states, over the one read above: the build's roster units, or the one unit.
+  if [ -z "$unit" ]; then
+    load_fork_cutoff || return 1
+    load_spec_facts $(GIT ls-files -- "$MEMORY_ROOT/builds/$slug/spec/*.md" 2>/dev/null) >/dev/null 2>&1 || true
+  fi
+  for _dx_u in ${unit:-$(unit_ids_of "$slug")}; do
+    _dx_sp=${SPEC_PATH[$_dx_u]:-}; [ -n "$_dx_sp" ] || continue
+    [ "$(derive_ready_state "$_dx_sp" /dev/stdin <<<"$_de_out")" != UNCARRIED ] || _dx_held="$_dx_held $_dx_u"
+  done
+  [ -z "$_dx_held" ] || echo "design-exit: UNCARRIED —$_dx_held"
+  [ "$_dx_rc" = 1 ] || return 0
+  _dx_l=${_de_out#*$'\n'}; _dx_l=${_dx_l%%$'\n'*}
+  _dx_msg="design.coverage refuse holds the Design exit, whose first finding is: ${_dx_l#design-exit: } · build $slug"
+  return 1
+}
+
 # TOOL-dDerivedDocket-31 S5 - the planning side's ONE read of the memory kit's FORK_ITEM_CUTOFF, and
 # its one numbered refusal. The reader is the library's, shared with the pass-order leg, and it reads
 # the file as TEXT: this driver never sources a second kit's conf. Every `plan_state` caller here
@@ -10684,6 +10760,11 @@ verb_phase() { # slug · phase · witness
   [ -n "$wit" ] || { fail 11 "a phase claim carries a WITNESS - a sha, a tag or a run id - and presence is its own refusal because an unwitnessed claim is the one an oracle skips: $want"; return 1; }
   # TOOL-dDeclaredLoop-52 S4 - a move past a step exit an owner gate holds is refused before the first write.
   check_phase_gates "$slug" "$DP_PHASE" "$want" || return 1
+  if [ "$want" = BUILDING ] && [ "$DP_PHASE" != BUILDING ] && ! check_design_exit "$slug"; then
+    [ -n "$_dx_msg" ] || return 1   # its cutoff reader refused already, under its own number
+    fail 19 "the move into BUILDING is refused by the Design exit: $_dx_msg"
+    return 1
+  fi
   set_fact "$rel" phase "$want" || return 1
   set_fact "$rel" witness "$wit" || return 1
   # TOOL-dEarlyRed-12 S2 - the gate-guard's grant authority, the phase just written beside the record's
@@ -12227,9 +12308,7 @@ verb_preflight() { # slug · keepalive-id
   if ! region "$src" "$SRC_OPEN" "$SRC_CLOSE" >/dev/null 2>&1; then
     fail 9 "the build README's generated markers are malformed, and the unit list is DERIVED from there, so an unpaired marker is not something to guess around: $src"
   fi
-  if [ -f "$rel" ] && [ "$rotate" != 1 ] && ! region "$rel" "$GEN_OPEN" "$GEN_CLOSE" >/dev/null 2>&1; then
-    fail 9 "the run-state file's generated markers are malformed — exactly one open and one close, close after open: $rel"
-  fi
+  if [ -f "$rel" ] && [ "$rotate" != 1 ]; then check_run_markers "$rel" || true; fi
   # NOTHING is written until every precondition above has passed. A verb that writes and then
   # discovers a refusal has already changed the state the refusal was about.
   [ "$status" = 0 ] || { [ -z "$PF_LCOPY" ] || rm -f "$PF_LCOPY"; echo "unattended: --preflight refused; the run-state file is unchanged"; return 1; }
@@ -12340,10 +12419,7 @@ write_preflight_record() { # -> 0 the record written and staged, or 1 with the c
   if [ ! -f "$rel" ]; then
     scaffold_runmd "$slug" || { fail 9 "cannot create the run-state file, so there is nothing for the run to record its phase, witness and parked decisions in: $rel"; return 1; }
   fi
-  if ! region "$rel" "$GEN_OPEN" "$GEN_CLOSE" >/dev/null 2>&1; then
-    fail 9 "the run-state file's generated markers are malformed — exactly one open and one close, close after open: $rel"
-    return 1
-  fi
+  check_run_markers "$rel" || return 1
   # The BASE is pinned ONCE, in the same shape as the phase write below (the unit that established
   # this is deliberately NOT named: its spec is non-terminal, and the drift signal for non-terminal
   # specs cited by product source sits at its shrink-only pin, so naming one reds the bar). It
@@ -12632,30 +12708,51 @@ print_owner_writes() { # slug
   echo "unattended: preflight — owner-only writes: the owner commits that file from a terminal, unless policy-file.guard as landed opens it to a run"
 }
 
+# THE RUN-STATE FILE'S OWN MARKER PAIR, one refusal for the two halves of a preflight that read it
+# (TOOL-dIndexedDesign-41 S1): the read half leaves its caller running, the write half stops on it.
+check_run_markers() { # run-state file -> 0 · 1 after its one fail 9
+  local rel=$1
+  region "$rel" "$GEN_OPEN" "$GEN_CLOSE" >/dev/null 2>&1 && return 0
+  fail 9 "the run-state file's generated markers are malformed — exactly one open and one close, close after open: $rel"
+  return 1
+}
+
+# TOOL-dIndexedDesign-16 S8 - WHETHER A DESIGN EXIT OWES A COVERAGE READING, `design.coverage.semantic`, which the main
+# loop passes the build harness as `coverageSemantic`. A read the policy kit refuses is printed as one, never a value.
+read_coverage_semantic() { # -> CS_VALUE: the key's value, or `unread (<why>)`
+  local py d out
+  CS_VALUE="unread (no policy kit resolves beside this kit)"
+  py=$(resolve_python 2>/dev/null) && [ -n "$py" ] && d=$(resolve_kit_dir "$py" policy policy.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] || return 0
+  [ -f "$d/policy.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
+  out=$("$py" "$d/policy.py" get design.coverage.semantic 2>&1) || out="unread (${out//$'\n'/ })"
+  CS_VALUE=${out//$'\r'/}
+}
+
 print_spec_audit_line() { # slug · run-state file
-  local sa why=""
+  local sa why="" cov
+  read_coverage_semantic; cov=" · design.coverage.semantic $CS_VALUE"
   fact "$2" spec-audit >/dev/null; sa=$_fact
   if [ -n "$sa" ]; then
     if [ "${AUTH_SPEC_AUDIT_FROM:-}" = policy ]; then
-      echo "unattended: spec-audit — opted in by policy review.design: ${AUTH_DESIGN_REVIEW:-owed} · $sa"
+      echo "unattended: spec-audit — opted in by policy review.design: ${AUTH_DESIGN_REVIEW:-owed} · $sa$cov"
     elif [ "${AUTH_SPEC_AUDIT_FROM:-}" = project ]; then
-      echo "unattended: spec-audit — opted in by project default SPEC_AUDIT_DEFAULT: $sa"
+      echo "unattended: spec-audit — opted in by project default SPEC_AUDIT_DEFAULT: $sa$cov"
     elif [ "${AUTH_SPEC_AUDIT_FROM:-}" = placement ]; then
-      echo "unattended: spec-audit — opted in by placement, the owner's placed spec audit at BASE, so it is owed: $sa"
+      echo "unattended: spec-audit — opted in by placement, the owner's placed spec audit at BASE, so it is owed: $sa$cov"
     else
-      echo "unattended: spec-audit — opted in by README spec-audit: $sa"
+      echo "unattended: spec-audit — opted in by README spec-audit: $sa$cov"
     fi
     return 0
   fi
   # TOOL-dDeclaredLoop-19 S8 - the policy's own not-owed, which no README key or project default reopens.
   if [ "${AUTH_SPEC_AUDIT_FROM:-}" = policy ]; then
-    echo "unattended: spec-audit — not owed by policy review.design: ${AUTH_DESIGN_REVIEW:-off}"
+    echo "unattended: spec-audit — not owed by policy review.design: ${AUTH_DESIGN_REVIEW:-off}$cov"
     return 0
   fi
   derive_review_signals "$1" design; why=$_rs_why
   # TOOL-aWardedAudit-1 S3 - the clause is addressed to the OWNER. Its first wording told the run
   # to write the key, and a run did; the opt-in is the owner's, so the run carries it to the wrap-up.
-  echo "unattended: spec-audit — not owed (opt-in)${why:+; the opt-in belongs to the owner alone and this run never declares it - name it in the wrap-up for the owner: $why}"
+  echo "unattended: spec-audit — not owed (opt-in)${why:+; the opt-in belongs to the owner alone and this run never declares it - name it in the wrap-up for the owner: $why}$cov"
   return 0
 }
 
@@ -21049,9 +21146,15 @@ run_spec_token_check() { # slug -> 0 admitted or skipped, 1 refused under check 
 # to its first interpolation.
 # `_cu_state` is the M2 state `plan_state` graded, exposed for `--dispatch`'s FORKED hold (TOOL-dBoundRoles-11
 # S6, §8 F7), which acts in that verb alone: `--check-specs` has no run-state file to park in.
+# THE ONE REFUSAL OF A UNIT NOT READY, for a THIN spec here and a held Design exit in `--dispatch`
+# (TOOL-dIndexedDesign-41 S1): its caller sets the cause in `_d_why`.
+print_unready_refusal() { # unit · spec -> check 49, naming the caller's _d_why
+  local unit=$1 _d_spec=$2
+  fail 49 "--dispatch refuses a build pass for a unit not ready to build: $_d_why: $unit ($_d_spec)"
+}
 _cu_spec=""; _cu_ord=""; _cu_state=""
 check_unit_spec() { # unit -> 0, or 1 after check 49 (86 from load_fork_cutoff); sets _cu_spec, _cu_ord, _cu_state
-  local unit="$1" _d_spec _d_state
+  local unit="$1" _d_spec _d_state _d_why
   _cu_spec=""; _cu_ord=""; _cu_state=""
   _d_spec="${SPEC_PATH[$unit]:-}"
   if [ -z "$_d_spec" ]; then
@@ -21063,7 +21166,9 @@ check_unit_spec() { # unit -> 0, or 1 after check 49 (86 from load_fork_cutoff);
   _d_state=$(plan_state "$_d_spec" "$FORK_CUTOFF" "" "$FORK_RECORD_CUTOFF")
   _cu_state=$_d_state
   case "$_d_state" in
-    THIN) fail 49 "--dispatch declares a build pass for a unit whose spec grades THIN — its scope, its acceptance criteria or its gates section is empty or names nothing observable, so nothing states what done MEANS for it: $unit ($_d_spec)"; return 1 ;;
+    THIN)
+      _d_why="whose spec grades THIN — its scope, its acceptance criteria or its gates section is empty or names nothing observable, so nothing states what done MEANS for it"
+      print_unready_refusal "$unit" "$_d_spec"; return 1 ;;
   esac
   check_order_verb "$_d_spec" || return 1
   _cu_ord=$_order_verb
@@ -21460,6 +21565,13 @@ verb_dispatch() { # slug · unit · writes...
       esac
     fi
     fail 49 "--dispatch declares a build pass for a unit whose spec grades FORKED, a section 8 fork that no conforming mark or fork record closes, and run.on-owner-question holds it before any code is written: $_fk_why"
+    return 1
+  fi
+  # TOOL-dIndexedDesign-16 S7 - THE DESIGN EXIT AGAIN, for this unit alone, after the hold above so a FORKED unit's
+  # question is still asked (§8 F5).
+  if ! check_design_exit "$slug" "$unit"; then
+    local _d_why="$_dx_msg"
+    [ -z "$_dx_msg" ] || print_unready_refusal "$unit" "$_d_spec"
     return 1
   fi
   # ------------------------------------------------------------------------------ THE ORDER GATE

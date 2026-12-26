@@ -2428,10 +2428,75 @@ async function runLedgerArms() {
   await runDispositionArms()
   await runRoundStateArms()
   await runWalkArms()
+  await runCoverageArms()
 }
 
 // ==== TOOL-dFairHearing-17 AC5 — the round state on the returns and in the synthesis prompt ====
 // Red against the base harness, whose returns carry no roundState and whose prompt carries no ROUND block.
+// ==== TOOL-dIndexedDesign-16 AC9, -35 AC2 to AC4, -44 AC1 to AC4 — THE COVERAGE STAGE under its three values.
+// ==== RED staged at the close by the stage running under `skip`, and by the coverage slot left out of the
+// ==== finder counts, under which an `only` run takes the all-dead return at 0 of 0.
+async function runCoverageArms() {
+  const COV = (value, over) => Object.assign({}, SPEC, value === null ? {} : { coverage: value }, over)
+  const runs = {}
+  for (const v of ['skip', 'with', 'only']) {
+    runs[v] = await runReview(COV(v, { checklist: ['item-one', 'item-two'] }), ALL_OK)
+    if (!checkNoThrow(runs[v], 'coverage ' + v)) return
+  }
+  const names = (r) => r.scanSpawned('find:').join(' ')
+  const lensNames = 'find:coherence find:grounding find:reuse find:blast-radius find:failure-envelope'
+  const serves = (r) => (/\*\*Serves:\*\* (\S+ \S+)/.exec((r.trace.find((t) => t.label === 'synth') || { prompt: '' }).prompt) || [])[1]
+  ck(names(runs.skip) === lensNames && names(runs.with) === lensNames + ' find:coverage' && names(runs.only) === 'find:coverage',
+    'coverage: skip dispatches no coverage agent, with adds one after the five lenses, only dispatches it alone: ' + names(runs.only))
+  ck(serves(runs.skip) === 'spec-audit TOOL-xFix-1@rev-1' && serves(runs.with) === 'spec-audit TOOL-xFix-1@rev-1' && serves(runs.only) === 'coverage-lens TOOL-xFix-1@rev-1',
+    'coverage: an only run binds its record coverage-lens, any other spec-audit: ' + serves(runs.only))
+  ck(['skip', 'with', 'only'].every((v) => runs[v].result.exit === 'complete' && runs[v].result.shape.indexOf(' intensity=full coverage=' + v + ' at=synth ') !== -1),
+    'coverage: each value completes and stands on its review-shape line')
+  // The one grammar of that line reads it (the memory-tree kit's shape_run.py, python and kit directory passed in).
+  const read = require('child_process').spawnSync(process.argv[5] || 'no-python', ['-B', require('path').join(process.argv[4] || '', 'shape_run.py'), '--parse-line', runs.only.result.shape],
+    { encoding: 'utf8', env: Object.assign({}, process.env, { PYTHONUTF8: '1' }) })
+  ck(read.status === 0 && /^coverage=only\r?$/m.test(read.stdout), 'coverage: shape_run.py parses the only run\'s line' + (read.status === 0 ? '' : ' — ' + (read.stdout || read.stderr || read.error)))
+  const ask = runs.only.trace.find((t) => t.label === 'find:coverage').prompt
+  ck(['LENS: Coverage:', '**Carries:**', 'implements=', '--design --build', '--section section.scope', 'severity blocker'].every((w) => ask.replace(/`LENS`/, 'LENS').indexOf(w) !== -1),
+    'coverage: the agent is handed COVERAGE_BRIEF in the finder prompt')
+  const covered = runs.with.result.ledger.filter((e) => e.lens === 'coverage')
+  ck(covered.length === 1 && covered[0].id === 6 && covered[0].verdict === 'confirmed' && runs.only.result.ledger.map((e) => e.lens).join(' ') === 'coverage',
+    'coverage: its finding is tagged coverage, numbered after the lenses, and verified')
+  const share = (r) => r.logs.filter((l) => l.indexOf('checklist: ') === 0)
+  const only = runs.only.trace.find((t) => t.label === 'synth').prompt
+  ck(share(runs.with).length === 1 && share(runs.with)[0] === share(runs.skip)[0] && share(runs.with)[0].indexOf('coverage') === -1 &&
+    share(runs.only).length === 1 && share(runs.only)[0].indexOf('checklist: not swept') === 0 && only.indexOf('Checklist: NONE swept — coverage only') !== -1 &&
+    runs.only.result.skippedLenses.length === 5 && /Coverage: only[^\n]*coherence[^\n]*NOT run/.test(only) && only.indexOf('unit-spec lenses ran: coverage.') !== -1,
+    'coverage: no checklist share names coverage, and an only record says no lens and no checklist ran')
+  // ---- a dead coverage agent is a dead finder under both values; an empty one under only is a clean read.
+  let r = await runReview(COV('with'), buildStubs({ 'find:coverage': null }))
+  ck(!r.threw && r.result.exit === 'deferred-platform' && r.result.pending.join(' ') === 'find:coverage', 'coverage: with, a dead coverage agent defers naming find:coverage')
+  r = await runReview(COV('only'), buildStubs({ 'find:coverage': null }))
+  ck(!r.threw && r.result.exit === 'deferred-platform' && r.result.pending.join(' ') === 'find:coverage' && r.result.note.indexOf('(1/1 died)') !== -1,
+    'coverage: only, a dead coverage agent takes the all-dead return at 1 of 1')
+  r = await runReview(COV('only'), buildStubs({ 'find:coverage': buildEmptyLens }))
+  ck(!r.threw && r.result.exit === 'complete' && r.result.note === 'clean: 0 findings', 'coverage: only, a live agent finding nothing completes clean')
+  r = await runReview(COV('with', { twin: 'always' }), ALL_OK)
+  ck(!r.threw && r.scanSpawned('find:coverage').length === 1 && r.result.ledger.length === 11 && r.result.ledger[5].lens === 'coverage' && r.logs.some((l) => l.indexOf('review-twin runs=2 a=1-6 b=7-11') === 0),
+    'coverage: a twinned run dispatches it once, in run a')
+  // ---- the durable file: reused under the run's key, dispatched under another.
+  const key = runs.only.result.key
+  for (const [what, k, n] of [['its key', key, 0], ['a stale key', 'other', 1]]) {
+    r = await runReview(COV('only', { checklist: ['item-one', 'item-two'] }), buildStubs({ 'resume:probe': buildProbe([buildLensFile('coverage', k)]) }))
+    ck(!r.threw && r.scanSpawned('find:coverage').length === n && r.logs.some((l) => l.indexOf('reused find:coverage from') === 0) === (n === 0),
+      'coverage: find-coverage.json under ' + what + (n ? ' is dispatched' : ' is reused'))
+  }
+  // ---- the closed set, and the two subjects the stage cannot read, each refused before any agent.
+  for (const [what, args, words] of [['an unknown value', COV('all'), ['with | only | skip']], ['a non-string', COV(1), ['with | only | skip']],
+    ['with on a diff review', Object.assign({}, DIFF, { coverage: 'with' }), ['unit-spec', 'diff-review']],
+    ['with under preset design-audit', Object.assign({}, DESIGN, { preset: 'design-audit', coverage: 'with' }), ['unit-spec', 'design-audit']]]) {
+    r = await runReview(args, ALL_OK)
+    ck(!!r.threw && r.threw.indexOf('tier2-review: `coverage`') === 0 && words.every((w) => r.threw.indexOf(w) !== -1) && r.trace.length === 0,
+      'coverage: ' + what + ' is refused before any agent')
+  }
+  r = await runReview(COV(null), ALL_OK)
+  ck(!r.threw && r.result.key === (await runReview(COV('skip'), ALL_OK)).result.key && r.result.shape.indexOf(' coverage=skip ') !== -1, 'coverage: absent reads as skip')
+}
 async function runRoundStateArms() {
   // One finding confirmed at high, the rest refuted: the count is 1, round 3 sits at its limit of 3.
   const confirmOne = (label, prompt) => {
@@ -4264,7 +4329,9 @@ printf '%s\n' "$out"
 # RAISED 647 -> 653 by TOOL-dFurnishedOrders-30: 6 assertions, a cold and a warm run over three intents. Counted by hand,
 # not by a run: the pass runs no suite.
 # JOINED at 664 when the two builds met: each side's own increments over the shared base.
-FLOOR_ASSERTIONS=664
+# RAISED 664 -> 682 by TOOL-dIndexedDesign-16: 18 assertions, the `coverage:` arms, counted by a probe of that
+# function alone, not by a run: the pass runs no suite.
+FLOOR_ASSERTIONS=682
 executed=$(printf '%s\n' "$out" | sed -n 's/^---- \([0-9][0-9]*\) passed.*/\1/p' | tail -1)
 if [ -z "$executed" ]; then
   echo "FAIL the runner printed no assertion count at all — it died before its summary line"

@@ -804,7 +804,9 @@ once, the value the `build-coverage` region renders, then prints one line per ch
 `INPROGRESS` whose build has any finding at the Design exit, naming the spec and each finding's arm
 and reference. It exits 1 on a refused spec, 0 otherwise, and 2 when the coverage cannot be read: a
 checker that is not there or a design key that does not resolve. With the key blank it prints the one
-line `build-index: coverage off — SPEC_CARRIES_CUTOFF is blank` and exits 0. `--check-coverage --staged`
+line `build-index: coverage off — SPEC_CARRIES_CUTOFF is blank` and exits 0. The policy key `design.coverage`
+decides what a finding does: `refuse`, the default, as above; `warn` prints one `coverage WARN` line per finding
+and exits 0; `off` reads no join and says so. `--check-coverage --staged`
 runs on the render's trigger, a staged path the build index reads or the carries checker, and
 otherwise prints one held line and exits 0. Once it runs, when no chain spec stands at INPROGRESS it
 reads the statuses only, no spec history and no join, and prints the same count line the full read
@@ -812,6 +814,15 @@ prints (TOOL-aLightenedLoop-1 S4). On a full hygiene run, `--staged` off and no 
 check 9's `--check --with-verdicts` runs this verb inside its own process and prints its lines under
 `build-index: verdict 29 exit <rc>`, the section check 29 reads in place of a process of its own
 (TOOL-dTrueNorth-27 S4).
+
+`--design-exit <slug> [--unit <id>]` reads that same value at a build's Design exit, for the unattended
+driver, and writes nothing. After a head line naming both policy values and the counts it prints
+`design-exit: spec <path> · <arm> <ref>` for each finding of one spec, `design-exit: build · <arm> <ref>` for
+an uncarried clause or an unnamed node, and `design-exit: lens <id>@rev-<N> · <none|past <M>|blocked>` for
+each unit whose coverage reading `design.coverage.semantic` owes and no tracked record gives. A reading is a
+`coverage-lens` record, or a `spec-audit` record whose review-shape line says `coverage=with`, pinning the
+spec's header revision with a verdict other than `BLOCKED`. With `--unit` it prints that unit's lines alone. It
+exits 1 when `design.coverage` is `refuse` and any line printed, 0 otherwise, and 2 where it could not read.
 
 `--check-asbuilt [--staged]` is hygiene check 30's delegate and writes nothing. It prints the as-built
 view's verdicts, the findings `--write` cannot cure, a view `git check-attr merge` does not answer

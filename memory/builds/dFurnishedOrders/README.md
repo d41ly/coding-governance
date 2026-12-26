@@ -180,6 +180,8 @@ TOOL-dFurnishedOrders-55@rev-1 TOOL-dFurnishedOrders-56@rev-1 TOOL-dFurnishedOrd
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dFurnishedOrders's 20 clause(s) and 14 owned node(s), over 63 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 20
@@ -189,6 +191,7 @@ Coverage of dFurnishedOrders's 20 clause(s) and 14 owned node(s), over 63 spec(s
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-26-spec-TOOL-dFurnishedOrders-22.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dFurnishedOrders-23.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dFurnishedOrders-24.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-26-spec-TOOL-dFurnishedOrders-25.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dFurnishedOrders-26.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dFurnishedOrders-27.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dFurnishedOrders-28.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-26-spec-TOOL-dFurnishedOrders-29.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dFurnishedOrders-30.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dFurnishedOrders-31.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dFurnishedOrders-32.md` (PLAY-dClosedLoop-2),

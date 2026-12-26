@@ -148,6 +148,8 @@ TOOL-dFairHearing-6@rev-1 TOOL-dFairHearing-8@rev-1 TOOL-dFairHearing-9@rev-1.
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dFairHearing's 18 clause(s) and 10 owned node(s), over 45 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 18
@@ -157,6 +159,7 @@ Coverage of dFairHearing's 18 clause(s) and 10 owned node(s), over 45 spec(s) at
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-23-spec-TOOL-dFairHearing-20.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dFairHearing-21.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dFairHearing-22.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-23-spec-TOOL-dFairHearing-23.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dFairHearing-25.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dFairHearing-26.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dFairHearing-27.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-23-spec-TOOL-dFairHearing-28.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dFairHearing-29.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dFairHearing-30.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dFairHearing-31.md` (PLAY-dClosedLoop-2),

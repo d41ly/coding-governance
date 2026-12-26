@@ -214,6 +214,8 @@ PLAY-dOrderedCharter-40@rev-1 PLAY-dOrderedCharter-41@rev-1 PLAY-dOrderedCharter
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dOrderedCharter's 37 clause(s) and 30 owned node(s), over 80 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 37
@@ -223,6 +225,7 @@ Coverage of dOrderedCharter's 37 clause(s) and 30 owned node(s), over 80 spec(s)
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-24-spec-PLAY-dOrderedCharter-39.md` (PLAY-dClosedLoop-2), `spec/2026-10-24-spec-PLAY-dOrderedCharter-40.md` (PLAY-dClosedLoop-2), `spec/2026-10-24-spec-PLAY-dOrderedCharter-41.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-24-spec-PLAY-dOrderedCharter-42.md` (PLAY-dClosedLoop-2), `spec/2026-10-24-spec-PLAY-dOrderedCharter-43.md` (PLAY-dClosedLoop-2), `spec/2026-10-24-spec-PLAY-dOrderedCharter-44.md` (PLAY-dClosedLoop-2), `spec/2026-10-24-spec-PLAY-dOrderedCharter-45.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-24-spec-PLAY-dOrderedCharter-46.md` (PLAY-dClosedLoop-2), `spec/2026-10-24-spec-PLAY-dOrderedCharter-47.md` (PLAY-dClosedLoop-2), `spec/2026-10-24-spec-PLAY-dOrderedCharter-48.md` (PLAY-dClosedLoop-2), `spec/2026-10-24-spec-PLAY-dOrderedCharter-49.md` (PLAY-dClosedLoop-2),

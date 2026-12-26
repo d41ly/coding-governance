@@ -246,6 +246,8 @@ TOOL-dGroundRules-40@rev-1 TOOL-dGroundRules-41@rev-1 TOOL-dGroundRules-42@rev-1
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dGroundRules's 11 clause(s) and 5 owned node(s), over 80 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 11
@@ -255,6 +257,7 @@ Coverage of dGroundRules's 11 clause(s) and 5 owned node(s), over 80 spec(s) at 
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-23-spec-TOOL-dGroundRules-14.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dGroundRules-15.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dGroundRules-16.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-23-spec-TOOL-dGroundRules-17.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dGroundRules-18.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dGroundRules-19.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dGroundRules-20.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-23-spec-TOOL-dGroundRules-21.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dGroundRules-22.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dGroundRules-23.md` (PLAY-dClosedLoop-2), `spec/2026-10-23-spec-TOOL-dGroundRules-24.md` (PLAY-dClosedLoop-2),

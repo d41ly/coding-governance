@@ -167,6 +167,10 @@
 <!-- slot: repo -->
 <!-- slot: scratch -->
 
+## harness.tier2-review.coverage
+<!-- units: message.harness.tier2-review.coverage -->
+<!-- slot: repo -->
+
 ## harness.tier2-review.walk-brief
 <!-- units: message.harness.tier2-review.walk-brief -->
 <!-- slot: scenarios -->
@@ -887,6 +891,10 @@
 
 ## harness.tier2-review.synth-light
 <!-- units: message.harness.tier2-review.synth-light -->
+<!-- slot: skipped -->
+
+## harness.tier2-review.synth-coverage-only
+<!-- units: message.harness.tier2-review.synth-coverage-only -->
 <!-- slot: skipped -->
 
 ## harness.tier2-review.synth-intent-specs

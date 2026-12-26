@@ -261,6 +261,8 @@ DEPL-dShippedRelease-134@rev-1 DEPL-dShippedRelease-135@rev-1 DEPL-dShippedRelea
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dShippedRelease's 31 clause(s) and 60 owned node(s), over 126 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 31
@@ -270,6 +272,7 @@ Coverage of dShippedRelease's 31 clause(s) and 60 owned node(s), over 126 spec(s
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-30-spec-DEPL-dShippedRelease-100.md` (PLAY-dClosedLoop-2), `spec/2026-10-30-spec-DEPL-dShippedRelease-101.md` (PLAY-dClosedLoop-2), `spec/2026-10-30-spec-DEPL-dShippedRelease-102.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-30-spec-DEPL-dShippedRelease-103.md` (PLAY-dClosedLoop-2), `spec/2026-10-30-spec-DEPL-dShippedRelease-104.md` (PLAY-dClosedLoop-2), `spec/2026-10-30-spec-DEPL-dShippedRelease-105.md` (PLAY-dClosedLoop-2), `spec/2026-10-30-spec-DEPL-dShippedRelease-106.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-30-spec-DEPL-dShippedRelease-49.md` (PLAY-dClosedLoop-2), `spec/2026-10-30-spec-DEPL-dShippedRelease-50.md` (PLAY-dClosedLoop-2), `spec/2026-10-30-spec-DEPL-dShippedRelease-51.md` (PLAY-dClosedLoop-2), `spec/2026-10-30-spec-DEPL-dShippedRelease-52.md` (PLAY-dClosedLoop-2),

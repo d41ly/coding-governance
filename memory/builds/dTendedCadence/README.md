@@ -165,6 +165,8 @@ TOOL-dTendedCadence-9@rev-1.
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dTendedCadence's 18 clause(s) and 24 owned node(s), over 58 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 18
@@ -174,6 +176,7 @@ Coverage of dTendedCadence's 18 clause(s) and 24 owned node(s), over 58 spec(s) 
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-11-01-spec-TOOL-dTendedCadence-35.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-TOOL-dTendedCadence-36.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-TOOL-dTendedCadence-37.md` (PLAY-dClosedLoop-2),
   `spec/2026-11-01-spec-TOOL-dTendedCadence-38.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-TOOL-dTendedCadence-39.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-TOOL-dTendedCadence-40.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-TOOL-dTendedCadence-41.md` (PLAY-dClosedLoop-2),
   `spec/2026-11-01-spec-TOOL-dTendedCadence-42.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-TOOL-dTendedCadence-43.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-TOOL-dTendedCadence-44.md` (PLAY-dClosedLoop-2), `spec/2026-11-01-spec-TOOL-dTendedCadence-45.md` (PLAY-dClosedLoop-2),

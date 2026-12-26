@@ -527,8 +527,8 @@ NAMED, not a traceback.
     never refuse the render. A record `legacy-files.txt` lists is not graded for a missing Serves
     line. `RECORD_UNDATED_ARTIFACTS` set to `exempt` drops an undated non-markdown file (a JSON result, an
     HTML report) from that branch and prints how many it dropped on every run; blank or `grade`
-    grades them. From `SPEC_AUDIT_PIN_CUTOFF` its audit-pin branch fails each `spec-audit` record,
-    dated on or after the key or undated, that leaves an id without an `@rev-N` pin or pins it
+    grades them. From `SPEC_AUDIT_PIN_CUTOFF` its audit-pin branch fails each `spec-audit` and
+    `coverage-lens` record, dated on or after the key or undated, that leaves an id without an `@rev-N` pin or pins it
     above its spec's header revision, refuses a parse printing no `Q` row, and names on every run
     how many records it graded, or that the arm is off.
 
@@ -647,7 +647,9 @@ NAMED, not a traceback.
     spec names, a stale pin, or any other arm. Each refused spec is named with every finding's arm and
     reference. Delegated to `{{KIT_DIR}}/gen_build_index.py --check-coverage`, which reads the one
     value the `build-coverage` region renders (check 9), and a coverage it cannot read fails as well.
-    With the key blank it prints one line and passes. Under `--staged` the check passes `--staged`
+    With the key blank it prints one line and passes. The policy key `design.coverage` decides what a
+    finding does: `refuse`, the default, fails as above, `warn` prints each finding as a `coverage WARN`
+    line and passes, and `off` reads nothing and says so. Under `--staged` the check passes `--staged`
     through, and the verb's trigger is the render's: it runs when a staged path is a build-index input,
     a staged view row and a staged spec alike, or the carries checker beside the kit, and otherwise
     prints its held line (`TOOL-dTrueNorth-16`). A full run, `--staged` off and no `--only`, reads
@@ -707,11 +709,14 @@ carry it too:
 ```
 **Serves:** <kind> <id> [<id> …]
 **Serves:** spec-audit <id>@rev-<N> [<id>@rev-<N> …]   (a spec audit, from SPEC_AUDIT_PIN_CUTOFF)
+**Serves:** coverage-lens <id>@rev-<N> [<id>@rev-<N> …]   (a coverage reading, pinned as an audit is)
 **Serves:** none — <why this record serves no spec>
 **Commissions:** <id> [<id> …]          (optional, for a record that PRODUCED specs)
 ```
 
-- `<kind>` is closed: `spec-audit` (a pre-code pass over a spec) · `diff-review` (a pass over built
+- `<kind>` is closed: `spec-audit` (a pre-code pass over a spec) · `coverage-lens` (one lens's
+  reading of each clause a spec carries against that spec's sections, read at a Design exit and
+  counted as no audit) · `diff-review` (a pass over built
   code) · `log` (evidence of what was built; `journal`, its name until TOOL-dTotalRecall-18, is a
   read-only alias still bound and graded as `log`, and no writer emits it) · `research` (a report
   that precedes the specs) ·

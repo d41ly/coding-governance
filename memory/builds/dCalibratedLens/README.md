@@ -148,6 +148,8 @@ TOOL-dCalibratedLens-36@rev-3 TOOL-dCalibratedLens-38@rev-1 TOOL-dCalibratedLens
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dCalibratedLens's 17 clause(s) and 15 owned node(s), over 47 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 17
@@ -157,6 +159,7 @@ Coverage of dCalibratedLens's 17 clause(s) and 15 owned node(s), over 47 spec(s)
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-11-02-spec-TOOL-dCalibratedLens-19.md` (PLAY-dClosedLoop-2), `spec/2026-11-02-spec-TOOL-dCalibratedLens-20.md` (PLAY-dClosedLoop-2), `spec/2026-11-02-spec-TOOL-dCalibratedLens-21.md` (PLAY-dClosedLoop-2),
   `spec/2026-11-02-spec-TOOL-dCalibratedLens-22.md` (PLAY-dClosedLoop-2), `spec/2026-11-02-spec-TOOL-dCalibratedLens-23.md` (PLAY-dClosedLoop-2), `spec/2026-11-02-spec-TOOL-dCalibratedLens-24.md` (PLAY-dClosedLoop-2), `spec/2026-11-02-spec-TOOL-dCalibratedLens-25.md` (PLAY-dClosedLoop-2),
   `spec/2026-11-02-spec-TOOL-dCalibratedLens-26.md` (PLAY-dClosedLoop-2), `spec/2026-11-02-spec-TOOL-dCalibratedLens-27.md` (PLAY-dClosedLoop-2), `spec/2026-11-02-spec-TOOL-dCalibratedLens-28.md` (PLAY-dClosedLoop-2), `spec/2026-11-02-spec-TOOL-dCalibratedLens-29.md` (PLAY-dClosedLoop-2),

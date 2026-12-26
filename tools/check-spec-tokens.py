@@ -1400,8 +1400,8 @@ def scan_carries(design, specs, exit_mode=False):
     is the spec path for a per-spec arm and the build for a per-clause or exit arm, `ref` the clause id,
     the node or the spec path.
 
-      per spec    malformed, a binding line the parser refuses, after which the spec contributes no
-                  binding and so is not also unbound · unbound · withdrawn · ghost · crossbuild ·
+      per spec    malformed, a binding or edge line its parser refuses, after which the spec contributes
+                  no binding and so is not also unbound · unbound · withdrawn · ghost · crossbuild ·
                   stale · stopped, a clause the spec's tally counts an earlier revision carrying
                   that this text neither carries nor releases; an empty tally stops nothing
       per clause  ambiguous, two whole carriers or two pinned hashes · parts, not 1 to n · token, a
@@ -1412,7 +1412,9 @@ def scan_carries(design, specs, exit_mode=False):
     Two changes from the instrument, each named: the withdrawn ids are the design's, read at its
     baseline, and the clause population is the view's. It parses NO status (TOOL-dTrueNorth-16 S9):
     `read_carries_specs` is this join's WONTDO filter, so a superseded unit's binding lines never
-    reach this function to carry or collide with its successor's, and `specs` is measured whole.
+    reach this function to carry or collide with its successor's, and `specs` is measured whole. The
+    third, TOOL-dIndexedDesign-16 S4: a pinned `implements=` edge is a whole carrier beside the binding
+    lines, both read by `design_lib.read_clause_bindings`.
     Returns `{"findings", "carriers", "measured", "bindings"}`: `carriers` maps `("clause", id)` and
     `("node", key)` to `[(path, "whole" or "part k/n", hash)]`, `measured` is `{build: [path]}` over
     the specs the arms read, and `bindings` each one's parsed lines, None where it was malformed.
@@ -1426,7 +1428,7 @@ def scan_carries(design, specs, exit_mode=False):
             measured.setdefault(b, []).append(path)
             texts[path] = text
             try:
-                bindings[path] = dl.parse_binding_lines(text, path)
+                bindings[path] = dl.read_clause_bindings(text, path)
             except dl.DesignRefusal as e:
                 bindings[path] = None
                 findings.append((path, "malformed", path, str(e).replace("\n", " ")))
@@ -1521,13 +1523,17 @@ def derive_carries_coverage(root, files=None, conf=None, building=False):
     `scan_carries` once with `exit_mode=True`; it returns `{"state": "armed", "cutoff", "measured",
     "skipped", "withdrawn", "builds"}`, `builds` carrying an entry for EVERY chain build of the view, a
     build with no spec included: its clauses, owned nodes, specs with their statuses, the fields
-    `carries.py:293-312` computes, computed the same way, and its findings with their arm labels. A
+    `carries.py:293-312` computes, computed the same way, and its findings with their arm labels.
+    TOOL-dIndexedDesign-16 S2 adds `policy`, the values of `design.coverage` and
+    `design.coverage.semantic`, and to each build `by_spec`, `{spec path: [(arm, ref)]}` over its own
+    specs: each per-spec finding, and each per-clause one on every carrier of its clause; the exit-only
+    arms stay the build's. Under `design.coverage off` no join is read: `findings` and `by_spec` None. A
     cutoff `check_cutoff_value` refused, a blank or unreadable design key and an unreadable history
     each raise `DesignRefusal`; a measured count of zero is returned, and refusing it is the leg's.
 
     `building=True` (TOOL-aLightenedLoop-1 S4, check 29's staged read) returns early, after the
     statuses, when no chain spec is INPROGRESS: `{"state": "armed", "cutoff", "building": False,
-    "builds"}`, each build carrying its `specs` and a `findings` of None. WHAT IT DOES NOT CHECK: on
+    "policy", "builds"}`, each build carrying its `specs` and a `findings` and `by_spec` of None. WHAT IT DOES NOT CHECK: on
     that path a history read that would have failed is never reached.
     """
     root = pathlib.Path(root)
@@ -1542,21 +1548,31 @@ def derive_carries_coverage(root, files=None, conf=None, building=False):
     if dl.read_design_keys(root, conf) is None:
         raise dl.DesignRefusal(f"{CARRIES_KEY} {cutoff} is set and every DESIGN_* key ({', '.join(dl.DESIGN_KEYS)}) "
                                "is blank, so the carries join has no design to read", blank=dl.DESIGN_KEYS)
+    policy = {"design.coverage": dl.read_design_policy("design.coverage", root),
+              "design.coverage.semantic": dl.read_design_policy("design.coverage.semantic", root)}
     design = dl.read_design(root, conf)
+    off = policy["design.coverage"] == "off"
     pre = None
-    if building:
+    if building or off:
         pre = texts, statuses, skipped = read_carries_texts(root, design, cutoff, files, conf)
-        if "INPROGRESS" not in statuses.values():
+        if off or "INPROGRESS" not in statuses.values():
             # TOOL-aLightenedLoop-1 S4 — no chain spec is building, so check 29 grades nothing: no
             # history read and no join. `findings` is None, never [], so no reader takes this value
             # for a clean coverage.
-            return {"state": "armed", "cutoff": cutoff, "building": False,
+            return {"state": "armed", "cutoff": cutoff, "policy": policy, "measured": len(texts),
+                    **({} if off else {"building": False}),
                     "builds": {b: {"specs": [(p, statuses[p]) for p, (at, _t) in texts.items() if at == b],
-                                   "findings": None} for b in design["builds"]}}
+                                   "findings": None, "by_spec": None} for b in design["builds"]}}
     specs, statuses, skipped = read_carries_specs(root, design, cutoff, files, conf, pre=pre)
     scan = scan_carries(design, specs, exit_mode=True)
     carriers, bindings, measured = scan["carriers"], scan["bindings"], scan["measured"]
     home = {p: b for b, ps in measured.items() for p in ps}
+    by_spec = {}
+    for where, arm, ref, _why in scan["findings"]:
+        if arm in CARRIES_EXIT_ARMS:
+            continue
+        for p in [where] if where in home else [c[0] for c in carriers.get(("clause", ref), ())]:
+            by_spec.setdefault(p, {})[(arm, ref)] = None    # each pair once, in the join's order
     builds = {}
     for b, cl in design["builds"].items():
         own = [(p, x) for p in measured.get(b, []) for x in bindings[p] or []]
@@ -1574,8 +1590,9 @@ def derive_carries_coverage(root, files=None, conf=None, building=False):
             "unnamed": sorted(n for n in design["nodes"].get(b, ()) if ("node", n) not in carriers),
             "derived": [(p, x["decision"]) for p, x in own if x["kind"] == "derived"],
             "blind": [i for i in cl if not dl.extract_clause_tokens(cl[i][0])],
-            "findings": [f for f in scan["findings"] if home.get(f[0], f[0]) == b]}
-    return {"state": "armed", "cutoff": cutoff, "measured": len(home), "skipped": skipped,
+            "findings": [f for f in scan["findings"] if home.get(f[0], f[0]) == b],
+            "by_spec": {p: list(by_spec[p]) for p in measured.get(b, []) if p in by_spec}}
+    return {"state": "armed", "cutoff": cutoff, "policy": policy, "measured": len(home), "skipped": skipped,
             "withdrawn": sorted(design["retired"]), "builds": builds}
 
 
@@ -2604,7 +2621,9 @@ def main(argv):
     # The ninth join (TOOL-dTrueNorth-2), over a population of its own: the tracked chain-build specs
     # at/after its cutoff, every status but WONTDO, with their history. Its hits are folded into
     # `hits` before the waiver pass under a composite token; the two exit arms are counted and listed
-    # as NEAR, never graded, because they are a Design exit's. Armed over nothing, it refuses.
+    # as NEAR, never graded, because they are a Design exit's. Armed over nothing, it refuses. Under
+    # `design.coverage warn` every finding is NEAR and none is a hit; under `off` no join is read and its
+    # line says so (TOOL-dIndexedDesign-16 S3).
     # Under --spec neither the carries nor the packet join runs: both read the corpus and its history,
     # which an uncommitted spec does not have. The full run at the close grades both.
     try:
@@ -2617,14 +2636,17 @@ def main(argv):
             raise
         print(f"spec-tokens: REFUSING — the carries join cannot read the design: {exc}")
         return 1
-    ca_found = [f for e in cov.get("builds", {}).values() for f in e["findings"]]
-    if cov["state"] == "armed" and not cov["measured"]:
+    ca_policy = cov.get("policy", {}).get("design.coverage")
+    ca_found = [f for e in cov.get("builds", {}).values() for f in e["findings"] or ()]
+    if cov["state"] == "armed" and ca_policy != "off" and not cov["measured"]:
         print(f"spec-tokens: REFUSING — the carries join measured no chain spec at/after {CARRIES_KEY} "
               f"{cov['cutoff']}, so it read nothing and is never green")
         return 1
     for where, arm, ref, why in ca_found:
         if arm in CARRIES_EXIT_ARMS:
             near.append((where, "carries", f"carries <- {arm}:{ref}", f"at the Design exit only, not graded — {why}"))
+        elif ca_policy == "warn":
+            near.append((where, "carries", f"carries <- {arm}:{ref}", f"design.coverage warn, not graded — {why}"))
         else:
             hits.append((where, "carries", f"carries <- {arm}:{ref}", why))
 
@@ -2749,13 +2771,17 @@ def main(argv):
     ca_builds = cov.get("builds", {}).values()
     if named_specs is not None:
         print("spec-tokens: carries join · skipped under --spec")
+    elif ca_policy == "off":
+        print(f"spec-tokens: carries join · design.coverage off, so no join was read · {cov['measured']} chain "
+              f"spec(s), not only live spec(s) · {CARRIES_KEY} {cov['cutoff']}")
     else:
         print(f"spec-tokens: carries join · {cov.get('measured', 0)} chain spec(s) measured in "
               f"{sum(1 for e in ca_builds if e['specs'])} build(s), every status but WONTDO, not only live spec(s) · "
               f"{sum(len(e['clauses']) for e in ca_builds)} clause(s) · {len(cov.get('withdrawn', []))} withdrawn · "
               f"{sum(len(e['nodes']) for e in ca_builds)} owned node(s) · {len(ca_found)} finding(s), "
               f"{sum(1 for f in ca_found if f[1] in CARRIES_EXIT_ARMS)} at the Design exit only · {CARRIES_KEY} "
-              + (cov["cutoff"] if cov["state"] == "armed" else "blank (arm off)"))
+              + (cov["cutoff"] if cov["state"] == "armed" else "blank (arm off)")
+              + (" · design.coverage warn, no finding is a hit" if ca_policy == "warn" else ""))
     # The packet join's line, on every run, so zero live runs reads as zero and not as clean.
     if named_specs is not None:
         print("spec-tokens: packet join · skipped under --spec")

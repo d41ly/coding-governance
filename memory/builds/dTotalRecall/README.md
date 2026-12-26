@@ -227,6 +227,8 @@ TOOL-dTotalRecall-86@rev-1 TOOL-dTotalRecall-87@rev-1 TOOL-dTotalRecall-88@rev-1
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dTotalRecall's 26 clause(s) and 36 owned node(s), over 103 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 26
@@ -236,6 +238,7 @@ Coverage of dTotalRecall's 26 clause(s) and 36 owned node(s), over 103 spec(s) a
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-10-26-spec-TOOL-dTotalRecall-100.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dTotalRecall-114.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dTotalRecall-115.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-26-spec-TOOL-dTotalRecall-116.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dTotalRecall-117.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dTotalRecall-118.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dTotalRecall-119.md` (PLAY-dClosedLoop-2),
   `spec/2026-10-26-spec-TOOL-dTotalRecall-120.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dTotalRecall-121.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dTotalRecall-122.md` (PLAY-dClosedLoop-2), `spec/2026-10-26-spec-TOOL-dTotalRecall-123.md` (PLAY-dClosedLoop-2),

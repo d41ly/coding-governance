@@ -138,6 +138,8 @@ PLAY-dConvergedCharter-7@rev-5 PLAY-dConvergedCharter-8@rev-1 PLAY-dConvergedCha
 
 <!-- gen:build-coverage -->
 
+design.coverage refuse
+
 Coverage of dConvergedCharter's 23 clause(s) and 1 owned node(s), over 27 spec(s) at or after SPEC_CARRIES_CUTOFF 2026-10-21:
 
 - carried whole: 22
@@ -147,6 +149,7 @@ Coverage of dConvergedCharter's 23 clause(s) and 1 owned node(s), over 27 spec(s
 - stale: 0 (none)
 - ambiguous: 0 (none)
 - owned nodes no spec names: none
+- uncarried units: none
 - specs derived from no clause: `spec/2026-11-04-spec-PLAY-dConvergedCharter-38.md` (PLAY-dClosedLoop-2), `spec/2026-11-04-spec-PLAY-dConvergedCharter-39.md` (PLAY-dClosedLoop-2), `spec/2026-11-04-spec-PLAY-dConvergedCharter-40.md` (PLAY-dClosedLoop-2)
 - clauses the token arm cannot see: cl-dClosedLoop-0475, cl-dClosedLoop-0476, cl-dClosedLoop-0477, cl-dClosedLoop-0478, cl-dClosedLoop-0479, cl-dClosedLoop-0480, cl-dClosedLoop-0484, cl-dClosedLoop-0487, cl-dClosedLoop-0494, cl-dClosedLoop-0496
 <!-- /gen:build-coverage -->
