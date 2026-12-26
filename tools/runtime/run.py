@@ -55,8 +55,8 @@ WHAT IT DOES NOT CHECK: that the supervisor the tick started keeps running, whic
 journal own; a `check_pid_alive` reading `unknown`, which does not refuse `--host-act`; that the owner's session runs
 the args it printed, which act-binding.js judges at the call; the mode of a hosted harness call, which the `/build`
 Skill sets: `mode: 'unattended'` for a build with a run, and the attended mode with its five losses only for a build
-with none. The plant `skill-answers` reads that both Skills which call the verb name each answer `run_build` prints, in
-backticks and in one step: never whether the words beside an answer are right, and never a `run —` line printed
+with none. The plant `skill-answers` reads that each Skill which calls the verb, of `/build` and `/unattended` where its
+kit is installed, is there and names each answer `run_build` prints, in backticks and in one step: never whether the words beside an answer are right, and never a `run —` line printed
 outside `run_build`.
 """
 from __future__ import annotations
@@ -86,7 +86,8 @@ RUN_FOLLOW_SECONDS = 5      # the client reads two small files; a supervisor bea
 TICK_BOUND = 600            # seconds the node tick may take
 START_BOUND = 60            # seconds the fixture allows one start of one build
 SPIKE_ROWS = ("subagent-start", "schema-return")
-RUN_SKILLS = ("build", "unattended")   # the two Skills that call the verb and act on its `run —` line
+#: The two Skills that call the verb and act on its `run —` line, each with the kit that installs it and a file of it.
+RUN_SKILLS = {"build": ("roles", "roles_lib.py"), "unattended": ("unattended", "unattended.sh")}
 SESSION_DRIVES = "driver session"   # the hosted marker's one line where no supervisor started: it names no epoch
 EPOCH_RE = re.compile(r"· epoch (\d+)\b")
 SLUG_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
@@ -540,12 +541,23 @@ def read_run_answers() -> list:
     return list(dict.fromkeys(answers))
 
 
-def check_skill_answers(home, answers) -> dict:
-    """{each Skill of RUN_SKILLS installed under `home`: the answers its best block leaves out}. A block is one
-    numbered step or one paragraph, since an answer named elsewhere tells no session what the line asks of it."""
+def read_owed_skills(here) -> list:
+    """The Skills of RUN_SKILLS whose own kit is installed beside `here`, so each has to be there to be read."""
+    owed = []
+    for name, (kit, anchor) in RUN_SKILLS.items():
+        with contextlib.suppress(LookupError):
+            launch.resolve_kit_dir(kit, anchor, here)
+            owed.append(name)
+    return owed
+
+
+def check_skill_answers(home, answers, owed) -> dict:
+    """{each Skill of `owed`: the answers its best block under `home` leaves out, or that the Skill is not there}. A
+    block is one numbered step or one paragraph, since an answer named elsewhere tells no session what the line asks."""
     missing = {}
-    for name in RUN_SKILLS:
+    for name in owed:
         path = pathlib.Path(home, name, "SKILL.md")
+        missing[name] = [f"no {path.as_posix()}"]
         if path.is_file():
             blocks = [" ".join(b.split()) for b in re.split(r"\n(?=\s*\n|\d+\. )", path.read_text(encoding="utf-8"))]
             missing[name] = min(([a for a in answers if f"`{a}`" not in b] for b in blocks), key=len)
@@ -554,25 +566,34 @@ def check_skill_answers(home, answers) -> dict:
 
 def run_plant_skill_answers(fx):
     """TOOL-aProppedDoor-7, the closing review's item 4: each answer `run_build` prints is named by both installed
-    Skills that call the verb; a planted Skill whose step leaves one out is caught, and a home with neither is empty."""
+    Skills that call the verb; a planted Skill whose step leaves one out is caught. Round 2's item 8: a Skill whose kit is
+    installed and which is not there fails by name, and only a Skill of a kit that is not installed is not asked for."""
     answers = read_run_answers()
     root = next((d for d in HERE.parents if (d / ".git").exists()), HERE.parent)
     env = {k: v for k, v in os.environ.items() if k != "GOV_HARNESS_TABLES"}   # this install's tables, not the fixture's
     _rc, named, _err = supervise.run_kit_tool(HERE, "policy", "policy.py", ["get", "runtime.harnesses"], root, env)
     rc, home, err = supervise.run_kit_tool(HERE, "runtime", "harness.py", ["install-target", "skill", *named.split()], root, env)
     home = os.environ.get("GOV_SKILL_HOME") or home.strip()
-    missing = check_skill_answers(root / home, answers)
-    planted = fx.top / "skills" / RUN_SKILLS[0] / "SKILL.md"
-    bare = check_skill_answers(fx.top / "skills", answers)
+    owed = read_owed_skills(HERE)
+    missing = check_skill_answers(root / home, answers, owed)
+    one, other = RUN_SKILLS
+    planted = fx.top / "skills" / one / "SKILL.md"
+    kit, anchor = RUN_SKILLS[one]
+    alone = fx.top / "alone" / kit / anchor
+    alone.parent.mkdir(parents=True)
+    alone.write_text("", encoding="utf-8")
     planted.parent.mkdir(parents=True)
     planted.write_text("5. Start.\n" + "".join(f"   - `{a}`: act.\n" for a in answers[:-1])
                        + f"6. Later, `{answers[-1]}`.\n", encoding="utf-8")
-    said = (f"the installed {' and '.join('/' + n for n in missing)} name every answer: {', '.join(answers)}" if missing
-            else f"no Skill of {', '.join(RUN_SKILLS)} is installed under {home}, so nothing was compared")
+    said = (f"the installed {' and '.join('/' + n for n in owed)} name every answer: {', '.join(answers)}" if owed
+            else f"neither kit of {', '.join(RUN_SKILLS)} is installed here, so nothing was compared")
     return [(said, bool(home) and not any(missing.values()), missing or (rc, err[-300:])),
             ("a step that leaves one answer out is caught, though the file names it elsewhere",
-             check_skill_answers(fx.top / "skills", answers) == {RUN_SKILLS[0]: answers[-1:]}, answers),
-            ("a home with neither Skill compares nothing", bare == {}, bare)]
+             check_skill_answers(fx.top / "skills", answers, [one]) == {one: answers[-1:]}, answers),
+            ("a Skill that is not there is named, and is no pass", check_skill_answers(fx.top / "skills", answers, [other])
+             == {other: [f"no {(fx.top / 'skills' / other / 'SKILL.md').as_posix()}"]}, other),
+            ("only the Skill of an installed kit is asked for", (read_owed_skills(alone.parent.parent / "runtime"),
+             read_owed_skills(fx.top / "nowhere" / "runtime")) == ([one], []), one)]
 
 
 def run_plant_spike_failed(fx):

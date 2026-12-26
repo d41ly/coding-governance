@@ -85,7 +85,9 @@ prints `still held` and writes nothing.
 
 The hold asks the remote where the owner's records stand and waits for one written after that, which is the commit,
 or the word `none`, after `--since` in the second line. So a record from before the hold releases nothing, whatever
-clock stamped it. Where the remote does not answer, the hold is refused.
+clock stamped it. Where the remote does not answer, the hold is refused. If somebody rewrites the ref of the owner's
+records meanwhile, its order tells nothing any more, and the resume says so: take the `attendance-tip` line out of the
+build's `RUN.md` and commit, and attend again. The run then waits for a record written after the time of its hold.
 
 [The runtime page](runtime.md#lifecycle-requests-pause-resume-withdraw-supersede-attend-and-unattend) says what the
 owner's command does and how the pauses of an attended build are confirmed. Without the runtime kit nobody could
@@ -121,8 +123,8 @@ a generated view, which come back as git writes them.
 
 **What somebody else writes meanwhile stays.** The verb takes minutes, and an editor or another session may save in
 the same tree. The verb commits what it found and judged as it began and what it wrote itself, and nothing that came
-later. A stop gives back its own writes alone, so a file that was ignored or untracked is never touched. What it left
-alone is named:
+later. A file such a writer stages, of whatever name, stops the opening, and the refusal names it. A stop gives back its
+own writes alone, so a file that was ignored or untracked is never touched. What it left alone is named:
 
 ```text
 unattended: --open-build stopped before its commit; the tree, the index and the branch are as it found them, but for what another process changed meanwhile, left as it is: notes.txt

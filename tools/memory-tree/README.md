@@ -776,8 +776,9 @@ registry alone (TOOL-aProppedDoor-2). It adds nothing where a row of either bind
 exempt one included, and refuses a slug whose README is not in the tree. The unattended kit's `--open-build`
 calls it before its render, which refuses a README that no row names.
 
-`--write --blobs` renders as `--write` does and names what it wrote, one `build-index: rendered <blob> <path>` line
-for each file, `<blob>` the name git gives the bytes written and `-` a file it removed. A caller that shares the
+`--write --blobs` renders as `--write` does and names what it writes, one `build-index: rendered <blob> <path>` line
+just before each file, `<blob>` the name git gives the bytes and `-` a file it removes. So a render that stops part way
+has named all it touched. A caller that shares the
 tree with another process, as `--open-build` does, stages those files alone and leaves every other change.
 
 `--new-spec <ID> --tier <1|2> [--order <n>] [--base <sha>]` writes one spec skeleton,

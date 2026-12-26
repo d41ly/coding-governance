@@ -368,9 +368,14 @@ def write_fast_record(w):
 
 def run_case_attend_release(w):
     """TOOL-aProppedDoor-3 AC3, AC4 and AC7: `attend --repo` from another folder, the owner's record as a release read
-    since an instant and past a tip, the wait that ends on it, the confirmation of a held tag, and the cached reads."""
+    since an instant and past a tip, the wait that ends on it, the confirmation of a held tag, and the cached reads. Round
+    2 of the closing review adds the word `none` as a mark, a wait that outlasts a mark its clone lacks, and a ref
+    rewritten since the mark."""
+    since_none = ("attendance", "--build", FX, "--since", lifecycle.NO_TIP)
+    bare, unmet = w.run_life("attendance", "--build", FX, "--tip", proof=False), w.run_life(*since_none, proof=False)
     rc_old, _out = w.run_life("attend", FX, "--value", "confirm-steps")
     old = w.read_tip("refs/gov/attendance")
+    first = w.run_life(*since_none, proof=False)
     time.sleep(PAST_S)
     since = waits.derive_utc(time.time())
     read = ("attendance", "--build", FX, "--since", since)
@@ -398,9 +403,24 @@ def run_case_attend_release(w):
     stood = mark == w.run_git(w.origin, "rev-parse", "refs/gov/attendance")
     held = w.run_life("attendance", "--build", FX, "--since", mark, proof=False)
     lost = w.run_life("attendance", "--build", FX, "--since", "0" * 40, proof=False)
+    # node b has fetched no record: its wait opens with the remote gone, says both reasons, and outlasts them
+    far = w.resolve_clone("b")
+    home = w.run_git(far, "remote", "get-url", FX_REMOTE)
+    w.run_git(far, "remote", "set-url", FX_REMOTE, str(w.top / "unreachable.git"))
+    late = subprocess.Popen([sys.executable, str(HERE / "lifecycle_fixture.py"), "--child", "no", "quick-fetch",
+                             "lifecycle", "attendance", "--build", FX, "--since", mark, "--wait"], cwd=str(far),
+                            env=w.read_env("b"), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, encoding="utf-8", errors="replace")
+    doubts = [late.stdout.readline(), late.stdout.readline()]
+    w.run_git(far, "remote", "set-url", FX_REMOTE, home)
     odd = w.run_life("attend", FX, "--confirm", "item.build.nothing")
     yes = w.run_life("attend", FX, "--confirm", "item.design.exit")
     past = w.run_life("attendance", "--build", FX, "--since", mark, proof=False)
+    try:
+        outlast, _ = late.communicate(timeout=120)
+    except subprocess.TimeoutExpired:
+        late.kill()
+        outlast = "the wait did not end within 120 s"
     head = w.run_git(w.clone, "rev-parse", "HEAD")
     url = w.run_git(w.clone, "remote", "get-url", FX_REMOTE)
     w.run_git(w.clone, "remote", "set-url", FX_REMOTE, str(w.top / "unreachable.git"))
@@ -408,7 +428,19 @@ def run_case_attend_release(w):
     cached = w.run_life("attendance", "--build", FX, "--confirms", "--cached", proof=False)
     w.run_git(w.clone, "remote", "set-url", FX_REMOTE, url)
     adds = [w.run_life("attendance", "--build", b, "--cached", "--adds", "ask-live", proof=False)[0] for b in (FX, FY)]
-    return [("PD3 AC4 a record older than the instant is none: exit 1", rc_old == 0 and old and none[0] == 1, none),
+    # the ref's last record again on a root of its own: the same words and stamp under a commit the mark does not hold
+    w.run_git(w.clone, "push", "-q", "-f", FX_REMOTE, w.run_git(
+        w.clone, "commit-tree", "HEAD^{tree}", "-m", w.read_tip("refs/gov/attendance")) + ":refs/gov/attendance")
+    again = w.run_life("attendance", "--build", FX, "--since", mark, proof=False)
+    return [("R2 where no record is: --tip prints none, exit 0, and --since none exits 1",
+             (bare[0], bare[1].strip(), unmet[0]) == (0, lifecycle.NO_TIP, 1), (bare, unmet)),
+            ("R2 the first record of the repository is past none: exit 0", first[0] == 0 and "confirm-steps" in first[1], first),
+            ("R2 a wait whose clone lacks the marked commit outlasts the outage, both reasons said",
+             late.returncode == 0 and all("the wait goes on" in d for d in doubts) and "confirm-steps" in outlast,
+             (late.returncode, doubts, outlast)),
+            ("R2 a record moved to a rewritten ref is no answer: exit 2, saying so",
+             again[0] == 2 and "does not descend from" in again[1], again),
+            ("PD3 AC4 a record older than the instant is none: exit 1", rc_old == 0 and old and none[0] == 1, none),
             ("PD3 AC4 the wait stands while there is none, and ends 0 within 20 s of the record",
              early is None and wait.returncode == 0 and took < 20, (early, wait.returncode, int(took), said)),
             ("PD3 AC3 attend --repo writes from another folder", wrote == 0 and w.read_tip("refs/gov/attendance") != old,
@@ -488,6 +520,8 @@ def set_plant(plant, lifecycle):
     elif plant == "scope-ignored":
         read = lifecycle.read_overrides
         lifecycle.read_overrides = lambda repo: [{**o, "scope": "repository"} for o in read(repo)]
+    elif plant == "quick-fetch":   # no break: a wait whose next fetch follows its next look
+        lifecycle.WAIT_FETCH_S = 1
     elif plant == "since-ignored":
         records = lifecycle.read_owner_records
         lifecycle.read_owner_records = lambda repo, build, since="": records(repo, build)

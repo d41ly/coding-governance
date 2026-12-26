@@ -70,13 +70,14 @@ THE OWNER'S RECORD AS A RELEASE (TOOL-aProppedDoor-3). `attendance --since <mark
 build past the mark, whatever its scope, an `unattend` included: exit 0 and its value, 1 where there is none, 2 where
 the remote gave no answer. The mark is what `attendance --tip` printed at the hold, the commit the attendance ref
 stood at on the remote or `none`, and the ref's own order then decides: a record that commit already held is no
-answer, whatever clock stamped it. A UTC instant is a mark too, compared with the stamp of the clock that wrote the
-record, which orders the two events only as well as the two clocks agree. `--wait` repeats that read until it finds one: this clone's cached
-ref every WAIT_LOOK_S seconds, a fetch every WAIT_FETCH_S, a failed one said once and the wait going on, exit 1 past
-`flow.wait-ceiling`. `--cached` fetches nothing. `attend --confirm <tag>` writes the value in force again with two
-more keys, `confirms`, the tags, and `at`, HEAD of the repository; a tag `breakpoints.py list` does not name held for
-the attendance is refused first. `--confirms` prints each as `confirm · <tag> · <at> · <record>`, newest first. An
-older kit ignores both keys.
+answer, whatever clock stamped it. A ref rewritten since, one that does not descend from the mark, orders nothing and
+is refused, exit 2. A UTC instant is a mark too, compared with the stamp of the clock that wrote the record, which
+orders the two events only as well as the two clocks agree. `--wait` repeats that read until it finds one: this
+clone's cached ref every WAIT_LOOK_S seconds, a fetch every WAIT_FETCH_S, a failed one or a refused mark said once and
+the wait going on, exit 1 past `flow.wait-ceiling`. `--cached` fetches nothing. `attend --confirm <tag>` writes the
+value in force again with two more keys, `confirms`, the tags, and `at`, HEAD of the repository; a tag `breakpoints.py
+list` does not name held for the attendance is refused first. `--confirms` prints each as `confirm · <tag> · <at> ·
+<record>`, newest first. An older kit ignores both keys.
 
 Exit 0 done; 1 a witness not standing or a lost compare-and-swap; 2 a refusal, printed on one line; 3 waiting.
 
@@ -585,12 +586,16 @@ def read_overrides(repo):
 def read_owner_records(repo, build, since=""):
     """The owner's cached records of `build`, newest first, whatever their scope: those past the mark `since`. A commit
     of the attendance ref or `none` is ordered by the ref, an instant by the record's stamp, '' admits all. Refused
-    where this clone does not hold the marked commit, since every record would then read as past it."""
+    where the cached ref does not descend from the marked commit, which it does not where this clone lacks that commit or
+    the ref was rewritten, since every record would then read as past it."""
     rows = [o for o in read_overrides(repo) if o["build"] == build]
     if MARK_RE.fullmatch(since):
         ref = waits.CACHE_NS + ATTENDANCE_REF[len("refs/gov/"):]
-        if not waits.run_git(repo, "rev-parse", "--verify", "-q", f"{since}^{{commit}}").strip():
-            raise Refused(f"this clone does not hold {since}, where the attendance ref stood at the hold")
+        if waits.run_git(repo, "merge-base", since, ref).strip() != since:
+            raise Refused(f"the attendance ref here does not descend from {since}, where it stood at the hold, so its order "
+                          f"answers nothing: this clone has not fetched it, or the ref was rewritten. For a rewritten ref, "
+                          f"take the attendance-tip line out of the run record, which is then asked by the time of its "
+                          f"hold, and the owner attends again")
         past = set(waits.run_git(repo, "rev-list", ref, "--not", since, "--").split())
         return [o for o in rows if o["commit"] in past]
     return [o for o in rows if owner_items.STAMP_RE.fullmatch(o["written-utc"])
@@ -606,8 +611,8 @@ def print_tip(repo):
 
 def run_wait(repo, build, since):
     """The owner's newest record of `build` past the mark `since`, once there is one, or None past
-    `flow.wait-ceiling`. No read that fails ends the wait: the first is said, and the next look goes on."""
-    ends, fetched, said = time.monotonic() + read_wait_seconds(repo), None, False
+    `flow.wait-ceiling`. No read that fails ends the wait: the first of each kind is said, and the next look goes on."""
+    ends, fetched, said, doubted = time.monotonic() + read_wait_seconds(repo), None, False, False
     while True:
         try:
             if fetched is None or time.monotonic() - fetched >= WAIT_FETCH_S:
@@ -619,8 +624,11 @@ def run_wait(repo, build, since):
             said = True
         try:
             hit = next(iter(read_owner_records(repo, build, since)), None)
-        except (OSError, subprocess.SubprocessError):
+        except (Refused, OSError, subprocess.SubprocessError) as exc:
             hit = None
+            if not doubted:
+                print(f"{SAY} — the wait goes on, though the records did not answer · {exc}", flush=True)
+            doubted = True
         left = ends - time.monotonic()
         if hit or left <= 0:
             return hit
@@ -657,7 +665,7 @@ def print_attendance(args, repo):
     if args.tip:
         return print_tip(repo)
     if args.wait and (args.cached or args.since is None):
-        raise Refused("--wait goes with --since <utc>, and never with --cached")
+        raise Refused("--wait goes with --since <mark>, and never with --cached")
     if args.since is not None:
         if not (args.since == NO_TIP or MARK_RE.fullmatch(args.since) or owner_items.STAMP_RE.fullmatch(args.since)):
             raise Refused(f"--since {args.since!r} is neither what --tip printed, a commit or {NO_TIP}, nor a UTC stamp "

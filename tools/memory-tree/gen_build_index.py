@@ -4429,13 +4429,23 @@ def derive_blob_name(data: bytes, algorithm: str) -> str:
     return hashlib.new(algorithm, b"blob %d\0" % len(data) + data).hexdigest()
 
 
+def print_rendered(rel: str, text: str | None, algorithm: str) -> None:
+    """The line `--write --blobs` owes one path it is about to write as `text`, or to remove where that is None; nothing
+    where `algorithm` is '', a write without that flag."""
+    if algorithm:
+        blob = "-" if text is None else derive_blob_name(text.encode("utf-8"), algorithm)
+        print(f"build-index: rendered {blob} {rel}", flush=True)
+
+
 def cmd_write(root: str, conf: dict, staged: bool = False, blobs: bool = False) -> int:
     """`--write`, and `--write-staged` with `staged`. Under `blobs`, the flag `--write --blobs`, each path this call
-    wrote is printed as `build-index: rendered <blob> <path>`, `<blob>` naming the bytes it wrote and `-` a file it
-    removed, so that a caller sharing the tree with another process can tell the render's writes from that one's."""
+    writes is printed as `build-index: rendered <blob> <path>`, `<blob>` naming the bytes it writes and `-` a file it
+    removes, so that a caller sharing the tree with another process can tell the render's writes from that one's. The
+    line comes just before the write, so a render that raises or is killed part way has named all it touched."""
     read_library_switch(root)
     # TOOL-aLightenedLoop-1 S2 — any stamp goes before anything is written, so a write that refuses
     # part way leaves none behind.
+    algorithm = run("git", "rev-parse", "--show-object-format", cwd=root).strip() if blobs else ""
     stamp = resolve_render_stamp(root)
     if stamp:
         with contextlib.suppress(FileNotFoundError):
@@ -4492,6 +4502,7 @@ def cmd_write(root: str, conf: dict, staged: bool = False, blobs: bool = False) 
             if staged:
                 to_stage.append(rel)
                 undo[rel] = pathlib.Path(view_path).read_bytes() if os.path.isfile(view_path) else None
+            print_rendered(rel, views[rel], algorithm)
             write_text(view_path, views[rel])
             written[rel] = views[rel]
         artifacts, orphans, unmanaged, verdicts, guarded = plan(root, conf, create_missing=True)
@@ -4512,20 +4523,16 @@ def cmd_write(root: str, conf: dict, staged: bool = False, blobs: bool = False) 
                 path = os.path.join(root, rel)
                 undo.setdefault(rel, pathlib.Path(path).read_bytes() if os.path.isfile(path) else None)
         for rel, text in sorted(artifacts.items()):
+            print_rendered(rel, text, algorithm)
             write_text(os.path.join(root, rel), text)
             written[rel] = text
         for p in orphans:
+            print_rendered(p, None, algorithm)
             os.remove(os.path.join(root, p))
             print(f"build-index: removed orphaned shard {p}")
         for p in unmanaged:
             print(f"build-index: WARNING unmanaged file under ledger/ left in place: {p}")
         print(f"build-index: wrote {len(artifacts)} artifact(s), {rendered - len(artifacts)} unchanged")
-        if blobs:
-            algorithm = run("git", "rev-parse", "--show-object-format", cwd=root).strip()
-            for rel, text in sorted(written.items()):
-                print(f"build-index: rendered {derive_blob_name(text.encode('utf-8'), algorithm)} {rel}")
-            for rel in sorted(orphans):
-                print(f"build-index: rendered - {rel}")
         if staged:
             # `run()` drops GIT_INDEX_FILE unless GOV_HOOK_INDEX names the same path; under `git commit -a`
             # only an add through the hook's index lands.
@@ -7021,6 +7028,44 @@ def test_staged_write(arm) -> None:
               and not os.path.exists(view_path))
         arm("TOOL-aTrimmedWait-8 AC3 — a plan() refusal removes the view the run created", "ARM-PASS",
             lambda: build_arm_result(ok, rc, out))
+
+        # TOOL-aProppedDoor's closing review, round 2, items 2 and 9 — the real `--write --blobs`, whose lines the
+        # unattended driver parses. RED with either loop's `print_rendered` taken out, and, for the second arm, with the
+        # lines printed after the last write.
+        def read_rendered():
+            """(exit, {path: blob} of the lines in the one form the driver parses, the other `rendered` lines)."""
+            p = subprocess.run([sys.executable, gbi, "--write", "--blobs"], cwd=d, capture_output=True, text=True,
+                               encoding="utf-8", env=_build_git_env())
+            lines = [ln for ln in p.stdout.splitlines() if ln.startswith("build-index: rendered")]
+            hits = [re.fullmatch(r"build-index: rendered ([0-9a-f]{40}|[0-9a-f]{64}|-) (\S.*)", ln) for ln in lines]
+            return p.returncode, {m[2]: m[1] for m in hits if m}, [ln for ln, m in zip(lines, hits) if not m]
+
+        def read_moved():
+            """{path: the blob git gives the bytes it holds now, `-` where it is gone}, of each path git shows changed."""
+            moved = [ln[3:] for ln in run("git", "status", "--porcelain", "-uall", cwd=d).split("\n") if ln]
+            return {rel: run("git", "hash-object", "--no-filters", "--", rel, cwd=d).strip()
+                    if os.path.isfile(os.path.join(d, rel)) else "-" for rel in moved}
+
+        run("git", "reset", "-q", "--hard", cwd=d)
+        write_text(view_path, read_text(view_path).replace("first. | baseline", "first, quietly. | baseline"))
+        write_text(os.path.join(d, "memory/LIVE.md"), "stale\n")
+        write_text(os.path.join(d, shard), "stale\n")
+        run("git", "add", "-A", cwd=d)
+        run("git", "commit", "-q", "-m", "stale", "--no-verify", cwd=d)
+        got, want = read_rendered(), read_moved()
+        arm("TOOL-aProppedDoor-2 — --write --blobs names each path git then shows changed, from both write loops and the "
+            "orphan removal, by the blob git gives its bytes", "ARM-PASS", lambda: build_arm_result(
+                got == (0, want, []) and want.get(shard) == "-" and {view_rel, "memory/LIVE.md"} <= set(want), got[0],
+                f"printed={got[1:]} git={want}"))
+        run("git", "reset", "-q", "--hard", cwd=d)
+        write_text(readme_d, read_text(readme_d).replace("streams: arch", alias_pair))
+        run("git", "add", "--", readme, cwd=d)
+        run("git", "commit", "-q", "-m", "a README plan() refuses", "--no-verify", cwd=d)
+        got, want = read_rendered(), read_moved()
+        arm("TOOL-aProppedDoor-2 — a render plan() refuses has named the view it wrote", "ARM-PASS",
+            lambda: build_arm_result(got[0] != 0 and got[1:] == (want, []) and list(want) == [view_rel], got[0],
+                                     f"printed={got[1:]} git={want}"))
+        run("git", "reset", "-q", "--hard", "HEAD~2", cwd=d)
         # AC4 — the guarded decline over a moved view: an authored row in the ARCH family's view.
         run("git", "reset", "-q", "--hard", cwd=d)
         on_d4 = on_d + 'BACKLOG_MODE="builds"\nASK_CUTOFF="2099-01-01"\n'
