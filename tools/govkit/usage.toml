@@ -563,6 +563,19 @@ verb = "route"
 flags = ["--build=", "--state=", "--root="]
 
 [[usage]]
+id = "script:{prefix}/loop/deploy_items.py"
+shape = "verb"
+entry = "{prefix}/loop/deploy_items.py"
+flags = ["--selftest", "--fixture", "--plant=", "--value="]
+
+[[usage]]
+id = "script:{prefix}/loop/deploy_items.py#parents"
+shape = "verb"
+entry = "{prefix}/loop/deploy_items.py"
+verb = "parents"
+flags = ["--build=", "--root="]
+
+[[usage]]
 id = "script:{prefix}/loop/loop_transition.py"
 shape = "verb"
 entry = "{prefix}/loop/loop_transition.py"

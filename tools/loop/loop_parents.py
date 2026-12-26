@@ -99,62 +99,85 @@ def read_policy_kit():
     return policy, guard
 
 
-def read_withdrawn_parents(build, root):
-    """`{parent slug: its run-state text, or None for no run record}` for each parent in `build`'s
-    README `parents:` or `depends-on:`, the `after` targets of the memory-tree kit's `parse_relations`
-    (TOOL-dTotalRecall-6 S9), that reads withdrawn or has no run record, in written order. A parent's text is
-    its `RUN.md` at the tip of `refs/remotes/<remote>/<run-branch>` where that ref holds the file, the
-    remote by the loop kit's inline ladder and the branch the `run-branch:` fact of the tree's own copy,
-    else the tree's copy (TOOL-dDeclaredLoop-56 S39). It reads withdrawn where `derive_phase_position`
-    maps its `phase`, with its `halt-code` and `hold-code` where set, to the state `withdrawn`
-    (TOOL-dDeclaredLoop-56 S18). ValueError on an unreadable README, a slug naming no build folder or a
-    phase the map refuses; LookupError where the memory-tree or policy kit does not resolve."""
+def read_parent_edges(build, root):
+    """The `after` edges of `build`'s README front matter, its `parents:` or `depends-on:` in written order,
+    by the memory-tree kit's `parse_relations` (TOOL-dTotalRecall-6 S9), each a dict holding `key` and
+    `target`. ValueError on an unreadable README; LookupError where the memory-tree kit does not resolve."""
     read_memory_tree("gen_build_index.py")
-    from claims import resolve_remote
     from gen_build_index import ORDER_TYPE, Problem, parse_front_matter, parse_relations, read_relation_rows
-    from loop_table import derive_phase_position
-    _policy, guard = read_policy_kit()
-    memory_root = resolve_memory_root(root)
-    builds = pathlib.Path(root) / memory_root / "builds"
+    readme = pathlib.Path(root) / resolve_memory_root(root) / "builds" / build / "README.md"
     try:
-        fm = parse_front_matter(str(builds / build / "README.md"), build)
-        parents = [e["target"] for e in parse_relations(fm, read_relation_rows(), str(root)) if e["type"] == ORDER_TYPE]
+        fm = parse_front_matter(str(readme), build)
+        return [e for e in parse_relations(fm, read_relation_rows(), str(root)) if e["type"] == ORDER_TYPE]
     except (Problem, OSError) as e:
         raise ValueError("the build %s's README does not read: %s" % (build, e)) from None
+
+
+def read_parent_run(slug, root, rev=None):
+    """`slug`'s `RUN.md` text, None where there is none: at the tip of `refs/remotes/<remote>/<run-branch>`
+    where that ref holds it, the remote by the loop kit's inline ladder and the branch the `run-branch:` fact
+    of the copy at hand (TOOL-dDeclaredLoop-56 S39), else that copy: the one at the revision `rev` where one
+    is given and holds it, else the tree's."""
+    from claims import resolve_remote
+    _policy, guard = read_policy_kit()
+    rel = "%s/builds/%s/RUN.md" % (resolve_memory_root(root), slug)
+    rc, text = read_git(root, "show", "%s:%s" % (rev, rel)) if rev else (1, "")
+    run = pathlib.Path(root, rel)
+    if rc != 0:
+        text = run.read_bytes().decode("utf-8", "replace") if run.is_file() else None
+    branch = (guard.read_run_fact(text, "run-branch") or "").strip().removeprefix("refs/heads/") if text else ""
+    remote = resolve_remote(root)[0] if branch else ""
+    if remote:
+        rc, tip = read_git(root, "show", "refs/remotes/%s/%s:%s" % (remote, branch, rel))
+        text = tip if rc == 0 else text
+    return text
+
+
+def read_parent_move(slug, root):
+    """The state `slug`'s newest recorded transition moved it to, or None; ValueError where they do not read."""
     from loop_transition import read_transitions  # loop_transition.py imports this module
-    remote = resolve_remote(root)[0]
+    try:
+        return (read_transitions(slug, root) or [{}])[0].get("to")
+    except OSError as e:
+        raise ValueError("the parent %s's transitions do not read: %s" % (slug, e)) from None
+
+
+def check_parent_ended(slug, text, moved, root):
+    """Whether the parent whose run-state text is `text` and newest move `moved` reads withdrawn: `moved` is
+    one of `ENDED_STATES` (TOOL-dWellOiledMachine-50 S5), or `derive_phase_position` maps its `phase`, with
+    its `halt-code` and `hold-code` where set, to `withdrawn` (TOOL-dDeclaredLoop-56 S18). ValueError on a
+    phase the map refuses."""
+    from loop_table import derive_phase_position
+    if moved in ENDED_STATES:
+        return True
+    if text is None:
+        return False
+    _policy, guard = read_policy_kit()
+    phase = guard.read_run_fact(text, "phase")
+    facts = {k: guard.read_run_fact(text, k) for k in ("halt-code", "hold-code")}
+    try:
+        # tree=root: a phase no row reads is read against the conf of the tree that wrote it (TOOL-dDeclaredLoop-70)
+        return derive_phase_position(phase, {k: v for k, v in facts.items() if v}, tree=root)[0] == "withdrawn"
+    except LookupError as e:
+        raise ValueError("the parent %s's phase %s maps to no state: %s" % (slug, phase, e)) from None
+
+
+def read_withdrawn_parents(build, root):
+    """`{parent slug: its run-state text, or None for no run record}` for each parent `read_parent_edges`
+    names, in written order, that reads withdrawn by `check_parent_ended` over `read_parent_run` and
+    `read_parent_move`, or has no run record. ValueError on an unreadable README, a slug naming no build
+    folder or a phase the map refuses; LookupError where the memory-tree or policy kit does not resolve."""
+    builds = pathlib.Path(root) / resolve_memory_root(root) / "builds"
     out = {}
-    for slug in parents:
+    for slug in [e["target"] for e in read_parent_edges(build, root)]:
         if not (builds / slug).is_dir():
             raise ValueError("parents: or depends-on: names %s, which is not a build folder under %s" % (
                 slug, builds.as_posix()))
-        run = builds / slug / "RUN.md"
-        text = run.read_bytes().decode("utf-8", "replace") if run.is_file() else None
-        branch = (guard.read_run_fact(text, "run-branch") or "").strip().removeprefix("refs/heads/") if text else ""
-        if remote and branch:
-            rc, tip = read_git(root, "show", "refs/remotes/%s/%s:%s/builds/%s/RUN.md" % (remote, branch, memory_root, slug))
-            text = tip if rc == 0 else text
-        # TOOL-dWellOiledMachine-50 S5: a parent whose last recorded transition ended it reads withdrawn too
-        try:
-            ended = (read_transitions(slug, root) or [{}])[0].get("to") in ENDED_STATES
-        except OSError as e:
-            raise ValueError("the parent %s's transitions do not read: %s" % (slug, e)) from None
-        if text is None:
-            out[slug] = "" if ended else None
-            continue
-        if ended:
-            out[slug] = text
-            continue
-        phase = guard.read_run_fact(text, "phase")
-        facts = {k: guard.read_run_fact(text, k) for k in ("halt-code", "hold-code")}
-        facts = {k: v for k, v in facts.items() if v}
-        try:
-            # tree=root: a phase no row reads is read against the conf of the tree that wrote it (TOOL-dDeclaredLoop-70)
-            state = derive_phase_position(phase, facts, tree=root)[0]
-        except LookupError as e:
-            raise ValueError("the parent %s's phase %s maps to no state: %s" % (slug, phase, e)) from None
-        if state == "withdrawn":
-            out[slug] = text
+        text = read_parent_run(slug, root)
+        if check_parent_ended(slug, text, read_parent_move(slug, root), root):
+            out[slug] = text or ""
+        elif text is None:
+            out[slug] = None
     return out
 
 

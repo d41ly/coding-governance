@@ -427,6 +427,46 @@ python <prefix>/loop/loop_parents.py --fixture --plant withdrawn-parent --value 
 python <prefix>/loop/loop_parents.py --selftest
 ```
 
+## The Deploy items
+
+`deploy_items.py` (DEPL-dShippedRelease-11) holds the programs of `step.deploy`'s items. `parents --build
+<slug>` runs `item.deploy.parents`, between `item.deploy.mandate` and `item.deploy.land`.
+
+`read_parent_state(slug, root)` answers `(state, link)` at the tip the remote advertises, its heads fetched
+first; `derive_parent_state` holds the test, first match wins: `absent`, `landed`, `superseded`, `withdrawn`,
+`held`. `link` is the replacement's slug on `superseded`. A remote that does not answer reads `held`. The
+withdrawal is `loop_parents.py`'s, `check_parent_ended` over `read_parent_run` and `read_parent_move`, the
+readers `read_withdrawn_parents` is built from, given the tip's copy of the run record.
+
+`run_deploy_parents(build, root)` prints a line per parent and the verdict, whose word maps to the item
+row's outcome:
+
+| verdict | exit | the row's outcome |
+|---|---|---|
+| `land` | 0 | `landed` |
+| `awaiting` | 3 | `held`, or `moved` where the link was rewritten this pass |
+| `route` | 4 | `withdrawn` |
+
+A refused read exits 2. Under `deps.landing = "test-decides"` a parent not landed admits the landing where
+`check_carries_unlanded` finds no commit both `<tip>..<head>` and `<tip>..<the parent's kept branch>` hold,
+the branch read at its local and its remote-tracking ref, and `loop_transition.py`'s `check_tree_verdict`
+reads the head's tree GREEN. `read_policy_value(key, root)` takes the key first, the shape the policy kit's
+reader scan counts, and refuses a landed file that sets that key to a value its row refuses. Each parent
+that holds declares one `parent-landing` wait through the runtime kit's `waits.py`, `on` the parent's
+mailbox prefix `refs/gov/mail/<parent>/`, where its `landed` notice is posted; a wait that cannot be
+declared is said on the parent's line and the hold stands.
+
+What it does not check: work the parent landed under other commits, a squash or a cherry-pick, which
+`test-decides` reads as neither carried nor landed; why the parent's mailbox moved, so any mail wakes the wait,
+and the next run declares it again with a full ceiling; a wait left open past a landing no notice announced,
+which the sweep raises and whose route reads `none`; and a terminal move recorded on no commit HEAD reaches.
+
+```bash
+python <prefix>/loop/deploy_items.py parents --build <slug> [--root <path>]
+python <prefix>/loop/deploy_items.py --fixture --plant parent-held [--value test-decides]
+python <prefix>/loop/deploy_items.py --selftest
+```
+
 ## The transition record
 
 `loop_transition.py` (TOOL-dDeclaredLoop-3) records a build's stage move three ways, the channels the

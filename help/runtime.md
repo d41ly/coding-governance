@@ -1915,11 +1915,14 @@ and `default`, with `default` recommended (see Owner items above). `default` onl
 waiter reads as its declared default taken. An outcome marked holder-only is raised only by the sweep on the node
 whose fleet tag the wait names.
 
-**Kinds.** Three kinds ship. `owner-request`'s outcome is `owner-item`, and its wake applies a lifecycle request
+**Kinds.** Four kinds ship. `owner-request`'s outcome is `owner-item`, and its wake applies a lifecycle request
 on a build no lease holds. `pause`'s outcome is `pause-ceiling`, which raises an owner item of kind `owner-write`
 offering `resume`, `withdraw` and `stay-paused`, and it has no wake (see Lifecycle requests below). `limit-hold`
 is the supervisor's session-limit hold, and its outcome is the holder-only `hand-over` (see The supervisor's waits
-below). Each later kind joins with the unit that needs it.
+below). `parent-landing` is a landing held for a parent build, waiting on the parent's mailbox prefix
+`refs/gov/mail/<parent>/`; its outcome is the holder-only `parent-route`, which prints the loop kit's parent route
+and moves nothing (see [help/loop.md](loop.md), When a landing waits for a parent build). Each later kind joins
+with the unit that needs it.
 
 **The release ceiling.** No wait for a release ships here. The release's wait kind, its deadline
 `build.release-ceiling` and its keep-waiting count are dShippedRelease's.

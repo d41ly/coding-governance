@@ -69,8 +69,8 @@ VERB_BOUND_S = 600
 class WaitWorld(owner_fixture.World):
     """The owner items' world, plus the clone `b`, the wakes' record and the case's plant."""
 
-    def __init__(self, case, plant=None):
-        super().__init__(case, owner_fixture.render_policy(), builds=(FX, HELD), channel=False)
+    def __init__(self, case, plant=None, parents=None):
+        super().__init__(case, owner_fixture.render_policy(), builds=(FX, HELD), parents=parents, channel=False)
         self.started, self.plant = time.monotonic(), plant
         self.b, self.wakes = self.top / "b", self.top / "wakes.txt"
         self.run_git(self.top, "clone", "-q", str(self.origin), str(self.b))
@@ -131,6 +131,17 @@ class WaitWorld(owner_fixture.World):
                            capture_output=True, encoding="utf-8", errors="replace", timeout=VERB_BOUND_S)
         out = (p.stdout + p.stderr).replace("\r", "")
         self.print_verb(f"{node} unattended.sh {' '.join(argv[:2])}", p.returncode, out)
+        return p.returncode, out
+
+    def run_deploy_parents(self, build):
+        """The loop kit's `deploy_items.py parents --build <build>` over clone `a`, as node `a`."""
+        self.check_bound()
+        tool = launch.resolve_kit_dir("loop", "deploy_items.py", HERE) / "deploy_items.py"
+        p = subprocess.run([sys.executable, str(tool), "parents", "--build", build], cwd=str(self.clone),
+                           env=self.read_env("a"), stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8",
+                           errors="replace", timeout=VERB_BOUND_S)
+        out = (p.stdout + p.stderr).replace("\r", "")
+        self.print_verb("a deploy_items.py parents", p.returncode, out)
         return p.returncode, out
 
     def run_tick(self):
@@ -195,7 +206,7 @@ class WaitWorld(owner_fixture.World):
 
 @contextlib.contextmanager
 def build_wait_world(case, plant):
-    w = WaitWorld(case, plant)
+    w = WaitWorld(case, plant, {FX: HELD} if case == "parent-landing" else None)
     try:
         yield w
     finally:
@@ -308,9 +319,42 @@ def run_case_closed_and_holder(w):
             ("AC8 a sweep from tag b raises only the holder-only wait", from_b == ("closed", "raised"), from_b)]
 
 
+def run_case_parent_landing(w):
+    """DEPL-dShippedRelease-11 AC9: `deploy_items.py parents` holds fxWait for its parent fxHeld and declares the
+    wait; the parent's `landed` notice wakes it; declared again and past its deadline, two sweeps raise it once, the
+    parent route run once."""
+    held = w.run_deploy_parents(FX)
+    wid = waits.derive_wait_id("parent-landing", HELD, FX)
+    declared = w.read_wait(wid)
+    body = w.top / "landed.txt"
+    body.write_text(w.run_git(w.clone, "rev-parse", "HEAD") + "\n", encoding="utf-8", newline="\n")
+    posted = w.run_driver_on("a", "--mail", "post", HELD, "--to", f"build:{FX}", "--kind", "landed", "--subject",
+                             f"landing {HELD}", "--pass", "01234567", body.as_posix())
+    woke = w.run_waits("a", "sweep")
+    woken = w.read_wait(wid).get("state")
+    again = w.run_waits("a", "declare", "parent-landing", HELD, FX, "--on", f"refs/gov/mail/{HELD}/", "--seconds", "1")
+    time.sleep(PAST_S)
+    first = w.run_waits("a", "sweep")
+    tip = w.run_git(w.origin, "rev-parse", f"refs/gov/waits/{FX}/{wid}")
+    second = w.run_waits("a", "sweep")
+    raised = [ln for ln in (first[1] + second[1]).split("\n") if ln.startswith("wait — raised · parent-landing")]
+    routes = [ln for ln in (first[1] + second[1]).split("\n") if ln.startswith(f"parent-route — {FX} · {HELD} · ")]
+    return [("AC9 a held parent exits 3 and declares one open wait on the parent's mailbox prefix",
+             held[0] == 3 and declared.get("state") == "open" and declared.get("on") == f"refs/gov/mail/{HELD}/"
+             and declared.get("outcome") == "parent-route", (held, declared)),
+            ("AC9 the parent's landed notice wakes it",
+             posted[0] == 0 and woke[0] == 0 and woken == "woken", (posted, woke, woken)),
+            ("AC9 past its deadline two sweeps raise it once and run the parent route once",
+             again[0] == 0 and w.read_wait(wid).get("state") == "raised" and len(raised) == 1
+             and routes == [f"parent-route — {FX} · {HELD} · route none"], (again, first, second)),
+            ("AC9 the second sweep writes nothing",
+             second[0] == 0 and w.run_git(w.origin, "rev-parse", f"refs/gov/waits/{FX}/{wid}") == tip, second)]
+
+
 CASES = {"declare": run_case_declare, "wake": run_case_wake, "unleased-request": run_case_unleased_request,
          "owner-request-past": run_case_owner_request_past, "two-nodes": run_case_two_nodes,
-         "dry-run-tick": run_case_dry_run_tick, "closed-and-holder": run_case_closed_and_holder}
+         "dry-run-tick": run_case_dry_run_tick, "closed-and-holder": run_case_closed_and_holder,
+         "parent-landing": run_case_parent_landing}
 PLANTS = ("no-cas-no-raised-check", "id-by-time", "wake-unchanged", "wake-ignores-lease")
 
 

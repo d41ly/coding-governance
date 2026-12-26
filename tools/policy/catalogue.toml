@@ -630,6 +630,8 @@ owner = "dBoundRoles"
 name = "deps.landing"
 allowed = ["hold-until-parent-lands", "test-decides"]
 default = "hold-until-parent-lands"
+summary = "Whether a build may land before a build its README names as a parent: it waits until every parent has landed, or it lands ahead of one where its head holds none of that parent's unlanded commits and its own tree has a green full verdict. A withdrawn parent routes the build under both values, by deps.on-parent-withdrawn."
+usage = 'deps.landing = "test-decides"'
 owner = "dShippedRelease"
 
 [[key]]

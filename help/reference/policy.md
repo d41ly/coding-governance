@@ -156,6 +156,9 @@ Which events report the build's progress to the owner as one progress line.
 notify.owner = "park-and-landing"
 ```
 
+## `deps.landing`
+Documented on [help/loop.md](../loop.md).
+
 ## `mailbox.reads`
 Documented on [help/loop.md](../loop.md).
 
@@ -578,7 +581,7 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (191)
+## Not yet summarised (190)
 - `preset`
 - `design.forks`
 - `design.reentry`
@@ -647,7 +650,6 @@ tests.fixture-templates = "per-case"
 - `run.owner-deadline`
 - `run.on-owner-silence`
 - `run.on-owner-question`
-- `deps.landing`
 - `review.follow-up`
 - `prompts.batch`
 - `notices.record`

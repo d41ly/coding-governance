@@ -1085,10 +1085,6 @@ item = "item.plan.triage-judge"
 owner = "dRankedPlan"
 
 [[stand-in]]
-item = "item.deploy.parents"
-owner = "dShippedRelease"
-
-[[stand-in]]
 item = "item.deploy.close"
 owner = "dShippedRelease"
 
