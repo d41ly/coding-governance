@@ -28,6 +28,7 @@
 - DEPL-dShippedRelease-150 · filed 2026-12-26 · AN ATTENDED LANDING'S OUTCOME RECORD NEVER READS GATED. `tools/push-main.sh` sets `LAND_SHA` and `LAND_TRIED` after the push of `cmd_land` alone, so the attended landing's `write_landing_outcome` finds no allow record of its own and writes `landed-ungated` where the default bar certified the push (DEPL-dShippedRelease-72's builder, seen in the fixture) · accept an attended landing over a green bar writes `landed-gated` with its run id, seen on a plant
 - DEPL-dShippedRelease-151 · filed 2026-12-26 · AN ATTENDED PUSH THE REMOTE NEVER ANSWERED IS RECORDED REFUSED. `tools/push-main.sh` sets `LAND_LOST` after a failed push in `cmd_land` alone, so the attended landing's outcome record would read `refused` where the remote was unreachable (DEPL-dShippedRelease-72's fix builder, by reading the code; not run) · accept an attended push over a remote gone after the fetch writes `unreachable`, seen on a plant
 - DEPL-dShippedRelease-152 · filed 2026-12-26 · A QUEUE HEAD THAT DECLARED NO WAIT CANNOT BE MOVED BY ITS OWNER. The `leave-queue` answer DEPL-dShippedRelease-71 built rides the owner item its `landing-turn` wait raises, so a live head whose landing read `unreachable`, and which never declared that wait, has no item to answer and holds every later build until its lease ends (that unit's builder, by reading) · accept such a head gets an owner item that offers `leave-queue`, seen on a plant with an unreachable head
+- DEPL-dShippedRelease-153 · filed 2026-12-26 · THE LANDING FIXTURE LEG RUNS ITS CASES ONE AFTER ANOTHER IN EVERY FULL BAR. The leg `deploy items` runs `tools/loop/deploy_fixture.py --all` with no guard, each case over clones of its own, and DEPL-dShippedRelease-93 had to raise its ceiling after three more cases; later units of this build add more · accept the cases run beside each other under a declared bound, or the leg carries a guard, and the ceiling falls with the measured time
 
 ## Dispositions
 
@@ -83,3 +84,5 @@
 - KEEP · DEPL-dShippedRelease-151 · filed by an unattended run; DEPL-dShippedRelease-93 edits the same landing
 - SEV · DEPL-dShippedRelease-152 · LOW · the hold ends with the head's lease, and it needs a remote that failed that head's landing
 - KEEP · DEPL-dShippedRelease-152 · filed by an unattended run; DEPL-dShippedRelease-103 and DEPL-dShippedRelease-106 rework the queue and may take it
+- SEV · DEPL-dShippedRelease-153 · MED · every full landing pays for it, on every node
+- KEEP · DEPL-dShippedRelease-153 · filed by an unattended run; worth settling before this build's own landing
