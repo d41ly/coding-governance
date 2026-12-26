@@ -69,3 +69,5 @@ base: 23fb5e46cb4ade18fd28080c1692705e86557344
 2026-12-26T08:38:13Z review · item aStraightErrand · reason verdict CLEAN WITH FIXES · blockers 0 · CONVERGED · highs 0 · minors 0
 
 2026-12-26T11:09:40Z decision · item May the brief-recorded check carry a waiver for TOOL-aStraightErrand-8, whose brief row was staged before its build commit and rode the next records commit? · reason The check reads RUN.md at the build commit e1fbf83a83, which cannot change, and the waiver would exempt this run's own unit from a check that grades this run · withheld safety
+
+2026-12-26T11:11:38Z decision · item May this landing publish the finished build aNumberedPlace, which sits unpushed on local main and is in this run's BASE? · reason Its owner session never pushed it, and landing this branch publishes its commits too · withheld permission
