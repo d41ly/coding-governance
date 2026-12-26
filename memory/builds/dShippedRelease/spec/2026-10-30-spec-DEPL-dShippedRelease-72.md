@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-72 — only an admission exit 0 lands, and every other exit stops with nothing pushed
 
-**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-150
+**Status:** CLOSED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-150
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-26-build-DEPL-dShippedRelease-72-deviation-841.md](../build/2026-12-26-build-DEPL-dShippedRelease-72-deviation-841.md) | deviation | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-72-1-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-72-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-72-2-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-72-2-spec-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-72-3-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-72-3-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-72-4-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-72-4-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-72-fix-brief.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-72-fix-brief.md) | research | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-72-fold-2.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-72-fold-2.md) | research | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-72-fold.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-72-fold.md) | research | — |
@@ -42,9 +44,15 @@ turn left to guard.
   A node with no usable python launcher is none of them: nothing there can ask the queue or tell
   whether a loop kit is there, so it stops as `refused`, exit 1, naming that cause. A stop
   other than exit 5 leaves the landing ticket as `--land` leaves it on any failure, and
-  `run_deploy_land`'s `--release` on `refused` (unit 12 S4) returns it. Observed by AC1, AC2.
-- **S2** — `admit`. S3 gains exit 2, a refused read naming the key, and exit 4, an unreachable
+  `run_deploy_land`'s `--release` on `refused` (unit 12 S4) returns it. Observed by AC1, AC2, and the
+  no-python stop by the plant `admission-no-python`.
+- **S2** — `admit`. Unit 12 S3 gains exit 2, a refused read naming the key, and exit 4, an unreachable
   remote. Observed by AC2.
+- **S3** — The attended landing's outcome record, DEPL-dShippedRelease-150. That landing, which takes no
+  `--land`, sets `LAND_SHA` to the commit it pushes just before its push and `LAND_TRIED` to that push's
+  exit, as `cmd_land` does. So `write_landing_outcome` reads the allow and bar files of that push, and a
+  push the bar certified is recorded `landed-gated` with its run id. NOT OBSERVED by a
+  criterion: a fix pass built it once the criteria were met, and the plant `class-attended` observes it (§7).
 
 ## 3. Non-goals (OUT)
 
@@ -68,9 +76,9 @@ turn left to guard.
 
 ### Files touched (estimate)
 
-- `tools/push-main.sh`: S1
-- `tools/push-main.test.sh`: the arm of §7
-- `tools/loop/deploy_items.py`: S2
+- `tools/push-main.sh`: S1, S3
+- `tools/push-main.test.sh`: the arms of §7
+- `tools/loop/deploy_items.py`: S2, and the plants the arms of §7 run
 - `help/landing.md`: what stops a landing and with which exit, S1
 - `help/loop.md`: `admit`'s exit 4, S2
 - `tools/loop/README.md`: `admit`'s exit 4, S2
@@ -83,7 +91,7 @@ turn left to guard.
 - observability — each state prints the line §2 names, on green and red.
 - risks — a broken loop kit stops landings on that node until repaired; each exit names itself, and
   `no landing turn` still covers a kit that is absent.
-- testing — the criteria of §6 and the arm of §7.
+- testing — the criteria of §6 and the arms of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
 - user docs — `help/landing.md` says what stops a landing and with which exit, and `help/loop.md`
   gives `admit` its exit 4; its list of the classes is unchanged.
@@ -106,6 +114,8 @@ turn left to guard.
 `push-main self-test` · `govkit selftest` · `record door fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
 
 New arm: tools/push-main.test.sh · covers AC1 AC3 · a stubbed `deploy_items.py` beside the lander, its failing case `exit 5 on 3` alone · none
+New arm: tools/push-main.test.sh · covers none · row 99, the plant `admission-no-python` for S1, its failing case that stop read as `no landing turn` · `FLOOR_ASSERTIONS`, raised by this row
+New arm: tools/push-main.test.sh · covers none · row 100, the plant `class-attended` for S3, its failing cases `LAND_TRIED`, then `LAND_SHA`, not set around the attended push · `FLOOR_ASSERTIONS`, raised by this row
 
 ## 8. Open questions
 
@@ -117,6 +127,7 @@ none
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 71, 103, 106); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 S1, §4, §6 AC1, §7, §10 · re-grounded on HEAD `04fefcde5c`: an unreachable remote stops with the lander's observation code 3, the landing ticket's fate on each stop is stated, AC1 names the fixture admission needs, the leg line gains the legs `tools/push-main.sh` trips and the suite its arm sits in, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §6 AC1 and AC2: the fixture build is `fixture`, since the slug grammar refuses the two-letter `fx`.
 - rev-4 · 2026-12-26 · §2 S1, §4 Files touched, §5 user docs · the built unit's deviation records folded, each checked against the pass commit `3d4daca7b5`: 2026-12-26-build-DEPL-dShippedRelease-72-deviation-839 (no usable python launcher stops as `refused`) and 2026-12-26-build-DEPL-dShippedRelease-72-deviation-840 (the help pages and the loop kit's README state the exits); no status, label or number moved.
+- rev-5 · 2026-12-26 · §2 S1, S2 and S3, §4 Files touched, §5 testing, §7 · the fix pass's deviation record folded, checked against its commit `1c1f87584f`: 2026-12-26-build-DEPL-dShippedRelease-72-deviation-841 (the attended landing records the push it made, and the no-python stop has its plant); S3 is new, so S2 names unit 12's S3 as that, and no status and no criterion's label or number moved.
 
 ## 10. Reuse audit
 

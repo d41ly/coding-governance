@@ -131,3 +131,9 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T19:52:42Z dispatch · item f6e2a56f DEPL-dShippedRelease-72 · reason tools/push-main.sh tools/push-main.test.sh tools/loop/deploy_items.py
 
 2026-12-26T19:52:43Z brief · item DEPL-dShippedRelease-72 · reason ef657cc80300 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-72-fix-brief.md
+
+2026-12-26T20:11:29Z fix-pass · item DEPL-dShippedRelease-72 · reason reds 0 · CONVERGED
+
+2026-12-26T20:11:54Z dispatch · item e6c663b2 DEPL-dShippedRelease-71 · reason tools/loop/deploy_items.py tools/runtime/waits.py
+
+2026-12-26T20:11:56Z brief · item DEPL-dShippedRelease-71 · reason ae9c4be8bd47 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-build-brief.md
