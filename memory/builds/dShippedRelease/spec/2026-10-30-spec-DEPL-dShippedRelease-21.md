@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-21 — a purpose on every kit, descriptors for govkit and lib, and inline copies generated
 
-**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 2 · advances DEPL-dShippedRelease-32
+**Status:** INPROGRESS · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 2 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0431@56a21084 whole
 

@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-10 — the kit factory, its conformance gate, and one version and one wiring verdict
 
-**Status:** INPROGRESS · rev-9 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 1 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-10 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 1 · closes DEPL-dShippedRelease-38 DEPL-dShippedRelease-146 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0420@7a9716bf whole
 **Carries:** node:item.kits.version
@@ -35,6 +35,8 @@
 | [2026-12-26-prompt-DEPL-dShippedRelease-10-4-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-4-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-10-5-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-5-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-10-6-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-6-spec-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-10-7-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-7-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-10-8-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-8-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-10-build-brief.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-build-brief.md) | research | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-10-fix-brief-2.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-fix-brief-2.md) | research | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-10-fix-brief.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-fix-brief.md) | research | — |
@@ -360,11 +362,14 @@ there is one tag segment, and no landed item's command holds one.
 |---|---|---|
 | `tools/playbook/kit-schema.toml`, `tools/playbook/kit_factory.py`, `tools/run-gates/kit_wiring.py`, `help/kits.md` | files | none |
 | `read_kit_rows`, `read_python_floor`, `check_row_fields`, `read_schema_file`, `read_check_rows`, `cmd_version`, `derive_version_findings` | functions | `py.function`, each OK by `--suggest` at `04fefcde5c` |
+| `derive_unclaimed_steps` | a function of `tools/govkit/upgrade_steps.py` | `py.function` |
 | `records`, `policies`, `resolves`, `dates`, `[check.gov]` | descriptor keys | none |
+| `needs-kits` | an optional key of an `[[upgrade]]` row | none |
 | `kit conformance`, `kit version (one check)`, `kit wiring (every descriptor's check)` | legs | none |
 | the seven constants of §4 | constants | `sh.constant` or `py.constant`, screaming |
 | `kits` | a `PROGRAM_SEGMENTS` member (S13) | none |
 | `kits-no-step`, `end-on-kits-step` | `loop_lib.py` plants (S13) | none |
+| `unclaimed` | a plant of `upgrade_steps.py fixture update` (AC11) | none |
 
 ### Migration
 
@@ -373,6 +378,25 @@ each (S2). An adopter's update drops the retired
 legs from its manifest and its `check-kit-versions` claim through the `[[retired]]` row
 (`tools/govkit/govkit.py#resolve_retired_kits`), and `tools/govkit/govkit.py#_cmd_update` reports a file
 gov has stopped shipping and writes an order.
+
+The same update walks the upgrade steps, and a step of a kit the target never claimed must not stop it.
+`tools/govkit/upgrade_steps.py#derive_unclaimed_steps` is the one answer to whether a step applies: a
+kit's step applies where the target claims that kit and every kit the row's optional `needs-kits` names,
+a kit the same run gains counting as claimed. A `steps.toml` step belongs to no kit and always applies,
+and so does every step over gov's own source-mode receipt. A step that does not apply is neither run nor
+recorded, one line of `update` names them all, a later walk asks it again once its kits are claimed, and
+a rollback downs none the receipt does not record. A `needs-kits` that is no list of registry entry ids
+is refused. The freeze over landed rows leaves the key free, as it leaves `needs-target`, so the two
+unattended dissolve steps of `tools/runtime/kit.toml`, `runtime/unattended-hooks-to-packs` and
+`runtime/resume-tick-to-runtime`, gain `needs-kits = ["unattended"]` and their program
+`tools/govkit/steps/unattended_dissolve.py` stays at its landed bytes. `tools/govkit/upgrade_walk.py`
+leaves out, by name on a `not graded here` line, each step whose kits neither release-0 nor the default
+set claims, in every case but `isolation`.
+
+`tools/govkit/govkit.py#_cmd_update` lands a file gov moved from one kit to another. Where the receipt
+rows of a renamed file's old source are another kit's alone, the rename decides its destination for that
+kit only, so the kit that took the file over lands it as a new source. Every other rename keeps the
+exclusion it had.
 
 ### Rollout
 
@@ -387,7 +411,12 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
 - `tools/playbook/kit.toml`, `tools/playbook/README.md`, `tools/playbook/instructions.toml`: S3, S9, S10, S12
 - `tools/run-gates/kit_wiring.py` (new), `tools/run-gates/kit.toml`: S10
 - `tools/govkit/govkit.py`, `tools/govkit/selftest.py`, `tools/govkit/registry.toml`,
-  `tools/govkit/matrix.py`, `tools/govkit/subject-pins.tsv`: S8, S9, S10
+  `tools/govkit/matrix.py`, `tools/govkit/subject-pins.tsv`: S8, S9, S10, and in the first two the
+  step and rename rules of Migration
+- `tools/govkit/upgrade_steps.py`, `tools/govkit/upgrade_walk.py`, `tools/runtime/kit.toml`,
+  `help/upgrade-steps.md`, `help/runtime.md`: the step rule of Migration
+- `tools/govkit/check_runbook_parity.py`: S9, whose retired entry carried no anchored runbook section, so
+  the parity pin falls with it
 - `tools/check-kit-versions.sh` (removed), `tools/govkit/entries/check-kit-versions.kit.toml`
   (removed), `tools/memory-tree/check-verdict-epoch.sh` (removed),
   `tools/memory-tree/check-verdict-epoch.test.sh` (removed), `tools/check-placeholders.sh`,
@@ -490,9 +519,14 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
   Red when: a delegate outside the kit's claim moves a verdict undated.
 - **AC11** — When `git grep -c` runs for `kit version markers`, `kit epoch (shipped`,
   `verdict epoch (kit` and `playbook placeholder catalogue` over `tools/gate-legs.json`, each prints 0,
-  and `python tools/govkit/govkit.py selfcheck` exits 0; on a fixture receipt claiming `check-kit-versions`,
-  `update` carries the claim out through the `[[retired]]` row and exits 0.
-  Red when: a retired leg survives, or a receipt naming the entry refuses the update.
+  and `python tools/govkit/govkit.py selfcheck` exits 0; on a fixture receipt claiming `check-kit-versions`
+  and no unattended kit, `update` carries the claim out through the `[[retired]]` row, names on one line
+  each step that does not apply, and exits 0; and
+  `python tools/govkit/upgrade_steps.py fixture update --plant unclaimed` exits 0, the steps of the claimed
+  and gained kits and of no kit `applied`, the others neither run nor recorded, and a file gov moved
+  from one claimed kit to another at its new home.
+  Red when: a retired leg survives, a receipt naming the entry refuses the update, a step of an unclaimed
+  kit runs or stops the walk, or a file moved between two kits is left unlanded.
 - **AC12** — When `python kit_wiring.py` runs on the tree it prints one line per descriptor carrying a
   `[check]` argv and exits 0;
   with one fixture descriptor's `[check]` exiting 1 it exits 1 naming that kit; in a fixture with no
@@ -515,7 +549,7 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
 `adopt instructions selftest` · `process-monitor census selftest` · `record door fixtures` · `push-main self-test` · `step-gate` · `core meta-check` · `micro-format gate selftest` · `line-length gate selftest` · `shell-hygiene selftest` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `placeholder-catalogue self-test` · `transition-audit arms` · `straggler-guard arms` · `govkit refusal join` · `govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `govkit selfcheck` · `run-gates adopter e2e` · `python resolver (behaviour + inline parity + idiom ban)` · `kit placeholders (a declared token its adopter substitutes)` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `lexicon naming predicates`
 
 New arm: tools/playbook/adopt-playbook.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · the playbook-render selftest runs `kit_factory.py --fixture` under every plant, its failing case `unknown-key` · none
-New arm: tools/govkit/selftest.py · covers AC9 AC10 AC11 · scratch repositories for the five folded checks and a `dates` move, its failing case a moved shipped byte with no bump; the D-arm plants of 5, 5b and 5c move here · none
+New arm: tools/govkit/selftest.py · covers AC9 AC10 AC11 · scratch repositories for the five folded checks and a `dates` move, its failing case a moved shipped byte with no bump; the D-arm plants of 5, 5b and 5c move here, and `check_step_walk` gains the `unclaimed` plant, red where every step applies · none
 New arm: tools/run-gates/adopt-run-gates.test.sh · covers AC12 · a scratch target applied with two kits, one `[check]` staged to exit 1 · none
 New arm: tools/loop/loop_lib.py · covers AC13 AC14 · `check_program` over a fixture row whose route names no item, and S13's two plants, staged against a `PROGRAM_SEGMENTS` without `kits` · none
 
@@ -594,6 +628,7 @@ New arm: tools/loop/loop_lib.py · covers AC13 AC14 · `check_program` over a fi
 - rev-7 · 2026-12-04 · §2 S13 · §3 Edges · §4 Inventory, Files touched · §6 AC14 · §7 · §8 F9 · DEPL-dShippedRelease-7 §8 F6's ask to dDeclaredLoop is withdrawn and S13 builds the `kits` program segment in `check_program`, admitting TOOL-dLinkedLibrary-8 S13's `end` on a step-less `item.kits.*` row and holding `item.kits.version` in `step.test`, observed by AC14, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 7.
 - rev-8 · 2026-12-26 · §1 to §8, §10 · re-grounded on HEAD `04fefcde5c`: the parents read as landed, line citations become symbols, F10, F11 and F12 are added, `dates` replaces `version_from.delegates`, the step gate's surfaces and the core-pending rows are owed, `agent-instructions` and `push-main` leave the constants, and the leg line gains the legs the write set trips, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-9 · 2026-12-26 · §2 S1, S2, S3, S4, S10 · §4 Evidence, The arms, Files touched · §6 AC4 · §7 · the deviation records of the pass `798b75cb79` are folded in: `2026-12-26-build-DEPL-dShippedRelease-10-deviation-782` (S1's `type` may be a list), `2026-12-26-build-DEPL-dShippedRelease-10-deviation-783` (S4 and AC4, three files and a row), `2026-12-26-build-DEPL-dShippedRelease-10-deviation-784` (the arms read `resolve_kit_dir` calls and `resolves` holds ids), `2026-12-26-build-DEPL-dShippedRelease-10-deviation-785` (the leg's `precommit` and `--kits`), `2026-12-26-build-DEPL-dShippedRelease-10-deviation-786` (`exempt_leg` asks each failing kit) and `2026-12-26-build-DEPL-dShippedRelease-10-deviation-787` (the paths beyond Files touched, `.lexicon.conf` among them, whose guard adds `lexicon naming predicates` to the leg line), by the brief 2026-12-26-prompt-DEPL-dShippedRelease-10-fold; no status, criterion label or number moved.
+- rev-10 · 2026-12-26 · §4 Inventory, Migration, Files touched · §6 AC11 · §7 · the deviation records of the two fix passes `7f31c0c075` and `dbc0ab3d75` are folded in as the code stands after the second: `2026-12-26-build-DEPL-dShippedRelease-10-deviation-788` (the runbook parity pin and `help/runtime.md`; its edit to the unattended dissolve program was undone by the second pass and is not folded), `2026-12-26-build-DEPL-dShippedRelease-10-deviation-789` (a step applies by the kits a target claims, through `needs-kits`, and the walk harness leaves the others out) and `2026-12-26-build-DEPL-dShippedRelease-10-deviation-790` (`update` lands a file gov moved from one kit to another), by the brief 2026-12-26-prompt-DEPL-dShippedRelease-10-fold-2; no status, criterion label or number moved.
 
 ## 10. Reuse audit
 
