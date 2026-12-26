@@ -31,6 +31,25 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   by compare-and-swap after every precondition and BEFORE the rotation and the scaffold, so a race it
   loses (check 108) or a write that does not complete (check 109) leaves the tree untouched.
   `UNATTENDED-STOPS.md` §7 is the contract; undeclared, the switch is `off` and one NOTE says so.
+- `--open-build` — `--open-build <slug> --keepalive-id <id>` opens a build whose folder you have written,
+  or reopens one whose run has finished, whatever `attendance` reads (`TOOL-aProppedDoor-2`). In order: it
+  refuses what needs no write to refuse; cuts `branch/<slug>` where `HEAD` is the default branch or
+  detached, from the advertised tip under `in-place` and from `HEAD` otherwise; asks check 114 of what
+  `HEAD` carries and what lies uncommitted together, an earlier render's views only once they are made
+  anew; adds the README's row to
+  `<memory root>/project/readme-contract.txt` and renders the generated index; commits the folder with
+  both; pushes the branch, never forced, where `ANCHOR_SCOPE` is `published` and the default branch does
+  not hold the folder; and runs `--preflight`, whose refusals and lines are its own. It commits everything
+  uncommitted, so a stray file is refused by name before anything is staged. Its own refusal is check 122:
+  no README, a run that is not finished (go on with `--resume`), no index generator, an anchor that cannot
+  authorize a folder the default branch does not hold, an unfinished merge, a git or hook refusal. A stop
+  before the commit puts the tree, the index and the branch back as they were; a file it had changed comes
+  back with the line endings git gives it. A stop after it undoes nothing: the last line names the commit
+  and whether it was pushed, and the same command goes on from there. Where the build is opened for the
+  first time under `authorized-by: prompt` and `## The prompt` of its record quotes the owner asking for the
+  spec audit, it writes the dated `spec-audit:` line; any other such ask prints `spec-audit — not taken` with
+  the reason. It takes no `--waive`: a run with a directive to waive commits its folder by hand and calls
+  `--preflight`.
 - `--phase` — writes a phase and its witness. Without it the vocabulary is decorative: only
   `--preflight` and `--close` ever wrote one, so every member between them entered the file only by
   hand-editing an artifact this kit calls generated. A move past a step exit is held, before anything is
@@ -1237,7 +1256,8 @@ one are two acts with two authorizations.
      counts, and the build has to be landed first.
    - **A build already run once is not closed to you.** A `RUN.md` in a terminal phase is RETIRED by
      preflight to `RUN.<phase>.<blob8>.md` beside it, and a fresh one starts; stdout names both paths.
-     Never move, edit or delete a finished record yourself.
+     Never move, edit or delete a finished record yourself. Where you add to the folder first, a new prompt
+     record say, `--open-build` commits that with its render and then preflights.
    - **READ the README — it is also the ROSTER.** Its authored Units table is the build's roster
      (M2), and its Start-here section carries the state, the classification and the next action.
 2. **Only if the invocation named a directive to waive: THIS IS THE LAST OWNER TURN.** Otherwise skip
@@ -1378,9 +1398,9 @@ the run, which makes "the owner was asked at the start" a property of the commit
 3. **Write the build folder**, `builds/<slug>/README.md` under the memory root, with ALL SIX required
    front-matter keys — `slug`, `node`, `opened`, `streams`, `roster`, `ids` — plus
    `authorized-by: prompt`, and the generated-region marker pair `gen:build-index` with its close, or
-   preflight refuses at step 5 that *the build README's generated markers are malformed*. **No
-   `spec-audit:` key**: under this mode check 89 refuses it, because a run may not opt itself into
-   the audit.
+   preflight refuses at step 5 that *the build README's generated markers are malformed*. **Write no
+   `spec-audit:` key yourself**: a run may not opt itself into the audit, and check 89 refuses the key.
+   Where the owner's prompt asks for the audit, step 4's verb writes it from the record.
    **The prompt goes to a RECORD, never into the README**: under `builds/<slug>/prompts/`, carrying
    its `**Serves:**` line and, where the value was a path, the path it came from — the bytes travel,
    because the authorization may not point at a file editable after the run starts. Not the README:
@@ -1410,10 +1430,14 @@ the run, which makes "the owner was asked at the start" a property of the commit
    first. From `PROMPT_BRIEF_CUTOFF` the first preflight refuses at check 119 a record with no such
    section, a disposition that opens no build (anything but `new`, `patch` and `repeat`) and a block
    `check` refuses, so a prompt that continues or amends a live build is routed there instead.
-4. **Commit, then PUSH THE BRANCH**, in that order, under `published`. Skip the push and preflight
-   refuses with `the remote advertises no tip for the branch this run is on, so nothing published
-   authorizes it`. Under `local` the commit is enough and no push is owed.
-5. **Preflight**, as on the slug path; it records the mode from the file you pushed.
+4. **Commit, then PUSH THE BRANCH**: `unattended.sh --open-build <slug> --keepalive-id <id>` does both, in
+   that order, over the folder you wrote. It adds the README's registry row, renders the index and commits
+   all three; under `published` it pushes the branch, without which `the remote advertises no tip for the
+   branch this run is on, so nothing published authorizes it`, and under `local` no push is owed.
+5. **Preflight** is that verb's last act, as on the slug path; it records the mode from the commit. A
+   refusal here leaves the commit standing and names it: repair what the check names, then run the same
+   command again. Only a run with a directive to waive takes steps 4 and 5 by hand, since `--waive` is
+   `--preflight`'s alone.
 6. **The kickoff hand-back**, at the slug path's step 4 and for its reason.
 
 **After any later roster change, commit AND, under `published`, PUSH before the next authorization read**: a roster
@@ -1441,7 +1465,8 @@ was to enforce this was withdrawn unbuilt, so it is prose you keep, on both entr
    `authorized-by: recipe`; `playbook: <repo-relative path>`, resolved at the pinned BASE and not at
    HEAD, since a playbook this run wrote is not one anything older can vouch for; and `pieces: <n>`,
    the count the close is measured against, where absent, non-numeric or zero is a refusal.
-4. **Commit, then PUSH THE BRANCH**, in that order, where you authored the folder.
+4. **Commit, then PUSH THE BRANCH**, in that order, where you authored the folder: `--open-build` does both
+   and goes on into step 5.
 5. **Preflight.** It resolves the playbook at BASE and refuses one declaring no output globs, no piece
    grain or no declaration block — fix those in the playbook and land it, never in the working tree.
 6. **The kickoff hand-back**, at the slug path's step 4.

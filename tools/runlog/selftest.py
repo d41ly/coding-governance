@@ -2207,6 +2207,12 @@ def test_extract_ac7_discover():
           rx.scan_preflights(projects), [(hit, "tFixture")])
     check("extract AC7 near miss: a slug named only in tool output, narration or grep's argument "
           "is attributed nowhere", rx.scan_preflights(projects, "tOther"), [])
+    # TOOL-aProppedDoor-2 AC10: the verb that opens a build ends in that preflight, so its call is a run's start too. The
+    # failing case, owed at the close: the one verb the reader knew, in place of `OPENING_VERBS`.
+    _ob, opens = build_projects("runlog-aPD2-")
+    opened = build_scenario(opens, "discover-hit", plant={"--preflight": "--open-build"})
+    check("extract aPD2 AC10: discovery attributes the session whose shell call RUNS --open-build",
+          rx.scan_preflights(opens, "tFixture"), [(opened, "tFixture")])
     _cb, primary, _linked, _made = build_scratch_clone()
     r = run_runlog(["extract", "--discover", "--transcripts", str(projects)], primary,
                    build_arm_env(base))
@@ -4621,7 +4627,13 @@ def test_model_ac13_ac14_positions_usage():
 def test_model_ac15_ac18_journal_join():
     """AC15 and AC18: a journal's runs are cut by its successful record-creating preflights, each
     joined to the start commit its own call made by a named key; a refused preflight and a START whose
-    commit never reached the clone start no run."""
+    commit never reached the clone start no run. TOOL-aProppedDoor-2 AC10: an ended `--open-build` with exit 0 and no
+    phase before it creates a record as a preflight does, and one refused creates none. Its failing case, owed at
+    the close: the reader comparing with `--preflight` alone."""
+    made = {"verb": "--open-build", "state": "ended", "rc": "0", "exit": "clean", "phase_from": None}
+    check("model aPD2 AC10: an --open-build that exits 0 creates a record, and a refused one or another verb does not",
+          [rl_model.check_record_creating({**made, **kw}) for kw in ({}, {"rc": "1"}, {"verb": "--status"})],
+          [True, False, False])
     rm = f"memory/builds/{FX_SLUG}/RUN.md"
     first, s0 = build_history([{"t": derive_minute(0), "subject": "base", "files": build_base_files()}])
     base = s0[1]

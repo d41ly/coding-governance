@@ -2627,6 +2627,7 @@ plan | : | --plan tRun
 plan framed over two slugs | : | --plan tRun tNone --framed
 check-specs | : | --check-specs tRun ARCH-tRun-1
 preflight | : | --preflight tRun --keepalive-id k1
+open-build | : | --open-build tRun --keepalive-id k1
 phase | : | --phase tRun BUILDING --witness abc
 audit | : | --audit tRun
 wake | : | --wake tRun --keepalive-id k1
@@ -4882,11 +4883,12 @@ run_hostile_verb() { # verb · value
     hold)         run --hold tRun --code platform-limit --until owner --reason "$2" --reaped k1 ;;
     # owner-decision, over the decision its fixture parks: owner-landing would need a seeded bar first.
     handoff)      run --handoff tRun --code owner-decision --reason "$2" --reaped k1 ;;
+    open-build)   run --open-build tRun --keepalive-id "$2" ;;
     preflight)    run --preflight tRun --keepalive-id k1 --waive minimal-prose --reason "$2" ;;
   esac
 }
 # check-driver-populations.sh reads this assignment as text, so its opening spelling is a contract.
-_rf_matrix="attest resume park propose refused repaired register-task release-task brief review dispatch record-piece record-set record-round wake trigger recommend fix-pass problems-for register mail card-ref request request-draw entry-claim feed lease quiesce rescope close abort hold handoff preflight"
+_rf_matrix="attest resume park propose refused repaired register-task release-task brief review dispatch record-piece record-set record-round wake trigger recommend fix-pass problems-for register mail card-ref request request-draw entry-claim feed lease quiesce rescope open-build close abort hold handoff preflight"
 # THE CARRIAGE RETURN is the third form (closing review round 2 M1): a CR is a line end to the JS
 # hooks, so a verb that stores one has written a key-shaped line gate-guard.js reads. Graded on the
 # BYTE, not a phase count - `grep -c '^phase: '` splits on line feeds only and cannot see it. Carried
@@ -4985,7 +4987,8 @@ mail|the RUN_CLAIMS switch: off in this conf, the post prints mail — off befor
 request|the value is the request file path, and a path that is not a readable file has no content key to derive
 request-draw|the request it draws on has no record and no kept text, so the item is never read
 entry-claim|the RUN_CLAIMS switch: off in this conf, the claim is refused before it reads a word
-quiesce|the RUN_CLAIMS switch: off in this conf, so no lease is read and the request id is never recorded'
+quiesce|the RUN_CLAIMS switch: off in this conf, so no lease is read and the request id is never recorded
+open-build|check 122: the run is live and this fixture holds no index generator, so the opening stops before the id reaches a record'
 _rf_exempt_verbs=$(printf '%s\n' "$_rf_exempt" | cut -d'|' -f1)
 for _rf_v in $_rf_matrix; do
   _rf_rc=$(printf '%s\n' $_rf_oneline | sed -n "s/^$_rf_v=//p")
@@ -5018,6 +5021,7 @@ hit "$(run_hostile_verb card-ref 'yes\nphase: LANDED')" "card-ref — off"
 hit "$(run_hostile_verb request 'yes\nphase: LANDED')" "request — not written · the request file is not readable"
 hit "$(run_hostile_verb request-draw 'yes\nphase: LANDED')" "not drawn · no request record and no kept text"
 hit "$(run_hostile_verb entry-claim 'yes\nphase: LANDED')" "claim not written — RUN_CLAIMS is not on"
+hit "$(run_hostile_verb open-build 'yes\nphase: LANDED')" "the opening of a build cannot go on, for the reason after this sentence"
 # --lease needs no exemption, because the switch off is an outcome there: its one line, exit 0.
 hit "$(run_hostile_verb lease 'yes\nphase: LANDED')" "lease — off"
 hit "$(run_hostile_verb quiesce 'yes\nphase: LANDED')" "RUN_CLAIMS is not on, so no lease is read"
@@ -6430,6 +6434,122 @@ same "TOOL-aProppedDoor-1 AC4 a second line changed" "$(read_cb_answer "# ledger
   "1 $_cb_reg: it changes more than this build's one row"
 same "TOOL-aProppedDoor-1 AC4 the base's last row gone" "$(read_cb_answer "# ledger\n$_cb_new")" \
   "1 $_cb_reg: it changes more than this build's one row"
+fi   # ---- region 3 continues below: the arms of the verb that opens a build are a block past a seam of their own
+if in_shard 3; then
+# ---- TOOL-aProppedDoor-2 — `--open-build` OPENS A BUILD IN ONE CALL, and check 122 is its own refusal. Every arm starts at
+# ---- one commit that main and origin/main hold: in-place, a local anchor, the registry above and a stand-in generator
+# ---- that binds a README and renders one index, so nothing here asks for the real render. Staged red by a verb that
+# ---- stages before it asks (AC4), one that restores the index alone (AC5), a prompt read at HEAD (AC3), a branch cut
+# ---- from HEAD under in-place (AC7), a push after the preflight (AC9) and any RUN.md taken for a live run (AC2).
+git reset -q --hard "$_cb_main"; git clean -qfd; scope local; printf 'GENERATED_INDEXES="memory/LIVE.md:%s/gen_build_index.py"\n' "$MT_KIT_DIR" >> .unattended.conf
+write_generator_stub . ARCH 'import os, subprocess' 'M = "memory/builds/"' 'reg = "memory/project/readme-contract.txt"' \
+  'if "--bind-readme" in sys.argv:' '    rel = M + sys.argv[2] + "/README.md"' \
+  '    head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()' \
+  '    old = open(reg, encoding="utf-8").read()' '    if rel not in old:' \
+  '        open(reg, "w", encoding="utf-8", newline="\n").write(old + "\t".join([rel, "bound", "1", head, "seeded"]) + "\n")' \
+  '        subprocess.run(["git", "add", "--", reg])' '    print("build-index: bound " + rel)' \
+  'elif "--write" in sys.argv:' '    names = sorted(d for d in os.listdir(M) if os.path.exists(M + d + "/README.md"))' \
+  '    open("memory/LIVE.md", "w", encoding="utf-8", newline="\n").write("# live\n" + "\n".join(names) + "\n")'
+printf '# live\n' > memory/LIVE.md
+git add -A >/dev/null && git commit -q -m ob-base --no-verify; git branch -f main HEAD; git push -q -f origin HEAD:main
+_ob_main=$(git rev-parse HEAD); _ob_rm=memory/builds/tBr/RUN.md
+# Every arm of the verb starts from the same commit, on the run branch.
+init_ob_arm() { # -> the run branch at the arms' base, the folder of tBr written and nothing committed
+  git checkout -qf -B unit "$_ob_main"; git clean -qfd; git branch -f main "$_ob_main"; git branch -q -D branch/tBr 2>/dev/null
+  write_cb_opening
+}
+# The readings that a refused opening may not move.
+read_ob_state() { # -> what a stop before the commit must leave as it was: the status, the stage, HEAD, the branches, the README
+  git status --porcelain; git ls-files -s; git rev-parse HEAD; git symbolic-ref -q HEAD; git for-each-ref refs/heads
+  git hash-object --no-filters memory/builds/tBr/README.md
+}
+# ---- AC1: the folder, its row and the render are one commit, and the record alone is staged after it.
+init_ob_arm; out=$(run --open-build tBr --keepalive-id k1); _ob_rc=$?
+hit  "$out" "preflight OK"
+same "TOOL-aProppedDoor-2 AC1 the opening exits 0" "$_ob_rc" "0"
+same "TOOL-aProppedDoor-2 AC1 the last line names the commit, the branch and the record" "$(tail -n 1 <<<"$out")" \
+  "unattended: --open-build OK — the opening commit $(git rev-parse --short=8 HEAD) stands on unit, not pushed; $_ob_rm is staged for the run's first records commit"
+same "TOOL-aProppedDoor-2 AC1 what the one commit holds" "$(git diff --name-only "$_ob_main" HEAD | tr '\n' ' ')$(git rev-list --count "$_ob_main..HEAD")" \
+  "memory/LIVE.md memory/builds/tBr/README.md memory/project/readme-contract.txt 1"
+same "TOOL-aProppedDoor-2 AC1 the record alone is staged" "$(git diff --cached --name-only)" "$_ob_rm"
+# ---- AC4: a live run is refused by the verb that goes on with it, and nothing moves; so is a missing id.
+mutate "$_ob_rm" 's/^phase: .*/phase: BUILDING/'; _ob_was=$(read_ob_state)
+out=$(run --open-build tBr --keepalive-id k1)
+hit  "$out" "UNATTENDED check 122 FAILED — the opening of a build cannot go on, for the reason after this sentence: its run is not finished, at phase BUILDING"
+hit  "$out" "go on with the run it has: --resume tBr --keepalive-id <id>"
+hit  "$(run --open-build tBr)" "UNATTENDED check 8 FAILED"
+same "TOOL-aProppedDoor-2 AC4 a refused reopening moved nothing" "$(read_ob_state)" "$_ob_was"
+# ---- AC2: a record in a terminal phase is retired by the preflight, and the new one runs.
+mutate "$_ob_rm" 's/^phase: .*/phase: ABORTED/'; git add -A >/dev/null && git commit -q -m ended --no-verify
+mkdir -p memory/builds/tBr/prompts; printf 'more\n' > memory/builds/tBr/prompts/more.md
+out=$(run --open-build tBr --keepalive-id k2)
+hit  "$out" "retired the finished record"
+hit  "$out" ": records(tBr): the build reopens"
+same "TOOL-aProppedDoor-2 AC2 one archive stands beside a running record" \
+  "$(ls memory/builds/tBr | grep -c '^RUN\.ABORTED\.') $(grep '^phase: ' "$_ob_rm")" "1 phase: RUNNING"
+# ---- AC4: a stray file is named as uncommitted, and the index was not touched before the definition was asked.
+init_ob_arm; printf 'stray\n' > stray.txt; git add memory/builds/tBr/README.md; _ob_was=$(read_ob_state)
+out=$(run --open-build tBr --keepalive-id k1)
+hit  "$out" "the path and why: uncommitted stray.txt: no renderer of an opening writes it"
+hit  "$out" "&& bash \"$SCRIPT\" --open-build tBr --keepalive-id <id>"
+same "TOOL-aProppedDoor-2 AC4 a stray file moved nothing" "$(read_ob_state)" "$_ob_was"
+# ---- AC3: the audit line comes from the build's own prompt record, in the tree and in no commit yet.
+init_ob_arm; mkdir -p memory/builds/tBr/prompts
+printf '# p\n\n## The prompt\n\n> Build it, and opt in to the\n> spec audit for this build.\n' > memory/builds/tBr/prompts/ask.md
+out=$(run --open-build tBr --keepalive-id k1)
+hit  "$out" "unattended: spec-audit — written into memory/builds/tBr/README.md, asked for in memory/builds/tBr/prompts/ask.md"
+same "TOOL-aProppedDoor-2 AC3 the key stands after authorized-by, dated by opened" \
+  "$(git show HEAD:memory/builds/tBr/README.md | grep -A1 '^authorized-by:' | tail -n 1)" "spec-audit: 2026-08-01"
+hit  "$out" "unattended: spec-audit — opted in by README"
+init_ob_arm; mutate memory/builds/tBr/README.md '/^authorized-by:/d'; mkdir -p memory/builds/tBr/prompts
+printf '# p\n\n## The prompt\n\n> opt in to the spec audit for this build\n' > memory/builds/tBr/prompts/ask.md
+out=$(run --open-build tBr --keepalive-id k1)
+hit  "$out" "unattended: spec-audit — not taken: the ask in memory/builds/tBr/prompts/ask.md is in a build opened by slug, where only the owner's landed README opts in"
+miss "$(git show HEAD:memory/builds/tBr/README.md)" "spec-audit:"
+# ---- AC5: a hook that refuses the commit gives back the edited README, the untracked folder and the staged set.
+init_ob_arm; git add memory/builds/tBr/README.md; printf 'a line the stage does not hold\n' >> memory/builds/tBr/README.md
+mkdir -p .git/ob-hooks; printf '#!/bin/sh\necho "ob-hook says no"\nexit 1\n' > .git/ob-hooks/pre-commit; chmod +x .git/ob-hooks/pre-commit
+git config core.hooksPath "$PWD/.git/ob-hooks"; _ob_was=$(read_ob_state)
+out=$(run --open-build tBr --keepalive-id k1); _ob_rc=$?
+git config --unset core.hooksPath; rm -rf .git/ob-hooks
+hit  "$out" "ob-hook says no"
+hit  "$out" "git refused the opening commit"
+same "TOOL-aProppedDoor-2 AC5 a refused commit puts everything back" "$_ob_rc $(read_ob_state)" "1 $_ob_was"
+# ---- AC6: a refusal of the preflight leaves the commit, says so on the last line, and the same command goes on.
+init_ob_arm; mutate memory/builds/tBr/README.md '/^<!-- gen:build-units -->$/d'
+out=$(run --open-build tBr --keepalive-id k1)
+hit  "$out" "UNATTENDED check 46 FAILED"
+same "TOOL-aProppedDoor-2 AC6 the last line names the commit that stands" "$(tail -n 1 <<<"$out")" \
+  "unattended: --open-build stopped at its preflight; the opening commit $(git rev-parse --short=8 HEAD) stands on unit, not pushed — repair what the check names, then run the same command again"
+write_cb_opening; out=$(run --open-build tBr --keepalive-id k1)
+hit  "$out" "preflight OK"
+# ...and the view HEAD holds from the first call is judged after the render that makes it anew: once before it for the
+# rest, once after it, once in the preflight. Staged red by handing the first question no generator.
+same "TOOL-aProppedDoor-2 AC6 a view of an earlier call is judged after its render" "$(grep -c 'the opening is measured against' <<<"$out")" "3"
+# ---- AC7: on the default branch the run branch is cut from the advertised tip, never from a local commit of another
+# ---- build; and a stop there gives the default branch back.
+init_ob_arm; rm -rf memory/builds/tBr; printf 'foreign\n' > foreign.txt; git add -A >/dev/null && git commit -q -m foreign --no-verify
+_ob_far=$(git rev-parse HEAD); git checkout -qf -B main "$_ob_far"; write_cb_opening; printf 'stray\n' > stray.txt; _ob_was=$(read_ob_state)
+out=$(run --open-build tBr --keepalive-id k1)
+hit  "$out" "uncommitted stray.txt"
+same "TOOL-aProppedDoor-2 AC7 a stop after the cut gives the default branch back" "$(read_ob_state)" "$_ob_was"
+rm -f stray.txt; out=$(run --open-build tBr --keepalive-id k1)
+hit  "$out" "unattended: --open-build — cut branch/tBr at ${_ob_main:0:8}"
+hit  "$out" "preflight OK"
+git merge-base --is-ancestor "$_ob_far" branch/tBr; _ob_rc=$?
+same "TOOL-aProppedDoor-2 AC7 main stands and the branch holds no foreign commit" "$(git rev-parse main) $_ob_rc" "$_ob_far 1"
+# ---- AC9: under `published` the branch is pushed before the preflight; a blank anchor refuses before any write.
+init_ob_arm; rm -rf memory/builds/tBr; scope published; git add -A >/dev/null && git commit -q -m ob-published --no-verify
+_ob_main=$(git rev-parse HEAD); git push -q -f origin HEAD:main; git push -q origin :unit 2>/dev/null; init_ob_arm
+out=$(run --open-build tBr --keepalive-id k1)
+hit  "$out" "preflight OK"
+same "TOOL-aProppedDoor-2 AC9 the remote holds the opening commit" "$(git ls-remote origin refs/heads/unit | cut -f1)" "$(git rev-parse HEAD)"
+init_ob_arm; rm -rf memory/builds/tBr; scope ""; git add -A >/dev/null && git commit -q -m ob-blank --no-verify
+_ob_main=$(git rev-parse HEAD); git push -q -f origin HEAD:main; git push -q origin :unit 2>/dev/null; init_ob_arm; _ob_was=$(read_ob_state)
+out=$(run --open-build tBr --keepalive-id k1)
+hit  "$out" "the anchor ANCHOR_SCOPE declares, 'blank', authorizes a build only where the default branch holds its folder"
+same "TOOL-aProppedDoor-2 AC9 a blank anchor neither commits nor pushes" "$(read_ob_state)$(git ls-remote origin refs/heads/unit)" "$_ob_was"
+git checkout -qf -B unit; git branch -q -D branch/tBr 2>/dev/null; git push -q -f origin unit 2>/dev/null
 git checkout -qf unit; git branch -f main "$BASE"; git push -q -f origin "$BASE":main
 reset_tree
 
@@ -28212,7 +28332,11 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 4903 -> 4921 by TOOL-aProppedDoor-1: 18 region-three assertions, the in-place opening's arms after the
 # carried-branch ones: 5 `mutate`, 7 `hit` and 6 `same`, every one unconditional. Counted off the block's own
 # lines; no suite ran, and their RED-first observation is the close's.
-FLOOR_ASSERTIONS=4921
+# RAISED 4921 -> 4989 by TOOL-aProppedDoor-2: 3 region-one parity assertions of the `open-build` row; 12 region-two
+# ones, that verb driven through the hostile matrix (9), its exit status, its exemption and the refusal it names; and
+# 53 region-three ones, the arms of `--open-build` past a seam of their own. The 53 were COUNTED by a probe that ran the
+# block alone over a fixture of its own, the others by reading; no suite ran, and the RED-first observation is the close's.
+FLOOR_ASSERTIONS=4989
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28373,7 +28497,8 @@ PROLOGUE_ARMS=20
 
 # RAISED 757 -> 765 by TOOL-dRedeemedHarness-7: the same 7 region-one assertions and the tail's 1, see FLOOR_ASSERTIONS.
 # RAISED 765 -> 766 by TOOL-dFullSatchel-3: the same 1 region-one policy-kit copy assertion, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=766
+# RAISED 766 -> 769 by TOOL-aProppedDoor-2: the same 3 region-one assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=769
 # RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.
@@ -28429,7 +28554,8 @@ FLOOR_SHARD_1=766
 # RAISED 330 -> 362 by TOOL-dFurnishedOrders-72: the same 32 region-two matrix assertions, see FLOOR_ASSERTIONS.
 
 # RAISED 362 -> 363 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_2=363
+# RAISED 363 -> 375 by TOOL-aProppedDoor-2: the same 12 region-two assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_2=375
 # RAISED 255 -> 279 by TOOL-aQuotedBrief-1: the same 24 region-three prompt-record assertions, see FLOOR_ASSERTIONS.
 # RAISED 279 -> 295 by TOOL-aQuotedBrief-2: the same 16 region-three carried-branch assertions, see FLOOR_ASSERTIONS.
 # RAISED 295 -> 323 by TOOL-aQuotedBrief-3: the same 28 region-three brief-item assertions, see FLOOR_ASSERTIONS.
@@ -28459,7 +28585,8 @@ FLOOR_SHARD_2=363
 
 # RAISED 517 -> 518 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 # RAISED 518 -> 536 by TOOL-aProppedDoor-1: the same 18 region-three assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=536
+# RAISED 536 -> 589 by TOOL-aProppedDoor-2: the same 53 region-three assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=589
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.

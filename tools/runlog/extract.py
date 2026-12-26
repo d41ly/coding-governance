@@ -138,6 +138,9 @@ READY_TEXT_RE = re.compile(r"^(?:- )?READY — (?!none yet)\S+ · node ", re.M)
 READY_CARD_WORDS = ("--card", "--append")
 INTERRUPT_LEAD = "[Request interrupted by user"
 DRIVER_SCRIPT = "unattended.sh"
+#: The driver's verbs that start a run: `--preflight`, and `--open-build`, which commits a build's folder and ends
+#: in that same preflight (TOOL-aProppedDoor-2 S10). Every reader of a run's start asks this, in `model.py` too.
+OPENING_VERBS = ("--preflight", "--open-build")
 BAR_SCRIPT = "run-gates.sh"
 GIT_NAMES = frozenset({"git", "git.exe"})
 GIT_OPTS_WITH_ARG = frozenset({"-C", "-c", "--git-dir", "--work-tree", "--namespace",
@@ -1376,7 +1379,7 @@ def read_session_ids(slug, journal_path) -> tuple:
 
 
 def scan_preflights(projects_root, slug=None) -> list:
-    """`(sid, slug)` for every local session whose main file RUNS `unattended.sh --preflight <slug>`.
+    """`(sid, slug)` for every local session whose main file RUNS `unattended.sh` with one of `OPENING_VERBS`.
 
     Only a shell call's input counts: a mention in a tool's output or in narration is not a run.
     The attribution is a heuristic and every consumer is told so. The sessions read are
@@ -1386,7 +1389,7 @@ def scan_preflights(projects_root, slug=None) -> list:
     root = pathlib.Path(projects_root)
     if not root.is_dir():
         return []
-    out = set()
+    out, verbs = set(), [v.encode() for v in OPENING_VERBS]
     for path in derive_main_transcripts(root):
         sid = path.name[:-len(".jsonl")]
         try:
@@ -1395,7 +1398,7 @@ def scan_preflights(projects_root, slug=None) -> list:
             continue
         with fh:
             for raw in fh:
-                if b"--preflight" not in raw or DRIVER_SCRIPT.encode() not in raw:
+                if not any(v in raw for v in verbs) or DRIVER_SCRIPT.encode() not in raw:
                     continue
                 try:
                     rec = parse_record(raw)
@@ -1408,7 +1411,7 @@ def scan_preflights(projects_root, slug=None) -> list:
                     if not isinstance(block, dict) or block.get("type") != "tool_use":
                         continue
                     cls, _flags, verb, found = derive_tool_class(block.get("name"), block.get("input"))
-                    if cls == "driver" and verb == "--preflight" and found and (
+                    if cls == "driver" and verb in OPENING_VERBS and found and (
                             slug is None or found == slug):
                         out.add((sid, found))
     return sorted(out)

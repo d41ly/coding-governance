@@ -1,0 +1,88 @@
+# Opening a build with `--open-build`
+
+**What it is.** One verb of the unattended driver, `tools/unattended/unattended.sh`, that opens a build
+whose folder you have written, or reopens a build whose run has finished. It takes the steps that used to be
+done by hand: the branch, the README's registry row, the render of the generated index, the commit, the push
+where one is owed, and the preflight that starts the run. After it the build has a run record, so the run is
+held to going on until it lands, waits for you by name, or is ended.
+
+It works the same whatever the policy key `attendance` reads. The verb's full reference is
+`memory/guides/UNATTENDED-VERBS.md`, its `--open-build` entry.
+
+## Before you run it
+
+Write the build folder: `memory/builds/<slug>/README.md` in the shape the generator grades, and the prompt
+record under `prompts/` where the build is opened by prompt. Do not commit it. Schedule the keepalive job
+first and keep its id, because the run records it.
+
+Nothing else may lie uncommitted in the tree, and the branch may carry nothing but an opening. The verb
+commits everything it finds, so it first asks what [the commit checks](commit-checks.md) call the definition of
+an opening, and a stray file is refused at check 114 by name, with the commands that move the folder to a fresh
+worktree.
+
+## Running it
+
+`--open-build <slug> --keepalive-id <id>` prints one line for each step it takes, then the preflight's own lines, and exits 0 once the run has started. <!-- usage: verb:unattended.sh:--open-build 99f6d96d -->
+
+<!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
+```bash
+bash tools/unattended/unattended.sh --open-build aBuild --keepalive-id k1
+# unattended: --open-build — added the row of memory/builds/aBuild/README.md to memory/project/readme-contract.txt and staged it
+# unattended: --open-build — rendered the generated views and staged 3 path(s): memory/LIVE.md memory/builds/aBuild/README.md memory/ledger/2026-10.md
+# unattended: --open-build — committed 78fec47f: records(aBuild): the build opens
+# unattended: preflight OK — base 78fec47f · anchor refs/heads/main at 9bf6f524 · keepalive k1 · region copied from memory/builds/aBuild/README.md
+# unattended: --open-build OK — the opening commit 78fec47f stands on branch/aBuild, not pushed; memory/builds/aBuild/RUN.md is staged for the run's first records commit
+```
+
+It takes some minutes, most of them in the preflight, which renders the index over the default branch to
+compare it with yours. After a repair the views are compared twice. Give the call a bound of fifteen minutes.
+
+- **On the default branch** it cuts `branch/<slug>` first: from the tip the remote advertises where
+  `LANDER_MODE` is `in-place`, so commits another build left on your local default branch stay out, and from
+  `HEAD` otherwise. A detached `HEAD` gets that branch where it stands.
+- **A finished build** is reopened by the same command. The preflight files the old record beside the new one as
+  `RUN.<phase>.<blob8>.md`. A build whose run is still going is refused, and the line names `--resume`.
+- **The push** happens only where `ANCHOR_SCOPE` is `published` and the default branch does not hold the folder
+  yet. It is never forced.
+
+## What it needs from the anchor
+
+| `ANCHOR_SCOPE` | A build the default branch does not hold | A build it holds |
+|---|---|---|
+| `local` | opens, no push | opens or reopens |
+| `published` | opens and pushes, for a README with `authorized-by: prompt` or `recipe` | opens or reopens |
+| `default-branch` or blank | refused before any write: land the folder first | opens or reopens |
+
+## The spec audit
+
+Where the build is opened for the first time by prompt, and the owner's words under `## The prompt` ask for the
+spec audit, the verb writes the README's `spec-audit:` line, dated with its `opened:`. Do not write that key
+yourself. Any other ask it finds changes nothing and prints why:
+
+```text
+unattended: spec-audit — not taken: the ask in <record> is in a build opened by slug, where only the owner's landed README opts in
+```
+
+## When it stops
+
+**Before the commit** it puts the tree, the index and the branch back as it found them, and says so. A refused
+hook, a failed render and an unfinished merge all end this way. The one thing that can differ is the line ends of
+a file the verb had changed, which come back as git writes them.
+
+**After the commit** it undoes nothing. The last line names the commit, the branch and whether it was pushed:
+
+```text
+unattended: --open-build stopped at its preflight; the opening commit 1a2b3c4d stands on branch/aBuild, not pushed — repair what the check names, then run the same command again
+```
+
+Repair what the refusal names, commit or not, and run the same command. It skips what is already done.
+
+Its own refusal is check 122, and the reason stands after the sentence. The rest are the checks it asks: 1 for
+the slug, 8 for a missing `--keepalive-id`, 22 to 30 for the remote, 114 for what the tree carries, and
+then the preflight's.
+
+## What it does not do
+
+It takes no `--waive`. A run with a directive to waive commits its folder by hand and calls `--preflight`. It does
+not commit `RUN.md`, which the run commits with its first records. It gives no worktree of its own: in a repository
+whose hook refuses a branch commit in the primary tree, run it in a linked worktree.

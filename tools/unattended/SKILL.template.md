@@ -63,7 +63,7 @@ A value mixing a slug and ids is refused before any verb.
 1. The build folder authorizes at this project's anchor, `{{ANCHOR_SCOPE}}`; read it, it is the roster.
 2. Only if a handle to waive was named: ONE `AskUserQuestion`, default-deny.
 3. **Preflight:** `unattended.sh --preflight <slug> --keepalive-id <id>`, plus
-   `--waive <handle> --reason "<why>"` per confirmed pair. Keep its spec-audit line. It refuses a carried branch.
+   `--waive <handle> --reason "<why>"` per confirmed pair. Keep its spec-audit line.
 4. Then `/session-kickoff`, if the project ships it — after preflight, never before.
 5. A README carrying `asks:`: read `{{MEMORY_ROOT}}/guides/UNATTENDED-ASKS.md` whole first.
 6. A pre-flip BASE is parked with `{{MEMORY_TREE_DIR}}/migrate_backlog.py --recipe`, never relocated.
@@ -76,15 +76,14 @@ scaffold recipe: relay it to the owner verbatim, reap the keepalive, and stop.
 
 ## Start a run from a PROMPT
 
-Only when the invocation carries `{{AUTH_PARAM}}`, and only under the `published` or `local` anchor; this
-project declares `{{ANCHOR_SCOPE}}`.
+Only with `{{AUTH_PARAM}}`, under a `published` or `local` anchor; this project's is `{{ANCHOR_SCOPE}}`.
 
 1. **Orient from the prose**; RUN the orientation probes before step 3.
 2. **Decide whether to ask, ONCE**: one `AskUserQuestion`, every gap in it; it confirms a brief that quotes the session.
-3. **Dirty tree or carried branch? Use a fresh worktree.** Write the build folder, `{{MEMORY_ROOT}}/builds/<slug>/README.md`, with `authorized-by: prompt`, and the prompt record with its brief.
-4. **Commit, then PUSH THE BRANCH.**
-5. **Preflight**, as on the slug path.
-6. **The kickoff hand-back**, at the slug path's step 4, then `run <slug>` as at its step 7.
+3. **Dirty tree or carried branch: new worktree.** Write the build folder `{{MEMORY_ROOT}}/builds/<slug>/README.md`, with `authorized-by: prompt` and the prompt record with its brief.
+4. **Commit, then PUSH THE BRANCH**: `unattended.sh --open-build <slug> --keepalive-id <id>`; it reopens a finished build.
+5. **Preflight** ends it. Repair a refusal and rerun.
+6. **The kickoff hand-back**, `run <slug>`: slug path steps 4 and 7.
 
 ## Start a PLAYBOOK run
 
