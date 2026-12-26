@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-9 — spec sections named by tag across tiers: one heading rule, one reader and its twins, and the tagged canon behind a cutoff
 
-**Status:** DEFERRED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 1 · advances TOOL-dIndexedDesign-17
+**Status:** INPROGRESS · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 1 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0391@17b40187 whole
 
@@ -24,6 +24,7 @@
 | [2026-11-05-prompt-TOOL-dIndexedDesign-9-1-spec-reviewer.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-9-1-spec-reviewer.md) | journal | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-9-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-9-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-9-2-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-9-2-spec-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-9-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-9-build-brief.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
 
 <!-- /gen:spec-records -->
