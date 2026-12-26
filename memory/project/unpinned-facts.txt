@@ -13367,7 +13367,6 @@ memory/builds/dSealedTally/spec/2026-09-04-spec-DEPL-dSealedTally-4.md	15 lines	
 memory/builds/dSealedTally/spec/2026-09-04-spec-DEPL-dSealedTally-4.md	35 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSealedTally/spec/2026-09-04-spec-DEPL-dSealedTally-5.md	110 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dSealedTally/spec/2026-09-04-spec-TOOL-dSealedTally-1.md	20 lines	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dShippedRelease/RUN.md	89 units	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/build/2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md	0 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/build/2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md	21 KB	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dShippedRelease/build/2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md	31 specs	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -14554,3 +14553,4 @@ memory/guides/UNATTENDED-PROTOCOL.md	8 KB	1	9e21ac760dc0a43d6ed007396922722ccee9
 memory/guides/UNATTENDED-STOPS.md	60 s	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/map/generated/CARDS.md	1024 bytes	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/instructions.toml	120 seconds	1	dbc00100f5faf2a7c1e01fd116ca687831fa2591	widened:2026-12-18-build-TOOL-dWellOiledMachine-968-widen-78
+memory/builds/dShippedRelease/RUN.LANDED.b53701cd.md	89 units	1	724545df245185c5aaece522a8c67e4d184c249f	widened:2026-12-26-build-DEPL-dShippedRelease-10-widen-5
