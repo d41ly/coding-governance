@@ -160,7 +160,7 @@ taxonomy is in `tools/memory-tree/README.md`.
 **"No existing seam fits" is where M12 begins.** A build whose solution is already chosen stops here; one
 started from an owner's prose has not chosen yet, and M12 is how it does.
 
-#### doc.template-spec#3-edges-what-this-unit-takes-and-what-it-leaves — memory/TEMPLATE-SPEC.md:222-256
+#### doc.template-spec#3-edges-what-this-unit-takes-and-what-it-leaves — memory/TEMPLATE-SPEC.md:243-277
 
 Required on a Tier-2 spec whose FILENAME date is on or after `SPEC_EDGES_CUTOFF` (`.memory-tree.conf`;
 blank turns it off). A `### Edges` sub-head inside `## 3. Non-goals (OUT)`, holding one bullet per
@@ -195,7 +195,7 @@ not disagreement. And reciprocity proves the other author WROTE the line, never 
 covers the work; a rubber-stamped reciprocal passes, and it is worth having because writing the line
 requires reading the handoff.
 
-#### doc.template-spec#7-gates-the-shape-the-leg-join-reads-and-where-a-new-arm-lives — memory/TEMPLATE-SPEC.md:257-303
+#### doc.template-spec#7-gates-the-shape-the-leg-join-reads-and-where-a-new-arm-lives — memory/TEMPLATE-SPEC.md:302-348
 
 `tools/check-spec-tokens.py` resolves a §7 gate name against its own repo's gate-leg manifest, and
 it reads only lines that ARE the list: a line carrying nothing but backticked names and `·` or `,`
@@ -242,7 +242,7 @@ beside an id. A line without the field is legal and ungraded. The rest of the li
 not machine-graded, and it never satisfies the rule above — the `New arm:` prefix is exactly what
 keeps it out of the leg join. A §7 carrying only an arm-home line still names no leg.
 
-#### doc.template-spec#10-reuse-audit-the-two-facts-and-what-satisfies-each — memory/TEMPLATE-SPEC.md:304-339
+#### doc.template-spec#10-reuse-audit-the-two-facts-and-what-satisfies-each — memory/TEMPLATE-SPEC.md:349-384
 
 Required on a Tier-2 spec whose FILENAME date is on or after `SPEC10_EVIDENCE_CUTOFF`
 (`.memory-tree.conf`; blank turns it off). Check 12 refuses the section naming whichever is absent.
@@ -278,7 +278,7 @@ Before this arm existed the section was graded on presence and non-emptiness alo
 a citation naming the wrong seam satisfies it. That liveness belongs to whatever observes that a
 probe actually ran, which is outside this file.
 
-#### doc.template-spec#fork-item-cutoff-8-is-f-item-shaped-and-each-fork-is-graded-alone — memory/TEMPLATE-SPEC.md:367-392
+#### doc.template-spec#fork-item-cutoff-8-is-f-item-shaped-and-each-fork-is-graded-alone — memory/TEMPLATE-SPEC.md:412-437
 
 Required on a spec of EITHER tier whose FILENAME date is on or after `FORK_ITEM_CUTOFF`
 (`.memory-tree.conf`; blank turns it off). It supersedes the section-wide reading
