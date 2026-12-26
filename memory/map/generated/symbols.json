@@ -11963,6 +11963,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "check_parents_rule",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_parity",
       "kind": "function",
       "file": "tools/chain-packet.py"
@@ -12676,6 +12681,11 @@
       "id": "check_queue_admission",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "check_queue_answer",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_queue_order",
@@ -37189,6 +37199,11 @@
     },
     {
       "id": "read_landing_outcome",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "read_landing_parents",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
     },
@@ -65419,6 +65434,11 @@
     },
     {
       "id": "test_parent_landed",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "test_parents_admit",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
     },

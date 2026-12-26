@@ -454,6 +454,11 @@ A spec run's landing is exempt: where `test_spec_run_landing` finds at least one
 at HEAD and every row DEFERRED, the verb prints `deploy.parents — land · spec run · 0 unit(s) built` and reads
 neither a parent nor `deps.landing`.
 
+`test_parents_admit(build, root)` is that `land` as a yes or no, for a caller that lands nothing: it is true exactly
+where the verb answers `land`, prints nothing, declares no wait and moves no link, and a refused read or a missing kit
+is false. Both take every read from `read_landing_parents`, and the verb takes its `land` from the test, so there is
+one rule. The plant `parents-one-rule` asks both over a table of builds.
+
 A refused read exits 2. Under `deps.landing = "test-decides"` a parent not landed admits the landing where
 `check_carries_unlanded` finds no commit both `<tip>..<head>` and `<tip>..<the parent's kept branch>` hold,
 the branch read at its local and its remote-tracking ref, and `loop_transition.py`'s `check_tree_verdict`
@@ -478,9 +483,11 @@ python <prefix>/loop/deploy_items.py --selftest
 ### The landing queue and the landing
 
 THE QUEUE is one ref per default branch, `refs/gov/landing-queue/<branch>`, whose first-parent chain is its order:
-each commit, over the empty tree, is one entry with the keys `slug`, `tree`, `sha` and `fleet-tag`, or one exit row
-with `exit`, `slug`, `tree` and `why`. `write_queue_entry(slug, tree, sha, root)` appends an entry unless the chain
-holds one of that slug and tree. `write_queue_exit(slug, tree, why, root)` appends an exit row
+each commit, over the empty tree, is one entry with the keys `slug`, `tree`, `sha`, `parents-admit` and `fleet-tag`,
+or one exit row with `exit`, `slug`, `tree` and `why`. `write_queue_entry(slug, tree, sha, root)` appends an entry
+unless the chain holds one of that slug and tree. Its `parents-admit` is `yes` where `test_parents_admit` is true on
+the node that queues it, the one that holds the build's rows and head, and `no` otherwise; an entry without the key
+reads `no`, and nothing asks again for a tree already queued. `write_queue_exit(slug, tree, why, root)` appends an exit row
 (DEPL-dShippedRelease-71), after which every entry of that slug and tree before it is passed over; no entry is taken
 off the chain. Both append through `write_queue_row`, which reads
 and writes through the unattended driver, sourced by `breakpoints.py`'s `run_sourced`: `read_gov_namespace`,
@@ -491,7 +498,8 @@ the ref and judges no writer, since an entry grants nothing.
 newest entry still standing is judged once: `idle` where its build lease does not read `live` in `--claims`, the
 `held` of a paused build included, so its place is kept and it holds nobody back; `over` where
 the lease reads `terminal`, or `derive_parent_state` reads the build `landed`, `withdrawn` or `superseded`; `parent`
-where a parent its README names, at the commit it queued, is not `landed`. An entry that left by an exit row reads
+where its `parents-admit` does not read `yes` and a parent its README names, at the commit it queued, is not `landed`.
+An entry that left by an exit row reads
 `left`, or `over` once its build's lease is not `live`. The first entry with no skip is the head.
 The leases are read first, so an old entry costs no read of its build.
 

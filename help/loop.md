@@ -680,9 +680,15 @@ The policy key `landing.order` says who lands next: <!-- usage: policy:landing.o
 order = "owner-orders"
 ```
 
-The queue passes over a build that cannot land yet, so it holds up nobody, and keeps its place: one whose parent has not
-landed, one that is paused, and one whose build lease nobody holds. A build that landed, was withdrawn or was
+The queue passes over a build that cannot land yet, so it holds up nobody, and keeps its place: one whose parent holds
+it, one that is paused, and one whose build lease nobody holds. A build that landed, was withdrawn or was
 superseded is out of the queue. A build that never joined it lands when nobody is waiting.
+
+A queue entry carries its own parents' answer. When a build joins, its machine asks what `deploy_items.py parents` asks,
+and writes `parents-admit: yes` in the entry when the answer is `land`, else `parents-admit: no`. On `yes` the queue
+never passes the build over for a parent, so a landing of specs alone, or one `test-decides` lets go ahead, takes its
+turn. On `no`, or with no such line, the build is passed over until each of its parents reads `landed`. The answer is
+the one from the moment the build joined and is not asked again for that tree.
 
 Two things take a build out while it is still running, and each leaves a row in the queue that says why:
 

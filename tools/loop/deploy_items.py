@@ -68,6 +68,9 @@ READ_BOUND_S, FETCH_BOUND_S, WAIT_BOUND_S = 60, 300, 600
 QUEUE_NS, QUEUE_CACHE = "refs/gov/landing-queue", "refs/gov/remote/landing-queue"
 #: The keys of one entry, in the order written; the driver names the last, this node's own tag.
 QUEUE_KEYS = ("slug", "tree", "sha", "fleet-tag")
+#: The entry's key for its own parents' answer, `ADMITS` where the node that queued it read `test_parents_admit` true
+#: (DEPL-dShippedRelease-81). No required key: an entry without it reads `no`, as any other value does.
+ADMIT_KEY, ADMITS = "parents-admit", "yes"
 #: The keys of one exit row, in the order written, the first telling it from an entry, and the two reasons written here:
 #: a landing the lander refused, and the owner's answer (DEPL-dShippedRelease-71). The driver adds this node's tag.
 EXIT_KEYS = ("exit", "slug", "tree", "why")
@@ -403,15 +406,15 @@ def print_parent_routes(build, ended, root):
         print("%s — deps.on-parent-withdrawn · %s" % (SAY, line))
 
 
-def run_deploy_parents(build, root):
-    """`item.deploy.parents` for `build`: each parent's state, then one verdict as `deps.landing` says -> the
-    exit `EXITS` gives it. A withdrawn parent routes under every value; a held or absent one is awaited unless
-    `test-decides` proves the head free of it and the head's tree holds a green verdict. The replacing link is
-    written only once every parent has read. A spec run's landing carries no product, so it lands under every value
-    with no parent read. ValueError on a refused read; LookupError where a kit is missing."""
+def read_landing_parents(build, root):
+    """`(the value of deps.landing, the advertised tip or None, rows)`, every read the answer of `deploy.parents` rests
+    on, nothing declared and no file written. A row is `(chain, admits, why)`, one per parent the README names: the
+    parent's `resolve_parent_chain`, whether its end admits the landing, and why it does or does not where `test-decides`
+    judged it. A landed end admits and a withdrawn one never does; a held or absent one admits only where `test-decides`
+    proves the head free of it and the head's tree holds a green verdict. A spec run's landing carries no product, so it
+    has no row, and None for the value, unread. ValueError on a refused read; LookupError where a kit is missing."""
     if test_spec_run_landing(build, root):
-        print("%s — land · spec run · 0 unit(s) built" % SAY)
-        return EXITS["land"]
+        return None, None, []
     parents = [e["target"] for e in read_parent_edges(build, root)]
     tip, why = read_advertised_tip(root) if parents else (None, "")
     landing = read_policy_value("deps.landing", root)
@@ -419,29 +422,55 @@ def run_deploy_parents(build, root):
               for p in parents]
     decides = bool(tip) and landing == "test-decides"
     red = (why or check_head_verdict(root)) if decides else None
-    ended, awaited = [], []
+    rows = []
     for chain in chains:
+        slug, state, _detail = chain[-1]
+        judged = decides and state not in ("landed", "withdrawn")
+        held = (check_carries_unlanded("HEAD", slug, tip, root) or red) if judged else None
+        rows.append((chain, state == "landed" or judged and not held, held or (
+            "admitted: the head holds none of its unlanded commits and its tree is green" if judged else "")))
+    return landing, tip, rows
+
+
+def test_parents_admit(build, root, rows=None):
+    """Whether the parents of `build` admit its landing, true exactly where `run_deploy_parents` answers `land`: every
+    row of `read_landing_parents` admits, a build with no parent and a spec run having none. `rows` are that reader's
+    where the caller holds them. Without them they are read here with nothing printed, and a refused read or a missing
+    kit is false, since the verb answers no `land` on one."""
+    if rows is None:
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                rows = read_landing_parents(build, root)[2]
+        except (ValueError, LookupError):
+            return False
+    return all(admits for _chain, admits, _why in rows)
+
+
+def run_deploy_parents(build, root):
+    """`item.deploy.parents` for `build`: each parent's state, then one verdict -> the exit `EXITS` gives it. The verdict
+    is `land` where `test_parents_admit` says so, else `route` where a parent is withdrawn, else `awaiting`, with a wait
+    declared for each parent that holds. The replacing link is written only once every parent has read. ValueError on a
+    refused read; LookupError where a kit is missing."""
+    landing, tip, rows = read_landing_parents(build, root)
+    ended = [chain[-1][0] for chain, _admits, _why in rows if chain[-1][1] == "withdrawn"]
+    verdict = "land" if test_parents_admit(build, root, rows) else "route" if ended else "awaiting"
+    if landing is None:
+        print("%s — %s · spec run · 0 unit(s) built" % (SAY, verdict))
+        return EXITS[verdict]
+    for chain, admits, why in rows:
         slug, state, detail = chain[-1]
         for old, was, said in chain[:-1]:
             print("%s — %s · %s · %s" % (SAY, old, was, said))
         if len(chain) > 1:
             write_parent_link(build, chain[0][0], slug, root)
             detail += " · link moved from %s in the working tree: commit it before the landing" % chain[0][0]
-        if state == "withdrawn":
-            ended.append(slug)
-        elif state != "landed":
-            why_held = (check_carries_unlanded("HEAD", slug, tip, root) or red) if decides else None
-            if decides and not why_held:
-                detail += " · admitted: the head holds none of its unlanded commits and its tree is green"
-            else:
-                awaited.append(slug)
-                detail += " · %s" % why_held if why_held else ""
-                detail += " · %s" % write_parent_wait(build, slug, root) if tip else " · no wait declared"
+        detail += " · %s" % why if why else ""
+        if not admits and state != "withdrawn":
+            detail += " · %s" % write_parent_wait(build, slug, root) if tip else " · no wait declared"
         print("%s — %s · %s · %s" % (SAY, slug, state, detail), flush=True)
-    verdict = "route" if ended else "awaiting" if awaited else "land"
     if ended:
         print_parent_routes(build, ended, root)
-    print("%s — %s · %d parent(s) (deps.landing: %s)" % (SAY, verdict, len(parents), landing))
+    print("%s — %s · %d parent(s) (deps.landing: %s)" % (SAY, verdict, len(rows), landing))
     return EXITS[verdict]
 
 
@@ -465,10 +494,10 @@ def run_queue_driver(root, script, *args):
 
 def read_queue_entries(root):
     """`(ref, tip, entries)` of the default branch's landing queue as the remote holds it now: the entries oldest
-    first, each a dict of `QUEUE_KEYS` and `left`, the `why` of the first exit row of its slug and tree after it, else
-    empty; `tip` empty where there is no queue yet, and `entries` None where this repository takes no leases. The chain
-    position is the only order; no clock is read. `RemoteUnanswered` where the remote did not answer; ValueError on no
-    default branch, a read refused here, or a commit that is neither an entry nor an exit row."""
+    first, each a dict of `QUEUE_KEYS`, `ADMIT_KEY` and `left`, the `why` of the first exit row of its slug and tree
+    after it, else empty; `tip` empty where there is no queue yet, and `entries` None where this repository takes no
+    leases. The chain position is the only order; no clock is read. `RemoteUnanswered` where the remote did not answer;
+    ValueError on no default branch, a read refused here, or a commit that is neither an entry nor an exit row."""
     branch = resolve_remote(root)[1]
     if not branch:
         raise ValueError("the landing queue has no name: this clone's remote names no default branch, so set it with "
@@ -493,7 +522,7 @@ def read_queue_entries(root):
                 if (e["slug"], e["tree"]) == (entry["slug"], entry["tree"]):
                     e["left"] = e["left"] or entry["why"]
         elif lines:
-            entries.append({**entry, "left": ""})
+            entries.append({ADMIT_KEY: "no", **entry, "left": ""})
     return ref, tip, entries
 
 
@@ -521,11 +550,16 @@ def write_queue_row(slug, root, derive_row):
 
 def write_queue_entry(slug, tree, sha, root):
     """One entry of `slug` for the tree `tree` appended by `write_queue_row`, unless the chain holds one -> what was
-    done, one line. The entry carries no authority: it names a build, a tree, a commit and a node."""
+    done, one line. The entry carries no authority: it names a build, a tree, a commit and a node. Its `ADMIT_KEY` is
+    `test_parents_admit`'s answer over the checkout `root`, the one that holds the build's rows and head, asked before
+    the queue is read so no slow read stands between that read and the write."""
+    admits = ADMITS if test_parents_admit(slug, root) else "no"
+
     def derive_entry(entries):
         place = next((n for n, e in enumerate(entries, 1) if (e["slug"], e["tree"]) == (slug, tree)), None)
         return (None, "already queued, entry %d" % place) if place else (
-            "slug: %s\ntree: %s\nsha: %s" % (slug, tree, sha), "queued, entry %d" % (len(entries) + 1))
+            "slug: %s\ntree: %s\nsha: %s\n%s: %s" % (slug, tree, sha, ADMIT_KEY, admits),
+            "queued, entry %d" % (len(entries) + 1))
     return write_queue_row(slug, root, derive_entry)
 
 
@@ -556,9 +590,10 @@ def read_build_leases(root):
 def derive_queue_skip(entry, leases, root, tip):
     """`(kind, why)` where the queue passes over `entry`, else None: `left` where an exit row took it out, `over` where
     its build is finished with the queue, `idle` where nobody runs its build, a paused one's `held` lease included, and
-    `parent` where a parent of it has not landed, the last two keeping its place. The lease is read first, since it
-    costs nothing more and an old entry's is gone. The parents are read off its README at the commit it queued, else at
-    the tip `tip`."""
+    `parent` where a parent of it has not landed and its `ADMIT_KEY` does not read `ADMITS`, the last two keeping its
+    place. The lease is read first, since it costs nothing more and an old entry's is gone. The parents are read off its
+    README at the commit it queued, else at the tip `tip`, and not at all under `ADMITS`, which the node that queued it
+    wrote off rows and a head no other node holds."""
     slug = entry["slug"]
     lease = leases.get(slug, "absent")
     if entry["left"]:
@@ -568,6 +603,8 @@ def derive_queue_skip(entry, leases, root, tip):
     state = derive_parent_state(slug, root, tip)[0]
     if state in QUEUE_ENDS:
         return "over", "it reads %s" % state
+    if entry[ADMIT_KEY] == ADMITS:
+        return None
     path = "%s/builds/%s/README.md" % (resolve_memory_root(root), slug)
     texts = [(at, read_git(root, "show", "%s:%s" % (at, path))) for at in (entry["sha"], tip)]
     at, text = next(((at, out) for at, (rc, out) in texts if rc == 0), (tip, ""))
@@ -663,7 +700,7 @@ def check_landing_admitted(build, root):
     `EXIT_UNANSWERED` where the remote did not answer. A refused read raises, and no failure is ever a 0 or a 3. Under
     `owner-orders` its owner item alone decides. Otherwise the first entry not passed over is the head and admits its
     build; a build with no entry, or one passed over for its lease or its end, is admitted where there is no head,
-    since it would wait for nobody. A build whose parent has not landed waits, the reason said. Another build at the
+    since it would wait for nobody. A build whose parent holds it waits, the reason said. Another build at the
     head whose owner answered `leave-queue` is taken out by `write_owner_exit`, and the queue read again."""
     try:
         value, entries = derive_landing_queue(root)
@@ -980,7 +1017,8 @@ PLANTS = {
     "decides-red": "decides-clear, the head's tree verdict red",
     "decides-no-branch": "decides-clear, the kept branch on no ref",
     "decides-remote-kept": "decides-carries, the kept branch on the remote alone, unfetched here",
-    "loose-after-valid": "a landed policy file that was valid, then set deps.landing outside its values"}
+    "loose-after-valid": "a landed policy file that was valid, then set deps.landing outside its values",
+    "parents-one-rule": "a table of plants, the verb's exit beside test_parents_admit's answer over each"}
 #: The plants whose parent landed a run: whether its base specs every roster unit, which with an open ask there
 #: tells a build run from a spec run, then the status of each unit the run left.
 RUN_PLANTS = {"parent-spec-run-landed": (False, ("DEFERRED", "DEFERRED")),
@@ -995,6 +1033,11 @@ LANDING_ROWS = {"spec-run-landing": ("DEFERRED", "DEFERRED"), "spec-run-one-clos
 DEFERRED_PARENTS = ("parent-deferred", "parent-rotated-then-building")
 #: The plants whose parent's run record reads `ABORTED`.
 ABORTED_PLANTS = ("parent-withdrawn", "parent-deferred", "parent-incomplete")
+#: The rows of `parents-one-rule`: a plant, its `deps.landing`, and the exit its verb owes, both answers among them.
+ONE_RULE = "parents-one-rule"
+RULE_ROWS = (("parent-landed", None, 0), ("parent-superseded", None, 0), ("parent-held", None, 3),
+             ("parent-withdrawn", None, 4), ("spec-run-landing", None, 0), ("spec-run-one-closed", None, 3),
+             ("decides-clear", "test-decides", 0), ("decides-red", "test-decides", 3), ("supersede-cycle", None, 2))
 #: The plants naming two parents, `FX_NEXT` the one that landed a run.
 HEAD_PLANTS = ("parents-at-head", "parents-at-head-forced")
 
@@ -1146,6 +1189,27 @@ def check_parents_at_head(build, root):
     return 1 if bad or not parents else 0
 
 
+def check_parents_rule(case, value, owed):
+    """One row of `RULE_ROWS`: the plant `case` built and asked twice, `test_parents_admit` then the verb, a line printed
+    -> whether the verb exits `owed`, the test is true on exit 0 alone, and the test printed nothing, declared no wait
+    and wrote no file, where the verb declares one on a hold."""
+    top, waits, said = pathlib.Path(tempfile.mkdtemp(prefix="dp-")), [], io.StringIO()
+    try:
+        root, build = write_deploy_plant(top, case, value)
+        with mock.patch.dict(globals(), {"write_parent_wait": lambda *args: waits.append(args) or "a wait"}):
+            with contextlib.redirect_stdout(said):
+                admits = test_parents_admit(build, root)
+            quiet = not (said.getvalue() or waits or run_fixture_git(root, "status", "--porcelain"))
+            rc = main(["parents", "--build", build, "--root", str(root)])
+    finally:
+        remove_tree(top)
+    held = rc == owed and admits is (rc == EXITS["land"]) and quiet and bool(waits) == (rc == EXITS["awaiting"])
+    print("deploy: fixture · %s · %s · %s %s · exit %d · test_parents_admit %s%s" % (
+        ONE_RULE, "ok" if held else "MISSED", case, value or "unset", rc, admits,
+        "" if quiet else " · not quiet"), flush=True)
+    return held
+
+
 # ---------------------------------------------------------------------- the queue's and the landing's plants
 FX_TWO, FX_SID = "fixtureTwo", "00000000-0000-4000-8000-000000000012"
 FX_QUEUE, FX_TICKET, FX_MAIN = QUEUE_NS + "/main", "refs/gov/landing-ticket/main", "refs/heads/main"
@@ -1200,15 +1264,18 @@ echo "during $(git --git-dir="$3" for-each-ref --format='%(contents:lines=1)' re
 
 class LandingWorld:
     """One plant's scratch world: `hub.git`, the clones `a` and `b` of one main holding the builds `fixture` and
-    `fixtureTwo`, and the checks the plant makes, printed as they are made."""
+    `fixtureTwo`, and the checks the plant makes, printed as they are made. `child` is the build that names `parent`,
+    its unit rows the statuses `rows` under a DEFERRED README where they are given."""
 
-    def __init__(self, top, case, claims="on", order=None, parent=None):
-        self.top, self.case, self.missed = top, case, 0
+    def __init__(self, top, case, claims="on", order=None, parent=None, child=FX_BUILD, rows=()):
+        self.top, self.case, self.child, self.missed = top, case, child, 0
         self.hub, self.a, self.b, self.bar = top / "hub.git", top / "a", top / "b", top / "bar"
         files = {".memory-tree.conf": 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n', ".unattended.conf": FX_CONF % claims}
         for slug in (FX_BUILD, FX_TWO):
+            mine = slug == child
             files["memory/builds/%s/README.md" % slug] = render_fixture_readme(
-                slug, "parents: " + parent if parent and slug == FX_BUILD else "")
+                slug, "parents: " + parent if parent and mine else "", "DEFERRED" if rows and mine else "OPEN",
+                rows if mine else ())
         if parent:
             files["memory/builds/%s/README.md" % parent] = render_fixture_readme(parent)
             files["memory/builds/%s/RUN.md" % parent] = render_fixture_run(parent, "BUILDING")
@@ -1388,6 +1455,26 @@ def check_queue_skips(w):
     w.check("the build behind is admitted, the head not", (second, first) == (0, 3), (second, first))
     w.check("the skip is said", "admit — %s · passed over, its place kept · %s" % (FX_BUILD, why) in said, said.splitlines()[0])
     w.check("the entry stays", w.read_queue() == [FX_BUILD, FX_TWO], w.read_queue())
+
+
+def check_queue_answer(w):
+    """DEPL-dShippedRelease-81 AC2 and AC3: the head's parent is held. A spec run's entry says its parents admit it, so
+    it is the head; one with a built unit says they do not, so it is passed over. An entry with no such key reads `no`."""
+    spec_run = w.case == "queue-spec-run"
+    behind = FX_TWO if w.child == FX_BUILD else FX_BUILD
+    w.write_queue(w.child, behind)
+    entry = read_git(w.hub, "log", "-1", "--skip=1", "--format=%B", FX_QUEUE)[1]
+    keys = dict(ln.split(": ", 1) for ln in entry.splitlines() if ": " in ln)
+    w.check("the entry carries its parents' answer", (keys["slug"], keys.get(ADMIT_KEY)) == (
+        w.child, ADMITS if spec_run else "no"), keys)
+    got = tuple(w.run_verb(w.b, "admit", "--slug", slug)[0] for slug in (w.child, behind))
+    w.check("a second node admits the head alone", got == ((0, 3) if spec_run else (3, 0)), got)
+    w.check("both entries stay", w.read_queue() == [w.child, behind], w.read_queue())
+    if spec_run:
+        bare = "\n".join(ln for ln in entry.splitlines() if not ln.startswith(ADMIT_KEY)) + "\n"
+        w.write_hub_commit(FX_QUEUE, bare)
+        rc, said = w.run_verb(w.b, "admit", "--slug", w.child)
+        w.check("the same entry with no key is passed over", rc == 3 and "its parent %s reads held" % FX_PARENT in said, rc)
 
 
 def check_queue_out(w, why, rows):
@@ -1810,6 +1897,10 @@ LANDING_PLANTS = {
     "queue-first-verified": ("landing.order = first-verified, two builds queued", check_queue_order, {"order": "first-verified"}),
     "queue-default": ("no policy file, two builds queued", check_queue_order, {}),
     "queue-parent-held": ("the first queued build's parent not landed", check_queue_skips, {"parent": FX_PARENT}),
+    "queue-spec-run": ("the first queued build a spec run, its parent not landed", check_queue_answer,
+                       {"parent": FX_PARENT, "rows": LANDING_ROWS["spec-run-landing"]}),
+    "queue-one-closed": ("queue-spec-run on fixtureTwo, one of its two rows CLOSED", check_queue_answer,
+                         {"parent": FX_PARENT, "child": FX_TWO, "rows": LANDING_ROWS["spec-run-one-closed"]}),
     "queue-lease-gone": ("the first queued build's lease released", check_queue_skips, {}),
     "head-refused": ("the head's landing refused, its lease live", check_head_refused, {}),
     "head-held": ("the head's lease held, then live again", check_head_held, {}),
@@ -1861,9 +1952,13 @@ def run_landing_fixture(case):
 def run_fixture(case, value):
     """The plant `case` built, `read_parent_state`'s answer printed, then the verb run over it -> its exit, and
     the build's parent line as the verb left it. A plant of `HEAD_PLANTS` runs `check_parents_at_head` alone, and one
-    of `LANDING_PLANTS` its own check."""
+    of `LANDING_PLANTS` its own check, and `ONE_RULE` runs `check_parents_rule` over every row of `RULE_ROWS`."""
     if case in LANDING_PLANTS:
         return run_landing_fixture(case)
+    if case == ONE_RULE:
+        missed = [row[0] for row in RULE_ROWS if not check_parents_rule(*row)]
+        print("deploy: fixture · %s · %s" % (case, "MISSED · " + " ".join(missed) if missed else "held"))
+        return 1 if missed else 0
     top = pathlib.Path(tempfile.mkdtemp(prefix="dp-"))
     try:
         repo, build = write_deploy_plant(top, case, value)
@@ -1930,7 +2025,8 @@ def run_selftest():
             ("loose-after-valid", "loose", 2, "%s — refused · " % SAY, "deps.landing")]
     cases = [("%s %s" % (plant, value or "unset"), ["--fixture", "--plant", plant] + (["--value", value] if value else []),
               rc, opening, needle) for plant, value, rc, opening, needle in owed]
-    cases += [(plant, ["--fixture", "--plant", plant], 0, "deploy: fixture · %s · held" % plant, "") for plant in LANDING_PLANTS]
+    cases += [(plant, ["--fixture", "--plant", plant], 0, "deploy: fixture · %s · held" % plant, "")
+              for plant in (ONE_RULE, *LANDING_PLANTS)]
     return run_selftest_cases(main, cases, "deploy: selftest")
 
 
