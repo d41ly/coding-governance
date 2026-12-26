@@ -63,3 +63,15 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T13:53:33Z brief · item TOOL-dIndexedDesign-2 · reason 6c22ced6d46c memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-12-build-brief.md
 
 2026-12-26T13:58:17Z dispatch · item ea4606e1 TOOL-dIndexedDesign-2 · reason help/policy.md help/reference/policy.md memory/HYGIENE.md memory/TEMPLATE-SPEC.md memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-2-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-2.md memory/guides/UNATTENDED-VERBS.md memory/project/docs-undocumented.txt tools/check-spec-tokens.py tools/check-spec-tokens.test.sh tools/loop/loop.toml tools/memory-tree/HYGIENE.template.md tools/memory-tree/README.md tools/memory-tree/SPEC-TEMPLATE.template.md tools/memory-tree/check-memory-hygiene.sh tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/design_lib.py tools/memory-tree/gen_build_index.py tools/memory-tree/record-kinds.toml tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt tools/unattended/VERBS.template.md tools/unattended/unattended.sh tools/unattended/unattended.test.sh
+
+2026-12-26T14:09:55Z rescope · item defer TOOL-dIndexedDesign-8 · reason held until the owner rules on its fork F5, whether the record-kind registry check may admit unarmed on an untyped row
+
+2026-12-26T14:09:56Z rescope · item defer TOOL-dIndexedDesign-20 · reason held through TOOL-dIndexedDesign-8 until the owner rules on its fork F5
+
+2026-12-26T14:09:57Z rescope · item defer TOOL-dIndexedDesign-32 · reason held through TOOL-dIndexedDesign-8 until the owner rules on its fork F5
+
+2026-12-26T14:09:59Z rescope · item defer TOOL-dIndexedDesign-34 · reason held through TOOL-dIndexedDesign-8 until the owner rules on its fork F5
+
+2026-12-26T14:10:00Z rescope · item defer TOOL-dIndexedDesign-42 · reason held through TOOL-dIndexedDesign-8 until the owner rules on its fork F5
+
+2026-12-26T14:10:01Z rescope · item defer TOOL-dIndexedDesign-43 · reason held through TOOL-dIndexedDesign-8 until the owner rules on its fork F5
