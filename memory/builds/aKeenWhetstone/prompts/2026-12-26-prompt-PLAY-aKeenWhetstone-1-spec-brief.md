@@ -44,7 +44,7 @@ it, and it says so in its first lines.
 - Every external claim links its source from the research record; no claim is added from memory.
 - A figure the research record marks abstract or summary keeps that mark.
 - It names no plan as the winner: the trial decides that.
-- Plain words, short sentences, at most 24 KiB.
+- Plain words, short sentences, at most 24 KiB (PINNED here).
 
 ## Acceptance to spec
 

@@ -43,16 +43,16 @@ comparison is what this build's trial supplies.
 | G4 | A value ledger prices each leg, rule and class by cost and catches, and the Loop Review proposes retiring what earns nothing | TOOL-dCalibratedLens-2 and -3; DEFERRED, unbuilt |
 | G5 | The cadence runtime is built: one lease per period, one run per lease, a period budget | `tools/runtime/cadence.py` |
 | G6 | No review lens looks for an improvement; the five default diff lenses look for defects | `tools/workflows/lenses.toml` |
-| G7 | A pass runs no suite. A touched kit's suite is granted to an unattended run at `VERIFYING`, one at a time | `memory/guides/BUILD-METHOD.md` M6; `help/slow-suites.md` |
+| G7 | A pass runs no suite. A touched kit's suite is granted to an unattended run at `VERIFYING`, one at a time | `doc.build-method#m6-passes-commits-parallelism`; `help/slow-suites.md` |
 | G8 | The bar runs once per build, and landings take turns on one ticket | `help/landing.md` |
 | G9 | Most cross-file duplicate functions are deliberate inline copies between kits: 191 of 210 groups | the researcher's probe; kits are copy-installed, `AGENTS.md` `[core]` |
 | G10 | Of the 19 duplicate groups that are not deliberate, one build touched at least one copy in 15 and two or more in 9 | the researcher's probe |
 | G11 | Another build worked on the same file within 24 hours for 279 of 840 file-and-build pairs | the researcher's probe |
 | G12 | Files no build touched hold 10.8% of the non-test lines | the researcher's probe |
-| G13 | Median cost of one agent, from 73 committed ledgers: builder 790 s and 35.3k output tokens over 743 returns; reviewer 131 s and 9.6k over 242; skeptic 94 s and 7.4k over 658 | the main loop's probe over `memory/builds/*/build/*agent-ledger.md` |
-| G14 | Between 2026-11-26 and 2026-12-26, 602 unit passes touched code, with 1,658 file touches on 297 files, in 60 builds and 54 landings | unit 2's spec, section 4, by an exact window |
+| G13 | Median cost of one agent, from 73 committed ledgers: builder 790 s and 35.3k output tokens over 743 returns; reviewer 131 s and 9.6k over 242; skeptic 94 s and 7.4k over 658 | DERIVED by the main loop's probe over `memory/builds/*/build/*agent-ledger.md` |
+| G14 | Between 2026-11-26 and 2026-12-26, 602 unit passes touched code, with 1,658 file touches on 297 files, in 60 builds and 54 landings | DERIVED in unit 2's spec, section 4, by an exact window |
 | G15 | The file an improvement touches is held by another build's open work in 28.7% of cases when it lands at the pass, 24.9% when it lands with the build and 28.9% at the next 03:00Z. An improvement that lands with a build adds none of these on the files that build already changes; one that lands alone adds all of them | unit 2's spec, `## 8` F1, by flights. It replaces the main loop's first probe (26.6%, 2.7%, 12.5%), which counted a pass's own landing and missed a build that merged the default branch before landing |
-| G16 | Checkers that every bar runs take 22 s to 117 s each on this node | the main loop's timing probe |
+| G16 | Checkers that every bar runs take 22 s to 117 s each on this node | DERIVED by the main loop's timing probe |
 | G17 | On a busy machine the wall time of one unchanged command moved from 95.8 s to 51.0 s between two runs, while the processes it started and the files it opened moved by at most 7% over seven commands and by nothing in four | `prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief-amendment.md` |
 
 G9 to G12 come from one run each and are not re-derived here. G13 to G15 are re-derived by the instrument unit 2
@@ -65,7 +65,7 @@ again, because those measurements graded one failing each and not the yield.
 
 | Candidate | The researcher's losing test | Its verdict |
 |---|---|---|
-| improve at the touch, inside the pass | the proof cannot run there: 749 of 760 commits touch a file a held suite guards, and the hook refuses those suites before `VERIFYING` | rejected |
+| improve at the touch, inside the pass | the proof cannot run there: 749 of 760 commits (DERIVED) touch a file a held suite guards, and the hook refuses those suites before `VERIFYING` | rejected |
 | one bounded pass at the end of the build | most removable duplication lies outside one build's reach (G10) | survives with a whole-tree search |
 | a scheduled sweep that lands its own changes | its targets are usually in another build's hands (G11) | rejected as the main process |
 | a detector that starts the work | the raw duplicate signal is mostly false (G9) | rejected as a trigger, kept as an input |

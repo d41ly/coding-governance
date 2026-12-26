@@ -34,7 +34,7 @@ seven.
 2. Verdicts are then `proven-faster`, `proven-less-work`, `proven-smaller` (they can combine), `no-gain`,
    `behaviour-changed`, `does-not-apply`.
 3. The sample is four files, not six: the most-touched non-test Python files of the window whose read-only command
-   exits 0 inside 300 s. The rule and the command table stay as the first brief asks.
+   exits 0 inside 300 s (PINNED here). The rule and the command table stay as the first brief asks.
 4. Behaviour is compared on the real tree and three perturbed copies, at least two of them shown to change the old
    command's output. The old command's outputs are taken once per tree and kept.
 5. Each arm is capped: at most eight improvements, 45 minutes and one agent.

@@ -1,6 +1,6 @@
 # PLAY-aKeenWhetstone-1 — the methodology record for continuous improvement of touched code
 
-**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams playbook · order 1
+**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams playbook · order 1
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,7 @@
 | [2026-12-26-build-PLAY-aKeenWhetstone-1-1-research.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-1-1-research.md) | research | PLAY-aKeenWhetstone-2 |
 | [2026-12-26-build-PLAY-aKeenWhetstone-1-2-methodology.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-1-2-methodology.md) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-1-3-methodology-check.py](../build/2026-12-26-build-PLAY-aKeenWhetstone-1-3-methodology-check.py) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-1-4-acceptance-ledger.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-1-4-acceptance-ledger.md) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-1-deviation-1.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-1-deviation-1.md) | deviation | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-1-orienter.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-1-orienter.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-2-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-2-prompt-writer.md) | log | — |
@@ -16,6 +17,7 @@
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-4-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-4-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-5-researcher.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-5-researcher.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-6-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-6-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-1-7-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-7-builder.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-brief.md) | research | PLAY-aKeenWhetstone-2 |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-spec-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-spec-brief.md) | research | — |
 

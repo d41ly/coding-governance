@@ -15,7 +15,7 @@ disposition: new
 build: aKeenWhetstone
 playbook: none
 reason: The prompt opens a build of its own: research, one methodology and several plans tested against each other, with the process not implemented. No live or closed build holds that work, and the named chain builds are context it considers.
-evidence: memory/builds/aKeenWhetstone/prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-brief.md:8-8; memory/builds/aKeenWhetstone/README.md:35-37; tools/loop/scenarios.toml:11-17; tools/loop/scenarios.toml:42-48
+evidence: memory/builds/aKeenWhetstone/prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-brief.md:8-8; memory/builds/aKeenWhetstone/README.md:35-37; tools/loop/scenarios.toml@b1d4f7a4:11-17; tools/loop/scenarios.toml@b1d4f7a4:42-48
 observations: 0
 placer: agent
 scenarios: scenario.feature+scenario.design-only

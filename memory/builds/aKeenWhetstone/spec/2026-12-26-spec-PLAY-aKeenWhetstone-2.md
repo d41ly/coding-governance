@@ -1,6 +1,6 @@
 # PLAY-aKeenWhetstone-2 — the five plans, their losing conditions and the two instruments
 
-**Status:** SPECCED · rev-1 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams playbook · order 2
+**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams playbook · order 2
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-26-build-PLAY-aKeenWhetstone-1-1-research.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-1-1-research.md) | research | PLAY-aKeenWhetstone-1 |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-brief.md) | research | PLAY-aKeenWhetstone-1 |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-2-1-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-2-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief-amendment.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief-amendment.md) | research | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief.md) | research | — |
 
