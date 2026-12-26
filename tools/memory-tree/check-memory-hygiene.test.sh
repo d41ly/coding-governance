@@ -1062,6 +1062,14 @@ write_edge_spec 171 25 12 '- **hands-off** — something, somewhere.'
 # 172 — an `external` payload whose PROSE names a sibling in this build. A joinable edge written
 #       as an unjoinable one, which both joins would otherwise skip in silence.
 write_edge_spec 172 25 13 '- **consumes-from** external — in practice the work `ARCH-tFixture-161` does.'
+# 173, 174, 175, 176 — TOOL-dIndexedDesign-2 AC7: the acknowledgement verb. A unit of another build, and a sibling
+#       with no mirror, pass; a misspelled head and a bullet with no payload each red. RED-first, staged at the
+#       close: an `E` record written for the verb, which demands 174's mirror.
+write_edge_spec 173 25 14 '- **overlaps** `ARCH-tOther-4` — both write one table.'
+write_edge_spec 174 25 15 '- **overlaps** `ARCH-tFixture-161` — a sibling, no mirror owed.
+- **overlaps** `src/a.sh` — every live design touching it.'
+write_edge_spec 175 25 16 '- **overlap** `ARCH-tOther-4` — a misspelled head.'
+write_edge_spec 176 25 17 '- **overlaps** — nothing named.'
 
 # ---- TOOL-aJoinedCanon-9: the §5 declared-row arm. The scratch conf declares a THREE-row set, not
 # ---- gov's eight, so the fixtures stay short and the arm is sized against the declaration rather
@@ -1554,6 +1562,10 @@ miss 'tFixture-161.md (§3 carries no `### Edges` block'   # a declared `none`
 miss 'tFixture-169.md (§3 carries no `### Edges` block'   # PRE-cutoff, grandfathered
 hit  'tFixture-168.md (§3 `### Edges` bullets whose head is neither'
 hit  '**depends-on**'                                     # ...and it NAMES the offending head
+miss 'tFixture-173.md (§3'                                # TOOL-dIndexedDesign-2 AC7: another build's unit, no mirror demanded
+miss 'tFixture-174.md (§3'                                # ...nor of a sibling, nor of a path
+hit  'tFixture-175.md (§3 `### Edges` bullets whose head is neither'
+hit  'tFixture-176.md (§3 `### Edges` bullet **overlaps** with no backticked payload'
 hit  'a §3 edge names a sibling that declares no matching edge back, so one author read the handoff and the other never saw it'
 hit  'tFixture-164.md (§3 declares **hands-off** `ARCH-tFixture-165` and that unit declares no matching **consumes-from**'
 miss 'tFixture-162.md (§3 declares'                       # the mutual pair is silent both ways
@@ -6368,7 +6380,10 @@ done
 # RAISED 927 -> 929 by TOOL-aQueuedLanding-2 on 2026-12-23: the override-reds plant's two assertions, its PASS line and
 # no FAIL line, top-level and skipped aloud with n_skip carrying them where a kit the command runs beside is absent.
 # Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=929
+
+# RAISED 929 -> 933 by TOOL-dIndexedDesign-2 on 2026-12-26: the acknowledgement verb's four, top-level and never
+# skipped. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=933
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"

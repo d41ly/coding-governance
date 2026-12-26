@@ -7473,20 +7473,73 @@ check_cross_run_overlap() { # slug · [acquire] -> 0; 1 with OV_WHY under `lease
   [ "$s" -eq 0 ] || return "$fin"
   return 0
 }
+# `print_design_overlaps` - THE DESIGN-INDEX BLOCK (TOOL-dIndexedDesign-2 S4), at most three lines: how many pairs of
+# live designs in different builds share a declared path with no acknowledgement, for the live specs this
+# branch's own diff changed, the first two pairs named; with no such spec or no anchor, the count over every
+# LIVE spec and where the list is. `design.overlap index-only` prints one line naming that value. A policy, a kit
+# or a join that does not read is one UNAVAILABLE line, never a clean count. It refuses nothing.
+print_design_overlaps() { # the default-branch tracking ref, or empty -> the block; always 0
+  local anc="$1" _ovpy _ovpol _ovkit _ovtop _ovv _ovout _ovsum _ovn _ovp _ovspecs=() _ovat=" UNAVAILABLE — "
+  if ! _ovpy=$(resolve_python 2>/dev/null) || [ -z "$_ovpy" ] \
+     || ! _ovpol=$(resolve_kit_dir "$_ovpy" policy policy.py "$KIT_DIR" 2>/dev/null) || [ -z "$_ovpol" ] \
+     || ! _ovkit=$(resolve_kit_dir "$_ovpy" memory-tree design_lib.py "$KIT_DIR" 2>/dev/null) || [ -z "$_ovkit" ]; then
+    echo "unattended: design index${_ovat}no usable python, no policy kit or no memory-tree kit resolves beside this kit"
+    return 0
+  fi
+  _ovtop=$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)
+  [ -f "$_ovpol/policy.py" ] || _ovpol="$_ovtop/$_ovpol"
+  [ -f "$_ovkit/design_lib.py" ] || _ovkit="$_ovtop/$_ovkit"
+  if ! _ovv=$("$_ovpy" "$_ovpol/policy.py" get design.overlap 2>&1); then
+    echo "unattended: design index${_ovat}design.overlap could not be read: ${_ovv//$'\n'/ }"
+    return 0
+  fi
+  _ovv=${_ovv%$'\r'}
+  if [ "$_ovv" = index-only ]; then
+    echo "unattended: design index — design.overlap index-only, so kickoff names no overlap; $MEMORY_ROOT/LIVE.md lists them by build"
+    return 0
+  fi
+  if [ -n "$anc" ]; then
+    while IFS= read -r _ovp; do
+      _ovp=${_ovp%$'\r'}
+      case "$_ovp" in "$MEMORY_ROOT"/builds/*/spec/*.md) _ovspecs+=("$_ovp") ;; esac
+    done < <(GIT -c core.quotepath=off diff --no-renames --diff-filter=d --name-only "$anc...HEAD" -- "$MEMORY_ROOT/builds/" 2>/dev/null)
+  fi
+  if ! _ovout=$("$_ovpy" "$_ovkit/design_lib.py" --overlaps ${_ovspecs[@]+"${_ovspecs[@]}"} 2>&1); then
+    echo "unattended: design index${_ovat}the join over the live specs refused: ${_ovout//$'\n'/ }"
+    return 0
+  fi
+  _ovsum=${_ovout##*$'\n'}
+  if ! [[ $_ovsum =~ ^"design-lib: overlaps · "([0-9]+)" subject".*" · "([0-9]+)" unacknowledged · "([0-9]+)" with a LIVE side" ]]; then
+    echo "unattended: design index${_ovat}the join printed no counts line: $_ovsum"
+    return 0
+  fi
+  _ovn=${BASH_REMATCH[2]}
+  if [ "${#_ovspecs[@]}" = 0 ]; then
+    echo "unattended: design index — ${BASH_REMATCH[3]} unacknowledged unit pair(s) with a LIVE side, design.overlap $_ovv; no spec this branch changed is known, so none is named, and $MEMORY_ROOT/LIVE.md lists the pairs by build"
+    return 0
+  fi
+  echo "unattended: design index — $_ovn unacknowledged unit pair(s) over ${BASH_REMATCH[1]} live spec(s) this branch changed, design.overlap $_ovv; an **overlaps** edge bullet acknowledges one"
+  awk -F' · ' '{ sub(/\r$/, "") }
+    / · unacknowledged$/ { k = $1 " · " $2; if (!(k in p)) { p[k] = $3; if (++n <= 2) o[n] = k } }
+    END { for (i = 1; i <= n && i <= 2; i++) print "  " o[i] " · " p[o[i]] (i == 2 && n > 2 ? " · +" n - 2 " more pair(s)" : "") }' <<<"$_ovout"
+  return 0
+}
 # `--overlaps`: the probe above for a session that never preflights - the orientation card calls it
 # (KICK-aMendedFleet-2). The anchor is the LOCAL `refs/remotes/<remote>/HEAD` target, never
 # `observe_anchor`, so no ls-remote, no fetch and no network: the refs the probe joins are as of
 # the last fetch either way. No slug, so its own declared paths come from the specs its diff
 # changed. Other than one remote, or no symref, is one UNAVAILABLE line. Always returns 0.
+# THE DESIGN INDEX COMES FIRST (TOOL-dIndexedDesign-2 S4), so a clone the probe calls UNAVAILABLE prints it too.
 print_overlaps() {
   local nrem rem ref
   nrem=$(GIT remote | grep -c . || true)
+  rem=$(GIT remote | head -1); ref=""
+  [ "$nrem" != 1 ] || ref=$(GIT symbolic-ref -q "refs/remotes/$rem/HEAD" 2>/dev/null) || ref=""
+  print_design_overlaps "$ref"
   if [ "$nrem" != 1 ]; then
     echo "unattended: overlap probe UNAVAILABLE — this clone declares $nrem remotes, and the probe reads the tracking refs of exactly one"
     return 0
   fi
-  rem=$(GIT remote | head -1)
-  ref=$(GIT symbolic-ref -q "refs/remotes/$rem/HEAD" 2>/dev/null) || ref=""
   if [ -z "$ref" ]; then
     echo "unattended: overlap probe UNAVAILABLE — refs/remotes/$rem/HEAD is unset in this clone, so no local default-branch tip anchors the probe"
     return 0
@@ -20992,7 +21045,7 @@ check_spec_token_hits() { # slug · checker status · checker output -> 0 admits
   # A checker that GRADED leaves `spec-tokens:` lines; one that never ran leaves none, and the
   # tail then names the rc and the first line it did print, so a launcher or import failure is
   # not read as a spec that reds.
-  tail=$(printf '%s\n' "$out" | grep -E '^spec-tokens: ' | grep -vE 'live spec\(s\) ·|bar join ·|Gates heading' | head -3)
+  tail=$(printf '%s\n' "$out" | grep -E '^spec-tokens: ' | grep -vE 'live spec\(s\) ·|bar join ·|Gates heading|: overlap ·' | head -3)
   [ -n "$tail" ] || tail="the checker printed no spec-tokens: line, so it did not grade — first line: $(printf '%s\n' "$out" | head -1)"
   printf '%s\n' "$tail"
   return 1

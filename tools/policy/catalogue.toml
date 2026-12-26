@@ -1092,6 +1092,8 @@ owner = "dIndexedDesign"
 name = "design.overlap"
 allowed = ["warn", "refuse", "index-only"]
 default = "warn"
+summary = "What two live specs of different builds declaring one path do while no overlaps bullet acknowledges it: warn at spec-write and kickoff, fail the spec-token check, or show in LIVE.md alone."
+usage = 'design.overlap = "refuse"'
 owner = "dIndexedDesign"
 
 [[key]]

@@ -1044,6 +1044,12 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   card calls: it joins the specs this branch's diff changed against the unmerged remote refs as of
   the last fetch, read from the LOCAL `refs/remotes/<remote>/HEAD`, so no network. It takes no slug,
   writes nothing and always exits 0; other than one remote, or no symref, is one UNAVAILABLE line.
+  Ahead of the probe it prints the design-index block, at most three lines, as the policy key
+  `design.overlap` says: under `warn` and `refuse`, how many pairs of live specs in different builds
+  declare one path with no `**overlaps**` acknowledgement, for the specs this branch's diff changed, the
+  first two pairs named, or for every LIVE spec where it changed none; under `index-only`, one line naming
+  that value. `memory/LIVE.md` lists the pairs by build. A policy or a join that does not read is one
+  UNAVAILABLE line (TOOL-dIndexedDesign-2).
 - `--path-tokens` — the one path-token rule, read-only: with no flag it prints each backticked span of
   the text on stdin that is one word of letters, digits, dot, underscore, slash and dash holding a `/`
   or ending in an extension, one per line; `--path-tokens --files-touched <rev> <spec> ...` prints

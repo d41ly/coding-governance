@@ -2529,8 +2529,15 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       if (L ~ /^none[.]?[ 	]*$/) { eg_none = 1; continue }
       if (L !~ /^(-|\*)[ 	]/) continue
       eg_n++
-      # The two verbs, and nothing else. A bullet whose head is neither is a finding rather than
+      # The three verbs, and nothing else. A bullet whose head is none of them is a finding rather than
       # a silent skip: a mis-spelled verb is exactly how a declared edge stops being declared.
+      if (L ~ /^(-|\*)[ 	]*\*\*overlaps\*\*([ 	]|$)/) {
+        # An acknowledgement (TOOL-dIndexedDesign-2 S2) names a unit of another build or a path, which no join
+        # here can mirror, so it leaves no record: its shape and a non-empty backticked payload are all it owes.
+        if (mark && L !~ /\*\*overlaps\*\*[ 	]+`[^`]*[^` 	][^`]*`/)
+          print f " (§3 `### Edges` bullet **overlaps** with no backticked payload: name the other unit id, or the shared path)"
+        continue
+      }
       if (L !~ /^(-|\*)[ 	]*\*\*(consumes-from|hands-off)\*\*[ 	]/) {
         eg_nb++; eg_h = L; sub(/^(-|\*)[ 	]*/, "", eg_h); sub(/[ 	].*$/, "", eg_h)
         eg_bad = (eg_nb == 1) ? eg_h : eg_bad ", " eg_h
@@ -3133,7 +3140,7 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
       else if (eg_n == 0 && !eg_none)
         print f " (§3 `### Edges` is empty; write `none` when there are no edges, so an absent declaration and a declared absence are different bytes)"
       if (eg_nb > 0)
-        print f " (§3 `### Edges` bullets whose head is neither **consumes-from** nor **hands-off**): " eg_bad
+        print f " (§3 `### Edges` bullets whose head is neither **consumes-from** nor **hands-off** nor **overlaps**): " eg_bad
     }
     # ---- TOOL-aJoinedCanon-9: every DECLARED §5 row appears in the body. The row set is a
     # ---- `|`-separated conf declaration rather than ten literals in the skeleton, so a project that

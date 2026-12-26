@@ -3215,8 +3215,26 @@ def render_live_blockers(reading: dict) -> list:
     return out
 
 
+LIVE_OVERLAP_HEADING = "## Design overlaps"
+
+
+def render_live_overlaps(open_pairs: dict, conf: dict | None = None) -> list:
+    """The `## Design overlaps` section's lines (TOOL-dIndexedDesign-2 S5), `open_pairs` what
+    `design_lib.derive_open_overlaps` answers by build: one line per build holding an unacknowledged unit pair,
+    or the one line `none`. Each line is cut in bytes at check 7's entry cap, `ENTRY_CAP_CHARS`, so it holds
+    whichever unit that check counts. It reads no policy: the view is the same under every `design.overlap`."""
+    cap = int((conf or {}).get("ENTRY_CAP_CHARS") or 300)
+    out = ["", LIVE_OVERLAP_HEADING, ""]
+    for slug, (pairs, others, paths) in sorted(open_pairs.items()):
+        line = (f"- {slug} · {pairs} unacknowledged unit pair(s) · with {design_lib.render_overlap_names(others)} · "
+                f"paths: {design_lib.render_overlap_names(paths)}")
+        out.append(line.encode("utf-8")[:cap].decode("utf-8", "ignore") if cap else line)
+    return out if open_pairs else out + ["none"]
+
+
 def render_live(builds: list, m: str, conf: dict | None = None, reading: dict | None = None,
-                landed: dict | None = None, grammar=None) -> str:
+                landed: dict | None = None, grammar=None, overlaps: dict | None = None) -> str:
+    # `overlaps`, the design index by build, renders its section; None, a caller that read none, renders no section.
     # `grammar`, the slug grammar, labels each build link through `render_label`, so a `shown` date
     # renders beside the slug and never inside an id; None, and under `none`, the bare slug.
     # LIVE_DORMANT_DAYS (TOOL-aMendedFleet-12): blank or absent renders the file this function always
@@ -3275,6 +3293,8 @@ def render_live(builds: list, m: str, conf: dict | None = None, reading: dict | 
             )
     else:
         out.append("*No live build.*")
+    if overlaps is not None:
+        out += render_live_overlaps(overlaps, conf)
     out += render_live_blockers(reading or {})
     return "\n".join(out) + "\n"
 
@@ -3982,9 +4002,10 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
                 SPEC_RECORDS_OPEN, SPEC_RECORDS_CLOSE)
     record = read_landed_unclosed(root, conf, resolve)
     grammar = read_slug_grammar(root)
+    designs = design_lib.read_live_designs(root, tracked_set, m)
     artifacts[f"{m}/LIVE.md"] = render_live(
-        builds, m, conf, reading, None if record is None else derive_landed_counts(record, builds, m),
-        grammar)
+        builds, m, conf, reading, None if record is None else derive_landed_counts(record, builds, m), grammar,
+        design_lib.derive_open_overlaps(design_lib.derive_design_overlaps(root, (), None, m, designs), designs, "build"))
     artifacts.update(render_shards(builds, m, grammar))
     # Orphans: a tracked file under ledger/ that this render does not produce. The DELETABLE set is
     # bounded to the month-shard NAME; anything else is reported and left alone.
@@ -11437,9 +11458,39 @@ def cmd_selftest() -> int:
             "Derived, never authored: a build leaves this file when every one of its units reaches a",
             "terminal status. Nothing here is edited by hand.", "",
             "| Build | Status | Node | Opened | Streams | Ids (n) |", "|---|---|---|---|---|---|"]
-            + _l_rows) + "\n"
+            + _l_rows + ["", LIVE_OVERLAP_HEADING, "", "none"]) + "\n"   # TOOL-dIndexedDesign-2 S5: on every render
         arm("AC4 — a blank LIVE_DORMANT_DAYS renders the pre-unit LIVE.md byte for byte", "True",
             lambda: str(len(_l_rows) == 4 and plan(_l_t, _l_blank)[0]["memory/LIVE.md"] == _l_old))
+        # TOOL-dIndexedDesign-2 AC5 — the design index's view: two builds' declared paths, before an acknowledgement,
+        # after a path one, and after each pair's. RED-first, staged at the close: `render_live_overlaps` keeping
+        # the builds of one side only, which drops the second line.
+        _ov_t = os.path.join(_l_base, "overlaps"); os.makedirs(_ov_t)
+
+        def _read_overlap_section(edges):
+            """The section over two specs of aOne and two of aTwo, `edges` the bullet each of aTwo's carries."""
+            shape = "\n## 3. Non-goals (OUT)\n\n### Edges\n\n{}\n\n## 4. Design\n\n### Files touched\n\n{}\n"
+            files = {}
+            for slug, n, bullet, paths in (("aOne", 1, "none", "`src/a.py` `src/pkg/b.py`"), ("aOne", 2, "none", "`src/a.py`"),
+                                           ("aTwo", 1, edges[0], "`src/a.py`"), ("aTwo", 2, edges[1], "`src/pkg/`")):
+                files[f"memory/builds/{slug}/README.md"] = _render_backlog_readme(slug)
+                files[f"memory/builds/{slug}/spec/2026-09-01-spec-{slug}-{n}.md"] = \
+                    _render_backlog_spec(f"EXMP-{slug}-{n}") + shape.format(bullet, paths)
+            conf = _build_backlog_fixture(_ov_t, files)
+            return plan(_ov_t, conf)[0]["memory/LIVE.md"].partition(LIVE_OVERLAP_HEADING)[2]
+
+        arm("TOOL-dIndexedDesign-2 AC5 — each build's line counts its unacknowledged unit pairs, the other build and the paths",
+            "- aOne · 3 unacknowledged unit pair(s) · with aTwo · paths: src/a.py, src/pkg/b.py\n"
+            "- aTwo · 3 unacknowledged unit pair(s) · with aOne · paths: src/a.py, src/pkg/b.py\n",
+            lambda: _read_overlap_section(("none", "none")))
+        arm("TOOL-dIndexedDesign-2 AC5 — a path acknowledged by one side leaves the count",
+            "- aOne · 1 unacknowledged unit pair(s) · with aTwo · paths: src/pkg/b.py\n",
+            lambda: _read_overlap_section(("- **overlaps** `src/a.py` — any.", "none")))
+        arm("TOOL-dIndexedDesign-2 AC5 — with every pair acknowledged the section reads none", "\n\nnone\n",
+            lambda: _read_overlap_section(("- **overlaps** `src/a.py` — any.", "- **overlaps** `EXMP-aOne-1` — one.")))
+        arm("TOOL-dIndexedDesign-2 S5 — a line is cut at check 7's cap in bytes, and each list names three", "True",
+            lambda: str((lambda v: len(v[3].encode()) == 60 and ", +2 · paths: " in render_live_overlaps(
+                {"aOne": (9, ["b", "c", "d", "e", "f"], ["p"])})[3])(render_live_overlaps(
+                    {"aOne": (9, ["b", "c", "d", "e", "f"], ["p" * 90])}, {"ENTRY_CAP_CHARS": "60"}))))
         # TOOL-aMendedFleet-13 — LIVE.md's `Landed-unclosed` column. The resolvers are dict lookups
         # that raise KeyError, a LookupError, so the AC5 one is exactly what resolve_kit_dir raises.
         arm("TOOL-aMendedFleet-13 AC6 — a blank LIVE_LANDED_UNCLOSED never resolves the drift kit and "

@@ -1272,6 +1272,46 @@ def scan_handoffs(root, specs, uids, cutoff):
     return hits, bullets, tokens, silent
 
 
+def scan_design_overlaps(root, files, specs):
+    """THE OVERLAP ARM (TOOL-dIndexedDesign-2 S3): `(hits, lines, None)`, or `(None, None, refusal)` where
+    `design.overlap` was not read. It joins the write sets of `specs` to every live design of another build by the
+    memory-tree kit's `derive_design_overlaps`. Under `warn` each spec with an unacknowledged pair is one
+    `spec-tokens: overlap ·` line; under `refuse` it is one hit and no line; under `index-only` nothing is joined. The
+    last of `lines` prints on every run. With no policy kit beside this checker the arm is off and says so, as the
+    size join's is. A spec whose status is terminal, named under --spec, joins nothing."""
+    dl = load_design_lib()
+    says = f"spec-tokens: the overlap arm · {len(specs)} live spec(s) · "
+    try:
+        resolve_kit_dir("policy", "policy.py", HERE)
+    except LookupError as exc:
+        return [], [f"{says}off, no policy kit beside this checker to read design.overlap through: {exc}"], None
+    try:
+        value = dl.read_design_policy("design.overlap", root)
+    except dl.DesignRefusal as exc:
+        return None, None, exc
+    if value == "index-only":
+        return [], [f"{says}design.overlap index-only, so it reads nothing at spec-write"], None
+    memory_root = SPEC_GLOB.split("/", 1)[0]
+    designs = dl.read_live_designs(root, set(files) | set(specs), memory_root)
+    rows = dl.derive_design_overlaps(root, (), set(specs), memory_root, designs)
+    found, graded, hits, lines = dl.derive_open_overlaps(rows, designs), set(specs), [], []
+    for d in designs:
+        if d.path not in graded or d.unit not in found:
+            continue
+        pairs, others, paths = found[d.unit]
+        what = (f"{d.unit} · {pairs} unacknowledged pair(s) with {dl.render_overlap_names(others)} · paths: "
+                f"{dl.render_overlap_names(paths)}")
+        if value == "refuse":
+            hits.append((d.path, "overlap", f"overlap <- {d.path}", f"{what}; acknowledge each with an `**overlaps**` "
+                         "bullet in the Edges block, naming the other unit or the path"))
+        else:
+            lines.append(f"spec-tokens: overlap · {what} · {d.path}")
+    lines.append(f"{says}design.overlap {value} · joined to {len(designs)} live design(s), "
+                 f"{sum(1 for d in designs if d.writes is None)} with no Files touched · {len(hits) or len(lines)} "
+                 "with an unacknowledged pair")
+    return hits, lines, None
+
+
 def load_kit_module(name):
     """The memory-tree kit's module `name`, loaded by path from `KIT_DIR` (TOOL-dTrueNorth-2, its second
     instance TOOL-dTrueNorth-16 S11).
@@ -2757,6 +2797,13 @@ def main(argv):
     ho_hits, ho_bullets, ho_tokens, ho_silent = scan_handoffs(root, specs, ho_uids, handoff_cut)
     hits += ho_hits
 
+    # The overlap arm (TOOL-dIndexedDesign-2 S3), a join over the whole corpus, so outside `scan_live_spec`.
+    ov_hits, ov_lines, ov_refused = scan_design_overlaps(root, files, specs)
+    if ov_refused is not None:
+        print(f"spec-tokens: REFUSING — the overlap arm did not read its policy: {ov_refused}")
+        return 1
+    hits += ov_hits
+
     # The eighth join (TOOL-aMendedFleet-25): its hits take the waiver pass below like any other, and
     # its stale high-water rows join the stale list, so one exit decision covers both.
     sz_answer, highwater, sz_judge, sz_off = sizes
@@ -2920,6 +2967,7 @@ def main(argv):
           f"{ho_tokens} payload token(s) · {ho_silent} silent (no live target in the build, or no "
           f"source uid) · {HANDOFF_KEY} "
           + (handoff_cut if handoff_cut else "blank (arm off)"))
+    print("\n".join(ov_lines))
     # The size join's line, on every run and carrying `live spec(s) ·` for the hands-off line's
     # reason: `--dispatch` filters its refusal diagnosis on that text.
     if sz_answer is None:

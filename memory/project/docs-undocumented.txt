@@ -94,11 +94,7 @@ policy:deps.coordination	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:deps.early-build	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:deps.landing	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:deps.on-parent-withdrawn	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:design.coverage	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:design.coverage.semantic	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:design.forks	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:design.handoff	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:design.overlap	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:design.reentry	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:design.streams-when	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:deviation.approval	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

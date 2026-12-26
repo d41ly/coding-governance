@@ -1688,7 +1688,7 @@ inputs = ["layer.memory:the design index and the roster's write sets"]
 allowance = "the overlap record"
 returns = "record-kind.overlap"
 outcomes = ["streams", "specs", "refused"]
-witness = { class = "history", by = "the overlap record" }
+witness = { class = "history", by = "the overlap record design_lib.py --overlaps --record <slug> writes" }
 owner = "dIndexedDesign"
 routes = { streams = "item.design.streams", specs = "item.design.unit-spec", refused = "item.design.decompose" }
 

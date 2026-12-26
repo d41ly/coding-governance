@@ -1131,3 +1131,17 @@ readers-none = "roles_lib's read_answered_calls reads it for the role metrics, a
 lifecycle = "out"
 check = "answered-calls self-test"
 purpose = { text = "one line per role agent's call its work order already answered, with what the hook did, and per hook failure", source = "owner" }
+
+[[record-kind]]
+name = "overlap"
+tag = "record.overlap"
+layer = "layer.memory"
+home = "memory/builds/*/build/*-overlap-[0-9]*.md"
+id-rule = "<date>-build-<first unit id>-overlap-<n>.md"
+schema = { form = "rows" }
+writer = "design_lib.py --overlaps --record <slug>"
+readers = []
+readers-none = "no work-order read key hands an overlap record; TOOL-dIndexedDesign-15's planner reads the newest by its build folder"
+lifecycle = "append-only"
+check = "memory hygiene"
+purpose = { text = "a build's cross-build overlaps: one row per unit pair whose declared write sets meet, and whether it is acknowledged", source = "owner" }

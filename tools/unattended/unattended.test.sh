@@ -1364,6 +1364,44 @@ out=$(bash "$SCRIPT" --overlaps 2>&1); ov_rc=$?
 same "--overlaps exits 0 with no remote HEAD" "$ov_rc" "0"
 hit "$out" "unattended: overlap probe UNAVAILABLE — refs/remotes/origin/HEAD is unset"
 miss "$out" "no shared path"
+# ---- TOOL-dIndexedDesign-2 AC4: the design-index block, before the probe's line, under each `design.overlap` value. A
+# ---- repository of its own with one bare remote and a set HEAD symref, since the policy is read at the landed
+# ---- revision. Staged red at the close by `print_design_overlaps` returning before its join.
+di_d=$(mktemp -d); di_o=$(mktemp -d)
+write_di_spec() { # unit id · status · path...
+  local _di_b=${1#TOOL-}; _di_b="$di_d/memory/builds/${_di_b%-*}/spec"; mkdir -p "$_di_b"
+  { printf '# %s — a unit\n\n**Status:** %s · rev-1 · 2026-09-02 · node t · Tier-2 · base 0123abcd\n\n### Files touched (estimate)\n\n' "$1" "$2"
+    shift 2; printf -- '- `%s`\n' "$@"; } > "$_di_b/2026-09-02-spec-$1.md"
+}
+write_di_landed() { # design.overlap's value, landed on main and merged into the work branch
+  git -C "$di_d" checkout -q main; mkdir -p "$di_d/.governance"; printf 'design.overlap = "%s"\n' "$1" > "$di_d/.governance/policy.toml"
+  git -C "$di_d" add -A; git -C "$di_d" commit -q --allow-empty -m "$1" --no-verify; git -C "$di_d" push -q origin main
+  git -C "$di_d" checkout -q work; git -C "$di_d" merge -q main -m land
+}
+run_di() { printf . >>"$DRV_PROC_TALLY"; ( cd "$di_d" && bash "$SCRIPT" --overlaps 2>/dev/null ); }
+git init -q --template= --bare "$di_o"; git init -q --template= "$di_d"; git -C "$di_d" symbolic-ref HEAD refs/heads/main
+git -C "$di_d" config user.email t@t.test; git -C "$di_d" config user.name t; git -C "$di_d" config core.autocrlf false
+printf 'MEMORY_ROOT=memory\n' > "$di_d/.unattended.conf"; printf 'MEMORY_ROOT=memory\n' > "$di_d/.memory-tree.conf"
+write_di_spec TOOL-tA-1 OPEN src/a.sh src/pkg/b.sh; write_di_spec TOOL-tB-1 DEFERRED src/a.sh; write_di_spec TOOL-tB-3 DEFERRED src/pkg/
+git -C "$di_d" add -A; git -C "$di_d" commit -q -m base --no-verify
+git -C "$di_d" remote add origin "$di_o"; git -C "$di_d" push -q origin main; git -C "$di_d" fetch -q origin; git -C "$di_d" remote set-head origin main
+git -C "$di_d" checkout -q -b work
+out=$(run_di); same "design index: --overlaps exits 0 with no spec in the diff" "$?" "0"
+hit "$out" "unattended: design index — 2 unacknowledged unit pair(s) with a LIVE side, design.overlap warn; "
+hit "$out" "memory/LIVE.md lists the pairs by build"
+printf '\nmoved\n' >> "$di_d/memory/builds/tA/spec/2026-09-02-spec-TOOL-tA-1.md"; git -C "$di_d" commit -q -am own --no-verify
+for di_v in warn refuse; do
+  write_di_landed "$di_v"; out=$(run_di)
+  same "design index: $di_v exits 0" "$?" "0"
+  hit "$out" "unattended: design index — 2 unacknowledged unit pair(s) over 1 live spec(s) this branch changed, design.overlap $di_v; "
+  hit "$out" "  TOOL-tA-1 · TOOL-tB-1 · src/a.sh"
+  same "design index: $di_v prints three lines ahead of the probe" "$(grep -n 'overlap probe' <<<"$out" | head -1 | cut -d: -f1)" "4"
+done
+write_di_landed index-only; out=$(run_di)
+hit "$out" "unattended: design index — design.overlap index-only, so kickoff names no overlap"
+miss "$out" "TOOL-tB-1"
+same "design index: index-only prints one line ahead of the probe" "$(grep -n 'overlap probe' <<<"$out" | head -1 | cut -d: -f1)" "2"
+rm -rf "$di_d" "$di_o"
 git push -q origin --delete side 2>/dev/null; git update-ref -d refs/remotes/origin/side 2>/dev/null
 reset_tree
 # ---- TOOL-dPlacedRequest-8 AC7: `--path-tokens`, THE ONE PATH-TOKEN RULE as a read-only verb. A fixture
@@ -28299,7 +28337,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 
 # RAISED 4924 -> 4959 by TOOL-dIndexedDesign-1: 35 region-three assertions, the hand-off's. COUNTED by a probe that ran
 # the block alone; no suite ran, and the arm's RED-first observation is the close's.
-FLOOR_ASSERTIONS=4959
+
+# RAISED 4959 -> 4973 by TOOL-dIndexedDesign-2: 14 region-one assertions, the design-index block's. COUNTED by a probe
+# that ran the block alone; no suite ran, and the arm's RED-first observation is the close's.
+FLOOR_ASSERTIONS=4973
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28460,7 +28501,8 @@ PROLOGUE_ARMS=20
 
 # RAISED 757 -> 765 by TOOL-dRedeemedHarness-7: the same 7 region-one assertions and the tail's 1, see FLOOR_ASSERTIONS.
 # RAISED 765 -> 766 by TOOL-dFullSatchel-3: the same 1 region-one policy-kit copy assertion, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=766
+# RAISED 766 -> 780 by TOOL-dIndexedDesign-2: the same 14 region-one assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=780
 # RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.

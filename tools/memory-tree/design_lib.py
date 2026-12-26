@@ -123,8 +123,8 @@ KIT =os.path.dirname(os.path.abspath(__file__))
 if KIT not in sys.path:
     sys.path.insert(0, KIT)
 from tree_lib import (  # noqa: E402
-    GIT_ENV_LEAKS, build_git_env, build_spec_path_re, parse_conf, read_batch_objects, read_blobs_at,
-    read_git_output, unfenced, unfenced_lines)
+    GIT_ENV_LEAKS, STATUS_TOKENS, TERMINAL, build_git_env, build_spec_path_re, parse_conf, read_batch_objects,
+    read_blobs_at, read_git_output, unfenced, unfenced_lines)
 
 _CL = r"cl-d[A-Z]\w+-\d{4}"
 _DECISION = r"[A-Z]+-d[A-Z]\w+-\d+"
@@ -988,6 +988,136 @@ def check_writes_intersect(a, b):
     return any(check_guard_trips(p, q) or check_guard_trips(q, p) for p in a for q in b)
 
 
+class LiveDesign(NamedTuple):
+    """One spec whose status is not terminal, as the design index reads it (TOOL-dIndexedDesign-2 S1): its unit
+    id, its build's slug, its path, its status, the paths it declares, None with no Files touched sub-head, and
+    the payload of each `**overlaps**` bullet."""
+    unit: str
+    build: str
+    path: str
+    status: str
+    writes: list | None
+    acks: list
+
+
+def check_overlap_path(tok):
+    """Whether a write-set word is a path the design index joins (TOOL-dIndexedDesign-2 S1): one carrying a `/` or
+    an extension. A directory needs two real segments, `check_dir_shaped`'s reading, so a root declares nothing."""
+    if tok.endswith("/"):
+        return check_dir_shaped(tok)
+    return not NOT_A_TOKEN.match(tok) and ("/" in tok or bool(re.search(r"\.[A-Za-z0-9]+$", tok)))
+
+
+def read_live_designs(root, files, memory_root="memory"):
+    """Every spec among `files` whose status is neither CLOSED nor WONTDO, DEFERRED included, as `LiveDesign`s in
+    path order, read from the working tree (TOOL-dIndexedDesign-2 S1). The status is the first unfenced
+    `**Status:**` line's word; a spec with none is no design. A `New arm:` suite path is not a declared path here."""
+    spec = build_spec_path_re(str(memory_root).replace("\\", "/").rstrip("/"))
+    out = []
+    for path in sorted(set(files)):
+        if not (spec.match(path) and path.endswith(".md")):
+            continue
+        try:
+            text = pathlib.Path(root, path).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")
+        except OSError:
+            continue   # tracked and deleted in the working tree: no design to join
+        status = unit = ""
+        for line in unfenced(text):
+            unit = unit or (m[1] if (m := re.match(r"# ([A-Za-z][A-Za-z0-9-]*) ", line)) else "")
+            if m := re.match(r"\*\*Status:\*\*\s*([A-Z]+)", line):
+                status = m[1]
+                break
+        if status not in STATUS_TOKENS or status in TERMINAL:
+            continue
+        writes = read_spec_writes(text)
+        acks = [t for t, _bullet in read_spec_edges(text, "overlaps")] if "**overlaps**" in text else []
+        build = spec.match(path)[0].split("/")[-3]
+        out.append(LiveDesign(unit or pathlib.PurePosixPath(path).stem, build, path, status,
+                              None if writes is None else [w for w in writes if check_overlap_path(w)], acks))
+    return out
+
+
+def derive_design_overlaps(root, files, subjects=None, memory_root="memory", designs=None):
+    """THE DESIGN INDEX'S ONE JOIN (TOOL-dIndexedDesign-2 S1): `[(unit a, unit b, path, acknowledged)]`, one row per
+    pair of units of different builds and shared path, the deeper of the two declared paths, in build then unit
+    order. `subjects`, spec paths, keeps the pairs with a side among them; `designs` is a `read_live_designs`
+    answer already read. Two paths meet by `check_writes_intersect`, asked only of a path and those above it. A
+    pair is acknowledged by either side's `**overlaps**` bullet naming the other unit, or a path the shared one
+    trips. WHAT THIS DOES NOT CHECK: two units of one build, a spec not merged here, and an edit no spec declares."""
+    designs = read_live_designs(root, files, memory_root) if designs is None else designs
+    held, rows = {}, {}
+    for d in designs:
+        for tok in d.writes or ():
+            held.setdefault(tok.rstrip("/"), []).append((d, tok))
+    for bare, holders in held.items():
+        parts = bare.split("/")
+        above = [x for n in range(1, len(parts) + 1) for x in held.get("/".join(parts[:n]), ())]
+        for d, tok in holders:
+            for e, other in above:
+                if (d.build == e.build or not (subjects is None or d.path in subjects or e.path in subjects)
+                        or not check_writes_intersect([tok], [other])):
+                    continue
+                shared = max(tok, other, key=len)
+                a, b = sorted((d, e), key=derive_design_order)
+                said = any(t == far.unit or check_guard_trips(shared, t) for near, far in ((a, b), (b, a)) for t in near.acks)
+                key = (derive_design_order(a), derive_design_order(b), shared)
+                rows[key] = (a.unit, b.unit, shared, said or (key in rows and rows[key][3]))
+    return [rows[k] for k in sorted(rows)]
+
+
+def derive_design_order(design):
+    """The sort key of one `LiveDesign`: its build, then its unit id with each run of digits read as a number."""
+    return design.build, tuple((1, int(x), "") if x.isdigit() else (0, 0, x) for x in re.split(r"([0-9]+)", design.unit))
+
+
+def derive_open_overlaps(rows, designs, by="unit"):
+    """`{key: (pairs, builds, paths)}` over the unacknowledged `rows` of `derive_design_overlaps`, `key` each side's
+    unit id, or its build under `by="build"`: how many unit pairs, and the other builds and the shared paths, sorted."""
+    home, out = {d.unit: d.build for d in designs}, {}
+    for a, b, path, said in rows:
+        if said:
+            continue
+        for near, far in ((a, b), (b, a)):
+            pairs, builds, paths = out.setdefault(home[near] if by == "build" else near, (set(), set(), set()))
+            pairs.add((a, b))
+            builds.add(home[far])
+            paths.add(path)
+    return {k: (len(pairs), sorted(builds), sorted(paths)) for k, (pairs, builds, paths) in out.items()}
+
+
+def render_overlap_names(names, shown=3):
+    """The first `shown` of `names`, comma-joined, and `, +<k>` for the rest."""
+    return ", ".join(names[:shown]) + (f", +{len(names) - shown}" if len(names) > shown else "")
+
+
+def write_overlap_record(root, build, designs, rows, today=None, memory_root="memory"):
+    """The next overlap record of `build` (TOOL-dIndexedDesign-2 S6), its repo-relative path returned:
+    `<date>-build-<first unit id>-overlap-<n>.md` in the build's `build/` folder, one row per pair, the value of
+    `design.overlap` and the commit read. It serves each unit of the build holding a row, or every live unit
+    where none does, whose one row is then `none`. A build with no live unit or no folder is a DesignRefusal."""
+    own = sorted((d for d in designs if d.build == build), key=derive_design_order)
+    folder = pathlib.Path(root, memory_root, "builds", build)
+    if not own or not folder.is_dir():
+        raise DesignRefusal(f"{build} holds no spec outside {' and '.join(TERMINAL)}, so there is no write set to record")
+    value = read_design_policy("design.overlap", root)
+    at = run_git(root, "rev-parse", "HEAD")
+    if at.returncode:
+        raise DesignRefusal("git names no HEAD commit, so the record could not say what it read")
+    paired = {u for row in rows for u in row[:2]}
+    units = list(dict.fromkeys(d.unit for d in own if d.unit in paired or not rows))
+    taken = [int(m[1]) for p in (folder / "build").glob("*-overlap-*.md") if (m := re.search(r"-overlap-([0-9]+)\.md$", p.name))]
+    n = max(taken, default=0) + 1
+    rel = f"{memory_root}/builds/{build}/build/{today or datetime.date.today().isoformat()}-build-{units[0]}-overlap-{n}.md"
+    body = [f"- {a} · {b} · {path} · {'' if said else 'un'}acknowledged" for a, b, path, said in rows] or ["- none"]
+    text = "\n".join([f"# {units[0]} overlap {n} — the write sets of {build} that meet another build's", "",
+                      f"**Serves:** overlap {' '.join(units)}", f"**Caused-by:** {units[0]}", "",
+                      f"`design.overlap` {value} · read at commit {at.stdout.decode('ascii').strip()}", "", *body, ""])
+    (folder / "build").mkdir(exist_ok=True)
+    with open(pathlib.Path(root, rel), "x", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    return rel
+
+
 def resolve_revision_paths(paths, memory_root="memory"):
     """`(paths, pathspec)`: `paths` de-duplicated as POSIX strings, and the ONE glob pathspec both revision
     readers log over, `:(glob)<memory_root>/builds/*/spec/**/*-spec-*.md` (TOOL-dLightToll-1). A path the
@@ -1326,9 +1456,43 @@ def run_bundle_verb(tags):
     return 0
 
 
+def run_overlaps_verb(argv):
+    """`--overlaps [<spec>...]`: one line per row of `derive_design_overlaps`, over every live design or the pairs of
+    the named specs, then the counts line the unattended driver reads. `--overlaps --record <slug>` writes that
+    build's record and prints its path. 1 on a refusal, 0 else, an unacknowledged row included."""
+    root = read_repo_root()
+    memory_root = (read_design_conf(root).get("MEMORY_ROOT") or "memory").replace("\\", "/").strip("/")
+    record = argv[1] if argv[:1] == ["--record"] and len(argv) == 2 else None
+    if record is None and any(a.startswith("-") for a in argv):
+        print("design-lib: REFUSING — usage: design_lib.py --overlaps [<spec>...] | --overlaps --record <slug>")
+        return 1
+    try:
+        designs = read_live_designs(root, read_tracked_builds(root, memory_root), memory_root)
+        subjects = {d.path for d in designs if (d.build == record if record else not argv or d.path in
+                                                {a.replace("\\", "/").removeprefix("./") for a in argv})}
+        rows = derive_design_overlaps(root, (), subjects, memory_root, designs)
+        if record:
+            print(write_overlap_record(root, record, designs, rows, memory_root=memory_root))
+            return 0
+    except (DesignRefusal, OSError) as e:
+        print(f"design-lib: REFUSING — {e}")
+        return 1
+    parked = {d.unit for d in designs if d.status == "DEFERRED"}
+    pairs, bare = {(a, b) for a, b, _path, _said in rows}, {(a, b) for a, b, _path, said in rows if not said}
+    for a, b, path, said in rows:
+        print(f"{a} · {b} · {path} · {'' if said else 'un'}acknowledged")
+    print(f"design-lib: overlaps · {len(subjects)} subject spec(s) of {len(designs)} live design(s) · "
+          f"{sum(1 for d in designs if d.writes is None)} with no Files touched · {len(pairs)} unit pair(s) · "
+          f"{len(bare)} unacknowledged · {sum(1 for p in bare if not parked.issuperset(p))} with a LIVE side")
+    return 0
+
+
 def main(argv):
     usage = ("usage: design_lib.py --parse <path>... | --design [--build <slug>] | --chain-specs <cutoff> | "
-             "--section <tag> <path>... | --section-table | --edges <path>... | --bundle <tag>...")
+             "--section <tag> <path>... | --section-table | --edges <path>... | --bundle <tag>... | "
+             "--overlaps [<spec>...] | --overlaps --record <slug>")
+    if argv[:1] == ["--overlaps"]:
+        return run_overlaps_verb(argv[1:])
     if not argv or argv[0] not in ("--parse", "--design", "--chain-specs", "--section", "--section-table",
                                    "--edges", "--bundle"):
         print(f"design-lib: REFUSING — {usage}")
