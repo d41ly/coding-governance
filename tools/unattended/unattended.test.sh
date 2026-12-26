@@ -2657,6 +2657,7 @@ record-set | : | --record-set tRun --leg 1 --verdict PASS
 record-round | : | --record-round tRun --subject s --audited ARCH-tRun-1 --blockers 0 --highs 0
 chain-verdict | : | --chain-verdict tRun
 check-commit | printf 'x\\n' > .git/u6-msg | --check-commit .git/u6-msg
+check-pushed | : | --check-pushed
 claims | : | --claims
 problems-for | : | --problems-for item.build.unit-pass
 fork-state | : | --fork-state tRun ARCH-tRun-1#F1
@@ -2725,7 +2726,7 @@ reset_tree
 # ---- reads as unread to the policy kit's coverage scan. The `hit` is the read's liveness: it holds the
 # ---- case the loader's body ends near, so a range that stopped early cannot pass as a zero.
 _sw_body=$(sed -n '/^load_driver_conf()/,/^}/p' "$SCRIPT")
-hit "$_sw_body" "SPEC_FOLD_CUTOFF is declared as"
+hit "$_sw_body" "REFUSING - \$_dk is declared as"
 same "AC8 the loader never calls the switch reader" "$(grep -c read_spec_audit_switch <<<"$_sw_body")" "0"
 same "AC8 each of the three keys reaches get as a literal" "$(grep -c 'policy.py" get review.spec-audit\.' "$SCRIPT")" "3"
 
@@ -10949,6 +10950,88 @@ same "--check-commit admits a message under a charter with no fact line, exit co
 hit  "$out" "unattended: --check-commit did not check attribution: the charter"
 hit  "$out" "holds no line opening"
 rm -f "$CCM"
+
+# ---- TOOL-aProppedDoor-5: A COMMIT THAT DOES A BUILD'S WORK WITH NO LIVE RUN IS REFUSED, check 123, at the commit and over
+# ---- the commits of a push. A repository of its own with no remote, so its local main is what has landed. tWork was
+# ---- opened past the cutoff and holds no RUN.md, tDone is the same with a LANDING record main holds, tLive has a live
+# ---- one, tOld was opened before. Staged red by the rule asked below the return that no run on this branch takes
+# ---- (AC1), a LANDING phase always read as live (AC2), builds taken from the touched folders alone (AC3), and a merge
+# ---- compared with HEAD alone (AC4). WHAT IT DOES NOT CHECK: the hook's own narrowing, which no suite owns.
+_wr_was=$PWD; _wr_r=$(mktemp -d); _wr_b=memory/builds; _wr_m="$_wr_r/.git/wr-msg"
+write_wr_readme() { mkdir -p "$_wr_b/$1"; printf -- '---\nslug: %s\nopened: %s\n---\n\n# %s\n' "$1" "$2" "$1" > "$_wr_b/$1/README.md"; }   # slug · opened
+write_wr_run() { printf '# %s\n\n## Run facts\nphase: %s\nbase: %s\n\n## Parked\n' "$1" "$2" "$3" > "$_wr_b/$1/RUN.md"; }   # slug · phase · base
+read_wr_answer() { # message -> `<exit> <what check 123 names, or none>`, the whole output in _wr_out
+  local rc
+  git add -A >/dev/null; printf '%s\n' "$1" > "$_wr_m"
+  _wr_out=$(run --check-commit "$_wr_m"); rc=$?
+  render_wr_answer "$rc"
+}
+render_wr_answer() { # exit -> the line above, over _wr_out
+  case "$_wr_out" in
+    *"this commit does the work of a build that has no live run, so nothing holds that work to being finished; open the run first with --open-build <slug> --keepalive-id <id>, then commit again - the build, its run, the first path and why: "*)
+      _wr_got=${_wr_out#*the first path and why: }; _wr_got="$1 ${_wr_got%%$'\n'*}" ;;
+    *) _wr_got="$1 none" ;;
+  esac
+}
+set_wr_tree() { git merge --abort 2>/dev/null; git reset -q --hard "${1:-HEAD}"; git clean -fdq; }   # [commit]
+cd "$_wr_r" || exit 2
+git init -q -b main .; git config user.name fx; git config user.email fx@example.invalid
+mkconf; printf 'RUN_RECORD_CUTOFF="2026-12-01"\nGENERATED_INDEXES="memory/LIVE.md:gen.py"\n' >> .unattended.conf
+write_wr_readme tWork 2026-12-20; write_wr_readme tDone 2026-12-20; write_wr_readme tLive 2026-12-20; write_wr_readme tOld 2026-11-30
+write_wr_run tDone LANDING aaaa; write_wr_run tLive BUILDING bbbb; mkdir -p src "$_wr_b/tDone/build"; echo 1 > src/a.sh; echo 1 > "$_wr_b/tDone/build/r.md"; echo 1 > memory/LIVE.md
+fixture; git checkout -q -b unit; _wr_0=$(git rev-parse HEAD)
+_wr_spec="$_wr_b/tWork/spec/s.md"
+mkdir -p "${_wr_spec%/*}"; echo 1 > "$_wr_spec"
+read_wr_answer "records(ARCH-tWork-1): the spec"
+same "TOOL-aProppedDoor-5 AC1 a first spec with no run is refused" "$_wr_got" "1 tWork, none, $_wr_spec: a new file under spec/"
+hit  "$_wr_out" "UNATTENDED check 123 FAILED"
+sed -i '/^RUN_RECORD_CUTOFF=/d' .unattended.conf; read_wr_answer "records: the spec"
+same "TOOL-aProppedDoor-5 AC6 a blank key asks and prints nothing" "$_wr_got[$_wr_out]" "0 none[]"
+set_wr_tree; mkdir -p "$_wr_b/tDone/spec"; echo 1 > "$_wr_b/tDone/spec/s.md"; read_wr_answer "records(ARCH-tDone-2): the spec"
+same "TOOL-aProppedDoor-5 AC2 a new spec in a landed build is refused" "$_wr_got" "1 tDone, finished, $_wr_b/tDone/spec/s.md: a new file under spec/"
+write_wr_run tDone RUNNING cccc; read_wr_answer "records(ARCH-tDone-2): the spec"
+same "TOOL-aProppedDoor-5 AC2 the same under a run opened again passes" "$_wr_got" "0 none"
+set_wr_tree; echo 2 > "$_wr_b/tDone/build/r.md"; echo 2 > memory/LIVE.md; read_wr_answer "records(tDone): a line repaired"
+same "TOOL-aProppedDoor-5 AC2 a changed record and an index of a landed build pass" "$_wr_got" "0 none"
+set_wr_tree; mkdir -p "$_wr_b/tLive/build"; echo 1 > "$_wr_b/tLive/build/r.md"; write_wr_run tLive ABORTED bbbb; read_wr_answer "records(tLive): aborted"
+same "TOOL-aProppedDoor-5 the commit that ends a run carries that run's record" "$_wr_got" "0 none"
+set_wr_tree; echo 2 > src/a.sh; read_wr_answer "ARCH-tWork-1: a file"
+same "TOOL-aProppedDoor-5 AC3 a unit in the subject gives the commit its build" "$_wr_got" "1 tWork, none, src/a.sh: no renderer of an opening writes it"
+read_wr_answer $'fix: a file\n\nPass: ARCH-tWork-1'
+same "TOOL-aProppedDoor-5 AC3 so does one in a Pass: trailer" "$_wr_got" "1 tWork, none, src/a.sh: no renderer of an opening writes it"
+read_wr_answer $'ARCH-tWork-1: a file\n\nRed-fix: leg one'
+same "TOOL-aProppedDoor-5 AC3 a red fix is not judged here" "$_wr_got" "0 none"
+read_wr_answer "ARCH-tWork-1 ARCH-tLive-1: a file"
+same "TOOL-aProppedDoor-5 AC3 a path of a live run of the same commit passes" "$_wr_got" "0 none"
+set_wr_tree; write_wr_readme tWork 2026-11-30; mkdir -p "${_wr_spec%/*}"; echo 1 > "$_wr_spec"; read_wr_answer "records(ARCH-tWork-1): the spec"
+same "TOOL-aProppedDoor-5 AC7 a build opened before the cutoff keeps its posture" "$_wr_got" "0 none"
+set_wr_tree; echo "- an ask" > "$_wr_b/tWork/BACKLOG.md"; read_wr_answer "records: an ask filed there"
+same "TOOL-aProppedDoor-5 AC7 an ask filed in a build with no run passes" "$_wr_got" "0 none"
+set_wr_tree; sed -i 's/^RUN_RECORD_CUTOFF=.*/RUN_RECORD_CUTOFF="soon"/' .unattended.conf; read_wr_answer "records: x"
+same "TOOL-aProppedDoor-5 AC7 a cutoff that is no date is misconfigured" "$_wr_got" "2 none"
+hit  "$_wr_out" "RUN_RECORD_CUTOFF is declared as 'soon', which is not an ISO date"
+# AC4: main gains another build's work and a product file; the branch carries a change of tWork.
+set_wr_tree; git checkout -q main; mkdir -p "$_wr_b/tNew/spec"; write_wr_readme tNew 2026-12-21; echo 1 > "$_wr_b/tNew/spec/s.md"; echo 1 > src/b.sh; echo 3 > memory/LIVE.md; fixture
+git checkout -q unit; echo more >> "$_wr_b/tWork/README.md"; echo 4 > memory/LIVE.md; fixture; _wr_1=$(git rev-parse HEAD)
+git merge -q --no-commit main >/dev/null 2>&1; echo 5 > memory/LIVE.md; read_wr_answer "Merge branch 'main' into unit"
+same "TOOL-aProppedDoor-5 AC4 what the default branch gained and a rendered index pass" "$_wr_got" "0 none"
+echo 1 > src/slip.sh; read_wr_answer "Merge branch 'main' into unit"
+same "TOOL-aProppedDoor-5 AC4 a product file slipped into the merge is refused" "$_wr_got" "1 tWork, none, src/slip.sh: no renderer of an opening writes it"
+set_wr_tree; git checkout -q -b side; echo 1 > src/side.sh; fixture; git checkout -q unit; git merge -q --no-commit --no-ff side >/dev/null 2>&1; echo 1 > src/slip.sh; read_wr_answer "Merge branch 'side' into unit"
+same "TOOL-aProppedDoor-5 AC4 a merge of any other branch is left alone" "$_wr_got" "0 none"
+# --check-pushed: each commit by its own tree, so a later run does not cover the first and an ended one still covers the last.
+set_wr_tree "$_wr_1"; mkdir -p "${_wr_spec%/*}"; echo 1 > "$_wr_spec"; fixture; _wr_bad=$(git rev-parse HEAD)
+write_wr_run tWork RUNNING dddd; fixture; echo 2 > "$_wr_b/tWork/spec/t.md"; fixture; _wr_good=$(git rev-parse HEAD); write_wr_run tWork ABORTED dddd; fixture
+_wr_out=$(git rev-list "$_wr_1..HEAD" | run --check-pushed); render_wr_answer "$?"
+same "TOOL-aProppedDoor-5 AC5 a commit made with no run is refused though a later one has it" "$_wr_got" "1 ${_wr_bad:0:8}: tWork, none, $_wr_spec: a new file under spec/"
+same "TOOL-aProppedDoor-5 AC5 it alone is refused" "$(grep -c 'check 123 FAILED' <<<"$_wr_out")" "1"
+hit  "$_wr_out" "--check-pushed — a commit already made is not repaired in place"
+_wr_out=$(run --check-pushed <<<"$_wr_good"); render_wr_answer "$?"
+same "TOOL-aProppedDoor-5 AC5 work done while the run was live stays good" "$_wr_got[$_wr_out]" "0 none[]"
+_wr_out=$(run --check-pushed </dev/null); render_wr_answer "$?"
+same "TOOL-aProppedDoor-5 an empty list is no pass" "$_wr_got" "2 none"
+cd "$_wr_was" || exit 2
+rm -rf "$_wr_r"
 
 fi   # ---- region 4 continues below, past a seam of its own for the block above
 if in_shard 4; then
@@ -28395,7 +28478,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 4989 -> 5015 by TOOL-aProppedDoor-3: 15 region-three assertions, the arms of `--attended`, 3 of them the
 # `mutate` inside each folder they write, and 11 region-five ones, the `attend` hold's. COUNTED by two probes that each
 # ran one block alone behind this prologue, green, and red on a staged break; no suite ran.
-FLOOR_ASSERTIONS=5015
+# RAISED 5015 -> 5041 by TOOL-aProppedDoor-5: 3 region-one parity assertions of the `check-pushed` row, and 23 region-four
+# ones, the arms of the work that has no live run. The 23 were COUNTED by a probe that ran the block alone over a
+# fixture of its own, green, and red on seven staged breaks; the 3 by reading. No suite ran.
+FLOOR_ASSERTIONS=5041
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28557,7 +28643,8 @@ PROLOGUE_ARMS=20
 # RAISED 757 -> 765 by TOOL-dRedeemedHarness-7: the same 7 region-one assertions and the tail's 1, see FLOOR_ASSERTIONS.
 # RAISED 765 -> 766 by TOOL-dFullSatchel-3: the same 1 region-one policy-kit copy assertion, see FLOOR_ASSERTIONS.
 # RAISED 766 -> 769 by TOOL-aProppedDoor-2: the same 3 region-one assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=769
+# RAISED 769 -> 772 by TOOL-aProppedDoor-5: the same 3 region-one parity assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=772
 # RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.
@@ -28685,7 +28772,8 @@ FLOOR_SHARD_3=604
 # RAISED 503 -> 508 by TOOL-dFurnishedOrders-72: the same 5 region-four one-question assertions, see FLOOR_ASSERTIONS.
 
 # RAISED 614 -> 615 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=615
+# RAISED 615 -> 638 by TOOL-aProppedDoor-5: the same 23 region-four assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=638
 # RAISED 331 -> 332 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 # RAISED 332 -> 343 by TOOL-aProppedDoor-3: the same 11 region-five assertions, see FLOOR_ASSERTIONS.
 FLOOR_SHARD_5=343

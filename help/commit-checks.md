@@ -5,8 +5,9 @@ hook, at the commit that would break them. Each runs only when the staged set se
 what the commit stages, and refuses the commit with a line naming what to fix. A fix made there is
 one edit; the same fix found at the push can need a history rewrite or an owner grant.
 
-One more rule is asked by the `commit-msg` hook, and again at a merge and at the push:
-[a product commit names a specced unit](#a-product-commit-names-a-specced-unit).
+Two more rules are asked by the `commit-msg` hook, and again at a merge and at the push:
+[a product commit names a specced unit](#a-product-commit-names-a-specced-unit), and
+[a build's work is committed under a live run](#work-with-no-run).
 
 ## How a refusal reads
 
@@ -260,6 +261,61 @@ takes a minute or two, and more on a busy machine. A later preflight of the same
 - An index that the opening should have moved and did not. The bar's own check refuses that one.
 - The bytes of an index where the run-gates kit or python is missing. It passes by its path, and a `NOTE` names it.
 - Work that a session with a shell hides by rewriting its branch. This is a guard against accident.
+
+## Work with no run
+
+A build is worked on under a run, whose record is `RUN.md` in the build's folder. A commit that does a build's work
+while the build has no live run is refused, because nothing would hold that work to being finished. The rule covers
+builds opened on or after `RUN_RECORD_CUTOFF` in `.unattended.conf`. Where the key is blank or absent, nothing is asked.
+
+A commit belongs to each build whose folder it touches, and to each build whose unit id stands in its subject or in
+a `Pass:` trailer. For such a build with no live run, two things are refused:
+
+- a new file under `spec/`, `build/` or `reviews/` of its folder;
+- a path outside every build folder that [opening the build may not write](#what-the-opening-of-a-build-may-write),
+  such as a product file. A generated index passes here by its name, and preflight reads its bytes.
+
+```text
+UNATTENDED check 123 FAILED — this commit does the work of a build that has no live run, so nothing holds that work to being finished; open the run first with --open-build <slug> --keepalive-id <id>, then commit again - the build, its run, the first path and why: aFoo, none, memory/builds/aFoo/spec/2027-01-04-spec-TOOL-aFoo-1.md: a new file under spec/
+```
+
+**How to answer it.** [Open the run](open-build.md), then commit again. The word after the slug says what was found:
+
+| The run | It means |
+|---|---|
+| `none` | the build has no `RUN.md` |
+| `finished` | the record reads `LANDED` or `ABORTED`, or carries `abandoned`; or it reads `LANDING`, or `HELD` for an owner to land, and the default branch holds it as it stands |
+
+The same command opens a build for the first time and reopens a landed one. So a revert of a landed build, or a fix to
+it, needs a run too. An opening that already holds a file under those three folders is refused as well: open the build
+first, then add it. A `Red-fix:` commit is not asked, and keeps [its own limits](red-fix-lane.md).
+
+**What still commits with no run.** The opening of a build and its repair, a change to a record that exists already,
+an ask filed in a `BACKLOG.md`, a commit that touches no build and names no unit, and the commit that ends a run together
+with that run's own record.
+
+**At a merge.** Only a merge of the default branch into another branch is asked, and only about what the merge itself
+wrote: a path that neither side holds as it is. What the default branch gained is never taken for your work.
+
+**At the push.** The `pre-push` hook asks the same of every commit that the push publishes for the first time, each
+by its own tree, so one made with `--no-verify` is found there. Work done while a run was live stays good once the
+run has ended:
+
+```text
+UNATTENDED check 123 FAILED — … 1a2b3c4d: aFoo, none, memory/builds/aFoo/spec/2027-01-04-spec-TOOL-aFoo-1.md: a new file under spec/
+unattended: --check-pushed — a commit already made is not repaired in place: cut a branch from what has landed, 9c0d1e2f, open the run there with --open-build, then git cherry-pick the commits onto it
+pre-push: REFUSING — this push would publish a commit that does the work of a build while no run of it was live. …
+```
+
+**What it costs.** A commit that touches no build lists the staged paths and starts nothing else. One of a build past the
+date starts the driver, a few seconds, and more on a busy machine.
+
+**When it cannot run.** A missing kit or python, or an answer git does not give, is one line, and the commit or the push
+goes on. A cutoff that is no date is named, and the driver then refuses every call until it is repaired.
+
+**What it does not check.** Whether the live run covers the work, or whose session holds it. What the default branch holds
+is read as last fetched. A session that blanks the key, writes a `RUN.md` by hand or skips both hooks passes: this
+is a guard against accident.
 
 ## A date-cutoffs row's value
 

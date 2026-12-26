@@ -43,7 +43,8 @@
 #   unattended.sh --record-round <slug> --subject <s> --audited "<ids>" --blockers <b> --highs <h> [--finding <row>]... [--sibling <unit>@rev-<n>]...   # append one spec-audit round, no run-state file needed
 #   unattended.sh --record-round <slug> --owner-stop <path>        # append the owner's stop, citing a tracked record under the build's prompts/ folder
 #   unattended.sh --chain-verdict <slug>                           # CONTINUE, STOP or HOLD, derived from that record and the roster; writes nothing
-#   unattended.sh --check-commit <message file>                    # from commit-msg: refuse an open pass's staged path another open pass holds
+#   unattended.sh --check-commit <message file>                    # from commit-msg: refuse an open pass's staged path another open pass holds, and first the work of a build that has no live run
+#   unattended.sh --check-pushed                                   # from pre-push, commits on stdin: refuse one that does the work of a build that has no live run
 #   unattended.sh --check-specs <slug> <unit> [<unit> ...]   # --dispatch's spec-file refusals, before the spec commit
 #   unattended.sh --claims [--with-key]                            # every run claim and lease on the remote: name, node or fleet tag, status, beat-age-s, verdict[, key]
 #   unattended.sh --problems-for <item>                            # the problems on the remote whose subject meets a seed path on stdin: a state line, then one row each; 0 in every state, 2 on a refused item
@@ -168,7 +169,7 @@ while [ -n "$KIT_ROOT" ] && [ ! -e "$KIT_ROOT/.git" ]; do KIT_ROOT=${KIT_ROOT%/*
 VERBS_SLUG="--preflight --open-build --status --audit --wake --register-task --release-task --liveness --restart-prompt --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --repaired --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --pay-leg --exhausted --brief --beat"
 # The verbs whose argument is POSITIONAL and which exit inside the parse loop. Separate because the
 # dispatch cannot treat them alike, and merged again for every reader, who does not care.
-VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --problems-for --fork-state --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --quiesce --unlease --feed --overlaps --path-tokens --version"
+VERBS_INLINE="--plan --check-specs --phase --check-commit --check-pushed --claims --problems-for --fork-state --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --quiesce --unlease --feed --overlaps --path-tokens --version"
 verbs_all()   { printf '%s %s' "$VERBS_SLUG" "$VERBS_INLINE"; }
 is_slug_verb(){ case " $VERBS_SLUG " in *" $1 "*) return 0 ;; esac; return 1; }
 verb_list() { # -> "--a, --b and --c", for a human reading a refusal
@@ -769,7 +770,7 @@ HALT_CODES_EXTRA=""; HALT_FLOOR=""; LANDER_MARKER=""; RECALL_CLI=""; MAP_CLI="";
 ASKS_CMD=""; HELD_CI_WORKFLOW=""; HOLD_CODES_EXTRA=""; HOLD_FLOOR=""; LANDED_FACTS_CUTOFF=""; GATE_POLICY_FILE=""; PROCMON_CMD=""; HANDOFF_CUTOFF=""
 RUN_CLAIMS=""
 GATE_BOUND=""; GATE_WALL=""; GATE_PROFILE_CMD=""; UNIT_STALL_BOUND=""; TASK_STALL_BOUND=""; RESUME_STALE_BOUND=""; RESUME_ATTEMPTS=""; RESUME_TURNS=""
-DISPOSITION_CUTOFF=""; SPEC_FOLD_CUTOFF=""; SPEC_AUDIT_DEFAULT=""; LANDING_NODES=""; PROMPT_BRIEF_CUTOFF=""; PROMPT_BRIEF_SKELETON_CUTOFF=""; RUNLOG_SESSION_VARS=""; RUNLOG_SWITCH=${GOV_RUNLOG:-}
+DISPOSITION_CUTOFF=""; SPEC_FOLD_CUTOFF=""; SPEC_AUDIT_DEFAULT=""; LANDING_NODES=""; PROMPT_BRIEF_CUTOFF=""; PROMPT_BRIEF_SKELETON_CUTOFF=""; RUN_RECORD_CUTOFF=""; RUNLOG_SESSION_VARS=""; RUNLOG_SWITCH=${GOV_RUNLOG:-}
 # TOOL-dLoggedFlight-2 - the run log's two inputs, on the init block's LAST line so
 # check-driver-populations.sh's contiguous read still covers them (a comment inside the block ends it). RUNLOG_SESSION_VARS
 # is a declared key and defaults here like its neighbours. GOV_RUNLOG is the ENVIRONMENT's switch, so
@@ -822,6 +823,9 @@ DISPOSITION_CUTOFF=""; SPEC_FOLD_CUTOFF=""; SPEC_AUDIT_DEFAULT=""; LANDING_NODES
 #     Where a run-state file exists the value this source binds decides nothing: `read_fold_cutoff`
 #     re-reads the key at the default-branch side of the pinned BASE (TOOL-dFoldedAudit-9), for
 #     LANDING_NODES' reason.
+#   * RUN_RECORD_CUTOFF (TOOL-aProppedDoor-5 S7) - the README `opened:` date from which a commit or a push that
+#     does a build's work is refused while the build has no live run. Blank is off and prints nothing, since the
+#     commit hook would print it at every commit. This load grades its shape beside SPEC_FOLD_CUTOFF's.
 # shellcheck disable=SC1090
 . "$CONF"
 
@@ -871,12 +875,15 @@ case "$RUN_CLAIMS" in
 esac
 # TOOL-dFoldedAudit-7 S4 - THE SPEC-AUDIT CUTOFF'S SHAPE, refused here because this load runs before any
 # record is read against it and the first refusal must not arrive at a spec exit. A pattern and no
-# spawn, so no verb pays for it. Blank or absent is the old rule and passes.
-case "$SPEC_FOLD_CUTOFF" in
-  ""|[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
-  *) echo "unattended: REFUSING - SPEC_FOLD_CUTOFF is declared as '$SPEC_FOLD_CUTOFF', which is not an ISO date, and a cutoff nothing can compare grades every run or none." >&2
-     RUNLOG_CLEAN=1; exit 2 ;;
-esac
+# spawn, so no verb pays for it. Blank or absent is the old rule and passes. RUN_RECORD_CUTOFF
+# (TOOL-aProppedDoor-5) takes the same test: read as blank, a mistyped date would switch its refusal off.
+for _dk in SPEC_FOLD_CUTOFF RUN_RECORD_CUTOFF; do
+  case "${!_dk}" in
+    ""|[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) ;;
+    *) echo "unattended: REFUSING - $_dk is declared as '${!_dk}', which is not an ISO date, and a cutoff nothing can compare grades every run or none." >&2
+       RUNLOG_CLEAN=1; exit 2 ;;
+  esac
+done
 # `read_bound_key` — a bound key DEFAULTED, VALIDATED and ANNOUNCED — lives in `lib-unattended.sh`,
 # sourced above: TOOL-aWokenSentinel-5 hoisted it there verbatim, because the resume tick reads
 # `RESUME_ATTEMPTS` and `RESUME_TURNS` through the same function, and a bound read spelled twice is
@@ -7911,11 +7918,13 @@ check_prompt_placement() { # slug · base
 #   5. any other is admitted when the run-gates kit's `regen.py --expected` gives the bytes the tree holds
 # Under a LANDER_MODE that lands through the local default branch a generated output passes by its path, as
 # it did before this existed; so it does where no run-gates kit resolves, and a NOTE says so.
+# A FOURTH WORD, `paths`, leaves rule 5 out (TOOL-aProppedDoor-5 S6): what it would render passes by its name,
+# for the commit and the push, which cannot wait a minute for a render that preflight makes anyway.
 # FEED IT WITH A HERE-STRING OR A FILE, never a pipe, which runs it in a subshell and loses OW_PATH and OW_WHY.
 # WHAT THIS DOES NOT CHECK: an index the opening should have moved and did not, which the bar's own check
 # reds; and a renderer the base itself holds wrong. A guard against accident, not a security boundary.
 OW_PATH=""; OW_WHY=""
-check_opening_writes() { # slug · base commit · tree-ish, paths on stdin -> 0 admitted · 1 refused, OW_PATH and OW_WHY · 2 no answer, OW_WHY
+check_opening_writes() { # slug · base commit · tree-ish · [paths], paths on stdin -> 0 admitted · 1 refused, OW_PATH and OW_WHY · 2 no answer, OW_WHY
   local slug="$1" base="$2" tree="$3" f i m p ln own row rest text py d="" out rc
   local -A was=() now=()
   local -a asked=() raw=() need=()
@@ -7966,7 +7975,7 @@ check_opening_writes() { # slug · base commit · tree-ish, paths on stdin -> 0 
     need+=("$p")
   done
   OW_PATH=""
-  [ "${#need[@]}" -gt 0 ] || return 0
+  [ "${#need[@]}" -gt 0 ] && [ "${4:-}" != paths ] || return 0
   py=$(resolve_python 2>/dev/null) || py=""
   [ -z "$py" ] || d=$(resolve_kit_dir "$py" run-gates regen.py "$KIT_DIR" 2>/dev/null) || d=""
   if [ -z "$d" ] || [ ! -f "$d/regen.py" ]; then
@@ -20309,8 +20318,18 @@ record_set() { # records-root · run-id · leg · verdict · ordered-hash-list
   echo "unattended: set verdict recorded — $leg $verdict for $runid"
   return 0
 }
+# THE RECORDS ROOT OF THE PLAYBOOK A RUN IS BOUND TO, at its pinned BASE: one reader and one refusal for the set verb
+# and the piece verb, whose two sites merged here to pay for check 123 under the driver's refusal ceiling.
+read_records_root() { # run-state file · set|piece -> 0 with _rp_root, _rp_base and _rp_pb, else check 47 and 1
+  local what="$2"
+  fact "$1" base >/dev/null; _rp_base=$_fact; fact "$1" playbook >/dev/null; _rp_pb=$_fact
+  _rp_root=$(declared_scalar "$(GIT show "$_rp_base:$_rp_pb" 2>/dev/null)" records)
+  [ -z "$_rp_root" ] || return 0
+  fail 47 "the playbook this run is bound to declares no records root at the pinned BASE, so a $what verdict has nowhere to be written that the merge bar will read"
+  return 1
+}
 verb_record_set() { # slug · leg · verdict
-  local slug="$1" leg="$2" verdict="$3" rel rr_root pb hashes
+  local slug="$1" leg="$2" verdict="$3" rel rr_root hashes
   check_verb_flag --record-set --leg "$leg" || return 1
   check_verb_flag --record-set --verdict "$verdict" || return 1
   if [ -n "${RP_ROOT:-}" ]; then
@@ -20321,9 +20340,7 @@ verb_record_set() { # slug · leg · verdict
   runmd_of "$slug" >/dev/null; rel=$_runmd
   check_run_state "$rel" "run to record a set against - the attended path calls the records-root form of this writer instead" || return 1
   refuse_if_terminal "$rel" --record-set || return 1
-  fact "$rel" playbook >/dev/null; pb=$_fact
-  fact "$rel" base >/dev/null; rr_root=$(declared_scalar "$(GIT show "$_fact:$pb" 2>/dev/null)" records)
-  [ -n "$rr_root" ] || { fail 47 "the playbook this run is bound to declares no records root at the pinned BASE, so a set verdict has nowhere to be written that the merge bar will read"; return 1; }
+  read_records_root "$rel" set || return 1; rr_root=$_rp_root
   # The set IDENTITY is the ORDERED list of this run's piece hashes, DERIVED here rather than
   # supplied: a caller that names its own set could name a set it did not produce.
   hashes=$(for r in $(GIT ls-files -- "$rr_root/*.md"); do
@@ -20352,8 +20369,7 @@ verb_record_piece() { # slug · piece · leg · verdict
   runmd_of "$slug" >/dev/null; rel=$_runmd
   check_run_state "$rel" "run to record a piece against - the attended path calls the records-root form of this writer instead, which is why there is one function and two callers" || return 1
   refuse_if_terminal "$rel" --record-piece || return 1
-  fact "$rel" base >/dev/null; _rp_base=$_fact; fact "$rel" playbook >/dev/null; _rp_pb=$_fact; rr_root=$(declared_scalar "$(GIT show "$_rp_base:$_rp_pb" 2>/dev/null)" records)
-  [ -n "$rr_root" ] || { fail 47 "the playbook this run is bound to declares no records root at the pinned BASE, so a piece verdict has nowhere to be written that the merge bar will read"; return 1; }
+  read_records_root "$rel" piece || return 1; rr_root=$_rp_root
   # M6 (round-1 diff review): the BLOB SHA, not the path. This passed the `playbook` fact —
   # the same expression used one line up as the PATH half of a `GIT show` — into a field printed as
   # `playbook-sha:`. Dead plumbing carrying wrong data is worse than no plumbing: the instant anyone
@@ -21059,6 +21075,261 @@ read_undeclared_paths() { # unit · run-state file · declared paths · before p
   done
 }
 
+# ---- NO WORK WITHOUT A RUN. TOOL-aProppedDoor-5. A commit that does the work of a build opened on or after
+# ---- RUN_RECORD_CUTOFF is refused while that build has no live run: at the commit by `--check-commit`, and at the
+# ---- push by `--check-pushed` for a commit whose hook was skipped. One rule, `check_work_recorded`, judges one
+# ---- commit; `check_staged_work` and `check_pushed_work` say what the commit wrote and whose it is.
+# WHOSE IT IS: each build whose folder it touches, and each whose unit id stands in its subject or a `Pass:`
+# trailer. An id needs no grammar here, because a build is judged only where its README reads in the commit's tree.
+# THE RUN IS READ IN THE COMMIT'S OWN TREE, so work done while a run was live stays good after the run ends. The two
+# phase readers above read a work-tree file and one of them asks the remote, so neither can answer that.
+# WHAT THIS DOES NOT CHECK: whether the live run covers the work, or whose session holds it, which checks 23 and 49
+# ask; an amend against the commit it replaces; and a session that blanks the key or writes a RUN.md by hand.
+WR_TIP=""; WR_DEF=""; WR_BUILDS=""
+WR_PATHS=()                             # the paths the commit wrote
+declare -A WR_NEW=()                    # those of them no parent holds
+declare -A WR_OPENED=() WR_RUN=()       # per "<tree-ish> <slug>": the README's opened: date, and none|finished|live
+resolve_landed_tip() { # -> WR_DEF, the default branch, and WR_TIP, what this clone last saw land on it; each empty where it cannot tell
+  WR_TIP=""; WR_DEF=${GOV_DEFAULT_BRANCH:-}
+  ! RR_GIT=GIT resolve_remote_sh || WR_DEF=$RR_BRANCH
+  [ -n "$WR_DEF" ] || return 0
+  [ -z "$RR_REMOTE" ] || WR_TIP=$(GIT rev-parse -q --verify "refs/remotes/$RR_REMOTE/$WR_DEF^{commit}" 2>/dev/null) || WR_TIP=""
+  [ -n "$WR_TIP" ] || WR_TIP=$(GIT rev-parse -q --verify "refs/heads/$WR_DEF^{commit}" 2>/dev/null) || WR_TIP=""
+}
+
+# THE STATE OF MANY RUNS, EACH IN A COMMIT'S OWN TREE, by one `git cat-file`. A run is finished at a terminal phase or
+# with `abandoned` set, and at LANDING, or HELD under a hand-off code, once the landed tip holds the record at the
+# same base and phase, because a landing under `in-place` keeps LANDING until the next preflight retires it. A
+# commit that itself ends the run, its parent's record live, is still the run's: `--abort` writes the run record, a
+# new file, beside the phase it ends in. Anything else is live, an unreadable record among them.
+# The objects are told apart by a name between them that no object has, which git answers `<name> missing`: counting
+# the bytes instead fails where awk drops a CR. The facts follow `fact`'s rules.
+read_tree_run() { # stdin: `<tree-ish> <slug> [<parent>]` per line -> 0 with WR_OPENED and WR_RUN of each; 1 git did not answer
+  local z=0000000000000000000000000000000000000000 out k t s b i
+  local -a asked=() rows=()
+  mapfile -t asked
+  resolve_landed_tip
+  out=$(set -o pipefail
+    for k in "${asked[@]}"; do
+      read -r t s b <<<"$k"
+      printf '%s\n' "$z:1" "$t:$M/builds/$s/README.md" "$z:2" "$t:$M/builds/$s/RUN.md" \
+        "$z:3" "${WR_TIP:-$z}:$M/builds/$s/RUN.md" "$z:4" "${b:-$z}:$M/builds/$s/RUN.md"
+    done | GIT cat-file --batch 2>/dev/null | awk -v z="$z:" -v ends=" $PHASES_TERMINAL " -v hand=" $HOLD_CODES_HANDOFF " '
+      function state(p) {
+        if (!(p in has)) return "none"
+        if (index(ends, " " f[p, "phase"] " ") || f[p, "abandoned"] != "") return "finished"
+        if (f[p, "phase"] == "LANDING" || (f[p, "phase"] == "HELD" && index(hand, " " f[p, "hold-code"] " ")))
+          if (f[p, "base"] != "" && f[p, "base"] == f[3, "base"] && f[p, "phase"] == f[3, "phase"]) return "finished"
+        return "live"
+      }
+      function answer(  r) {
+        if (!n++) return
+        r = state(2); if (r == "finished" && state(4) == "live") r = "live"
+        print r, (opened == "" ? "-" : opened)
+        delete has; delete f; opened = ""
+      }
+      { sub(/\r$/, "") }
+      index($0, z) == 1 && / missing$/ { part = substr($0, length(z) + 1, 1); if (part == 1) answer(); head = 1; next }
+      head { head = 0; line = 0; sec = 0; if ($0 !~ / missing$/) has[part] = 1; next }
+      part == 1 { if (++line == 1) sec = /^---/; else if (/^---/) sec = 0
+                  if (sec && opened == "" && $1 == "opened:") opened = $2
+                  next }
+      /^## / { sec = (index($0, "## Run facts") == 1); next }
+      sec && match($0, /^(phase|hold-code|base|abandoned):/) {
+        k = substr($0, 1, RLENGTH - 1); v = substr($0, RLENGTH + 1); sub(/^ +/, "", v)
+        if (!((part, k) in f)) f[part, k] = v
+      }
+      END { answer() }') || return 1
+  mapfile -t rows <<<"$out"
+  [ "${#rows[@]}" = "${#asked[@]}" ] || return 1
+  for i in "${!asked[@]}"; do
+    read -r t s b <<<"${asked[i]}"
+    WR_RUN["$t $s"]=${rows[i]%% *}; WR_OPENED["$t $s"]=${rows[i]#* }
+  done
+}
+
+derive_work_builds() { # the subject and the Pass: values · a path… -> WR_BUILDS, the slugs, one space around each
+  local text="$1" p s; shift
+  WR_BUILDS=" "
+  for p in "$@"; do
+    case "$p" in "$M/builds/"*/*) s=${p#"$M/builds/"}; s=${s%%/*} ;; *) continue ;; esac
+    case "$s" in *[!A-Za-z0-9_.-]*) continue ;; esac
+    case "$WR_BUILDS" in *" $s "*) ;; *) WR_BUILDS+="$s " ;; esac
+  done
+  for p in ${text//[!A-Za-z0-9-]/ }; do
+    [[ $p =~ ^[A-Z]+-([A-Za-z0-9-]+)-[0-9]+$ ]] || continue
+    s=${BASH_REMATCH[1]}
+    case "$WR_BUILDS" in *" $s "*) ;; *) WR_BUILDS+="$s " ;; esac
+  done
+}
+
+# THE RULE. For a build opened on or after the cutoff whose run is not live, a new file under its spec/, build/ or
+# reviews/ is refused; and so is a path outside every build folder that opening it may not write, as
+# `check_opening_writes` answers under `paths`, asked only where no build of the commit has a live run, since the path
+# is that run's otherwise. Of several judged builds one that admits every such path is enough.
+# A `Red-fix:` commit is not judged: `routed_commits.py` holds it to its own limits.
+check_work_recorded() { # tree-ish · the commit it is compared with · its builds · 1 with a Red-fix: trailer · the parent a run it ends is read at · [its name]; WR_PATHS and WR_NEW -> 0, 1 after check 123, 2 no answer, said
+  local tree="$1" base="$2" who="${6:-}" s p k o ask="" live="" hit="" out="" rc
+  local -a judged=()
+  [ -n "$RUN_RECORD_CUTOFF" ] && [ -z "$4" ] && [ -n "${3// /}" ] || return 0
+  for s in $3; do k="$tree $s"; [ -n "${WR_RUN[$k]+x}" ] || ask+="$tree $s $5"$'\n'; done
+  if [ -n "$ask" ] && ! read_tree_run <<<"${ask%$'\n'}"; then
+    echo "unattended: NOTE - git did not say which run ${who:-this commit} belongs to, so nothing asked whether its build has a live run"
+    return 2
+  fi
+  for s in $3; do
+    k="$tree $s"; o=${WR_OPENED[$k]}
+    if [ "${WR_RUN[$k]}" = live ]; then live=1
+    elif [[ $o == [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9] && ! $o < $RUN_RECORD_CUTOFF ]]; then judged+=("$s"); fi
+  done
+  [ "${#judged[@]}" -gt 0 ] || return 0
+  for p in "${WR_PATHS[@]}"; do
+    case "$p" in
+      "$M/builds/"*/*)
+        [ -z "$hit" ] && [ -n "${WR_NEW[$p]+x}" ] || continue
+        for s in "${judged[@]}"; do
+          case "$p" in "$M/builds/$s/spec/"*|"$M/builds/$s/build/"*|"$M/builds/$s/reviews/"*)
+            o=${p#"$M/builds/$s/"}; hit="$s, ${WR_RUN[$tree $s]}, $p: a new file under ${o%%/*}/" ;;
+          esac
+        done ;;
+      *) out+=$p$'\n' ;;
+    esac
+  done
+  if [ -z "$hit" ] && [ -z "$live" ] && [ -n "$out" ]; then
+    for s in "${judged[@]}"; do
+      check_opening_writes "$s" "$base" "$tree" paths <<<"${out%$'\n'}"; rc=$?
+      case "$rc" in
+        0) hit=""; break ;;
+        1) [ -n "$hit" ] || hit="$s, ${WR_RUN[$tree $s]}, $OW_PATH: $OW_WHY" ;;
+        *) echo "unattended: NOTE - what opening $s may write was not answered for ${who:-this commit}, so its paths outside a build folder were not judged: $OW_WHY"
+           return 2 ;;
+      esac
+    done
+  fi
+  [ -n "$hit" ] || return 0
+  fail 123 "this commit does the work of a build that has no live run, so nothing holds that work to being finished; open the run first with --open-build <slug> --keepalive-id <id>, then commit again - the build, its run, the first path and why: ${who:+$who: }$hit"
+  return 1
+}
+
+# THE COMMIT BEING MADE, from its message and the index in the hook's own environment, so a commit of named paths is
+# judged by those. A MERGE is judged only where it brings the default branch into another one, and only by what the
+# merge itself wrote: its builds are those whose folder differs from the other side, which this branch carries, and
+# its paths those whose blob is neither parent's. The staged set alone holds all the default branch gained
+# (memory/gotchas/a-merge-of-the-default-branch-read-as-additions.md). An octopus is left alone.
+check_staged_work() { # commit message file -> 0, or 1 after check 123; a question git did not answer is said and passes
+  local why="" tree="" head base par f l t subj="" red="" p i
+  local -a raw=() all=() mhs=()
+  local -A mine=()
+  [ -n "$RUN_RECORD_CUTOFF" ] || return 0
+  head=$(GIT rev-parse -q --verify HEAD 2>/dev/null) || head=""
+  par=$head; base=${head:-$(GIT hash-object -t tree /dev/null 2>/dev/null)}
+  f=$(GIT rev-parse --git-path MERGE_HEAD 2>/dev/null) || f=""
+  if [ -n "$f" ] && [ -f "$f" ]; then
+    mapfile -t mhs <"$f"; base=${mhs[0]%$'\r'}; par=""
+    [ "${#mhs[@]}" = 1 ] && [ -n "$head" ] || return 0
+    resolve_landed_tip
+    [ -n "$WR_DEF" ] && [ "$(GIT symbolic-ref -q HEAD 2>/dev/null)" != "refs/heads/$WR_DEF" ] || return 0
+    GIT merge-base --is-ancestor "$base" "${WR_TIP:-refs/heads/$WR_DEF}" 2>/dev/null \
+      || GIT merge-base --is-ancestor "$base" "refs/heads/$WR_DEF" 2>/dev/null || return 0
+  fi
+  tree=$(GIT write-tree 2>/dev/null) && GIT diff-tree -r -z --no-renames --name-status "$base" "$tree" >"$CC_TMP" 2>/dev/null || why="the paths it writes"
+  mapfile -d '' -t raw <"$CC_TMP"
+  if [ -z "$why" ] && [ "${#mhs[@]}" -gt 0 ]; then
+    GIT diff-tree -r -z --no-renames --name-status "$head" "$tree" >"$CC_TMP" 2>/dev/null || why="the paths the merge writes"
+    mapfile -d '' -t all <"$CC_TMP"
+    for ((i = 0; i + 1 < ${#all[@]}; i += 2)); do mine[${all[i+1]}]=${all[i]}; done
+    all=()
+  fi
+  WR_PATHS=(); WR_NEW=()
+  for ((i = 0; i + 1 < ${#raw[@]}; i += 2)); do
+    p=${raw[i+1]}; all+=("$p")
+    [ "${#mhs[@]}" = 0 ] || [ -n "${mine[$p]+x}" ] || continue
+    WR_PATHS+=("$p")
+    [ "${raw[i]}${mine[$p]:-A}" != AA ] || WR_NEW[$p]=1
+  done
+  # The subject is the first paragraph and the trailers are git's own parse, as `%s` and `%(trailers)` read them once
+  # the commit exists; the comment lines an editor leaves are in neither.
+  while IFS= read -r l || [ -n "$l" ]; do
+    l=${l%$'\r'}
+    case "$l" in "#"*) [[ $l != *" >8 "* ]] || break; continue ;; esac
+    if [ -z "${l//[[:space:]]/}" ]; then [ -z "$subj" ] || break; else subj+=" $l"; fi
+  done <"$1"
+  GIT interpret-trailers --no-divider --parse "$1" >"$CC_TMP" 2>/dev/null || why="${why:-the trailers of its message}"
+  if [ -n "$why" ]; then
+    echo "unattended: NOTE - git did not give $why, so nothing asked whether the build of this commit has a live run"
+    return 0
+  fi
+  while IFS= read -r l; do
+    l=${l%$'\r'}; t=${l#*:}
+    case "${l,,}" in pass:*) subj+=" $t" ;; red-fix:*) [ -z "${t//[[:space:]]/}" ] || red=1 ;; esac
+  done <"$CC_TMP"
+  [ "${#mhs[@]}" = 0 ] || subj=""
+  derive_work_builds "$subj" "${all[@]}"
+  check_work_recorded "$tree" "$base" "$WR_BUILDS" "$red" "$par"
+  [ "$?" != 1 ]
+}
+
+# --check-pushed: THE SAME RULE OVER THE COMMITS A PUSH PUBLISHES, handed on stdin by the `pre-push` hook, which lists
+# no merge. Each is judged by its own tree against its first parent. Three git calls read them all, whatever their
+# number, and `check_opening_writes` is called for each judged commit that writes outside a build folder.
+# A LIST THAT DID NOT READ IS EXIT 2 AND SAID, never a push with nothing to judge
+# (memory/gotchas/vacuous-selector-empty-population.md), and every loop here runs in this shell, because `fail` sets
+# a global (memory/gotchas/status-set-in-a-subshell.md).
+check_pushed_work() { # commits on stdin, one per line -> 0; 1 after one check 123 per finding and the way out; 2 not judged, said
+  local c p s t l list="" ask="" bad="" dead="" none i j
+  local -a raw=() shas=() st=() names=()
+  local -A par=() red=() text=() at=() num=() builds=()
+  [ -n "$RUN_RECORD_CUTOFF" ] || return 0
+  mapfile -t raw
+  for c in "${raw[@]}"; do c=${c%$'\r'}; [ -z "$c" ] || [ -n "${at[$c]+x}" ] || { shas+=("$c"); list+=$c$'\n'; at[$c]=0; num[$c]=0; }; done
+  [ "${#shas[@]}" -gt 0 ] || { echo "unattended: --check-pushed was given no commit on stdin, so it judged nothing"; return 2; }
+  if ! GIT log --no-walk=unsorted --stdin --format='%H%x1f%P%x1f%s%x1f%(trailers:only,unfold,separator=%x1e)' >"$CC_TMP" 2>/dev/null <<<"${list%$'\n'}"; then
+    echo "unattended: --check-pushed judged nothing: git did not read the commits it was handed"; return 2
+  fi
+  while IFS=$'\037' read -r c p s t; do
+    par[$c]=$p
+    while [ -n "$t" ]; do
+      l=${t%%$'\036'*}; if [ "$l" = "$t" ]; then t=""; else t=${t#*$'\036'}; fi
+      case "${l,,}" in pass:*) s+=" ${l#*:}" ;; red-fix:*) l=${l#*:}; [ -z "${l//[[:space:]]/}" ] || red[$c]=1 ;; esac
+    done
+    text[$c]=$s
+  done <"$CC_TMP"
+  if ! GIT diff-tree --stdin -r -z --root --no-renames --name-status >"$CC_TMP" 2>/dev/null <<<"${list%$'\n'}"; then
+    echo "unattended: --check-pushed judged nothing: git did not list what the commits write"; return 2
+  fi
+  mapfile -d '' -t raw <"$CC_TMP"
+  c=""
+  for ((i = 0; i < ${#raw[@]}; i++)); do
+    if [ "${#raw[i]}" -gt 1 ]; then c=${raw[i]}; at[$c]=${#names[@]}; continue; fi
+    st+=("${raw[i]}"); i=$((i + 1)); names+=("${raw[i]:-}"); num[$c]=$(( ${num[$c]:-0} + 1 ))
+  done
+  for c in "${shas[@]}"; do
+    [ -n "${par[$c]+x}" ] || { echo "unattended: --check-pushed judged nothing: git did not read ${c:0:12}"; return 2; }
+    case "${par[$c]}${red[$c]:+ red}" in *" "*) continue ;; esac
+    derive_work_builds "${text[$c]}" "${names[@]:${at[$c]}:${num[$c]}}"; builds[$c]=$WR_BUILDS
+    for s in $WR_BUILDS; do ask+="$c $s ${par[$c]}"$'\n'; done
+  done
+  [ -n "$ask" ] || return 0
+  if ! read_tree_run <<<"${ask%$'\n'}"; then
+    echo "unattended: --check-pushed judged nothing: git did not read the run records the commits hold"; return 2
+  fi
+  none=$(GIT hash-object -t tree /dev/null 2>/dev/null)
+  for c in "${shas[@]}"; do
+    [ -n "${builds[$c]+x}" ] || continue
+    WR_PATHS=(); WR_NEW=()
+    for ((j = at[$c]; j < at[$c] + num[$c]; j++)); do
+      WR_PATHS+=("${names[j]}"); [ "${st[j]}" != A ] || WR_NEW[${names[j]}]=1
+    done
+    check_work_recorded "$c" "${par[$c]:-$none}" "${builds[$c]}" "" "${par[$c]}" "${c:0:8}"
+    case "$?" in 1) bad=1 ;; 2) dead=1 ;; esac
+  done
+  if [ -n "$bad" ]; then
+    echo "unattended: --check-pushed — a commit already made is not repaired in place: cut a branch from what has landed${WR_TIP:+, ${WR_TIP:0:8}}, open the run there with --open-build, then git cherry-pick the commits onto it"
+    return 1
+  fi
+  [ -z "$dead" ] || return 2
+}
+
 # --check-commit (TOOL-aWindowedPass-3): CHECK 23 AT THE ONE MOMENT ITS FINDING IS STILL REPAIRABLE.
 # A close that finds an undeclared write hours later can only count it. Run from the `commit-msg` hook,
 # this reads the message the commit is about to carry and the INDEX it is about to record. A path the
@@ -21075,6 +21346,8 @@ check_commit_message() { # commit message file
   local msg="$1" f rel="" ref slug trl subj rows r d o u decl graded st p uncov held sibs kd head py _fk_re _fk_a _at _arc _ae
   local -a _fk_st=()
   [ -f "$msg" ] || { fail 49 "--check-commit was given no readable commit message file: ${msg:-(none)}"; return 1; }
+  # ASKED FIRST, and above the return that no run on this branch takes: a build with no run is what it is for.
+  check_staged_work "$msg" || return 1
   # It runs on EVERY commit, so the candidates are narrowed by one grep for this branch's ref before
   # the holder predicate, which reads the record's facts, confirms each.
   ref=$(GIT symbolic-ref -q HEAD 2>/dev/null) || return 0
@@ -22892,6 +23165,9 @@ while [ $# -gt 0 ]; do
     --check-commit) shift
                     CC_TMP=$(mktemp) || { echo "unattended: --check-commit cannot create a scratch file, so it graded nothing"; RUNLOG_CLEAN=1; exit 2; }
                     check_commit_message "${1:-}"; _rl_rc=$?; rm -f "$CC_TMP"; RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+    --check-pushed) refuse_waive_unless_preflight --check-pushed
+                    CC_TMP=$(mktemp) || { echo "unattended: --check-pushed cannot create a scratch file, so it judged nothing"; RUNLOG_CLEAN=1; exit 2; }
+                    check_pushed_work; _rl_rc=$?; rm -f "$CC_TMP"; RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-aGraftedHelix-1 - the remote's claims, read and printed; no slug, because it lists them all.
     --claims)       refuse_waive_unless_preflight --claims
                     case "${2:-}" in
