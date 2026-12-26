@@ -11635,6 +11635,31 @@ def cmd_selftest() -> int:
         "names no section SPEC_SECTION_TAGS tags",
         lambda: render_spec_skeleton(_n_tpl, *_n_args, "", [], slug="aFix", tags_cutoff="2026-10-04"))
 
+    # TOOL-dIndexedDesign-7 AC8 — `--fields` writes the three field sub-heads, each in its own section with a fill
+    # slot, and so does a reached cutoff; a blank or a later one writes the bytes it wrote before. RED with one
+    # sub-head dropped from the skeleton, and with a blank cutoff writing them unasked.
+    def read_field_heads(tpl, cutoff="", **flag):
+        text = render_spec_skeleton(tpl, *_q_args, "", ["alpha"], slug="aFix", tags_cutoff=cutoff, **flag)
+        out = []
+        for sec in ("section.non-goals", "section.design"):
+            parts = re.split(r"^### (.*)$", design_lib.read_spec_section(text, sec) or "", flags=re.M)
+            out += [f"{sec}:{h}:{FILL_MARKER in b}" for h, b in zip(parts[1::2], parts[2::2])
+                    if h in ("Definitions", "Interfaces", "Invariants")]
+        return out
+    _f_want = "['section.non-goals:Invariants:True', 'section.design:Definitions:True', 'section.design:Interfaces:True']"
+    arm("TOOL-dIndexedDesign-7 AC8 — --fields writes the three sub-heads, each with a fill slot in its section",
+        _f_want, lambda: str(read_field_heads(_q_both, fields=True)))
+    arm("TOOL-dIndexedDesign-7 AC8 — at the cutoff they are written unasked",
+        _f_want, lambda: str(read_field_heads(_q_both, "2026-10-04")))
+    arm("TOOL-dIndexedDesign-7 AC8 — without the flag a blank cutoff and a later one write none of them", "[] []",
+        lambda: f"{read_field_heads(_q_both)} {read_field_heads(_q_both, '2026-10-05')}")
+    arm("TOOL-dIndexedDesign-7 S8 — the flag is parsed bare, beside the valued ones, and named in the usage",
+        "True False 3 True",
+        lambda: "%s %s %s %s" % (read_new_spec_args(["ARCH-aFix-3", "--fields", "--tier", "2", "--order", "3"])["fields"],
+                                 read_new_spec_args(["ARCH-aFix-3", "--tier", "2"])["fields"],
+                                 read_new_spec_args(["ARCH-aFix-3", "--fields", "--tier", "2", "--order", "3"])["order"],
+                                 "[--fields]" in NEW_SPEC_USAGE))
+
     test_staged_render(arm)
     test_staged_write(arm)
     test_write_moved(arm)
@@ -11864,7 +11889,7 @@ def cmd_doctor(root: str, conf: dict, slug: str) -> int:
 # WHAT IT DOES NOT CHECK. The §7 leg line is a slot, never derived from the paths an author will
 # touch: that guard join lives outside this kit and the paths do not exist yet. Nothing here asks
 # whether a filled slot says anything true; check 12 grades the shapes and the marker, no more.
-NEW_SPEC_USAGE = "usage: gen_build_index.py --new-spec <ID> --tier <1|2> [--order <n>] [--base <sha>]"
+NEW_SPEC_USAGE = "usage: gen_build_index.py --new-spec <ID> --tier <1|2> [--order <n>] [--base <sha>] [--fields]"
 #: The slot opener. Check 12's placeholder pattern carries it as its third alternative, both tiers.
 FILL_MARKER = "<fill:"
 #: Each canonical section title and the Tier-2 number whose skeleton body it receives. Bodies are
@@ -11877,13 +11902,16 @@ SPEC_TITLE_NUMBERS = {
 
 
 def read_new_spec_args(argv: list) -> dict:
-    """`--new-spec`'s own parse: one positional id, `--tier`, and optional `--order` and `--base`."""
-    out = {"id": "", "tier": "", "order": "", "base": "HEAD"}
+    """`--new-spec`'s own parse: one positional id, `--tier`, optional `--order` and `--base`, and the bare `--fields`."""
+    out = {"id": "", "tier": "", "order": "", "base": "HEAD", "fields": False}
     rest = list(argv)
     if rest and not rest[0].startswith("--"):
         out["id"] = rest.pop(0)
     while rest:
         token = rest.pop(0)
+        if token == "--fields":
+            out["fields"] = True
+            continue
         if token not in ("--tier", "--order", "--base") or not rest:
             raise Problem(f"--new-spec: unknown option or missing value at {token}. {NEW_SPEC_USAGE}")
         out[token[2:]] = rest.pop(0)
@@ -11899,7 +11927,7 @@ def read_new_spec_args(argv: list) -> dict:
 
 def render_spec_skeleton(template: str, template_rel: str, spec_id: str, tier: str, base: str,
                          today: str, streams: str, order: str, rows: list, *, slug: str,
-                         tags_cutoff: str = "") -> str:
+                         tags_cutoff: str = "", fields: bool = False) -> str:
     """The new spec's bytes: a filled header, the template's `##` headings, a slot per authored part.
 
     The header's node is `slug[0]`, the slug the caller's id match took, and no part of `spec_id` is
@@ -11936,12 +11964,22 @@ def render_spec_skeleton(template: str, template_rel: str, spec_id: str, tier: s
         raise Problem(f"--new-spec: {template_rel} carries no skeleton fence opening on "
                       f"`# <FAMILY-slug-seq>` with `##` headings under it; nothing was written")
     fill = FILL_MARKER + " {}>"
+    # TOOL-dIndexedDesign-7 S8: `fields`, or a `tags_cutoff` this date has reached, adds the three sub-heads the
+    # spec-token checker's fields join reads, each in that join's grammar with its slots, so a filled one passes.
+    held = fields or bool(tags_cutoff and today >= tags_cutoff)
+    invariants = ["### Invariants", "", f"- **V1** — {fill.format('what must hold, or none in place of the list')}. "
+                  "Held by AC1.", ""] if held else []
+    structured = ["### Definitions", "", f"- **{fill.format('term')}** — "
+                  f"{fill.format('its definition, or none in place of the list')}", "",
+                  "### Interfaces", "", "| Interface | Direction | Spelling | Counterpart |", "|---|---|---|---|",
+                  f"| {fill.format('what crosses, or none in place of the table')} | {fill.format('takes or produces')} "
+                  f"| `{fill.format('its spelling')}` | {fill.format('a unit id or external')} |", ""] if held else []
     bodies = {
         1: [fill.format("the change and why it is worth building, in one or two sentences")],
         2: [f"- **S1** — {fill.format('what this unit builds, verifiable at done')}. Observed by AC1."],
         3: [f"- {fill.format('what an eager builder might include but must not')}", "",
-            "### Edges", "", "none"],
-        4: [fill.format("the mechanism: data shapes, contracts, flows"), "",
+            *invariants, "### Edges", "", "none"],
+        4: [fill.format("the mechanism: data shapes, contracts, flows"), "", *structured,
             "### Files touched (estimate)", "",
             f"- {fill.format('each path this unit writes, backticked')}"],
         5: [f"- {r} — {fill.format('what is needed, or N/A and why')}" for r in rows]
@@ -12017,7 +12055,8 @@ def cmd_new_spec(root: str, conf: dict, args: dict) -> int:
     if tags_cutoff and not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", tags_cutoff):
         raise Problem(f"--new-spec: SPEC_TAGS_CUTOFF is `{tags_cutoff}`, no ISO date; nothing was written")
     text = render_spec_skeleton(template, template_rel, spec_id, args["tier"], base, today,
-                                disciplines[family], args["order"], rows, slug=slug, tags_cutoff=tags_cutoff)
+                                disciplines[family], args["order"], rows, slug=slug, tags_cutoff=tags_cutoff,
+                                fields=args["fields"])
     # TOOL-dTotalRecall-9 S2: a required section the kind's `sections` cell declares and the skeleton
     # lacks refuses by tag, before any byte is written
     import record_kinds  # noqa: E402  this kit's registry reader, imported at the one call that needs it

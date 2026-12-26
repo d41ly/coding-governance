@@ -772,7 +772,7 @@ revision. `--new-build <slug> --asks <IDLIST>` scaffolds the build README an own
 the readiness table first, refuses when an id is filed nowhere or every id grades `no`, and
 otherwise writes and stages that README and its contract row, then renders.
 
-`--new-spec <ID> --tier <1|2> [--order <n>] [--base <sha>]` writes one spec skeleton,
+`--new-spec <ID> --tier <1|2> [--order <n>] [--base <sha>] [--fields]` writes one spec skeleton,
 `<MEMORY_ROOT>/builds/<slug>/spec/<today>-spec-<ID>.md`, and prints its path and its slot count. The
 header is filled: status `OPEN`, `rev-1`, today, the node from the slug, `--tier`, `base` from
 `--base` or `HEAD`, `streams` from the id's family, and `order` only when `--order` is given. The
@@ -781,13 +781,25 @@ header is filled: status `OPEN`, `rev-1`, today, the node from the slug, `--tier
 --section-table` prints it, and the body already carries every shape a dated cutoff in the conf demands. Each part only an author can write
 is a slot opening with the fill marker `<fill:`, which hygiene check 12 refuses as an unfilled
 skeleton placeholder on both tiers. It refuses before writing on a bad tier, id, family, slug,
-duplicate id, existing file, `--base` or `--order`, and it stages nothing and renders nothing. After
+duplicate id, existing file, `--base` or `--order`, and it stages nothing and renders nothing. `--fields`,
+or a date at or after a set `SPEC_TAGS_CUTOFF`, adds the three field sub-heads below. After
 filling every slot, run `git add <the printed path>` and then `python <kit>/gen_build_index.py --write`.
 In the filled spec's Gates section, the first path-shaped token of two or more segments in a `New arm:`
 line's first field, after one interpreter word (`python`, `python3`, `bash`, `sh` or `node`) and with
 one trailing comma stripped, joins the build-order write set beside the Files touched words, so an
 annotated arm such as `<kit>/gen_build_index.py --selftest` still serialises its step; a bare filename
 or `none` joins nothing (`design_lib.derive_arm_suite_path`).
+
+**The structured fields** (TOOL-dIndexedDesign-7). A spec may state its definitions, its invariants and its
+interfaces under `### Definitions`, `### Invariants` and `### Interfaces`; `TEMPLATE-SPEC.md` gives each one's
+section and grammar. The spec-token checker's `fields` join grades a live spec that carries any of the three on
+all three, and prints one `spec-tokens: fields ·` line on every run, with a second line when it graded nothing.
+A finding is a hit like any other join's: a waiver row reaches it by its token,
+`fields <- <spec path> <field>:<what>`. `SPEC_TAGS_CUTOFF` is the one switch: from that filename date a Tier-2
+spec owes the tagged headings and the fields together, and blank asks neither of any spec. It stays blank until
+a trial on real units says the fields win. The trial compares CLOSED Tier-2 specs that have an audit record, those
+with the fields against those without, on findings per spec, revisions after the first build commit and size; its
+rule and its instrument are the build record of TOOL-dIndexedDesign-7.
 
 `--doctor <slug>` prints every failing rule one build folder owes, in one run, and writes nothing.
 `--doctor` runs two graders past their first failure: `hygiene`, the gate's full `--offenders` run

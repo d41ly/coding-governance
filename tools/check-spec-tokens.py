@@ -1937,6 +1937,150 @@ def scan_arm_covers(f, text):
     return hits, len(arms), carriers, graded
 
 
+# THE FIELDS JOIN (TOOL-dIndexedDesign-7 S5, S6): the three sub-heads a structured spec carries, each with the
+# section holding it. The key is TOOL-dIndexedDesign-9's, so one date asks for the tags and the fields together.
+TAGS_KEY = "SPEC_TAGS_CUTOFF"
+FIELD_SECTIONS = {"Definitions": "section.design", "Interfaces": "section.design", "Invariants": "section.non-goals"}
+FIELD_HEAD = re.compile(r"^###[ \t]+(\S.*?)[ \t]*$", re.M)
+FIELD_BULLET = re.compile(r"([ \t]*)(?:[-*+]|[0-9]+[.)])[ \t]")
+FIELD_TERM = re.compile(r"- \*\*(.+?)\*\* — \S.*")
+FIELD_INVARIANT = re.compile(r"- \*\*(V[0-9]+)\*\* — \S.*?\s(?:Held by (AC[0-9]+[a-z]?(?:(?:, and |, | and )AC[0-9]+[a-z]?)*)\.?"
+                             r"|NOT OBSERVED\W*\w.*)")
+FIELD_TABLE = ["Interface", "Direction", "Spelling", "Counterpart"]
+FIELD_VERBS = {"takes": "consumes-from", "produces": "hands-off"}
+
+
+def read_field_entries(body):
+    """`(first, bullets, rows)` of one sub-head's body (TOOL-dIndexedDesign-7 S5): `first` its first non-blank
+    line, `bullets` each list item's lines, its indented lines with it, and `rows` every table line, a table running
+    from a line opening `|` to the next blank line, so a row that lost its opening bar is still a row. A bullet
+    indented two spaces or more under another is that item's own prose; one with none above it is an item."""
+    first, bullets, rows, table, item = "", [], [], False, None
+    for line in body.split("\n"):
+        first = first or line.strip()
+        bullet = FIELD_BULLET.match(line)
+        top = bool(bullet) and (len(bullet[1]) < 2 or not bullets)
+        table = bool(line.strip()) and not top and (table or line.lstrip().startswith("|"))
+        if table:
+            rows.append(line.strip())
+        elif top:
+            item = [line]
+            bullets.append(item)
+        elif item is not None and line[:1] in (" ", "\t"):
+            item.append(line)
+        elif line.strip():
+            item = None
+    return first, bullets, rows
+
+
+def check_field_definitions(items, text):
+    """`[(term, finding)]` over the `### Definitions` items: one off its grammar, a term defined twice, and a
+    term the spec spells nowhere but in its own items. A use is the term as a whole word, any case, across a wrap
+    and with a plural `s` or `es`; whether the use means what the definition says is not asked."""
+    out, own = [], {}
+    for n, lines in enumerate(items, 1):
+        joined = " ".join(x.strip() for x in lines)
+        m = FIELD_TERM.fullmatch(joined)
+        if not m:
+            out.append((f"item {n}", f"`{joined[:60]}` is not `- **<term>** — <definition>`"))
+            continue
+        own.setdefault(" ".join(m[1].replace("`", "").split()).lower(), []).append(joined)
+    whole = " ".join(text.split())
+    for term, defs in own.items():
+        said = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(term) + r"(?:e?s)?(?![A-Za-z0-9_])", re.I)
+        if len(defs) > 1:
+            out.append((term, f"`{term}` is defined {len(defs)} times"))
+        if len(said.findall(whole)) <= sum(len(said.findall(d)) for d in defs):
+            out.append((f"{term} unused", f"`{term}` is defined and used nowhere else in the spec"))
+    return out
+
+
+def check_field_invariants(items, labels):
+    """`[(label, finding)]` over the `### Invariants` items: one off its grammar, and one held by an `AC<n>` that
+    is no label of `labels`, the acceptance section's. Whether that criterion observes the invariant is not asked."""
+    out = []
+    for n, lines in enumerate(items, 1):
+        joined = " ".join(x.strip() for x in lines)
+        m = FIELD_INVARIANT.fullmatch(joined)
+        if not m:
+            out.append((f"item {n}", f"`{joined[:60]}` is not `- **V<n>** — <invariant>. Held by AC<n>.` or "
+                                     "`NOT OBSERVED` and the reason"))
+            continue
+        out += [(f"{m[1]} {ac}", f"{m[1]} is held by {ac}, which the Acceptance section does not define")
+                for ac in re.findall(r"AC[0-9]+[a-z]?", m[2] or "") if ac not in labels]
+    return out
+
+
+def check_field_interfaces(rows, text, build):
+    """`[(row, finding)]` over the `### Interfaces` table: a header or a row off its grammar, and a row
+    whose counterpart is a unit of `build` with no `### Edges` bullet of the matching verb naming that unit and
+    carrying the row's spelling. A counterpart of another build is not joined, and neither is `external`."""
+    cells = [[c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", r.removeprefix("|").removesuffix("|"))]
+             for r in rows]
+    if cells[0] != FIELD_TABLE or not all(re.fullmatch(r":?-+:?", c) for c in (cells[1:2] or [[""]])[0]):
+        return [("table", f"its table does not open `| {' | '.join(FIELD_TABLE)} |` and a rule line")]
+    out = []
+    for n, (raw, row) in enumerate(zip(rows[2:], cells[2:]), 1):
+        name, way, spelled, other = row if len(row) == 4 else ("", "", "", "")
+        other, tok = other.strip("`"), re.fullmatch(r"`([^`]+)`", spelled)
+        if not name or way not in FIELD_VERBS or not tok or not (other == "external" or UNIT_ID.match(other)):
+            out.append((f"row {n}", f"row `{raw[:80]}` is not an interface, `takes` or `produces`, one spelling in "
+                                    "backticks, and a unit id or `external`"))
+            continue
+        if other == "external" or not re.fullmatch(r"[^-]+-" + re.escape(build) + r"-[0-9]+", other):
+            continue
+        said = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(" ".join(tok[1].split())) + r"(?![A-Za-z0-9_])")
+        if not any(t == other and said.search(" ".join(b.split()))
+                   for t, b in load_design_lib().read_spec_edges(text, FIELD_VERBS[way])):
+            out.append((f"{tok[1]} {other}", f"the row that {way} `{tok[1]}` with {other} has no `### Edges` bullet "
+                                             f"**{FIELD_VERBS[way]}** naming that unit and carrying that spelling"))
+    return out if len(rows) > 2 else [("empty", "its table holds no row; write `none` for a unit that takes and "
+                                                "produces nothing")]
+
+
+def scan_spec_fields(f, text, cutoff):
+    """THE FIELDS JOIN over spec `f` (TOOL-dIndexedDesign-7 S5): `(hits, graded, entries read)`. A spec carrying
+    one of the three sub-heads anywhere is graded on all three, and so is a Tier-2 spec dated at or after a set
+    `cutoff`; any other is not graded. A field that is absent, outside its section, there twice or empty is a
+    finding, never a skip. Fenced blocks are blanked first. A sub-head spelled another way opts nothing in."""
+    dl, body = load_design_lib(), render_unfenced(text)
+    dated, head = SPEC_DATE.search("/" + f), STATUS_HEAD.search(body)
+    owed = bool(cutoff and dated and dated[1] >= cutoff and head and re.search(r"\bTier-2\b", head[0]))
+    if not owed and not any(h in FIELD_SECTIONS for h in FIELD_HEAD.findall(body)):
+        return [], False, 0
+    labels = set(AC_LABEL.findall(dl.read_spec_section(body, "section.acceptance") or ""))
+    found, entries = [], 0
+    for field, tag in FIELD_SECTIONS.items():
+        parts = FIELD_HEAD.split(dl.read_spec_section(body, tag) or "")
+        held = [b for h, b in zip(parts[1::2], parts[2::2]) if h == field]
+        if len(held) != 1:
+            why = f"`### {field}` stands {len(held)} times in" if held else f"no `### {field}` sub-head in"
+            found.append((field, field, f"{why} the [{tag}] section"))
+            continue
+        first, bullets, rows = read_field_entries(held[0])
+        own, stray = (rows, bullets) if field == "Interfaces" else (bullets, rows)
+        entries += max(len(rows) - 2, 0) if field == "Interfaces" else len(own)
+        if first == "none" and not own and not stray:
+            continue
+        if not own:
+            got = []
+        elif field == "Interfaces":
+            got = check_field_interfaces(rows, body, f.split("/")[2])
+        elif field == "Definitions":
+            got = check_field_definitions(bullets, text)
+        else:
+            got = check_field_invariants(bullets, labels)
+        if stray:
+            got.append(("form", f"{len(stray)} line(s) or item(s) are not in this field's form, "
+                                + ("a table" if field == "Interfaces" else "a bullet list")))
+        if first == "none":
+            got.append(("none", "`none` stands beside an entry"))
+        elif not own and not stray:
+            got.append(("empty", "it holds neither an entry nor the single word `none`"))
+        found += [(field, f"{field}:{key}", why) for key, why in got]
+    return [(f, "fields", f"fields <- {f} {key}", f"{field} · {why}") for field, key, why in found], True, entries
+
+
 # THE ARM-LABELS JOIN (TOOL-dFairHearing-48 S9): the bullet, read across its indented wrap, and a label in it.
 ARM_LABEL_BULLET = re.compile(r"^- The suite arm labels\b(.*(?:\n[ \t]+.*)*)", re.M)
 ARM_LABEL = re.compile(r"`([A-Z]+[0-9]+ (AC[0-9]+))`")
@@ -2165,7 +2309,7 @@ def derive_spec_context(ctx):
 SPEC_COUNTERS = ("skipped", "graded", "ungraded", "noheading", "bar_examined", "bar_specs",
                  "bar_carriers", "g_examined", "g_specs", "g_carriers", "g_nosubhead", "g_nogates",
                  "c_runs", "c_specs", "c_cleared", "cv_lines", "cv_specs", "cv_carriers", "cv_graded",
-                 "so_examined", "so_specs", "so_bare", "ao_graded", "ao_bad")
+                 "so_examined", "so_specs", "so_bare", "ao_graded", "ao_bad", "fl_graded", "fl_entries", "fl_bad")
 
 
 def read_spec_cache(cache, nxt, f, context, names):
@@ -2229,7 +2373,7 @@ def write_spec_cache(nxt, f, segment, got, context, names):
 
 def scan_live_spec(root, f, files, bare, ctx):
     """One live spec's grading, `main`'s per-spec loop body (TOOL-aPiecewiseGrade-1 S1): the leg,
-    legline, paths, bar, guards, cite, claims, covers, source and ac-order joins over spec `f`.
+    legline, paths, bar, guards, cite, claims, covers, source, ac-order and fields joins over spec `f`.
     Returns `(hits, near, counts)`, the spec's raw findings before any waiver or join and its
     counters, a dict keyed by the names `SPEC_COUNTERS` holds (TOOL-aPiecewiseGrade-5 S2). It reads the spec's bytes itself, each file a citation names, `files` and the
     root-install sets `bare` by membership only, and `ctx`, which holds every other value it reads."""
@@ -2410,6 +2554,11 @@ def scan_live_spec(root, f, files, bare, ctx):
             hits.append((f, "ac-order", f"ac-order <- {bad[2]}",
                          f"section 6 lists {bad[2]} before a lower label; its criteria must ascend at/after "
                          f"{AC_ORDER_KEY} {ac_order_cut}"))
+    fl_hits, fl_graded, n = scan_spec_fields(f, text, ctx["tags_cut"])
+    hits += fl_hits
+    counts["fl_graded"] += 1 if fl_graded else 0
+    counts["fl_entries"] += n
+    counts["fl_bad"] += len(fl_hits)
     return hits, near, counts
 
 
@@ -2519,7 +2668,8 @@ def main(argv):
     guards_cut = read_cutoff_key(root, GUARDS_KEY)
     supersede_cut = read_cutoff_key(root, SUPERSEDE_KEY)
     ac_order_cut = read_cutoff_key(root, AC_ORDER_KEY)
-    if None in (legline_cut, direct_cut, handoff_cut, guards_cut, supersede_cut, ac_order_cut):
+    tags_cut = read_cutoff_key(root, TAGS_KEY)
+    if None in (legline_cut, direct_cut, handoff_cut, guards_cut, supersede_cut, ac_order_cut, tags_cut):
         return 1
     relation = check_cutoff_relation(root, DIRECT_KEY, direct_cut) if direct_cut else ""
     grelation = check_cutoff_relation(root, GUARDS_KEY, guards_cut) if guards_cut else ""
@@ -2542,7 +2692,7 @@ def main(argv):
         bare = ({pathlib.PurePosixPath(n).suffix for n in names} - {""}, names)
     ctx = {"legs": legs, "guarded": guarded, "broad": broad, "legs_path": LEGS, "flag_suites": flag_suites,
            "legline_cut": legline_cut, "direct_cut": direct_cut, "guards_cut": guards_cut,
-           "ac_order_cut": ac_order_cut}
+           "ac_order_cut": ac_order_cut, "tags_cut": tags_cut}
     # THE INCREMENTAL MODE (TOOL-aPiecewiseGrade-1 S2): off under --spec and --pass-spec, and it prints
     # nothing. It reads <cache> and writes the whole next generation only into <nxt>, the directory
     # the caller made and named (TOOL-aPiecewiseGrade-4 S1, S2), which it never creates or removes.
@@ -2739,6 +2889,19 @@ def main(argv):
     print(f"spec-tokens: ac-order join · {ao_graded} of {len(specs)} live spec(s) · "
           + (f"graded at/after {AC_ORDER_KEY} {ac_order_cut} · {ao_bad} out of order" if ac_order_cut
              else f"{AC_ORDER_KEY} blank (arm off)"))
+    # The fields join's line, on every run, then one line for each finding (TOOL-dIndexedDesign-7 S5), whose hit
+    # line in the report below is the one `--dispatch` counts and a waiver row reaches.
+    fl_graded = totals["fl_graded"]
+    print(f"spec-tokens: fields · {fl_graded} of {len(specs)} live spec(s) · {len(specs) - fl_graded} not graded · "
+          f"{totals['fl_entries']} entr(ies) read · {totals['fl_bad']} finding(s) · "
+          + (f"asked of a Tier-2 spec at/after {TAGS_KEY} {tags_cut}" if tags_cut
+             else f"{TAGS_KEY} blank, so only a spec carrying a field sub-head is graded"))
+    if not fl_graded:
+        print("spec-tokens: fields · 0 live spec(s) · nothing graded, since none carries a field sub-head"
+              + (f" or is a Tier-2 spec at/after {TAGS_KEY} {tags_cut}" if tags_cut else ""))
+    for f, kind, _tok, why in live:
+        if kind == "fields":
+            print(f"spec-tokens: fields · {f} · {why}")
     # THE UNGRADED POPULATION, which the report used to leave out entirely. A leg join that reads N
     # specs and grades a leg name in far fewer of them looks identical to one that graded them all
     # and found nothing wrong. These two numbers are what separate the cases, and they are kept

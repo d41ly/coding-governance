@@ -299,6 +299,34 @@ or the lines it refuses. The parser is the playbook kit's `edge_grammar.py`, the
 kit the command refuses and names it. The `### Edges` bullets above are another grammar, for hand-offs
 between units, and neither replaces the other.
 
+## The structured fields — five parts a check reads
+
+A spec states five parts, each in one place a check reads. Three of them are sub-heads of their own:
+
+| Part | Where it lives | Grammar |
+|---|---|---|
+| definitions | `### Definitions`, in the Design section | `- **<term>** — <definition>`, one bullet per term |
+| design | the Design section's body | prose, tables and the recurring sub-heads |
+| boundaries | `### Files touched (estimate)` for what the unit may touch, `### Invariants` in the Non-goals section for what must hold, and the Non-goals body for what it must not change | `- **V<n>** — <invariant>. Held by AC<n>.`, or `NOT OBSERVED` and the reason in place of `Held by` |
+| interfaces | `### Interfaces`, in the Design section | the table `Interface`, `Direction`, `Spelling`, `Counterpart` |
+| acceptance | the Acceptance criteria section | a label, a backticked command and `Red when:` |
+
+In an Interfaces row the direction is `takes` or `produces`, the spelling is one name in backticks, and the
+counterpart is a unit id or `external`. A sub-head with nothing to hold carries the single word `none`.
+Prose explains a field and never stands in for it.
+
+The three sub-heads are opt-in: a spec that carries one owes all three, on either tier. From
+`SPEC_TAGS_CUTOFF`, by FILENAME date, every Tier-2 spec owes them, and while that key is BLANK none does.
+`gen_build_index.py --new-spec` writes them with fill slots under `--fields`, or once the date is reached.
+From the skeleton below, keep all three or delete all three.
+
+The `fields` join of `tools/check-spec-tokens.py` grades each LIVE spec that carries or owes them. It refuses a
+sub-head that is absent, outside its section, there twice or empty; an entry off its grammar; a term defined
+twice, or used nowhere else in the spec; an invariant held by a criterion the spec does not define; and an
+Interfaces row whose counterpart is a unit of the same build with no `### Edges` bullet naming that unit and
+carrying the row's spelling, `takes` answered by **consumes-from** and `produces` by **hands-off**. It reads
+shape alone: it does not ask whether a definition is right, or whether the criterion observes its invariant.
+
 ## §7 Gates — the shape the leg join reads, and where a new arm lives
 
 `tools/check-spec-tokens.py` resolves a §7 gate name against its own repo's gate-leg manifest, and
@@ -518,6 +546,13 @@ RESOLUTION only: nothing asks whether the list is complete, which is the author'
 
 The explicit cut-line: what an eager builder might include but must not. Name follow-ups.
 
+### Invariants
+
+- **V1** — what must still hold after this unit. Held by AC1.
+
+Or the single word `none`. Opt-in with `### Definitions` and `### Interfaces`: the structured fields section
+above this skeleton.
+
 ### Edges
 
 - **consumes-from** `<unit-id>` — what this unit takes, and what breaks without it
@@ -532,6 +567,16 @@ Inventory · Migration · Rollout · Files touched (estimate) · Alternatives re
 The backticked paths under `### Files touched (estimate)` are machine-read: each is joined to the
 gate manifest's guards, and a guarded leg they trip is owed on the §7 leg line (the §7 section
 above this skeleton). Review corrections fold in here; bump the header rev and log it in §9.
+
+### Definitions
+
+- **<term>** — what the term means in this spec.
+
+### Interfaces
+
+| Interface | Direction | Spelling | Counterpart |
+|---|---|---|---|
+| what crosses | takes | `<name>` | `<unit-id>` |
 
 ## 5. Production-readiness checklist
 
