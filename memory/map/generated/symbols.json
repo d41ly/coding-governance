@@ -770,6 +770,11 @@
     {
       "id": "Refused",
       "kind": "class",
+      "file": "tools/lib/inline_blocks.py"
+    },
+    {
+      "id": "Refused",
+      "kind": "class",
       "file": "tools/loop/adapt.py"
     },
     {
@@ -4906,6 +4911,11 @@
       "id": "build_lexicon_marginal_offense_rate",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "build_lib_text",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
     },
     {
       "id": "build_life_world",
@@ -10413,6 +10423,11 @@
       "file": "tools/govkit/upgrade_walk.py"
     },
     {
+      "id": "check_inline_blocks",
+      "kind": "function",
+      "file": "tools/lib/inline_blocks.py"
+    },
+    {
       "id": "check_inplace_preconditions",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -10431,6 +10446,16 @@
       "id": "check_install_targets",
       "kind": "function",
       "file": "tools/runtime/harness.py"
+    },
+    {
+      "id": "check_installable",
+      "kind": "function",
+      "file": "tools/check-kit-placeholders.py"
+    },
+    {
+      "id": "check_installable",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "check_instances",
@@ -11443,6 +11468,21 @@
       "file": "tools/loop/loop_witness.py"
     },
     {
+      "id": "check_not_installable",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
+    },
+    {
+      "id": "check_not_installable_arms",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_not_installable_selection",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_note_spans",
       "kind": "function",
       "file": "tools/memory-tree/annotations.py"
@@ -12401,6 +12441,11 @@
       "id": "check_purpose_shape",
       "kind": "function",
       "file": "tools/settings-merge.py"
+    },
+    {
+      "id": "check_purpose_text",
+      "kind": "function",
+      "file": "tools/playbook/kit_factory.py"
     },
     {
       "id": "check_purpose_text",
@@ -13596,6 +13641,11 @@
       "id": "check_selected",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
+    },
+    {
+      "id": "check_selected_installable",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "check_selector_armed",
@@ -19526,6 +19576,11 @@
       "id": "derive_injected_breaches",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "derive_inline_rows",
+      "kind": "function",
+      "file": "tools/lib/inline_blocks.py"
     },
     {
       "id": "derive_input_digest",
@@ -26866,6 +26921,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/lib/history_store.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/lib/inline_blocks.py"
     },
     {
       "id": "main",
@@ -55668,6 +55728,11 @@
       "file": "tools/govkit/steps/memory_journal_alias.py"
     },
     {
+      "id": "run_inline",
+      "kind": "function",
+      "file": "tools/lib/resolve-python.test.sh"
+    },
+    {
       "id": "run_inproc",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -60436,6 +60501,11 @@
       "id": "scan_block_carriers",
       "kind": "function",
       "file": "tools/check-slow-suites.py"
+    },
+    {
+      "id": "scan_blocks",
+      "kind": "function",
+      "file": "tools/lib/inline_blocks.py"
     },
     {
       "id": "scan_candidates",
@@ -67193,6 +67263,11 @@
       "file": "tools/loop/loop_transition.py"
     },
     {
+      "id": "write_descriptor_purpose",
+      "kind": "function",
+      "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
       "id": "write_design_fixture",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
@@ -68331,6 +68406,11 @@
       "id": "write_inherited_asks",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_inline_blocks",
+      "kind": "function",
+      "file": "tools/lib/inline_blocks.py"
     },
     {
       "id": "write_input_record",

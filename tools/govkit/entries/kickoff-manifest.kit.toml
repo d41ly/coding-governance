@@ -1,6 +1,7 @@
 # kit.toml — this entry, declared as data. Read by <prefix>/govkit/. Contract: the deployer unit's spec under memory/builds/aSealedCaravan/spec/.
 
 id = "kickoff-manifest"
+purpose = "holds a project's kickoff manifest to what the repository shows"
 scope = "repo"
 kind = "flat"
 home = "skills/session-kickoff"

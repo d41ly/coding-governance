@@ -1755,7 +1755,8 @@ PROCMON_CONF=0
 # prints its output tail so the reader can tell. A declaration the verb refuses, its exit 2, gets its
 # own remedy line, because `--regen` cannot cure it (TOOL-aPrimedIndex-7). A tree holding no kit
 # descriptor at this kit's tool root is announced and costs no python spawn, which keeps a suite's
-# scratch bars cheap.
+# scratch bars cheap. A descriptor marked `installable = false` COUNTS here (DEPL-dShippedRelease-21 S5):
+# regen has work wherever the shared directory's own is tracked, its inline copies, and that is gov's tree alone.
 case "$KITREL" in */*) _rg_tool=${KITREL%/*} ;; *) _rg_tool=. ;; esac; _rg_any=0
 for _rg_f in "$_rg_tool"/*/kit.toml; do [ -f "$_rg_f" ] && { _rg_any=1; break; }; done
 if [ "${GATE_REGEN_CHECK:-1}" = 0 ]; then

@@ -500,7 +500,7 @@ PLANTS = ("none", "rebuild", "two-paths", "dirty", "one-commit", "slice", "retir
           "bad-ns", "bad-seg", "long-tag", "ns-word", "unregistered-cite", "dead-selector", "unscoped-unit",
           "every-selector",
           "empty-ns", "escaped-word", "file-name", "new-extractor", "extractor-edit", "tagless", "schema",
-          "no-owner", "ghost-owner", "no-purpose-source", "bad-purpose-source", "member-no-field", "pending-source",
+          "no-owner", "ghost-owner", "no-purpose-source", "bad-purpose-source", "member-no-field", "kit-no-purpose", "pending-source",
           "registry-ghost", "registry-missing", "registry-joined", "new-no-purpose", "two-versions",
           "served-across", "positional-seed", "positional-new", "positional-stale", "positional-listed",
           "positional-symbol", "positional-pinned", "positional-pin", "positional-forked-before",
@@ -779,6 +779,9 @@ SHAPE_PLANTS = {
                   {"memory/guides/ALPHA.md": "+\nedit `kit.toml`\n"}),
     # PLAY-dOrderedCharter-22: a guide with no H1 under `#h1`, and a source the fixture does not track yet
     "member-no-field": ("", {"memory/guides/BETA.md": "## Intro\n\nno title line\n"}),
+    # DEPL-dShippedRelease-21 S4: a descriptor's own top-level field, one kit carrying it and one not
+    "kit-no-purpose": (derive_fixture_row("kit", "tag_index:extract_kit", layer="layer.exp", purpose="#purpose"),
+                       {"tools/corekit/kit.toml": 'id = "corekit"\npurpose = "a fixture kit"\nlayer = "layer.instruction"\n'}),
     "pending-source": (derive_fixture_row("reader", "tag_index:extract_reader", "selects",
                                           purpose="{prefix}/playbook/readers.toml#why"), {}),
     # PLAY-dOrderedCharter-40: a reference row's registry tag, graded by `doc`'s `#h1` on its own row

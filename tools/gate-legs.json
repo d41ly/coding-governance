@@ -3041,6 +3041,8 @@
       "{prefix}/run-gates/leg_factory.py",
       "{prefix}/run-gates/run-gates.test.sh",
       "{prefix}/playbook/render_playbook.py",
+      "{prefix}/lib/kit.toml",
+      "{prefix}/lib/inline_blocks.py",
       "{prefix}/lib/legacy_ledger.py",
       "{prefix}/lib/compare_base.py",
       "{prefix}/lib/coverage_join.py",

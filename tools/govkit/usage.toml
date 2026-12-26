@@ -938,13 +938,19 @@ id = "script:{prefix}/playbook/core.py#new"
 shape = "verb"
 entry = "{prefix}/playbook/core.py"
 verb = "new"
-flags = ["--layer="]
+flags = ["--layer=", "--purpose="]
 
 [[usage]]
 id = "script:{prefix}/playbook/kit_factory.py"
 shape = "verb"
 entry = "{prefix}/playbook/kit_factory.py"
 flags = ["--conform", "--list", "--fixture", "--plant="]
+
+[[usage]]
+id = "script:{prefix}/lib/inline_blocks.py"
+shape = "verb"
+entry = "{prefix}/lib/inline_blocks.py"
+flags = ["--check", "--write", "--rows"]
 
 [[usage]]
 id = "script:{prefix}/govkit/upgrade_walk.py"

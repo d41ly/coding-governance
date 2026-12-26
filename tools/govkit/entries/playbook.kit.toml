@@ -1,6 +1,7 @@
 # kit.toml — this entry, declared as data. Read by <prefix>/govkit/. Contract: the deployer unit's spec under memory/builds/aSealedCaravan/spec/.
 
 id = "playbook"
+purpose = "the charter's placeholder and block declarations, which the renderer reads"
 layer = "layer.instruction"
 scope = "repo"
 kind = "flat"

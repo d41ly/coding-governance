@@ -1053,6 +1053,9 @@ def derive_marker_basis(root: pathlib.Path, descs: dict[str, tuple[dict, str]]) 
     """TOOL-aMendedFleet-64 S1. Each entry's `gov:kit` marker population: every tracked path its
     `entry_members` claim, plus its declared `marker_carriers`, `*.test.sh` excluded.
 
+    An entry marked not installable has one member, the file its constant sits in: the rest of its
+    directory is gov's own, suites and fixtures that quote other kits' markers.
+
     ONE function because two readers need the same set: `check_kit_markers` grades it and
     `write_version_carriers` writes it, so a file the fixer would miss is a file the check misses too.
     `*.test.sh` is out because a suite's marker sits in a scratch fixture it writes — noise in a
@@ -1072,6 +1075,9 @@ def derive_marker_basis(root: pathlib.Path, descs: dict[str, tuple[dict, str]]) 
     basis: dict[str, set[str]] = {}
     for eid, (d, dpath) in descs.items():
         pref = entry_members(root, eid, d, dpath)
+        if not check_installable(d):   # no target reads its files; only its own constant's marker is its own
+            _vf = (d.get("version_from") or {}).get("file")
+            pref = {f"{(d.get('home') or '').rstrip('/')}/{_vf}"} if _vf else set()
         # `{prefix}`-tokened, never a literal `tools/`: a descriptor ships to adopters and a
         # hardcoded prefix in one resolves to nothing in a target installed elsewhere. This is
         # the class `check-install-prefix.sh` grades, and it caught this line on the first bar.
@@ -1186,9 +1192,23 @@ def default_kits(reg: dict) -> tuple[str, ...]:
     return tuple((reg.get("selection") or {}).get("default") or ())
 
 
+def check_installable(desc: dict) -> bool:
+    """Whether a target may receive this entry: every one but a descriptor declaring `installable = false`,
+    whose files stay gov's (DEPL-dShippedRelease-21). An absent key reads true."""
+    return desc.get("installable") is not False
+
+
 def all_kits(descs: dict[str, tuple[dict, str]]) -> list[str]:
-    """Every non-conditional entry. Derived; never a literal list."""
-    return sorted(e for e, (d, _) in descs.items() if d.get("selectable") != "conditional")
+    """Every entry `--all` takes: installable and not conditional. Derived; never a literal list."""
+    return sorted(e for e, (d, _) in descs.items() if d.get("selectable") != "conditional" and check_installable(d))
+
+
+def check_selected_installable(kits: list[str], descs: dict[str, tuple[dict, str]], where: str) -> None:
+    """Refusal naming each id of `kits` whose descriptor is not installable, with its `why_not_installable`."""
+    held = [f"{k} ({descs[k][0].get('why_not_installable') or 'no reason declared'})"
+            for k in kits if not check_installable(descs[k][0])]
+    if held:
+        raise Refusal(f"{where} names {', '.join(held)}: a target never receives an entry marked not installable")
 
 
 # The order a needs graph allows, and its cycles: `derive_install_order` orders a selection through it.
@@ -1468,7 +1488,8 @@ def resolve_selection(reg: dict, descs: dict[str, tuple[dict, str]], mode: str,
     is no entry and that a `[[retired]]` row of `reg` names reads as its successor, or leaves the list
     where the successor is `none`, through the shared `resolve_retired_kits`, so a target selecting a
     kit that left still installs (PLAY-dOrderedCharter-31 S10). An id no entry and no row names is
-    refused as before, and a malformed row is a refusal.
+    refused as before, and a malformed row is a refusal. So is an id naming an entry marked not
+    installable, in either list and in gov's own default (DEPL-dShippedRelease-21 S6).
     """
     # TOOL-aScouredKit-13, corrected twice by this build's own closing review. The shape guard sits
     # HERE, above the branch split, because BOTH branches consume a target-authored list: `cmd_adopt`
@@ -1511,6 +1532,7 @@ def resolve_selection(reg: dict, descs: dict[str, tuple[dict, str]], mode: str,
                 f"--kits names {', '.join(unknown)}, which {'is' if len(unknown) == 1 else 'are'} "
                 f"not a registry entry; the population is the registry, never a directory listing"
             )
+        check_selected_installable(kits, descs, "--kits")
         return derive_install_order(sorted(kits), descs)
     # TOOL-aScouredKit-13. THE TARGET'S OWN LIST WINS over gov's registry default. `cmd_adopt` has
     # always read it (by picking the "kits" mode at its call site) and `plan`/`apply` did not, so a
@@ -1530,6 +1552,7 @@ def resolve_selection(reg: dict, descs: dict[str, tuple[dict, str]], mode: str,
                 f"{'is' if len(unknown) == 1 else 'are'} not a registry entry; the population is "
                 f"the registry, never a directory listing"
             )
+        check_selected_installable(declared, descs, "the target's deploy.toml `kits`")
         return derive_install_order(sorted(declared), descs)
     dk = default_kits(reg)
     if not dk:
@@ -1538,6 +1561,7 @@ def resolve_selection(reg: dict, descs: dict[str, tuple[dict, str]], mode: str,
     missing = [k for k in dk if k not in descs]
     if missing:
         raise Refusal(f"the default set names {', '.join(missing)}, absent from the registry")
+    check_selected_installable(list(dk), descs, "the default set")
     return derive_install_order(sorted(dk), descs)
 
 
@@ -2172,6 +2196,19 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
             r.fail(f"descriptor {dpath} declares id '{d.get('id')}' but the registry calls it "
                    f"'{eid}' — a descriptor and its registry row are two spellings of one fact")
 
+    # ---- 2b: the registry row and the descriptor spell `installable` one way (DEPL-dShippedRelease-21 S3).
+    #          The row carries the mark too because the registry travels to a target, whose renderer refuses
+    #          the id there, and the descriptor of an entry no target receives does not. Absent reads true.
+    #          DOES NOT CHECK what the descriptor then owes: `kit_factory.py --conform` grades that.
+    for e in entries:
+        if e.get("id") not in descs:
+            continue
+        _row, _own = e.get("installable", True), descs[e["id"]][0].get("installable", True)
+        if _row is not _own:
+            r.fail(f"entry '{e['id']}' reads installable = {str(_row).lower()} on its registry row and "
+                   f"installable = {str(_own).lower()} in {descs[e['id']][1]} — two spellings of one fact, so a "
+                   f"target's renderer and this deployer would answer differently for one id")
+
     # ---- 3: every file a descriptor declares as a literal source actually exists.
     for eid, (d, _dpath) in descs.items():
         for rule in d.get("files", []):
@@ -2563,6 +2600,9 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
     #          is a column-0, double-quote-only awk in `resolve_generated_indexes`; a single-quoted or
     #          indented value parses in tomllib and is mangled or dropped there, so its rows - ported line
     #          for line below - must equal tomllib's, or the row is graded on values no reader uses.
+    #          A NOT-INSTALLABLE ENTRY'S ROW MAY NAME NO PATH (DEPL-dShippedRelease-21 S8): the shell reader
+    #          serves targets, which never hold it, and passes such a row over, so what the row owes is
+    #          the `write`, `check` and `stage` gov's regen runs, and a why.
     def _read_shell_generated_rows(text):
         rows, on, cur = [], False, None
 
@@ -2623,6 +2663,12 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
                    f"vs tomllib {_gtoml}")
         for _gr in d.get("generated", []) or []:
             _n_gen += 1
+            if not check_installable(d) and "path" not in _gr:
+                _glack = [k for k in ("write", "check", "stage", "why") if _gr.get(k) in (None, "", [])]
+                if _glack:
+                    r.fail(f"entry '{eid}' [[generated]] row (no path): it is not installable, so the row may "
+                           f"name no path, and it still lacks {', '.join(_glack)}")
+                continue
             _gp, _gg = str(_gr.get("path") or ""), str(_gr.get("generator") or "")
             _gleft = re.sub(r"\{(memory_root|map_root|kit)\}", "", _gp)
             _gw = _gr.get("when")
@@ -2678,10 +2724,10 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
     # predicate `plan` and `apply` share with no receipt, so a default install never meets an UNMET line.
     for eid, dep in derive_unsatisfied_requires([k for k in default_kits(reg) if k in descs], descs, None):
         r.fail(f"the default set holds '{eid}', which requires '{dep}', and does not hold '{dep}'")
-    unreachable = [e for e in descs if e not in derived_all
+    unreachable = [e for e in descs if e not in derived_all and check_installable(descs[e][0])
                    and descs[e][0].get("selectable") != "conditional"]
     for e in unreachable:
-        r.fail(f"entry '{e}' is reached by no selection and is not marked conditional")
+        r.fail(f"entry '{e}' is reached by no selection and is marked neither conditional nor not installable")
 
     # ---- 7d (TOOL-aHonedRuleset-8 S4): a conditional mark must carry a REASON a machine can grade.
     #      `why_conditional` was free text NOTHING read: three descriptors carried it, no code path
@@ -3129,6 +3175,8 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
     _all_tracked = tracked(root)
     shipped_owner: dict[str, str] = {}
     for eid, (d, _dpath) in descs.items():
+        if not check_installable(d):
+            continue   # its `**` claims its own directory and ships none of it
         _home = (d.get("home") or "").rstrip("/")
         for rule in d.get("files", []):
             _inc = rule.get("include")
@@ -3259,7 +3307,9 @@ def selfcheck(root: pathlib.Path, write: bool = False, fix: bool = False) -> int
     with tempfile.TemporaryDirectory() as _bare:
         _bare_t = pathlib.Path(_bare)
         _bare_deploy = {"gov_source": "local", "prefix": "tools"}
-        _bare_sel = derive_install_order(sorted(descs), descs)
+        # An entry marked not installable is left out: no target selects it, and its `project-owned` rows would
+        # read as destinations, so a leg naming one of its files would pass as produced.
+        _bare_sel = derive_install_order(sorted(e for e in descs if check_installable(descs[e][0])), descs)
         # ITS OWN REPORT, discarded. A bare target answers no intake token, so `planned_writes`
         # legitimately refuses a destination for every kit that takes one; those are findings about
         # the FIXTURE and not about gov, and the rows carrying them are excluded from `have` below
@@ -3942,8 +3992,8 @@ DESCRIPTOR_KEYS: dict[str, dict[str, str]] = {
     for table, rows in {
         "": (("{prefix}/govkit/govkit.py",
               "adopt check config contract files gate_leg gate_runner_seed generated hole home "
-              "dates home_root_relative id kind lf_pin marker_carriers outcome regenerate requires "
-              "requires_if scope selectable sentinel version_from why_conditional"),
+              "dates home_root_relative id installable kind lf_pin marker_carriers outcome regenerate requires "
+              "requires_if scope selectable sentinel version_from why_conditional why_not_installable"),
              ("{prefix}/playbook/check_layers.py", "layer optional"),
              ("{prefix}/playbook/render_playbook.py", "block drive placeholder"),
              ("{prefix}/lib/legacy_ledger.py", "ledger"),
@@ -3952,7 +4002,8 @@ DESCRIPTOR_KEYS: dict[str, dict[str, str]] = {
              ("{prefix}/loop/factories.py", "command"),
              ("{prefix}/runtime/conformance.py", "toolchain"),
              ("{prefix}/govkit/upgrade_steps.py", "upgrade"),
-             ("{prefix}/playbook/kit_factory.py", "policies records resolves"),
+             ("{prefix}/playbook/kit_factory.py", "policies purpose records resolves"),
+             ("{prefix}/lib/inline_blocks.py", "inline"),
              (DOC_ONLY, "why_two_ids")),
         "adopt": (("{prefix}/govkit/govkit.py", "argv mutates_index via why_no_regenerate"),
                   ("{prefix}/check-kit-placeholders.py", "why_no_adopter")),
@@ -3991,6 +4042,7 @@ DESCRIPTOR_KEYS: dict[str, dict[str, str]] = {
                   "blocks_adopt blocks_gate discharge id kind stands_down why"),),
         "hole.discharge": (("{prefix}/govkit/govkit.py", "command"),),
         "hole.stands_down": (("{prefix}/govkit/govkit.py", "when_owned why"),),
+        "inline": (("{prefix}/lib/inline_blocks.py", "exclude source stem"),),
         "ledger": (("{prefix}/lib/legacy_ledger.py",
                     "direction drain fields home key leg population seed verbatim"),
                    ("{prefix}/memory-tree/ratchet.py", "count")),
@@ -14591,6 +14643,9 @@ def cmd_shipped(root: pathlib.Path, epoch: bool = False) -> int:
     `EPOCH_ROLES`, the filter `derive_epoch_state` applies to these same survivors. That is the
     SHIPPED half of the set the version-bump rule measures: the paths a descriptor's `dates` names are
     no rows here, so the run-gates held-tier selection does not see a move of one no kit ships.
+
+    An entry marked not installable ships nothing, so it prints no row in either form
+    (DEPL-dShippedRelease-21): that selection reads a suite no row names by its own guard.
     """
     try:
         descs = read_shipped_descriptors(root)
@@ -14599,7 +14654,7 @@ def cmd_shipped(root: pathlib.Path, epoch: bool = False) -> int:
             sys.stderr.write(f"govkit: {p}\n")
         return 1
     rows = {f"{eid}\t{row['role']}\t{row['src']}"
-            for eid, (d, _p) in descs.items()
+            for eid, (d, _p) in descs.items() if check_installable(d)
             for row in resolve_entry(root, d, canonical_ctx(eid))["survivors"] if row.get("src")
             and (not epoch or row["role"] in EPOCH_ROLES)}
     sys.stdout.write("".join(f"{x}\n" for x in sorted(rows)))
@@ -14685,6 +14740,7 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
 
     The measured paths are the entry's shipped sources in `EPOCH_ROLES` and the files its
     descriptor's `dates` names, shipped or not (`read_delegates`, TOOL-aDatedDelegate-1).
+    An entry marked not installable is a `skip` whatever it declares (DEPL-dShippedRelease-21 S2).
     `kind` is `clean`, `skip`, `moved` (a move no bump dates, the one fault a minted value cures) or
     `broken` (no source to measure, an unreadable version or delegate list). `text` is the line
     `version` prints after `version: <eid> · `. `now` is the value to grade as the head's; None reads it
@@ -14692,6 +14748,8 @@ def derive_epoch_state(root: pathlib.Path, eid: str, desc: dict, base: str, head
     that mints call this one function, so they cannot disagree about which entry owes a bump.
     """
     rng = f"{base}..{head}"
+    if not check_installable(desc):   # no target holds it, so no move of it owes a target a new number
+        return "skip", "skip · not installable, so no target holds a vintage of it", "", 0
     paths = sorted({row["src"] for row in resolve_entry(root, desc, canonical_ctx(eid))["survivors"]
                     if row.get("src") and row["role"] in EPOCH_ROLES})
     vf = desc.get("version_from") or {}
@@ -14790,7 +14848,10 @@ def check_version_line(root: pathlib.Path, eid: str, desc: dict) -> list[str]:
     elif not re.fullmatch(r"\d+(?:\.\d+)+", derive_version_value(desc, hits[0])):
         out.append(f"entry '{eid}' version line in {f} holds no dotted number: {hits[0].strip()[:80]}")
     # DEPL-dGaugedVintage-1. EXISTING IN GOV IS NOT SHIPPING: a constant the entry's own rules do not land
-    # is one no adopter can pin against. Resolved through `resolve_entry`, the resolver `apply` uses.
+    # is one no adopter can pin against. Resolved through `resolve_entry`, the resolver `apply` uses. An
+    # entry marked not installable is passed over: no adopter pins against it (DEPL-dShippedRelease-21 S2).
+    if not check_installable(desc):
+        return out
     try:
         writes = resolve_entry(root, desc, canonical_ctx(eid))["writes"]
     except Exception:  # a descriptor too broken to resolve is selfcheck's finding
@@ -14888,7 +14949,8 @@ def cmd_version(root: pathlib.Path, base: str | None) -> int:
     byte of an entry's measured set, its `govkit.py shipped` rows in EPOCH_ROLES and the files its `dates`
     names, must be an ancestor of, or equal to, a commit that changes the entry's version VALUE. BYTES, NOT
     BEHAVIOUR: an adopter's comparison reads blob ids, so a comment-only move counts. Merges are not moves.
-    An entry declaring no version prints an announced `skip` naming what moved.
+    An entry declaring no version prints an announced `skip` naming what moved, and one marked not
+    installable a `skip` saying so.
 
     WHERE THE BUMP IS MADE (TOOL-aMendedFleet-65 S6). The lander mints it, `govkit.py mint`, into the
     prepared merge or the attended landing's mint commit, so a branch owes none. The obligation binds at the
@@ -14962,7 +15024,7 @@ def cmd_mint(root: pathlib.Path, base: str, head: str | None) -> int:
         now = derive_version_value(desc, entry_version(root, desc))
         kind, text, _w, _n = derive_epoch_state(root, eid, desc, base, head, now=now)
         if kind == "skip":
-            print(f"mint: {eid} · skip · no declared version")
+            print(f"mint: {eid} · {text if not check_installable(desc) else 'skip · no declared version'}")
             continue
         if kind == "clean":
             print(f"mint: {eid} · clean")

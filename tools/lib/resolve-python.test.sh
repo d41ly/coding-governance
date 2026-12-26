@@ -253,10 +253,8 @@ r = next((p for p in (d, *d.parents) if (p / ".git").exists()), d.anchor)
 print(d.relative_to(r).as_posix())' "$2" "$3" "$4"
 }
 UNATTENDED_DIR=$(resolve_kit_dir "$REALPY" unattended check-unattended.sh "$HERE") || exit 2
-RUNGATES_DIR=$(resolve_kit_dir "$REALPY" run-gates run-gates.sh "$HERE") || exit 2
 MEMTREE_DIR=$(resolve_kit_dir "$REALPY" memory-tree id_grammar.py "$HERE") || exit 2
 RUNTIME_DIR=$(resolve_kit_dir "$REALPY" runtime journal.py "$HERE") || exit 2
-RUNLOG_DIR=$(resolve_kit_dir "$REALPY" runlog extract.py "$HERE") || exit 2
 
 # ---- 1b. THE FLOOR, BEHAVIOUR (TOOL-dSafePassage-11) ---------------------------------------------
 # The floor is READ from its one declaration here, never typed, so a later raise moves no line of
@@ -455,89 +453,18 @@ out=$(bash "$FD/$KIT_REL/python-floor.sh" down 3.11 "$FD" 2>&1); rc=$?; out=${ou
   || bad "the down over gov's own tree with no <to> did not grade its HEAD default: exit 1 naming planted.toml, no traceback: rc=$rc $out"; ok
 
 # ---- 2. PARITY ----------------------------------------------------------------------------------
-# A TABLE of (marker, canonical source, exclude-prefix), not one hardcoded predicate. It held exactly
-# one row for a long time and read as a population; it was not one — the marker was hardcoded in both
-# the extractor and the discovery grep, so a second shared predicate had nowhere to join. The marker
-# region's `region()` was that second predicate: `<prefix>/lib/` is gov-internal and ships nothing, so a
-# copy-installed kit cannot source a shared library and must carry the function inline. An inline copy
-# of a hard-won predicate with no parity gate is precisely what this arm exists to police.
+# A TABLE of (marker, canonical source, exclude-prefix), not one hardcoded predicate: `<prefix>/lib/` is
+# gov-internal and ships nothing, so a copy-installed kit carries each shared primitive inline.
 #
-# Each row is:  <marker-stem>|<canonical file>|<prefix excluded from the copy population>
-# The hooks kit's directory is resolved ahead of the rows, since two of them name its scratch-guard.js
-# as their canonical (KICK-dKeptSession-62 S20); part 2j below reads the same variable.
+# THE ROWS ARE THE `[[inline]]` TABLES of kit.toml beside this suite (DEPL-dShippedRelease-21 S8), printed by
+# `inline_blocks.py --rows`, never typed here: a new primitive is one row there. The regen verb writes and
+# checks each copy from the same rows, so this loop is a second reader of them, and the one that hands the
+# free-name read below its hosts. Each row is, both paths relative to the repository:
+#   <marker-stem>|<canonical file>|<prefix excluded from the copy population>
+# The hooks kit's directory is resolved here for part 2j below.
 SG_HOOKS_DIR=$(resolve_kit_dir "$REALPY" hooks scratch-guard.js "$HERE") || exit 2
-PARITY_ROWS="
-resolve_python|$CANON|$KIT_REL/resolve-python
-region_py|$ROOT/$KIT_REL/region.py|$KIT_REL/region
-region_sh|$ROOT/$KIT_REL/region.sh|$KIT_REL/region
-gen_region_awk|$ROOT/$KIT_REL/region.sh|$KIT_REL/region
-region_js|$ROOT/$KIT_REL/region.js|$KIT_REL/region
-render_doc|$ROOT/$KIT_REL/render-doc.sh|$KIT_REL/render-doc
-resolve_kit_dir|$ROOT/$KIT_REL/resolve_kit_dir.py|$KIT_REL/resolve_kit_dir
-derive_self_rel|$ROOT/$KIT_REL/kit-rel.sh|$KIT_REL/kit-rel
-derive_kit_paths|$ROOT/$KIT_REL/render-doc.sh|$KIT_REL/render-doc
-render_kit_cites|$ROOT/$KIT_REL/render-doc.sh|$KIT_REL/render-doc
-check_kit_cites|$ROOT/$KIT_REL/render-doc.sh|$KIT_REL/render-doc
-resolve_prefix_token|$ROOT/$KIT_REL/resolve_prefix_token.py|$KIT_REL/resolve_prefix_token
-resolve_prefix_sh|$ROOT/$KIT_REL/kit-rel.sh|$KIT_REL/kit-rel
-mempause_sh|$ROOT/$RUNGATES_DIR/run-gates.sh|$RUNGATES_DIR/run-gates.sh
-health_log_sh|$ROOT/$KIT_REL/health-log.sh|$KIT_REL/health-log
-health_log_py|$ROOT/$KIT_REL/health_log.py|$KIT_REL/health_log
-remote_ladder_py|$ROOT/$KIT_REL/resolve_remote.py|$KIT_REL/resolve_remote
-remote_ladder_sh|$ROOT/$KIT_REL/resolve-remote.sh|$KIT_REL/resolve-remote
-compare_base_py|$ROOT/$KIT_REL/compare_base.py|$KIT_REL/compare_base
-git_env_leaks_py|$ROOT/$KIT_REL/git_env_leaks.py|$KIT_REL/git_env_leaks
-resolve_bash_py|$ROOT/$KIT_REL/resolve_bash.py|$KIT_REL/resolve_bash
-resolve_bash_js|$ROOT/$KIT_REL/resolve_bash.js|$KIT_REL/resolve_bash
-coverage_join|$ROOT/$KIT_REL/coverage_join.py|$KIT_REL/coverage_join
-common_git_dir|$ROOT/$KIT_REL/common_dir.py|$KIT_REL/common_dir
-render_envelope|$ROOT/$KIT_REL/envelope.py|$KIT_REL/envelope
-envelope_sh|$ROOT/$KIT_REL/envelope.sh|$KIT_REL/envelope
-auto_memory|$ROOT/$KIT_REL/auto_memory.py|$KIT_REL/auto_memory
-retired_kits|$ROOT/$KIT_REL/retired_kits.py|$KIT_REL/retired_kits
-commit_trailers_py|$ROOT/$KIT_REL/commit_trailers.py|$KIT_REL/commit_trailers
-needs_graph_py|$ROOT/$KIT_REL/needs_graph.py|$KIT_REL/needs_graph
-run_tree_kill_py|$ROOT/$KIT_REL/run_tree_kill.py|$KIT_REL/run_tree_kill
-run_bounded_py|$ROOT/$KIT_REL/run_bounded.py|$KIT_REL/run_bounded
-guarded_write_py|$ROOT/$KIT_REL/guarded_write.py|$KIT_REL/guarded_write
-read_open_py|$ROOT/$KIT_REL/read_open.py|$KIT_REL/read_open
-refuse_wrong_shell|$ROOT/$KIT_REL/refuse-wrong-shell.sh|$KIT_REL/refuse-wrong-shell
-legacy_ledger_py|$ROOT/$KIT_REL/legacy_ledger.py|$KIT_REL/legacy_ledger
-acceptance_reader|$ROOT/${KIT_REL%/*}/check-spec-tokens.py|${KIT_REL%/*}/check-spec-tokens
-arm_walk|$ROOT/$MEMTREE_DIR/design_lib.py|$MEMTREE_DIR/design_lib
-hold_predicate|$ROOT/$RUNGATES_DIR/held_halves.py|$RUNGATES_DIR/held_halves
-selection_row|$ROOT/$RUNGATES_DIR/verdict_flow.py|$RUNGATES_DIR/verdict_flow
-gov_ref_sh|$ROOT/$KIT_REL/gov-ref.sh|$KIT_REL/gov-ref
-gov_feed_sh|$ROOT/$KIT_REL/gov-feed.sh|$KIT_REL/gov-feed
-launcher_owner_sh|$ROOT/$KIT_REL/launcher-owner.sh|$KIT_REL/launcher-owner
-home_graded_py|$ROOT/$KIT_REL/home_graded.py|$KIT_REL/home_graded
-extract_code|$ROOT/$KIT_REL/extract_code.py|$KIT_REL/extract_code
-tag_re|$ROOT/$KIT_REL/tag_re.py|$KIT_REL/tag_re
-kit_stamp_re|$ROOT/$KIT_REL/kit_stamp_re.py|$KIT_REL/kit_stamp_re
-invocation_segments|$ROOT/$KIT_REL/invocation_segments.py|$KIT_REL/invocation_segments
-slug_legacy_py|$ROOT/$MEMTREE_DIR/id_grammar.py|$MEMTREE_DIR/id_grammar
-slug_legacy_sh|$ROOT/$MEMTREE_DIR/check-memory-hygiene.sh|$MEMTREE_DIR/check-memory-hygiene
-pin_hash_py|$ROOT/$MEMTREE_DIR/design_lib.py|$MEMTREE_DIR/design_lib
-extract_route_units_js|$ROOT/$SG_HOOKS_DIR/scratch-guard.js|$SG_HOOKS_DIR/scratch-guard
-card_file_rel_js|$ROOT/$SG_HOOKS_DIR/scratch-guard.js|$SG_HOOKS_DIR/scratch-guard
-history_store_py|$ROOT/$KIT_REL/history_store.py|$KIT_REL/history_store
-history_store_sh|$ROOT/$KIT_REL/history-store.sh|$KIT_REL/history-store
-template_cache_sh|$ROOT/$KIT_REL/template-cache.sh|$KIT_REL/template-cache
-remove_tree_py|$ROOT/$KIT_REL/owned_scratch.py|$KIT_REL/owned_scratch
-owned_work_py|$ROOT/$KIT_REL/owned_scratch.py|$KIT_REL/owned_scratch
-owned_tempdir_py|$ROOT/$KIT_REL/owned_scratch.py|$KIT_REL/owned_scratch
-owned_work_sh|$ROOT/$KIT_REL/owned-scratch.sh|$KIT_REL/owned-scratch
-check_suite_grant|$ROOT/$KIT_REL/suite-grant.sh|$KIT_REL/suite-grant
-suite_grant_py|$ROOT/$KIT_REL/suite_grant.py|$KIT_REL/suite_grant
-journal_grammar_py|$ROOT/$RUNTIME_DIR/journal.py|$RUNTIME_DIR/journal
-redaction_py|$ROOT/$RUNTIME_DIR/redaction.py|$RUNTIME_DIR/redaction
-node_home_py|$ROOT/$KIT_REL/node_home.py|$KIT_REL/node_home
-timeline_py|$ROOT/$RUNTIME_DIR/trace.py|$RUNTIME_DIR/trace
-session_glob_py|$ROOT/$RUNLOG_DIR/extract.py|$RUNLOG_DIR/extract
-gov_returns_js|$ROOT/$RUNTIME_DIR/returns-block.js|$RUNTIME_DIR/returns-block
-scan_words_py|$ROOT/$KIT_REL/scan_words.py|$KIT_REL/scan_words
-derive_rel_path|$ROOT/$KIT_REL/rel_path.py|$KIT_REL/rel_path
-"
+PARITY_ROWS=$("$REALPY" "$HERE/inline_blocks.py" --rows) \
+  || { echo "FAIL the inline rows do not read: $PARITY_ROWS"; exit 2; }
 # gov_returns_js (TOOL-dWellOiledMachine-79 S29) is the persisted-return deferral block every review and build
 # harness carries between `// >>> ` markers, canonical in the runtime kit's returns-block.js; this row replaced the
 # returns kit's own `--check-block` and its leg, a second parity reader of one block.
@@ -710,6 +637,7 @@ blk() {
 pyhosts=""
 while IFS='|' read -r stem canon excl; do
   [ -n "$stem" ] || continue
+  canon=$ROOT/$canon
   want=$(blk "$stem" "$canon")
   [ -n "$want" ] || bad "the canonical block for '$stem' is missing from $canon"; ok
   case $canon in *.py) pyhosts+="$stem|${canon#"$ROOT"/}"$'\n' ;; esac
@@ -731,6 +659,33 @@ while IFS='|' read -r stem canon excl; do
     done
   done <<<"$copies"
 done <<<"$PARITY_ROWS"
+
+# THE GENERATOR (DEPL-dShippedRelease-21 S8). `inline_blocks.py --check` over this tree agrees with the loop
+# above; then a scratch tree of its own: one byte moved in a CRLF copy is red naming the file and the block's
+# place, `--write` heals it and keeps every CR, and a row whose stem no file carries is red, never an empty
+# green. WHAT THIS DOES NOT CHECK: that a landing runs the write, which the regen verb's own suite grades.
+out=$("$REALPY" "$HERE/inline_blocks.py" --check 2>&1); rc=$?
+[ "$rc" = 0 ] || bad "IB the generator reds a copy the parity loop does not: rc=$rc $out"; ok
+IB="$TMP/inline"; mkdir -p "$IB/$KIT_REL" "$IB/kit"
+cp "$HERE/inline_blocks.py" "$HERE/region.py" "$IB/$KIT_REL/"
+IB_O='# >>>'; IB_C='# <<<'
+printf '%s\n' "$IB_O fx" "one" "two" "$IB_C fx" > "$IB/$KIT_REL/fx.sh"
+printf '%s\r\n' "head" "$IB_O fx" "one" "two" "$IB_C fx" "mid" "$IB_O fx" "one" "twO" "$IB_C fx" "tail" > "$IB/kit/copy.sh"
+printf '[[inline]]\nstem = "fx"\nsource = "{prefix}/%s/fx.sh"\nexclude = "{prefix}/%s/fx"\n' "${KIT_REL##*/}" "${KIT_REL##*/}" > "$IB/$KIT_REL/kit.toml"
+(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$IB" && git init -q . && git -c core.autocrlf=false add -A) >/dev/null 2>&1
+# One mode of the scratch tree's own generator, its output and exit code.
+run_inline() { (unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; "$REALPY" "$IB/$KIT_REL/inline_blocks.py" "$1" 2>&1); }
+out=$(run_inline --check); rc=$?
+{ [ "$rc" = 1 ] && [[ $out == *"kit/copy.sh: block 2 of 2 of fx differs from "* ]] && [[ $out != *"block 1 of 2"* ]]; } \
+  || bad "IB the check did not name the moved byte's file and block alone: rc=$rc $out"; ok
+out=$(run_inline --write); rc=$?
+{ [ "$rc" = 0 ] && [ "$(grep -c $'\r$' "$IB/kit/copy.sh")" = 11 ] && [ "$(grep -c '' "$IB/kit/copy.sh")" = 11 ] && run_inline --check >/dev/null; } \
+  || bad "IB the write did not heal the copy with every line ending kept: rc=$rc $out"; ok
+printf '\n[[inline]]\nstem = "ghost"\nsource = "{prefix}/%s/ghost.sh"\nexclude = "{prefix}/%s/ghost"\n' "${KIT_REL##*/}" "${KIT_REL##*/}" >> "$IB/$KIT_REL/kit.toml"
+printf '%s\n' "$IB_O ghost" "one" "$IB_C ghost" > "$IB/$KIT_REL/ghost.sh"
+out=$(run_inline --check); rc=$?
+{ [ "$rc" = 1 ] && [[ $out == *"no copy of ghost was found"* ]]; } \
+  || bad "IB a row whose stem no file carries read green: rc=$rc $out"; ok
 
 # THE FREE-NAME READ (TOOL-dLinkedLibrary-80 S11). Byte parity holds a copy to its canonical, but a
 # Python block also reads names its host must bind: a copy carried into a host that lacks one of its
@@ -2504,7 +2459,7 @@ sg_py=$(cd "$SG_FX" && CLAUDECODE=1 CLAUDE_CODE_SESSION_ID=$SG_SID "$REALPY" fxs
 # it differs from the canonical where the unedited copy does not. TOOL-dLinkedLibrary-43 S4 adds the
 # tree-wide `0 site(s)` over this repository, and plants an indented JavaScript constant, an awk flag
 # slice beside a one-line find, and one hit per exclusion rule beside slices shaped like it, the parity
-# rows X6 reads being a copy of this suite beside the scratch census. WHAT THIS DOES NOT CHECK: X6 trusts
+# rows X6 reads being a copy of kit.toml beside the scratch census. WHAT THIS DOES NOT CHECK: X6 trusts
 # the parity rows for the block a line reads, never the slicing reader's own contract, which reads the
 # block as loosely as it is written.
 RC_D="$TMP/census"; RC_PLANT="${KIT_REL%/*}/kit/plant.py"; mkdir -p "$RC_D/$KIT_REL" "$RC_D/${RC_PLANT%/*}"
@@ -2543,7 +2498,7 @@ printf '%s\n' "#!/usr/bin/env bash" "awk -v w=\"\$W\" '\$0 == w { print NR }' \"
 out=$(run_census "$RC_SH"); rc=$?
 { [ "$rc" = 0 ] && [[ $out == *"region census — 0 site(s) "* ]]; } \
   || bad "DL43 the region census counted an awk one-line find as a region site: rc=$rc $out"; ok
-cp "$HERE/resolve-python.test.sh" "$RC_D/$KIT_REL/"
+cp "$HERE/kit.toml" "$RC_D/$KIT_REL/"
 printf '%s\n' "#!/usr/bin/env bash" "# reads /^$RC_O foo/ from the file" "git grep -l '^$RC_O foo'" \
   "sed -n '/^$RC_O resolve_python/,/^$RC_C resolve_python/p' \"\$F\"" "awk '/^$RC_O foo/,/^$RC_C foo/' \"\$F\"" \
   "awk '/^$RC_O foo/,/^$RC_C foo/' \"\$F\" | grep -q x" > "$RC_D/$RC_SH"

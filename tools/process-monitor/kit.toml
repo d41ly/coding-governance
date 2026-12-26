@@ -2,6 +2,7 @@
 # Contract: memory/builds/aReapedSpinner/spec/2026-09-08-spec-TOOL-aReapedSpinner-6.md
 
 id = "process-monitor"
+purpose = "find, report and kill the processes an agent session forgot"
 home = "process-monitor"
 layer = "layer.runtime"
 scope = "repo"

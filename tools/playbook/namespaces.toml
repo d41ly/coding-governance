@@ -9,8 +9,8 @@
 # and never typed beside it. PLAY-dOrderedCharter-10 adds its eight rows; PLAY-dOrderedCharter-22 grades
 # `purpose-source` and `owner`: `owner` names a `[[build]]` row of <MEMORY_ROOT>/project/chain.toml, and `purpose-source`
 # is `<path>` (path-only), `<path>#<field>` (each member at a .toml path carries the field on its row, a .py path
-# assigns it) or `#<field>` (each member's own file carries it, `h1` a Markdown member's first `# ` line). A source
-# not in the view yet prints `pending` and grades once it lands. A path spells the tool root `{prefix}/`, which the
+# assigns it) or `#<field>` (each member's own file carries it, on its row or, a kit descriptor's, at the file's
+# top level, `h1` a Markdown member's first `# ` line). A source not in the view yet prints `pending` and grades once it lands. A path spells the tool root `{prefix}/`, which the
 # arm resolves against this registry's own tool root (PLAY-dOrderedCharter-72 S7).
 #
 # One optional key (TOOL-dBoundRoles-81): `rows`, a `<module>:<function>` resolved as `extractor` is, the reader
@@ -105,7 +105,7 @@ layer = "layer.distribution"
 source = "the top-level id of each tracked kit.toml or *.kit.toml descriptor, kit.<id> at its own line"
 extractor = "tag_index:extract_kit"
 role = "describes"
-purpose-source = "{prefix}/govkit/registry.toml"
+purpose-source = "#purpose"
 join-armed-by = "dOrderedCharter"
 
 [[namespace]]

@@ -3,11 +3,11 @@
 # Kinds
 
 ## `kind.tool-kit`
-<!-- usage: kind:kind.tool-kit 7da329e9 -->
+<!-- usage: kind:kind.tool-kit b0e93cc9 -->
 A deployable kit: a descriptor under the tool root, a kit directory's kit.toml or a flat entry's own.
 
 ```text
-python <prefix>/playbook/core.py new tool-kit <name> --layer <layer tag>
+python <prefix>/playbook/core.py new tool-kit <name> --layer <layer tag> --purpose <text>
 ```
 
 ## `kind.command`

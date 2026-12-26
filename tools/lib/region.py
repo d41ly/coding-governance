@@ -1,8 +1,8 @@
 """region — the marker-region factory (TOOL-dLinkedLibrary-18 S2, S7).
 
 The canonical copy. `<prefix>/lib/` is gov-internal and ships nothing, so every Python reader of a
-marker-delimited region carries the block below INLINE, byte-identical, and
-`<prefix>/lib/resolve-python.test.sh`'s parity table reds a copy that drifts. Its shell twin is
+marker-delimited region carries the block below INLINE, byte-identical, and `inline_blocks.py` beside
+this file writes each copy and reds one that drifts. Its shell twin is
 `region.sh` and its JavaScript twin `region.js`, both beside this file; the memory-tree kit's
 `marker-contract.test.sh` holds the three to one case table.
 
@@ -26,8 +26,8 @@ A hit outside the factory is EXCLUDED by the first rule of `check_exclusion` it 
 (TOOL-dLinkedLibrary-43 S2), in the order X3, X2, X4, X6, X5, and printed as `excluded X<n> — ...`,
 counted beside the sites and never in them: X3 a comment; X2 a constant whose value is a `## `
 heading; X4 a `>>> ` pattern a `grep -l`, `-c` or `-q` takes with no `|` or `;` between, or a Python
-line reading `>>> ` and no `<<< `; X6 a `>>> ` pattern naming only stems of the parity suite's
-`PARITY_ROWS` beside this file, a read of a block whose bytes the parity rows hold to its canonical; X5
+line reading `>>> ` and no `<<< `; X6 a `>>> ` pattern naming only stems of the
+`[[inline]]` rows of `kit.toml` beside this file, a read of a block those rows hold to its canonical; X5
 a Python presence test, a comparison that is the test of an `if`, `while` or conditional expression,
 an operand of `and`, `or` or `not`, or a comprehension's condition. WHAT X6 DOES NOT CHECK: the
 slicing reader's own contract, which reads the block as loosely as it is written.
@@ -37,6 +37,7 @@ import os
 import re
 import subprocess
 import sys
+import tomllib
 
 
 # >>> region_py -- canonical copy: region.py in the gov lib dir (byte-identical; gated)
@@ -212,11 +213,11 @@ JS_CONSTANT_RE = re.compile(r"^\s*(?:const|let|var)\s+([A-Z_]*(?:OPEN|CLOSE|BEGI
                             r"['\"`]((?:<!--|#).*)")
 COMPARE_OPS = {ast.In: "in", ast.NotIn: "not in", ast.Eq: "=="}
 # The exclusions (TOOL-dLinkedLibrary-43 S2), tried in this order, the first match winning. X6 reads the
-# parity suite beside this file, whose `PARITY_ROWS` names every block held byte-identical to a canonical.
+# `[[inline]]` rows beside this file, which name every block held byte-identical to a canonical.
 EXCLUSION_ORDER = ("X3", "X2", "X4", "X6", "X5")
 EXCLUSION_WHY = {"X3": "a comment", "X2": "a heading constant", "X4": "a copy discovery or an opener test",
                  "X6": "a parity-block read", "X5": "a presence test"}
-PARITY_SUITE = "resolve-python.test.sh"
+PARITY_ROWS_FILE = "kit.toml"
 # A grep or git grep with no `|` or `;` after it, so the text that follows is its argument; and its flag.
 GREP_ARG_RE = re.compile(r"(?<![\w-])grep(?![\w-])([^|;]*)$")
 GREP_FLAG_RE = re.compile(r"(?<![\w-])-[A-Za-z]*[lcq][A-Za-z]*(?![\w-])")
@@ -332,22 +333,14 @@ def scan_js_sites(text):
 
 
 def read_parity_stems(path):
-    """The stems of the `PARITY_ROWS` table of the parity suite at `path`, each row's first `|` field;
-    the empty set where the file or the table is absent, so X6 then excludes nothing."""
+    """The `stem` of each `[[inline]]` row of the descriptor at `path`; the empty set where the file does not
+    read or holds no such row, so X6 then excludes nothing."""
     try:
         with open(path, "rb") as fh:
-            lines = fh.read().decode("utf-8", "replace").replace("\r\n", "\n").split("\n")
-    except OSError:
+            rows = tomllib.load(fh).get("inline") or []
+    except (OSError, tomllib.TOMLDecodeError):
         return set()
-    stems, inside = set(), False
-    for ln in lines:
-        if ln == 'PARITY_ROWS="':
-            inside = True
-        elif inside and ln == '"':
-            break
-        elif inside and ln:
-            stems.add(ln.split("|", 1)[0])
-    return stems
+    return {r["stem"] for r in rows if isinstance(r, dict) and isinstance(r.get("stem"), str)}
 
 
 def check_exclusion(rel, line, value, test, stems):
@@ -382,7 +375,7 @@ def scan_census(root):
     """`(sites, excluded)` over the tracked `tools/` and `skills/` files of the repository at `root`
     outside the factory, each sorted: `sites` every region-parsing `(path, line, why)`, `excluded` every
     `(path, line, rule, why)` hit an exclusion took. The tools root is the parent of this file's
-    directory, wherever the kits are installed, and the parity suite X6 reads sits beside this file. OSError where
+    directory, wherever the kits are installed, and the descriptor X6 reads sits beside this file. OSError where
     that directory is outside `root`, whose files it then cannot name."""
     from rel_path import derive_rel_path   # here: rel_path.py imports this module's block
     lib = os.path.dirname(os.path.abspath(__file__))
@@ -390,7 +383,7 @@ def scan_census(root):
     if os.path.isabs(here) or here.split("/")[0] == "..":
         raise OSError("this module's directory %s sits outside the repository %s" % (here, root))
     factory = {"%s/region.%s" % (here, ext) for ext in FACTORY_EXTS}
-    stems = read_parity_stems(os.path.join(lib, PARITY_SUITE))
+    stems = read_parity_stems(os.path.join(lib, PARITY_ROWS_FILE))
     out = subprocess.run(["git", "-C", root, "ls-files", "-z", "--", os.path.dirname(here) or ".", "skills"],
                          capture_output=True, check=True).stdout.decode("utf-8", "replace")
     sites, excluded = set(), set()

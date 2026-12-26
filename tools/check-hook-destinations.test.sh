@@ -417,7 +417,7 @@ b=$(cd "$d" && bash "${KP}check-hook-destinations.sh" >/dev/null 2>&1; echo $?)
 # and an unshipped one reds — the memory-recall fragment is that shape in the shipped tree.
 scratch
 mkdir -p "$d/${KP}nohome"
-printf '{"name": "orphan", "event": "E", "matcher": "M", "marker": "scratch-guard.js", "hook_path": "{here}/scratch-guard.js", "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none", "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self"}]}\n' \
+printf '{"name": "orphan", "event": "E", "matcher": "M", "marker": "scratch-guard.js", "hook_path": "{here}/scratch-guard.js", "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none", "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self", "remedy-call": "none"}]}\n' \
   > "$d/${KP}nohome/orphan.fragment.json"
 ( cd "$d" && git add -A && git commit -q -m orphan --no-verify ) >/dev/null 2>&1
 out=$(cd "$d" && bash "${KP}check-hook-destinations.sh" 2>&1); rc=$?
@@ -427,13 +427,13 @@ case "$out" in *"orphan.fragment.json"*"'${KP}nohome' is the home of NO descript
   ok "and the refusal names the directory" ;;
   *) bad "the refusal does not name the directory: $(printf '%s' "$out" | grep orphan | head -2)" ;; esac
 scratch
-printf '{"name": "dirkit", "event": "E", "matcher": "M", "marker": "scratch-guard.js", "hook_path": "{here}/scratch-guard.js", "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none", "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self"}]}\n' \
+printf '{"name": "dirkit", "event": "E", "matcher": "M", "marker": "scratch-guard.js", "hook_path": "{here}/scratch-guard.js", "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none", "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self", "remedy-call": "none"}]}\n' \
   > "$d/$HOOKS_DIR/dirkit.fragment.json"
 ( cd "$d" && git add -A && git commit -q -m dirkit --no-verify ) >/dev/null 2>&1
 out=$(cd "$d" && bash "${KP}check-hook-destinations.sh" 2>&1); rc=$?
 [ "$rc" = 0 ] && ok "a {here} fragment under a directory kit's home naming a shipped file passes" \
               || bad "a {here} fragment under a directory kit's home was refused: $(printf '%s' "$out" | grep -E 'FAIL|REFUS' | head -2)"
-printf '{"name": "dirkit", "event": "E", "matcher": "M", "marker": "nobody.js", "hook_path": "{here}/nobody.js", "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none", "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self"}]}\n' \
+printf '{"name": "dirkit", "event": "E", "matcher": "M", "marker": "nobody.js", "hook_path": "{here}/nobody.js", "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none", "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self", "remedy-call": "none"}]}\n' \
   > "$d/$HOOKS_DIR/dirkit.fragment.json"
 ( cd "$d" && git add -A && git commit -q -m dirkit-unshipped --no-verify ) >/dev/null 2>&1
 out=$(cd "$d" && bash "${KP}check-hook-destinations.sh" 2>&1); rc=$?
@@ -444,13 +444,13 @@ out=$(cd "$d" && bash "${KP}check-hook-destinations.sh" 2>&1); rc=$?
 # whose compare printed `NO kit.toml rule ships` for the shipped file.
 WORKFLOWS_DIR=$(resolve_kit_dir "$_rkd_py" workflows spec-audit-optin.js "$HERE") || exit 2
 scratch
-printf '{"name": "fh45", "event": "E", "matcher": "M", "marker": "spec-audit-optin.js", "hook_path": "{here}/spec-audit-optin.js", "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none", "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self"}]}\n' \
+printf '{"name": "fh45", "event": "E", "matcher": "M", "marker": "spec-audit-optin.js", "hook_path": "{here}/spec-audit-optin.js", "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none", "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self", "remedy-call": "none"}]}\n' \
   > "$d/$WORKFLOWS_DIR/fh45.fragment.json"
 ( cd "$d" && git add -A && git commit -q -m fh45 --no-verify ) >/dev/null 2>&1
 out=$(cd "$d" && bash "${KP}check-hook-destinations.sh" 2>&1); rc=$?
 [ "$rc" = 0 ] && ok "FH45 AC3 a {here} fragment in a kit homed apart from its id passes at the canonical kit" \
               || bad "FH45 AC3 a {here} fragment naming a shipped file was refused: $(printf '%s' "$out" | grep -E 'FAIL|REFUS' | head -2)"
-printf '{"name": "fh45", "event": "E", "matcher": "M", "marker": "nobody.js", "hook_path": "{here}/nobody.js", "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none", "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self"}]}\n' \
+printf '{"name": "fh45", "event": "E", "matcher": "M", "marker": "nobody.js", "hook_path": "{here}/nobody.js", "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none", "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self", "remedy-call": "none"}]}\n' \
   > "$d/$WORKFLOWS_DIR/fh45.fragment.json"
 ( cd "$d" && git add -A && git commit -q -m fh45-unshipped --no-verify ) >/dev/null 2>&1
 out=$(cd "$d" && bash "${KP}check-hook-destinations.sh" 2>&1); rc=$?
@@ -458,12 +458,30 @@ case "$rc:$out" in 0:*) bad "FH45 AC3 the same fragment naming an unshipped file
   *"NO kit.toml rule ships"*) ok "FH45 AC3 ...and the same fragment naming an unshipped file stays red" ;;
   *) bad "FH45 AC3 the unshipped fragment's refusal names no missing rule: $(printf '%s' "$out" | grep -E 'FAIL|REFUS' | head -2)" ;; esac
 
+# DEPL-dShippedRelease-21 AC7: lib has a descriptor and no target receives it, so a {here} fragment beside a file
+# it tracks ships from nowhere. The same tree with the mark taken off both spellings and its file rule landing
+# passes, so the mark is what reds it.
+LIB_DIR=$(resolve_kit_dir "$_rkd_py" lib region.js "$HERE") || exit 2
+scratch
+printf '{"name": "held", "event": "E", "matcher": "M", "marker": "region.js", "hook_path": "{here}/region.js", "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none", "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self", "remedy-call": "none"}]}\n' \
+  > "$d/$LIB_DIR/held.fragment.json"
+( cd "$d" && git add -A && git commit -q -m held --no-verify ) >/dev/null 2>&1
+out=$(cd "$d" && bash "${KP}check-hook-destinations.sh" 2>&1); rc=$?
+case "$rc:$out" in 0:*) bad "a {here} fragment under a not-installable kit's home was accepted" ;;
+  *"held.fragment.json"*"'$LIB_DIR' is the home of NO descriptor a target receives"*) ok "a {here} fragment under a not-installable kit's home REDS, naming the directory" ;;
+  *) bad "the refusal names no unreceived home: $(printf '%s' "$out" | grep -E 'FAIL|REFUS' | head -2)" ;; esac
+sed -i '/^installable = false/d; s/^role = "project-owned"/role = "engine"/' "$d/$LIB_DIR/kit.toml"
+( cd "$d" && git add -A && git commit -q -m received --no-verify ) >/dev/null 2>&1
+out=$(cd "$d" && bash "${KP}check-hook-destinations.sh" 2>&1); rc=$?
+[ "$rc" = 0 ] && ok "...and the same fragment passes once the kit is one a target receives" \
+              || bad "the fragment stayed red with the mark gone: $(printf '%s' "$out" | grep -E 'FAIL|REFUS' | head -2)"
+
 # ---- ARM 7: a {here} fragment under a SHARED flat home is judged at its adopter path (AC6) --------
 # `<prefix>/` is the home of several flat descriptors at once. That is not undecidable: the rule is "at
 # least one flat descriptor homes the directory", and `{prefix}/<file>` is then compared against the
 # WHOLE declared set. The fixture names a file a flat kit ships beside the fragment.
 scratch
-printf '{"name": "shared", "event": "E", "matcher": "M", "marker": "settings-merge.py", "hook_path": "{here}/settings-merge.py", "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none", "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self"}]}\n' \
+printf '{"name": "shared", "event": "E", "matcher": "M", "marker": "settings-merge.py", "hook_path": "{here}/settings-merge.py", "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none", "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self", "remedy-call": "none"}]}\n' \
   > "$d/${KP}shared-home.fragment.json"
 ( cd "$d" && git add -A && git commit -q -m shared --no-verify ) >/dev/null 2>&1
 out=$(cd "$d" && bash "${KP}check-hook-destinations.sh" 2>&1); rc=$?
@@ -474,7 +492,7 @@ case "$out" in *"shared-home.fragment.json -> ${KP}settings-merge.py in the tree
   *) bad "the ok line does not print both spellings: $(printf '%s' "$out" | grep shared-home | head -1)" ;; esac
 # ...and the SAME shape naming a file the flat kits do NOT ship reds, both spellings printed: the
 # flat-home test alone must not be enough.
-printf '{"name": "unshipped", "event": "E", "matcher": "M", "marker": "nobody.sh", "hook_path": "{here}/nobody.sh", "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none", "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self"}]}\n' \
+printf '{"name": "unshipped", "event": "E", "matcher": "M", "marker": "nobody.sh", "hook_path": "{here}/nobody.sh", "owner": "fixture", "class": "refuse", "failure": "closed", "budget-ms": 30000, "key": "none", "refusal": [{"rule": "fixture-rule", "remedy": "fix the fixture", "actor": "self", "remedy-call": "none"}]}\n' \
   > "$d/${KP}unshipped.fragment.json"
 ( cd "$d" && git add -A && git commit -q -m unshipped --no-verify ) >/dev/null 2>&1
 out=$(cd "$d" && bash "${KP}check-hook-destinations.sh" 2>&1); rc=$?
@@ -502,7 +520,7 @@ case "$out" in *"the two readers DISAGREE"*"elsewhere/"*) ok "and the refusal pr
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, not the written one. An arm stranded
 # past an early exit disappears silently; the floor is what turns that into a failure instead of a
 # smaller green number nobody reads.
-FLOOR_ASSERTIONS=18
+FLOOR_ASSERTIONS=20
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # The AGREED shape, anchored: check-testsuite-counts.sh matches this line to prove the count is
 # actually printed rather than merely computed.

@@ -16,17 +16,35 @@ shape = "scalar"
 type = "text"
 required = "every"
 
+[[field]]  # what the kit is for, one line of at most the `PURPOSE_BYTES` of memory-tree's `record_kinds.py`
+name = "purpose"
+shape = "scalar"
+type = "text"
+required = "every"
+
+[[field]]  # `false` on a kit no target receives; absent reads true, and the registry row carries the same value
+name = "installable"
+shape = "scalar"
+type = "bool"
+required = "optional"
+
+[[field]]  # why no target receives it, owed where `installable` is false
+name = "why_not_installable"
+shape = "scalar"
+type = "text"
+required = "optional"
+
 [[field]]  # what an install of the kit covers
 name = "scope"
 shape = "scalar"
 type = "text"
 required = "every"
 
-[[field]]  # the layer it belongs to, a row of `layers.toml`
+[[field]]  # the layer it belongs to, a row of `layers.toml`; `check_layers.py` holds which descriptor owes one
 name = "layer"
 shape = "scalar"
 type = "text"
-required = "every"
+required = "optional"
 
 [[field]]  # where its version constant sits; `none` only on a kit that ships no byte
 name = "version_from"
@@ -144,6 +162,12 @@ required = "optional"
 
 [[field]]  # its generated outputs, each with its writer and its check
 name = "generated"
+shape = "scalar"
+type = "rows"
+required = "optional"
+
+[[field]]  # the primitives it owns the canonical copy of, each with its marker stem, its file and what is no copy
+name = "inline"
 shape = "scalar"
 type = "rows"
 required = "optional"

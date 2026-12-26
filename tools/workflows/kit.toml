@@ -1,6 +1,7 @@
 # kit.toml — this entry, declared as data. Read by <prefix>/govkit/. Contract: the deployer unit's spec under memory/builds/aSealedCaravan/spec/.
 
 id = "review-harness"
+purpose = "the review harness and the gates over it"
 home = "workflows"
 layer = "layer.roles"
 scope = "repo"

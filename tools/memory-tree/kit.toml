@@ -1,6 +1,7 @@
 # kit.toml — this entry, declared as data. Read by <prefix>/govkit/. Contract: the deployer unit's spec under memory/builds/aSealedCaravan/spec/.
 
 id = "memory-tree"
+purpose = "structured, machine-linted project memory"
 home = "memory-tree"
 layer = "layer.memory"
 scope = "repo"

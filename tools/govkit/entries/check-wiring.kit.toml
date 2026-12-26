@@ -1,6 +1,7 @@
 # kit.toml — this entry, declared as data. Read by <prefix>/govkit/. Contract: the deployer unit's spec under memory/builds/aSealedCaravan/spec/.
 
 id = "check-wiring"
+purpose = "detects tools installed but not wired in this repository, and wires the safe ones"
 scope = "repo"
 kind = "flat"
 home = "."

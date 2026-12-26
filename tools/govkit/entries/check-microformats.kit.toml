@@ -13,6 +13,7 @@
 # selection it does want.
 
 id = "check-microformats"
+purpose = "grades the charter's micro-format definitions against their own grammar"
 scope = "repo"
 kind = "flat"
 home = "."

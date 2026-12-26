@@ -1,6 +1,7 @@
 # kit.toml — this entry, declared as data. Read by <prefix>/govkit/. Contract: the deployer unit's spec under memory/builds/aSealedCaravan/spec/.
 
 id = "push-main"
+purpose = "the sanctioned lander for a push to the default branch"
 scope = "repo"
 kind = "flat"
 home = "."

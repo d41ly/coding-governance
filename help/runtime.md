@@ -1625,8 +1625,8 @@ all return one shape:
 
 The unit harness's `why` reads `deferred-platform` too, never a bare `committed: false`. Re-run the
 harness once with identical args; on a second `deferred-platform`, hold the run. The shape is one
-block, `gov_returns_js`, copied into each harness, and its row in the shared parity table of
-`tools/lib/resolve-python.test.sh` names any copy that drifted from `returns-block.js`.
+block, `gov_returns_js`, copied into each harness from `returns-block.js` by its `[[inline]]` row in
+`tools/lib/kit.toml`: `python tools/lib/inline_blocks.py --check` names a copy that drifted, and `--write` renders it again.
 
 `python returns.py read <key>` prints the kept returns of one key; `python returns.py --fixture`
 runs the store's cases over a scratch repository.

@@ -7,20 +7,21 @@ writes a new kit that gate accepts.
 
 ## Make a kit
 
-- **Run the factory**, naming the kit and the layer it belongs to, a row of the playbook kit's
-  `layers.toml`:
+- **Run the factory**, naming the kit, the layer it belongs to, a row of the playbook kit's
+  `layers.toml`, and in one line what the kit is for:
 
   <!-- run: no — it writes a kit into the tree it runs in -->
   ```bash
-  python tools/playbook/core.py new tool-kit my-kit --layer layer.flow
+  python tools/playbook/core.py new tool-kit my-kit --layer layer.flow --purpose "what my kit does for you"
   ```
 
-  <!-- usage: script:tools/playbook/core.py#new 136f8fbd -->
+  <!-- usage: script:tools/playbook/core.py#new a1f90a64 -->
 
   It writes `tools/my-kit/kit.toml`, a `README.md` opening with the kit's `gov:kit` version marker, and
   `my_kit.py` holding the version constant the descriptor names. In a tree that holds the deployer it
   also adds the kit's `[[entry]]` row to the registry. A name a kit, a directory or a retired row
-  already holds is refused, and so is a layer `layers.toml` has no row for; a refusal writes nothing.
+  already holds is refused, and so is a layer `layers.toml` has no row for and a purpose that is blank or
+  longer than one short line; a refusal writes nothing.
 - **Then fill the descriptor in**: `requires` for a kit yours cannot run without, `resolves` for one it
   looks for and does less without, `records` for the record kinds it writes, `policies` for the policy
   keys it reads, and `[check]` for the command that proves an install still matches what it renders.
@@ -33,6 +34,7 @@ A `kit conformance` red names the descriptor and the key:
 kit-factory: red · unknown-key · kit my-kit (tools/my-kit/kit.toml) · key `requries` is no field of tools/playbook/kit-schema.toml · remedy: declare it there with its reader, or drop it
 ```
 
+- **No `purpose`**: every descriptor says in one line what its kit is for, right after its `id`.
 - **A version declared `none`** is refused on a kit that ships a file: give it a constant.
 - **A sibling kit probed for and named nowhere**: a file calls `resolve_kit_dir` on a kit that
   `requires`, `requires_if` and `resolves` all leave out. List it in `resolves`, or in `requires` where
@@ -48,6 +50,34 @@ python tools/playbook/kit_factory.py --list
 ```
 
 <!-- usage: script:tools/playbook/kit_factory.py b6d59f2d -->
+
+## A kit you never receive
+
+Two kits in gov carry `installable = false` in their descriptor and on their registry row: `lib`, the
+shared primitives every kit carries as inline copies, and `govkit`, the deployer itself. Each says why in
+`why_not_installable`.
+
+- `--all` leaves them out, and `--kits lib`, or `lib` in your `deploy.toml`'s `kits`, is refused with that reason:
+
+  ```
+  govkit: --kits names lib (gov-internal: copy-installed kits carry its primitives inline, so nothing reaches for this directory in a target): a target never receives an entry marked not installable
+  ```
+- A `kit:` fence in the charter template that names one is refused at the render, since no selection could keep it.
+- `kit conformance` holds such a descriptor to its mark: it says why, every file row is `project-owned`, and it
+  declares no gate leg.
+
+The mark is for a directory gov keeps for itself. A kit you may take but that `--all` leaves out is
+`selectable = "conditional"` instead.
+
+**In gov, a shared primitive is one `[[inline]]` row** of `tools/lib/kit.toml`: its marker word, the file holding
+the one copy you edit, and the path prefix that is no copy. Edit that file and render the copies again:
+
+<!-- run: no — the shared primitives sit in gov's own checkout, which a scratch adopter lacks -->
+```bash
+python tools/lib/inline_blocks.py --write
+```
+
+<!-- usage: script:tools/lib/inline_blocks.py 2c0463bc -->
 
 ## Grade the versions, in gov
 
@@ -86,5 +116,7 @@ since the lander writes the bump.
   script each one ran. Kit versions are minted and graded in gov, so your copy of a kit has nothing left to
   check there. `update` releases the retired `check-kit-versions` kit and writes an order naming each file
   gov has stopped shipping.
+- **A kit you made yourself owes a `purpose`.** `kit conformance` reds one whose `kit.toml` has none: add the
+  line after its `id`, saying what the kit is for.
 - **`playbook placeholder catalogue` leaves** too. `check-placeholders.sh --check <a> <b>` stays, for
   two filled files of your own.

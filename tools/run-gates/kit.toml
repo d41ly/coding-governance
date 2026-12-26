@@ -9,6 +9,7 @@
 # descriptor is what makes the result deployable.
 
 id = "run-gates"
+purpose = "the merge-bar runner over a leg manifest, its harnesses, and the adopter that wires it"
 home = "run-gates"
 layer = "layer.flow"
 scope = "repo"

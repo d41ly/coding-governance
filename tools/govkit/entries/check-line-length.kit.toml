@@ -11,6 +11,7 @@
 # until TOOL-aRepatriatedFork-30 deleted it.
 
 id = "check-line-length"
+purpose = "a declared maximum line length for agent-instruction prose"
 scope = "repo"
 kind = "flat"
 home = "."
@@ -31,8 +32,8 @@ to = "{prefix}/{relpath}"
 # the check-arms sibling of the gate above, which every adopter's `gate-arms` leg reads for its
 # arms, so withholding it left all six branches unarmed there. What follows is why it is still no
 # leg anywhere but gov's, and it is a hard dependency an adopter cannot satisfy. TOOL-aQuenchedHarness-6 ported the suite onto
-# `<prefix>/lib/lib-selftest.sh`, and `<prefix>/lib` is a standing registry exemption: gov-internal,
-# claimed by no descriptor, shipped to nobody. `silenced_legs` cannot catch the mismatch,
+# `<prefix>/lib/lib-selftest.sh`, and `<prefix>/lib` is marked not installable: gov-internal,
+# shipped to nobody. `silenced_legs` cannot catch the mismatch,
 # because it drops a leg whose argv names a MISSING path and the argv names the suite, which
 # WAS being shipped -- so every adopter selecting this kit got a wired merge-bar leg that reds
 # on arrival with `build_fixture: command not found`. That is the exact class

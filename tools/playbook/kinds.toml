@@ -19,7 +19,7 @@ population = "{prefix}/*kit.toml"
 factory = "python {prefix}/playbook/kit_factory.py new"
 gate = "kit conformance"
 summary = "A deployable kit: a descriptor under the tool root, a kit directory's kit.toml or a flat entry's own."
-usage = "python {prefix}/playbook/core.py new tool-kit <name> --layer <layer tag>"
+usage = "python {prefix}/playbook/core.py new tool-kit <name> --layer <layer tag> --purpose <text>"
 
 [[kind]]
 tag = "kind.command"

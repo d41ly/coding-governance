@@ -4,7 +4,8 @@
 # (the core row an optional row belongs to), `definition`, `declares` (the extension points it declares)
 # and `uses` (those it attaches at); `homes` names a tool directory that has no descriptor. A kit joins
 # a layer by its own descriptor's `layer = "<tag>"` key, so a layer's kits are derived, never typed here.
-# `shared` lists the tool directories that hold inline-copied primitives and no layer.
+# `shared` lists the tool directories that hold inline-copied primitives and no layer, so a descriptor whose
+# home is one carries no `layer` (DEPL-dShippedRelease-21).
 # An expansion row registers the roles and the review lenses it owns, by slot and by name, in `roles` and
 # `lenses` (TOOL-dBoundRoles-1): no role file defines them, and no core row carries either list.
 #
@@ -107,6 +108,5 @@ tag = "layer.distribution"
 kind = "expansion"
 roles = ["gov-deployer"]
 definition = "the product's delivery across a repository boundary"
-homes = ["govkit"]
 declares = []
 uses = ["point.runtime.install-target", "point.flow.version", "point.runtime.cadence", "point.memory.record-home"]

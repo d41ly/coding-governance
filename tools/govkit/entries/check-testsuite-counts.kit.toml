@@ -4,6 +4,7 @@
 # look identical to every reader afterwards.
 
 id = "check-testsuite-counts"
+purpose = "every self-test the bar runs prints the assertion count it executed, against a floor"
 scope = "repo"
 kind = "flat"
 home = "."

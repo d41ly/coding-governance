@@ -195,7 +195,7 @@ Every row of `tools/playbook/namespaces.toml` carries two fields the `purpose` a
 |---|---|---|
 | `<path>` | `tools/govkit/registry.toml` | the path is tracked; no member is graded, and the row prints as path-only |
 | `<path>#<field>` | `tools/playbook/readers.toml#why` | every member at a `.toml` path carries the field on its row; a `.py` path assigns it at the top level. A path of any other suffix is red |
-| `#<field>` | `#h1` | every member's own file carries it: its TOML row's key, or for `h1` a Markdown file's first `# ` line outside a code fence |
+| `#<field>` | `#h1` | every member's own file carries it: its TOML row's key, a kit descriptor's top-level key, or for `h1` a Markdown file's first `# ` line outside a code fence |
 
 A source not in the tree yet, or a `#<field>` namespace with no member, prints as
 `tags: purpose · pending <ns> · <source>` and is counted, never graded. Once the file lands, its row is

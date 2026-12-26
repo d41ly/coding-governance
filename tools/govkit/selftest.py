@@ -1159,6 +1159,55 @@ def check_retired_selection() -> None:
         check(f"[dOrderedCharter-31 AC16] {label}", isinstance(got, str) and want in got, str(got))
 
 
+def check_not_installable_selection() -> None:
+    """DEPL-dShippedRelease-21 AC8 (S6): `--all` omits an entry marked `installable = false`, and a `--kits` list,
+    a target's own `kits` and gov's default set naming it each refuse with its `why_not_installable`; the same
+    entry without the mark is selected by all four. A scratch registry, read in process."""
+    gk = govkit_module()
+    for held in (True, False):
+        mark = {"installable": False, "why_not_installable": "it stays home"} if held else {}
+        descs = {"stays": (mark, "stays/kit.toml"), "goes": ({}, "goes/kit.toml")}
+        reg = {"selection": {"default": ["stays"]}}
+        got = gk.resolve_selection(reg, descs, "all", [])
+        check(f"[dShippedRelease-21 AC8] --all {'omits a not-installable entry' if held else 'takes it unmarked'}",
+              got == (["goes"] if held else ["goes", "stays"]), str(got))
+        for label, mode, kits, dep in (("--kits", "kits", ["stays", "goes"], None),
+                                       ("a target's `kits`", "default", [], {"kits": ["stays"]}),
+                                       ("gov's default set", "default", [], None)):
+            try:
+                got = gk.resolve_selection(reg, descs, mode, kits, dep)
+            except gk.Refusal as e:
+                got = str(e)
+            check(f"[dShippedRelease-21 AC8] {label} naming it {'refuses with its reason' if held else 'selects it unmarked'}",
+                  isinstance(got, str) and "stays (it stays home)" in got if held else "stays" in got and isinstance(got, list),
+                  str(got))
+
+
+def check_not_installable_arms(gcopy: pathlib.Path, run_selfcheck) -> None:
+    """DEPL-dShippedRelease-21 AC3 (S3): in a COPY of gov, lib's registry row with its `installable` line taken out
+    is refused naming both spellings, and so is its pathless `[[generated]]` row with no `check`, or with no `why`;
+    the copy is green once each is restored."""
+    reg = gcopy / PFX / HERE.name / "registry.toml"
+    kit = gcopy / resolve_prefix_token("{prefix}/lib/kit.toml", PFX.rstrip("/"))
+    for f, old, new, want in (
+            (reg, b'id = "lib"\ndescriptor = "{prefix}/lib/kit.toml"\ninstallable = false\n',
+             b'id = "lib"\ndescriptor = "{prefix}/lib/kit.toml"\n',
+             "entry 'lib' reads installable = true on its registry row and installable = false in "),
+            (kit, b'check = ["python"', b'checks = ["python"', "it is not installable, so the row may name no path, and it still lacks check"),
+            (kit, b'why = "every inline block', b'# "every inline block', "and it still lacks why")):
+        keep = f.read_bytes()
+        text = keep.replace(b"\r\n", b"\n")
+        check(f"[dShippedRelease-21 AC3] LIVENESS the staged edit matched {f.name}", text.count(old) == 1, str(old))
+        f.write_bytes(text.replace(old, new, 1))
+        out = run_selfcheck(gcopy)
+        check(f"[dShippedRelease-21 AC3] selfcheck names it: {want[:60]}",
+              out.returncode != 0 and want in out.stdout, (out.stdout + out.stderr)[-1500:])
+        f.write_bytes(keep)
+    out = run_selfcheck(gcopy)
+    check("[dShippedRelease-21 AC3] ...and the gov copy is green once restored", out.returncode == 0,
+          (out.stdout + out.stderr)[-1500:])
+
+
 def check_malformed_only_block() -> None:
     """TOOL-dLinkedLibrary-64 AC9 (S12): `find_block` over a text whose only open and close lines carry a
     trailing tab raises `Refusal` naming the rule `malformed`, and `write_block` over it raises too, never
@@ -9998,6 +10047,7 @@ def main() -> int:
         check_playbook_hole_modes(tmp / "pb")
         check_skill_home(tmp / "sh")
         check_retired_selection()
+        check_not_installable_selection()
         check_malformed_only_block()
         check_answers_parity(tmp / "ap")
         check_conf_reader_parity(tmp / "crp")
@@ -11281,6 +11331,7 @@ user_skills = "/tmp/gk-fake-skills"
 
         check_halved_install_arms(gcopy, _run_selfcheck)
         check_descriptor_key_arms(gcopy, _run_selfcheck)
+        check_not_installable_arms(gcopy, _run_selfcheck)
         check_descriptor_catalog_arms(gcopy, _run_selfcheck)
         check_benched_probe_arms(gcopy, _run_selfcheck)
         check_generated_attribute_arms(gcopy, _run_selfcheck)
@@ -21395,13 +21446,16 @@ user_skills = "/tmp/gk-fake-skills"
         # ---- rule produces`, which says nothing about who was graded. `_n_entries` is counted out
         # ---- of registry.toml's own bytes, so it does not travel through the loader the note
         # ---- derives from: a selection that narrows again prints `21 of 26` and reds here.
+        # ---- An entry marked not installable is no target's, so the note counts those out by the same
+        # ---- bytes (DEPL-dShippedRelease-21).
         _n_entries = _regs.count("\n[[entry]]\n")
-        check("[-6] S4 ...over EVERY registry entry, stated by value and not merely present",
-              _n_entries > 0
-              and f"gate legs: {_n_entries} of {_n_entries} registry entries graded · "
+        _n_held = _regs.count("\ninstallable = false\n")
+        check("[-6] S4 ...over EVERY registry entry a target may receive, stated by value and not merely present",
+              _n_entries > _n_held > 0
+              and f"gate legs: {_n_entries - _n_held} of {_n_entries} registry entries graded · "
               in _p6self.stdout
               and "· 0 naming a path no rule produces" in _p6self.stdout,
-              f"registry declares {_n_entries} entr(y|ies); note read: "
+              f"registry declares {_n_entries} entr(y|ies), {_n_held} not installable; note read: "
               + "".join(ln for ln in _p6self.stdout.split("\n") if "gate legs:" in ln))
         # S5, ASSERTED ON THE TREE rather than on the run: the leg is gone from the descriptor and
         # the exemption that replaced it names it. Without this pair the arm above passes on any

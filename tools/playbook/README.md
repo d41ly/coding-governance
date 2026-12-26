@@ -279,19 +279,22 @@ two readers:
 python kit_factory.py --conform                    # the gate, leg `kit conformance`
 python kit_factory.py --list                       # every kit, in install order
 python kit_factory.py --fixture [--plant <case>]   # one planted fault in a throwaway tree
-python core.py new tool-kit <name> --layer <tag>   # the factory, through the kinds register
+python core.py new tool-kit <name> --layer <tag> --purpose <text>   # the factory, through the kinds register
 ```
 
 The gate grades every descriptor `check_layers.read_descriptors` returns: a key no field names, a key
-every kit carries and this one lacks, a value off its type, a `records` or `policies` member its registry
-has no row for, `version_from.none` on a kit that ships a file, and each sibling kit a shipped file names
+every kit carries and this one lacks, a `purpose` that is blank, over one line or past memory-tree's
+`PURPOSE_BYTES`, a value off its type, a `records` or `policies` member its registry
+has no row for, `version_from.none` on a kit that ships a file, a kit marked `installable = false` that
+says no `why_not_installable`, ships a file or declares a leg, and each sibling kit a shipped file names
 in a literal `resolve_kit_dir` call against `requires`, `requires_if`, `resolves` and the `optional` rows,
 both ways. A sibling goes in `resolves` where the kit still installs and passes its own `[check]` without
 it, and in `requires` where it does not. A registry the tree lacks prints one `not graded here` line, so
 the leg runs in an adopter; no descriptor at all is a refusal.
 
 What it does not check is a nested key, which the deployer's selfcheck grades in gov, joined to this
-schema by that kit's own selftest; the layer and the points, which `check_layers.py` grades; whether a
+schema by that kit's own selftest; the layer and the points, which `check_layers.py` grades, a descriptor
+in a `shared` directory of `layers.toml` carrying no layer; whether a purpose describes its kit; whether a
 kit lists every record and policy it uses; and a sibling reached by a path literal or a computed home.
 
 `read_kit_rows(root, ids)` answers the descriptors in install order, each kit after what it `requires`,

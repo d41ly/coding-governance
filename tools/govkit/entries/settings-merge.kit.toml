@@ -1,6 +1,7 @@
 # kit.toml — this entry, declared as data. Read by <prefix>/govkit/. Contract: the deployer unit's spec under memory/builds/aSealedCaravan/spec/.
 
 id = "settings-merge"
+purpose = "wires a hook into a repository's agent settings, once however often it runs"
 scope = "repo"
 kind = "flat"
 home = "."

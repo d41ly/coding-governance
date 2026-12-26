@@ -1,6 +1,7 @@
 # kit.toml — this entry, declared as data. Read by <prefix>/govkit/. Contract: the deployer unit's spec under memory/builds/aSealedCaravan/spec/.
 
 id = "pytest-parallel-guardrails"
+purpose = "bounded, attributable parallel test runs"
 home = "pytest-parallel-guardrails"
 layer = "layer.flow.leg-packs"
 scope = "repo"
