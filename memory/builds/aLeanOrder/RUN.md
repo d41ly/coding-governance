@@ -1,0 +1,31 @@
+# aLeanOrder - run state
+
+Created by `unattended.sh --preflight`. The unit list is NOT copied here — it is DERIVED
+from the build README on every read, so it cannot go stale between them. This file holds
+only what nothing else does: the phase and its witness, the keepalive id and the lease — the
+session and pid holding the run — the pinned BASE with its anchor evidence, and the parked decisions.
+
+<!-- run:generated -->
+<!-- /run:generated -->
+
+## Run facts
+gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
+witness: ecb1e197e719c705c724a65dfb7630a1c95d0523
+phase: RUNNING
+may: none
+mode: prompt
+run-branch: refs/heads/branch/straight-to-task-efa03a
+anchor-kind: local
+cli-version: 2.1.357
+lease-utc: 2026-12-26T16:36:33Z
+pid-image: claude.exe
+host: desktop-v6fbsjd
+pid: 35716
+session: b192cd67-f242-4183-98c4-fb1571c2f45c
+keepalive: 8b03d794
+anchor-url: https://github.com/d41ly/coding-governance.git
+anchor-sha: a030d58b0df7daac535555a8e1aa62ffe3fa8f43
+anchor-ref: refs/heads/main
+base: ecb1e197e719c705c724a65dfb7630a1c95d0523
+
+## Parked
