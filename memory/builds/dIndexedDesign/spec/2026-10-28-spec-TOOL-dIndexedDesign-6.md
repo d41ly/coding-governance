@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-6 — agreement and tier checks: the interface and scope axes, the tier rule as a predicate, and sibling specs read from unmerged refs
 
-**Status:** CLOSED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 7 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 7 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0388@deaac21c whole
 
@@ -21,6 +21,8 @@
 | [2026-12-26-build-TOOL-dIndexedDesign-6-widen-11.md](../build/2026-12-26-build-TOOL-dIndexedDesign-6-widen-11.md) | widen | — |
 | [2026-12-26-build-TOOL-dIndexedDesign-6-widen-12.md](../build/2026-12-26-build-TOOL-dIndexedDesign-6-widen-12.md) | widen | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-6-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-6-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-6-2-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-6-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-6-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-6-build-brief.md) | research | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-6-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-6-fold.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
@@ -72,9 +74,11 @@ record's row grammar, its `**overlaps**` acknowledgement and its join (TOOL-dInd
   finding, then one population line naming the specs graded, the refs read and what it does not check
   (§4 "What it does not check"); it exits 1 on a finding, 0 on none, 2 on a spec or ref it could not
   read. With the key blank it prints one `off` line and exits 0. Observed by AC4 and AC5.
-- **S6** — The unmerged refs. Each `--ref <sha>` adds the named build's specs at that commit, read by
-  `git ls-tree` and `git show`; a unit id present at HEAD keeps HEAD's text, and a unit id only on a ref
-  joins the population with its path printed as `<sha8>:<path>`. The same call also announces, in the
+- **S6** — The unmerged refs. Each `--ref <sha>` adds the named build's specs at that commit, listed by
+  one `git ls-tree` and read in one `git cat-file --batch`, both per ref, the second through
+  `tools/memory-tree/tree_lib.py#read_blobs_at`, the kit's one reader of a path at a commit; a unit id
+  present at HEAD keeps HEAD's text, and a unit id only on a ref joins the population with its path
+  printed as `<sha8>:<path>`. The same call also announces, in the
   overlap record's row grammar, each pair between a ref's live spec and a live spec at HEAD, through
   TOOL-dIndexedDesign-2's join over that widened population; nothing is written to the record, which is
   unit 2's on the default branch. Observed by AC4.
@@ -93,8 +97,9 @@ record's row grammar, its `**overlaps**` acknowledgement and its join (TOOL-dInd
   shared-path join's alone. Observed by AC7.
 - **S9** — The keys and the prose. `SPEC_AGREEMENT_CUTOFF` and `TIER2_PATHS` join the defaults block of
   `check-memory-hygiene.sh` and `tools/memory-tree/.memory-tree.conf.example`, beside
-  `SPEC_EDGES_CUTOFF` in each, both blank, and `.memory-tree.conf`, where gov sets the cutoff strictly ahead of its corpus and
-  `TIER2_PATHS="coding-governance-agents.template.md skills/session-kickoff/manifest-check.sh"`. The
+  `SPEC_EDGES_CUTOFF` in each, both blank, and `.memory-tree.conf`, where the cutoff is blank too, with
+  its blank row in `memory/project/date-cutoffs.txt` and that row's widen record, so only the fixture
+  confs arm it, and where `TIER2_PATHS="coding-governance-agents.template.md skills/session-kickoff/manifest-check.sh"`. The
   Tiers section of `tools/memory-tree/SPEC-TEMPLATE.template.md` gains one paragraph naming
   `derive_tier_classes` and its three classes; the fleet-inventory note of its status-header section names
   `--agreement --ref` as the read of unmerged specs; check 12's catalogue entry in
@@ -183,12 +188,15 @@ without the suite.
 
 ### Migration
 
-None: the cutoff is set strictly ahead of the corpus, so no landed spec is graded.
+None: the cutoff ships blank in this repository's conf, so no spec is graded until an owner-attended
+landing arms it (TOOL-dIndexedDesign-40).
 
 ### Rollout
 
-Live at landing for specs dated from the cutoff. Check 12's announce line for an empty population
-follows the edge arms' ("the §3 edge arms graded NO spec"), so an empty population is said aloud.
+Off at landing: with the key blank, check 12 makes no agreement call, and a driver's walk that read an
+unmerged ref prints the CLI's `off` line; only the fixture confs arm it. Once a conf sets the key, specs
+dated from it are graded, and check 12's announce line for an empty population follows the edge arms'
+("the §3 edge arms graded NO spec"), so an empty population is said aloud.
 
 ### Files touched (estimate)
 
@@ -200,6 +208,10 @@ follows the edge arms' ("the §3 edge arms graded NO spec"), so an empty populat
 - `tools/memory-tree/SPEC-TEMPLATE.template.md`, render `memory/TEMPLATE-SPEC.md`: S9
 - `tools/memory-tree/HYGIENE.template.md`, render `memory/HYGIENE.md`: S9
 - `tools/unattended/unattended.sh`, `tools/unattended/unattended.test.sh`: S8
+- `memory/project/shell-role.txt`, and one widen record in `memory/builds/dIndexedDesign/build/`: the row of each
+  shell file grown here
+- `memory/guides/SESSION-KICKOFF.md`: its audit stamp alone, since the kickoff manifest watches the hygiene gate
+  and `.memory-tree.conf`; its body stands
 
 ### Alternatives rejected
 
@@ -216,16 +228,17 @@ follows the edge arms' ("the §3 edge arms graded NO spec"), so an empty populat
 
 ## 5. Production-readiness checklist
 
-- security — reads tracked blobs by `git show` with argv lists; a ref sha is validated as 40 hex before
-  any git call; nothing is written outside a fixture's scratch directory.
-- perf / scale — one pass over the graded specs; empty at landing; per ref, one `ls-tree` and one
-  batched `show`.
+- security — reads a ref's blobs by `git cat-file --batch`, every git call an argv list; a ref sha
+  is validated as 40 hex before any git call; nothing is written outside a fixture's scratch directory.
+- perf / scale — one pass over the graded specs, none while the key is blank; per ref, one `ls-tree`
+  and one `cat-file` batch.
 - error / empty / loading states — exit 2 naming an unreadable spec or ref; the `off` line; the
   population line on an empty population.
 - observability — every finding names axis, path and detail; the population line names what is not
   checked.
-- risks — a false interface finding where a consumer paraphrases a name; the cutoff confines it to new
-  specs, whose writers can backtick the name.
+- risks — a false interface finding where a consumer paraphrases a name; the blank cutoff
+  grades no spec here, and once armed it confines the finding to new specs, whose writers can backtick
+  the name.
 - testing — each axis planted red and clean green, the ref read, the hygiene wiring and the walk.
 - migration — none.
 - user docs — the spec template's Tiers section and check 12's catalogue entry; `help/` has no page on
@@ -259,8 +272,8 @@ follows the edge arms' ("the §3 edge arms graded NO spec"), so an empty populat
   with the key set, its last line names the specs graded and the words `does not check`.
   Red when: a blank key grades, or the population line is missing.
 - **AC6** — When `bash check-memory-hygiene.sh --only 12` runs in the interface plant's directory, it
-  fails check 12 printing the `agreement interface` line; with `--staged` it prints the held line and
-  no agreement finding.
+  fails check 12 printing the `agreement interface` line; run there with `--staged` alone, which
+  the engine refuses beside `--only`, it prints the held line and no agreement finding.
   fixture: the plant's conf arms `SPEC_FORMAT_CUTOFF`, `SPEC_EDGES_CUTOFF` and `SPEC_AGREEMENT_CUTOFF`.
   Red when: the finding does not fail check 12, or the staged run grades it.
 - **AC7** — When the driver's preflight overlap probe runs with the slug `tAgree` in the ref plant,
@@ -315,6 +328,14 @@ New arm: tools/unattended/unattended.test.sh · covers AC7 · the overlap probe 
   moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test`, `scratch-guard self-test`, `tier2-review self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-26 · §1 · §2 S1, S3, S7, S8, S9 · §3, its Edges · §4 Evidence, Rollout, Files touched, Alternatives rejected · AC7 · §10 · code re-cited by symbol; the edge joins now run under `--staged`, so S7's hold stands on its own ground and covers `--spec`; the overlap walk refuses at a lease acquisition, so S8 keeps to preflight's call and leaves the walk's return alone; the armed-cutoff pin is read from its ledger; that pin counts the armed rows alone, so S9's blank key owes a blank ledger row and a widen record, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-6 · 2026-12-26 · §2 S6, S9 · §4 Migration, Rollout, Files touched · §5 · AC6 · folds
+  `2026-12-26-build-TOOL-dIndexedDesign-6-deviation-554`,
+  `2026-12-26-build-TOOL-dIndexedDesign-6-deviation-555`,
+  `2026-12-26-build-TOOL-dIndexedDesign-6-deviation-556` and
+  `2026-12-26-build-TOOL-dIndexedDesign-6-deviation-557`: the agreement cutoff ships blank in this
+  repository's conf and only the fixture confs arm it; a ref's specs are read through the kit's one blob
+  reader; AC6's staged run carries the staged flag alone; the pass writes the shell-role ledger, its widen
+  record and the kickoff manifest's audit stamp.
 
 ## 10. Reuse audit
 
