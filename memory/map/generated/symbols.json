@@ -18473,6 +18473,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "derive_driver",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "derive_driver_host",
       "kind": "function",
       "file": "tools/runtime/run.py"
@@ -36118,6 +36123,11 @@
       "file": "tools/runtime/run.py"
     },
     {
+      "id": "read_hosted_marker",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "read_house_files",
       "kind": "function",
       "file": "tools/govkit/steps/house_overlays_to_instructions.py"
@@ -42126,6 +42136,11 @@
       "id": "read_tg_want",
       "kind": "function",
       "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "read_tick_lines",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "read_tick_members",
@@ -57323,6 +57338,11 @@
       "file": "tools/runtime/commit_keys.py"
     },
     {
+      "id": "run_plant_session_drives",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
       "id": "run_plant_shared_row",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -68264,6 +68284,11 @@
     },
     {
       "id": "write_hosted_announce",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
+    },
+    {
+      "id": "write_hosted_marker",
       "kind": "function",
       "file": "tools/runtime/run.py"
     },

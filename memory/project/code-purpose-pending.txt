@@ -4852,6 +4852,7 @@ tools/runtime/run.py::Fixture.set_acquire	none	1	2a8455a8a737cd33be6609fe7768b7b
 tools/runtime/run.py::Fixture.set_spike	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/run.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/run.py::resolve_hosted_path	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/run.py::write_hosted_marker	none	1	1bc2b8cc3854a4920402fb7fc94a427ecd575b8a	seeded
 tools/runtime/secret_scan.py::derive_digest	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/secret_scan.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/secret_scan.py::read_credential_manager.CREDENTIAL	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
