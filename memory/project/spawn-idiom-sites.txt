@@ -65,7 +65,7 @@ tools/check-remote-literals.sh	path-subst	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a5
 tools/check-remote-literals.sh	var-pipe	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-remote-literals.test.sh	path-subst	5	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-spec-tokens.test.sh	path-subst	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/check-spec-tokens.test.sh	var-pipe	22	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/check-spec-tokens.test.sh	var-pipe	23	1418189faa06f5adbe0e855922d674410c4fc0dc	widened:2026-12-26-build-TOOL-dIndexedDesign-2-widen-11
 tools/check-template-size.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-template-size.sh	var-pipe	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/check-template-size.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
