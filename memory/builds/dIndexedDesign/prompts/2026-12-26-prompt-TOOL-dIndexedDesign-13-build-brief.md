@@ -25,6 +25,9 @@ Build the one unit your task names, from its spec, on this branch, and commit it
 
 6. `TOOL-dIndexedDesign-8` is held, so its S11 has not armed `item.design.decompose`'s row in `tools/loop/loop.toml`. Build S6 on the row as it stands, and keep its stand-in.
 7. A page under `help/` that spells a command needs that command's `[[usage]]` row in `tools/govkit/usage.toml` and its usage anchor on the page: `python tools/govkit/docs_leg.py --fingerprints` prints the anchor's hash. A row name in a page that already has both needs nothing.
+8. First repair two fast legs unit 6 left red in `tools/memory-tree/check-memory-hygiene.test.sh`, which this unit declares, and carry the repair in your pass commit with one deviation record naming it:
+   - `harness arms`: no assertion spells the whole signature of check 12's agreement branch in `tools/memory-tree/check-memory-hygiene.sh`, "specs of one build disagree on an interface or a scope, or a spec's tier is below its change's class (SPEC_AGREEMENT_CUTOFF". Extend the unit 6 assertion that stops short of it. `python tools/memory-tree/check-arms.py --report` prints the row.
+   - `shell hygiene`: one loop of that file is fed by `<<<` holding a command substitution. Feed it from a scratch file, or from an array, with no here-string over a substitution.
 
 ### Acceptance
 

@@ -83,3 +83,5 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T14:50:00Z dispatch · item ccb87e0d TOOL-dIndexedDesign-13 · reason .claude/agents/gov-reuse-scout.md .claude/roles.json help/reuse.md memory/HYGIENE.md memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-13-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-13.md tools/codebase-map/house_index.py tools/codebase-map/selftest.py tools/loop/loop.toml tools/memory-tree/HYGIENE.template.md tools/memory-tree/README.md tools/memory-tree/check-memory-hygiene.sh tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/gen_build_index.py tools/memory-tree/record-kinds.toml tools/memory-tree/tree_lib.py tools/roles/README.md tools/roles/agents/gov-reuse-scout.agent.md tools/roles/workflows.toml
 
 2026-12-26T14:50:01Z brief · item TOOL-dIndexedDesign-13 · reason b8ed612f4be4 memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-13-build-brief.md
+
+2026-12-26T14:54:52Z brief · item TOOL-dIndexedDesign-13 · reason 4feaa91537cf memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-13-build-brief.md
