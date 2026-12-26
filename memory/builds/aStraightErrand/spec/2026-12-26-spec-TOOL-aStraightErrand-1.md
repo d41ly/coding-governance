@@ -21,7 +21,15 @@
 | [2026-12-26-build-TOOL-aStraightErrand-1-deviation-4.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-4.md) | deviation | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-deviation-5.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-deviation-5.md) | deviation | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-diagnosis.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-diagnosis.md) | research | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-flake-1.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-flake-1.md) | flake | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-instruments.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-instruments.md) | research | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-10.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-10.md) | leg-tail | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-11.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-11.md) | leg-tail | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-2.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-2.md) | leg-tail | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-3.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-3.md) | leg-tail | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-4.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-4.md) | leg-tail | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-8.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-8.md) | leg-tail | — |
+| [2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-9.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-leg-tail-9.md) | leg-tail | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-replay-protocol.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-replay-protocol.md) | research | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-replay-results.md) | research | — |
 | [2026-12-26-build-TOOL-aStraightErrand-1-reuse-scout.md](../build/2026-12-26-build-TOOL-aStraightErrand-1-reuse-scout.md) | research | — |

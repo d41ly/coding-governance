@@ -97,5 +97,5 @@ node a on 2026-12-26 against the six base runs above. Every run was graded full,
 - The shipped form gains about half of what the prototype gained in calls, and four runs do not prove a gain in wall.
 - In the two slower runs, read call by call, no call learned a procedure or copied an old record. The close was the pass file and two
   or three calls of one command, 270 to 350 s of which the hooks take most. (PINNED)
-- What those two runs spent instead was on their own probes: a probe past 180 s went to the background and was asked after up to ten
+- What those two runs spent instead was on their own probes: a probe past 180 s (PINNED) went to the background and was asked after up to ten
   times. That is the job, slowed by the loaded machine, and nothing here changes it. (PINNED)

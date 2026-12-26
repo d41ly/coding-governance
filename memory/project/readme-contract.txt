@@ -292,3 +292,4 @@ memory/builds/dBridgedDrive/README.md	bound	1	0561beeb0b4496b55b97662859e754a6f7
 memory/builds/dPlumbTally/README.md	bound	1	1142b3cb2645352decd1a9bf27e5d00dfee6af5c	seeded
 memory/builds/aSharedRows/README.md	bound	1	ad3434953fc3575d2cfcca286ad18f6a331d43bd	seeded
 memory/builds/aStandingOrder/README.md	bound	1	ccbb7bf1e83239cf8225a97f2be3ebe1c4787199	seeded
+memory/builds/aStraightErrand/README.md	bound	1	bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f	seeded
