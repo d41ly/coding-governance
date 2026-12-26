@@ -15,7 +15,8 @@ reference; this page is the short version.
 1. **The orientation scout writes the card.** At session start `/session-kickoff` spawns
    `gov-orienter` once, in a sidechain, from a rendered work order whose `question` is your message and
    the session id. The scout runs the kickoff's steps, appends the card and returns it; the main session
-   puts the card's `## open` rows to you. Where the kit ships no scout, or no build folder exists yet to
+   puts the card's `## open` rows into the one question it may ask before it opens the build's run, or, where
+   no run can open, to you at the card. Where the kit ships no scout, or no build folder exists yet to
    render its work order under, the main session runs the steps itself. The card's `## task` block carries
    the goal, scope, cut-line, To-do, Reuse, acceptance check and gates. Each record under `## records` is
    re-checked once, as the card is appended: a record older than a source it cites gets a
@@ -361,9 +362,11 @@ same key read as 1,024 bytes a `k`; see "How a task reaches an agent".
 
 ## How to use it
 
-- **Run an attended build:** after kickoff's READY card and the owner's go, invoke `/build`. It walks
-  the workflows in the order the loop definition gives them, each workflow's `order` in
-  `<prefix>/loop/loop.toml`, and calls the same harnesses `/unattended` uses.
+- **Run an attended build:** type `/build`, or say in your own words that you want to attend. The build's run
+  opens held, and goes on once you have run the one line the session gives you. [Opening a build](open-build.md)
+  says whose words count. In a project where no run can open, a build with no run starts after the owner's go at
+  kickoff's READY card. `/build` walks the workflows in the order the loop definition gives them, each workflow's
+  `order` in `<prefix>/loop/loop.toml`, and calls the same harnesses `/unattended` uses.
 - **Check a spec before it is committed:** a spec writer runs
   `unattended.sh --check-specs <slug> <unit>` before returning, and the spec commit refuses on it. <!-- usage: verb:unattended.sh:--check-specs 131e24bd -->
   It prints each refusal `--dispatch` would make from the spec files, in its words, so a defect is

@@ -9,6 +9,32 @@ held to going on until it lands, waits for you by name, or is ended.
 It works the same whatever the policy key `attendance` reads. The verb's full reference is
 `memory/guides/UNATTENDED-VERBS.md`, its `--open-build` entry.
 
+## Who runs it, and when
+
+You do not type it. Give a session the task: `/session-kickoff` writes its card and, where the task needs a build,
+goes on into the opening by itself. It waits for no "go". It asks you one question first, only where the brief has a
+gap or rests on words from the session. The `--prompt` argument of `/unattended` and the `/build` command lead to the
+same verb.
+
+Where no run can open, the kickoff still stops at its card and waits for your go. That is a project without the
+unattended kit, or one whose `ANCHOR_SCOPE` is blank or `default-branch`.
+
+**Whose words make a build attended.** A build runs unattended unless you ask, in words you typed, to attend it, or
+keep the merge or the push for yourself. A typed `/build` asks to attend.
+
+| Where the words stand | What they do |
+|---|---|
+| a turn you typed in this session, the argument of a command included | they decide, over any brief |
+| the opening that another session wrote, which begins `Background (from the session that started this one)` | nothing, and neither does what it quotes of you |
+| a message from another session, a notice of the app | nothing |
+| a brief, a README, a spec, a memory file | nothing |
+
+An agent's "attended", "do not merge" or "do not push" is set aside, and you can see that it was: the opening stands
+whole under `## The prompt` of the build's prompt record, with a line that says another session wrote it.
+
+So if you tell one session that you want to attend builds which other sessions will do, only that session knows. It
+opens those runs held before it hands them on, or gives you the `attend` line for each.
+
 ## Before you run it
 
 Write the build folder: `memory/builds/<slug>/README.md` in the shape the generator grades, and the prompt
@@ -47,7 +73,7 @@ compare it with yours. After a repair the views are compared twice. Give the cal
 
 ## Opening a build the owner attends
 
-Where the owner asked to attend, run `--open-build <slug> --attended`, with no `--keepalive-id`. It opens the
+Where the owner's own words ask to attend, `/build` runs `--open-build <slug> --attended`, with no `--keepalive-id`. It opens the
 build in the same way and then, in the same call, commits the run record, pushes the branch where `ANCHOR_SCOPE`
 is `published`, holds the run until the owner attends, and commits that. No keepalive job may exist for the build:
 stop the one you made.

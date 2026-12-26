@@ -143,7 +143,7 @@ KICKOFF_TASK_SKELETON_1_4
 # spelled byte for byte; `### Limitations` and `### Reuse` follow them, so a reader grading the five in
 # order still finds them. Unlike TASK_SKELETON, nothing seals a copy of this against the constant.
 read -r -d '' BRIEF_SKELETON <<'KICKOFF_BRIEF_SKELETON' || true
-<!-- the brief: <MEMORY_ROOT>/builds/<build>/prompts/<date>-prompt-<FAMILY>-<slug>-<seq>-brief.md, named for the first unit it serves; drafted at Step 3, written at Step 5, committed with that unit's spec after go -->
+<!-- the brief: <MEMORY_ROOT>/builds/<build>/prompts/<date>-prompt-<FAMILY>-<slug>-<seq>-brief.md, named for the first unit it serves; drafted at Step 3, written at Step 5, committed with the build folder by the opening, or with that unit's spec where no run can open -->
 # Brief — <build>: <the build in a few words>
 
 **Serves:** research <FAMILY-slug-seq> [<FAMILY-slug-seq> …]
@@ -182,7 +182,7 @@ read -r -d '' BRIEF_SKELETON <<'KICKOFF_BRIEF_SKELETON' || true
 
 ## Owner confirmation
 
-Asked: <the hand-back question, verbatim>
+Asked: <the question put to the owner, verbatim>
 Answer: <the owner's reply, verbatim>
 
 <!-- the card's route: once every spec it names is tracked, pipe from the heading down to --card --append --session <sid>; append again when the build changes, or, in a build with no run-state file, when that set changes -->
