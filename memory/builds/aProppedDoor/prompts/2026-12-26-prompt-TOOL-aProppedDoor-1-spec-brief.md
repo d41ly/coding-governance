@@ -41,9 +41,9 @@ the run has made. Read the code before you rely on either: a claim about code he
   to the `owner` holds that other runs already stand in, and leave their way out open.
 - The printed command must work from any folder.
 - Unit 2's verb is `--open-build`, specced and being built. The held opening is a flag of it or a step after it, never a second opener.
-- `checkAsk` already costs one liveness read for each run record of the session, a landed one included. On 2026-12-26 that read took 36 s on
-  a loaded node, past the 30 s the hook has, so the question was refused though the run was over. Whatever this unit adds there must be
-  cheap, and a record that has landed should cost no driver start.
+- `checkAsk` already costs one liveness read for each run record of the session, a landed one included. On 2026-12-26 that read took 36 s (PINNED)
+  on a loaded node, past the 30 s the hook has (PINNED), so the question was refused though the run was over. Whatever this unit adds there
+  must be cheap, and a record that has landed should cost no driver start.
 
 ## TOOL-aProppedDoor-4
 
