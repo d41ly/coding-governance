@@ -51,3 +51,11 @@ The wall that the harness, the inner order's read and this record cost is the sa
 Without looking at the arm: the commit exists and carries its trailers; the diff touches only what the spec names plus the
 generated files; each acceptance criterion that a probe can observe is observed by the grader's own probe; and the records it
 owes parse. One point each, and the points are compared, never the prose.
+
+## Changed after a pilot, before any counted run
+
+Four pilot runs were stopped and are not counted. Each worked in the primary tree of its clone, where the branch guard of the commit
+hook refuses a feature branch, so every arm lost its time to the same fault of the setup. Each run now has a linked worktree of one
+clone per task, which is what a real builder has. The runs draw their worktree from a queue in a shuffled order under a number, and
+the key that names the arm is not opened until a run is graded. The closing command of `finish` and `both` was run once by hand on the
+landed change of T7 first, to show that it works.
