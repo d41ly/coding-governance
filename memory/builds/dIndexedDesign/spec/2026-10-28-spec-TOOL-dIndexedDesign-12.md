@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-12 — the structured spec's typed edges: `implements=` and `decides=` read through one spec-site adapter, and `design.seams` reading a tag's bundle
 
-**Status:** CLOSED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 2 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 2 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0394@97e00df6 whole
 
@@ -85,11 +85,13 @@ and `tools/playbook/edge_grammar.py#parse_edge_target`, the `implements` and `de
   clause binding a chain spec writes and `implements=<clause>@<hash8>` joins as a whole carrier
   (§8 F1), that §3's `### Edges` bullets stay the hand-off grammar, and `edge_grammar.py` as the one
   parser; `memory/TEMPLATE-SPEC.md` is its render. Observed by AC6.
-- **S8** — The registry admits the clause target. The `implements` row of `tools/playbook/edges.toml`
-  holds `to = ["feature", "spec"]` and `pin = "none"`, so the edge check reds S2's
-  `implements=cl-…@<hash8>` as a pin on a type that admits none. The row's `to` gains the native class
-  `clause-id` and its `pin` becomes `clause`, as the `carries-clause` row spells them, and its
-  `declared-at` names a spec's `**Edges:**` line. A spec's header needs no new site: the `--check`
+- **S8** — The registry admits the clause target and the unit id. At base the `implements` row of
+  `tools/playbook/edges.toml` holds `to = ["feature", "spec"]` and `pin = "none"`, so the edge check reds
+  S2's `implements=cl-…@<hash8>` as a pin on a type that admits none, and S2's `implements=<unit id>`
+  too, since a unit id is of the native class `family-id` and the row's word `spec` is registered nowhere.
+  The row's `to` gains `clause-id` and `family-id`, its `pin` becomes `clause`, as the `carries-clause`
+  row spells it, and its `declared-at` names a spec's `**Edges:**` line. The `spec-implements-clause`
+  plant's feature line also holds a unit id, which reds nothing. A spec's header needs no new site: the `--check`
   walk of `edge_grammar.py` already reads every `**Edges:**` line of a tracked Markdown file under the
   memory root through `tools/playbook/edge_grammar.py#read_section_edges`, header lines included, the
   lines S1's adapter reads. The build run closes ask TOOL-dIndexedDesign-26 in
@@ -186,11 +188,17 @@ format document.
 - `tools/memory-tree/kit.toml`: S6
 - `tools/check-spec-tokens.test.sh`: the arm of §7
 - `tools/memory-tree/SPEC-TEMPLATE.template.md`, and `memory/TEMPLATE-SPEC.md` its render: S7
-- `tools/memory-tree/check-memory-hygiene.sh`: `KIT_MEMORY_TREE_VERSION`
 - `tools/playbook/edges.toml`: S8's `implements` row
 - `tools/playbook/edge_grammar.py`: S8's plant case
 - `tools/playbook/adopt-playbook.sh`: the plant's rows, since its self-test names each member of
   `FIXTURE_PLANTS` no row runs
+- `help/tags.md`: S8's row in the edge table, and the pinned-form rule, which
+  `tools/playbook/README.md` states too
+- `memory/project/shell-role.txt`: the rows of the two suites this unit grows,
+  `tools/check-spec-tokens.test.sh` and `tools/playbook/adopt-playbook.sh`, through a widen record
+- `memory/map/generated/symbols.json`: rendered
+
+The kit's version line is the lander's to move, not this pass's.
 
 ### Alternatives rejected
 
@@ -215,7 +223,8 @@ format document.
 - risks — a parent's grammar moving under the adapter; AC3 pins that the adapter holds none of it.
 - testing — AC1 to AC6 by a pass, and the arm of §7 at the close.
 - migration — none.
-- user docs — the spec format's document is S7; no page under `help/` covers the spec format.
+- user docs — the spec format's document is S7; `help/tags.md` states S8's row and the pinned forms, and
+  no page under `help/` covers the spec format.
 
 ## 6. Acceptance criteria
 
@@ -249,7 +258,7 @@ format document.
   Red when: the format document omits the line or its forms, or the render drifts.
 - **AC7** — When `python tools/playbook/edge_grammar.py --fixture --plant spec-implements-clause` runs,
   over the one scratch site a parse plant writes, a spec whose header holds
-  `**Edges:** implements=cl-dFix-0001@1a2b3c4d`, `**Edges:** implements=feature.record-door` and
+  `**Edges:** implements=cl-dFix-0001@1a2b3c4d`, `**Edges:** implements=feature.record-door,TOOL-dFix-2` and
   `**Edges:** tests=cl-dFix-0001@1a2b3c4d`, it exits 1 with one red, the third line's `pins a target`, and
   none for the first two; and
   `python tools/playbook/edge_grammar.py --list` prints the `implements` row with `clause-id` in its
@@ -310,6 +319,11 @@ New arm: tools/playbook/edge_grammar.py · covers AC7 · the `spec-implements-cl
 - rev-4 · 2026-12-03 · §7 · the leg line gains `branch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-04 · §2 preamble, S8 · §3 non-goal, Edges · §4 Inventory, Files touched · §6 AC7 · §7 · §8 F3 · the landed preconditions re-cite `tools/playbook/edge_grammar.py#parse_edge_lines` and `tools/playbook/edges.toml` and drop the wait, and F3's ask is withdrawn as S8 widens the `implements` row to the pinned clause target, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 19, 20.
 - rev-6 · 2026-12-26 · §1 · §2 preamble, S1 to S3, S5, S6, S8 · §3 Edges · §4 The clause binding, Migration, Files touched, Alternatives rejected · §5 · §6 AC5, AC7 · §7 · §10 · code re-cited by symbol; the kit edge is the landed `playbook-render` row; `gov_tag.py bundle` exits 1 for an unresolved address; the plant is one site, its rows in `tools/playbook/adopt-playbook.sh`; the leg line gains `govkit selftest`, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
+- rev-7 · 2026-12-26 · §2 S8 · §4 Files touched · §5 · §6 AC7 · folds
+  `2026-12-26-build-TOOL-dIndexedDesign-12-deviation-535` and
+  `2026-12-26-build-TOOL-dIndexedDesign-12-deviation-536`: the `implements` row takes a unit id beside the
+  clause id, the plant's feature line, which AC7 quotes, holding one; and the list gains the help page, the
+  readme, the ledger rows and the map the pass wrote and drops the version line, the lander's.
 
 ## 10. Reuse audit
 

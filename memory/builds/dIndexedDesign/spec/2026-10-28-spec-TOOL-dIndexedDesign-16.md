@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-16 — design coverage by policy: the carries join read at each Design exit and each spec revision, `UNCARRIED`, and the coverage lens
 
-**Status:** CLOSED · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 3 · advances TOOL-dIndexedDesign-17 · closes TOOL-dIndexedDesign-18
+**Status:** CLOSED · rev-8 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 3 · advances TOOL-dIndexedDesign-17 · closes TOOL-dIndexedDesign-18
 
 **Carries:** cl-dClosedLoop-0398@f6f6546a whole
 **Carries:** node:policy-key.design.coverage
@@ -111,9 +111,11 @@ today; set, `design.coverage` decides.
 - **S8** — The lens, shared interface I17: a `coverage` lens in
   `tools/workflows/tier2-review.template.js`, its brief written straight into `COVERAGE_BRIEF` as
   TOOL-dIndexedDesign-39 S1 rules and never as a sixth `unit-spec` row of `tools/workflows/lenses.toml`,
-  whose render `check-verifier-fanout.js` holds to exactly `LENS_SLOTS` elements. The brief reads each clause a subject spec carries,
-  by `**Carries:**` or `implements=`, through `design_lib.py --design --build <slug>`, with the sections
-  it rests on (Scope, Design, Acceptance criteria, by `design_lib.py --section`), and reports a carrier
+  whose render `check-verifier-fanout.js` holds to exactly `LENS_SLOTS` elements. For each clause a subject spec carries,
+  by `**Carries:**` or `implements=`, the brief runs `design_lib.py --design --build <slug>`, the slug the
+  build the clause id names, takes the view file from its first line and reads the clause's text from its
+  row there, since the verb prints ids and hashes and no text; it reads the sections
+  the clause rests on (Scope, Design, Acceptance criteria, by `design_lib.py --section`), and reports a carrier
   that keeps the clause's tokens and contradicts it as a blocker. A new argument `coverage`, `with`,
   `only` or `skip`, default `skip`, is checked like `intensity`, a closed set refused before any agent, and `with` and `only`
   are refused on a diff review and under any `preset` but `unit-spec` (§8 F6). `skip` dispatches no
@@ -123,7 +125,12 @@ today; set, `design.coverage` decides.
   gains as an optional field, since it refuses a line holding a field it does not name today. `unattended-build.template.js` takes `coverageSemantic` (`every-exit`,
   `with-spec-audit` or `off`; absent, announced and taken as `off`) and passes `with` to its audit under
   `every-exit` or `with-spec-audit`, and under `every-exit` with no `specAudit` runs one `only` review
-  before the hand-out. The driver's preflight line naming `spec-audit` also prints
+  before the hand-out. No review runs where every unit is terminal, nor where the caller passes
+  `commitSpecs: false` and a spec was authored, since no blob pins an uncommitted spec: `nextAction` then
+  orders the reading after the caller's commit. The review harness writes a record only through its
+  synthesis, which a run confirming nothing never reaches, so there `nextAction` hands the caller the
+  `coverage-lens` record to write, its lines and the review-shape line spelled, and the record already
+  asked of the caller after a clean audit gains that shape line. The driver's preflight line naming `spec-audit` also prints
   `design.coverage.semantic <value>`, read by the literal `policy.py get design.coverage.semantic`.
   Renders `tier2-review.js` and `unattended-build.js`. Observed by AC9 and AC10.
 - **S9** — The lens reading at the exit: `coverage-lens` joins `RECORD_KIND_TOKENS`
@@ -255,7 +262,7 @@ review-shape kind=spec-audit round=1 intensity=full coverage=only at=synth raw=2
 None forced. Under a blank `SPEC_CARRIES_CUTOFF`, an adopter's state, nothing reads policy. This repo's
 chain builds read `refuse` and `every-exit`, the catalogue defaults; a build run entering `BUILDING`
 after this lands needs a lens reading pinned to its specs' revisions, which its spec run's audit or one
-`only` review gives.
+`only` review gives, its record the caller's where nothing was confirmed (S8).
 
 ### Rollout
 
@@ -271,8 +278,10 @@ nothing until S7 lands.
 - `tools/memory-tree/gen_build_index.py`: S3, S5, S9, S10
 - `tools/memory-tree/tree_lib.py`: S9
 - `tools/memory-tree/shape_run.py`: S8's optional `coverage` field
-- `tools/memory-tree/check-memory-hygiene.sh`: check 29's comment block and `KIT_MEMORY_TREE_VERSION`
-- `tools/unattended/unattended.sh`: S6, S7, S8's preflight line, `KIT_UNATTENDED_VERSION`
+- `tools/memory-tree/check-memory-hygiene.sh`: check 29's comment block
+- `tools/memory-tree/check-memory-hygiene.test.sh`: check 29's fixture copies the policy kit, S1
+- `tools/memory-tree/README.md`: S3 and S5
+- `tools/unattended/unattended.sh`: S6, S7, S8's preflight line
 - `tools/unattended/unattended.test.sh`: S6, S7 arms
 - `tools/unattended/kit.toml`: S12
 - `tools/workflows/instructions.toml`, `tools/playbook/templates/harness-prompt.template.md`: S8's brief
@@ -284,6 +293,11 @@ nothing until S7 lands.
 - `help/policy.md`: S12
 - `tools/unattended/VERBS.template.md`, and `memory/guides/UNATTENDED-VERBS.md` its render: S12
 - `tools/memory-tree/HYGIENE.template.md`, and `memory/HYGIENE.md` its render: S12
+- `memory/project/shell-role.txt`: the grown shell files' rows, through a widen record
+- `memory/guides/SESSION-KICKOFF.md`: its audit stamp
+- `memory/map/generated/symbols.json` and the build READMEs: rendered
+
+The two kits' version lines are the lander's.
 
 ### Alternatives rejected
 
@@ -469,6 +483,10 @@ New arm: tools/workflows/tier2-review.js · covers AC10 · a live `coverage: 'on
 - rev-5 · 2026-12-03 · §7 · the leg line gains `codebase-map gate coverage`, `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test`, `codebase-map kit selftest`, `drift-audit selftest`, `scratch-guard self-test`, `spawn-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-6 · 2026-12-04 · §2 preamble, S1, S13 · §3 Edges · §4 Inventory, Files touched, Alternatives rejected · §6 AC15 · §8 F4 · §10 · the precondition on TOOL-dTotalRecall-8's adapter is dropped: S1 reads through the landed `tools/memory-tree/tree_lib.py#read_policy_value`, which S13 widens to a list, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 28.
 - rev-7 · 2026-12-26 · §1 · §2 preamble, S1 to S3, S5 to S11, S13 · §3 Edges · §4 · §6 AC6, AC7, AC9, AC15 · §7 · §8 F5, F6 · §10 · code re-cited by symbol; S13's list form is landed as `many` and narrows to its caller; `derive_ready_state` drops its cutoff argument, since `plan_state` takes two; the exit sits after `--dispatch`'s FORKED hold; the lens moves to `COVERAGE_BRIEF` and `shape_run.py` admits its field; check 29's INPROGRESS window is restated; the leg line gains `govkit selftest`; the fold TOOL-dIndexedDesign-41 makes in this pass is the `fail 9` pair, the `fail 31` pair being one site already, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
+- rev-8 · 2026-12-26 · §2 S8 · §4 Migration, Files touched · folds `2026-12-26-build-TOOL-dIndexedDesign-16-deviation-537`,
+  `2026-12-26-build-TOOL-dIndexedDesign-16-deviation-538`, `2026-12-26-build-TOOL-dIndexedDesign-16-deviation-539`
+  and `2026-12-26-build-TOOL-dIndexedDesign-16-deviation-540`: the files the pass wrote; the lens reads clause text
+  from the view file; an empty reading is the caller's to record; and one waits on the caller's commit.
 
 ## 10. Reuse audit
 

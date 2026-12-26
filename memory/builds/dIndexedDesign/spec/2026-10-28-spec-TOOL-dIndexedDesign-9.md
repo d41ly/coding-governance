@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-9 — spec sections named by tag across tiers: one heading rule, one reader and its twins, and the tagged canon behind a cutoff
 
-**Status:** CLOSED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 1 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 1 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0391@17b40187 whole
 
@@ -32,6 +32,8 @@
 | [2026-11-05-prompt-TOOL-dIndexedDesign-9-1-spec-reviewer.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-9-1-spec-reviewer.md) | journal | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-9-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-9-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-9-2-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-9-2-spec-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-9-3-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-9-3-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-9-4-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-9-4-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-9-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-9-build-brief.md) | research | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-9-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-9-fold.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
@@ -130,7 +132,10 @@ cutoff. A code site is named by its symbol, or by its awk variable inside the hy
   `unit.harness.unattended-build.ground.p3`, `unit.harness.unattended-build.spec-template.p1` and
   `unit.harness.unattended-build.spec-criteria.p1`. `render_playbook.py --render-scope messages` rewrites
   the harness regions of the two templates, and `tier2-review.js` and `unattended-build.js` re-render.
-  Observed by AC10.
+  Observed by AC10. The review harness reads the new form: its address key,
+  `tools/workflows/tier2-review.template.js#deriveAddressKey`, takes a `[section.<seg>]` tag as the
+  address, so it pairs and sorts a finding addressed by section. The address table of
+  `tools/workflows/tier2-review.test.sh` gains the row `[section.scope] S5`, which observes it.
 - **S11** — A fourth contract in `tools/memory-tree/marker-contract.test.sh`, whose third is the
   review-verdict vocabulary: the agreement the twins cannot get by import, one case table of headings, each with the tag it is or `none`, run through
   `read_spec_section`, the sliced `plan_state` and `read_consumes_from`, the Python twins of S6, the
@@ -272,8 +277,18 @@ blank.
 - `tools/check-spec-tokens.py`: S8
 - `tools/workflows/lenses.toml`, `tools/workflows/instructions.toml`: S10
 - `tools/workflows/tier2-review.template.js`, `tools/workflows/unattended-build.template.js`: S10's
-  rendered regions;
+  rendered regions, and the first one's address key;
   `tools/workflows/tier2-review.js` and `tools/workflows/unattended-build.js` their renders
+- `tools/workflows/tier2-review.test.sh`: S10's address row
+- `memory/project/date-cutoffs.txt`: the row of `SPEC_TAGS_CUTOFF`, S3, and
+  `memory/project/shell-role.txt`: the rows of the shell files this unit grows, each through a widen
+  record
+- `memory/project/encoding-stdout-sites.txt`: the row of `tools/memory-tree/design_lib.py` dropped, since
+  S2's entry point names its encoding
+- `tools/memory-tree/README.md`: `--new-spec`'s headings, S9; `tools/workflows/README.md`: the replay's
+  section key, S7
+- `memory/guides/SESSION-KICKOFF.md`: its audit stamp, since the manifest watches the hygiene engine and
+  `.memory-tree.conf`
 
 ### Alternatives rejected
 
@@ -443,6 +458,9 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC9 · `--new-spec` unde
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test`, `scratch-guard self-test`, `spawn-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-04 · §2 S13 · §3 non-goal · §4 Inventory, Files touched · §6 AC13 · §7 · §8 F3 · F3's ask is withdrawn and S13 re-spells the `spec` row's two tags in `tools/memory-tree/record-kinds.toml` and adds the tag red to `tools/memory-tree/record_kinds.py#check_spec_sections`, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 14.
 - rev-6 · 2026-12-26 · §1 · §2 S1, S3 to S11, S13 · §3 · §4 Files touched · §5 · §6 AC5, AC8, AC10, AC11, AC13 · §7 · §10 · code sites re-cited by symbol; the readers landed since join S5 and S8 (`REV_LOG_HEAD`, `FOLD_LOG`, `read_seam_finding`, `check_chain_fold` and the copies of `arm_walk` and `acceptance_reader`); S7 moves to `tools/workflows/replay_scorer.py` and S10 to `tools/workflows/lenses.toml` and `tools/workflows/instructions.toml`; the new contract is the fourth; the leg line gains `govkit selftest`, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
+- rev-7 · 2026-12-26 · §2 S10 · §4 Files touched · folds `2026-12-26-build-TOOL-dIndexedDesign-9-deviation-533`
+  and `2026-12-26-build-TOOL-dIndexedDesign-9-deviation-534`: the review harness's address key reads a
+  section tag, and the list gains the ledger rows, the kit readmes and the manifest stamp the pass wrote.
 
 ## 10. Reuse audit
 

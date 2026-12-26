@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-1 — the Design-to-Build hand-off as `design.handoff` says
 
-**Status:** DEFERRED · rev-9 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 4 · advances TOOL-dIndexedDesign-17
+**Status:** INPROGRESS · rev-9 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 4 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0383@77f2882f whole
 **Carries:** node:item.design.ready
@@ -48,6 +48,7 @@
 | [2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief.md](../prompts/2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief.md) | journal | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-1-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-1-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-1-2-orienter.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-1-2-orienter.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-1-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-1-build-brief.md) | research | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.md) | journal | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
 
