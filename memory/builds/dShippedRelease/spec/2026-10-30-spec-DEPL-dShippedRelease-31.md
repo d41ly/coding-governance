@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-31 — the adopter register, and the word fleet left to node units
 
-**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 4 · advances DEPL-dShippedRelease-32
+**Status:** INPROGRESS · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 4 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0441@1aab6ce8 whole
 **Carries:** node:record-kind.adopter-register
