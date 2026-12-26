@@ -220,6 +220,47 @@ python tools/memory-tree/routed_commits.py --debt-write
 
 A row can name a later landing than the true one, where several pushes went by without the lander.
 
+## What the opening of a build may write
+
+The first `--preflight` of a build looks at what its branch changed. Everything in the build's own folder is yours to
+write. Outside it, an opening writes only what follows from that folder:
+
+| Path | What may change |
+|---|---|
+| `memory/project/readme-contract.txt` | one new row, this build's own, as the index generator writes it |
+| a generated index, such as `memory/LIVE.md`, the ledger and the backlog shards | the bytes that the generator of the default branch gives |
+| the README of a build that exists already, such as a parent | the same |
+| `.claude/hook-packs.json` and `.claude/settings.json` | the bytes that `settings-merge.py` of the default branch gives |
+
+Anything else is refused, and nothing is written. The lines before the refusal say how much the branch carries and
+what it was measured against:
+
+```text
+unattended: preflight — the branch carries 14 changed path(s), 6 of them outside memory/builds/aFoo/
+unattended: preflight — the opening is measured against the tip the remote advertises, bafb40d4
+UNATTENDED check 114 FAILED — a first preflight found this branch carrying a change that opening a build does not write, … 1a2b3c4d memory/LIVE.md: its bytes are not the ones the renderers of the default branch give: …
+```
+
+**How to answer it.** The refusal ends with the newest commit that touches the first such path, the path and the
+reason. For a generated file, undo the hand edit and render again. For anything else, take the build to a fresh
+worktree with the commands it prints. Their base is the commit that was measured, so they leave a stranger's commit
+behind.
+
+**What it is measured against.** Where `LANDER_MODE` in `.unattended.conf` is `in-place`, the tip that the remote
+advertises. A commit that only your local default branch holds is a stranger there, since the run's own branch is what
+lands. Where the remote gives no tip, the local default branch stands in, and the line says so. Where the mode is
+`primary` or not declared, a run lands through the local default branch. What that branch holds is no stranger then,
+and a generated index passes by its path and not by its bytes.
+
+**What it costs.** The bytes come from a render over the default branch, in a scratch copy of the repository. That
+takes a minute or two, and more on a busy machine. A later preflight of the same run does not ask again.
+
+**What it does not check.**
+
+- An index that the opening should have moved and did not. The bar's own check refuses that one.
+- The bytes of an index where the run-gates kit or python is missing. It passes by its path, and a `NOTE` names it.
+- Work that a session with a shell hides by rewriting its branch. This is a guard against accident.
+
 ## A date-cutoffs row's value
 
 `memory/project/date-cutoffs.txt` holds one row per `*_CUTOFF` key of a root conf. Its value column

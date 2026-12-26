@@ -6311,8 +6311,8 @@ hit  "$out" "first rule failed, then the record: rule 1 $_qb_rec, and the sub-he
 git checkout -qf main; git reset -q --hard "$BASE"; git push -q -f origin main; git checkout -qf unit
 
 # ---- TOOL-aQuotedBrief-2 — A FIRST PREFLIGHT REFUSES A CARRIED BRANCH (check 114): a commit beyond the
-# ---- anchor tip and the local default branch touching anything but the build folder or a declared
-# ---- generated index. Every arm sets CARRIED_LIVE=1, which turns off the helpers' local-main stand-in.
+# ---- anchor tip and the local default branch touching anything but what opening a build writes, which
+# ---- `check_opening_writes` answers (TOOL-aProppedDoor-1). Every arm sets CARRIED_LIVE=1, which turns off the helpers' local-main stand-in.
 # ---- A conf edit an arm needs is committed onto main AND origin/main, since on the run branch it would
 # ---- be carried itself; main is put back at the block's end. AC1 and AC3 were observed RED against the
 # ---- pre-pass driver, AC2, AC4 and AC5 against a driver with that criterion's clause staged out.
@@ -6320,14 +6320,14 @@ git checkout -qf main; git reset -q --hard "$BASE"; git push -q -f origin main; 
 reset_tree; printf 'stray\n' > stray.txt; git add -A >/dev/null && git commit -q -m stray --no-verify
 _cb_sha=$(git rev-parse --short HEAD)
 out=$(CARRIED_LIVE=1 run --preflight tFresh --keepalive-id k1)
-hit  "$out" "a first preflight found this branch carrying a commit the default branch does not hold that touches a path outside this build's folder and the declared generated indexes, and it would land with the run without passing through the spec loop; start the run in a fresh worktree off the default branch, carrying only the build folder - the commit and the first such path: $_cb_sha stray.txt"
+hit  "$out" "a first preflight found this branch carrying a change that opening a build does not write, and it would land with the run without passing through the spec loop; start the run in a fresh worktree off the default branch, carrying only the build folder - the newest commit that touches the first such path, the path and why: $_cb_sha stray.txt: no renderer of an opening writes it"
 hit  "$out" "  git -C <worktree-root>/tFresh checkout unit -- memory/builds/tFresh/"
 miss "$out" "preflight OK"
 # ---- AC4: the same carried commit under an existing RUN.md is not graded; the re-preflight proceeds.
 reset_tree; printf 'stray\n' > stray.txt; git add -A >/dev/null && git commit -q -m stray --no-verify
 out=$(CARRIED_LIVE=1 run --preflight tRun --keepalive-id k1)
 hit  "$out" "preflight OK"
-miss "$out" "a first preflight found this branch carrying a commit"
+miss "$out" "a first preflight found this branch carrying a change"
 # ---- AC5: commits on a local main ahead of the remote are not carried; only the run's own commit,
 # ---- inside the build folder, is listed.
 reset_tree; printf 'local\n' > local.txt; git add -A >/dev/null && git commit -q -m local-main --no-verify
@@ -6335,7 +6335,7 @@ git branch -f main HEAD
 printf 'n\n' > memory/builds/tFresh/notes.md; git add -A >/dev/null && git commit -q -m notes --no-verify
 out=$(CARRIED_LIVE=1 run --preflight tFresh --keepalive-id k1)
 hit  "$out" "preflight OK"
-miss "$out" "a first preflight found this branch carrying a commit"
+miss "$out" "a first preflight found this branch carrying a change"
 git branch -f main "$BASE"
 # ---- AC1: a prompt-mode build-folder commit on top of a commit touching a file outside it refuses,
 # ---- naming that commit and file, and writes no RUN.md.
@@ -6348,7 +6348,7 @@ _cb_sha=$(git rev-parse --short HEAD)
 readme tBr; mutate memory/builds/tBr/README.md '/^slug: tBr$/a authorized-by: prompt'
 git add -A >/dev/null && git commit -q -m br --no-verify; git push -q -f origin unit 2>/dev/null
 out=$(CARRIED_LIVE=1 run --preflight tBr --keepalive-id k1)
-hit  "$out" "a first preflight found this branch carrying a commit the default branch does not hold that touches a path outside this build's folder and the declared generated indexes, and it would land with the run without passing through the spec loop; start the run in a fresh worktree off the default branch, carrying only the build folder - the commit and the first such path: $_cb_sha stray.txt"
+hit  "$out" "a first preflight found this branch carrying a change that opening a build does not write, and it would land with the run without passing through the spec loop; start the run in a fresh worktree off the default branch, carrying only the build folder - the newest commit that touches the first such path, the path and why: $_cb_sha stray.txt: no renderer of an opening writes it"
 miss "$out" "preflight OK"
 same "TOOL-aQuotedBrief-2 AC1 a carried branch created no run-state file" "$([ -f memory/builds/tBr/RUN.md ] && echo yes || echo no)" "no"
 # ---- AC2: the build-folder commit alone, with its re-rendered generated index, is admitted.
@@ -6358,7 +6358,7 @@ printf '# live\n' > memory/LIVE.md
 git add -A >/dev/null && git commit -q -m br --no-verify; git push -q -f origin unit 2>/dev/null
 out=$(CARRIED_LIVE=1 run --preflight tBr --keepalive-id k1)
 hit  "$out" "preflight OK"
-miss "$out" "a first preflight found this branch carrying a commit"
+miss "$out" "a first preflight found this branch carrying a change"
 # ---- A carried RENAME into the build folder is listed by both names (`--no-renames`), so the file it
 # ---- takes off the default branch's tree is graded; with rename detection only the destination shows.
 git reset -q --hard "$_cb_main"; git clean -qfd
@@ -6367,7 +6367,69 @@ git mv moved.txt memory/builds/tBr/moved.txt
 git add -A >/dev/null && git commit -q -m mv --no-verify; git push -q -f origin unit 2>/dev/null
 _cb_sha=$(git rev-parse --short HEAD)
 out=$(CARRIED_LIVE=1 run --preflight tBr --keepalive-id k1)
-hit  "$out" "a first preflight found this branch carrying a commit the default branch does not hold that touches a path outside this build's folder and the declared generated indexes, and it would land with the run without passing through the spec loop; start the run in a fresh worktree off the default branch, carrying only the build folder - the commit and the first such path: $_cb_sha moved.txt"
+hit  "$out" "a first preflight found this branch carrying a change that opening a build does not write, and it would land with the run without passing through the spec loop; start the run in a fresh worktree off the default branch, carrying only the build folder - the newest commit that touches the first such path, the path and why: $_cb_sha moved.txt: no renderer of an opening writes it"
+# ---- TOOL-aProppedDoor-1 — UNDER `in-place` THE OPENING IS MEASURED AGAINST THE ADVERTISED TIP ALONE. The conf
+# ---- moves to in-place on main and origin/main, beside a registry of one row. The fixture tree holds no
+# ---- run-gates kit, so an index passes by its path with a NOTE; the bytes are graded by that kit's own
+# ---- canary, arms 1t-m to 1t-p. Staged red by the local default branch left out of the listing under
+# ---- either mode (AC5), the recipe naming the branch (AC6), one tip whatever the mode (AC7) and a row rule
+# ---- that tests presence alone (AC4).
+git reset -q --hard "$_cb_main"; git clean -qfd
+mutate .unattended.conf 's/^LANDER_MODE=.*/LANDER_MODE="in-place"/'
+_cb_reg=memory/project/readme-contract.txt; mkdir -p memory/project
+printf '# ledger\nmemory/builds/tRun/README.md\tbound\t1\t%s\tseeded\n' "$_cb_main" > "$_cb_reg"
+git add -A >/dev/null && git commit -q -m cb-in-place --no-verify; git branch -f main HEAD; git push -q -f origin HEAD:main
+_cb_main=$(git rev-parse HEAD)
+write_cb_opening() { # -> the build tBr's folder in the tree, nothing committed
+  readme tBr; mutate memory/builds/tBr/README.md '/^slug: tBr$/a authorized-by: prompt'
+}
+# ---- AC5 and AC6: local main holds another build's unpushed commit, and the branch is cut from it.
+printf 'foreign\n' > foreign.txt; git add -A >/dev/null && git commit -q -m foreign --no-verify; git branch -f main HEAD
+_cb_sha=$(git rev-parse --short HEAD)
+write_cb_opening; git add -A >/dev/null && git commit -q -m br --no-verify; git push -q -f origin unit 2>/dev/null
+out=$(CARRIED_LIVE=1 run --preflight tBr --keepalive-id k1)
+hit  "$out" "$_cb_sha foreign.txt: no renderer of an opening writes it"
+same "TOOL-aProppedDoor-1 AC5 a foreign commit on local main created no run-state file" "$([ -f memory/builds/tBr/RUN.md ] && echo yes || echo no)" "no"
+same "TOOL-aProppedDoor-1 AC6 the line before the refusal names the advertised tip" \
+  "$(grep -B1 'UNATTENDED check 114 FAILED' <<<"$out" | head -1)" \
+  "unattended: preflight — the opening is measured against the tip the remote advertises, ${_cb_main:0:8}"
+hit  "$out" "  git worktree add -b <new-branch> <worktree-root>/tBr $_cb_main"
+_cb_url=$(git remote get-url origin); git remote set-url origin "$TMP/cb-no-such-remote.git"
+out=$(CARRIED_LIVE=1 GOV_DEFAULT_BRANCH=main run --preflight tBr --keepalive-id k1)
+hit  "$out" "the opening is measured against the local main, $(git rev-parse main | cut -c1-8): the remote gave no tip"
+git remote set-url origin "$_cb_url"
+# ---- AC7: the same branch under a blank mode, which local main holds, is no carried branch.
+git checkout -qf --detach main; mutate .unattended.conf 's/^LANDER_MODE=.*/LANDER_MODE=""/'
+git add -A >/dev/null && git commit -q -m cb-blank --no-verify; git branch -f main HEAD; git checkout -qf -B unit
+write_cb_opening; git add -A >/dev/null && git commit -q -m br --no-verify; git push -q -f origin unit 2>/dev/null
+out=$(CARRIED_LIVE=1 run --preflight tBr --keepalive-id k1)
+hit  "$out" "and the local main, $(git rev-parse main | cut -c1-8)"
+hit  "$out" "preflight OK"
+# ---- AC4 and AC7: this build's row and an index are admitted together, the index by its path and said so.
+git reset -q --hard "$_cb_main"; git clean -qfd; git branch -f main HEAD
+write_cb_opening; printf '# live\n' > memory/LIVE.md
+printf 'memory/builds/tBr/README.md\tbound\t1\t%s\tseeded\n' "$_cb_main" >> "$_cb_reg"
+git add -A >/dev/null && git commit -q -m br --no-verify; git push -q -f origin unit 2>/dev/null
+_cb_open=$(git rev-parse HEAD)
+out=$(CARRIED_LIVE=1 run --preflight tBr --keepalive-id k1)
+hit  "$out" "so a declared generated index is admitted by its path and its bytes were not compared: memory/LIVE.md"
+hit  "$out" "preflight OK"
+# ---- AC4: the registry is refused where the row names another build, where another line changed, and where
+# ---- the base's last row is gone. Asked of the definition itself, one commit each, over the admitted opening.
+read_cb_answer() { # the registry's bytes, printf %b -> the definition's status, path and reason
+  git reset -q --hard "$_cb_open"; git clean -qfd; printf '%b' "$1" > "$_cb_reg"
+  git add -A >/dev/null && git commit -q -m row --no-verify
+  ( load_driver_conf 2>/dev/null; check_opening_writes tBr "$_cb_main" HEAD <<<"$_cb_reg"; echo "$? $OW_PATH: $OW_WHY" )
+}
+_cb_old="memory/builds/tRun/README.md\\tbound\\t1\\t$(git show "$_cb_main:$_cb_reg" | sed -n 's/.*\t1\t\([0-9a-f]*\)\t.*/\1/p')\\tseeded\\n"
+_cb_new="memory/builds/tBr/README.md\\tbound\\t1\\t$_cb_main\\tseeded\\n"
+same "TOOL-aProppedDoor-1 AC4 a row in another place is this build's row" "$(read_cb_answer "# ledger\n$_cb_new$_cb_old")" "0 : "
+same "TOOL-aProppedDoor-1 AC4 a row that names another build" "$(read_cb_answer "# ledger\n$_cb_old${_cb_new/tBr/tOther}")" \
+  "1 $_cb_reg: it does not hold this build's one row as the index generator writes it"
+same "TOOL-aProppedDoor-1 AC4 a second line changed" "$(read_cb_answer "# ledger moved\n$_cb_old$_cb_new")" \
+  "1 $_cb_reg: it changes more than this build's one row"
+same "TOOL-aProppedDoor-1 AC4 the base's last row gone" "$(read_cb_answer "# ledger\n$_cb_new")" \
+  "1 $_cb_reg: it changes more than this build's one row"
 git checkout -qf unit; git branch -f main "$BASE"; git push -q -f origin "$BASE":main
 reset_tree
 
@@ -28147,7 +28209,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # from another repository (h9c). COUNTED by a probe that ran the block alone; no suite ran.
 # RAISED 4902 -> 4903 by TOOL-dFullSatchel-3: its 1 region-one check of the policy kit's copy, counted either way by
 # the skip branch above it. Counted by reading; no suite ran, and the arm's RED-first observation is the close's.
-FLOOR_ASSERTIONS=4903
+# RAISED 4903 -> 4921 by TOOL-aProppedDoor-1: 18 region-three assertions, the in-place opening's arms after the
+# carried-branch ones: 5 `mutate`, 7 `hit` and 6 `same`, every one unconditional. Counted off the block's own
+# lines; no suite ran, and their RED-first observation is the close's.
+FLOOR_ASSERTIONS=4921
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28393,7 +28458,8 @@ FLOOR_SHARD_2=363
 # RAISED 505 -> 517 by TOOL-aPunctualDriver-6: the same 9 and 3 region-three assertions, see FLOOR_ASSERTIONS.
 
 # RAISED 517 -> 518 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=518
+# RAISED 518 -> 536 by TOOL-aProppedDoor-1: the same 18 region-three assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=536
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.

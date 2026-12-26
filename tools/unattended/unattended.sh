@@ -7852,46 +7852,155 @@ check_prompt_placement() { # slug · base
   return 1
 }
 
-# TOOL-aQuotedBrief-2 S1 - A FIRST PREFLIGHT REFUSES A CARRIED BRANCH. Under `ANCHOR_SCOPE=published`
-# the commits a session's branch already carried sit below the pinned BASE, outside every population
-# the run's checks grade (`read_run_commits` reads `endpoint ^BASE`), so they would land with the run
-# under its authorization. One listing: every commit reachable from HEAD and from neither the observed
-# anchor tip nor the local default branch, with its paths. A path passes when it is under this build's
-# folder or an index in the resolved GENERATED_INDEXES covers it. Called from verb_preflight only, and
-# only when no run-state file existed as the verb started (S3): a later preflight's commits are the
-# run's own. The header byte `\x01` keeps a sha-shaped path and an empty commit apart, and
-# `--no-renames` lists a rename by both names, so a file moved INTO the build folder is graded too.
-# WHAT THIS DOES NOT CHECK: it trusts local refs, so a local default branch moved onto the run's
-# commits hides them; a run with shell access can rewrite its branch; a merge commit lists no paths,
-# and what it brings in is graded only as the commits it lists. A guard against accident, not a
-# security boundary.
-check_branch_carried() { # slug
-  local slug="$1" def ex="" out line sha="" hit="" q ok cur
-  [ -n "$ASHA" ] || return 0
-  def=$(default_branch 2>/dev/null) || def=""
-  [ -n "$def" ] && GIT rev-parse -q --verify "refs/heads/$def" >/dev/null 2>&1 && ex="refs/heads/$def"
-  if ! out=$(GIT -c core.quotepath=off log --no-renames --format=%x01%h --name-only HEAD --not "$ASHA" ${ex:+"$ex"} 2>/dev/null); then
-    hit="none, the listing itself failed - HEAD --not $ASHA${ex:+ $ex}"
-  else
-    local -a rows
-    mapfile -t rows <<<"$out"
-    for line in "${rows[@]}"; do
-      line=${line%$'\r'}
-      case "$line" in
-        $'\001'*) sha=${line#?}; continue ;;
-        ""|"$M/builds/$slug/"*) continue ;;
+# TOOL-aProppedDoor-1 S3 - WHAT THE OPENING OF A BUILD MAY WRITE, answered here and nowhere else: a first
+# preflight asks it, and so do the verb that opens a build and the commit and push checks after it. Handed
+# a commit and a tree-ish, never left to read its own, so what is judged is what the caller judged. The
+# rules, the cheap ones over every path before the first render:
+#   1. a path under this build's folder is admitted
+#   2. a path whose mode and blob did not move from the base is admitted
+#   3. the README registry is admitted when all that moved is this build's one row, as gen_build_index.py's
+#      `add_contract_row` writes it
+#   4. a path no renderer of an opening writes is refused: neither a declared generated output, nor a file the
+#      base already holds under the builds folder, nor one of the two hook files
+#   5. any other is admitted when the run-gates kit's `regen.py --expected` gives the bytes the tree holds
+# Under a LANDER_MODE that lands through the local default branch a generated output passes by its path, as
+# it did before this existed; so it does where no run-gates kit resolves, and a NOTE says so.
+# FEED IT WITH A HERE-STRING OR A FILE, never a pipe, which runs it in a subshell and loses OW_PATH and OW_WHY.
+# WHAT THIS DOES NOT CHECK: an index the opening should have moved and did not, which the bar's own check
+# reds; and a renderer the base itself holds wrong. A guard against accident, not a security boundary.
+OW_PATH=""; OW_WHY=""
+check_opening_writes() { # slug · base commit · tree-ish, paths on stdin -> 0 admitted · 1 refused, OW_PATH and OW_WHY · 2 no answer, OW_WHY
+  local slug="$1" base="$2" tree="$3" f i m p ln own row rest text py d="" out rc
+  local -A was=() now=()
+  local -a asked=() raw=() need=()
+  OW_PATH=""; OW_WHY=""
+  mapfile -t asked
+  case "$slug" in ""|.|..|*/*) OW_WHY="'$slug' names no build folder"; return 2 ;; esac
+  f=$(mktemp) || { OW_WHY="cannot create a scratch file to hold the comparison"; return 2; }
+  GIT diff-tree -r -z --no-renames "$base" "$tree" >"$f" 2>/dev/null; rc=$?
+  mapfile -d '' -t raw <"$f"; rm -f "$f"
+  [ "$rc" = 0 ] || { OW_WHY="git could not compare $tree with $base"; return 2; }
+  for ((i = 0; i + 1 < ${#raw[@]}; i += 2)); do
+    m=${raw[i]#:}; p=${raw[i+1]}
+    was["$p"]=${m%% *}; m=${m#* }; now["$p"]=${m%% *}
+  done
+  for p in "${asked[@]}"; do
+    p=${p%$'\r'}
+    case "$p" in ""|"$M/builds/$slug/"*) continue ;; esac
+    OW_PATH=$p
+    # A QUOTED NAME is not the name the comparison above is keyed on, so it would read as unmoved.
+    case "$p" in '"'*) OW_WHY="git quotes its name, which no renderer of an opening writes"; return 1 ;; esac
+    m=${was["$p"]:-}
+    [ -n "$m" ] || continue
+    if [ "$p" = "$M/project/readme-contract.txt" ]; then
+      own=0; row=""; rest=""; text=""
+      [ "$m" = 000000 ] || text=$(GIT cat-file blob "$base:$p" 2>/dev/null)
+      out=$(GIT cat-file blob "$tree:$p" 2>/dev/null)
+      while IFS= read -r ln; do
+        case "$ln" in "$M/builds/$slug/README.md"$'\t'*) own=$((own + 1)); row=$ln ;; *) rest+="$ln"$'\n' ;; esac
+      done <<<"$out"
+      ln=${row%$'\tseeded'}; ln=${ln##*$'\t'}
+      if [ "$own" != 1 ] || [ "$row" != "$M/builds/$slug/README.md"$'\tbound\t1\t'"$ln"$'\tseeded' ] \
+         || [[ ! $ln =~ ^[0123456789abcdef]{40}$ ]] || ! GIT cat-file -e "$ln^{commit}" 2>/dev/null; then
+        OW_WHY="it does not hold this build's one row as the index generator writes it"; return 1
+      fi
+      if [ "$(printf '%s' "$rest")" != "$text" ] || [ "${m/000000/100644}" != "${now["$p"]}" ]; then
+        OW_WHY="it changes more than this build's one row"; return 1
+      fi
+      continue
+    fi
+    if check_generated_output "$p" "${GENERATED_INDEXES:-}"; then
+      [ "$LANDER_MODE" = in-place ] || continue
+    else
+      case "$p" in
+        "$M/builds/"*) [ "$m" != 000000 ] || { OW_WHY="it is a new file in another build's folder"; return 1; } ;;
+        .claude/hook-packs.json|.claude/settings.json) ;;
+        *) OW_WHY="no renderer of an opening writes it"; return 1 ;;
       esac
-      ok=""
-      for q in ${GENERATED_INDEXES:-}; do covers "${q%%:*}" "$line" && { ok=1; break; }; done
-      [ -n "$ok" ] || { hit="$sha $line"; break; }
+    fi
+    need+=("$p")
+  done
+  OW_PATH=""
+  [ "${#need[@]}" -gt 0 ] || return 0
+  py=$(resolve_python 2>/dev/null) || py=""
+  [ -z "$py" ] || d=$(resolve_kit_dir "$py" run-gates regen.py "$KIT_DIR" 2>/dev/null) || d=""
+  if [ -z "$d" ] || [ ! -f "$d/regen.py" ]; then
+    for p in "${need[@]}"; do
+      check_generated_output "$p" "${GENERATED_INDEXES:-}" && continue
+      OW_PATH=$p; OW_WHY="no run-gates kit with a python resolves here, so its bytes cannot be compared with their render"; return 1
     done
+    echo "unattended: NOTE - no run-gates kit with a python resolves here, so a declared generated index is admitted by its path and its bytes were not compared: ${need[*]}"
+    return 0
   fi
-  [ -n "$hit" ] || return 0
-  fail 114 "a first preflight found this branch carrying a commit the default branch does not hold that touches a path outside this build's folder and the declared generated indexes, and it would land with the run without passing through the spec loop; start the run in a fresh worktree off the default branch, carrying only the build folder - the commit and the first such path: $hit"
+  out=$("$py" "$d/regen.py" --expected "$base" "$tree" "$M/builds/$slug" <<<"$(printf '%s\n' "${need[@]}")" 2>&1); rc=$?
+  out=${out//$'\r'/}
+  [ "$rc" = 0 ] || { OW_WHY="the render gave no answer, exit $rc: ${out##*$'\n'}"; return 2; }
+  out=$'\n'$out$'\n'
+  for p in "${need[@]}"; do
+    case "$out" in *$'\n'"regen: expected · $p"$'\n'*) continue ;; esac
+    OW_PATH=$p; ln=${out#*$'\n'"regen: differs · $p · "}
+    [ "$ln" != "$out" ] || { OW_WHY="the render printed no line for it"; return 2; }
+    OW_WHY="its bytes are not the ones the renderers of the default branch give: ${ln%%$'\n'*}"; return 1
+  done
+  return 0
+}
+
+# TOOL-aQuotedBrief-2 S1 - A FIRST PREFLIGHT REFUSES A CARRIED BRANCH. The commits a session's branch
+# already carried sit below the pinned BASE, outside every population the run's checks grade
+# (`read_run_commits` reads `endpoint ^BASE`), so they would land with the run under its authorization.
+# What the branch changes is asked of `check_opening_writes` above (TOOL-aProppedDoor-1). Called from
+# verb_preflight only, and only when no run-state file existed as the verb started (S3): a later
+# preflight's commits are the run's own.
+# WHAT IT IS MEASURED AGAINST. Under `in-place` the lander publishes this branch and refuses a foreign
+# commit in it, so the tip the remote advertises is the one measure, and the local default branch stands
+# in only where the remote gave none. Under `primary` the run lands through the local default branch, so
+# what that holds is no stranger either. The base is where HEAD parted from all of those, never the tip
+# itself: a branch cut an hour ago does not hold what landed since.
+# WHAT IS ASKED. Under `in-place` the net difference from that base, which also shows what a merge brought
+# in by hand; under `primary` the paths of the commits neither tip holds, as before. `--no-renames` lists a
+# rename by both names, so a file moved INTO the build folder is graded too.
+# WHAT THIS DOES NOT CHECK: a run with shell access can rewrite its branch, and under `primary` a local
+# default branch moved onto the run's commits hides them. A guard against accident, not a security boundary.
+check_branch_carried() { # slug
+  local slug="$1" def ltip="" said base out="" hit="" cur outside=0 p
+  local -a tips=() paths=()
+  def=$(default_branch 2>/dev/null) || def=""
+  [ -z "$def" ] || ltip=$(GIT rev-parse -q --verify "refs/heads/$def^{commit}" 2>/dev/null) || ltip=""
+  if [ -n "$ASHA" ]; then
+    tips=("$ASHA"); said="the tip the remote advertises, ${ASHA:0:8}"
+    if [ "$LANDER_MODE" != in-place ] && [ -n "$ltip" ]; then tips+=("$ltip"); said="$said, and the local $def, ${ltip:0:8}"; fi
+  elif [ -n "$ltip" ]; then
+    tips=("$ltip"); said="the local $def, ${ltip:0:8}: the remote gave no tip"
+  else
+    echo "unattended: preflight — the opening is measured against nothing: the remote gave no tip and this clone holds no local default branch"
+    return 0
+  fi
+  base=$(GIT merge-base HEAD "${tips[@]}" 2>/dev/null) || base=""
+  if [ -z "$base" ]; then
+    hit="none, HEAD shares no commit with ${tips[*]}"
+  elif [ "$LANDER_MODE" = in-place ]; then
+    out=$(GIT -c core.quotepath=off diff --no-renames --name-only "$base" HEAD 2>/dev/null) || hit="none, the listing itself failed - $base to HEAD"
+  else
+    out=$(GIT -c core.quotepath=off log --no-renames --format= --name-only HEAD --not "${tips[@]}" 2>/dev/null) || hit="none, the listing itself failed - HEAD --not ${tips[*]}"
+  fi
+  mapfile -t paths < <(printf '%s\n' "$out" | awk 'NF && !seen[$0]++')
+  for p in "${paths[@]}"; do case "$p" in "$M/builds/$slug/"*) ;; *) outside=$((outside + 1)) ;; esac; done
+  echo "unattended: preflight — the branch carries ${#paths[@]} changed path(s), $outside of them outside $M/builds/$slug/"
+  echo "unattended: preflight — the opening is measured against $said"
+  if [ -z "$hit" ]; then
+    check_opening_writes "$slug" "$base" HEAD <<<"$out" && return 0
+    hit="none, no answer"
+    if [ -n "$OW_PATH" ]; then
+      hit=$(GIT --literal-pathspecs log -1 --format=%h HEAD --not "${tips[@]}" -- "$OW_PATH" 2>/dev/null)
+      hit="${hit:-HEAD} $OW_PATH"
+    fi
+    hit="$hit: $OW_WHY"
+  fi
+  fail 114 "a first preflight found this branch carrying a change that opening a build does not write, and it would land with the run without passing through the spec loop; start the run in a fresh worktree off the default branch, carrying only the build folder - the newest commit that touches the first such path, the path and why: $hit"
   cur=$(GIT rev-parse --abbrev-ref HEAD 2>/dev/null) || cur=""
-  echo "  git worktree add -b <new-branch> <worktree-root>/$slug ${def:-<default>}"
+  echo "  git worktree add -b <new-branch> <worktree-root>/$slug ${tips[0]}"
   echo "  git -C <worktree-root>/$slug checkout ${cur:-<old-branch>} -- $M/builds/$slug/"
-  echo "  then re-render the generated indexes, commit, push the branch and preflight again from the new tree"
+  echo "  then add this build's row to $M/project/readme-contract.txt, re-render the generated indexes, commit, push the branch and preflight again from the new tree"
   return 1
 }
 
@@ -12199,8 +12308,8 @@ verb_preflight() { # slug · keepalive-id
   # derives a moved BASE, and a roster grown mid-run would fail rule 3 there (round 1 M3).
   [ -z "$_pf_first" ] || check_prompt_brief "$slug" "${base:-}" || true
   [ -z "$_pf_first" ] || check_prompt_placement "$slug" "${base:-}" || true
-  # TOOL-aQuotedBrief-2 S1 and S3 - a FIRST preflight refuses a branch carrying commits the default
-  # branch lacks outside the build folder; before the write gate, so a refusal writes no RUN.md.
+  # TOOL-aQuotedBrief-2 S1 and S3, TOOL-aProppedDoor-1 - a FIRST preflight refuses a branch carrying what
+  # opening a build does not write; before the write gate, so a refusal writes no RUN.md.
   [ -z "$_pf_first" ] || check_branch_carried "$slug" || true
   # TOOL-dDerivedDocket-16 S3, S4, S5 and S11 - THE MANDATE'S OWN PRECONDITIONS, evaluated here and
   # not one line lower. Everything they pin is written AFTER the gate below; everything they refuse

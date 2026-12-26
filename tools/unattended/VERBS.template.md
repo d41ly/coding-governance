@@ -1252,9 +1252,15 @@ one are two acts with two authorizations.
    `unattended.sh --preflight <slug> --keepalive-id <id> [--waive <handle> --reason "<why>"]`. Its
    refusals are its verb entry's, each names itself, and it writes nothing until all pass. It does
    NOT refuse because another build is live: it announces the concurrent runs and continues. A
-   FIRST preflight, with no run-state file yet, refuses a branch carrying a commit the default branch
-   does not hold that touches anything outside this build's folder and the declared generated
-   indexes (check 114), and prints the fresh-worktree recovery. One line
+   FIRST preflight, with no run-state file yet, refuses a branch that carries what opening a build does
+   not write (check 114, `TOOL-aProppedDoor-1`), and prints the recovery: a fresh worktree off the tip
+   that was measured. Outside the build's folder an opening writes this build's one registry row in
+   `<memory root>/project/readme-contract.txt`, and the bytes that the renderers of the default branch give
+   for a generated index, a parent build's README and the two hook files. Under `in-place` the measure is
+   the advertised tip alone, and the local default branch where the remote gave none; under `primary` it is
+   both, and an index passes by its path. The bytes come from the run-gates kit's `regen.py --expected`,
+   which can take minutes; without that kit an index passes by its path and a `NOTE` says so. One line
+   names the tip that was measured. One line
    before `preflight OK` states the spec-audit posture —
    `unattended: spec-audit — opted in by README spec-audit: <date>`;
    `unattended: spec-audit — opted in by project default SPEC_AUDIT_DEFAULT: <date>` when the README

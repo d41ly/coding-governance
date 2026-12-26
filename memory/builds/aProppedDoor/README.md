@@ -66,7 +66,7 @@ ids TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoo
 | [TOOL-aProppedDoor-2 — one command opens a build, and reopens one that has landed](spec/2026-12-26-spec-TOOL-aProppedDoor-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 9 bound to this build, across 3 record folder(s).
+Records: 16 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -97,7 +97,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-26-prompt-TOOL-aProppedDoor-7-build-brief.md`, `2026-12-26-prompt-TOOL-aProppedDoor-6-build-brief.md` and 5 more under prompts/ |
-| deviation | `2026-12-26-build-TOOL-aProppedDoor-6-deviation-1.md` |
-| logs | `2026-12-26-build-TOOL-aProppedDoor-6-1-acceptance-ledger.md` |
+| deviation | `2026-12-26-build-TOOL-aProppedDoor-6-deviation-1.md`, `2026-12-26-build-TOOL-aProppedDoor-1-deviation-5.md` and 4 more under build/ |
+| widen | `2026-12-26-build-TOOL-aProppedDoor-1-widen-1.md` |
+| logs | `2026-12-26-build-TOOL-aProppedDoor-6-1-acceptance-ledger.md`, `2026-12-26-build-TOOL-aProppedDoor-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aProppedDoor/card` |
 <!-- /gen:build-routes -->
