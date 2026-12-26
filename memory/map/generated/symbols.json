@@ -918,6 +918,11 @@
       "file": "tools/memory-tree/legacy_ledger.py"
     },
     {
+      "id": "RemoteUnanswered",
+      "kind": "class",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "ReplayRefused",
       "kind": "class",
       "file": "tools/unattended/replay.py"
@@ -7723,9 +7728,24 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "check_admission_exits",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_admission_refused",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_admission_scope",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "check_admission_unanswered",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_admit",

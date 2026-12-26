@@ -11,11 +11,11 @@ reads the landing record `item.deploy.record` writes (DEPL-dShippedRelease-1).
     python deploy_items.py --fixture --plant <case> [--value <v>]
     python deploy_items.py --selftest
 
-`parents` exits 0 for `land`, 3 for `awaiting`, 4 for `route`; `admit` 0 for admitted, 3 for not yet; `land` 0 for a
-landing the remote holds, 3 for one that waits, 4 for a route back; `outcome` 0, 1 for `unlanded`; `read-landing` 0 for
-a record, 1 for none or a refused one. Each exits 2 on a refused read. `landing-body` and `landing-change` are the
-unattended driver's: they print the text its `--deploy record` and `--deploy field` write, and write nothing. README.md,
-"The Deploy items", states the reads and what they do not check.
+`parents` exits 0 for `land`, 3 for `awaiting`, 4 for `route`; `admit` 0 for admitted, 3 for not yet, 4 for a
+remote that did not answer; `land` 0 for a landing the remote holds, 3 for one that waits, 4 for a route back; `outcome`
+0, 1 for `unlanded`; `read-landing` 0 for a record, 1 for none or a refused one. Each exits 2 on a refused read.
+`landing-body` and `landing-change` are the unattended driver's: they print the text its `--deploy record` and
+`--deploy field` write, and write nothing. README.md, "The Deploy items", states the reads and what they do not check.
 """
 import argparse
 import contextlib
@@ -47,6 +47,8 @@ LAND_ITEM = "item.deploy.land"
 EXITS = {"land": 0, "awaiting": 3, "route": 4}
 #: The exit of a refused read and of a kit that does not resolve.
 EXIT_REFUSED = 2
+#: The exit of `admit`, and of the driver's two reads it makes, where the remote did not answer: neither admitted nor held.
+EXIT_UNANSWERED = 4
 #: The status word of a README's generated region, and one row of its units table, its Status cell third from the
 #: right, since a title may hold a `|`.
 STATUS_LINE = re.compile(r"^\*\*Build status:\*\* ([A-Z]+)\b", re.M)
@@ -77,11 +79,17 @@ PLAN_REASON = "landing.order: %s reads first-verified — no plan priority in th
 #: The value that leaves the order to the owner, the item's kind and its two options, the second recommended.
 OWNER_ORDER, ORDER_ITEM, ORDER_OPTIONS = "owner-orders", "landing-order", ("land-next", "hold")
 #: The driver's calls, each sourced by `run_queue_driver`: the queue's one bounded read into this node's cache, or
-#: `queue off` where the repository takes no leases; and one entry written by compare-and-swap on the tip read.
+#: `queue off` where the repository takes no leases; the rows of `--claims`; and one entry written by compare-and-swap on
+#: the tip read. A read the remote did not answer exits `EXIT_UNANSWERED`, by the driver's own flag and never its text.
 READ_QUEUE_SH = r'''load_driver_conf || exit 2
 [ "$RUN_CLAIMS" = on ] || { echo "queue off"; exit 0; }
-read_gov_namespace quiet "$2" || { echo "$GN_WHY"; exit 2; }
+read_gov_namespace quiet "$2" || { echo "$GN_WHY"; [ -z "$GN_OFFLINE" ] || exit 4; exit 2; }
 rm -rf "$GN_DIR"; echo "queue on"
+'''
+READ_LEASES_SH = r'''load_driver_conf || exit 2
+print_claims; rc=$?
+[ -z "$CL_OFFLINE" ] || { echo "$CL_WHY"; exit 4; }
+exit "$rc"
 '''
 WRITE_QUEUE_SH = r'''load_driver_conf || exit 2
 t=$(resolve_fleet_tag 2>/dev/null) || t=-
@@ -122,6 +130,10 @@ READ_LANDING_SH = r'''load_driver_conf || exit 2
 read_landing_ref "$2" || { echo "$LANDING_WHY"; exit 2; }
 echo "tip ${LANDING_TIP:--}"
 '''
+
+
+class RemoteUnanswered(ValueError):
+    """A read that failed because the remote did not answer, which refuses nothing: asked again, it may answer."""
 
 
 def read_policy_value(key, root):
@@ -447,8 +459,8 @@ def run_queue_driver(root, script, *args):
 def read_queue_entries(root):
     """`(ref, tip, entries)` of the default branch's landing queue as the remote holds it now: the entries oldest
     first, each a dict of `QUEUE_KEYS`, `tip` empty where there is no queue yet, and `entries` None where this
-    repository takes no leases. The chain position is the only order; no clock is read. ValueError on a remote that
-    did not answer, no default branch, or a commit that is no entry."""
+    repository takes no leases. The chain position is the only order; no clock is read. `RemoteUnanswered` where the
+    remote did not answer; ValueError on no default branch, a read refused here, or a commit that is no entry."""
     branch = resolve_remote(root)[1]
     if not branch:
         raise ValueError("the landing queue has no name: this clone's remote names no default branch, so set it with "
@@ -456,7 +468,7 @@ def read_queue_entries(root):
     ref = "%s/%s" % (QUEUE_NS, branch)
     rc, said = run_queue_driver(root, READ_QUEUE_SH, QUEUE_NS)
     if rc != 0:
-        raise ValueError("the landing queue does not read: %s" % said[-1])
+        raise (RemoteUnanswered if rc == EXIT_UNANSWERED else ValueError)("the landing queue does not read: %s" % said[-1])
     if said[-1] == "queue off":
         return ref, "", None
     tip = resolve_commit(root, "%s/%s" % (QUEUE_CACHE, branch))
@@ -496,11 +508,11 @@ def write_queue_entry(slug, tree, sha, root):
 
 
 def read_build_leases(root):
-    """`{name: verdict}` of every claim and lease on the remote, by the unattended driver's `--claims`; a build
-    lease's name is its slug."""
-    rc, said = run_queue_driver(root, "( load_driver_conf && main --claims )")
+    """`{name: verdict}` of every claim and lease on the remote, by the rows of the unattended driver's `--claims`; a
+    build lease's name is its slug. `RemoteUnanswered` where the remote did not answer, ValueError on any other failure."""
+    rc, said = run_queue_driver(root, READ_LEASES_SH)
     if rc != 0:
-        raise ValueError("the build leases do not read: %s" % said[-1])
+        raise (RemoteUnanswered if rc == EXIT_UNANSWERED else ValueError)("the build leases do not read: %s" % said[-1])
     return {cells[0]: cells[4] for cells in (ln.split("\t") for ln in said) if len(cells) >= 5}
 
 
@@ -533,8 +545,8 @@ def derive_queue_skip(entry, leases, root, tip):
 def derive_landing_queue(root):
     """`(the value of landing.order, the entries)`: `read_queue_entries`' rows in chain order, each with a `skip`,
     `derive_queue_skip`'s answer over its build's newest entry, so the head is the first with none; None for the
-    entries where this repository takes no leases. ValueError where the value, the queue, the leases or the
-    advertised tip does not read, since a tip nobody read would pass over nothing."""
+    entries where this repository takes no leases. ValueError where the value, the queue or the leases do not read, and
+    `RemoteUnanswered` where the remote is why or the advertised tip is unread, since that would pass over nothing."""
     value = read_policy_value("landing.order", root)
     _ref, _tip, entries = read_queue_entries(root)
     if not entries:
@@ -543,7 +555,7 @@ def derive_landing_queue(root):
     newest = {e["slug"]: e for e in entries}
     tip, why = read_advertised_tip(root) if any(leases.get(b) in LEASE_HELD for b in newest) else (None, "")
     if why and not tip:
-        raise ValueError("the advertised tip is unread: %s" % why)
+        raise RemoteUnanswered("the advertised tip is unread: %s" % why)
     skips = {slug: derive_queue_skip(e, leases, root, tip) for slug, e in newest.items()}
     return value, [{**e, "skip": skips[e["slug"]]} for e in entries]
 
@@ -586,11 +598,16 @@ def check_owner_order(build, root):
 
 
 def check_landing_admitted(build, root):
-    """Whether the landing queue admits `build` now -> 0 admitted, 3 not yet, the head and the value named. Under
+    """Whether the landing queue admits `build` now -> 0 admitted, 3 not yet, the head and the value named, or
+    `EXIT_UNANSWERED` where the remote did not answer. A refused read raises, and no failure is ever a 0 or a 3. Under
     `owner-orders` its owner item alone decides. Otherwise the first entry not passed over is the head and admits its
     build; a build with no entry, or one passed over for its lease or its end, is admitted where there is no head,
     since it would wait for nobody. A build whose parent has not landed waits, the reason said."""
-    value, entries = derive_landing_queue(root)
+    try:
+        value, entries = derive_landing_queue(root)
+    except RemoteUnanswered as e:
+        print("admit — %s · unreachable · %s" % (build, e))
+        return EXIT_UNANSWERED
     if entries is None:
         print("admit — %s · admitted · no landing queue: RUN_CLAIMS is not on in .unattended.conf" % build)
         return EXITS["land"]
@@ -1401,6 +1418,88 @@ def check_no_turn(w):
     w.check("it lands", rc == 0 and w.read_ref(FX_MAIN) == read_git(w.a, "rev-parse", "HEAD")[1], rc)
 
 
+def check_admission_refused(w):
+    """DEPL-dShippedRelease-72 AC2: a `landing.order` its row refuses is an exit 2 naming the key, never an answer, and
+    the lander, asking the same `admit`, lands nothing on it."""
+    w.write_queue(FX_BUILD)
+    rc, said = w.run_verb(w.a, "admit", "--slug", FX_BUILD)
+    w.check("a refused policy value exits 2 and names its key", rc == EXIT_REFUSED and "landing.order" in said and
+            "admitted" not in said and "not yet" not in said, (rc, said.strip()))
+    w.write_lander_clone(w.a, FX_BUILD)
+    prior = w.read_ref(FX_MAIN)
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    rc, said = w.run_push_main(w.a, "--land", "--slug", FX_BUILD)
+    w.check("the lander exits 1 on it, naming the exit and the key, nothing pushed", rc == 1 and "admit exit 2" in said and
+            "landing.order" in said and w.read_ref(FX_MAIN) == prior, rc)
+
+
+def check_admission_unanswered(w):
+    """DEPL-dShippedRelease-72 AC2: the remote gone before the queue's read, before the leases' and before the tip's is
+    the exit 4 each time, over a build the queue admits while the remote answers."""
+    w.write_queue(FX_BUILD)
+    rc, said = w.run_verb(w.a, "admit", "--slug", FX_BUILD)
+    w.check("the remote answering, the build is admitted", rc == EXITS["land"], (rc, said.strip()))
+    live, gone = w.hub.as_posix(), (w.top / "gone.git").as_posix()
+    real = run_queue_driver
+    for answered, read in enumerate(("the landing queue does not read", "the build leases do not read",
+                                     "the advertised tip is unread")):
+        run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, live if answered else gone)
+        calls = []
+
+        def run_counted(root, script, *args):
+            """The driver's call, the remote taken away once `answered` of them have been answered."""
+            got = real(root, script, *args)
+            calls.append(script)
+            if len(calls) == answered:
+                run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, gone)
+            return got
+        with mock.patch.dict(globals(), {"run_queue_driver": run_counted}):
+            rc, said = w.run_verb(w.a, "admit", "--slug", FX_BUILD)
+        w.check("gone after %d read(s) it exits 4" % answered, rc == EXIT_UNANSWERED and
+                "admit — %s · unreachable · %s: " % (FX_BUILD, read) in said, (rc, said.strip()))
+
+
+#: What a stub `admit` exits with, against the exits of `--land` and of the attended landing, the class each records and
+#: a needle of the lander's line. 1 is a traceback, 2 a refused read, 7 an exit nobody defined.
+ADMISSION_EXITS = ((1, 1, 1, "refused", "admit exit 1"), (2, 1, 1, "refused", "admit exit 2"),
+                   (7, 1, 1, "refused", "admit exit 7"), (4, 3, 2, "unreachable", "admit exit 4"),
+                   (3, 5, 5, "held", "(exit 5)"))
+
+
+def check_admission_exits(w):
+    """DEPL-dShippedRelease-72 AC1 and AC3: `admit` stubbed beside the lander, each exit but 0 stopping both landings
+    with nothing pushed and its class recorded, a held one alone giving the ticket back; then 0, which lands."""
+    w.write_lander_clone(w.a, FX_BUILD)
+    prior = w.read_ref(FX_MAIN)
+    prefix = derive_rel_path(KIT.parent, next(d for d in KIT.parents if (d / ".git").exists()))
+    stub = "%s/%s" % (prefix, "loop/deploy_items.py")
+
+    def run_stubbed(code, *argv):
+        """`(exit, output, the class recorded for HEAD)` of the lander over an `admit` that exits `code`."""
+        write_fixture_files(w.a, {stub: "import sys\nprint('admit stub', sys.argv[1:])\nsys.exit(%d)\n" % code})
+        path = resolve_outcome_path(read_git(w.a, "rev-parse", "HEAD")[1], w.a)
+        path.unlink(missing_ok=True)
+        rc, said = w.run_push_main(w.a, *argv)
+        return rc, said, read_landing_outcome(path.name, w.a)["class"] if path.is_file() else "no record"
+    for code, owed, _attended, cls, needle in ADMISSION_EXITS:
+        w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+        rc, said, got = run_stubbed(code, "--land", "--slug", FX_BUILD)
+        w.check("--land over an admit exit %d exits %d, %s" % (code, owed, cls), (rc, got) == (owed, cls) and needle in said
+                and "admit stub ['admit', '--slug', '%s']" % FX_BUILD in said, (rc, got))
+        w.check("nothing is pushed, and the ticket is %s" % ("given back" if cls == "held" else "kept"),
+                (w.read_ref(FX_MAIN), w.read_holder()) == (prior, "" if cls == "held" else "build:" + FX_BUILD),
+                w.read_holder())
+    w.run_push_main(w.a, "--release", "--slug", FX_BUILD)
+    run_fixture_git(w.a, "checkout", "-q", "-B", "main", "HEAD")
+    for code, _land, owed, cls, needle in ADMISSION_EXITS:
+        rc, said, got = run_stubbed(code, "--slug", FX_BUILD)
+        w.check("the attended landing over an admit exit %d exits %d, %s, nothing pushed" % (code, owed, cls),
+                (rc, got, w.read_ref(FX_MAIN), w.read_ref(FX_TICKET)) == (owed, cls, prior, "") and needle in said, (rc, got))
+    rc = run_stubbed(0, "--slug", FX_BUILD)[0]
+    tip = read_git(w.a, "rev-parse", "HEAD")[1]
+    w.check("an admit exit 0 lands", rc == 0 and w.read_ref(FX_MAIN) == tip != prior, rc)
+
+
 #: Each class's plant: the outcome and exit `land` owes, the lander's exit, and the class the record holds.
 CLASS_PLANTS = {"class-gated": ("landed-gated", 0, 0, "landed-gated"),
                 "class-ungated": ("landed-ungated", 0, 0, "landed-ungated"),
@@ -1501,6 +1600,9 @@ LANDING_PLANTS = {
     "stale-holder": ("the turn taken over between a landing's fence and its push", check_stale_holder, {}),
     "no-turn-claims-off": ("RUN_CLAIMS off", check_no_turn, {"claims": "off"}),
     "no-turn-no-kit": ("no loop kit beside the lander", check_no_turn, {}),
+    "admission-refused": ("landing.order = nonsense", check_admission_refused, {"order": "nonsense"}),
+    "admission-unanswered": ("the remote gone before each read `admit` makes of it", check_admission_unanswered, {}),
+    "admission-exits": ("`admit` stubbed to each exit beside the lander", check_admission_exits, {}),
     "outcome-buried": ("a landed commit with no outcome record, one later landing on top", check_outcome_remote, {}),
     "outcome-unlanded": ("a commit on its run branch alone, which the default branch does not contain", check_outcome_remote, {}),
     "outcome-dead-remote": ("a landed commit with no outcome record, the remote gone", check_outcome_remote, {}),
