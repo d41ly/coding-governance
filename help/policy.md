@@ -44,7 +44,7 @@ consumers today, each family documented on its own page:
   prints one line for each such spec, at spec-write and in the kickoff card; `refuse` also fails the check, so
   each `--dispatch` of the build is refused; `index-only` names none at either point. `memory/LIVE.md` lists the
   overlaps by build under every value. A spec acknowledges one with an `**overlaps**` bullet under its `### Edges`,
-  naming the other unit or the path. `python tools/memory-tree/design_lib.py --overlaps` prints every pair, and
+  naming the other unit or the path. `python tools/memory-tree/design_lib.py --overlaps` prints every pair, and <!-- usage: script:tools/memory-tree/design_lib.py fc515209 -->
   `--overlaps --record <build>` writes a build's own as a record;
 - `memory.staged-render`, which the pre-commit hook and the build-index generator's `--write-staged` read
   ([the commit render](commit-render.md));

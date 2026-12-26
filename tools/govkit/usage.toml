@@ -165,6 +165,12 @@ verb = "lookup"
 flags = ["--tag=", "--path=", "--json"]
 
 [[usage]]
+id = "script:{prefix}/memory-tree/design_lib.py"
+shape = "verb"
+entry = "{prefix}/memory-tree/design_lib.py"
+flags = ["--parse", "--design", "--build=", "--chain-specs=", "--section=", "--section-table", "--edges", "--bundle", "--overlaps", "--record="]
+
+[[usage]]
 id = "script:{prefix}/memory-tree/record_origin.py"
 shape = "verb"
 entry = "{prefix}/memory-tree/record_origin.py"
