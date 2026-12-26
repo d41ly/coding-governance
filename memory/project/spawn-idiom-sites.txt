@@ -223,7 +223,6 @@ tools/unattended/check-pass-order.sh	path-subst	2	ef4d5554d8e7475fc1fe2e78af0a2f
 tools/unattended/check-pass-order.sh	printf-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-pass-order.test.sh	path-subst	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-playbook.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/check-playbook.sh	printf-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-playbook.sh	pure-fn-subst	8	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-playbook.sh	var-pipe	9	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/check-playbook.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

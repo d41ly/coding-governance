@@ -13758,6 +13758,21 @@
       "file": "tools/runtime/session_binding.py"
     },
     {
+      "id": "check_set_records",
+      "kind": "function",
+      "file": "tools/unattended/check-playbook.sh"
+    },
+    {
+      "id": "check_sets",
+      "kind": "function",
+      "file": "tools/unattended/check-playbook.test.sh"
+    },
+    {
+      "id": "check_sets_line",
+      "kind": "function",
+      "file": "tools/unattended/check-playbook.test.sh"
+    },
+    {
       "id": "check_settings_scope",
       "kind": "function",
       "file": "tools/check-wiring.sh"
@@ -22606,6 +22621,11 @@
       "id": "derive_session_rule",
       "kind": "function",
       "file": "tools/runtime/commit_keys.py"
+    },
+    {
+      "id": "derive_set_identity",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "derive_set_plan",
@@ -41433,6 +41453,11 @@
       "file": "tools/memory-tree/corpus_ids.py"
     },
     {
+      "id": "read_set_checks",
+      "kind": "function",
+      "file": "tools/unattended/check-playbook.sh"
+    },
+    {
       "id": "read_settings",
       "kind": "function",
       "file": "tools/govkit/steps/spawn_guard_pack.py"
@@ -44876,6 +44901,11 @@
       "id": "remove_scratch_worktree",
       "kind": "function",
       "file": "tools/run-gates/lib-attribute.sh"
+    },
+    {
+      "id": "remove_sets_edits",
+      "kind": "function",
+      "file": "tools/unattended/check-playbook.test.sh"
     },
     {
       "id": "remove_shared_file",

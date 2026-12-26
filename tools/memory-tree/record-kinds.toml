@@ -1176,3 +1176,18 @@ lifecycle = "current-state"
 check = "playbook validity gate"
 purpose = { text = "a playbook: dScriptedRepeat's twelve-section canon and declaration block, followed by recipe-mode runs and repeats", source = "owner" }
 member = { lines = ['^step_selector\s*=', '^```toml'], not = ["**/*.template.md", "**/PLAYBOOK-TEMPLATE.md"] }
+
+[[record-kind]]
+name = "playbook-set"
+tag = "record.playbook-set"
+layer = "layer.runtime"
+home = "**/set-*.md"
+id-rule = "set-<run>.md"
+schema = { form = "header", fields = [] }
+writer = "unattended.sh --record-set"
+readers = []
+readers-none = "read by the set check and by --close's set-checks-recorded, under the root its playbook declares"
+lifecycle = "current-state"
+check = "playbook set check"
+purpose = { text = "a playbook run's set record: its pieces joined by hash, the set identity derived from them, a verdict per set check", source = "owner" }
+member = { lines = ["^run:", "^set:"] }

@@ -216,7 +216,7 @@ A third authorization mode for repeatable content, and the playbook it follows
 
 - status `building` · streams `tooling` · dossier `memory/map/features/playbook-mode.md`
 - decisions 0
-- gate-legs 1: `playbook validity gate`
+- gate-legs 2: `playbook validity gate`, `playbook set check`
 - guides 1: `PLAYBOOK-TEMPLATE.md`
 - globs 6: `tools/unattended/check-playbook.sh`, `tools/unattended/check-playbook.test.sh`, `tools/unattended/PLAYBOOK-TEMPLATE.template.md`, `tools/unattended/playbook.fixture.md`, `tools/unattended/fixture-pieces/`, `tools/unattended/fixture-records/`
 

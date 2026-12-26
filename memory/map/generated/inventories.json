@@ -141,6 +141,7 @@
       "playbook placeholder catalogue",
       "playbook render selftest",
       "playbook render wiring",
+      "playbook set check",
       "playbook validity gate",
       "policy check",
       "policy fixtures",

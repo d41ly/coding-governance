@@ -930,7 +930,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-78 kinds · 28 purposes pending
+79 kinds · 28 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -1012,6 +1012,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `overlap` | `record.overlap` | `memory/builds/*/build/*-overlap-[0-9]*.md` | `design_lib.py --overlaps --record <slug>` | — | `gov-architect`, `gov-planner`, `item.design.overlaps` | `memory hygiene` | a build's cross-build overlaps: one row per unit pair whose declared write sets meet, and whether it is acknowledged |
 | `seams` | `record.seams` | `memory/builds/*/build/*-reuse-scout*.md` | `hand` | `gov-architect`, `gov-spec-writer` | `gov-architect`, `gov-planner`, `item.design.seams` | `memory hygiene` | a reuse scout's return: needs, sketch, anchors, census, up to twelve seams and five MUSTs, unmet needs, seams as rows |
 | `playbook` | `record.playbook` | `**/*.md` | `hand` | — | — | `playbook validity gate` | a playbook: dScriptedRepeat's twelve-section canon and declaration block, followed by recipe-mode runs and repeats |
+| `playbook-set` | `record.playbook-set` | `**/set-*.md` | `unattended.sh --record-set` | — | — | `playbook set check` | a playbook run's set record: its pieces joined by hash, the set identity derived from them, a verdict per set check |
 
 <!-- /gen:record-kinds -->
 

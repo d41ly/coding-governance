@@ -7548,6 +7548,27 @@ run --record-piece tDoD --path content/pieces/p2/index.md --leg shape --verdict 
 hit "$(run --close tDoD)" "the set verdict describes a SUPERSEDED set - its recorded member list is not this run's pieces as they now stand, so a passing set check was taken over a population that has since changed:"
 reset_tree
 
+# THE IDENTITY, by the one function the writer and the close both call (TOOL-dIndexedDesign-11): through the two of
+# them over a piece whose path holds a space, then alone, each term staged. Staged red at the close by
+# `derive_set_identity` sorting without `LC_ALL=C`, which a host holding the locale named below shows.
+run --preflight tDoD --keepalive-id k1 >/dev/null
+dod_pieces 2
+mkdir -p "content/pieces/p 3"; printf 'spaced\n' > "content/pieces/p 3/index.md"; git add -A >/dev/null
+run --record-piece tDoD --path "content/pieces/p 3/index.md" --leg shape --verdict PASS >/dev/null
+run --record-set tDoD --leg distinct --verdict PASS >/dev/null
+same "a set record holds the hash of every piece of its run, a spaced one included" \
+  "$(sed -n 's/^set: //p' content/recs/set-tDoD.md)" "$(git hash-object content/pieces/*/index.md | LC_ALL=C sort | paste -sd, -)"
+miss "$(run --close tDoD)" "the set verdict describes a SUPERSEDED set"
+mkdir -p content/ident/deep
+printf 'run: mine\nhash: b\n' > content/ident/a.md; printf 'run: mine\nhash: B\n' > "content/ident/b c.md"
+printf 'run: mine\nhash: 1\n' > content/ident/é.md; printf 'run: other\nhash: 0\n' > content/ident/d.md
+printf 'run: mine\nset: 9\n' > content/ident/set-mine.md; printf 'run: mine\nhash: 2\n' > content/ident/deep/e.md
+git add -A >/dev/null
+same "the identity is the run's own hashes directly under the root, in the C locale's order" \
+  "$(LC_ALL=en_US.UTF-8 derive_set_identity content/ident mine)" "1,B,b"
+same "a run with no piece record has no identity" "$(derive_set_identity content/ident nobody)" ""
+reset_tree
+
 # ---- the playbook-authoring unit: THE ORDERING PROPERTY. A run that authors its own instructions and
 # ---- then follows them has no external check on either half, and every gate downstream would be
 # ---- grading a document that run wrote for itself. Both anchors, because the property has a machine
@@ -28377,7 +28398,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 
 # RAISED 4978 -> 4982 by TOOL-dIndexedDesign-10: the recipe preflight's 3 region-three assertions and the prologue's 1
 # fixture `mutate`. Counted off the diff's own lines; no suite ran, and the arm's RED-first observation is the close's.
-FLOOR_ASSERTIONS=4982
+# RAISED 4982 -> 4986 by TOOL-dIndexedDesign-11: the set identity's 4 region-three assertions. Counted off the diff's
+# own lines; no suite ran, and the arm's RED-first observation is the close's.
+FLOOR_ASSERTIONS=4986
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28628,7 +28651,8 @@ FLOOR_SHARD_2=363
 # RAISED 518 -> 539 by TOOL-dIndexedDesign-16: the same 21 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 539 -> 574 by TOOL-dIndexedDesign-1: the same 35 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 574 -> 578 by TOOL-dIndexedDesign-10: the same 3 region-three assertions and the prologue's 1.
-FLOOR_SHARD_3=578
+# RAISED 578 -> 582 by TOOL-dIndexedDesign-11: the same 4 region-three assertions.
+FLOOR_SHARD_3=582
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.

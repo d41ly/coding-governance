@@ -22,6 +22,12 @@
 set -u
 
 HERE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+[ -f "$HERE/lib-unattended.sh" ] || {
+  echo "check-playbook: the kit library is missing beside this script, so the set identity it shares with the driver is unavailable and no answer here would be trustworthy: $HERE/lib-unattended.sh" >&2
+  exit 2
+}
+# shellcheck source=lib-unattended.sh
+. "$HERE/lib-unattended.sh"
 TEMPLATE="$HERE/PLAYBOOK-TEMPLATE.template.md"
 st=0
 fail() { st=1; printf 'PLAYBOOK check %s FAILED — %s\n' "$1" "$2"; }
@@ -82,6 +88,14 @@ for _a in "$@"; do
   esac
   break
 done
+
+# --sets — the SET CHECK (TOOL-dIndexedDesign-11), the leg `playbook set check`: check 11 over every set record of
+# every playbook declaring `set_checks`, and nothing else. The plain mode reports the same states and reds none.
+SETS_ONLY=""
+if [ "${1:-}" = --sets ]; then
+  [ "$#" -eq 1 ] || { echo "usage: check-playbook.sh --sets"; exit 2; }
+  SETS_ONLY=1
+fi
 
 command -v git >/dev/null 2>&1 || { echo "check-playbook: no git on PATH"; exit 2; }
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "check-playbook: not a git work tree"; exit 2; }
@@ -154,6 +168,7 @@ CANON_N=$(printf '%s\n' "$CANON" | grep -c . || true)
 # ---- `unset -v` first, because the subshell inherits the process environment and an EXPORTED
 # ---- variable of the same name would otherwise answer for a key the conf never declares.
 _conf_key() { # KEY -> the value this file's three siblings would see; rc 9 = the conf did not source
+  [ -z "$SETS_ONLY" ] || return 0   # the set check reads no conf key, so a conf that does not source reds the plain mode alone
   [ -f .unattended.conf ] || return 0
   # A SENTINEL THE SOURCE HAS TO SURVIVE TO PRINT. `. file || exit 9` does NOT catch an `exit` inside
   # the sourced file - that ends the subshell at the status the FILE chose, which is exactly the
@@ -425,6 +440,77 @@ declared_scalar() { # body · key -> the scalar it declares, comment/quotes/spac
   return 0
 }
 
+# ---------------------------------------------------------------- the SET RECORDS
+# A per-piece pass cannot see what these verdicts cover, and the attended path never calls `--close`, so
+# `--sets` is what grades them there. The plain mode classifies, as check 8 does.
+SET_CHECKS=""
+read_set_checks() { # playbook body · playbook -> SET_CHECKS, its set-scoped checks, empty where it declares none or the list reds check 8
+  local pb_=$2
+  if ! SET_CHECKS=$(declared_list "$1" set_checks); then
+    fail 8 "a playbook opens a set-scoped check list and does not close it on the same line, and this parser reads one line - an unarmed parse must red rather than return the declared null; playbook: $pb_"
+    SET_CHECKS=""
+  fi
+  # The declared null is the WORD `none`, never a prefix: `nonempty-rows` is a check's name.
+  case "$SET_CHECKS" in none|'none '*|none[!A-Za-z0-9-]*) SET_CHECKS="" ;; esac
+}
+SETS_READ=0; SETS_SUPERSEDED=0; SETS_FAILED=0; SETS_ORPHAN=0; SETS_SEEN="|"
+check_set_records() { # records root · playbook · set checks · strict, or empty -> a note per state of its set records, and under strict a failure for a superseded, failed or orphaned one
+  local pb_=$2 rec_ txt_ run_ said_ live_ miss_ sl_ runs_="" sets_="|" files_=()
+  while IFS= read -r -d '' rec_; do
+    [ -f "$rec_" ] || continue
+    txt_=$'\n'$(<"$rec_"); txt_=${txt_//$'\r'/}
+    # A piece named `set-…` has a record of that name too, and its `piece:` line tells the two apart.
+    if [[ ${rec_##*/} == set-*.md && $txt_ != *$'\npiece: '* ]]; then
+      files_+=("$rec_"); sets_+="${rec_##*/}|"
+    elif [[ $txt_ == *$'\nrun: '* ]]; then
+      run_=${txt_#*$'\nrun: '}; runs_+=${run_%%$'\n'*}$'\n'
+    fi
+  done < <(GITLS ":(glob)$1/*.md")
+  while IFS= read -r run_; do
+    [ -n "$run_" ] || continue
+    [[ $sets_ == *"|set-$run_.md|"* ]] \
+      || note "no set record — run $run_ produced pieces under $pb_, which declares set-scoped checks, and nothing records whether they ran; only --close blocks on this"
+  done < <(LC_ALL=C sort -u <<< "$runs_")
+  for rec_ in ${files_[@]+"${files_[@]}"}; do
+    txt_=$'\n'$(<"$rec_")$'\n'; txt_=${txt_//$'\r'/}
+    miss_=""
+    for sl_ in $3; do
+      [[ $txt_ == *$'\n'"leg $sl_ · verdict PASS"$'\n'* || $txt_ == *$'\n'"leg $sl_ · verdict NA"$'\n'* ]] || miss_="$miss_ $sl_"
+    done
+    [ -z "$miss_" ] || note "set checks unrecorded — $rec_ carries no verdict for declared check(s):$miss_"
+    # Two playbooks may declare one root: the record's own state is graded once, whoever reads it first.
+    [[ $SETS_SEEN != *"|$rec_|"* ]] || continue
+    SETS_SEEN+="$rec_|"; SETS_READ=$((SETS_READ + 1))
+    run_=${rec_##*/set-}; run_=${run_%.md}
+    live_=$(derive_set_identity "$1" "$run_")
+    said_=""; [[ $txt_ != *$'\nset: '* ]] || { said_=${txt_#*$'\nset: '}; said_=${said_%%$'\n'*}; }
+    # An orphan has no pieces to compare, so it is reported as that and never as superseded too.
+    if [ -z "$live_" ]; then
+      SETS_ORPHAN=$((SETS_ORPHAN + 1))
+      if [ -n "$4" ]; then
+        fail 11 "a set record is an orphan - no piece record under its records root carries its run, so its verdicts describe pieces this tree does not hold; record and playbook follow: $rec_ in $pb_"
+      else
+        note "set orphan — $rec_ describes run $run_, which no piece record under $1 carries; its verdicts are about pieces this tree does not hold"
+      fi
+    elif [ "$said_" != "$live_" ]; then
+      SETS_SUPERSEDED=$((SETS_SUPERSEDED + 1))
+      if [ -n "$4" ]; then
+        fail 11 "a set record is superseded - its member list is not its run's pieces as they now stand, so its verdicts were taken over another set; run the set checks again and record them with the driver's --record-set, which re-stamps the list - record, recorded list and derived list follow: $rec_ [$said_] [$live_]"
+      else
+        note "set superseded — $rec_ records [$said_] and its run's pieces derive [$live_], so its verdicts were taken over another set"
+      fi
+    fi
+    if grep -q '^leg .* · verdict FAIL$' <<< "$txt_"; then
+      SETS_FAILED=$((SETS_FAILED + 1))
+      if [ -n "$4" ]; then
+        fail 11 "a set record holds a failed set check - its verdict is over all of the run's pieces, which each piece passing alone does not answer; record and playbook follow: $rec_ in $pb_"
+      else
+        note "set check FAILED — $rec_ records a failing set-scoped verdict, which is the check a monoculture passes every piece and fails here"
+      fi
+    fi
+  done
+}
+
 # ------------------------------------------------------------------------ per playbook
 TOTAL_STEPS=0
 BYPASS_SEEN=0; BYPASS_ROOTS=0; BYPASS_ROOT_LIST="|"; TOTAL_TAGGED=0; TOTAL_WITNESS=0; TOTAL_CHECKS=0
@@ -445,6 +531,18 @@ while IFS= read -r pb; do
     fi
   else
     body=$(tr -d '\r' < "$pb")
+  fi
+
+  rr=$(declared_scalar "$body" records)
+  if [ -n "$SETS_ONLY" ]; then
+    read_set_checks "$body" "$pb"
+    [ -n "$SET_CHECKS" ] || continue
+    if [ -z "$rr" ]; then
+      note "no records root — $pb declares set-scoped checks and no records root, so no set record of it can be read"
+    else
+      check_set_records "$rr" "$pb" "$SET_CHECKS" strict
+    fi
+    continue
   fi
 
   # ---- 2: the FREEZE. `curated` is fork 4's only machine consequence.
@@ -557,7 +655,6 @@ CANONEOF
   # ---- run-state file: this leg runs on the merge bar where no run exists, and a scope that needed
   # ---- one would be a scope the bar can never evaluate.
   gr=$(declared_scalar "$body" grain)
-  rr=$(declared_scalar "$body" records)
   # THE DECLARED PER-PIECE LEGS. Round-1 blocker: this list had no reader anywhere in the kit while
   # three documents asserted the join, so `verified` meant "the hash matches and nobody wrote FAIL"
   # and a record carrying NO verdict at all counted as verified.
@@ -701,54 +798,8 @@ CANONEOF
     else
       note "pieces $npieces · verified $v · failed $f · stale $st_ · unrecorded $un · unchecked $uc ($pb)"
     fi
-    # THE SET RECORD, READ AND REPORTED. M4 (round-1 diff review): three documents said this leg read
-    # the set record and nothing in here opened one — `record_for` and the orphan sweep both key on a
-    # `piece:` line, which a set record does not carry, so both walked straight past it. The
-    # set-scoped verdicts are the population a per-piece pass structurally cannot see, and on the
-    # ATTENDED path, which never calls `--close`, they were graded by nothing at all.
-    #
-    # REPORTED, never redded, for check 8's stated reason: this block classifies and `--close` blocks.
-    # The Skill says exactly that now, so the document and the code agree about which is which.
-    if ! schk=$(declared_list "$body" set_checks); then
-      fail 8 "a playbook opens a set-scoped check list and does not close it on the same line, and this parser reads one line - an unarmed parse must red rather than return the declared null; playbook: $pb"
-      schk=""
-    fi
-    # M2 (round-2): the DECLARED-NULL escape its driver sibling had and this reader did not. A
-    # playbook writing `none — <why>` declares no set checks, and reporting a missing set record for
-    # it is a note the author cannot act on.
-    #
-    # HIGH 3 (round-3): matched as a WORD, not a prefix. `none*` swallowed every check whose name
-    # merely starts with those letters — `nonempty-rows` read as "declares nothing", and the item
-    # returned MET with no record, no verdict and no override entry.
-    case "$schk" in none|'none '*|none[!A-Za-z0-9-]*) schk="" ;; esac
-    if [ -n "$COUNTS_FOR" ] || [ -z "${schk//[[:space:]]/}" ]; then :; else
-      # The run ids come from the PIECE records, so this reports on the runs that actually produced
-      # something here rather than on a roster no merge-bar run can see.
-      # THE INNER ENUMERATION IS SPLIT-SAFE, the outer one does not need to be: run ids are the
-      # payload here and no run id carries whitespace. Round 7, high 1 - the class over every place
-      # this leg walks `git ls-files` output.
-      _rids_=$(while IFS= read -r -d '' r_; do
-        [ -n "$r_" ] || continue
-        [ -f "$r_" ] || continue
-        sed -n 's/^run: //p' "$r_" | head -1
-      done < <(GITLS "$rr/*.md"))
-      for rid_ in $(printf '%s
-' "$_rids_" | grep . | LC_ALL=C sort -u); do
-        srec_="$rr/set-$rid_.md"
-        if [ -z "$(GITLS "$srec_" | tr -d '\0')" ]; then
-          note "no set record — run $rid_ produced pieces under $pb, which declares set-scoped checks, and nothing records whether they ran; only --close blocks on this"
-          continue
-        fi
-        smiss_=""
-        for sl_ in $schk; do
-          grep -qxF -- "leg $sl_ · verdict PASS" "$srec_" && continue
-          grep -qxF -- "leg $sl_ · verdict NA" "$srec_" && continue
-          smiss_="$smiss_ $sl_"
-        done
-        [ -z "$smiss_" ] || note "set checks unrecorded — $srec_ carries no verdict for declared check(s):$smiss_"
-        grep -q '^leg .* · verdict FAIL$' "$srec_" && note "set check FAILED — $srec_ records a failing set-scoped verdict, which is the check a monoculture passes every piece and fails here"
-      done
-    fi
+    read_set_checks "$body" "$pb"
+    [ -n "$COUNTS_FOR" ] || [ -z "$SET_CHECKS" ] || check_set_records "$rr" "$pb" "$SET_CHECKS" ""
 
     # ORPHAN RECORDS: a record whose piece is gone. The reverse direction, and without it a corpus
     # silently reports coverage it no longer has.
@@ -766,6 +817,12 @@ PBLIST
 # ---- the population loop CLOSES HERE. It used to close ABOVE the per-piece
       # ---- reader while that reader stayed indented as its body, so the reader ran ONCE over
       # ---- the last iteration's leftover $pb and $body. Latent while the population was one.
+
+if [ -n "$SETS_ONLY" ]; then
+  note "sets $SETS_READ record(s) read · superseded $SETS_SUPERSEDED · failed $SETS_FAILED · orphan $SETS_ORPHAN"
+  [ "$SETS_READ" -gt 0 ] || note "sets 0 record(s) read — no playbook run has recorded a set, so this check graded nothing"
+  exit "$st"
+fi
 
 # ---- 9: the DERIVED length budget and the drain, PRINTED. No number is written in this file.
 [ -n "$COUNTS_FOR" ] || note "steps $TOTAL_STEPS · CHECK tags $TOTAL_CHECKS · of those carrying a witness $TOTAL_WITNESS"

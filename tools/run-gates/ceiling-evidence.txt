@@ -124,6 +124,7 @@ playbook placeholder catalogue	3.7	1	a	2026-09-06	runner
 playbook render selftest	1.5	2	a	2026-09-24	runner
 playbook render wiring	8.1	1	a	2026-11-13	runner
 playbook render wiring	4.1	1	d	2026-11-22	runner
+playbook set check	2.7	1	d	2026-12-26	direct CLI, the slowest of three runs over this tree on node d, 2026-12-26, box load not measured, TOOL-dIndexedDesign-11
 playbook validity gate	231.1	1	a	2026-09-06	runner
 policy check	171.0	1	a	2026-12-24	direct run of the leg's own argv at c2f460779a, exit 0, the slowest of 25 completed runs that took 46.8 to 171.0 s, on a node loaded by other sessions; a loaded upper bound, no quiet reading exists; runs under a bar were killed at the 180 s ceiling
 policy fixtures	1210.0	1	a	2026-11-13	the leg's own argv alone on a scratch clone of 2ba17e9d6 on node a, one whole run, timed by date arithmetic, close of TOOL-aNimbleMend-15

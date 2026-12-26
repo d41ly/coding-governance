@@ -313,6 +313,26 @@ guard = []
 chunk = "declarations"
 ceiling = 4940
 
+# the SET CHECK, the same script's `--sets` mode: the validity gate above classifies a set record's states and
+# this leg reds them, so a set verdict over pieces that have since changed cannot land green.
+[[gate_leg]]
+name = "playbook set check"
+tag = "leg.unattended.playbook-set-check"
+tests = ["feature.playbook-mode"]
+purpose = "reds a superseded, failed or orphaned playbook set record"
+argv = ["bash", "{kit}/check-playbook.sh", "--sets"]
+subject = "repo"
+pack = "design"
+guard = []
+red_after_land = true
+enforces = ["practice.gate"]
+stage = ["step.test"]
+
+[gate_leg.gov]
+guard = []
+chunk = "declarations"
+ceiling = 300
+
 [[gate_leg]]
 tag = "leg.unattended.pass-order-history"
 tests = ["feature.unattended"]
