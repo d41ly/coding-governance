@@ -1,6 +1,6 @@
 # Brief — aProppedDoor: every build opens as a run, and attending one adds pause points to it
 
-**Serves:** research TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8
+**Serves:** research TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8
 **Caused-by:** TOOL-aProppedDoor-1
 
 ## The prompt

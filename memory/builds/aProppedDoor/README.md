@@ -53,7 +53,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 7 unit(s) · node a · opened 2026-12-26 · streams tooling
+**Build status:** INPROGRESS · 8 unit(s) · node a · opened 2026-12-26 · streams tooling
 ids TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 TOOL-aProppedDoor-9
 
 <!-- gen:build-units -->
@@ -65,6 +65,7 @@ ids TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoo
 | [TOOL-aProppedDoor-2 — one command opens a build, and reopens one that has landed](spec/2026-12-26-spec-TOOL-aProppedDoor-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-26 |
 | [TOOL-aProppedDoor-3 — an owner who asks to attend gets a held run, and only the owner's record releases it](spec/2026-12-26-spec-TOOL-aProppedDoor-3.md) | 3 | 2 | INPROGRESS | rev-1 | 2026-12-26 |
 | [TOOL-aProppedDoor-5 — a commit that does a build's work is refused while the build has no live run](spec/2026-12-26-spec-TOOL-aProppedDoor-5.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-26 |
+| [TOOL-aProppedDoor-4 — the kickoff opens the build as a run, and only words the owner typed make it attended](spec/2026-12-26-spec-TOOL-aProppedDoor-4.md) | 4 | 2 | SPECCED | rev-1 | 2026-12-26 |
 | [TOOL-aProppedDoor-8 — the stop guard's refusals start again when the run makes a commit](spec/2026-12-26-spec-TOOL-aProppedDoor-8.md) | 5 | 1 | SPECCED | rev-1 | 2026-12-26 |
 <!-- /gen:build-units -->
 
@@ -72,9 +73,9 @@ Records: 30 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8.
+Ids no `spec-audit` record has ever named: TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8.
 
-Ids whose spec moved past its audited revision: none — 0 of 7 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 8 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -84,6 +85,7 @@ Ids whose spec moved past its audited revision: none — 0 of 7 unit id(s) carry
 | 1 | `TOOL-aProppedDoor-1`, `TOOL-aProppedDoor-6`, `TOOL-aProppedDoor-7` | no |
 | 2 | `TOOL-aProppedDoor-2` | no |
 | 3 | `TOOL-aProppedDoor-3`, `TOOL-aProppedDoor-5` | no |
+| 4 | `TOOL-aProppedDoor-4` | no |
 | 5 | `TOOL-aProppedDoor-8` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
