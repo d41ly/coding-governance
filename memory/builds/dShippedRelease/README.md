@@ -115,9 +115,9 @@ ids DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 D
 | [DEPL-dShippedRelease-21 — a purpose on every kit, descriptors for govkit and lib, and inline copies generated](spec/2026-10-30-spec-DEPL-dShippedRelease-21.md) | 2 | 2 | CLOSED | rev-6 | 2026-12-26 |
 | [DEPL-dShippedRelease-65 — every failure line of `check-kit-versions.sh` gets a home in `derive_version_findings` or a named retirement](spec/2026-10-30-spec-DEPL-dShippedRelease-65.md) | 2 | 2 | CLOSED | rev-4 | 2026-12-26 |
 | [DEPL-dShippedRelease-66 — a retired leg stays resolvable for a live spec older than its retirement, by a row naming its successor](spec/2026-10-30-spec-DEPL-dShippedRelease-66.md) | 2 | 2 | CLOSED | rev-4 | 2026-12-26 |
-| [DEPL-dShippedRelease-23 — the deployer's definition, registered as an expansion's item role](spec/2026-10-30-spec-DEPL-dShippedRelease-23.md) | 3 | 2 | INPROGRESS | rev-4 | 2026-12-26 |
+| [DEPL-dShippedRelease-23 — the deployer's definition, registered as an expansion's item role](spec/2026-10-30-spec-DEPL-dShippedRelease-23.md) | 3 | 2 | CLOSED | rev-4 | 2026-12-26 |
 | [DEPL-dShippedRelease-31 — the adopter register, and the word fleet left to node units](spec/2026-10-30-spec-DEPL-dShippedRelease-31.md) | 4 | 2 | INPROGRESS | rev-5 | 2026-12-26 |
-| [DEPL-dShippedRelease-11 — a dependent's landing held until its parent lands](spec/2026-10-30-spec-DEPL-dShippedRelease-11.md) | 5 | 2 | DEFERRED | rev-4 | 2026-12-26 |
+| [DEPL-dShippedRelease-11 — a dependent's landing held until its parent lands](spec/2026-10-30-spec-DEPL-dShippedRelease-11.md) | 5 | 2 | INPROGRESS | rev-4 | 2026-12-26 |
 | [DEPL-dShippedRelease-12 — the landing queue, the landing turn, and the lander's outcome record](spec/2026-10-30-spec-DEPL-dShippedRelease-12.md) | 6 | 2 | DEFERRED | rev-6 | 2026-12-26 |
 | [DEPL-dShippedRelease-49 — `read_parent_state` reads `landed` only for a parent whose units shipped](spec/2026-10-30-spec-DEPL-dShippedRelease-49.md) | 6 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 | [DEPL-dShippedRelease-50 — a carried parent reads `held`, only a terminal disposition reads `withdrawn`, and a spec-run landing is exempt from the hold](spec/2026-10-30-spec-DEPL-dShippedRelease-50.md) | 6 | 2 | DEFERRED | rev-4 | 2026-12-26 |

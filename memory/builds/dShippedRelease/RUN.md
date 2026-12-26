@@ -84,3 +84,9 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T16:34:45Z dispatch · item 312d02c5 DEPL-dShippedRelease-23 · reason tools/run-gates/selftest-budgets.txt tools/policy/guarded-paths.txt
 
 2026-12-26T16:34:47Z brief · item DEPL-dShippedRelease-23 · reason ab80194a34f7 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-23-fix-brief.md
+
+2026-12-26T16:40:22Z fix-pass · item DEPL-dShippedRelease-23 · reason reds 0 · CONVERGED
+
+2026-12-26T16:41:13Z dispatch · item 20f83483 DEPL-dShippedRelease-11 · reason tools/loop/deploy_items.py tools/loop/loop.toml tools/runtime/waits.py tools/runtime/waits_fixture.py tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt help/reference/policy.md help/loop.md
+
+2026-12-26T16:41:15Z brief · item DEPL-dShippedRelease-11 · reason ae9c4be8bd47 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-build-brief.md

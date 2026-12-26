@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-11 — a dependent's landing held until its parent lands
 
-**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 5 · advances DEPL-dShippedRelease-32
+**Status:** INPROGRESS · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 5 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0421@62dc6590 whole
 **Carries:** node:item.deploy.parents
