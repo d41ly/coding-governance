@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+refreshed-at: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f · park · 0 touching
 gates-run: unattended-179827766044850327750-995582 026fa8d6
 parked-surfaced: yes
 keepalive-reaped: yes
@@ -66,3 +67,5 @@ base: 23fb5e46cb4ade18fd28080c1692705e86557344
 2026-12-26T08:38:13Z draw · review-round · aStraightErrand · 3/12 · 20261226T083813Z-280d86
 
 2026-12-26T08:38:13Z review · item aStraightErrand · reason verdict CLEAN WITH FIXES · blockers 0 · CONVERGED · highs 0 · minors 0
+
+2026-12-26T11:09:40Z decision · item May the brief-recorded check carry a waiver for TOOL-aStraightErrand-8, whose brief row was staged before its build commit and rode the next records commit? · reason The check reads RUN.md at the build commit e1fbf83a83, which cannot change, and the waiver would exempt this run's own unit from a check that grades this run · withheld safety
