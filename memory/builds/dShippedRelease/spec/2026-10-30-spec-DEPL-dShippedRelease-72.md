@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-72 — only an admission exit 0 lands, and every other exit stops with nothing pushed
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32
+**Status:** INPROGRESS · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -13,6 +13,9 @@
 | [2026-12-26-build-DEPL-dShippedRelease-72-1-acceptance-ledger.md](../build/2026-12-26-build-DEPL-dShippedRelease-72-1-acceptance-ledger.md) | log | — |
 | [2026-12-26-build-DEPL-dShippedRelease-72-deviation-839.md](../build/2026-12-26-build-DEPL-dShippedRelease-72-deviation-839.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-72-deviation-840.md](../build/2026-12-26-build-DEPL-dShippedRelease-72-deviation-840.md) | deviation | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-72-1-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-72-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-72-2-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-72-2-spec-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-72-fix-brief.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-72-fix-brief.md) | research | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-72-fold.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-72-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
 
@@ -33,9 +36,11 @@ turn left to guard.
   3 stops as `held`, exit 5. Exit 4 stops as `unreachable`, with the lander's `$obs`, 3 under a flag, the
   code its header gives an observation that did not answer. Exit 2 and every other exit stop
   as `refused`, exit 1, naming the exit. Each writes its outcome record and pushes nothing. S6's
-  three skip paths keep running before admission. A stop other than exit 5 leaves the landing ticket as
-  `--land` leaves it on any failure, and `run_deploy_land`'s `--release` on `refused` (unit 12 S4) returns
-  it. Observed by AC1, AC2.
+  three skip paths, claims off, no slug and no loop kit, keep running before admission and still land.
+  A node with no usable python launcher is none of them: nothing there can ask the queue or tell
+  whether a loop kit is there, so it stops as `refused`, exit 1, naming that cause. A stop
+  other than exit 5 leaves the landing ticket as `--land` leaves it on any failure, and
+  `run_deploy_land`'s `--release` on `refused` (unit 12 S4) returns it. Observed by AC1, AC2.
 - **S2** — `admit`. S3 gains exit 2, a refused read naming the key, and exit 4, an unreachable
   remote. Observed by AC2.
 
@@ -64,6 +69,9 @@ turn left to guard.
 - `tools/push-main.sh`: S1
 - `tools/push-main.test.sh`: the arm of §7
 - `tools/loop/deploy_items.py`: S2
+- `help/landing.md`: what stops a landing and with which exit, S1
+- `help/loop.md`: `admit`'s exit 4, S2
+- `tools/loop/README.md`: `admit`'s exit 4, S2
 
 ## 5. Production-readiness checklist
 
@@ -75,8 +83,8 @@ turn left to guard.
   `no landing turn` still covers a kit that is absent.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — the lander's header states the exits; unit 12's `help/loop.md` lists the
-  classes, unchanged.
+- user docs — `help/landing.md` says what stops a landing and with which exit, and `help/loop.md`
+  gives `admit` its exit 4; its list of the classes is unchanged.
 
 ## 6. Acceptance criteria
 
@@ -106,6 +114,7 @@ none
 - rev-1 · 2026-10-30 · initial draft, promoted from review id 78 (HIGH, item H16) of the round-1 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 71, 103, 106); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 S1, §4, §6 AC1, §7, §10 · re-grounded on HEAD `04fefcde5c`: an unreachable remote stops with the lander's observation code 3, the landing ticket's fate on each stop is stated, AC1 names the fixture admission needs, the leg line gains the legs `tools/push-main.sh` trips and the suite its arm sits in, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §6 AC1 and AC2: the fixture build is `fixture`, since the slug grammar refuses the two-letter `fx`.
+- rev-4 · 2026-12-26 · §2 S1, §4 Files touched, §5 user docs · the built unit's deviation records folded, each checked against the pass commit `3d4daca7b5`: 2026-12-26-build-DEPL-dShippedRelease-72-deviation-839 (no usable python launcher stops as `refused`) and 2026-12-26-build-DEPL-dShippedRelease-72-deviation-840 (the help pages and the loop kit's README state the exits); no status, label or number moved.
 
 ## 10. Reuse audit
 

@@ -137,8 +137,8 @@ tools/unattended/run-unattended-gates.sh	381	b2f64d07b37ddad277fa13d3e4339253612
 tools/unattended/runlog-writer.test.sh	790	427090f93885d4808787181ba125a1f26b13deae	widened:2026-12-25-build-TOOL-dRedeemedHarness-4-widen-2
 tools/runtime/stall-recorder.test.sh	401	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/runtime/stop-guard.test.sh	692	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/unattended/unattended.sh	13679	e690c6346a350f8edb65af674ce1bd6c858d6072	widened:2026-12-25-build-TOOL-dRedeemedHarness-7-widen-9
-tools/unattended/unattended.test.sh	19357	0d0e1e5b89bbc10124408fd4484a76e9b07973f4	widened:2026-12-25-build-TOOL-dRedeemedHarness-3-widen-10
+tools/unattended/unattended.sh	13755	f6e2a56f3c1cd2fbf3459851ff6d11092931d708	widened:2026-12-26-build-DEPL-dShippedRelease-1-widen-11
+tools/unattended/unattended.test.sh	19360	f6e2a56f3c1cd2fbf3459851ff6d11092931d708	widened:2026-12-26-build-DEPL-dShippedRelease-1-widen-11
 tools/workflows/check-protocol-parity.test.sh	731	435d79e24994ea28cfd48b342d6db627418961c0	widened:2026-12-22-build-TOOL-dFurnishedOrders-5-widen-2
 tools/workflows/check-review-join.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/workflows/check-review-join.test.sh	531	ae3ba28ea51052e9e1bd07e5bf00619bd68071a2	widened:2026-12-03-build-TOOL-aMendedHold-3-widen-6
