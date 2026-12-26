@@ -21,19 +21,19 @@ hold-code: owner-decision
 held-from: BUILDING
 refreshed-at: a030d58b0df7daac535555a8e1aa62ffe3fa8f43 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 1a6dcc524cf753cd9bc12435a2db4e1e504e46d3
-phase: HELD
+witness: a669f635572aae19050806aea661467eddb0eec2
+phase: BUILDING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/elastic-wozniak-8c02fd
 anchor-kind: default-branch
 cli-version: 2.1.358
-lease-utc: 2026-12-26T09:40:31Z
+lease-utc: 2026-12-26T22:24:22Z
 pid-image: claude.exe
 host: compeeto
 pid: 78208
 session: 1367d4d0-23c5-4fb4-b995-0cd944adc5bf
-keepalive: f6216d08
+keepalive: 0cd5315a
 anchor-url: https://github.com/d41ly/coding-governance
 anchor-sha: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 anchor-ref: refs/heads/main
@@ -148,3 +148,9 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T20:13:56Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug dIndexedDesign && bash tools/push-main.sh --land --slug dIndexedDesign && bash tools/unattended/unattended.sh --settle dIndexedDesign
 
 2026-12-26T20:13:56Z hold · item owner-decision · reason until owner · reaped f6216d08 · resume none(owner)
+
+2026-12-26T22:24:37Z resume · item dIndexedDesign · reason held · keepalive 0cd5315a · manual
+
+2026-12-26T22:26:39Z dispatch · item a669f635 TOOL-dIndexedDesign-8 · reason .governance/policy.json help/reference/policy.md memory/HYGIENE.md memory/TEMPLATE-SPEC.md memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-8-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-8.md memory/guides/BUILD-METHOD.md memory/project/date-cutoffs.txt memory/project/docs-undocumented.txt tools/loop/loop.toml tools/loop/loop_items.py tools/loop/loop_lib.py tools/loop/witness_readers.py tools/memory-tree/.memory-tree.conf.example tools/memory-tree/BUILD-METHOD.template.md tools/memory-tree/HYGIENE.template.md tools/memory-tree/README.md tools/memory-tree/SPEC-TEMPLATE.template.md tools/memory-tree/check-memory-hygiene.sh tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/design_lib.py tools/memory-tree/marker-contract.test.sh tools/memory-tree/record-kinds.toml tools/memory-tree/record_kinds.py tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt tools/unattended/unattended.test.sh .memory-tree.conf
+
+2026-12-26T22:26:42Z brief · item TOOL-dIndexedDesign-8 · reason 0536a2ba00b0 memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-8-build-brief.md
