@@ -715,6 +715,7 @@ the queue. A build that never joined it lands when nobody is waiting.
 
 - **Read how a landing ended:** `python tools/loop/deploy_items.py outcome <sha>` <!-- usage: script:tools/loop/deploy_items.py#outcome de39e913 -->
   prints the class of the last landing tried with that commit, and the default branch's tip before it as `landing_prior_tip`.
+  It exits 0 when it prints a class, 1 when that class is `unlanded`, and 2, with no class, when the remote does not answer.
 
   <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter, and carries placeholders the shell reads as redirects -->
   ```bash
@@ -733,9 +734,11 @@ the git common directory, one small file for each commit it tried. Nothing delet
 | `unreachable` | the remote did not answer | try again |
 | `held` | the queue, or another landing's ticket, comes first | try again |
 | `argument` | the call was wrong, so no commit was tried and no file is written | an ask on the caller |
+| `unlanded` | the default branch does not contain the commit, and no file here names it | nothing: only `outcome` prints it |
 
-On another machine there is no such file. `outcome` then asks the remote: the commit at the tip reads
-`landed-ungated`, with its first parent as the prior tip, and any other commit reads `nothing-pushed`.
+On another machine there is no such file. `outcome` then asks the remote: a commit that the default branch
+contains reads `landed-ungated`, with its first parent as the prior tip, however many landings came after it. Any
+other commit reads `unlanded`. That is no landing, so no [landing record](deploy.md) is written for it.
 
 ## Recording a build's move
 

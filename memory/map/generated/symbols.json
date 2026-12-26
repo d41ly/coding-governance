@@ -11728,6 +11728,11 @@
       "file": "tools/govkit/matrix.py"
     },
     {
+      "id": "check_outcome_remote",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_outcome_states",
       "kind": "function",
       "file": "tools/govkit/matrix.py"
