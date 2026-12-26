@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-26T20:13:46+02:00 @ 04c2dc84976bf32b0ceb3571c8513ec1a10823b8
+last-audit: 2026-12-26T20:25:58+02:00 @ 77fdd6fbb8bec86af52f9d93cb33bf2e569b925d
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 5984e0cc03e3f45e8bb7ba9ea521ab2bf0a2538b
+last-body-change: 77fdd6fbb8bec86af52f9d93cb33bf2e569b925d
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -145,6 +145,10 @@ correction> · prune when <condition>`. Starts empty; prune per-entry, never del
   once its owner build has landed, so a reader spelled in a form the scan does not know reds main after the landing
   and never the build; pass the key as a literal, or as a constant of the same file, in the call that reads it
   (TOOL-dFurnishedOrders-73) · prune when the arm grades an unlanded owner's keys.
+- 2026-12-26 · a green check 12 over a new spec · three of its rules wait behind blank keys of `.memory-tree.conf`:
+  `SPEC_TAGS_CUTOFF` (sections named by tag), `SPEC10_PROBE_CUTOFF` (the reuse outcome joined to its scout record) and
+  `SPEC_AGREEMENT_CUTOFF` (one build's specs cross-read); until a key holds a date the green says nothing about its rule,
+  which `design_lib.py --reuse` and `--agreement` read on demand (dIndexedDesign units 4, 6, 9) · prune when all three hold dates.
 
 
 ### Environment traps worth front-loading
