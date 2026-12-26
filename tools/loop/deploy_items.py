@@ -12,9 +12,10 @@ reads the landing record `item.deploy.record` writes (DEPL-dShippedRelease-1).
     python deploy_items.py --selftest
 
 `parents` exits 0 for `land`, 3 for `awaiting`, 4 for `route`; `admit` 0 for admitted, 3 for not yet; `land` 0 for a
-landing the remote holds, 3 for one that waits, 4 for a route back; `outcome` 0; `read-landing` 0 for a record, 1 for
-none or a refused one. Each exits 2 on a refused read. `landing-body` and `landing-change` are the unattended driver's:
-they print the text its `--deploy record` and `--deploy field` write, and write nothing. README.md, "The Deploy items", states the reads and what they do not check.
+landing the remote holds, 3 for one that waits, 4 for a route back; `outcome` 0, 1 for `unlanded`; `read-landing` 0 for
+a record, 1 for none or a refused one. Each exits 2 on a refused read. `landing-body` and `landing-change` are the
+unattended driver's: they print the text its `--deploy record` and `--deploy field` write, and write nothing. README.md,
+"The Deploy items", states the reads and what they do not check.
 """
 import argparse
 import contextlib
@@ -109,6 +110,8 @@ LANDING_FIELDS = ("sha", "builds", "units", "outcome", "pre-push", "core", "patc
 #: The lander's classes that are a landing, and the fields a later item sets, with what each holds until then.
 LANDING_CLASSES = ("landed-gated", "landed-ungated", "nothing-pushed")
 LANDING_UNSET = {"core": "pending", "patch-key": "-", "distill": "pending", "review": "pending", "carries": "-"}
+#: The class of a commit the default branch does not contain, read from the remote alone: the lander writes it nowhere.
+UNLANDED = "unlanded"
 #: The states `read_landing` answers and the exit of `read-landing` for each. A dead probe is no answer, never `absent`.
 RECORDED, ABSENT, REFUSED, DEAD = "recorded", "absent", "refused", "dead probe"
 LANDING_EXITS = {RECORDED: 0, ABSENT: 1, REFUSED: 1, DEAD: 2}
@@ -629,9 +632,9 @@ def resolve_full_sha(sha, root):
 
 def read_landing_outcome(sha, root):
     """The outcome of the landing of `sha`, a dict holding `class` and `landing_prior_tip`: the record the lander wrote
-    on this node, `from` `record`; else what the remote says, `from` `remote`, a commit at the tip it advertises
+    on this node, `from` `record`; else what the remote says, `from` `remote`, a commit the default branch contains
     reading `landed-ungated` with that commit's first parent, since no evidence of a bar is here, and any other
-    `nothing-pushed`. ValueError where neither can be read."""
+    `UNLANDED`, which is no landing. ValueError where neither can be read."""
     full = resolve_full_sha(sha, root)
     path = resolve_outcome_path(full, root)
     if path.is_file():
@@ -639,19 +642,17 @@ def read_landing_outcome(sha, root):
         if not fields.get("class") or not fields.get("landing_prior_tip"):
             raise ValueError("the outcome record %s names no class or no prior tip" % path.as_posix())
         return {"sha": full, "from": "record", **fields}
-    tip, why = read_advertised_tip(root)
-    if not tip:
-        raise ValueError("no outcome record of %s is here, and the advertised tip is unread: %s" % (full[:8], why))
-    landed = tip == full
-    return {"sha": full, "from": "remote", "class": "landed-ungated" if landed else "nothing-pushed",
+    landed = check_landing_held(full, root) is None
+    return {"sha": full, "from": "remote", "class": "landed-ungated" if landed else UNLANDED,
             "landing_prior_tip": resolve_commit(root, full + "^") or "-" if landed else "-"}
 
 
 def print_landing_outcome(sha, root):
-    """`read_landing_outcome` printed, one `key: value` line each -> 0."""
-    for key, value in read_landing_outcome(sha, root).items():
+    """`read_landing_outcome` printed, one `key: value` line each -> 0, or 1 for `UNLANDED`."""
+    got = read_landing_outcome(sha, root)
+    for key, value in got.items():
         print("%s: %s" % (key, value))
-    return 0
+    return 1 if got["class"] == UNLANDED else 0
 
 
 def run_lander(root, *argv):
@@ -1450,6 +1451,41 @@ def check_landing_class(w):
                 (other["class"], other["from"], other["landing_prior_tip"]) == ("landed-ungated", "remote", prior), other)
 
 
+def check_outcome_remote(w):
+    """DEPL-dShippedRelease-70 AC1, AC2 and AC3: `outcome` where no node holds a record of the commit, a later landing on
+    top each time: the landed commit, one that never left its run branch, and a landed one behind a dead remote."""
+    w.write_lander_clone(w.a, FX_BUILD)
+    prior = w.read_ref(FX_MAIN)
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    sha = read_git(w.a, "rev-parse", "HEAD")[1]
+    nodes = (("the node that made it", w.a), ("a second node", w.b))
+    if w.case == "outcome-unlanded":
+        run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:refs/heads/branch/%s-run" % FX_BUILD)
+    else:
+        landed = w.run_push_main(w.a, "--land", "--slug", FX_BUILD)[0]
+        path = resolve_outcome_path(sha, w.a)
+        w.check("the lander left a record, deleted here", landed == 0 and path.is_file(), (landed, path.name[:8]))
+        path.unlink(missing_ok=True)
+    w.write_landed(FX_TWO)
+    w.check("a later landing is the tip", w.read_ref(FX_MAIN) not in (sha, prior), w.read_ref(FX_MAIN)[:8])
+    owed = (1, UNLANDED, "-") if w.case == "outcome-unlanded" else (0, "landed-ungated", prior)
+    for name, clone in nodes:
+        rc, said = w.run_verb(clone, "outcome", sha)
+        got = dict(ln.split(": ", 1) for ln in said.splitlines() if ": " in ln)
+        w.check("%s reads %s, exit %d" % (name, owed[1], owed[0]), got.get("from") == "remote" and
+                (rc, got.get("class"), got.get("landing_prior_tip")) == owed, (rc, got))
+    if w.case == "outcome-unlanded":
+        rc, said = w.run_verb(w.b, "landing-body", FX_BUILD, sha)
+        w.check("no landing record is rendered for it", rc == 1 and said.strip() == "landing — %s · refused · its outcome is %s" % (
+            sha[:8], UNLANDED), (rc, said.strip()))
+    if w.case == "outcome-dead-remote":
+        for name, clone in nodes:
+            run_fixture_git(clone, "remote", "set-url", FIXTURE_REMOTE, (w.top / "gone.git").as_posix())
+            rc, said = w.run_verb(clone, "outcome", sha)
+            w.check("%s reads no class off a dead remote" % name, rc == EXIT_REFUSED and "class: " not in said and
+                    "did not answer" in said, (rc, said.strip()))
+
+
 #: Each plant of the queue and of the landing: its text, its check, and the world it takes.
 LANDING_PLANTS = {
     "two-enqueue": ("two clones appending at once, the one that reads first writing last", check_two_enqueue, {}),
@@ -1465,6 +1501,9 @@ LANDING_PLANTS = {
     "stale-holder": ("the turn taken over between a landing's fence and its push", check_stale_holder, {}),
     "no-turn-claims-off": ("RUN_CLAIMS off", check_no_turn, {"claims": "off"}),
     "no-turn-no-kit": ("no loop kit beside the lander", check_no_turn, {}),
+    "outcome-buried": ("a landed commit with no outcome record, one later landing on top", check_outcome_remote, {}),
+    "outcome-unlanded": ("a commit on its run branch alone, which the default branch does not contain", check_outcome_remote, {}),
+    "outcome-dead-remote": ("a landed commit with no outcome record, the remote gone", check_outcome_remote, {}),
     **{case: ("a landing of the class %s" % (row[3] or row[0]), check_landing_class, {}) for case, row in CLASS_PLANTS.items()}}
 PLANTS.update({case: row[0] for case, row in LANDING_PLANTS.items()})
 

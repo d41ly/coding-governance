@@ -146,20 +146,29 @@ def check_landing_idempotent(w):
         w.check("the class %s is no landing" % cls, rc == 1 and cls in said and not w.read_ref(ref), (rc, said.strip()))
     loose = di.write_fixture_commit(w.a, {"own.txt": "unpushed\n"}, "TOOL-%s-2: unpushed" % di.FX_BUILD)
     rc, said = run_deploy(w, w.a, "record", di.FX_BUILD, loose)
-    w.check("a commit the default branch lacks is no landing", rc == 1 and "does not contain it" in said and
+    w.check("a commit the default branch lacks is no landing", rc == 1 and "its outcome is %s" % di.UNLANDED in said and
+            not w.read_ref("%s/%s" % (di.LANDING_NS, loose)), (rc, said.strip()))
+    write_fixture_files(w.a / ".git" / di.OUTCOME_DIR, {loose: "class: landed-gated\nlanding_prior_tip: %s\n" % sha})
+    rc, said = run_deploy(w, w.a, "record", di.FX_BUILD, loose)
+    w.check("nor is it where this node's own record says it landed", rc == 1 and "does not contain it" in said and
             not w.read_ref("%s/%s" % (di.LANDING_NS, loose)), (rc, said.strip()))
 
 
 def check_landing_takeover(w):
-    """AC3: the node that takes over holds no outcome record, so it records what the remote says and no gate."""
+    """AC3: the node that takes over holds no outcome record, so it records what the remote says and no gate, with the
+    landing on the tip and again with a later one on top."""
     sha = write_landed_commit(w)
     run_fixture_git(w.b, "fetch", "-q", FIXTURE_REMOTE)
-    rc, said = run_deploy(w, w.b, "record", di.FX_BUILD, sha)
-    _rc, _said, rows = read_record(w, w.b, sha)
-    got = dict(rows)
-    w.check("the outcome is landed-ungated and the gate is not inferred",
-            rc == 0 and got.get("outcome") == "landed-ungated" and
-            got.get("pre-push", "").startswith("ungated · no outcome record"), (rc, said.strip(), rows))
+    for where in ("on the tip", "under a later landing"):
+        if where != "on the tip":
+            run_fixture_git(w.hub, "update-ref", "-d", "%s/%s" % (di.LANDING_NS, sha))
+            w.write_landed(di.FX_TWO)
+        rc, said = run_deploy(w, w.b, "record", di.FX_BUILD, sha)
+        _rc, _said, rows = read_record(w, w.b, sha)
+        got = dict(rows)
+        w.check("%s, the outcome is landed-ungated and the gate is not inferred" % where,
+                rc == 0 and "· recorded · " in said and got.get("outcome") == "landed-ungated" and
+                got.get("pre-push", "").startswith("ungated · no outcome record"), (rc, said.strip(), rows))
 
 
 def check_landing_forged(w):
