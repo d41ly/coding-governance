@@ -1456,10 +1456,10 @@ none. `--json` prints the hash and the three parts. Run it twice and it prints t
 one stage's `fan`, role or effort level and it prints another.
 
 **The role-harness rows.** `point.role-harnesses` in this kit's `points.toml` holds one row per harness
-script the roles kit's `workflows.toml` names (`tier2-review`, `unattended-build`, `unattended-unit`, `experiment`):
+script the roles kit's `workflows.toml` names (`tier2-review`, `unattended-build`, `unattended-unit`, `experiment`, `plan-streams`):
 its `script`, spelled as the `harness` token, and its `fan`, the most agents the script spawns at each
 stage key, which is what the script's own literals spawn. `shape.py --check-rows` grades them and
-prints `4 row(s) · 0 finding(s)` over a clean tree; it exits 1 naming a declared harness with no row, a
+prints `5 row(s) · 0 finding(s)` over a clean tree; it exits 1 naming a declared harness with no row, a
 row naming no declared harness, and a stage key whose `fan` differs from the stage row's. A harness
 with no row has no known fan, so every call to it differs in `fan`.
 

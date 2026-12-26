@@ -2642,7 +2642,7 @@ build_layout() { # dir · kit dir · unattended dir, or '-' for none · checklis
   # `--tracked-only` would SKIP an absent live copy, so an install carries both halves of each.
   cp "$HERE/tier2-review.template.js" "$HERE/drift-audit-code.template.js" "$HERE/drift-audit-code.js" \
      "$HERE/drift-audit-state.template.js" "$HERE/drift-audit-state.js" \
-     "$HERE/experiment.template.js" "$HERE/experiment.js" "$d/$kd/"
+     "$HERE/experiment.template.js" "$HERE/experiment.js" "$HERE/plan-streams.template.js" "$HERE/plan-streams.js" "$d/$kd/"
   mkdir -p "$d/$kd/../${HOOKS}"; cp "$ROOT/${HOOKS_DIR}/scratch-guard.js" "$d/$kd/../${HOOKS}/"
   # `-` IS A REVIEW-HARNESS-ONLY INSTALL, which `requires` permits: this kit requires agent-cap and
   # policy and nothing else, so neither the unattended kit nor the memory-tree kit has to be there.

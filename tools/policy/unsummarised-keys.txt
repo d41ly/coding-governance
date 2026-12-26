@@ -33,7 +33,6 @@ deps.landing
 deps.on-parent-withdrawn
 design.forks
 design.reentry
-design.streams-when
 deviation.approval
 deviation.gate
 driver.reads

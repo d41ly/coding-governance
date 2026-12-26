@@ -46,6 +46,11 @@ consumers today, each family documented on its own page:
   overlaps by build under every value. A spec acknowledges one with an `**overlaps**` bullet under its `### Edges`,
   naming the other unit or the path. `python tools/memory-tree/design_lib.py --overlaps` prints every pair, and <!-- usage: script:tools/memory-tree/design_lib.py fc515209 -->
   `--overlaps --record <build>` writes a build's own as a record;
+- `design.streams-when`, which the stream planner's `plan_streams.py when <build>` reads. It says whether a planner
+  groups a build's units into streams that several machines can take at once. `opt-in`, the default, runs one only
+  where the build's README carries `stream-plan: <date>` in its front matter; `always` runs one for every build; `off`
+  runs none, whatever the README says. `plan_streams.py write` refuses a plan that lets two units touching one file
+  run at once, and `plan_streams.py check <build>` grades the written plan again as the specs change;
 - `memory.staged-render`, which the pre-commit hook and the build-index generator's `--write-staged` read
   ([the commit render](commit-render.md));
 - `build.divergence`, which the main loop reads before it dispatches a typed builder, deciding

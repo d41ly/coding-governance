@@ -1100,6 +1100,8 @@ owner = "dIndexedDesign"
 name = "design.streams-when"
 allowed = ["opt-in", "always", "off"]
 default = "opt-in"
+summary = "Whether Design's planner runs the planning workflow to group a build's units into streams: only where the build asks, on every build, or never."
+usage = 'design.streams-when = "always"'
 owner = "dIndexedDesign"
 
 [[key]]

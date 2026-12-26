@@ -21774,6 +21774,7 @@ user_skills = "/tmp/gk-fake-skills"
                                                ("drift-audit-code.template.js", _pvCAP_T),
                                                ("drift-audit-state.template.js", _pvCAP_T),
                                                ("experiment.template.js", _pvCAP_T),
+                                               ("plan-streams.template.js", _pvCAP_T),
                                                ("check-local.sh", _pvLOCAL_A),
                                                ("check-review-join.sh", "echo join\n"),
                                                ("unattended-build.test.sh", "echo suite\n"),

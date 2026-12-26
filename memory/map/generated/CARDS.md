@@ -382,13 +382,13 @@ Unattended runs — a mandate on disk, not a block of chat
 - decisions 1: `TOOL-aOrientedCast-22`
 - gate-legs 7: `unattended kit gate`, `unattended skill wiring`, `pass-order history`, `brief-recorded`, `unattended protocol size`, `unattended skill size`, `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`
 - kits 1: `unattended`
-- workflow-scripts 3: `unattended-build.js`, `unattended-unit.js`, `unit-harness-probe.js`
+- workflow-scripts 5: `plan-streams.js`, `plan-streams.template.js`, `unattended-build.js`, `unattended-unit.js`, `unit-harness-probe.js`
 - skill-engines 1: `session-kickoff`
 - rendered-skills 1: `unattended`
-- gotcha-classes 35: `reflowed-prompt-string-reads-as-a-deleted-stop.md`, `text-mode-read-eats-a-bare-cr.md`, `path-identity-compared-by-its-spelling.md`, `remedy-rewrites-the-sha-a-record-is-keyed-on.md`, `new-record-overwrites-the-one-of-its-name.md`
+- gotcha-classes 35: `reflowed-prompt-string-reads-as-a-deleted-stop.md`, `text-mode-read-eats-a-bare-cr.md`, `path-identity-compared-by-its-spelling.md`, `remedy-rewrites-the-sha-a-record-is-keyed-on.md`
 - guides 4
 - globs 3
-- cut 37 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
+- cut 38 item(s) to fit 1024 bytes; the dossier's toml fence lists them all
 
 ## unattended-mandate
 

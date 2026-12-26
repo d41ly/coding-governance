@@ -570,7 +570,9 @@ it returns, is step 5 of "How a task reaches an agent".
 <!-- usage: agent:gov-prompt-writer -->
 
 The `gov-planner` role drafts and judges a build's plan, and the `gov-architect` role inventories a
-build's scope and decomposes it into units. Both write records only, under the build's folder.
+build's scope and decomposes it into units. Both write records only, under the build's folder. The planner also
+groups a build's units into streams, through the `plan-streams` harness, where
+[`design.streams-when`](policy.md) says so.
 <!-- usage: agent:gov-planner --> <!-- usage: agent:gov-architect -->
 
 ## Which items a role acts in

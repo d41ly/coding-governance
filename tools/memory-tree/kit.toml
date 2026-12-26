@@ -375,6 +375,7 @@ guard = [
   "{prefix}/playbook/",
   "{prefix}/memory-recall/",
   "{prefix}/roles/",
+  "{prefix}/workflows/plan-streams.js",
   "{prefix}/workflows/replay_scorer.py",
   "{prefix}/workflows/review_replay.py",
   "{prefix}/runlog/",

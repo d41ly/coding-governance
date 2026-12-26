@@ -319,14 +319,21 @@ trigger = "any time a record, an index or the run state is updated"
 
 [[workflow]]
 name = "plan"
-driver = "agent"
-harness = "none"
+driver = "workflow"
+harness = "{prefix}/workflows/plan-streams.js"
 roles = ["gov-planner"]
 kind = "single"
 checklist = "unit.checklist.for-paths"
 orientation = "unit.orient.producer"
 enforced-by = ["spawn-guard.js spawn guard"]
 trigger = "any time a build's plan is drafted, judged or recorded, before its specs are written"
+
+[[workflow.stages]]
+key = "planner"
+role = "gov-planner"
+effort = "medium"
+receives = []
+returns = []
 
 [[workflow]]
 name = "design"

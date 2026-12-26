@@ -583,6 +583,11 @@
       "file": "tools/loop/placement.py"
     },
     {
+      "id": "PlanRefusal",
+      "kind": "class",
+      "file": "tools/memory-tree/plan_streams.py"
+    },
+    {
       "id": "PolicyRefusal",
       "kind": "class",
       "file": "tools/policy/policy-mirror.js"
@@ -6830,6 +6835,16 @@
     {
       "id": "check",
       "kind": "function",
+      "file": "tools/workflows/plan-streams.js"
+    },
+    {
+      "id": "check",
+      "kind": "function",
+      "file": "tools/workflows/plan-streams.template.js"
+    },
+    {
+      "id": "check",
+      "kind": "function",
       "file": "tools/workflows/spec-audit-optin.test.sh"
     },
     {
@@ -7176,6 +7191,16 @@
       "id": "checkMap",
       "kind": "function",
       "file": "tools/workflows/experiment.template.js"
+    },
+    {
+      "id": "checkMap",
+      "kind": "function",
+      "file": "tools/workflows/plan-streams.js"
+    },
+    {
+      "id": "checkMap",
+      "kind": "function",
+      "file": "tools/workflows/plan-streams.template.js"
     },
     {
       "id": "checkMatcher",
@@ -9788,6 +9813,11 @@
       "file": "tools/push-main.test.sh"
     },
     {
+      "id": "check_foreign_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
+    },
+    {
       "id": "check_fragment_arms",
       "kind": "function",
       "file": "tools/settings-merge.py"
@@ -10146,6 +10176,11 @@
       "id": "check_harness_form",
       "kind": "function",
       "file": "tools/check-testsuite-counts.sh"
+    },
+    {
+      "id": "check_harness_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
     },
     {
       "id": "check_has",
@@ -11843,6 +11878,11 @@
       "file": "tools/unattended/runlog-writer.test.sh"
     },
     {
+      "id": "check_parallel_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
+    },
+    {
       "id": "check_parent_interfaces",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
@@ -12096,6 +12136,16 @@
       "id": "check_plan_line",
       "kind": "function",
       "file": "tools/loop/position.py"
+    },
+    {
+      "id": "check_plan_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
+    },
+    {
+      "id": "check_plan_text",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
     },
     {
       "id": "check_plan_units",
@@ -14318,6 +14368,11 @@
       "file": "tools/runtime/lease_store.py"
     },
     {
+      "id": "check_stream_pairing",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
+    },
+    {
       "id": "check_stream_plan",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -15616,6 +15671,11 @@
       "id": "check_worktree_unheld",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "check_write_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
     },
     {
       "id": "check_write_plant",
@@ -23658,6 +23718,11 @@
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
     },
     {
+      "id": "derive_write_meet",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "derive_written_by",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -27445,6 +27510,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
     },
     {
@@ -29090,6 +29160,16 @@
     {
       "id": "meta",
       "kind": "const-export",
+      "file": "tools/workflows/plan-streams.js"
+    },
+    {
+      "id": "meta",
+      "kind": "const-export",
+      "file": "tools/workflows/plan-streams.template.js"
+    },
+    {
+      "id": "meta",
+      "kind": "const-export",
       "file": "tools/workflows/tier2-review.js"
     },
     {
@@ -30396,6 +30476,11 @@
       "id": "parse_status",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "parse_stream_plan",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
     },
     {
       "id": "parse_tab_fields",
@@ -33528,6 +33613,11 @@
       "file": "tools/memory-tree/gov_record.py"
     },
     {
+      "id": "read_build_home",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
+    },
+    {
       "id": "read_build_item_rows",
       "kind": "function",
       "file": "tools/loop/breakpoints.py"
@@ -33601,6 +33691,11 @@
       "id": "read_build_unit_ids",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "read_build_units",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
     },
     {
       "id": "read_build_units",
@@ -35716,6 +35811,11 @@
       "id": "read_foreign_field",
       "kind": "function",
       "file": "tools/run-gates/run-gates.evidence.test.sh"
+    },
+    {
+      "id": "read_foreign_rows",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
     },
     {
       "id": "read_foreign_rows",
@@ -38366,6 +38466,11 @@
       "id": "read_newest_dispositions",
       "kind": "function",
       "file": "tools/loop/adapt.py"
+    },
+    {
+      "id": "read_newest_record",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
     },
     {
       "id": "read_newest_unit",
@@ -45700,6 +45805,16 @@
     {
       "id": "renderHarnessPrompt",
       "kind": "function",
+      "file": "tools/workflows/plan-streams.js"
+    },
+    {
+      "id": "renderHarnessPrompt",
+      "kind": "function",
+      "file": "tools/workflows/plan-streams.template.js"
+    },
+    {
+      "id": "renderHarnessPrompt",
+      "kind": "function",
       "file": "tools/workflows/tier2-review.js"
     },
     {
@@ -46086,6 +46201,16 @@
       "id": "renderSlots",
       "kind": "function",
       "file": "tools/workflows/orient-counterfactual.js"
+    },
+    {
+      "id": "renderSlots",
+      "kind": "function",
+      "file": "tools/workflows/plan-streams.js"
+    },
+    {
+      "id": "renderSlots",
+      "kind": "function",
+      "file": "tools/workflows/plan-streams.template.js"
     },
     {
       "id": "renderSlots",
@@ -46865,6 +46990,11 @@
     {
       "id": "render_fixture_spec",
       "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
+    },
+    {
+      "id": "render_fixture_spec",
+      "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
     },
     {
@@ -47586,6 +47716,11 @@
       "id": "render_placement_facts",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "render_plan_lines",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
     },
     {
       "id": "render_planted_row",
@@ -54065,6 +54200,11 @@
     {
       "id": "run_check",
       "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
+    },
+    {
+      "id": "run_check",
+      "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
     },
     {
@@ -54346,6 +54486,11 @@
       "id": "run_cont28_gate",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "run_context",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
     },
     {
       "id": "run_context_boundary",
@@ -54906,6 +55051,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/memory-tree/library_views.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
     },
     {
       "id": "run_fixture",
@@ -56076,6 +56226,11 @@
       "id": "run_harness",
       "kind": "function",
       "file": "tools/roles/spawn-guard.test.sh"
+    },
+    {
+      "id": "run_harness_stub",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
     },
     {
       "id": "run_heartbeat_missing",
@@ -60190,6 +60345,11 @@
     {
       "id": "run_verb",
       "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
+    },
+    {
+      "id": "run_verb",
+      "kind": "function",
       "file": "tools/playbook/adopt_instructions.py"
     },
     {
@@ -60298,6 +60458,11 @@
       "file": "tools/workflows/unattended-build.test.sh"
     },
     {
+      "id": "run_when",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
+    },
+    {
       "id": "run_why",
       "kind": "function",
       "file": "tools/runtime/trace.py"
@@ -60386,6 +60551,11 @@
       "id": "run_write",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "run_write",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
     },
     {
       "id": "run_write",
@@ -68296,6 +68466,11 @@
       "id": "write_fixture",
       "kind": "function",
       "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "write_fixture",
+      "kind": "function",
+      "file": "tools/memory-tree/plan_streams.py"
     },
     {
       "id": "write_fixture",

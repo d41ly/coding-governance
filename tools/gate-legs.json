@@ -1176,6 +1176,7 @@
       "{prefix}/playbook/",
       "{prefix}/memory-recall/",
       "{prefix}/roles/",
+      "{prefix}/workflows/plan-streams.js",
       "{prefix}/workflows/replay_scorer.py",
       "{prefix}/workflows/review_replay.py",
       "{prefix}/runlog/"
@@ -3398,6 +3399,7 @@
       "{prefix}/workflows/messages.json",
       "{prefix}/workflows/orient-counterfactual.js",
       "{prefix}/workflows/orient.agent.md",
+      "{prefix}/workflows/plan-streams.template.js",
       "{prefix}/workflows/render_lenses.py",
       "{prefix}/workflows/replay_scorer.py",
       "{prefix}/workflows/review_dispose.py",

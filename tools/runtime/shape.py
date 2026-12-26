@@ -286,8 +286,8 @@ def run_plant_check_rows():
                            text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=300)
         return p.returncode, p.stdout
     rc, out = run()
-    cases = [("AC2 over the tree it prints 4 row(s) · 0 finding(s), exit 0",
-              rc == 0 and out.strip().endswith("4 row(s) · 0 finding(s)"), (rc, out))]
+    cases = [("AC2 over the tree it prints 5 row(s) · 0 finding(s), exit 0",
+              rc == 0 and out.strip().endswith("5 row(s) · 0 finding(s)"), (rc, out))]
     text = (HERE / "points.toml").read_text(encoding="utf-8")
     unit = text.index('name = "unattended-unit"')
     start, end = text.rindex("[[adapter]]", 0, unit), text.find("[[", unit)
@@ -611,7 +611,7 @@ def run_plant_experiment_rows():
                  and f"row {FX_EXPERIMENT} serves an experiment entry and has no labels" in got[0][1]
                  and "1 finding(s)" in got[0][1], got[0]),
                 ("30 AC3 with labels = variant.level#n it exits 0", got[1][0] == 0
-                 and got[1][1].strip().endswith("5 row(s) · 0 finding(s)"), got[1])]
+                 and got[1][1].strip().endswith("6 row(s) · 0 finding(s)"), got[1])]
     finally:
         fx.remove()
 

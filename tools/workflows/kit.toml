@@ -114,10 +114,19 @@ role = "rendered"
 to = "{kit}/experiment.js"
 placeholders = ["FANOUT_CAP"]
 
+# THE PLANNING WORKFLOW (TOOL-dIndexedDesign-15), rendered for the memory-tree kit's directory, whose stream planner
+# its one agent runs. Where the renderer finds no memory-tree kit it skips this pair out loud, as it does the build
+# harness's.
+[[files]]
+include = ["plan-streams.template.js"]
+role = "rendered"
+to = "{kit}/plan-streams.js"
+placeholders = ["MEMORY_TREE_DIR"]
+
 [adopt]
 argv = []
 mutates_index = false
-why_no_adopter = "every rendered artifact, the review protocol and the five harnesses, is written by the parity gate's own --render mode rather than by a separate adopter; the [[regenerate]] block below runs that mode, so an update re-renders them by default, and only GOVKIT_RERENDER=0 declines it"
+why_no_adopter = "every rendered artifact, the review protocol and the six harnesses, is written by the parity gate's own --render mode rather than by a separate adopter; the [[regenerate]] block below runs that mode, so an update re-renders them by default, and only GOVKIT_RERENDER=0 declines it"
 
 # THE RE-RENDER an update runs by default; GOVKIT_RERENDER=0 declines it. With GOVKIT_RERENDER=0
 # exported `update` lands a new template, NAMES the decline on stdout, and so leaves every render one

@@ -332,6 +332,8 @@
       "experiment.js",
       "experiment.template.js",
       "orient-counterfactual.js",
+      "plan-streams.js",
+      "plan-streams.template.js",
       "script-views.js",
       "spec-audit-optin.js",
       "tier2-review.js",
