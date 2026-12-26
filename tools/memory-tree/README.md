@@ -633,7 +633,8 @@ where they sit in two streams, whatever their orders, or in one stream at one or
 finding: this build's plan cannot sequence another build's unit. Exit 2 is a refusal, never a skip.
 
 The write sets meet by `design_lib.py`'s `derive_write_meet`, which the build-order region's `Parallel` cell reads too.
-It reads no file at the repository root, and no edge between two streams.
+Its paths are the words `check_meet_path` admits, a file at the repository root such as `.memory-tree.conf` included;
+it reads no root file whose name holds no `.`, and no edge between two streams.
 
 ## Backlog modes — authored shards and per-build asks
 

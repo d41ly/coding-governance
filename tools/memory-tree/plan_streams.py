@@ -33,8 +33,8 @@ from tree_lib import TERMINAL, _id_alternation, build_spec_path_re  # noqa: E402
 
 # TWO UNITS CAN RUN AT ONCE where a plan puts them in two streams, whatever their orders, or in one stream at one
 # order: streams are taken by different node units and no head orders them.
-# WHAT THIS MODULE DOES NOT CHECK: a spec git does not track; an edit no spec declares; a file at the repository
-# root, which `design_lib.derive_write_meet` does not read; a `consumes-from` edge across two streams, which the pick
+# WHAT THIS MODULE DOES NOT CHECK: a spec git does not track; an edit no spec declares; a root file with no `.` in its
+# name, which `design_lib.check_meet_path` reads as no path; a `consumes-from` edge across two streams, which the pick
 # waits on; and how many streams a plan holds.
 
 SAY = "plan-streams"
@@ -253,7 +253,7 @@ def run_verb(root, argv) -> tuple:
 FX_BUILD, FX_OTHER, FX_DAY = "tPlan", "tOther", "2026-11-02"
 FX_ONE, FX_TWO, FX_THREE, FX_FOUR = (f"TOOL-{FX_BUILD}-{n}" for n in (1, 2, 3, 4))
 FX_FAR = f"TOOL-{FX_OTHER}-1"
-FX_SHARED, FX_LAST = "kits/a/one.py", "kits/b/four.py"
+FX_SHARED, FX_LAST, FX_ROOT = "kits/a/one.py", "kits/b/four.py", ".memory-tree.conf"
 #: each fixture unit's declared order and write set: units one and three share a file, unit four one with the other build
 FX_UNITS = {FX_ONE: (1, [FX_SHARED]), FX_TWO: (1, ["kits/a/two.py"]), FX_THREE: (2, [FX_SHARED]), FX_FOUR: (2, [FX_LAST])}
 FX_PLAN = [("left", [(FX_ONE, 1), (FX_THREE, 2)]), ("right", [(FX_TWO, 1), (FX_FOUR, 2)])]
@@ -263,6 +263,7 @@ FX_PLANS = {
                         f"pairing — {FX_ONE} (left) · {FX_TWO} (left) · {FX_SHARED}"),
     "pair-cross-stream": ([("left", [(FX_ONE, 1), (FX_TWO, 2)]), ("right", [(FX_THREE, 2), (FX_FOUR, 2)])],
                           f"pairing — {FX_ONE} (left) · {FX_THREE} (right) · {FX_SHARED}"),
+    "pair-root-file": (FX_PLAN, f"pairing — {FX_ONE} (left) · {FX_TWO} (right) · {FX_ROOT}"),
     "order-reversed": ([("left", [(FX_ONE, 2), (FX_THREE, 1)]), FX_PLAN[1]], "order — "),
     "unit-missing": ([FX_PLAN[0], ("right", [(FX_TWO, 1)])], f"coverage — {FX_FOUR} · is in no stream"),
     "unit-twice": ([("left", [*FX_PLAN[0][1], (FX_FOUR, 3)]), FX_PLAN[1]], f"coverage — {FX_FOUR} (left, right)"),
@@ -307,6 +308,8 @@ def write_fixture(top, plant) -> pathlib.Path:
     for uid, (order, writes) in {**FX_UNITS, FX_FAR: (1, [FX_LAST])}.items():
         if uid == FX_TWO and plant in ("pair-same-order", "unknown-writes"):
             writes = None if plant == "unknown-writes" else [*writes, FX_SHARED]
+        if uid in (FX_ONE, FX_TWO) and plant == "pair-root-file":
+            writes = [*writes, FX_ROOT]
         rel, text = render_fixture_spec(uid, order, writes)
         files[rel] = text
     if value:
@@ -364,13 +367,16 @@ def check_write_plant(top, root, plant) -> tuple:
 
 
 def check_parallel_plant() -> tuple:
-    """The build-order region's three verdicts over the shared rule, and the pair the rule returns."""
+    """The build-order region's three verdicts over the shared rule, a step meeting on a root file alone among them,
+    and the pairs the rule returns."""
     one, two = {"id": "a", "writes": ["tools/", "kits/a/"]}, {"id": "b", "writes": ["prose", FX_SHARED]}
-    steps = {"no": [one, two], "yes": [one, {"id": "c", "writes": ["tools/", FX_LAST]}],
-             "unknown": [one, {"id": "d", "writes": None}]}
-    said = {want: gen_build_index.derive_parallel_step(step) for want, step in steps.items()}
-    meet = design_lib.derive_write_meet(one["writes"], two["writes"])
-    return [f"parallel {said} · meet {meet}"], all(k == v for k, v in said.items()) and meet == ("kits/a/", FX_SHARED)
+    root = [{"id": "e", "writes": [FX_SHARED, FX_ROOT]}, {"id": "f", "writes": [FX_ROOT, FX_LAST]}]
+    steps = [("no", [one, two]), ("yes", [one, {"id": "c", "writes": ["tools/", FX_LAST]}]),
+             ("unknown", [one, {"id": "d", "writes": None}]), ("no", root)]
+    said = [(want, gen_build_index.derive_parallel_step(step)) for want, step in steps]
+    meets = [design_lib.derive_write_meet(a["writes"], b["writes"]) for a, b in ((one, two), root)]
+    return ([f"parallel {said} · meets {meets}"],
+            all(want == got for want, got in said) and meets == [("kits/a/", FX_SHARED), (FX_ROOT, FX_ROOT)])
 
 
 def run_harness_stub(script, args, answer) -> dict:

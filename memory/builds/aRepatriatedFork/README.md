@@ -229,7 +229,7 @@ Ids whose spec moved past its audited revision: none — 0 of 51 unit id(s) carr
 | 14 | `TOOL-aRepatriatedFork-28` | no |
 | 15 | `TOOL-aRepatriatedFork-45` | no |
 | 16 | `TOOL-aRepatriatedFork-31`, `TOOL-aRepatriatedFork-46` | no |
-| 17 | `TOOL-aRepatriatedFork-32`, `TOOL-aRepatriatedFork-47` | yes |
+| 17 | `TOOL-aRepatriatedFork-32`, `TOOL-aRepatriatedFork-47` | no |
 | 18 | `TOOL-aRepatriatedFork-30`, `TOOL-aRepatriatedFork-35` | yes |
 | 19 | `TOOL-aRepatriatedFork-36`, `TOOL-aRepatriatedFork-37`, `TOOL-aRepatriatedFork-38`, `TOOL-aRepatriatedFork-39`, `TOOL-aRepatriatedFork-40`, `TOOL-aRepatriatedFork-42` | no |
 | 20 | `DEPL-aRepatriatedFork-20` | no |
