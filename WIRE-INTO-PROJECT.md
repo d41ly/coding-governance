@@ -735,7 +735,7 @@ exits 0, so an installed-but-undeclared kit is a legal state rather than a red.
 ## 3g — The roles kit (default)
 
 The role catalogue: one agent definition per governed role, the workflow table that says which role
-drives which workflow, and the `/build` Skill an attended session follows after kickoff's go. It is
+drives which workflow, and the `/build` Skill, which opens and follows a build its owner asked to attend. It is
 in the default selection, so `govkit apply` installs it, and `govkit update --write` installs it into
 a tree whose receipt predates it, printing `default-gained`.
 

@@ -1,6 +1,6 @@
 ---
 name: unattended
-description: Start, resume, or close a run that will merge and push with NO owner turn between start and finish. Use when the owner wants a committed build carried to landing unattended, when a previous unattended run needs resuming after compaction or process death, or when one needs closing. Do NOT use for ordinary work where the explicit ask before a merge and a push still applies — that is the default, and this skill is the narrow exception to it.
+description: Start, resume, or close a run that will merge and push with NO owner turn between start and finish. Use when the owner wants a build carried to landing, when kickoff's Step 5 sends a request on, or when a run needs resuming or closing. Do NOT use for a task that needs no build, or for a build the owner typed he wants to attend: that is /build.
 ---
 <!-- gov:kit unattended@1.165 -->
 [.claude/skills/unattended/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
@@ -28,7 +28,7 @@ A value mixing a slug and ids is refused before any verb.
 | You were handed | Path | Declares |
 |---|---|---|
 | a build folder naming its units, or carrying `asks:` | Start a run | `slug` |
-| prose or a prompt file, as `--prompt <value>`, no build folder | Start a run from a PROMPT | `prompt` |
+| prose or a prompt file, as `--prompt <value>` or from kickoff's Step 5, no build folder | Start a run from a PROMPT | `prompt` |
 | an existing PLAYBOOK and a number of pieces | Start a PLAYBOOK run | `recipe` |
 | a topic and no playbook, handed the same way | Author a PLAYBOOK | `prompt` |
 | ids, a prompt naming ids, or a FILING HOME's slug | Ids go through the scaffold | nothing: the OWNER lands the README |
@@ -76,14 +76,14 @@ scaffold recipe: relay it to the owner verbatim, reap the keepalive, and stop.
 
 ## Start a run from a PROMPT
 
-Only with `--prompt`, under a `published` or `local` anchor; this project's is `local`.
+Only with `--prompt` or from kickoff's Step 5, under a `published` or `local` anchor; this project's is `local`.
 
-1. **Orient from the prose**; RUN the orientation probes before step 3.
+1. **Orient from the prose**; RUN the orientation probes before step 3. From Step 5: done.
 2. **Decide whether to ask, ONCE**: one `AskUserQuestion`, every gap in it; it confirms a brief that quotes the session.
 3. **Dirty tree or carried branch: new worktree.** Write the build folder `memory/builds/<slug>/README.md`, with `authorized-by: prompt` and the prompt record with its brief.
-4. **Commit, then PUSH THE BRANCH**: `unattended.sh --open-build <slug> --keepalive-id <id>`; it reopens a finished build. If the owner asked to attend: reap the idle-wake, `--open-build <slug> --attended`, run the wait it prints in the background, end the turn.
+4. **Commit, then PUSH THE BRANCH**: `unattended.sh --open-build <slug> --keepalive-id <id>`; it reopens a finished build. If the owner's words ask to attend: reap the idle-wake, `--open-build <slug> --attended`, run the wait it prints in the background, end the turn.
 5. **Preflight** ends it. Repair a refusal and rerun.
-6. **The kickoff hand-back**, `run <slug>`: slug path steps 4 and 7.
+6. **The kickoff hand-back**, not twice in one tree; `run <slug>`: slug path steps 4 and 7.
 
 ## Start a PLAYBOOK run
 

@@ -22,10 +22,9 @@ check, not merely removed.
 The run is authorized by the **build folder itself** — a `<MEMORY_ROOT>/builds/<slug>/README.md`
 resolving at the anchor the project declares. On the default-branch anchor that means committed
 before the run's branch existed. The owner's act is `/unattended <slug>`, or — where the second
-anchor is admitted — an invocation carrying the authorizing parameter, spelled by `AUTH_PARAM` (§8),
-whose ARGUMENT is the prose the build is scoped by or a path to a file holding it. They author
-nothing per run except a directive waiver's reason text, which `--preflight` records for them (§10),
-and on the prompt path the prose plus whatever the agent asks at its single opening turn. Four
+anchor is admitted — an invocation carrying `AUTH_PARAM` (§8) and the prose the build is scoped by
+or a path to it, or a request the kickoff's Step 5 sends on. They author nothing per
+run except a directive waiver's reason text, which `--preflight` records for them (§10), and on the prompt path the prose plus whatever the agent asks at its single opening turn. Four
 properties, all mechanical:
 
 - **It is asserted, never written by the run — on the DEFAULT-BRANCH anchor.** `--preflight` refuses
@@ -485,7 +484,7 @@ In the repo-root `.unattended.conf`. Blank or absent turns the corresponding ass
 | `KEEPALIVE_CREATE` · `KEEPALIVE_DELETE` | the agent-facing scheduler tool calls, named for the agent to use |
 | `KEEPALIVE_INTERVAL` | the cadence the agent schedules the keepalive at, rendered into the Skill as prose |
 | `ANCHOR_SCOPE` | which anchors may authorize a run: the CLOSED set `default-branch`, `published` and `local`. Absent, blank or outside the set keeps `default-branch`, so a typo grants nothing. Gates the DRIVER only — §1 cost 2 |
-| `AUTH_PARAM` | the token an invocation must carry to start a prompt-mode run, rendered into the Skill at its routing row and its opening fence. BLANK or absent is the kit default, stated verbatim by that render. Its ARGUMENT is a prompt file path or the prompt itself. A value that is not a hyphen-led flag, or carries whitespace, a pipe or a backtick, is refused at render time: it lands in a table row and a code span, and each of those ends one early. Gates NOTHING at run time: no script sees the invocation, so this is the gesture and never the authorization, which stays the pushed build folder (§1) |
+| `AUTH_PARAM` | the token a typed invocation carries to start a prompt-mode run, rendered into the Skill at its routing row and its opening fence. BLANK or absent is the kit default, stated verbatim by that render. Its ARGUMENT is a prompt file path or the prompt itself. A value that is not a hyphen-led flag, or carries whitespace, a pipe or a backtick, is refused at render time: it lands in a table row and a code span, and each of those ends one early. Gates NOTHING at run time: no script sees the invocation, so this is the gesture and never the authorization, which stays the pushed build folder (§1) |
 | `CORE_FLOOR` | `<phases>:<dod>`, the shrink-only SIZE of the kit's core sets. MANDATORY: undeclared or malformed leaves both pins unenforced, so both are refusals |
 | `DIRECTIVES_EXTRA` | project directive members, appended to the core set |
 | `DIRECTIVES_FLOOR` | the shrink-only SIZE of the kit's core directive set. MANDATORY, for the reason `CORE_FLOOR` is |

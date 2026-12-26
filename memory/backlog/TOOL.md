@@ -235,6 +235,7 @@ Cite ids, never line numbers.
 | [TOOL-aPromptedMandate-9](../builds/aPromptedMandate/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | nothing in the driver's precondition chain has a timeout and the… |
 | [TOOL-aPromptedMandate-14](../builds/aPromptedMandate/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-19 | marker-contract.test.sh gates the four readers of the generated… |
 | [TOOL-aProppedDoor-9](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | AN AUDIT CALLS A UNIT BUILT IN ITS OWN WORKTREE STALLED. --audit reads… |
+| [TOOL-aProppedDoor-10](../builds/aProppedDoor/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE CARD STILL SAYS A BUILD WAITS FOR KICKOFF'S GO. The kickoff fact… |
 | [TOOL-aProvenReuse-6](../builds/aProvenReuse/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-31 | THE BOUNDED-OBSERVATION ARMS ARE WALL-CLOCK ASSERTIONS AND FLAKE UNDER… |
 | [TOOL-aPrunedIndex-5](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS rule-stated-with-no-check-that-fails EARNED A GATE AT ITS… |
 | [TOOL-aPrunedIndex-6](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS two-answers-to-one-question EARNED A GATE AT ITS SECOND… |

@@ -1197,7 +1197,8 @@ under its Close heading.
    research, choose, write a build folder and push BEFORE their first verb, which is the longest
    unattended stretch a run has; a step written inside one path is a step the others do not run.
    `Resume` is the one path it does not bind: a resumed session inherits a job it did not schedule,
-   so that path reaps before it schedules.
+   so that path reaps before it schedules. A run that a kickoff's Step 5 starts has oriented already, and
+   schedules it before the prompt path's step 2.
 2. **What the tick runs, in order**, and only once this session's `--preflight` has written
    the run's record; before that it does nothing. A tick issued earlier meets a refusal that is
    expected and is never a signal to reap the keepalive `--preflight` is about to need: `--resume`
@@ -1341,9 +1342,10 @@ one are two acts with two authorizations.
    (`TOOL-aPunctualDriver-4`).
 4. **`/session-kickoff`, if the project ships it — after preflight, never before.** Its unattended
    hand-back fires only when a non-terminal run-state file exists, which only `--preflight` creates;
-   invoked first it halts at its READY card for a confirmation nobody is present to give. It buys the
-   manifest audit, the pointer map, the tier rule and the front-loaded traps. Skip it silently where
-   the project has no such skill.
+   a kickoff that runs first opens the build itself, by its Step 5, before this path has asked its waivers,
+   or, where no run can open, stops for a go nobody is present to give. Run here, it buys the manifest
+   audit, the pointer map, the tier rule and the front-loaded traps. Skip it silently where the project has
+   no such skill.
 5. **If the README carries `asks:`, read `UNATTENDED-ASKS.md` whole before the first roster row.**
    Orient per mandated ask, ending each in one state (§3); hold an ask graded not ready on an owner
    call, never a guess (§4); file a discovery in this build's own `BACKLOG.md` with its `SEV` row in
@@ -1370,9 +1372,13 @@ README the OWNER lands (`UNATTENDED-ASKS.md` §1).
 
 ### Start a run from a PROMPT — `prompt`
 
-**Only when the invocation carries `AUTH_PARAM`.** The token IS the authorization gesture; inferring
-it from wording would let a description of a build start one. No token, no prompt path. The fence
-binds a playbook-authoring start exactly as it binds a code one.
+**Only when the invocation carries `AUTH_PARAM`, or when the kickoff's Step 5 sends a request on.** Each
+IS an authorization gesture; inferring one from wording would let a description of a build start one, and
+Step 5 sends on only a task that needs a build. With neither, no prompt path. The fence binds a
+playbook-authoring start exactly as it binds a code one.
+
+**A request from Step 5 is the prompt itself**, the opening whole. Whether it is the owner's or another
+session's, and what the record then says of it, is Step 5's rule "Whose words count".
 
 **The value is everything after the token to the end of the line**, one layer of surrounding quotes
 stripped, and it is a path to a prompt file or the prompt itself. Test for the FILE FIRST; a
@@ -1398,8 +1404,9 @@ whitespace in it; reading that as a prompt would silently make a file the whole 
 The steps are ORDERED: everything before the push is provably older than the commit that authorizes
 the run, which makes "the owner was asked at the start" a property of the commit graph.
 
-1. **Orient from the prose**, in the kickoff engine's manner, its steps 0 to 4: derive every field you
-   can from the prose, the memory tree and the code, and do not ask yet. **RUN the orientation
+1. **Orient from the prose**, in the kickoff engine's manner, its steps 0 to 4; where a kickoff's Step 5
+   led here, that kickoff was this step: decide each brief item's disposition, as below, and start at
+   step 2. Derive every field you can from the prose, the memory tree and the code, and do not ask yet. **RUN the orientation
    probes here, before step 3 writes the roster** — the engine's step 4 names which; a seam or prior
    record found after the roster is pushed costs a commit and a push to re-decide. **Decide every
    brief item's disposition here too**, from those probes, for step 3 to write; it is part of the
@@ -1457,14 +1464,17 @@ the run, which makes "the owner was asked at the start" a property of the commit
    section, a disposition that opens no build (anything but `new`, `patch` and `repeat`) and a block
    `check` refuses, so a prompt that continues or amends a live build is routed there instead.
 4. **Commit, then PUSH THE BRANCH**: `unattended.sh --open-build <slug> --keepalive-id <id>` does both, in
-   that order, over the folder you wrote. It adds the README's registry row, renders the index and commits
+   that order, over the folder you wrote. Where the owner's own words ask to attend, `/build` opens it held,
+   with `--open-build <slug> --attended`. It adds the README's registry row, renders the index and commits
    all three; under `published` it pushes the branch, without which `the remote advertises no tip for the
    branch this run is on, so nothing published authorizes it`, and under `local` no push is owed.
 5. **Preflight** is that verb's last act, as on the slug path; it records the mode from the commit. A
    refusal here leaves the commit standing and names it: repair what the check names, then run the same
    command again. Only a run with a directive to waive takes steps 4 and 5 by hand, since `--waive` is
    `--preflight`'s alone.
-6. **The kickoff hand-back**, at the slug path's step 4 and for its reason.
+6. **The kickoff hand-back**, at the slug path's step 4 and for its reason. A kickoff that led here in this
+   same tree is not run again: make and commit the manifest repair its Step 2b noted. In a worktree that
+   step 2 cut, the kickoff runs there now, inside the live run, and makes that repair itself.
 
 **After any later roster change, commit AND, under `published`, PUSH before the next authorization read**: a roster
 grown and committed but not pushed blocks `--close` on `authorization-reachable`, which has no
