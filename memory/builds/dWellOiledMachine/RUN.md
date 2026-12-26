@@ -24,8 +24,11 @@ hold-code: host-owner-action
 held-from: RUNNING
 refreshed-at: 57c61cf9a227bb4d1a4ada2b4a806e5490305c8b · park · ? touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 12423aa3dbb8b4b498efd84eb0456dbdcc4af080
-phase: VERIFYING
+landed-by: attended
+landed-derived: 4423c6cd40554fb6ba758e33db7db7e61e06969b bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
+witness: 4423c6cd40554fb6ba758e33db7db7e61e06969b
+phase-source: written by hand on 2026-12-26 at the owner's word, "Just close whatever bookkeeping may be open here" and "do not run full bar to close the parent"; no verb writes it, since the owner landed the prepared merge 4423c6cd by hand (override 2, 743781bd) before a close, and every closing verb asks for a bar; verified by git, the merge being an ancestor of origin/main at bafb40d4; phase read VERIFYING and witness 12423aa3 before; units-at-landing and asks-at-landing stand as the hand-off of 2026-12-04 wrote them
+phase: LANDED
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/compassionate-antonelli-90535c
