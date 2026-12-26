@@ -9,10 +9,20 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-refreshed-at: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f · park · 0 touching
+asks-at-landing: PLAY-aKeenWhetstone-4=OPEN PLAY-aKeenWhetstone-5=OPEN PLAY-aKeenWhetstone-6=OPEN
+units-at-landing: PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2 PLAY-aKeenWhetstone-3
+hold-run: 
+hold-streak: 1 · at 7be9438f
+resume-owed: none · owner
+held-at: 2026-12-26T12:55:46Z
+hold-reason: the build is finished and reviewed, and its branch carries fourteen aNumberedPlace commits from local main whose push waits for the owner; it lands once they are on origin/main
+hold-until: owner
+hold-code: owner-decision
+held-from: VERIFYING
+refreshed-at: a030d58b0df7daac535555a8e1aa62ffe3fa8f43 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 6aa4ed1abd20a3c4c0c489698f32b19214c436cb
-phase: VERIFYING
+witness: 7be9438fb8c58a65c831058184099b0973de4105
+phase: HELD
 may: none
 mode: prompt
 run-branch: refs/heads/branch/determined-pike-ea6147
@@ -62,3 +72,7 @@ base: acb618db197366e02dd195394388703826052836
 2026-12-26T09:52:27Z review · item aKeenWhetstone · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 0 · round-minors 11 · CONVERGED · highs 0 · minors 0
 
 2026-12-26T11:25:23Z decision · item Publish the fourteen aNumberedPlace commits this branch carries from local main, so that this build can land — options: push that build first from local main; wait until its own session or the owner lands it · reason its README says the push waits for the owner, and the lander refuses a landing that carries another build's commits · withheld others-work
+
+2026-12-26T12:55:52Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aKeenWhetstone && bash tools/push-main.sh --land --slug aKeenWhetstone && bash tools/unattended/unattended.sh --settle aKeenWhetstone
+
+2026-12-26T12:55:52Z hold · item owner-decision · reason until owner · reaped 67bd318f · resume none(owner)
