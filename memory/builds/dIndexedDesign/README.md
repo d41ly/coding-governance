@@ -103,7 +103,7 @@ ids TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dI
 | [TOOL-dIndexedDesign-13 — the reuse scout's return under M1c's contract: the `seams` record, its caps and MUST definition, read once and its seams handed on as rows](spec/2026-10-28-spec-TOOL-dIndexedDesign-13.md) | 9 | 2 | CLOSED | rev-7 | 2026-12-26 |
 | [TOOL-dIndexedDesign-20 — two-level re-entry: `design.input`'s pin, `design.reentry`'s additive-versus-breaking diff record, and the re-design inventory](spec/2026-10-28-spec-TOOL-dIndexedDesign-20.md) | 9 | 2 | DEFERRED | rev-6 | 2026-12-26 |
 | [TOOL-dIndexedDesign-32 — the feature level's Serves kinds bind: `fork` a typed kind, `feature-design` an untyped one, and `roster` a region that binds nothing](spec/2026-10-28-spec-TOOL-dIndexedDesign-32.md) | 9 | 2 | DEFERRED | rev-6 | 2026-12-26 |
-| [TOOL-dIndexedDesign-33 — the scout record's `seams` kind binds as an untyped kind, so its reader, check 32 and unit 4's outcome join read a real population](spec/2026-10-28-spec-TOOL-dIndexedDesign-33.md) | 10 | 2 | CLOSED | rev-4 | 2026-12-26 |
+| [TOOL-dIndexedDesign-33 — the scout record's `seams` kind binds as an untyped kind, so its reader, check 32 and unit 4's outcome join read a real population](spec/2026-10-28-spec-TOOL-dIndexedDesign-33.md) | 10 | 2 | CLOSED | rev-5 | 2026-12-26 |
 | [TOOL-dIndexedDesign-34 — re-entry's `diff` and `inventory` kinds bind as typed kinds, and the diff record has one writer of the typed name](spec/2026-10-28-spec-TOOL-dIndexedDesign-34.md) | 10 | 2 | DEFERRED | rev-7 | 2026-12-26 |
 | [TOOL-dIndexedDesign-42 — fork records are numbered within their build and joined by their `Fork` field, so two units' F1 forks never collide under the factory's per-build key](spec/2026-10-28-spec-TOOL-dIndexedDesign-42.md) | 10 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 | [TOOL-dIndexedDesign-5 — the research harness: one experiment factory on dBoundRoles' `experiment` shape, the reuse bench its first entry](spec/2026-10-28-spec-TOOL-dIndexedDesign-5.md) | 10 | 2 | INPROGRESS | rev-6 | 2026-12-26 |
@@ -128,7 +128,7 @@ ids TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dI
 | [TOOL-dIndexedDesign-53 — the round-1 audit of units 39 to 46: its 20 minors batched, one home for each record number, one reader per opt-in, and every criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-53.md) | 21 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 225 bound to this build, across 4 record folder(s).
+Records: 235 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -204,7 +204,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-26-prompt-TOOL-dIndexedDesign-9-fold.md`, `2026-12-26-prompt-TOOL-dIndexedDesign-9-build-brief.md` and 79 more under prompts/ |
+| briefs | `2026-12-26-prompt-TOOL-dIndexedDesign-9-fold.md`, `2026-12-26-prompt-TOOL-dIndexedDesign-9-build-brief.md` and 89 more under prompts/ |
 | reviews | `2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md` (BLOCKED), `2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | deviation | `2026-12-26-build-TOOL-dIndexedDesign-9-deviation-534.md`, `2026-12-26-build-TOOL-dIndexedDesign-9-deviation-533.md` and 87 more under build/ |
 | red-fix | `2026-12-26-build-TOOL-dIndexedDesign-2-red-fix-2.md`, `2026-12-26-build-TOOL-dIndexedDesign-1-red-fix-1.md` |
