@@ -584,6 +584,69 @@ The route does not read a parent's planning ending, such as refused or deferred,
 past its wait ceiling, and a parent aborted for a reason it later resumes from reads withdrawn until
 its next run.
 
+## When a landing waits for a parent build
+
+Before a build lands, Deploy asks where each build its README names in `depends-on:` or `parents:`
+stands. It reads the default branch as your remote holds it at that moment, never a local branch, so a
+landing somebody has not pushed yet does not count. Each parent reads as one of five states:
+
+- **`landed`**: the parent's README there reads `**Build status:** CLOSED`, or its run record is in
+  `LANDING` or `LANDED`, or it holds a rotated `RUN.LANDED.<hash>.md` record.
+- **`superseded`**: another build's README there names it in `supersedes:`. The hold follows the
+  replacement: your README's own line is rewritten to name it, in the working tree, and you commit that
+  before the landing. A build that ended `merged` moves the same way to the build whose `patches:` or
+  `amends:` names one of its units. Two replacements, or replacements that form a circle, are refused.
+- **`withdrawn`**: the parent ended without landing: withdrawn, incomplete, deferred, retired, refused or
+  answered.
+- **`absent`**: the default branch holds no folder for it.
+- **`held`**: none of these. The parent is still being built, is paused, or your remote did not answer.
+
+The policy key `deps.landing` says what an unlanded parent does to your landing: <!-- usage: policy:deps.landing 804362ed -->
+
+- **`hold-until-parent-lands`**, the default: the landing waits until every parent has landed.
+- **`test-decides`**: the landing goes ahead of a parent when your branch holds none of that parent's
+  unlanded commits and the full bar is green on your exact tree. A parent whose branch cannot be found,
+  a red bar or no bar all wait, as under the default.
+
+```toml
+[deps]
+landing = "test-decides"
+```
+
+A withdrawn parent never holds you: under both values the build is routed as `deps.on-parent-withdrawn`
+says, in the section above.
+
+While you are held, each such parent gets one wait, `parent-landing`, which the node tick watches. It
+wakes when the parent posts mail, and the parent posts `landed` when it lands. If
+`flow.wait-ceiling` passes first, the tick prints the parent route once. Any other mail from the parent
+wakes the wait too; asking again declares a new one, with a new deadline.
+
+- **Ask where your parents stand:** `python tools/loop/deploy_items.py parents --build <slug>` <!-- usage: script:tools/loop/deploy_items.py#parents d1c6964e -->
+  prints one line per parent and one verdict. It exits 0 on `land`, 3 on `awaiting`, 4 on `route`, and 2
+  on a read it refuses, a value of `deps.landing` outside the two above among them. `--root` names
+  the repository, the current directory by default.
+
+  <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
+  ```bash
+  python tools/loop/deploy_items.py parents --build tChild
+  ```
+
+  ```text
+  deploy.parents — tParent · held · not landed at 1a2b3c4d, phase BUILDING · wait — parent-landing · tParent · tChild · deadline 2026-01-04T09:00:00Z
+  deploy.parents — awaiting · 1 parent(s) (deps.landing: hold-until-parent-lands)
+  ```
+
+- **See it on a scratch repository:** `--fixture --plant <case>` builds a scratch remote and clones, <!-- usage: script:tools/loop/deploy_items.py 892f3c78 -->
+  prints the parent's state, runs the verb there and removes them. `--help` lists the cases, `--value`
+  sets the scratch's `deps.landing`, and `--selftest` runs every case.
+
+  <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
+  ```bash
+  python tools/loop/deploy_items.py --fixture --plant parent-held
+  python tools/loop/deploy_items.py --fixture --plant decides-clear --value test-decides
+  python tools/loop/deploy_items.py --selftest
+  ```
+
 ## Recording a build's move
 
 When a build moves from one stage to the next, the move is recorded in up to three places, and the

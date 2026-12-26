@@ -84,18 +84,31 @@ def run_hand_over(wait):
     return supervise.hand_over(wait["build"], wait["record"])
 
 
+def run_parent_route(wait):
+    """The `parent-route` outcome (DEPL-dShippedRelease-11 S5): the loop kit's `loop_parents.py route` of the waiting
+    build in `deploying`, run in the sweep's repository and printed one line each -> its exit. It moves nothing."""
+    rc, out, err = owner_items.run_kit_verb("loop", "loop_parents.py", ["route", "--build", wait["build"], "--state",
+                                                                        "deploying"], os.getcwd())
+    for ln in (out + err).splitlines() or [f"no output, exit {rc}"]:
+        print(f"parent-route — {wait['build']} · {wait['record']} · {ln}")
+    return rc
+
+
 SAY = "wait"
 #: One row per outcome: whether only the node whose fleet tag the wait names may raise it, and what runs once the
 #: raise is won; `default` writes the `raised` state only, which the waiter reads as its declared default taken.
 WAIT_OUTCOMES = {"owner-item": {"holder-only": False, "run": run_owner_item},
                  "pause-ceiling": {"holder-only": False, "run": run_pause_ceiling},
                  "hand-over": {"holder-only": True, "run": run_hand_over},
+                 "parent-route": {"holder-only": True, "run": run_parent_route},
                  "default": {"holder-only": False, "run": None}}
 #: One row per kind: its default outcome and its wake, a function of this kit taking the wait, or None.
-#: `limit-hold` is the supervisor's session-limit hold (TOOL-dWellOiledMachine-47 S1), timed, `on` `-`.
+#: `limit-hold` is the supervisor's session-limit hold (TOOL-dWellOiledMachine-47 S1), timed, `on` `-`;
+#: `parent-landing` a landing held for a parent, `on` the parent's mailbox prefix, where its `landed` notice is posted.
 WAIT_KINDS = {"owner-request": {"outcome": "owner-item", "wake": run_request_wake},
               "pause": {"outcome": "pause-ceiling", "wake": None},
-              "limit-hold": {"outcome": "hand-over", "wake": None}}
+              "limit-hold": {"outcome": "hand-over", "wake": None},
+              "parent-landing": {"outcome": "parent-route", "wake": None}}
 WAIT_NS = "refs/gov/waits"
 CACHE_NS = "refs/gov/remote/"
 RECORD_KEYS = ("kind", "record", "build", "on", "after", "deadline-seconds", "outcome", "state", "fleet-tag",

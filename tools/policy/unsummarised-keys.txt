@@ -29,7 +29,6 @@ deploy.promotion
 deploy.runs
 deps.coordination
 deps.early-build
-deps.landing
 deps.on-parent-withdrawn
 design.coverage
 design.coverage.semantic

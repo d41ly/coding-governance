@@ -20,7 +20,7 @@ optional = [
 version_from = { file = "loop_lib.py", pattern = "^KIT_LOOP_VERSION = " }
 records = ["acceptance", "transition", "probe-trigger", "probe", "mailbox-message", "request-records"]
 policies = [
-  "attendance", "autonomy", "decisions.major", "deps.coordination", "deps.early-build",
+  "attendance", "autonomy", "decisions.major", "deps.coordination", "deps.early-build", "deps.landing",
   "deps.on-parent-withdrawn", "flow.adapt", "flow.on-exhausted", "flow.rework-budget", "flow.route-backs",
   "flow.scenario-conflict", "flow.scenario-default", "flow.wait-ceiling", "hooks.bypass",
   "instructions.exclude", "leases.offline", "mailbox.reads", "notify.owner", "patch.ratify",
