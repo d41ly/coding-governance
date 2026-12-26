@@ -12,6 +12,8 @@
 | [2026-12-26-build-TOOL-aProppedDoor-2-deviation-28.md](../build/2026-12-26-build-TOOL-aProppedDoor-2-deviation-28.md) | deviation | — |
 | [2026-12-26-build-TOOL-aProppedDoor-2-deviation-29.md](../build/2026-12-26-build-TOOL-aProppedDoor-2-deviation-29.md) | deviation | — |
 | [2026-12-26-build-TOOL-aProppedDoor-2-deviation-30.md](../build/2026-12-26-build-TOOL-aProppedDoor-2-deviation-30.md) | deviation | — |
+| [2026-12-26-build-TOOL-aProppedDoor-2-deviation-33.md](../build/2026-12-26-build-TOOL-aProppedDoor-2-deviation-33.md) | deviation | — |
+| [2026-12-26-build-TOOL-aProppedDoor-2-deviation-34.md](../build/2026-12-26-build-TOOL-aProppedDoor-2-deviation-34.md) | deviation | — |
 | [2026-12-26-build-TOOL-aProppedDoor-2-deviation-6.md](../build/2026-12-26-build-TOOL-aProppedDoor-2-deviation-6.md) | deviation | — |
 | [2026-12-26-build-TOOL-aProppedDoor-2-deviation-7.md](../build/2026-12-26-build-TOOL-aProppedDoor-2-deviation-7.md) | deviation | — |
 | [2026-12-26-build-TOOL-aProppedDoor-2-deviation-8.md](../build/2026-12-26-build-TOOL-aProppedDoor-2-deviation-8.md) | deviation | — |

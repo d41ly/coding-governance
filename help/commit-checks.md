@@ -291,7 +291,8 @@ it, needs a run too. An opening that already holds a file under those three fold
 first, then add it. A `Red-fix:` commit is not asked, and keeps [its own limits](red-fix-lane.md).
 
 **What still commits with no run.** The opening of a build and its repair, a change to a record that exists already,
-an ask filed in a `BACKLOG.md`, a commit that touches no build and names no unit, and the commit that ends a run together
+an ask filed in a `BACKLOG.md`, the taking back of a stray change, so that its file reads again as it does where the
+branch left the default branch, a commit that touches no build and names no unit, and the commit that ends a run together
 with that run's own record.
 
 **At a merge.** Only a merge of the default branch into another branch is asked, and only about what the merge itself

@@ -31138,6 +31138,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "print_rendered",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "print_repair_routes",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -38381,6 +38386,11 @@
       "id": "read_owed_policy",
       "kind": "function",
       "file": "tools/memory-tree/reuse_entries.py"
+    },
+    {
+      "id": "read_owed_skills",
+      "kind": "function",
+      "file": "tools/runtime/run.py"
     },
     {
       "id": "read_own_claim",

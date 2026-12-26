@@ -12231,7 +12231,8 @@ OB_DIR=""      # this call's scratch directory under the git directory: the save
 OB_TREE=""     # the tree as found, untracked files included
 OB_JUDGED=""   # the tree check 114 judged: the same one, or the new branch's where one was cut
 declare -A OB_PUT=() OB_HAD=()   # per path the verb wrote: the blob of the bytes it wrote, and the blob that stood
-                                 # there before; `-` is no file
+                                 # there before; `-` is no file. After the opening's commit OB_PUT holds what the
+                                 # preflight and the hold staged as well, by the blob the stage held
 # Opens the build whose folder is written, or reopens one whose run has finished, and ends in the preflight.
 run_open_build() { # slug · keepalive id · 1 where the owner attends -> 0 with the run started, or held for the owner, or 1 with the stop named
   local slug="$1" kid="$2" attended="${3:-}" rd cur mb mode at="" c="" stands="not pushed" gen=""
@@ -12317,21 +12318,29 @@ write_branch_push() { # branch -> 0 pushed to CR_NAME; else git's exit, its word
   return 1
 }
 
-# THE STAGE COMMITTED, judged first as it stands (the closing review's item 3): every path the commit moves is one
-# the generator reported writing or one `check_opening_writes` admits, so what another process staged meanwhile stops
-# the commit, and under `published` the push behind it. A commit made and then killed at the bound, in a hook that runs
-# after it, is a commit: HEAD says so where it holds this subject on top of the commit it was.
-write_opening_stage() { # slug · what it records -> 0 committed, or 1 with OB_WHY
-  local head tree out p ask="" rc; local -a moved=()
+# THE STAGE COMMITTED, judged first as it stands (the closing review's item 3, and round 2's items 1 and 4) against a
+# tree this verb vouches for: what check 114 judged, or HEAD for the two records of a held opening. An entry that is
+# not that tree's own is admitted only as a write of this verb's, by the blob git stores for the bytes in IV_WROTE or
+# OB_PUT and never by its name, so what another process staged meanwhile stops the commit, and under `published` the
+# push behind it. The bytes pass git's own filter first, which is what `git add` stores of a file with other line ends;
+# a file whose line ends git leaves alone is stored as it was written, so that blob is the verb's too.
+# A commit made and then killed at the bound, in a hook that runs after it, is a commit: HEAD says so where it holds
+# this subject on top of the commit it was.
+write_opening_stage() { # slug · what it records · the tree vouched for -> 0 committed, or 1 with OB_WHY
+  local head tree out p was now blob put; local -a moved=()
   head=$(GIT rev-parse HEAD)
-  tree=$(GIT write-tree 2>/dev/null) && out=$(GIT -c core.quotepath=off diff --no-renames --name-only HEAD "$tree" 2>/dev/null) || {
+  tree=$(GIT write-tree 2>/dev/null) && out=$(GIT -c core.quotepath=off diff-tree -r --no-renames "$3" "$tree" 2>/dev/null) || {
     OB_WHY="git could not name the stage of '$2'"; return 1; }
   mapfile -t moved <<<"$out"
-  for p in "${moved[@]}"; do [ -z "$p" ] || [ -n "${IV_WROTE[$p]+x}" ] || ask+=$p$'\n'; done
-  check_opening_writes "$1" "$head" "$tree" paths <<<"${ask%$'\n'}"; rc=$?
-  if [ "$rc" != 0 ]; then
-    OB_WHY="the stage of '$2' holds what opening a build does not write, and this verb did not put it there: ${OW_PATH:-no answer}: $OW_WHY"; return 1
-  fi
+  for p in "${moved[@]}"; do
+    [ -n "$p" ] || continue
+    read -r was now _ blob _ <<<"${p%%$'\t'*}"; p=${p#*$'\t'}; was=${was#:}
+    case "$blob" in *[!0]*) ;; *) blob=- ;; esac
+    put=${IV_WROTE[$p]:-${OB_PUT[$p]:-}}
+    case "$put" in "$blob"|""|-) ;; *) put=$(GIT cat-file blob "$put" 2>/dev/null | GIT hash-object --path="$p" --stdin 2>/dev/null) ;; esac
+    if [ "$put" = "$blob" ]; then case "$was $now" in "$now $now"|"000000 100644"|*" 000000") continue ;; esac; fi
+    OB_WHY="the stage of '$2' holds a change this verb did not make, so another process staged it while the verb ran: $p"; return 1
+  done
   if ! run_bounded git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" commit -q -m "records($1): $2" \
      && [ "$(GIT log -1 --format='%P %s' 2>/dev/null)" != "$head records($1): $2" ]; then
     [ -z "$RB_OUT" ] || echo "    ${RB_OUT//$'\n'/$'\n'    }"
@@ -12344,16 +12353,18 @@ write_opening_stage() { # slug · what it records -> 0 committed, or 1 with OB_W
 # under `published`, and a word on the keepalive, so the record is committed and pushed before it, and the hold's
 # own write is committed after it. The build's README routes to a run record once there is one, so the views are
 # rendered into that first commit; a render that did not happen is the commit hook's to refuse. What another process
-# changed meanwhile is not staged, and the hold's own clean-tree refusal then stops at it.
+# changed meanwhile is not staged, and the hold's own clean-tree refusal then stops at it. What `write_preflight_record`
+# staged is in OB_PUT already, by its own hand; the record the hold wrote is added here.
 run_attended_hold() { # slug · branch -> 0 the run is held and its record committed; 1 stopped, OB_WHY or a check saying why
   render_index_views own || :
   [ -z "$IV_LEFT" ] || echo "unattended: --open-build — left as it is, changed by another process: $IV_LEFT"
-  write_opening_stage "$1" "the run record" || return 1
+  write_opening_stage "$1" "the run record" HEAD || return 1
   if [ "$ANCHOR_SCOPE" = published ] && ! write_branch_push "$2"; then
     OB_WHY="git did not push refs/heads/$2 to $CR_NAME, and under ANCHOR_SCOPE=published a hold needs its tip there; git's own words are above"; return 1
   fi
   run_hold "$1" host-owner-action attend "the owner asked to attend" "attended-$1" "" "" || return 1
-  write_opening_stage "$1" "held until the owner attends"
+  runmd_of "$1" >/dev/null; OB_PUT[$_runmd]=$(GIT rev-parse -q --verify ":$_runmd")
+  write_opening_stage "$1" "held until the owner attends" HEAD
 }
 
 # STEPS 2 TO 6: the branch, the tree as found, the definition, the row and the render, the commit. The index
@@ -12443,12 +12454,12 @@ write_opening_commit() { # slug -> 0 the opening is committed, or was already; 1
     *) OB_WHY="git could not say whether the stage holds a change, exit $rc"; return 1 ;;
   esac
   # What was changed among the generator's outputs before the render was left out above, so where there was any
-  # the whole stage is judged now by its bytes, still before the commit. The commit's own step judges it by name.
+  # the whole stage is judged now by its bytes, still before the commit.
   if [ -n "$later" ]; then
     out=$(GIT write-tree 2>/dev/null) || { OB_WHY="git could not name the stage"; return 1; }
     check_branch_carried "$slug" "$out" || return 1
   fi
-  write_opening_stage "$slug" "$said"
+  write_opening_stage "$slug" "$said" "$OB_JUDGED"
 }
 
 # THE TREE THIS WORKTREE HOLDS, untracked files included, named over a COPY of the index, so the real one is
@@ -12494,11 +12505,13 @@ write_audit_opt_in() { # slug · tree -> 0, or 1 with OB_WHY where the line coul
 # only while it still holds the bytes the verb wrote: no other file is touched, an ignored or untracked one never.
 # Then the index is the one the cut left, and a plain `git switch` leaves the new branch: it carries what is not
 # committed and refuses where it would write over it. The one thing it drops is a staged change the new branch holds
-# too, which it reads as unchanged, so that is written again from the index as found. A branch, or a HEAD, that
-# somebody moved meanwhile is somebody's work: there nothing is moved back, and the last line says so.
+# too, which it reads as unchanged, so that is written again from the index as found; and where such a file was edited
+# further, which the switch would refuse, its bytes are kept, the index's stand in for the switch, and they come back
+# after it, whatever it answered (round 2's item 6). A branch, or a HEAD, that somebody moved meanwhile is somebody's
+# work: there nothing is moved back, and the last line says so.
 remove_opening_writes() { # slug -> 0 with the tree, the index and the branch as they were found, 1 naming what is not
   local left="" at="$OB_HEAD" on="$OB_ON" to="${OB_ON#refs/heads/}" p now out=""
-  local -a moved=(); local -A held=()
+  local -a moved=(); local -A held=() kept=()
   if [ -n "$OB_CUT" ]; then at=$OB_FROM; on="refs/heads/branch/$1"; fi
   if [ -n "$OB_CUT$OB_WROTE" ]; then
     now=$(GIT symbolic-ref -q HEAD) || now=""
@@ -12519,9 +12532,14 @@ remove_opening_writes() { # slug -> 0 with the tree, the index and the branch as
         if [ -n "$OB_WROTE" ] && ! write_saved_index "$OB_DIR/cut"; then left="$left HEAD, the index and the branch"
         elif [ -n "$OB_ON" ] && [ "$(GIT rev-parse -q --verify "$OB_ON")" != "$OB_HEAD" ]; then
           left="$left HEAD, the index and the branch, because another process moved $OB_ON from ${OB_HEAD:0:8}"
-        elif ! out=$(GIT switch -q --no-overwrite-ignore $to 2>&1); then
-          echo "    ${out//$'\n'/$'\n'    }"; left="$left HEAD, the index and the branch"
-        else at=""; fi
+        else
+          for p in "${moved[@]}"; do
+            ! GIT --literal-pathspecs diff --quiet -- "$p" 2>/dev/null && now=$(read_path_blob "$p") || continue
+            kept[$p]=$now; GIT checkout-index -f -- "$p"
+          done
+          if out=$(GIT switch -q --no-overwrite-ignore $to 2>&1); then at=""
+          else echo "    ${out//$'\n'/$'\n'    }"; left="$left HEAD, the index and the branch"; fi
+        fi
       fi
       if [ -z "$OB_CUT" ] || [ -z "$at" ]; then
         if write_saved_index "$OB_DIR/index"; then
@@ -12532,6 +12550,7 @@ remove_opening_writes() { # slug -> 0 with the tree, the index and the branch as
         else left="$left the index"; fi
         [ -z "$OB_CUT" ] || GIT update-ref -d "$on" "$OB_FROM" || left="$left the branch"
       fi
+      for p in "${!kept[@]}"; do write_path_back "$p" "${kept[$p]}" || left="$left $p"; done
     fi
   fi
   if [ -n "$left" ]; then
@@ -12908,6 +12927,7 @@ write_preflight_record() { # -> 0 the record written and staged, or 1 with the c
     if [ -n "$PF_LCOPY" ]; then write_landed_record "$rel" "$PF_LCOPY" || return 1; fi
     GIT mv -f -- "$rel" "$arch" >/dev/null 2>&1 \
       || print_env_failure 29 "cannot retire the finished record, and a half-rotated build is worse than an unrotated one — the run does not start and nothing was moved: $rel -> $arch"
+    OB_PUT[$arch]=$(GIT rev-parse -q --verify ":$arch")   # for the verb that commits it, `write_opening_stage`
     echo "unattended: retired the finished record — $rel -> $arch"
     [ -z "$_pf_ab" ] || echo "unattended: preflight — the record carried abandoned at $_pf_ab, written by --settle over a dead lease whose work landed, so it is retired like a finished one and this run starts on a fresh record"
   fi
@@ -13079,6 +13099,7 @@ write_preflight_record() { # -> 0 the record written and staged, or 1 with the c
     done
   fi
   stage_or_fail "$rel" || return 1
+  OB_PUT[$rel]=$(GIT rev-parse -q --verify ":$rel")
   return 0
 }
 
@@ -21312,11 +21333,13 @@ derive_work_builds() { # the subject and the Pass: values · a path… -> WR_BUI
 # THE RULE. For a build opened on or after the cutoff whose run is not live, a new file under its spec/, build/ or
 # reviews/ is refused; and so is a path outside every build folder that opening it may not write, as
 # `check_opening_writes` answers under `paths`, asked only where no build of the commit has a live run, since the path
-# is that run's otherwise. Of several judged builds one that admits every such path is enough.
+# is that run's otherwise. Of several judged builds one that admits every such path is enough. A path that reads as it
+# does where the commit's branch left the landed tip is left out: check 114 asks the opening against that same commit,
+# so taking back a stray change is no work under either check (round 2's item 4).
 # A `Red-fix:` commit is not judged: `routed_commits.py` holds it to its own limits.
 check_work_recorded() { # tree-ish · the commit it is compared with · its builds · 1 with a Red-fix: trailer · the parent a run it ends is read at · [its name]; WR_PATHS and WR_NEW -> 0, 1 after check 123, 2 no answer, said
   local tree="$1" base="$2" who="${6:-}" s p k o ask="" live="" hit="" out="" rc untold="" said=0
-  local -a judged=()
+  local -a judged=() raw=(); local -A moved=()
   [ -n "$RUN_RECORD_CUTOFF" ] && [ -z "$4" ] && [ -n "${3// /}" ] || return 0
   for s in $3; do k="$tree $s"; [ -n "${WR_RUN[$k]+x}" ] || ask+="$tree $s $5"$'\n'; done
   if [ -n "$ask" ] && ! read_tree_run <<<"${ask%$'\n'}"; then
@@ -21343,6 +21366,12 @@ check_work_recorded() { # tree-ish · the commit it is compared with · its buil
     esac
   done
   if [ -z "$hit" ] && [ -z "$live" ] && [ -n "$out" ]; then
+    if [ -n "$WR_TIP" ] && k=$(GIT merge-base "$base" "$WR_TIP" 2>/dev/null) \
+       && GIT diff-tree -r -z --no-renames --name-only "$k" "$tree" >"$CC_TMP" 2>/dev/null; then
+      mapfile -t raw <<<"${out%$'\n'}"; out=""
+      while IFS= read -r -d '' p; do moved[$p]=1; done <"$CC_TMP"
+      for p in "${raw[@]}"; do [ -z "${moved[$p]+x}" ] || out+=$p$'\n'; done
+    fi
     for s in "${judged[@]}"; do
       check_opening_writes "$s" "$base" "$tree" paths <<<"${out%$'\n'}"; rc=$?
       case "$rc" in

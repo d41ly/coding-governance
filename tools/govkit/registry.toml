@@ -3264,6 +3264,8 @@ guard = [
   "{prefix}/roles/",
   "{prefix}/runlog/",
   "{prefix}/memory-recall/",
+  "{prefix}/unattended/SKILL.template.md",
+  ".claude/skills/",
 ]
 chunk = "selftests"
 ceiling = 600

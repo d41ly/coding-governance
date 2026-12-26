@@ -42,7 +42,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   not hold the folder; and runs `--preflight`, whose refusals and lines are its own. It commits everything
   uncommitted, so a stray file is refused by name before anything is staged. What another process saves in the tree
   while the verb runs is not the verb's: it is named, left as it is and in no commit, and a path such a process
-  staged stops the commit. Its own refusal is check 122:
+  staged stops the commit, whatever its name. Its own refusal is check 122:
   no README, a run that is not finished (go on with `--resume`), no index generator, an anchor that cannot
   authorize a folder the default branch does not hold, an unfinished merge, a git or hook refusal. A stop
   before the commit gives back what the verb wrote, each file only while it still holds those bytes, then the
@@ -633,7 +633,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   to each build whose folder it touches and each whose unit id stands in its subject or a `Pass:` trailer. For
   one opened on or after `RUN_RECORD_CUTOFF` with no live run, check 123 refuses a new file under its `spec/`,
   `build/` or `reviews/`, and a path outside every build folder that opening it may not write, an index passing
-  by its name. The run is read in the commit's own tree: none with no `RUN.md`; finished at `LANDED` or
+  by its name, and a path that reads again as it does where the branch left the default one. The run is read in the commit's own tree: none with no `RUN.md`; finished at `LANDED` or
   `ABORTED`, with `abandoned` set, or at `LANDING` or a hand-off's `HELD` once the last fetched default branch
   holds that record; else live, as is the run a commit itself ends. A merge of the default branch is judged by
   what the merge wrote, a path that reads neither as a parent holds it nor as git's own merge of the two gives

@@ -50,3 +50,50 @@ Owed to the close, because only a suite observes them: the arms of the `attend` 
 `tools/unattended/unattended.test.sh`; Q18 to Q21 of `tools/runtime/gate-guard.test.sh`; the cases `attend-release` and `attend-sessionless`
 of `tools/runtime/lifecycle_fixture.py`; and the plant `attendance-confirm` of `tools/loop/breakpoints.py`. Each was run here alone, outside
 its suite, green, and its check red on a staged break.
+
+## Round 2's repairs
+
+The fix pass over `2026-12-26-review-TOOL-aProppedDoor-1-diff-review-round2`, its items 1 to 15. Each arm's own text ran outside its suite, behind
+the suite's fixture functions, once on the files of this pass, green, and once on a red one. "Before" is the file at `e5aad8c5`; "broken" is a copy
+of this pass's file with the one change named. No suite, gate or bar ran.
+
+- Item 1, what another process stages during the render. Before: a README of another build, `.claude/settings.json` and a file in the build's own
+  folder were each in the opening commit, and the settings file in the held record's. Now each stops the commit, is named, and `HEAD` stays. So does
+  the registry made executable, which is the verb's own by its bytes; broken so that the mode is not read, it is committed. An attended reopening still
+  retires its old record: broken so that the archive's name is not handed on, `RUN.ABORTED.<blob8>.md` stops it. A view
+  written with other line ends under `core.autocrlf` still opens: broken so that the bytes on disk alone are compared, it is refused.
+- Item 2, a render that fails after a write. In `gen_build_index.py`, with a README that `plan()` refuses, `--write --blobs` has printed the line of
+  the view it wrote; broken so that the lines follow the last write, it has printed none. In the driver, a generator that names `memory/LIVE.md`,
+  writes it and exits 1 leaves the tree as it was, and the last line names no other process; broken so that the lines of a failed render are
+  not read, the view stays.
+- Item 3, the attendance ref rebuilt on a new root with the same record. Before: `attendance --since <tip>` exit 0. Now exit 2, naming the tip the ref
+  no longer descends from.
+- Item 4, a committed stray file taken back uncommitted, with the `commit-msg` hook and a cutoff in force. Before: check 122. Broken so
+  that check 123 asks of every path, the hook refuses it. Now `preflight OK`, and the opening commit holds the removal. In the repository of the check 123 arms a stray file
+  changed again is still refused.
+- Item 5, a clone without the marked commit whose remote is gone, then back with a newer record. Before: exit 2 at once. Now the wait says both reasons
+  once and ends 0.
+- Item 6, a file staged as the new branch holds it and edited again. Before: the user stays on `branch/tBr`. Now the branch, the index and the
+  edited bytes are back. A file taken out of the index and kept needs nothing: a probe showed git refusing to cut the branch over it.
+- Item 7, the legs a change starts, by `write_guard_slices` taken out of `run-gates.sh` over the manifest before and now. For
+  `.claude/skills/unattended/SKILL.md` alone: before `check-wiring self-test` and `lexicon naming predicates`; now `runtime selftest` as well. For
+  `tools/unattended/SKILL.template.md` alone: `runtime selftest` now, and not before.
+- Item 8, `GOV_SKILL_HOME` naming a folder with no Skill. Before: a pass, "so nothing was compared". Now a failure naming both files. With one kit
+  beside this one only its Skill is asked for, with none neither is, and the passing line names those read.
+- Item 9, the real `--write --blobs` over a stale as-built view, a stale `memory/LIVE.md` and an orphan shard: the lines name each path git shows changed,
+  by the blob `git hash-object --no-filters` gives, `-` for the shard. Broken by each of the three calls of `print_rendered` taken out, it is red.
+- Item 10, a repository with no attendance ref. `--tip` prints `none`, `--since none` exits 1 and then 0 after the first record, and the held run
+  records and prints `none`. Broken so that the reader does not know the word, the first record releases nothing; broken so that the
+  hold does not record it, the arm of `--attended` is red.
+- Item 11, a hold with the remote gone is refused at check 55 with the reader's `life — refused`, the record unchanged; one without `attendance-tip` is
+  asked by `held-at`. Broken by the reader's exit not asked, by its words not printed and by the fall-back taken out, each arm is red.
+- Item 12, `git merge-tree` failing: exit 0, no check 123, and the NOTE. Broken so that the failure says nothing, the NOTE is missing.
+- Item 13, the search. Sixteen phrases (DERIVED) of four words that the round 1 repairs took out of a printed line, over every suite and fixture of
+  the repository: no expectation of any of them is left. The hits are other verbs' own messages.
+- Item 14, a default branch this clone has no ref for, and a `GOV_REMOTE` that is no remote: each NOTE names its own cause. Broken by either branch taken
+  out, it gives the third one.
+- Item 15, the text of the refusal: `--since <mark>`. No other line of the file holds the old form.
+
+Owed to the close, because only a suite observes them inside it: the arms marked `R2` in regions 3, 4 and 5 of `tools/unattended/unattended.test.sh`; the
+`R2` checks of the case `attend-release` in the leg `runtime lifecycle fixtures`; the two arms after `TOOL-aTrimmedWait-8 AC3` in
+`gen_build_index.py --selftest`; and the plant `skill-answers` in the leg `runtime selftest`.
