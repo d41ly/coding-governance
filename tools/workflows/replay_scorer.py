@@ -147,8 +147,9 @@ CODE_TOKEN = re.compile(r"-{0,2}[A-Za-z_][\w-]*")
 HEX40 = re.compile(r"[0-9a-fA-F]{40}")
 KIT_DIR = pathlib.Path(__file__).resolve().parent
 #: The instances the factory exists for; `check_instances` reds when the table lacks one. `map-replay` joined
-#: with TOOL-dTotalRecall-17 S1, and `code-replay` with TOOL-dLinkedLibrary-16 S1.
-INSTANCE_KEYS = ("review-replay", "scouted-seam", "map-replay", "code-replay")
+#: with TOOL-dTotalRecall-17 S1, `code-replay` with TOOL-dLinkedLibrary-16 S1 and `bug-class-intent` with
+#: TOOL-dIndexedDesign-14 S4.
+INSTANCE_KEYS = ("review-replay", "scouted-seam", "map-replay", "code-replay", "bug-class-intent")
 #: The arm count `run_selftest` must reach, as review_replay.py declares its own. Raised 18 -> 21 by
 #: TOOL-dFairHearing-27 S19: its three arms, tag-item, experiment-freeze-spelling and pairing-walk. Raised 21 -> 24
 #: by TOOL-dFairHearing-32 S9: replay-subject, experiment-references and held-out-pathspec. Raised 24 -> 25 by
@@ -156,8 +157,10 @@ INSTANCE_KEYS = ("review-replay", "scouted-seam", "map-replay", "code-replay")
 #: by TOOL-dFairHearing-48 S3, S5: appendix-pipe, appendix-break and proof-pinned. Raised 29 -> 32 by
 #: TOOL-dTotalRecall-17 section 7: map-known, map-verdict and map-transcript. Raised 32 -> 33 by TOOL-dTotalRecall-122
 #: S4: map-experiment. Raised 33 -> 34 by TOOL-dTotalRecall-123 S3: map-noise. Raised 34 -> 39 by
-#: TOOL-dLinkedLibrary-16 S8: code-counts, code-slot, code-verdict, code-unpaired and code-corpus.
-ARMS_DECLARED = 43  # 39, blind-input, blind-controls and blind-trees of TOOL-dIndexedDesign-5, blind-keys of TOOL-dIndexedDesign-31
+#: TOOL-dLinkedLibrary-16 S8: code-counts, code-slot, code-verdict, code-unpaired and code-corpus. Raised 39 -> 43 by
+#: blind-input, blind-controls and blind-trees of TOOL-dIndexedDesign-5 and blind-keys of TOOL-dIndexedDesign-31. Raised
+#: 43 -> 46 by TOOL-dIndexedDesign-14: class-refuses, class-verdict and class-blind.
+ARMS_DECLARED = 46
 
 
 class Refusal(Exception):
@@ -1137,6 +1140,89 @@ def measure_scouted_experiment(manifest, arms, repo="."):
             raise Refusal(f"union: no judged arm {', '.join(absent)} in {judge['verdicts']}")
         figures += measure_union([(UNION_SETS[k], cases, union[k]) for k, (_, cases) in zip(want, sets)], verdicts)
     return head + figures
+
+
+# ---- the bug-class-intent instance (TOOL-dIndexedDesign-14 S4): classes named by intent, against the anchor's top five.
+#: The most classes one answer names, and the least precision that arms, in percent: the clause's own two figures. The
+#: live cap on a scout's return is the memory-tree kit's own constant, which this kit does not read.
+BUG_CLASS_CAP = 5
+BUG_CLASS_PRECISION = 20
+CLASS_INPUT_KEYS = ("spec", "index")
+
+
+def derive_class_evidence(case):
+    """A bug-class case's evidence: its review, then the classes that review's confirmed findings carry, none on a control."""
+    held = case.get("confirmed")
+    return [case["review"], *held] if case.get("review") and isinstance(held, list) else []
+
+
+def derive_class_input(case):
+    """What a bug-class case hands a scout: its `input` alone, refused unless its keys are CLASS_INPUT_KEYS'."""
+    held = case.get("input")
+    if not isinstance(held, dict) or sorted(held) != sorted(CLASS_INPUT_KEYS):
+        raise Refusal(f"case {case['id']}: its `input` is not an object of {' and '.join(CLASS_INPUT_KEYS)} alone")
+    return dict(held)
+
+
+def read_class_answer(arm, case, row):
+    """The class names of one answer, each once, in its order; refused naming the arm and the case where it holds no
+    `classes` list of named objects, more than BUG_CLASS_CAP of them, or a name the case's `classes`, its index, lacks."""
+    where, rows = f"arm {arm} case {case['id']}", row.get("classes")
+    if not isinstance(rows, list) or not all(isinstance(c, dict) and isinstance(c.get("name"), str) for c in rows):
+        raise Refusal(f"{where}: the answer carries no `classes` list of objects each holding a `name`")
+    if len(rows) > BUG_CLASS_CAP:
+        raise Refusal(f"{where}: the answer names {len(rows)} classes, past BUG_CLASS_CAP {BUG_CLASS_CAP}")
+    unknown = [c["name"] for c in rows if c["name"] not in case["classes"]]
+    if unknown:
+        raise Refusal(f"{where}: the answer names {', '.join(unknown)}, absent from the case's index")
+    return list(dict.fromkeys(c["name"] for c in rows))
+
+
+def measure_class_picks(cases, picks):
+    """`(hits, named, figure)` of the classes `picks` names per case id, over `cases`; no class named reads 0%."""
+    named = sum(len(picks[c["id"]]) for c in cases)
+    hits = sum(len(set(picks[c["id"]]) & set(c["confirmed"])) for c in cases)
+    return hits, named, f"hits {hits} · named {named} · precision {round(100 * hits / named, 1) if named else 0:g}%"
+
+
+def measure_class_verdict(mine, anchor):
+    """`armed`, or `unarmed — <the first test it failed>`, `hits` or `precision`, of two `(hits, named)` pairs: more hits
+    than the anchor's, a higher precision, and one of at least BUG_CLASS_PRECISION percent. Compared as integers, so a
+    precision that prints rounded up to the floor still fails it."""
+    (hits, named), (their_hits, their_named) = mine, anchor
+    if hits <= their_hits:
+        return "unarmed — hits"
+    if hits * their_named <= their_hits * named or 100 * hits < BUG_CLASS_PRECISION * named:
+        return "unarmed — precision"
+    return "armed"
+
+
+def measure_class_experiment(manifest, arms, repo="."):
+    """The bug-class-intent experiment's lines, a scout naming classes from a unit's spec against the five the path
+    anchors rank first, over closed code reviews: the rule lines, each arm's figures and the anchor's over the cases every
+    arm answered, one verdict per arm, and the instance's, `armed` only where every arm is. WHAT IT DOES NOT CHECK: that
+    a review found every class its diff holds."""
+    cases, results = read_scouted_population(manifest["cases"], manifest["results"], repo)
+    check_case_evidence("bug-class-intent", cases)
+    shapeless = next((c["id"] for c in cases if not all(isinstance(c.get(k), list) for k in ("classes", "anchor"))), None)
+    if shapeless is not None:
+        raise Refusal(f"case {shapeless}: no `classes` and `anchor` lists, so its answers have no index and no baseline")
+    lines, by_id = check_one_variable(arms), {c["id"]: c for c in cases}
+    replies = {a["name"]: rows if isinstance(rows := results.get(a["name"]), dict) else {} for a in arms}
+    parsed = {arm: {cid: row for cid, row in rows.items() if cid in by_id and isinstance(row, dict)} for arm, rows in replies.items()}
+    lines += measure_parsed(arms, parsed)
+    picks = {arm: {cid: read_class_answer(arm, by_id[cid], row) for cid, row in rows.items()} for arm, rows in parsed.items()}
+    ids, unanswered = derive_paired_cases([c["id"] for c in cases], picks)
+    paired = [by_id[cid] for cid in ids]
+    their_hits, their_named, anchor = measure_class_picks(paired, {c["id"]: c["anchor"] for c in paired})
+    verdicts = {}
+    for arm in picks:
+        hits, named, figure = measure_class_picks(paired, picks[arm])
+        lines.append(f"{render_population(ids, len(cases), unanswered, arm)} · {figure}")
+        verdicts[arm] = measure_class_verdict((hits, named), (their_hits, their_named))
+    lines.append(f"paired {len(ids)} of {len(cases)} · anchor · {anchor}")
+    lines += [f"verdict {arm}: {verdict}" for arm, verdict in verdicts.items()]
+    return lines + [f"verdict bug-class-intent: {'armed' if set(verdicts.values()) == {'armed'} else 'unarmed'}"]
 
 
 #: A review-replay `candidates` entry's keys (TOOL-dFairHearing-23 S4); `arm` may be left out by a one-arm manifest.
@@ -2184,6 +2270,11 @@ INSTANCES = {
                     "measure": derive_code_verdict,
                     "case_evidence": derive_replay_evidence, "experiment": derive_code_verdict,
                     "manifest": ({"instance", "units", "candidates", "arms"}, set())},
+    "bug-class-intent": {"readers": (read_raw_output, read_scouted_population, read_class_answer),
+                         "measure": measure_class_verdict,
+                         "case_evidence": derive_class_evidence, "case_input": derive_class_input,
+                         "experiment": measure_class_experiment,
+                         "manifest": ({"instance", "cases", "results", "arms"}, set())},
 }
 
 
@@ -3107,6 +3198,72 @@ def run_selftest():
             (trees / "c01" / "house-index.md").unlink()
             return check_refused(lambda: read_blind("scouted-seam", src, trees, root), "case a", f"{at}/c01/house-index.md")
 
+    def build_class_case(cid, confirmed, anchor):
+        """One bug-class case over an index of twenty classes, `c0` to `c19`."""
+        return {"id": cid, "review": cid + ".md", "before": "b" * 40, "confirmed": confirmed, "anchor": anchor,
+                "control": not confirmed, "classes": [f"c{n}" for n in range(20)],
+                "input": {"spec": [cid], "index": "the index"}}
+
+    def measure_class_fixture(cases, answers):
+        """The experiment's lines over `answers`, `{arm: {case id: [class name, ...]}}`, each arm a rerun of the first."""
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, held in (("cases", cases), ("results", {arm: {cid: {"classes": [{"name": n, "why": "w"} for n in names]}
+                                                                    for cid, names in rows.items()} for arm, rows in answers.items()})):
+                pathlib.Path(tmp, name + ".json").write_text(json.dumps(held), encoding="utf-8")
+            arms = [{"name": arm, "base": None if k == 1 else next(iter(answers)), "dispatched": len(cases),
+                     "settings": {"variant": "intent", "effort": "medium", "rerun": k}} for k, arm in enumerate(answers, 1)]
+            return check_experiment({"instance": "bug-class-intent", "cases": str(pathlib.Path(tmp, "cases.json")),
+                                     "results": str(pathlib.Path(tmp, "results.json")), "arms": arms})
+
+    # The anchor names thirteen classes over the three cases and hits two of them, a precision of 15.4%.
+    class_cases = [build_class_case("a", ["c0", "c1"], ["c0", "c5", "c6", "c7", "c8"]),
+                   build_class_case("b", ["c2", "c3"], ["c2", "c5", "c6", "c7", "c8"]), build_class_case("c", [], ["c5", "c6", "c7"])]
+    arm_one = "intent@medium#1"
+
+    def check_class_refuses_arm():
+        """TOOL-dIndexedDesign-14 AC3: six classes, a class the index lacks, and an answer of another shape each refuse by arm and case."""
+        good = {"a": ["c0"], "b": ["c2"], "c": []}
+        return (check_refused(lambda: measure_class_fixture(class_cases, {arm_one: dict(good, b=[f"c{n}" for n in range(6)])}),
+                              "arm " + arm_one, "case b", "6 classes, past BUG_CLASS_CAP 5")
+                or check_refused(lambda: measure_class_fixture(class_cases, {arm_one: dict(good, a=["c99"])}),
+                                 "arm " + arm_one, "case a", "c99, absent from the case's index")
+                or check_refused(lambda: read_class_answer(arm_one, class_cases[0], {"seams": []}), "case a", "no `classes` list"))
+
+    def check_class_verdict_arm():
+        """TOOL-dIndexedDesign-14 AC3: an arm is armed on more hits, a higher precision and the floor together, and the instance
+        only where every rerun is. RED with the precision floor dropped, under which the 19% arm reads armed."""
+        win = {"a": ["c0", "c1", "c9", "c10", "c11"], "b": ["c2", "c3", "c9", "c10", "c11"], "c": []}
+        tie = {"a": ["c0"], "b": ["c2"], "c": []}
+        got = measure_class_fixture(class_cases, {arm_one: win})
+        want = ["arm intent@medium#1: base", "parsed intent@medium#1: 3 of 3",
+                "paired 3 of 3 · intent@medium#1 unanswered none · hits 4 · named 10 · precision 40%",
+                "paired 3 of 3 · anchor · hits 2 · named 13 · precision 15.4%",
+                "verdict intent@medium#1: armed", "verdict bug-class-intent: armed"]
+        if got != want:
+            return f"the winning arm printed {got!r}"
+        got = measure_class_fixture(class_cases, {arm_one: win, "intent@medium#2": tie})[-3:]
+        if got != ["verdict intent@medium#1: armed", "verdict intent@medium#2: unarmed — hits", "verdict bug-class-intent: unarmed"]:
+            return f"equal hits in one rerun printed {got!r}"
+        # Four hits in twenty-one names, 19%, against an anchor of one in twenty-five: only the floor stands between it and armed.
+        five = [build_class_case(cid, ["c0"], ["c0" if cid == "a" else "c9", "c5", "c6", "c7", "c8"]) for cid in "abcde"]
+        low = {cid: ["c0", "c1", "c2", "c3"] + (["c4"] if cid == "a" else []) for cid in "abcd"}
+        got = measure_class_fixture(five, {arm_one: dict(low, e=["c1", "c2", "c3", "c4"])})
+        if got[2].rpartition(" · ")[2] != "precision 19%" or got[-2] != "verdict intent@medium#1: unarmed — precision":
+            return f"a precision of 19% printed {got!r}"
+        return None
+
+    def check_class_blind_arm():
+        """TOOL-dIndexedDesign-14 AC4: `--blind` prints a case's `spec` and `index` alone, and an `input` of other keys refuses."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = build_blind_repo(tmp, class_cases)
+            got = read_blind("bug-class-intent", src, repo=root)
+            if got != [{"id": c["id"], "input": c["input"]} for c in class_cases]:
+                return f"--blind printed {got!r}"
+        leaky = [dict(class_cases[0], input=dict(class_cases[0]["input"], confirmed=["c0"])), class_cases[2]]
+        with tempfile.TemporaryDirectory() as tmp:
+            root, src = build_blind_repo(tmp, leaky)
+            return check_refused(lambda: read_blind("bug-class-intent", src, repo=root), "case a", "`input`")
+
     arms = [("paired-refuses", check_paired_refuses), ("row-refuses", check_row_refuses), ("tag-section", check_tag_section),
             ("instances", check_instances_arm), ("scouted-proof", check_scouted_proof), ("conformance", check_conformance),
             ("deterministic", check_deterministic), ("experiment-evidence", check_evidence_arm),
@@ -3123,6 +3280,7 @@ def run_selftest():
             ("map-experiment", check_map_experiment_arm), ("map-noise", check_map_noise_arm),
             ("map-transcript", check_map_transcript_arm), ("blind-input", check_blind_input_arm),
             ("blind-keys", check_blind_keys_arm), ("blind-controls", check_blind_controls_arm), ("blind-trees", check_blind_trees_arm),
+            ("class-refuses", check_class_refuses_arm), ("class-verdict", check_class_verdict_arm), ("class-blind", check_class_blind_arm),
             *((f"code-{plant}", lambda plant=plant: check_code_plant(plant)[1]) for plant in CODE_PLANTS)]
     passed = skipped = ran = 0
     for name, arm in arms:
@@ -3242,8 +3400,8 @@ def main(argv):
     instance = INSTANCES.get(args.instance)
     if instance is None:
         ap.error(f"--instance must name one of {', '.join(INSTANCES)}, not {args.instance!r}")
-    if args.instance == "map-replay":
-        ap.error("map-replay is scored as --experiment <src> alone, over a manifest whose instance is map-replay")
+    if args.instance in ("map-replay", "bug-class-intent"):
+        ap.error(f"{args.instance} is scored as --experiment <src> alone, over a manifest whose instance is {args.instance}")
     try:
         if args.instance == "scouted-seam":
             verb = next((v for v in ("grade", "compare", "judged") if getattr(args, v)), None)

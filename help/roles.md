@@ -73,7 +73,8 @@ reference; this page is the short version.
    the part you pass as `returnRows`. A required input that is missing
    or still a placeholder refuses by name. Every prompt rendered for a unit carries a `### bug-classes` block: the bug
    classes the unit's spec lists under `### Bug classes`, each with its description and its record's path, after the
-   universal ones. Its `slot bug-classes ·` line reads `filled`, `searched-empty` where the spec names none, or
+   universal ones. A spec writer handed no spec yet gets the classes the unit's reuse scout named, once
+   scouts are asked to name any. Its `slot bug-classes ·` line reads `filled`, `searched-empty` where none is named, or
    `not-installed` where no memory-tree kit can look them up, and a class the catalogue does not hold refuses the
    render. A build's agent checks its change against exactly those, where it once ran a checklist chosen by the
    files it touched; only a review still does that. The prompt carries no charter text: the charter rides once, in the agent file.

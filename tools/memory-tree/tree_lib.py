@@ -1317,10 +1317,12 @@ INDEX_LINE_RE = re.compile(r"^\*\*Index:\*\*[ \t]+([0-9a-f]{8})\b", re.M)
 #: The most matches a return lists, and the most of them bound MUST (S4).
 MATCH_CAP = 12
 MUST_CAP = 5
+#: The most bug classes it names (TOOL-dIndexedDesign-14 S7): 0 until the replay of its `bug-class-intent` experiment
+#: reads `armed`, so the section reads `none` and no scout is told to fill it, and 5 after that.
+BUG_CLASS_CAP = 0
 #: The lines `## Needs` and `## Sketch` hold, fewest and most, the ranges the house index's Sketch step asks for.
 SCOUT_RANGES = {"Needs": (3, 10), "Sketch": (6, 15)}
-#: `(heading, key, line pattern or None, the line's shape as a finding prints it)`, in the return's order (S2). No
-#: pattern: the section is placed here and its lines are another unit's to grade.
+#: `(heading, key, line pattern, the line's shape as a finding prints it)`, in the return's order (S2).
 SCOUT_SECTIONS = (
     ("Needs", "needs", re.compile(r"- (?P<need>\S.*)"), "- <need>"),
     ("Sketch", "sketch", re.compile(r"- (?P<id>c\d+) — (?P<component>\S.*)"), "- c<n> — <component>"),
@@ -1332,7 +1334,7 @@ SCOUT_SECTIONS = (
                                       r"(?: · duplicates (?P<duplicates>c\d+))?(?:; not (?P<not>\S.*))?"),
      "- MUST|SHOULD <path> :: <symbol> — <how>[ · duplicates c<n>][; not <stale copy>]"),
     ("Unmet", "unmet", re.compile(r"- (?P<need>\S.*?) — searched (?P<searched>\S.*)"), "- <need> — searched <what>"),
-    ("Bug classes", "bug_classes", None, ""),
+    ("Bug classes", "bug_classes", re.compile(r"- `(?P<name>[^`\s]+)` — (?P<why>\S.*)"), "- `<name>` — <why>"),
     ("Establishes", "establishes", re.compile(r"- (?P<row>\S+) · (?P<kind>\S+) · (?P<text>\S.*)"),
      "- seam-<n> · seam · <path> :: <symbol>"),
 )
@@ -1357,14 +1359,14 @@ def scan_scout_sections(text) -> list:
 
 def derive_scout_sections(text) -> dict:
     """A `seams` record's text parsed (TOOL-dIndexedDesign-13 S3), one list per key of `SCOUT_SECTIONS`: a line's
-    named fields as a dict, a match's `binding`, `path`, `symbol`, `how`, `duplicates` and `not`, an absent field
-    None, and a `## Bug classes` line whole. `none` is no line. A line outside its grammar and a missing section
-    are left out: `check_reuse_scout` names them."""
+    named fields as a dict, a match's `binding`, `path`, `symbol`, `how`, `duplicates` and `not`, a bug class's `name`
+    and `why`, an absent field None. `none` is no line. A line outside its grammar and a missing section are left
+    out: `check_reuse_scout` names them."""
     found = {}
     for heading, _at, lines in scan_scout_sections(text):
         found.setdefault(heading, [line for _n, line in lines if line != "none"])
-    return {key: [m.groupdict() for m in map(pattern.fullmatch, found.get(heading, ())) if m] if pattern
-            else found.get(heading, []) for heading, key, pattern, _shape in SCOUT_SECTIONS}
+    return {key: [m.groupdict() for m in map(pattern.fullmatch, found.get(heading, ())) if m]
+            for heading, key, pattern, _shape in SCOUT_SECTIONS}
 
 
 def read_reuse_scouts(root, slug=None) -> list:
@@ -1392,17 +1394,28 @@ def read_reuse_scouts(root, slug=None) -> list:
     return sorted(rows, key=lambda r: os.path.basename(r[0]), reverse=True)
 
 
+def read_scout_classes(root, slug, unit) -> tuple:
+    """`(record, names)`: the newest `seams` record of build `slug` serving `unit`, None where none does, and the bug
+    classes it names, at most `BUG_CLASS_CAP`, so under a cap of 0 none is handed on (TOOL-dIndexedDesign-14 S11).
+    WHAT IT DOES NOT CHECK: that the catalogue holds a name, which `check_reuse_scout` and the lookup do."""
+    rel, sections = next(((rel, sections) for rel, ids, _sha, sections in read_reuse_scouts(root, slug)
+                          if sections is not None and unit in ids), (None, {"bug_classes": []}))
+    return rel, [row["name"] for row in sections["bug_classes"]][:BUG_CLASS_CAP]
+
+
 def check_reuse_scout(rec, root) -> list:
     """The findings of one `seams` record, `rec` a row of `read_reuse_scouts` (TOOL-dIndexedDesign-13 S5), each
     `<record>:<line>: <why>`, [] for a conforming one: a section missing, repeated or out of `SCOUT_SECTIONS`' order,
     or empty with no `none`; a line outside its section's grammar; `SCOUT_RANGES`; an anchor's path absent at the
     index sha; more matches than `MATCH_CAP`, more MUSTs than `MUST_CAP`, or a SHOULD before a MUST; a MUST that
     duplicates nothing, its `duplicates` naming no sketch line, or its path or its symbol in it absent at the sha;
-    and a match with no `seam` row under `## Establishes`, or a row that is no match's. Every path is read in one
-    batch. ValueError naming the record whose `**Index:**` line is missing or names no commit here.
+    more bug classes than `BUG_CLASS_CAP`, or one no `kind: class` record of the catalogue at the sha names
+    (TOOL-dIndexedDesign-14 S7); and a match with no `seam` row under `## Establishes`, or a row that is no match's.
+    Every path is read in one batch, and the catalogue only where a class is named. ValueError naming the record
+    whose `**Index:**` line is missing or names no commit here, or whose catalogue could not be read.
 
     WHAT IT DOES NOT CHECK: a seam the scout missed, whether a sketched component is what its implementation does,
-    whether a SHOULD fits, whether the census counted real siblings, or a `## Bug classes` line."""
+    whether a SHOULD fits, whether the census counted real siblings, or whether a named bug class fits the unit."""
     rel, _ids, sha, _sections = rec
     if sha is None:
         raise ValueError(f"{rel} carries no `**Index:** <sha8>` line, so none of its paths can be read")
@@ -1428,8 +1441,6 @@ def check_reuse_scout(rec, root) -> list:
             add_finding(1, f"no `## {heading}` section")
             continue
         at, lines = held[heading]
-        if pattern is None:
-            continue
         if not lines:
             add_finding(at, f"`## {heading}` is empty: a section with nothing to say holds the line `none`")
         parsed[heading] = [] if [line for _n, line in lines] == ["none"] else [
@@ -1456,6 +1467,19 @@ def check_reuse_scout(rec, root) -> list:
         add_finding(held["Matches"][0], f"{total} matches, past MATCH_CAP {MATCH_CAP}")
     if len(musts) > MUST_CAP:
         add_finding(held["Matches"][0], f"{len(musts)} MUSTs, past MUST_CAP {MUST_CAP}")
+    classes = parsed.get("Bug classes", ())
+    if len(classes) > BUG_CLASS_CAP:
+        add_finding(held["Bug classes"][0], f"{len(classes)} bug class line(s), past BUG_CLASS_CAP {BUG_CLASS_CAP}")
+    if any(hit for _n, _line, hit in classes):
+        catalogue = load_leg_module("gotchas")
+        try:
+            known = {r["name"] for r in catalogue.load_records_at(str(root), rel.partition("/builds/")[0], sha)[0]
+                     if r["kind"] == "class"}
+        except catalogue.Problem as exc:
+            raise ValueError(f"{rel}: its bug classes could not be looked up: {exc}") from None
+        for n, _line, hit in classes:
+            if hit and hit["name"] not in known:
+                add_finding(n, f"the bug class `{hit['name']}` has no `kind: class` record at {sha}")
     first_should = next((k for k, _n, hit in matches if hit["binding"] == "SHOULD"), None)
     sketched = {hit["id"] for _n, _line, hit in parsed.get("Sketch", ()) if hit}
     for k, n, hit in musts:

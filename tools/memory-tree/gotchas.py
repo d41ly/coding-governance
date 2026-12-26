@@ -1033,6 +1033,32 @@ def normalise_paths(root: str, paths) -> list:
     return out
 
 
+def derive_class_ranking(recs: list, paths, m: str, gated) -> tuple:
+    """`(ranked, cut)` of the non-universal classes of `recs` an anchor selects for `paths`
+    (TOOL-dIndexedDesign-14 S1): `ranked` one `(tier, -reach, name, record, bit)` per class whose name is not
+    in `gated`, by its best anchor tier, then by the paths it reaches at that tier, most first, then by name,
+    `bit` the first anchor in record order to reach that tier; `cut` the gated ones, in record order. `paths` are
+    `normalise_paths`' and `gated` is the caller's reading of `derive_gate_status`."""
+    ranked, cut = [], []
+    for r in recs:
+        if r["kind"] != "class" or r["universal"]:
+            continue
+        best, reach, bit = None, set(), None
+        for a in r["anchors"]:
+            for p in selectable(a, paths, m):
+                t = derive_anchor_tier(a, p, m)
+                if best is None or t < best:
+                    best, reach, bit = t, {p}, a
+                elif t == best:
+                    reach.add(p)
+        if best is not None and r["name"] in gated:
+            cut.append(r)
+        elif best is not None:
+            ranked.append((best, -len(reach), r["name"], r, bit))
+    ranked.sort(key=lambda h: h[:3])
+    return ranked, cut
+
+
 def cmd_for_paths(root: str, conf: dict, paths, label: str = None, noun: str = "file",
                   base: str = None, changed=None) -> int:
     """STDOUT IS THE CHECKLIST. The ONE selection path; `cmd_for_diff` delegates into it.
@@ -1054,33 +1080,13 @@ def cmd_for_paths(root: str, conf: dict, paths, label: str = None, noun: str = "
     # a universal one too, before anything is counted, so the selection line states the classes listed.
     legs = load_leg_names(root, conf) if any(r["kind"] == "class" and r["gate"] for r in recs) else None
     blobs = read_plant_blobs(root, recs)
-    hit, uni, inv, left_off = [], [], [], []
-    for r in recs:
-        if r["kind"] not in ("class", "invariant"):
-            continue
-        cut = r["kind"] == "class" and derive_gate_status(r, legs, blobs)[0] == "gated"
-        if r["kind"] == "class" and r["universal"]:
-            (left_off if cut else uni).append(r)
-            continue
-        if r["kind"] == "invariant":
-            if any(selectable(a, paths, m) for a in r["anchors"]):
-                inv.append(r)
-            continue
-        # `bit` is the anchor that ranked the class, the first in anchor order to reach its best tier.
-        best, reach, bit = None, set(), None
-        for a in r["anchors"]:
-            for p in selectable(a, paths, m):
-                t = derive_anchor_tier(a, p, m)
-                if best is None or t < best:
-                    best, reach, bit = t, {p}, a
-                elif t == best:
-                    reach.add(p)
-        if best is not None and cut:
-            left_off.append(r)
-        elif best is not None:
-            hit.append((best, -len(reach), r["name"], r, bit))
-    # Tier, then the paths the class reaches at that tier (most first), then name.
-    hit.sort(key=lambda h: h[:3])
+    gated = {r["name"] for r in recs if r["kind"] == "class" and derive_gate_status(r, legs, blobs)[0] == "gated"}
+    hit, cut = derive_class_ranking(recs, paths, m, gated)
+    reached = {r["path"] for r in cut}
+    uni = [r for r in recs if r["kind"] == "class" and r["universal"] and r["name"] not in gated]
+    inv = [r for r in recs if r["kind"] == "invariant" and any(selectable(a, paths, m) for a in r["anchors"])]
+    left_off = [r for r in recs if r["path"] in reached
+                or r["kind"] == "class" and r["universal"] and r["name"] in gated]
     counts = [sum(1 for h in hit if h[0] == t) for t in range(len(TIER_NAMES))]
     # The cut never splits a tier and never compacts the first one; universals sit outside the budget.
     full, shown = set(), 0
@@ -2152,6 +2158,27 @@ def cmd_selftest() -> int:
             lambda: (print(ctext), 0 if "- [ ] c-ungated" in ctext and "- [ ] c-gated" not in ctext
                      and "\n# 1 class(es) selected by an anchor + 0 universal\n# 1 gated class(es) left off: c-gated\n"
                      in ctext and ctext.index("# 1 gated") < ctext.index("\n- ") else 1)[1])
+        # ---- TOOL-dIndexedDesign-14 AC1: the checklist's order is `derive_class_ranking`'s, over a path class
+        # ---- reaching one path and two directory classes, one of them both. RED with reach sorted before tier.
+        trk = os.path.join(base, "class-ranking"); os.makedirs(trk)
+        pair = [tgt, f"{PFX}sub/deep/other.sh"]
+        crk = _scratch(trk, {"a-one.md": _rec("a-one", "d", f"Fires on `{PFX}sub/deep/`. {G}"),
+                             "b-both.md": _rec("b-both", "d", f"Fires on `{PFX}sub/`. {G}"),
+                             "c-path.md": _rec("c-path", "d", f"Fires on `{tgt}`. {G}")}, dict.fromkeys(pair, "x\n"))
+
+        def check_ranking_order(t, c, paths, gated, want, want_cut):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                cmd_for_paths(t, c, paths)
+            items = [ln.split()[3] for ln in out.getvalue().split("\n") if ln.startswith("- [ ] ")]
+            ranked, cut = derive_class_ranking(records(t, "memory"), paths, "memory", gated)
+            got = (items, [h[2] for h in ranked], [r["name"] for r in cut])
+            print(got)
+            return 0 if got == (want, want, want_cut) else 1
+        arm("TOOL-dIndexedDesign-14 AC1: the checklist lists the classes in derive_class_ranking's order, tier before "
+            "reach", "[rc=0]", lambda: check_ranking_order(trk, crk, pair, set(), ["c-path", "b-both", "a-one"], []))
+        arm("TOOL-dIndexedDesign-14 AC1: a gated class is in the ranking's cut and in no item", "[rc=0]",
+            lambda: check_ranking_order(ta, ca, [gate], {"c-gated"}, ["c-ungated"], ["c-gated"]))
         # TOOL-dLinkedLibrary-105 AC2: the same never-fires shape on the GATED class passes — its anchor
         # moved to a dead path, its observation untouched. RED with the `gated` exemption dropped.
         gated_rel = os.path.join(ta, cat, "c-gated.md")

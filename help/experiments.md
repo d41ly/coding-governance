@@ -111,6 +111,31 @@ aScoutedSeam's two files a case with a `core_point_sha` names no `core_repo`, so
 Pass the frozen held-out file to `--blind` in place of the cases file, and its path as `heldOut` in the call. The table
 stays the same, and the scorer checks that the file has not changed since the commit that froze it.
 
+## The bug-class replay
+
+`bug-class-intent` is this repository's own experiment on its reuse scout. It asks whether a scout that has read what a
+unit sets out to do names the bug classes that unit will hit better than the paths the unit touches do.
+
+**Its population.** Every closed code review whose findings carry bug classes and that records the range it read, where a
+unit it serves had a spec before the build. Each case is read as the repository stood just before that build's first
+code: the scout gets the specs, and a command that prints the bug-class index of that moment. It never gets the review,
+the classes the review confirmed, or the classes the paths select. A review that confirmed no class is a control. The
+script beside the cases file, whose name ends `-replay-corpus.py`, writes the cases and prints how many reviews it left
+out and why; its `check` verb derives them again and names each case that differs.
+
+**Its verdict rule.** A scout names at most five classes. A named class is a hit where a confirmed finding of that
+review carries it. A run passes when it has more hits than the five classes the paths rank first, a higher precision than
+theirs, and a precision of at least 20%. The step is armed only when every rerun passes; the last line
+`replay_scorer.py --experiment` prints is `verdict bug-class-intent: armed` or `unarmed`.
+
+**Where the verdict is recorded.** The results and the manifest are committed beside the cases file, and the commit that
+acts on them quotes the verdict line. Until then, and after a loss, `BUG_CLASS_CAP` in the memory-tree kit's
+`tree_lib.py` is 0: a scout's `## Bug classes` section reads `none`, and one that names a class is refused.
+
+**Run it in slices.** Its case list is too long to hand to one call. Pass a slice of what `--blind` prints as `cases` in
+each call, then join the slices before you score: put every slice's answers for an arm under that arm in one results
+file, and add up its `dispatched` counts in one manifest.
+
 ## What is refused
 
 Before any agent starts, the harness refuses a case holding any key but `id` and `input`, a `fan` above the agent limit,
@@ -125,5 +150,5 @@ requires, and a missing tree.
 
 `--blind` hands each agent the keys its instance names and withholds every other. For `scouted-seam` those are `prompt`,
 `repo`, `sha_before` and, where the case has one, `slug`; a key you add to a cases file stays withheld until the
-instance names it. An agent with a shell can still read what it was not handed, so blinding binds the prompt and not
+instance names it. For `bug-class-intent` it is the case's `input` alone, which may hold only `spec` and `index`. An agent with a shell can still read what it was not handed, so blinding binds the prompt and not
 the machine.

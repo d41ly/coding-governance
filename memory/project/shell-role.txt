@@ -72,7 +72,7 @@ tools/memory-recall/adopt-memory-recall.sh	240	e5bbc4e3fa1814889739855e3a0a03d37
 tools/memory-recall/recall-opened.test.sh	100	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/adopt-memory-tree.sh	642	31a5a0f7477ed368564e784a9276dabd2d1e27f9	widened:2026-12-22-build-TOOL-cFencedWalk-1-widen-1
 tools/memory-tree/check-memory-hygiene.sh	2376	dc6200d7cd3f6fd75f65f8c72929223f2e0ad3f1	widened:2026-12-26-build-TOOL-dIndexedDesign-4-widen-15
-tools/memory-tree/check-memory-hygiene.test.sh	4305	dc6200d7cd3f6fd75f65f8c72929223f2e0ad3f1	widened:2026-12-26-build-TOOL-dIndexedDesign-4-widen-15
+tools/memory-tree/check-memory-hygiene.test.sh	4310	60b8f2c7f53309a5f4cb48542a89e3c8dd2d3d28	widened:2026-12-26-build-TOOL-dIndexedDesign-14-widen-18
 tools/memory-tree/check-method-carriers.sh	223	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/check-method-carriers.test.sh	123	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/memory-tree/check-verdict-epoch.sh	339	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -93,7 +93,7 @@ tools/push-main.sh	2013	fd894650f0cd99062cc8f9dfff04fb216635672e	widened:2026-12
 tools/push-main.test.sh	2598	969db45c01393b0fc36879b1c8f5e31573a799ae	widened:2026-12-25-build-TOOL-aLapsedWaiver-2-widen-3
 tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/roles/adopt-roles.sh	297	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-17-widen-34
-tools/roles/adopt-roles.test.sh	5171	c7a8f914eb0c19ff0d31f0b3d5618524a5822e02	widened:2026-12-26-build-TOOL-dIndexedDesign-5-widen-14
+tools/roles/adopt-roles.test.sh	5233	60b8f2c7f53309a5f4cb48542a89e3c8dd2d3d28	widened:2026-12-26-build-TOOL-dIndexedDesign-14-widen-17
 tools/run-gates/adopt-run-gates.sh	103	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/run-gates/adopt-run-gates.test.sh	376	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/run-gates/fixtures/measure-legs/forks.sh	9	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded

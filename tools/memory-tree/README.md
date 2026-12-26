@@ -867,7 +867,10 @@ that the highest pin is revision `<N>` and the spec moved on; `none` that no `sp
 build, newest first, and `--reuse-scouts [<slug>] --check [--staged]` is hygiene check 32's delegate; neither
 writes anything. Both read through `tree_lib.read_reuse_scouts`, the one reader, which hands a record bound
 `seams` back with its eight sections parsed and one bound `research` without them (TOOL-dIndexedDesign-13).
-`check_reuse_scout` holds the grammar and the caps, `MATCH_CAP` and `MUST_CAP`. It exits 1 on a finding, each
+`--reuse-scouts <slug> --bug-classes <id>` prints one `<class> TAB <record>` line per bug class the unit's newest
+`seams` record names, at most `BUG_CLASS_CAP`, for the roles kit's work order (TOOL-dIndexedDesign-14).
+`check_reuse_scout` holds the grammar and the caps, `MATCH_CAP`, `MUST_CAP` and `BUG_CLASS_CAP`, 0 until the
+`bug-class-intent` experiment is won, so `## Bug classes` reads `none`. It exits 1 on a finding, each
 naming its record and line, and 2 on a record whose `**Index:**` line names no commit here; its last line counts
 the records graded and the `research` ones passed over.
 

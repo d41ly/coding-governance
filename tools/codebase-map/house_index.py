@@ -124,7 +124,7 @@ STEPS = """## Steps
    `- SHOULD <path> :: <symbol> — <how>[; not <stale copy>]`: an existing seam that serves a need, where
    building beside it would copy no sketched component.
    `## Unmet`: `- <need> — searched <what>`, each need no match serves.
-   `## Bug classes`: the classes the bug-class CLI printed for the paths you expect to touch.
+   `## Bug classes`: `none`.
    `## Establishes`: `- seam-<n> · seam · <path> :: <symbol>`, one per match, n its place under `## Matches`.
 """
 

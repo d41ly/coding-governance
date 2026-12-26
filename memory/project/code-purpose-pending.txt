@@ -648,6 +648,7 @@ memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-1-replay.py::run_g
 memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-1-replay.py::set_hashes.derive_hash	none	1	2c97cf8dc77e74b56665c3b0e49700ceae6354c5	seeded
 memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-1-replay.py::set_records	none	1	2c97cf8dc77e74b56665c3b0e49700ceae6354c5	seeded
 memory/builds/dFreeFlow/build/2026-12-14-build-TOOL-dFreeFlow-1-replay.py::write_replay	none	1	2c97cf8dc77e74b56665c3b0e49700ceae6354c5	seeded
+memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-14-replay-corpus.py::main	none	1	117b7ebb4046149940dd61187c83075d8809ef39	seeded
 memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.py::build_corpus	none	1	d922732f2126e88968dc59fbc747fbec4fbf6202	seeded
 memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.py::derive_fixture_path	none	1	d922732f2126e88968dc59fbc747fbec4fbf6202	seeded
 memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.py::derive_trial_verdict	none	1	d922732f2126e88968dc59fbc747fbec4fbf6202	seeded
@@ -2637,6 +2638,7 @@ tools/memory-tree/gotchas.py::cmd_selftest.build_tree	none	1	a052fc6b1c3de8f630a
 tools/memory-tree/gotchas.py::cmd_selftest.check_framed_with_ids	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gotchas.py::cmd_selftest.check_framed_with_ids.load_counted	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gotchas.py::cmd_selftest.check_framed_with_ids.load_counted.run_counted	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/gotchas.py::cmd_selftest.check_ranking_order	none	1	117b7ebb4046149940dd61187c83075d8809ef39	seeded
 tools/memory-tree/gotchas.py::cmd_selftest.extract_block	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gotchas.py::cmd_selftest.gate_rec	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gotchas.py::cmd_selftest.read_pid_alive	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

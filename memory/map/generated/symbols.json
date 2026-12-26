@@ -18228,6 +18228,21 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "derive_class_evidence",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "derive_class_input",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "derive_class_ranking",
+      "kind": "function",
+      "file": "tools/memory-tree/gotchas.py"
+    },
+    {
       "id": "derive_clause_hash",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
@@ -28328,9 +28343,24 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "measure_class_experiment",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
+    },
+    {
       "id": "measure_class_occurrences",
       "kind": "function",
       "file": "tools/workflows/review_dispose.py"
+    },
+    {
+      "id": "measure_class_picks",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
+    },
+    {
+      "id": "measure_class_verdict",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
     },
     {
       "id": "measure_clock_offset",
@@ -34101,6 +34131,11 @@
       "id": "read_claims_cell",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
+      "id": "read_class_answer",
+      "kind": "function",
+      "file": "tools/workflows/replay_scorer.py"
     },
     {
       "id": "read_class_edges",
@@ -41116,6 +41151,16 @@
       "id": "read_scorer_instances",
       "kind": "function",
       "file": "tools/roles/check_roles.py"
+    },
+    {
+      "id": "read_scout_bug_class_names",
+      "kind": "function",
+      "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "read_scout_classes",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
     },
     {
       "id": "read_scout_return",

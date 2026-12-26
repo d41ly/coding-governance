@@ -55,7 +55,7 @@ section with nothing to say holds the single word `none`.
 | `## Census` | `- <choice>: <majority> (<n> of <m>)`, how existing siblings set each shared choice |
 | `## Matches` | the seams: `- MUST <path> :: <symbol> — <how> · duplicates c<n>` or `- SHOULD <path> :: <symbol> — <how>`, either ending `; not <stale copy>` where one misleads |
 | `## Unmet` | `- <need> — searched <what>`, each need nothing serves |
-| `## Bug classes` | the bug classes of the paths the build will touch |
+| `## Bug classes` | `none`: a scout is not asked to name bug classes until [an experiment](experiments.md) shows that it names them better than the paths do |
 | `## Establishes` | `- seam-<n> · seam · <path> :: <symbol>`, one per match, `<n>` its place under `## Matches` |
 
 A **MUST** is an implementation that already exists and that building the named sketch line would write a
@@ -68,7 +68,7 @@ The return is recorded under the build's `build/` folder as
 `gen_build_index.py --reuse-scouts <slug>` lists a build's scout records, newest first, each with the ids
 it serves and its index sha, or `-` where it carries none. With `--check` after the slug it grades each `seams` record
 instead, or every build's where no slug is given: the sections and their order, each line's grammar, both
-caps, every anchor's path, and that each MUST names a sketch line and an implementation that existed at
+caps, that no bug class is named, every anchor's path, and that each MUST names a sketch line and an implementation that existed at
 the index sha. It prints each fault with its record and line and exits 1. Memory-hygiene check 32 runs it
 over every build, and over the staged records in the pre-commit hook. A record bound `research`, written
 before the sections existed, is listed as before and never graded.

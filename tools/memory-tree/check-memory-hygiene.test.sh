@@ -4357,10 +4357,13 @@ chit 31 'the red-fix join could not be read, so no Red-fix: commit was joined to
 # --- conforms; each plant edits it and the CLI names the fault, and check 32 names the misordered one, clears
 # --- the conforming one beside a `research` record it passes over, and fails on an index naming no commit.
 # --- RED at the close by dropping the `- c5` line write_rs32_record writes, the sketch line a MUST duplicates.
+# --- TOOL-dIndexedDesign-14 AC7: a bug class line reds under the dark cap, and one the index's catalogue lacks is
+# --- named. RED at the close by dropping the `classes` arm from `tree_lib.py`'s check_reuse_scout.
 RS32=$TMP/rs32; RS32REC=$RS32/memory/builds/tFix/build/2026-12-26-build-ARCH-tFix-1-reuse-scout.md
-mkdir -p "$RS32/memory/builds/tFix/build" "$RS32/kits" && git -C "$RS32" init -q --template= .
+mkdir -p "$RS32/memory/builds/tFix/build" "$RS32/memory/gotchas" "$RS32/kits" && git -C "$RS32" init -q --template= .
 printf 'MEMORY_ROOT=memory\nDISCIPLINES="arch"\nFAMILIES="arch:ARCH"\n' > "$RS32/.memory-tree.conf"
 printf 'def build_a%s(): pass\n' 1 2 3 4 5 6 7 8 9 10 11 12 13 > "$RS32/kits/a.py"
+printf -- '---\nname: held-class\ndescription: d\n---\n\nFires on `kits/a.py`. No machine gate.\n' > "$RS32/memory/gotchas/held-class.md"
 write_rs32_commit() { ( cd "$RS32" && git add -A && git -c user.email=f@x -c user.name=f -c commit.gpgsign=false commit -q --allow-empty --no-verify "$@" ) >/dev/null 2>&1; }
 write_rs32_commit -m 'the implementation'
 RS32SHA=$(git -C "$RS32" rev-parse --short=8 HEAD)
@@ -4371,7 +4374,7 @@ write_rs32_record() { # [<sed expression>] — the conforming record, then the p
     printf '\n## Anchors\n- the kit — kits/a.py :: build_a1\n\n## Census\n- exit code: 1 on a finding (5 of 6)\n\n## Matches\n'
     for _k in 1 2 3 4 5; do printf -- '- MUST kits/a.py :: build_a%s — call it · duplicates c%s\n' "$_k" "$_k"; done
     for _k in 6 7 8 9 10 11 12; do printf -- '- SHOULD kits/a.py :: build_a%s — extend it\n' "$_k"; done
-    printf '\n## Unmet\nnone\n\n## Bug classes\n\n## Establishes\n'
+    printf '\n## Unmet\nnone\n\n## Bug classes\nnone\n\n## Establishes\n'
     for _k in 1 2 3 4 5 6 7 8 9 10 11 12; do printf -- '- seam-%s · seam · kits/a.py :: build_a%s\n' "$_k" "$_k"; done
   } > "$RS32REC"
   [ -z "${1:-}" ] || sed -i -e "$1" "$RS32REC"
@@ -4398,6 +4401,10 @@ check_rs32 'a match with no row' 1 'the match kits/a.py :: build_a2 has no `## E
 check_rs32 'a row of another kind' 1 'the row seam-2 is of kind `finding`, not `seam`' 's/^- seam-2 · seam/- seam-2 · finding/'
 check_rs32 'an empty section' 1 '`## Unmet` is empty: a section with nothing to say holds the line `none`' '/^none$/d'
 check_rs32 'a line outside its grammar' 1 'a `## Census` line outside its grammar' 's/ (5 of 6)$//'
+check_rs32 'a bug class under the dark cap' 1 '1 bug class line(s), past BUG_CLASS_CAP 0' '/^## Bug classes$/{n;s/.*/- `held-class` — the sketch repeats it/}'
+check_rs32 'a bug class the catalogue lacks' 1 "the bug class \`no-such-class\` has no \`kind: class\` record at $RS32SHA" \
+  '/^## Bug classes$/{n;s/.*/- `no-such-class` — the sketch repeats it/}'
+check_rs32 'a bug class with no reason' 1 'a `## Bug classes` line outside its grammar' '/^## Bug classes$/{n;s/.*/- held-class/}'
 check_rs32 'an index naming no commit' 2 'names the index 0badc0de, which is no commit here' 's/^\*\*Index:\*\* .*/**Index:** 0badc0de/'
 out=$(run_rs32_gate --only 32); rs32rc=$?
 n=$((n+1)); [ "$rs32rc" = 1 ] || { echo "FAIL check 32 through the engine: a record with no readable index exited $rs32rc, not 1"; st=1; }
