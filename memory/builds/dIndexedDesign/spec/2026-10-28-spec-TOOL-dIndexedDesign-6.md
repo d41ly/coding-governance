@@ -20,6 +20,7 @@
 | [2026-12-26-build-TOOL-dIndexedDesign-6-deviation-557.md](../build/2026-12-26-build-TOOL-dIndexedDesign-6-deviation-557.md) | deviation | — |
 | [2026-12-26-build-TOOL-dIndexedDesign-6-widen-11.md](../build/2026-12-26-build-TOOL-dIndexedDesign-6-widen-11.md) | widen | — |
 | [2026-12-26-build-TOOL-dIndexedDesign-6-widen-12.md](../build/2026-12-26-build-TOOL-dIndexedDesign-6-widen-12.md) | widen | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-6-widen-29.md](../build/2026-12-26-build-TOOL-dIndexedDesign-6-widen-29.md) | widen | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-6-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-6-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-6-2-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-6-2-spec-writer.md) | log | — |
