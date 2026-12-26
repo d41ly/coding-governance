@@ -88,6 +88,35 @@ job card has none. Whether a warm agent beats a new one is tried on one fix pass
 - **One run first.** Each added design runs once on each task. It gets its second run only if its mean calls are below the starting point's.
 - **The scratch clones are warm.** The recall index of each spec clone is built before the round. In round 1 it was cold, and a query took over four minutes or never answered.
 
+### Changed after round 2, before any held-out run
+
+- **The winner of both roles is the starting point with a call budget.** For the spec writer it made 20 calls a run where the starting point made 23 (PINNED, 2026-12-27).
+  For the builder it made 18.7 against 19.2, which is a tie in calls, and its runs lie closer together (PINNED, 2026-12-27). No grade fell. First act loses for both roles,
+  and example for the spec writer.
+- **A fourth builder form, self-close.** The winner's close is the harness's, and the program that would do it for gov, `close_pass.py` of aStraightErrand, has not landed. So
+  the form that could ship before it is tried too: the same order, but the agent does its own paperwork from five written steps and commits. It had one trial run
+  on b1 and one on b2, to see that its commands work. It meets the same two bars as the winner. If only the winner clears them, the order is built and the
+  close waits for that program.
+- **The order of the held-out runs** is drawn at random: b4 and b5 under today, straight, winner and self-close, s3 and s4 under today and winner, each twice.
+- **Medium effort** runs on the winner after the held-out runs, since the setting it needs would touch every other spawn of this session while it stands.
+- **The grade of b4 and b5** is by script, over 11 points and 13. The script gives the landed commit of b5 all 13. It gives that of b4 10, since its acceptance ledger
+  came in a later commit. Both scripts fail the code of the base commit.
+- **The lists for s3 and s4** were written from the landed specs and the reviews of the landed changes, before any run on them. One point each, and the two points of
+  "Both" below:
+
+- **s3.** 1 A set of rows is stored once, under a key taken from the rows themselves. 2 The named path rows have a key or a record of their own, since a name can
+  change alone. 3 A record per extractor version says which rows it is served, for blobs and for paths. 4 A new `INDEX_SCHEMA`, so a new file, and the old one is
+  neither moved nor deleted. 5 Every read goes through the reading worktree's own record, so a version that differs is served only its own rows. 6 `record_find.py`'s
+  queries change with the layout. 7 The collection runs only in a build that adds a version, and the live read is outside the write lock. 8 A worktree that cannot be
+  read means nothing is collected, and one line says so. 9 A version another worktree stores during the live read is not collected. 10 `--gc` and the sweeps are moved to
+  the new tables and answer as their help says. 11 An arm shows that equal answers add no row, and one that differing answers add rows for those files alone. 12 An arm
+  shows the collection and one its refusal. 13 A criterion measures size and read time on a private copy. 14 The files hold the index, the record finder, the plants,
+  the README and `help/tags.md`. 15 Nothing the brief rules out is specified.
+- **s4.** 1 The folder read lists both places of a moved file. 2 Every name is read unquoted, by a pin that also holds for a double quote. 3 What the change does to a
+  merge's answer is said. 4 A move inside this build's folder stays its own, with a control. 5 Each refusal has an arm, with what stages its red. 6 The suite's floor and its
+  row of grown shell files are in scope. 7 The help page is in scope. 8 The gotcha is in scope, and a criterion shows that it no longer calls the case open. 9 Cases with and
+  without a claim in the subject. 10 Each criterion names a command and what turns it red. 11 Nothing the brief rules out is specified.
+
 ## Round 3, the held-out tasks, and round 4, the shipped form
 
 The winner of round 2 meets today, and straight for the builder, on the held-out tasks, two runs a side, a third where the two disagree on the sign. It is confirmed only if its
@@ -128,7 +157,7 @@ found, and whether s2 sees that no arm separates two worktrees of one repository
 
 ## Limits known before the start
 
-- The agent also holds the handoff that brought it to the replay, about 6 KB that no arm can cut. It dilutes the order factor.
+- The agent also holds the handoff that brought it to the replay, about 6 KB (PINNED, 2026-12-26) that no arm can cut. It dilutes the order factor.
 - One model, one machine under load. Two or three tasks a role.
 - No run holds less role text than today, so what an agent does without it is not known. The order can only say that it does not bind.
 - The grader of the specs is the main session. It does not know the arm, and it can guess the close factor from a spec's form.
