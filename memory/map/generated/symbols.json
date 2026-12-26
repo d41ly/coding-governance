@@ -67033,6 +67033,11 @@
       "file": "tools/loop/loop_witness.py"
     },
     {
+      "id": "write_composing_stub",
+      "kind": "function",
+      "file": "tools/check-wiring.test.sh"
+    },
+    {
       "id": "write_conf",
       "kind": "function",
       "file": ".githooks/straggler-guard.test.sh"

@@ -1231,13 +1231,20 @@ else:
 # TOOL-dWellOiledMachine-31 S4: the refusal rules both ways, per directory of a refusing row's script. The
 # sources are the tracked files directly in that directory, *.test.* excluded (§8 F3); a rule line is a
 # "rule — <rule>" string literal, the rule followed by an escaped newline or a closing quote, so prose that
-# merely says "a rule — the ..." is no line. WHAT THIS DOES NOT CHECK: which file or site spells a rule, or
-# whether a remedy is one its actor can perform.
+# merely says "a rule — the ..." is no line. WHAT THIS DOES NOT CHECK: which file or site spells a rule,
+# whether a remedy is one its actor can perform, or, in a source that composes its rule line (COMPOSED below):
+# - an undeclared rule: a composing source that holds one is not seen;
+# - what a quoted string is for: in a composing source, one that merely equals a declared rule's name counts as
+#   its spelling. act-binding.js also returns ["shape"], so the loss of its shape deny would not be seen.
 RULE_LIT = re.compile(r"rule \u2014 ([a-z][a-z0-9-]*)(?=\\n|[\"'\x60])")
 # TOOL-dWellOiledMachine-21 S8: a refusal rendered from a message table spells its rule as the third segment
 # of the quoted key opening a renderRefusal( or render_refusal( call, `hooks.<pack>.<rule>`, any `.<site>`
 # after it ignored. A renderMessage( call ends in no rule line, so it spells none.
 REFUSAL_CALL = re.compile(r"\b(?:renderRefusal|render_refusal)\(\s*[\"'\x60]hooks\.[a-z0-9][a-z0-9-]*\.([a-z][a-z0-9-]*)(?:\.[a-z0-9-]+)*[\"'\x60]")
+# TOOL-aSkippedRung-2: a source composes its rule line where the rule joins it at run time: "rule — " then a
+# closing quote and a plus sign, a %s, or a { or ${ placeholder. There, and in no sibling, a rule declared for
+# the directory is spelled where the source holds it whole between two equal quotes.
+COMPOSED = re.compile(r"rule \u2014 (?:[\"'\x60]\s*\+|%s|\$?\{)")
 declared, rule_n, refusing = {}, 0, 0
 for ev, rows in events.items():
     for r in rows if isinstance(rows, list) else []:
@@ -1260,7 +1267,8 @@ if declared:
             try:
                 with open(f, encoding="utf-8", errors="replace") as fh:
                     src = fh.read()
-                    for x in RULE_LIT.findall(src) + REFUSAL_CALL.findall(src):
+                    held = [x for _p, x in declared[os.path.dirname(f)] if any(f"{q}{x}{q}" in src for q in "\"'\x60")] if COMPOSED.search(src) else []
+                    for x in RULE_LIT.findall(src) + REFUSAL_CALL.findall(src) + held:
                         spelled.setdefault((os.path.dirname(f), x), f)
             except OSError:
                 pass
