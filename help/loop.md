@@ -622,6 +622,10 @@ own README reads `DEFERRED` at the commit you land, the verb prints
 One unit in any other status, or a README listing no unit, ends the exemption. The rows are all it reads: commits
 of product under a build that then deferred every unit pass as a spec run.
 
+So set every unit `DEFERRED`, render the build index and commit before you ask. Asked earlier, with a parent not landed, the
+verb answers `awaiting` and exits 3, with a line that says how many unit rows are not `DEFERRED` yet. Nothing is lost: ask again after
+the commit. A build that joined the landing queue too early joins it again with the new tree, and the newer entry counts.
+
 Otherwise a withdrawn parent never holds you: under both values the build is routed as `deps.on-parent-withdrawn`
 says, in the section above.
 

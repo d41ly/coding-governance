@@ -452,7 +452,9 @@ row's outcome:
 
 A spec run's landing is exempt: where `test_spec_run_landing` finds at least one unit row in the build's own README
 at HEAD and every row DEFERRED, the verb prints `deploy.parents — land · spec run · 0 unit(s) built` and reads
-neither a parent nor `deps.landing`.
+neither a parent nor `deps.landing`. The rows are read when the verb is asked, so a spec run sets its units DEFERRED,
+renders the build index and commits first (DEPL-dShippedRelease-82). Asked ahead of that commit the verb holds as for any
+build, and where no row reads CLOSED one more line names the flip it owes. Asked again after it, it exits 0.
 
 `test_parents_admit(build, root)` is that `land` as a yes or no, for a caller that lands nothing: it is true exactly
 where the verb answers `land`, prints nothing, declares no wait and moves no link, and a refused read or a missing kit
@@ -487,9 +489,10 @@ each commit, over the empty tree, is one entry with the keys `slug`, `tree`, `sh
 or one exit row with `exit`, `slug`, `tree` and `why`. `write_queue_entry(slug, tree, sha, root)` appends an entry
 unless the chain holds one of that slug and tree. Its `parents-admit` is `yes` where `test_parents_admit` is true on
 the node that queues it, the one that holds the build's rows and head, and `no` otherwise; an entry without the key
-reads `no`, and nothing asks again for a tree already queued. `write_queue_exit(slug, tree, why, root)` appends an exit row
-(DEPL-dShippedRelease-71), after which every entry of that slug and tree before it is passed over; no entry is taken
-off the chain. Both append through `write_queue_row`, which reads
+reads `no`, and nothing asks again for a tree already queued. A spec run queued ahead of its flip reads `no`, and its
+flip is a new tree, whose own entry is the build's newest and is the one judged.
+`write_queue_exit(slug, tree, why, root)` appends an exit row (DEPL-dShippedRelease-71), after which every entry of that
+slug and tree before it is passed over; no entry is taken off the chain. Both append through `write_queue_row`, which reads
 and writes through the unattended driver, sourced by `breakpoints.py`'s `run_sourced`: `read_gov_namespace`,
 `build_gov_commit` and `write_gov_ref`, whose lost compare-and-swap is read again and retried once. The record door scans
 the ref and judges no writer, since an entry grants nothing.
@@ -542,6 +545,7 @@ python <prefix>/loop/deploy_items.py admit --slug <slug> [--root <path>]
 python <prefix>/loop/deploy_items.py land --build <slug> [--root <path>]
 python <prefix>/loop/deploy_items.py outcome <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py --fixture --plant two-nodes-one-turn
+python <prefix>/loop/deploy_fixture.py --case engine-spec-run-land
 ```
 
 ### The landing record
