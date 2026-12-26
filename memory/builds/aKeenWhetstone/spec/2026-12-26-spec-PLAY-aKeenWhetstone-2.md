@@ -16,6 +16,7 @@
 | [2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-3.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-3.md) | deviation | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-4.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-4.md) | deviation | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-5.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-5.md) | deviation | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-9.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-2-deviation-9.md) | deviation | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-brief.md) | research | PLAY-aKeenWhetstone-1 |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-2-1-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-2-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-2-2-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-2-2-builder.md) | log | — |

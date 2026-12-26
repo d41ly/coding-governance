@@ -11,6 +11,8 @@
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-11-arms.tsv](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-11-arms.tsv) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-12-score.txt](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-12-score.txt) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-13-acceptance-ledger.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-13-acceptance-ledger.md) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-3-14-sensitivity.py](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-14-sensitivity.py) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-3-15-sensitivity.json](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-15-sensitivity.json) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-2-comparison-check.py](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-2-comparison-check.py) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-3-replay.json](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-3-replay.json) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-4-pick.json](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-4-pick.json) | log | — |
@@ -19,6 +21,7 @@
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-7-trial-M.json](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-7-trial-M.json) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-8-arm-T.patch](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-8-arm-T.patch) | log | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-9-arm-W.patch](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-9-arm-W.patch) | log | — |
+| [2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-10.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-10.md) | deviation | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-6.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-6.md) | deviation | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-7.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-7.md) | deviation | — |
 | [2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-8.md](../build/2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-8.md) | deviation | — |

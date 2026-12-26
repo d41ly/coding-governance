@@ -11,9 +11,13 @@ A source is `<tag>#<path>`, or the tag alone for the two text files. A cell or a
 5/4, names one source for each, in the same order. In prose at most three words, the unit, stand between a figure and
 its source, and the plan or arm that a text source is read for is the last one named before the figure.
 
-What it does NOT see: a measurement put in backticks or written in words, a digit inside a word that starts with a
-letter, a true figure used for a wrong argument, a figure that a text file holds on the right line under another
-column, and tone.
+A commit whose file the judge's gate pattern matches carries the mark `gate edit` in its Change cell and no other
+commit does, and section 4 names each file the arms were shown.
+
+What it does NOT see: a gate that the judge's pattern does not match, whether the sensitivity file is what its script
+prints, whether a Why cell is right about the parts of the proof that were read, a measurement put in backticks or
+written in words, a digit inside a word that starts with a letter, a true figure used for a wrong argument, a figure
+that a text file holds on the right line under another column, and tone.
 """
 import json
 import os
@@ -24,7 +28,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PREFIX = "2026-12-26-build-PLAY-aKeenWhetstone-3-"
 RECORD = PREFIX + "1-comparison.md"
 RAW = {"replay": "3-replay.json", "pick": "4-pick.json", "trial-T": "5-trial-T.json", "trial-W": "6-trial-W.json",
-       "trial-M": "7-trial-M.json", "arms": "11-arms.tsv", "score": "12-score.txt"}
+       "trial-M": "7-trial-M.json", "arms": "11-arms.tsv", "score": "12-score.txt",
+       "sensitivity": "15-sensitivity.json"}
 PATCHES = ("8-arm-T.patch", "9-arm-W.patch", "10-arm-M.patch")
 SECTIONS = ("1. The answer", "2. The five plans scored", "3. Which plans lose", "4. What the trial found in real code",
             "5. The owner's two questions", "6. The recommended plan as a build sequence",
@@ -39,6 +44,7 @@ MEASURES = ("agent turns", "files read", "bytes read", "input tokens", "agent se
 COMMITS = ("Arm", "Commit", "File", "Class", "Change", "Before", "After", "Verdict", "Why")
 NUMBER = r"(?<![\w.:#-])-?\d+(?:,\d{3})*(?:\.\d+)?%?(?![\w:-])"
 CITED = re.compile(rf"({NUMBER}(?:(?:/| of ){NUMBER})*)(?: [a-z]+){{0,3}} \((`[^`]+`(?:,? `[^`]+`)*)\)")
+GATE_MARK = "gate edit"  # stands in the Change cell of a commit whose file the judge's gate pattern matches
 COUNTED = re.compile(rf"({NUMBER}) (processes|opens|code lines?|s)\b")
 VERDICT = re.compile(r"plan [A-E] .* · (?:LOSES|stands)|\s+L\d+ · (?:not )?met · ")
 
@@ -176,8 +182,8 @@ def check_counts(entry, before, after):
     return wrong + [f"{a} {kind}" for a, kind in new if kind in single and not check_figure(a, single[kind])]
 
 
-def check_commits(raw, table):
-    """Return (findings, rows) of the table of graded commits."""
+def check_commits(raw, table, body):
+    """Return (findings, rows) of the table of graded commits and of the section `body` it stands in."""
     graded = [(arm, entry) for arm in "TWM" for entry in raw[f"trial-{arm}"]["commits"]]
     header, *rows = table or [list(COMMITS)]
     found = [("commit", f"columns are {header}")] if header != list(COMMITS) else []
@@ -195,12 +201,16 @@ def check_commits(raw, table):
             found.append(("commit", f"{sha}: the verdict is {entry['verdicts']}"))
         if [cells["File"].strip("`")] != entry["files"]:
             found.append(("commit", f"{sha}: the file is {entry['files']}"))
+        if any(re.search(raw["pick"]["params"]["gate"], path) for path in entry["files"]) != (GATE_MARK in cells["Change"]):
+            found.append(("commit", f"{sha}: the mark `{GATE_MARK}` and the judge's gate pattern do not agree"))
         found += [("commit", f"{sha}: not in its entry: {why}")
                   for why in check_counts(entry, cells["Before"], cells["After"])]
     found += [("commit", f"arm {arm}, {entry['sha'][:10]} stands {seen.count(entry['sha'])} times")
               for arm, entry in graded if seen.count(entry["sha"]) != 1]
     if proven != sorted(proven, reverse=True):
         found.append(("commit", "the proven ones do not stand first"))
+    found += [("commit", f"a file shown to the arms is not named: {subject['path']}")
+              for subject in raw["pick"]["subjects"] if f"`{subject['path']}`" not in body]
     return found, len(rows)
 
 
@@ -274,7 +284,7 @@ def check_record(text, raw):
         raise Refused(f"no table under {SECTIONS[1]}")
     more, measures, cells = check_scores(raw, scores)
     found += more
-    more, rows = check_commits(raw, commits)
+    more, rows = check_commits(raw, commits, "\n".join(bodies.get(SECTIONS[3], [])))
     found += more
     more, quoted = check_verdicts(raw, bodies.get(SECTIONS[2], []))
     found += more

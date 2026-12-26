@@ -1,0 +1,290 @@
+// **Serves:** log PLAY-aKeenWhetstone-3
+// **Caused-by:** PLAY-aKeenWhetstone-3
+{
+ "priced": {
+  "B": {
+   "proven": 5,
+   "files_shown": 4,
+   "million_tokens": 29.2442,
+   "version": 27.3559,
+   "path": 12.5666
+  },
+  "D": {
+   "proven": 4,
+   "files_shown": 4,
+   "million_tokens": 16.7572,
+   "version": 19.2156,
+   "path": 12.7109
+  }
+ },
+ "no_gate": {
+  "pattern": "^(tools/gate-legs\\.json$|tools/run-gates/|\\.githooks/|\\.github/)|(^|/)check[-_][^/]*$",
+  "files": [
+   "tools/policy/check_policy.py"
+  ],
+  "B": {
+   "proven": 3,
+   "files_shown": 4,
+   "left_out": [
+    "3a6b511c07",
+    "003f2d4825"
+   ],
+   "million_tokens": 29.2442,
+   "version": 16.4135,
+   "path": 7.54
+  },
+  "D": {
+   "proven": 1,
+   "files_shown": 4,
+   "left_out": [
+    "93a2193f4c",
+    "a524b8839e",
+    "bc79ccd3f5"
+   ],
+   "million_tokens": 16.7572,
+   "version": 4.8039,
+   "path": 3.1777
+  }
+ },
+ "turn_tokens": {
+  "B": {
+   "arm": "W",
+   "arm_tokens": 735717,
+   "agent_turns": 70,
+   "million_tokens": 51.5002,
+   "version": 15.5339,
+   "path": 7.1359
+  },
+  "D": {
+   "arm": "M",
+   "arm_tokens": 311105,
+   "agent_turns": 55,
+   "million_tokens": 17.1108,
+   "version": 18.8186,
+   "path": 12.4483
+  }
+ },
+ "file_tokens": {
+  "B": {
+   "arm": "W",
+   "arm_tokens": 735717,
+   "files_shown": 4,
+   "looks": 642,
+   "million_tokens": 118.0826,
+   "version": 6.7749,
+   "path": 3.1122
+  },
+  "D": {
+   "arm": "M",
+   "arm_tokens": 311105,
+   "files_shown": 4,
+   "looks": 322,
+   "million_tokens": 25.044,
+   "version": 12.8574,
+   "path": 8.505
+  }
+ },
+ "session_yield": {
+  "B": {
+   "proven_each_session": 5,
+   "commits_each_session": 8,
+   "agent_turns": 70,
+   "files_each_turn": 9.1714,
+   "priced_each_turn": 11.4286,
+   "million_tokens": 29.2442,
+   "version": 11.9682,
+   "path": 5.4979
+  },
+  "D": {
+   "proven_each_session": 4,
+   "commits_each_session": 8,
+   "agent_turns": 55,
+   "files_each_turn": 5.8545,
+   "priced_each_turn": 5.8545,
+   "million_tokens": 16.7572,
+   "version": 13.1287,
+   "path": 8.6845
+  }
+ },
+ "agent_time": {
+  "B": {
+   "arm": "W",
+   "arm_minutes": 40.1,
+   "priced_minutes": 13.1667,
+   "priced_share": 0.0652,
+   "share": 0.1986,
+   "limit": 0.25,
+   "minutes_at_limit": 50.4857
+  },
+  "D": {
+   "arm": "M",
+   "arm_minutes": 15.6,
+   "priced_minutes": 13.1667,
+   "priced_share": 0.0519,
+   "share": 0.0615,
+   "limit": 0.25,
+   "minutes_at_limit": 63.4232
+  }
+ },
+ "reach": {
+  "A": {
+   "count": 1650,
+   "of": 1650,
+   "share": 1.0
+  },
+  "B": {
+   "count": 1635,
+   "of": 1650,
+   "share": 0.9909
+  },
+  "C": {
+   "count": 450,
+   "of": 1650,
+   "share": 0.2727
+  },
+  "D": {
+   "count": 1291,
+   "of": 1650,
+   "share": 0.7824
+  },
+  "E": {
+   "count": 902,
+   "of": 1650,
+   "share": 0.5467
+  }
+ },
+ "late_fix": {
+  "named": {
+   "pattern": "closing review",
+   "flights": {
+    "count": 6,
+    "of": 70,
+    "share": 0.0857
+   },
+   "looks": {
+    "count": 48,
+    "of": 642,
+    "share": 0.0748
+   },
+   "last_passes": [
+    {
+     "build": "dTotalRecall",
+     "commit": "075330bdc9",
+     "looks": 8,
+     "subject": "build(dTotalRecall): TOOL-dTotalRecall-125 the closing review's round 3 minors, a read that runs a program is the act and anchors refine path staleness"
+    },
+    {
+     "build": "dEarlyVerdict",
+     "commit": "54dc420a0f",
+     "looks": 5,
+     "subject": "build(TOOL-dEarlyVerdict-10): the closing review's nine minors — the staged join reads the push's records and HEAD's own change, the citation form keeps a cited path, the cutoff seed reads what drift counts, each new refusal has an arm"
+    },
+    {
+     "build": "aSharpLatch",
+     "commit": "be3038dd91",
+     "looks": 5,
+     "subject": "build(aSharpLatch): TOOL-aSharpLatch-1 — the closing review's eight fixes, the assignment step's left sides and openers first"
+    },
+    {
+     "build": "dSteadyHold",
+     "commit": "6d1db62b73",
+     "looks": 10,
+     "subject": "fix(tooling): TOOL-dSteadyHold-11 the closing review's nine items: typed card lines graded, one status-key rule, a damaged ref is no unborn HEAD"
+    },
+    {
+     "build": "aLighterUnit",
+     "commit": "3c4d339ee4",
+     "looks": 8,
+     "subject": "fix(aLighterUnit): TOOL-aLighterUnit-4 — the closing review's findings below a blocker, in one pass"
+    },
+    {
+     "build": "dRedeemedHarness",
+     "commit": "54e521225a",
+     "looks": 12,
+     "subject": "fix(unattended): TOOL-dRedeemedHarness-3 — check 2 honours an owner's stop only where the chain verdict does, and the closing review's missing arms"
+    }
+   ]
+  },
+  "wide": {
+   "pattern": "closing review|fix pass|\\bround\\b",
+   "flights": {
+    "count": 11,
+    "of": 70,
+    "share": 0.1571
+   },
+   "looks": {
+    "count": 95,
+    "of": 642,
+    "share": 0.148
+   },
+   "last_passes": [
+    {
+     "build": "dTotalRecall",
+     "commit": "075330bdc9",
+     "looks": 8,
+     "subject": "build(dTotalRecall): TOOL-dTotalRecall-125 the closing review's round 3 minors, a read that runs a program is the act and anchors refine path staleness"
+    },
+    {
+     "build": "dEarlyVerdict",
+     "commit": "54dc420a0f",
+     "looks": 5,
+     "subject": "build(TOOL-dEarlyVerdict-10): the closing review's nine minors — the staged join reads the push's records and HEAD's own change, the citation form keeps a cited path, the cutoff seed reads what drift counts, each new refusal has an arm"
+    },
+    {
+     "build": "aSharpLatch",
+     "commit": "be3038dd91",
+     "looks": 5,
+     "subject": "build(aSharpLatch): TOOL-aSharpLatch-1 — the closing review's eight fixes, the assignment step's left sides and openers first"
+    },
+    {
+     "build": "dSteadyHold",
+     "commit": "6d1db62b73",
+     "looks": 10,
+     "subject": "fix(tooling): TOOL-dSteadyHold-11 the closing review's nine items: typed card lines graded, one status-key rule, a damaged ref is no unborn HEAD"
+    },
+    {
+     "build": "aLighterUnit",
+     "commit": "3c4d339ee4",
+     "looks": 8,
+     "subject": "fix(aLighterUnit): TOOL-aLighterUnit-4 — the closing review's findings below a blocker, in one pass"
+    },
+    {
+     "build": "aBusyIdler",
+     "commit": "f2aae168f9",
+     "looks": 3,
+     "subject": "docs(TOOL-aBusyIdler-1): fix pass, one close folds all its deviation records together"
+    },
+    {
+     "build": "aLapsedWaiver",
+     "commit": "5e8a2b1a79",
+     "looks": 9,
+     "subject": "TOOL-aLapsedWaiver-2: the second review round's fixes — a refused debt file names a step that ends the refusal, and the log reader takes no signature text"
+    },
+    {
+     "build": "dBridgedDrive",
+     "commit": "a01a755b28",
+     "looks": 32,
+     "subject": "fix(TOOL-dBridgedDrive-1): fix pass, the outside-kit plant counts the built trees --gc collects"
+    },
+    {
+     "build": "dRedeemedHarness",
+     "commit": "54e521225a",
+     "looks": 12,
+     "subject": "fix(unattended): TOOL-dRedeemedHarness-3 — check 2 honours an owner's stop only where the chain verdict does, and the closing review's missing arms"
+    },
+    {
+     "build": "dTaggedLuggage",
+     "commit": "a889cd633b",
+     "looks": 2,
+     "subject": "build(dTaggedLuggage): TOOL-dTaggedLuggage-1 fix pass — the render self-test reads both writers' binding lines"
+    },
+    {
+     "build": "aNumberedPlace",
+     "commit": "a2b21b6dad",
+     "looks": 1,
+     "subject": "build(aNumberedPlace): TOOL-aNumberedPlace-1 — the third round's two items: the hint of exit 6 names the place that did not come, and row 116 is removed"
+    }
+   ]
+  }
+ }
+}
