@@ -27,6 +27,7 @@
 - DEPL-dShippedRelease-149 · filed 2026-12-26 · A LANDING BURIED WHILE ITS OWN LANDER RETURNS READS REFUSED. `tools/loop/deploy_items.py#derive_landing_class` compares the advertised tip with HEAD where the lander left no fresh record and its exit says nothing, so a landing another push has already covered reads `refused`; DEPL-dShippedRelease-70 moved `read_landing_outcome` to containment and its spec names that reader alone · accept that branch reads a contained commit `landed-ungated`, seen on a plant whose landing is buried before the class is derived
 - DEPL-dShippedRelease-150 · filed 2026-12-26 · AN ATTENDED LANDING'S OUTCOME RECORD NEVER READS GATED. `tools/push-main.sh` sets `LAND_SHA` and `LAND_TRIED` after the push of `cmd_land` alone, so the attended landing's `write_landing_outcome` finds no allow record of its own and writes `landed-ungated` where the default bar certified the push (DEPL-dShippedRelease-72's builder, seen in the fixture) · accept an attended landing over a green bar writes `landed-gated` with its run id, seen on a plant
 - DEPL-dShippedRelease-151 · filed 2026-12-26 · AN ATTENDED PUSH THE REMOTE NEVER ANSWERED IS RECORDED REFUSED. `tools/push-main.sh` sets `LAND_LOST` after a failed push in `cmd_land` alone, so the attended landing's outcome record would read `refused` where the remote was unreachable (DEPL-dShippedRelease-72's fix builder, by reading the code; not run) · accept an attended push over a remote gone after the fetch writes `unreachable`, seen on a plant
+- DEPL-dShippedRelease-152 · filed 2026-12-26 · A QUEUE HEAD THAT DECLARED NO WAIT CANNOT BE MOVED BY ITS OWNER. The `leave-queue` answer DEPL-dShippedRelease-71 built rides the owner item its `landing-turn` wait raises, so a live head whose landing read `unreachable`, and which never declared that wait, has no item to answer and holds every later build until its lease ends (that unit's builder, by reading) · accept such a head gets an owner item that offers `leave-queue`, seen on a plant with an unreachable head
 
 ## Dispositions
 
@@ -80,3 +81,5 @@
 - KEEP · DEPL-dShippedRelease-150 · filed by an unattended run, and owed to a fix pass of DEPL-dShippedRelease-72 in the same run
 - SEV · DEPL-dShippedRelease-151 · LOW · nothing lands wrong, and the class misnames why
 - KEEP · DEPL-dShippedRelease-151 · filed by an unattended run; DEPL-dShippedRelease-93 edits the same landing
+- SEV · DEPL-dShippedRelease-152 · LOW · the hold ends with the head's lease, and it needs a remote that failed that head's landing
+- KEEP · DEPL-dShippedRelease-152 · filed by an unattended run; DEPL-dShippedRelease-103 and DEPL-dShippedRelease-106 rework the queue and may take it
