@@ -118,11 +118,12 @@ a `reruns` key naming a variant the table does not list, and a variant that shar
 
 `experiment-args` refuses an entry of another kind, a variants file that is absent, uncommitted or changed since its
 commit, and one with a section missing, empty or extra. `--blind` refuses an instance that does not say what an agent
-may see of a case, a cases file that is uncommitted or changed, a set with no control, and a missing tree.
+may see of a case, a cases file that is uncommitted or changed, a set with no control, a case without a key its instance
+requires, and a missing tree.
 
 ## What blinding does not cover
 
-`--blind` keeps from each agent the keys its instance withholds. For `scouted-seam` those are `ground_truth` and
-`control`, and some keys that still pass, such as `probe_evidence`, were written from the answer: do not trust a reuse
-bench figure until the instance names the keys a scout may see. An agent with a shell can also read what it was not
-handed, so blinding binds the prompt and not the machine.
+`--blind` hands each agent the keys its instance names and withholds every other. For `scouted-seam` those are `prompt`,
+`repo`, `sha_before` and, where the case has one, `slug`; a key you add to a cases file stays withheld until the
+instance names it. An agent with a shell can still read what it was not handed, so blinding binds the prompt and not
+the machine.
