@@ -128,7 +128,8 @@
 #
 # THE OUTCOME RECORD (DEPL-dShippedRelease-12). `--land` and the attended landing write
 # `<common-dir>/gov/landing-outcome/<sha>` at every exit but an argument refusal: `key: value` lines of `class`,
-# `landing_prior_tip`, `allow`, `bar`, `remote-before` and `remote-after`. The classes are `landed-gated`,
+# `landing_prior_tip`, `allow`, `run`, `bar`, `remote-before` and `remote-after`, `run` the gate run id the allow
+# record of this sha names (DEPL-dShippedRelease-1), else `none`. The classes are `landed-gated`,
 # `landed-ungated`, `nothing-pushed`, `held`, `unreachable` and `refused`; an exit 2 is the caller's own and has
 # no record. A second attempt at one sha replaces the first, and nothing prunes them. What it does NOT record:
 # a lander that was killed.
@@ -1661,12 +1662,12 @@ check_tip_holds() { # tip or empty · sha -> 0 it does
 # this sha AND a real bar's record; a stub, or no record, is `landed-ungated`. A re-run that pushed nothing keeps
 # the prior tip the sha's first record names, since the tip it read itself is the landed commit.
 write_landing_outcome() { # the exit -> 0 always; one line where it could not be written
-  local rc=$1 sha=$LAND_SHA prior=$LAND_PRIOR after=unread allow=none bar=none cls=refused s="" b="" had="" d
+  local rc=$1 sha=$LAND_SHA prior=$LAND_PRIOR after=unread allow=none run=none bar=none cls=refused s="" b="" g="" had="" d
   [ -n "$sha" ] || sha=$(git rev-parse -q --verify "$LAND_ACT^{commit}" 2>/dev/null) || return 0
   [ "$rc" != 2 ] || [ -n "$LAND_LOST" ] || return 0   # an argument refusal, keyed by no sha
   if [ -n "$LAND_TRIED" ]; then
-    [ ! -f "$allowfile" ] || IFS=$'\t' read -r s _ < "$allowfile"
-    [ "$s" != "$sha" ] || allow=$sha
+    [ ! -f "$allowfile" ] || IFS=$'\t' read -r s g _ < "$allowfile"
+    [ "$s" != "$sha" ] || { allow=$sha; run=${g:-none}; }
     [ ! -f "$barfile" ] || IFS=$'\t' read -r b _ < "$barfile"
     bar=${b:-none}
   fi
@@ -1684,8 +1685,8 @@ write_landing_outcome() { # the exit -> 0 always; one line where it could not be
   elif [ "$rc" = 5 ] || [ "$rc" = 6 ]; then cls=held
   elif [ "$rc" = 3 ] || [ -n "$LAND_LOST" ]; then cls=unreachable
   fi
-  if ! { mkdir -p "$d" && printf 'class: %s\nlanding_prior_tip: %s\nallow: %s\nbar: %s\nremote-before: %s\nremote-after: %s\n' \
-      "$cls" "${prior:--}" "$allow" "$bar" "${LAND_PRIOR:-unread}" "$after" > "$d/$sha.$$" && mv -f "$d/$sha.$$" "$d/$sha"; } 2>/dev/null; then
+  if ! { mkdir -p "$d" && printf 'class: %s\nlanding_prior_tip: %s\nallow: %s\nrun: %s\nbar: %s\nremote-before: %s\nremote-after: %s\n' \
+      "$cls" "${prior:--}" "$allow" "$run" "$bar" "${LAND_PRIOR:-unread}" "$after" > "$d/$sha.$$" && mv -f "$d/$sha.$$" "$d/$sha"; } 2>/dev/null; then
     echo "push-main: the outcome of ${sha:0:8}, $cls, could not be recorded at $d/$sha" >&2
   fi
   return 0

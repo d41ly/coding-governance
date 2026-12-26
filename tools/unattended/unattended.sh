@@ -65,6 +65,8 @@
 #   unattended.sh --mail landing <slug> <landed sha>               # the landed notice to each dependent, built for the lander's one atomic push and written to no ref; one `notice —` line; 0 built or none, 2 not built
 #   unattended.sh --card-ref write <slug> --message <file>         # the build card's ref on the remote, by compare-and-swap; `card-ref — off` while RUN_CLAIMS is not on; 0 written, 1 lost, 2 not written
 #   unattended.sh --card-ref lookup <slug>                         # that ref read into this node's cache, read-only: its commit and message, `card-ref — none` or `— off`; 0 read, 2 not read
+#   unattended.sh --deploy record <slug> <sha>                     # deploy.record: one landing's record on the remote, refs/gov/landing/<sha>, created once; 0 recorded, already recorded or off, 1 no landing or a refused record, 2 not written
+#   unattended.sh --deploy field <sha> <key> <text>                # one settable field of that record, by compare-and-swap; 0 set, unchanged or off, 1 no record, 2 not settable or not written, 3 a refused record or a write lost three times
 #   unattended.sh --request <file>                                 # an owner's request: its words kept on this node, refs/gov/requests/<content key> created on the remote, then --request-publish run; the exit is the record's
 #   unattended.sh --request-publish <content key>                  # the owner-bound session's redacted text, one `text ·` commit on the request ref bound by its proof; 0 published or already, 2 not published
 #   unattended.sh --request-draw <content key> --cause <cause> --item <item>   # one row on the request's pre-claim budget, by compare-and-swap; 0 drawn, 3 exhausted, 2 nothing drawn
@@ -166,7 +168,7 @@ while [ -n "$KIT_ROOT" ] && [ ! -e "$KIT_ROOT/.git" ]; do KIT_ROOT=${KIT_ROOT%/*
 VERBS_SLUG="--preflight --status --audit --wake --register-task --release-task --liveness --restart-prompt --resume --close --authorization --landed --abort --hold --handoff --settle --park --propose --refused --repaired --attest --record-piece --record-set --record-round --chain-verdict --rescope --dispatch --review --trigger --recommend --fix-pass --pay-leg --exhausted --brief --beat"
 # The verbs whose argument is POSITIONAL and which exit inside the parse loop. Separate because the
 # dispatch cannot treat them alike, and merged again for every reader, who does not care.
-VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --problems-for --fork-state --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --quiesce --unlease --feed --overlaps --path-tokens --version"
+VERBS_INLINE="--plan --check-specs --phase --check-commit --claims --problems-for --fork-state --lease --register --mail --card-ref --request --request-publish --request-draw --entry-claim --request-consent --request-check --quiesce --unlease --deploy --feed --overlaps --path-tokens --version"
 verbs_all()   { printf '%s %s' "$VERBS_SLUG" "$VERBS_INLINE"; }
 is_slug_verb(){ case " $VERBS_SLUG " in *" $1 "*) return 0 ;; esac; return 1; }
 verb_list() { # -> "--a, --b and --c", for a human reading a refusal
@@ -5899,6 +5901,89 @@ print_card_ref() { # slug -> 0 read or off, 2 not read
   echo "card-ref — $c"
   GIT log -1 --format=%B "$c" -- 2>/dev/null | tr -d '\r'
   return 0
+}
+
+# --deploy, THE LANDING RECORD (DEPL-dShippedRelease-1): `refs/gov/landing/<sha>`, one ref per landed sha, its
+# first commit the whole record and each later one the record with one field changed, so its history is who said
+# what of a landing. A tracked file could not hold it: a commit after the push is one no bar grades. The loop
+# kit's `deploy_items.py` renders, parses and judges the text; this side holds the ref's reads and writes.
+# `read_landing_ref` is the one fetch, bounded and pruned, by a pattern over the full sha, because a fetch
+# naming an absent ref fails as a dead remote does and an absent record is an answer. `write_landing_record`
+# reads the ref first, so a record that stands is never written again whatever later fields have moved, and
+# expects it absent at the push. `set_landing_field` parents its commit on the tip read and re-reads on a lost
+# write, three attempts at most; a value equal to the one held writes nothing.
+# DARK BY DEFAULT: while RUN_CLAIMS is not `on` both print `landing — not written: RUN_CLAIMS is off`, exit 0.
+# WHAT THIS DOES NOT CHECK: who writes the ref, which the record door scans and judges no writer of, so
+# `read_landing` treats the text as a claim; and a landing outside a build, which has no slug to record under.
+LANDING_TIP=""; LANDING_WHY=""
+read_landing_ref() { # full sha -> 0 with LANDING_TIP, empty where the remote holds no record; 2 with LANDING_WHY
+  local d rc
+  LANDING_TIP=""; LANDING_WHY=""
+  resolve_claim_remote >/dev/null || { LANDING_WHY="the clone does not declare exactly one remote, check 24"; return 2; }
+  d=$(mktemp) || { LANDING_WHY="no scratch file to bound the read in"; return 2; }
+  observe_remote "$d" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "+refs/gov/landing/$1*:refs/gov/remote/landing/$1*" && rc=0 || rc=$?
+  rm -f "$d"
+  case "$rc" in
+    0) ;;
+    124) LANDING_WHY="the read was killed by this kit's own ${REMOTE_BOUND}s bound: $CR_URL"; return 2 ;;
+    *) LANDING_WHY="the remote did not answer, git fetch exited $rc: $CR_URL"; return 2 ;;
+  esac
+  add_feed_sightings refs/gov/remote/
+  LANDING_TIP=$(GIT rev-parse --verify -q "refs/gov/remote/landing/$1^{commit}" 2>/dev/null) || LANDING_TIP=""
+  LANDING_TIP=${LANDING_TIP%$'\r'}
+}
+write_landing_ref() { # full sha · tip expected or empty · body -> as write_gov_ref, GOVREF_WHY its cause
+  local c
+  c=$(build_gov_commit "$2" "$3") || { GOVREF_WHY="the commit could not be built in this clone"; return 2; }
+  [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
+  resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
+  write_gov_ref "refs/gov/landing/$1" "$2" "$c"
+}
+print_landing_held() { # full sha -> 0 the record at LANDING_TIP stands; 1 refused, 2 not read, its line printed
+  run_loop_verb deploy_items.py read-landing "$1" --at "$LANDING_TIP" --root . </dev/null
+  if [ "$_bd_rc" = 0 ]; then echo "landing — ${1:0:8} · already recorded"; else printf '%s\n' "${_bd_out:-landing — ${1:0:8} · not read · $_bd_why}"; fi
+  return "$_bd_rc"
+}
+resolve_landing_sha() { # sha -> prints the full sha, of a commit here or a full one this clone lacks; 1 for neither
+  local s
+  s=$(GIT rev-parse --verify -q "$1^{commit}" 2>/dev/null) || s=$1
+  s=${s%$'\r'}
+  [[ $s =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] && printf '%s\n' "$s"
+}
+write_landing_record() { # slug · sha -> 0 recorded, already recorded or off; 1 no landing or a refused record; 2 not written
+  local slug="$1" sha body from rc
+  [ "$RUN_CLAIMS" = on ] || { echo "landing — not written: RUN_CLAIMS is off"; return 0; }
+  check_slug_shape "$slug" || { echo "landing — not written: the build is no build-folder name: $slug"; return 2; }
+  sha=$(resolve_landing_sha "$2") || { echo "landing — not written: $2 names no commit here and is no full sha"; return 2; }
+  read_landing_ref "$sha" || { echo "landing — ${sha:0:8} · not written · $LANDING_WHY"; return 2; }
+  [ -z "$LANDING_TIP" ] || { print_landing_held "$sha"; return; }
+  run_loop_verb deploy_items.py landing-body "$slug" "$sha" --root . </dev/null
+  [ "$_bd_rc" = 0 ] || { printf '%s\n' "${_bd_out:-landing — ${sha:0:8} · not written · $_bd_why}"; return "$_bd_rc"; }
+  from=${_bd_out%%$'\n'*}; body=${_bd_out#*$'\n'}
+  write_landing_ref "$sha" "" "$body" && rc=0 || rc=$?
+  case "$rc" in
+    0) echo "landing — ${sha:0:8} · recorded · from ${from:0:8}"; return 0 ;;
+    1) if read_landing_ref "$sha" && [ -n "$LANDING_TIP" ]; then print_landing_held "$sha"; return; fi ;;
+  esac
+  echo "landing — ${sha:0:8} · not written · $GOVREF_WHY"; return 2
+}
+set_landing_field() { # sha · key · value -> 0 set, unchanged or off; 1 no record; 2 not settable or not written; 3 a refused record or a write lost three times
+  local sha rc try
+  [ "$RUN_CLAIMS" = on ] || { echo "landing — not written: RUN_CLAIMS is off"; return 0; }
+  sha=$(resolve_landing_sha "$1") || { echo "landing — not written: $1 names no commit here and is no full sha"; return 2; }
+  for try in 1 2 3; do
+    read_landing_ref "$sha" || { echo "landing — ${sha:0:8} · not written · $LANDING_WHY"; return 2; }
+    run_loop_verb deploy_items.py landing-change "$sha" "$2" --at "${LANDING_TIP:--}" --root . < <(printf '%s' "$3")
+    [ "$_bd_rc" = 0 ] || { printf '%s\n' "${_bd_out:-landing — ${sha:0:8} · not written · $_bd_why}"; return "$_bd_rc"; }
+    [ -n "$_bd_out" ] || { echo "landing — ${sha:0:8} · $2 unchanged"; return 0; }
+    write_landing_ref "$sha" "$LANDING_TIP" "$_bd_out" && rc=0 || rc=$?
+    case "$rc" in
+      0) echo "landing — ${sha:0:8} · $2 set"; return 0 ;;
+      1) ;;
+      *) echo "landing — ${sha:0:8} · not written · $GOVREF_WHY"; return 2 ;;
+    esac
+  done
+  echo "landing — ${sha:0:8} · not written · lost $try times: $GOVREF_WHY"; return 3
 }
 
 # --request, THE PROJECT-LEVEL REQUEST RECORD (TOOL-dPlacedRequest-19). An owner's request that is not
@@ -22558,6 +22643,13 @@ while [ $# -gt 0 ]; do
                     if [ $# = 5 ] && [ "${2:-}" = write ] && [ "${4:-}" = --message ]; then write_card_ref "$3" "$5"; _rl_rc=$?
                     elif [ $# = 3 ] && [ "${2:-}" = lookup ]; then print_card_ref "$3"; _rl_rc=$?
                     else echo "card-ref not written — the form is --card-ref write <slug> --message <file>, or --card-ref lookup <slug>"; _rl_rc=2; fi
+                    RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
+    # DEPL-dShippedRelease-1 - the landing record; no slug verb, because `record` or `field` comes first.
+    --deploy)       refuse_waive_unless_preflight --deploy
+                    export GOV_DOOR_VERB="deploy.${2:-}"
+                    if [ $# = 4 ] && [ "$2" = record ]; then write_landing_record "$3" "$4"; _rl_rc=$?
+                    elif [ $# = 5 ] && [ "$2" = field ]; then set_landing_field "$3" "$4" "$5"; _rl_rc=$?
+                    else echo "landing — not written: the form is --deploy record <slug> <sha>, or --deploy field <sha> <key> <text>"; _rl_rc=2; fi
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-19 - an owner's request recorded by its content key; no slug, because a
     # request is not yet a build.

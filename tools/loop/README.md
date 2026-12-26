@@ -520,6 +520,39 @@ python <prefix>/loop/deploy_items.py outcome <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py --fixture --plant two-nodes-one-turn
 ```
 
+### The landing record
+
+One ref per landed commit, `refs/gov/landing/<sha>` (DEPL-dShippedRelease-1), so a node that did not land it can read
+what landed. Its first commit holds the whole record and each later one the record with one field changed. The text
+is the header `gov-landing <sha>`, a blank line and one `<key>: <value>` line per field of `LANDING_FIELDS`, in order.
+
+This kit renders, parses and judges the text; the unattended kit's driver owns the ref. `run_deploy_record(build, sha,
+root)`, the verb `landing-body`, prints the record `--deploy record` creates, and `print_landing_change`, the verb
+`landing-change`, the record with one field set, its value on stdin, for `--deploy field`. Neither writes. The fields
+of `LANDING_UNSET` start unset and are the ones an item may set; the rest are the landing's identity.
+
+`read_landing(sha, root)`, the verb `read-landing <sha>`, is the one reader. It answers `(state, got)`:
+
+| state | `got` | exit of `read-landing` |
+|---|---|---|
+| `recorded` | the fields | 0 |
+| `absent` | None: no landing was recorded, which is no failed landing | 1 |
+| `refused` | why the claim fails | 1 |
+| `dead probe` | why nothing was read | 2 |
+
+A push grant is enough to write the ref, so the reader refuses a record whose header or `sha` is not the ref's, one
+with a field missing, unknown, repeated or misplaced, one whose outcome is none of `LANDING_CLASSES`, and one whose
+commit the default branch does not contain. The writer runs the last check too, so it leaves no record that its own
+reader refuses.
+
+What it does not check: `core` and `review` against what they stand for, so a reader that decides on one reads its
+source as well; and that the units named are what the commits hold.
+
+```bash
+python <prefix>/loop/deploy_items.py read-landing <sha> [--root <path>]
+python <prefix>/loop/deploy_fixture.py --all
+```
+
 ## The transition record
 
 `loop_transition.py` (TOOL-dDeclaredLoop-3) records a build's stage move three ways, the channels the

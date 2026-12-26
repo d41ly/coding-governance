@@ -6519,5 +6519,27 @@
     "stage": [
       "step.test"
     ]
+  },
+  {
+    "name": "deploy items",
+    "tag": "leg.gov.deploy-items",
+    "tests": [
+      "feature.loop"
+    ],
+    "purpose": "drives the landing record through two clones",
+    "argv": [
+      "python",
+      "{prefix}/loop/deploy_fixture.py",
+      "--all"
+    ],
+    "chunk": "product",
+    "subject": "repo",
+    "ceiling": 300,
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
   }
 ]

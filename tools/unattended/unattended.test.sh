@@ -2679,6 +2679,7 @@ request-publish | : | --request-publish 0123456789ab
 request-check | : | --request-check 0123456789ab
 quiesce | : | --quiesce tRun
 unlease | : | --unlease tRun
+deploy | : | --deploy record tRun HEAD
 feed | : | --feed check
 no conf, rc 2 | rm -f .unattended.conf | --status tRun
 a conf holding declare, rc 2 | printf 'declare LANDER_MODE=\"bogus\"\\n' >> .unattended.conf | --status tRun
@@ -4876,6 +4877,7 @@ run_hostile_verb() { # verb · value
     feed)         run --feed check "$2" ;;
     lease)        run --lease renew build tRun --witness "$2" ;;
     quiesce)      run --quiesce tRun --request "$2" ;;
+    deploy)       run --deploy field HEAD distill "$2" ;;
     rescope)     run --rescope tRun --act add --item ARCH-tRun-9 --reason "$2" ;;
     close)        run --close tRun --override closing-review-recorded --reason "$2" ;;
     abort)        run --abort tRun --code fork-unresolvable --reason "$2" ;;
@@ -4886,7 +4888,7 @@ run_hostile_verb() { # verb · value
   esac
 }
 # check-driver-populations.sh reads this assignment as text, so its opening spelling is a contract.
-_rf_matrix="attest resume park propose refused repaired register-task release-task brief review dispatch record-piece record-set record-round wake trigger recommend fix-pass problems-for register mail card-ref request request-draw entry-claim feed lease quiesce rescope close abort hold handoff preflight"
+_rf_matrix="attest resume park propose refused repaired register-task release-task brief review dispatch record-piece record-set record-round wake trigger recommend fix-pass problems-for register mail card-ref request request-draw entry-claim feed lease quiesce deploy rescope close abort hold handoff preflight"
 # THE CARRIAGE RETURN is the third form (closing review round 2 M1): a CR is a line end to the JS
 # hooks, so a verb that stores one has written a key-shaped line gate-guard.js reads. Graded on the
 # BYTE, not a phase count - `grep -c '^phase: '` splits on line feeds only and cannot see it. Carried
@@ -5020,6 +5022,8 @@ hit "$(run_hostile_verb request-draw 'yes\nphase: LANDED')" "not drawn · no req
 hit "$(run_hostile_verb entry-claim 'yes\nphase: LANDED')" "claim not written — RUN_CLAIMS is not on"
 # --lease needs no exemption, because the switch off is an outcome there: its one line, exit 0.
 hit "$(run_hostile_verb lease 'yes\nphase: LANDED')" "lease — off"
+# --deploy needs none either: the switch off is an outcome there too.
+hit "$(run_hostile_verb deploy 'yes\nphase: LANDED')" "landing — not written: RUN_CLAIMS is off"
 hit "$(run_hostile_verb quiesce 'yes\nphase: LANDED')" "RUN_CLAIMS is not on, so no lease is read"
 # ---- ...and the two refusals by name, each form. The file is byte-identical after each (AC4's rule).
 # ---- The CR values ride variables: a `$'\r'` spelled inside a command substitution loses the byte

@@ -597,6 +597,13 @@ verb = "outcome"
 flags = ["--root="]
 
 [[usage]]
+id = "script:{prefix}/loop/deploy_items.py#read-landing"
+shape = "verb"
+entry = "{prefix}/loop/deploy_items.py"
+verb = "read-landing"
+flags = ["--at=", "--root="]
+
+[[usage]]
 id = "script:{prefix}/loop/loop_transition.py"
 shape = "verb"
 entry = "{prefix}/loop/loop_transition.py"

@@ -1159,3 +1159,17 @@ readers-none = "written and read by kits.adopters, the program that watches the 
 lifecycle = "append-only"
 check = "record-kinds"
 purpose = { text = "gov's reading of one adopter against one release: how far its kits are behind and which upgrade steps wait", source = "owner" }
+
+[[record-kind]]
+name = "landing"
+tag = "record.landing"
+layer = "layer.runtime"
+home = "refs/gov/landing/*"
+id-rule = "<landed sha>"
+schema = { form = "header", source = "{prefix}/loop/deploy_items.py:LANDING_FIELDS", fields = ["sha", "builds", "units", "outcome", "pre-push", "core", "patch-key", "closes", "distill", "review", "carries"] }
+writer = "unattended.sh --deploy record"
+readers = []
+readers-none = "read by deploy_items.py read-landing, its one reader, never filled into a work order"
+lifecycle = "append-only"
+check = "deploy items"
+purpose = { text = "one landing on the default branch: what landed, how it was gated and what its checks said", source = "owner" }

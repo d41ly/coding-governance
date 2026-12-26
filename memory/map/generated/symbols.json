@@ -5880,6 +5880,11 @@
     {
       "id": "build_scratch_dir",
       "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "build_scratch_dir",
+      "kind": "function",
       "file": "tools/loop/factories.py"
     },
     {
@@ -10728,6 +10733,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "check_landing_body",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_landing_carry",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -10738,9 +10748,49 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "check_landing_dark",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_landing_field_guard",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_landing_field_race",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_landing_forged",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_landing_held",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_landing_idempotent",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_landing_takeover",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_landing_verdict",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "check_landing_written",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_late_answer",
@@ -20073,6 +20123,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "derive_landing_gate",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "derive_landing_queue",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -27135,6 +27190,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/loop/deploy_items.py"
     },
     {
@@ -29953,6 +30013,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "parse_landing_body",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "parse_ledger_blob",
       "kind": "function",
       "file": "tools/memory-tree/retrofit_progress.py"
@@ -30941,6 +31006,21 @@
       "id": "print_known_set_score",
       "kind": "function",
       "file": "tools/workflows/review_replay.py"
+    },
+    {
+      "id": "print_landing",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "print_landing_change",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "print_landing_held",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "print_landing_line",
@@ -37038,6 +37118,11 @@
       "file": "tools/runtime/lease_store.py"
     },
     {
+      "id": "read_landing",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_landing_commit",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -37046,6 +37131,11 @@
       "id": "read_landing_outcome",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "read_landing_ref",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "read_landing_ticket",
@@ -39821,6 +39911,11 @@
       "id": "read_reconcile_class",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
+    },
+    {
+      "id": "read_record",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "read_record",
@@ -44895,6 +44990,11 @@
     {
       "id": "remove_tree",
       "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "remove_tree",
+      "kind": "function",
       "file": "tools/loop/factories.py"
     },
     {
@@ -46996,6 +47096,11 @@
       "id": "render_labels",
       "kind": "function",
       "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
+      "id": "render_landing_body",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "render_landingline",
@@ -49480,6 +49585,11 @@
     {
       "id": "resolve_full_sha",
       "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "resolve_full_sha",
+      "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
     },
     {
@@ -50381,6 +50491,11 @@
       "id": "resolve_landing_parent",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
+    },
+    {
+      "id": "resolve_landing_sha",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "resolve_landing_tag",
@@ -53250,6 +53365,11 @@
     {
       "id": "run_case",
       "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "run_case",
+      "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
@@ -54243,12 +54363,22 @@
       "file": "tools/loop/position.py"
     },
     {
+      "id": "run_deploy",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "run_deploy_land",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "run_deploy_parents",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "run_deploy_record",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
     },
@@ -56259,6 +56389,11 @@
     },
     {
       "id": "run_landing_fixture",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "run_landing_plant",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
     },
@@ -62923,6 +63058,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "set_landing_field",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "set_lease_fact",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -68923,6 +69063,11 @@
       "file": "tools/memory-tree/adopt_program.py"
     },
     {
+      "id": "write_landed_commit",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "write_landed_dependent",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -68956,6 +69101,16 @@
       "id": "write_landing_outcome",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "write_landing_record",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_landing_ref",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "write_landing_ticket",
@@ -70396,6 +70551,11 @@
       "id": "write_run_branch",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
+      "id": "write_run_commit",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "write_run_record",
