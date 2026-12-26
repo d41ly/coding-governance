@@ -106,3 +106,10 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T18:18:59Z dispatch · item 439e0551 DEPL-dShippedRelease-1 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/govkit/registry.toml tools/gate-legs.json tools/memory-tree/record-kinds.toml tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md help/deploy.md help/README.md
 
 2026-12-26T18:19:01Z brief · item DEPL-dShippedRelease-1 · reason ae9c4be8bd47 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-build-brief.md
+
+2026-12-26T18:27:00Z brief · item DEPL-dShippedRelease-12 · reason 159abbf9eb45 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-12-fix-brief.md
+
+2026-12-26T18:28:01Z rescope · item defer DEPL-dShippedRelease-1 · reason frees tools/loop/deploy_items.py for DEPL-dShippedRelease-12's fix pass; not started, and dispatched again as soon as that fix is in
+2026-12-26T18:28:24Z draw · fix-pass · DEPL-dShippedRelease-12 · 5/256 · 20261226T182824Z-a50175
+
+2026-12-26T18:28:24Z dispatch · item e8f96b5b DEPL-dShippedRelease-12 · reason tools/loop/deploy_items.py
