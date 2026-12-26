@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-11 — a dependent's landing held until its parent lands
 
-**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 5 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 5 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0421@62dc6590 whole
 **Carries:** node:item.deploy.parents
@@ -21,6 +21,8 @@
 | [2026-12-26-build-DEPL-dShippedRelease-11-deviation-817.md](../build/2026-12-26-build-DEPL-dShippedRelease-11-deviation-817.md) | deviation | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-78 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-125 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
+| [2026-12-26-prompt-DEPL-dShippedRelease-11-1-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-11-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-11-2-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-11-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-11-fold.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-11-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
@@ -52,8 +54,9 @@ parent's state and holds, routes or admits the landing as `deps.landing` says.
   Observed by AC6.
 - **S5** — The wait. A `WAIT_KINDS` row `parent-landing` in `tools/runtime/waits.py`
   beside the landed three, wake none, default outcome `parent-route`, a `WAIT_OUTCOMES` row
-  flagged `holder-only`, as `hand-over` is. `run_deploy_parents` declares one wait per held parent, `on` the build's
-  mailbox prefix `refs/gov/mail/<build>/`, where the `landed` notice arrives (KICK-dKeptSession-7 S5),
+  flagged `holder-only`, as `hand-over` is. `run_deploy_parents` declares one wait per held parent, `on` the parent's
+  mailbox prefix `refs/gov/mail/<parent>/`: a message is written on its sender's mail ref, so the parent's
+  `landed` notice to the build (KICK-dKeptSession-7 S5) lands there and never under the build's own prefix;
   the deadline `flow.wait-ceiling`. Its `parent-route` outcome runs `run_parent_route(wait)`, the loop
   kit's `loop_parents.py route --build <build> --state deploying`, the kit found by `resolve_kit_dir`,
   since the runtime kit imports no sibling; it is the command over
@@ -124,11 +127,17 @@ Read from the advertised tip, fetched first, never from a local branch:
 | `absent` | `memory/builds/<slug>/README.md` is not in the tip's tree |
 | `landed` | the tip's README reads `**Build status:** CLOSED`, or the tip's run record for the slug reads `phase: LANDING` or later, or a rotated `RUN.LANDED.<hash>.md` sits in its folder |
 | `superseded` | a README in the tip's tree declares `supersedes` naming the slug, read through `parse_relations`; `link` is that README's slug. The `merged` terminal reads the same way, by a `patches` or `amends` relation |
-| `withdrawn` | `read_withdrawn_parents` maps it to a text, or its terminal state is `deferred`, `retired`, `refused` or `answered` (flow-steps:436) |
+| `withdrawn` | `check_parent_ended` holds over the parent's `read_parent_run` text and its `read_parent_move` state, or that state is `deferred`, `retired`, `refused` or `answered` (flow-steps:436) |
 | `held` | none of the above |
 
 The tip is `git ls-remote` for the default branch through the remote ladder. An unreachable remote
 answers `held` with its reason, so a network fault never admits a landing.
+
+The withdrawal test lives once, in `tools/loop/loop_parents.py`. `read_withdrawn_parents` takes the
+dependent build and refuses a parent with no local folder, where `read_parent_state` takes the parent
+alone and answers `absent`, so that function is composed of four in the same file, each of which
+`tools/loop/deploy_items.py` calls: `read_parent_edges`, `read_parent_run`, `read_parent_move` and
+`check_parent_ended`. The answers of `read_withdrawn_parents` stand.
 
 ### The program
 
@@ -170,6 +179,7 @@ a supervisor's death: the wait is a ref a second node's sweep reads.
 |---|---|---|
 | `tools/loop/deploy_items.py` | module | none |
 | `read_parent_state`, `run_deploy_parents`, `check_carries_unlanded`, `write_parent_link`, `read_policy_value`; `run_parent_route` in `tools/runtime/waits.py` | functions | `py.function`, each OK by `--suggest` at `04fefcde5c` |
+| `read_parent_edges`, `read_parent_run`, `read_parent_move`, `check_parent_ended` in `tools/loop/loop_parents.py` | functions | `py.function`, each OK by `--suggest` |
 | `parents` | verb of `deploy_items.py` | none |
 | `parent-landing`, `parent-route` | wait kind and outcome | none |
 
@@ -188,10 +198,15 @@ Live at landing, under the default `hold-until-parent-lands`.
 ### Files touched (estimate)
 
 - `tools/loop/deploy_items.py` (new): S1 to S4, S6
+- `tools/loop/loop_parents.py`: S1, `read_withdrawn_parents` composed of its four functions
 - `tools/loop/loop.toml`: S7
+- `tools/loop/kit.toml`: S2, `deps.landing` among the policies the kit declares it reads
+- `tools/loop/README.md`: S1 to S5, the module stated
 - `tools/runtime/waits.py`: S5
 - `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`, `help/reference/policy.md`: S8
-- `help/loop.md`: S9
+- `help/loop.md`, `memory/project/docs-undocumented.txt`, which drops the drained key: S9
+- `tools/govkit/usage.toml`: S9, the two usage rows of the verb the page shows, which the docs leg asks
+- `help/runtime.md`: S5, its count of the wait kinds that ship
 
 ### Alternatives rejected
 
@@ -215,7 +230,7 @@ Live at landing, under the default `hold-until-parent-lands`.
   `held` until its landing's regen; holds are safe and a false `landed` is not.
 - testing — the plants of §6, over a fixture with a bare remote.
 - migration — none.
-- user docs — `help/loop.md`.
+- user docs — `help/loop.md`, and `help/runtime.md` for the new wait kind.
 
 ## 6. Acceptance criteria
 
@@ -262,12 +277,14 @@ Live at landing, under the default `hold-until-parent-lands`.
   'read_policy_value("deps.landing"'` over the loop kit prints at least 1.
   Red when: the row lacks `summary` or `usage`, or no literal reader exists.
 - **AC12** — When `check_policy.py`'s value check meets a committed `deps.landing = "loose"`,
-  `read_policy_value` raises and the verb exits 2 naming the key.
-  Red when: an invalid value grades as the default.
+  `read_policy_value` raises and the verb exits 2 naming the key. It raises where the policy kit's
+  `resolve` does, and also where `resolve` answers `last-valid` and the landed file's problem names the
+  key asked, so a refused value committed over a valid file is refused too.
+  Red when: an invalid value grades as the default, or as the last valid revision's value.
 
 ## 7. Gates
 
-`runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `runtime waits fixtures` · `help reference pages` · `policy fixtures` · `policy check` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `runtime waits fixtures` · `help reference pages` · `policy fixtures` · `policy check` · `recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
 
 New arm: tools/loop/deploy_items.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC12 · its `--selftest` running every plant over a bare remote, its failing case `parent-branch-only` read as landed · none
 New arm: tools/runtime/waits_fixture.py · covers AC9 · the `parent-landing` case, its failing case a second sweep raising twice · none
@@ -307,6 +324,7 @@ New arm: tools/runtime/waits_fixture.py · covers AC9 · the `parent-landing` ca
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 49, 50, 58); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 81); no scope, design or criterion moved.
 - rev-4 · 2026-12-26 · §2 S2, S5, S7 and S8, §3, §4, §6 AC9 and AC10, §7, §8 F4 and new F5, §10 · re-grounded on HEAD `04fefcde5c`: the parents read as landed, line citations become symbols, the landed item row already carries its deadline and its own outcome words, which F5 maps, `run_parent_route` is the runtime half of the wait, the reference page joins S8, and the leg line gains the legs `waits.py` and that page trip, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §6 AC5: the fixture build is `fixture`, since the slug grammar refuses the two-letter `fx`, and the wait a held parent declares runs a driver verb on it; AC8's build has no parent and keeps its name.
+- rev-5 · 2026-12-26 · §2 S5, §4, §5, §6 AC12, §7 · the built unit's deviation records folded, each checked against the pass commit `f1376b83eb`: 2026-12-26-build-DEPL-dShippedRelease-11-deviation-814 (S5, the wait on the parent's mailbox prefix), 2026-12-26-build-DEPL-dShippedRelease-11-deviation-815 (§4 The state read, Inventory and Files touched, the split of `read_withdrawn_parents`), 2026-12-26-build-DEPL-dShippedRelease-11-deviation-816 (AC12, a refused value over a valid file) and 2026-12-26-build-DEPL-dShippedRelease-11-deviation-817 (§4 Files touched, and the user docs line of §5); the leg line gains `recall floor`, `recall floor arms`, `govkit selftest`, `govkit refusal join` and `govkit acceptance matrix`, whose guards the paths the last record adds trip; no criterion's label or number moved. By the brief 2026-12-26-prompt-DEPL-dShippedRelease-11-fold.
 
 ## 10. Reuse audit
 
