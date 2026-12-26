@@ -5980,7 +5980,7 @@ reset_tree; readme tBr; mutate memory/builds/tBr/README.md '/^slug: tBr$/a autho
 scope published; git add -A >/dev/null && git commit -q -m br --no-verify
 git push -q -f origin unit 2>/dev/null
 out=$(run --preflight tBr --keepalive-id k1)
-hit "$out" "the build README declares spec-audit: under an authorization mode that resolves at the second anchor, so the run could have written its own opt-in - only the owner opts a build into the pre-code spec audit, by a spec-audit: line in a slug-mode README landed on the default branch or a SPEC_AUDIT_DEFAULT there: mode prompt"
+hit "$out" "the build README declares spec-audit: under an authorization mode that resolves at the second anchor, so the run could have written its own opt-in - only the owner opts a build into the pre-code spec audit, by a spec-audit: line in a slug-mode README landed on the default branch, a SPEC_AUDIT_DEFAULT there, or \`review.design\` in \`.governance/policy.toml\` there: mode prompt"
 miss "$out" "opted in by README"
 same "check 89 created no run-state file" "$([ -f memory/builds/tBr/RUN.md ] && echo yes || echo no)" "no"
 # ---- AC2: `recipe` is refused by the same check, BEFORE the missing-playbook refusal it also earns.
@@ -5988,7 +5988,7 @@ reset_tree; readme tBr; mutate memory/builds/tBr/README.md '/^slug: tBr$/a autho
 scope published; git add -A >/dev/null && git commit -q -m br --no-verify
 git push -q -f origin unit 2>/dev/null
 out=$(run --preflight tBr --keepalive-id k1)
-hit "$out" "so the run could have written its own opt-in - only the owner opts a build into the pre-code spec audit, by a spec-audit: line in a slug-mode README landed on the default branch or a SPEC_AUDIT_DEFAULT there: mode recipe"
+hit "$out" "so the run could have written its own opt-in - only the owner opts a build into the pre-code spec audit, by a spec-audit: line in a slug-mode README landed on the default branch, a SPEC_AUDIT_DEFAULT there, or \`review.design\` in \`.governance/policy.toml\` there: mode recipe"
 miss "$out" "a recipe-mode build README declares no playbook"
 # ---- AC3: a project default committed only on the run's PUSHED branch opts nothing in.
 reset_tree; readme tBr; mutate memory/builds/tBr/README.md '/^slug: tBr$/a authorized-by: prompt'
@@ -6015,6 +6015,40 @@ hit "$(cat memory/builds/tBr/RUN.md)" "anchor-kind: run-branch"
 same "the owner's default pins its date" "$(sed -n 's/^spec-audit: //p' memory/builds/tBr/RUN.md)" "2026-09-21"
 git checkout -qf main; git reset -q --hard "$_aw_main0"; git push -q -f origin main
 git checkout -qf unit
+# ---- TOOL-dIndexedDesign-3 AC1: THE POLICY KEY IS READ ON THE OWNER'S SIDE TOO. `review.design = "owed"` committed
+# ---- only on the run's PUSHED branch opts nothing in, and `--plan` lists no spec audit; landed on the default branch
+# ---- it does both, by the `policy` source. Staged red at the close by `read_design_review` handing `--rev=HEAD`, and
+# ---- by `derive_conf_rev` printing BASE for a `run-branch`. An empty revision reads `opt-in` and says so.
+_d3_pol='[review]\nmax-rounds = 7\ndesign = "owed"\n'
+reset_tree; readme tBr; mutate memory/builds/tBr/README.md '/^slug: tBr$/a authorized-by: prompt'
+printf "$_d3_pol" > .governance/policy.toml; mkdir -p memory/builds/tBr/spec
+write_ready_spec memory/builds/tBr/spec/u1.md ARCH-tBr-1
+scope published; git add -A >/dev/null && git commit -q -m br --no-verify
+git push -q -f origin unit 2>/dev/null
+out=$(run --preflight tBr --keepalive-id k1)
+hit "$out" "unattended: spec-audit — not owed (opt-in)"
+miss "$out" "opted in by policy"
+out=$(run --plan tBr)
+hit "$out" "breakpoint: closing review · after item.build.recommend · reviewer · owed"
+miss "$out" "breakpoint: spec audit"
+_aw_main0=$(git rev-parse main)
+reset_tree; git checkout -qf main
+printf "$_d3_pol" > .governance/policy.toml
+git add -A >/dev/null && git commit -q -m d3-owner-policy --no-verify && git push -q -f origin main
+git checkout -qf unit && git merge -q --no-edit main >/dev/null 2>&1
+readme tBr; mutate memory/builds/tBr/README.md '/^slug: tBr$/a authorized-by: prompt'
+mkdir -p memory/builds/tBr/spec; write_ready_spec memory/builds/tBr/spec/u1.md ARCH-tBr-1
+scope published; git add -A >/dev/null && git commit -q -m br --no-verify
+git push -q -f origin unit 2>/dev/null
+out=$(run --preflight tBr --keepalive-id k1)
+hit "$out" "unattended: spec-audit — opted in by policy review.design: owed · "
+hit "$(cat memory/builds/tBr/RUN.md)" "anchor-kind: run-branch"
+hit "$(run --plan tBr)" "breakpoint: spec audit · after item.design.reason · reviewer · owed"
+git checkout -qf main; git reset -q --hard "$_aw_main0"; git push -q -f origin main
+git checkout -qf unit
+out=$( load_driver_conf && read_design_review tBr "" && printf '%s\n' "answer $_dr_answer" )
+hit "$out" "unattended: spec-audit — review.design unread: no default-branch side of BASE was observed"
+hit "$out" "answer opt-in"
 # ---- TOOL-dPlacedRequest-5 S7 — THE OWNER'S PLACED SPEC AUDIT IS A FOURTH SOURCE, `placement`. A
 # ---- disposition record of item.entry.place disposed breakpoint, its Reason `spec audit · request <key>`,
 # ---- committed only on the run's PUSHED branch opts nothing in; the same record landed on the default
@@ -6777,7 +6811,7 @@ hit  "$(run --preflight tBr --keepalive-id k1)" "the build README carries a may:
 reset_tree; readme tBr; mutate memory/builds/tBr/README.md '/^slug: tBr$/a spec-audit: 2026-10-05'
 scope local; git add -A >/dev/null && git commit -q -m br --no-verify
 git push -q origin --delete unit 2>/dev/null
-hit  "$(run --preflight tBr --keepalive-id k1)" "the build README declares spec-audit: and the BASE came from the local anchor, a commit on this node the run could have written, so the opt-in may be the run's own - only the owner opts a build into the pre-code spec audit, by a spec-audit: line in a slug-mode README landed on the default branch or a SPEC_AUDIT_DEFAULT there; delete the line, and leave the opt-in to the owner"
+hit  "$(run --preflight tBr --keepalive-id k1)" "the build README declares spec-audit: and the BASE came from the local anchor, a commit on this node the run could have written, so the opt-in may be the run's own - only the owner opts a build into the pre-code spec audit, by a spec-audit: line in a slug-mode README landed on the default branch, a SPEC_AUDIT_DEFAULT there, or \`review.design\` in \`.governance/policy.toml\` there; delete the line, and leave the opt-in to the owner"
 reset_tree; readme tBr; mutate memory/builds/tBr/README.md '/^slug: tBr$/a authorized-by: recipe'
 scope local; git add -A >/dev/null && git commit -q -m br --no-verify
 git push -q origin --delete unit 2>/dev/null
@@ -10538,6 +10572,33 @@ _dr_orphan=$(git commit-tree "$_dr_tree" -m "a policy file with no valid revisio
 out=$( load_driver_conf && ANCHOR_KIND="" && check_authorization tRun "$_dr_orphan" 2>&1 ); rc=$?
 same "AC5 a policy file that does not read refuses the opt-in's derivation" "$rc" "1"
 hit "$out" "UNATTENDED check 55 FAILED — the policy file's review.design does not read at the default-branch side of the pinned BASE, so whether this build owes the pre-code spec audit is unknown and is not read as opt-in"
+# ---- TOOL-dIndexedDesign-3 AC3: the refusal carries the loop kit's own line, and an unset key and an absent file each
+# ---- read the key's default. Staged red at the close by `read_design_review`'s refusal arm dropped.
+hit "$out" "and is not read as opt-in: breakpoints: refused · "
+write_tracking_policy '[review]\nmax-rounds = 7\n'
+_d3_bare=$(git commit-tree "$(git ls-tree "$BASE" | grep -v "	.governance$" | git mktree)" -m "no policy file")
+for _d3_at in refs/remotes/origin/main "$_d3_bare"; do
+  out=$( load_driver_conf && read_design_review tRun "$(git rev-parse "$_d3_at")" 2>&1 && printf '%s\n' "answer $_dr_answer · value $AUTH_DESIGN_REVIEW" )
+  same "TOOL-dIndexedDesign-3 AC3 an unset review.design reads its default at $_d3_at" "$out" "answer opt-in · value opt-in"
+done
+git update-ref refs/remotes/origin/main "$BASE"
+# ---- ...AC2 and AC9: `owed` landed past the pinned BASE moves neither the close's re-derivation nor `--plan`'s list,
+# ---- while an owner gate landed there is listed. Staged red at the close by `read_design_review` dropping its `--rev`
+# ---- and by `print_breakpoint_lines` passing none, each of which reads the landed revision.
+bcopen
+_d3_plan=$(run --plan tRun | grep '^breakpoint')
+hit "$_d3_plan" "breakpoint: closing review · after item.build.recommend · reviewer · owed"
+miss "$_d3_plan" "breakpoint: spec audit"
+write_tracking_policy '[review]\nmax-rounds = 7\ndesign = "owed"\n'
+same "TOOL-dIndexedDesign-3 AC9 a landing past BASE leaves the breakpoint lines" "$(run --plan tRun | grep '^breakpoint')" "$_d3_plan"
+out=$(run --close tRun $BAR_OVR)
+hit "$out" "specs-audited — not owed: the spec audit is opt-in"
+miss "$out" "UNATTENDED check 53 FAILED"
+write_tracking_policy 'autonomy = "three-gates"\n\n[review]\nmax-rounds = 7\ndesign = "owed"\n'
+out=$(run --plan tRun)
+hit "$out" "breakpoint: owner gate · at item.design.exit · owner · autonomy · held"
+miss "$out" "breakpoint: spec audit"
+git update-ref refs/remotes/origin/main "$BASE"
 # ---- TOOL-dWellOiledMachine-51: spend the build cannot account for holds `--close` in check_spend_close's one
 # ---- `fail 121`, the runtime kit's spend check's lines under it. A cap set under `trace.cost = "none"` is the
 # ---- trigger, since it reads no act record. Against the base driver no spend check runs and the close goes on.
@@ -28400,7 +28461,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # fixture `mutate`. Counted off the diff's own lines; no suite ran, and the arm's RED-first observation is the close's.
 # RAISED 4982 -> 4986 by TOOL-dIndexedDesign-11: the set identity's 4 region-three assertions. Counted off the diff's
 # own lines; no suite ran, and the arm's RED-first observation is the close's.
-FLOOR_ASSERTIONS=4986
+# RAISED 4986 -> 5007 by TOOL-dIndexedDesign-3: the policy opt-in's 11 region-three assertions and 10 region-four. COUNTED
+# by a probe that ran the two blocks over a fixture of its own; no suite ran, and the RED-first observation is the close's.
+FLOOR_ASSERTIONS=5007
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28652,7 +28715,8 @@ FLOOR_SHARD_2=363
 # RAISED 539 -> 574 by TOOL-dIndexedDesign-1: the same 35 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 574 -> 578 by TOOL-dIndexedDesign-10: the same 3 region-three assertions and the prologue's 1.
 # RAISED 578 -> 582 by TOOL-dIndexedDesign-11: the same 4 region-three assertions.
-FLOOR_SHARD_3=582
+# RAISED 582 -> 593 by TOOL-dIndexedDesign-3: the same 11 region-three assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=593
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.
@@ -28691,7 +28755,8 @@ FLOOR_SHARD_3=582
 # RAISED 503 -> 508 by TOOL-dFurnishedOrders-72: the same 5 region-four one-question assertions, see FLOOR_ASSERTIONS.
 
 # RAISED 614 -> 615 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=615
+# RAISED 615 -> 625 by TOOL-dIndexedDesign-3: the same 10 region-four assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=625
 # RAISED 331 -> 332 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 FLOOR_SHARD_5=332
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.

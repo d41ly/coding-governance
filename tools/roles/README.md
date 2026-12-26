@@ -928,6 +928,8 @@ signer is the owner, or that the reason says anything, and it cannot see a stand
 A role's level and model are read in this order (TOOL-dBoundRoles-21), the first that yields winning:
 
 1. the policy key `roles.effort.<workflow>.<stage>`, for a harness stage;
+   step 1a, `review.design.effort`, for a design review's stage: the stage keys of `spec-review`, in that
+   workflow and in `spec-write`, whose AUDIT stage runs it (TOOL-dIndexedDesign-3);
 2. `roles.effort.<role>`;
 3. `roles.effort.default`;
 4. `house/policy.toml`, where present, as the rest of this section reads it;
@@ -936,6 +938,9 @@ A role's level and model are read in this order (TOOL-dBoundRoles-21), the first
 
 Step 5 is read only where no key is set and no house file is present, since the house file's
 `default` gives every stage a level; step 6 remains for a role's own agent type, which has no stage.
+Step 1a's workflows are `roles_lib.DESIGN_REVIEW_WORKFLOWS`. `closing-review` shares two of those stage keys and
+is the Build review, so the key never reaches it. A value outside `EFFORT_LEVELS` refuses the whole call, naming
+the key and the levels, and one below the floor refuses as any source but a `roles.effort.*` key does.
 
 THE FLOOR (TOOL-dBoundRoles-23): `roles_lib.EFFORT_FLOOR` is `medium`, beside `EFFORT_LEVELS`, and
 `roles_lib.check_effort_floor(level, source, root)` holds every level `resolve_effort` and

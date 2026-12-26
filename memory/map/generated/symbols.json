@@ -18478,6 +18478,11 @@
       "file": "tools/memory-tree/transition_audit.py"
     },
     {
+      "id": "derive_conf_rev",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "derive_conformance_rows",
       "kind": "function",
       "file": "tools/runtime/conformance.py"
@@ -37746,6 +37751,11 @@
       "id": "read_list_registration",
       "kind": "function",
       "file": "tools/playbook/positional.py"
+    },
+    {
+      "id": "read_list_rev",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "read_list_rows",

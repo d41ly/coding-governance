@@ -16,6 +16,15 @@ consumers today, each family documented on its own page:
 - `review.spec-audit.disposal`, `review.spec-audit.chain-stop` and
   `review.spec-audit.chain-ceiling`, which the unattended driver reads
   ([spec-audit chains](spec-audit.md));
+- `review.design`, which the unattended driver reads to decide whether a build owes the spec audit before its
+  code ([when a chain runs](spec-audit.md#when-a-chain-runs)). It is read at the default-branch side of the
+  run's pinned base: the newest commit of your default branch the run started from. So a value a run commits
+  on its own branch opts nothing in, and one you land while a run is going reaches the next run, never that one;
+- `review.design.effort`, which `handoff.py stage-efforts` reads. It is the effort the spec audit's three
+  stages run at, its finders, its skeptics and its synthesis, and it reaches no other review. A
+  `roles.effort.<workflow>.<stage>` key for one of those stages wins over it. A level other than `low`,
+  `medium`, `high`, `xhigh` or `max` is refused, and so is `low`, which only a `roles.effort.*` key may set.
+  Unset, each stage runs at the level it had;
 - `install.on-shim-call` and `install.deprecation-window`, which a forwarder and gov's forwarder
   hold read ([forwarders for a moved path](shims.md));
 - `install.retired-edits`, which `update` reads

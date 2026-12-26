@@ -82,7 +82,9 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   shape. `--plan` then prints the frontier on a `frontier:` line beneath `next:`: the unwitnessed items
   of the build's step whose needs are witnessed, the refused instance still among them.
   Beneath `frontier:`, `--plan <slug>` prints the build's breakpoints, the loop kit's
-  `breakpoints.py list` verbatim (`TOOL-dDeclaredLoop-19`): one
+  `breakpoints.py list` verbatim (`TOOL-dDeclaredLoop-19`), its `review.design` read at the default-branch
+  side of the run-state file's pinned BASE and every other key at the landed revision, so a landing under a
+  live run changes no review of it (`TOOL-dIndexedDesign-3`): one
   `breakpoint: <name> · <before|at|after> <item tag> · <reviewer|owner> · <cause>[ · <release>]` line each,
   the reviews `review.<stage>` places, the owner gates `autonomy` and `attendance` place, each `review.breakpoints`
   member, and under `decisions.major = "author-owner-ratifies"` the owner item at `item.build.ratify`
@@ -1290,6 +1292,8 @@ one are two acts with two authorizations.
    by policy review.design: <value> · <date>` under `owed` or a Tier-2 spec under `owed-above-tier`,
    the date BASE's, and `unattended: spec-audit — not owed by policy review.design: <value>` under
    `off` or `owed-above-tier` with no Tier-2 spec; a policy file that does not read there is check 55.
+   Where no default-branch side of BASE is observed, `unattended: spec-audit — review.design unread: no
+   default-branch side of BASE was observed` comes first and the key reads `opt-in`.
    Where none of those owes it and the build's folder at BASE holds the owner's placed `spec audit`, a
    disposition record of `item.entry.place` disposed `breakpoint` that `placement.py breakpoint`
    writes (`TOOL-dPlacedRequest-5`), the line reads `unattended: spec-audit — opted in by placement,
@@ -1644,7 +1648,9 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   or, for the closing review M8 composes, `tier2-review`. **It also carries `efforts`**: the JSON
   `handoff.py stage-efforts <workflow> --model <id>` prints for the workflow that call runs —
   `spec-write` for the build harness, `build` for the unit harness, `closing-review` for the closing
-  review. **The build and review harness calls also carry `retries`** beside `efforts`: the integer
+  review. The policy key `review.design.effort`, where set, is the level of the spec audit's three stages there,
+  below a `roles.effort.<workflow>.<stage>` key alone, and the build harness forwards it to the audit
+  (`TOOL-dIndexedDesign-3`). **The build and review harness calls also carry `retries`** beside `efforts`: the integer
   `policy.py get roles.retries` prints, how often a stage that only reads and returns nothing is spawned
   again; the build harness forwards it to the audit. A stage that writes is spawned once. `<id>` is the model in use: the session's own model id, exactly as the session's
   environment states it, read again at each call. A direct role spawn's `Agent` call carries `effort`

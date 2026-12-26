@@ -799,7 +799,7 @@ id = "script:{prefix}/loop/breakpoints.py#list"
 shape = "verb"
 entry = "{prefix}/loop/breakpoints.py"
 verb = "list"
-flags = ["--build=", "--spec-audit", "--delegated-fork"]
+flags = ["--build=", "--rev=", "--spec-audit", "--delegated-fork"]
 
 [[usage]]
 id = "script:{prefix}/loop/breakpoints.py#stage"
