@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-4 — the kickoff opens the build as a run, and only words the owner typed make it attended
 
-**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 4 · closes PLAY-aStandingOrder-2 · ratified 2026-12-26
+**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 4 · closes PLAY-aStandingOrder-2 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -21,6 +21,8 @@
 | [2026-12-26-prompt-TOOL-aProppedDoor-4-4-researcher.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-4-researcher.md) | log | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-4-5-researcher.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-5-researcher.md) | log | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-4-6-researcher.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-6-researcher.md) | log | — |
+| [2026-12-26-prompt-TOOL-aProppedDoor-4-7-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-7-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aProppedDoor-4-8-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-8-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-4-build-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-build-brief.md) | journal | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-4-fold.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-fold.md) | research | TOOL-aProppedDoor-8 |
 
@@ -40,13 +42,15 @@ says whose words make a build attended.
   Observed by AC3 and AC4.
 - **S3** — Steps 2b, 3 and 5b, and the paragraph on who runs the steps, agree with S1. The manifest repair waits until the run
   is open, the questions wait for the opening's one question, and the spec-audit question is asked only where no run can
-  open. Observed by AC1.
+  open. `skills/session-kickoff/RESUME.md` sends a session that already holds a card to the new Step 5. Observed by AC1, but for
+  that page, which no criterion reads.
 - **S4** — `tools/roles/SKILL.template.md` opens the run itself, held where the owner asked to attend. Its sentences on merge,
   push and the owner's go stand only for a build with no run. Observed by AC5.
 - **S5** — The prompt path of `tools/unattended/VERBS.template.md` admits a request that Step 5 sends on, with no `AUTH_PARAM`
   token. The protocol and the `/unattended` Skill say the same. Observed by AC6.
 - **S6** — Check 12 of `tools/unattended/check-unattended.sh` refuses a kickoff engine that does not name `--open-build`. Its
-  message for a lost READY prompt says what that stop is now for. Observed by AC2.
+  message for a lost READY prompt says what that stop is now for, and check 18 gives the new reason why a kickoff may not run
+  first. Observed by AC2, but for check 18, whose own arm quotes its message.
 - **S7** — The comment and one placeholder in `BRIEF_SKELETON` of `skills/session-kickoff/manifest-check.sh` stop naming a
   "go". Observed by AC7.
 - **S8** — The help pages, the roles README and the runbook describe the new way in. Observed by AC7.
@@ -74,17 +78,26 @@ says whose words make a build attended.
 
 ### Step 5, once the card is appended
 
-A task that needs no build goes on at once. One that needs a build takes the first row that holds:
+A task that needs no build goes on at once, in every project. One that needs a build takes the first row that holds:
 
 | The case | What the session does |
 |---|---|
 | the session is inside a live run | Step 5b, as now |
 | no run can open: the project ships no unattended kit, or `ANCHOR_SCOPE` is blank or `default-branch` | today's stop, with its READY prompt string on one line, and `/build` after the go |
 | the owner's own words ask to attend | `/build`, which opens the run held |
-| any other request | the prompt path from its step 2, since this kickoff was its step 1. It ends in `--open-build` |
+| any other request | the `/unattended` Skill: its idle-wake first, then the prompt path from its step 2, since this kickoff was its step 1. It ends in `--open-build` |
 
-An adopter with a blank conf is on the second row, so nothing changes for him. A build whose folder already stands is
-opened or reopened by the same verb.
+An adopter with a blank conf is on the second row, so the stop for a go stays there for every task that needs a build. A
+task that needs none goes on at once there, as everywhere: the table is read only for a task that needs a build. A build
+whose folder already stands is opened or reopened by the same verb.
+
+The idle-wake comes first because the opening refuses at check 8 without the id of that job, and a path joined at its step 2
+passes by the section that schedules it. The verbs guide says the same at the idle-wake. The disposition of each brief item,
+which check 115 reads, is written in step 1 of the path, so that step still owes it although the kickoff did the rest.
+
+`skills/session-kickoff/RESUME.md` holds the page for a session whose card is already filled. It named Step 5's hand-back,
+which Step 5 no longer gives. It now sends such a session to Step 5, and says that the table there sends a session inside a
+live run to Step 5b, which opens no second one.
 
 The opening refuses any other change in its tree, at check 114, and Step 2b stages a manifest repair before it. So where a
 run will open, Step 2b only notes what the checker lists. The repair is made after the opening. Where the prompt path cut
@@ -160,7 +173,13 @@ It keeps its two arms. A third refuses an engine with no `--open-build` in it:
 UNATTENDED check 12 FAILED — the kickoff engine never names --open-build, so a kickoff ends with no run and nothing holds the build it starts: skills/session-kickoff/SKILL.md
 ```
 
-A blank `KICKOFF_ENGINE` turns the whole check off, as now. The three engine fixtures of the suite gain the name.
+A blank `KICKOFF_ENGINE` turns the whole check off, as now. The suite writes an engine in two places, and both fixtures gain the
+name: the one that the arms of check 18 stage, through `kick_engine`, and the one that the arms of check 12 commit.
+
+Check 18 refuses a Skill template that puts the kickoff before `--preflight`. Its reason was the one the slug path loses
+here, that a kickoff invoked first halts, and that is now true only where no run can open. So its comment, its message and
+the arm that quotes the message say that a kickoff invoked first opens the build itself, or, where no run can open, halts at
+its READY card with nobody to answer it. What the check compares stays.
 
 ### The four deferred specs that edit the same text
 
@@ -170,7 +189,7 @@ Each was read whole on 2026-12-26. Whoever builds one re-reads it against this u
 |---|---|
 | `PLAY-dConvergedCharter-16` rev-5 | S4's reader list: `/build`, the verbs guide, the `/unattended` Skill and `help/open-build.md` now cite the kickoff's Step 5 by name. S6: a stub in place of `SKILL.md` names no `--open-build`, so check 12 reds until unit 12 of that build has retired the check, or `KICKOFF_ENGINE` names the moved engine file |
 | `PLAY-dConvergedCharter-17` rev-6 | S4's first two bullets and AC5: they point the attended line and the kickoff's hand-off at `run.py <slug>`, which opens no run. Both must name `--open-build` first. S3 and F2: the client they keep now opens the run, and its hosted section is in two parts |
-| `TOOL-dRankedPlan-8` rev-3 | S4: `re-orient` "goes to Step 5's hand-back". Step 5 goes on into the opening, and only Step 5b hands back. A session that re-orients inside a run must take Step 5b, or it opens a second one |
+| `TOOL-dRankedPlan-8` rev-3 | S4: `re-orient` "goes to Step 5's hand-back". Step 5 goes on into the opening, and only Step 5b hands back. A session that re-orients inside a run must take Step 5b, or it opens a second one. `RESUME.md` says so as built |
 | `TOOL-dMindYourWords-17` rev-5 | Row A of "The carriers": its hits in `SKILL.md`, `WIRE-INTO-PROJECT.md` and `tools/roles/README.md` are reworded here. The sentence after the table, which counts the build Skill and `mode: 'attended'` as the kept sense: that mode now names a build with no run |
 
 Their line numbers and the 18432-byte row that three of them quote were out of date before this unit.
@@ -190,6 +209,7 @@ Until he runs it, the old fact speaks only of an attended build, and `/build` it
 ### Files touched (estimate)
 
 - `skills/session-kickoff/SKILL.md`
+- `skills/session-kickoff/RESUME.md`
 - `skills/session-kickoff/manifest-check.sh`
 - `memory/guides/SESSION-KICKOFF.md`
 - `tools/roles/SKILL.template.md`
@@ -219,7 +239,7 @@ write the same templates and are built first. `TOOL-aProppedDoor-8` shares no fi
 - `procedure-omits-a-step-its-gate-demands` — the opening refuses the repair that Step 2b stages
 - `restated-rule-drops-its-other-arms` — five texts need the rule on whose words count, and one holds it
 - `amendment-leaves-its-other-half-standing` — each template has a render, and the old rule stands in several files
-- `arm-literal-strands-on-message-edit` — the suite quotes the message that S6 rewords
+- `arm-literal-strands-on-message-edit` — the suite quotes the messages of checks 12 and 18 that S6 rewords
 
 ### Alternatives rejected
 
@@ -239,7 +259,8 @@ write the same templates and are built first. `TOOL-aProppedDoor-8` shares no fi
 - risks — An agent can misread whose words they are. A wrong "attended" leaves a held run that one owner line ends. A wrong
   "not attended" lands a build he wanted to see, so a turn he typed always wins over a brief.
 - testing — Direct runs, a reading trial, and one arm in a slow suite that is shown red and green by a direct check.
-- migration — None. Builds already open keep their posture, and an adopter with a blank conf keeps today's stop.
+- migration — None. Builds already open keep their posture, and an adopter with a blank conf keeps today's stop
+  for a task that needs a build.
 - user docs — `help/open-build.md` gains the rule on whose words count, `help/roles.md` and `help/parallel-passes.md` lose the go
   and the missing run record.
 
@@ -307,6 +328,11 @@ New arm: tools/unattended/check-unattended.test.sh · covers AC2 · beside the a
 ## 9. Revision log
 
 - rev-1 · 2026-12-26 · initial draft.
+- rev-2 · 2026-12-26 · §2 S3 S6 · §4 · §5 · §10 · fold: the page for a session that already holds a card, the reason check 18
+  gives, the suite's two engine fixtures, the idle-wake before the prompt path, and the task that needs no build in a project
+  with a blank conf, as built, per 2026-12-26-build-TOOL-aProppedDoor-4-deviation-21,
+  2026-12-26-build-TOOL-aProppedDoor-4-deviation-22, 2026-12-26-build-TOOL-aProppedDoor-4-deviation-23,
+  2026-12-26-build-TOOL-aProppedDoor-4-deviation-24, 2026-12-26-build-TOOL-aProppedDoor-4-deviation-25.
 
 ## 10. Reuse audit
 
@@ -315,9 +341,11 @@ agent's in a prompt record, no existing seam fits: the one reader of such a reco
 `aNarrowedTick` defeats. That part is new text. Every other part extends one that stands.
 
 - `tools/unattended/unattended.sh#run_open_build` is the one opener. Both Skills call it, and neither gains a second procedure.
-- The verbs guide's prompt path already orients, asks once, writes the folder and opens it. Step 5 joins it at its step 2.
+- The verbs guide's prompt path already orients, asks once, writes the folder and opens it. Step 5 schedules the idle-wake
+  and joins it at its step 2.
 - `skills/session-kickoff/SKILL.md` already has a hand-back inside a live run, Step 5b, which stays.
-- `tools/unattended/check-unattended.sh` reads the engine's text in check 12 alone, so the new arm goes there.
+- `tools/unattended/check-unattended.sh` reads the engine's text in check 12 alone, so the new arm goes there. Check 18 reads
+  the Skill template, and only its words change.
 - `tools/unattended/unattended.sh#read_audit_ask_record` takes the owner's ask from the `> ` lines under `## The prompt`. It was read as
   a model for this rule and left alone, for the reason section 4 gives with `aNarrowedTick`.
 - `tools/runlog/extract.py#_derive_owner_class` tells a typed turn by its origin. The count in section 4 used the same field.

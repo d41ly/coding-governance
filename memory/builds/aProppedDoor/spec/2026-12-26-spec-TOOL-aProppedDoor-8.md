@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-8 — the stop guard's refusals start again when the run makes a commit
 
-**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-1 · base bafb40d4 · streams tooling · order 5
+**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-1 · base bafb40d4 · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
@@ -72,7 +72,8 @@ count: the two readers of `blocks-exhausted` are arms of the guard's own suite.
 
 - the two comments in `tools/runtime/stop-guard.js` and its `NOTE` line on an undeclared key;
 - the row of the key in `tools/unattended/PROTOCOL.template.md`, rendered into `memory/guides/UNATTENDED-PROTOCOL.md`,
-  whose cap leaves one byte. "per run and session" becomes "between two commits", which has the same length;
+  where "per run and session" becomes "between two commits". That has the same length, so the render keeps its size,
+  and its size row stays, with 26 bytes free (PINNED 2026-12-26) before and after;
 - the comment over the key in `tools/unattended/.unattended.conf.example` and in `.unattended.conf`;
 - `help/runtime.md`, whose passage on the four packs gains one sentence on the bound and what renews it.
 
@@ -92,6 +93,10 @@ count: the two readers of `blocks-exhausted` are arms of the guard's own suite.
 `memory/guides/SESSION-KICKOFF.md` moves in its `last-audit` stamp alone, since its `watch:` line names
 `.unattended.conf`. `help/runtime.md` is also in unit 7, and `memory/project/shell-role.txt` in unit 1, so a pass of
 this unit does not run beside either of them.
+
+The pass commit also holds records that the list leaves out: the widen record that the raised row of
+`memory/project/shell-role.txt` names, the acceptance ledger that the brief asks for, the two deviation records, and
+what the index generator renders from them.
 
 An adopter with a blank conf gets the kit's bound of six, counted the new way. The kind of refusal is not new,
 and at most six of them fall between two commits.
@@ -149,3 +154,6 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-26 · initial draft.
+- rev-2 · 2026-12-26 · §4 Texts · §4 Files touched · fold: the room that the protocol's size row leaves, and the records
+  and generated rows of the pass commit, as built, per 2026-12-26-build-TOOL-aProppedDoor-8-deviation-26,
+  2026-12-26-build-TOOL-aProppedDoor-8-deviation-27.
