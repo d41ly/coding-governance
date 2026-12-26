@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-14 — the scout's bug classes by intent: at most five from the catalogue's index, armed only by a replay that beats the anchor ranking's top five
 
-**Status:** CLOSED · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 12 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-8 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 12 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0396@bf718415 whole
 
@@ -33,7 +33,10 @@
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-14-1-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-14-1-spec-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-14-2-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-14-2-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-14-3-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-14-3-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-14-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-14-build-brief.md) | research | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-14-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-14-fold.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
 
 <!-- /gen:spec-records -->
@@ -83,8 +86,11 @@ The scout record is unit 13's `record-kind.seams` kind; this unit owns no node.
   after. "The anchor ranking's top five" is the first five names of `ranked`. Observed by AC1.
 - **S2** — The corpus, pre-registered.
   - The instrument `memory/builds/dIndexedDesign/build/<date>-build-TOOL-dIndexedDesign-14-replay-corpus.py`
-    has two verbs. `write` writes `<date>-build-TOOL-dIndexedDesign-14-replay-cases.json`, opening
+    has the verbs `write`, `check` and `index <before>`. `write` writes
+    `<date>-build-TOOL-dIndexedDesign-14-replay-cases.json`, opening
     with `// **Serves:** research TOOL-dIndexedDesign-14`. `check` re-derives that file and compares.
+    `index <before>` prints the `name — description` line of each class in the `classes` of the case read
+    at that commit.
   - The population is every tracked diff-review record (`SERVES_PREFIX` of
     `tools/workflows/replay_scorer.py`) that meets three conditions: its appendix parses through
     `tools/workflows/replay_scorer.py#parse_appendix_rows`, which returns the confirmed rows alone, with a
@@ -96,13 +102,16 @@ The scout record is unit 13's `record-kind.seams` kind; this unit owns no node.
   - Each case holds `id`, `review`, `before`, `confirmed` (the class names in confirmed rows'
     `classes` cells), `anchor` (the top five of `derive_class_ranking` over the range's changed paths,
     the catalogue at `before` and the case's `gated` set), `control` (true when `confirmed` is empty),
-    and `input`.
-  - `input` holds only `spec`, each `<before>:<spec path>`, and `index`, the `name — description` of
-    every `kind: class` record of `tools/memory-tree/gotchas.py#load_records_at` over `before`, less
-    the case's `gated` set. That is the catalogue's one-line index as it stood, over the class set the
-    anchor ranks. That reader returns the records and the paths that did not parse; a record of
-    `kind: note`, which the parser refuses now and which was no class then, is among the second, and `write`
-    counts them.
+    `classes` and `input`.
+  - `classes` holds the names of the case's index: every `kind: class` record of
+    `tools/memory-tree/gotchas.py#load_records_at` over `before`, less the case's `gated` set. That is the
+    catalogue's one-line index as it stood, over the class set the anchor ranks. The scorer reads the key
+    and no scout is handed it.
+  - `input` holds only `spec`, each `<before>:<spec path>`, and `index`, the command that prints those
+    index lines, the instrument's `index <before>` verb. A command and not the text, since the harness
+    takes its cases as an argument a session writes out. `load_records_at` returns the records and the
+    paths that did not parse; a record of `kind: note`, which the parser refuses now and which was no class
+    then, is among the second, and `write` counts them.
   - A case's `gated` set is the names whose `derive_gate_status(rec, legs, blobs)` reads `gated` over the
     records at `before`, `legs` from `load_leg_names` and `blobs` from `read_plant_blobs`, derived once by
     `write` and passed to both arms. A record carrying no `gate:` is never `gated`, so a case whose
@@ -114,10 +123,10 @@ The scout record is unit 13's `record-kind.seams` kind; this unit owns no node.
   TOOL-dIndexedDesign-5's grammar, committed with the cases before the run. Its name takes the hyphen
   tail hygiene check 5 admits and no second dot, and, a record of a build folder, it opens with its
   `**Serves:**` and `**Caused-by:**` lines.
-  - `## intent` is the step. Read each `spec` with `git show`, and read nothing else in the
-    repository. Write the unit's needs and a concrete sketch from the spec first, as M1c's contract
-    orders them. Then name at most five classes from the handed `index` whose act those needs and
-    that sketch could repeat, each with its reason.
+  - `## intent` is the step. Read each `spec` with `git show`, run the `index` command once, and read
+    nothing else in the repository. Write the unit's needs and a concrete sketch from the spec first, as
+    M1c's contract orders them. Then name at most five classes from the index that command prints whose
+    act those needs and that sketch could repeat, each with its reason.
   - `## Returns` is `{"needs": [...], "sketch": [...], "classes": [{"name": "<index name>", "why":
     "<reason>"}]}`.
   - `## Losing` is the losing outcome, §4 "The verdict".
@@ -131,9 +140,9 @@ The scout record is unit 13's `record-kind.seams` kind; this unit owns no node.
     `check_one_variable` and `measure_parsed` before the first figure line, as the `scouted-seam` one
     does.
   - Its `case_evidence(case)` is `review` and `confirmed`. Its `case_input(case)` is `input` alone,
-    so `confirmed`, `anchor`, `review` and `before` never reach a scout.
+    so `confirmed`, `anchor`, `classes`, `review` and `before` never reach a scout.
   - An answer naming more than `BUG_CLASS_CAP = 5` classes, or a name absent from its case's
-    `index`, is refused naming the arm and the case.
+    `classes`, the names of its index, is refused naming the arm and the case.
   - Over `derive_paired_cases` it prints, per arm and for the anchor over the same cases,
     `hits <h> · named <n> · precision <p>%`. It then prints one `verdict <arm>: armed` or
     `verdict <arm>: unarmed — <the test it failed>` line per arm, and one
@@ -166,8 +175,8 @@ The scout record is unit 13's `record-kind.seams` kind; this unit owns no node.
   - a name with no `kind: class` record in the catalogue at the record's `**Index:**` sha, read
     through `load_records_at`.
 
-  This lands in the instrument pass. The slot unit 13 places is graded from then on, and no scout is
-  yet told to fill it. Observed by AC7.
+  This lands in the instrument pass. The slot unit 13 places is graded from then on, and
+  the Return step asks every scout for `none` there (S9). Observed by AC7.
 - **S8** — The armed outcome, in one commit after the verdict:
   - `BUG_CLASS_CAP` becomes 5;
   - the `## intent` block's text becomes a step of the `STEPS` text of `house_index.py`, opening
@@ -181,9 +190,11 @@ The scout record is unit 13's `record-kind.seams` kind; this unit owns no node.
     whose path the `task:reuse` block of the same order prints.
 
   Observed by AC8.
-- **S9** — The unarmed outcome, and the state every tree holds until a verdict. `BUG_CLASS_CAP` stays 0, so the slot must read `none` and no scout is
-  told to fill it; that is the clause's "unarmed" disposition. The step text survives only in S3's
-  frozen record. The outcome commit carries a `Decided:` trailer quoting the verdict line. The
+- **S9** — The unarmed outcome, and the state every tree holds until a verdict. `BUG_CLASS_CAP` stays 0, so the slot must read `none`.
+  In the instrument pass the Return step of `house_index.py`'s `STEPS` turns from asking for the classes
+  the bug-class CLI prints to asking for `none` under `## Bug classes`, since a scout following it would
+  have broken the dark cap, and `help/reuse.md` says the same; that is the clause's "unarmed"
+  disposition. The step text survives only in S3's frozen record. The outcome commit carries a `Decided:` trailer quoting the verdict line. The
   instance, the corpus and the entry stay, so the replay re-derives its verdict. Observed by AC9.
 - **S10** — The docs. `help/experiments.md` gains a section on this replay: its population, its
   verdict rule and where the verdict is recorded. Observed by AC10.
@@ -198,10 +209,11 @@ The scout record is unit 13's `record-kind.seams` kind; this unit owns no node.
   `tools/roles/roles_lib.py#run_slot_reader`, the kit found by `resolve_kit_dir` as S4 finds
   `gotchas.py`; every other role's order with no spec reads `searched-empty` as today. The CLI's
   `--reuse-scouts` branch admits exactly one argument today and gains the flag beside unit 13's
-  `--check`. That mode prints one name per line from the
-  `bug_classes` key `read_reuse_scouts` gives for the newest `seams` record naming the unit, and
-  nothing for a record whose section reads `none`. The names go to `gotchas.py --for-names` exactly as
-  S4's do. The slot then reads `filled` with that output, `searched-empty` when no record names the
+  `--check`. That mode prints one `<class> TAB <record>` line per class, at most `BUG_CLASS_CAP`
+  of them, from the `bug_classes` key `read_reuse_scouts` gives for the newest `seams` record naming the unit, and
+  nothing for a record whose section reads `none`. The record travels with the name so that a refusal can
+  name it, and the cut holds the slot dark even over a record that breaks the cap. The names go to
+  `gotchas.py --for-names` exactly as S4's do. The slot then reads `filled` with that output, `searched-empty` when no record names the
   unit or its section reads `none`, and `not-installed` when the kit is absent, so under S9's dark cap
   every spec writer's order reads `searched-empty`. A name the lookup refuses raises `RolesError` naming
   the scout record, as an unknown class of a spec names the spec today. The mode adds no grammar: it
@@ -222,9 +234,9 @@ The scout record is unit 13's `record-kind.seams` kind; this unit owns no node.
 - Deciding which classes are gated. TOOL-dLinkedLibrary-24 S5 cuts a `gated` class from every
   checklist, and `memory/gotchas/INDEX.md` keeps it with no mark, its status printed by
   `gotchas.py --report` alone. S1
-  extracts that cut with the ranking, and S2 leaves the same classes out of each case's `index`, so
-  the anchor and the intent arm rank one class set. The status is `derive_gate_status`'s over the
-  records at `before`, graded against the leg manifest and plants of the tree the instrument runs in,
+  extracts that cut with the ranking, and S2 leaves the same classes out of each case's `classes`, which
+  its `index` command prints, so the anchor and the intent arm rank one class set. The status is
+  `derive_gate_status`'s over the records at `before`, graded against the leg manifest and plants of the tree the instrument runs in,
   not as they stood at `before`; this unit does not check that difference.
 
 ### Edges
@@ -293,8 +305,8 @@ sibling kit (TOOL-dGroundRules-1 §4), so neither reads the other's.
 
 ### Rollout
 
-Two passes. The instrument pass lands S1 to S5, S7, S10 and S11, with the grade dark at 0, and is what
-this build's run lands. The outcome
+Two passes. The instrument pass lands S1 to S5, S7, S10 and S11, with the grade dark at 0 and S9's `none` in the
+Return step and on `help/reuse.md`, and is what this build's run lands. The outcome
 pass lands S8 or S9 after the main loop's S6 run, which waits on that landing (§8 F5). The verdict is a committed record before the outcome pass begins, so the pass-order
 history reads the decision before the code it decides.
 
@@ -305,9 +317,14 @@ history reads the decision before the code it decides.
 - `memory/builds/dIndexedDesign/build/` records named in S2 and S3: the corpus, the cases and the variants file
 - `tools/workflows/replay_scorer.py`: S4 and its arm
 - `.governance/instructions.toml`: S5; `.claude/roles.json` its render, whose `harness-workflows` table gains the entry
-- `tools/codebase-map/house_index.py`: S8, the armed outcome only
-- `tools/roles/agents/gov-reuse-scout.agent.md`, its render `.claude/agents/gov-reuse-scout.md`, and the render `tools/roles/README.md`: S8, the armed outcome only
+- `tools/memory-tree/HYGIENE.template.md` with its render `memory/HYGIENE.md`: S7's graded section
+- `tools/memory-tree/README.md`: S7's graded section and S11's `--bug-classes` mode
+- `tools/codebase-map/house_index.py`: S9's `none` in the Return step, in the instrument pass; S8's step, the armed outcome only
+- `tools/roles/agents/gov-reuse-scout.agent.md` and its render `.claude/agents/gov-reuse-scout.md`: S8, the armed outcome only
+- `tools/roles/README.md`: S11's filled slot, in the instrument pass; S8's render, the armed outcome only
 - `help/experiments.md`: S10
+- `help/reuse.md`: S9's `none` and S7's graded section
+- `help/roles.md`: S11's filled slot
 - `tools/roles/handoff.py`: S11's fill, `read_bug_class_slot` and its call
 - `tools/roles/roles_lib.py`, `tools/roles/adopt-roles.test.sh`: S11's reader and its arm, and arm 59's `none` case, which keeps `searched-empty` for the researcher's order
 - `tools/memory-tree/gen_build_index.py`: S11's `--bug-classes` mode
@@ -322,12 +339,15 @@ history reads the decision before the code it decides.
 
 ## 5. Production-readiness checklist
 
-- security — a scout is handed a spec at a commit and the index rows only. The review, the confirmed
-  classes and the anchor are withheld by `case_input`'s allow-list. A scout with Bash could still
+- security — a scout is handed a spec at a commit and the command that prints the index rows
+  only. The review, the confirmed classes and the anchor are withheld by `case_input`'s allow-list. A scout with Bash could still
   run `git log` past `before`, so the `## intent` block forbids it and the page says the blinding
   binds what is handed.
-- perf / scale — one `load_records_at` per case at `write`, and about 47 cases times two reruns, 94
-  agents, at a fan of four for the replay.
+- perf / scale — one `load_records_at` per case at `write`. The population is every review that meets
+  S2's three conditions at the pass's base, uncut, since a cut would be a sample nobody pre-registered. So
+  the replay is two reruns over the case count `write` prints, at a fan of four, and `help/experiments.md`
+  says to run it in slices. Read the replay's cost here and not from AC6's `cost:` line, whose agent count
+  predates that population.
 - error / empty / loading states — a record with no range, no `classes` column or no spec at
   `before` is excluded and counted. A case set with no control is refused by `--blind`. A malformed
   answer is refused per case by the scorer.
@@ -339,7 +359,7 @@ history reads the decision before the code it decides.
 - testing — the ranking's byte compare, the corpus check, the scorer over planted results on each
   side of each test, and the replay after the landing.
 - migration — none.
-- user docs — `help/experiments.md`, S10.
+- user docs — `help/experiments.md`, S10; `help/reuse.md`, S7 and S9; `help/roles.md`, S11.
 
 ## 6. Acceptance criteria
 
@@ -366,8 +386,8 @@ the pass that lands the instrument (§8 F5).
 - **AC3** — When `python replay_scorer.py --experiment <manifest>` scores planted results on a
   three-case fixture, it refuses an answer naming six classes and one naming a class absent from the
   index, naming the arm and case. It prints `verdict intent@medium#1: armed` for hits 4 against 2 at
-  40% against 15%. It prints `unarmed — precision` for 19%, and `unarmed — hits` for hits equal to the
-  anchor's.
+  40% against 15%, and `unarmed — hits` for hits equal to the anchor's. On a five-case fixture it prints
+  `unarmed — precision` for 19%, a reading three cases of at most five names each cannot hold.
   Red when: an arm at 19% or at equal hits arms, or a six-class answer is scored.
 - **AC4** — When `python replay_scorer.py --blind bug-class-intent <cases>` runs over the fixture, each
   printed case holds `spec` and `index` and nothing of `confirmed`, `anchor`, `review` or `before`.
@@ -418,7 +438,7 @@ the pass that lands the instrument (§8 F5).
 
 ## 7. Gates
 
-`gotchas selftest` · `memory-hygiene self-test` · `policy fixtures` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `review-replay selftest` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `check-wiring self-test` · `lexicon naming predicates` · `recall floor` · `recall floor arms` · `roles catalogue` · `roles render wiring` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `drift-audit selftest` · `scratch-guard self-test` · `spawn-guard self-test` · `roles adopter self-test` · `build-index selftest` · `branch-guard self-test` · `govkit selftest` · `answered-calls self-test`
+`gotchas selftest` · `memory-hygiene self-test` · `policy fixtures` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `review-replay selftest` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `check-wiring self-test` · `lexicon naming predicates` · `recall floor` · `recall floor arms` · `roles catalogue` · `roles render wiring` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `drift-audit selftest` · `scratch-guard self-test` · `spawn-guard self-test` · `roles adopter self-test` · `build-index selftest` · `branch-guard self-test` · `govkit selftest` · `answered-calls self-test` · `kit/dogfood doc parity`
 
 New arm: tools/memory-tree/gotchas.py · covers AC1 · `cmd_selftest` comparing the checklist with `derive_class_ranking`'s order over a fixture catalogue, staged by sorting reach before tier · none
 New arm: tools/workflows/replay_scorer.py · covers AC3 AC4 · `run_selftest`'s `bug-class-intent` arms over planted results at 19% and at equal hits, staged by dropping the precision floor · `ARMS_DECLARED` of that file, by the arms added
@@ -482,6 +502,7 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC11 · a spec writer's order
 - rev-5 · 2026-12-04 · §2 preamble · §3 Edges · the landed preconditions, dFairHearing's and dBoundRoles', re-cite `tools/workflows/replay_scorer.py#derive_paired_cases` and `tools/roles/workflows.toml` and drop the wait; dLinkedLibrary's and this build's stay preconditions, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 24.
 - rev-6 · 2026-12-04 · §2 S11 · §3 Edges · §4 Inventory, Files touched · §6 AC11 · §7 · §8 F4 · the slot re-cites TOOL-dFurnishedOrders-4 S2 through a consumes-from external edge, dFurnishedOrders an ancestor since edge E3, and the hand-off ask line is dropped, and ask TOOL-dIndexedDesign-28's carry folded, by the record 2026-12-04-prompt-PLAY-dClosedLoop-1-owner-edges and deviation 532, row 25.
 - rev-7 · 2026-12-26 · §2 preamble, S1 to S6, S8, S9, S11 · §3, its Edges · §4 Evidence, Inventory, Rollout, Files touched, Alternatives rejected · §5 testing · §6 preamble, AC1, AC6, AC8, AC9, AC11 · §7 · §8 F2, F4, F5 · §10 · the replay waits on the landed harness, F5 added; the variants file takes a name check 5 admits; dLinkedLibrary's and dFurnishedOrders' parts landed; `derive_class_ranking` returns the ranked tuples and the cut, since an item prints its `bit` anchor and the left-off line names the gated classes; the appendix readers moved to `tools/workflows/replay_scorer.py`; the entry takes `[[workflow.stages]]` rows and every key R6 and R9 require; the hygiene check is 32; AC8 and AC9 grep `Bug classes by intent`, the bare words matching `house_index.py` already; S11's fill is in `tools/roles/handoff.py`; the leg line gains `branch-guard self-test`, `govkit selftest` and `answered-calls self-test`, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
+- rev-8 · 2026-12-26 · §2 S2, S3, S4, S7, S9, S11 · §3 · §4 Rollout, Files touched · §5 security, perf, user docs · §6 AC3 · §7 · folds `2026-12-26-build-TOOL-dIndexedDesign-14-deviation-576`, `2026-12-26-build-TOOL-dIndexedDesign-14-deviation-577`, `2026-12-26-build-TOOL-dIndexedDesign-14-deviation-578`, `2026-12-26-build-TOOL-dIndexedDesign-14-deviation-579`, `2026-12-26-build-TOOL-dIndexedDesign-14-deviation-580`, `2026-12-26-build-TOOL-dIndexedDesign-14-deviation-581` against the pass commit 2f4aed7bd5: the Return step asks for `none`; a case hands its index as a command and gains `classes`; the 19% reading takes a five-case fixture; `--bug-classes` prints each class with its record, cut at the cap; the replay's cost is the count `write` prints; Files touched gains the pages that state the section, the mode and the slot, and S11's edit of `tools/roles/README.md`, and the leg line `kit/dogfood doc parity`, tripped by `memory/HYGIENE.md`. AC6 stands as written, no record naming it.
 
 ## 10. Reuse audit
 
