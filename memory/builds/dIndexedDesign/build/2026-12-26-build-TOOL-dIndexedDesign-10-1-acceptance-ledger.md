@@ -15,9 +15,10 @@ its suite.
   template branch of `check_is_playbook` taken out, the suite's block failed on both of its template cases.
 - AC3 — `--at 741904ee8~1` — exit 1, `not tracked at a6f31f9f`; `--at no-such-ref` exit 2; `tools/../x.md` exit 2, refused
   while the arguments are read, before the file's first git call.
-- AC4 — the population blocks of the script at base and of this one, each evaluated over this tree in one shell — both
-  selected `tools/unattended/playbook.fixture.md` and nothing else. The leg's own run over the tree is owed to the close:
-  a role agent runs no gate leg.
+- AC4 — `bash tools/unattended/check-playbook.sh` — exit 0 at `47da51dd3a`, and it printed `population 1 playbook(s)`; the
+  driver ran it at the merge, since a role agent runs no gate leg. The builder's own reading: the population blocks of
+  the script at base and of this one, evaluated over this tree in one shell, each selected
+  `tools/unattended/playbook.fixture.md` and nothing else.
 - AC5 — the driver's `--authorization` in a scratch clone of committed recipe builds — a README naming
   `memory/guides/PLAYBOOK-TEMPLATE.md` was refused by check 46 with `a template is the canon`, one naming `README.md` by
   check 46 with `no step_selector line`, one naming an absent path by the BASE read's own refusal, and one naming the
