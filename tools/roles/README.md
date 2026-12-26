@@ -708,7 +708,8 @@ render writes the charter; the playbook kit's derived roster placeholder is its 
 grew, writes the acceptance ledger and one deviation record per entry through the memory-tree kit's record door, removes
 a record its own earlier run wrote that no entry asks for and HEAD does not hold, runs the playbook kit's `positional.py
 check` and `writing_practice.py check pinned-facts` over the staged files, renders the codebase map with that kit's
-`gen_map.py --write` where a file outside the memory tree is staged, and commits through the hooks. A shell file is what
+`gen_map.py --write` where a file outside the memory tree is staged, stages its generated folder, and its README where the
+renderer says it wrote it, and commits through the hooks. A shell file is what
 the population counts, `check_shell_source`: a `.sh`, or an extensionless file with a shell shebang. What an earlier run
 of the same pass file staged and the file no longer lists is unstaged, and each uncommitted widen of an earlier run is
 taken back, record and row, before the run widens anew. The git variables of `commit_trailers.GIT_ENV_LEAKS` are dropped

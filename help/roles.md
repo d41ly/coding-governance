@@ -713,7 +713,8 @@ corrected entry replaces is taken out, and so are the staged change, the widen r
 longer list. Your work tree keeps the file itself. Beside the pass file,
 `<pass file>.log` holds every step's full output. The commit takes the whole index, as a commit by hand does, so a path
 someone else staged in the same tree goes with it, and the answer lists it. The map is rendered from the work tree, so it
-may name a file someone else has not committed yet. You may run the command yourself, for a pass
+may name a file someone else has not committed yet. The commit holds the map's README too where the render wrote it, and
+leaves alone one you wrote by hand. You may run the command yourself, for a pass
 you built by hand.
 
 The same pass file path may be used again, for another unit or for a later pass of the same one. Each pass that lists

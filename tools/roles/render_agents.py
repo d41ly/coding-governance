@@ -2106,7 +2106,8 @@ def check_slices_arm(state, roles):
 def build_close_fixture(memory_root, kits, files):
     """Arm 31's fixture, a namespace: a git repository of one commit whose tool root holds a copy of each kit of
     `kits`, `{home: folder}`, with a build folder and `files`, `{path: text}`; `run_git`; `write_pass`, the next change to a.txt and its
-    pass file; and `run_close`, one in-process call of `close_pass.main`. No inherited `GIT_` variable reaches it."""
+    pass file; `write_hook`, a git hook of a shell body; and `run_close`, one in-process call of `close_pass.main`. No
+    inherited `GIT_` variable reaches it."""
     import close_pass
     unit, slug, trailer = "TOOL-tBFix-1", "tBFix", "Co-Authored-By: Fx <fx@fx.invalid>"
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
@@ -2139,12 +2140,20 @@ def build_close_fixture(memory_root, kits, files):
             pass_file.write_text(json.dumps({"subject": "fix: %s %s" % (unit, change), "body": "b", "files": ["a.txt"], **entry}),
                                  encoding="utf-8")
 
-        def run_close(of=unit, **bound):
-            """`(exit, lines)` of one call for the unit `of`, its module constants and functions replaced by `bound`."""
+        def write_hook(name, body):
+            path = root / "hooks" / name
+            path.parent.mkdir(exist_ok=True)
+            path.write_text("#!/bin/sh\n" + body, encoding="utf-8", newline="\n")
+            path.chmod(0o755)
+            return path
+
+        def run_close(of=unit, build=slug, at=root, **bound):
+            """`(exit, lines)` of one call for the unit `of` of `build` in the work tree `at`, its module constants and
+            functions replaced by `bound`."""
             out = io.StringIO()
-            with contextlib.chdir(root), contextlib.redirect_stdout(out), \
+            with contextlib.chdir(at), contextlib.redirect_stdout(out), \
                     mock.patch.multiple(close_pass, **{"KIT_DIR": kit, "LOOK_S": 0.1, **bound}):
-                rc = close_pass.main([str(pass_file), "--build", slug, "--unit", of])
+                rc = close_pass.main([str(pass_file), "--build", build, "--unit", of])
             return rc, out.getvalue().splitlines()
 
         run_git("init", "-q", "-b", "main")
@@ -2155,7 +2164,7 @@ def build_close_fixture(memory_root, kits, files):
         run_git("commit", "-q", "-m", "base")
         yield types.SimpleNamespace(
             root=root, kit=kit, records=records, pass_file=pass_file, unit=unit, slug=slug, trailer=trailer, run_git=run_git,
-            write_pass=write_pass, run_close=run_close,
+            write_pass=write_pass, write_hook=write_hook, run_close=run_close,
             entry={"title": "t", "departs": unit + "@rev-1 [Design]", "before": "b", "after": "first", "reason": "r",
                    "evidence": "a.txt", "risk": "mild"})
 
@@ -2168,16 +2177,17 @@ def check_close_pass_arm(state):
     the first run's taken out, with a note per part left out and the charter's trailer last; the same line again prints
     the same commit; a dead run's mark is taken over; and a second start during a hook that sleeps gives up at its wait,
     then prints the first's commit. One pass file path also closes a second unit and a fix pass of it: every ledger HEAD
-    held stays as it was, each pass adds one, a corrected rerun adds none, another unit's uncommitted record stays on
-    disk, and a record of the first unit that the state file is edited to name is noted and left alone. A commit that a
-    hook refuses answers with the hook's own reason, with a list and with none, and the same line commits once the hook
-    is mended; a fault whose caller was gone is printed once more, marked REPLAYED; a call that joined a faulting run
+    held stays as it was, each pass adds one, a corrected rerun adds none, a call for another unit, another build or a
+    second work tree starts from an empty state and leaves the first run's records on disk, and a record of the first
+    unit or outside the build folder that the state file is edited to name is noted and left alone. A commit that a hook
+    refuses answers with the hook's own reason, with a list and with none, and the same line commits once the hook is
+    mended; a fault whose caller was gone is printed once more, marked REPLAYED; a call that joined a faulting run
     prints its fault and starts nothing; a commit HEAD has left is made again; git variables naming another repository
     move nothing there; and a file that a corrected pass file drops is not committed. Three staged breaks each fail
     their own case: the trailers reversed, a dead mark read as fresh, and a live one read as dead. The literals the
-    program reads in gov's own pre-commit hook are looked for there, where this repository's hook is gov's. WHAT IT DOES
-    NOT CHECK: a widened row, the playbook kit's checks and the map, which `check_close_kits_arm` runs, and gov's hooks
-    as they run."""
+    program reads in gov's own pre-commit hook are looked for in its lines that are no comment, where this repository's
+    hook is gov's. WHAT IT DOES NOT CHECK: a widened row, the playbook kit's checks and the map, which
+    `check_close_kits_arm` runs, and gov's hooks as they run."""
     import close_pass
     try:
         source = lib.resolve_kit_dir("memory-tree", "gov_record.py", KIT_DIR)
@@ -2186,7 +2196,7 @@ def check_close_pass_arm(state):
         return
     with build_close_fixture("mem", {KIT_DIR.name: KIT_DIR, "memory-tree": source}, {}) as fx:
         root, records, pass_file, unit, slug, entry = fx.root, fx.records, fx.pass_file, fx.unit, fx.slug, fx.entry
-        run_git, write_pass, run_close = fx.run_git, fx.write_pass, fx.run_close
+        run_git, write_pass, write_hook, run_close = fx.run_git, fx.write_pass, fx.write_hook, fx.run_close
         base = run_git("rev-parse", "HEAD")
 
         pass_file.write_text(json.dumps({"extra": 1, "body": "b", "files": ["a.txt"], "deviations": [entry]}), encoding="utf-8")
@@ -2254,35 +2264,46 @@ def check_close_pass_arm(state):
                       and "-build-%s-" % of in new[0] and change in now[new[0]] and not run_git("status", "--porcelain"),
                       "%s through a used pass file path exited %d with %r, its new ledgers %r" % (change, rc, lines, new))
 
-        write_pass("unit 1 faults", files=["a.txt", "gone.txt"], deviations=[{**entry, "after": "third"}])
-        before = set(records.glob("*-deviation-*.md"))
-        rc, lines = run_close()
-        left = set(records.glob("*-deviation-*.md")) - before
-        write_pass("unit 2 after it", subject="fix: %s after a fault" % other)
-        after = run_close(other)
-        check_arm(state, 31, rc == 1 and len(left) == 1 and after[0] == 0 and all(p.is_file() for p in left),
-                  "unit 2's close took out the record of unit 1's faulted run: %r, then %r" % (lines, after))
+        # the last answer is a commit, its pass file unchanged: a second work tree at that commit is not answered with it
+        second, at_root = root.parent / "second", run_git("rev-parse", "HEAD")
+        run_git("worktree", "add", "-q", "--detach", str(second))
+        before = {p.name: p.read_bytes() for p in records.iterdir()}
+        after = run_close(other, at=second)
+        check_arm(state, 31, after[0] == 0 and after[1][0] != lines[0]
+                  and not any("the state file names" in ln for ln in after[1]) and run_git("rev-parse", "HEAD") == at_root
+                  and {p.name: p.read_bytes() for p in records.iterdir()} == before,
+                  "a second work tree was answered %r after the first's %r, or the first moved" % (after, lines))
 
-        held = {"2026-01-01-build-%s-%s.md" % (unit, end): "kept " + end for end in ("90-acceptance-ledger", "deviation-91")}
-        for name, text in held.items():
-            (records / name).write_text(text, encoding="utf-8", newline="\n")
+        (records.parents[1] / "tBOther").mkdir()
+        for of, build in ((unit, "tBOther"), (other, slug)):   # the second differs from the faulted run in its unit alone
+            write_pass("unit 1 faults", files=["a.txt", "gone.txt"], deviations=[{**entry, "after": "before " + build}])
+            before = set(records.glob("*-deviation-*.md"))
+            rc, lines = run_close()
+            left = set(records.glob("*-deviation-*.md")) - before
+            write_pass("after it in " + build, subject="fix: %s after a fault" % of)
+            after = run_close(of, build)
+            check_arm(state, 31, rc == 1 and len(left) == 1 and after[0] == 0 and all(p.is_file() for p in left)
+                      and not any("the state file names" in ln for ln in after[1]),
+                      "%s of %s did not start from an empty state after unit 1's faulted run: %r, then %r" % (of, build, lines, after))
+
+        # the state of unit 2 edited to name another unit's records, and its own unit's outside the build folder
+        ours, stem = "mem/builds/%s/build/" % slug, "2026-01-01-build-%s-%s.md"
+        ledger, deviation, climbing, widened = planted = (
+            "mem/other/" + stem % (other, "90-acceptance-ledger"), ours + stem % (unit, "deviation-91"),
+            ours + "../" + stem % (other, "deviation-92"), ours + stem % (unit, "widen-93"))
+        held = {path: "kept " + path for path in planted}
+        (root / "mem" / "other").mkdir()
+        for path, text in held.items():
+            (root / path).write_text(text, encoding="utf-8", newline="\n")
         state_file = pathlib.Path(str(pass_file) + ".state.json")
         edited = json.loads(state_file.read_text(encoding="utf-8"))
-        ledger, deviation = ("mem/builds/%s/build/%s" % (slug, name) for name in held)
-        edited["records"].update(ledger=ledger, deviations=[deviation])
+        edited["records"].update(ledger=ledger, deviations=[deviation, climbing], widened=[["a.sh", widened]])
         state_file.write_text(json.dumps(edited), encoding="utf-8")
         write_pass("edited state", subject="fix: %s edited" % other, acceptance=grown["acceptance"])
         rc, lines = run_close(other)
-        check_arm(state, 31, rc == 0 and all(any(ln.startswith("note: ") and name in ln for ln in lines) for name in held)
-                  and {n: (records / n).read_text(encoding="utf-8") if (records / n).is_file() else None for n in held} == held,
-                  "a state naming unit 1's records exited %d with %r, or changed one" % (rc, lines))
-
-        def write_hook(name, body):
-            path = root / "hooks" / name
-            path.parent.mkdir(exist_ok=True)
-            path.write_text("#!/bin/sh\n" + body, encoding="utf-8", newline="\n")
-            path.chmod(0o755)
-            return path
+        check_arm(state, 31, rc == 0 and all(any(ln.startswith("note: ") and path in ln for ln in lines) for path in held)
+                  and {p: (root / p).read_text(encoding="utf-8") if (root / p).is_file() else None for p in held} == held,
+                  "a state naming records that are not this unit's exited %d with %r, or changed one" % (rc, lines))
 
         def read_count():
             return int(run_git("rev-list", "--count", "HEAD"))
@@ -2360,7 +2381,8 @@ def check_close_pass_arm(state):
         own_hook = pathlib.Path(top.strip()) / ".githooks" / "pre-commit"
         text = own_hook.read_text(encoding="utf-8") if not why and own_hook.is_file() else ""
         if "# coding-governance pre-commit" in text:
-            missed = [w for w in (close_pass.LIST_HEAD, close_pass.ABOVE_ENTRY, close_pass.HOOK_PREFIX) if w not in text]
+            printing = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#"))   # a comment prints nothing
+            missed = [w for w in (close_pass.HOOK_PREFIX + close_pass.LIST_HEAD, close_pass.ABOVE_ENTRY) if w not in printing]
             check_arm(state, 31, not missed, "gov's pre-commit hook no longer prints %r, which derive_refusal reads" % missed)
         else:
             print("render_agents selftest: SKIP arm 31's literals — no gov pre-commit hook stands above this kit")
@@ -2388,12 +2410,16 @@ def check_close_kits_arm(state):
     """Arm 31 over the programs `close_pass.py` reads the text of (TOOL-aStraightErrand-1 AC1's widened row, AC3's refused
     text and the map render): a fixture holding the real memory-tree, playbook, policy, shell-lint and codebase-map kits,
     seeded lists, an armed `shell-role` ledger and a rendered map. A grown shell file and a grown extensionless one commit
-    with their rows at the measured count and a record each, beside a file the population leaves out. A refused text, a
+    with their rows at the measured count and a record each, beside a file the population leaves out, and so they do again
+    by the same line after a mixed reset; a map README written by hand stays out of both commits. A refused text, a
     refused widen reason, and a stale producer row beside another red each show in one exit 1, HEAD unmoved; mended, the
-    pass commits one record of each kind, and a file dropped from it leaves no widen record and no raised row. A staged
-    function commits with the map, an untracked file beside it, and a check whose list is not seeded is a note. Under
-    `retrofit.widen = "refuse"` a grown file is a fault and a shrunk one is none. Where one of those kits does not
-    resolve, one line says so and no case runs. WHAT IT DOES NOT CHECK: a map over this repository's own extractors, or the leg that reads the ledger."""
+    pass commits one record of each kind, and a file dropped from it leaves no widen record and no raised row. A map
+    rendered for a commit a hook refused stays out of a next pass that lists a memory file alone; a staged function then
+    commits with the map and the map README whose template it changed, an untracked file beside it, and a check whose
+    list is not seeded is a note. Those runs stand under a `MEMORY_ROOT` elsewhere and a map conf with no `MAP_ROOT`. A
+    render that fails is a fault. Under `retrofit.widen = "refuse"` a grown file is a fault and a shrunk one is none.
+    Where one of those kits does not resolve, one line says so and no case runs. WHAT IT DOES NOT CHECK: a map over this
+    repository's own extractors, or the leg that reads the ledger."""
     import close_pass
     sources, absent = {KIT_DIR.name: KIT_DIR}, []
     for home, anchor in (("memory-tree", "gov_record.py"), ("playbook", "positional.py"), ("policy", "policy.py"),
@@ -2426,7 +2452,7 @@ def check_close_kits_arm(state):
                 "import map_lib as m\ndef inventory_ids():\n    return ('mods',)\ndef all_inventories():\n"
                 "    return {'mods': m.module_inventory(m.repo_root() / 'src', 'mods')}\ndef all_symbols():\n"
                 "    return m.python_symbols(m.repo_root() / 'src', 'src')\n"}) as fx:
-        root, run_git, write_pass, run_close = fx.root, fx.run_git, fx.write_pass, fx.run_close
+        root, run_git, write_pass, write_hook, run_close = fx.root, fx.run_git, fx.write_pass, fx.write_hook, fx.run_close
         subprocess.run([sys.executable, str(root / FIXTURE_ROOT / "codebase-map" / "gen_map.py"), "--scaffold"], cwd=str(root),
                        check=True, capture_output=True, timeout=120)
         run_git("add", "-A")
@@ -2440,17 +2466,25 @@ def check_close_kits_arm(state):
             rows = [ln.split("\t") for ln in run_git("show", at + home).split("\n")]
             return next(((r[1], r[3]) for r in rows if r[0] == rel), None)
 
-        grown = ("a.sh", "bin/deploy")
+        grown, map_readme = ("a.sh", "bin/deploy"), "memory/map/README.md"
+        write_file(map_readme, "# a map README written by hand\n")
         for rel, text in (("a.sh", "echo a\necho b\n"), ("bin/deploy", "#!/usr/bin/env bash\necho a\necho b\n"),
                           ("LICENSE", "freer\n"), ("memory/probe.sh", "echo a\n")):   # the last, a file the population leaves out
             write_file(rel, text)
         write_pass("two grown files", files=["a.txt", "LICENSE", "memory/probe.sh", *grown], grown="the fixture grows them")
-        rc, lines = run_close()
-        stems = {"widened:" + pathlib.PurePosixPath(ln).stem for ln in lines if "-widen-" in ln}
-        rows = {rel: read_row(rel) for rel in grown}
-        check_arm(state, 31, rc == 0 and home in lines and len(stems) == 2 and {r[1] for r in rows.values()} == stems
-                  and {r[0] for r in rows.values()} == {"2"}, "two grown shell files exited %d with %r, their rows %r" % (rc, lines, rows))
-        check_arm(state, 31, not [ln for ln in lines if ln.startswith("note: ")], "an installed kit was noted: %r" % lines)
+        for case in ("two grown shell files", "the same line after a mixed reset"):
+            rc, lines = run_close()
+            stems = {"widened:" + pathlib.PurePosixPath(ln).stem for ln in lines if "-widen-" in ln}
+            rows = {rel: read_row(rel) for rel in grown}
+            check_arm(state, 31, rc == 0 and home in lines and len(stems) == 2 and {r[1] for r in rows.values()} == stems
+                      and {r[0] for r in rows.values()} == {"2"} and len(list(fx.records.glob("*-widen-*.md"))) == 2,
+                      "%s exited %d with %r, their rows %r" % (case, rc, lines, rows))
+            check_arm(state, 31, not [ln for ln in lines if ln.startswith("note: ")], "an installed kit was noted: %r" % lines)
+            check_arm(state, 31, map_readme not in lines and run_git("diff", "--name-only") == map_readme,
+                      "a map README written by hand was committed or rendered over: %r" % lines)
+            if case == "two grown shell files":
+                run_git("reset", "-q", "HEAD~1")
+        run_git("checkout", "-q", "--", map_readme)
 
         # one faulted run over four reds, then the pass file mended: a text and a reason reworded, three paths dropped
         entry, cited = {**fx.entry, "risk": "additive"}, "memory/note.md"
@@ -2479,19 +2513,48 @@ def check_close_kits_arm(state):
         run_git("checkout", "-q", "--", role, "bin/deploy")
         (root / cited).unlink()
 
-        seeded = [root / "memory" / "project" / name for name in ("positional-refs.txt", "unpinned-facts.txt")]
-        for path in seeded:
-            path.unlink()
+        # a memory tree elsewhere, whose two lists are not seeded, and a map conf naming no MAP_ROOT: the map stays at the map
+        # kit's own default. The first commit is refused after its render, the next pass lists a memory file alone.
+        confs, noted = (".memory-tree.conf", ".codebase-map.conf"), "docs/note.md"
+        for name, old, new in zip(confs, ("MEMORY_ROOT=memory\n", "MAP_ROOT=memory/map\n"), ("MEMORY_ROOT=docs\n", "")):
+            write_file(name, (root / name).read_text(encoding="utf-8").replace(old, new))
+        for folder in ("project", "builds/" + fx.slug):   # with no project folder the lists read as not adopted
+            (root / "docs" / folder).mkdir(parents=True)
+        write_file(noted, "a note\n")
         write_file("stray.txt", "another agent's\n")
         write_file("src/mod.py", "def read_one():\n    return 1\n\n\ndef read_two():\n    return 2\n")
-        write_pass("a function", files=["a.txt", "src/mod.py"])
+        symbols, renderer = "memory/map/generated/symbols.json", "%s/codebase-map/gen_map.py" % FIXTURE_ROOT
+        write_file(renderer, (root / renderer).read_text(encoding="utf-8").replace("## Layout\n", "## The layout\n", 1))
+        whole = ["a.txt", "src/mod.py", renderer]
+        hook = write_hook("pre-commit", "echo 'x-check: refused, once'\nexit 1\n")
+        write_pass("a function", files=whole)
         rc, lines = run_close()
-        symbols = "memory/map/generated/symbols.json"
+        staged = set(run_git("diff", "--cached", "--name-only").splitlines())
+        hook.unlink()
+        check_arm(state, 31, rc == 1 and {symbols, map_readme} <= staged,
+                  "a refused commit exited %d with %r, the map not staged for it: %r" % (rc, lines, staged))
+        write_pass("a note alone", files=[noted])
+        rc, lines = run_close()
+        check_arm(state, 31, rc == 0 and [ln for ln in lines[1:] if not ln.startswith("note: ")] == [noted],
+                  "a map rendered for a refused commit went with a memory file: exit %d with %r" % (rc, lines))
+        write_pass("a function", files=whole)
+        rc, lines = run_close()   # the refused run left the README rendered on disk
         check_arm(state, 31, rc == 0 and symbols in lines and "read_two" in run_git("show", "HEAD:" + symbols)
                   and "stray.txt" not in lines, "a staged function beside an untracked file exited %d with %r" % (rc, lines))
+        check_arm(state, 31, map_readme in lines and "## The layout" in run_git("show", "HEAD:" + map_readme)
+                  and set(run_git("diff", "--name-only").splitlines()) == set(confs),
+                  "a map README the render moved is not in the commit: %r" % lines)
         check_arm(state, 31, sum("its list is not seeded here" in ln for ln in lines) == 2,
                   "two checks with no seeded list are not two notes: %r" % lines)
-        run_git("checkout", "-q", "--", *(p.relative_to(root).as_posix() for p in seeded))
+        run_git("checkout", "-q", "--", *confs)
+
+        extractors, before = "%s/codebase-map/map_extractors.py" % FIXTURE_ROOT, run_git("rev-parse", "HEAD")
+        write_file(extractors, "raise SystemExit('no extractor')\n")
+        write_pass("a map that does not render")
+        rc, lines = run_close()
+        run_git("checkout", "-q", "--", extractors)
+        check_arm(state, 31, rc == 1 and any(ln.startswith("- gen_map.py --write exited ") for ln in lines)
+                  and run_git("rev-parse", "HEAD") == before, "a render that failed exited %d with %r" % (rc, lines))
 
         policy = ".governance/policy.toml"
         (root / policy).parent.mkdir(exist_ok=True)

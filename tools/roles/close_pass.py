@@ -10,10 +10,10 @@ unstage what an earlier run of this pass file staged and `files` no longer lists
 widen an earlier run made and HEAD does not hold, its record and its row; widen the `shell-role` row of each shell file
 that grew; write the acceptance ledger; write one deviation record per entry through the record door; remove a record an
 earlier run wrote that no entry asks for and HEAD does not hold; stage what was written; run the playbook kit's two checks
-over the staged files; and, with no fault, render the codebase map where a file outside the memory tree is staged, and
-commit through the hooks. Each act is the owning kit's program, run as an argument list, and a step after a fault still
-runs, the render and the commit apart, so one answer carries every fault. A step whose kit or population is not installed
-is one `note:` line.
+over the staged files; and, with no fault, render the codebase map where a file outside the memory tree is staged, stage
+its generated folder, and its README where the renderer wrote it, and commit through the hooks. Each act is the owning
+kit's program, run as an argument list, and a step after a fault still runs, the render and the commit apart, so one
+answer carries every fault. A step whose kit or population is not installed is one `note:` line.
 
     exit 0  `committed <sha>`, then one line per file of the commit
     exit 1  `not committed`, then one line per fault, a refusing hook's output cut to its last list
@@ -403,21 +403,23 @@ def run_pass(root, data, build, unit, state, log, save):
 
     if not faults and any(not p.startswith(memory_root + "/") for p in staged):
         conf = root / ".codebase-map.conf"
-        made = "%s/generated" % (conf.is_file() and lib.read_conf_key(conf, "MAP_ROOT") or memory_root + "/map")
+        base = conf.is_file() and lib.read_conf_key(conf, "MAP_ROOT") or "memory/map"   # `map_lib.load_conf`'s own default
         try:
             renderer = lib.resolve_kit_dir("codebase-map", "gen_map.py", KIT_DIR) / "gen_map.py"
         except LookupError:
             renderer = None
-        if renderer is None or not (root / made).is_dir():
+        if renderer is None or not (root / base / "generated").is_dir():
             notes.append("no codebase map is installed here, so none was rendered")
         else:   # the commit hook renders it only where the work tree holds nothing the commit does not
             rc, out = run_step(sys.executable, renderer, "--write")
             if rc:
                 faults.append("gen_map.py --write exited %s: %s" % (rc, " · ".join(out.splitlines()[-5:])))
-            else:
-                records["staged"].append(made)
+            else:   # the README by the renderer's own word: a rerun finds it rendered already, and an authored one is not ours
+                made = [base + "/generated"]
+                made += [base + "/README.md" for ln in out.splitlines() if re.match(r"wrote .*[\\/]README\.md$", ln)]
+                records["staged"] += made
                 save()
-                write_stage([made])
+                write_stage(made)
 
     if not faults:
         try:
@@ -433,7 +435,9 @@ def run_pass(root, data, build, unit, state, log, save):
     if faults:
         return 1, ["not committed", *("- " + f for f in faults), *tail], None
     sha = run_step("git", "rev-parse", "HEAD")[1]
-    records.update(deviations=[], widened=[], staged=[])   # HEAD holds them now; a changed pass file's run drops the ledger
+    # HEAD holds them now, and a changed pass file's run drops the ledger. `widened` stays: the next run drops each entry
+    # HEAD holds, and after a reset it is the only word of the rows to take back.
+    records.update(deviations=[], staged=[])
     names = run_step("git", "show", "--name-only", "--format=", "-z", sha)[1]
     return 0, ["committed %s" % sha, *(p for p in names.split("\0") if p), *tail], sha
 
