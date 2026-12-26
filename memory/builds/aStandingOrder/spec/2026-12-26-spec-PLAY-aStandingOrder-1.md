@@ -10,6 +10,14 @@
 | [2026-12-26-build-PLAY-aStandingOrder-1-1-designs.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-1-designs.md) | research | — |
 | [2026-12-26-build-PLAY-aStandingOrder-1-6-report.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-6-report.md) | research | — |
 | [2026-12-26-build-PLAY-aStandingOrder-1-agent-ledger.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-agent-ledger.md) | log | PLAY-aStandingOrder-5 |
+| [2026-12-26-build-PLAY-aStandingOrder-1-flake-1.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-flake-1.md) | flake | — |
+| [2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-1.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-1.md) | leg-tail | — |
+| [2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-2.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-2.md) | leg-tail | — |
+| [2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-3.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-3.md) | leg-tail | — |
+| [2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-4.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-4.md) | leg-tail | — |
+| [2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-5.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-5.md) | leg-tail | — |
+| [2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-6.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-6.md) | leg-tail | — |
+| [2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-7.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-7.md) | leg-tail | — |
 | [2026-12-26-build-PLAY-aStandingOrder-1-role-metrics.tsv](../build/2026-12-26-build-PLAY-aStandingOrder-1-role-metrics.tsv) | log | PLAY-aStandingOrder-5 |
 | [2026-12-26-build-PLAY-aStandingOrder-1-runlog-1305c508.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-runlog-1305c508.md) | log | PLAY-aStandingOrder-5 |
 | [2026-12-26-prompt-PLAY-aStandingOrder-1-1-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aStandingOrder-1-1-prompt-writer.md) | log | — |

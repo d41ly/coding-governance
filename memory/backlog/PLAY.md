@@ -19,6 +19,16 @@ Cite ids, never line numbers.
 | [PLAY-aStandingOrder-2](../builds/aStandingOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-26 | EVERY BUILD OPENS AS A RUN, AND ATTENDING ADDS PAUSE POINTS TO IT.… |
 | [PLAY-aStandingOrder-3](../builds/aStandingOrder/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE SUPERVISOR CARRIES ONE SMALL BUILD FROM REQUEST TO MAIN. It has… |
 | [PLAY-aStandingOrder-4](../builds/aStandingOrder/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | SIX BUG CLASSES THE CLOSING REVIEW NAMED HAVE NO RECORD:… |
+| [PLAY-aStandingOrder-6](../builds/aStandingOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-26 | held red: suite codebase-map kit selftest red at 0561beeb on the daily… |
+| [PLAY-aStandingOrder-7](../builds/aStandingOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-26 | held red: suite check-wiring self-test red at 0561beeb on the daily… |
+| [PLAY-aStandingOrder-8](../builds/aStandingOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-26 | held red: suite govkit selftest red at 0561beeb on the daily held job,… |
+| [PLAY-aStandingOrder-9](../builds/aStandingOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-26 | held red: suite roles render selftest red at 0561beeb on the daily held… |
+| [PLAY-aStandingOrder-10](../builds/aStandingOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-26 | held red: suite run-gates run-log line red at 0561beeb on the daily… |
+| [PLAY-aStandingOrder-11](../builds/aStandingOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-26 | held red: suite review-replay selftest red at 0561beeb on the daily… |
+| [PLAY-aStandingOrder-12](../builds/aStandingOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-26 | held red: suite scratch-guard self-test red at 0561beeb on the daily… |
+| [PLAY-aStandingOrder-13](../builds/aStandingOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-26 | held red: suite tier2-review self-test red at 0561beeb on the daily… |
+| [PLAY-aStandingOrder-14](../builds/aStandingOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-26 | held red: suite upgrade-walk red at 0561beeb on the daily held job, run… |
+| [PLAY-aStandingOrder-15](../builds/aStandingOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-26 | held red: suite annotations selftest red at 0561beeb on the daily held… |
 | [PLAY-dClosedLoop-11](../builds/dClosedLoop/BACKLOG.md) | OPEN | MED | — | 2026-10-21 | THE UNATTENDED KIT'S OWN SELF-TEST SUITES GO UNREAD AT dTrueNorth'S… |
 | [PLAY-dClosedLoop-12](../builds/dClosedLoop/BACKLOG.md) | OPEN | MED | — | 2026-10-21 | THE UNATTENDED KIT'S OWN SELF-TEST SUITES GO UNREAD AT… |
 | [PLAY-dClosedLoop-13](../builds/dClosedLoop/BACKLOG.md) | OPEN | MED | — | 2026-10-21 | THE UNATTENDED KIT'S OWN SELF-TEST SUITES GO UNREAD AT dDeclaredLoop'S… |

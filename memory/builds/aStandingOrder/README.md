@@ -2,7 +2,7 @@
 slug: aStandingOrder
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-26
-ids: PLAY-aStandingOrder-1 PLAY-aStandingOrder-2 PLAY-aStandingOrder-3 PLAY-aStandingOrder-4 PLAY-aStandingOrder-5
+ids: PLAY-aStandingOrder-1 PLAY-aStandingOrder-2 PLAY-aStandingOrder-3 PLAY-aStandingOrder-4 PLAY-aStandingOrder-5 PLAY-aStandingOrder-6 PLAY-aStandingOrder-7 PLAY-aStandingOrder-8 PLAY-aStandingOrder-9 PLAY-aStandingOrder-10 PLAY-aStandingOrder-11 PLAY-aStandingOrder-12 PLAY-aStandingOrder-13 PLAY-aStandingOrder-14 PLAY-aStandingOrder-15
 authorized-by: prompt
 ---
 
@@ -49,7 +49,8 @@ none
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 2 unit(s) · node a · opened 2026-12-26 · streams playbook
-ids PLAY-aStandingOrder-1 PLAY-aStandingOrder-2 PLAY-aStandingOrder-3 PLAY-aStandingOrder-4 PLAY-aStandingOrder-5
+ids PLAY-aStandingOrder-1 PLAY-aStandingOrder-2 PLAY-aStandingOrder-3 PLAY-aStandingOrder-4 PLAY-aStandingOrder-5 PLAY-aStandingOrder-6 PLAY-aStandingOrder-7 PLAY-aStandingOrder-8 PLAY-aStandingOrder-9 PLAY-aStandingOrder-10 PLAY-aStandingOrder-11 PLAY-aStandingOrder-12 PLAY-aStandingOrder-13
+ids PLAY-aStandingOrder-14 PLAY-aStandingOrder-15
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -58,7 +59,7 @@ ids PLAY-aStandingOrder-1 PLAY-aStandingOrder-2 PLAY-aStandingOrder-3 PLAY-aStan
 | [PLAY-aStandingOrder-5 — round 2's repairs: the score restated, the plan redrawn on one rule, and every new figure given its source](spec/2026-12-26-spec-PLAY-aStandingOrder-5.md) | — | 1 | CLOSED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 14 bound to this build, across 4 record folder(s).
+Records: 22 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -85,8 +86,10 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 | the units | the units table above |
 | briefs | `2026-12-26-prompt-PLAY-aStandingOrder-1-brief.md`, `2026-12-26-prompt-PLAY-aStandingOrder-1-4-spec-writer.md` and 3 more under prompts/ |
 | reviews | `2026-12-26-review-PLAY-aStandingOrder-1-diff-review-round3.md` (CLEAN WITH FIXES), `2026-12-26-review-PLAY-aStandingOrder-1-diff-review-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
+| leg-tail | `2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-7.md`, `2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-6.md` and 5 more under build/ |
+| flake | `2026-12-26-build-PLAY-aStandingOrder-1-flake-1.md` |
 | research | `2026-12-26-build-PLAY-aStandingOrder-1-6-report.md`, `2026-12-26-build-PLAY-aStandingOrder-1-1-designs.md` |
 | logs | `2026-12-26-build-PLAY-aStandingOrder-1-runlog-1305c508.md`, `2026-12-26-build-PLAY-aStandingOrder-1-role-metrics.tsv` and 2 more under build/ |
-| open asks | `BACKLOG.md`, 3 open |
+| open asks | `BACKLOG.md`, 13 open |
 | card ref | `refs/gov/builds/aStandingOrder/card` |
 <!-- /gen:build-routes -->
