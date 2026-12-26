@@ -428,3 +428,29 @@ type = "adopter-rule"
 scope = ["role.gov-spec-writer"]
 budget = "block"
 text = "A `check-spec-tokens.py --spec` run that finds a miss exits 1. It prints one\n`spec-tokens: <spec path> [<kind>]` row per miss, naming its token, then one\n`spec-tokens: <N> unwaived hit(s)` summary line.\nA `spec-tokens: REFUSING` line, an exit 2, or an exit 1 with no summary line is the checker\nrefusing, not a hit: name it in your return."
+
+[[workflow]]
+tag = "workflow.adopter.reuse-bench"
+name = "reuse-bench"
+driver = "workflow"
+harness = "{prefix}/workflows/experiment.js"
+roles = ["gov-reuse-scout"]
+kind = "experiment"
+checklist = "none"
+orientation = "unit.orient.reader"
+enforced-by = ["spawn-guard.js spawn guard"]
+trigger = "when a change to the reuse scout or the house index must be held to the benchmark bar"
+
+[[workflow.stages]]
+key = "subject"
+role = "gov-reuse-scout"
+effort = "medium"
+receives = []
+returns = []
+
+[workflow.experiment]
+cases = "memory/builds/aScoutedSeam/build/2026-10-11-build-TOOL-aScoutedSeam-1-3-cases.json"
+variants = ["house-index"]
+fan = 4
+scorer = "scouted-seam"
+reruns = { "house-index.medium" = 1 }
