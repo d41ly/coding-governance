@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-5 — a commit that does a build's work is refused while the build has no live run
 
-**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 3 · ratified 2026-12-26
+**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 3 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -15,6 +15,7 @@
 | [2026-12-26-build-TOOL-aProppedDoor-5-widen-4.md](../build/2026-12-26-build-TOOL-aProppedDoor-5-widen-4.md) | widen | — |
 | [2026-12-26-build-TOOL-aProppedDoor-5-widen-5.md](../build/2026-12-26-build-TOOL-aProppedDoor-5-widen-5.md) | widen | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
+| [2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-5-build-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-5-build-brief.md) | journal | — |
 
@@ -76,6 +77,11 @@ The third row is there because a run that lands `in-place` keeps `LANDING` until
 landed tip is the remote-tracking ref of the default branch, else the local one. Nothing is fetched. A commit that a run
 makes between its close and its landing, such as the run record, still reads live, because the tip does not hold it yet.
 
+The commit that ends a run is the one exception. Where the commit's tree reads finished and its parent's record is live,
+the run counts as live for that one commit. The abort verb renders the run record, a new file under `build/`, and leaves
+it staged beside the `RUN.md` that it ends, so the honest commit of an aborted run would else be refused. The next commit
+is judged by the table.
+
 ### What is refused
 
 For a judged build, two things are refused and nothing else:
@@ -125,8 +131,12 @@ which took 82 s and 93 s beside a 35 s checkout on two past openings (PINNED 202
 | Asked by | Rules | Cost on node a |
 |---|---|---|
 | a commit | 1 to 4 | below |
-| a push | 1 to 4, for each commit it publishes | two git calls for the list, then one call of the definition for each judged commit that writes outside a build folder |
+| a push | 1 to 4, for each commit it publishes | three git calls for all its commits together, a few more that name the landed tip once, then one call of the definition for each judged commit that writes outside a build folder |
 | preflight | all five, once | a render |
+
+The first of the push's three calls reads the messages, the second the changed paths, and the third the READMEs and run
+records of every commit. The state of a run is read in each commit's own tree, so a call for each commit would grow with
+the push, and one batched call does not.
 
 Under `paths` a file that rule 5 would compare passes by its name. That loses nothing this unit is for: a hand edit in an
 index is no work without a run, and preflight, the staged index check and the merge bar each read those bytes.
@@ -177,8 +187,14 @@ builds with no run record at all. Those are the case this unit is for.
 | Minted name | Cell |
 |---|---|
 | `check_work_recorded`, `read_tree_run`, `check_pushed_work` | `sh.function` |
+| `check_staged_work`, `derive_work_builds`, `resolve_landed_tip`, `read_records_root` | `sh.function` |
 | `RUN_RECORD_CUTOFF` | conf key, defaulted in the driver and declared blank in the example conf |
 | `work-unrecorded` | refusal word of the push hook |
+
+`check_staged_work` says for the hook what a commit wrote, as `check_pushed_work` does for the push, and the one rule then
+judges it. Both take its builds from `derive_work_builds` and the landed tip from `resolve_landed_tip`. The driver stood at
+its ceiling of refusals, so `read_records_root` joins the two sites of check 47 on a missing records root and makes room
+for check 123.
 
 ### Files touched (estimate)
 
@@ -187,9 +203,10 @@ builds with no run record at all. Those are the case this unit is for.
 - `tools/unattended/.unattended.conf.example`
 - `tools/unattended/PROTOCOL.template.md`
 - `tools/unattended/VERBS.template.md`
+- `tools/unattended/SKILL.template.md`
 - `memory/guides/UNATTENDED-PROTOCOL.md`
 - `memory/guides/UNATTENDED-VERBS.md`
-- `tools/template-size-limits.txt`
+- `.claude/skills/unattended/SKILL.md`
 - `.githooks/commit-msg`
 - `.githooks/pre-push`
 - `.githooks/pre-push.test.sh`
@@ -200,7 +217,13 @@ builds with no run record at all. Those are the case this unit is for.
 - `memory/project/shell-role.txt`
 - `memory/map/generated/symbols.json`
 
-The two guides are rendered from their templates. The kickoff manifest watches `.unattended.conf`, so its `last-audit` stamp
+The two guides and the Skill are rendered from their templates. The Skill gains the `--check-pushed` line, since check 26 of
+the kit gate wants every declared verb invoked there, and stays at its size row. The protocol pays for the key's row with
+shorter words in four others, so no size row moves. A raised one would need a decision row, in a shared record this pass
+may not write. The pass commit also holds records that the list leaves out: two widen records, the acceptance ledger, the
+deviation records of the pass, and the generated index rows these add.
+
+The kickoff manifest watches `.unattended.conf`, so its `last-audit` stamp
 moves in the same commit. This unit and `TOOL-aProppedDoor-3` have the same order and both write
 `tools/unattended/unattended.sh`, so they are built one after the other.
 
@@ -278,7 +301,7 @@ build folder with an `opened:` of 2026-12-20 and no `RUN.md`.
 
 The pass legs run after the unit, and the bar once at the close.
 
-`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `docs` · `kit/dogfood doc parity` · `unattended kit gate` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `pre-push self-test` · `push-main self-test` · `recall floor` · `recall floor arms` · `govkit selftest` · `run-gates gov canary` · `scratch-guard self-test` · `measure-legs selftest` · `tier2-review self-test` · `policy fixtures`
+`memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `docs` · `kit/dogfood doc parity` · `unattended kit gate` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `check-wiring self-test` · `pre-push self-test` · `push-main self-test` · `recall floor` · `recall floor arms` · `govkit selftest` · `run-gates gov canary` · `scratch-guard self-test` · `measure-legs selftest` · `tier2-review self-test` · `policy fixtures`
 
 New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 AC7 · beside the arms of `--check-commit`; staged by a `LANDING` phase read as live and by a merge compared with one parent · none
 New arm: .githooks/pre-push.test.sh · covers AC5 · beside the routed-commits arms; staged by the block left out · none
@@ -299,6 +322,11 @@ AC6 has no arm, because no suite owns `commit-msg`. The close observes it by han
 ## 9. Revision log
 
 - rev-1 · 2026-12-26 · initial draft.
+- rev-2 · 2026-12-26 · §4 §7 · fold: the commit that ends a run, four functions, the push's batched git calls, the
+  Skill's line for the new verb and the leg its path trips, the size rows that stay and the records of the pass
+  commit, as built, per 2026-12-26-build-TOOL-aProppedDoor-5-deviation-17,
+  2026-12-26-build-TOOL-aProppedDoor-5-deviation-18, 2026-12-26-build-TOOL-aProppedDoor-5-deviation-19,
+  2026-12-26-build-TOOL-aProppedDoor-5-deviation-20.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-3 — an owner who asks to attend gets a held run, and only the owner's record releases it
 
-**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 3 · ratified 2026-12-26
+**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 3 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -15,6 +15,7 @@
 | [2026-12-26-build-TOOL-aProppedDoor-3-red-fix-3.md](../build/2026-12-26-build-TOOL-aProppedDoor-3-red-fix-3.md) | red-fix | — |
 | [2026-12-26-build-TOOL-aProppedDoor-3-widen-3.md](../build/2026-12-26-build-TOOL-aProppedDoor-3-widen-3.md) | widen | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
+| [2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-3-build-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-3-build-brief.md) | journal | — |
 
@@ -74,10 +75,13 @@ ends that hold, and only such a record releases a pause that an attended build p
 `--open-build <slug> --attended` runs unit 2's steps with the placeholder id `attended-<slug>`, which names no job.
 A `--keepalive-id` beside the flag is refused at check 122. After the preflight it goes on in the same call:
 
-1. Commit `RUN.md` as `records(<slug>): the run record`. A hold refuses a tree that is not clean.
+1. Render the generated views again and stage them, then commit them with `RUN.md` as `records(<slug>): the run record`.
+   The build's README routes to a run record once there is one, so a commit without that render would hold a view its own
+   render does not give. A hold refuses a tree that is not clean.
 2. Push the branch under `ANCHOR_SCOPE="published"`, since a hold there needs the tip on the remote.
-3. Call `run_hold` with the code `host-owner-action`, the condition `attend` and, in place of a reaped job, the text
-   `no keepalive was made`.
+3. Call `run_hold` with the code `host-owner-action`, the condition `attend` and the placeholder id as the reaped job. A
+   reaped id must equal the keepalive the record names, and the `--hold` call below has to pass that same test. For the
+   placeholder the hold row prints `no keepalive was made`.
 4. Commit the held record as `records(<slug>): held until the owner attends`.
 
 The hold comes in the same process as the opening, so no moment exists in which the session has a live run and must
@@ -152,6 +156,10 @@ gate `read_breakpoints` asks for a confirmation of its tag whose `at` lies in th
 the `base` of `RUN.md`. A match reads `confirmed <record>`. Anything else reads `held`, an unread answer and a build with
 no run record included. So a confirmation given to an earlier run of a reopened build releases nothing.
 
+While a marked gate is held, the list prints one line of its own, `breakpoints: confirm · <item tag> [<item tag> ...]`. A
+gate that `autonomy` placed first keeps its cause, so its own line does not show that a confirmation releases it.
+`attend --confirm` and check 82 both read the marked tags from that one line, and neither derives them.
+
 Check 82, at `--phase` and at `--close`, prints the owner's line for the marked tags, all in one command, and the wait
 line under it. For the other held gates its text stays.
 
@@ -180,10 +188,16 @@ and never be in force, and the build would land unasked. `write_attendance` ther
 
 | Minted name | Cell |
 |---|---|
-| `print_attend_lines`, `run_attended_hold` | `sh.function` |
-| `read_owner_records`, `run_wait`, `read_adds` | `py.function` |
+| `print_attend_lines`, `run_attended_hold`, `resolve_runtime_tool`, `print_confirm_lines`, `write_branch_push`, `write_opening_stage` | `sh.function`, in the driver |
+| `write_owner_record`, `check_driver_ran`, `write_landing_fixture` | `sh.function`, in the suites |
+| `read_owner_records`, `run_wait`, `read_adds`, `read_held_tags`, `print_attendance` | `py.function`, in `lifecycle.py` |
+| `read_confirmation` | `py.function`, in `breakpoints.py` |
 | `checkLanded`, `checkAttended` | `js.function` |
 | `attend` in the hold grammar; `confirms` and `at` in the record | words, graded by no cell |
+
+An opening now makes its push and its commit twice, so each is one function. The runtime kit's path is needed as well as
+its output, which is `resolve_runtime_tool`. The breakpoints judge a confirmation by git ancestry, which the runtime kit
+does not read, so `read_confirmation` sits with them.
 
 ### Files touched (estimate)
 
@@ -195,13 +209,11 @@ and never be in force, and the build would land unasked. `write_attendance` ther
 - `memory/guides/UNATTENDED-VERBS.md`
 - `memory/guides/UNATTENDED-STOPS.md`
 - `.claude/skills/unattended/SKILL.md`
-- `tools/template-size-limits.txt`
 - `tools/runtime/lifecycle.py`
 - `tools/runtime/lifecycle_fixture.py`
 - `tools/runtime/gate-guard.js`
 - `tools/runtime/gate-guard.test.sh`
 - `tools/runtime/run-lease.js`
-- `tools/runtime/README.md`
 - `tools/loop/breakpoints.py`
 - `tools/loop/README.md`
 - `tools/memory-tree/record-kinds.toml`
@@ -212,7 +224,11 @@ and never be in force, and the build would land unasked. `write_attendance` ther
 - the page `open-build.md` of unit 2, beside `help/README.md`
 
 The guides and the Skill are rendered from their templates. The Skill's size row has no headroom, so what this adds to it
-is paid for there, or the row is raised on that file's own terms.
+is paid for there, and the row stays as it was. The runtime kit's own README does not change: it has no section on the
+lifecycle requests or the question arm, whose reference is the help page and the head of each file.
+
+The pass commit also holds records that the list leaves out: the widen record of the three grown shell files, the
+acceptance ledger, the deviation records of the pass, and the generated index rows these add.
 
 This unit and `TOOL-aProppedDoor-5` have the same order and both write `tools/unattended/unattended.sh`, so they are built
 one after the other.
@@ -323,6 +339,11 @@ New arm: tools/runtime/gate-guard.test.sh · covers AC8 · beside the question a
 ## 9. Revision log
 
 - rev-1 · 2026-12-26 · initial draft.
+- rev-2 · 2026-12-26 · §4 · fold: the line that names the gates waiting for a confirmation, the render before the
+  run record's commit, the placeholder id as the reaped job, ten functions, two files that stay as they were and the
+  records of the pass commit, as built, per 2026-12-26-build-TOOL-aProppedDoor-3-deviation-12,
+  2026-12-26-build-TOOL-aProppedDoor-3-deviation-13, 2026-12-26-build-TOOL-aProppedDoor-3-deviation-14,
+  2026-12-26-build-TOOL-aProppedDoor-3-deviation-15, 2026-12-26-build-TOOL-aProppedDoor-3-deviation-16.
 
 ## 10. Reuse audit
 

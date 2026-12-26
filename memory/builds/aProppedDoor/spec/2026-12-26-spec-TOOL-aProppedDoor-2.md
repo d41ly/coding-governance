@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-2 — one command opens a build, and reopens one that has landed
 
-**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 2 · ratified 2026-12-26
+**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 2 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -15,6 +15,7 @@
 | [2026-12-26-build-TOOL-aProppedDoor-2-deviation-9.md](../build/2026-12-26-build-TOOL-aProppedDoor-2-deviation-9.md) | deviation | — |
 | [2026-12-26-build-TOOL-aProppedDoor-2-widen-2.md](../build/2026-12-26-build-TOOL-aProppedDoor-2-widen-2.md) | widen | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
+| [2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-2-build-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-2-build-brief.md) | journal | — |
 
@@ -80,22 +81,29 @@ build whose run has finished.
 
 ### The steps
 
-`run_open_build <slug> <keepalive id>` takes these in order. Up to step 4 the only change is the branch that step 2 may cut.
+`run_open_build <slug> <keepalive id>` takes these in order. Up to step 4 the only change is the branch that step 3 may cut.
 
 1. **Ask what needs no write.** An id list goes to `verb_preflight`, whose check 6 answers it. Then `check_slug`, a
    non-empty keepalive id (check 8), `observe_anchor` and `check_filing_home` run. Check 122 refuses, each case with
-   its own words: a missing README; a record that is not finished; no index generator; and a first opening that the
-   anchor cannot authorize.
-2. **Cut the branch** where `HEAD` is the default branch, with `git switch -c`. An existing `branch/<slug>` or a file
-   in the way is git's own refusal, printed. A detached `HEAD` gets the branch where it stands.
-3. **Take the tree as found.** A copy of the index under the run's git directory gets `git add -A`, and
-   `git write-tree` over it names the tree. The real index is saved beside it. An index with unmerged paths fails here.
-4. **Ask the definition.** `check_branch_carried <slug> <tree>` judges what `HEAD` carries and what lies uncommitted
-   together. A stray file is named at check 114.
+   its own words: a missing README; no index generator; and a first opening that the anchor cannot authorize.
+2. **Take the tree as found**, before the branch is cut. Check 122 refuses first where a merge is unfinished or the
+   index has unmerged paths, since a commit made then would conclude somebody's merge. A copy of the index under the
+   run's git directory gets `git add -A`, and `git write-tree` over it names the tree. The real index is saved beside it.
+3. **Cut the branch** where `HEAD` is the default branch, with `git switch -c`. An existing `branch/<slug>` or a file
+   in the way is git's own refusal, printed. A detached `HEAD` gets the branch where it stands. The tree is then named
+   once more, and that is the tree the next steps judge. Only now is the run record read, because a branch cut from the
+   advertised tip can hold a newer record than the stale default branch it was cut on. Check 122 refuses a record that
+   is not finished. It also refuses where `HEAD` holds the build's `RUN.md` and the tree does not, since the commit
+   would take away a record that nobody read. Either refusal gives the branch back.
+4. **Ask the definition.** `check_branch_carried <slug> <tree> <index generator>` judges what `HEAD` carries and what
+   lies uncommitted together. A stray file is named at check 114. A path that `GENERATED_INDEXES` pairs with the index
+   generator is left out of this question, because the render of step 5 makes it anew. After a refused preflight `HEAD`
+   holds the views the first call rendered, and the repair that preflight asked for has made them stale.
 5. **Write.** Read the judged tree into the index, so nothing is committed that step 4 did not see. Add the
    `spec-audit:` line where S7 says so and stage it, run `--bind-readme`, then `render_index_views`.
 6. **Commit** `records(<slug>): the build opens`, or `the build reopens`. The hooks run. The stage is first tested
-   with `git diff --cached --quiet`, and a stage that holds nothing makes no commit.
+   with `git diff --cached --quiet`, and a stage that holds nothing makes no commit. Where step 4 left a path out, the
+   whole stage is judged at check 114 now, after the render and before the commit.
 7. **Push** where S9 says so: `git push <the one remote> HEAD:refs/heads/<branch>`, with no force.
 8. **Preflight**, by calling `verb_preflight`.
 
@@ -136,12 +144,13 @@ a line added now would be read by nobody.
 
 ### Putting it back
 
-`remove_opening_writes` runs `git read-tree --reset -u <tree as found>` and copies the saved index back. Whatever the
-verb wrote is staged by then, so this reaches all of it and no untracked file that came from elsewhere meanwhile. If step
-2 cut a branch, it then switches back and deletes that branch. It runs for any failure in steps 3 to 6. A probe on
-2026-12-26 gave back an edited file, an untracked folder and the staged set as they were, removed a rendered file and
-kept a stray one. One limit stays: a file of the folder that the verb changed comes back with the line endings git gives
-it.
+If step 3 cut a branch, `remove_opening_writes` first moves `HEAD` back as a ref, to where the verb started. One
+`git read-tree --reset -u <tree as found>` then gives the tree of the branch the verb started on, and the saved index is
+copied back. Last, the branch it cut is deleted. A switch back is not used, because it carries or drops an edit that
+the new branch happened to share. Whatever the verb wrote is staged by then, so this reaches all of it and no
+untracked file that came from elsewhere meanwhile. It runs for any failure in steps 2 to 6. A probe on 2026-12-26 gave
+back an edited file, an untracked folder and the staged set as they were, removed a rendered file and kept a stray
+one. One limit stays: a file of the folder that the verb changed comes back with the line endings git gives it.
 
 After the commit nothing is undone. The last line then reads:
 
@@ -158,18 +167,22 @@ hands the tree to `check_opening_writes`. A path no commit holds is called `unco
 commit. The recipe then copies the build folder from this worktree with `cp -R`, because no branch holds it, and ends
 in this verb. With no tree it does what unit 1 built.
 
-An opening pays the definition's render once, inside preflight. Step 4 asks for none unless a generated file was
-already changed by hand or by a render.
+An opening pays the definition's render once, inside preflight. Step 4 asks for none unless a hook file or a file of
+another build was already changed. The question of step 6 asks for one more, and only where a generated index was already
+changed, by hand or by a render.
 
 ### Inventory
 
 | Minted name | Cell |
 |---|---|
 | `run_open_build`, `remove_opening_writes`, `render_index_views`, `read_readme_key` | `sh.function` |
+| `write_opening_commit`, `read_worktree_tree`, `write_audit_opt_in`, `check_keepalive_id`, `check_run_markers` | `sh.function` |
 | `cmd_bind_readme` | `py.function` |
 | `OPENING_VERBS` | constant in `extract.py`, graded by no cell |
 
-Check 122 is the first number free at the base. If another unit has taken it by then, the next free one serves.
+Check 122 is the first number free at the base. If another unit has taken it by then, the next free one serves. The
+driver stood at its row of `REFUSAL_CEILINGS`, so `check_run_markers` joins the two byte-identical sites of check 9 in the
+preflight and makes room for it. `check_keepalive_id` holds check 8, because two verbs ask it.
 
 ### Files touched (estimate)
 
@@ -195,6 +208,9 @@ guide entry, a Skill line, a parity row and a case in the hostile-argument matri
 three phrases check 20 orders: `AskUserQuestion`, `PUSH THE BRANCH` and `**Preflight**`. The guide's prompt path stops
 telling the agent never to have a `spec-audit:` key, and says the verb writes it. The Skill's size row has no headroom,
 so the unit cuts the steps the verb replaces, and raises the row on that file's own terms if the render is still larger.
+
+The pass commit also holds records that the list leaves out: the widen record of the two grown scripts, the acceptance
+ledger that the brief asks for, the deviation records of the pass, and the generated index rows these add.
 
 ### Bug classes
 
@@ -262,8 +278,9 @@ brief is not graded.
   Red when: only the index is put back, and the rendered files stay in the tree.
 - **AC6** — When `tDoor` is `opened:` on 2026-12-26 and its record has no `## The brief`, preflight prints check 112. The
   last line names the opening commit, which `HEAD` still is, and the same command. After the date is set to 2026-10-01,
-  that command opens the build.
-  Red when: the second call takes a committed folder for a build already open.
+  that command opens the build, although the new date has made stale the `memory/LIVE.md` that the first call committed.
+  Red when: the second call takes a committed folder for a build already open, or check 114 judges the outputs of the
+  index generator before the render that makes them anew.
 - **AC7** — When the local `main` holds an unpushed commit of another build and is checked out, the verb leaves `main`
   where it was, and `git merge-base --is-ancestor <that commit> branch/tDoor` exits 1.
   Red when: the branch is cut from `HEAD` under `in-place`.
@@ -306,6 +323,12 @@ New arm: tools/runlog/selftest.py · covers AC10 · beside the arms of a run's s
 ## 9. Revision log
 
 - rev-1 · 2026-12-26 · initial draft.
+- rev-2 · 2026-12-26 · §4 §6 AC6 · fold: the order of the opening's first steps, its two further stops, the way the
+  tree is given back, the generator's outputs judged after their render, five functions and the records of the pass
+  commit, as built, per 2026-12-26-build-TOOL-aProppedDoor-2-deviation-6,
+  2026-12-26-build-TOOL-aProppedDoor-2-deviation-7, 2026-12-26-build-TOOL-aProppedDoor-2-deviation-8,
+  2026-12-26-build-TOOL-aProppedDoor-2-deviation-9, 2026-12-26-build-TOOL-aProppedDoor-2-deviation-10,
+  2026-12-26-build-TOOL-aProppedDoor-2-deviation-11.
 
 ## 10. Reuse audit
 

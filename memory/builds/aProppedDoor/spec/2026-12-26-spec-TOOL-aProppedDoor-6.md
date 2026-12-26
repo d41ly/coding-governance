@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-6 — a transcript line that is only an app notice is no owner turn
 
-**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-1 · base bafb40d4 · streams tooling · order 1 · closes TOOL-dFurnishedOrders-74
+**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-1 · base bafb40d4 · streams tooling · order 1 · closes TOOL-dFurnishedOrders-74
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,7 @@
 | [2026-12-26-build-TOOL-aProppedDoor-6-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-aProppedDoor-6-1-acceptance-ledger.md) | log | — |
 | [2026-12-26-build-TOOL-aProppedDoor-6-deviation-1.md](../build/2026-12-26-build-TOOL-aProppedDoor-6-deviation-1.md) | deviation | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
+| [2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-7 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-6-build-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-6-build-brief.md) | journal | — |
 
@@ -77,7 +78,9 @@ The seam is `_derive_owner_class`, the one classifier behind all five. The recal
 - `tools/runlog/selftest.py`
 - `tools/runlog/README.md`
 - `help/roles.md`
-- `memory/map/generated/symbols.json`
+
+The symbol map needs no change. It was regenerated with `gen_map.py --write` and came out byte for byte the same, because
+the one new function, `_check_app_notice`, is private and the map lists no private name. The pass commit does not hold it.
 
 An adopter with a blank conf gets the same reading. The unit adds no refusal and no key.
 
@@ -126,3 +129,5 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-26 · initial draft.
+- rev-2 · 2026-12-26 · §4 Files touched · fold: the symbol map leaves the list, as built, per
+  2026-12-26-build-TOOL-aProppedDoor-6-deviation-1.

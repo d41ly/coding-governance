@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-7 — `run.py` says who drives, and names the session where no supervisor starts
 
-**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-1 · base bafb40d4 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-26 · node a · Tier-1 · base bafb40d4 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -9,6 +9,7 @@
 | [2026-12-26-build-TOOL-aProppedDoor-7-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-aProppedDoor-7-1-acceptance-ledger.md) | log | — |
 | [2026-12-26-build-TOOL-aProppedDoor-7-deviation-2.md](../build/2026-12-26-build-TOOL-aProppedDoor-7-deviation-2.md) | deviation | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-8 |
+| [2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-7-build-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-7-build-brief.md) | journal | — |
 
@@ -38,7 +39,8 @@ drives, the line names the next command.
 - The path where the act harness fails its two spike rows. `hosted in session` keeps its line, its marker with an
   epoch and its acts.
 - The text of the `/build` Skill, which names the old line. Unit 4 edits that file.
-- A probe of whether a started supervisor could launch an act. The tick's own word is what is read.
+- A probe of whether a started supervisor could launch an act. What is read is the tick's own word and, where that names no
+  supervisor, whether one is alive.
 
 ## 4. Design
 
@@ -56,6 +58,11 @@ only the lines that `run_build` prints today are read:
 `started` and `live` are matched as the field after the slug, so `not started` is never read as `started`. This is the
 reading that `help/runtime.md` asks a person to make today, done once in code.
 
+Where the answer is `session`, `run_build` asks `read_live_supervisor` too. A tick that refuses before it looks, as over a
+conf it cannot read, prints no supervisor line while the supervisor may be alive. The line would then name the session as a
+second driver. So a live supervisor keeps the supervisor line, and no marker is written. The plant `session-drives` holds a
+case for it.
+
 `run_build` then prints one line:
 
 ```text
@@ -70,9 +77,9 @@ keeps its bytes. The `next —` tail stays last, and the exit codes do not move.
 ### The marker
 
 `<git-common-dir>/gov/supervisors/<slug>.hosted` exists today to say that a session drives. The tick skips a build
-that has one. Where the session drives after a tick, `run_build` writes it with the one line `driver session`. That
-line names no epoch. So a tick registered later does not start a supervisor beside the session, and `--host-act`
-refuses, exit 2, with a line that names `next.py`:
+that has one. Where the session drives after a tick and no supervisor is alive, `run_build` writes it with the one
+line `driver session`. That line names no epoch. So a tick registered later does not start a supervisor beside the
+session, and `--host-act` refuses, exit 2, with a line that names `next.py`:
 
 ```text
 run — refused · aFoo · this session drives the build, so no hosted act is minted · next: python <path>/next.py aFoo
@@ -109,7 +116,8 @@ refused there for want of a marker.
   the tick's reason and ends with a `next.py` command, and the last line of all opens `next —`.
   Red when: the line is chosen by the host decision alone, as it is now.
 - **AC2** — When the plant `start` runs the verb twice, each run still prints `run — fx · supervisor · epoch 1`.
-  Red when: the reading takes `live` for no start.
+  Red when: the reading takes `live` for no start and `run_build` does not ask whether a supervisor is alive. Under the
+  first break alone this plant stays green, and the AC3 case of the plant `session-drives` goes red.
 - **AC3** — When `derive_driver` is handed `supervisor — fx · liveness unknown · not started`, a `resume-tick: timed out`
   line, an empty text and `supervisor — fx · not started: run.host x not registered`, it answers `unknown`, `unknown`,
   `session` and `session`.
@@ -133,7 +141,7 @@ module's fixture.
 
 `memory hygiene` · `lexicon naming predicates` · `codebase-map coverage + freshness` · `docs` · `runtime next tails` · `runtime selftest` · `recall floor` · `recall floor arms`
 
-New arm: tools/runtime/run.py · covers AC1 AC3 AC4 · the plant `session-drives`; staged by the line taken from the host decision, by a test for the bare word, and by the marker left out · none
+New arm: tools/runtime/run.py · covers AC1 AC3 AC4 · the plant `session-drives`, with a case for a tick refused over a live supervisor; staged by the line taken from the host decision, by a test for the bare word, by the marker left out, and by the liveness read taken out · none
 
 ## 7. Open questions
 
@@ -142,3 +150,5 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-26 · initial draft.
+- rev-2 · 2026-12-26 · §3 §4 §5 AC2 §6 · fold: a live supervisor keeps its line where the tick was refused, and AC2
+  names the break that turns its plant red, as built, per 2026-12-26-build-TOOL-aProppedDoor-7-deviation-2.
