@@ -2046,11 +2046,14 @@ README path it looked for and the conf the root came from: your `.unattended.con
 that file exists, as the unattended driver reads it, else your `.memory-tree.conf`'s. A misread root
 shows instead of reading as an ordinary hold; a build with no held gate prints no such line.
 
-- **List a build's breakpoints:** `python tools/loop/breakpoints.py list --build <slug>` runs at your <!-- usage: script:tools/loop/breakpoints.py#list 74c047ff -->
+- **List a build's breakpoints:** `python tools/loop/breakpoints.py list --build <slug>` runs at your <!-- usage: script:tools/loop/breakpoints.py#list 55c1735d -->
   repository's top level and prints one line per breakpoint, in item order:
   `breakpoint: <name> · <before|at|after> <item tag> · <reviewer|owner> · <cause>`, and for an owner
   line ` · authorization`, ` · held`, ` · released <record> <word>` or ` · passed before placement`.
-  `--spec-audit` lists Design's opted-in audit, and `--delegated-fork` the owner item. Under an
+  `--spec-audit` lists Design's opted-in audit, and `--delegated-fork` the owner item. `--rev <rev>` reads
+  `review.design` at that revision and every other key at your default branch's landed one; the unattended
+  driver passes the default-branch side of the run's pinned base, so an owed spec audit you land under a
+  running build waits for the next run while an owner gate you land holds this one. Under an
   `attendance` value that adds anything, one more line follows the breakpoints,
   `breakpoints: attendance · <value> · adds <members>`, naming what the value adds; under `unattended`
   none prints. `ask-live`, which every other value adds, means a question or a step-exit gate raised while you
@@ -2067,7 +2070,8 @@ shows instead of reading as an ordinary hold; a build with no held gate prints n
   `driver-plan`, `pre-placement`, `driver-pre-placement`, `pre-placement-records-root`, `unattended-root`,
   `confs-disagree`, `readded`, the module taken out of a scratch repository and committed back, its
   placement still the first commit that added it, `attendance-values`, each `attendance` value's list,
-  `attendance-missing`, a value whose row is left out refused, `attendance-plan`, the driver's `--plan`
+  `attendance-missing`, a value whose row is left out refused, `list-pinned-rev`, an owed spec audit landed
+  past the revision `--rev` names, `attendance-plan`, the driver's `--plan`
   and `--phase` hold under `confirm-steps`, or `no-own-conf-read`, the one that reads the module's own file and no scratch
   repository, naming each conf name or conf reader call in its code. `--selftest` runs them all, and gov's own `loop breakpoint fixtures` gate runs them.
 

@@ -265,7 +265,7 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +1 for arm 70's command case, +1 for arm 68's twohomes case and -1 for arm 65's excerpt case (TOOL-dFurnishedOrders-73).
 # +3 for arm 77 (TOOL-dUncutBrief-1).
 # +1 for arm 6's check of its copy of the policy kit (TOOL-dFullSatchel-3).
-FLOOR_ASSERTIONS=451
+FLOOR_ASSERTIONS=453
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -1642,6 +1642,25 @@ ok2 = ok and commit("roles.effort.gov-builder = \"high\"") and efforts("build") 
 print("ac2 %d" % int(ok2 and commit() and efforts("build") == json.dumps({"builder": "xhigh"}, separators=(",", ":"))))
 got = json.loads(efforts("spec-review") or "{}") if commit("roles.effort.gov-skeptic = \"max\"") else {}
 print("ac3 %d" % int(got.get("skeptic") == "max"))
+# TOOL-dIndexedDesign-3 AC5 AC6: the design review key, its three stage keys typed here and never derived by the kit.
+# The failing cases, observed at the close: the resolver as it stood, and the key read by stage key alone.
+def levels(w, *keys):
+    rc, out, err = run("handoff.py", "stage-efforts", w) if commit(*keys) else (2, "", "no commit")
+    return json.loads(out) if rc == 0 else (rc, err)
+names, top = ("spec-review", "spec-write", "closing-review"), dict.fromkeys(("specFinder", "skeptic", "synthesis"), "max")
+plain = {w: levels(w) for w in names}
+if not all(isinstance(v, dict) for v in plain.values()):
+    plain = {w: {} for w in names}
+keyed = {w: levels(w, "review.design.effort = \"max\"") for w in names}
+both = levels("spec-review", "review.design.effort = \"max\"", "roles.effort.spec-review.skeptic = \"low\"")
+print("rv1 %d" % int(bool(plain["closing-review"]) and keyed["spec-review"] == top
+                     and keyed["spec-write"] == {**plain["spec-write"], **top}
+                     and keyed["closing-review"] == plain["closing-review"] and both == {**top, "skeptic": "low"}))
+turbo, low = (levels("spec-write", "review.design.effort = \"%s\"" % v) for v in ("turbo", "low"))
+print("rv2 %d" % int(bool(plain["spec-write"]) and "max" not in plain["spec-write"].values()
+                     and isinstance(turbo, tuple) and turbo[0] == 1 and "review.design.effort" in turbo[1]
+                     and "low medium high xhigh max" in turbo[1] and isinstance(low, tuple) and low[0] == 1
+                     and "low from review.design.effort is below the floor medium" in low[1]))
 a = model() if commit("roles.model.gov-builder.codex = \"gpt-x\"") else None
 b = model() if commit("roles.model.gov-builder.codex = \"gpt-x\"", "roles.model.gov-builder.claude-code = \"opus\"") else None
 rendered = run("render_agents.py", "--write")[0] == 0 and re.search(
@@ -1680,6 +1699,10 @@ check_arm "arm 29 a set roles.effort.<role> key beats the house file's level, an
    "$([ "$_rc29" = 0 ] && [[ $A29 == *'ac2 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 29 a stage with only its role's key set reads that key before the house stage row" \
    "$([[ $A29 == *'ac3 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 29 review.design.effort sets the three design review stages in both workflows running it, never the closing review, and a stage key beats it" \
+   "$([[ $A29 == *'rv1 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 29 an unset review.design.effort leaves the levels, and an unknown one or one below the floor refuses naming the key" \
+   "$([[ $A29 == *'rv2 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 29 a codex model key leaves the claude-code model the declared one, and a claude-code key sets it and the agent type's model line" \
    "$([[ $A29 == *'ac1 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 29 a role's gates field beats its house [gates] row in the index and the ceiling, and absent the row reads" \
@@ -1688,7 +1711,7 @@ check_arm "arm 29 a role file whose slot is default is one R2 line naming the re
    "$([[ $A29 == *'ac5 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 29 an absent house file falls to the declared effort and is no R12 line" \
    "$([[ $A29 == *'ac6 1'* ]] && echo 1 || echo 0)"
-[ "$A29" = $'ac2 1\nac3 1\nac1 1\nac4 1\nac5 1\nac6 1' ] || printf '    %s\n' "${A29//$'\n'/$'\n'    }"
+[ "$A29" = $'ac2 1\nac3 1\nrv1 1\nrv2 1\nac1 1\nac4 1\nac5 1\nac6 1' ] || printf '    %s\n' "${A29//$'\n'/$'\n'    }"
 
 # ---- arm 30 (TOOL-dBoundRoles-22 AC2 AC4 AC5, and AC3's house-less half): the stage rows graded as R9,
 # ---- and a row's declared effort read after the keys and the house file. The fixture adds the workflow

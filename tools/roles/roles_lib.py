@@ -80,6 +80,9 @@ EFFORT_POLICY_FILE = ".governance/policy.toml"
 EFFORT_POLICY_PREFIX = "roles.effort."
 EFFORT_GUARD_KEY, EFFORT_GUARD_OWNER = "policy-file.guard", "owner-only"
 POLICY_EFFORT_KEYS = ("default", "roles", "stages")
+#: The workflows running the design review, whose stage keys the first entry holds, so `review.design.effort`
+#: reaches both (TOOL-dIndexedDesign-3 S4). `closing-review` shares two of those keys and is the Build review.
+DESIGN_REVIEW_WORKFLOWS = ("spec-review", "spec-write")
 #: One word of a model id, a run of lower-case letters and digits (TOOL-aProfiledEffort-1):
 #: `resolve_profile` splits a lower-cased id into them, and a profile's `match` entry is exactly one.
 MODEL_SEGMENT_RE = re.compile(r"[a-z0-9]+")
@@ -3691,19 +3694,39 @@ def resolve_stage_efforts(policy, workflow, model, root):
     `stages.<workflow>` entry, else its `roles` entry, else its `default`; then the row's own `effort`;
     then the role's declared `effort`, through `resolve_effort`. The rows are `derive_stage_rows`',
     the one read of them (TOOL-dBoundRoles-16 S8), so a row a kind defaults is resolved. Each level taken is
-    held to `EFFORT_FLOOR` by its source, `check_effort_floor`'s RolesError naming it (TOOL-dBoundRoles-23 S5)."""
+    held to `EFFORT_FLOOR` by its source, `check_effort_floor`'s RolesError naming it (TOOL-dBoundRoles-23 S5).
+
+    Step 1a, between the stage key and the role key (TOOL-dIndexedDesign-3 S4): in a workflow of
+    `DESIGN_REVIEW_WORKFLOWS`, a stage key of the first of them reads the policy key `review.design.effort`,
+    read once per call. RolesError naming that key and the levels where its value is none of them. The review's
+    keys are this kit's own `workflows.toml`'s, so a repository row of that name adds none."""
     name, out = workflow.get("name"), {}
     table = held = None   # the house table, resolved at the first stage no key gives a level
+    review, reviewed = None, {}
+    if name in DESIGN_REVIEW_WORKFLOWS:
+        review = read_policy_setting("review.design.effort", root)
+        if review is not None:
+            if review not in EFFORT_LEVELS:
+                raise RolesError("review.design.effort in %s — reads %r, none of the levels %s"
+                                 % (EFFORT_POLICY_FILE, review, " ".join(EFFORT_LEVELS)))
+            own = workflow if name == DESIGN_REVIEW_WORKFLOWS[0] else next(
+                (w for w in load_workflows(pathlib.Path(__file__).absolute().parent)
+                 if w.get("name") == DESIGN_REVIEW_WORKFLOWS[0]), {})
+            reviewed = derive_stage_map(own)
     rows = {}
     for row in derive_stage_rows(workflow, {}):
         if isinstance(row.get("key"), str):
             rows.setdefault(row["key"], row)
     for key, slot in derive_stage_map(workflow).items():
-        level = None
-        for source in (f"roles.effort.{name}.{key}", f"roles.effort.{slot}", "roles.effort.default"):
-            level = read_policy_setting(source, root)
-            if level is not None:
-                break
+        source = f"roles.effort.{name}.{key}"
+        level = read_policy_setting(source, root)
+        if level is None and key in reviewed:
+            level, source = review, "review.design.effort"
+        if level is None:
+            for source in (f"roles.effort.{slot}", "roles.effort.default"):
+                level = read_policy_setting(source, root)
+                if level is not None:
+                    break
         if level is None:
             if not held:
                 table, held = resolve_house_table(policy, model), True

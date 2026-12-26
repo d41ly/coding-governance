@@ -8074,11 +8074,8 @@ check_authorization() { # slug · base
   # is the newest commit of the owner's branch this run sits on; on the first anchor BASE already is
   # that commit and is read unchanged. A merge-base that cannot be computed reads as NO default: the
   # owner's side was not observed, and an opt-in nobody can place on it is not the owner's.
-  _cb="$base"
   # The LOCAL anchor's BASE is a commit on this node too (TOOL-aHomedAnchor-1 S5), read the same way.
-  if [ "$ANCHOR_KIND" = run-branch ] || [ "$ANCHOR_KIND" = local ]; then
-    _cb=$(GIT merge-base "$ASHA" "$base" 2>/dev/null) || _cb=""
-  fi
+  _cb=$(derive_conf_rev "$ANCHOR_KIND" "$ASHA" "$base") || _cb=""
   AUTH_CONF_AT="$_cb"
   if [ -z "$AUTH_SPEC_AUDIT" ] && ! printf '%s\n' "$_fm" | grep -q '^spec-audit=' \
      && [ -n "$_cb" ] && _cf=$(GIT show "$_cb:.unattended.conf" 2>/dev/null); then
@@ -8200,7 +8197,7 @@ check_authorization() { # slug · base
       echo "unattended: spec-audit — admitted under prompt mode, the opt-in quoted from the owner's prompt in $_pr at the pinned BASE"
     else
       AUTH_SPEC_AUDIT_DERIVED=""
-      fail 89 "the build README declares spec-audit: under an authorization mode that resolves at the second anchor, so the run could have written its own opt-in - only the owner opts a build into the pre-code spec audit, by a spec-audit: line in a slug-mode README landed on the default branch or a SPEC_AUDIT_DEFAULT there: mode $AUTH_MODE; delete the line, and leave the opt-in to the owner - a prompt-mode README is admitted only when its prompt record at the pinned BASE quotes the owner asking for the audit"
+      fail 89 "the build README declares spec-audit: under an authorization mode that resolves at the second anchor, so the run could have written its own opt-in - only the owner opts a build into the pre-code spec audit, by a spec-audit: line in a slug-mode README landed on the default branch, a SPEC_AUDIT_DEFAULT there, or \`review.design\` in \`.governance/policy.toml\` there: mode $AUTH_MODE; delete the line, and leave the opt-in to the owner - a prompt-mode README is admitted only when its prompt record at the pinned BASE quotes the owner asking for the audit"
       return 1
     fi
   fi
@@ -8212,7 +8209,7 @@ check_authorization() { # slug · base
   if [ "$ANCHOR_KIND" = local ] && [ "$AUTH_MODE" = slug ] && printf '%s
 ' "$_fm" | grep -q '^spec-audit='; then
     AUTH_SPEC_AUDIT_DERIVED=""
-    fail 89 "the build README declares spec-audit: and the BASE came from the local anchor, a commit on this node the run could have written, so the opt-in may be the run's own - only the owner opts a build into the pre-code spec audit, by a spec-audit: line in a slug-mode README landed on the default branch or a SPEC_AUDIT_DEFAULT there; delete the line, and leave the opt-in to the owner"
+    fail 89 "the build README declares spec-audit: and the BASE came from the local anchor, a commit on this node the run could have written, so the opt-in may be the run's own - only the owner opts a build into the pre-code spec audit, by a spec-audit: line in a slug-mode README landed on the default branch, a SPEC_AUDIT_DEFAULT there, or \`review.design\` in \`.governance/policy.toml\` there; delete the line, and leave the opt-in to the owner"
     return 1
   fi
   # the declaration seam, evaluated where the MODE exists and nowhere else.
@@ -8377,12 +8374,24 @@ check_authorization() { # slug · base
   fi
   return 0
 }
+# TOOL-dIndexedDesign-3 S8 - THE DEFAULT-BRANCH SIDE OF A BASE, one rule: BASE itself on the first anchor, the
+# merge-base of the anchor's commit and BASE on the other two, where BASE is a commit the run could have written.
+derive_conf_rev() { # anchor kind · anchor sha · base -> prints the commit, nothing where it cannot be computed
+  case "$1" in
+    run-branch|local) GIT merge-base "$2" "$3" 2>/dev/null ;;
+    *) printf '%s\n' "$3" ;;
+  esac
+}
 # TOOL-dDeclaredLoop-19 S8 - `review.design` at the default-branch side of BASE, through the loop kit's
 # `breakpoints.py stage`. A module that does not resolve, its `unarmed` line, or an empty `_cb` reads
-# `opt-in`, today's derivation; a refusal is this one site, and leaves the derivation unfinished.
+# `opt-in`, today's derivation, the empty one announced; a refusal is this one site, and leaves the
+# derivation unfinished.
 read_design_review() { # slug · rev -> sets AUTH_DESIGN_REVIEW and _dr_answer; 1 after its one fail 55
   AUTH_DESIGN_REVIEW=""; _dr_answer=opt-in
-  [ -n "$2" ] || return 0
+  if [ -z "$2" ]; then
+    echo "unattended: spec-audit — review.design unread: no default-branch side of BASE was observed"
+    return 0
+  fi
   run_loop_verb breakpoints.py stage --stage=design "--build=$1" "--rev=$2" || return 0
   case "$_bd_rc:$_bd_why" in
     "0:breakpoints: stage design · "*" · "*)
@@ -17071,6 +17080,20 @@ verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
   echo "unattended: close OK — every declared DoD item met; phase LANDING. COMMIT the run-state file, then land with: $LANDER"
   return 0
 }
+# TOOL-dIndexedDesign-3 S8: both list sites hand the list the revision `review.design` was decided at, from the
+# run-state file's own facts, since neither runs where `check_authorization` did.
+read_list_rev() { # slug -> sets _lr_flag to `--rev=<commit>`, empty where the file pins no base or it does not resolve here
+  local _lr_kind _lr_sha _lr_at
+  _lr_flag=""
+  runmd_of "$1" >/dev/null
+  fact "$_runmd" anchor-kind >/dev/null; _lr_kind=$_fact
+  fact "$_runmd" anchor-sha >/dev/null; _lr_sha=$_fact
+  fact "$_runmd" base >/dev/null
+  [ -n "$_fact" ] || return 0
+  _lr_at=$(derive_conf_rev "$_lr_kind" "$_lr_sha" "$_fact") || return 0
+  GIT cat-file -e "$_lr_at^{commit}" 2>/dev/null || return 0
+  _lr_flag="--rev=$_lr_at"
+}
 # TOOL-dDeclaredLoop-19 S6 - THE OWNER GATES, from the loop kit's `breakpoints.py list`, with
 # `--delegated-fork` where a tracked spec of the build carries a fork the agent resolved under delegation.
 # An owner line reading `held` holds the close, naming its item and today's door: the `decision` park, the
@@ -17082,8 +17105,11 @@ verb_close() { # slug   (override pairs arrive in OV_ITEMS / OV_REASONS)
 # file's `spec-audit` fact holds a date and `--delegated-fork` as the close derives it. Nothing where the
 # module does not resolve. The dispatch calls it for the single-slug human form alone.
 print_breakpoint_lines() { # slug -> prints the list's lines; 0 always
+  local _lr_flag=""
   local -a _pb_flags=()
   load_fork_cutoff >/dev/null || return 0
+  read_list_rev "$1"
+  [ -z "$_lr_flag" ] || _pb_flags+=("$_lr_flag")
   runmd_of "$1" >/dev/null
   fact "$_runmd" spec-audit >/dev/null 2>&1
   case "${_fact:-}" in [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]) _pb_flags+=(--spec-audit) ;; esac
@@ -17096,12 +17122,13 @@ print_breakpoint_lines() { # slug -> prints the list's lines; 0 always
 # owner line, and the `--phase` hold only those positioned `at` a step exit the move crosses. It sets the
 # caller's `_og_why` and `_og_tags` and refuses nothing, so each caller keeps its own refusal.
 read_held_gates() { # slug · [tags] -> sets _og_tags to the held tags, and _og_why where an owner line reads held, at one of the tags where given, or the list refuses; 1 where the fork cutoff does not load
-  local _og_held="" _og_flag="" _og_ln
+  local _og_held="" _og_flag="" _og_ln _lr_flag=""
   local -a _og_lines=()
   _og_why=""; _og_tags=""
   load_fork_cutoff || return 1
+  read_list_rev "$1"
   check_delegated_fork "$1" && _og_flag=--delegated-fork
-  run_loop_verb breakpoints.py list "--build=$1" ${_og_flag:+"$_og_flag"} || return 0
+  run_loop_verb breakpoints.py list "--build=$1" ${_lr_flag:+"$_lr_flag"} ${_og_flag:+"$_og_flag"} || return 0
   if [ "$_bd_rc" != 0 ]; then
     _og_why=$_bd_why
   else
