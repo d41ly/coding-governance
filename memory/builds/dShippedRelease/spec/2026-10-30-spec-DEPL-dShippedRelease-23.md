@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-23 — the deployer's definition, registered as an expansion's item role
 
-**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 3 · closes DEPL-dShippedRelease-44 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 3 · closes DEPL-dShippedRelease-44 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0433@ff09e77e whole
 
@@ -25,6 +25,8 @@
 | [2026-12-26-build-DEPL-dShippedRelease-23-widen-10.md](../build/2026-12-26-build-DEPL-dShippedRelease-23-widen-10.md) | widen | — |
 | [2026-12-26-build-DEPL-dShippedRelease-23-widen-9.md](../build/2026-12-26-build-DEPL-dShippedRelease-23-widen-9.md) | widen | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
+| [2026-12-26-prompt-DEPL-dShippedRelease-23-1-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-23-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-23-2-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-23-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-23-fix-brief.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-23-fix-brief.md) | research | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-23-fold.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-23-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -54,8 +56,11 @@ expansion's items, which TOOL-dBoundRoles-1 S7 refuses as landed.
   Observed by AC1.
 - **S3** — The workflow (§8 F1): a `deploy` row in `tools/roles/workflows.toml` and in
   `tools/loop/loop.toml`, `order = 0`, `step = "none"`, driver `agent`, harness `none`, `roles =
-  ["gov-deployer"]`, so R7 and R8 hold. `tools/loop/factories.py#write_workflow` and `#write_role` write
-  the two, reached as `core.py new workflow` and `core.py new role`. Observed by AC1.
+  ["gov-deployer"]`, so R7 and R8 hold. S1's role file and the two rows are written by hand, in the shape
+  `tools/loop/factories.py#write_role` and `#write_workflow` write: each factory runs `check_roles.py`, a
+  gate the builder role is refused, and puts its files back on a red, and neither can go first, since a
+  workflow row naming a role with no file reds R8 and a role naming a workflow with no row is refused.
+  Observed by AC1.
 - **S4** — The two jobs, in the body and the `return` template: `notes`, given a release's generated
   notes and its landing records, it judges them `accurate` or `inaccurate`, naming each landing or
   version delta they misstate; `verify`, given a verify's output for a (SHA, environment), it judges
@@ -66,23 +71,26 @@ expansion's items, which TOOL-dBoundRoles-1 S7 refuses as landed.
   expansion role on an item whose tag's program a registering layer row lists. `tools/playbook/layers.toml` gains `programs` on two rows, `layer.distribution` with
   `kits` and `layer.integrations` with `release`, graded by `check_layer_roles`. An item so admitted
   escapes both expansion-role refusals of `tools/loop/loop_items.py#check_item_roles`, the
-  registered-role refusal and the refusal of a role whose layer is not core, as deviation 232 states;
+  registered-role refusal and the refusal of a role whose layer is not core, as deviation 804 states;
   every other refusal of that arm stands, so a core item naming the role is still refused, as is an
-  adopter's. Observed by AC3 and AC4.
+  adopter's item under a program no registering row lists. Observed by AC3 and AC4.
 - **S6** — The charter's roster. `tools/roles/handoff.py#print_roster` omits a role whose
   `layer` names an expansion row of `layers.toml`, read as data, because the core roster never names
   an expansion's role (layer-roles:484); with no `layers.toml` it omits nothing. `AGENTS.md`'s roster
   region is therefore unmoved. Observed by AC5.
 - **S7** — The renders: `.claude/agents/gov-deployer.md` and `.claude/roles.json`, by `render_agents.py
-  --write`, and the catalogue region of `tools/roles/README.md`, by `check_roles.py --write`.
+  --write`. In the catalogue region of `tools/roles/README.md` the `deploy` row and the `gov-deployer` row
+  are written by hand in the renderer's shape, since the hook refuses `check_roles.py` to the builder role;
+  the main loop runs `check_roles.py`, whose R11 compares the region with a fresh render.
   Observed by AC6.
 - **S8** — The docs: `help/roles.md` names the expansion role, with the `usage:` comments the `docs` leg
   reads for its `agent`, `role` and `workflow` members, and `tools/roles/README.md`'s typed count of
   workflows rises by one. The seed counts of `tools/govkit/selftest.py` are derived now and need no edit.
   NOT OBSERVED as behaviour: prose.
 - **S9** — The change record (§8 F3). dBoundRoles is terminal, so the record its parent would have
-  written is this unit's: deviation 232, written by `gov_record.py new deviation` and committed with S5's
-  change, Departs from `TOOL-dBoundRoles-1@rev-8 [S7]`, Supersedes deviation 231, whose departure it
+  written is this unit's: the one whose Departs from names `TOOL-dBoundRoles-1@rev-8` [S7], under the next
+  free number of the build, which `gov_record.py new deviation` mints, so deviation 804. It is committed
+  with S5's change and Supersedes deviation 231, whose departure it
   restates against the closed revision. Its After states `programs` on the two registering rows, and
   the admission: an item whose tag's program a layer row registering its role lists under `programs`
   meets neither the registered-role refusal nor the not-core-layer refusal of
@@ -145,7 +153,7 @@ writes: none
 verifies: claim, verdict
 subject-reads: input:notes|input:verify
 rules: verify, gate, class, security
-mandatory: no — when `item.kits.cut` hands it notes, or `release.verify` a verify needing judgment
+mandatory: no — when `item.kits.cut` or `release.verify` asks
 output: its judgment, to its harness
 never: writes a file outside the scratch path — scratch-guard.js role arm; runs a gate leg — scratch-guard.js role-gate arm; promotes or rolls back an environment — unenforced — the adapter's lease and compare-and-swap are the guard, and the role holds neither
 return: outcome:accurate|inaccurate|real-failure|probe-failure|undecided, subject:text, evidence:text, misses:list?
@@ -156,7 +164,8 @@ budget: <the static block's rendered bytes at the pass>
 
 `verifies` is a class of `tools/roles/roles_lib.py#VERIFY_CLASSES`, and its subject is the one slot the
 work order hands. `establishes` and the refusal, probe and repair arms are composed after `return` and
-are not typed. The body says: you are handed either a release's generated notes with the
+are not typed. `mandatory` is that short because the roster prints the role where no layer register reads
+(AC5), and its line must fit `tools/roles/handoff.py#ROSTER_LINE_MAX`. The body says: you are handed either a release's generated notes with the
 landing records and version deltas since the previous tag, or one verify's output for a SHA and an
 environment; for notes, you read each landing and each delta and judge whether the notes state it,
 naming every miss; for a verify, you judge whether the failure is the release's or the probe's, and
@@ -215,9 +224,9 @@ program no item carries is not a red, since this unit lands before the items do.
 | `deploy` | workflow | `tools/roles/workflows.toml`, `tools/loop/loop.toml` |
 | `programs` | layer row key | `tools/playbook/layers.toml` |
 | `accurate`, `inaccurate`, `real-failure`, `probe-failure`, `undecided` | return values | the role's `return` |
-| deviation 232 | a `deviation` record | this build's `build/` folder, its name in memory hygiene's grammar |
+| deviation 804 | a `deviation` record | this build's `build/` folder, its name in memory hygiene's grammar |
 
-No function is minted; `check_item_roles` and `print_roster` are extended.
+No function is minted; `check_item_roles`, `print_roster` and `read_register_field` are extended.
 
 ### Migration
 
@@ -232,10 +241,19 @@ Live at landing. Nothing spawns the role until units 3 and 15 land.
 - `tools/roles/agents/gov-deployer.agent.md` (new)
 - `tools/roles/workflows.toml`, `tools/roles/roles_lib.py`
 - `tools/roles/handoff.py`, `tools/roles/README.md`
+- `tools/roles/check_roles.py`: the roster reads the layer rows through `read_register_field`, which gains a
+  row filter
+- `tools/roles/instructions.toml`: the orientation unit the `deploy` row names gains the role in its scope
+- `tools/roles/adopt-roles.test.sh` and `tools/playbook/adopt-playbook.sh`: the arms §7 declares, and in the
+  first the two landed arms that walked every role file, corrected
 - `tools/loop/loop.toml`, `tools/loop/loop_items.py`
-- `tools/playbook/layers.toml`, `tools/playbook/check_layers.py`
+- `tools/playbook/layers.toml`, `tools/playbook/check_layers.py`, `tools/playbook/README.md`
+- `memory/project/instructions-legacy.txt`: the new agent file's row, with its widen record
+- `tools/run-gates/selftest-budgets.txt`: the `loop item kind` row, re-priced for the plants S5 adds
+- `tools/policy/guarded-paths.txt`: the line `.claude/agents/gov-deployer.md`, with its `kit.policy` change
+  record, both on the branch the live run names, where the policy guard admits the commit
 - `help/roles.md`
-- deviation 232, a new record in this build's `build/` folder: S9
+- deviation 804, a new record in this build's `build/` folder: S9
 - `.claude/agents/gov-deployer.md` and `.claude/roles.json`, rendered by
   `tools/roles/render_agents.py` from the role file
 
@@ -299,7 +317,7 @@ Live at landing. Nothing spawns the role until units 3 and 15 land.
 
 ## 7. Gates
 
-`answered-calls self-test` · `docs` · `roles catalogue` · `playbook render selftest` · `govkit selftest` · `check-wiring self-test` · `recall floor arms` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `unattended-build self-test` · `loop item kind`
+`answered-calls self-test` · `docs` · `roles catalogue` · `playbook render selftest` · `govkit selftest` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `unattended-build self-test` · `loop item kind`
 
 New arm: tools/loop/loop_items.py · covers AC3 · a fixture composition with the role on its own program and on a core step, its failing case the core step passing · none
 New arm: tools/playbook/adopt-playbook.sh · covers AC4 · the `core-programs` plant, its failing case a `programs` list on a core row · none
@@ -324,8 +342,8 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC5 AC6 · a scratch copy
   it trips veto 2 outside the grant. RESOLVED (agent, 2026-10-30, delegated): (a), rung 5, the standing ruling ER:388, recorded as deviation 231. widens: tools/loop/loop_items.py check_item_roles · relaxes: none
   The ask for dBoundRoles is withdrawn, and this unit builds the deliverable: dBoundRoles is terminal,
   `tools/loop/loop_items.py#check_item_roles` still refuses every registered expansion slot at HEAD
-  `04fefcde5c`, S5 admits it here, and S9's deviation 232 is the change record the ask's accept line
-  names, written in the parent's place. The build run closes the filed ask row DEPL-dShippedRelease-44
+  `04fefcde5c`, S5 admits it here, and S9's deviation 804, which supersedes 231, is the change record the ask's accept
+  line names, written in the parent's place. The build run closes the filed ask row DEPL-dShippedRelease-44
   when this unit lands.
 - **F4 — Which of the two layers the role file names.** `layer` takes one tag, and
   `check_layer_roles` accepts either registering row. Options: (a) `layer.distribution`, the first the
@@ -345,12 +363,14 @@ New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC5 AC6 · a scratch copy
 - rev-2 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test` and `unattended-build self-test`, whose guards Files touched's `tools/roles/handoff.py` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-3 · 2026-12-04 · §2, §3, §4, §6, §7, §8 · F3's ask withdrawn, and S9, AC7, deviation 232 and the `loop item kind` leg added, so this unit writes the change record its terminal parent would have, the Edges re-cite TOOL-dBoundRoles-1 to the landed `check_item_roles`, and S5 says an admitted item escapes both expansion-role refusals, as deviation 232 does, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-21-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 13.
 - rev-4 · 2026-12-26 · §1 to §8, §10 · re-grounded on HEAD `04fefcde5c`: the house text overlay and the typed ceilings are gone, so S2 narrows and `budget` takes the ceiling, the role file gains the schema's landed fields, its input slots join `READ_FAMILIES` (F5), the workflow row gains its shape, the Edges gain unit 10's `kits` segment, and the leg line gains `answered-calls self-test` and `docs`, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-5 · 2026-12-26 · §2, §4, §7, §8, §10 · level with the built unit, folding its deviation records: S5, S9, §4 and F3 name the change record by the number its door minted, and S5 bounds the adopter refusal by the item's program, as that record admits (2026-10-30-build-DEPL-dShippedRelease-23-deviation-231, superseded by 2026-12-26-build-DEPL-dShippedRelease-23-deviation-804; 2026-12-26-build-DEPL-dShippedRelease-23-deviation-805); S3 and §10 write the role file and the rows by hand (2026-12-26-build-DEPL-dShippedRelease-23-deviation-806), and S7 the catalogue rows (2026-12-26-build-DEPL-dShippedRelease-23-deviation-807); Files touched gains the paths it left out (2026-12-26-build-DEPL-dShippedRelease-23-deviation-808, 2026-12-26-build-DEPL-dShippedRelease-23-deviation-813, the second paying the guarded line the first left owed), and the leg line `recall floor`, whose guard one of them trips; `mandatory` is shorter (2026-12-26-build-DEPL-dShippedRelease-23-deviation-809). By the brief 2026-12-26-prompt-DEPL-dShippedRelease-23-fold.
 
 ## 10. Reuse audit
 
-The seams extended are the role and workflow factories, `tools/loop/factories.py#write_role` and
-`#write_workflow`, which the pass runs and then fills, `tools/loop/loop_items.py#check_item_roles`,
-`tools/playbook/check_layers.py#check_layer_roles` and `tools/roles/handoff.py#print_roster`. The scout's
+The seams extended are `tools/loop/loop_items.py#check_item_roles`,
+`tools/playbook/check_layers.py#check_layer_roles`, `tools/roles/handoff.py#print_roster` and
+`tools/roles/check_roles.py#read_register_field`. The role and workflow factories,
+`tools/loop/factories.py#write_role` and `#write_workflow`, give the shape the pass writes by hand (S3). The scout's
 record, `2026-10-30-build-DEPL-dShippedRelease-9-reuse-scout-e.md`, and the recall probe found
 TOOL-dBoundRoles-1's registration and no existing seam that admits an expansion's role. Scout E's row holds at source, with one correction: the clause's "dBoundRoles's layer contract" is PLAY-dOrderedCharter-16 S3 extended by
 TOOL-dBoundRoles-1 S5, so the registration this unit relies on is the latter's rows.

@@ -15,7 +15,7 @@ lines run over planted input. OWED names what the main loop has still to observe
   and citing the key; over a file spelling the key alone, none. OWED: the same through `selfcheck`.
 - AC3 — `[dSR-31 AC3]` — `register` against a local bare repository holding `main` exits 0 and prints the tip it read, and
   `read_adopter_rows` returns the row with `registered` true, every other row false.
-- AC4 — `[dSR-31 AC4]` — a branch the remote lacks, a remote that does not answer, a remote's nickname, a grant off the
+- AC4 — `[dSR-31 AC4]` — a `--branch` the remote lacks, a `--remote` that does not answer, a remote's nickname, a grant off the
   set and a password in the URL each exit 2 with the register's bytes unchanged, and no output holds the password.
 - AC5 — `record.adopters` — `check_row`, `check_writer_programs` and `check_readers` return no red over the two new
   rows, and `--write` rendered both into the view. OWED: the `record-kinds` leg.
