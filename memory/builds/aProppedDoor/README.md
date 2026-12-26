@@ -69,7 +69,7 @@ ids TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoo
 | [TOOL-aProppedDoor-8 — the stop guard's refusals start again when the run makes a commit](spec/2026-12-26-spec-TOOL-aProppedDoor-8.md) | 5 | 1 | CLOSED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 75 bound to this build, across 4 record folder(s).
+Records: 76 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -104,7 +104,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-26-prompt-TOOL-aProppedDoor-8-build-brief.md`, `2026-12-26-prompt-TOOL-aProppedDoor-7-fix-round1.md` and 23 more under prompts/ |
 | reviews | `2026-12-26-review-TOOL-aProppedDoor-1-diff-review-round1.md` |
-| deviation | `2026-12-26-build-TOOL-aProppedDoor-8-deviation-27.md`, `2026-12-26-build-TOOL-aProppedDoor-8-deviation-26.md` and 27 more under build/ |
+| deviation | `2026-12-26-build-TOOL-aProppedDoor-8-deviation-27.md`, `2026-12-26-build-TOOL-aProppedDoor-8-deviation-26.md` and 28 more under build/ |
 | red-fix | `2026-12-26-build-TOOL-aProppedDoor-5-red-fix-4.md`, `2026-12-26-build-TOOL-aProppedDoor-3-red-fix-3.md` and 2 more under build/ |
 | widen | `2026-12-26-build-TOOL-aProppedDoor-8-widen-7.md`, `2026-12-26-build-TOOL-aProppedDoor-5-widen-5.md` and 5 more under build/ |
 | logs | `2026-12-26-build-TOOL-aProppedDoor-8-1-acceptance-ledger.md`, `2026-12-26-build-TOOL-aProppedDoor-7-1-acceptance-ledger.md` and 7 more under build/ |

@@ -1033,8 +1033,8 @@ your session against the act's binding, named call and the marker's epoch: a cal
 epoch moved is denied `stale-epoch`, and a call carrying no `act` is your own and keeps
 `runtime.attended-judge`'s answer. A marker reading `driver session` names no epoch, so no act is hosted
 there: `--host-act` refuses, exit 2, `run — refused · <slug> · this session drives the build, so no hosted act
-is minted · next: python <path>/next.py <slug>`. The hosted path still runs the build harness's attended mode, with
-the checks that mode loses, until the spike's rows read `yes`.
+is minted · next: python <path>/next.py <slug>`. A hosted build with a run passes `mode: 'unattended'` in each
+harness call. Only a build with no run uses the harness's attended mode, and loses the checks that mode leaves out.
 
 **One driver per build.** The node tick skips a slug whose hosted marker exists, printing `supervisor —
 <slug> · hosted in session`; `run.py --host-act` refuses, exit 2, `run — refused · <slug> · supervisor
