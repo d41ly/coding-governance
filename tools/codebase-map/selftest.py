@@ -1970,6 +1970,8 @@ def main() -> int:
         )
     failures += check("house index: the corpus move, sections, ranking and cap, slot states, missing clone "
                       "(TOOL-dLinkedLibrary-2)", test_house_index_fixtures)
+    failures += check("house index: the Return step's sections, caps and ranges are the grader's "
+                      "(TOOL-dIndexedDesign-13)", test_return_step_matches_the_grader)
     failures += check("fan-in subtracts every definer (S1)", test_fan_in_subtracts_every_definer)
     failures += check("gen_map: every advertised read-only mode runs (review F1)",
                       test_every_advertised_gen_map_mode_runs)
@@ -2438,6 +2440,28 @@ def test_house_index_fixtures():
         done = list(pool.map(run_plant, ("sections", "ranked", "slot", "bench")))
     failed = [f"{plant} exited {p.returncode}:\n{p.stdout}{p.stderr}" for plant, p in done if p.returncode != 0]
     assert not failed, "\n".join(failed)
+
+
+def test_return_step_matches_the_grader():
+    """TOOL-dIndexedDesign-13 S9: the `## Steps` text a scout reads names the eight sections, the two caps and the two
+    line ranges `check_reuse_scout` grades it on, in that order. The grader is the memory-tree kit's, which this kit requires."""
+    import importlib.util
+    import re
+    import house_index as hi
+    kit = hi.resolve_kit_dir("memory-tree", "tree_lib.py", hi.KIT)
+    spec = importlib.util.spec_from_file_location("scout_grader", kit / "tree_lib.py")
+    lib = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lib)
+    step = hi.STEPS.partition("\n4. Return.")[2]
+    named, graded = re.findall(r"^   `## ([^`]+)`:", step, re.M), [row[0] for row in lib.SCOUT_SECTIONS]
+    assert named == graded, f"the Return step names {named} and the grader grades {graded}"
+    caps = re.search(r"at most (\d+), MUSTs first and at most (\d+) of them", step)
+    assert caps and tuple(map(int, caps.groups())) == (lib.MATCH_CAP, lib.MUST_CAP), (
+        f"the Return step's caps are {caps and caps.groups()}, the grader's {(lib.MATCH_CAP, lib.MUST_CAP)}")
+    ranges = {"Needs": re.search(r"`- <need>`, (\d+) to (\d+) of them", step),
+              "Sketch": re.search(r"list the (\d+) to (\d+) components", hi.STEPS)}
+    said = {name: tuple(map(int, hit.groups())) if hit else None for name, hit in ranges.items()}
+    assert said == lib.SCOUT_RANGES, f"the steps' ranges are {said}, the grader's {lib.SCOUT_RANGES}"
 
 
 def test_every_advertised_gen_map_mode_runs():

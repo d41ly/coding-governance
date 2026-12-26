@@ -160,7 +160,7 @@ taxonomy is in `tools/memory-tree/README.md`.
 **"No existing seam fits" is where M12 begins.** A build whose solution is already chosen stops here; one
 started from an owner's prose has not chosen yet, and M12 is how it does.
 
-#### doc.template-spec#3-edges-what-this-unit-takes-and-what-it-leaves — memory/TEMPLATE-SPEC.md:243-277
+#### doc.template-spec#3-edges-what-this-unit-takes-and-what-it-leaves — memory/TEMPLATE-SPEC.md:244-285
 
 Required on a Tier-2 spec whose FILENAME date is on or after `SPEC_EDGES_CUTOFF` (`.memory-tree.conf`;
 blank turns it off). A `### Edges` sub-head inside `## 3. Non-goals (OUT)`, holding one bullet per
@@ -173,9 +173,16 @@ edge or the single word `none` — an absent declaration and a declared absence 
 - **hands-off** `<unit-id>` — what this unit leaves for that unit to do
 - **consumes-from** external — the precondition this unit does not build
 - **hands-off** external — the work this unit defers outside this build
+- **overlaps** `<unit-id of another build>` — both write one path, and why that is sequenced or additive
+- **overlaps** `<path>` — every live design declaring this path, acknowledged at once
 ```
 
-Two verbs, one payload rule: a backticked unit id whose spec sits under the same
+The third verb, **overlaps**, takes one of two backticked payloads, a unit id of another build or a path. It is no
+edge: it acknowledges that a live spec of another build declares a path this one declares too, the id for that pair
+alone and the path for every pair sharing it. Either side's bullet is enough, so nothing demands a mirror. The policy
+key `design.overlap` says what an unacknowledged pair does, and the build index's `LIVE.md` lists them by build.
+
+For the other two verbs, one payload rule: a backticked unit id whose spec sits under the same
 `builds/<slug>/spec/` prefix, or the bare token `external` followed by prose. The marker bytes are
 ASCII on purpose — a multibyte dash crosses the writing tool, the shell and the gate's regex parser,
 and only the last of the three has an opinion about encoding.
@@ -195,7 +202,7 @@ not disagreement. And reciprocity proves the other author WROTE the line, never 
 covers the work; a rubber-stamped reciprocal passes, and it is worth having because writing the line
 requires reading the handoff.
 
-#### doc.template-spec#7-gates-the-shape-the-leg-join-reads-and-where-a-new-arm-lives — memory/TEMPLATE-SPEC.md:302-348
+#### doc.template-spec#7-gates-the-shape-the-leg-join-reads-and-where-a-new-arm-lives — memory/TEMPLATE-SPEC.md:338-384
 
 `tools/check-spec-tokens.py` resolves a §7 gate name against its own repo's gate-leg manifest, and
 it reads only lines that ARE the list: a line carrying nothing but backticked names and `·` or `,`
@@ -242,7 +249,7 @@ beside an id. A line without the field is legal and ungraded. The rest of the li
 not machine-graded, and it never satisfies the rule above — the `New arm:` prefix is exactly what
 keeps it out of the leg join. A §7 carrying only an arm-home line still names no leg.
 
-#### doc.template-spec#10-reuse-audit-the-two-facts-and-what-satisfies-each — memory/TEMPLATE-SPEC.md:349-384
+#### doc.template-spec#10-reuse-audit-the-two-facts-and-what-satisfies-each — memory/TEMPLATE-SPEC.md:385-420
 
 Required on a Tier-2 spec whose FILENAME date is on or after `SPEC10_EVIDENCE_CUTOFF`
 (`.memory-tree.conf`; blank turns it off). Check 12 refuses the section naming whichever is absent.
@@ -278,7 +285,7 @@ Before this arm existed the section was graded on presence and non-emptiness alo
 a citation naming the wrong seam satisfies it. That liveness belongs to whatever observes that a
 probe actually ran, which is outside this file.
 
-#### doc.template-spec#fork-item-cutoff-8-is-f-item-shaped-and-each-fork-is-graded-alone — memory/TEMPLATE-SPEC.md:412-437
+#### doc.template-spec#fork-item-cutoff-8-is-f-item-shaped-and-each-fork-is-graded-alone — memory/TEMPLATE-SPEC.md:448-473
 
 Required on a spec of EITHER tier whose FILENAME date is on or after `FORK_ITEM_CUTOFF`
 (`.memory-tree.conf`; blank turns it off). It supersedes the section-wide reading

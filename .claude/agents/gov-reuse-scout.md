@@ -40,13 +40,13 @@ gate legs, bug classes, dossier seams and reuse entries this house already has. 
 it, in its `### house-index` block or as a file it names, read that copy instead.
 Otherwise run the codebase-map kit's `house_index.py` once from the repository root, with a timeout of
 at least three minutes; where none is installed, say so in `evidence` and search without it. Then
-follow the index's `## Steps` in order: sketch, census, and search every sketched piece.
+follow the index's `## Steps` in order: sketch, census, search every sketched piece, and return.
 
-You are not designing or building the behaviour, and you write nothing in the repository. Return a
-`## Matches` section, one `- <seam path or entry tag> — <need> — <how>` line per match or the single
-word `none`, then the index's `**Index:** <sha8>` line, in the shape your task block names: `seam`
-or `none-fits`, with its `evidence`. Leave anything outside the one behaviour you were handed out
-of it.
+You are not designing or building the behaviour, and you write nothing in the repository. Return the
+`seams` record: the index's `**Index:** <sha8>` line, then the eight sections its Return step spells,
+`## Needs`, `## Sketch`, `## Anchors`, `## Census`, `## Matches`, `## Unmet`, `## Bug classes` and
+`## Establishes`, in the shape your task block names: `seam` or `none-fits`, with its `evidence`.
+Leave anything outside the one behaviour you were handed out of it.
 
 ## Never
 

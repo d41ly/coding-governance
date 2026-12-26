@@ -14,7 +14,8 @@ to add a second document for a host tree a package installs into.
 
 The document opens with `# House index`, an `**Index:** <sha8>` line naming the tree's commit, and
 `## Steps`: sketch the 6 to 15 components a builder would write, take a census of five or more siblings
-where the request adds to a kind that has them, then search every sketched piece. The sections follow:
+where the request adds to a kind that has them, search every sketched piece, then return in the shape
+"What the scout returns" describes. The sections follow:
 
 - **Shared libraries**: each tracked file in a `lib` directory at the root or one level below it, with
   its head comment.
@@ -43,12 +44,37 @@ from is the policy key `roles.orientation.house-index`. Under `handed`, the defa
 block holds the command, and under `off` there is no block; under either, and where the render's run failed, the scout
 runs the program once itself. With no program installed it says so in `evidence` and searches without an index.
 
-It returns a
-`## Matches` section, one `- <seam path or entry tag> — <need> — <how>` line per match, or the single word
-`none`, followed by the index's `**Index:**` line. Its return is recorded under the build's `build/`
-folder as `<date>-build-<unit id>-reuse-scout[-<x>].md`, bound `**Serves:** research <ids>`.
+It returns the index's `**Index:** <sha8>` line and eight sections, in this order, one line per item. A
+section with nothing to say holds the single word `none`.
+
+| Section | One line |
+|---|---|
+| `## Needs` | `- <need>`, 3 to 10 of them |
+| `## Sketch` | `- c<n> — <component>`, the 6 to 15 pieces a builder would write |
+| `## Anchors` | `- <named thing> — <path>[ :: <symbol>]`, where each thing the request names lives |
+| `## Census` | `- <choice>: <majority> (<n> of <m>)`, how existing siblings set each shared choice |
+| `## Matches` | the seams: `- MUST <path> :: <symbol> — <how> · duplicates c<n>` or `- SHOULD <path> :: <symbol> — <how>`, either ending `; not <stale copy>` where one misleads |
+| `## Unmet` | `- <need> — searched <what>`, each need nothing serves |
+| `## Bug classes` | the bug classes of the paths the build will touch |
+| `## Establishes` | `- seam-<n> · seam · <path> :: <symbol>`, one per match, `<n>` its place under `## Matches` |
+
+A **MUST** is an implementation that already exists and that building the named sketch line would write a
+second time. A **SHOULD** is an existing seam worth extending that no sketched piece would copy. A return
+lists at most 12 matches (`MATCH_CAP`) and at most 5 MUSTs (`MUST_CAP`), the MUSTs first. A scout past a
+cap returns again with the best ones.
+
+The return is recorded under the build's `build/` folder as
+`<date>-build-<unit id>-reuse-scout[-<x>].md`, bound `**Serves:** seams <ids>`.
 `gen_build_index.py --reuse-scouts <slug>` lists a build's scout records, newest first, each with the ids
-it serves and its index sha, or `-` where it carries none.
+it serves and its index sha, or `-` where it carries none. With `--check` after the slug it grades each `seams` record
+instead, or every build's where no slug is given: the sections and their order, each line's grammar, both
+caps, every anchor's path, and that each MUST names a sketch line and an implementation that existed at
+the index sha. It prints each fault with its record and line and exits 1. Memory-hygiene check 32 runs it
+over every build, and over the staged records in the pre-commit hook. A record bound `research`, written
+before the sections existed, is listed as before and never graded.
+
+The rows under `## Establishes` are handed to the agent that splits the design into units, which answers
+each one: used, bypassed or not applicable, with a reason.
 
 ## The reuse slot and its three states
 

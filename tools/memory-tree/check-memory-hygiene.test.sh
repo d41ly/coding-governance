@@ -1507,7 +1507,7 @@ rm -rf "$SC"
 # ---- `check_selected` call, named by its first id. The list is this suite's pin of the population.
 extract_hs_lines() { printf '%s\n' "$1" | grep . | sed -E -e '/^memory-hygiene: check 26 cache recomputed /d' -e 's/^(memory-hygiene: check 26 transitions examined .* cache hits )[0-9]+/\1<n>/' | sort -u; }
 _hs_union=""
-for _hs_s in 1 2 3 4 5 6 9 10 11 12 13 17 20 21 22 23 24 26 27 28 29 30 31; do
+for _hs_s in 1 2 3 4 5 6 9 10 11 12 13 17 20 21 22 23 24 26 27 28 29 30 31 32; do
   run_scoped "$_hs_s"
   _hs_union+=$(grep -v '^HYGIENE --only ' <<<"$sout" || true)$'\n'
 done
@@ -4353,6 +4353,68 @@ rf31sha=$(git -C "$RF31" rev-parse 'HEAD~1'); rm -f "$RF31/.git/objects/${rf31sh
 out=$(run_rf31_gate --only 31)
 chit 31 'the red-fix join could not be read, so no Red-fix: commit was joined to its record'
 
+# --- TOOL-dIndexedDesign-13 AC2 to AC5 — THE SCOUT'S RETURN, in a tree of its own. One record at both caps
+# --- conforms; each plant edits it and the CLI names the fault, and check 32 names the misordered one, clears
+# --- the conforming one beside a `research` record it passes over, and fails on an index naming no commit.
+# --- RED at the close by dropping the `- c5` line write_rs32_record writes, the sketch line a MUST duplicates.
+RS32=$TMP/rs32; RS32REC=$RS32/memory/builds/tFix/build/2026-12-26-build-ARCH-tFix-1-reuse-scout.md
+mkdir -p "$RS32/memory/builds/tFix/build" "$RS32/kits" && git -C "$RS32" init -q --template= .
+printf 'MEMORY_ROOT=memory\nDISCIPLINES="arch"\nFAMILIES="arch:ARCH"\n' > "$RS32/.memory-tree.conf"
+printf 'def build_a%s(): pass\n' 1 2 3 4 5 6 7 8 9 10 11 12 13 > "$RS32/kits/a.py"
+write_rs32_commit() { ( cd "$RS32" && git add -A && git -c user.email=f@x -c user.name=f -c commit.gpgsign=false commit -q --allow-empty --no-verify "$@" ) >/dev/null 2>&1; }
+write_rs32_commit -m 'the implementation'
+RS32SHA=$(git -C "$RS32" rev-parse --short=8 HEAD)
+write_rs32_record() { # [<sed expression>] — the conforming record, then the plant's edit of it
+  local _k
+  { printf '**Serves:** seams ARCH-tFix-1\n**Index:** %s\n\n## Needs\n- one\n- two\n- three\n\n## Sketch\n' "$RS32SHA"
+    for _k in 1 2 3 4 5 6; do printf -- '- c%s — component %s\n' "$_k" "$_k"; done
+    printf '\n## Anchors\n- the kit — kits/a.py :: build_a1\n\n## Census\n- exit code: 1 on a finding (5 of 6)\n\n## Matches\n'
+    for _k in 1 2 3 4 5; do printf -- '- MUST kits/a.py :: build_a%s — call it · duplicates c%s\n' "$_k" "$_k"; done
+    for _k in 6 7 8 9 10 11 12; do printf -- '- SHOULD kits/a.py :: build_a%s — extend it\n' "$_k"; done
+    printf '\n## Unmet\nnone\n\n## Bug classes\n\n## Establishes\n'
+    for _k in 1 2 3 4 5 6 7 8 9 10 11 12; do printf -- '- seam-%s · seam · kits/a.py :: build_a%s\n' "$_k" "$_k"; done
+  } > "$RS32REC"
+  [ -z "${1:-}" ] || sed -i -e "$1" "$RS32REC"
+}
+run_rs32_gate() { ( cd "$RS32" && bash "$SCRIPT" "$@" 2>&1 ); }
+check_rs32() { # <label> <want exit> <text the output must hold> [<sed expression>]
+  local _rc
+  write_rs32_record "${4:-}"; git -C "$RS32" add -A 2>/dev/null
+  out=$(cd "$RS32" && "$_PY" "$HERE/gen_build_index.py" --reuse-scouts tFix --check 2>&1); _rc=$?
+  n=$((n+1)); [ "$_rc" = "$2" ] || { echo "FAIL [scout return] $1: exit $_rc, wanted $2"; st=1; }
+  hit "$3"
+}
+check_rs32 'at both caps' 0 '1 seams record(s) graded, 0 finding(s), 0 research record(s) passed over'
+check_rs32 'a match past the cap' 1 '13 matches, past MATCH_CAP 12' \
+  '/build_a12 — /a - SHOULD kits/a.py :: build_a13 — extend it'
+check_rs32 'a MUST past the cap' 1 '6 MUSTs, past MUST_CAP 5' \
+  's/^- SHOULD kits.a.py :: build_a6 — extend it$/- MUST kits\/a.py :: build_a6 — call it · duplicates c6/'
+check_rs32 'a SHOULD before a MUST' 1 'the MUST kits/a.py :: build_a2 stands after a SHOULD' \
+  's/^- MUST kits.a.py :: build_a1 — call it · duplicates c1$/- SHOULD kits\/a.py :: build_a1 — extend it/'
+check_rs32 'a MUST naming no sketch line' 1 'the MUST kits/a.py :: build_a2 duplicates nothing: no `## Sketch` line is c9' 's/duplicates c2$/duplicates c9/'
+check_rs32 'a MUST whose symbol is absent' 1 "kits/a.py at $RS32SHA holds no \`absent_symbol\`" 's/build_a3\( \|$\)/absent_symbol\1/'
+check_rs32 'an anchor whose path is absent' 1 "names kits/none.py, absent at $RS32SHA" 's/^- the kit — kits.a.py/- the kit — kits\/none.py/'
+check_rs32 'a match with no row' 1 'the match kits/a.py :: build_a2 has no `## Establishes` row seam-2' '/^- seam-2 /d'
+check_rs32 'a row of another kind' 1 'the row seam-2 is of kind `finding`, not `seam`' 's/^- seam-2 · seam/- seam-2 · finding/'
+check_rs32 'an empty section' 1 '`## Unmet` is empty: a section with nothing to say holds the line `none`' '/^none$/d'
+check_rs32 'a line outside its grammar' 1 'a `## Census` line outside its grammar' 's/ (5 of 6)$//'
+check_rs32 'an index naming no commit' 2 'names the index 0badc0de, which is no commit here' 's/^\*\*Index:\*\* .*/**Index:** 0badc0de/'
+out=$(run_rs32_gate --only 32); rs32rc=$?
+n=$((n+1)); [ "$rs32rc" = 1 ] || { echo "FAIL check 32 through the engine: a record with no readable index exited $rs32rc, not 1"; st=1; }
+chit 32 'a seams record could not be graded, so none is cleared'
+write_rs32_record 's/^## Needs$/## Held/; s/^## Sketch$/## Needs/; s/^## Held$/## Sketch/'; git -C "$RS32" add -A 2>/dev/null
+out=$(run_rs32_gate --only 32); rs32rc=$?
+n=$((n+1)); [ "$rs32rc" = 1 ] || { echo "FAIL check 32 through the engine: a misordered record exited $rs32rc, not 1"; st=1; }
+chit 32 "a seams record does not conform to the scout's return; correct the lines named, or have the scout return again"
+chit 32 '2026-12-26-build-ARCH-tFix-1-reuse-scout.md:9: the sections are out of order: `## Needs` stands after `## Sketch`'
+out=$(run_rs32_gate --staged)
+chit 32 'the sections are out of order: `## Needs` stands after `## Sketch`'
+printf '**Serves:** research ARCH-tFix-1\n\n## Matches\n- kits/a.py — a need — call it\n' > "${RS32REC%.md}-b.md"
+write_rs32_record; git -C "$RS32" add -A 2>/dev/null
+out=$(run_rs32_gate --only 32); rs32rc=$?
+n=$((n+1)); [ "$rs32rc" = 0 ] || { echo "FAIL check 32 through the engine: the conforming record exited $rs32rc, not 0"; st=1; }
+hit 'memory-hygiene: check 32: reuse scouts — 1 seams record(s) graded, 0 finding(s), 1 research record(s) passed over, 0 not graded'
+
 # ---- the verdict, printed AFTER the last arm. Upstream printed PASS ~150 lines early and landed a
 # ---- red merge bar because the head of the output said success.
 # FLOOR_ASSERTIONS — TOOL-cBriefedPilot-23, and it closes TOOL-cTracedPromise-4 rather than
@@ -5689,7 +5751,7 @@ run_agr() { ( cd "$TMP/agree-$1" && shift && "$_PY" "$AGR" --agreement tAgree "$
 check_agr() { # <label> <want exit> <got exit> [<text the output must hold>]...
   local _w _l=$1 _x=$2 _g=$3; shift 3
   n=$((n+1)); [ "$_g" = "$_x" ] || { echo "FAIL [spec agreement] $_l: exit $_g, wanted $_x"; st=1; }
-  for _w in "$@"; do n=$((n+1)); grep -qF -- "$_w" <<<"$out_ag" || { echo "FAIL [spec agreement] $_l: no '$_w' in: $out_ag"; st=1; }; done
+  for _w in "$@"; do n=$((n+1)); [[ $out_ag == *"$_w"* ]] || { echo "FAIL [spec agreement] $_l: no '$_w' in: $out_ag"; st=1; }; done
 }
 for _ag_p in interface scope tier ref clean; do
   _ag_c=$("$_PY" "$AGR" --agreement-fixture "$TMP/agree-$_ag_p" --plant "$_ag_p"); [ "$_ag_p" != ref ] || _ag_ref=${_ag_c##* }
@@ -5701,7 +5763,7 @@ out_ag=$(run_agr tier); check_agr "AC3 tier" 1 "$?" "TOOL-tAgree-6 is Tier-1 and
 out_ag=$(run_agr ref); check_agr "AC4 the ref unread" 0 "$?" "0 finding(s)"
 out_ag=$(run_agr ref --ref "$_ag_ref"); check_agr "AC4 the ref read" 1 "$?" "agreement interface ${_ag_ref:0:8}:memory/builds/tAgree/spec/" "- TOOL-tAgree-1 · TOOL-tOther-1 · kits/kit-a/shared.py · unacknowledged"
 out_ag=$(run_agr clean); check_agr "AC1 AC2 AC5 clean" 0 "$?" "0 finding(s)" "graded 5 spec(s)" "TOOL-tAgree-1, " "does not check"
-out_ag=$(cd "$TMP/agree-interface" && bash "$SCRIPT" --only 12 2>/dev/null); check_agr "AC6 check 12 over the interface plant" 1 "$?" "HYGIENE check 12 FAILED — specs of one build disagree" "design-lib: agreement interface "
+out_ag=$(cd "$TMP/agree-interface" && bash "$SCRIPT" --only 12 2>/dev/null); check_agr "AC6 check 12 over the interface plant" 1 "$?" "HYGIENE check 12 FAILED — specs of one build disagree on an interface or a scope, or a spec's tier is below its change's class (SPEC_AGREEMENT_CUTOFF" "design-lib: agreement interface "
 out_ag=$(cd "$TMP/agree-clean" && bash "$SCRIPT" --only 12 2>/dev/null); check_agr "AC6 check 12 over the clean plant" 0 "$?"
 out_ag=$(cd "$TMP/agree-interface" && bash "$SCRIPT" --staged 2>/dev/null)
 n=$((n+1)); grep -qF 'the spec agreement axes, interface, scope and tier, are HELD on this run' <<<"$out_ag" && ! grep -qF 'agreement interface ' <<<"$out_ag" \
@@ -6415,7 +6477,10 @@ done
 
 # RAISED 933 -> 960 by TOOL-dIndexedDesign-6 on 2026-12-26: the agreement axes' twenty-seven, top-level and never
 # skipped. COUNTED by a probe that ran the block alone; OWED: observed at the close.
-FLOOR_ASSERTIONS=960
+
+# RAISED 960 -> 992 by TOOL-dIndexedDesign-13 on 2026-12-26: the scout return's thirty-two, top-level and never
+# skipped, and check 32's block in the scope partition, which adds none. COUNTED by a probe that ran the block alone; OWED: observed at the close.
+FLOOR_ASSERTIONS=992
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"

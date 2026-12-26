@@ -131,7 +131,7 @@
 #              own `## Upstream`: one-line inline tables { item = "<tag>", gate = "record" | "measured" },
 #              a `measured` entry with `measured-by`, a path HEAD holds, and `measured-line`, a line it
 #              holds whole; an item carrying one routes the outcome `finding` (TOOL-dDeclaredLoop-29).
-#              No gov row carries it: upstream.py beside this file grades and joins it.
+#              upstream.py beside this file grades and joins it.
 #   script     optional, the harness script the item's act calls, a path from the repository top
 #              (TOOL-dWellOiledMachine-1001)
 #   allow      optional, the shell commands that act may run from its main loop, a list of permission-rule
@@ -1650,8 +1650,9 @@ step = "step.design"
 actor = "role:gov-reuse-scout"
 map = "base"
 needs = ["item.design.input"]
+returns = "record-kind.seams"
 outcomes = ["found", "probe"]
-witness = { class = "history", by = "the seams' probe digests, re-derived by the executor" }
+witness = { class = "history", by = "the seams record gen_build_index.py --reuse-scouts --check grades" }
 owner = "dIndexedDesign"
 routes = { found = "item.design.decompose", probe = "stand-in:{prefix}/loop/probe.py" }
 
@@ -1662,10 +1663,11 @@ actor = "role:gov-architect"
 seed = "scope-paths"
 map = "base"
 needs = [["item.design.inventory", "item.design.reentry", "item.design.seams"]]
-outcomes = ["decomposed", "fact-fork", "goal-fork", "probe"]
+outcomes = ["decomposed", "finding", "fact-fork", "goal-fork", "probe"]
 witness = { class = "history", by = "the roster and interface schema check, every raised feature fork joined to its fork record" }
 owner = "dIndexedDesign"
-routes = { decomposed = "item.design.overlaps", fact-fork = "item.design.research", goal-fork = "transition", probe = "stand-in:{prefix}/loop/probe.py" }
+routes = { decomposed = "item.design.overlaps", finding = "item.design.overlaps", fact-fork = "item.design.research", goal-fork = "transition", probe = "stand-in:{prefix}/loop/probe.py" }
+upstream = [{ item = "item.design.seams" }]
 
 [[item]]
 tag = "item.design.research"

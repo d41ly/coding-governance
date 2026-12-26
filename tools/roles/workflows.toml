@@ -100,7 +100,7 @@ roles = ["gov-reuse-scout"]
 kind = "single"
 checklist = "none"
 orientation = "unit.orient.reader"
-enforced-by = "none — the scout's trigger is the kickoff opt-in that aScoutedSeam owns"
+enforced-by = "memory-hygiene check 32 grades the seams record the scout returns"
 trigger = "before a new behaviour is designed, when kickoff asks for a scout"
 
 [[workflow]]
