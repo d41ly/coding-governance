@@ -38,6 +38,9 @@
 | [2026-12-03-prompt-DEPL-dShippedRelease-1-1-prompt-writer.md](../prompts/2026-12-03-prompt-DEPL-dShippedRelease-1-1-prompt-writer.md) | log | — |
 | [2026-12-03-prompt-DEPL-dShippedRelease-1-2-spec-writer.md](../prompts/2026-12-03-prompt-DEPL-dShippedRelease-1-2-spec-writer.md) | log | — |
 | [2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief.md](../prompts/2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief.md) | journal | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-1-1-orienter.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-1-1-orienter.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-1-2-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-1-2-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-1-3-orienter.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-1-3-orienter.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.md) | journal | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
