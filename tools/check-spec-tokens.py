@@ -61,6 +61,11 @@ key, read across their line wraps.
          What that does NOT grade: a bare name at any other tool root (that spec's F2 measured
          live citations naming no tracked file, which would red specs nobody changed), a bare
          name whose extension nothing tracked carries, and WHICH file a shared basename means.
+         A path a unit DELETED keeps a row in the same `memory/project/ended-legs.txt`
+         (DEPL-dShippedRelease-100): a row whose first cell `check_path_shaped` reads as a path, its
+         `<successor>` a tracked path or `none`. The date rule is the legs join's, the ended-path join's
+         line prints on every run, and --list names each held word as NEAR. What it does NOT reach: a
+         bare file name at a repo-root install, which carries no slash and so reads as a leg row.
   cites  every backticked `<path>:<line>` -> that file's line count, SCOPED to citations whose path
          is TRACKED. Measured at b0108f13: 453 specs carry 1721 citations and 854 of them name an
          untracked path, because the house style cites a kit file by basename (`run-gates.sh:407`).
@@ -247,7 +252,8 @@ REFUSALS, not passes. An empty spec population refuses: a lint that graded nothi
 zero as a clean tree. An unreadable manifest refuses. A waiver row naming a path no spec cites, or
 one the tree now tracks, refuses — a stale exception cannot hide a live hit. So does an ended-leg row
 that is malformed, names a leg the manifest still holds or a successor it does not, or holds no live
-spec's token, each printed as `ENDED`. A cutoff the tree's own
+spec's token, each printed as `ENDED`, and a path row on the same terms, read against git's tracked
+files. A cutoff the tree's own
 history dates at or after itself refuses, and so does EVERY cutoff key this file reads whose value
 is not a real ISO date, SPEC_LEGLINE_CUTOFF and SPEC_GUARD_LEGS_CUTOFF included, because all of
 them pass through `read_cutoff_key`: the comparisons are string comparisons, and a malformed value
@@ -600,7 +606,8 @@ def resolve_kit_dir(home, anchor, here):
 KIT_SPEC_TOKENS_VERSION = "1.1"  # gov:kit spec-tokens@1.1 — the deployer's read
 
 WAIVERS = "memory/project/spec-token-waivers.txt"
-# DEPL-dShippedRelease-66: the retired legs a live spec older than the retirement may still name.
+# DEPL-dShippedRelease-66, -100: the retired legs, and the deleted paths, a live spec older than the
+# retirement may still name.
 ENDED_LEGS = "memory/project/ended-legs.txt"
 SPEC_GLOB = "memory/builds/*/spec/*.md"
 # The spec walk's path pattern, one compiled copy for the walk, the size join's stale arm and --spec.
@@ -1765,10 +1772,12 @@ def read_waivers(root):
 
 
 def read_ended_legs(root):
-    """-> ({leg: (ended-on, successor, retiring unit)}, [(row, why)] for each malformed row) of
-    `ENDED_LEGS` (DEPL-dShippedRelease-66 S2, S4). It parses its own TAB cells and is no ledger
-    population, since a retirement adds rows. A malformed row holds nothing. An absent file is no row,
-    and it is opened and never probed for, so the input record holds the attempt."""
+    """-> ({leg or path: (ended-on, successor, retiring unit)}, [(row, why)] for each malformed row) of
+    `ENDED_LEGS` (DEPL-dShippedRelease-66 S2, S4). Both kinds of row are in the one dict, and
+    `check_path_shaped` over the key tells a path from a leg (DEPL-dShippedRelease-100 S1). It parses its
+    own TAB cells and is no ledger population, since a retirement adds rows. A malformed row holds
+    nothing. An absent file is no row, and it is opened and never probed for, so the input record holds
+    the attempt."""
     rows, bad = {}, []
     try:
         text = (root / ENDED_LEGS).read_bytes().decode("utf-8", "replace")
@@ -1779,15 +1788,26 @@ def read_ended_legs(root):
             continue
         cells = line.split("\t")
         if len(cells) != 4 or not all(c and c == c.strip() for c in cells):
-            bad.append((line, "is not four tab-separated cells, `<leg>`, `<ended-on>`, `<successor or none>` "
-                              "and `<retiring unit>`"))
+            bad.append((line, "is not four tab-separated cells, `<leg or path>`, `<ended-on>`, "
+                              "`<successor or none>` and `<retiring unit>`"))
         elif not check_iso_date(cells[1]):
             bad.append((cells[0], f"its ended-on {cells[1]} is not an ISO date (YYYY-MM-DD)"))
         elif cells[0] in rows:
-            bad.append((cells[0], "an earlier row already names this leg"))
+            bad.append((cells[0], "an earlier row already names this leg or path"))
         else:
             rows[cells[0]] = tuple(cells[1:])
     return rows, bad
+
+
+def read_ended_row(ended, tok, dated):
+    """-> (held, said) for `tok` against the rows `read_ended_legs` returned, the one date rule of the
+    legs and paths joins (DEPL-dShippedRelease-100 S2). `held` is true when a row names `tok` and
+    `dated`, the spec's filename date match or None, is on or before its ended-on; `said` tells the
+    retirement, and is empty with no row."""
+    row = ended.get(tok)
+    if not row:
+        return False, ""
+    return bool(dated) and dated.group(1) <= row[0], f"ended {row[0]} by {row[2]}, successor: {row[1]}"
 
 
 def read_size_ceilings(tooldir, root):
@@ -2296,16 +2316,15 @@ def scan_live_spec(root, f, files, bare, ctx):
                 continue
             counts["graded"] += 1
             contributed += 1
-            row = ended.get(tok)
+            held, said = read_ended_row(ended, tok, m)
             if tok in legs:
                 named.add(tok)
-            elif row and m and m.group(1) <= row[0]:
+            elif held:
                 # Held by its retirement row (DEPL-dShippedRelease-66 S2): `main` counts these for the
                 # join's line and finds the rows nothing leans on by them.
-                near.append((f, "ended", tok, f"ended {row[0]} by {row[2]}, successor: {row[1]}"))
+                near.append((f, "ended", tok, said))
             else:
-                hits.append((f, "leg", tok, f"not a name in {legs_path}"
-                             + (f", ended {row[0]} by {row[2]}, successor: {row[1]}" if row else "")))
+                hits.append((f, "leg", tok, f"not a name in {legs_path}" + (f", {said}" if said else "")))
     if not contributed and extract_gates(text) is not None:
         counts["ungraded"] += 1
         if legline_cut:
@@ -2326,7 +2345,12 @@ def scan_live_spec(root, f, files, bare, ctx):
                 if check_path_shaped(word, files):
                     counts["graded"] += 1
                     if word not in files:
-                        hits.append((f, "path", word, "not tracked by git ls-files"))
+                        held, said = read_ended_row(ended, word, m)
+                        if held:   # a deleted path's row (DEPL-dShippedRelease-100 S2), counted in `main`
+                            near.append((f, "ended-path", word, said))
+                        else:
+                            hits.append((f, "path", word, "not tracked by git ls-files"
+                                         + (f", {said}" if said else "")))
                 elif bare is not None and check_bare_shaped(word, bare[0]):
                     counts["graded"] += 1
                     if word not in bare[1]:
@@ -2709,18 +2733,24 @@ def main(argv):
     for tok in (sorted(waivers) if named_specs is None else ()):
         if tok not in seen_waived:
             stale.append(("WAIVER", tok, "no spec produces this hit any more"))
-    # The ended-leg rows (DEPL-dShippedRelease-66 S4), one finding a row, its first fault.
-    held = [(f, tok) for f, kind, tok, _why in near if kind == "ended"]
-    held_legs = {tok for _f, tok in held}
+    # The ended rows (DEPL-dShippedRelease-66 S4, DEPL-dShippedRelease-100 S4), one finding a row, its
+    # first fault: a leg row is read against the manifest, a path row against git's tracked files.
+    held = {"leg": [(f, tok) for f, kind, tok, _why in near if kind == "ended"],
+            "path": [(f, tok) for f, kind, tok, _why in near if kind == "ended-path"]}
+    ended_rows = dict.fromkeys(held, 0)
     stale += [("ENDED", tok, f"{why}; repair the row in {ENDED_LEGS}") for tok, why in ended_bad]
-    for leg, (_on, successor, _unit) in sorted(ended.items()):
-        if leg in legs:
-            stale.append(("ENDED", leg, f"{LEGS} still holds this leg; delete its row from {ENDED_LEGS}"))
-        elif successor != "none" and successor not in legs:
-            stale.append(("ENDED", leg, f"its successor {successor!r} is not a name in {LEGS}; "
+    for tok, (_on, successor, _unit) in sorted(ended.items()):
+        kind, still, absent = (("path", files, "tracked by git ls-files") if check_path_shaped(tok, files)
+                               else ("leg", legs, f"a name in {LEGS}"))
+        ended_rows[kind] += 1
+        if tok in still:
+            stale.append(("ENDED", tok, f"{'git ls-files' if kind == 'path' else LEGS} still holds this {kind}; "
+                                        f"delete its row from {ENDED_LEGS}"))
+        elif successor != "none" and successor not in still:
+            stale.append(("ENDED", tok, f"its successor {successor!r} is not {absent}; "
                                         f"name one, or `none`, in {ENDED_LEGS}"))
-        elif named_specs is None and leg not in held_legs:
-            stale.append(("ENDED", leg, "no live spec dated on or before its ended-on names this leg; "
+        elif named_specs is None and tok not in {t for _f, t in held[kind]}:
+            stale.append(("ENDED", tok, f"no live spec dated on or before its ended-on names this {kind}; "
                                         f"delete its row from {ENDED_LEGS}"))
     stale += sz_stale
 
@@ -2735,10 +2765,12 @@ def main(argv):
     print(f"spec-tokens: {mode}{len(specs)} live spec(s) · {frozen} terminal spec(s) not graded · "
           f"{graded} token(s) graded · {skipped} citation(s) skipped (untracked path) · "
           f"{len(waivers)} waiver(s)")
-    # The ended-leg join's line, on every run, so the exception is never silent (DEPL-dShippedRelease-66 S3).
-    # Its `live spec(s) ·` is the hands-off line's reason: `--dispatch` filters on it.
-    print(f"spec-tokens: ended-leg join · {len(held)} token(s) · {len({f for f, _tok in held})} live spec(s) · "
-          f"{len(ended)} row(s)")
+    # The ended-leg and ended-path joins' lines, on every run, so the exception is never silent
+    # (DEPL-dShippedRelease-66 S3, DEPL-dShippedRelease-100 S3). Their `live spec(s) ·` is the hands-off
+    # line's reason: `--dispatch` filters on it.
+    for kind, pairs in held.items():
+        print(f"spec-tokens: ended-{kind} join · {len(pairs)} token(s) · {len({f for f, _tok in pairs})} live spec(s) · "
+              f"{ended_rows[kind]} row(s)")
     # The bar join's own line, on every run: what it examined, and what it did NOT — the pre-cutoff
     # carriers it counted and skipped. On the landing day the examined figures read zero by the
     # register's own relation, and this line is what keeps that zero from reading as coverage.

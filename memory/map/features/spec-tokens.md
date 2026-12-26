@@ -47,6 +47,7 @@ shape, never a waiver row, because a shape generalises to specs nobody has writt
 
 seam: the ENDED-LEG record, `memory/project/ended-legs.txt`, which `read_ended_legs` reads: a live
 spec dated on or before a leg's retirement keeps naming it, held by the leg's row, and a later spec
-naming it is a hit. Reuse when a unit retires a leg an older live spec still names; extend by a row
-naming the date, the successor and the retiring unit, and delete the row once the join reds it as
-`ENDED`.
+naming it is a hit. A row whose first cell is a path holds a DELETED path on the same terms in the
+paths join, its successor a tracked path or `none`. Reuse when a unit retires a leg or deletes a path
+an older live spec still names; extend by a row naming the date, the successor and the retiring unit,
+and delete the row once the join reds it as `ENDED`.

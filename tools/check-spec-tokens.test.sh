@@ -172,7 +172,9 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # names no chain build, top-level. Counted by reading; OWED: observed at the close.
 # RAISED 304 -> 315 by DEPL-dShippedRelease-66: its nine ended-leg arms after the citation arm, and its two
 # incremental-mode steps, each top-level. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=315
+# RAISED 315 -> 321 by DEPL-dShippedRelease-100: its six ended-path arms after the ended-leg arms, each
+# top-level. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=321
 # RAISED 132 -> 168 at TOOL-dTrueNorth-2, by its 36 carries-join `arm` calls: the clean line, each
 # plant's red arm and its green-once-restored arm, the composite waiver, its --list row, the
 # bare-path row, the blank key, the non-ISO key, the blank design key, the WONTDO pair and the moved pair.
@@ -586,6 +588,35 @@ printf 'dead leg\t2026-09-02\tTOOL-tOne-9\n' > "$en_f"
 arm "66 AC3 a row short of a cell REDS and holds nothing" 1 "$d" "is not four tab-separated cells"
 printf 'dead leg\t2026-09-02\tnew leg\tTOOL-tOne-9\ndead leg\t2026-09-09\tnew leg\tTOOL-tOne-9\n' > "$en_f"
 arm "66 AC3 a second row of one leg REDS" 1 "$d" "an earlier row already names this leg"
+git -C "$d" reset -q --hard "$ended"
+
+# ---- DEPL-dShippedRelease-100 AC1-AC3: the ended-path join. `x/dead.sh` was tracked and is taken out of
+#      the tree, and a row in the same record holds it, its ended-on the scratch spec's own date. The
+#      path carries a slash whatever the prefix, since a bare name reads as a leg row. The staged breaks,
+#      at the close: the row lookup dropped from the path arm of `scan_live_spec`, which reds the first
+#      arm, and the date compare dropped from `read_ended_row`, which reds the later-spec arm.
+d=$base/endedpath; scratch "$d"
+ep_p=${PFX}x/dead.sh; en_f=$d/memory/project/ended-legs.txt
+mkdir -p "$d/${PFX}x"; printf '#!/bin/sh\n' > "$d/$ep_p"
+sed -i 's|`'"${PFX}gate-legs.json"'` exists|`bash '"$ep_p"'` exits 0|' "$d/$en_s"
+git -C "$d" add -A >/dev/null; git -C "$d" commit -qm tracked --no-verify
+git -C "$d" rm -q "$ep_p"
+printf '# ended paths\n%s\t2026-09-02\t%s\tTOOL-tOne-9\n' "$ep_p" "${PFX}gate.sh" > "$en_f"
+git -C "$d" add -A >/dev/null; git -C "$d" commit -qm endedpath --no-verify; ended=$(git -C "$d" rev-parse HEAD)
+arm "100 AC1 a live spec naming a path deleted on its own date is held by the row, and the line counts it" 0 "$d" "ended-path join · 1 token(s) · 1 live spec(s) · 1 row(s)" "[path]"
+ARM_ARGS=(--list)
+arm "100 AC1 --list names the held path, its retirement and its successor" 0 "$d" "NEAR   [ended-path] $en_s :: $ep_p — ended 2026-09-02 by TOOL-tOne-9, successor: ${PFX}gate.sh" "HIT    [path]"
+ARM_ARGS=()
+cp "$d/$en_s" "$d/memory/builds/tOne/spec/2026-09-03-spec-TOOL-tOne-2.md"; git -C "$d" add -A >/dev/null
+arm "100 AC2 a spec dated after the row's ended-on REDS on the path" 1 "$d" "2026-09-03-spec-TOOL-tOne-2.md [path] \`$ep_p\`" "STALE ENDED"
+git -C "$d" reset -q --hard "$ended"
+printf '%s\t2026-09-02\tnone\tTOOL-tOne-9\n' "${PFX}x/gone.sh" >> "$en_f"
+arm "100 AC3 a path row no live spec names REDS" 1 "$d" "STALE ENDED \`${PFX}x/gone.sh\` — no live spec"
+printf '%s\t2026-09-02\t%s\tTOOL-tOne-9\n' "$ep_p" "${PFX}x/nowhere.sh" > "$en_f"
+arm "100 AC3 a path row whose successor is untracked REDS" 1 "$d" "STALE ENDED \`$ep_p\` — its successor '${PFX}x/nowhere.sh' is not tracked by git ls-files"
+git -C "$d" reset -q --hard "$ended"
+mkdir -p "$d/${PFX}x"; printf '#!/bin/sh\n' > "$d/$ep_p"; git -C "$d" add -A >/dev/null
+arm "100 AC3 a path row naming a tracked file REDS" 1 "$d" "STALE ENDED \`$ep_p\` — git ls-files still holds this path"
 git -C "$d" reset -q --hard "$ended"
 
 # ---- TOOL-aRepatriatedFork-54: a REPO-ROOT install grades bare file names, whatever prefix this
