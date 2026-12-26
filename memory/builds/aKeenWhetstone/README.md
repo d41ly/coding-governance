@@ -4,7 +4,6 @@ slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-26
 ids: PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2 PLAY-aKeenWhetstone-3
 authorized-by: prompt
-status: OPEN
 ---
 
 # aKeenWhetstone — a continuous improvement methodology for gov, and the plans for it tested against each other
@@ -54,25 +53,33 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-26 · streams playbook
+**Build status:** INPROGRESS · 2 unit(s) · node a · opened 2026-12-26 · streams playbook
 ids PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2 PLAY-aKeenWhetstone-3
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [PLAY-aKeenWhetstone-1 — the methodology record for continuous improvement of touched code](spec/2026-12-26-spec-PLAY-aKeenWhetstone-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-26 |
+| [PLAY-aKeenWhetstone-2 — the five plans, their losing conditions and the two instruments](spec/2026-12-26-spec-PLAY-aKeenWhetstone-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 10 bound to this build, across 2 record folder(s).
+Records: 12 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `PLAY-aKeenWhetstone-1` | no |
+| 2 | `PLAY-aKeenWhetstone-2` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -85,7 +92,8 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
-| briefs | `2026-12-26-prompt-PLAY-aKeenWhetstone-3-spec-brief.md`, `2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief.md` and 7 more under prompts/ |
+| the units | the units table above |
+| briefs | `2026-12-26-prompt-PLAY-aKeenWhetstone-3-spec-brief.md`, `2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief.md` and 9 more under prompts/ |
 | research | `2026-12-26-build-PLAY-aKeenWhetstone-1-1-research.md` |
 | card ref | `refs/gov/builds/aKeenWhetstone/card` |
 <!-- /gen:build-routes -->

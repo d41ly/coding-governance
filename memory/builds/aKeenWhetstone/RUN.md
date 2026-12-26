@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: acb618db197366e02dd195394388703826052836
-phase: RUNNING
+witness: 25a1ce7891841a00d7642fcb0e90e41fe040fe6e
+phase: BUILDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/determined-pike-ea6147
@@ -31,3 +31,7 @@ base: acb618db197366e02dd195394388703826052836
 ## Parked
 
 2026-12-26T01:07:51Z rescope · item add PLAY-aKeenWhetstone-3 · reason the losing conditions have to be committed before the results they judge, so the trial run is its own unit after the plans and instruments
+
+2026-12-26T01:39:31Z dispatch · item 25a1ce78 PLAY-aKeenWhetstone-1 · reason memory/builds/aKeenWhetstone/build/2026-12-26-build-PLAY-aKeenWhetstone-1-2-methodology.md memory/builds/aKeenWhetstone/build/2026-12-26-build-PLAY-aKeenWhetstone-1-3-methodology-check.py
+
+2026-12-26T01:40:13Z brief · item PLAY-aKeenWhetstone-1 · reason e8e6b8e6c66a memory/builds/aKeenWhetstone/prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-spec-brief.md

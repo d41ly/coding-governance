@@ -50,12 +50,13 @@ comparison is what this build's trial supplies.
 | G11 | Another build worked on the same file within 24 hours for 279 of 840 file-and-build pairs | the researcher's probe |
 | G12 | Files no build touched hold 10.8% of the non-test lines | the researcher's probe |
 | G13 | Median cost of one agent, from 73 committed ledgers: builder 790 s and 35.3k output tokens over 743 returns; reviewer 131 s and 9.6k over 242; skeptic 94 s and 7.4k over 658 | the main loop's probe over `memory/builds/*/build/*agent-ledger.md` |
-| G14 | Between 2026-11-26 and 2026-12-26, 600 unit passes touched code, with 1,649 file touches on 297 files | the main loop's replay probe |
-| G15 | An improvement landed when its pass commits collides with a build already in flight in 26.6% of cases; one landed with the build, 2.7%; one landed the next day, 12.5% | the same probe; a collision is a later merge whose base predates the improvement and whose side touches the file |
+| G14 | Between 2026-11-26 and 2026-12-26, 602 unit passes touched code, with 1,658 file touches on 297 files, in 60 builds and 54 landings | unit 2's spec, section 4, by an exact window |
+| G15 | The file an improvement touches is held by another build's open work in 28.7% of cases when it lands at the pass, 24.9% when it lands with the build and 28.9% at the next 03:00Z. An improvement that lands with a build adds none of these on the files that build already changes; one that lands alone adds all of them | unit 2's spec, `## 8` F1, by flights. It replaces the main loop's first probe (26.6%, 2.7%, 12.5%), which counted a pass's own landing and missed a build that merged the default branch before landing |
 | G16 | Checkers that every bar runs take 22 s to 117 s each on this node | the main loop's timing probe |
+| G17 | On a busy machine the wall time of one unchanged command moved from 95.8 s to 51.0 s between two runs, while the processes it started and the files it opened moved by at most 7% over seven commands and by nothing in four | `prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-2-spec-brief-amendment.md` |
 
 G9 to G12 come from one run each and are not re-derived here. G13 to G15 are re-derived by the instrument unit 2
-keeps.
+keeps. G17 comes from the brief amendment's table, which unit 2's instrument measures again.
 
 ## 3. Candidates, and what would make each lose
 
