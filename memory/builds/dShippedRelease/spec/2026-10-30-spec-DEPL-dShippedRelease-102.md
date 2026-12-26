@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-102 — A harness census runs on the real tree as a leg, so a harness added later is seen before the first tag
 
-**Status:** DEFERRED · rev-2 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 20 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 20 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,6 +10,7 @@
 |---|---|---|
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-01-build-DEPL-dShippedRelease-79-round2-disposal-return.md](../build/2026-11-01-build-DEPL-dShippedRelease-79-round2-disposal-return.md) | research | DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
 
 <!-- /gen:spec-records -->
@@ -27,13 +28,16 @@ yet, so each later harness reds every landing from the first cut, the defect uni
 - **S1** — The census. `derive_deployer_spawns(root)` in the new `tools/govkit/harness_census.py` walks
   every tracked `*.py` and `*.sh` under `tools/`, with `tools/govkit/govkit.py` itself excluded, and
   lists a file holding a call whose string arguments include the literal `apply`, except a call named
-  in `CENSUS_NOT_A_SPAWN`. Observed by AC1.
+  in `CENSUS_NOT_A_SPAWN`, and each file `CENSUS_PAGE_RUNNERS` names (§8 F2). Observed by AC1.
 - **S2** — The check. `check_harness_declarations(root)` fails each listed file that does not assign
   `GOVKIT_INSTALL_FROM`, naming it, and a population of zero is a finding. Observed by AC1, AC2.
-- **S3** — The leg. `install-from census` runs the module by `leg_factory.py new`, so every bar reads
+- **S3** — The leg. `install-from census` runs the module by `leg_factory.py new --exempt <why>`, an
+  `[[exempt_leg]]` row of `tools/govkit/registry.toml` as every govkit leg is, so every bar reads
   the real tree, whatever order a harness landed at. Observed by AC3.
 - **S4** — The last pass. Units 16, 17 and 74 carry no declaration, and DEPL-dShippedRelease-106 assigns
-  it in each file S1 lists at the build's last pass. Observed by AC1.
+  it in each file S1 lists at the build's last pass, §4's four landed harnesses among them. In
+  `tools/govkit/upgrade_steps.py`, which `govkit.py` imports, it joins `#build_fixture_env` there and never
+  the module's top level. Observed by AC1.
 
 ## 3. Non-goals (OUT)
 
@@ -53,7 +57,10 @@ yet, so each later harness reds every landing from the first cut, the defect uni
 ### Evidence
 
 - The census of unit 61 §4, re-run at writing, prints `tools/govkit/govkit.py`, `tools/govkit/selftest.py` and `tools/policy/README.md`, and misses `tools/govkit/matrix.py` and `tools/policy/check_policy.py` (report ids 12, 70, 101).
-- A probe of S1's predicate over the tree at `d3b09a61` printed `tools/govkit/matrix.py` (`run`, `run_in_gov`), `tools/govkit/selftest.py` and `tools/policy/check_policy.py` (`run_govkit`), and no `.sh` file. PINNED at that sha.
+- S1's predicate as DEPL-dShippedRelease-119 states it, run over the tree at `04fefcde5c`, prints `tools/govkit/matrix.py`, `tools/govkit/selftest.py`, `tools/policy/check_policy.py`, and, landed since the first probe, `tools/govkit/upgrade_steps.py`, `tools/govkit/upgrade_walk.py`, `tools/govkit/fixtures/retired_edits.py` and `tools/govkit/fixtures/stale_edges.py`. PINNED at that sha.
+- One shell suite spawns this checkout's deployer, `tools/run-gates/adopt-run-gates.test.sh`, through its variable `GK`; the shell half is DEPL-dShippedRelease-125's.
+- `tools/govkit/docs_leg.py --run`, the leg `help page commands`, runs each command a page under `help/` shows with `GOV` this checkout, and `help/tutorial/adopt-gov.md` and `help/tasks/change-a-gov-rule.md` each show `govkit.py apply`. No call of it holds the literal.
+- `tools/govkit/kit.toml` (DEPL-dShippedRelease-21) reads `installable = false`, on which that unit's S1 refuses a `[[gate_leg]]` row.
 - `tools/gate-legs.json` gives `govkit selftest` a 11750-second ceiling and `govkit acceptance matrix` 7030.
 
 ### Inventory
@@ -62,6 +69,7 @@ yet, so each later harness reds every landing from the first cut, the defect uni
 |---|---|---|
 | `derive_deployer_spawns`, `check_harness_declarations` | functions, `tools/govkit/harness_census.py` | `py.function`, each OK by `--suggest` at writing |
 | `CENSUS_NOT_A_SPAWN` | module constant, the literals `get` and `run_git` | none |
+| `CENSUS_PAGE_RUNNERS` | module constant, `tools/govkit/docs_leg.py` | none |
 | `install-from census` | gate leg | none |
 
 ### Supersedes
@@ -71,8 +79,9 @@ yet, so each later harness reds every landing from the first cut, the defect uni
 ### Files touched (estimate)
 
 - `tools/govkit/harness_census.py` (new): S1, S2
-- `tools/govkit/kit.toml`: S3's `[[gate_leg]]` row
+- `tools/govkit/registry.toml`: S3's `[[exempt_leg]]` row
 - `tools/gate-legs.json`, rendered by `leg_factory.py --write`: S3
+- `tools/run-gates/ceiling-evidence.txt`: the leg's first clean reading
 - `tools/govkit/subject-pins.tsv`: the leg's row
 - `memory/map/features/govkit.md`: the leg's claim
 
@@ -90,7 +99,8 @@ yet, so each later harness reds every landing from the first cut, the defect uni
 ## 6. Acceptance criteria
 
 - **AC1** — When `python harness_census.py` runs at the close, it lists `tools/govkit/matrix.py`,
-  govkit's own self-test harness, `tools/policy/check_policy.py` and each later harness, each `declared`,
+  govkit's own self-test harness, `tools/policy/check_policy.py`, §4's four landed harnesses,
+  `tools/govkit/docs_leg.py` and each later harness, each `declared`,
   and no README, and exits 0.
   Red when: a harness that spawns `apply` carries no declaration, so it reds on the first tag.
   fixture: `kit_walk.py` and `offer.py` exist only from orders 22 and 20, so the main loop reads this
@@ -104,7 +114,7 @@ yet, so each later harness reds every landing from the first cut, the defect uni
 
 ## 7. Gates
 
-`measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`adopt instructions selftest` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
 
 New arm: tools/govkit/harness_census.py · covers AC1 AC2 · a scratch copy with one assignment cut, its failing case the census run at the pass alone · none
 
@@ -115,18 +125,23 @@ New arm: tools/govkit/harness_census.py · covers AC1 AC2 · a scratch copy with
   "better". (b) costs a second run of ceilings of 11750 and 7030 seconds on every bar, and the
   `tagged-clone` case of unit 61 S3 already observes the refusal itself. RESOLVED (agent, 2026-11-01,
   delegated): (a), rung 3, the same red for seconds. widens: none · relaxes: none
+- **F2 — How is a harness whose verb lies in a page read?** `docs_leg.py --run` reds on the first landing
+  after a tag as any undeclared harness does. Options: (a) list it by name, in `CENSUS_PAGE_RUNNERS`; (b) read
+  the pages' commands too; (c) leave it out and let the leg red. (b) is a second reader of what that leg
+  already runs, and (c) is the defect this unit closes. RESOLVED (agent, 2026-12-26, delegated): (a), rung 3.
+  widens: none · relaxes: none
 
 ## 9. Revision log
 
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 70 (HIGH, item H10) of the round-2 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 119, 125); no scope, design or criterion moved.
+- rev-3 · 2026-12-26 · §2 S1, S3 and S4, §4, §6 AC1, §7, §8 F2, §10 · re-grounded on HEAD `04fefcde5c`: the census re-run at HEAD finds four more harnesses, landed since, the leg is the `[[exempt_leg]]` row DEPL-dShippedRelease-125 states since a not-installable descriptor may declare no leg, and the page runner, whose verb lies in a page, is listed by name by F2, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seam extended is unit 61's `GOVKIT_INSTALL_FROM` declaration, and `leg_factory.py new` (TOOL-dWitnessedBar-11) makes the leg.
-`python tools/codebase-map/reuse_lookup.py "find every module that spawns the deployer apply verb"`
-ranked `leading_verb`, `module_inventory`, `add_deploy_kits` and `apply_region`, none of which reads a
-call site, so no existing seam fits and this unit mints a module of its own. The recall probe surfaced
+The seam extended is unit 61's `GOVKIT_INSTALL_FROM` declaration, and `tools/run-gates/leg_factory.py`'s `new` (TOOL-dWitnessedBar-11, landed) makes the leg. The scout's record,
+`2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, names the selftest's spawn census alone, which keys on
+a function and reads one file, so no existing seam fits and this unit mints a module of its own. The recall probe surfaced
 TOOL-aOrientedCast-4 and unit 61's census line, which agree with this reading.
 
 Recall terms used:

@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-31 — the blinded scout's input as a true allow-list: `derive_scouted_seam_input` names the keys a scout may see, and a planted unknown key is withheld
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 11 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 11 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,6 +11,7 @@
 | [2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-build-TOOL-dIndexedDesign-31-deviation-311.md](../build/2026-10-28-build-TOOL-dIndexedDesign-31-deviation-311.md) | deviation | — |
 | [2026-10-28-build-TOOL-dIndexedDesign-31-promoted-fix-return.md](../build/2026-10-28-build-TOOL-dIndexedDesign-31-promoted-fix-return.md) | research | TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 |
+| [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-31-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-31-1-spec-writer.md) | journal | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-31-promoted-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-31-promoted-fix-brief.md) | research | TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
@@ -38,8 +39,8 @@ withholds every other, and proves it with a planted key nobody listed. It repair
 ## 2. Scope (IN)
 
 Called here and not built: the `case_input` hook with `--blind`, as `TOOL-dIndexedDesign-5` S6 lands
-them one order earlier, on the scorer factory `tools/workflows/replay_scorer.py` and its `INSTANCES`,
-landed at HEAD 418a4dfed.
+them one order earlier, its `--trees` argument included, on the scorer factory
+`tools/workflows/replay_scorer.py` and its `INSTANCES`, landed.
 
 - **S1** — The allow-list. `tools/workflows/replay_scorer.py` gains the constant
   `SCOUTED_SEAM_INPUT_KEYS = ("prompt", "repo", "sha_before", "slug")`, and the `scouted-seam`
@@ -48,7 +49,8 @@ landed at HEAD 418a4dfed.
   `repo` and `sha_before` are required: a case lacking one is refused by `--blind` with exit 2, naming
   the case's `id` and the key. `slug` is optional, because 8 of the 30 cases lack it. The case `id`
   stays outside `input`, as unit 5 S6's printed shape `{"id": <id>, "input": ...}` already puts it.
-  Observed by AC1 and AC3.
+  The local tree and index paths `--trees` adds beside those keys are unit 5 S6's, computed by the verb and
+  never read off a case key by this hook. Observed by AC1 and AC3.
 - **S2** — The unknown key withheld. A key the tuple does not name is withheld whatever its name,
   so a key added to a case file later never reaches a scout until this tuple names it. That covers
   `probe_evidence`, `reinvention`, `decoys`, `classification`, `sha`, `short`, `point`,
@@ -90,9 +92,11 @@ landed at HEAD 418a4dfed.
 - Case `incms-decor-texture` holds `probe_evidence` reading "'pick an image for a block property' put
   imageField #1 and MediaPickerField #7 of 146", and its `ground_truth` symbols are `imageField` and
   `MediaPickerField`. Its `reinvention.paths` names `packages/blocks/src/shared/decor.tsx`.
-- The parent bench, TOOL-dLinkedLibrary-2 S11, dispatches one scout per case "over its tree and
-  index". The tree is `repo` at `sha_before`, and `prompt` is the request, so the four keys are what
-  a scout needs to search; `slug` names the build it was in.
+- The parent bench, TOOL-dLinkedLibrary-2 S11, landed as `tools/workflows/reuse-bench.js`, hands each scout
+  its case's `prompt` and `repo`, the path of the tree `house_index.py --bench` built and that tree's house
+  index, and no other fact of the case. The tree is `repo` at the case's `sha`, the build's own folder removed
+  where the case's `point` is `in-build`, so `sha_before` tells a scout the moment and never the tree; `slug`
+  names the build it was in.
 - Unit 5 S3 refuses a case carrying any key but `id` and `input`, so the harness never sees a
   withheld key either way; the leak is inside `input`, which S3 does not open.
 
@@ -106,16 +110,16 @@ landed at HEAD 418a4dfed.
 ### Migration
 
 None: no stored data changes. A results file scored before this unit lands was never produced, since
-unit 5 S10's live run is at the close, after this order.
+unit 5 S10's live run follows the landing, after this order.
 
 ### Rollout
 
 Live at its pass, order 11, one above unit 5's 10, beside `TOOL-dIndexedDesign-4`. Unit 5 S10's
-reuse-bench run at the close reads the allow-list, so its figures are scored blind.
+reuse-bench run after the landing reads the allow-list, so its figures are scored blind.
 
 ### Files touched (estimate)
 
-- `tools/workflows/replay_scorer.py`: S1, S2 and the selftest arm §7 declares
+- `tools/workflows/replay_scorer.py`: S1, S2, the selftest arm §7 declares and its `ARMS_DECLARED` count
 - `memory/builds/dIndexedDesign/build/`: S3's ledger note, at the close
 
 ### Alternatives rejected
@@ -145,8 +149,8 @@ reuse-bench run at the close reads the allow-list, so its figures are scored bli
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python replay_scorer.py --blind scouted-seam <cases src>` runs over the tracked
-  case file holding blob `921345a50b49d8fb87687b3e411611d1d0b8e740`, and its output is piped to a
+- **AC1** — When `python replay_scorer.py --blind scouted-seam <cases src>` runs with no `--trees` over the
+  tracked case file holding blob `921345a50b49d8fb87687b3e411611d1d0b8e740`, and its output is piped to a
   `python -c` that unions every printed case's `input` keys, the union is a subset of `prompt`,
   `repo`, `sha_before` and `slug`, and 30 cases print.
   Red when: `probe_evidence`, `reinvention`, `decoys`, `classification`, `sha` or any other key
@@ -173,7 +177,7 @@ reuse-bench run at the close reads the allow-list, so its figures are scored bli
 
 `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `review-replay selftest` · `memory hygiene` · `recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `spawn-guard self-test`
 
-New arm: tools/workflows/replay_scorer.py · covers AC2 AC3 · `run_selftest`'s blind arm over a planted case set carrying `hint` and `probe_evidence`, staged by reverting `derive_scouted_seam_input` to the deny-list · none
+New arm: tools/workflows/replay_scorer.py · covers AC2 AC3 · `run_selftest`'s blind arm over a planted case set carrying `hint` and `probe_evidence`, staged by reverting `derive_scouted_seam_input` to the deny-list · `ARMS_DECLARED`, one per arm added
 
 ## 8. Open questions
 
@@ -188,14 +192,16 @@ none
   moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-04 · §2 preamble · the scorer factory re-cites `tools/workflows/replay_scorer.py`, landed, and drops the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 32.
+- rev-5 · 2026-12-26 · §2 preamble, S1 · §4 Evidence, Migration, Rollout, Files touched · AC1 · §7 · §10 · TOOL-dLinkedLibrary-2's bench landed, so the evidence reads what it hands a scout and where its tree stands, and the paths unit 5's `--trees` adds sit outside the allow-list; the arm raises the selftest's `ARMS_DECLARED`, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
 
 ## 10. Reuse audit
 
 The seam is unit 5 S6's `case_input` hook in `replay_scorer.py`, beside TOOL-dFairHearing-14 S2's
 `case_evidence`; this unit fills one instance's hook body and adds no hook.
-`python tools/codebase-map/reuse_lookup.py "pass only named keys of a case to a blinded agent"`
+`python tools/codebase-map/reuse_lookup.py "pass only named keys of a case to a blinded agent"` (retired
+since by TOOL-dLinkedLibrary-3)
 ranked `key`, `keys`, `read_conf_key` and `readConfKey`, each a config or merge-row key reader and
-none a case-key filter, so no existing seam fits beyond the hook unit 5 lands. The scorer is unbuilt
-at base, so no hit could name it.
+none a case-key filter, so no existing seam fits beyond the hook unit 5 lands, on a scorer verified at
+`04fefcde5c`.
 
 Recall terms used: `python tools/memory-recall/query.py "how does a blinded experiment keep the answer out of the subject's input" --terms "blinded scout allow-list case_input ground_truth probe_evidence withheld key deny-list reuse bench"`

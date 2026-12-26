@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-42 — fork records are numbered within their build and joined by their `Fork` field, so two units' F1 forks never collide under the factory's per-build key
 
-**Status:** DEFERRED · rev-2 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,6 +10,7 @@
 |---|---|---|
 | [2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-build-TOOL-dIndexedDesign-42-deviation-421.md](../build/2026-10-28-build-TOOL-dIndexedDesign-42-deviation-421.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-46 |
 
 <!-- /gen:spec-records -->
@@ -21,8 +22,8 @@ The round-1 spec audit of units 31 to 38
 confirmed finding **id 12 at HIGH**, report item **H4**, the item's only id. `TOOL-dIndexedDesign-8` S6
 names a fork record `<date>-build-<unit id>-fork-<n>.md`, with `<n>` the F-item's number. F-items are
 numbered per spec, so `F1` recurs in every unit that has a fork. `TOOL-dIndexedDesign-32` S1 makes
-`fork` a typed kind, policed by `build_records.py`. That factory takes its `<n>` collision from
-`tools/memory-tree/deviation_join.py`, whose `read_records` (`:283-292`) groups records by (build, n)
+`fork` a typed kind, policed by `build_records.py`, whose
+`tools/memory-tree/build_records.py#read_records` groups a kind's records by (build, n)
 and marks every member malformed. Two units of one build that each record an F1 fork therefore read
 malformed, naming each other.
 
@@ -37,17 +38,18 @@ unit 32's 9.
 
 - **S1** — The number. A fork record's `<n>` is one more than the highest `-<kind>-<n>.md` number the
   build's `build/` folder holds for `fork`, so it is unique within the build, the factory's collision
-  scope. Unit 8 S6's "`<n>` the F-item's number" is superseded, and the F-item is carried only by
-  `- **Fork:** F<n>`. Observed by AC1.
+  scope and the count `tools/memory-tree/build_records.py#write_record` takes. Unit 8 S6's "`<n>` the F-item's
+  number" is superseded, and the F-item is carried only by `- **Fork:** F<n>`. Observed by AC1.
 - **S2** — The join. `check_fork_records` (unit 8 S8, `tools/memory-tree/design_lib.py`) keys each fork
   record by the unit id of its `**Serves:**` line and its `Fork` value, and never reads the F-item from
-  the file name. Two records keyed alike are a finding naming both. Observed by AC1 and AC2.
+  the file name. Its comparison of the file's `Options` and `Pick` with the section 8 span's own record runs on
+  that key. Two records keyed alike are a finding naming both. Observed by AC1 and AC2.
 - **S3** — The writer's guide. When `design_lib.py --decompose` reports a resolved F-item with no fork
   record, the finding names the file to write: the build's next free `-fork-<n>.md` and the `Fork`
   value. A hand writer copies one line, and the number is derived, never chosen. Observed by AC3.
 - **S4** — The plants. Unit 8's `--plant fork-unrecorded` and `--plant fork-classes` write fork records
   numbered within the build. A new `--plant fork-two-units` writes an F1 fork for each of two units of
-  one scratch build. Observed by AC1.
+  one scratch build, each record's `Options` and `Pick` the ones its span states. Observed by AC1.
 
 ## 3. Non-goals (OUT)
 
@@ -62,19 +64,22 @@ unit 32's 9.
 ### Edges
 
 - **consumes-from** `TOOL-dIndexedDesign-32` — S1's typed `fork` kind and the factory's per-build collision it binds, under which S1 numbers fork files (id 12)
-- **consumes-from** `TOOL-dIndexedDesign-8` — S6's fork home and `Fork` field, S8's `check_fork_records` and the fork plants, which S1 to S4 re-number and re-key (id 12)
+- **consumes-from** `TOOL-dIndexedDesign-8` — S6's fork home and `Fork` field, S8's `check_fork_records`, its join to the span's own record included, and the fork plants, which S1 to S4 re-number and re-key (id 12)
 - **hands-off** `TOOL-dIndexedDesign-53` — S1's count, S3's findings and AC1 to AC3's command form, which that unit's S4, S13 and S15 change at this unit's pass: tracked and on-disk files, consecutive numbers, and `--decompose-fixture` (ids 9, 15 and 28)
 
 ## 4. Design
 
 ### Evidence
 
-- `tools/memory-tree/deviation_join.py:160`, `RECORD_NAME`, captures the build slug and `<n>`.
-  `:283-292` group the records by `(r["build"], r["n"])` and mark each member of a group of two or more
-  "shares deviation-{n} with …". The docstring at `:11-12` says `<n>` is unique within its build. Read
-  2026-10-28.
-- PLAY-dOrderedCharter-7 S7 extracts "the `<n>` collision" from that module into `build_records.py`.
+Read at `04fefcde5c`.
+
+- `tools/memory-tree/build_records.py#derive_record_name` captures the build slug and `<n>`, and
+  `#read_records` groups the records by `(r["build"], r["n"])` and marks each member of a group of two or more
+  "shares {kind}-{n} with …". The module docstring says `<n>` is unique within its build and kind.
+- That is the collision PLAY-dOrderedCharter-7 S7 extracted from `deviation_join.py`.
   PLAY-dOrderedCharter-42 S3 applies the file-name join to every typed kind.
+- `tools/memory-tree/build_records.py#write_record` counts the next `<n>` inside itself, over files on disk,
+  and offers no number without writing; a fork record's writer is `hand`, so S3 derives the count it names.
 - The tree's own deviation records follow the per-build scope: units 10 and 4 of one build hold
   deviation-101, -102 and -41.
 - Unit 8 S6 already writes `- **Fork:** F<n>` into each record, and its id `<unit id>#F<n>` reads the
@@ -132,16 +137,18 @@ Live at its pass, order 10, beside `TOOL-dIndexedDesign-33`, `TOOL-dIndexedDesig
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python design_lib.py --decompose tFix --plant fork-two-units` runs in the memory-tree
-  kit, the two records `-fork-1.md` and `-fork-2.md` each read `bound` through `tree_lib.read_bindings`,
-  and the command exits 0 with both F1 forks joined.
+- **AC1** — When `python design_lib.py --decompose-fixture <dir> --plant fork-two-units` runs in the
+  memory-tree kit and `design_lib.py --decompose tFix` runs in that repository,
+  the two records `-fork-1.md` and `-fork-2.md` each read `bound` through `tree_lib.read_bindings`,
+  and the second command exits 0 with both F1 forks joined.
   Red when: either record reads malformed, or one F1 is joined to the other unit's record.
   fixture: a scratch repository under `%TEMP%/<short-name>`.
-- **AC2** — When the same plant is rewritten with both records numbered `-fork-1.md`, `read_bindings`
-  marks both malformed naming each other. With two records of one unit both `Fork: F1`,
+- **AC2** — When the same plant is rewritten with both records numbered `-fork-1.md`,
+  `build_records.read_records` over the kind marks both malformed naming each other. With two records of one
+  unit both `Fork: F1`,
   `--decompose` exits 1 naming the unit and `F1`.
   Red when: the per-build collision is silent, or a doubled F-item passes.
-- **AC3** — When `--decompose` runs over `--plant fork-unrecorded` with one fork record already in the
+- **AC3** — When `--decompose tFix` runs over `--plant fork-unrecorded` with one fork record already in the
   build, its finding names `-fork-2.md` and `Fork: F1`.
   Red when: the named number is the F-item's, or no file is named.
 
@@ -167,14 +174,15 @@ New arm: tools/memory-tree/design_lib.py · covers AC1 AC2 · the `fork-two-unit
 - rev-2 · 2026-10-28 · §3 · the Edges block gains the hands-off bullet mirroring the consumes-from
   edge of TOOL-dIndexedDesign-53, promoted by the round-1 spec audit of units 39 to 46; nothing else
   moved.
+- rev-3 · 2026-12-26 · §1 · §2 S1, S2, S4 · §3 Edges · §4 Evidence · AC1, AC2, AC3 · §10 · the collision lives in the factory's `read_records`, extracted from `deviation_join.py`, and `write_record` counts over the same scope; the shared number is `read_records`' finding and never `read_bindings`', so AC2 reads it there; unit 8 S8 now joins the record's `Options` and `Pick` to the section 8 span's, which S2 keys and S4's plant satisfies; AC1 and AC3 take unit 8 S10's two-command form; line citations became symbols, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seam is the factory's per-build collision, extracted from `deviation_join.read_records`
-(`tools/memory-tree/deviation_join.py:268-293`), and unit 8's existing `Fork` field. S1 adopts the
+The seam is the factory's per-build collision, `tools/memory-tree/build_records.py#read_records`, extracted
+from `deviation_join.py`, and unit 8's existing `Fork` field, verified at `04fefcde5c`. S1 adopts the
 first, and S2 joins on the second, so no new key or rule is written. The probe
 `python tools/codebase-map/reuse_lookup.py "number a hand-written build record within its build and join it by a field"`
-ranked `build`, `records`, `field`, `build_commit` and `build_fixture`. None numbers or joins a typed
-record, so no seam fits beyond the factory's rule.
+(retired since by TOOL-dLinkedLibrary-3) ranked `build`, `records`, `field`, `build_commit` and `build_fixture`.
+None numbers or joins a typed record, so no seam fits beyond the factory's rule.
 
 Recall terms used: `python tools/memory-recall/query.py "how is a fork record numbered and joined to its F-item" --terms "fork record F-item Fork field build_records collision per-build number check_fork_records typed kind"`

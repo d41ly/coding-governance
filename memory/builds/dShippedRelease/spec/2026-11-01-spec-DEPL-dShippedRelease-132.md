@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-132 — two spellings of one range read as one pair, and what stays ambiguous is priced
 
-**Status:** DEFERRED · rev-3 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 15 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,6 +10,7 @@
 |---|---|---|
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-01-build-DEPL-dShippedRelease-126-round4-disposal-return.md](../build/2026-11-01-build-DEPL-dShippedRelease-126-round4-disposal-return.md) | research | DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-133 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-134 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-131 DEPL-dShippedRelease-138 |
 
 <!-- /gen:spec-records -->
@@ -31,8 +32,8 @@ and prices the refusal that remains.
 - **S2** — What remains. Pairs still distinct after S1 read `ambiguous`, unit 110 S2 refuses them at exit 2, and
   `dispose-with-reason` is the way out. The read picks no first pair and no labelled line, because unit 109 S2
   takes the token and never the label. Observed by AC3.
-- **S3** — The record. Unit 109 §5's risks line reads: a report stating two ranges is refused, 4 of the 244
-  tracked records read so, and §4 here holds the tally. NOT OBSERVED: the correction of a record.
+- **S3** — The record. Unit 109 §5's risks line reads: a report stating two ranges is refused, 5 of the 419
+  tracked records at `04fefcde5c` (PINNED) read so, and §4 here holds the tally. NOT OBSERVED: the correction of a record.
 
 ## 3. Non-goals (OUT)
 
@@ -51,22 +52,24 @@ and prices the refusal that remains.
 
 ### Evidence
 
-- `tools/workflows/review_replay.py:75` is `RANGE`, 7 to 40 hex at each end, so an 8-hex and a 40-hex spelling are two tokens.
+- `RANGE` in `tools/workflows/replay_scorer.py` is 7 to 40 hex at each end, so an 8-hex and a 40-hex spelling are two tokens.
 - `memory/builds/aBatchedArm/reviews/2026-09-14-review-TOOL-aBatchedArm-1-closing-diff-round2.md` holds the `--for-diff` form beside the 40-hex range line.
 
 ### The tally
 
 S1's block, run read-only over `git ls-files 'memory/**/reviews/*.md'`, on records opening `**Serves:** diff-review`
-and holding a verdict heading. PINNED at `e8ced8ac`.
+and holding a verdict heading, the harness's `**Caused-by:**` line inside the block and matching nothing. PINNED at
+`04fefcde5c`; at `e8ced8ac`, the audit's tree, the same read gave 142, 3, 95 and 4.
 
 | Opening holds | Records |
 |---|---|
-| one pair | 142 |
-| two spellings of one pair, folded by S1 | 3 |
+| one pair | 313 |
+| two spellings of one pair, folded by S1 | 6 |
 | no pair | 95 |
-| two distinct pairs | 4 |
+| two or more distinct pairs | 5 |
 
-The four are aGraftedHelix-29, aProvenReuse round 3, dLoggedFlight round 2 and dPolishedVitrine round 2.
+The five are aGraftedHelix-29, aNamedWedge, aProvenReuse round 3, dLoggedFlight round 2 and dPolishedVitrine
+round 2.
 
 ### Supersedes
 
@@ -75,7 +78,8 @@ The four are aGraftedHelix-29, aProvenReuse round 3, dLoggedFlight round 2 and d
 
 ### Files touched (estimate)
 
-- `tools/workflows/review_replay.py`: S1, S2
+- `tools/workflows/replay_scorer.py`: S1, S2
+- `tools/workflows/review_replay.py`: the arms of §7
 
 ### Alternatives rejected
 
@@ -87,7 +91,7 @@ The four are aGraftedHelix-29, aProvenReuse round 3, dLoggedFlight round 2 and d
 - perf / scale — N/A — one fold over a handful of tokens.
 - error / empty / loading states — S2 names the state that stays refused, and the tally prices it.
 - observability — the door prints the kept pair, or `ambiguous`.
-- risks — an honest report quoting a second range in its opening is refused, 4 of 244 at `e8ced8ac`, and it costs an owner's answer; a first-pair read would bind a report to a range nobody chose.
+- risks — an honest report quoting a second range in its opening is refused, 5 of 419 at `04fefcde5c` (PINNED), and it costs an owner's answer; a first-pair read would bind a report to a range nobody chose.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
 - user docs — N/A — no surface a reader of `help/` meets changes.
@@ -107,7 +111,7 @@ The four are aGraftedHelix-29, aProvenReuse round 3, dLoggedFlight round 2 and d
 
 ## 7. Gates
 
-`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test`
+`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `review-replay selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test`
 
 New arm: tools/workflows/review_replay.py · covers AC1 AC3 · the two inline plants, their failing case the pairs compared whole · `ARMS_DECLARED` rises by one
 
@@ -123,14 +127,14 @@ New arm: tools/workflows/review_replay.py · covers AC1 AC3 · the two inline pl
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 22 (HIGH, item H4) of the round-4 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 144); the bullet to unit 144 carries the sentence this unit's own pass needs, because that batch builds last, and no other section moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, whose guard Files touched's `tools/workflows/review_replay.py` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
+- rev-4 · 2026-12-26 · §2 S3, §4, §5, §10 · re-grounded on HEAD `04fefcde5c`: the range grammar moved from `review_replay.py` to `replay_scorer.py`, so the fold lands there and Files touched follows, and the tally is re-measured, a fifth ambiguous record and three more folded ones; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §7: the leg line gains `review-replay selftest`, the leg the arm of `tools/workflows/review_replay.py` runs in.
 
 ## 10. Reuse audit
 
-The seam extended is `read_report_range` (unit 109 S1), over `RANGE` at `tools/workflows/review_replay.py:75`.
-`python tools/codebase-map/reuse_lookup.py "fold two spellings of one commit range"`
-ranked the name-stem helpers `build_commit` and `pass_commit` and no range reader, so no existing seam fits
-outside that function. The recall probe surfaced unit 109 and this round's report, which agree with
-this reading.
+The seam extended is `read_report_range` (unit 109 S1), over `RANGE` in `tools/workflows/replay_scorer.py`. The
+scout's record, `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names no range reader, and
+`extract_range` beside that grammar answers the first token alone, so no existing seam fits outside that
+function. The recall probe surfaced unit 109 and this round's report, which agree with this reading.
 
 Recall terms used:
 `python tools/memory-recall/query.py "how are two spellings of one sha compared" --terms "prefix compare short sha 40-hex range fold distinct pair ambiguous opening report for-diff"`

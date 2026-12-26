@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-32 — the feature level's Serves kinds bind: `fork` a typed kind, `feature-design` an untyped one, and `roster` a region that binds nothing
 
-**Status:** DEFERRED · rev-5 · 2026-11-05 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 9 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 9 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -14,6 +14,7 @@
 | [2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-build-TOOL-dIndexedDesign-32-deviation-322.md](../build/2026-11-05-build-TOOL-dIndexedDesign-32-deviation-322.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 |
@@ -27,8 +28,8 @@ The round-1 spec audit of this build
 confirmed finding **id 19 at HIGH**, one of three ids merged into report item **H1** with ids 20 and
 21. `TOOL-dIndexedDesign-8` S1 and S6 bind `**Serves:** feature-design` and `**Serves:** fork`, and
 register both only through `record_kinds.py new`, which TOOL-dTotalRecall-1 S9 says only "appends a
-conforming row". Neither token joins `RECORD_KIND_TOKENS` (`tools/memory-tree/tree_lib.py:406`), and
-`read_bindings` marks any other first token `malformed` (`tree_lib.py:561-565`). Built as written,
+conforming row". Neither token joins `RECORD_KIND_TOKENS` (`tools/memory-tree/tree_lib.py`), and
+`tools/memory-tree/tree_lib.py#read_bindings` marks any other first token `malformed`. Built as written,
 every feature design and fork record reads malformed, `read_feature_designs` sees no feature,
 `check_fork_records` sees no fork, and the hygiene binding check reds each record.
 
@@ -40,49 +41,58 @@ H1, are `TOOL-dIndexedDesign-33` and `TOOL-dIndexedDesign-34`.
 
 ## 2. Scope (IN)
 
-Landed at HEAD 418a4dfed, and called here, not built: `TYPED_RECORD_KINDS` and the untyped head of
-`RECORD_KIND_TOKENS` in `tools/memory-tree/tree_lib.py`, the head as the `log` rename leaves it with
-`journal` its read-only alias, and the file-name join both ways through
-`tools/memory-tree/tree_lib.py#read_bindings`; the typed record factory
+Landed, and called here, not built: `TYPED_RECORD_KINDS` and the untyped head of
+`RECORD_KIND_TOKENS` in `tools/memory-tree/tree_lib.py`, the head `spec-audit`, `diff-review`, `log` and
+`research`, with `journal` a read-only alias of `log` in `KIND_ALIASES`, and the file-name join both ways
+through `tools/memory-tree/tree_lib.py#read_bindings`; the typed record factory
 `tools/memory-tree/build_records.py` with its per-kind table `KINDS`, refused at import when its keys
 differ from `TYPED_RECORD_KINDS`, its name grammar `tools/memory-tree/build_records.py#derive_record_name`
-and its `typed-kinds` plant. From this build: the `feature-design`, `roster` and `fork` registry rows
-unit 8 S1, S4 and S6 write through `tools/memory-tree/record_kinds.py#add_record_kind`.
+and its `typed-kinds` plant; and `tools/memory-tree/record_kinds.py#check_record_kinds`, the registry check.
+From this build: the `feature-design`, `roster` and `fork` registry rows unit 8 S1, S4 and S6 write, and the
+`unarmed` key its S14 admits on an untyped row.
 
 - **S1** — `fork`, a typed kind. `fork` joins `TYPED_RECORD_KINDS` in
-  `tools/memory-tree/tree_lib.py`, and `build_records.py`'s per-kind table gains its row: required
-  fields `Fork`, `Level`, `Class`, `Resolver`, `Options` and `Pick`, with the closed sets unit 8 S6
-  states, `Level` over `unit` and `feature`, `Class` over `fact`, `preference` and `goal`, and
-  `Resolver` over `agent` and `owner`. Its home, `<date>-build-<unit id>-fork-<n>.md` in a build's
-  `build/` folder, is the typed grammar, so the file-name join polices it both ways. Observed by AC1,
-  AC2 and AC3.
+  `tools/memory-tree/tree_lib.py`, and `build_records.py`'s `KINDS` gains its entry: `required`
+  `Fork`, `Level`, `Class`, `Resolver`, `Options` and `Pick`, and `closed`, one `(field, values)` pair per
+  closed set unit 8 S6 states, `Level` over `unit` and `feature`, `Class` over `fact`, `preference` and
+  `goal`, and `Resolver` over `agent` and `owner`. Its home, `<date>-build-<unit id>-fork-<n>.md` in a build's
+  `build/` folder, is the typed grammar, so the file-name join polices it both ways. In the same commit the
+  `fork` row of `tools/memory-tree/record-kinds.toml` gains the `schema.source`
+  `{prefix}/memory-tree/build_records.py:KINDS.fork.required` and the id-rule
+  `<date>-build-<unit id>-fork-<n>.md`, which the registry check requires of a typed kind's row, and keeps its
+  `unarmed` key. Observed by AC1, AC2 and AC3.
 - **S2** — `feature-design`, an untyped kind. `feature-design` joins the untyped head of
-  `RECORD_KIND_TOKENS` beside `spec-audit`, `diff-review`, `log` and `research`, the head
-  TOOL-dTotalRecall-18 S7 leaves, with `journal` a read-only alias in its `KIND_ALIASES`, and never
+  `RECORD_KIND_TOKENS` beside `spec-audit`, `diff-review`, `log` and `research`, and never
   `TYPED_RECORD_KINDS`: its home `<date>-build-<first unit id>-feature-<seg>.md` names a segment, not a
   number, so the typed join would mark every such record malformed. A `feature-design` record is
-  selected by its binding, as unit 8 S2's `read_feature_designs` already selects it. Observed by AC1
-  and AC4.
+  selected by its binding, as unit 8 S2's `read_feature_designs` already selects it. As a base kind it also
+  joins the kinds `gen_build_index.py --latest-records` prints for the build card's `records —` line.
+  Observed by AC1 and AC4.
 - **S3** — `roster` binds nothing. Unit 8 S4's `roster` kind lives in the build README's
   `<!-- roster:units -->` region, which carries no `**Serves:**` line, so no token is added for it and
   its registry row stays as unit 8 S4 writes it. Observed by AC4.
+- **S4** — The guide. The prose kind list of `tools/memory-tree/HYGIENE.template.md`, under the
+  `**Serves:**` line, is written by hand and closed, and says the typed kinds are those after `research`. It
+  gains `feature-design` before `research` and `fork` after it, one line each; `memory/HYGIENE.md` re-renders,
+  its generated kind region with it. NOT OBSERVED by a criterion: no gate compares that list with
+  `RECORD_KIND_TOKENS`.
 
 ## 3. Non-goals (OUT)
 
 - The registry rows themselves and their factory: unit 8 S1, S4 and S6 write them, TOOL-dTotalRecall-1
-  owns the factory. This unit adds token membership and one per-kind table row.
+  owns the factory. This unit adds token membership, one per-kind table entry and the `fork` row's typed cells.
 - `seams`, `diff` and `inventory`, H1's other kinds: `TOOL-dIndexedDesign-33` and
   `TOOL-dIndexedDesign-34`.
 - `coverage-lens` and `overlap`, the same class at MEDIUM: report ids 18 and 22, batched into
   `TOOL-dIndexedDesign-38`.
 - The report's left-shift gate, a registry check that reds a row whose token `read_bindings` would not
   bind. It extends TOOL-dTotalRecall-1 S3, another build's gate; no clause of this build names it.
-- A hand edit of `memory/HYGIENE.md`'s kind list: TOOL-dTotalRecall-1 S6 renders it from the registry.
+- A gate over the prose kind list of `memory/HYGIENE.md`: S4 edits the list, and nothing grades it today.
 
 ### Edges
 
 - **consumes-from** `TOOL-dIndexedDesign-8` — the `feature-design` and `fork` kinds of its S1 and S6, their `-feature-<seg>.md` and `-fork-<n>.md` homes, and `read_feature_designs` and `check_fork_records`, which read through `read_bindings` and see nothing until S1 and S2 bind (id 19)
-- **consumes-from** external — `TYPED_RECORD_KINDS`, the untyped head of `RECORD_KIND_TOKENS` (`log`, with `journal` its read-only alias) and the file-name join of `tools/memory-tree/tree_lib.py`, and `tools/memory-tree/build_records.py` with its `typed-kinds` plant, each landed at HEAD 418a4dfed
+- **consumes-from** external — `TYPED_RECORD_KINDS`, the untyped head of `RECORD_KIND_TOKENS` (`log`, with `journal` its read-only alias) and the file-name join of `tools/memory-tree/tree_lib.py`, and `tools/memory-tree/build_records.py` with its `typed-kinds` plant, each landed
 - **hands-off** `TOOL-dIndexedDesign-42` — S1's typed `fork` kind, under whose per-build collision that unit numbers fork files within the build (id 12)
 - **hands-off** `TOOL-dIndexedDesign-46` — S1's closed sets in the per-kind table, which that unit makes the fork join's one source (id 8)
 
@@ -90,21 +100,25 @@ unit 8 S1, S4 and S6 write through `tools/memory-tree/record_kinds.py#add_record
 
 ### Evidence
 
-- `RECORD_KIND_TOKENS = ("spec-audit", "diff-review", "journal", "research", "deviation")` at
-  `tools/memory-tree/tree_lib.py:406`, read 2026-10-28. `read_bindings` (`:471`) sets `malformed` with
-  "first token ... is not one of" any other kind (`:561-565`).
-- The deviation join (`tree_lib.py:566-576`) is the both-ways file-name rule PLAY-dOrderedCharter-42
-  S3 generalises to every member of `TYPED_RECORD_KINDS`: a `-<kind>-<n>.md` file bound to another
-  kind, or a typed-kind record not so named, is malformed.
-- `record_kinds.py` and `record-kinds.toml` were absent at base, and `TYPED_RECORD_KINDS` appeared
-  nowhere under `tools/`; at HEAD 418a4dfed both are landed, `TYPED_RECORD_KINDS` in
-  `tools/memory-tree/tree_lib.py`.
-- Unit 8 S6's closed sets are the fork record's own field values; the per-kind table is where
-  PLAY-dOrderedCharter-7 S7 puts each typed kind's required fields and closed sets.
+Read at `04fefcde5c`.
+
+- `RECORD_KIND_TOKENS` is `("spec-audit", "diff-review", "log", "research") + TYPED_RECORD_KINDS`.
+  `tools/memory-tree/tree_lib.py#read_bindings` sets `malformed` with "first token … is not one of" any other
+  kind.
+- The same function holds the both-ways file-name rule PLAY-dOrderedCharter-42 S3 generalised to every member
+  of `TYPED_RECORD_KINDS`: a `-<kind>-<n>.md` file bound to another kind, or a typed-kind record not so
+  named, is malformed.
+- `tools/memory-tree/record_kinds.py#check_record_kinds` reds a typed kind whose registry row reads its
+  fields from no `KINDS.<kind>.required` source, and a factory-sourced row naming no typed kind, so the row
+  and the tuple move together.
+- `tools/memory-tree/build_records.py#write_record` heads a typed record and numbers it; the
+  `typed-kinds` plant writes one record of every member of the tuple through it, read at run time.
+- Unit 8 S6's closed sets are the fork record's own field values; `KINDS` is where PLAY-dOrderedCharter-7 S7
+  puts each typed kind's required fields and closed sets.
 
 ### Inventory
 
-Minted: two tuple members and one per-kind table row. No function, flag, file or constant. Naming
+Minted: two tuple members and one per-kind table entry. No function, flag, file or constant. Naming
 cells: none apply.
 
 ### Migration
@@ -122,7 +136,9 @@ the two write sets meet and `--dispatch` sequences them; `TOOL-dIndexedDesign-33
 ### Files touched (estimate)
 
 - `tools/memory-tree/tree_lib.py`: S1, S2
-- `tools/memory-tree/build_records.py`: S1's per-kind table row
+- `tools/memory-tree/build_records.py`: S1's per-kind table entry and the plant §7 declares
+- `tools/memory-tree/record-kinds.toml`: S1's `fork` row
+- `tools/memory-tree/HYGIENE.template.md`, render `memory/HYGIENE.md`: S4
 
 ### Alternatives rejected
 
@@ -135,16 +151,17 @@ the two write sets meet and `--dispatch` sequences them; `TOOL-dIndexedDesign-33
 
 ## 5. Production-readiness checklist
 
-- security — N/A: no write path, no input surface; two tuple members.
+- security — N/A: no write path, no input surface; two tuple members, a table entry and a registry row.
 - perf / scale — none: a tuple membership test.
 - error / empty / loading states — a misnamed record reads `malformed` naming the kind; a build with
   no such record is graded by nothing, as unit 8 S5 says.
 - observability — the binding check names each malformed record with its reason.
 - risks — the import-time check of PLAY-dOrderedCharter-42 S2 refuses `build_records.py` if S1 adds
-  the tuple member without the table row, so the two land in one commit.
+  the tuple member without the table entry, and the registry check reds it without the row's source, so the
+  three land in one commit.
 - testing — AC1 to AC4 by `python -c` over a scratch repository; the arm §7 declares.
 - migration — none.
-- user docs — none under `help/`.
+- user docs — none under `help/`; `memory/HYGIENE.md`'s kind list, S4.
 
 ## 6. Acceptance criteria
 
@@ -158,19 +175,22 @@ the two write sets meet and `--dispatch` sequences them; `TOOL-dIndexedDesign-33
   `feature-design`, and `2026-10-28-build-TOOL-tFix-1-feature-x.md` bound `fork`, each reads
   `malformed` and its reason names `fork`.
   Red when: either binds.
-- **AC3** — When `python -c "import build_records"` runs with `fork` in `TYPED_RECORD_KINDS` and in the
-  per-kind table, it imports; with the table row staged away, the import refuses naming `fork`; and
-  reading a fork record whose `Class` is `preferences` is refused naming the closed set.
-  Red when: the module loads with the two lists apart, or the misspelled class reads clean.
+- **AC3** — When `python -c "import build_records"` runs with `fork` in `TYPED_RECORD_KINDS` and in
+  `KINDS`, it imports; with the table entry staged away, the import refuses naming `fork`; and
+  reading a fork record whose `Class` is `preferences` is refused naming the closed set; and `python
+  record_kinds.py --check` exits 0 printing a `fork: unarmed` line, and with the row's `source` staged away it
+  exits 1 naming `fork`.
+  Red when: the module loads with the two lists apart, the misspelled class reads clean, or the row stays
+  untyped.
 - **AC4** — When a `python -c` calls `design_lib.read_feature_designs` over the AC1 repository, it
   returns `feature.record-door`; and `grep -c '"roster"' tree_lib.py` prints 0.
   Red when: the feature is not seen, or a `roster` token is added.
 
 ## 7. Gates
 
-`policy fixtures` · `memory hygiene` · `memory-hygiene self-test` · `build-index selftest` · `spec tokens (a spec's own names resolve)` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test`
+`policy fixtures` · `memory hygiene` · `memory-hygiene self-test` · `build-index selftest` · `spec tokens (a spec's own names resolve)` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `record-kinds` · `kit/dogfood doc parity` · `branch-guard self-test` · `recall floor` · `recall floor arms`
 
-New arm: tools/memory-tree/build_records.py · covers AC1 AC2 AC3 · the `typed-kinds` plant now writing a fork record beside the other typed kinds and a `feature-design` record beside them, staged by dropping `fork` from `TYPED_RECORD_KINDS` · none
+New arm: tools/memory-tree/build_records.py · covers AC1 AC2 AC3 · the `typed-kinds` plant, which writes `fork` by the tuple, gaining a `feature-design` record read back `bound` and a `fork` record of an unlisted `Class` read back refused, staged by dropping `fork` from `TYPED_RECORD_KINDS` · none
 
 ## 8. Open questions
 
@@ -190,6 +210,7 @@ none
   prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-4 · 2026-12-03 · §7 · the leg line gains `codebase-map gate coverage`, `codebase-map kit selftest`, `drift-audit selftest`, `scratch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-04 · §2 preamble · §3 Edges · §4 Evidence · the landed preconditions re-cite `tools/memory-tree/tree_lib.py` and `tools/memory-tree/build_records.py#derive_record_name` and drop the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 33.
+- rev-6 · 2026-12-26 · §1 · §2 preamble, S1, S2, S4 · §3, its Edges · §4 Evidence, Inventory, Files touched · §5 · AC3 · §7 · §10 · the registry check asks a typed kind's row for its factory source and id-rule, so S1 re-points `fork`'s row and keeps its `unarmed` key; `KINDS` holds closed sets as pairs; the prose kind list of the hygiene guide is hand-written, so S4 adds both kinds to it; line citations became symbols; the leg line gains `record-kinds`, `kit/dogfood doc parity`, `branch-guard self-test`, `recall floor` and `recall floor arms`, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
 
 ## 10. Reuse audit
 
@@ -198,7 +219,8 @@ and untyped head in `tools/memory-tree/tree_lib.py`, its S3 file-name join and P
 S7's per-kind table, the way TOOL-dTotalRecall-25 S6 and TOOL-dLinkedLibrary-8 S1 make their kinds
 bind. The probe
 `python tools/codebase-map/reuse_lookup.py "register a new record kind token so a Serves line binds"`
-ranked `records`, `resolve_prefix_token`, `check_line` and `render_line`, none a kind
-registry; the tuple at `tree_lib.py:406` is the one seam, verified at base.
+(retired since by TOOL-dLinkedLibrary-3) ranked `records`, `resolve_prefix_token`, `check_line` and
+`render_line`, none a kind registry; the tuple in `tools/memory-tree/tree_lib.py` is the one seam, verified at
+`04fefcde5c`.
 
 Recall terms used: `python tools/memory-recall/query.py "how does a new Serves kind token bind in read_bindings" --terms "Serves kind token RECORD_KIND_TOKENS TYPED_RECORD_KINDS read_bindings malformed record factory file-name join"`

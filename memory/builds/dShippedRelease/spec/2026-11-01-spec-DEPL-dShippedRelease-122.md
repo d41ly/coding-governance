@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-122 — `mint` reads a regenerate exit through the accepted-outcome rule, so a declared stop lands
 
-**Status:** DEFERRED · rev-3 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 30 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 30 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,6 +10,7 @@
 |---|---|---|
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-01-build-DEPL-dShippedRelease-108-round3-disposal-return.md](../build/2026-11-01-build-DEPL-dShippedRelease-108-round3-disposal-return.md) | research | DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-125 |
 
 <!-- /gen:spec-records -->
@@ -18,7 +19,7 @@
 
 Close finding id 47 of `reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md`, HIGH, item H8. Unit 87 prices
 `render`'s exit 3 for `apply` and `update` only. `cmd_mint` also runs each `[[regenerate]]` argv and fails on
-any non-zero exit (`tools/govkit/govkit.py:13590-13594`), unit 8 S6 makes `render` the kit's regenerate row,
+any non-zero exit (`tools/govkit/govkit.py#cmd_mint`), unit 8 S6 makes `render` the kit's regenerate row,
 and gov declares no `[gate_runner.ci]`. Once an integrations file moves, `push-main.sh --prepare` prints
 `FAILED · regenerate exited 3` and resets, so gov can land no change to that kit. This unit teaches the
 third caller what `update` already knows.
@@ -26,8 +27,8 @@ third caller what `update` already knows.
 ## 2. Scope (IN)
 
 - **S1** — The route. `cmd_mint` classifies each regenerate exit by `classify_outcome(root, desc, ctx, rc)`
-  and `outcome_accepted(rc, oc, declares_outcome_for(desc, rc))`, as `update` does at
-  `tools/govkit/govkit.py:11374-11376`. A refused exit prints the `FAILED` line and returns 1, as today.
+  and `outcome_accepted(rc, oc, declares_outcome_for(desc, rc))`, as `update` does in
+  `tools/govkit/govkit.py#_cmd_update`. A refused exit prints the `FAILED` line and returns 1, as today.
   Observed by AC1, AC2, AC3.
 - **S2** — The context. `ctx` is `target_context(root, deploy, eid, desc)`, `deploy` read once from
   `root`'s `.governance/deploy.toml`. An accepted non-zero exit prints
@@ -59,10 +60,11 @@ third caller what `update` already knows.
 
 ### Evidence
 
-- `tools/govkit/govkit.py:13497` is `cmd_mint`, and its loop at `:13582-13594` returns 1 on any `rc != 0`.
-- `tools/push-main.sh:902-906`: a failed `run_minter` resets the merge and exits 1, and `:1084` is the second call.
-- `tools/govkit/govkit.py:13347` is `derive_regenerate_argvs`, whose docstring names `selfcheck --fix` and `mint` as its readers.
-- `tools/run-gates/regen.py:167-168`: a `[[regenerate]]` row carrying no `stage` is not an item.
+- The regenerate loop of `tools/govkit/govkit.py#cmd_mint` returns 1 on any `rc != 0`.
+- `tools/push-main.sh#write_prepared_merge`: a failed `run_minter` resets the merge and returns 1, and the attended landing holds the second call.
+- `--prepare` takes the landing ticket on the remote first (`tools/push-main.sh#run_ticket_take`), since `.unattended.conf` reads `RUN_CLAIMS="on"`, so a scratch lander run needs a scratch remote. The slug grammar admits three letters or more, so `fx` is refused, exit 2, before any write.
+- `tools/govkit/govkit.py#derive_regenerate_argvs`'s docstring names `selfcheck --fix` and `mint` as its readers.
+- `tools/run-gates/regen.py#build_items`: a `[[regenerate]]` row carrying no `stage` is not an item, and one carrying a `check` and no `stage` is refused.
 - `.governance/deploy.toml` exists at gov's root and holds no `gate_runner` key, and `.github/workflows/` holds only `remote-ci.yml`, so `render` exits 3 there and the row's `must_not_exist` holds.
 
 ### Supersedes
@@ -100,10 +102,11 @@ third caller what `update` already knows.
 - **AC2** — When the case stubs a regenerate argv to exit 1 on a kit with no matching row, `mint` exits 1
   printing `FAILED`.
   Red when: the route accepts a real failure.
-- **AC3** — When `bash tools/push-main.sh --prepare --slug fx` runs after that edit on a scratch clone, it
-  exits 0 and its branch holds the prepared merge.
+- **AC3** — When `bash tools/push-main.sh --prepare --slug tMint` runs after that edit, committed on a run
+  branch of a scratch clone whose `origin` is a bare scratch remote, it exits 0 and its branch holds the
+  prepared merge.
   Red when: every gov landing that moves the kit is refused and reset.
-  cost: a scratch clone under `%TEMP%`, a minute.
+  cost: a bare remote, a clone and a whole prepare, as the lander suite's mint arm takes.
 
 ## 7. Gates
 
@@ -125,12 +128,13 @@ New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC3 · `mint-moved-kit`,
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 47 (HIGH, item H8) of the round-3 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 126, 127, 128, 138); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 140, 145, 144); the bullet to unit 144 carries the sentence this unit's own pass needs, because that batch builds last, and no other section moved.
+- rev-4 · 2026-12-26 · §1, §2 S1, §4, §6 AC3, §10 · re-grounded on HEAD `04fefcde5c`: `mint`, `update` and the lander are cited by symbol, AC3's lander run names a slug the grammar admits and a bare scratch remote, because `--prepare` now takes a landing ticket there, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seam extended is `classify_outcome` and `outcome_accepted` (`tools/govkit/govkit.py:6519`, `:6557`), called as `update` calls them at `:11374-11376`.
-`python tools/codebase-map/reuse_lookup.py "route a regenerate exit through the accepted outcome rule"`
-ranked `classify_outcome`, the seam this unit calls. The recall probe surfaced unit 3 and
+The seam extended is `tools/govkit/govkit.py#classify_outcome` and `#outcome_accepted`, called as `#_cmd_update` calls them there.
+The scout's record, `2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, names
+`classify_outcome` as a seam, the one this unit calls, as the since-retired `reuse_lookup` probe did, and it holds at `04fefcde5c`. The recall probe surfaced unit 3 and
 TOOL-dRedressedBar-9, whose helper this is, which agree with this reading.
 
 Recall terms used:

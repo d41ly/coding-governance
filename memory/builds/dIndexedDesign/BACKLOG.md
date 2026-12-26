@@ -33,6 +33,7 @@
 - SEV · TOOL-dIndexedDesign-29 · LOW · a feature-level re-entry routes as a unit-level one
 - SEV · TOOL-dIndexedDesign-30 · LOW · two classifiers of one direction rule drift apart
 - SEV · TOOL-dIndexedDesign-54 · MED · a spec cites a record that will not exist
+- CLOSED · TOOL-dIndexedDesign-54 · by 146e0747d2 · TOOL-dIndexedDesign-16 rev-6 withdrew its wait on TOOL-dTotalRecall-8 and reads through the landed `tools/memory-tree/tree_lib.py#read_policy_value`; the 2026-12-26 re-ground re-read it at 04fefcde
 - DEFERRED · TOOL-dIndexedDesign-17 · until TOOL-dIndexedDesign-53 · the spec run carries every unit forward DEFERRED against this ask, each spec header advancing it; the build run builds them, and its last unit in build order, TOOL-dIndexedDesign-53 at order 21 today, closes it (README rule 1)
 - DEFERRED · TOOL-dIndexedDesign-18 · until TOOL-dIndexedDesign-16 · TOOL-dIndexedDesign-16's build run makes the Design-exit gate read `derive_carries_coverage` through the as-built view, its header carrying `closes` for this ask (the spec run carries it forward with the unit it waits on)
 - DEFERRED · TOOL-dIndexedDesign-19 · until TOOL-dIndexedDesign-10 · TOOL-dIndexedDesign-10's build run lands `record-kind.playbook` and prunes the `repeat` path stand-in in the same landing, its header carrying `closes` for this ask (the spec run carries it forward with the unit it waits on)

@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-27 — `carries` on the landing record, the `landing` class, publications, `commits.squash` and Codex targets
 
-**Status:** DEFERRED · rev-5 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0437@bb284003 whole
 **Carries:** node:policy-key.commits.squash
@@ -14,6 +14,7 @@
 | [2026-10-30-build-DEPL-dShippedRelease-11-reuse-scout-b.md](../build/2026-10-30-build-DEPL-dShippedRelease-11-reuse-scout-b.md) | research | DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-30 |
 | [2026-10-30-build-DEPL-dShippedRelease-27-deviation-271.md](../build/2026-10-30-build-DEPL-dShippedRelease-27-deviation-271.md) | deviation | — |
 | [2026-10-30-build-DEPL-dShippedRelease-27-deviation-272.md](../build/2026-10-30-build-DEPL-dShippedRelease-27-deviation-272.md) | deviation | — |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
@@ -28,32 +29,39 @@ behaviours, so this one spec holds them as S-items and is not split into parts. 
 
 ## 2. Scope (IN)
 
-**Build-run preconditions**, each specced and unbuilt at this base: `read_landing`, `set_landing_field` and
+**Build-run preconditions**, unbuilt and ordered before this unit: `read_landing`, `set_landing_field` and
 `deploy_fixture.py` (DEPL-dShippedRelease-1); `landing_prior_tip` (DEPL-dShippedRelease-12);
-`record-kind.release` (DEPL-dShippedRelease-15); `read_commits` and the `[[trailer]]` table
-(TOOL-dDeclaredLoop-23, PLAY-dOrderedCharter-28); `tools/playbook/namespaces.toml` (PLAY-dOrderedCharter-19,
--28); `.githooks/prepare-commit-msg` (TOOL-dWellOiledMachine-33 S4); and
-`tools/runtime/harnesses/codex.toml`, `resolve_install_target` and `runtime.harnesses`
-(TOOL-dWellOiledMachine-14 S1, S5, S6). `item.deploy.record` and `record-kind.landing` are unit 1's, and
+`record-kind.release` (DEPL-dShippedRelease-15). Landed at `04fefcde5c`: `read_commits`
+(TOOL-dDeclaredLoop-23) and the `[[trailer]]` table of `tools/playbook/edges.toml`; the `[[native]]` table of
+`tools/playbook/namespaces.toml` (PLAY-dOrderedCharter-19, -28); `.githooks/prepare-commit-msg`
+(TOOL-dWellOiledMachine-33 S4); and `tools/runtime/harnesses/codex.toml`, whose empty `[install]` its own comment
+leaves to this build, `resolve_install_target` and `runtime.harnesses` (TOOL-dWellOiledMachine-14 S1, S5, S6). `item.deploy.record` and `record-kind.landing` are unit 1's, and
 `record-kind.release` unit 15's: this unit extends both and owns neither.
 
 - **S1** — `carries`. `derive_landing_carries(sha, root)` in `tools/loop/deploy_items.py` reads
   `read_landing_outcome(sha)`'s `landing_prior_tip`, then
-  `read_commits(repo, ["--no-merges", "<prior>..<sha>"], ("Pass",))`, and returns the value
-  `<prior>..<sha> · <n> commit(s)`. This is the range the clause writes `<current default>..HEAD`, with
+  `read_commits(repo, ["--no-merges", "<prior>..<sha>"], ("Pass",))`, the memory-tree kit's
+  `commit_trailers.py`, and returns the value
+  `<prior>..<sha> · <n> commit(s)`. The commits the lander makes itself on the attended path, its `mint:`,
+  `steps:` and `regen:` ones, are in the range and count. This is the range the clause writes `<current default>..HEAD`, with
   `--no-merges`: once pushed, the default branch equals `<sha>` and that spelling is empty, so the prior tip
   stands in for `<current default>` (§8 F1, the deviation). `unattended.sh --deploy carries <sha>` writes it
   through `set_landing_field` after `--deploy record`. `read_landing_carries(sha, root)` is the one reader:
   it re-runs `git rev-list --no-merges` over the recorded range and returns the commits, so the list is
   derived and never stored beside the count. On a second node `read_landing_outcome` derives the prior tip
   as the SHA's first parent (DEPL-dShippedRelease-12 S8), which under an in-place close names too short a
-  range, so that value carries the clause `prior-derived`. `check_carry_set` (`tools/push-main.sh:962`) is
+  range, so that value carries the clause `prior-derived`. `tools/push-main.sh#check_carry_set` is
   not this set, and neither reader calls it. Observed by AC1, AC2.
 - **S2** — The `landing` native-id class. One `[[native]]` row in `tools/playbook/namespaces.toml`:
-  `class = "landing"`, `owner = "dShippedRelease"`, `pattern = "deploy_items:LANDING_RE"` and
-  `resolver = "deploy_items:print_landing_ids"`, the id `landing-<first 12 hex of the landed sha>` from
-  `derive_landing_id(sha)`, `LANDING_RE` `landing-[0-9a-f]{12}`. The resolver lists `refs/gov/landing/*`
-  after one bounded fetch. Observed by AC3.
+  `class = "landing"`, `owner = "dShippedRelease"`, `pattern = "record_causes:LANDING_RE"` and
+  `resolver = "record_causes:--print-landing-ids"`, the id `landing-<first 12 hex of the landed sha>` from
+  `derive_landing_id(sha)`, `LANDING_RE` `landing-[0-9a-f]{12}`, all in `tools/memory-tree/record_causes.py`,
+  beside the `act`, `session` and `intake-key` classes, because
+  `tools/playbook/edge_grammar.py#read_native_classes` and `#read_native_members` there take a pattern and a resolver
+  from that kit's directory alone (§8 F7). `read_landing_ids(root)` lists the `refs/gov/remote/landing/*` cache
+  this clone holds, which DEPL-dShippedRelease-1 S4's read fills, and makes no fetch, as the other three make
+  none; with no member the verb exits 3 and the class prints `unarmed here`, where an empty answer at exit 0 is a
+  red. Observed by AC3.
 - **S3** — A publication. `python deploy_items.py publish <sha> <url>` writes one `record-kind.release`
   record per (SHA, artifact environment), the environment spelled `artifact:<url>`, by
   `python release.py record <sha> artifact:<url> --outcome verified`, `write_release`'s verb
@@ -66,52 +74,66 @@ behaviours, so this one spec holds them as S-items and is not split into parts. 
 - **S4** — The squash, read at the landing. `derive_squash_commits(rng)` finds each commit of the
   `--no-merges` range whose message holds git's `Squashed commit of the following:` line, and
   `check_squash_landing(prior, sha)` acts by `commits.squash`, read by a literal
-  `policy.py get commits.squash`, per the table in §4. The prepared landing in `tools/push-main.sh` calls it
-  after `check_carry_set` (`:962`), before the marker at `:967`, and under `refuse` it exits 1 with nothing
-  pushed. The attended path calls it at the same place relative to `:1128`. A lossy result writes
+  `policy.py get commits.squash`, per the table in §4. `tools/push-main.sh#cmd_land` calls it
+  after `check_carry_set` and before `check_landing_verdict`, so ahead of the fence read, the marker and the push,
+  the module found through `#resolve_lander_kit` there, and under `refuse` it exits 1 with nothing
+  pushed. The attended path calls it immediately ahead of its own `check_landing_verdict`. A lossy result writes
   `squash: lossy · <n> commit(s)` as a second clause of the `carries` value. Observed by AC5, AC6, AC7.
-- **S5** — The union, re-emitted at the commit. `.githooks/prepare-commit-msg` gains a `squash` source arm:
+- **S5** — The union, re-emitted at the commit. `.githooks/prepare-commit-msg` gains a `squash` source arm,
+  which replaces the `squash` half of the landed hook's opening `case … in merge|squash) exit 0`:
   under `re-emit-union`, `derive_squash_union(<SQUASH_MSG>)` reads every indented `    <Key>: <value>` line
-  whose key the `[[trailer]]` table registers, de-duplicates, and appends them with
+  whose key the `[[trailer]]` table registers, bar the four of `tools/runtime/commit_keys.py#GOV_KEYS`, which name
+  who made one commit and are the filler's (S10), de-duplicates, and appends them with
   `git interpret-trailers --in-place --if-exists addIfDifferent`, then `Gov-Squash: union`, a `[[trailer]]`
-  row this unit adds. Under the other two values the arm does nothing. Observed by AC5.
+  row this unit adds to `tools/playbook/edges.toml` with no `type`, as that table's other value-carrying keys are. Under
+  the other two values the arm does nothing. git hands the hook the source `squash` only for a commit given no
+  message; with `-m` the source is `message`, the arm never runs, and S4 records or refuses that commit where its
+  message kept git's marker line. Observed by AC5.
 - **S6** — A hosted squash. A hosted squash button never runs the lander, so `refuse` cannot stop it
-  (`.githooks/pre-rebase:14` states that blindness). `derive_outside_commits(prior)` walks the first-parent
+  (the head comment of `.githooks/pre-rebase` states that blindness). `derive_outside_commits(prior)` walks the first-parent
   line back from `<prior>` to the newest commit holding a landing record, at most 200 commits, and each
   single-parent commit on it that no landing record names is recorded `outside: <n> commit(s)` in the
   `carries` value of the next landing, under every value of the key. It records and refuses nothing (§8 F3,
   the deviation). Observed by AC8.
-- **S7** — The key. `commits.squash`'s row (`tools/policy/catalogue.toml:1560`) gains `summary` and `usage`,
+- **S7** — The key. `commits.squash`'s row in `tools/policy/catalogue.toml` gains `summary` and `usage`,
   its name drained from `tools/policy/unsummarised-keys.txt` with `policy.py lists --write`, and gains no
-  second row. Its allowed values and default stay `re-emit-union`, `refuse`, `accept-loss` and
+  second row. `help/reference/policy.md` then renders it with its anchor, so the `policy:commits.squash` row
+  leaves `memory/project/docs-undocumented.txt`, which `tools/govkit/docs_leg.py` reds as `DRAINED` while it stays. Its allowed values and default stay `re-emit-union`, `refuse`, `accept-loss` and
   `re-emit-union`. Observed by AC9.
 - **S8** — Codex targets. `tools/runtime/harnesses/codex.toml`'s `[install]` declares
   `settings = ".codex/hooks.json"` and a fourth kind, `config = ".codex/config.toml"`, because a kind names
-  one path and Codex has two; `resolve_install_target` stays as it is. `run_fragment_merges`
-  (`tools/govkit/govkit.py:6109`) resolves the settings path per harness of `runtime.harnesses`, calling
-  `resolve_install_target("settings", [harness])` once for each, in place of the literal at `:6133`, so a
-  Codex-only install writes no `.claude/` file; `GOV_SETTINGS_JSON` keeps its meaning for `claude-code`. A
-  missing `.codex/hooks.json` is seeded `{"hooks": {}}`. No kit row lands a `config` target today, so that
+  one path and Codex has two; `resolve_install_target` stays as it is.
+  `tools/govkit/govkit.py#run_fragment_merges` and its rollback half, `#remove_wired_fragments` there, each
+  resolve the settings path per harness of `runtime.harnesses`, calling
+  `resolve_install_target("settings", [harness])` once for each, in place of the literal `.claude/settings.json`
+  both spell, so a Codex-only install writes no `.claude/settings.json`; `GOV_SETTINGS_JSON` keeps its meaning for
+  `claude-code`. The merge itself is unchanged: `tools/settings-merge.py#run` takes the path as an argument and
+  creates an absent file, and it writes the pack table, the one list of hooks its dispatcher runs, at
+  `.claude/hook-packs.json` whatever that path is, so that file stands under a Codex-only install too (§8 F8), and
+  the fragments a run added are the first harness's answer, the table being one. No kit row lands a `config` target today, so that
   file is declared and written by nothing yet. Observed by AC10.
 - **S9** — The trust step, surfaced. `tools/govkit/codex_targets.py` holds `derive_codex_hooks(target)`, the
-  hook files `.codex/hooks.json` wires, and `derive_retrust(before, after)`, those whose receipt `sha256`
-  moved or which are new. `apply` (`cmd_apply`, `:7503`) prints
+  hook files `.codex/hooks.json` wires, which are the dispatcher its entries name and the script of each row of the
+  pack table that dispatcher reads, and `derive_retrust(before, after)`, those whose receipt `sha256`
+  moved or which are new. `apply` (`tools/govkit/govkit.py#cmd_apply`) prints
   `codex — trust step · <n> hook(s) · <command>` for every wired hook, since none is trusted yet. `update`
-  (`cmd_update`, `:9144`) prints the same line for the moved hooks and appends one `codex-retrust` row to
+  (`#cmd_update` there) prints the same line for the moved hooks and appends one `codex-retrust` row to
   the receipt's `orders`, the attended step DEPL-dShippedRelease-17 walks and a `kits.offer` run carries as
-  its outbox order; no moved hook writes no row. The check reads bytes and runs nothing, so it is legal in
+  its outbox order; no moved hook writes no row. `update` writes
+  that field nowhere today, so this is its first writer, and `apply` writes the field afresh. The check reads bytes and runs nothing, so it is legal in
   the offer's mode. Observed by AC11, AC12.
 - **S10** — The `squash` arm's scope, beside the filler (§8 F6). `.githooks/prepare-commit-msg` holds two
   arms: TOOL-dWellOiledMachine-33 S4's `Gov-*` filler, which never runs for a merge or squash source, and
   S5's `squash` arm, which runs for the `squash` source alone and writes only the registered trailer union
-  and `Gov-Squash: union`, never a key the filler writes. The hook's head comment names both arms and says
+  and `Gov-Squash: union`, never a key the filler writes. The hook's landed head comment gains both arms and says
   the filler's "never runs for a merge or squash source" is a sentence about the filler, so a squash
   commit meets the arm and not the filler. Observed by AC13.
 
 ## 3. Non-goals (OUT)
 
 - No landing record and no `read_landing`: unit 1's.
-- No squash in the lander: `tools/push-main.sh` makes `--no-ff` merges only (`:881`, `:1070`), and this unit
+- No squash in the lander: `tools/push-main.sh` makes `--no-ff` merges only (`#write_prepared_merge` there, and the attended
+  reconcile), and this unit
   adds no squash path.
 - No rewrite of a landed commit, and no second commit for a lost trailer: a loss is recorded.
 - No publication automation: the publisher runs the verb, and the atlas instrument is not edited.
@@ -129,7 +151,7 @@ behaviours, so this one spec holds them as S-items and is not split into parts. 
 - **consumes-from** `DEPL-dShippedRelease-1` — `read_landing`, with `set_landing_field`, the record `carries` lands on
 - **consumes-from** `DEPL-dShippedRelease-15` — `record-kind.release`, the kind, and `write_release`, the writer a publication uses
 - **hands-off** `DEPL-dShippedRelease-17` — `codex-retrust`, the `orders` row its attended walk runs
-- **consumes-from** external — TOOL-dDeclaredLoop-23's `read_commits`, PLAY-dOrderedCharter-28's `[[native]]` and `[[trailer]]` tables, TOOL-dWellOiledMachine-33's `prepare-commit-msg` and -14's harness table, each specced and unbuilt at base `f4597719`
+- **consumes-from** external — TOOL-dDeclaredLoop-23's `read_commits`, PLAY-dOrderedCharter-28's `[[native]]` and `[[trailer]]` tables, TOOL-dWellOiledMachine-33's `prepare-commit-msg` and -14's harness table, each landed at `04fefcde5c`
 - **hands-off** external — a Maintain reading of a hosted squash past what S6 records, which dTendedCadence may take
 - **hands-off** `DEPL-dShippedRelease-75` — `derive_retrust` and the `codex-retrust` row, which that unit gives its shape (review id 85)
 - **hands-off** `DEPL-dShippedRelease-78` — `carries`' caller and the squash read, which the minors batch repairs (review ids 12, 14, 26, 66)
@@ -139,21 +161,27 @@ behaviours, so this one spec holds them as S-items and is not split into parts. 
 
 ### Evidence
 
-- `cmd_land` reads the tip `R` at `tools/push-main.sh:956`, and the attended path `was` at `:1127`; neither
-  is recorded today, and `write_lander_marker` holds no prior tip. Unit 12 records it as
+- `tools/push-main.sh#cmd_land` reads the tip `R`, and the attended path `was`; neither
+  is recorded where a later reader finds it, and `#write_lander_marker` there holds no prior tip. Unit 12 records it as
   `landing_prior_tip`.
-- `derive_carry_set` (`tools/push-main.sh:548`) is the intersection with the LOCAL default branch, a
+- `tools/push-main.sh#derive_carry_set` is the intersection with the LOCAL default branch, a
   different question from the range, which is why TOOL-dWellOiledMachine-39 §8 F3's reading is not followed.
 - The research measured git's default squash message as 0 parsed trailers and two indented raw lines
   (research-git-pockets:50), which is the input S5 reads.
-- `run_fragment_merges` writes `.claude/settings.json` by literal (`tools/govkit/govkit.py:6133`), and
+- `run_fragment_merges` and `remove_wired_fragments` write `.claude/settings.json` by literal, and
   `settings-merge.py` takes the settings path as its first argument, so S8 changes the argument and not the
-  merge.
+  merge. Every hook runs behind one dispatcher since TOOL-dWellOiledMachine-10, and
+  `tools/settings-merge.py#resolve_pack_table` fixes the pack table at the target root's `.claude/` by
+  TOOL-dWellOiledMachine-94 S16, where `tools/runtime/dispatch.js` reads it.
 - Measured 2026-10-30, `codex-cli 0.139.0` on this node (PINNED): `codex --help` documents
   `--dangerously-bypass-hook-trust`, "without requiring persisted hook trust", so the trust the gap names is
   real at that version. The shape of `.codex/hooks.json` is UNVERIFIED here: research-harness-cli:52 and
-  :133 name the file and its twelve events and show no body, so S8 seeds the `{"hooks": {}}` form
-  `settings-merge.py` reads, and TOOL-dWellOiledMachine-36's `hook-events` row is what confirms it.
+  :133 name the file and its twelve events and show no body, so S8 writes the form
+  `settings-merge.py` renders, its command spelled through `${CLAUDE_PROJECT_DIR}` and, where the runtime
+  kit's baseline names asks, a `permissions.ask` list. Whether Codex expands the one and ignores the other is
+  UNVERIFIED: every row of `tools/runtime/harnesses/codex.toml`, `hook-trust-store` among them, reads `unmeasured`.
+- Probed at `04fefcde5c` in a scratch repository: after `git merge --squash`, `git commit --no-edit` hands the
+  hook the source `squash` and `git commit -m` hands it `message`.
 
 ### `commits.squash` at the landing
 
@@ -179,9 +207,11 @@ lossy record names no key that was lost, since the hook did not run and nothing 
 
 | Minted | Cell or kind |
 |---|---|
-| `derive_landing_carries`, `read_landing_carries`, `derive_landing_id`, `print_landing_ids`, `derive_squash_commits`, `check_squash_landing`, `derive_squash_union`, `derive_outside_commits` | `py.function`, `deploy_items.py`, each put to `lexicon.py --suggest` in the build pass |
-| `derive_codex_hooks`, `derive_retrust` | `py.function`, `codex_targets.py` |
-| `LANDING_RE` | `py.constant` |
+| `derive_landing_carries`, `read_landing_carries`, `derive_squash_commits`, `check_squash_landing`, `derive_squash_union`, `derive_outside_commits` | `py.function`, `deploy_items.py`, each OK by `--suggest` at `04fefcde5c` |
+| `derive_landing_id`, `read_landing_ids` | `py.function`, `record_causes.py`, each OK |
+| `derive_codex_hooks`, `derive_retrust` | `py.function`, `codex_targets.py`, each OK |
+| `LANDING_RE` | `py.constant`, `record_causes.py` |
+| `--print-landing-ids` | a flag of `record_causes.py` |
 | `landing` | `[[native]]` class |
 | `Gov-Squash` | `[[trailer]]` key |
 | `codex-retrust` | an `orders` row kind |
@@ -200,12 +230,14 @@ where `runtime.harnesses` names `codex`.
 - `tools/unattended/unattended.sh`: `--deploy carries`
 - `tools/push-main.sh`: the `check_squash_landing` call at both landing paths
 - `.githooks/prepare-commit-msg`: the `squash` arm
-- `tools/playbook/namespaces.toml`: the `[[native]]` and `[[trailer]]` rows
+- `tools/playbook/namespaces.toml`: the `[[native]]` row
+- `tools/playbook/edges.toml`: the `Gov-Squash` `[[trailer]]` row
+- `tools/memory-tree/record_causes.py`: S2's class
 - `tools/runtime/harnesses/codex.toml`: `[install]`
 - `tools/govkit/govkit.py`, `tools/govkit/selftest.py`
 - `tools/govkit/codex_targets.py` (new)
-- `tools/settings-merge.py`: a missing `.codex/hooks.json` seeded
 - `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`
+- `help/reference/policy.md`, `memory/project/docs-undocumented.txt`: S7
 - `help/deploy.md`: `carries`, `publish` and `commits.squash`
 
 ### Alternatives rejected
@@ -229,7 +261,9 @@ where `runtime.harnesses` names `codex`.
 - observability: `carries` on the record, and each S4 result printed by the lander.
 - risks: a squash with a custom message evades S4, since it carries no marker. S6 then names it only if it
   sits outside a landing, and a squash on a branch with a rewritten message reads as an ordinary commit.
-- testing: planted ranges and a planted `SQUASH_MSG`, each key value on its own planted squash.
+- testing: planted ranges and a planted `SQUASH_MSG`, each key value on its own planted squash. A planted
+  `.governance/policy.toml` is one committed on the scratch remote's default branch, since `policy.py get` reads the
+  landed revision (`tools/policy/policy.py#derive_landed_revision`) and never the working tree.
 - migration: N/A — a new field value; old records keep `-`.
 - user docs: `help/deploy.md`.
 
@@ -244,18 +278,20 @@ where `runtime.harnesses` names `codex`.
   the value still names its commits; and `--case carries-second-node`, with no local outcome record, writes
   a value ending `prior-derived`.
   Red when: the field follows `check_carry_set`, or a derived range reads as a recorded one.
-- **AC3** — When `python deploy_items.py print-landing-ids` runs after a planted landing it prints
-  `landing-<12 hex>`, and `--case landing-class` resolves that id and refuses `landing-zz`.
-  Red when: an id for no record resolves.
+- **AC3** — When `python record_causes.py --print-landing-ids` runs in a clone that has read a planted landing
+  it prints `landing-<12 hex>`, and in one that has read none it exits 3 printing nothing; `--case
+  landing-class` resolves that id and refuses `landing-zz`.
+  Red when: an id for no record resolves, or a clone with no landing reads as a class that resolves nothing.
 - **AC4** — When `python deploy_items.py publish <sha> https://example.invalid/atlas` runs twice in
   `--case publication`, one `release` record for (`<sha>`, `artifact:https://example.invalid/atlas`) exists
   and the second prints `already recorded`; a plain `http://` URL and one holding a userinfo part `u:p@`
   each exit 2.
   Red when: two records exist, or a credential URL is written.
 - **AC5** — When `--case squash-reemit` plants a local `git merge --squash` of two commits with `Pass:`
-  trailers under a planted `.governance/policy.toml` reading `commits.squash = "re-emit-union"`, the commit
-  carries both `Pass:` values and `Gov-Squash: union`, and the landing passes with no lossy clause.
-  Red when: the union drops a key, or the hook changes a message under another value.
+  and `Gov-Session:` trailers, committed with `git commit --no-edit`, under a planted `.governance/policy.toml` reading `commits.squash = "re-emit-union"`, the commit
+  carries both `Pass:` values and `Gov-Squash: union` and neither `Gov-Session:` value, and the landing passes
+  with no lossy clause.
+  Red when: the union drops a key it owes, or the hook changes a message under another value.
 - **AC6** — When `--case squash-refuse` plants the same squash under `commits.squash = "refuse"`, `--land`
   exits 1 before the push and the remote's tip does not move.
   Red when: the planted squash lands.
@@ -273,8 +309,10 @@ where `runtime.harnesses` names `codex`.
   Red when: the row has no `summary`, or no literal reader.
 - **AC10** — When `python codex_targets.py --fixture --case install` applies a planted hook fragment with
   `runtime.harnesses = ["codex"]`, the scratch tree's `hooks.json` under `.codex/` wires it and it holds no
-  `.claude/` file; with `["claude-code", "codex"]` both files wire it.
-  Red when: a Codex-only install writes `.claude/`, or two harnesses refuse.
+  `.claude/settings.json`, the pack table `.claude/hook-packs.json` naming the hook; with
+  `["claude-code", "codex"]` both files wire it; and a rollback of that kit leaves neither naming it.
+  Red when: a Codex-only install writes `.claude/settings.json`, two harnesses refuse, or a rollback leaves the
+  Codex entry.
 - **AC11** — When `--case trust-install` runs, `apply` prints one `codex — trust step` line per wired hook;
   `--case trust-unchanged` runs `update` with no hook bytes moved, and prints none and adds no `orders` row.
   Red when: the step is silent at install, or fires on an unchanged hook.
@@ -282,7 +320,8 @@ where `runtime.harnesses` names `codex`.
   names that hook and the receipt's `orders` gains one `codex-retrust` row, and `--case trust-offer` runs
   the same under an offer's mode with no target process spawned.
   Red when: a changed hook leaves no attended step, or the check spawns target code.
-- **AC13** — When `--case squash-filler` plants S5's `git merge --squash` of two commits in a session whose
+- **AC13** — When `--case squash-filler` plants S5's `git merge --squash` of two commits, committed with
+  `git commit --no-edit`, in a session whose
   binding reads `owner: yes`, with the filler installed beside the `squash` arm under `re-emit-union`, the
   commit carries `Gov-Squash: union` and no `Gov-Session:` line, a plain `git commit -m x` in the same
   session still carries `Gov-Session: <sid>`, and a grep of the hook's head comment for `squash` prints the
@@ -292,7 +331,7 @@ where `runtime.harnesses` names `codex`.
 
 ## 7. Gates
 
-`policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `playbook render selftest` · `settings-merge selftest` · `push-main self-test` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `playbook render selftest` · `settings-merge selftest` · `push-main self-test` · `record door fixtures` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · each `--case` above, the failing case `squash-refuse` with the refusal removed · none
 New arm: tools/loop/deploy_fixture.py · covers AC13 · `--case squash-filler`, its failing case a `Gov-Session:` line written on the squash commit · none
@@ -330,6 +369,18 @@ New arm: tools/govkit/selftest.py · covers AC10 AC11 AC12 · a scratch target w
   in the hook and observes the two arms apart in AC13, which is the accept line's "criteria green with the
   arm present". The build run closes the filed ask row DEPL-dShippedRelease-45 when this unit lands.
   widens: none · relaxes: none
+- **F7 — Where the `landing` class's pattern and resolver live.** S2 first put both in `deploy_items.py`, and the
+  landed readers import a pattern from, and run a resolver in, the memory-tree kit's directory alone. Options:
+  (a) `tools/memory-tree/record_causes.py`, where the three classes of refs and node files sit; (b) teach
+  `edge_grammar.py` to resolve a module of another kit, which moves every reader of the table for one row.
+  RESOLVED (agent, 2026-12-26, delegated): (a), rung 3, `[reuse]`. widens: none · relaxes: none
+- **F8 — A Codex-only install and `.claude/hook-packs.json`.** S8 and AC10 said such an install writes no `.claude/`
+  file, and the landed merge writes the pack table there whatever the settings path, where the dispatcher reads
+  it. Options: (a) AC10 holds the install to no `.claude/settings.json`, the table staying at its one place; (b)
+  a table per harness, which undoes TOOL-dWellOiledMachine-94 S16 and gives the dispatcher two homes to choose
+  between; (c) wire Codex past the dispatcher, a second wiring beside the one every pack's budget and failure
+  mode rest on. The clause asks for Codex targets and names no `.claude/` rule. RESOLVED (agent, 2026-12-26,
+  delegated): (a), rung 3, one table and one dispatcher. widens: none · relaxes: none
 
 ## 9. Revision log
 
@@ -338,16 +389,17 @@ New arm: tools/govkit/selftest.py · covers AC10 AC11 AC12 · a scratch target w
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 106); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-04 · §2, §4, §6, §7, §8 · F6's ask withdrawn, and S10, AC13, the `squash-filler` case and its arm added, so this unit states its `squash` arm's scope beside TOOL-dWellOiledMachine-33 S4's filler, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-21-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 15.
+- rev-6 · 2026-12-26 · §2 S1, S2, S4 to S10, §3, §4, §5, §6 AC3, AC5, AC10 and AC13, §7, §8 F7 and F8, §10 · re-grounded on HEAD `04fefcde5c`: the external parents read as landed, the `[[trailer]]` table is in `edges.toml`, the native-class readers load from the memory-tree kit alone, so S2's class moves there (F7), every hook runs behind one dispatcher whose pack table stays under `.claude/`, so AC10 names the settings file (F8) and the rollback half joins S8, the absent Codex file is already created by the merge, the squash arm sits at the landed hook's opening exit and leaves the filler's four keys out of the union, `commits.squash` drains its docs row, the leg line gains `record door fixtures` and `recall floor`, and line citations become symbols, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seams extended: `read_commits` (TOOL-dDeclaredLoop-23 S3) with `landing_prior_tip`; the `[[native]]`
-table, `intake-key` (TOOL-dWellOiledMachine-27 S5) the precedent; `record-kind.release`;
-`run_fragment_merges` (`tools/govkit/govkit.py:6109`) and `resolve_install_target`.
-`python tools/codebase-map/reuse_lookup.py "the commits a landing carried read over the prior tip with no merges"`
-ranked name-stem hits only (`read`, `merge`, `build_commit`), so the seams come from scout B's row, verified
-at source: `:956`, `:962`, `:1127` and `:548` of `tools/push-main.sh`, and `:6109`, `:6133`, `:7503` and
-`:9144` of govkit. Two recall hits disagree with source: research-git-pockets:153 says the lander re-emits
+The seams extended, each landed but `landing_prior_tip` (unit 12) and `record-kind.release` (unit 15): `read_commits` (TOOL-dDeclaredLoop-23 S3) with `landing_prior_tip`;
+the `[[native]]` table, `intake-key` (TOOL-dWellOiledMachine-27 S5) the precedent, and `tools/memory-tree/record_causes.py`
+where its class lives; `record-kind.release`; `tools/govkit/govkit.py#run_fragment_merges` and
+`resolve_install_target`. The scout's record, `2026-10-30-build-DEPL-dShippedRelease-11-reuse-scout-b.md`, names each, and
+no existing seam handles a squash in the lander. Its row was verified at source, at `cmd_land`,
+`check_carry_set`, `derive_carry_set`, `run_fragment_merges`, `cmd_apply` and `cmd_update`. Two recall hits
+disagree with source: research-git-pockets:153 says the lander re-emits
 the union, and the lander never squashes; and TOOL-dWellOiledMachine-39 §8 F3 takes `carries` for
 `check_carry_set`. Scout B's `OWNER_ITEM_KINDS` row `codex-retrust` is dropped, §4 records why.
 

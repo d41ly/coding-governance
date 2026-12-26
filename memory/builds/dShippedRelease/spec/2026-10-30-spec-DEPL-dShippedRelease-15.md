@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-15 — promotion through environments: the `integrations` kit, the seven `release.*` items and a compare-and-swap on every promote
 
-**Status:** DEFERRED · rev-7 · 2026-11-04 · node d · Tier-2 · base f4597719 · streams deployer · order 12 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-8 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 12 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0425@3b7313d6 whole
 **Carries:** node:item.release.pick
@@ -24,6 +24,7 @@
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md](../build/2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md) | research | DEPL-dShippedRelease-3 DEPL-dShippedRelease-6 DEPL-dShippedRelease-8 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-26 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-78 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-125 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -44,8 +45,8 @@ where `deploy.runs` names the operator.
 ## 2. Scope (IN)
 
 - **S1** — The kit, by `python tools/playbook/core.py new tool-kit integrations --layer layer.integrations`
-  (DEPL-dShippedRelease-10 S4): `tools/integrations/kit.toml`, `requires = ["loop", "runtime"]`,
-  holding `adapters.py`, `release.py`, `release_fixture.py` and `README.md`. No clause of the 31 names
+  (DEPL-dShippedRelease-10 S4): `tools/integrations/kit.toml`, `requires = ["loop", "runtime", "unattended"]`,
+  the last because S6 and S11 call the driver and neither other kit requires it, holding `adapters.py`, `release.py`, `release_fixture.py` and `README.md`. No clause of the 31 names
   the kit and v2's `layer-expansions.md:327` does, so this unit creates it (scout C disagreement 8).
   Observed by AC1.
 - **S2** — The header factory (I11). `check_adapter_header(row)` in `tools/integrations/adapters.py`
@@ -53,14 +54,18 @@ where `deploy.runs` names the operator.
   `witness-source`, `probe` or `fallback`; `grant.secret` is the `secret` field, read where
   TOOL-dWellOiledMachine-17 S1 nests it and never copied. A `deploy-engine` row needs `cas`. `python
   adapters.py --check` runs it over every `[[adapter]]` row of `tools/runtime/points.toml` carrying a
-  `kind`, and `python adapters.py new <point> <name> --kind <k> …` appends a conforming row and
+  `kind`, which no landed row does, and `python adapters.py new <point> <name> --kind <k> …` appends a conforming row and
   refuses a non-conforming one. `ADAPTER_KINDS` opens as `deploy-engine`, `verify` and
-  `release-runner`; each later kind joins in its own unit. A probe's failed read is a dead probe,
-  never green (`read_held_reds`, `tools/unattended/unattended.sh:10113`, the shape it extracts).
+  `release-runner`; each later kind joins in its own unit. The header's `probe` is the adapter's own argv,
+  apart from `grant.probe`, the scope probe `tools/runtime/grants.py#check_adapter_grant` grades, and a new
+  row carries the `tenancy`, `retention` and `region` that `tools/runtime/points.py#check_points` demands. A
+  probe's failed read is a dead probe,
+  never green (`tools/run-gates/remote_verdict.py#read_held_runs`, the shape it extracts).
   Observed by AC2.
-- **S3** — The slot. A `[[point]]` row `point.flow.release` in `tools/runtime/points.toml`, the spelling
-  KICK-dKeptSession-1 §4 and DEPL-dShippedRelease-6 read, its `contract` S5's verbs; the `uses` of
-  `layer.integrations` in `tools/playbook/layers.toml` gains it. A `[[adapter]]` row `name =
+- **S3** — The slot, `point.flow.release` in `tools/runtime/points.toml`, the spelling
+  KICK-dKeptSession-1 §4 and DEPL-dShippedRelease-6 read. Its `[[point]]` row is landed and
+  `layer.integrations` in `tools/playbook/layers.toml` already lists it in `uses`, so this unit writes its
+  `contract` alone, S5's verbs. A `[[adapter]]` row `name =
   "release-runner"`, `kind = "release-runner"`, `run` `python <prefix>/integrations/release.py tick`.
   `run_release_slot(sha, root)` in `tools/loop/deploy_items.py`, on `deploy.core`'s green route, runs
   each `release-runner` row detached and prints `release slot — <n> runner(s)`. A core read of a core
@@ -72,14 +77,18 @@ where `deploy.runs` names the operator.
   `tools/policy/catalogue.toml`, `release.env.<environment>.engine`, `.verify` and `.production`
   (§4 "The rows"). A listed name with no `engine` or `verify` refuses naming the key. Environment
   names are policy, never `tools/runtime/points.toml`, which update overwrites (pin C11). An empty
-  list runs nothing. Observed by AC4.
+  list runs nothing. The three rows join the `never` list of `tools/policy/presets.toml` beside
+  `release.environments`, since a preset names no environment and its check demands a value of every other
+  row, and `memory/project/unnamed-keys.txt` by its ledger's widen route, since no clause names them.
+  Observed by AC4.
 - **S5** — The engine contract (I12), every `deploy-engine` row's `run` taking `read-current <E>`,
   `promote <E> <sha> --expect <id>`, `rollback <E> <sha> --expect <id>` and `read-back <E> <sha>`, and
   exiting 0 done, 2 refused, 3 compare-and-swap refused, 4 unreachable. `run_engine_verb(row, verb,
   args)` in `release.py` is the one caller. Observed by AC5.
 - **S6** — `release.pick`, `run_release_pick(E, root)`. It takes E's promotion lease by `unattended.sh
   --lease acquire run release <E>`, a `live-holder` refusal printing `release — <E> · skip · held
-  elsewhere`, a stale holder taken by `--lease take-over run release <E>` (pin C11). It picks the
+  elsewhere`, a stale holder, whose refusal is the same word with the tail `stale, so --lease take-over takes
+  it`, taken by `--lease take-over run release <E>` (pin C11). It picks the
   newest landed SHA with a green `read_core_verdict` (DEPL-dShippedRelease-13 S3) that E lacks, walking
   `read_landing` over the default branch's first-parent line; for the second environment on it picks
   only among SHAs verified in the environment before. Under the lease it reads `read-current <E>` and
@@ -89,7 +98,9 @@ where `deploy.runs` names the operator.
   environment through `release.approve-auto`; `owner-approves-each` raises
   `raise_owner_item("release-approval", …)` for every environment, and `owner-approves-prod` for one
   whose `.production` is true, every other passing auto. A refusal is `release.record` with outcome
-  `held`. An open item exits 3 and the next tick reads the answer. Observed by AC7.
+  `held`. An open item exits 3 and the next tick reads the answer. Every item of this unit is
+  `tools/runtime/owner_items.py#raise_owner_item` with the build the landing record's `builds` names first, the
+  key `<sha8> <E>`, and as its recommended option the one that moves nothing in E (§8 F9). Observed by AC7.
 - **S8** — `release.promote`, `run_release_promote(E, root)`: `promote <E> <sha> --expect <id>` with the
   id read at the pick. Exit 3 prints `release — <E> · stale · compare-and-swap refused`, and it
   records nothing and releases nothing, the stale holder's effect void as a fenced push's is, the
@@ -104,7 +115,8 @@ where `deploy.runs` names the operator.
   S4): `real-failure` routes as red, `probe-failure` as a dead probe, `undecided` raises the item.
   Observed by AC9.
 - **S10** — `release.route`, `run_release_route(E, root)`, by
-  `read_policy_value("deploy.on-verify-fail", root)`, writing a `routing` record. `roll-forward` files
+  `read_policy_value("deploy.on-verify-fail", root)`, writing its route into the release record's `route`
+  key, the routing record of this item (§8 F10). `roll-forward` files
   the ask and ends `rolled-forward`. `rollback-and-ask` reads E's last verified SHA from E's release
   records, runs `rollback <E> <that sha> --expect <current id>`, the same compare-and-swap, re-verifies
   and files the ask, ending `rolled-back`; no verified SHA ends `halted`. `halt-and-alert` ends `halted`
@@ -112,8 +124,9 @@ where `deploy.runs` names the operator.
   `python intake.py file --origin cadence --filer item.release.route` with the text
   `release-verify-failed <sha> <E>`, so its key is that reading and (SHA, E). Observed by AC10.
 - **S11** — `release.record`, `run_release_record(E, root)`, idempotent: `write_release(sha, environment,
-  fields, root)` writes one record per (SHA, environment) at `derive_release_ref(sha, environment)`,
-  then releases E's lease with no `--as`, a hand-over. `verified` goes on to the next environment. A
+  fields, root)` writes one record per (SHA, environment) at `derive_release_ref(sha, environment)`
+  by the driver's `write_gov_ref`, sourced as `tools/loop/breakpoints.py#run_sourced` sources it, so the record
+  door scans the write, judging no writer of a namespace it does not list, then releases E's lease with no `--as`, a hand-over. `verified` goes on to the next environment. A
   `verified` at the last environment, or any other outcome, writes the exit record
   `refs/gov/release-exit/<sha>` by `write_release_exit` (I13), keys `sha`, `outcome`, `environment`
   and `release-id`, the record's commit. `python release.py record <sha> <environment> --outcome <o>` is
@@ -125,28 +138,37 @@ where `deploy.runs` names the operator.
   owner runs the engine and answers, and `read-back <E> <sha>` confirms before `release.verify`.
   Observed by AC8, AC12.
 - **S13** — The wake (§8 F2): S3's slot on a green `deploy.core`, and a `point.cadence-items` row `release`
-  (TOOL-dWellOiledMachine-59 S1), `host-key = "run.host"`, `period = "daily"`, `run` the same `tick`, so
+  (TOOL-dWellOiledMachine-59 S1), `host-key = "run.host"`, `period = "daily"`, `events` its record events, `run` the same `tick`, the
+  point's first row, so
   a SHA whose node died, and every pass under the default `at-landing`, is reached with no build
   lease. `run_release_tick(root)` runs one pass per listed environment in order, each under its own
   lease. Observed by AC13.
-- **S14** — The items: seven `[[item]]` rows in `tools/loop/loop.toml`, `step = "step.deploy"`, `actor`
+- **S14** — The items: seven `[[item]]` rows in `tools/loop/loop.toml`, `step = "none"`, `actor`
   `command:release.<name>`, `owner = "dShippedRelease"`, transcribed from `layer-expansions.md:385-393`,
-  their first `needs = []`, so no core item waits on one. Each has a `point.command-adapters` row,
-  `class = "idempotent"`. Observed by AC14.
+  their first `needs = []`, so no core item waits on one, each with the `inputs`, `allowance`, `returns` and
+  `witness` a command item declares. `release` joins `tools/loop/loop_lib.py#PROGRAM_SEGMENTS`, and
+  `item.release.` the rows `#ROUTE_END` there is admitted on, beside the `kits` segment DEPL-dShippedRelease-10
+  S13 adds (§8 F8). Each has a `point.command-adapters` row,
+  `class = "idempotent"`, `kit = "integrations"`, `anchor = "release.py"`. Observed by AC14.
+  **Readers:** by name: `tools/loop/loop_lib.py`, in `check_program` · by value: `tools/loop/termination.py`, whose
+  walk grades each program, and DEPL-dShippedRelease-4's walk of `step.deploy`, which these rows stay out of.
 - **S15** — The kinds: `release` and `release-exit` rows in `tools/memory-tree/record-kinds.toml`,
-  §4 "The kind rows", `home` the two `refs/gov/` namespaces; the `routing` row gains `release.route` as
-  a writer (`layer-memory.md:427`). Observed by AC14.
+  §4 "The kind rows", `home` the two `refs/gov/` namespaces. `item.release.route` returns
+  `record-kind.routing` (`layer-memory.md:427`), as the landed `item.test.route` does, and no registry row
+  moves for it (§8 F10). Observed by AC14.
 - **S16** — The keys: the catalogue rows of `deploy.runs`, `deploy.promotion`, `deploy.on-verify-fail`
-  and `release.environments` (`tools/policy/catalogue.toml:1016`, `:1022`, `:1028`, `:1101`) gain
-  `summary` and `usage`, allowed values and defaults verbatim, and `python tools/policy/policy.py lists
-  --write` drains the four names from `tools/policy/unsummarised-keys.txt`. Each is read by the literal
+  and `release.environments` in `tools/policy/catalogue.toml` gain
+  `summary` and `usage`, allowed values and defaults verbatim, `python tools/policy/policy.py lists
+  --write` drains the four names from `tools/policy/unsummarised-keys.txt`, and `help/reference/policy.md`
+  re-renders with each key's anchor, so their four `policy:` rows leave
+  `memory/project/docs-undocumented.txt`, which the `docs` leg reds while they stay. Each is read by the literal
   call this section names. Observed by AC15.
 - **S17** — The docs: `tools/integrations/README.md`, the adapter author's unit (the header, the
   dead-probe rule, a secret is named and never written) and `help/release.md` with a row in
   `help/README.md`, stating what a release does, each key and how to list an environment. NOT OBSERVED
   by a criterion: prose, read by the memory hygiene leg at the close.
 
-**Build-run preconditions**: `core.py new tool-kit` (DEPL-dShippedRelease-10), `--lease`
+**Build-run preconditions**, each parent's landed at `04fefcde5c`: `core.py new tool-kit` (DEPL-dShippedRelease-10), `--lease`
 (TOOL-dPlacedRequest-1, -16, -18), `write_gov_ref` (-11), `points.toml` and the grant check
 (TOOL-dWellOiledMachine-20, -17), `point.cadence-items` (-59), `raise_owner_item` (-48), `intake.py`
 (-4, -27), `read_items` (TOOL-dDeclaredLoop-12), `record-kinds.toml` (TOOL-dTotalRecall-1),
@@ -177,7 +199,7 @@ where `deploy.runs` names the operator.
 - **hands-off** `DEPL-dShippedRelease-8` — `tools/integrations/kit.toml`, the kit that unit's files, rows and legs join
 - **hands-off** `DEPL-dShippedRelease-30` — `run_release_promote`, the retry site that draws `release-retry`
 - **hands-off** `DEPL-dShippedRelease-27` — `record-kind.release`, the kind and `write_release`, the writer a publication uses
-- **consumes-from** external — the parent units §2 lists, each specced and unbuilt at this base
+- **consumes-from** external — the parent units §2 lists, each landed at `04fefcde5c`
 - **hands-off** `DEPL-dShippedRelease-55` — `run_release_pick`, which `derive_pick_floor` bounds (review id 72)
 - **hands-off** `DEPL-dShippedRelease-77` — `run_engine_verb`, through which `none` reaches `--expect` (review id 94)
 - **hands-off** `DEPL-dShippedRelease-78` — S1, S4, S8, AC5 and its row, which the minors batch repairs (review ids 12, 20, 23, 53, 55, 59, 62, 63, 95, 96)
@@ -194,19 +216,26 @@ where `deploy.runs` names the operator.
 
 ### Evidence
 
-Read at `5d1c82ac`; no product file differs from base `f4597719`.
+Read at `04fefcde5c`.
 
-- `CLAIM_NS` (`tools/unattended/unattended.sh:2087`) and the claim's compare-and-swap push (`:2423`) are
-  today's lease shapes; the `--lease` verb is TOOL-dPlacedRequest-1's. `read_held_reds` (`:10113`) reads
+- `tools/unattended/unattended.sh#run_lease_verb` acquires, renews, releases and takes over a run lease,
+  `refs/gov/leases/run/<cadence>/<period>`, the cadence held to the tag grammar and the period to any legal ref
+  segment, so `release/<E>` is one. `read_held_runs` (`tools/run-gates/remote_verdict.py`) reads
   anonymously, keys by SHA, bounds its read and never reads a dead probe as green.
-- `read_catalogue_row` (`tools/policy/policy.py:219-241`) refuses a key with no row, and a `<word>`
-  segment matches one segment, as `roles.effort.<role>` does (`tools/policy/catalogue.toml:296`).
-- `check_value` (`tools/policy/policy.py:143`) has a `name` and a `pattern` type, so a free token is
-  admitted by a regex and a table row is not needed.
-- `release.environments`' `item` regex (`catalogue.toml:1102`) admits `a..b` and `x.lock`, illegal ref
+- `tools/policy/policy.py#read_catalogue_row` refuses a key with no row, and a `<word>`
+  segment matches one segment, as `roles.effort.<role>` does.
+- `tools/policy/policy.py#check_value` has a `name` and a `pattern` type, so a free token is
+  admitted by a regex and a table row is not needed; `#check_shape` there refuses a row whose own type refuses its
+  default, so an empty default is admitted by `or`.
+- `release.environments`' `item` regex admits `a..b` and `x.lock`, illegal ref
   segments.
-- The rows at `:1016`, `:1022`, `:1028` and `:1101` carry no `summary` or `usage`, and each name is on
-  `tools/policy/unsummarised-keys.txt` (`:44-46`, `:167`).
+- The four rows of S16 carry no `summary` or `usage`, and each name is on
+  `tools/policy/unsummarised-keys.txt`.
+- `tools/loop/loop_lib.py#check_program` refuses an `item.<segment>.` tag whose segment is no gov step and no
+  `PROGRAM_SEGMENTS` member, and `tools/loop/termination.py#check_counted` a cycle of item routes nothing counts.
+- `python cadence.py --check` prints `cadence — 0 item(s) registered · unarmed`, exit 2, until S13's row.
+- No row of `tools/memory-tree/record-kinds.toml` declares `routing`, whose one writer keeps it in the run
+  directory.
 
 ### The rows
 
@@ -214,7 +243,7 @@ Read at `5d1c82ac`; no product file differs from base `f4597719`.
 # tools/policy/catalogue.toml — new pattern rows, one fact each, no adopter's value
 [[key]]
 name = "release.env.<environment>.engine"
-allowed = { type = "name", item = "[a-z0-9][a-z0-9-]*" }
+allowed = { type = "name", item = "[a-z0-9][a-z0-9-]*", or = [""] }
 default = ""
 owner = "dShippedRelease"
 summary = "The deploy-engine adapter that promotes into this environment."
@@ -261,28 +290,31 @@ tag = "record.release"
 layer = "layer.integrations"
 home = "refs/gov/release/*"
 id-rule = "<sha>/<environment segment>"
-schema = { form = "header", source = "tools/integrations/release.py:RELEASE_FIELDS", fields = [
+schema = { form = "header", source = "{prefix}/integrations/release.py:RELEASE_FIELDS", fields = [
   "sha", "environment", "outcome", "deployment-id", "prior-id", "engine", "epoch", "promotion", "route", "witness"] }
 writer = "release.py record"
-readers = ["release.py read"]
+readers = []
+readers-none = "read by release.py read and the release items, never filled into a work order"
 lifecycle = "append-only"
 check = "integrations release"
+purpose = { text = "one promotion of a landed SHA into one environment, and how it ended", source = "owner" }
 ```
 
 `release-exit` is the same shape, `home = "refs/gov/release-exit/*"`, `id-rule = "<sha>"`, its four keys
-from `RELEASE_EXIT_FIELDS`.
+from `RELEASE_EXIT_FIELDS`, its `purpose` its own. `readers` holds work-order read keys alone, and `purpose` is
+required of every row, as `tools/memory-tree/record_kinds.py` grades them.
 
 ### The items
 
 | Item | `outcomes` | Routes |
 |---|---|---|
-| `item.release.pick` | `skip`, `nothing`, `owed`, `none-owed` | `owed` to approve-owner, `none-owed` to approve-auto |
+| `item.release.pick` | `skip`, `nothing`, `owed`, `none-owed` | `owed` to approve-owner, `none-owed` to approve-auto, the others `end` |
 | `item.release.approve-owner` | `approved`, `refused` | promote; record |
 | `item.release.approve-auto` | `pass` | promote |
-| `item.release.promote` | `promoted`, `dropped`, `unverified` | verify; ends; record |
+| `item.release.promote` | `promoted`, `dropped`, `unverified` | verify; `end`; record |
 | `item.release.verify` | `green`, `red`, `unverified` | record; route; record |
 | `item.release.route` | `rolled-forward`, `rolled-back`, `halted` | record |
-| `item.release.record` | `next`, `exit` | pick for the next environment; ends |
+| `item.release.record` | `next`, `exit` | `end`, the tick's next pass picking for the next environment; `end` |
 
 The pick file is a node-local convenience, never authority. A second node has none, reads the lease
 as foreign, takes it over when stale, and picks again under a new epoch, reading a new id.
@@ -291,7 +323,7 @@ as foreign, takes it over when stale, and picks again under a new epoch, reading
 
 | Minted | Kind | Lexicon cell |
 |---|---|---|
-| `check_adapter_header`, `read_environments`, `check_environment_name`, `run_engine_verb`, `run_release_pick`, `run_release_promote`, `run_release_verify`, `run_release_route`, `run_release_record`, `run_release_tick`, `run_release_slot`, `write_release`, `read_release`, `write_release_exit`, `derive_release_ref` | functions, `adapters.py`, `release.py`, `deploy_items.py` | `py.function`, each OK by `--suggest` at `5d1c82ac` |
+| `check_adapter_header`, `read_environments`, `check_environment_name`, `run_engine_verb`, `run_release_pick`, `run_release_promote`, `run_release_verify`, `run_release_route`, `run_release_record`, `run_release_tick`, `run_release_slot`, `write_release`, `read_release`, `write_release_exit`, `derive_release_ref` | functions, `adapters.py`, `release.py`, `deploy_items.py` | `py.function`, each OK by `--suggest` at `04fefcde5c` |
 | `ADAPTER_KINDS`, `RELEASE_FIELDS`, `RELEASE_EXIT_FIELDS` | module constants | `py.constant`, screaming |
 | `refs/gov/release/`, `refs/gov/release-exit/` | ref namespaces | none |
 | `release-approval`, `release-retry`, `release-operator`, `release-halted` | `OWNER_ITEM_KINDS` members | none |
@@ -304,7 +336,8 @@ None: no project lists an environment.
 ### Rollout
 
 Dark: `release.environments` defaults empty, so `tick` prints `release — no environments` and exits 0.
-`build.closes: after-release-verifies` with it empty is refused by KICK-dKeptSession-1's `[[selects]]` row.
+`build.closes: after-release-verifies` passes KICK-dKeptSession-1's `[[selects]]` row, whose point the core
+declares, so with the list empty DEPL-dShippedRelease-5 S1 decides it on the walk.
 
 ### Files touched (estimate)
 
@@ -312,10 +345,11 @@ Dark: `release.environments` defaults empty, so `tick` prints `release — no en
 - `tools/govkit/registry.toml`: the kit's entry, written by `core.py new tool-kit`
 - `tools/runtime/points.toml`: S3, S13, S14
 - `tools/runtime/owner_items.py`: the four members
-- `tools/loop/loop.toml`: S14
+- `tools/loop/loop.toml`, `tools/loop/loop_lib.py`: S14
 - `tools/loop/deploy_items.py`: `run_release_slot`
-- `tools/playbook/layers.toml`: S3
-- `tools/policy/catalogue.toml` and `tools/policy/unsummarised-keys.txt`: S4, S16
+- `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt` and `help/reference/policy.md`: S4, S16
+- `memory/project/docs-undocumented.txt`: S16
+- `tools/policy/presets.toml` and `memory/project/unnamed-keys.txt`: S4
 - `tools/memory-tree/record-kinds.toml`: S15
 - `tools/memory-tree/HYGIENE.template.md`, rendered to `memory/HYGIENE.md`: the generated region
 - `tools/gate-legs.json`: rendered from the kit's two `[[gate_leg]]` rows
@@ -327,12 +361,12 @@ Dark: `release.environments` defaults empty, so `tick` prints `release — no en
   environment, and a `landed` status reads "already witnessed, run nothing", so a second SHA into E would
   run nothing. Test: TOOL-dWellOiledMachine-13 S6 (scout C disagreement 6).
 - **Environment rows in `tools/runtime/points.toml`.** Rejected by pin C11: update overwrites the file
-  and a shipped file names no adopter. Test: arm 10, `tools/govkit/govkit.py:3731`.
+  and a shipped file names no adopter. Test: arm 10 of `tools/govkit/govkit.py#selfcheck`.
 - **A new `.governance/environments.toml`.** Rejected: a new install location, veto 2, for values a
   pattern row already admits. Test: `read_catalogue_row`'s wildcard match.
 - **A tracked `release` record.** Rejected as DEPL-dShippedRelease-1 rejected one: a post-landing
   commit per promotion, each needing a landing, and a program that outlives the build has no lease to
-  land under. Test: `unattended.sh:6354-6357`.
+  land under. Test: the comment of `tools/unattended/unattended.sh#verb_landed`.
 - **An eighth item for the role's judgment.** Rejected: v2 lists seven and the packet owns seven. Test:
   `layer-expansions.md:385-393`.
 
@@ -410,16 +444,18 @@ Dark: `release.environments` defaults empty, so `tick` prints `release — no en
 - **AC13** — When `python cadence.py --check` runs at the pass it counts the `release` row; `python
   release_fixture.py --case wake` runs the tick for a build whose lease is a tombstone and the pass completes.
   Red when: the program needs the build's lease, so it cannot outlive an `at-landing` close.
-- **AC14** — When `python loop_lib.py --check` and `python record_kinds.py --check` run at the pass, each
-  exits 0 with seven `item.release.` rows and the two kinds.
-  Red when: a row fails the program check, or a kind's fields differ from its literal.
+- **AC14** — When `python loop_lib.py --check`, `python termination.py check` and `python record_kinds.py --check`
+  run at the pass, each
+  exits 0 with seven `item.release.` rows, in the program `release`, and the two kinds.
+  Red when: a row fails the program check, the pass is a cycle nothing counts, or a kind's fields differ from
+  its literal.
 - **AC15** — When `git grep -cE 'read_policy_value\("(deploy\.runs|deploy\.promotion|deploy\.on-verify-fail|release\.environments)"'`
-  runs over `release.py` at the pass it prints at least 4, and `grep -cE '^(deploy\.runs|deploy\.promotion|deploy\.on-verify-fail|release\.environments)$' tools/policy/unsummarised-keys.txt` prints 0.
-  Red when: an owned key has no literal reader, or its name stays on the list.
+  runs over `release.py` at the pass it prints at least 4, and `grep -cE '^(deploy\.runs|deploy\.promotion|deploy\.on-verify-fail|release\.environments)$' tools/policy/unsummarised-keys.txt` prints 0, as `grep -cE '^policy:(deploy\.runs|deploy\.promotion|deploy\.on-verify-fail|release\.environments)\b' memory/project/docs-undocumented.txt` does.
+  Red when: an owned key has no literal reader, or its name stays on either list.
 
 ## 7. Gates
 
-`memory hygiene` · `kit/dogfood doc parity` · `policy check` · `policy fixtures` · `unattended kit gate` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit version markers` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `playbook render selftest`
+`memory hygiene` · `kit/dogfood doc parity` · `policy check` · `policy fixtures` · `unattended kit gate` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit version markers` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `playbook render selftest` · `adopt instructions selftest` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `help reference pages` · `docs`
 
 New arm: tools/integrations/release_fixture.py · covers AC3 AC4 AC5 AC6 AC7 AC8 AC9 AC10 AC11 AC12 AC13 · each `--case` above with a file-backed stub engine, the failing case `stale-rollback` staged by a stub that ignores `--expect` · none
 
@@ -457,6 +493,24 @@ New arm: tools/integrations/adapters.py · covers AC2 · `--check` over the plan
 - **F7 — What does a rollback do with no verified SHA in E?** Options: (a) end `halted` and raise the
   item; (b) roll forward. (b) ignores the key's value. RESOLVED (agent, 2026-10-30, delegated): (a), rung 3.
   widens: none · relaxes: none
+- **F8 — Which program holds `item.release.*`?** `check_program` refuses the tag under `step.deploy`, since
+  `release` is no gov step. Options: (a) a `release` program segment, each row at `step = "none"`, `end` admitted
+  as DEPL-dShippedRelease-10 S13 admits it on a step-less `item.kits.*` row; (b) tags opening `item.deploy.`.
+  (b) renames seven nodes this unit carries and puts them in the core walk. Under (a) `item.release.record`
+  routes `next` to `end`: a route back to the pick is a cycle nothing counts, and S13's tick already runs one
+  pass an environment. RESOLVED (agent, 2026-12-26, delegated): (a), rung 3, `[reuse]`. widens: none ·
+  relaxes: none
+- **F9 — What does silence decide on a release item?** `raise_owner_item` demands a recommended option, and
+  `run.on-owner-silence` applies it past the deadline. Options: (a) recommend the option that moves nothing in
+  E: `refuse` on an approval and on an operator's promote, `record-unverified` on a retry, `keep-halted` on a
+  halt; (b) recommend the promote; (c) add the kinds to `OWNER_ONLY_KINDS`, which park. (b) promotes to
+  production on silence, and (c) parks on a landed run, which the driver refuses until DEPL-dShippedRelease-5
+  S11. RESOLVED (agent, 2026-12-26, delegated): (a), rung 3, `[security]`. widens: none · relaxes: none
+- **F10 — Where does the routing record live?** The registry holds no `routing` row to gain a writer. Options:
+  (a) the release record's `route` key, the item returning `record-kind.routing` as `item.test.route` does;
+  (b) a registry row for `routing` written here. (b) declares the kind of dWitnessedBar's run-directory file,
+  whose home and check are that build's. RESOLVED (agent, 2026-12-26, delegated): (a), rung 3. widens: none ·
+  relaxes: none
 
 ## 9. Revision log
 
@@ -469,15 +523,15 @@ New arm: tools/integrations/adapters.py · covers AC2 · `--check` over the plan
 - rev-5 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 134); no scope, design or criterion moved.
 - rev-6 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 144); no scope, design or criterion moved.
 - rev-7 · 2026-11-04 · S1, AC1 · the factory `core.py new kit` becomes `core.py new tool-kit` in those items, the build-run preconditions, the files-touched list and the reuse audit. Every plain-prose kit stays. Cause: PLAY-dOrderedCharter-65 renamed the kind, and this is an outside write recorded by dOrderedCharter under `2026-11-04-prompt-PLAY-dOrderedCharter-65-kind-rename-fold-brief`; no other meaning moved.
+- rev-8 · 2026-12-26 · §2 S1 to S4, S6, S7, S10, S11 and S13 to S16, §3, §4, §6 AC14, §7, §8 F8, F9 and F10, §10 · re-grounded on HEAD `04fefcde5c`: the parents read as landed, the point row and its layer edge stand already, so S3 narrows to the contract, the item check binds a tag to a program, so S14 takes a `release` segment whose pass ends rather than loops (F8), an owner item needs a recommended option (F9), no `routing` registry row exists (F10), the new policy rows meet the landed shape, preset and unnamed-key checks, the kind rows take the `purpose` the registry requires, `read_held_reds` moved to `remote_verdict.py`, line citations become symbols, and the leg line gains the legs the write set trips, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §2 S16, §4, §6 AC15, §7: documenting the four keys drains their rows of the docs ledger too.
 
 ## 10. Reuse audit
 
-The seams are `--lease` (TOOL-dPlacedRequest-1, called directly), `read_held_reds`' shape
-(`tools/unattended/unattended.sh:10113`), the `[[adapter]]` row of `tools/runtime/points.toml`
-(TOOL-dWellOiledMachine-20), and the factory `core.py new tool-kit` (DEPL-dShippedRelease-10). `python
-tools/codebase-map/reuse_lookup.py "promote a sha through environments with a compare-and-swap on the current
-deployment id"` returned `resolve_compare_base`, `add_deploy_kits` and id helpers, none a promotion, so no
-shipped seam fits beyond those. Scout C's row holds at `5d1c82ac`, with one correction to scout C's
+The seams are `tools/unattended/unattended.sh#run_lease_verb` (TOOL-dPlacedRequest-1, called directly),
+`tools/run-gates/remote_verdict.py#read_held_runs`' shape, the `[[adapter]]` row of `tools/runtime/points.toml`
+(TOOL-dWellOiledMachine-20), and the factory `core.py new tool-kit` (DEPL-dShippedRelease-10). The scout's
+record, `2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md`, names no promotion, and none landed since,
+so no existing seam fits beyond those. Scout C's row holds at `04fefcde5c`, with one correction to scout C's
 interface table: `cas` values are `native`, `built` and `none`, as DEPL-dShippedRelease-6 S7 spells them.
 The recall probe's hits were this build's scout record and the night pass's fold of FK-5-6; neither
 disagreed with source.

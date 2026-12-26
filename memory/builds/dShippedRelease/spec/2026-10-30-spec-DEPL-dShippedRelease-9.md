@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-9 — a derived runbook: the operator order for install and update, rendered from the kit descriptors, a hand edit red at render parity
 
-**Status:** DEFERRED · rev-4 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 31 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 31 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0419@c78ef1a4 whole
 
@@ -14,6 +14,7 @@
 | [2026-10-30-build-DEPL-dShippedRelease-9-reuse-scout-e.md](../build/2026-10-30-build-DEPL-dShippedRelease-9-reuse-scout-e.md) | research | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 |
 | [2026-11-01-build-DEPL-dShippedRelease-9-close-verb-brief.md](../build/2026-11-01-build-DEPL-dShippedRelease-9-close-verb-brief.md) | research | — |
 | [2026-11-01-build-DEPL-dShippedRelease-9-close-verb-return.md](../build/2026-11-01-build-DEPL-dShippedRelease-9-close-verb-return.md) | research | — |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 |
 
@@ -21,27 +22,29 @@
 
 ## 1. Goal
 
-`WIRE-INTO-PROJECT.md` is 164,498 bytes of hand-written prose (PINNED, measured at `f4597719`), and the
-only check on it, `tools/govkit/check_runbook_parity.py`, asks whether an anchor exists and says it
-does not grade prose (`:14-17`), so the order an operator installs and updates kits in is stated
+`WIRE-INTO-PROJECT.md` is 173,022 bytes of hand-written prose (PINNED, measured at `04fefcde5c`), and the
+only check on it, `tools/govkit/check_runbook_parity.py`, asks whether an anchor exists and says in its
+docstring that it does not grade prose, so the order an operator installs and updates kits in is stated
 nowhere a machine grades (`gap-deploy-08`). This unit renders that order from the kit descriptors into
 one region of the runbook, through dOrderedCharter's renderer as a new scope, so a hand edit to the
 region is red at render parity, and it lets the rendered rows answer the population check, whose
-ratchet of 18 entries with no section falls to 0. Units the audit rounds added follow it in build
+ratchet of entries with no section, `PROBLEM_PIN`, 17 PINNED at `04fefcde5c`, falls to 0. Units the audit rounds added follow it in build
 order, so its header advances DEPL-dShippedRelease-32, which stays open until the last unit in build
 order.
 
 ## 2. Scope (IN)
 
 This unit owns no node. The order it renders is the one `item.kits.install` and `item.kits.update`
-(DEPL-dShippedRelease-17) walk, both reading `read_kit_rows`.
+(DEPL-dShippedRelease-17) walk, `tools/govkit/govkit.py#derive_install_order`'s, which DEPL-dShippedRelease-67 S2
+holds equal to `read_kit_rows`.
 
-Build-run preconditions, each specced and unbuilt at this base: PLAY-dOrderedCharter-20 S4, S5 and S8
-(`tools/playbook/renderers.toml`, `--render-scope`, `--check-render`, the
-`instruction render (one renderer of record)` leg), and through it dOrderedCharter's units 7, 9, 12
-and 16; TOOL-dLinkedLibrary-18 S2 (`region_py`, `read_region`, `splice_region`) with
-TOOL-dLinkedLibrary-52's refusal of a body holding its own marker; TOOL-dDeclaredLoop-12 S5
-(`order_by_needs`); PLAY-dOrderedCharter-36 S1 (`read_kind_schema`); and units 10 and 21 of this build.
+Landed at `04fefcde5c`, and called rather than built: PLAY-dOrderedCharter-20's
+`tools/playbook/renderers.toml`, `--render-scope`, `--check-render` and the
+`instruction render (one renderer of record)` leg; the `region_py` block `tools/playbook/render_playbook.py`
+carries, `read_region` and `set_region` (TOOL-dLinkedLibrary-18), whose `set_region` refuses a body holding its
+own marker (TOOL-dLinkedLibrary-52); and `tools/lib/needs_graph.py#derive_needs_order` (TOOL-dDeclaredLoop-12).
+Build-run preconditions, unbuilt at that commit: units 10, whose `read_schema_file` reads the kit schema, and
+21 of this build.
 dPlacedRequest, dKeptSession, dFairHearing and dSafePassage reach this unit only through those.
 
 - **S1** — The region. One pair of marker lines, `<!-- gov:runbook-order -->` and
@@ -49,16 +52,23 @@ dPlacedRequest, dKeptSession, dFairHearing and dSafePassage reach this unit only
   `## The operator order — install and update`, placed before `## 0`. Every byte outside the pair stays
   hand-written; the two markers stay byte for byte. Observed by AC1 and AC2.
 - **S2** — The scope. `runbook` joins the scopes of `tools/playbook/render_playbook.py`:
-  `--render-scope runbook --target <tree>` writes the region through `splice_region`, and
-  `--check-render --scope runbook --target <tree>` compares it. `--check-render` with no scope includes
-  it, as PLAY-dOrderedCharter-20 S8 states of every scope. A `[[target]]` row of `renderers.toml` claims
+  `--render-scope runbook --target <tree>` writes the region through `set_region`, and
+  `--check-render --scope runbook --target <tree>` compares it. `runbook` joins `#RENDER_SCOPES`, `#main`'s
+  dispatch and `#run_check_render` there, whose no-scope arm calls each scope by name. A `[[target]]` row of `renderers.toml` claims
   it, `paths = ["WIRE-INTO-PROJECT.md"]`, `renderer = "playbook:runbook"`,
   `region = "gov:runbook-order"`, and `read_runbook_target` reads the path and the marker from that row,
-  so neither is typed in the scope. Observed by AC1 and AC9.
+  so neither is typed in the scope. `tools/playbook/instruction_units.py#read_renderers` returns `paths` and
+  `renderer` alone and `#check_renderers` there reds a path claiming no instruction file, so the first also
+  returns `region`, `playbook:runbook` joins `#RENDERERS`, and a row with a `region` leaves the claims compare,
+  S5 grading its path (§8 F9). Observed by AC1, AC5 and AC9.
+  **Readers:** by name: `tools/playbook/instructions_edit.py`, in `run_render`, which renders every `playbook:` scope
+  after an instruction edit and so re-renders the region in gov and prints S5's skip elsewhere ·
+  by value: `tools/playbook/render_playbook.py#derive_entry_aliases` and the envelope check of
+  `tools/playbook/instruction_units.py`, which keep `playbook:entry-files` rows alone.
 - **S3** — The rows. `render_runbook_order(rows)` is pure: it takes `read_kit_rows(root)`
   (DEPL-dShippedRelease-10 S6) and returns the table §4 "The table" states, one row per kit in that
   order, each column read from one descriptor key. Each key is checked against the `[[field]]` rows of
-  `kit-schema.toml` through `read_kind_schema` before the first row renders, so a renamed field refuses
+  `kit-schema.toml` through `read_schema_file` before the first row renders, so a renamed field refuses
   rather than blanking a column. A row whose `installable` is `false` stays out of the order: it
   carries `—` for its number, `not installable: <why_not_installable>` as its Install cell, and sorts
   after every numbered row. An argv token
@@ -72,24 +82,25 @@ dPlacedRequest, dKeptSession, dFairHearing and dSafePassage reach this unit only
 - **S5** — The refusals. Each exits non-zero with the file unchanged and names its cause: no pair, two
   pairs, a body holding the marker, an empty `read_kit_rows`, a `requires` cycle, a `[[target]]` row
   absent. A tree holding no `WIRE-INTO-PROJECT.md`, every adopter since the file does not ship, prints
-  one `runbook: no target in this tree` line and exits 0 before any descriptor is read. That skip is no
-  coverage in gov: `check_runbook_parity.py:76-78` reds the absent file there. Observed by AC5.
+  one `runbook: no target in this tree` line and exits 0 before any descriptor is read, though the
+  `renderers.toml` row ships there. That skip is no
+  coverage in gov: `tools/govkit/check_runbook_parity.py#main` reds the absent file there. Observed by AC5.
 - **S6** — The population check. `tools/govkit/check_runbook_parity.py` reads the region through an
   inline `region_py` block and credits each kit id in a rendered row as that entry's section, beside the
-  anchors, with the two-way arm and a missing pair red. `PROBLEM_PIN` moves from 18 to 0 in the same
+  anchors, with the two-way arm and a missing pair red. `PROBLEM_PIN` moves from the value it holds to 0 in the same
   commit, and the docstring's "WHAT IT DOES NOT DO" paragraph says where render parity lives. The
-  anchors of the twelve hand-written sections stay. Observed by AC6.
-- **S7** — The hand-written sentences. The runbook's opening paragraph (lines 3-5) gains a sentence
+  anchors of the hand-written sections stay. Observed by AC6.
+- **S7** — The hand-written sentences. The runbook's opening paragraph gains a sentence
   holding the words "the rendered order", which wins where a section's position disagrees with it, and
   the new heading gains one saying `govkit apply` orders a selection by the same rule and `govkit
   update` walks the receipt's `kits` in the order `apply` wrote them, any kit the default set gained
-  after them (`tools/govkit/govkit.py:7982`, `:9234`, `:9273`). Observed by AC9.
+  after them (`tools/govkit/govkit.py#_cmd_apply`, `#_cmd_update`). Observed by AC9.
 - **S8** — The leg. Render parity runs in the `instruction render (one renderer of record)` leg, and that
-  leg must declare no `doc_reads`, or declare `WIRE-INTO-PROJECT.md`, because a doc-only push
-  skips a leg that declares `doc_reads` and none of whose paths moved (`.githooks/gate-env.sh:105-108`),
-  and the runbook is in `GATE_DOC_PATHS`. No new leg. Observed by AC7.
+  leg must declare no `doc_reads`, as it does not at `04fefcde5c`, or declare `WIRE-INTO-PROJECT.md`, because a
+  doc-only push skips a leg that declares `doc_reads` and none of whose paths moved, and the runbook is in
+  `GATE_DOC_PATHS` of `.githooks/gate-env.sh`. No new leg. Observed by AC7.
 - **S9** — The plants. `python tools/playbook/instruction_units.py fixture --plant <case>`, the seam
-  PLAY-dOrderedCharter-20 S10 builds, gains `runbook-order`, `runbook-hand-edit`, `runbook-stale`,
+  PLAY-dOrderedCharter-20 S10 built, its cases the `PLANTS` table there, gains `runbook-order`, `runbook-hand-edit`, `runbook-stale`,
   `runbook-not-installable`, `runbook-refusals` and `runbook-tokens`, each a throwaway tree of three
   descriptors, a `kit-schema.toml`, a `renderers.toml` and a runbook. Observed by AC1, AC2, AC3, AC4, AC5
   and AC8.
@@ -104,7 +115,7 @@ dPlacedRequest, dKeptSession, dFairHearing and dSafePassage reach this unit only
 ## 3. Non-goals (OUT)
 
 - Rendering the rest of the runbook. The per-kit sections, the migrations and the harness-migration
-  blocks `tools/govkit/selftest.py:14872` cuts out stay hand-written.
+  blocks `tools/govkit/selftest.py#main` cuts out by their markers stay hand-written.
 - Rendering the `govkit` verbs: §8 F7.
 - `kit-schema.toml`, `read_kit_rows`, `purpose`, `installable` and `why_not_installable`: units 10 and
   21. This unit reads them.
@@ -118,7 +129,7 @@ dPlacedRequest, dKeptSession, dFairHearing and dSafePassage reach this unit only
 
 - **consumes-from** `DEPL-dShippedRelease-10` — `kit-schema.toml`, the `[[field]]` rows each column is checked against, and `read_kit_rows`, the rows and their order; without them there is nothing to render
 - **consumes-from** `DEPL-dShippedRelease-21` — `installable`, `why_not_installable` and `purpose`, the fields the not-installable rows and the Purpose column render
-- **consumes-from** external — PLAY-dOrderedCharter-20 S4, S5, S8 and S10 (the renderer table, the scopes, the render gate, the fixture verb), TOOL-dLinkedLibrary-18 S2 and TOOL-dLinkedLibrary-52 (the region factory), PLAY-dOrderedCharter-36 S1 (`read_kind_schema`), each specced and unbuilt at this base, so each is a build-run precondition
+- **consumes-from** external — PLAY-dOrderedCharter-20 S4, S5, S8 and S10 (the renderer table, the scopes, the render gate, the fixture verb), TOOL-dLinkedLibrary-18 S2 and TOOL-dLinkedLibrary-52 (the region factory), each landed at `04fefcde5c`
 - **hands-off** `DEPL-dShippedRelease-78` — parity's line ending and its figure, which the minors batch repairs (review ids 19, 37, 59)
 
 ## 4. Design
@@ -144,27 +155,27 @@ The region holds one table and nothing else.
 | Kit | `id` | backticked |
 | Purpose | `purpose` | whitespace squeezed, each pipe escaped |
 | Requires | `requires` | each id backticked, comma-joined, `—` when empty |
-| Install | `adopt`, `selectable`, `why_not_installable` | the `[adopt]` argv, `conditional` when `selectable` says so and it has none, `—` otherwise |
+| Install | `adopt`, `selectable`, `why_not_installable` | the `[adopt]` argv, or that of the entry its `via` names, `conditional` when `selectable` says so and it has none, `—` otherwise |
 | Update | `regenerate` | each `[[regenerate]]` argv, joined by ` ; `, `—` when none |
 | Verify | `check` | the `[check]` argv, `—` when none |
 
 `{prefix}` renders `<prefix>`, `{kit}` renders `<prefix>/<home>` from the descriptor's `home`,
-`{memory_root}` and `{map_root}` render `<memory_root>` and `<map_root>`: the four of `TOKENS`
-(`tools/run-gates/regen.py:48`). The literal prefix never appears, because
-`tools/check-install-prefix.sh:241` bans it in this file. At this base the descriptors' argvs use
-`{prefix}` and `{kit}` only (PINNED, 2026-10-30).
+`{memory_root}` and `{map_root}` render `<memory_root>` and `<map_root>`: the four of
+`tools/run-gates/regen.py#TOKENS`. `{preset}`, the operator's answer in the policy kit's `[adopt]` argv, renders
+`<preset>`. The literal prefix never appears, because `tools/check-install-prefix.sh` bans it in this file. The
+descriptors' argvs use `{prefix}`, `{kit}` and `{preset}` only, PINNED at `04fefcde5c`.
 
 One region serves both orders because they are one order: `apply` writes `kits` in selection order
-(`tools/govkit/govkit.py:7982`) and `update` walks that list (`:9234`), appending what the default set
-gained (`:9273`). `read_kit_rows` orders through `order_by_needs`, which is `derive_install_order`'s
-loop (TOOL-dDeclaredLoop-12 §4), so the rendered order and `govkit`'s are one computation.
+(`tools/govkit/govkit.py#_cmd_apply`) and `update` walks that list, appending what the default set
+gained (`#_cmd_update`). `read_kit_rows` orders through `derive_needs_order`, which
+`#derive_install_order` there calls, so the rendered order and `govkit`'s are one computation.
 
 ### The flow
 
 ```python
 def read_runbook_target(root):          # the `playbook:runbook` row, or a Refusal
 def render_runbook_order(rows):         # rows -> the region's body, pure
-def write_runbook_order(root):          # splice_region, then one write with newline='\n'
+def write_runbook_order(root):          # set_region, then one write with newline='\n'
 def check_runbook_order(root):          # read_region against render_runbook_order
 ```
 
@@ -199,24 +210,24 @@ that changes a descriptor column after this lands owes one re-render, which the 
 
 - `WIRE-INTO-PROJECT.md`
 - `tools/playbook/render_playbook.py`
-- `tools/playbook/instruction_units.py`
-- `tools/playbook/renderers.toml`
+- `tools/playbook/instruction_units.py`: S2, S9
+- `tools/playbook/renderers.toml`: the row, and the head comment's list of renderers
 - `tools/govkit/check_runbook_parity.py`
 - `tools/govkit/selftest.py`
 
 ### Alternatives rejected
 
-- **The whole file rendered.** Rejected by reading it: 2,200 lines, from which `selftest.py:14872` cuts
+- **The whole file rendered.** Rejected by reading it: 2,301 lines, PINNED at `04fefcde5c`, from which `tools/govkit/selftest.py` cuts
   four bash blocks by their markers, and no descriptor holds the derive-or-ask judgement the rest
   carries. A template holding them all would be the same prose in a second file.
 - **A `gen:` marker pair.** `GEN_REGION_AWK` strips that family for the memory tree's readers, and this
-  file is no memory record; `gov:` is the family of `AGENTS.md:1` and of TOOL-dWellOiledMachine-21 S4's
+  file is no memory record; `gov:` is the family of `AGENTS.md`'s region and of TOOL-dWellOiledMachine-21 S4's
   `gov:harness-prompts`.
 - **A version column.** `cmd_mint` moves versions at every landing whose shipped bytes moved
-  (`tools/govkit/govkit.py:13497`), after the branch's render, so the region would stale on its own
+  (`tools/govkit/govkit.py#cmd_mint`), after the branch's render, so the region would stale on its own
   landing.
 - **A `[[regenerate]]` row.** A row on `tools/playbook/kit.toml` runs at every adopter's update and its
-  `writes` is what a rollback restores (`:50-55`), for a file no adopter holds. The leg's remedy line
+  `writes` is what a rollback restores, for a file no adopter holds. The leg's remedy line
   costs one command on the rare commit that needs it.
 - **A byte compare inside `check_runbook_parity.py`.** A second comparator of one render, reached from
   an expansion kit, for a gate PLAY-dOrderedCharter-20 S8 already runs over every scope.
@@ -225,8 +236,8 @@ that changes a descriptor column after this lands owes one re-render, which the 
 ## 5. Production-readiness checklist
 
 - security — no new secret, egress or automation surface; the scope writes one file, between one pair
-  of markers the table names, under `splice_region`'s refusal of a body holding its marker.
-- perf / scale — one descriptor read per run, and the compare costs milliseconds; 30 rows at this base.
+  of markers the table names, under `set_region`'s refusal of a body holding its marker.
+- perf / scale — one descriptor read per run, and the compare costs milliseconds; 31 rows, PINNED at `04fefcde5c`.
 - error / empty / loading states — every refusal of S5 leaves the file unchanged; an empty population
   refuses, so a table of no rows never reads as parity.
 - observability — one line on green naming the row count, one on red naming the file, region, line and
@@ -262,7 +273,8 @@ that changes a descriptor column after this lands owes one re-render, which the 
 - **AC5** — When `python instruction_units.py fixture --plant runbook-refusals` runs its cases, no pair, two
   pairs, a `purpose` holding the marker, an empty population, a `requires` cycle, no `[[target]]` row and a
   column key absent from `kit-schema.toml` each exit non-zero naming the cause with the file's
-  `git hash-object` unchanged; a tree with no runbook prints `runbook: no target in this tree` and exits 0.
+  `git hash-object` unchanged; a tree with no runbook prints `runbook: no target in this tree` and exits 0,
+  and `--check-render` with no scope names no red for the `renderers.toml` row there.
   Red when: an empty or malformed region reads as parity, or a refused render writes.
 - **AC6** — When `python tools/govkit/check_runbook_parity.py` runs on the tree it prints
   `0 problem(s) · pin 0`; in a fixture repository holding a copy of it, a registry of two entries, one
@@ -270,14 +282,14 @@ that changes a descriptor column after this lands owes one re-render, which the 
   row naming no entry it exits 1 naming the row; with the pair gone it exits 1.
   Red when: a section-less entry passes, or the check credits a row outside the pair.
   fixture: a scratch repository under `%TEMP%/<short-name>`; the checker finds its root by `.git`.
-  figure: 0 is the PINNED equality; 18 was PINNED at `f4597719` from 30 entries and 12 anchors, and
+  figure: 0 is the PINNED equality; 17 is PINNED at `04fefcde5c` from 31 entries and 14 anchors, and
   the 32 entries of DEPL-dShippedRelease-21 S3 are all rendered, `lib` and `govkit` unnumbered.
 - **AC7** — When `python -c "import json, sys; print([(l['argv'], l.get('doc_reads')) for l in json.load(open(sys.argv[1], encoding='utf-8')) if l['name'] == 'instruction render (one renderer of record)'])" tools/gate-legs.json`
   runs, it prints one row whose argv runs `--check-render` with no `--scope`, its `doc_reads` `None` or
   naming `WIRE-INTO-PROJECT.md`.
   Red when: a doc-only push of a hand edit to the region skips the compare.
-- **AC8** — When `python instruction_units.py fixture --plant runbook-tokens` renders argvs using `{prefix}`
-  and `{kit}`, the rows spell `<prefix>/<home>/…` and no literal prefix or brace, a pipe in a `purpose`
+- **AC8** — When `python instruction_units.py fixture --plant runbook-tokens` renders argvs using `{prefix}`,
+  `{kit}` and `{preset}`, the rows spell `<prefix>/<home>/…`, `<preset>` and no literal prefix or brace, a pipe in a `purpose`
   stays in one cell, and an argv carrying `{nosuch}` refuses naming the kit and the token.
   Red when: a literal prefix reaches the runbook, or an unknown token renders.
 - **AC9** — When `git grep -n -F "playbook:runbook" -- '*renderers.toml'` and `git grep -n -F "the rendered
@@ -292,10 +304,7 @@ that changes a descriptor column after this lands owes one re-render, which the 
 
 ## 7. Gates
 
-`govkit runbook parity` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `playbook render selftest` · `policy fixtures` · `playbook parity` · `install-prefix (shipped surface)` · `dead-path carriers (deleted files still named)` · `python resolver (behaviour + inline parity + idiom ban)` · `spec tokens (a spec's own names resolve)`
-
-The close also reads the `instruction render (one renderer of record)` leg, which PLAY-dOrderedCharter-20
-S10 adds and no manifest holds at this base, so it sits in this sentence and not on the line above.
+`govkit runbook parity` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `playbook render selftest` · `policy fixtures` · `playbook parity` · `install-prefix (shipped surface)` · `dead-path carriers (deleted files still named)` · `python resolver (behaviour + inline parity + idiom ban)` · `spec tokens (a spec's own names resolve)` · `instruction render (one renderer of record)`
 
 New arm: tools/playbook/instruction_units.py · covers AC1 AC2 AC3 AC4 AC5 AC8 AC10 · the `runbook-*` fixture cases of S9 and S10, each failing case staged by its plant · none
 New arm: tools/govkit/selftest.py · covers AC6 · a scratch repository holding a copy of `check_runbook_parity.py`, its failing case a rendered row deleted · none
@@ -313,10 +322,10 @@ New arm: tools/govkit/selftest.py · covers AC6 · a scratch repository holding 
   its population, as fates:180 has it stay, and S4 states the definition.
   RESOLVED (agent, 2026-10-30, delegated): (a), rung 3, the most feature-rich survivor. widens: none · relaxes: none
 - **F3 — How does a core renderer reach the install order, which sits in
-  `tools/govkit/govkit.py:911`?** Scout E's F4. Options: (a) an `optional` row under
+  `tools/govkit/govkit.py#derive_install_order`?** Scout E's F4. Options: (a) an `optional` row under
   PLAY-dOrderedCharter-16 S2 with a named fallback; (b) a reader in the core.
   `layer-expansions.md:443` makes the descriptor schema a core point, and DEPL-dShippedRelease-10 S6
-  puts `read_kit_rows` in `tools/playbook/kit_factory.py`, carrying `order_by_needs` inline "so a core
+  puts `read_kit_rows` in `tools/playbook/kit_factory.py`, carrying `derive_needs_order` inline "so a core
   reader reaches the order with no govkit". The scope calls `read_kit_rows` and imports nothing from
   `tools/govkit/`, so `check_layers.py` finds no edge.
   RESOLVED (agent, 2026-10-30, delegated): (b), rung 1. widens: none · relaxes: none
@@ -361,6 +370,14 @@ New arm: tools/govkit/selftest.py · covers AC6 · a scratch repository holding 
   pack's services get ports `allocate_workspace` records, and a planted `up —` line naming a port
   outside them is red.
   RESOLVED (agent, 2026-10-30, delegated): (a), rung 5, the most capable option failing only the goal bound, the standing ruling ER:240. widens: none · relaxes: none
+- **F9 — How does a table row naming a file outside the instruction population pass `check_renderers`?** F2 and
+  F4 give the scope a `[[target]]` row, and F4 cites the `messages` scope as a precedent. At `04fefcde5c` that
+  scope has no row, its files being derived in code, and `tools/playbook/instruction_units.py#check_renderers`
+  reds a path claiming no instruction file, in gov and at every adopter the table ships to. Options: (a) a row
+  carrying `region` is graded apart, its file present with one pair or absent with S5's line; (b) no row, the
+  path and marker constants of the scope; (c) the runbook in `INSTRUCTION_PATHSPECS`, which F4 refuses. (b)
+  fails AC9 and types the fact S2 derives. RESOLVED (agent, 2026-12-26, delegated): (a), rung 3. widens: none ·
+  relaxes: none
 
 ## 9. Revision log
 
@@ -369,24 +386,19 @@ New arm: tools/govkit/selftest.py · covers AC6 · a scratch repository holding 
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §1 · the header's verb on DEPL-dShippedRelease-32 becomes `advances` and §1 stops calling this the last unit in build order, because the audit rounds put units after it (owner's stop ruling, `memory/builds/dShippedRelease/prompts/2026-11-01-prompt-DEPL-dShippedRelease-1-owner-stop-chain.md`); no scope, design or criterion moved.
 - rev-4 · 2026-12-04 · §2 S10 · §4 Inventory · §6 AC10 · §7 · §8 F5 · the ask for a lock exemption is withdrawn and S10 has the region scope write no lock row, observed by AC10; §8 F8's ask stands, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 8.
+- rev-5 · 2026-12-26 · §1, §2 opening and preconditions, S2, S3 and S5 to S9, §3, §4, §5, §6 AC5, AC6 and AC8, §7, §8 F9, §10 · re-grounded on HEAD `04fefcde5c`: the renderer table, the scopes, the render leg and the region factory are landed, its writer being `set_region`, the order helper is `derive_needs_order` and the schema reader unit 10's `read_schema_file`, `check_renderers` reds a row outside the instruction population, so a `region` row is graded apart (F9), the policy kit's argv holds `{preset}` and the agent-cap entry adopts by `via`, so the table renders both, the pin reads 17, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seams extended are `render` and the scope flags of `tools/playbook/render_playbook.py` (`:1024`,
-PLAY-dOrderedCharter-20 S5), `splice_region` and `read_region` (TOOL-dLinkedLibrary-18 S2),
-`read_kit_rows` (DEPL-dShippedRelease-10 S6), `read_kind_schema` (PLAY-dOrderedCharter-36 S1), and the
-ratchet of `tools/govkit/check_runbook_parity.py:42`, `:60`. `python tools/codebase-map/reuse_lookup.py
-"render a section of a hand written document from declared rows and red a hand edit to it"` ranked
-`render` and name-stem hits; `"compare a generated region of a document with a fresh render and refuse
-a difference"` ranked `render` and the shell `region`, the factory's own population; `"order kits by
-their declared dependencies for an install"` ranked `resolve_kit_dir` and name-stem hits and missed
-`derive_install_order`, which source shows at `tools/govkit/govkit.py:911`. Each lookup confirms no
-renderer takes a section inside a hand-written document at this base.
+The seams extended are the scope flags of `tools/playbook/render_playbook.py#main`, `#set_region` and
+`#read_region` there, `read_kit_rows` and `read_schema_file` (DEPL-dShippedRelease-10 S6, S1), and the
+ratchet of `tools/govkit/check_runbook_parity.py`, its `ANCHOR` and `PROBLEM_PIN`. They are the rows of the
+scout's record, `2026-10-30-build-DEPL-dShippedRelease-9-reuse-scout-e.md`, and each holds at `04fefcde5c`.
+The one renderer there taking a region inside a hand-written file is the `messages` scope, over harness
+scripts and its own templates, so for descriptor rows rendered into a document no existing seam fits.
 
-Where records and source disagree: PLAY-dOrderedCharter-20 §10 cites `render` at `:979`, and it is at
-`:1024`. The gap register says 163 KB, and the file is 164,498 bytes. The ratchet's comment measures 8
-anchors over 26 entries, and the tree holds 12 over 30, the same 18. The scout's order source is right
-at `:911`, and `read_kit_rows` now carries it. The scout's fork F4 assumed the order stayed in an
+Where records and source disagree: the gap register says 163 KB, and the file is 173,022 bytes, PINNED at
+`04fefcde5c`. The scout counts 12 anchors over 30 entries, and that tree holds 14 over 31. The scout's fork F4 assumed the order stayed in an
 expansion; DEPL-dShippedRelease-10 S6 settles that.
 
 Recall terms used: `python tools/memory-recall/query.py "how is the install runbook derived from kit descriptors and how is a hand edit to a rendered section refused" --terms "runbook render parity kit descriptors operator order install update region WIRE-INTO-PROJECT govkit anchor"`, and `python tools/memory-recall/query.py "what closes the runbook half of gap-deploy-08 and what stays stated only" --terms "gap-deploy-08 isolate ports up line stated only runbook narrative parity allocator checker"`

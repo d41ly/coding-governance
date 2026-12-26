@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-65 — every failure line of `check-kit-versions.sh` gets a home in `derive_version_findings` or a named retirement
 
-**Status:** DEFERRED · rev-2 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 2 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 2 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -9,6 +9,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
 
 <!-- /gen:spec-records -->
@@ -26,7 +27,9 @@ with no signal, and unit 10's AC9 plants none of them.
 
 - **S1** — The table of §4 is the disposition of every `kit-versions:` line at `f4597719`,
   re-derived at the pass by `grep -n 'kit-versions:' tools/check-kit-versions.sh`. Every line has a
-  home or a reason. A line the table does not hold stops the pass. Observed by AC1.
+  home or a reason. A line the table does not hold stops the pass. At `04fefcde5c` the script prints the
+  same lines in the same order, each further down by the resolver blocks it now carries inline, so the
+  table's keys are lines of the blob at `f4597719`. Observed by AC1.
 - **S2** — `derive_marker_findings(root)` in `tools/govkit/govkit.py`, called by
   `derive_version_findings`, holds the per-file arms S8 lacks: `manifest-format`,
   `template-no-marker`, `restated-constant` and `workflow-meta`, each raising one finding that names
@@ -48,19 +51,19 @@ with no signal, and unit 10's AC9 plants none of them.
 
 ### Evidence
 
-- `tools/check-kit-versions.sh:185` compares `MANIFEST-TEMPLATE.md`'s `kickoff-manifest: v` with `MANIFEST_FORMAT`; `:276` and `:318` fail a template with no marker; `:303` and `:307` hold
-  `KIT_UNATTENDED_VERSION` and its same-line marker across scripts; `:361` and `:364` hold drift-audit `meta.version`.
-- Arm 5c's `seen == 0` is per entry (`tools/govkit/govkit.py:2222-2290`, report id 30), so a template sibling losing its marker is not seen.
+- `tools/check-kit-versions.sh` compares `MANIFEST-TEMPLATE.md`'s `kickoff-manifest: v` with `MANIFEST_FORMAT`; fails a memory-tree or unattended template with no marker; holds
+  `KIT_UNATTENDED_VERSION` and its same-line marker across scripts; and holds drift-audit `meta.version`.
+- Arm 5c of `tools/govkit/govkit.py#selfcheck` counts `seen == 0` per entry (report id 30), so a template sibling losing its marker is not seen.
 
 ### The disposition
 
 | Lines | What the line asserts | Home |
 |---|---|---|
-| `:23`, `:118` | the script locates itself and a python | retired with the script: `govkit.py version` is that python, and `:13602`'s usage names it |
-| `:140`, `:164` | a declared carrier's marker, and a `meta.version` marker | arm 5c's compare in `derive_version_findings` |
+| `:23`, `:118` | the script locates itself and a python | retired with the script: `govkit.py version` is that python, and its `USAGE` names it |
+| `:140`, `:164` | a declared carrier's constant, `KIT_GOVKIT_VERSION` among them, and a `meta.version` marker | arm 5's one-line rule, govkit's own once DEPL-dShippedRelease-21 makes it an entry, and arm 5c's compare in `derive_version_findings` |
 | `:182`, `:185` | manifest seed against `MANIFEST_FORMAT` | `manifest-format` |
 | `:191` | `KIT_MANIFEST_VERSION`'s same-line marker | `restated-constant` |
-| `:200`, `:214`, `:219` | agent-cap constant, a population of zero, each carrier | arm 5c, its zero case kept as a finding |
+| `:200`, `:214`, `:219` | agent-cap constant in `scratch-guard.js`, a population of zero, each carrier | arm 5c, its zero case kept as a finding |
 | `:232`, `:235`, `:236`, `:244`, `:338`, `:348`, `:385`, `:396`, `:406` | one kit's constant against its named markers | arm 5c |
 | `:264`, `:271`, `:276`, `:279` | memory-tree templates: constant, population, no marker, wrong marker | `template-no-marker` and arm 5c |
 | `:298`, `:303`, `:307` | `KIT_UNATTENDED_VERSION` restated across four scripts | `restated-constant` |
@@ -97,7 +100,7 @@ with no signal, and unit 10's AC9 plants none of them.
 - **AC1** — When `grep -c 'kit-versions:' tools/check-kit-versions.sh` runs at the pass, its count
   equals the lines the disposition table lists.
   Red when: a failure line has no row, so a check vanishes with the script.
-  figure: the count is DERIVED at observation time; 33 is PINNED at `f4597719` by the same grep.
+  figure: the count is DERIVED at observation time; 33 is PINNED at `f4597719` by the same grep, and reads the same at `04fefcde5c`.
 - **AC2** — When `python tools/govkit/govkit.py version` runs on a scratch copy whose
   `MANIFEST-TEMPLATE.md` marker is one value behind `MANIFEST_FORMAT`, it exits 1 naming
   `manifest-format`.
@@ -126,13 +129,14 @@ none
 
 - rev-1 · 2026-10-30 · initial draft, promoted from review id 30 (HIGH, item H9) of the round-1 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 106); no scope, design or criterion moved.
+- rev-3 · 2026-12-26 · §2 S1, §4, §6 AC1, §10 · re-grounded on HEAD `04fefcde5c`: the script's lines moved and none was added, so the table stays keyed to `f4597719`, `KIT_GOVKIT_VERSION`'s row gains its home, and the other line citations become symbols, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seam extended is DEPL-dShippedRelease-10's `derive_version_findings`, over arm 5c at
-`tools/govkit/govkit.py:2222`.
-`python tools/codebase-map/reuse_lookup.py "compare kit version markers with their constants"`
-ranked `resolve_kit_dir`, `kit_rel` and `default_kits`, name-stem hits and no second marker reader.
+The seam extended is DEPL-dShippedRelease-10's `derive_version_findings`, over arm 5c of
+`tools/govkit/govkit.py#selfcheck`, whose basis is `tools/govkit/govkit.py#derive_marker_basis`. The scout's
+record, `2026-10-30-build-DEPL-dShippedRelease-9-reuse-scout-e.md`, names no second marker reader, no
+existing seam reads a version claim per file, and none landed since.
 The recall probe surfaced report item H9 and TOOL-aBoundedVerdict-29, which records that a marker
 remedy once named three of five sites; both agree that the sites must be listed.
 

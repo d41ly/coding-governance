@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-10 — the kit factory, its conformance gate, and one version and one wiring verdict
 
-**Status:** DEFERRED · rev-7 · 2026-11-12 · node d · Tier-2 · base f4597719 · streams deployer · order 1 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-8 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 1 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0420@7a9716bf whole
 **Carries:** node:item.kits.version
@@ -12,127 +12,148 @@
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-build-DEPL-dShippedRelease-9-reuse-scout-e.md](../build/2026-10-30-build-DEPL-dShippedRelease-9-reuse-scout-e.md) | research | DEPL-dShippedRelease-9 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
+| [2026-12-26-prompt-DEPL-dShippedRelease-10-1-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-10-2-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-10-2-spec-writer.md) | log | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
 <!-- /gen:spec-records -->
 
 ## 1. Goal
 
-Kit is the last of foundations C3's seventeen kinds with no factory or gate worth the name: 30
-descriptors carry 27 top-level keys, nothing validates a key (`gap-tool-07`), and wiring and version
+Kit is, beside lens, the one kind of `tools/playbook/kinds.toml` whose `factory` and `gate` are blank:
+31 descriptors carry 36 top-level keys (PINNED at `04fefcde5c`), the one key check,
+`tools/govkit/govkit.py#check_descriptor_keys`, never leaves gov (`gap-tool-07`), and wiring and version
 lockstep are each judged several ways (`gap-tool-02`). This unit lands the kit schema, the `new tool-kit`
 factory, the core `kit conformance` gate over the whole population, the one version check, the one
 wiring verdict, and `item.kits.version`, the row and slot for what `cmd_mint` already does.
 
 ## 2. Scope (IN)
 
-- **S1** — The schema, `tools/playbook/kit-schema.toml` (I3): a `[kind]` table with `name = "kit"` and
-  one `[[field]]` row per top-level descriptor key, in PLAY-dOrderedCharter-36 S1's grammar, adding
-  `type` (`text`, `list`, `table`, `rows` or `bool`) and `required` (`every` or `optional`). It holds
-  today's 27 keys and the keys of S2, read through `read_kind_schema`
-  (`tools/playbook/row_checks.py`, PLAY-dOrderedCharter-36 S1). No row declares `widens`, so every
-  field reads fixed, and the `kind.tool-kit` row carries no `schema` key, so an overlay table naming a kit
-  stays refused (PLAY-dOrderedCharter-35 S10). Observed by AC1.
+- **S1** — The schema, `tools/playbook/kit-schema.toml` (I3): a `[kind]` table with `name = "tool-kit"`,
+  the kind's own name, which the reader compares, and one `[[field]]` row per top-level descriptor key,
+  in PLAY-dOrderedCharter-36 S1's grammar, adding `type` (`text`, `list`, `table`, `rows` or `bool`) and
+  `required` (`every` or `optional`). It holds every key a descriptor carries at the pass and the keys of
+  S2, read through `read_schema_file`, the file half of `tools/playbook/overlay_rows.py#read_kind_schema`
+  factored out (§8 F10). No row declares `widens`, so every field reads fixed, and the `kind.tool-kit` row
+  carries no `schema` key, so an overlay table naming a kit stays refused by
+  `tools/playbook/overlay_rows.py#read_overlay_rows`. The second list of the same keys,
+  `tools/govkit/govkit.py#DESCRIPTOR_KEYS`, is joined to this one (§8 F11). Observed by AC1.
 - **S2** — The P28 fields (§8 F3). Two new list keys, `records` (each a `name` of
   `tools/memory-tree/record-kinds.toml`) and `policies` (each a `name` of
   `tools/policy/catalogue.toml`), filled on every descriptor at the pass from the record registry's
-  `writer` column and the literal reader census. `layer` and `optional` stay PLAY-dOrderedCharter-16
+  `writer` key and the literal reader census. `layer` and `optional` stay PLAY-dOrderedCharter-16
   S2's; `declares` and `uses` stay on `tools/playbook/layers.toml`'s rows; `units` stays on
   PLAY-dOrderedCharter-9's `instructions.toml`. A third key, `resolves`, lists the sibling homes a
   kit probes and degrades without (§8 F8), and a fourth, `dates`, lists paths outside the kit's claim
-  whose moves its version dates (§8 F5). Observed by AC2 and AC5.
+  whose moves its version dates (§8 F5). `dates` replaces `version_from.delegates`, which
+  `tools/govkit/govkit.py#read_delegates` reads out of the script S9 deletes: memory-tree's row becomes
+  `dates = ["{prefix}/check-spec-tokens.py"]`, and that function reads `dates`. Each new key, and the
+  `gov` key of `[check]` (S10), gains its `DESCRIPTOR_KEYS` row naming the file that reads it, since
+  selfcheck arm 3e refuses an undeclared key. Observed by AC2 and AC5.
+  **Readers:** by name: `tools/govkit/govkit.py`, `tools/memory-tree/kit.toml`, `tools/govkit/registry.toml`
+  and `tools/govkit/selftest.py` spell `delegates` · by value: `derive_epoch_state`, whose measured paths
+  the listed file joins, unchanged.
 - **S3** — The gate. `python tools/playbook/kit_factory.py --conform`, leg `kit conformance`, grades
   every descriptor `check_layers.read_descriptors` returns (PLAY-dOrderedCharter-16 §4), by the arms
   of §4 "The arms", each a red naming the descriptor and key. It runs where govkit is absent, as
   TOOL-dWitnessedBar-45 S3 requires of a shipped verb, and a registry a tree does not hold prints one
   `not graded here` line naming the arm. An empty population refuses. The leg is a `[[gate_leg]]`
-  row of `tools/playbook/kit.toml` carrying `enforces` with every tag of the kind's `binds`.
+  row of `tools/playbook/kit.toml` in the grammar of `tools/run-gates/leg_factory.py#KEY_ORDER`, carrying
+  `enforces` with every tag of the kind's `binds`.
   Observed by AC1, AC2, AC3 and AC5.
 - **S4** — The factory. `python tools/playbook/core.py new tool-kit <name> --layer <tag>`, which runs the
   kind row's `factory`, writes `tools/<name>/kit.toml`, a `README.md` carrying the `gov:kit` marker, a
   module holding the version constant, and the `[[entry]]` row of `tools/govkit/registry.toml`. It
   refuses a name that fails `seg` or is taken, and refuses what `--conform` would refuse.
   Observed by AC4.
-- **S5** — The kind row. The `kind.tool-kit` row of `tools/playbook/kinds.toml` (PLAY-dOrderedCharter-7
-  S4) gains `population`, `factory` and `gate`, and its `kind` row leaves
-  `tools/playbook/core-pending.txt`. Observed by AC6.
+- **S5** — The kind row. The `kind.tool-kit` row of `tools/playbook/kinds.toml` gains
+  `factory` and `gate`, its `population` widens from `{prefix}/*/kit.toml` to `{prefix}/*kit.toml`, the
+  pathspec `kind.command` uses, so it holds the flat entries too, and its `kind` row leaves
+  `tools/playbook/core-pending.txt`. So does each `leg` row there naming a leg S9 or S10 ends. That list
+  only shrinks, so each new leg declares `enforces`: `principle.p16` on the gate, `practice.one-fact` on
+  S8's and `practice.derive` on S10's. Observed by AC6.
 - **S6** — The readers. `read_kit_rows(root, ids=None)` returns the descriptor rows in install order,
-  through `order_by_needs` (TOOL-dDeclaredLoop-12 S5) over each row's `requires`, whose
-  `needs_graph_py` inline block `tools/playbook/kit_factory.py` carries, the parity arm finding a copy
-  by its marker, so a core reader reaches the order with no govkit. `read_python_floor(root)` returns the one declaration
-  `tools/lib/python-floor.txt` through `read_floor` (TOOL-dSafePassage-11 S1), refusing where the
-  file is absent or malformed. Observed by AC7 and AC8.
+  through `tools/lib/needs_graph.py#derive_needs_order` over each row's `requires`, whose
+  `needs_graph_py` inline block `tools/playbook/kit_factory.py` carries, as `tools/loop/loop_lib.py`
+  does, the parity arm finding a copy by its marker, so a core reader reaches the order with no govkit.
+  `read_python_floor(root)` returns the `<major>.<minor>` text of the one declaration
+  `tools/lib/python-floor.txt`, joined from the pair `tools/lib/python_floor.py#read_floor` answers,
+  refusing where the file, or `tools/lib`, is absent or malformed. Observed by AC7 and AC8.
 - **S7** — The `none` rule (§8 F4). `version_from = { none = … }` is refused unless the kit ships no
-  bytes. Each of the nine surviving entries of §4 "The version constants" gains a constant and a
-  `version_from` row. Observed by AC3 and AC9.
+  bytes, as the `playbook` entry does since PLAY-dOrderedCharter-31. Each of the seven entries of §4 "The
+  version constants" gains a constant, its `gov:kit <id>@1.0` marker on the same line, without which arm
+  5c refuses an entry declaring a constant, and a `version_from` row. Observed by AC3 and AC9.
 - **S8** — The one version check, `python tools/govkit/govkit.py version [--base <rev>]`, leg
   `kit version (one check)`, an `[[exempt_leg]]` row because versions are minted in gov alone.
   `cmd_version` replaces `cmd_epoch` and calls `derive_version_findings`: well-formedness of each entry's value
   (arm 5's rule), every marker against its constant (arm 5c's), the epoch state
-  (`derive_epoch_state`, `tools/govkit/govkit.py:13363`), each `dates` path, and the template marker's
-  presence and form (`tools/check-placeholders.sh`'s default mode). Observed by AC9 and AC10.
-  **Readers:** by name: `tools/govkit/govkit.py` (`cmd_epoch`, the `epoch` dispatch at `:14079`, the
-  usage at `:13602`, the comments at `:773`, `:2236`, `:13330`, `:13424`, `:13463`),
-  `tools/govkit/selftest.py`, `tools/gate-legs.json`, `tools/govkit/registry.toml`,
-  `tools/govkit/subject-pins.tsv`, `tools/run-gates/ceiling-evidence.txt` · by value: the `epoch:`
-  lines of `tools/govkit/selftest.py`, rewritten; `tools/push-main.sh` reads `mint`, which keeps its
-  verb and its `derive_epoch_state` call.
+  (`tools/govkit/govkit.py#derive_epoch_state`), each `dates` path, and the template marker's
+  presence and form (`tools/check-placeholders.sh`'s default mode). `epoch`'s boundary rule stays: with
+  neither `--base` nor `GATE_PUSH_BASE`, a move no bump dates prints `owed at the lander` and passes.
+  Observed by AC9 and AC10.
+  **Readers:** by name: `tools/govkit/govkit.py` (`cmd_epoch`, its dispatch in `main`, `USAGE`, the comments),
+  `upgrade_steps.py`, `step_gate.py`, `adopters.toml`, `registry.toml`, `subject-pins.tsv` and
+  `selftest.py` beside it, `run-gates.sh`, its README and its two evidence files,
+  `skills/session-kickoff/manifest-check.sh`, `memory/guides/SESSION-KICKOFF.md`,
+  `WIRE-INTO-PROJECT.md`, `help/step-gate.md`, `memory/project/docs-undocumented.txt` · by value: the
+  `epoch:` lines of `tools/govkit/selftest.py`, rewritten; `mint`, which keeps its verb and its
+  `derive_epoch_state` call; the step gate's `verb` class, so `verb:govkit.py:epoch` vanishes and S9's
+  row names it.
 - **S9** — The four folded checks go. Leg `kit version markers`, the `check-kit-versions` entry (a
-  `[[retired]]` row of `tools/govkit/registry.toml`, successor `none`, TOOL-dSafePassage-1 S2) and
+  `[[retired]]` row of `tools/govkit/registry.toml`, successor `none`) and
   `tools/check-kit-versions.sh`; leg `verdict epoch (kit version dates the engine)`, its self-test leg,
   and `tools/memory-tree/check-verdict-epoch.sh` with its suite; leg
   `kit epoch (shipped bytes move, the version moves)`; leg `playbook placeholder catalogue` and that
-  script's default mode, whose `--check` survival mode stays for the `playbook-placeholders` hole;
-  selfcheck arms 5, 5b and 5c.
-  Observed by AC9 and AC11.
-  **Readers:** by name: `.governance/deploy.toml`, `.memory-tree.conf` (`ARMS_FLOORS`),
-  `WIRE-INTO-PROJECT.md`, `tools/check-testsuite-counts.sh`, `tools/drift-audit/README.md`,
-  `tools/drift-audit/drift_report.py`, `tools/gate-legs.json`,
-  `tools/govkit/entries/check-kit-versions.kit.toml`,
-  `tools/govkit/entries/check-placeholders.kit.toml`, `tools/govkit/govkit.py`,
-  `tools/govkit/registry.toml`, `tools/govkit/selftest.py`, `tools/govkit/subject-pins.tsv`,
-  `tools/memory-recall/recall_conf.py`, `tools/memory-tree/README.md`, `tools/memory-tree/kit.toml`,
-  `tools/memory-tree/hygiene-parity.test.sh`, `tools/memory-tree/row_grammar.py`,
-  `tools/policy/kit.toml`, `tools/process-monitor/kit.toml`, `tools/run-gates/README.md`,
-  `tools/run-gates/ceiling-evidence.txt`, `tools/unattended/check-brief-recorded.sh`,
-  `tools/unattended/check-pass-order.sh`, `tools/unattended/check-unattended.sh`,
-  `tools/workflows/README.md`, `memory/project/spawn-idiom-sites.txt`,
-  `memory/project/substitution-fed-loops.txt`, `memory/project/testsuite-count-waivers.txt`,
-  `memory/project/unarmed-branches.txt`, `memory/map/features/memory-tree-hygiene.md`,
-  `memory/map/features/govkit.md`, `memory/map/features/lexicon.md`,
-  `memory/map/features/testsuite-counts.md`, each by a git grep at the pass · by value: the
-  `--closure` verb of `tools/memory-tree/import_walk.py` (PLAY-dOrderedCharter-16 S5), whose one
-  caller leaves and which leaves with it while `derive_import_closure` stays for its other reader;
+  script's default mode, whose `--check` survival mode stays, read by its own suite alone since the
+  `playbook-placeholders` hole left; selfcheck arms 5, 5b and 5c. The step gate reds a member that
+  vanishes with no row, so the `[[retired]]` row's `surfaces` names each: the `entry:` member, the
+  `file:` and `installable:` members of both deleted scripts and of
+  `{prefix}/playbook/check-kit-versions.kit.toml`, and S8's `verb:` member. Observed by AC9 and AC11.
+  **Readers:** by name: each re-found by a git grep at the pass, `.governance/deploy.toml`,
+  `.memory-tree.conf` (`ARMS_FLOORS`), `WIRE-INTO-PROJECT.md`, `tools/check-testsuite-counts.sh`,
+  `tools/drift-audit/README.md`, `tools/drift-audit/drift_report.py`, both `tools/govkit/entries/`
+  descriptors, `govkit.py`, `refusal_join.py`, `registry.toml`, `upgrade_steps.py`, `subject-pins.tsv`
+  and `fixtures/release-0/arms.toml` under `tools/govkit/`, the README, `kit.toml`, `marker-words.toml`,
+  `hygiene-parity.test.sh` and `row_grammar.py` of memory-tree, the `kit.toml` of playbook, policy and
+  process-monitor, `tools/playbook/core-pending.txt`, the README, the two evidence files and
+  `selftest-budgets.txt` of run-gates, the three `tools/unattended/` checks restating the kit's version,
+  `tools/workflows/README.md`, the ledger rows of `memory/project/` keyed by either script, and the
+  memory-tree-hygiene, govkit and lexicon dossiers · by value: `tools/govkit/selftest.py`, whose arms
+  apply `check-kit-versions` to a target, read `DELEGATES` and drop `check-verdict-epoch.test.sh` from a
+  copy, each re-keyed to a surviving entry; the `--closure` verb of `tools/memory-tree/import_walk.py`
+  and `derive_import_closure` behind it, whose one caller leaves, while `scan_imports` and
+  `derive_module_closure` stay for their readers;
   arm 5b's comparison in `tools/govkit/govkit.py`, which compared gate rows with the registry and has
   no gate left to compare.
 - **S10** — The one wiring verdict (§8 F6). `tools/run-gates/kit_wiring.py`, leg
   `kit wiring (every descriptor's check)`, a `[[gate_leg]]` row of `tools/run-gates/kit.toml`, reads every tracked
   descriptor through `regen.read_descriptors`, resolves each `[check]` argv through
-  `regen.resolve_argv`, runs the twelve rows and prints one line per kit, red when any row exits
-  non-zero. A `[check.gov]` table replaces a row's argv where the tree holds govkit (the `exists:`
-  test of TOOL-dWitnessedBar-45 S1), `agent-instructions` carrying `--aliases claude` there.
-  Observed by AC12.
+  `regen.resolve_argv`, runs every row carrying one and prints one line per kit, red when any row exits
+  non-zero. A `[check.gov]` table replaces a row's argv where the tree holds govkit, as
+  `tools/run-gates/regen.py#check_when` reads an `exists:` test. `playbook-render` carries the one such
+  table, the entry-files compare with `--aliases claude` (§8 F12). Observed by AC12.
   **Readers:** by name: the eleven legs `agent-instructions wiring`, `memory-recall skill wiring`,
   `drift-audit wiring`, `process-monitor wiring`, `runlog skill wiring`, `cleanup skill wiring`,
   `unattended skill wiring`, `run-gates wiring`, `lexicon wiring`, `playbook render wiring` and
   `roles render wiring` retire from `tools/gate-legs.json`, `tools/govkit/subject-pins.tsv`,
-  `tools/run-gates/ceiling-evidence.txt`,
-  `tools/memory-recall/kit.toml`, `tools/drift-audit/kit.toml`, `tools/process-monitor/kit.toml`,
-  `tools/runlog/kit.toml`, `tools/branch-reconcile/kit.toml`, `tools/unattended/kit.toml`,
-  `tools/run-gates/kit.toml`, `tools/lexicon/kit.toml`, `tools/playbook/kit.toml`,
-  `tools/roles/kit.toml`, with their prose in `tools/branch-reconcile/README.md`,
-  `tools/lexicon/README.md`, `tools/lexicon/adopt-lexicon.sh`, `tools/lexicon/selftest.py`,
-  `tools/process-monitor/adopt-process-monitor.sh`, `tools/roles/README.md`, `tools/runlog/README.md`,
-  `tools/check-wiring.sh`, `.githooks/pre-commit`, `.githooks/pre-commit.test.sh` and six
-  `memory/map/features/` dossiers · by value: `tools/govkit/matrix.py:80`, which keys an expected line
-  by leg name and re-keys to the new leg, and `tools/govkit/selftest.py` (`:16286-16303`), whose
-  planted leg name moves with it.
+  `tools/run-gates/ceiling-evidence.txt`, the
+  ten kits' `kit.toml`, the `[[exempt_leg]]` row of `tools/govkit/registry.toml` that holds
+  `agent-instructions wiring`, and `tools/playbook/instructions.toml`'s `enforced-by`, with their prose
+  in `WIRE-INTO-PROJECT.md`, `help/adopt.md`, `help/roles.md`, `help/upgrade-steps.md`, the
+  branch-reconcile, lexicon, roles and runlog READMEs, `tools/lexicon/adopt-lexicon.sh`,
+  `tools/lexicon/selftest.py`, `tools/process-monitor/adopt-process-monitor.sh`,
+  `tools/roles/adopt-roles.test.sh`, `tools/check-wiring.sh` and the dossiers a git grep of the leg
+  names finds · by value: `tools/govkit/matrix.py#SCRATCH_EXPECT`, which keys an expected line by leg name and re-keys to the new
+  leg, and `tools/govkit/selftest.py#check_descriptor_catalog_arms`, which plants `reads` on the
+  `drift-audit wiring` row and moves to another leg.
 - **S11** — `item.kits.version` (§8 F9). One `[[item]]` row in `tools/loop/loop.toml`, §4 "The item",
-  `actor = "command:kits.version"`, and the point `point.flow.version` added to the `uses` of
-  `layer.distribution` in `tools/playbook/layers.toml`. `run_minter` (`tools/push-main.sh:802`) is
-  the slot, unchanged but for one sentence: its no-deployer line names the version check rather than
-  the push bar's epoch legs, which S9 ends. Observed by AC13.
+  `actor = "command:kits.version"`. The point half is landed: `layer.distribution` already lists
+  `point.flow.version` in `uses`. `tools/push-main.sh#run_minter` is the slot, unchanged but for one
+  phrase: its two announced skips name the version check rather than the push bar's epoch legs, which S9
+  ends. The `fallback` of `tools/govkit/entries/push-main.kit.toml` and the lines
+  `tools/push-main.test.sh` pins move with it. Observed by AC13.
 - **S12** — The docs. A section "The kit factory" in `tools/playbook/README.md`, and a page
   `help/kits.md` with its row in `help/README.md`, stating what `new tool-kit` writes and which legs an
   adopter loses at update. NOT OBSERVED as behaviour: prose.
@@ -141,9 +162,10 @@ wiring verdict, and `item.kits.version`, the row and slot for what `cmd_mint` al
   one rule of its own: an `item.kits.<name>` row names `step = "none"`, then it is the `kits`
   program's, returned under `kits`, or a gov step, then it is that step's, so S11's `item.kits.version`
   stays in `step.test` beside the step-less rows of DEPL-dShippedRelease-3 and -7. The route target
-  `end` is TOOL-dLinkedLibrary-8 S13's `ROUTE_END`, admitted there on an `item.adopt.*` row alone;
+  `end` is `tools/loop/loop_lib.py#ROUTE_END`, which `#END_ROWS` admits on an `item.adopt.*` row alone;
   `#check_program` admits it on a step-less `item.kits.*` row too, and refuses it on a `kits` row at a
-  gov step as on any step row. Two plants join `PLANTS` and `PLANT_OWED`: `kits-no-step`, an
+  gov step as on any step row. A step-`kits` row is returned under its step alone, never under `kits`
+  as well, so `tools/loop/termination.py#check_reachable` reads each item in one program. Two plants join `PLANTS` and `PLANT_OWED`: `kits-no-step`, an
   `item.kits.*` row naming no step, and `end-on-kits-step`, a `kits` row at a gov step routing to
   `end`. The build run closes ask row DEPL-dShippedRelease-38 when this unit lands. Observed by AC14.
 
@@ -153,9 +175,9 @@ wiring verdict, and `item.kits.version`, the row and slot for what `cmd_mint` al
   govkit and lib: DEPL-dShippedRelease-21, which adds its rows to this schema.
 - The runbook: DEPL-dShippedRelease-9 reads `read_kit_rows`.
 - The `integrations` kit: DEPL-dShippedRelease-15 creates it with this factory.
-- The rendered-destination check. `check_install_targets` (TOOL-dWellOiledMachine-14) already grades
-  a literal `.claude/` in a descriptor; this gate does not repeat it.
-- `check-wiring.sh`'s session and class arms and its hook-pack arms: TOOL-dWellOiledMachine-10 builds
+- The rendered-destination check. `tools/runtime/harness.py#check_install_targets` already
+  grades a literal `.claude/` in a descriptor; this gate does not repeat it.
+- `check-wiring.sh`'s session and class arms and its hook-pack arms: TOOL-dWellOiledMachine-10 built
   on that script, which stays.
 - Moving `layer`, `declares`, `uses` or `units` onto a new home.
 - A reverse join of `records` and `policies`: S3 grades that each name resolves, and does not grade
@@ -170,8 +192,9 @@ wiring verdict, and `item.kits.version`, the row and slot for what `cmd_mint` al
 - **hands-off** `DEPL-dShippedRelease-25` — `read_python_floor`, the value the receipt records
 - **hands-off** `DEPL-dShippedRelease-3` — S13's `kits` program segment, which holds `item.kits.cut` and `item.kits.notes-review`
 - **hands-off** `DEPL-dShippedRelease-7` — S13's `kits` program segment, which holds `item.kits.currency` and `item.kits.adopters` at `step = "none"` and admits their route target `end`
-- **consumes-from** external — TOOL-dLinkedLibrary-8 S13's `ROUTE_END`, the route target `end` S13 admits on a step-less `item.kits.*` row
-- **consumes-from** external — PLAY-dOrderedCharter-7 S4 to S6 (`kinds.toml`, `core.py new`, `core-pending.txt`), PLAY-dOrderedCharter-16 (`check_layers.py`, `layers.toml`, `read_descriptors`), PLAY-dOrderedCharter-36 (`read_kind_schema`), TOOL-dWitnessedBar-11 and -45 (the leg factory, `exists:`), TOOL-dDeclaredLoop-12 (`loop.toml`, `needs_graph.py`), TOOL-dSafePassage-1 (`[[retired]]`), TOOL-dSafePassage-11 (`python-floor.txt`, `read_floor`), TOOL-dTotalRecall-1 (`record-kinds.toml`), each specced and unbuilt at this base, so each is a build-run precondition
+- **consumes-from** external — TOOL-dLinkedLibrary-8's `tools/loop/loop_lib.py#ROUTE_END`, landed, the route target `end` S13 admits on a step-less `item.kits.*` row
+- **consumes-from** external — PLAY-dOrderedCharter-7 (`kinds.toml`, `core.py new`, `core-pending.txt`), PLAY-dOrderedCharter-16 (`check_layers.py`, `layers.toml`, `read_descriptors`), PLAY-dOrderedCharter-35 and -36 (`read_kind_schema`), DEPL-dBlankedReceipt-2 and -3 (`DESCRIPTOR_KEYS`, `CATALOG_JOINS`), TOOL-dWitnessedBar-11 and -45 (the leg factory, `exists:`), TOOL-dDeclaredLoop-12 (`loop.toml`, `needs_graph.py`), TOOL-dSafePassage-1 (`[[retired]]`), TOOL-dSafePassage-11 (`python-floor.txt`, `read_floor`), TOOL-dTotalRecall-1 (`record-kinds.toml`), each landed at `04fefcde5c`
+- **hands-off** `DEPL-dShippedRelease-23` — S13's `kits` program segment, without which that unit's `item.kits.fixture` opens no program
 - **hands-off** `DEPL-dShippedRelease-65` — `derive_version_findings`, which that unit gives every failure line of the deleted script (review id 30)
 - **hands-off** `DEPL-dShippedRelease-66` — S9 and S10, the retirements that unit records for live specs (review id 58)
 - **hands-off** `DEPL-dShippedRelease-67` — `read_kit_rows`, the order that unit's AC4 compares (review id 45)
@@ -183,36 +206,38 @@ wiring verdict, and `item.kits.version`, the row and slot for what `cmd_mint` al
 
 ### Evidence
 
-Read at `5d1c82ac`; no product file differs from base `f4597719`.
+Read at `04fefcde5c`.
 
-- `git ls-files` finds 30 descriptors with 27 top-level keys, PINNED 2026-10-30; `govkit.py` holds no
-  known-key set for them.
-- Selfcheck arm 5 is `tools/govkit/govkit.py:2119`, 5b `:2164`, 5c `:2222`; `read_descriptors` is
-  `:13238` and `regen.read_descriptors` `tools/run-gates/regen.py:108`, which reads `tools/*/kit.toml`
-  only.
-- `cmd_mint` is `:13497`, reached by `run_minter` (`tools/push-main.sh:802`), whose two announced
-  skips are `:805` and `:810`.
-- Twelve descriptors declare a `[check]` argv and eighteen declare `none`; eleven of the twelve
-  duplicate a leg, and `policy`'s does not, PINNED 2026-10-30.
-- `check-verdict-epoch.sh:194`'s `DELEGATES` names one path outside memory-tree's claim,
-  `check-spec-tokens.py`, and `$_recall`, which is why `dates` exists (§8 F5).
+- `git ls-files` finds 31 descriptors with 36 top-level keys, PINNED at `04fefcde5c`; selfcheck arm 3e,
+  `tools/govkit/govkit.py#check_descriptor_keys`, refuses a key `DESCRIPTOR_KEYS` does not declare, in
+  gov alone, and grades neither presence nor type.
+- Selfcheck arms 5, 5b and 5c sit in `tools/govkit/govkit.py#selfcheck`; `#read_descriptors` there reads
+  the registry, and `tools/run-gates/regen.py#read_descriptors` reads `tools/*/kit.toml` only.
+- `tools/govkit/govkit.py#cmd_mint` is reached by `run_minter`, which announces two skips, no launcher
+  and no deployer.
+- Thirteen descriptors declare a `[check]` argv and eighteen declare `none`; ten of the thirteen
+  duplicate a leg, and `policy`, `loop` and `runtime` do not, PINNED at `04fefcde5c`. The eleventh wiring
+  leg, `agent-instructions wiring`, is a registry `[[exempt_leg]]` since its kit retired.
+- `check-verdict-epoch.sh`'s `DELEGATES` names one path outside memory-tree's claim,
+  `check-spec-tokens.py`, which is why `dates` exists (§8 F5).
 - A candidate `requires` predicate, `resolve_kit_dir` calls naming another kit's home in a kit's own
-  non-test files and absent from `requires` and `requires_if`, finds 21 edges over 10 kits, PINNED at
-  `5d1c82ac` by a regex in the run's scratch. The pass re-derives them with
-  PLAY-dOrderedCharter-16's `probe` detector.
+  non-test files and absent from `requires` and `requires_if`, finds 55 edges over 15 kits, PINNED at
+  `04fefcde5c` by a regex in the run's scratch. The pass re-derives them with the `probe` kind of
+  `tools/playbook/check_layers.py#derive_edges`, which keeps only edges from a core kit to a non-core
+  home, so S3 hands it the homes to look for.
 
 ### The arms
 
 | Arm | Red on | Source |
 |---|---|---|
 | population | zero descriptors: a refusal, never a green | `[gate]` |
-| unknown key | a top-level key no `[[field]]` row names | `gap-tool-07` |
+| unknown key | a top-level key no `[[field]]` row names; a nested key stays selfcheck arm 3e's | `gap-tool-07` |
 | required | a `required = "every"` field absent | layer-expansions:448 |
 | type | a value off its `type` | `gap-tool-07` |
 | records | a member with no registry row | layer-expansions:448 |
 | policies | a member with no catalogue row | layer-expansions:448 |
 | version | `version_from` absent, or `none` on a kit shipping bytes | layer-expansions:449 |
-| requires | a `probe` edge to a home named by none of `requires`, `requires_if`, `optional` or `resolves` | research-distribution-b's fifth check |
+| requires | a `probe` edge to a home named by none of `requires`, `requires_if` or `resolves`, from a file no `optional` row's `part` names | research-distribution-b's fifth check |
 | resolves | a `resolves` row with no such edge | `[derive]`, both ways |
 
 `layer` and the point joins stay `check_layers.py`'s, and this gate does not re-grade them.
@@ -222,7 +247,7 @@ Read at `5d1c82ac`; no product file differs from base `f4597719`.
 ```toml
 # tools/playbook/kit-schema.toml
 [kind]
-name = "kit"
+name = "tool-kit"
 
 [[field]]
 name = "version_from"
@@ -237,8 +262,11 @@ type = "list"
 required = "optional"
 ```
 
-`check_row_fields(rows, schema, where)` joins `read_kind_schema` in `tools/playbook/row_checks.py`:
-the unknown-key, required and type arms, generic over any `[[field]]` file (§8 F2).
+`check_row_fields(rows, schema, where)` joins `check_rows` in `tools/playbook/row_checks.py`: the
+unknown-key, required and type arms, generic over any `[[field]]` file (§8 F2). `read_schema_file(root,
+rel, kind, field_keys)` in `tools/playbook/overlay_rows.py` parses the file and refuses as
+`read_kind_schema` does today, which becomes its caller with the register's path and `FIELD_KEYS`; this
+kind passes its own path and `FIELD_KEYS` plus `type` and `required`.
 
 ### The kind row
 
@@ -246,8 +274,8 @@ the unknown-key, required and type arms, generic over any `[[field]]` file (§8 
 [[kind]]
 tag = "kind.tool-kit"
 owner = "dShippedRelease"
-binds = ["principle.p28", "principle.p16"]   # the row PLAY-dOrderedCharter-7 writes; read, not typed here
-population = "python {prefix}/playbook/kit_factory.py --list"
+binds = ["principle.p16"]                    # as the landed row reads; not moved here
+population = "{prefix}/*kit.toml"            # a tracked-path glob, the key's own grammar
 factory = "python {prefix}/playbook/kit_factory.py new"
 gate = "kit conformance"
 ```
@@ -256,7 +284,6 @@ gate = "kit conformance"
 
 | Entry | Carrier | Constant |
 |---|---|---|
-| `agent-instructions` | `adopt-agent-instructions.sh` | `KIT_AGENT_INSTRUCTIONS_VERSION` |
 | `gate-lint` | `sh_hygiene.py` | `KIT_GATE_LINT_VERSION` |
 | `check-agent-cap-restatement` | its script | `KIT_CHECK_AGENT_CAP_RESTATEMENT_VERSION` |
 | `check-install-prefix` | its script | `KIT_CHECK_INSTALL_PREFIX_VERSION` |
@@ -264,9 +291,10 @@ gate = "kit conformance"
 | `check-microformats` | its script | `KIT_CHECK_MICROFORMATS_VERSION` |
 | `check-placeholders` | its script | `KIT_CHECK_PLACEHOLDERS_VERSION` |
 | `check-testsuite-counts` | its script | `KIT_CHECK_TESTSUITE_COUNTS_VERSION` |
-| `push-main` | `push-main.sh` | `KIT_PUSH_MAIN_VERSION` |
 
-Each opens at `1.0`, and `mint` moves it from then on. The tenth entry, `check-kit-versions`, retires.
+Each opens at `1.0`, and `mint` moves it from then on. Of the entries reading `none` today,
+`check-kit-versions` retires and `playbook` ships no byte; `push-main` declares `PUSH_MAIN_VERSION`
+already.
 
 ### The item
 
@@ -282,35 +310,33 @@ returns = "none"
 outcomes = ["minted", "clean", "skipped", "refused"]
 witness = { class = "hook-record", by = "the version check's verdict at the push boundary" }
 owner = "dShippedRelease"
-[item.routes]
-minted = "item.test.select"
-clean = "item.test.select"
-skipped = "item.test.select"
-refused = "item.test.merge"
+routes = { minted = "item.test.select", clean = "item.test.select", skipped = "item.test.select", refused = "item.test.merge" }
 ```
 
-`refused` routes to `item.test.merge`, whose own refusal names the minter's, as layer-expansions:456
-states. The row owes a count in `step.test`'s table (TOOL-dDeclaredLoop-12 §4), and the `kits.version`
-command row of the command kind.
+`routes` is inline, since the tag index reads each row as one span. `refused` routes to
+`item.test.merge`, whose own refusal names the minter's, as layer-expansions:456 states; nothing routes
+to this row, which its need reaches, so the route makes no cycle. It owes no `[[command]]` row: a verb
+there is one tag segment, and no landed item's command holds one.
 
 ### Inventory
 
 | Minted | Kind | Naming cell |
 |---|---|---|
 | `tools/playbook/kit-schema.toml`, `tools/playbook/kit_factory.py`, `tools/run-gates/kit_wiring.py`, `help/kits.md` | files | none |
-| `read_kit_rows`, `read_python_floor`, `check_row_fields`, `read_check_rows`, `cmd_version`, `derive_version_findings` | functions | `py.function`, each OK by `--suggest` at `5d1c82ac` |
+| `read_kit_rows`, `read_python_floor`, `check_row_fields`, `read_schema_file`, `read_check_rows`, `cmd_version`, `derive_version_findings` | functions | `py.function`, each OK by `--suggest` at `04fefcde5c` |
 | `records`, `policies`, `resolves`, `dates`, `[check.gov]` | descriptor keys | none |
 | `kit conformance`, `kit version (one check)`, `kit wiring (every descriptor's check)` | legs | none |
-| the nine constants of §4 | constants | `sh.constant` or `py.constant`, screaming |
+| the seven constants of §4 | constants | `sh.constant` or `py.constant`, screaming |
 | `kits` | a `PROGRAM_SEGMENTS` member (S13) | none |
 | `kits-no-step`, `end-on-kits-step` | `loop_lib.py` plants (S13) | none |
 
 ### Migration
 
-Additive on descriptors; govkit ignores a key it does not read. An adopter's update drops the retired
-legs from its manifest and its `check-kit-versions` claim through TOOL-dSafePassage-1 S4's `withdrawn`
-arm, and `_cmd_update` reports a file gov has stopped shipping and writes an order
-(`tools/govkit/govkit.py:13624`).
+Additive on descriptors; an adopter's tree grades no descriptor key, and gov's `DESCRIPTOR_KEYS` gains
+each (S2). An adopter's update drops the retired
+legs from its manifest and its `check-kit-versions` claim through the `[[retired]]` row
+(`tools/govkit/govkit.py#resolve_retired_kits`), and `tools/govkit/govkit.py#_cmd_update` reports a file
+gov has stopped shipping and writes an order.
 
 ### Rollout
 
@@ -319,9 +345,10 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
 ### Files touched (estimate)
 
 - `tools/playbook/kit-schema.toml` (new), `tools/playbook/kit_factory.py` (new): S1, S3, S4, S6
-- `tools/playbook/row_checks.py`: `check_row_fields`
+- `tools/playbook/row_checks.py`, `tools/playbook/overlay_rows.py`: `check_row_fields`, `read_schema_file`
+- `tools/playbook/check_layers.py`: the homes `derive_edges` is handed, S3
 - `tools/playbook/kinds.toml`, `tools/playbook/core-pending.txt`: S5
-- `tools/playbook/layers.toml`, `tools/playbook/kit.toml`, `tools/playbook/README.md`: S3, S11, S12
+- `tools/playbook/kit.toml`, `tools/playbook/README.md`, `tools/playbook/instructions.toml`: S3, S9, S10, S12
 - `tools/run-gates/kit_wiring.py` (new), `tools/run-gates/kit.toml`: S10
 - `tools/govkit/govkit.py`, `tools/govkit/selftest.py`, `tools/govkit/registry.toml`,
   `tools/govkit/matrix.py`, `tools/govkit/subject-pins.tsv`: S8, S9, S10
@@ -330,9 +357,10 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
   `tools/memory-tree/check-verdict-epoch.test.sh` (removed), `tools/check-placeholders.sh`,
   `tools/check-placeholders.test.sh`: S9
 - every descriptor under `tools/*/kit.toml` and `tools/govkit/entries/`: S2, S7, S10
-- `tools/agent-instructions/adopt-agent-instructions.sh`, `tools/gate-lint/sh_hygiene.py`,
-  `tools/check-agent-cap-restatement.sh`, `tools/check-install-prefix.sh`, `tools/check-line-length.sh`,
-  `tools/check-microformats.sh`, `tools/check-testsuite-counts.sh`, `tools/push-main.sh`: S7, S11
+- `tools/gate-lint/sh_hygiene.py`, `tools/check-agent-cap-restatement.sh`,
+  `tools/check-install-prefix.sh`, `tools/check-line-length.sh`, `tools/check-microformats.sh`,
+  `tools/check-testsuite-counts.sh`: S7
+- `tools/push-main.sh`, `tools/push-main.test.sh`: S11
 - `tools/memory-tree/import_walk.py`: S9
 - `tools/loop/loop.toml`: S11
 - `tools/loop/loop_lib.py`: S13
@@ -340,7 +368,8 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
 - `tools/run-gates/ceiling-evidence.txt`, `.memory-tree.conf`, `.governance/deploy.toml`,
   `memory/project/spawn-idiom-sites.txt`, `memory/project/substitution-fed-loops.txt`,
   `memory/project/testsuite-count-waivers.txt`, `memory/project/unarmed-branches.txt`: S9
-- `help/kits.md` (new), `help/README.md`, `WIRE-INTO-PROJECT.md`: S12, S9
+- `help/kits.md` (new), `help/README.md`, `WIRE-INTO-PROJECT.md`, and the pages and prose the Readers of
+  S8, S9 and S10 name: S12, S8, S9, S10
 
 ### Alternatives rejected
 
@@ -348,19 +377,20 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
   expansion, so the core's contract would live in the layer it constrains; and `selfcheck` runs
   nowhere an adopter is, which TOOL-dWitnessedBar-45 S3 requires of a shipped gate.
 - **A `tools/lib` inline schema block shared by the leg, role and kit kinds.** Rejected by reading the
-  three grammars: `role-schema.toml` keys rows on `key` (TOOL-dBoundRoles-2 §4) and the other two on
-  `name`, and a third inline primitive for a thirty-line loop costs a parity row per site.
-- **A shrink-only ledger for the 21 `requires` edges.** It needs two more inline copies and a
+  three grammars: `role-schema.toml` keys rows on `key`, a leg's keys are a tuple in
+  `tools/run-gates/leg_factory.py` with no schema file, and a third inline primitive for a thirty-line
+  loop costs a parity row per site.
+- **A shrink-only ledger for the undeclared `requires` edges.** It needs two more inline copies and a
   registration to hold a list that `resolves` states outright.
 - **Folding `check-wiring.sh`'s install arms into govkit.** Rejected: govkit never reaches an adopter
-  (`tools/govkit/registry.toml:301`), so an adopter's SessionStart would lose its only in-tree report.
+  (its `[[exempt]]` row), so an adopter's SessionStart would lose its only in-tree report.
 
 ## 5. Production-readiness checklist
 
 - security — no new secret, write or egress path: `--conform` reads, `kit_wiring.py` runs the argvs
   the bar's legs ran before it, and `new tool-kit` writes only under the named home and one registry row.
-- perf / scale — `--conform` is one pass over 30 descriptors plus a detector walk of tracked kit
-  files; `kit wiring` costs the sum of eleven legs it replaces, in one leg.
+- perf / scale — `--conform` is one pass over every descriptor plus a detector walk of tracked kit
+  files; `kit wiring` costs the sum of the legs it replaces, in one leg.
 - error / empty / loading states — an empty population refuses; a missing registry prints `not
   graded here` naming the arm; a `[check]` that cannot resolve a token reds naming the kit.
 - observability — one line per kit and per arm, on green and red.
@@ -378,7 +408,7 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
   and with `--plant missing-required` and `--plant wrong-type` likewise; with `--plant no-descriptors`
   it exits 2.
   Red when: an unvalidated key passes, or an empty population reads green.
-  figure: the count is DERIVED; 30 is PINNED at `5d1c82ac`.
+  figure: the count is DERIVED at the run; 31 is PINNED at `04fefcde5c`, and S9 takes one out.
 - **AC2** — When `--fixture --plant unresolved-record` and `--plant unresolved-policy` run, each exits
   1 naming the member; when the fixture's registries are absent it exits 0 printing `not graded here`
   for each of the two arms.
@@ -402,10 +432,11 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
 - **AC7** — When `python kit_factory.py --list` runs it prints `memory-tree` before `memory-recall`;
   with `--fixture --plant requires-cycle` it exits non-zero naming the cycle.
   Red when: the order ignores `requires`, or a cycle falls back to alphabetical.
-- **AC8** — When `python -c` calls `read_python_floor` on the tree it returns the bytes of
-  `python-floor.txt`; on a fixture whose file holds `3` it exits non-zero naming the file.
+- **AC8** — When `python -c` calls `read_python_floor` on the tree it returns the
+  `<major>.<minor>` that `python-floor.txt` holds; on a fixture whose file holds `3` it exits non-zero
+  naming the file.
   Red when: a second floor is typed, or a malformed value reads as a floor.
-  fixture: TOOL-dSafePassage-11's file at the build run's base.
+  fixture: `tools/lib/python-floor.txt`, landed.
 - **AC9** — When `python tools/govkit/govkit.py version` runs on the tree it exits 0; on a scratch
   repository with a shipped byte moved and no bump it exits 1 at `--base` and names the entry; with a
   marker one value behind its constant it exits 1 naming the file; with a malformed constant it exits
@@ -419,14 +450,14 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
   and `python tools/govkit/govkit.py selfcheck` exits 0; on a fixture receipt claiming `check-kit-versions`,
   `update` carries the claim out through the `[[retired]]` row and exits 0.
   Red when: a retired leg survives, or a receipt naming the entry refuses the update.
-- **AC12** — When `python kit_wiring.py` runs on the tree it prints twelve kit lines and exits 0;
+- **AC12** — When `python kit_wiring.py` runs on the tree it prints one line per descriptor carrying a
+  `[check]` argv and exits 0;
   with one fixture descriptor's `[check]` exiting 1 it exits 1 naming that kit; in a fixture with no
   govkit a `[check.gov]` row is not read, and with one it replaces the argv.
   Red when: one kit's red is lost in the verdict, or gov's override leaks into an adopter's tree.
-  figure: twelve is PINNED at `5d1c82ac` and DERIVED at the run.
+  figure: the count is DERIVED at the run; thirteen is PINNED at `04fefcde5c`.
 - **AC13** — When `python loop_lib.py --check` runs it exits 0 with `item.kits.version` in the
-  program; `grep -c "point.flow.version" layers.toml` prints at least 2, the declaring row and the
-  `uses`; and a fixture with no govkit prints `slot point.flow.version · not-installed` naming the
+  program; `grep -c "point.flow.version" layers.toml` prints at least 2, as it does at `04fefcde5c`; and a fixture with no govkit prints `slot point.flow.version · not-installed` naming the
   version check.
   Red when: the row fails the program check, or the fallback names a leg that no longer exists.
 - **AC14** — When `python tools/loop/loop_lib.py --fixture --plant kits-no-step` runs, it exits 1
@@ -438,7 +469,7 @@ Live at landing. The leg set loses sixteen and gains three; each ceiling is meas
 
 ## 7. Gates
 
-`micro-format gate selftest` · `line-length gate selftest` · `shell-hygiene selftest` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `placeholder-catalogue self-test` · `transition-audit arms` · `straggler-guard arms` · `govkit refusal join` · `govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `govkit selfcheck` · `run-gates adopter e2e` · `python resolver (behaviour + inline parity + idiom ban)` · `kit placeholders (a declared token its adopter substitutes)` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`adopt instructions selftest` · `process-monitor census selftest` · `record door fixtures` · `push-main self-test` · `step-gate` · `core meta-check` · `micro-format gate selftest` · `line-length gate selftest` · `shell-hygiene selftest` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `placeholder-catalogue self-test` · `transition-audit arms` · `straggler-guard arms` · `govkit refusal join` · `govkit acceptance matrix` · `playbook render selftest` · `policy fixtures` · `govkit selfcheck` · `run-gates adopter e2e` · `python resolver (behaviour + inline parity + idiom ban)` · `kit placeholders (a declared token its adopter substitutes)` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
 
 New arm: tools/playbook/adopt-playbook.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · the playbook-render selftest runs `kit_factory.py --fixture` under every plant, its failing case `unknown-key` · none
 New arm: tools/govkit/selftest.py · covers AC9 AC10 AC11 · scratch repositories for the five folded checks and a `dates` move, its failing case a moved shipped byte with no bump; the D-arm plants of 5, 5b and 5c move here · none
@@ -488,9 +519,24 @@ New arm: tools/loop/loop_lib.py · covers AC13 AC14 · `check_program` over a fi
   file, and the slot is `point.flow.version` (PLAY-dOrderedCharter-17 §4). The tag's middle segment is
   the packet's node name, a program rather than a step, and `step = "step.test"` carries the step;
   TOOL-dDeclaredLoop-12's `check_program` binds no tag segment to `step`. RESOLVED (agent, 2026-10-30, delegated): (a), rung 3, pin C1's row home. widens: none · relaxes: none
-  At HEAD `418a4dfed` `tools/loop/loop_lib.py#check_program` does bind it: a tag's middle segment is a
+  At HEAD `04fefcde5c` `tools/loop/loop_lib.py#check_program` does bind it: a tag's middle segment is a
   gov step or a `PROGRAM_SEGMENTS` member, so S13's `kits` segment is what holds this row at
   `step.test`.
+- **F10 — How the kit schema is read.** The landed `read_kind_schema` needs a `schema` key on the kind's
+  row and refuses the keys `type` and `required`. Options: (a) factor its file half into
+  `read_schema_file`; (b) give `kind.tool-kit` a `schema` key, which opens the overlay to rows S1
+  refuses; (c) a second parser, which `[reuse]` forbids. RESOLVED (agent, 2026-12-26, delegated): (a), rung 3, F2's
+  one reader kept. widens: none · relaxes: none
+- **F11 — Two lists of the top-level keys, `DESCRIPTOR_KEYS` having landed in gov.** Options: (a) keep the
+  unknown-key arm on the schema, which an adopter's tree can run, and join the two by one row of
+  `tools/govkit/selftest.py#CATALOG_JOINS`; (b) drop the arm, which fails AC1; (c) derive
+  `DESCRIPTOR_KEYS` from the schema, which a scratch gov with no playbook kit cannot load. RESOLVED (agent, 2026-12-26, delegated): (a), rung 3, veto 1 on
+  (b). widens: none · relaxes: none
+- **F12 — What `[check.gov]` holds, the `agent-instructions` kit being retired.** Options: (a)
+  `playbook-render` carries it, its argv `render_playbook.py --check-render --scope entry-files --aliases
+  claude`, the charter compare staying with the leg `instruction render (one renderer of record)`; (b) no
+  table, which fails AC12; (c) keep the exempt leg beside S10's, two verdicts. RESOLVED (agent, 2026-12-26, delegated): (a), rung 3, F7's own table given a member. widens:
+  none · relaxes: none
 
 ## 9. Revision log
 
@@ -503,20 +549,18 @@ New arm: tools/loop/loop_lib.py · covers AC13 AC14 · `check_program` over a fi
 - rev-5 · 2026-11-12 · S10 · the agent-instructions kit's descriptor leaves the S10 Readers list, since PLAY-dOrderedCharter-31 retired that kit and no reader spells it; no scope, design or criterion moved.
 - rev-6 · 2026-12-03 · §7 · the leg line drops `agent-instructions self-test`, a leg PLAY-dOrderedCharter-31 retired with its kit, whose check the line's `playbook render selftest` now carries, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-7 · 2026-12-04 · §2 S13 · §3 Edges · §4 Inventory, Files touched · §6 AC14 · §7 · §8 F9 · DEPL-dShippedRelease-7 §8 F6's ask to dDeclaredLoop is withdrawn and S13 builds the `kits` program segment in `check_program`, admitting TOOL-dLinkedLibrary-8 S13's `end` on a step-less `item.kits.*` row and holding `item.kits.version` in `step.test`, observed by AC14, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 7.
+- rev-8 · 2026-12-26 · §1 to §8, §10 · re-grounded on HEAD `04fefcde5c`: the parents read as landed, line citations become symbols, F10, F11 and F12 are added, `dates` replaces `version_from.delegates`, the step gate's surfaces and the core-pending rows are owed, `agent-instructions` and `push-main` leave the constants, and the leg line gains the legs the write set trips, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seams extended are `read_kind_schema` (`tools/playbook/row_checks.py`, PLAY-dOrderedCharter-36
-S1), `read_descriptors` and the `probe` detector of `check_layers.py`, `core.py new` and the kinds
-register, `derive_epoch_state` (`tools/govkit/govkit.py:13363`), `derive_marker_basis`, and
-`regen.read_descriptors` with `regen.resolve_argv` (`tools/run-gates/regen.py:108`, `:125`).
-`python tools/codebase-map/reuse_lookup.py "conformance gate grading every kit descriptor's fields
-and generating a conforming kit"` ranked name-stem hits (`resolve_kit_dir`, `read_descriptors`,
-`check_conformance` in `tools/runlog/model.py`, `derive_marker_basis` absent); none is a schema
-checker, so the seam is the parents' specced reader. Scout E's row holds at source with these
-corrections: `kit-schema.toml` is the fourth schema of the shape, not the third, since
-`item-schema.toml` (TOOL-dDeclaredLoop-24 S2) came first; arm 5b exists at `:2164`, which the gap
-does not count; `check-verdict-epoch.sh`'s `DELEGATES` reaches outside the kit, so `derive_epoch_state`
+The seams extended are `tools/playbook/overlay_rows.py#read_kind_schema`, `read_descriptors` and the
+`probe` detector of `check_layers.py`, `core.py new` and the kinds register,
+`tools/govkit/govkit.py#derive_epoch_state`, `#derive_marker_basis` and `#check_descriptor_keys` there, and
+`tools/run-gates/regen.py#read_descriptors` with `#resolve_argv`. The scout's record,
+`2026-10-30-build-DEPL-dShippedRelease-9-reuse-scout-e.md`, found no existing seam for the schema check;
+the nearest landed since is `check_descriptor_keys`, which §8 F11 joins. Scout
+E's row holds at source with these corrections: `kit-schema.toml` is the fourth schema of the shape, not the third, since
+`item-schema.toml` (TOOL-dDeclaredLoop-24 S2) came first; arm 5b exists, which the gap does not count; `check-verdict-epoch.sh`'s `DELEGATES` reaches outside the kit, so `derive_epoch_state`
 alone does not subsume it; and the recall hit calling the fold "selfcheck arms plus a P28 arm"
 (research-distribution-b:92) was overtaken by PLAY-dOrderedCharter-16's rejected alternative.
 

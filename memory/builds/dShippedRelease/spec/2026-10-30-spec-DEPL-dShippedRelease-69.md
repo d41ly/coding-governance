@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-69 — a landing that closes by carry-forward hands its lease back, so a second run of one slug can acquire it
 
-**Status:** DEFERRED · rev-5 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 11 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -9,6 +9,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-78 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-125 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
 
@@ -46,6 +47,10 @@ had asked of dDeclaredLoop and dPlacedRequest (S5 to S9).
   refuses naming the chain. `derive_patch_origin` answers the root that walk reaches from its first
   parent, so `budget.py origin` and `record_draw`'s patch arm name the root and never a middle build.
   Observed by AC4.
+  **Readers:** by name: `tools/loop/budget.py`, in `record_draw` and the `origin` verb · by value:
+  `tools/unattended/unattended.sh`, whose `check_patch_peers` takes the build the verb names and whose
+  `run_budget_draw` holds that build's lease over the draw, so the two hold the root's from this unit until
+  DEPL-dShippedRelease-30 S2, which removes that hold and the peers' check with it.
 - **S6** — The cause. `tools/loop/budget.py#CAUSES` gains `release-retry`, so `check_draw_cause` admits it
   and the usage line lists it; every other cause, and the derived `patch:` cause, are unchanged. Observed
   by AC5.
@@ -98,12 +103,16 @@ both rows when this unit lands.
 
 - TOOL-dPlacedRequest-16 S3 and S7: every mode refuses a tombstone except `--for draw`, and `--lease prune` refuses it (report id 75).
 - Report id 75 records that a hand-over alone leaves `deploy.close` held for ever, because `check_unleased` needs each lease terminal; S3 is that half.
-- At HEAD `418a4dfed`: `tools/loop/budget.py#CAUSES` holds no `release-retry` and no `resolve_budget_root`
+- At HEAD `04fefcde5c`: `tools/loop/budget.py#CAUSES` holds no `release-retry` and no `resolve_budget_root`
   exists; `tools/loop/budget.py#derive_patch_origin` answers a patch's first parent; `--for draw` is legal on
   `acquire build` alone, the usage line names no `draw` act, and a create over an absent ref with a
   tombstone in the feed is refused `tombstone`
   (`tools/unattended/unattended.sh#run_lease_verb`); and `check_disposition_fact`'s `patch` arm requires a
   terminal build whatever the request's origin.
+- S7's `landed` write passes the record door: its tombstone rule admits one where the tip read names the writer
+  (`tools/memory-tree/gov_record.py#check_writer_binding`), and the hold S7 demands is the writer's own.
+- `tools/loop/placement.py#check_intake_fact` already runs `intake.py ratifies <key>` through `resolve_kit_dir`, the read S9
+  repeats for the origin word its line prints.
 
 ### Inventory
 
@@ -121,6 +130,7 @@ both rows when this unit lands.
 ### Files touched (estimate)
 
 - `tools/unattended/unattended.sh`: S2, S7, S8
+- `tools/unattended/STOPS.template.md`, rendered to `memory/guides/UNATTENDED-STOPS.md`: §5's sentence
 - `tools/loop/deploy_items.py`: S1, S3
 - `tools/loop/budget.py`: S5, S6
 - `tools/loop/placement.py`: S9
@@ -144,13 +154,13 @@ both rows when this unit lands.
 ## 6. Acceptance criteria
 
 - **AC1** — When `python deploy_fixture.py --case engine-two-runs` lands a spec run through
-  `deploy.unlease`, `unattended.sh --lease acquire build fx` then exits 0.
+  `deploy.unlease`, `unattended.sh --lease acquire build fixture` then exits 0.
   Red when: the build run of a slug cannot lease it.
-- **AC2** — When the same case reaches `deploy.close`, it records T10 with `check_unleased` passing
+- **AC2** — When the same case reaches `deploy.close`, it records row T3 with `check_unleased` passing
   on the released lease.
   Red when: the spec run's close holds for ever on a released lease.
 - **AC3** — When `--case engine-unlease` closes a build with no `DEFERRED` row,
-  `--lease acquire build fx` exits non-zero naming `tombstone`.
+  `--lease acquire build fixture` exits non-zero naming `tombstone`.
   Red when: a closed build can be re-leased, so the tombstone protects nothing.
 - **AC4** — When `python budget.py --fixture --plant patch-of-patch` plants a root, a patch of it and a
   patch of that patch, each claim naming its origin, `python budget.py origin --build` of the last prints
@@ -162,13 +172,13 @@ both rows when this unit lands.
   refuses, its line listing `release-retry` in the closed set.
   Red when: the cause is refused, or the closed set opens.
 - **AC6** — When `python deploy_fixture.py --case lease-draw` acquires `--for draw` over a planted
-  tombstone and runs `--lease draw build fx --row` with a well-formed row, it exits 0, `--lease status
-  build fx` reads `landed` at the hold's epoch, and the ref's tip is one commit past the hold, its body
+  tombstone and runs `--lease draw build fixture --row` with a well-formed row, it exits 0, `--lease status
+  build fixture` reads `landed` at the hold's epoch, and the ref's tip is one commit past the hold, its body
   holding the `draw` key; the same act from a second session, and a malformed row, each exit non-zero with
   the tip unmoved.
   Red when: the append and the release are two commits, or a session not holding the hold writes.
 - **AC7** — When `--case draw-absent-ref` acquires `--for draw` on a planted closed README with no lease
-  ref, it exits 0 and `--lease status build fx` reads `held` at epoch 1; on a live README it exits 1 naming
+  ref, it exits 0 and `--lease status build fixture` reads `held` at epoch 1; on a live README it exits 1 naming
   the status, and on a slug with no README it exits 2 naming `no-root`.
   Red when: a closed root with no tombstone cannot be drawn on, or an unknown slug mints a lease.
 - **AC8** — When `python placement.py --fixture --plant patch-landing-origin` runs, a `patch` placement
@@ -178,7 +188,7 @@ both rows when this unit lands.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `loop budget fixtures` · `loop placement fixtures` · `unattended kit gate`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `loop budget fixtures` · `loop placement fixtures` · `unattended kit gate` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `engine-two-runs`, its failing case a tombstone written on a carry-forward · none
 New arm: tools/loop/deploy_fixture.py · covers AC6 AC7 · `lease-draw` and `draw-absent-ref`, its failing case a draw that writes the row and the release as two commits · none
@@ -196,15 +206,18 @@ none
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 123, 125); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-04 · §1, §2, §3, §4, §5, §6, §7 · this unit becomes the home of DEPL-dShippedRelease-30's two asks: S5 to S9, AC4 to AC8, their names, files, legs and arms build `resolve_budget_root`, `release-retry`, `--lease draw`, `--for draw` over an absent ref and the landing-origin patch admission, and the Edges hand them to unit 30 and consume S12's `landing` origin from DEPL-dShippedRelease-13, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-21-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 16, 17.
+- rev-6 · 2026-12-26 · §2 S5, §4, §6 AC2, §7, §10 · re-grounded on HEAD `04fefcde5c`: S5 names its readers, the close's move is the landed row T3, the evidence is re-read at HEAD with the record door's rule and the landed intake read, the stops guide §5 promises joins Files touched with the legs it trips, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §2 S5, §6: the two driver readers hold the root's lease only until unit 30 removes that hold, and the fixture build is `fixture`, since the slug grammar refuses the two-letter `fx`.
 
 ## 10. Reuse audit
 
-The seam extended is DEPL-dShippedRelease-4's `run_deploy_items`.
-`python tools/codebase-map/reuse_lookup.py "walk ordered items stopping on the first non-zero exit and resuming by re-running"`
-ranked name-stem helpers (`walk`, `build_walk`, `read_first_commit_date`) and no walker of items,
-because `tools/loop/` is specced and unbuilt, so no existing seam fits outside the parent's own
+The seam extended is DEPL-dShippedRelease-4's `run_deploy_items`. The scout's record,
+`2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names no walker of items, and at
+`04fefcde5c` the landed loop kit holds none: `tools/loop/loop_lib.py#derive_needs_order` orders items and
+runs nothing. So no existing seam fits outside the parent's own
 module. The recall probe surfaced scout A's row for unit 4 and report items B3 and H1, which agree
 with this reading.
+S5 to S9 extend landed code: `derive_patch_origin`, `CAUSES`, `run_lease_verb` and
+`check_disposition_fact`.
 
 Recall terms used:
 `python tools/memory-recall/query.py "how does the deploy walk resume after a held item and which items hold the lease" --terms "deploy walk idempotent held exit run_deploy_items landing record tombstone lease unlease close"`

@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-100 — The ended-leg record holds a deleted path too, so the `[path]` arm reads what the `[leg]` arm reads
 
-**Status:** DEFERRED · rev-2 · 2026-11-01 · node d · Tier-2 · base f4597719 · streams deployer · order 3 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 3 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -10,6 +10,7 @@
 |---|---|---|
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-01-build-DEPL-dShippedRelease-79-round2-disposal-return.md](../build/2026-11-01-build-DEPL-dShippedRelease-79-round2-disposal-return.md) | research | DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
 
 <!-- /gen:spec-records -->
@@ -18,8 +19,9 @@
 
 Close finding id 30 of `reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md`, HIGH, item H8. `tools/check-spec-tokens.py` grades each path-shaped
 word of a backticked §6 token and hits when it is untracked. Unit 10 S9 takes `tools/check-kit-versions.sh`
-and `tools/memory-tree/check-verdict-epoch.sh` out of the tree, and nine foreign live specs name them.
-Unit 66 covers the `[leg]` arm only, the SHRINK-ONLY waiver file holds no row for either name, and its
+and `tools/memory-tree/check-verdict-epoch.sh` out of the tree, and four foreign live specs name them
+(PINNED at `04fefcde5c`).
+Unit 66 covers the `[leg]` arm only, the shrink-only waiver file holds no row for either name, and its
 S5 and AC4 forbid that route. Its AC1 asserts only "no `[leg]` hit", so it passes while the leg stays
 red.
 
@@ -29,9 +31,10 @@ red.
   `check_path_shaped`, with the same `<ended-on>` and `<retiring unit>` cells and a `<successor>` that
   is a tracked path or `none`. Unit 10 S9's two scripts get a row each, by the join of §4. Observed by
   AC1.
-- **S2** — The arm. `read_ended_legs(root)` returns both kinds, and the path arm at
-  `tools/check-spec-tokens.py:1570` counts a word on a path row as held, in a spec whose filename date
-  is on or before that row's `ended-on`. A later spec naming the path is a hit. Observed by AC1, AC2.
+- **S2** — The arm. `read_ended_legs(root)` returns both kinds, and the path arm of
+  `tools/check-spec-tokens.py#scan_live_spec` counts a word on a path row as held, in a spec whose filename date
+  is on or before that row's `ended-on`. A later spec naming the path is a hit. The rows reach the arm through the context unit 66 S2 adds.
+  Observed by AC1, AC2.
 - **S3** — The line. Every run prints `spec-tokens: ended-path join · <n> token(s) · <m> live spec(s) ·
   <r> row(s)`, held tokens by name under `--list`. Observed by AC1.
 - **S4** — The refusals. A path row naming a tracked path, a `<successor>` untracked and not `none`, and
@@ -40,7 +43,7 @@ red.
 
 ## 3. Non-goals (OUT)
 
-- The waiver file: unit 66 S5 stands, and its SHRINK-ONLY header with it.
+- The waiver file: unit 66 S5 stands, and its shrink-only header with it.
 - Editing a foreign spec's §6: the brief's rule, kept.
 - A rule that any unit deleting a path runs this probe: the audit's left-shift item.
 
@@ -54,9 +57,9 @@ red.
 
 ### Evidence
 
-- `tools/check-spec-tokens.py:1570` hits a path-shaped word not in `git ls-files`, and `:1104` is `check_path_shaped`.
-- Unit 10 S9 takes both scripts out, and report id 30's join printed 10 and 2 token hits across 10 specs, nine foreign plus unit 65, which is terminal by the close. PINNED at `f4597719`, and S1 re-derives the population.
-- `read_waivers` at `:1216` is the reader's shape, and `memory/project/spec-token-waivers.txt` holds 0 rows for either name.
+- `tools/check-spec-tokens.py#scan_live_spec` hits a path-shaped word not in `git ls-files`, by `tools/check-spec-tokens.py#check_path_shaped`.
+- Unit 10 S9 takes both scripts out, and a scratch join printed four live specs naming either in §6, with unit 65 at DEFERRED, which is terminal by the close. PINNED at `04fefcde5c`, and S1 re-derives the population.
+- `memory/project/spec-token-waivers.txt` holds 0 rows for either name.
 
 ### The join
 
@@ -64,7 +67,7 @@ For every path S9 ends: every live spec whose §6 holds that word in a backticke
 
 ### Supersedes
 
-- Unit 66 S1's row population, S2's `:1548` alone and AC1's "no `[leg]` hit", which reads with no `[path]` hit on the retired names beside it.
+- Unit 66 S1's row population, S2's leg arm alone and AC1's "no `[leg]` hit", which reads with no `[path]` hit on the retired names beside it.
 - Unit 66 §8 F1 stands: this is its record, read by a second arm.
 
 ### Files touched (estimate)
@@ -91,7 +94,7 @@ For every path S9 ends: every live spec whose §6 holds that word in a backticke
   of the tree and the rows in place, it prints no `[path]` hit and no `[leg]` hit on those names, and
   prints `ended-path join`.
   Red when: a live spec nobody may edit reds on a deleted path, the leg arm's defect left standing.
-  cost: 465.2s on node a, `tools/run-gates/ceiling-evidence.txt:133`, under a 940-second ceiling.
+  cost: 465.2s on node a, PINNED in `tools/run-gates/ceiling-evidence.txt`, under a 940-second ceiling.
 - **AC2** — When the same copy holds a spec dated after a row's `ended-on` naming that path in §6, it
   prints a `[path]` hit on that spec.
   Red when: a new spec can lean on the row.
@@ -116,13 +119,13 @@ New arm: tools/check-spec-tokens.test.sh · covers AC1 AC2 AC3 · a fixture tree
 
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 30 (HIGH, item H8) of the round-2 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
+- rev-3 · 2026-12-26 · §1, §2 S2, §3, §4, §6 AC1, §10 · re-grounded on HEAD `04fefcde5c`: line citations become symbols, the population is re-measured, and the waiver file reads as the ledger population it became, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seam extended is `read_ended_legs` (unit 66 S2) and the path arm of `tools/check-spec-tokens.py`, with `check_path_shaped` at `:1104` deciding the row kind.
-`python tools/codebase-map/reuse_lookup.py "retire a tracked path and keep older specs resolvable"`
-ranked `resolve`, `tracked`, `resolve_kit_dir` and `resolve_caps`, name-stem helpers and no retirement
-record. The recall probe surfaced PLAY-dOrderedCharter-26's shrink-only list and TOOL-dWitnessedBar-16,
+The seam extended is `read_ended_legs` (unit 66 S2) and the path arm of `tools/check-spec-tokens.py#scan_live_spec`, with `check_path_shaped` deciding the row kind.
+No existing seam holds a retired path: `tools/check-dead-paths.sh` derives its needles from git's own
+deletions and grades files outside `memory/`, and no other retirement record names one. The recall probe surfaced PLAY-dOrderedCharter-26's shrink-only list and TOOL-dWitnessedBar-16,
 which agree that a keyed list is the idiom.
 
 Recall terms used:

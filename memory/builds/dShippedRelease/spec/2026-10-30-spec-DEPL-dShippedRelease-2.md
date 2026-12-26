@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-2 — `deploy.distill` unarmed, recording that it measured nothing
 
-**Status:** DEFERRED · rev-3 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 8 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 8 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0507@e74286a1 whole
 **Carries:** node:item.deploy.distill
@@ -12,6 +12,7 @@
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 |
 | [2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
@@ -20,7 +21,7 @@
 ## 1. Goal
 
 `deploy.distill` confirms that the decision-log rows `build.distill` wrote are in the log at the
-landed SHA. `build.distill` is dScopedBuild's and that build holds no spec, so there is nothing to
+landed SHA. `build.distill` is dScopedBuild's, specced and unbuilt, so there is nothing to
 confirm: an empty join would read as green. This unit builds the item unarmed, as `test.seed` records
 an unarmed seed: it writes a line on the landing record saying it measured nothing, is never green,
 and routes on to `deploy.recommend` (the owner's FK-4-8).
@@ -29,13 +30,15 @@ and routes on to `deploy.recommend` (the owner's FK-4-8).
 
 - **S1** — The verb, `unattended.sh --deploy distill <slug> <sha>`, over `run_deploy_distill(slug, sha,
   root)` in `tools/loop/deploy_items.py` (pin C1). It reads `read_stand_ins`
-  (`tools/loop/loop_table.py`, TOOL-dDeclaredLoop-13 S8) for the row `item.build.distill`. With the
+  (`tools/loop/loop_table.py`, TOOL-dDeclaredLoop-13 S8), handed the definition
+  `tools/loop/loop_lib.py#read_definition` parses, for the row `item.build.distill`. With the
   row present it derives the line `distill: unarmed · <reason> · <sha>`, `<reason>` reading `stand-in
   <owner>` from the row, and sets the record's `distill` field to everything after `distill: ` through
   `set_landing_field` (DEPL-dShippedRelease-1 S6). It prints the line and exits 0. Observed by AC1.
 - **S2** — Never green: the verb has no green exit. Its one outcome today is `unarmed`, which the
-  `item.deploy.distill` row routes to `item.deploy.recommend`, the row's `witness` reading "the
-  landing record's line that it measured nothing". `rows-missing` and `confirmed`, the row's two armed
+  landed `item.deploy.distill` row already routes to `item.deploy.recommend`. That row's `witness` names the
+  joined rows alone, so this unit adds to its `by` the words "or, unarmed, the landing record's line that it
+  measured nothing". `missing` and `confirmed`, the row's two armed
   outcomes (TOOL-dDeclaredLoop-12's transcription of flow-steps:440), are unreachable until the armed
   path of S5 exists. Observed by AC1, AC3.
 - **S3** — The read-back, `check_distill_field(record, stand_ins)` in `deploy_items.py`, reached as
@@ -45,27 +48,27 @@ and routes on to `deploy.recommend` (the owner's FK-4-8).
   on a record past this item reds the same way. Observed by AC2.
 - **S4** — Idempotence: the item is `idempotent` in flow-steps:440. A re-run on a record already
   holding the line writes nothing, `set_landing_field`'s equal-value rule. Observed by AC4.
-- **S5** — The one armed behaviour specified here, since no spec of dScopedBuild exists, is what
+- **S5** — The one armed behaviour specified here, since the join is dScopedBuild's, is what
   happens when the stand-in row is gone. When `read_stand_ins` holds no `item.build.distill` row, the
   verb looks for `read_distill_join` in `deploy_items.py`. It is not there today, so the verb records
   `distill: unarmed · no join reader · <sha>`, prints `NOTE` naming dScopedBuild, and stays never
   green, because a gone row with no reader is still an empty join. Observed by AC5.
-- **S6** — The item armed as unarmed: the `[[stand-in]]` row for `item.deploy.distill` leaves
-  `tools/loop/loop.toml` in this landing, this unit's own item having a witness, the record's line.
-  The row for `item.build.distill` stays, dScopedBuild's. Observed by AC6.
+- **S6** — The item armed as unarmed, narrowed to a check: no `[[stand-in]]` row of
+  `tools/loop/loop.toml` names `item.deploy.distill`, which no build transition names, and this unit adds
+  none. The row for `item.build.distill` stays, dScopedBuild's. Observed by AC6.
 - **S7** — The docs: `tools/unattended/VERBS.template.md`, rendered to
   `memory/guides/UNATTENDED-VERBS.md`, and `help/deploy.md` state the verb, the line and that
-  `unarmed` is not green. `KIT_UNATTENDED_VERSION` moves. NOT OBSERVED by a criterion: prose, read by
-  the memory hygiene leg at the close.
+  `unarmed` is not green. No kit version is typed: the lander mints what a landing owes. NOT OBSERVED by a
+  criterion: prose, read by the memory hygiene leg at the close.
 
 **Build-run preconditions**: `read_stand_ins` and the `item.build.distill` stand-in row
-(TOOL-dDeclaredLoop-13 S8), the `item.deploy.distill` row (TOOL-dDeclaredLoop-12 S2),
-`set_landing_field` and `read_landing` (DEPL-dShippedRelease-1).
+(TOOL-dDeclaredLoop-13 S8) and the `item.deploy.distill` row (TOOL-dDeclaredLoop-12 S2), each landed at
+`04fefcde5c`, and `set_landing_field` and `read_landing` (DEPL-dShippedRelease-1).
 
 ## 3. Non-goals (OUT)
 
-- The armed join, its rows-missing patch and its (build, fork id) key: dScopedBuild's, with no spec to
-  cite; §8 F2 names what it must supply.
+- The armed join, its rows-missing patch and its (build, fork id) key: dScopedBuild's, none of whose
+  specs names the reader yet; §8 F2 names what it must supply.
 - `build.distill` itself, and any decision-log writer.
 - `deploy.recommend`, the next item: TOOL-dDeclaredLoop-22's.
 - Calling the verb in order: `run_deploy_items`, DEPL-dShippedRelease-4's.
@@ -75,7 +78,7 @@ and routes on to `deploy.recommend` (the owner's FK-4-8).
 
 - **consumes-from** `DEPL-dShippedRelease-1` — `read_landing` and `set_landing_field`, the record the line lands on; with no record the verb exits 1 naming `absent`
 - **hands-off** external — dScopedBuild supplies `read_distill_join(build, sha)` and deletes the `item.build.distill` stand-in row in one landing, TOOL-dDeclaredLoop-13's arming rule
-- **consumes-from** external — TOOL-dDeclaredLoop-13's `read_stand_ins` and -12's `item.deploy.distill` row, specced and unbuilt at this base
+- **consumes-from** external — TOOL-dDeclaredLoop-13's `read_stand_ins` and -12's `item.deploy.distill` row, landed at `04fefcde5c`
 - **hands-off** `DEPL-dShippedRelease-78` — its §7 list, which the minors batch repairs (review ids 5, 40)
 
 ## 4. Design
@@ -83,9 +86,13 @@ and routes on to `deploy.recommend` (the owner's FK-4-8).
 ### Evidence
 
 - Nothing at this base writes a decision-log row for a build: `git grep -n "build.distill" -- tools`
-  prints nothing at `5d1c82ac`. PINNED at that sha.
-- `test.seed`'s grammar is `# unarmed · <reason> · <sha>` (TOOL-dWitnessedBar-15 S2), a line that says
+  prints the loop definition's own rows alone, no program among them. PINNED at `04fefcde5c`.
+- `test.seed`'s grammar is `# unarmed · <reason> · <sha>` (TOOL-dWitnessedBar-15 S2, landed as `UNARMED_LEAD`
+  of `tools/memory-tree/legacy_ledger.py`), a line that says
   what was not measured and at which commit; a rerun treats it as absent.
+- The landed row's outcomes are `confirmed`, `unarmed` and `missing`, its `unarmed` route
+  `item.deploy.recommend`, and `python loop_table.py check` prints a stand-in line for `item.build.distill`
+  and none for `item.deploy.distill`.
 - The route is flow-steps:440 and its note at :448-450; flow-steps:105-109 states the general rule, "A
   command with no tool today is unarmed ... it records that it ran nothing, is never green, and the
   route goes on".
@@ -106,7 +113,7 @@ a copied line says which landing measured nothing. A `·`-separated grammar with
 
 | Minted | Kind | Lexicon cell |
 |---|---|---|
-| `run_deploy_distill`, `check_distill_field`, `derive_distill_line` | functions, `deploy_items.py` | `py.function`, each answered OK by `--suggest` at `5d1c82ac` |
+| `run_deploy_distill`, `check_distill_field`, `derive_distill_line` | functions, `deploy_items.py` | `py.function`, each answered OK by `--suggest` at `04fefcde5c` |
 | `--deploy distill` | driver verb | none |
 | `python deploy_items.py check-distill` | CLI verb | none |
 | `distill-unarmed`, `distill-empty-join`, `distill-idempotent`, `distill-no-reader` | fixture cases of `deploy_fixture.py` | none |
@@ -124,8 +131,8 @@ a defect in the program, seen at the read-back and by the fixture.
 
 - `tools/loop/deploy_items.py`: S1, S2, S3, S4, S5
 - `tools/loop/deploy_fixture.py`: the cases of §6
-- `tools/loop/loop.toml`: S2's witness, S6
-- `tools/unattended/unattended.sh`: the verb, `KIT_UNATTENDED_VERSION`
+- `tools/loop/loop.toml`: S2's witness
+- `tools/unattended/unattended.sh`: the verb
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`: S7
 - `help/deploy.md`: S7
 
@@ -172,9 +179,9 @@ a defect in the program, seen at the read-back and by the fixture.
   row from the fixture's table, the verb records `unarmed · no join reader` and prints `NOTE` naming
   dScopedBuild.
   Red when: a retired row with no join reads as confirmed.
-- **AC6** — When `grep -c 'item = "item.deploy.distill"' loop.toml` runs at the pass, it prints 0, and the
-  same count for `item.build.distill` prints 1.
-  Red when: the item's stand-in row outlives it, or dScopedBuild's row went with it.
+- **AC6** — When `python loop_table.py check` runs at the pass, it exits 0 printing one line
+  `loop: stand-in item.build.distill · dScopedBuild` and none naming `item.deploy.distill`.
+  Red when: the item gains a stand-in row, or dScopedBuild's row went.
 
 ## 7. Gates
 
@@ -188,7 +195,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC4 AC5 · the four `dis
   `item.build.distill`; (b) a constant in `deploy_items.py`; (c) a policy key. (b) outlives the row
   and (c) is a key no clause names. RESOLVED (agent, 2026-10-30, delegated): (a), rung 3, scout A's
   row 2 and shared interface I2; the row is the one fact. widens: none · relaxes: none
-- **F2 — What is specified of the armed path, with no spec of dScopedBuild to cite?** Options: (a) as
+- **F2 — What is specified of the armed path, which is dScopedBuild's to build?** Options: (a) as
   far as the stand-in row's retirement, S5, naming the reader dScopedBuild supplies; (b) spec the join
   on (build, fork id) now. (b) is the surface of a later build, which the packet's Non-goals forbid.
   RESOLVED (agent, 2026-10-30, delegated): (a), rung 1, the packet's Non-goals and "Later builds
@@ -200,17 +207,17 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC4 AC5 · the four `dis
   shared interface I2, and scout A's row 2.
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
+- rev-4 · 2026-12-26 · §1, §2 S1, S2, S5 to S7, §3, §4, §6 AC6, §8 F2, §10 · re-grounded on HEAD `04fefcde5c`: the landed `item.deploy.distill` row already routes `unarmed` on, names its third outcome `missing` and has no stand-in row, so S2 and S6 narrow and AC6 reads the table check's own lines, `read_stand_ins` takes the parsed definition, dScopedBuild holds specs now, no kit version is typed, and the parents read as landed, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seams are `read_stand_ins` (TOOL-dDeclaredLoop-13 S8, unbuilt) for the armed test,
+The seams are `tools/loop/loop_table.py#read_stand_ins` (TOOL-dDeclaredLoop-13 S8, landed) for the armed test,
 `set_landing_field` and `read_landing` (DEPL-dShippedRelease-1) for the write, and `test.seed`'s
-unarmed grammar (TOOL-dWitnessedBar-15 S2) for the line. `python tools/codebase-map/reuse_lookup.py
-"record that a check measured nothing and never read an empty population as green"` returned name-stem
-neighbours (`check`, `population`, `check_line`, `records`); `population` in
-`tools/govkit/refusal_join.py` reads a different thing, so no shipped seam fits and the grammar is a
-spec-level reuse. Scout A's row 2 holds; its "TOOL-dLinkedLibrary-1:145,169" was not re-read, since
-nothing here rests on it. The recall probe's hits were this build's scout record and the re-cut's
+unarmed grammar (TOOL-dWitnessedBar-15 S2) for the line. The scout's record,
+`2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, finds no decision-log writer; the ledger factory's
+`# unarmed` state line, landed since, belongs to a tracked file and no ref, so no existing seam fits the
+record's field and the grammar is what is reused. Scout A's row 2 holds; its citation of TOOL-dLinkedLibrary-1 was not
+re-read, since nothing here rests on it. The recall probe's hits were this build's scout record and the re-cut's
 stand-in table; neither disagreed with source.
 
 Recall terms used: `python tools/memory-recall/query.py "what does a stand-in row do for an item whose owning build has not landed" --terms "stand-in unarmed distill build.distill test.seed never green decision log rows join"`

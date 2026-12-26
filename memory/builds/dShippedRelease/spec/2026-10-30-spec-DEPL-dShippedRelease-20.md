@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-20 — an offered update runs neither `adopt` nor `test.seed`, its order names the adopter's own run of each, and outbox orders are graded
 
-**Status:** DEFERRED · rev-2 · 2026-10-30 · node d · Tier-2 · base f4597719 · streams deployer · order 21 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 21 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0430@25fe9858 whole
 
@@ -11,6 +11,7 @@
 | [2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-agent-ledger.md) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md](../build/2026-10-30-build-DEPL-dShippedRelease-1-spec-stage-returns.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md](../build/2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md) | research | DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-25 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-31 |
+| [2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv](../build/2026-12-26-build-DEPL-dShippedRelease-1-role-metrics.tsv) | log | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-53 DEPL-dShippedRelease-54 DEPL-dShippedRelease-55 DEPL-dShippedRelease-56 DEPL-dShippedRelease-57 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-60 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-67 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-73 DEPL-dShippedRelease-74 DEPL-dShippedRelease-75 DEPL-dShippedRelease-76 DEPL-dShippedRelease-77 DEPL-dShippedRelease-78 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-86 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-90 DEPL-dShippedRelease-91 DEPL-dShippedRelease-92 DEPL-dShippedRelease-93 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-100 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-103 DEPL-dShippedRelease-104 DEPL-dShippedRelease-105 DEPL-dShippedRelease-106 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-119 DEPL-dShippedRelease-120 DEPL-dShippedRelease-121 DEPL-dShippedRelease-122 DEPL-dShippedRelease-123 DEPL-dShippedRelease-124 DEPL-dShippedRelease-125 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-131 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-134 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-138 DEPL-dShippedRelease-140 DEPL-dShippedRelease-141 DEPL-dShippedRelease-142 DEPL-dShippedRelease-143 DEPL-dShippedRelease-144 DEPL-dShippedRelease-145 |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
@@ -27,17 +28,19 @@ program's items.
 
 ## 2. Scope (IN)
 
-Build-run preconditions this unit calls and does not build: `write_attended_order`
-(TOOL-dSafePassage-2 S5, -4 S4), `legacy_ledger.py seed` (TOOL-dWitnessedBar-15 S1, -13 S8),
-`core.py adopt` (TOOL-dLinkedLibrary-8 S3), each specced and unbuilt at base `f4597719`.
+Landed seams this unit calls and does not build: `tools/govkit/upgrade_steps.py#write_attended_order`
+(TOOL-dSafePassage-2 S5, -4 S4), `tools/memory-tree/legacy_ledger.py`'s `seed --all` (TOOL-dWitnessedBar-15
+S1, -13 S8) and `tools/playbook/core.py#run_adopt` (TOOL-dLinkedLibrary-8 S3).
 
 - **S1** — One order writer, I18. `render_attended_order(kind, argv, why)` in
-  `tools/govkit/govkit.py`, beside `render_order_slug` (`:5735`), returns one order's text in one shape,
-  §4 "The order". `write_attended_order`, TOOL-dSafePassage-2's writer, renders through it, so a step's
-  order and a hook's order cannot differ in shape. Observed by AC3.
+  `tools/govkit/govkit.py`, beside `#write_row_order` there, returns one order's text in one shape,
+  §4 "The order". `write_attended_order`, TOOL-dSafePassage-2's writer, renders through it in place of the
+  text it spells today, its reason passed as `why`, so a step's order and a hook's order cannot differ in
+  shape. Each files through `write_row_order`, the one writer of a keyed order. Observed by AC3.
 - **S2** — The hooks, declared once. `KIT_HOOKS` in `tools/govkit/govkit.py` holds one row per hook, §4
   "The hooks", and `read_kit_hooks(verb, receipt, deploy)` returns the rows that apply to `install` or
-  `update`, each argv resolved through the target's `prefix`, leaving out a hook whose kit the receipt
+  `update`, each argv resolved by `#resolve_tokens` against the hook kit's `#target_context`, so a per-kit
+  prefix reads right, leaving out a hook whose kit the receipt
   does not claim, with one note naming it. DEPL-dShippedRelease-17 walks these rows. Observed by AC2.
 - **S3** — The offer's order. `write_offer_order` (DEPL-dShippedRelease-16 S7) gains one
   `render_attended_order("hook", argv, why)` section per `read_kit_hooks("update", …)` row. The offer
@@ -46,8 +49,8 @@ Build-run preconditions this unit calls and does not build: `write_attended_orde
   are named in the order by their exact command, `<slug>` and `<id>` left for the owner, since
   `core.py adopt` needs the adoption's build and unit. Observed by AC1 and AC2.
 - **S4** — The grader, `check_orders(tree, receipt)` in `tools/run-gates/check-receipt.py`, run by
-  `main` after the engine rows on every tree holding a receipt, so an adopter's own bar reads it with
-  no gov checkout. Each row of the receipt's `orders` takes one state, and each `.md` under
+  `main` on every tree holding a receipt, before its return for a source-mode receipt and before its
+  `DEAD PROBE` return, so an adopter's own bar reads it with no gov checkout and neither return hides it. Each row of the receipt's `orders` takes one state, and each `.md` under
   `.governance/outbox/` no row claims is `unrecorded`, §4 "The states". It prints one line of counts
   and one line per `open` or `unrecorded` order. It never moves the exit status, §8 F1; only a row with
   no `path` is a `MALFORMED` finding, which reds as an engine row's does. Observed by AC4, AC5 and AC6.
@@ -55,7 +58,7 @@ Build-run preconditions this unit calls and does not build: `write_attended_orde
   `orders_open`, the `open` rows of the committed receipt, so gov's `adopters` record shows what an
   adopter owes without a checkout. Observed by AC7.
 - **S6** — `help/offers.md` gains a section "What the offer leaves to you", naming both hooks, and
-  `WIRE-INTO-PROJECT.md`'s section on the orders `update` leaves (`:1401`) names the grader's line.
+  `WIRE-INTO-PROJECT.md`'s "The orders `update` leaves under `.governance/outbox/`" names the grader's line.
   Observed by AC8.
 
 ## 3. Non-goals (OUT)
@@ -69,27 +72,30 @@ Build-run preconditions this unit calls and does not build: `write_attended_orde
 
 - **consumes-from** `DEPL-dShippedRelease-16` — `OFFER_MODE`, the census the eighth kind is read against, and `write_offer_order`, whose order S3 extends
 - **hands-off** `DEPL-dShippedRelease-17` — `render_attended_order`, the one order writer its walk calls, and `KIT_HOOKS`, the rows it walks
-- **consumes-from** external — TOOL-dSafePassage-2 and -4, TOOL-dWitnessedBar-13 and -15, TOOL-dLinkedLibrary-8, each specced and unbuilt at base `f4597719`, and DEPL-dShippedRelease-7's `read_adopter_reading`, reached through DEPL-dShippedRelease-16
+- **consumes-from** external — TOOL-dSafePassage-2 and -4, TOOL-dWitnessedBar-13 and -15, TOOL-dLinkedLibrary-8, each landed at HEAD `04fefcde5c`, and DEPL-dShippedRelease-7's `read_adopter_reading`, reached through DEPL-dShippedRelease-16
 - **hands-off** `DEPL-dShippedRelease-75` — `render_attended_order` and `check_orders`, which the `codex-retrust` row must satisfy (review id 85)
 
 ## 4. Design
 
 ### Evidence
 
-Read at `5d1c82ac0`; no product file differs from base `f4597719`.
+Read at `04fefcde5c`.
 
 - The receipt's `orders` holds `apply`'s rows alone: `hole`, `machine`, `gate-legs`
-  (`tools/govkit/govkit.py:8012`, `:8043`, `:4620`), and `write_gate_legs` says `update` maintains no
-  list (`:4290`). `update`'s own orders are files with no row: `update-conflict-` (`:10667`),
-  `update-withdrawn-` (`:10760`), `update-preexisting-red-` (`:11616`), `update-declined-red-`
-  (`:11658`), `update-rollback-` (`:11937`).
-- `cmd_check` asserts each row's file exists and reds a stale hole order (`:5653-5668`), and it needs a
+  (`tools/govkit/govkit.py#_cmd_apply`, `#write_gate_legs`), and `write_gate_legs` says `update` maintains no
+  list. `update`'s own orders are files with no row, each named `update-<kind>-`: `conflict`, `withdrawn`,
+  `retired-edited`, `render-edited`, `unit` and `attended-step` through `#write_row_order`, and
+  `preexisting-red`, `declined-red`, `rollback` and `reverted` beside it.
+- `write_attended_order` files `update-attended-step-<slug>.md`, its kind read off `#ATTENDED_ORDER_PREFIX`. No
+  reader of its text exists but its own module's docstring, so S1 moves no assertion.
+- `#cmd_check` asserts each row's file exists and reds a stale hole order, and it needs a
   gov checkout, so it never runs in an adopter's bar. That is why one adopter's 16 orders, five of them
   rollbacks, were graded by nothing.
-- `.governance/outbox/` is ordinarily untracked (`:10269-10274`), so a clone holds receipt rows with no
+- `.governance/outbox/` is ordinarily untracked, as `#_cmd_update` says where it reaps an order, so a clone holds receipt rows with no
   files. A red on an absent file would red every CI clone.
-- `tools/run-gates/check-receipt.py` is `main(argv)` at `:401`, taking an optional tree, with its
-  fixture arms in `check_fixtures` at `:202`.
+- `tools/run-gates/check-receipt.py#main` takes an optional tree and runs its fixture arms,
+  `#check_fixtures`, on every call. It returns early for no receipt, for a source-mode receipt whose rows are
+  all unhashed, which is gov's own, and with `DEAD PROBE`, exit 1, for a receipt with no gradeable engine row.
 - `check-receipt.py` reads the receipt with no policy and no gov checkout; so does S4.
 
 ### The order
@@ -121,7 +127,9 @@ KIT_HOOKS = (
 ```
 
 An update's `adopt` run is `adopt declarations`, the one verb of the program that runs at update
-(layer-expansions:461 keeps `adopt.census` for an install; `flow-steps.md:719` gives declarations both).
+(the design's `kits.update` row keeps `adopt.census` for an install; `flow-steps.md`'s `[adopt]` rows give
+declarations both). `adopt declarations` is no verb of `tools/playbook/core.py#run_adopt` until
+DEPL-dShippedRelease-28 adds it, and an order naming it before then prints that program's refusal.
 `<slug>` and `<id>` stay literal in an order, never resolved, and `{prefix}` is the only token.
 
 Why no `OFFER_MODE` row: a row is keyed by a spawn site, and at this unit nothing spawns a hook.
@@ -145,7 +153,7 @@ empty list prints `orders: none`, distinct from a tree with no outbox, `orders: 
 Minted: `render_attended_order`, `read_kit_hooks`, `check_orders`; `KIT_HOOKS`; the state words `open`,
 `discharged`, `absent`, `unrecorded`; the row key `state` on an `orders` row; the field `orders_open` on
 an `adopters` record; the order file prefix `update-attended-hook-`. Naming cell `py.function`: each OK
-by `python tools/lexicon/lexicon.py --suggest <name> --as py.function` at `5d1c82ac` (`grade_orders`
+by `python tools/lexicon/lexicon.py --suggest <name> --as py.function` at `04fefcde5c` (`grade_orders`
 was asked first and refused).
 
 ### Migration
@@ -208,6 +216,7 @@ The grader prints from the first bar after an adopter's update carries it, movin
   and differ only in `kind`, `argv` and `why`.
   Red when: a second writer spells its own shape.
 - **AC4** — When `python tools/run-gates/check-receipt.py <tree>` runs over a fixture tree holding one
+  matching engine row, one
   `hole` row with its file, one row with its file gone, one row with `state` `applied` and two
   `update-rollback-*.md` no row names, it prints `orders: 1 open · 1 discharged · 1 absent · 2 unrecorded`
   and one line per open or unrecorded order, and its exit status is unchanged by them.
@@ -243,11 +252,11 @@ New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 · the hook canaries and
   2026-10-30, delegated): (a), rung 3. A grade is a state per order, visible on both sides. widens: none · relaxes: none
 - **F2 — Do `update`'s own orders join the receipt?** Options: (a) the grader joins the listing, marking
   them `unrecorded`; (b) `update` writes a row for each. (b) makes `cmd_check`'s existing arm
-  (`tools/govkit/govkit.py:5656`) red on any such file an operator deleted after handling it, and on
+  (`tools/govkit/govkit.py#cmd_check`) red on any such file an operator deleted after handling it, and on
   every clone of an untracked outbox. RESOLVED (agent, 2026-10-30, delegated): (a), rung 3, smallest
   change that names every order. widens: none · relaxes: none
 - **F3 — Which `adopt` verb does an update's order name?** The clause says `adopt`; `adopt.census` runs
-  "once in a repository" (`flow-steps.md:712`). RESOLVED (agent, 2026-10-30, delegated): `adopt
+  "once in a repository" (`flow-steps.md`). RESOLVED (agent, 2026-10-30, delegated): `adopt
   declarations` at update and `adopt census` at install, rung 1, flow-steps' `[adopt]` rows and
   layer-expansions:461. widens: none · relaxes: none
 
@@ -256,16 +265,15 @@ New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 · the hook canaries and
 - rev-1 · 2026-10-30 · initial draft, from the packet's Items 20, layer-expansions:460, `gap-deploy-05`,
   scout D's unit 20 row and the brief's I17 and I18.
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 75); no scope, design or criterion moved.
+- rev-3 · 2026-12-26 · §2 S1, S2, S4 and S6, §3, §4, §6 AC4, §8 F2 and F3, §10 · re-grounded on HEAD `04fefcde5c`: the parents landed, so the one order writer renders a landed shape and files through the landed `write_row_order`, the list of orders `update` leaves is re-derived, S4 states the grader's place beside the checker's two early returns, and citations become symbols, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seams extended are `render_order_slug` (`tools/govkit/govkit.py:5735`) for the file name, the
-receipt's `orders` list (written at `:7984`, `:8396`, read at `:5653`), `write_attended_order`
-(TOOL-dSafePassage-2 S5), and `tools/run-gates/check-receipt.py`, the one receipt reader an adopter
-holds. `python tools/codebase-map/reuse_lookup.py "outbox order written for the adopter to run itself"`
-ranked name-stem helpers (`run`, `adopt`, `run_git`) and no order writer, because the order writers are
-inline `write_text` calls in `_cmd_update`; the seam comes from reading source, which agrees with scout
-D. The scout's "orders, but none naming a hook run" holds. Recall surfaced `gap-deploy-05`'s register
+The seams extended are `tools/govkit/govkit.py#write_row_order` for the file, landed since the scout read, the
+receipt's `orders` list (written by `#_cmd_apply`, read by `#cmd_check`),
+`tools/govkit/upgrade_steps.py#write_attended_order` (TOOL-dSafePassage-2 S5), and `tools/run-gates/check-receipt.py`, the one receipt reader an adopter
+holds. The scout's record, `2026-10-30-build-DEPL-dShippedRelease-7-reuse-scout-d.md`, says orders exist "but
+none naming a hook run", which holds at `04fefcde5c`, so no existing seam fits for the hooks. Recall surfaced `gap-deploy-05`'s register
 row and the debt-fold review's finding 11, which counted `adopt` and `test.seed` as a kind the offer's
 list missed.
 

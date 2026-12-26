@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-6 — agreement and tier checks: the interface and scope axes, the tier rule as a predicate, and sibling specs read from unmerged refs
 
-**Status:** DEFERRED · rev-4 · 2026-10-28 · node d · Tier-2 · base 57bc3b91 · streams tooling · order 7 · advances TOOL-dIndexedDesign-17
+**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 7 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0388@deaac21c whole
 
@@ -12,6 +12,7 @@
 | [2026-10-28-build-TOOL-dIndexedDesign-1-reuse-scout-a.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-reuse-scout-a.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-16 |
 | [2026-10-28-build-TOOL-dIndexedDesign-1-spec-stage-returns.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-spec-stage-returns.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 |
 | [2026-10-28-build-TOOL-dIndexedDesign-6-deviation-61.md](../build/2026-10-28-build-TOOL-dIndexedDesign-6-deviation-61.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
 
@@ -19,14 +20,14 @@
 
 ## 1. Goal
 
-gap-design-09 (`memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-gap-register.md:357`):
+gap-design-09 (`memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-gap-register.md`, Register):
 sub-spec agreement, tier assignment and unpushed specs are prose or invisible. Check 12 already grades
-M2's ordering axis and the mirror of every §3 edge (`tools/memory-tree/check-memory-hygiene.sh:2809-2816`),
+M2's ordering axis and the mirror of every §3 edge (its edge joins, `tools/memory-tree/check-memory-hygiene.sh`),
 so the record calling the whole check "prose only" overstates the gap (scout A, "Where a record and the
 source disagree"). This unit adds the rest of the deterministic half the walkthrough's candidate 6 names
-(`memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-walkthrough.md:425-426`): the
-interface and scope axes of M2's cross-read (`memory/guides/BUILD-METHOD.md:66-71`), the tier rule as a
-predicate over the change's class (`memory/guides/SESSION-KICKOFF.md:116-122`), and the same build's
+(`memory/builds/dClosedLoop/build/2026-10-14-build-PLAY-dClosedLoop-1-walkthrough.md`, section 5): the
+interface and scope axes of M2's cross-read (`memory/guides/BUILD-METHOD.md`, M2), the tier rule as a
+predicate over the change's class (`memory/guides/SESSION-KICKOFF.md`, "Tier rule"), and the same build's
 specs read from other nodes' pushed, unmerged branches.
 
 ## 2. Scope (IN)
@@ -38,8 +39,8 @@ record's row grammar, its `**overlaps**` acknowledgement and its join (TOOL-dInd
 - **S1** — The axes, one function. `check_spec_agreement(specs)` in `tools/memory-tree/design_lib.py`
   takes one build's specs, each `{path, uid, tier, order, text}`, and returns findings
   `(axis, path, detail)`, axis one of `interface`, `scope`, `tier`, in a stable order. It reads section
-  bodies only through `read_spec_section`, write sets only through `read_spec_writes` (:528), and edges
-  only through `read_spec_edges` (:543); it adds no section walk, no write-set reader and no edge grammar
+  bodies only through `read_spec_section`, write sets only through `read_spec_writes`, and edges
+  only through `read_spec_edges`; it adds no section walk, no write-set reader and no edge grammar
   (I16). Observed by AC1, AC2 and AC3.
 - **S2** — The interface axis. For each `**hands-off**` bullet a Tier-2 spec declares to a sibling in
   the graded population, the bullet's backticked tokens other than unit ids are its handed names; when
@@ -47,7 +48,7 @@ record's row grammar, its `**overlaps**` acknowledgement and its join (TOOL-dInd
   producer's path, the target id and the handed names. The mirror bullet itself is check 12's existing
   reciprocity join, not this axis. Observed by AC1.
 - **S3** — The scope axis. A bullet in a Tier-2 spec's `section.non-goals` body above `### Edges` that
-  names exactly one sibling id `C` and a backticked path `P` (`check_dir_shaped`, :579, or a token
+  names exactly one sibling id `C` and a backticked path `P` (`check_dir_shaped`, or a token
   holding `/` and no trailing `/`) is a finding when some other sibling's write set holds `P` and `C`'s
   does not: the bullet hands `P`'s scope to a unit that does not write it. Observed by AC2.
 - **S4** — The tier predicate. `derive_tier_classes(writes, root, conf)` in `design_lib.py` returns
@@ -70,21 +71,25 @@ record's row grammar, its `**overlaps**` acknowledgement and its join (TOOL-dInd
   unit 2's on the default branch. Observed by AC4.
 - **S7** — Check 12 runs it. After the §3 edge joins, `check-memory-hygiene.sh` runs `"$_PY"
   "$HERE/design_lib.py" --agreement` when `SPEC_AGREEMENT_CUTOFF` is set, and a non-zero exit is
-  `fail 12` with the printed findings. Under `--staged` it is held with one announce line, as the edge
-  joins are held (:2782-2783), because the staged set is one end of a pair. Observed by AC6.
-- **S8** — The driver reads unpushed specs. `check_cross_run_overlap` (`tools/unattended/unattended.sh:3409`),
-  when it has a slug, passes every ref it read and did not age out to `design_lib.py --agreement <slug>
-  --ref <sha>...`, resolved beside the generator `resolve_index_generator` finds, and prints each output
-  line under the prefix `unattended: agreement — `. It never refuses: the walk's contract is that it
-  always returns 0 (:3409, :3516). Observed by AC7.
+  `fail 12` with the printed findings. Under `--staged` it is held with one announce line, because this
+  call grades whole builds and takes no staged population; the edge joins beside it do grade a staged
+  spec's whole build there, so the line says the push-boundary run grades the axes. Under `--spec`, a
+  writer's run over named files, it is held the same way. Observed by AC6.
+- **S8** — The driver reads unpushed specs. `tools/unattended/unattended.sh#check_cross_run_overlap`,
+  when it has a slug and no `acquire` argument, which is preflight's call, passes every ref it read and
+  did not age out to `design_lib.py --agreement <slug> --ref <sha>...`, resolved beside the generator
+  `resolve_index_generator` finds, and prints each output line under the prefix
+  `unattended: agreement — `. The agreement call never moves the walk's return: preflight's call always
+  returns 0, and the walk's one refusal, status 1 at a lease acquisition under `leases: refuse`, stays the
+  shared-path join's alone. Observed by AC7.
 - **S9** — The keys and the prose. `SPEC_AGREEMENT_CUTOFF` and `TIER2_PATHS` join the defaults block of
-  `check-memory-hygiene.sh` (beside :122), `tools/memory-tree/.memory-tree.conf.example` (beside :104),
-  both blank, and `.memory-tree.conf`, where gov sets the cutoff strictly ahead of its corpus and
+  `check-memory-hygiene.sh` and `tools/memory-tree/.memory-tree.conf.example`, beside
+  `SPEC_EDGES_CUTOFF` in each, both blank, and `.memory-tree.conf`, where gov sets the cutoff strictly ahead of its corpus and
   `TIER2_PATHS="coding-governance-agents.template.md skills/session-kickoff/manifest-check.sh"`. The
-  Tiers section of `tools/memory-tree/SPEC-TEMPLATE.template.md` (:374) gains one paragraph naming
-  `derive_tier_classes` and its three classes; its fleet-inventory note (:90-92) names `--agreement
-  --ref` as the read of unmerged specs; check 12's catalogue entry in
-  `tools/memory-tree/HYGIENE.template.md` (:300) names the three axes and the key. `memory/TEMPLATE-SPEC.md`
+  Tiers section of `tools/memory-tree/SPEC-TEMPLATE.template.md` gains one paragraph naming
+  `derive_tier_classes` and its three classes; the fleet-inventory note of its status-header section names
+  `--agreement --ref` as the read of unmerged specs; check 12's catalogue entry in
+  `tools/memory-tree/HYGIENE.template.md` names the three axes and the key. `memory/TEMPLATE-SPEC.md`
   and `memory/HYGIENE.md` re-render from them. Observed by AC8.
 
 ## 3. Non-goals (OUT)
@@ -95,7 +100,7 @@ record's row grammar, its `**overlaps**` acknowledgement and its join (TOOL-dInd
   join; only siblings are read.
 - The cross-build overlap join, its record, kickoff cell and `design.overlap`: TOOL-dIndexedDesign-2.
   S6 widens its population for one announcement and adds no pair rule.
-- The manifest template's tier prose (`skills/session-kickoff/MANIFEST-TEMPLATE.md:92`): another kit's
+- The manifest template's tier prose (`skills/session-kickoff/MANIFEST-TEMPLATE.md`, "Tier rule"): another kit's
   carrier; the predicate's home is the spec template, and the kickoff prose stays a pointer-free
   summary.
 - Retiring or re-tiering any landed spec: every axis grades only specs at or after the new cutoff.
@@ -107,23 +112,28 @@ record's row grammar, its `**overlaps**` acknowledgement and its join (TOOL-dInd
 - **consumes-from** `TOOL-dIndexedDesign-9` — `read_spec_section` and the tag `section.non-goals`, the one section reader S1 and S3 read the Non-goals body through; without it the scope axis has no body to read
 - **consumes-from** `TOOL-dIndexedDesign-2` — `record.overlap`, the row grammar and `**overlaps**` acknowledgement S6 announces ref pairs in, through unit 2's join; without it S6 announces agreement findings only
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 11, 25 and 30, each a scope item of that batch unit
-- **hands-off** `TOOL-dIndexedDesign-40` — S9's `SPEC_AGREEMENT_CUTOFF`, which that unit's S1 writes blank in this unit's pass commit, armed only in this unit's fixture confs, so `cutoff_keys_armed` stays at 36 (id 2)
+- **hands-off** `TOOL-dIndexedDesign-40` — S9's `SPEC_AGREEMENT_CUTOFF`, which that unit's S1 writes blank in this unit's pass commit, armed only in this unit's fixture confs, so `cutoff_keys_armed` stays at its pin, the armed rows of `memory/project/date-cutoffs.txt`; the key's blank row, which that unit's S5 widens there, is not one (id 2)
 
 ## 4. Design
 
 ### Evidence
 
-- The edge pass emits one `E` record per bullet with its verb, target and backticked prose
-  (`check-memory-hygiene.sh:2575-2589`) and one `U` record per graded spec (:2600); the join reads
-  them, refuses a missing mirror, and refuses an edge against the declared order (:2785-2829).
-- The unit model already carries `tier`, `writes` and `consumes` (`tools/memory-tree/gen_build_index.py:544-551`);
-  nothing compares tier with the write set.
+Read at `04fefcde5c`.
+
+- Check 12's `extract_edges` emits one `E` record per bullet with its verb, target and backticked prose
+  and one `U` record per graded spec; the edge joins of `tools/memory-tree/check-memory-hygiene.sh` read
+  them, refuse a missing mirror, and refuse an edge against the declared order. Under `--staged` they read
+  each staged spec's whole build from the worktree (TOOL-dPavedRoad-4) and are no longer held.
+- The unit model already carries `tier`, `writes` and `consumes`
+  (`tools/memory-tree/gen_build_index.py#parse_spec_head`); nothing compares tier with the write set. Its
+  `writes` also holds each `New arm:` suite path (`tools/memory-tree/design_lib.py#extract_spec_head`),
+  which S3 and S4 do not read, since they read `read_spec_writes` itself.
 - `check_cross_run_overlap` lists remote-tracking refs merged into neither the anchor nor HEAD, ages
-  them out past `OVERLAP_AGE_DAYS` (`unattended.sh:3382`, 14), reads each ref's specs' Files touched
-  through `read_files_touched` (:3389) and announces shared paths; it is called at preflight with the
-  run's slug (:7492) and by `--overlaps` with none (:3537).
+  them out past `OVERLAP_AGE_DAYS` (14, PINNED there), reads each ref's specs' Files touched through
+  `read_files_touched` and announces shared paths, reduced as `leases.overlap` says. Preflight calls it
+  with the run's slug, `--overlaps` with none, and a lease acquisition with `acquire`.
 - The template's fleet inventory says unpushed specs on other nodes are invisible
-  (`memory/TEMPLATE-SPEC.md:90-92`); the Tiers section is prose (:374-386).
+  (`memory/TEMPLATE-SPEC.md`, "The status header"); the Tiers section is prose.
 
 ### The predicates, measured over the tree before choosing
 
@@ -169,13 +179,15 @@ None: the cutoff is set strictly ahead of the corpus, so no landed spec is grade
 ### Rollout
 
 Live at landing for specs dated from the cutoff. Check 12's announce line for an empty population
-follows the edge arms' (`check-memory-hygiene.sh:2959-2962`), so an empty population is said aloud.
+follows the edge arms' ("the §3 edge arms graded NO spec"), so an empty population is said aloud.
 
 ### Files touched (estimate)
 
 - `tools/memory-tree/design_lib.py`: S1-S6
 - `tools/memory-tree/check-memory-hygiene.sh`, `tools/memory-tree/check-memory-hygiene.test.sh`: S7, S9
 - `tools/memory-tree/.memory-tree.conf.example`, `.memory-tree.conf`: S9
+- `memory/project/date-cutoffs.txt`, and one widen record in `memory/builds/dIndexedDesign/build/`: the blank row
+  of S9's key (TOOL-dIndexedDesign-40 S5)
 - `tools/memory-tree/SPEC-TEMPLATE.template.md`, render `memory/TEMPLATE-SPEC.md`: S9
 - `tools/memory-tree/HYGIENE.template.md`, render `memory/HYGIENE.md`: S9
 - `tools/unattended/unattended.sh`, `tools/unattended/unattended.test.sh`: S8
@@ -183,13 +195,15 @@ follows the edge arms' (`check-memory-hygiene.sh:2959-2962`), so an empty popula
 ### Alternatives rejected
 
 - **The axes in check 12's awk** — lost to the brief's interface rule and to I16: the awk would hold a
-  second section walk and write-set read beside `design_lib`'s · `design_lib.py:528`, :543
+  second section walk and write-set read beside `design_lib`'s ·
+  `tools/memory-tree/design_lib.py#read_spec_writes`
 - **Any handed name missing, for the interface axis** — lost to the probe: 100 findings against 28,
   the extra 72 being producers that list several names of which the consumer reads one · the table above
 - **Every non-goal path a sibling writes, for the scope axis** — lost to the probe: 1299 of 1361, the
   vacuous selector M3's counter-rule refuses · the table above
 - **Reading remote refs inside the hygiene check** — lost to determinism: the bar's verdict would turn
-  on the last fetch; the driver's walk already owns that read and passes its refs · `unattended.sh:3409`
+  on the last fetch; the driver's walk already owns that read and passes its refs ·
+  `tools/unattended/unattended.sh#check_cross_run_overlap`
 
 ## 5. Production-readiness checklist
 
@@ -242,7 +256,7 @@ follows the edge arms' (`check-memory-hygiene.sh:2959-2962`), so an empty popula
   Red when: the finding does not fail check 12, or the staged run grades it.
 - **AC7** — When the driver's preflight overlap probe runs with the slug `tAgree` in the ref plant,
   fetched as a remote-tracking ref, its output carries an `unattended: agreement —` line naming the
-  ref's sha8, and the probe still returns 0.
+  ref's sha8, and the probe still returns 0; called with `acquire`, it prints no such line.
   cost: a fixture remote and a preflight-shaped call, under a minute.
   Red when: no agreement line prints, or the probe refuses.
 - **AC8** — When `grep -n "SPEC_AGREEMENT_CUTOFF" TEMPLATE-SPEC.md HYGIENE.md .memory-tree.conf.example`
@@ -291,18 +305,18 @@ New arm: tools/unattended/unattended.test.sh · covers AC7 · the overlap probe 
   edge of TOOL-dIndexedDesign-40, promoted by the round-1 spec audit of units 31 to 38; nothing else
   moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test`, `scratch-guard self-test`, `tier2-review self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
+- rev-5 · 2026-12-26 · §1 · §2 S1, S3, S7, S8, S9 · §3, its Edges · §4 Evidence, Rollout, Files touched, Alternatives rejected · AC7 · §10 · code re-cited by symbol; the edge joins now run under `--staged`, so S7's hold stands on its own ground and covers `--spec`; the overlap walk refuses at a lease acquisition, so S8 keeps to preflight's call and leaves the walk's return alone; the armed-cutoff pin is read from its ledger; that pin counts the armed rows alone, so S9's blank key owes a blank ledger row and a widen record, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
 
 ## 10. Reuse audit
 
-The seams extended are check 12's edge pass and joins (`tools/memory-tree/check-memory-hygiene.sh:2541-2600`,
-:2782-2829), `read_spec_writes`, `read_spec_edges`, `check_dir_shaped` and `read_design_conf`
-(`tools/memory-tree/design_lib.py:528`, :543, :579, :479), and the driver's unmerged-ref walk
-(`tools/unattended/unattended.sh:3409-3517`), each line verified at `4bf0f400d`. Scout A's citations held
-at that commit; its row's `check-memory-hygiene.sh:2555-2600` opens a few lines into the pass, which
-begins at :2541. `python tools/codebase-map/reuse_lookup.py "check that sibling specs of one build agree
-on interface tokens scope and tier"` ranked name stems (`check`, `build`, `scope`, `read_spec_revisions`,
+The seams extended are check 12's `extract_edges` and edge joins in
+`tools/memory-tree/check-memory-hygiene.sh`, `read_spec_writes`, `read_spec_edges`, `check_dir_shaped` and
+`read_design_conf` of `tools/memory-tree/design_lib.py`, and the driver's unmerged-ref walk
+`tools/unattended/unattended.sh#check_cross_run_overlap`, each verified at `04fefcde5c`. Scout A's row
+held at `4bf0f400d`. `python tools/codebase-map/reuse_lookup.py "check that sibling specs of one build agree
+on interface tokens scope and tier"` (retired since by TOOL-dLinkedLibrary-3) ranked name stems (`check`, `build`, `scope`, `read_spec_revisions`,
 `parse_spec_h1`); none compares two specs, so no existing seam fits the comparison itself and S1 adds it
-beside the readers it calls. `derive_parallel_step` (`gen_build_index.py:1724`) pairs one step's write
+beside the readers it calls. `tools/memory-tree/gen_build_index.py#derive_parallel_step` pairs one step's write
 sets for the order render and grades nothing, so it was not extended.
 
 Recall terms used: `python tools/memory-recall/query.py "how do sibling specs of one build agree on interface scope and tier, and how are unpushed specs seen" --terms "sub-spec agreement interface axis scope axis tier rule check 12 edges reciprocal unpushed specs cross-run overlap"`
