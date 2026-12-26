@@ -9,12 +9,14 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-gates-run: unattended-179826001400894911398-540920 76b33d5c
+asks-at-landing: PLAY-aStandingOrder-2=OPEN PLAY-aStandingOrder-3=OPEN PLAY-aStandingOrder-4=OPEN PLAY-aStandingOrder-6=OPEN PLAY-aStandingOrder-7=OPEN PLAY-aStandingOrder-8=OPEN PLAY-aStandingOrder-9=OPEN PLAY-aStandingOrder-10=OPEN PLAY-aStandingOrder-11=OPEN PLAY-aStandingOrder-12=OPEN PLAY-aStandingOrder-13=OPEN PLAY-aStandingOrder-14=OPEN PLAY-aStandingOrder-15=OPEN
+units-at-landing: PLAY-aStandingOrder-1 PLAY-aStandingOrder-5
+gates-run: unattended-17982666608377915422-679468 2db7b354
 parked-surfaced: yes
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 7b573ce9420e49576c44c3b60894dbd36b4f1b7a
-phase: VERIFYING
+phase: LANDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/aStandingOrder-land
@@ -34,3 +36,7 @@ base: 7b573ce9420e49576c44c3b60894dbd36b4f1b7a
 ## Parked
 
 2026-12-26T04:26:16Z review · item aStandingOrder · reason verdict CLEAN WITH FIXES · blockers 0 · CONVERGED · highs 0 · minors 0
+
+2026-12-26T07:14:23Z override · item closing-review-recorded · reason three diff-review rounds stand under reviews/, but they name commits of this build's first run, whose branch could not land; the folder was carried here byte for byte, and what came after round 3 is unreviewed: the landing-trap rows of the report, and the form repairs the first bar asked for, which the acceptance ledger lists
+
+2026-12-26T07:14:24Z override · item reuse-probed · reason a research build that adds no code and no behaviour, so no scout was sent; the recall query and the reused parts are in section 10 of unit 1's spec

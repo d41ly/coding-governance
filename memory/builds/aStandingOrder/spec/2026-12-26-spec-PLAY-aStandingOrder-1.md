@@ -25,6 +25,7 @@
 | [2026-12-26-build-PLAY-aStandingOrder-1-9-driver-probe-output.txt](../build/2026-12-26-build-PLAY-aStandingOrder-1-9-driver-probe-output.txt) | log | PLAY-aStandingOrder-5 |
 | [2026-12-26-build-PLAY-aStandingOrder-1-agent-ledger.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-agent-ledger.md) | log | PLAY-aStandingOrder-5 |
 | [2026-12-26-build-PLAY-aStandingOrder-1-flake-1.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-flake-1.md) | flake | — |
+| [2026-12-26-build-PLAY-aStandingOrder-1-flake-2.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-flake-2.md) | flake | — |
 | [2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-1.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-1.md) | leg-tail | — |
 | [2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-2.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-2.md) | leg-tail | — |
 | [2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-3.md](../build/2026-12-26-build-PLAY-aStandingOrder-1-leg-tail-3.md) | leg-tail | — |
