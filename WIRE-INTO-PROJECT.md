@@ -539,8 +539,9 @@ its first run of the new gate. Skip this whole section if you are scaffolding fr
    renders `LIVE.md` and the `ledger/<month>.md` shards from each build's `README.md` front matter plus
    every spec's `**Status:**` header. Nothing about work state is authored after this, so nothing about
    it can rot.
-3. **Front matter is the prerequisite, and it is per build.** `slug` · `node` · `opened` · `streams` ·
-   `roster` · `ids` are ALL REQUIRED on every `builds/<slug>/README.md`. `status:` is required *only*
+3. **Front matter is the prerequisite, and it is per build.** `slug` · `opened` · `ids` are
+   REQUIRED on every `builds/<slug>/README.md`. Type no `node`, `roster` or `streams`: the generator
+   derives them, and refuses them typed on a new README. `status:` is required *only*
    when no spec under that build carries a parseable `**Status:**` header. Once one does,
    `gen_build_index.py --write` takes the scaffold's `status: OPEN` out, and `--check` names the README
    as drift until it has. Any other `status:` value beside such a spec is refused, because that is two
