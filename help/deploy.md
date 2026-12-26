@@ -65,6 +65,37 @@ Three answers are not a record:
   not contain the commit. These two exit 1.
 - `dead probe`: the remote did not answer, so nothing is known. This exits 2.
 
+## Check the decision rows
+
+After a landing, one step checks that the build's major decisions reached the decision log. Nothing writes those rows
+yet, so there is nothing to check, and the step says so instead of passing:
+
+<!-- run: no — writes a ref on the remote, and carries placeholders the shell reads as redirects -->
+```bash
+bash tools/unattended/unattended.sh --deploy distill <slug> <sha>
+```
+
+```text
+landing — 1a2b3c4d · distill set
+distill: unarmed · stand-in dScopedBuild · <sha>
+```
+
+`unarmed` is not a pass. It means that nothing was measured at that commit, and it names the build that will bring the
+check. The deploy goes on to its next step. Running the command again changes nothing.
+
+`python tools/loop/deploy_items.py check-distill <sha>` reads the field back. While nothing can be checked, any other
+value in it is refused with `empty join read green`: the step never ran, or somebody recorded a pass that no check made.
+<!-- usage: script:tools/loop/deploy_items.py#check-distill 79e81b7b -->
+
+The exits of `--deploy distill`:
+
+| Exit | What it means |
+|---|---|
+| 0 | the line is recorded, or `RUN_CLAIMS` is off |
+| 1 | there is no record of this landing, or the field read back claims a pass |
+| 2 | the landing is another build's, or the remote did not answer. In the second case, run it again |
+| 3 | the record is refused, or three writes in a row were lost |
+
 ## Fill in a field
 
 The steps after a landing do this for you. By hand:

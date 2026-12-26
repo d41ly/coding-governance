@@ -67,6 +67,7 @@
 #   unattended.sh --card-ref lookup <slug>                         # that ref read into this node's cache, read-only: its commit and message, `card-ref — none` or `— off`; 0 read, 2 not read
 #   unattended.sh --deploy record <slug> <sha>                     # deploy.record: one landing's record on the remote, refs/gov/landing/<sha>, created once; 0 recorded, already recorded or off, 1 no landing or a refused record, 2 not written
 #   unattended.sh --deploy field <sha> <key> <text>                # one settable field of that record, by compare-and-swap; 0 set, unchanged or off, 1 no record, 2 not settable or not written, 3 a refused record or a write lost three times
+#   unattended.sh --deploy distill <slug> <sha>                    # deploy.distill: that record's `distill` line, `unarmed` and never green while nothing joins the decision rows; 0 set, unchanged or off, 1 no record or a field that claims a join, 2 another build's landing or not written, 3 a refused record or a write lost three times
 #   unattended.sh --request <file>                                 # an owner's request: its words kept on this node, refs/gov/requests/<content key> created on the remote, then --request-publish run; the exit is the record's
 #   unattended.sh --request-publish <content key>                  # the owner-bound session's redacted text, one `text ·` commit on the request ref bound by its proof; 0 published or already, 2 not published
 #   unattended.sh --request-draw <content key> --cause <cause> --item <item>   # one row on the request's pre-claim budget, by compare-and-swap; 0 drawn, 3 exhausted, 2 nothing drawn
@@ -5911,8 +5912,10 @@ print_card_ref() { # slug -> 0 read or off, 2 not read
 # naming an absent ref fails as a dead remote does and an absent record is an answer. `write_landing_record`
 # reads the ref first, so a record that stands is never written again whatever later fields have moved, and
 # expects it absent at the push. `set_landing_field` parents its commit on the tip read and re-reads on a lost
-# write, three attempts at most; a value equal to the one held writes nothing.
-# DARK BY DEFAULT: while RUN_CLAIMS is not `on` both print `landing — not written: RUN_CLAIMS is off`, exit 0.
+# write, three attempts at most; a value equal to the one held writes nothing. `write_landing_distill`
+# (DEPL-dShippedRelease-2) sets the field `distill` to the line the loop kit derives and reads it back, a field
+# that claims a join nobody made a red. It has no green: while nothing joins the decision rows it says `unarmed`.
+# DARK BY DEFAULT: while RUN_CLAIMS is not `on` all three print `landing — not written: RUN_CLAIMS is off`, exit 0.
 # WHAT THIS DOES NOT CHECK: who writes the ref, which the record door scans and judges no writer of, so
 # `read_landing` treats the text as a claim; and a landing outside a build, which has no slug to record under.
 LANDING_TIP=""; LANDING_WHY=""
@@ -5984,6 +5987,21 @@ set_landing_field() { # sha · key · value -> 0 set, unchanged or off; 1 no rec
     esac
   done
   echo "landing — ${sha:0:8} · not written · lost $try times: $GOVREF_WHY"; return 3
+}
+write_landing_distill() { # slug · sha -> 0 its unarmed line set, unchanged or off; 1 no record or a field that claims a join; 2 another build's landing or not written; 3 a refused record or a write lost three times
+  local sha said line
+  [ "$RUN_CLAIMS" = on ] || { echo "landing — not written: RUN_CLAIMS is off"; return 0; }
+  check_slug_shape "$1" || { echo "landing — not written: the build is no build-folder name: $1"; return 2; }
+  sha=$(resolve_landing_sha "$2") || { echo "landing — not written: $2 names no commit here and is no full sha"; return 2; }
+  read_landing_ref "$sha" || { echo "landing — ${sha:0:8} · not written · $LANDING_WHY"; return 2; }
+  run_loop_verb deploy_items.py landing-distill "$1" "$sha" --at "${LANDING_TIP:--}" --root . </dev/null
+  [ "$_bd_rc" = 0 ] || { printf '%s\n' "${_bd_out:-landing — ${sha:0:8} · not written · $_bd_why}"; return "$_bd_rc"; } # passes landing-distill's exit through: 1 2 3
+  said=$_bd_out; line=${said%%$'\n'*}
+  set_landing_field "$sha" distill "${line#distill: }" || return # passes set_landing_field's exit through: 1 2 3
+  read_landing_ref "$sha" || { echo "landing — ${sha:0:8} · not read back · $LANDING_WHY"; return 2; }
+  run_loop_verb deploy_items.py check-distill "$sha" --at "${LANDING_TIP:--}" --root . </dev/null
+  [ "$_bd_rc" = 0 ] || { printf '%s\n' "${_bd_out:-landing — ${sha:0:8} · not read back · $_bd_why}"; return "$_bd_rc"; } # passes check-distill's exit through: 1 2
+  printf '%s\n' "$said"
 }
 
 # --request, THE PROJECT-LEVEL REQUEST RECORD (TOOL-dPlacedRequest-19). An owner's request that is not
@@ -22644,12 +22662,13 @@ while [ $# -gt 0 ]; do
                     elif [ $# = 3 ] && [ "${2:-}" = lookup ]; then print_card_ref "$3"; _rl_rc=$?
                     else echo "card-ref not written — the form is --card-ref write <slug> --message <file>, or --card-ref lookup <slug>"; _rl_rc=2; fi
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
-    # DEPL-dShippedRelease-1 - the landing record; no slug verb, because `record` or `field` comes first.
+    # DEPL-dShippedRelease-1 - the landing record; no slug verb, because `record`, `field` or `distill` comes first.
     --deploy)       refuse_waive_unless_preflight --deploy
                     export GOV_DOOR_VERB="deploy.${2:-}"
                     if [ $# = 4 ] && [ "$2" = record ]; then write_landing_record "$3" "$4"; _rl_rc=$?
                     elif [ $# = 5 ] && [ "$2" = field ]; then set_landing_field "$3" "$4" "$5"; _rl_rc=$?
-                    else echo "landing — not written: the form is --deploy record <slug> <sha>, or --deploy field <sha> <key> <text>"; _rl_rc=2; fi
+                    elif [ $# = 4 ] && [ "$2" = distill ]; then write_landing_distill "$3" "$4"; _rl_rc=$?
+                    else echo "landing — not written: the form is --deploy record <slug> <sha>, --deploy field <sha> <key> <text>, or --deploy distill <slug> <sha>"; _rl_rc=2; fi
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-19 - an owner's request recorded by its content key; no slug, because a
     # request is not yet a build.

@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
 """deploy_fixture.py — the core Deploy cases: the landing record written, taken over, forged, raced and dark
-(DEPL-dShippedRelease-1), a spec run landed past an unbuilt parent (DEPL-dShippedRelease-82), and a landed build out of
-the landing queue (DEPL-dShippedRelease-93), each over a scratch world of its own.
+(DEPL-dShippedRelease-1), a spec run landed past an unbuilt parent (DEPL-dShippedRelease-82), a landed build out of the
+landing queue (DEPL-dShippedRelease-93), and the distill check that measured nothing (DEPL-dShippedRelease-2), each over
+a scratch world of its own.
 
     python deploy_fixture.py --all
     python deploy_fixture.py --case <name>
 
 A case builds a bare remote and two clones of it, `deploy_items.py`'s `LandingWorld`, and drives this tree's own driver,
 lander and reader in them, one line per check. The exit is 0 where every check of every case held, else 1; a case that
-raises is a miss and the next case runs. `--all` ends on `deploy-fixture: <n> case(s) · <m> missed`.
+raises is a miss and the next case runs. `--all` runs `CASE_JOBS` cases at once (DEPL-dShippedRelease-153), each in a
+process, an environment and a temp directory of its own, prints each case's lines whole and in the order of `CASES`, and
+ends on `deploy-fixture: <n> case(s) · <m> missed`. A case that passes `CASE_BOUND_S`, or ends without its closing line,
+is a miss by name.
 
 WHAT IT DOES NOT CHECK: a remote other than a local bare repository, so no slow or refusing host; the record door's scan,
 which the memory-tree kit's own fixture drives; and the default branch's bar, the clones' hook being a stub.
 """
 import argparse
+import concurrent.futures
 import contextlib
 import os
 import pathlib
@@ -28,7 +33,8 @@ KIT = pathlib.Path(__file__).absolute().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
 import deploy_items as di  # noqa: E402
-from loop_witness import FIXTURE_REMOTE, read_clean_env, read_git, resolve_bash, run_fixture_git, write_fixture_files  # noqa: E402
+from loop_witness import (FIXTURE_REMOTE, read_clean_env, read_git, resolve_bash, run_fixture_git, run_tree_kill,  # noqa: E402
+                          write_fixture_files)
 
 
 # >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
@@ -62,7 +68,39 @@ def build_scratch_dir(prefix=None):
 # <<< remove_tree_py
 
 
+# >>> run_bounded_py -- canonical copy: run_bounded.py in the gov lib dir (byte-identical; gated)
+def run_bounded(argv, cwd, bound, env=None, merge=False, stdin=None, text=True):
+    """`(status, out, err)` of `argv` run in `cwd` for at most `bound` seconds: status the exit code, or
+    'TIMEOUT' for a run cut off, its tree killed. Output goes to files, so a descendant holding it never
+    holds the call. `merge` puts stderr in `out`, `stdin` is a text to hand over, `text=False` gives bytes.
+    A start that fails raises OSError."""
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err, tempfile.TemporaryFile() as sent:
+        if stdin is not None:
+            sent.write(stdin.encode("utf-8", "replace"))
+            sent.seek(0)
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL if stdin is None else sent,
+                                stdout=out, stderr=subprocess.STDOUT if merge else err,
+                                **({} if os.name == "nt" else {"start_new_session": True}))
+        try:
+            status = proc.wait(timeout=bound)
+        except subprocess.TimeoutExpired:
+            run_tree_kill(proc)
+            status = "TIMEOUT"
+        except BaseException:   # an interrupt or any other exit: no child outlives the caller
+            run_tree_kill(proc)
+            raise
+        said = []
+        for sink in (out, err):
+            sink.seek(0)
+            data = sink.read()
+            said.append(data.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n") if text else data)
+    return status, said[0], said[1]
+# <<< run_bounded_py
+
+
 DRIVER = di.resolve_kit_dir("unattended", "unattended.sh", KIT) / "unattended.sh"
+#: How many cases `--all` runs at once, and the seconds one may take before it is cut off and read as a miss.
+CASE_JOBS, CASE_BOUND_S = 3, 600
 FX_UNITS = "TOOL-fixture-1 TOOL-fixture-2"
 FX_RUN = "memory/builds/%s/RUN.md" % di.FX_BUILD
 #: The session of the build run that takes a spec run's lease over, another than the world's own.
@@ -78,6 +116,28 @@ write_gov_ref() {
   write_gov_ref_held "$@"
 }
 ( main --deploy field "$SHA" "$8" "$9" )
+'''
+#: The loop kit's program as the driver runs it, with one thing about it changed.
+FX_PROGRAM = '''import sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, %r)
+import deploy_items as di
+%s
+sys.exit(di.main(sys.argv[1:]))
+'''
+#: Two such changes. The definition less the stand-in of the decision rows: the day `build.distill` lands with no reader
+#: of what it writes. And an item that claims rows it never joined.
+FX_RETIRED = '''held = di.read_definition
+def read_retired(kit):
+    data, where = held(kit)
+    return {**data, "stand-in": [r for r in data["stand-in"] if r["item"] != di.DISTILL_SOURCE]}, where
+di.read_definition = read_retired'''
+FX_CLAIMS_ROWS = 'di.derive_distill_line = lambda sha, stand_ins: "distill: confirmed"'
+#: One `--deploy distill` whose loop kit program is `$2`: `$3` the build, `$4` the sha.
+FX_DISTILL = r'''load_driver_conf || exit 2
+PROGRAM=$2
+resolve_position_engine() { PE_PY=$(resolve_python) || return 1; PE_PATH=$PROGRAM; }
+( main --deploy distill "$3" "$4" )
 '''
 
 
@@ -252,7 +312,7 @@ def check_landing_field_guard(w):
 def check_landing_dark(w):
     """AC7: a project with RUN_CLAIMS off writes nothing to its remote."""
     sha = write_landed_commit(w)
-    for argv in (("record", di.FX_BUILD, sha), ("field", sha, "core", "green")):
+    for argv in (("record", di.FX_BUILD, sha), ("field", sha, "core", "green"), ("distill", di.FX_BUILD, sha)):
         rc, said = run_deploy(w, w.a, *argv)
         w.check("--deploy %s says it is off" % argv[0], rc == 0 and "not written: RUN_CLAIMS is off" in said, (rc, said.strip()))
     refs = read_git(w.hub, "for-each-ref", "--format=%(refname)", "refs/gov/")[1]
@@ -412,6 +472,90 @@ def check_two_runs(w):
             left == [di.LEFT_LANDED, "", ""], (said, order, left))
 
 
+def write_distill_landing(w):
+    """A landing of the fixture build with its record -> `(its sha, the record's ref)`."""
+    sha = write_landed_commit(w)
+    run_deploy(w, w.a, "record", di.FX_BUILD, sha)
+    return sha, "%s/%s" % (di.LANDING_NS, sha)
+
+
+def run_changed_distill(w, sha, change):
+    """`--deploy distill` in the clone `a` over the loop kit's program with `change` made -> `(the program, its exit, its
+    lines)`."""
+    program = w.top / "changed.py"
+    program.write_text(FX_PROGRAM % (str(KIT), change), encoding="utf-8", newline="\n")
+    return (program, *di.run_queue_driver(w.a, FX_DISTILL, program.as_posix(), di.FX_BUILD, sha))
+
+
+def check_distill_unarmed(w):
+    """DEPL-dShippedRelease-2 AC1: the item records that it measured nothing, whose turn that is and at which commit. A
+    landing nobody recorded and one of another build are refused, and neither is written to."""
+    sha = write_landed_commit(w)
+    ref = "%s/%s" % (di.LANDING_NS, sha)
+    rc, said = run_deploy(w, w.a, "distill", di.FX_BUILD, sha)
+    w.check("with no record it exits 1, absent, and writes none", rc == 1 and "· absent" in said and not w.read_ref(ref),
+            (rc, said.strip()))
+    run_deploy(w, w.a, "record", di.FX_BUILD, sha)
+    stood = w.read_ref(ref)
+    rc, said = run_deploy(w, w.a, "distill", di.FX_TWO, sha)
+    w.check("another build's landing is refused and the record stands", rc == 2 and "is the build %s's" % di.FX_BUILD in said
+            and w.read_ref(ref) == stood != "", (rc, said.strip()))
+    rc, said = run_deploy(w, w.a, "distill", di.FX_BUILD, sha)
+    value = "unarmed · stand-in %s · %s" % (di.DISTILL_OWNER, sha)
+    w.check("the item ends on its unarmed line, exit 0", rc == 0 and said.splitlines()[-1] == "distill: " + value,
+            (rc, said.strip()))
+    got = dict(read_record(w, w.b, sha)[2])
+    w.check("the other clone reads that value", got.get("distill") == value, got.get("distill"))
+
+
+def check_distill_empty_join(w):
+    """DEPL-dShippedRelease-2 AC2: with no rows and no reader of them, a record that says they were confirmed is refused,
+    and so is one the item never reached; the item's own line stands."""
+    sha, _ref = write_distill_landing(w)
+    for value in ("pending", "confirmed", "confirmed · 2 row(s) · %s" % sha, "unarmed · stand-in %s · %s" % (di.FX_TWO, "0" * 40)):
+        run_deploy(w, w.a, "field", sha, "distill", value)
+        rc, said = w.run_verb(w.b, "check-distill", sha)
+        w.check("the field reading %s is a green with nothing joined" % value.replace(sha, "<sha>"),
+                (rc, said.strip()) == (1, "distill — %s · empty join read green" % sha[:8]), (rc, said.strip()))
+    _program, rc, said = run_changed_distill(w, sha, FX_CLAIMS_ROWS)
+    w.check("an item that writes one is refused by its own read-back", rc == 1 and said[-1].endswith("empty join read green"),
+            (rc, said))
+    run_deploy(w, w.a, "distill", di.FX_BUILD, sha)
+    rc, said = w.run_verb(w.b, "check-distill", sha)
+    w.check("the item's own line stands", rc == 0 and said.startswith("distill — %s · unarmed · " % sha[:8]), (rc, said.strip()))
+
+
+def check_distill_idempotent(w):
+    """DEPL-dShippedRelease-2 AC4: the item run again, from either clone, writes no commit."""
+    sha, ref = write_distill_landing(w)
+    recorded = w.read_ref(ref)
+    first = run_deploy(w, w.a, "distill", di.FX_BUILD, sha)
+    stood = w.read_ref(ref)
+    w.check("the first run adds one commit", first[0] == 0 and
+            read_git(w.hub, "rev-list", "%s..%s" % (recorded, stood))[1].split() == [stood], first)
+    for name, clone in (("the same clone", w.a), ("the other", w.b)):
+        rc, said = run_deploy(w, clone, "distill", di.FX_BUILD, sha)
+        w.check("run again in %s the tip is the same commit" % name, rc == 0 and "· distill unchanged" in said and
+                w.read_ref(ref) == stood and said.splitlines()[-1] == first[1].splitlines()[-1], (rc, said.strip()))
+
+
+def check_distill_no_reader(w):
+    """DEPL-dShippedRelease-2 AC5: the stand-in gone and no reader landed with the rows, the item still measures nothing,
+    says so, and names the build that owes the reader."""
+    sha, _ref = write_distill_landing(w)
+    program, rc, said = run_changed_distill(w, sha, FX_RETIRED)
+    want = "unarmed · no join reader · %s" % sha
+    w.check("the line names the missing reader", rc == 0 and "distill: " + want in said, (rc, said))
+    w.check("a NOTE names the build that owes it", any(ln.startswith("NOTE ") and di.DISTILL_OWNER in ln for ln in said), said)
+    got = dict(read_record(w, w.b, sha)[2])
+    w.check("the record holds it", got.get("distill") == want, got.get("distill"))
+    run_deploy(w, w.a, "field", sha, "distill", "confirmed")
+    p = subprocess.run([sys.executable, str(program), "check-distill", sha, "--root", str(w.b)], capture_output=True,
+                       encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=di.WAIT_BOUND_S)
+    w.check("and confirmed is still a green with nothing joined", p.returncode == 1 and "empty join read green" in p.stdout,
+            (p.returncode, p.stdout.strip()))
+
+
 #: Each case: its text, its check and the world it takes.
 CASES = {
     "landing-written": ("a landing recorded in one clone, read in the other", check_landing_written, {}),
@@ -429,6 +573,10 @@ CASES = {
     "engine-queue-exit-fails": ("a landing whose exit row cannot be written", check_exit_fails, {}),
     "engine-two-runs-queue": ("a spec run landed, then its build run, one build queued behind them", check_two_runs,
                               {"rows": ("DEFERRED", "DEFERRED")}),
+    "distill-unarmed": ("the distill check with no decision rows to join", check_distill_unarmed, {}),
+    "distill-empty-join": ("a distill field that claims rows nobody joined", check_distill_empty_join, {}),
+    "distill-idempotent": ("the distill check run three times", check_distill_idempotent, {}),
+    "distill-no-reader": ("the decision rows' stand-in gone, and no reader of them", check_distill_no_reader, {}),
 }
 
 
@@ -444,6 +592,37 @@ def run_case(case):
         return 1
 
 
+def run_case_child(case):
+    """`(missed, its lines)` of the case run by `--case` in a process of its own, its temp directory one that no other
+    case sees and that goes with it. A run past `CASE_BOUND_S` is cut off with every process it started, and it and a run
+    that ends without its closing line, whatever its exit, gain a line that names the miss."""
+    with build_scratch_dir("df-") as top:
+        env = {**os.environ, **dict.fromkeys(("TMPDIR", "TEMP", "TMP"), pathlib.Path(top).as_posix())}
+        try:
+            status, said, _err = run_bounded([sys.executable, str(pathlib.Path(__file__).absolute()), "--case", case], None,
+                                             CASE_BOUND_S, env=env, merge=True)
+        except OSError as e:
+            status, said = "did not start: %s" % e, ""
+    if status == 0 and "deploy: fixture · %s · held\n" % case in said:
+        return False, said
+    if status == 1 and "deploy: fixture · %s · MISSED · " % case in said:
+        return True, said
+    why = "cut off past its %d s bound" % CASE_BOUND_S if status == "TIMEOUT" else "exit %s with no closing line" % status
+    return True, "%s\ndeploy: fixture · %s · MISSED · %s\n" % (said.rstrip("\n"), case, why)
+
+
+def run_every_case():
+    """Every case of `CASES` through `run_case_child`, `CASE_JOBS` at once, each case's lines printed whole and in the
+    order declared, then the count -> 1 where one missed, else 0."""
+    missed = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=CASE_JOBS) as pool:
+        for case, (miss, said) in zip(CASES, pool.map(run_case_child, CASES)):
+            print(said, end="", flush=True)
+            missed += [case] if miss else []
+    print("deploy-fixture: %d case(s) · %d missed%s" % (len(CASES), len(missed), (": " + " ".join(missed)) if missed else ""))
+    return 1 if missed else 0
+
+
 def main(argv):
     """The command line: one case or every one -> the exit."""
     sys.stdout.reconfigure(encoding="utf-8", errors="replace", newline="\n")
@@ -452,11 +631,7 @@ def main(argv):
     how.add_argument("--all", action="store_true", help="run every case")
     how.add_argument("--case", choices=list(CASES))
     args = ap.parse_args(argv)
-    if args.case:
-        return run_case(args.case)
-    missed = [case for case in CASES if run_case(case)]
-    print("deploy-fixture: %d case(s) · %d missed%s" % (len(CASES), len(missed), (": " + " ".join(missed)) if missed else ""))
-    return 1 if missed else 0
+    return run_case(args.case) if args.case else run_every_case()
 
 
 if __name__ == "__main__":

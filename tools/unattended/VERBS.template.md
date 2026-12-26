@@ -720,8 +720,19 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   item sets, a value holding a line end, or a write that did not complete (exit 2); a refused record, or
   a write lost three times (exit 3). The one reader is the loop kit's `deploy_items.py read-landing
   <sha>`, which refuses a record whose SHA, fields or outcome do not hold and one whose commit the
-  default branch lacks, since any push grant can write the ref. Dark behind `RUN_CLAIMS`: both print
-  `landing — not written: RUN_CLAIMS is off` and exit 0.
+  default branch lacks, since any push grant can write the ref.
+  `--deploy distill <slug> <sha>` runs `item.deploy.distill` (DEPL-dShippedRelease-2), which confirms that
+  the decision rows a build owes are in the log at the landed SHA. Nothing writes those rows yet, so it
+  joins nothing: it sets the field `distill` to `unarmed · stand-in <owner> · <sha>`, the owner being the
+  build that will write them, and ends on that line, `distill: ` before it (exit 0). `unarmed` is not
+  green: it says that nothing was measured, and the route goes on to `item.deploy.recommend`. Where the
+  loop definition no longer names a stand-in and no reader of the rows is there, the reason reads
+  `no join reader`, with a `NOTE` naming the build that owes it. A second run writes nothing. It reads
+  the field back through `deploy_items.py check-distill <sha>`, and `· empty join read green` is a field
+  that claims more than `unarmed` (exit 1), as is a landing with no record, `· absent`; a landing of
+  another build, or a read or write that did not complete (exit 2); a refused record, or a write lost
+  three times (exit 3). Dark behind `RUN_CLAIMS`: each of the three prints
+  `landing — not written: RUN_CLAIMS is off` and exits 0.
 
 **The record door.** Every write to `refs/gov/leases|mail|requests|runs/` — `write_gov_ref`'s five
 copies, the lander's fence and notice, the commit queue's beat — first runs `gov_record.py door <ref>

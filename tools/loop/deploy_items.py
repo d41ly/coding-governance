@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """deploy_items.py — the programs of Deploy's items: `parents` runs `item.deploy.parents` (DEPL-dShippedRelease-11),
-`land` runs `item.deploy.land` through the landing queue and the lander (DEPL-dShippedRelease-12), and `read-landing`
-reads the landing record `item.deploy.record` writes (DEPL-dShippedRelease-1).
+`land` runs `item.deploy.land` through the landing queue and the lander (DEPL-dShippedRelease-12), `read-landing`
+reads the landing record `item.deploy.record` writes (DEPL-dShippedRelease-1), and `check-distill` reads back what
+`item.deploy.distill` set on it (DEPL-dShippedRelease-2).
 
     python deploy_items.py parents --build <slug> [--root <path>]
     python deploy_items.py admit --slug <slug> [--root <path>]
@@ -9,14 +10,17 @@ reads the landing record `item.deploy.record` writes (DEPL-dShippedRelease-1).
     python deploy_items.py outcome <sha> [--root <path>]
     python deploy_items.py queue-exit --slug <slug> --tree <tree> --why <why> [--root <path>]
     python deploy_items.py read-landing <sha> [--at <commit>] [--root <path>]
+    python deploy_items.py check-distill <sha> [--at <commit>] [--root <path>]
     python deploy_items.py --fixture --plant <case> [--value <v>]
     python deploy_items.py --selftest
 
 `parents` exits 0 for `land`, 3 for `awaiting`, 4 for `route`; `admit` 0 for admitted, 3 for not yet, 4 for a
 remote that did not answer; `land` 0 for a landing the remote holds, 3 for one that waits, 4 for a route back; `outcome`
-0, 1 for `unlanded`; `queue-exit` 0 for a row written; `read-landing` 0 for a record, 1 for none or a refused one. Each exits 2 on a refused read.
-`landing-body` and `landing-change` are the unattended driver's: they print the text its `--deploy record` and
-`--deploy field` write, and write nothing. README.md, "The Deploy items", states the reads and what they do not check.
+0, 1 for `unlanded`; `queue-exit` 0 for a row written; `read-landing` 0 for a record, 1 for none or a refused one;
+`check-distill` as `read-landing`, and 1 for a field that claims a join nobody made. Each exits 2 on a refused read.
+`landing-body`, `landing-change` and `landing-distill` are the unattended driver's: they print the text its `--deploy
+record`, `field` and `distill` write, and write nothing. README.md, "The Deploy items", states the reads and what they do
+not check.
 """
 import argparse
 import contextlib
@@ -35,9 +39,11 @@ KIT = pathlib.Path(__file__).absolute().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
 from claims import resolve_remote  # noqa: E402
-from loop_lib import derive_rel_path, read_memory_tree, resolve_kit_dir, resolve_memory_root, run_selftest_cases  # noqa: E402
+from loop_lib import (derive_rel_path, read_definition, read_memory_tree, resolve_kit_dir, resolve_memory_root,  # noqa: E402
+                      run_selftest_cases)
 from loop_parents import (WITHDRAWN_PHASE, check_parent_ended, derive_parent_route, read_parent_edges,  # noqa: E402
                           read_parent_move, read_parent_run, read_policy_kit, resolve_kept_tip)
+from loop_table import read_stand_ins  # noqa: E402
 from loop_witness import (FIXTURE_REMOTE, read_clean_env, read_git, remove_tree, resolve_bash, resolve_commit,  # noqa: E402
                           run_fixture_git, write_fixture_files)
 
@@ -141,8 +147,12 @@ UNLANDED = "unlanded"
 #: The states `read_landing` answers and the exit of `read-landing` for each. A dead probe is no answer, never `absent`.
 RECORDED, ABSENT, REFUSED, DEAD = "recorded", "absent", "refused", "dead probe"
 LANDING_EXITS = {RECORDED: 0, ABSENT: 1, REFUSED: 1, DEAD: 2}
-#: The exits of `landing-change`: a key no item may set, no record, and a record that is refused.
+#: The exits of `landing-change` and `landing-distill` where the record did not read: none, a dead probe, and a refused one.
 CHANGE_EXITS = {ABSENT: 1, DEAD: 2, REFUSED: 3}
+#: `item.deploy.distill` confirms the rows of the item `DISTILL_SOURCE`, which the build `DISTILL_OWNER` owes with their
+#: reader, a function of this module named `DISTILL_READER`. Until both are here the record says `UNARMED`, never green.
+DISTILL_SOURCE, DISTILL_OWNER, DISTILL_READER = "item.build.distill", "dScopedBuild", "read_distill_join"
+UNARMED = "unarmed"
 #: The driver's one read of a record's ref, sourced as the queue's is.
 READ_LANDING_SH = r'''load_driver_conf || exit 2
 read_landing_ref "$2" || { echo "$LANDING_WHY"; exit 2; }
@@ -970,6 +980,11 @@ def read_landing(sha, root, at=None):
     return (REFUSED, why) if why else (RECORDED, fields)
 
 
+def print_landing_state(sha, state, got):
+    """The one line of a landing whose record did not read: its state, and why where there is a why."""
+    print("landing — %s · %s%s" % (sha[:8], state, " · %s" % got if got else ""))
+
+
 def print_landing(sha, root, at=None):
     """`read_landing` printed: a `<key><TAB><value>` line per field, or one `landing — <sha8> · <state>` line -> the
     state's exit."""
@@ -978,7 +993,7 @@ def print_landing(sha, root, at=None):
     if state == RECORDED:
         print("\n".join("%s\t%s" % (key, got[key]) for key in LANDING_FIELDS))
     else:
-        print("landing — %s · %s%s" % (full[:8], state, " · %s" % got if got else ""))
+        print_landing_state(full, state, got)
     return LANDING_EXITS[state]
 
 
@@ -1027,11 +1042,69 @@ def print_landing_change(sha, key, value, at, root):
         raise ValueError("%s is not settable: %s are" % (key, ", ".join(LANDING_UNSET)))
     state, got = read_landing(full, root, at)
     if state != RECORDED:
-        print("landing — %s · %s%s" % (full[:8], state, " · %s" % got if got else ""))
+        print_landing_state(full, state, got)
         return CHANGE_EXITS[state]
     if got[key] != value:
         print(render_landing_body({**got, key: value}), end="")
     return 0
+
+
+def test_distill_armed(stand_ins):
+    """Whether the decision rows can be joined: no row of `stand_ins` names `DISTILL_SOURCE`, so its build has landed, and
+    `DISTILL_READER` is in this module. Either one alone joins nothing."""
+    return DISTILL_READER in globals() and not any(r.get("item") == DISTILL_SOURCE for r in stand_ins)
+
+
+def derive_distill_line(sha, stand_ins):
+    """The line `item.deploy.distill` leaves for the landing of `sha`, `distill: unarmed · <reason> · <sha>`: the reason
+    is the stand-in of the item that owes the rows, or that no reader of them is here. ValueError where both the rows and
+    their reader are here, since no join is written and `unarmed` would no longer be true."""
+    if test_distill_armed(stand_ins):
+        raise ValueError("%s is here and %s has no stand-in, but nothing joins them: %s owes the join" % (
+            DISTILL_READER, DISTILL_SOURCE, DISTILL_OWNER))
+    owner = next((r.get("owner") for r in stand_ins if r.get("item") == DISTILL_SOURCE), None)
+    return "distill: %s · %s · %s" % (UNARMED, "stand-in %s" % owner if owner else "no join reader", sha)
+
+
+def check_distill_field(record, stand_ins):
+    """None where the `distill` field of `record` may stand, else why not. While no join can be made, only
+    `unarmed · <reason> · <the record's sha>` may: `pending` on a record past the item, and any word that claims rows,
+    are a green with nothing joined."""
+    parts = record["distill"].split(" · ")
+    unarmed = len(parts) == 3 and parts[0] == UNARMED and parts[2] == record["sha"]
+    return None if unarmed or test_distill_armed(stand_ins) else "empty join read green"
+
+
+def run_deploy_distill(slug, sha, root, at=None):
+    """`item.deploy.distill`'s line for the landing of `sha` by `slug`, printed for the driver to set on the record, and a
+    `NOTE` line after it where the stand-in is gone and the reader is not here -> 0; else one line and `CHANGE_EXITS`'s
+    exit. ValueError where the record is another build's. It reads no decision log: an empty one says nothing."""
+    full = resolve_full_sha(sha, root)
+    state, got = read_landing(full, root, at)
+    if state != RECORDED:
+        print_landing_state(full, state, got)
+        return CHANGE_EXITS[state]
+    if slug not in got["builds"].split():
+        raise ValueError("the landing of %s is the build %s's, not %s's" % (full[:8], got["builds"], slug))
+    stand_ins = read_stand_ins(*read_definition(KIT))
+    print(derive_distill_line(full, stand_ins))
+    if not any(r.get("item") == DISTILL_SOURCE for r in stand_ins):
+        print("NOTE distill — %s has no stand-in row and no %s is here, so nothing is joined: %s owes the reader" % (
+            DISTILL_SOURCE, DISTILL_READER, DISTILL_OWNER))
+    return 0
+
+
+def print_distill_check(sha, root, at=None):
+    """`check_distill_field` over the record of the landing of `sha`, printed -> 0 where the field may stand, 1 where it
+    may not, and `LANDING_EXITS`'s exit where no record reads."""
+    full = resolve_full_sha(sha, root)
+    state, got = read_landing(full, root, at)
+    if state != RECORDED:
+        print_landing_state(full, state, got)
+        return LANDING_EXITS[state]
+    why = check_distill_field(got, read_stand_ins(*read_definition(KIT)))
+    print("distill — %s · %s" % (full[:8], why or got["distill"]))
+    return 1 if why else 0
 
 
 # ------------------------------------------------------------------------------------------ the plants
@@ -2204,6 +2277,15 @@ def main(argv):
     pd.add_argument("sha")
     pd.add_argument("--at", help="the record's commit, already fetched, or - for none; without it the ref is fetched")
     pd.add_argument("--root", default=".")
+    pk = sub.add_parser("check-distill", help="check that the distill field of a landing record claims no join nobody made")
+    pk.add_argument("sha")
+    pk.add_argument("--at", help="the record's commit, as read-landing takes it")
+    pk.add_argument("--root", default=".")
+    pt = sub.add_parser("landing-distill", help="print the distill line the driver's --deploy distill sets, and write nothing")
+    pt.add_argument("build")
+    pt.add_argument("sha")
+    pt.add_argument("--at", required=True)
+    pt.add_argument("--root", default=".")
     pb = sub.add_parser("landing-body", help="print the record the driver's --deploy record writes, and write nothing")
     pb.add_argument("build")
     pb.add_argument("sha")
@@ -2223,7 +2305,7 @@ def main(argv):
     if args.fixture:
         return run_fixture(args.plant, args.value)
     if not args.verb:
-        ap.error("a verb, parents, admit, land, outcome or read-landing, or --fixture --plant <case>, or --selftest")
+        ap.error("a verb, parents, admit, land, outcome, read-landing or check-distill, or --fixture --plant <case>, or --selftest")
     root = pathlib.Path(args.root)
     say = "landing" if "landing" in args.verb else "deploy.%s" % args.verb
     try:
@@ -2237,6 +2319,10 @@ def main(argv):
             return run_queue_exit(args.slug, args.tree, args.why, root)
         if args.verb == "read-landing":
             return print_landing(args.sha, root, args.at)
+        if args.verb == "check-distill":
+            return print_distill_check(args.sha, root, args.at)
+        if args.verb == "landing-distill":
+            return run_deploy_distill(args.build, args.sha, root, args.at)
         if args.verb == "landing-body":
             return run_deploy_record(args.build, args.sha, root)
         if args.verb == "landing-change":

@@ -2196,7 +2196,7 @@ inputs = ["layer.memory:the decision log at the landed SHA"]
 allowance = "none"
 returns = "record-kind.decision-join"
 outcomes = ["confirmed", "unarmed", "missing"]
-witness = { class = "history", by = "the rows at the landed SHA, joined one to one on (build, fork id) to the build's major forks" }
+witness = { class = "history", by = "the rows at the landed SHA, joined one to one on (build, fork id) to the build's major forks, or, unarmed, the landing record's line that it measured nothing" }
 owner = "dShippedRelease"
 routes = { confirmed = "item.deploy.recommend", unarmed = "item.deploy.recommend", missing = "stand-in:{prefix}/memory-tree/backlog.py" }
 
