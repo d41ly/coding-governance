@@ -82,6 +82,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
+| run state | `RUN.md` |
 | briefs | `2026-12-26-prompt-PLAY-aKeenWhetstone-1-brief.md`, `2026-12-26-prompt-PLAY-aKeenWhetstone-1-5-researcher.md` and 4 more under prompts/ |
 | card ref | `refs/gov/builds/aKeenWhetstone/card` |
 <!-- /gen:build-routes -->
