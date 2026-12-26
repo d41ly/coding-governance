@@ -92,7 +92,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** DEFERRED · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
+**Build status:** INPROGRESS · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
 ids DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12
 ids DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24
 ids DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-32 DEPL-dShippedRelease-33 DEPL-dShippedRelease-34 DEPL-dShippedRelease-35 DEPL-dShippedRelease-36
@@ -128,8 +128,8 @@ ids DEPL-dShippedRelease-153
 | [DEPL-dShippedRelease-72 — only an admission exit 0 lands, and every other exit stops with nothing pushed](spec/2026-10-30-spec-DEPL-dShippedRelease-72.md) | 7 | 2 | CLOSED | rev-5 | 2026-12-26 |
 | [DEPL-dShippedRelease-81 — A queue entry carries its own parents' answer, so the skip and `deploy.parents` read one rule](spec/2026-10-30-spec-DEPL-dShippedRelease-81.md) | 7 | 2 | CLOSED | rev-4 | 2026-12-26 |
 | [DEPL-dShippedRelease-82 — A spec run lands past an unbuilt parent end to end, its rows read after the defer flip](spec/2026-10-30-spec-DEPL-dShippedRelease-82.md) | 7 | 2 | CLOSED | rev-4 | 2026-12-26 |
-| [DEPL-dShippedRelease-93 — A landing writes its queue exit from the lander, on either caller](spec/2026-10-30-spec-DEPL-dShippedRelease-93.md) | 7 | 2 | CLOSED | rev-3 | 2026-12-26 |
-| [DEPL-dShippedRelease-103 — An exit row is keyed by slug and tree, and an exited tree can queue again](spec/2026-10-30-spec-DEPL-dShippedRelease-103.md) | 8 | 2 | DEFERRED | rev-3 | 2026-12-26 |
+| [DEPL-dShippedRelease-93 — A landing writes its queue exit from the lander, on either caller](spec/2026-10-30-spec-DEPL-dShippedRelease-93.md) | 7 | 2 | CLOSED | rev-4 | 2026-12-26 |
+| [DEPL-dShippedRelease-103 — An exit row is keyed by slug and tree, and an exited tree can queue again](spec/2026-10-30-spec-DEPL-dShippedRelease-103.md) | 8 | 2 | INPROGRESS | rev-3 | 2026-12-26 |
 | [DEPL-dShippedRelease-2 — `deploy.distill` unarmed, recording that it measured nothing](spec/2026-10-30-spec-DEPL-dShippedRelease-2.md) | 8 | 2 | DEFERRED | rev-4 | 2026-12-26 |
 | [DEPL-dShippedRelease-13 — `deploy.core`: the core checks read on the landed tree, the per-SHA verdict and the patch a red files](spec/2026-10-30-spec-DEPL-dShippedRelease-13.md) | 9 | 2 | DEFERRED | rev-6 | 2026-12-26 |
 | [DEPL-dShippedRelease-4 — the deploy engine: `deploy.current` to `deploy.close`, `deploy.unlease` and the mailbox it closes](spec/2026-10-30-spec-DEPL-dShippedRelease-4.md) | 10 | 2 | DEFERRED | rev-8 | 2026-12-26 |
@@ -239,7 +239,7 @@ ids DEPL-dShippedRelease-153
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 277 bound to this build, across 4 record folder(s).
+Records: 280 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -356,7 +356,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-26-prompt-DEPL-dShippedRelease-95-1-spec-writer.md`, `2026-12-26-prompt-DEPL-dShippedRelease-93-fold.md` and 112 more under prompts/ |
+| briefs | `2026-12-26-prompt-DEPL-dShippedRelease-95-1-spec-writer.md`, `2026-12-26-prompt-DEPL-dShippedRelease-93-fold.md` and 115 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-26-build-DEPL-dShippedRelease-93-deviation-854.md`, `2026-12-26-build-DEPL-dShippedRelease-93-deviation-853.md` and 97 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |

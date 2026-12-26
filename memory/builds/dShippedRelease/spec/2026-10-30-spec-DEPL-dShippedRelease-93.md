@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-93 — A landing writes its queue exit from the lander, on either caller
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-151
+**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 7 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-151
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-26-build-DEPL-dShippedRelease-93-deviation-853.md](../build/2026-12-26-build-DEPL-dShippedRelease-93-deviation-853.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-93-deviation-854.md](../build/2026-12-26-build-DEPL-dShippedRelease-93-deviation-854.md) | deviation | — |
 | [2026-12-26-build-DEPL-dShippedRelease-93-widen-13.md](../build/2026-12-26-build-DEPL-dShippedRelease-93-widen-13.md) | widen | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-93-1-prompt-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-93-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-DEPL-dShippedRelease-93-2-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-93-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-93-build-brief.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-93-build-brief.md) | research | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-93-fold.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-93-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
@@ -43,6 +45,14 @@ for the whole build run. This unit writes the exit where a landing is known: in 
 - **S3** — The scope. An exit row with `why` `landed` passes over every earlier entry of its slug,
   whatever the tree, because the landed tree can differ from the enqueued one: the close commits
   its records in place on the prepared merge, and the lander pushes HEAD. Observed by AC2.
+- **S4** — The lost remote (DEPL-dShippedRelease-151). The attended landing sets `LAND_LOST` where its push
+  found the remote unreachable, as `cmd_land` does, so its outcome record reads `unreachable` and not
+  `refused`. NOT OBSERVED by a criterion of §6: the plant `class-attended-lost` of
+  `tools/loop/deploy_items.py` and the row of `tools/push-main.test.sh` that runs it observe it.
+- **S5** — The cost rows. The `push-main self-test` row of `tools/run-gates/selftest-budgets.txt` prices the
+  suite rows added since it was last set, this unit's included, and the `deploy items` ceiling in
+  `tools/govkit/registry.toml` is raised for the cases §6 names. NOT OBSERVED by a criterion of §6: both are
+  declared ceilings, which the close's own run of the two legs reads.
 
 ## 3. Non-goals (OUT)
 
@@ -83,10 +93,14 @@ for the whole build run. This unit writes the exit where a landing is known: in 
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`: S1, S3
-- `tools/push-main.sh`: S2
-- `tools/push-main.test.sh`: the lander half of §7's arm
+- `tools/loop/deploy_items.py`: S1, S3, and S4's plant
+- `tools/push-main.sh`: S2, S4
+- `tools/push-main.test.sh`: the lander half of §7's arm, and S4's row
 - `tools/loop/deploy_fixture.py`: the cases of §6
+- `tools/run-gates/selftest-budgets.txt`: S5's budget row
+- `tools/govkit/registry.toml`, rendered to `tools/gate-legs.json`: S5's ceiling
+- `help/loop.md`, `help/landing.md`: a landed build leaves the queue, and what the lander prints where the row could not be written
+- `tools/loop/README.md`: the row, its scope and the verb
 
 ## 5. Production-readiness checklist
 
@@ -97,7 +111,7 @@ for the whole build run. This unit writes the exit where a landing is known: in 
 - risks — a failed exit write leaves a landed entry at the head; `admit` names it and unit 71 S4's `leave-queue` clears it.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `help/loop.md` and `help/landing.md` state that a landed build leaves the queue and what the lander prints where the row could not be written.
 
 ## 6. Acceptance criteria
 
@@ -108,16 +122,17 @@ for the whole build run. This unit writes the exit where a landing is known: in 
 - **AC2** — When `--case engine-two-runs-queue` lands a spec run, hands the lease over and the build run
   acquires, a second build's `python deploy_items.py admit --slug fixtureTwo` exits 0 at each step.
   Red when: the old entry heads the queue again for the whole build run.
-  fixture: the hand-over is unit 69's, order 11, so the main loop observes this case at the close.
+  fixture: the hand-over is the driver's own `--lease release build`, and the build run takes the lease with `--lease acquire build` on a second clone and session, so the unit's own pass observes this case; the unlease verb that will make that release is DEPL-dShippedRelease-69's to observe.
 - **AC3** — When `--case engine-queue-exit-fails` stubs the verb to exit 1, the lander exits 0 and prints
   `queue exit not written`.
   Red when: a landed build reports a failed landing.
 
 ## 7. Gates
 
-`push-main self-test` · `govkit selftest` · `record door fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`push-main self-test` · `govkit selftest` · `record door fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `adopt instructions selftest` · `recall floor arms` · `run-gates gov canary` · `govkit refusal join` · `govkit acceptance matrix` · `measure-legs selftest` · `run-gates canary` · `policy fixtures`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `engine-two-runs-queue`, its failing case the exit row unread by `derive_landing_queue` · none
+New arm: tools/push-main.test.sh · covers none · row 103, the plant `class-attended-lost` for S4, its failing case `LAND_LOST` not set after the attended push · `FLOOR_ASSERTIONS`, raised for this row with rows 101 and 102
 
 ## 8. Open questions
 
@@ -128,6 +143,7 @@ none
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 7 (HIGH, item H5) of the round-2 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §4, §7, §10 · re-grounded on HEAD `04fefcde5c`: the lander is cited by symbol, the leg line gains the legs `tools/push-main.sh` trips, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §6 AC1 and AC2: the fixture build is `fixture`, since the slug grammar refuses the two-letter `fx`, as it refuses `fy`, now `fixtureTwo`.
+- rev-4 · 2026-12-26 · §2 S4 and S5, §4 Files touched, §5, §6 AC2, §7 · the built unit's deviation records folded, each checked against the pass commit `46cbc2c421`: 2026-12-26-build-DEPL-dShippedRelease-93-deviation-852 (the attended landing's lost remote and the two cost rows join the scope, with the plant's arm line and the legs the added paths trip), 2026-12-26-build-DEPL-dShippedRelease-93-deviation-853 (the hand-over is the driver's own lease release, so the case is observed in the unit's own pass) and 2026-12-26-build-DEPL-dShippedRelease-93-deviation-854 (two help pages and the loop kit's README state the landed exit); no status, label or number moved.
 
 ## 10. Reuse audit
 

@@ -149,3 +149,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T21:22:01Z dispatch · item ea480ad8 DEPL-dShippedRelease-93 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/push-main.sh tools/push-main.test.sh tools/run-gates/selftest-budgets.txt tools/govkit/registry.toml tools/gate-legs.json
 
 2026-12-26T21:22:03Z brief · item DEPL-dShippedRelease-93 · reason 8e5b5c068df9 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-93-build-brief.md
+
+2026-12-26T21:54:17Z dispatch · item dd8ed7dd DEPL-dShippedRelease-103 · reason tools/loop/deploy_items.py
+
+2026-12-26T21:54:19Z brief · item DEPL-dShippedRelease-103 · reason ef54f0a39cc4 memory/builds/dShippedRelease/prompts/2026-12-26-prompt-DEPL-dShippedRelease-103-build-brief.md
