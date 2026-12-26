@@ -592,8 +592,8 @@ def run_plant_skill_answers(fx):
              check_skill_answers(fx.top / "skills", answers, [one]) == {one: answers[-1:]}, answers),
             ("a Skill that is not there is named, and is no pass", check_skill_answers(fx.top / "skills", answers, [other])
              == {other: [f"no {(fx.top / 'skills' / other / 'SKILL.md').as_posix()}"]}, other),
-            ("only the Skill of an installed kit is asked for", (read_owed_skills(alone.parent.parent / "runtime"),
-             read_owed_skills(fx.top / "nowhere" / "runtime")) == ([one], []), one)]
+            ("only the Skill of an installed kit is asked for", (read_owed_skills(alone.parent.parent / HERE.name),
+             read_owed_skills(fx.top / "nowhere" / HERE.name)) == ([one], []), one)]
 
 
 def run_plant_spike_failed(fx):
