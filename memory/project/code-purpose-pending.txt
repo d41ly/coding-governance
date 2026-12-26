@@ -2608,6 +2608,7 @@ tools/memory-tree/gen_build_index.py::test_relations.write_lease	none	1	a052fc6b
 tools/memory-tree/gen_build_index.py::test_relations.write_relation_tree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::test_render_stamp.check_staged	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::test_render_stamp.read_stamp_pair.run_moved_verdicts	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/gen_build_index.py::test_seams_records.read_bound	none	1	e7368865ee9814a87552e629749ce9a5c18c0ed8	seeded
 tools/memory-tree/gen_build_index.py::test_slug_claims.build_claim_proc	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::test_slug_claims.build_clone	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::test_slug_claims.read_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

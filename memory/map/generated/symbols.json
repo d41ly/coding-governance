@@ -65743,6 +65743,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "test_seams_records",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "test_seed_affordances",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"

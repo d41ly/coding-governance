@@ -7855,6 +7855,35 @@ def test_front_matter_schema(arm) -> None:
         lambda: render_routes(pair))
 
 
+def test_seams_records(arm) -> None:
+    """TOOL-dIndexedDesign-33 — over a scratch repository holding a scout record bound `seams` and one bound
+    `research`: `read_bindings` binds each under its own kind, and `read_reuse_scouts` returns both, the
+    `seams` one with its sections parsed. Its RED is `seams` dropped from `RECORD_KIND_TOKENS`: the record
+    then reads malformed and the reader returns the `research` one alone."""
+    with tempfile.TemporaryDirectory() as tmp:
+        write_text(os.path.join(tmp, ".memory-tree.conf"), 'MEMORY_ROOT=memory\nFAMILIES="tooling:TOOL"\n')
+        stem = "memory/builds/tFix/build/2026-10-28-build-TOOL-tFix-1-reuse-scout"
+        body = "TOOL-tFix-1\n**Index:** 0123abcd\n\n## Needs\n- one need\n\n## Matches\n- SHOULD src/a.py :: read_a — call it\n"
+        write_text(os.path.join(tmp, stem + ".md"), "**Serves:** seams " + body)  # census: kept cause-writer fixture: a record head its fixture plants
+        write_text(os.path.join(tmp, stem + "-b.md"), "**Serves:** research " + body)  # census: kept cause-writer fixture: a record head its fixture plants
+        run("git", "init", "-q", "--template=", ".", cwd=tmp)
+        run("git", "add", "-A", cwd=tmp)
+        conf = load_conf(tmp)
+
+        def read_bound(rel):
+            rec = read_bindings(tmp, [rel], conf)[rel]
+            return f"{rec['state']} {rec['kind']} {rec['ids']} {rec['why']}"
+
+        arm("TOOL-dIndexedDesign-33 AC1 — a `-reuse-scout` record bound `seams` binds under that kind",
+            "bound seams ['TOOL-tFix-1']", lambda: read_bound(stem + ".md"))
+        arm("TOOL-dIndexedDesign-33 AC2 — a `-reuse-scout` record bound `research` keeps its kind",
+            "bound research ['TOOL-tFix-1']", lambda: read_bound(stem + "-b.md"))
+        arm("TOOL-dIndexedDesign-33 AC2 — read_reuse_scouts returns the seams record with its sections, the "
+            "research one without", str([("-b.md", "0123abcd", None), (".md", "0123abcd", ("one need", "read_a"))]),
+            lambda: str(sorted((rel[len(stem):], sha, got and (got["needs"][0]["need"], got["matches"][0]["symbol"]))
+                               for rel, _ids, sha, got in read_reuse_scouts(tmp, "tFix"))))
+
+
 def check_expand_contract() -> str:
     """TOOL-dTrueNorth-16 AC15 — `backlog.read_header_verbs` over a `closes` header with an `expand` stub
     returning three values: the refusal's text, or what came back instead."""
@@ -11761,6 +11790,7 @@ def cmd_selftest() -> int:
             check_expand_contract())))
     test_asbuilt_view(arm)
     test_front_matter_schema(arm)
+    test_seams_records(arm)
     test_forwarded_new_spec(arm)
     # TOOL-dLinkedLibrary-13 S8 — the research-return kind's fixture, one arm per case, each reading the case's
     # PASS line; the `design-unmarked` case fails where its planted design record passes the check.
