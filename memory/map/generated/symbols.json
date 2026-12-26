@@ -9028,6 +9028,11 @@
       "file": "tools/runtime/harness.py"
     },
     {
+      "id": "check_dcp",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
       "id": "check_deadline_passed",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -9593,6 +9598,11 @@
       "file": "tools/memory-tree/annotations.py"
     },
     {
+      "id": "check_feature_designs",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "check_feature_red",
       "kind": "function",
       "file": "tools/lib/python_floor.py"
@@ -9816,6 +9826,11 @@
       "id": "check_foreign_plant",
       "kind": "function",
       "file": "tools/memory-tree/plan_streams.py"
+    },
+    {
+      "id": "check_fork_records",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "check_fragment_arms",
@@ -34833,6 +34848,11 @@
       "file": "tools/runtime/shape.py"
     },
     {
+      "id": "read_decompose_witness",
+      "kind": "function",
+      "file": "tools/loop/witness_readers.py"
+    },
+    {
       "id": "read_default_harnesses",
       "kind": "function",
       "file": "tools/runtime/harness.py"
@@ -35378,6 +35398,11 @@
       "file": "tools/lib/python_floor.py"
     },
     {
+      "id": "read_feature_designs",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "read_feature_nodes",
       "kind": "function",
       "file": "tools/codebase-map/map_lib.py"
@@ -35835,7 +35860,17 @@
     {
       "id": "read_fork_cutoff",
       "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "read_fork_cutoff",
+      "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "read_fork_items",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "read_fragment",
@@ -36813,6 +36848,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "read_interface_rows",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "read_inventory",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
@@ -37071,6 +37111,11 @@
       "id": "read_kind_names",
       "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
+    },
+    {
+      "id": "read_kind_records",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "read_kind_reference_rows",
@@ -40103,6 +40148,11 @@
       "file": "tools/loop/placement.py"
     },
     {
+      "id": "read_record_lines",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "read_record_origin",
       "kind": "function",
       "file": "tools/memory-tree/record_find.py"
@@ -40951,6 +41001,11 @@
       "id": "read_roster_family",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_roster_units",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "read_rot_lib",
@@ -41956,6 +42011,11 @@
       "id": "read_sp_why",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "read_span_record",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "read_span_rows",
@@ -43468,6 +43528,11 @@
       "file": "tools/runtime/workspace.py"
     },
     {
+      "id": "read_unit_specs",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "read_unit_statuses",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
@@ -43511,6 +43576,11 @@
       "id": "read_unnamed_holds",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "read_unquoted",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "read_unrecorded_exits",
@@ -53088,11 +53158,6 @@
       "file": "tools/memory-tree/decision_rubric.py"
     },
     {
-      "id": "run_agreement_fixture",
-      "kind": "function",
-      "file": "tools/memory-tree/design_lib.py"
-    },
-    {
       "id": "run_agreement_verb",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
@@ -54553,6 +54618,16 @@
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
+      "id": "run_dcp",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "run_dcp12",
+      "kind": "function",
+      "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
       "id": "run_deadline_arm",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -54581,6 +54656,11 @@
       "id": "run_declared_python",
       "kind": "function",
       "file": "tools/codebase-map/gen_map.py"
+    },
+    {
+      "id": "run_decompose_verb",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "run_dense",
@@ -57728,6 +57808,11 @@
       "file": "tools/runtime/commit_keys.py"
     },
     {
+      "id": "run_plant_fixture",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "run_plant_flat_seed",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -59286,6 +59371,11 @@
       "id": "run_scratch_declaration",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
+    },
+    {
+      "id": "run_scratch_git",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "run_scratch_splice",
@@ -67983,6 +68073,11 @@
       "file": "tools/run-gates/foreign-prefix.gov.test.sh"
     },
     {
+      "id": "write_decompose_fixture",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "write_default_conf",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -70896,6 +70991,16 @@
       "id": "write_scratch_commit",
       "kind": "function",
       "file": "tools/memory-tree/annotations.py"
+    },
+    {
+      "id": "write_scratch_commit",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "write_scratch_repo",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "write_scratch_unit",

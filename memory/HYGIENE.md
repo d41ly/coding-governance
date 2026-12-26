@@ -385,6 +385,11 @@ Carried from the charter's v3.5 node section when v4.0 cut it to one `[ids]` pra
     `admitted-by` that is not a `principle.<seg>` tag or not one the playbook kit's principle registry
     holds; an `owner` mark is not graded. With no registry the tag's shape alone is graded, and one
     note line says so. A zero population is announced likewise.
+    From `SPEC_FORK_RECORD_CUTOFF` each F-item a mark resolves, `agent` or `owner`, also has a `fork`
+    record file, joined by `design_lib.py --decompose`: its `Resolver` is the mark's, its `Options` and
+    `Pick` repeat the span's record, and `design.forks` admits the mark for its `Class`. The same call
+    joins each `feature-design` record to the roster and to its units' specs. Held under `--staged`,
+    `--spec` and `--build`, since it grades whole builds; an empty population is announced likewise.
     A Tier-1 spec takes the micro-spec profile once the filename date reaches `SPEC_TIER1_CUTOFF`:
     every `##` heading is a canonical title, the eight required titles are present, the titles run
     in canonical order, and no section body is empty. Sections are found by heading TEXT, so the
@@ -930,7 +935,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-79 kinds · 28 purposes pending
+82 kinds · 28 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -1013,6 +1018,9 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `seams` | `record.seams` | `memory/builds/*/build/*-reuse-scout*.md` | `hand` | `gov-architect`, `gov-spec-writer` | `gov-architect`, `gov-planner`, `item.design.seams` | `memory hygiene` | a reuse scout's return: needs, sketch, anchors, census, up to twelve seams and five MUSTs, unmet needs, seams as rows |
 | `playbook` | `record.playbook` | `**/*.md` | `hand` | — | — | `playbook validity gate` | a playbook: dScriptedRepeat's twelve-section canon and declaration block, followed by recipe-mode runs and repeats |
 | `playbook-set` | `record.playbook-set` | `**/set-*.md` | `unattended.sh --record-set` | — | — | `playbook set check` | a playbook run's set record: its pieces joined by hash, the set identity derived from them, a verdict per set check |
+| `feature-design` | `record.feature-design` | `memory/builds/*/build/*-feature-*.md` | `hand` | — | `gov-architect`, `gov-planner`, `item.design.decompose` | `memory hygiene` | a feature's design: its units, the interfaces between them by producer, consumers and contract, and its write bounds |
+| `fork` | `record.fork` | `memory/builds/*/build/*-fork-[0-9]*.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one resolved fork of a spec's open questions: its level, class, resolver, its ranked options and the pick |
+| `roster` | `record.roster` | `memory/builds/*/README.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a build's planned units: the README's authored Units table, the roster the build method detects |
 
 <!-- /gen:record-kinds -->
 

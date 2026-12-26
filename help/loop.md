@@ -1401,7 +1401,8 @@ routes = { done = "item.test.exit" }
 **Records at a version.** An input that reads a record is written `<layer tag>:record-kind.<name>`, or
 with `@<n>` for a version, and a `returns` names the record kind it writes the same way. The definition
 pins each typed record kind an item returns at its current version with a `[[record-version]]` row,
-whose `fields` is a hash of the kind's required and closed fields. If the kind's fields change while its
+whose `fields` is a hash of the kind's required and closed fields, and may pin an untyped kind by the fields
+its row of the record-kind registry declares. If the kind's fields change while its
 version does not, `check` refuses it: the meaning moved with no bump. An input without `@<n>` reads the
 current version. One with it must be met by an item in its needs closure returning that kind at that
 version, so after a bump an input still pinned at the old version is refused until it moves.

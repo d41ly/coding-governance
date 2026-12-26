@@ -55,6 +55,12 @@ consumers today, each family documented on its own page:
   overlaps by build under every value. A spec acknowledges one with an `**overlaps**` bullet under its `### Edges`,
   naming the other unit or the path. `python tools/memory-tree/design_lib.py --overlaps` prints every pair, and <!-- usage: script:tools/memory-tree/design_lib.py fc515209 -->
   `--overlaps --record <build>` writes a build's own as a record;
+- `design.forks`, which the memory-tree kit's fork join reads. It says whose mark may resolve an open question of a
+  spec, by the class the question's `fork` record states. `agents-feature-rich-expandable`, the default, lets an agent
+  resolve a fact, a preference or a goal, picking the most feature-rich and expandable option; `preference-forks-park`
+  lets an agent resolve a fact or a goal and leaves a preference to you; `owner-decides-all` admits your mark alone. A
+  mark it does not admit is a finding of hygiene check 12, once `SPEC_FORK_RECORD_CUTOFF` in `.memory-tree.conf` holds a
+  date: you mark the question yourself, or it is parked and stays open;
 - `design.streams-when`, which the stream planner's `plan_streams.py when <build>` reads. It says whether a planner
   groups a build's units into streams that several machines can take at once. `opt-in`, the default, runs one only
   where the build's README carries `stream-plan: <date>` in its front matter; `always` runs one for every build; `off`

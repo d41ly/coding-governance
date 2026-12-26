@@ -466,6 +466,11 @@ Required on a spec of EITHER tier whose FILENAME date is on or after `FORK_ITEM_
 (`.memory-tree.conf`; blank turns it off). It supersedes the section-wide reading
 `FORK_MARK_CUTOFF` gives the specs it reaches, so no landed spec changes verdict.
 
+From `SPEC_FORK_RECORD_CUTOFF` (`.memory-tree.conf`; blank turns it off) a resolved F-item on either tier also owes a `fork`
+record, one file `<date>-build-<unit id>-fork-<n>.md` in the build's `build/` folder, bound `**Serves:** fork <unit id>`, with
+the fields `Fork`, `Level`, `Class`, `Resolver`, `Options` and `Pick`. `design_lib.py --decompose` joins the two: the
+`Resolver` is the mark's, and `Options` and `Pick` repeat the span's fork record where the span carries one.
+
 ```
 F-item open = "- **" [ "FACT-QUESTION · " ] "F" <digits> ( "**" | " " )  |  "### " [ "FACT-QUESTION · " ] "F" <digits>
 F-item span = its open line + every line after it, up to the next F-item open or the end of §8
@@ -712,6 +717,12 @@ a `principle.<seg>` tag is unresolved, and the hygiene gate also checks the tag 
 registry holds. One option is a legal ranking. An `(owner, …)` mark is never graded, since the owner's
 pick is the owner's. `widens:` and `relaxes:` fields may follow the tag and are not read. A record in
 backticks or double quotes records nothing, as a quoted mark resolves nothing.
+
+**The fork record file.** From `SPEC_FORK_RECORD_CUTOFF` each resolved F-item, by an `agent` mark or an `owner` one, also has a
+`fork` record in the build's `build/` folder, naming what the span cannot: its `Level`, `unit` or `feature`, its `Class`,
+`fact`, `preference` or `goal`, and its `Resolver`. The policy key `design.forks` decides which resolver's mark is admitted for
+a class: every class for the agent under its default, `fact` and `goal` alone under `preference-forks-park`, none under
+`owner-decides-all`. A mark it does not admit is the owner's to give, or the fork is parked and stays open.
 
 **Mark it in place**, naming resolver and authority, never `(owner, …)` for a decision the owner
 did not make. The mark must be the documented SHAPE — the word, then

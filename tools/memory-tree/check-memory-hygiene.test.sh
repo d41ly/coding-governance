@@ -5779,6 +5779,52 @@ sed -i 's/^SPEC_AGREEMENT_CUTOFF=.*/SPEC_AGREEMENT_CUTOFF=""/' "$TMP/agree-inter
 out_ag=$(run_agr interface); check_agr "AC5 a blank key" 0 "$?" "design-lib: agreement off"
 n=$((n+1)); [ "$(grep -c . <<<"$out_ag")" = 1 ] || { echo "FAIL [spec agreement] AC5 a blank key printed more than its one line: $out_ag"; st=1; }
 
+# ---- TOOL-dIndexedDesign-8 AC2 AC3 AC4 AC6 — THE DECOMPOSE JOINS, each plant of `--decompose-fixture` graded by the CLI
+# ---- and by check 12: the planted fault red, its clean twin green, and each `design.forks` value over one fork set. RED at
+# ---- the close by dropping the fork record `fork-recorded` writes.
+run_dcp() { ( cd "$TMP/dcp-$1" && "$_PY" "$HERE/design_lib.py" --decompose tFix 2>&1 ); }   # <plant>
+run_dcp12() { ( cd "$TMP/dcp-$1" && bash "$SCRIPT" --only 12 2>/dev/null ); }   # <plant>
+check_dcp() { # <label> <want exit> <got exit> [<text the output must hold>]...
+  local _w _l=$1 _x=$2 _g=$3; shift 3
+  n=$((n+1)); [ "$_g" = "$_x" ] || { echo "FAIL [decompose] $_l: exit $_g, wanted $_x"; st=1; }
+  for _w in "$@"; do n=$((n+1)); [[ $out_dc == *"$_w"* ]] || { echo "FAIL [decompose] $_l: no '$_w' in: $out_dc"; st=1; }; done
+}
+_dc_say="HYGIENE check 12 FAILED — a build's feature designs, its fork records and its specs disagree, or one of them cannot be read (SPEC_FORK_RECORD_CUTOFF "
+_dc_one=memory/builds/tFix/spec/2026-11-02-spec-TOOL-tFix-1.md; _dc_rec=memory/builds/tFix/build/2026-11-02-build-TOOL-tFix-1
+while IFS='|' read -r _dc_p _dc_x _dc_w _dc_n <&3; do   # <plant>|<exit>|<text>|<findings>
+  "$_PY" "$HERE/design_lib.py" --decompose-fixture "$TMP/dcp-$_dc_p" --plant "$_dc_p" >/dev/null
+  out_dc=$(run_dcp "$_dc_p"); check_dcp "$_dc_p" "$_dc_x" "$?" "$_dc_w" "· $_dc_n finding(s)"
+  out_dc=$(run_dcp12 "$_dc_p"); _dc_g=$?
+  if [ "$_dc_x" = 0 ]; then check_dcp "check 12 over $_dc_p" 0 "$_dc_g"
+  else check_dcp "check 12 over $_dc_p" 1 "$_dc_g" "$_dc_say" "$_dc_w"; fi
+done 3<<DCP
+feature|0|decompose graded 1 of 1 build(s) for features (tFix)|0
+unknown-unit|1|decompose unit ${_dc_rec}-feature-record-door.md — feature.record-door names TOOL-tFix-9|1
+undesigned|1|decompose undesigned ${_dc_one/tFix-1.md/tFix-3.md} — TOOL-tFix-3 implements=feature.ghost|1
+unclaimed-unit|1|decompose membership ${_dc_one/tFix-1.md/tFix-3.md} — ${_dc_rec}-feature-record-door.md lists TOOL-tFix-3|2
+foreign-party|1|decompose party ${_dc_rec}-feature-record-door.md — feature.record-door's interface|1
+undeclared-interface|1|- **hands-off** TOOL-tFix-2 — close_record, the door it calls|1
+undeclared-interface-row|1|decompose edge ${_dc_one/tFix-1.md/tFix-2.md} — the Interfaces row|1
+boundary|1|tools/other/use.py|1
+boundary-wide|1|decompose boundary ${_dc_one/tFix-1.md/tFix-2.md} — TOOL-tFix-2 writes|1
+fork-unrecorded|1|decompose fork $_dc_one — TOOL-tFix-1 F1 carries an agent mark of 2026-11-02 and no fork record|1
+fork-recorded|0|1 resolved fork(s) of 3 spec(s)|0
+fork-resolver|1|TOOL-tFix-1 F1 reads Resolver owner|1
+fork-pick|1|TOOL-tFix-1 F1 reads Pick (b), and its span in $_dc_one reads pick: (a)|1
+fork-stray|1|TOOL-tFix-1 F7 has a record, and $_dc_one holds no such F-item|2
+fork-classes|0|design.forks agents-feature-rich-expandable|0
+fork-classes-park|1|TOOL-tFix-1 F1 is a preference fork under an agent mark, which design.forks preference-forks-park|1
+fork-classes-held|1|TOOL-tFix-1 F2 is a fact fork under an agent mark, which design.forks owner-decides-all|2
+fork-classes-owner|0|design.forks owner-decides-all|0
+DCP
+out_dc=$(cd "$TMP/dcp-fork-unrecorded" && bash "$SCRIPT" --staged 2>/dev/null)
+n=$((n+1)); [[ $out_dc == *"the decompose joins, feature designs and fork records, are HELD on this run"* && $out_dc != *"decompose fork "* ]] \
+  || { echo "FAIL [decompose] --staged did not hold the joins with its one line"; st=1; }
+sed -i 's/^SPEC_FORK_RECORD_CUTOFF=.*/SPEC_FORK_RECORD_CUTOFF="2026-12-01"/' "$TMP/dcp-fork-unrecorded/.memory-tree.conf"
+out_dc=$(run_dcp12 fork-unrecorded); check_dcp "a key past every spec" 0 "$?" 'the fork-record join graded NO spec — SPEC_FORK_RECORD_CUTOFF is 2026-12-01'
+cp "$TMP/dcp-feature/${_dc_rec}-feature-record-door.md" "$TMP/dcp-feature/${_dc_rec%1}2-feature-twice.md"; git -C "$TMP/dcp-feature" add -A
+out_dc=$(run_dcp feature); check_dcp "one feature designed twice" 2 "$?" "design-lib: REFUSING — feature.record-door is designed twice"
+
 # ---- TOOL-dIndexedDesign-4 AC2 to AC7 — THE SECTION 10 PROBE JOIN, in a tree of its own: one spec whose outcome line and
 # ---- rejected candidates each call plants, beside scout records holding a MUST, a SHOULD and no match, one serving another
 # ---- unit and one bound `research`. The CLI names each broken fact, check 12 prints the CLI's lines from the key's date on,
@@ -6564,7 +6610,10 @@ done
 
 # RAISED 992 -> 1040 by TOOL-dIndexedDesign-4 on 2026-12-26: the probe join's forty-eight, top-level and never
 # skipped. COUNTED by a probe that ran the block alone; OWED: observed at the close.
-FLOOR_ASSERTIONS=1040
+
+# RAISED 1040 -> 1145 by TOOL-dIndexedDesign-8 on 2026-12-27: the decompose joins' hundred and five, top-level and never
+# skipped. COUNTED by a probe that ran the block alone; OWED: observed at the close.
+FLOOR_ASSERTIONS=1145
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"

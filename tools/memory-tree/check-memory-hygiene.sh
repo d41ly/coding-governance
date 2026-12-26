@@ -181,6 +181,7 @@ DOSSIER_CAP_BYTES=20480       ; DOSSIER_CAP_LINES=0
 # bytes: `length()` decides this verdict and whether it counts characters or bytes is a property of
 # the awk build and the ambient locale, which check 7 deliberately does not pin.
 ENTRY_CAP_CHARS=300           ; BUILD_README_ENTRY_CAP_CHARS=350
+SPEC_FORK_RECORD_CUTOFF="" # date; specs dated >= this join each resolved F-item to its `fork` record file, never FORK_RECORD_CUTOFF's span record, and each build's feature designs to its specs, `design_lib.py --decompose` (check 12); blank = never joined
 
 # ---- THE VALUES A PROJECT OWNS — TOOL-dRetiredFork-15, TOOL-aRepatriatedFork-10 -----------------
 # Each was a literal in a check below, which is why adopter nc carries four carve-outs against this
@@ -3442,6 +3443,18 @@ if [ -n "$SPEC_AGREEMENT_CUTOFF" ]; then
   else
     fail 12 "specs of one build disagree on an interface or a scope, or a spec's tier is below its change's class (SPEC_AGREEMENT_CUTOFF $SPEC_AGREEMENT_CUTOFF):
 ${_ag_out%$'\n'design-lib: agreement graded *}"
+  fi
+fi
+# TOOL-dIndexedDesign-8 S10 - a build's feature designs joined to its specs, and each resolved fork to its fork record as
+# `design.forks` admits, held as the axes above are and for their reason.
+if [ -n "$SPEC_FORK_RECORD_CUTOFF" ]; then
+  if [ "$STAGED" = 1 ] || [ "$SCOPED" = 1 ]; then
+    echo "memory-hygiene: the decompose joins, feature designs and fork records, are HELD on this run — they grade whole builds, and the push-boundary run grades them"
+  elif _dc_out=$("$_PY" -B "$HERE/design_lib.py" --decompose 2>&1); then
+    case "$_dc_out" in *" resolved fork(s) of 0 spec(s) dated"*) echo "memory-hygiene: the fork-record join graded NO spec — SPEC_FORK_RECORD_CUTOFF is $SPEC_FORK_RECORD_CUTOFF and every tracked spec predates it. That is the intended state at adoption; its coverage is the self-test fixtures, not this corpus." ;; esac
+  else
+    fail 12 "a build's feature designs, its fork records and its specs disagree, or one of them cannot be read (SPEC_FORK_RECORD_CUTOFF $SPEC_FORK_RECORD_CUTOFF):
+${_dc_out%$'\n'design-lib: decompose graded *}"
   fi
 fi
 # TOOL-dIndexedDesign-4 S5 - the section 10 probe join, one call over the specs the evidence arm grades and the key

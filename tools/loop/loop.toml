@@ -93,7 +93,8 @@
 #            record-kind.<name>@<n> names a version, and one written without `@<n>` reads this one
 #   fields   the first eight hex of the SHA-256 of the kind's row, its `required` and `closed`, as
 #            canonical JSON. A row whose fields hash moved while its version did not is refused: a bump
-#            re-pins it. An untyped kind reads version 1 and has no row.
+#            re-pins it. An untyped kind, a row of the memory-tree kit's record-kind registry alone, takes
+#            one over its registry row's schema fields and an empty `closed`, and reads version 1 with none.
 #
 # One [[trigger-cause]] row per cause a program's trigger admits, the closed set held as data
 # (TOOL-dPlacedRequest-7): `program`, the program's tag segment, and `cause`, one word; loop_lib.py's
@@ -995,10 +996,6 @@ item = "item.plan.exit"
 owner = "dRankedPlan"
 
 [[stand-in]]
-item = "item.design.decompose"
-owner = "dIndexedDesign"
-
-[[stand-in]]
 item = "item.design.exit"
 owner = "dIndexedDesign"
 
@@ -1212,6 +1209,11 @@ fields = "198bbf54"
 kind = "record-kind.ruling"
 version = 1
 fields = "1c8d2e1c"
+
+[[record-version]]
+kind = "record-kind.feature-design"
+version = 1
+fields = "807863a5"
 
 # The probe program's trigger causes (TOOL-dPlacedRequest-7 S3, I17): a point the policy key probe.points
 # names, the owner, an owner's observation at placement, a role's raised probe, and a patch build's red-first
@@ -1664,7 +1666,8 @@ seed = "scope-paths"
 map = "base"
 needs = [["item.design.inventory", "item.design.reentry", "item.design.seams"]]
 outcomes = ["decomposed", "finding", "fact-fork", "goal-fork", "probe"]
-witness = { class = "history", by = "the roster and interface schema check, every raised feature fork joined to its fork record" }
+returns = "record-kind.feature-design@1"
+witness = { class = "history", by = "design_lib.py --decompose: the roster and interface schema check, every raised feature fork joined to its fork record" }
 owner = "dIndexedDesign"
 routes = { decomposed = "item.design.overlaps", finding = "item.design.overlaps", fact-fork = "item.design.research", goal-fork = "transition", probe = "stand-in:{prefix}/loop/probe.py" }
 upstream = [{ item = "item.design.seams" }]
