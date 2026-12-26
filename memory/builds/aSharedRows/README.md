@@ -47,7 +47,7 @@ ids TOOL-aSharedRows-1
 | [TOOL-aSharedRows-1 — the tag index stores each set of rows once, and each extractor version records which sets it is served](spec/2026-12-26-spec-TOOL-aSharedRows-1.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 12 bound to this build, across 4 record folder(s).
+Records: 13 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -73,7 +73,7 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | the units | the units table above |
 | briefs | `2026-12-26-prompt-TOOL-aSharedRows-1-fix-round1.md`, `2026-12-26-prompt-TOOL-aSharedRows-1-brief.md` and 4 more under prompts/ |
 | reviews | `2026-12-26-review-TOOL-aSharedRows-1-diff-review-round1.md` |
-| deviation | `2026-12-26-build-TOOL-aSharedRows-1-deviation-2.md`, `2026-12-26-build-TOOL-aSharedRows-1-deviation-1.md` |
+| deviation | `2026-12-26-build-TOOL-aSharedRows-1-deviation-3.md`, `2026-12-26-build-TOOL-aSharedRows-1-deviation-2.md` and 1 more under build/ |
 | research | `2026-12-26-build-TOOL-aSharedRows-1-research-concept-test.md`, `2026-12-26-build-TOOL-aSharedRows-1-concept-test-instruments.md` |
 | logs | `2026-12-26-build-TOOL-aSharedRows-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aSharedRows/card` |

@@ -196,9 +196,11 @@ def read_namespaces(path) -> list[dict]:
     check reds it by name (PLAY-dOrderedCharter-10 S3)."""
     path = pathlib.Path(path)
     try:
-        rows = tomllib.loads(path.read_text(encoding="utf-8")).get("namespace") or []
+        rows = tomllib.loads(path.read_text(encoding="utf-8")).get("namespace", [])
     except (OSError, tomllib.TOMLDecodeError) as exc:
         raise TagError(f"the namespace registry {path.as_posix()} is unreadable: {exc}") from None
+    if not isinstance(rows, list) or not all(isinstance(r, dict) for r in rows):
+        raise TagError(f"{path.as_posix()}: `namespace` is not a list of [[namespace]] tables")
     seen: set[str] = set()
     for i, row in enumerate(rows, 1):
         missing = [f for f in REGISTRY_FIELDS if not isinstance(row.get(f), str) or not row.get(f)]

@@ -701,6 +701,8 @@ NAMED_EXTRACTOR = '''def extract_named(ctx, path, text=None):
     return [("", "tag", 1, 1, text)]
 '''
 RENAMED_EXTRACTOR = NAMED_EXTRACTOR.replace("kind.page", "kind.leaf")
+#: the fixture extractor giving each tag, at its line, another end line and another text
+RETOLD_EXTRACTOR = FIXTURE_EXTRACTOR.replace('(word[0], "tag", n, n, line)', '(word[0], "tag", n, n + 1, line + " retold")')
 
 
 def derive_fixture_row(ns, extractor, role="describes", layer="layer.instruction", purpose="AGENTS.md") -> str:
@@ -1867,6 +1869,23 @@ def run_plant(root, top, plant, sets) -> int:
         ok = ok and held
         say(f"step 3: the naming half edited, blob_row and path_row {before} then {after}; page and leaf resolve to",
             f"{found[0]} for one and {found[1]} for two;", "held" if held else "FAILED")
+
+        def read_told(where):  # -> `practice.land` in `where`: `read_text_of`'s answer, and every row of the two joins
+            con = ti.load_index(where)
+            try:
+                ti.load_view(con, where, ti.derive_context(where, where / FIXTURE_KIT / "namespaces.toml"))
+                (_tag, _path, line, kind, blob, ex), = ti.read_rows(con, ("tag",), tag="practice.land")
+                return ti.read_text_of(con, blob, ex, kind, line), con.execute(
+                    f"SELECT b.end_line, b.text {ti.VIEW_JOIN}{ti.TEXT_JOIN} WHERE p.tag='practice.land'").fetchall()
+            finally:
+                con.close()
+        # the second worktree stores its text last: with no version in a join, the first's lower rowid is served
+        write_files(two, {f"{FIXTURE_KIT}/fixture_tags.py": RETOLD_EXTRACTOR})
+        told = [read_told(where) for where in (root, two)]
+        held = told == [(row, [row]) for row in ((1, "practice.land"), (2, "practice.land retold"))]
+        ok = ok and held
+        say(f"step 4: one tag, kind and line at two texts; one is served {told[0]}, two {told[1]};",
+            "held" if held else "FAILED")
         dumps = [read_dump(where) for where in (root, two, three)]
         for where, dump in zip((root, two, three), dumps):
             remove_index(root)
@@ -1883,6 +1902,7 @@ def run_plant(root, top, plant, sets) -> int:
         import sqlite3
         reg, module = f"{FIXTURE_KIT}/namespaces.toml", f"{FIXTURE_KIT}/fixture_tags.py"
         edited, calls, hook, bad = "fixture_tags:extract_declared", [], [None], []
+        conf = ".memory-tree.conf"
         two, three, four = top / "wt2", top / "wt3", top / "wt4"
         real_live = ti.read_live_versions
 
@@ -1937,6 +1957,17 @@ def run_plant(root, top, plant, sets) -> int:
             write_files(where, {module: FIXTURE_EXTRACTOR + f"# edition {n}\n"})
             return derive_own(where)["versions"][edited]
 
+        def write_charter(name):  # the conf naming another charter: a conf key no other worktree derives
+            write_files(root, {conf: f'MEMORY_ROOT=memory\nCHARTER="{name}"\n'})
+            return derive_own(root)["conf"]
+
+        def read_confs(ledgers):  # {conf key: the extractors with a `path_named` row under it}
+            out: dict = {}
+            for r in ledgers:
+                if r[0] == "path_named":
+                    out.setdefault(r[3], set()).add(r[1])
+            return out
+
         def check_step(step, held, *words):
             bad.extend([] if held else [step])
             say(f"step {step}:", *words, "held" if held else "FAILED")
@@ -1966,15 +1997,21 @@ def run_plant(root, top, plant, sets) -> int:
                        and before <= read_stored()[0] and read_versions() == [{first, gone, second}] * 2,
                        f"{tags} row answered, {lines}, {len(before - read_stored()[0])} ledger rows gone;")
             run_git(three, "checkout", "-q", "--", reg)
-            _ledgers, before, _unnamed = read_stored()
+            lost = write_charter("LOST.md")  # its rows at the other extractors' live versions, which only its key clears
+            run_build(root)
+            run_git(root, "checkout", "-q", "--", conf)
+            ledgers, before, _unnamed = read_stored()
+            strays = read_confs(ledgers).get(lost, set()) - {edited}
             third = write_edition(root, 2)
             parsed, made, lines, _tags = run_build(root)
-            _ledgers, after, unnamed = read_stored()
+            ledgers, after, unnamed = read_stored()
+            confs = set(read_confs(ledgers))
             texts = {r[3] for r in after if r[0] == "blob_row"}  # the tags stored, the extractor's own among them
             check_step(5, parsed > 0 and made == 1 and len(lines) == 1 and " rows of 3 versions" in lines[0]
                        and read_versions() == [{third}] * 2 and not unnamed and "layer.memory" in texts
-                       and after <= before, f"{lines}, {unnamed} unnamed rows,",
-                       f"{len(after - before)} of {len(after)} rows written again;")
+                       and after <= before and strays and confs == {derive_own(root)["conf"]},
+                       f"{lines}, {unnamed} unnamed rows,", f"{len(after - before)} of {len(after)} rows written again,",
+                       f"a dead conf's rows of {len(strays)} live extractors", "stand;" if lost in confs else "gone;")
             same = [print_equal(read_dump(root), read_cold_dump())]
             run_git(root, "worktree", "add", "-q", str(four), "-b", "four")
             write_edition(root, 3)
@@ -1990,11 +2027,15 @@ def run_plant(root, top, plant, sets) -> int:
             check_step(6, all(stands) and parsed == 0, f"four's version stands {stands}, its next build parsed {parsed};")
             same.append(print_equal(read_dump(root), read_cold_dump()))
             own = write_edition(root, 5)
+            write_charter("OWN.md")  # the third and the fourth derive the committed conf's key, so not that one
             ctx = derive_own(root)
             write_edition(root, 6)
-            _parsed, made, lines, _tags = run_build(root, ctx)
+            run_git(root, "checkout", "-q", "--", conf)
+            _parsed, made, lines, tags = run_build(root, ctx)
             stands = [own in held for held in read_versions()]
-            check_step(7, all(stands) and made == 1 and len(lines) == 1, f"the build's own version stands {stands};")
+            kept = ctx["conf"] in read_confs(read_stored()[0]) and ctx["conf"] != derive_own(root)["conf"]
+            check_step(7, all(stands) and kept and tags == 1 and made == 1 and len(lines) == 1,
+                       f"the build's own version stands {stands}, its conf's rows {kept}, {tags} row answered;")
             shutil.copytree(root / FIXTURE_KIT, top / FIXTURE_KIT)
             write_files(top, {module: FIXTURE_EXTRACTOR + "# edition 7\n"})
             before = read_stored()[0]
@@ -2003,6 +2044,15 @@ def run_plant(root, top, plant, sets) -> int:
             check_step(8, made == 1 and len(lines) == 1 and lines[0].startswith("tag-index — collected nothing:")
                        and "outside the repository" in lines[0] and before < after, f"{lines},",
                        f"{len(before - after)} ledger rows gone;")
+            held = []
+            for n, text in enumerate(('[namespace]\nns = "x"\n', 'namespace = ["x"]\n', "namespace = 0\n"), 8):
+                write_files(three, {reg: text})  # TOML of the wrong shape: a refusal, never a traceback
+                write_edition(root, n)
+                before = read_stored()[0]
+                _parsed, made, lines, tags = run_build(root)
+                held.append(tags == 1 and made == 1 and len(lines) == 1 and "/wt3 cannot be read" in lines[0]
+                            and lines[0].startswith("tag-index — collected nothing:") and before < read_stored()[0])
+            check_step(9, all(held) and held, f"{sum(held)} of {len(held)} mis-shaped registries named, each build answered;")
         say(f"the write lock free at {sum(calls)} of {len(calls)} live reads")
         if not bad and all(same) and all(calls) and calls:
             say("dead versions left with the build that added one")
