@@ -297,8 +297,9 @@ with that run's own record.
 **At a merge.** Only a merge of the default branch into another branch is asked, and only about what the merge itself
 wrote: a path that neither side holds as it is. What the default branch gained is never taken for your work.
 
-**At the push.** The `pre-push` hook asks the same of every commit that the push publishes for the first time, each
-by its own tree, so one made with `--no-verify` is found there. Work done while a run was live stays good once the
+**At the push.** The `pre-push` hook hands every commit that the push publishes for the first time to
+`unattended.sh --check-pushed`, which asks the same of each by its own tree, so one made with `--no-verify` is found
+there. <!-- usage: verb:unattended.sh:--check-pushed 9592ff2e --> Work done while a run was live stays good once the
 run has ended:
 
 ```text
