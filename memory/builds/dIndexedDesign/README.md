@@ -4,7 +4,7 @@ node: d
 opened: 2026-10-21
 streams: tooling
 roster: TOOL
-ids: TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-17 TOOL-dIndexedDesign-18 TOOL-dIndexedDesign-19 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-21 TOOL-dIndexedDesign-22 TOOL-dIndexedDesign-23 TOOL-dIndexedDesign-24 TOOL-dIndexedDesign-25 TOOL-dIndexedDesign-26 TOOL-dIndexedDesign-27 TOOL-dIndexedDesign-28 TOOL-dIndexedDesign-29 TOOL-dIndexedDesign-30 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 TOOL-dIndexedDesign-54 TOOL-dIndexedDesign-55
+ids: TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-17 TOOL-dIndexedDesign-18 TOOL-dIndexedDesign-19 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-21 TOOL-dIndexedDesign-22 TOOL-dIndexedDesign-23 TOOL-dIndexedDesign-24 TOOL-dIndexedDesign-25 TOOL-dIndexedDesign-26 TOOL-dIndexedDesign-27 TOOL-dIndexedDesign-28 TOOL-dIndexedDesign-29 TOOL-dIndexedDesign-30 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 TOOL-dIndexedDesign-54 TOOL-dIndexedDesign-55 TOOL-dIndexedDesign-56 TOOL-dIndexedDesign-57 TOOL-dIndexedDesign-58
 parents: dDeclaredLoop dTotalRecall dKeptSession dBoundRoles dLinkedLibrary dFurnishedOrders
 may: PLAY-dClosedLoop-3
 ---
@@ -81,7 +81,7 @@ ids TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dInde
 ids TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-17 TOOL-dIndexedDesign-18 TOOL-dIndexedDesign-19 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-21 TOOL-dIndexedDesign-22 TOOL-dIndexedDesign-23 TOOL-dIndexedDesign-24 TOOL-dIndexedDesign-25
 ids TOOL-dIndexedDesign-26 TOOL-dIndexedDesign-27 TOOL-dIndexedDesign-28 TOOL-dIndexedDesign-29 TOOL-dIndexedDesign-30 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37
 ids TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49
-ids TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 TOOL-dIndexedDesign-54 TOOL-dIndexedDesign-55
+ids TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 TOOL-dIndexedDesign-54 TOOL-dIndexedDesign-55 TOOL-dIndexedDesign-56 TOOL-dIndexedDesign-57 TOOL-dIndexedDesign-58
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -94,8 +94,8 @@ ids TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dI
 | [TOOL-dIndexedDesign-36 — BUILD-METHOD M6 names the refusals `--dispatch` gained, and stops saying it refuses "on nothing else"](spec/2026-10-28-spec-TOOL-dIndexedDesign-36.md) | 5 | 2 | CLOSED | rev-3 | 2026-12-26 |
 | [TOOL-dIndexedDesign-39 — unit 35's coverage stage lands inside unit 16's pass, so no commit of the build holds a six-entry `SPEC_LENSES`](spec/2026-10-28-spec-TOOL-dIndexedDesign-39.md) | 5 | 2 | CLOSED | rev-4 | 2026-12-26 |
 | [TOOL-dIndexedDesign-44 — the coverage stage is a finder in every count, dead label, finding join and durable file the Find stage keeps](spec/2026-10-28-spec-TOOL-dIndexedDesign-44.md) | 5 | 2 | CLOSED | rev-5 | 2026-12-26 |
-| [TOOL-dIndexedDesign-7 — the spec measured, recommendations emitted, and the spec redesigned as a structured, tagged contract](spec/2026-10-28-spec-TOOL-dIndexedDesign-7.md) | 5 | 2 | INPROGRESS | rev-5 | 2026-12-26 |
-| [TOOL-dIndexedDesign-2 — the design index: overlaps between live designs, as `design.overlap` says](spec/2026-10-28-spec-TOOL-dIndexedDesign-2.md) | 6 | 2 | DEFERRED | rev-6 | 2026-12-26 |
+| [TOOL-dIndexedDesign-7 — the spec measured, recommendations emitted, and the spec redesigned as a structured, tagged contract](spec/2026-10-28-spec-TOOL-dIndexedDesign-7.md) | 5 | 2 | CLOSED | rev-5 | 2026-12-26 |
+| [TOOL-dIndexedDesign-2 — the design index: overlaps between live designs, as `design.overlap` says](spec/2026-10-28-spec-TOOL-dIndexedDesign-2.md) | 6 | 2 | INPROGRESS | rev-6 | 2026-12-26 |
 | [TOOL-dIndexedDesign-45 — the unattended protocol stops saying `--dispatch` refuses only MISSING and THIN, with no byte added under its size row](spec/2026-10-28-spec-TOOL-dIndexedDesign-45.md) | 6 | 2 | INPROGRESS | rev-3 | 2026-12-26 |
 | [TOOL-dIndexedDesign-50 — unit 44's finder bookkeeping lands in unit 16's pass commit, so a `coverage: 'only'` run writes its record from that commit on](spec/2026-10-28-spec-TOOL-dIndexedDesign-50.md) | 6 | 2 | CLOSED | rev-4 | 2026-12-26 |
 | [TOOL-dIndexedDesign-6 — agreement and tier checks: the interface and scope axes, the tier rule as a predicate, and sibling specs read from unmerged refs](spec/2026-10-28-spec-TOOL-dIndexedDesign-6.md) | 7 | 2 | DEFERRED | rev-5 | 2026-12-26 |
@@ -211,6 +211,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-12-26-build-TOOL-dIndexedDesign-9-widen-6.md`, `2026-12-26-build-TOOL-dIndexedDesign-9-widen-4.md` and 7 more under build/ |
 | research | `2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.py`, `2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.md` and 15 more under build/ |
 | logs | `2026-12-26-build-TOOL-dIndexedDesign-9-1-acceptance-ledger.md`, `2026-12-26-build-TOOL-dIndexedDesign-7-1-acceptance-ledger.md` and 12 more under build/ |
-| open asks | `BACKLOG.md`, 1 open |
+| open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/dIndexedDesign/card` |
 <!-- /gen:build-routes -->

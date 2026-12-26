@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-7 — the spec measured, recommendations emitted, and the spec redesigned as a structured, tagged contract
 
-**Status:** INPROGRESS · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 5 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 5 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0389@158d7ac4 whole
 **Carries:** node:record-kind.spec

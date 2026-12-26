@@ -15,8 +15,8 @@ instrument is `2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.py`.
 - AC3 — `--fixture recommend` — the three planted tags read `structure`, `trim` and `keep`; with the rule's comparison
   loosened to admit equality, the third read `structure` and the case exited 1.
 - AC4 — `measure` — run at the base: `2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.md` names the commit, the four
-  tables, a line per section tag and `PENDING`. The asks for the `structure` lines are the main loop's to write, so this
-  half is owed until they stand in the build's `BACKLOG.md`.
+  tables, a line per section tag and `PENDING`. The main loop filed the asks for the `structure` lines,
+  TOOL-dIndexedDesign-56, TOOL-dIndexedDesign-57 and TOOL-dIndexedDesign-58, in the build's `BACKLOG.md`.
 - AC5 — `python tools/check-spec-tokens.py` — exit 1 with a `spec-tokens: fields` line naming the row that takes `read_x`,
   and with a bullet of the other verb; exit 0 with the **consumes-from** bullet carrying it.
 - AC6 — `### Invariants` — exit 1 with three findings and no fourth: the undefined `AC9`, the term defined twice and the
