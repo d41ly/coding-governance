@@ -20,6 +20,7 @@
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-7-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-7-builder.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-brief.md) | research | PLAY-aKeenWhetstone-2 |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-spec-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-spec-brief.md) | research | — |
+| [2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round1.md](../reviews/2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round1.md) | diff-review | PLAY-aKeenWhetstone-2 PLAY-aKeenWhetstone-3 |
 
 <!-- /gen:spec-records -->
 

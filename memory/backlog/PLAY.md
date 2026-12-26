@@ -16,6 +16,9 @@ Cite ids, never line numbers.
 
 | Ask | Status | Sev | Decided by | Filed | Summary |
 |---|---|---|---|---|---|
+| [PLAY-aKeenWhetstone-4](../builds/aKeenWhetstone/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | A BUG CLASS IS OWED FOR A CONCLUSION THAT IS NOT RUN AGAIN ON THE… |
+| [PLAY-aKeenWhetstone-5](../builds/aKeenWhetstone/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE COMMIT HOOK WRITES A TRAILER WHERE THE COMMIT CHECK REFUSES ONE. In… |
+| [PLAY-aKeenWhetstone-6](../builds/aKeenWhetstone/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | NINE OF THE THIRTEEN MOST TOUCHED PYTHON FILES HAVE NO COMMAND THAT CAN… |
 | [PLAY-dClosedLoop-11](../builds/dClosedLoop/BACKLOG.md) | OPEN | MED | — | 2026-10-21 | THE UNATTENDED KIT'S OWN SELF-TEST SUITES GO UNREAD AT dTrueNorth'S… |
 | [PLAY-dClosedLoop-12](../builds/dClosedLoop/BACKLOG.md) | OPEN | MED | — | 2026-10-21 | THE UNATTENDED KIT'S OWN SELF-TEST SUITES GO UNREAD AT… |
 | [PLAY-dClosedLoop-13](../builds/dClosedLoop/BACKLOG.md) | OPEN | MED | — | 2026-10-21 | THE UNATTENDED KIT'S OWN SELF-TEST SUITES GO UNREAD AT dDeclaredLoop'S… |

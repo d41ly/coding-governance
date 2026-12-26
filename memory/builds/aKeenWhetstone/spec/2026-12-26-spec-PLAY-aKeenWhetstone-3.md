@@ -1,6 +1,6 @@
 # PLAY-aKeenWhetstone-3 — the trial run and the comparison the owner decides from
 
-**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams playbook · order 3
+**Status:** INPROGRESS · rev-1 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams playbook · order 3
 
 <!-- gen:spec-records -->
 
@@ -31,7 +31,9 @@
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-7-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-7-builder.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-8-prompt-writer.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-8-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-9-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-9-builder.md) | log | — |
+| [2026-12-26-prompt-PLAY-aKeenWhetstone-3-fix-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-fix-brief.md) | research | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-spec-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-spec-brief.md) | research | — |
+| [2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round1.md](../reviews/2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round1.md) | diff-review | PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2 |
 
 <!-- /gen:spec-records -->
 
