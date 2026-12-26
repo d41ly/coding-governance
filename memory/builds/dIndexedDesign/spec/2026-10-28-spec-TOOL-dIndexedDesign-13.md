@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-13 — the reuse scout's return under M1c's contract: the `seams` record, its caps and MUST definition, read once and its seams handed on as rows
 
-**Status:** CLOSED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 9 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 9 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0395@07a81090 whole
 **Carries:** node:item.design.seams
@@ -31,7 +31,10 @@
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground-followup.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground-followup.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-13-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-13-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-13-2-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-13-2-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-13-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-13-build-brief.md) | research | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-13-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-13-fold.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
 
 <!-- /gen:spec-records -->
@@ -61,9 +64,10 @@ their loader `loop_lib.py --check`; and the `upstream` field of `tools/loop/item
 `## Establishes` rows (`tools/loop/README.md`) and its `finding` rule
 (`tools/loop/upstream.py#check_upstream_rows`, which `loop_items.py check` calls).
 
-Shared file the build run sequences: `tools/loop/loop.toml`, where TOOL-dIndexedDesign-8 S11 (order 8)
-arms `item.design.decompose`'s row before S6 below adds its `upstream` entry to that same row, and
-TOOL-dIndexedDesign-20 S10, at this unit's order 9, arms the `input`, `reentry` and `inventory` rows.
+Shared file the build run sequences: `tools/loop/loop.toml`. S6 below is built on `item.design.decompose`'s
+row as it stands, its `probe` stand-in route kept: TOOL-dIndexedDesign-8, whose S11 arms that row, is held
+for the owner, and the two edits touch different fields of it. TOOL-dIndexedDesign-20 S10, at this unit's
+order 9, arms the `input`, `reentry` and `inventory` rows.
 
 - **S1** — The record kind `seams`, tag `record.seams`, registered by `python record_kinds.py new seams
   --tag record.seams --writer hand --check "memory hygiene" --field Index --purpose "a reuse scout's
@@ -102,14 +106,14 @@ TOOL-dIndexedDesign-20 S10, at this unit's order 9, arms the `input`, `reentry` 
   successor for the contract.
   Observed by AC2.
 - **S5** — The grader, `check_reuse_scout(rec, root)` in `tree_lib.py`, each finding naming the record
-  and the line: a section missing or out of order; `## Needs` outside 3 to 10 lines or `## Sketch`
+  and the line: a section missing, repeated or out of order; `## Needs` outside 3 to 10 lines or `## Sketch`
   outside 6 to 15, M1c's step-2 ranges; an `## Anchors` path absent at the record's `**Index:**` sha;
-  a `## Census`, `## Unmet` or `## Matches` line outside its grammar, or an empty section with no `none`;
+  in every section but `## Bug classes`, a line outside its grammar, or an empty section with no `none`;
   more than `MATCH_CAP` matches, more than `MUST_CAP` MUSTs, or a SHOULD before a MUST; a MUST that
   duplicates nothing, by either test of §4 "A MUST"; and a MUST or SHOULD with no `## Establishes` row,
-  or a row with no match. CLI `python gen_build_index.py --reuse-scouts <slug> --check`, exit 1 on a
-  finding, 0 on none, 2 on a record it could not read, its last line counting graded and `research`
-  records. Observed by AC2, AC3, AC4 and AC5.
+  a row with no match, or a row whose text is not its match's. CLI `python gen_build_index.py
+  --reuse-scouts <slug> --check`, exit 1 on a finding, 0 on none, 2 on a record it could not read, its last
+  line counting graded and `research` records. Observed by AC2, AC3, AC4 and AC5.
 - **S6** — The rows. Each MUST and SHOULD match has one row under `## Establishes`, `- seam-<n> · seam ·
   <path> :: <symbol>`, `<n>` its match's position, in TOOL-dDeclaredLoop-29 S3's grammar and closed
   kind set. `item.design.decompose`'s row in `tools/loop/loop.toml` gains `upstream = [{ item =
@@ -169,7 +173,7 @@ TOOL-dIndexedDesign-20 S10, at this unit's order 9, arms the `input`, `reentry` 
 - **consumes-from** `TOOL-dIndexedDesign-12` — `bundle`, `derive_tag_bundles`, the tag bundle the anchors step reads for a tag the request names; without it the step reads paths only and says so
 - **hands-off** `TOOL-dIndexedDesign-4` — `read_reuse_scouts`, the widened reader whose parsed `seams` record the §10 arm checks a spec's outcome against
 - **hands-off** `TOOL-dIndexedDesign-14` — `read_reuse_scouts`, the widened reader, and the `## Bug classes` slot S2 places, whose lines, cap and arming are that unit's
-- **hands-off** `TOOL-dIndexedDesign-33` — the `seams` kind of S1, which that unit adds to the untyped head of `RECORD_KIND_TOKENS` (report id 20, HIGH)
+- **hands-off** `TOOL-dIndexedDesign-33` — the `seams` kind of S1, bound: this unit adds it to `RECORD_KIND_TOKENS` as an untyped kind and names it in the hygiene guide's kind list, since `read_bindings` reads a record under a token outside that tuple as malformed, so that unit's S1 is served here (report id 20, HIGH)
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 10 and 45, each a scope item of that batch unit
 
 ## 4. Design
@@ -262,7 +266,9 @@ answered and gate nothing until a measurement moves the edge.
 
 - `tools/memory-tree/tree_lib.py`, `tools/memory-tree/gen_build_index.py`: S3, S4, S5
 - `tools/memory-tree/record-kinds.toml`: S1, written by the factory, its id-rule by hand
-- `tools/memory-tree/check-memory-hygiene.sh`, `tools/memory-tree/check-memory-hygiene.test.sh`: S8
+- `tools/memory-tree/check-memory-hygiene.sh`, `tools/memory-tree/check-memory-hygiene.test.sh`: S8; and in the
+  suite, the repair of the legs TOOL-dIndexedDesign-6 left red: its agreement arm asserts the whole signature of
+  check 12's agreement branch, and that arm's loop matches each text with a pattern test, not a here-string
 - `tools/memory-tree/HYGIENE.template.md`, render `memory/HYGIENE.md`: S1's kind region, S8
 - `tools/memory-tree/README.md`: S3, S8
 - `tools/codebase-map/house_index.py`, `tools/codebase-map/selftest.py`: S9
@@ -270,6 +276,14 @@ answered and gate nothing until a measurement moves the edge.
   `.claude/roles.json` and `tools/roles/README.md`: S9
 - `tools/roles/workflows.toml`, `help/reuse.md`: S9
 - `tools/loop/loop.toml`: S6, S7
+- `tools/loop/README.md`, and the comment of `tools/loop/item-schema.toml`: S6, each ceasing to say that no gov
+  row carries `upstream`
+- `.claude/agents/gov-spec-writer.md`: rendered over the spec format earlier units moved, since the agents
+  render writes every stale file
+- `memory/project/shell-role.txt`, and its widen record in `memory/builds/dIndexedDesign/build/`: the row of each
+  shell file grown here
+- `memory/guides/SESSION-KICKOFF.md`: its audit stamp alone, since the kickoff manifest watches the hygiene
+  engine; its body stands
 
 ### Alternatives rejected
 
@@ -406,6 +420,17 @@ New arm: tools/codebase-map/selftest.py · covers AC8 · the Return step's caps 
 - rev-4 · 2026-12-03 · §7 · the leg line gains `branch-guard self-test`, `drift-audit selftest`, `scratch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-04 · §2 preamble · §6 AC6, AC7 · the landed preconditions, dTotalRecall's and dDeclaredLoop's, and the two fixture lines re-cite `tools/memory-tree/record_kinds.py#add_record_kind`, `tools/loop/loop.toml`, `tools/loop/item-schema.toml` and `tools/loop/upstream.py` and drop the wait; dLinkedLibrary's stay preconditions, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 22.
 - rev-6 · 2026-12-26 · §1 · §2 preamble, S1, S3, S4, S6 to S10 · §3 · §4 Evidence, Inventory, Migration, Files touched, Alternatives rejected · §5 · AC1, AC5, AC6, AC7, AC8 · §7 · §8 F4, F5 · §10 · TOOL-dLinkedLibrary-2 and -3 landed, so the scout's record, reader, index and role are read as code; check 31 is taken, so this one is 32; the factory takes its columns as flags; `item.design.seams` holds no stand-in row; the role's ceiling is its `budget` key; TOOL-aScoutedSeam-1 is WONTDO and S10 is served; the leg line gains `govkit selftest`, `answered-calls self-test`, `record-kinds` and three loop legs, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-7 · 2026-12-26 · §2 preamble, S5 · §3 Edges · §4 Files touched · folds
+  `2026-12-26-build-TOOL-dIndexedDesign-13-deviation-558`,
+  `2026-12-26-build-TOOL-dIndexedDesign-13-deviation-559`,
+  `2026-12-26-build-TOOL-dIndexedDesign-13-deviation-560`,
+  `2026-12-26-build-TOOL-dIndexedDesign-13-deviation-562` and
+  `2026-12-26-build-TOOL-dIndexedDesign-13-deviation-563`: the `seams` token and its line in the guide's kind
+  list are added here; the grader holds every section's lines but the bug classes' to their grammar, and
+  refuses a repeated section and a row whose text is not its match's; the pass repairs the agreement arm of the
+  memory-hygiene suite; S6 is built on the decompose row before TOOL-dIndexedDesign-8 arms it; Files touched
+  names the loop kit's README and item schema, the spec writer's agent file, the shell-role ledger with its
+  widen record and the kickoff manifest's audit stamp.
 
 ## 10. Reuse audit
 
