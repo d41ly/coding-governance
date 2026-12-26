@@ -11063,6 +11063,11 @@
       "file": "tools/memory-tree/id_grammar.py"
     },
     {
+      "id": "check_marker_findings",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_marker_line",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
@@ -20294,6 +20299,11 @@
     },
     {
       "id": "derive_marker_coupling",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "derive_marker_findings",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
     },
