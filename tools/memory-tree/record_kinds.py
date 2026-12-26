@@ -20,8 +20,9 @@
 ONE DECLARATION PER KIND. `record-kinds.toml` beside this file holds one `[[record-kind]]` row per
 record kind, its columns `name`, `tag`, `layer`, `home`, `id-rule`, `schema`, `writer`, `readers`,
 `readers-none`, `lifecycle`, `check` and `purpose`; `root`, `sections`, `cardinality`, `unarmed`,
-`claims` and `root-until` are admitted for the units that add them, `root-until` a quoted ISO date on a
-`root = true` row alone, from which a record of the kind is graded for its cause (TOOL-dWellOiledMachine-27). Every row carries `name`, `tag` (`record.<name>`), `layer` (a `layer.<name>` tag, the
+`claims`, `root-until` and `member` are admitted for the units that add them, `root-until` a quoted ISO date on a
+`root = true` row alone, from which a record of the kind is graded for its cause (TOOL-dWellOiledMachine-27), and
+`member` the predicate a kind whose records carry no Serves line is told by, `{ lines, not }` (TOOL-dIndexedDesign-10). Every row carries `name`, `tag` (`record.<name>`), `layer` (a `layer.<name>` tag, the
 layer of the kit whose writer writes the kind), `home`, `schema`, `writer`, `readers`, `lifecycle`
 (one of `LIFECYCLES`), `check` and `purpose`. `purpose` is `{ text, source }`, one line of at most
 `PURPOSE_BYTES` and its source `<path>:<line>`, a tracked path and a line in it, or `owner`; or
@@ -32,7 +33,9 @@ segment for which `<glob>/**` lists a tracked file, is red (TOOL-dTotalRecall-42
 kind's `fields` or `fence` row alone, is the non-empty reason its empty home reads unarmed, naming the
 writer that will arm it, and is red once the row grades a record. `claims`, on a `CLAIMS_KINDS` row
 alone (the `log` row), takes its one value `own-slug`, which check 13 reads, and an absent `claims`
-means every anchor claims (TOOL-dUnclaimedCitation-1, -2). `readers` lists the work-order read keys a handoff fills from a record of the
+means every anchor claims (TOOL-dUnclaimedCitation-1, -2). A `member`'s `lines` are regexes read by Python's `re`,
+each of which matches some line of the record's text, and its `not` globs none of which admits its path, both beside
+the row's own `home` (`check_member`); a record of a Serves kind keeps that kind's row, ahead of every `member`. `readers` lists the work-order read keys a handoff fills from a record of the
 kind, each a member of the roles kit's `READ_KEYS` that some role's `reads:` names; a kind no role
 reads carries `readers = []` and a non-empty `readers-none` reason. `schema` is
 `{ form, fields, source, validator }`: `form` one of `fields`, `header`, `rows`, `generated`, `fence`;
@@ -93,7 +96,7 @@ another branch's where a local branch's committed registry declares a matching h
 its merge-base with HEAD does not (`read_branch_pockets`, TOOL-dOwnedPocket-1, read only while some entry
 is unmatched, and failing closed), and red otherwise. THE HOMELESS ARM,
 `check_homeless_records`, reads every tracked file under the memory root outside `builds/`: each is homed
-by a row's tracked-path home glob, declared no record by a glob of the registry's top-level `not-records`
+by a row's tracked-path home glob, a `member` row's only where that row's `member` admits the file, declared no record by a glob of the registry's top-level `not-records`
 list of `{ glob, why }` (`read_not_record_globs`), or red by path; it prints the population and each
 share, and reds an empty population (TOOL-dTotalRecall-53 S23). THE ALIAS JOIN reads the
 runlog kit's `SERVES_ALIASES` from its `record.py` by `ast` and reds where it differs from the
@@ -208,8 +211,9 @@ REGION_OPEN, REGION_CLOSE = "<!-- gen:record-kinds -->", "<!-- /gen:record-kinds
 COLUMNS = ("name", "tag", "layer", "home", "id-rule", "schema", "writer", "readers", "readers-none", "lifecycle",
            "check", "purpose")
 #: TOOL-dTotalRecall-19's, -9's, -22's and -42's, TOOL-dUnclaimedCitation-1's `claims` and TOOL-dWellOiledMachine-27's
-#: `root-until`, admitted and graded by their owners; `render_row` writes none
-LATER_COLUMNS = ("root", "sections", "cardinality", "unarmed", "claims", "root-until")
+#: `root-until` and TOOL-dIndexedDesign-10's `member`, admitted and graded by their owners; `render_row` writes none
+LATER_COLUMNS = ("root", "sections", "cardinality", "unarmed", "claims", "root-until", "member")
+MEMBER_KEYS = ("lines", "not")
 #: `claims`'s one value (TOOL-dUnclaimedCitation-1 S1): an anchor in a record of the kind claims its id for the
 #: record's build folder only where the id carries that folder's slug, or no slug at all
 OWN_SLUG = "own-slug"
@@ -504,6 +508,28 @@ def check_home(home, at: str, form, root) -> list[str]:
     return reds
 
 
+def check_member_cell(member, at: str) -> list[str]:
+    """The reds of one row's `member`: `{ lines, not }` and no other key, each a list of non-empty strings, `not`
+    absent read as empty; `lines` never empty, since a predicate of no line would admit every file of the home;
+    and each of `lines` a regex Python's `re` compiles."""
+    if not isinstance(member, dict):
+        return [f"{at}: the column `member` is no table: write {{ lines = [<regex>, ...], not = [<glob>, ...] }}"]
+    reds = [f"{at}: `member.{k}` is no member key ({', '.join(MEMBER_KEYS)})" for k in member if k not in MEMBER_KEYS]
+    for key in MEMBER_KEYS:
+        value = member.get(key, [])
+        if not (isinstance(value, list) and all(isinstance(v, str) and v for v in value)):
+            reds.append(f"{at}: `member.{key}` is not a list of non-empty strings")
+        elif key == "lines":
+            if not value:
+                reds.append(f"{at}: `member.lines` is empty, so every file its `home` admits would be a record of the kind")
+            for v in value:
+                try:
+                    re.compile(v)
+                except re.error as e:
+                    reds.append(f"{at}: `member.lines` holds {v!r}, no regex Python reads: {e}")
+    return reds
+
+
 def check_iso_date(text: str) -> bool:
     """Whether `text` names a calendar day, `YYYY-MM-DD`."""
     import datetime   # noqa: E402  the one date read, here only
@@ -557,6 +583,8 @@ def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
     elif "claims" in row and row["claims"] != OWN_SLUG:   # TOOL-dUnclaimedCitation-1 S1: read by check 13
         reds.append(f"{at}: the column `claims` {row['claims']!r} is not {OWN_SLUG!r}, its one value: an anchor in a "
                     f"record of the kind claims its id only where the id carries the build folder's slug")
+    if "member" in row:   # TOOL-dIndexedDesign-10 S7: read by `derive_record_kind` and the homeless arm
+        reds += check_member_cell(row["member"], at)
     if isinstance(row.get("layer"), str) and not LAYER_RE.fullmatch(row["layer"]):
         reds.append(f"{at}: the column `layer` {row['layer']!r} is no `layer.<name>` tag: name the layer of the "
                     f"kit whose writer writes the kind")
@@ -756,16 +784,33 @@ def check_sections(row: dict, text: str) -> list[str]:
 
 
 # -------------------------------------------------------------------------------- the population
-def derive_record_kind(path: str, written_kind: str | None, rows: list[dict]) -> dict | None:
+def check_member(row: dict, path: str, text: str) -> bool:
+    """TOOL-dIndexedDesign-10 S7: whether `row` declares a well-formed `member` and it admits the file `path`
+    holding `text`: a tracked-path glob of the row's `home` admits the path, no glob of `not` does, and each
+    regex of `lines` matches a line of the text."""
+    member = row.get("member")
+    if member is None or check_member_cell(member, ""):
+        return False
+    if not any(check_glob_path(g, path) for g in derive_home_globs(row.get("home"))
+               if not g.startswith((COMMON_DIR_HOME, REF_HOME))):
+        return False
+    if any(check_glob_path(g, path) for g in member.get("not", [])):
+        return False
+    lines = text.split("\n")
+    return all(any(re.search(rx, ln) for ln in lines) for rx in member["lines"])
+
+
+def derive_record_kind(path: str, written_kind: str | None, rows: list[dict], text: str | None = None) -> dict | None:
     """TOOL-dTotalRecall-42 S5: the row of the record's Serves kind, where one of that row's tracked-path
-    globs admits `path`; None otherwise. `written_kind` is the kind token `tree_lib.read_bindings` classified
+    globs admits `path`; None otherwise. Where the record has no Serves kind and `text` is given, the first
+    row whose `member` admits it, `check_member`'s (TOOL-dIndexedDesign-10 S7). `written_kind` is the kind token `tree_lib.read_bindings` classified
     for a `bound` record, read once by the caller, or None for a record not `bound` (TOOL-dTotalRecall-53
     S21); it is read through `resolve_kind`, and no Serves line is parsed here. A glob admits a path segment
     by segment under `fnmatch.fnmatchcase`, the segment counts equal: `:(glob)`'s reading of a glob with no
     `**`."""
     from tree_lib import resolve_kind
     if written_kind is None:
-        return None
+        return None if text is None else next((r for r in rows if check_member(r, path, text)), None)
     kind = resolve_kind(written_kind)
     segs = path.split("/")
     for row in rows:
@@ -1403,17 +1448,28 @@ def read_not_record_globs(root, kit_rel: str | None = None) -> tuple[list[str], 
 def check_homeless_records(root, rows: list[dict], kit_rel: str | None = None) -> tuple[list[str], list[str]]:
     """S1 (gap-mem-16), the arm `homeless records`, widened by TOOL-dTotalRecall-53 S23: `(lines, reds)` over
     every tracked file under the memory root and outside its `builds/`, bound or not. Each is homed when a
-    row's tracked-path home glob admits it, is no record when a glob of the registry's `not-records` list
+    row's tracked-path home glob admits it, a `member` row's only where that `member` admits the file too, its
+    text read from the tree (TOOL-dIndexedDesign-10 S7); is no record when a glob of the registry's `not-records` list
     (`read_not_record_globs`) admits it, or is red, named by path. It prints the population and each share,
     and reds an empty population, where it selects nothing."""
     mr = read_memory_root(root)
-    globs = [g for r in rows for g in derive_home_globs(r.get("home")) if not g.startswith((COMMON_DIR_HOME, REF_HOME))]
+    globs = [g for r in rows if "member" not in r for g in derive_home_globs(r.get("home"))
+             if not g.startswith((COMMON_DIR_HOME, REF_HOME))]
+    members = [r for r in rows if "member" in r]
+
+    def check_member_home(path):
+        """Whether a `member` row admits the tracked file at `path`; False where the tree holds no such file."""
+        try:
+            text = pathlib.Path(root, path).read_bytes().decode("utf-8", "replace") if members else ""
+        except OSError:
+            return False
+        return any(check_member(r, path, text) for r in members)
     not_records, reds = read_not_record_globs(root, kit_rel)
     reds = [f"{HOMELESS}: {r}" for r in reds]
     population = [p for p in read_tracked(root, f"{mr}/**") if not p.startswith(f"{mr}/builds/")]
     homed = other = homeless = 0
     for path in population:
-        if any(check_glob_path(g, path) for g in globs):
+        if any(check_glob_path(g, path) for g in globs) or check_member_home(path):
             homed += 1
         elif any(check_glob_path(g, path) for g in not_records):
             other += 1
@@ -2290,7 +2346,7 @@ PLANTS = ("writer-missing", "check-unknown", "source-drift", "factory-kind-unrow
           "value-refused", "stream-unordered", "stream-empty", "stream-order-text", "stream-unit-twice",
           "stream-fence-missing", "stream-validator-missing", "raw-alias-compare", "alias-compare-kept",
           "unarmed-reason", "unarmed-with-record", "unarmed-untyped", "home-slash", "home-directory", "shared-home",
-          "homeless-record", "owner-graded", "bad-field-key", "stream-name-twice", "stream-foreign-unit",
+          "homeless-record", "homeless-member-home", "owner-graded", "bad-field-key", "stream-name-twice", "stream-foreign-unit",
           "stream-two-fences", "unarmed-on-disallowed-form", "awk-regex-alias", "alias-constant", "homeless-empty",
           "unkept-build-alias", "marker-in-kept-script", "alias-row-drained", "alias-row-outside-domain",
           "form-generated", "claims-unknown", "claims-on-spec", "writer-gone", "pocket-foreign", "pocket-owned",
@@ -2506,6 +2562,9 @@ def build_fixture(tmp, plant: str | None = None):
                        "purpose": {"text": "the fixture's pocket", "source": "owner"}} for n in ("stray", "foreign", "gone")}
     if plant == "pocket-registered":
         rows.append(pocket_rows["stray"])
+    if plant == "homeless-member-home":   # a kind whose home admits every Markdown file, told by its `member` alone
+        rows.append({**rows[0], "name": "wide", "tag": "record.wide", "home": "**/*.md", "readers": [],
+                     "readers-none": "a fixture kind no role reads", "purpose": {"text": "a wide kind", "source": "owner"}})
     registry = (f'{NOT_RECORDS} = [{{ glob = "{FIXTURE_NOT_RECORDS}", why = "the fixture\'s project registry" }}]\n\n'
                 + "\n".join(render_row(r) for r in rows))
     if plant == "writer-missing":   # the deviation row, the last, loses its writer
@@ -2519,6 +2578,8 @@ def build_fixture(tmp, plant: str | None = None):
     if plant == "claims-unknown":   # TOOL-dUnclaimedCitation-1: `claims` holding a value that is not OWN_SLUG
         at = 'name = "log"\n'
         registry = registry.replace(at, f'{at}claims = "all"\n', 1)
+    if plant == "homeless-member-home":   # TOOL-dIndexedDesign-10 S7: `render_row` writes no `member`, and this row is the last
+        registry += "member = { lines = ['^step_selector\\s*=', '^```toml'], not = [] }\n"
     if plant == "claims-on-spec":   # TOOL-dUnclaimedCitation-2 S1: `claims` on a row outside CLAIMS_KINDS
         at = 'name = "spec"\n'
         registry = registry.replace(at, f'{at}claims = "{OWN_SLUG}"\n', 1)
@@ -2584,7 +2645,7 @@ def build_fixture(tmp, plant: str | None = None):
                        f"**Serves:** log {unit}\n\nthe fixture's brief\n")  # census: kept cause-writer fixture: a record head its fixture plants
     if plant == "shared-home":
         write_fixture_file(FIXTURE_SHARED, f"**Serves:** log {unit}\n\na log record under the research row's home\n")  # census: kept cause-writer fixture: a record head its fixture plants
-    if plant == "homeless-record":   # S1: a bound record outside builds/ that no row's home admits
+    if plant in ("homeless-record", "homeless-member-home"):   # S1: a bound record outside builds/ that no row's home admits
         write_fixture_file(FIXTURE_HOMELESS, f"# a note\n**Serves:** research {unit}\n\na record with no home\n")  # census: kept cause-writer fixture: a record head its fixture plants
     write_fixture_file(f"memory/builds/{FIXTURE_BUILD}/README.md",   # S58: the ids a stream plan's units join
                        f"---\nslug: {FIXTURE_BUILD}\nopened: 2026-01-01\nids: "
@@ -2820,7 +2881,8 @@ def run_selftest() -> int:
             "homeless-empty": (HOMELESS, "the arm selects nothing"),
             "unarmed-with-record": ("row stream-plan", f"`{UNARMED}`"), "unarmed-untyped": ("row research", f"`{UNARMED}`"),
             "home-slash": ("row deviation", "names a directory"), "home-directory": ("row deviation", "names a directory"),
-            "homeless-record": (HOMELESS, FIXTURE_HOMELESS), "owner-graded": ("row deviation", "Risk", "unbounded"),
+            "homeless-record": (HOMELESS, FIXTURE_HOMELESS), "homeless-member-home": (HOMELESS, FIXTURE_HOMELESS),
+            "owner-graded": ("row deviation", "Risk", "unbounded"),
             "stream-name-twice": (FIXTURE_PLAN, "stream tooling is named 2 times"),
             "stream-foreign-unit": (FIXTURE_PLAN, f"unit TOOL-{FIXTURE_BUILD}-9 is not in the ids:"),
             "stream-two-fences": (FIXTURE_PLAN, "2 ```toml fences"), "claims-unknown": ("row log", "`claims` 'all'"),
@@ -2943,6 +3005,18 @@ def run_selftest() -> int:
         got = check_column_docs(doc, text)
         if not (len(got) == 1 and got[0].startswith(f"{label}: ") and "`claims`" in got[0]):
             fails.append(f"column docs without `claims` in the {label}: want one red naming it, got {got}")
+    # TOOL-dIndexedDesign-10 S7: what a `member` admits, each term alone turning the answer, and its malformed shapes
+    wide = {"name": "wide", "home": "notes/**/*.md", "member": {"lines": ["^a\\s*=", "^b"], "not": ["**/*.template.md"]}}
+    log = {"name": "log", "home": "notes/*.md"}
+    for path, kind, text, want_row in (("notes/x.md", None, "a =\nb", "wide"), ("x.md", None, "a =\nb", None),
+                                       ("notes/x.template.md", None, "a =\nb", None), ("notes/x.md", None, "a =", None),
+                                       ("notes/x.md", None, None, None), ("notes/x.md", "log", "a =\nb", "log")):
+        got = (derive_record_kind(path, kind, [wide, log], text) or {}).get("name")
+        if got != want_row:
+            fails.append(f"member over {path} of kind {kind} holding {text!r}: want {want_row}, got {got}")
+    for member in ("x", {"lines": []}, {"lines": ["("]}, {"lines": ["a"], "not": "b"}, {"lines": ["a"], "nor": []}):
+        if len(check_member_cell(member, "row wide")) != 1 or check_member({**wide, "member": member}, "notes/x.md", "a =\nb"):
+            fails.append(f"member {member!r}: want one red and no file admitted")
     for f in fails:
         print(f"{SAY}: selftest FAIL · {f}")
     print(f"{SAY}: selftest {'FAIL' if fails else 'PASS'} · {len(PLANTS)} plants, the green fixture, new, --write")

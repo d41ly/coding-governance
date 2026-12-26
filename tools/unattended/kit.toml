@@ -303,6 +303,7 @@ name = "playbook validity gate"
 subject = "repo"
 purpose = "grades the validity of every playbook and the kit fixture"
 argv = ["bash", "{kit}/check-playbook.sh"]
+pack = "design"
 guard = []
 red_after_land = true
 stage = ["step.test"]

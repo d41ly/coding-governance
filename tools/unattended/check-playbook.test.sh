@@ -868,12 +868,54 @@ grep -qF -- "a playbook declares a piece grain and no records root" <<<"$out" \
 ( cd "$W" && git rm -q content/pb-first.md && git commit -qm "drop second playbook" )
 cp "$KEEP" "$F"
 
+# ---- `--resolve` (TOOL-dIndexedDesign-10): the one answer to whether a path is a playbook, which the recipe
+# ---- preflight and the `repeat` placement check ask. Each case names its exit and the line it opens with.
+# ---- Staged red at the close by `check_is_playbook` admitting a `*.template.md`.
+resolve_case() { # label · wanted exit · wanted opening of the output · the leg's arguments... -> one assertion
+  local l=$1 w=$2 t=$3 o r; shift 3
+  o=$( cd "$W" && bash "$KIT_REL/check-playbook.sh" "$@" 2>&1 ); r=$?
+  if [ "$r" = "$w" ] && [[ $o == "$t"* ]]; then ok; else bad "--resolve, $l: want exit $w opening [$t], got $r [$o]"; fi
+}
+( cd "$W" && mkdir -p pbr && printf '# nothing declared\n' > pbr/plain.md && : > pbr/empty.md \
+    && printf 'step_selector = "^x"\n' > pbr/nofence.md && printf '```toml\nstep_selector = "^x"\n```\n' > pbr/pb.txt \
+    && cp pbr/pb.txt pbr/PLAYBOOK-TEMPLATE.md && git add -A && git commit -qm "the resolver's cases" ) >/dev/null
+PBR_OLD=$( cd "$W" && git rev-parse --short=8 HEAD~1 )
+resolve_case "the kit's fixture" 0 "playbook: $KIT_REL/playbook.fixture.md" --resolve "$KIT_REL/playbook.fixture.md"
+resolve_case "the canon" 1 "not a playbook: $KIT_REL/PLAYBOOK-TEMPLATE.template.md — a template is the canon, never a playbook" --resolve "$KIT_REL/PLAYBOOK-TEMPLATE.template.md"
+resolve_case "the canon's render" 1 "not a playbook: pbr/PLAYBOOK-TEMPLATE.md — a template is the canon, never a playbook" --resolve pbr/PLAYBOOK-TEMPLATE.md
+resolve_case "no selector" 1 "not a playbook: pbr/plain.md — no step_selector line" --resolve pbr/plain.md
+resolve_case "a tracked empty file" 1 "not a playbook: pbr/empty.md — no step_selector line" --resolve pbr/empty.md
+resolve_case "no fence" 1 "not a playbook: pbr/nofence.md — no toml declaration block" --resolve pbr/nofence.md
+resolve_case "both lines and no Markdown name" 1 "not a playbook: pbr/pb.txt — not a Markdown file" --resolve pbr/pb.txt
+resolve_case "absent at the named commit" 1 "not a playbook: pbr/plain.md — not tracked at $PBR_OLD" --resolve pbr/plain.md --at HEAD~1
+resolve_case "a ref naming nothing" 2 "check-playbook: --at names no commit" --resolve "$KIT_REL/playbook.fixture.md" --at no-such-ref
+for _c in ../x.md pbr/../x.md -x.md $'a\nb.md' ''; do
+  resolve_case "the path [$_c]" 2 "check-playbook: --resolve takes a repo-relative path" --resolve "$_c"
+done
+resolve_case "an empty --at" 2 "check-playbook: --at takes a commit" --resolve pbr/plain.md --at ''
+resolve_case "no path" 2 "usage: check-playbook.sh --resolve" --resolve
+resolve_case "beside --counts" 2 "check-playbook: --resolve and --counts are two modes" --counts pbr/plain.md --resolve pbr/plain.md
+# ...the COMMITTED bytes and never the tree's, and the population is what `--resolve` admits, path by path.
+printf 'gutted\n' > "$F"
+resolve_case "a playbook gutted on disk alone" 0 "playbook: $KIT_REL/playbook.fixture.md" --resolve "$KIT_REL/playbook.fixture.md"
+cp "$KEEP" "$F"
+( cd "$W" && git add -A && { git diff --cached --quiet || git commit -qm "the fixture restored"; } ) >/dev/null
+PBR_SET=0; PBR_ALL=0
+while IFS= read -r -d '' _c; do
+  PBR_ALL=$((PBR_ALL+1))
+  ( cd "$W" && bash "$KIT_REL/check-playbook.sh" --resolve "$_c" ) >/dev/null 2>&1 && PBR_SET=$((PBR_SET+1))
+done < <(cd "$W" && git ls-files -z -- '*.md')
+n=$((n+1))
+grep -qF -- "population $PBR_SET playbook(s)" <<<"$(run)" && [ "$PBR_SET" -gt 0 ] && [ "$PBR_ALL" -gt "$PBR_SET" ] \
+  || bad "the population is not the paths --resolve admits: it admitted $PBR_SET of $PBR_ALL"
+
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, in the shape the bar's
 # `check-testsuite-counts.sh` leg requires of every self-test. Without it a block of arms stranded
 # past an exit leaves the suite reporting success over the arms it never reached, which is the same
 # green-by-absence this leg's own subject is about. RE-MEASURED at the round-3 fold: 72 executed,
 # same absolute headroom as the pin it replaces. RE-MEASURED again at the round-4 fold: 86 executed, and at the round-5 fold: 90.
-FLOOR_ASSERTIONS=82
+# RAISED 82 -> 101 by TOOL-dIndexedDesign-10: the resolver block's 19, COUNTED by a probe that ran it alone.
+FLOOR_ASSERTIONS=101
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 # THE TRAILER IS UNCONDITIONAL: a red-but-complete run must still carry one, or the pooled runner
 # reads it as untrailed and writes no reading (aBatchedArm closing D4).

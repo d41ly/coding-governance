@@ -7986,7 +7986,7 @@ check_branch_carried() { # slug
 # and a run that lands a NEW build README authorizes the next run. All five are enumerated in
 # memory/guides/UNATTENDED-PROTOCOL.md; the fifth is parked as P1 in the build README.
 check_authorization() { # slug · base
-  local slug="$1" base="$2" rel blob fmslug _fm _pb _mg _sa_shown _cf _sad _cb _pr _pd _pt
+  local slug="$1" base="$2" rel blob fmslug _fm _pb _pw _mg _sa_shown _cf _sad _cb _pr _pd _pt
   AUTH_CONF_AT=""
   readme_of "$slug" >/dev/null; rel=$_readme
   # NO GUARD HERE FOR AN EMPTY BASE, deliberately, and the reason is unchanged from the function this
@@ -8279,6 +8279,11 @@ check_authorization() { # slug · base
       fail 46 "a recipe-mode build README names a playbook that does not resolve at the pinned BASE, so the instructions this run would follow are not ones anything committed before it can vouch for - path and base follow: $AUTH_PLAYBOOK at $base"
       return 1
     fi
+    # THE LEG'S OWN PREDICATE, asked of the leg at BASE, so this preflight and the bar read one file one way.
+    if ! _pw=$(bash "$KIT_DIR/check-playbook.sh" --resolve "$AUTH_PLAYBOOK" --at "$base" 2>&1); then
+      fail 46 "a recipe-mode build README names a file that is no playbook at the pinned BASE, so its output globs, its piece grain and its gate legs are all unreadable and every check keyed on them would pass over nothing - the resolver's own answer follows: $_pw"
+      return 1
+    fi
     # The declaration block is unit 2's fenced TOML. Read for the two keys THIS unit owns; the rest
     # belong to the units that read them and are parsed there.
     # THROUGH THE SHARED PARSER. The fold moved `grain` and `records` onto it and left this line
@@ -8294,11 +8299,6 @@ check_authorization() { # slug · base
     fi
     AUTH_GRAIN=$(declared_scalar "$_pb" grain)
     AUTH_RECORDS=$(declared_scalar "$_pb" records)
-    case "$_pb" in
-      *'```toml'*) ;;
-      *) fail 46 "the playbook at the pinned BASE carries no declaration block, so its output globs, its piece grain and its gate legs are all unreadable and every check keyed on them would pass over nothing: $AUTH_PLAYBOOK"
-         return 1 ;;
-    esac
     case "$AUTH_OUTPUTS" in
       '') fail 46 "the playbook at the pinned BASE declares no output globs, so a recipe-mode run has nowhere its pieces may legally land and the scope refusal would have nothing to compare against: $AUTH_PLAYBOOK"
          return 1 ;;

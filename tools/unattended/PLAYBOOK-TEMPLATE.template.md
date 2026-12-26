@@ -36,6 +36,11 @@ that follow from that are the ones most often lost:
 One fenced TOML block, immediately after section 1's heading. Every machine-read value lives here so
 a reader sees the whole contract at once and the checker has one parse.
 
+A playbook is a record of the registry's `record-kind.playbook`, keyed by its repo-relative path: a tracked
+Markdown file that is no template and carries a `step_selector` line and this fenced block.
+`check-playbook.sh --resolve <path>` is the one answer to whether a path is a playbook: it prints `playbook:
+<path>` and exits 0, or `not a playbook: <path> — <reason>` and exits 1.
+
 ```toml
 step_selector = ""   # a regex; every line it matches IS a step. You declare it because
                      # no two playbooks agree on what a step looks like, and a kit-fixed

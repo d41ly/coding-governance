@@ -608,6 +608,7 @@ cat > content/pb-nograin.md <<'PBEOF'
 # a playbook
 
 ```toml
+step_selector = "^\\*\\*[A-Z][0-9]+\\."
 outputs = ["content/pieces/**"]
 ```
 PBEOF
@@ -639,6 +640,7 @@ cat > content/pb-outempty.md <<'PBEOF'
 # a playbook
 
 ```toml
+step_selector = "^\\*\\*[A-Z][0-9]+\\."
 outputs      = []    # globs. Where pieces land. A `recipe`-mode run's diff may touch
 grain        = "content/pieces/*/index.md"
 ```
@@ -649,6 +651,7 @@ cat > content/pb-outmulti.md <<'PBEOF'
 # a playbook
 
 ```toml
+step_selector = "^\\*\\*[A-Z][0-9]+\\."
 outputs      = [
   "content/pieces/**",
 ]
@@ -661,6 +664,7 @@ cat > content/pb-noout.md <<'PBEOF'
 # a playbook
 
 ```toml
+step_selector = "^\\*\\*[A-Z][0-9]+\\."
 grain = "content/pieces/*/index.md"
 ```
 PBEOF
@@ -678,6 +682,9 @@ readme tRecipeGonePb
 mutate memory/builds/tRecipeGonePb/README.md '/^slug: tRecipeGonePb$/a authorized-by: recipe\nplaybook: content/nope.md\npieces: 3'
 readme tRecipeNoBlock
 mutate memory/builds/tRecipeNoBlock/README.md '/^slug: tRecipeNoBlock$/a authorized-by: recipe\nplaybook: content/pb-noblock.md\npieces: 3'
+cp content/pb.md content/PLAYBOOK-TEMPLATE.md; git add content/PLAYBOOK-TEMPLATE.md >/dev/null
+readme tRecipeCanon
+mutate memory/builds/tRecipeCanon/README.md '/^slug: tRecipeCanon$/a authorized-by: recipe\nplaybook: content/PLAYBOOK-TEMPLATE.md\npieces: 3'
 readme tRecipeNoOut
 mutate memory/builds/tRecipeNoOut/README.md '/^slug: tRecipeNoOut$/a authorized-by: recipe\nplaybook: content/pb-noout.md\npieces: 3'
 readme tSetMulti
@@ -7372,7 +7379,15 @@ reset_tree
 hit "$(run --preflight tRecipeGonePb --keepalive-id k1)" "a recipe-mode build README names a playbook that does not resolve at the pinned BASE, so the instructions this run would follow are not ones anything committed before it can vouch for - path and base follow:"
 
 reset_tree
-hit "$(run --preflight tRecipeNoBlock --keepalive-id k1)" "the playbook at the pinned BASE carries no declaration block, so its output globs, its piece grain and its gate legs are all unreadable and every check keyed on them would pass over nothing:"
+out=$(run --preflight tRecipeNoBlock --keepalive-id k1)
+hit "$out" "a recipe-mode build README names a file that is no playbook at the pinned BASE, so its output globs, its piece grain and its gate legs are all unreadable and every check keyed on them would pass over nothing - the resolver's own answer follows:"
+hit "$out" "not a playbook: content/pb-noblock.md — no step_selector line"
+# ...and the CANON TEMPLATE, whose block carries both lines a playbook does (TOOL-dIndexedDesign-10). A
+# preflight testing only for a `toml` fence authorizes a run over a specimen of empty values.
+reset_tree
+out=$(run --preflight tRecipeCanon --keepalive-id k1)
+hit "$out" "not a playbook: content/PLAYBOOK-TEMPLATE.md — a template is the canon, never a playbook"
+same "a recipe over the canon template: created no run-state file" "$([ -f memory/builds/tRecipeCanon/RUN.md ] && echo yes || echo no)" "no"
 
 reset_tree
 hit "$(run --preflight tRecipeNoOut --keepalive-id k1)" "the playbook at the pinned BASE declares no output globs, so a recipe-mode run has nowhere its pieces may legally land and the scope refusal would have nothing to compare against:"
@@ -7544,6 +7559,7 @@ own_pb() { # write the playbook the RUN authors, on the unit branch only
 # a playbook this run wrote for itself
 
 ```toml
+step_selector = "^\\*\\*[A-Z][0-9]+\\."
 outputs = ["content/own/**"]
 grain   = "content/own/*/piece.md"
 ```
@@ -28358,7 +28374,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 
 # RAISED 4973 -> 4978 by TOOL-dIndexedDesign-6: 5 region-one assertions, the agreement walk's. COUNTED by a probe that
 # ran the block alone; no suite ran, and the arm's RED-first observation is the close's.
-FLOOR_ASSERTIONS=4978
+
+# RAISED 4978 -> 4982 by TOOL-dIndexedDesign-10: the recipe preflight's 3 region-three assertions and the prologue's 1
+# fixture `mutate`. Counted off the diff's own lines; no suite ran, and the arm's RED-first observation is the close's.
+FLOOR_ASSERTIONS=4982
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28608,7 +28627,8 @@ FLOOR_SHARD_2=363
 # RAISED 517 -> 518 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 # RAISED 518 -> 539 by TOOL-dIndexedDesign-16: the same 21 region-three assertions, see FLOOR_ASSERTIONS.
 # RAISED 539 -> 574 by TOOL-dIndexedDesign-1: the same 35 region-three assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=574
+# RAISED 574 -> 578 by TOOL-dIndexedDesign-10: the same 3 region-three assertions and the prologue's 1.
+FLOOR_SHARD_3=578
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.

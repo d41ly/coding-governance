@@ -334,8 +334,8 @@ every build row from `none` fires a first move. It prints `loop: entry rows · n
 designing · repeat → designing`, each `to` read from the rows, `?` where no single row fires a
 disposition, and each refusal opens `entry rows · `; `claim.py` is imported inside
 `check_transition_tables`, and an import that fails is one refusal, never a pass. The row's `to` is
-not judged: the table's source rows decide it. A `repeat` names its playbook by a repo-relative path
-until the playbook record kind lands. Both verbs exit 2 where the definition does not
+not judged: the table's source rows decide it. A `repeat` names a `record-kind.playbook` record by its
+repo-relative path, held by `placement.py check`. Both verbs exit 2 where the definition does not
 read or holds no transition row. `--fixture --plant <case>` runs `check` with one break of `PLANTS`
 made in memory by `write_table_plant`: `bad-state`, `two-rows`, `bad-exit`, `dropped-row`,
 `unrouted-row`, `owed-stale`, `stand-in`, `terminal-from` (a build row leaving landed),
