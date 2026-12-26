@@ -253,9 +253,16 @@ edge or the single word `none` — an absent declaration and a declared absence 
 - **hands-off** `<unit-id>` — what this unit leaves for that unit to do
 - **consumes-from** external — the precondition this unit does not build
 - **hands-off** external — the work this unit defers outside this build
+- **overlaps** `<unit-id of another build>` — both write one path, and why that is sequenced or additive
+- **overlaps** `<path>` — every live design declaring this path, acknowledged at once
 ```
 
-Two verbs, one payload rule: a backticked unit id whose spec sits under the same
+The third verb, **overlaps**, takes one of two backticked payloads, a unit id of another build or a path. It is no
+edge: it acknowledges that a live spec of another build declares a path this one declares too, the id for that pair
+alone and the path for every pair sharing it. Either side's bullet is enough, so nothing demands a mirror. The policy
+key `design.overlap` says what an unacknowledged pair does, and the build index's `LIVE.md` lists them by build.
+
+For the other two verbs, one payload rule: a backticked unit id whose spec sits under the same
 `builds/<slug>/spec/` prefix, or the bare token `external` followed by prose. The marker bytes are
 ASCII on purpose — a multibyte dash crosses the writing tool, the shell and the gate's regex parser,
 and only the last of the three has an opinion about encoding.

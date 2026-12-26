@@ -801,6 +801,26 @@ a trial on real units says the fields win. The trial compares CLOSED Tier-2 spec
 with the fields against those without, on findings per spec, revisions after the first build commit and size; its
 rule and its instrument are the build record of TOOL-dIndexedDesign-7.
 
+**The design index** (TOOL-dIndexedDesign-2). Two live specs of different builds can declare one path, and nothing on
+either branch says so. `design_lib.derive_design_overlaps` is the one join: over every tracked spec that is neither
+CLOSED nor WONTDO, DEFERRED included, one row per pair of units in different builds and per path both declare
+under Files touched, by the containment rule `check_writes_intersect` that `--dispatch` holds. A one-segment root such
+as `tools/` declares nothing, and a `New arm:` suite path is not read. `python <kit>/design_lib.py --overlaps
+[<spec>...]` prints the rows and one counts line, over every live spec or for the named ones alone.
+
+A spec acknowledges a pair with an `**overlaps**` bullet under its `### Edges`, naming the other unit's id or the
+shared path; either side's bullet is enough, and hygiene check 12 asks it for a backticked payload and no mirror.
+The policy key `design.overlap` says what an unacknowledged pair does. Under `warn`, the default, the spec-token checker's
+overlap arm prints one line per live spec that holds one, and the unattended driver's `--overlaps` prints up to
+three for the specs the branch changed. Under `refuse` the arm makes each such spec a hit, so the check exits 1 and
+`--dispatch` refuses that build. Under `index-only` both print one line and name no pair. `LIVE.md`'s `## Design overlaps`
+section lists the unacknowledged pairs by build under every value.
+
+`--overlaps --record <slug>` writes the build's overlap record,
+`<date>-build-<first unit id>-overlap-<n>.md` in its `build/` folder: one row per pair, acknowledged or not, the
+value of `design.overlap` and the commit read. Each run writes the next `<n>`. The record's Serves kind, `overlap`, is not
+one the bindings reader admits yet, so a record committed before TOOL-dIndexedDesign-38 types the kind reds check 21.
+
 `--doctor <slug>` prints every failing rule one build folder owes, in one run, and writes nothing.
 `--doctor` runs two graders past their first failure: `hygiene`, the gate's full `--offenders` run
 filtered to keys naming the folder or an id of its slug, and `slot-contract`, the registry row,

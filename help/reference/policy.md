@@ -352,6 +352,38 @@ Which node keys may sign a peer-node verdict: one allowed-signers line per node,
 verdict.peer.signers = ["b ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA01XHzWJLfi5hyD6zkT39tg7Apyf1k93ZQ2h2VvlYuK"]
 ```
 
+## `design.handoff`
+<!-- usage: policy:design.handoff d93b8930 -->
+What a unit's spec must show before Design hands it to Build: a READY derived state, that and a spec audit of its current revision for Tier-2, or today's floor.
+
+```text
+design.handoff = "ready-plus-audit"
+```
+
+## `design.overlap`
+<!-- usage: policy:design.overlap f4430fa0 -->
+What two live specs of different builds declaring one path do while no overlaps bullet acknowledges it: warn at spec-write and kickoff, fail the spec-token check, or show in LIVE.md alone.
+
+```text
+design.overlap = "refuse"
+```
+
+## `design.coverage`
+<!-- usage: policy:design.coverage 900c96e8 -->
+What a design clause no spec carries, or a stale or dropped carrier, does at each spec revision and each Design exit: refuses it, warns with an ask to file, or is not read.
+
+```text
+design.coverage = "warn"
+```
+
+## `design.coverage.semantic`
+<!-- usage: policy:design.coverage.semantic cd2cccc8 -->
+When the coverage lens reads each spec against the clauses it carries: owed at every Design exit, owed only where the build declares a spec audit, or never.
+
+```text
+design.coverage.semantic = "with-spec-audit"
+```
+
 ## `help.enforce`
 Documented on [help/docs-leg.md](../docs-leg.md).
 
@@ -578,7 +610,7 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (191)
+## Not yet summarised (187)
 - `preset`
 - `design.forks`
 - `design.reentry`
@@ -677,11 +709,7 @@ tests.fixture-templates = "per-case"
 - `plan.unplaced`
 - `plan.triage`
 - `plan.kickoff`
-- `design.handoff`
-- `design.overlap`
 - `design.streams-when`
-- `design.coverage`
-- `design.coverage.semantic`
 - `deviation.gate`
 - `deviation.approval`
 - `help.explanation`

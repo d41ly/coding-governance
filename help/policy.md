@@ -39,6 +39,13 @@ consumers today, each family documented on its own page:
   resolved and every carried clause current; `ready-plus-audit` also wants a spec audit of the current revision for
   a Tier-2 unit; `status-and-tier` refuses only a spec with no scope, acceptance or gates. A dispatch still holds a
   unit with an open fork under every value, by `run.on-owner-question`;
+- `design.overlap`, which the spec-token check and the unattended driver's `--overlaps` read. It says what happens
+  while two live specs of different builds declare the same path and neither acknowledges it. `warn`, the default,
+  prints one line for each such spec, at spec-write and in the kickoff card; `refuse` also fails the check, so
+  each `--dispatch` of the build is refused; `index-only` names none at either point. `memory/LIVE.md` lists the
+  overlaps by build under every value. A spec acknowledges one with an `**overlaps**` bullet under its `### Edges`,
+  naming the other unit or the path. `python tools/memory-tree/design_lib.py --overlaps` prints every pair, and
+  `--overlaps --record <build>` writes a build's own as a record;
 - `memory.staged-render`, which the pre-commit hook and the build-index generator's `--write-staged` read
   ([the commit render](commit-render.md));
 - `build.divergence`, which the main loop reads before it dispatches a typed builder, deciding

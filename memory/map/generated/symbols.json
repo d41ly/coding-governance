@@ -453,6 +453,11 @@
       "file": "tools/runtime/limits_fixture.py"
     },
     {
+      "id": "LiveDesign",
+      "kind": "class",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "LockError",
       "kind": "class",
       "file": "tools/playbook/instruction_units.py"
@@ -11618,6 +11623,11 @@
       "file": "tools/check-spec-tokens.test.sh"
     },
     {
+      "id": "check_overlap_path",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "check_overlay_order",
       "kind": "function",
       "file": "tools/govkit/steps/adopter_rules_to_overlay.py"
@@ -18453,6 +18463,16 @@
       "file": "tools/policy/presets.py"
     },
     {
+      "id": "derive_design_order",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "derive_design_overlaps",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "derive_destination_args",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -20571,6 +20591,11 @@
       "id": "derive_one_line_rule_plant",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "derive_open_overlaps",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "derive_opted_out",
@@ -30623,6 +30648,11 @@
       "file": "tools/playbook/code_record.py"
     },
     {
+      "id": "print_design_overlaps",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "print_detail",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
@@ -37418,6 +37448,11 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "read_live_designs",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "read_live_readmes",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
@@ -38351,6 +38386,11 @@
       "id": "read_over_cap_findings",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "read_overlap_rows",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.test.sh"
     },
     {
       "id": "read_overlay",
@@ -46903,6 +46943,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "render_live_overlaps",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "render_liveness",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
@@ -47091,6 +47136,11 @@
       "id": "render_outcome",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "render_overlap_names",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "render_override_line",
@@ -54048,6 +54098,11 @@
       "file": "tools/runtime/resume-tick.sh"
     },
     {
+      "id": "run_di",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "run_directives",
       "kind": "function",
       "file": "tools/playbook/memory_index.py"
@@ -56651,6 +56706,11 @@
       "id": "run_outstanding_reap",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "run_overlaps_verb",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "run_owed",
@@ -60866,6 +60926,11 @@
       "id": "scan_descendants",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "scan_design_overlaps",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.py"
     },
     {
       "id": "scan_directives",
@@ -67368,6 +67433,16 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_di_landed",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "write_di_spec",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "write_dir_lock",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -69156,6 +69231,21 @@
       "id": "write_outcomes",
       "kind": "function",
       "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "write_overlap_policy",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.test.sh"
+    },
+    {
+      "id": "write_overlap_record",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "write_overlap_spec",
+      "kind": "function",
+      "file": "tools/check-spec-tokens.test.sh"
     },
     {
       "id": "write_overlapping_dispatch",

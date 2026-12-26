@@ -356,7 +356,9 @@ Carried from the charter's v3.5 node section when v4.0 cut it to one `[ids]` pra
     commit outside the fetch depth answers `missing`.
     A Tier-2 spec must carry a `### Edges` block in §3 once the filename date reaches
     `SPEC_EDGES_CUTOFF`: one bullet per edge, `**consumes-from**` or `**hands-off**` plus a
-    backticked sibling id or the bare word `external`, or the single word `none`. The SHAPE arm
+    backticked sibling id or the bare word `external`, or the single word `none`. A third bullet,
+    `**overlaps**` plus a backticked unit id of another build or a path, acknowledges a shared write
+    set; it owes a payload and is joined to nothing. The SHAPE arm
     runs under `--staged`; there the reciprocity, order and payload JOINS read each staged spec's
     whole build from the worktree and report an edge either of whose ends is staged.
     Every §2 scope item must name the acceptance criterion that observes it, or carry `NOT OBSERVED`
@@ -906,7 +908,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-75 kinds · 28 purposes pending
+76 kinds · 28 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -985,6 +987,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `baseline` | `record.baseline` | `ledger` | `legacy_ledger.py seed` | — | — | `ledger` | a ledger's population file, one row per kept key, written by legacy_ledger.py seed |
 | `recall-index` | `record.recall-index` | `<git-common-dir>/gov/index-s*.db` | `generator:{prefix}/memory-recall/query.py` | — | — | `recall floor` | the FTS tables record find ranks for recall's why-search |
 | `answered-calls` | `record.answered-calls` | `<git-common-dir>/gov/answered-calls/*` | `answered-calls.js` | — | — | `answered-calls self-test` | one line per role agent's call its work order already answered, with what the hook did, and per hook failure |
+| `overlap` | `record.overlap` | `memory/builds/*/build/*-overlap-[0-9]*.md` | `design_lib.py --overlaps --record <slug>` | — | `gov-architect`, `gov-planner`, `item.design.overlaps` | `memory hygiene` | a build's cross-build overlaps: one row per unit pair whose declared write sets meet, and whether it is acknowledged |
 
 <!-- /gen:record-kinds -->
 

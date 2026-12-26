@@ -170,7 +170,9 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # refusal, top-level. Counted by reading; OWED: observed at the close.
 # RAISED 303 -> 304 by TOOL-aUntrackedPacket-1's fix pass: its one packet-join arm, the registry that
 # names no chain build, top-level. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=332
+
+# RAISED 332 -> 348 by TOOL-dIndexedDesign-2: its 16 overlap assertions, counted by a probe that ran the block alone.
+FLOOR_ASSERTIONS=348
 # RAISED 304 -> 318 by TOOL-dIndexedDesign-16: 14 assertions, the design.coverage arms, counted by a probe of that
 # block alone, not by a run: the pass runs no suite.
 # RAISED 132 -> 168 at TOOL-dTrueNorth-2, by its 36 carries-join `arm` calls: the clean line, each
@@ -3074,6 +3076,69 @@ printf 'SPEC_TAGS_CUTOFF="%s"\n' "$HCUT" > "$d/.memory-tree.conf"
 arm "TOOL-dIndexedDesign-7 AC7 at the cutoff the tagged Tier-2 spec REDS, naming the absent field" 1 "$d" "Interfaces · no \`### Interfaces\` sub-head in the [section.design] section"
 printf 'SPEC_TAGS_CUTOFF="2026-9-2"\n' > "$d/.memory-tree.conf"
 arm "TOOL-dIndexedDesign-7 S6 a key that is no ISO date is REFUSED" 1 "$d" "REFUSING — SPEC_TAGS_CUTOFF 2026-9-2 is not an ISO date"
+
+# TOOL-dIndexedDesign-2 AC1 AC2 AC3 AC6: the design index over two builds, tA and tB, their specs beside scratch()'s own,
+# which declares nothing. Each policy value is COMMITTED, since `get` reads the landed revision, local main here.
+# RED-first, staged at the close: `scan_design_overlaps` returning no hit under refuse, which passes the
+# unacknowledged pair; and `read_live_designs` dropping a DEFERRED spec, which empties the AC1 rows.
+write_overlap_spec() {   # $1 unit id · $2 status · $3 the Edges body · rest: the declared paths
+  local id=$1 st=$2 edges=$3 b; b=${id#TOOL-}; b=${b%-*}; shift 3
+  mkdir -p "$d/memory/builds/$b/spec"
+  { printf '# %s — a unit\n\n**Status:** %s · rev-1 · %s · node t · Tier-2 · base 0123abcd · streams tooling\n\n## 3. Non-goals (OUT)\n\n### Edges\n\n%s\n\n## 4. Design\n\n### Files touched (estimate)\n\n' "$id" "$st" "$HCUT" "$edges"
+    printf -- '- `%s`\n' "$@"
+    printf '\n## 6. Acceptance criteria\n\n- **AC1** — `gate` prints.\n\n## 7. Gates\n\n`real leg`.\n'; } > "$d/memory/builds/$b/spec/$HCUT-spec-$id.md"
+}
+read_overlap_rows() { (cd "$d" && "$PY" "$MEMORY_TREE/design_lib.py" --overlaps "$@" 2>&1 | tr -d '\r' | grep -v '^design-lib: overlaps'); }
+write_overlap_policy() { mkdir -p "$d/.governance"; printf 'design.overlap = "%s"\n' "$1" > "$d/.governance/policy.toml"; git -C "$d" add -A >/dev/null; git -C "$d" commit -qm "$1" --no-verify; }
+d=$base/overlaps; scratch "$d"
+OV_A=src/a.sh; OV_P=src/pkg/b.sh; OV_S="memory/builds/tA/spec/$HCUT-spec-TOOL-tA-1.md"
+write_overlap_spec TOOL-tA-1 OPEN none "$OV_A" "$OV_P"; write_overlap_spec TOOL-tA-2 DEFERRED none "$OV_A"
+write_overlap_spec TOOL-tB-1 DEFERRED none "$OV_A"; write_overlap_spec TOOL-tB-2 DEFERRED none src/
+write_overlap_spec TOOL-tB-3 DEFERRED none src/pkg/; write_overlap_spec TOOL-tB-4 CLOSED none "$OV_A"
+git -C "$d" add -A >/dev/null; git -C "$d" commit -qm pair --no-verify
+OV_ROWS="TOOL-tA-1 · TOOL-tB-1 · $OV_A · unacknowledged
+TOOL-tA-1 · TOOL-tB-3 · $OV_P · unacknowledged
+TOOL-tA-2 · TOOL-tB-1 · $OV_A · unacknowledged"
+[ "$(read_overlap_rows)" = "$OV_ROWS" ]
+check_input_arm "TOOL-dIndexedDesign-2 AC1 the three cross-build pairs print, a DEFERRED side and a directory's child included, and no other" $?
+[ "$(read_overlap_rows "$OV_S")" = "$(printf '%s\n' "$OV_ROWS" | head -2)" ]
+check_input_arm "TOOL-dIndexedDesign-2 AC1 a named spec keeps the pairs it is a side of" $?
+arm "TOOL-dIndexedDesign-2 AC3 with no policy file, warn, the pair is a line and no hit" 0 "$d" "spec-tokens: overlap · TOOL-tA-1 · 2 unacknowledged pair(s) with tB · paths: $OV_A, $OV_P" "[overlap]"
+write_overlap_policy refuse
+arm "TOOL-dIndexedDesign-2 AC3 under refuse the unacknowledged pair REDS as a hit --dispatch counts" 1 "$d" "spec-tokens: $OV_S [overlap] \`overlap <- $OV_S\`"
+arm "TOOL-dIndexedDesign-2 AC3 and it is the one hit" 1 "$d" "spec-tokens: 1 unwaived hit(s), 0 stale row(s)" "spec-tokens: overlap ·"
+ARM_ARGS=(--spec "$OV_S")
+arm "TOOL-dIndexedDesign-2 S3 a spec writer's --spec run reads the same arm" 1 "$d" "[overlap] \`overlap <- $OV_S\`"
+ARM_ARGS=()
+write_overlap_spec TOOL-tA-1 OPEN "- **overlaps** \`$OV_A\` — one."$'\n'"- **overlaps** \`$OV_P\` — two." "$OV_A" "$OV_P"
+arm "TOOL-dIndexedDesign-2 AC3 with both paths acknowledged the run is green" 0 "$d" "design.overlap refuse · joined to 6 live design(s), 1 with no Files touched · 0 with an unacknowledged pair" "[overlap]"
+write_overlap_spec TOOL-tA-1 OPEN none "$OV_A" "$OV_P"; write_overlap_policy index-only
+arm "TOOL-dIndexedDesign-2 AC3 under index-only the arm says it reads nothing and names no pair" 0 "$d" "design.overlap index-only, so it reads nothing at spec-write" "unacknowledged"
+write_overlap_policy warn
+write_overlap_spec TOOL-tA-1 OPEN '- **overlaps** `TOOL-tB-1` — one.' "$OV_A" "$OV_P"
+[ "$(read_overlap_rows | awk -F' · ' '{ print $4 }' | tr '\n' ' ')" = "acknowledged unacknowledged unacknowledged " ]
+check_input_arm "TOOL-dIndexedDesign-2 AC2 an id bullet acknowledges that pair alone" $?
+write_overlap_spec TOOL-tA-1 OPEN none "$OV_A" "$OV_P"; write_overlap_spec TOOL-tB-1 DEFERRED "- **overlaps** \`$OV_A\` — any." "$OV_A"
+[ "$(read_overlap_rows | awk -F' · ' '{ print $4 }' | tr '\n' ' ')" = "acknowledged unacknowledged acknowledged " ]
+check_input_arm "TOOL-dIndexedDesign-2 AC2 the other side's path bullet acknowledges every pair on that path and no other" $?
+write_overlap_spec TOOL-tB-1 DEFERRED none "$OV_A"
+ov_one=$(read_overlap_rows --record tA); ov_two=$(read_overlap_rows --record tA)
+[[ $ov_one == memory/builds/tA/build/*-build-TOOL-tA-1-overlap-1.md && $ov_two == *-build-TOOL-tA-1-overlap-2.md ]]
+check_input_arm "TOOL-dIndexedDesign-2 AC6 two runs write the next sequence each" $?
+[ "$(grep '^- ' "$d/$ov_one")" = "$(printf '%s\n' "$OV_ROWS" | sed 's/^/- /')" ] && cmp -s "$d/$ov_one" <(sed 's/overlap 2/overlap 1/' "$d/$ov_two")
+check_input_arm "TOOL-dIndexedDesign-2 AC6 each record holds the three rows" $?
+grep -qx '\*\*Serves:\*\* overlap TOOL-tA-1 TOOL-tA-2' "$d/$ov_one" && grep -qx "\`design.overlap\` warn · read at commit $(git -C "$d" rev-parse HEAD)" "$d/$ov_one"
+check_input_arm "TOOL-dIndexedDesign-2 AC6 its Serves line names both units, and it holds the value and the commit read" $?
+[[ $(read_overlap_rows --record tZ) == "design-lib: REFUSING — tZ holds no spec outside CLOSED and WONTDO"* ]]
+check_input_arm "TOOL-dIndexedDesign-2 S6 a build with no live spec is refused" $?
+write_overlap_spec TOOL-tB-1 DEFERRED none src/one.sh; write_overlap_spec TOOL-tB-3 DEFERRED none src/two.sh
+ov_one=$(read_overlap_rows --record tA)
+grep -qx -- '- none' "$d/$ov_one" && grep -qx '\*\*Serves:\*\* overlap TOOL-tA-1 TOOL-tA-2' "$d/$ov_one"
+check_input_arm "TOOL-dIndexedDesign-2 S6 a build that meets no other records none and serves its live units" $?
+printf '[policy-file]\non-invalid = "refuse"\n' > "$d/.governance/policy.toml"; git -C "$d" commit -qam strict --no-verify
+write_overlap_policy nonsense
+[[ $(read_overlap_rows --record tA) == "design-lib: REFUSING — the policy key design.overlap was not read"* ]]
+check_input_arm "TOOL-dIndexedDesign-2 S6 a policy that does not read is a refusal, never a recorded default" $?
 
 # TOOL-dGroundRules-32 S9, TOOL-dGroundRules-40: the build-order render's overlap rule is the
 # dispatcher's, and both are graded against the truth. Each OVERLAP_PAIRS row is two paths relative to
