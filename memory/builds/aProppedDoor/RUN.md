@@ -93,3 +93,8 @@ base: b6ce1ea539aae838f5cdd45623970f3d264f2820
 2026-12-26T20:56:05Z draw · fix-pass · TOOL-aProppedDoor-3 · 5/20 · 20261226T205605Z-74dd1e
 
 2026-12-26T20:56:05Z dispatch · item 6a55d834 TOOL-aProppedDoor-3 · reason tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/unattended/STOPS.template.md memory/guides/UNATTENDED-STOPS.md tools/runtime/lifecycle.py tools/runtime/lifecycle_fixture.py help/open-build.md help/commit-checks.md help/runtime.md memory/project/shell-role.txt memory/project/spawn-idiom-sites.txt memory/map/generated/symbols.json
+2026-12-26T22:09:28Z draw · review-round · aProppedDoor · 6/20 · 20261226T220928Z-afc237
+
+2026-12-26T22:09:28Z review · item aProppedDoor · reason verdict CLEAN WITH FIXES · blockers 0 · round-minors 9 · CONVERGED · highs 0 · minors 0
+
+2026-12-26T22:21:34Z fix-pass · item TOOL-aProppedDoor-3 · reason reds 0 · CONVERGED

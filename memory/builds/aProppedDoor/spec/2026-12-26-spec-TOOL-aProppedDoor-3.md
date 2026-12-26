@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-3 — an owner who asks to attend gets a held run, and only the owner's record releases it
 
-**Status:** INPROGRESS · rev-3 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 3 · ratified 2026-12-26
+**Status:** CLOSED · rev-4 · 2026-12-27 · node a · Tier-2 · base bafb40d4 · streams tooling · order 3 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -19,9 +19,11 @@
 | [2026-12-26-build-TOOL-aProppedDoor-3-widen-10.md](../build/2026-12-26-build-TOOL-aProppedDoor-3-widen-10.md) | widen | — |
 | [2026-12-26-build-TOOL-aProppedDoor-3-widen-3.md](../build/2026-12-26-build-TOOL-aProppedDoor-3-widen-3.md) | widen | — |
 | [2026-12-26-build-TOOL-aProppedDoor-3-widen-9.md](../build/2026-12-26-build-TOOL-aProppedDoor-3-widen-9.md) | widen | — |
+| [2026-12-27-build-TOOL-aProppedDoor-1-seen-red.md](../build/2026-12-27-build-TOOL-aProppedDoor-1-seen-red.md) | journal | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
+| [2026-12-26-prompt-TOOL-aProppedDoor-2-fold-2.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-2-fold-2.md) | research | TOOL-aProppedDoor-2 TOOL-aProppedDoor-5 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-2-fold.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-2-fold.md) | research | TOOL-aProppedDoor-2 TOOL-aProppedDoor-5 TOOL-aProppedDoor-7 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-3-build-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-3-build-brief.md) | journal | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-3-fix-round2.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-3-fix-round2.md) | journal | — |
@@ -157,10 +159,13 @@ taken before this unit keep their way out.
 
 `--wait` repeats the read of `--since` until it finds a record. It looks at this clone's cached ref every
 15 seconds (PINNED), which costs one git call and sees a command typed on this node at once. Every 5 minutes it fetches, for a command typed
-on another node. A fetch that fails is said once and does not end the wait. Nor does a refusal of the reader, such as a
-clone that has not fetched the marked commit yet: it is said once, and the next look goes on. The wait stops with exit 1 after
-`flow.wait-ceiling` hours. The harness wakes a session when its background command returns, and the stop guard lets a
-held run's session end its turn. If the session is closed, any later session resumes the run by hand.
+on another node. A fetch that fails is said once and does not end the wait. While the last fetch failed, neither does a
+refusal of the reader, such as a clone that has not fetched the marked commit yet: it is said once, and the next look goes on.
+Behind a fetch that answered, a refusal at two looks running ends the wait with exit 2 and the repair text of the section
+above, since the ref was rewritten and no later record can meet the mark. One such refusal alone does not end it, because it
+can be a git call that failed once. The wait stops with exit 1 after `flow.wait-ceiling` hours. The harness wakes a session when its
+background command returns, and the stop guard lets a held run's session end its turn. If the session is closed, any later
+session resumes the run by hand.
 
 ### The owner's confirmation
 
@@ -377,6 +382,8 @@ New arm: tools/runtime/gate-guard.test.sh · covers AC8 · beside the question a
   outlasts a refusal of its reader, three functions, and the leg `runtime selftest` that `TOOL-aProppedDoor-7` deviation 37
   guards by the Skill's template, as built, per 2026-12-26-build-TOOL-aProppedDoor-3-deviation-31,
   2026-12-26-build-TOOL-aProppedDoor-3-deviation-35.
+- rev-4 · 2026-12-27 · §4 · fold: the wait ends with exit 2 where the reader refuses the mark at two looks running behind a
+  fetch that answered, as built, per 2026-12-26-build-TOOL-aProppedDoor-3-deviation-41.
 
 ## 10. Reuse audit
 

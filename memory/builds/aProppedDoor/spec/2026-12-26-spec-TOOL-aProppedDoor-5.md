@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-5 — a commit that does a build's work is refused while the build has no live run
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 3 · ratified 2026-12-26
+**Status:** CLOSED · rev-4 · 2026-12-27 · node a · Tier-2 · base bafb40d4 · streams tooling · order 3 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -17,9 +17,11 @@
 | [2026-12-26-build-TOOL-aProppedDoor-5-red-fix-4.md](../build/2026-12-26-build-TOOL-aProppedDoor-5-red-fix-4.md) | red-fix | — |
 | [2026-12-26-build-TOOL-aProppedDoor-5-widen-4.md](../build/2026-12-26-build-TOOL-aProppedDoor-5-widen-4.md) | widen | — |
 | [2026-12-26-build-TOOL-aProppedDoor-5-widen-5.md](../build/2026-12-26-build-TOOL-aProppedDoor-5-widen-5.md) | widen | — |
+| [2026-12-27-build-TOOL-aProppedDoor-1-seen-red.md](../build/2026-12-27-build-TOOL-aProppedDoor-1-seen-red.md) | journal | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-6 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
+| [2026-12-26-prompt-TOOL-aProppedDoor-2-fold-2.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-2-fold-2.md) | research | TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-2-fold.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-2-fold.md) | research | TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-7 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-5-build-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-5-build-brief.md) | journal | — |
 | [2026-12-26-review-TOOL-aProppedDoor-1-diff-review-round1.md](../reviews/2026-12-26-review-TOOL-aProppedDoor-1-diff-review-round1.md) | diff-review | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
@@ -100,9 +102,20 @@ For a judged build, two things are refused and nothing else:
 1. **A new file under `spec/`, `build/` or `reviews/` of its folder.**
 2. **A path outside every build folder that an opening may not write.** The paths go to
    `check_opening_writes <slug> <parent> <tree> paths`. It is asked only where no build of the commit has a live run, since
-   otherwise the path is that run's. Where a landed tip is known, one kind of path is left out first: a path whose entry
-   equals its entry at the merge base of the parent and that tip. Check 114 measures an opening from the same base, and asks
-   for a stray file to be taken back, so the commit that does it is no work. Where git finds several merge bases, one is used.
+   otherwise the path is that run's. Where a landed tip is known, a stray change that is taken back is left out first, as
+   the next paragraphs say.
+
+Check 114 asks for a stray change to be taken back, so the commit that does it is no work. Two points say what was there
+before. The first is the merge base of the parent and the landed tip. The second is the merge base of the parent with that tip
+and the local default branch together. A push is measured from the first alone. A commit being made is measured from both,
+except under `LANDER_MODE="in-place"`, where the first is the only one. A path is left out only where its entry equals its
+entry at each point asked. The registry is left out as well where the one row of the judged build is all that sets it apart
+from each of them. Where git finds several merge bases, one is used.
+
+Check 114 measures an opening from the second point, or from the first under `in-place`. Work that landed on the local default
+branch alone is therefore no stray change, and undoing it is refused. The commit is not measured from the second point
+alone, because it would then admit what the push refuses, and a commit already made has no repair in place. The push does not
+ask the second, because the local default branch may hold the very commits it publishes.
 
 A commit whose message carries a `Red-fix:` trailer is not judged. The routed-commits check holds it to that lane's limits.
 
@@ -116,7 +129,7 @@ What this leaves alone, by the rule and not by a list:
 |---|---|
 | opens a build: README, prompt record, registry row, rendered files | none is a new file under the three folders, and the definition admits the rest |
 | repairs a refused opening | the same |
-| takes back a stray change, as check 114 asks | the path reads again as it does where the branch left the landed tip |
+| takes back a stray change, as check 114 asks | the path reads again as it does at each point asked, or the registry does but for the build's one row |
 | changes an existing record of a landed build, and re-renders | nothing is new, and the indexes are the definition's |
 | files an ask in another build's `BACKLOG.md` | a backlog lies outside the three folders |
 | touches no build folder and names no unit, such as the lander's own commits | it belongs to no build |
@@ -148,7 +161,7 @@ which took 82 s and 93 s beside a 35 s checkout on two past openings (PINNED 202
 | Asked by | Rules | Cost on node a |
 |---|---|---|
 | a commit | 1 to 4 | below |
-| a push | 1 to 4, for each commit it publishes | three git calls for all its commits together, a few more that name the landed tip once, then for each judged commit that writes outside a build folder the comparison with the merge base and one call of the definition |
+| a push | 1 to 4, for each commit it publishes | three git calls for all its commits together, a few more that name the landed tip once, then for each judged commit that writes outside a build folder the comparison with the merge base and one call of the definition, or two where the registry is among its paths |
 | preflight | all five, once | a render |
 
 The first of the push's three calls reads the messages, the second the changed paths, and the third the READMEs and run
@@ -250,8 +263,8 @@ moves in the same commit. This unit and `TOOL-aProppedDoor-3` have the same orde
 - `a-merge-of-the-default-branch-read-as-additions` — the staged set of a merge holds all the other branch gained
 - `a-combined-diff-read-as-what-a-merge-changed` — the paths are compared by blob with both parents, and with git's own merge
 - `two-guards-one-question-two-answers` — the hook narrows, and the driver alone decides
-- `one-merge-base-read-as-the-only-one` — the rule compares with parents and the landed tip. The one merge base it takes only
-  leaves a path out, and it is the base check 114 measures from
+- `one-merge-base-read-as-the-only-one` — the rule compares with parents and the landed tip. The merge base it takes at each
+  of its two points only leaves a path out, and check 114 measures from one of them
 - `vacuous-selector-empty-population` — a list that failed to read must not pass as a push with no commit
 - `status-set-in-a-subshell` — `fail` sets a global, so the loop over commits runs in the driver's own shell
 
@@ -351,6 +364,8 @@ AC6 has no arm, because no suite owns `commit-msg`. The close observes it by han
   said, a path that reads again as it does where the branch left the landed tip is not judged, one function, and the leg
   `runtime selftest` that `TOOL-aProppedDoor-7` deviation 37 guards by the Skill's template, as built, per
   2026-12-26-build-TOOL-aProppedDoor-5-deviation-32, 2026-12-26-build-TOOL-aProppedDoor-5-deviation-36.
+- rev-4 · 2026-12-27 · §4 · fold: a commit being made is measured from the local default branch too, and the registry may
+  differ from there by the build's one row, as built, per 2026-12-26-build-TOOL-aProppedDoor-5-deviation-40.
 
 ## 10. Reuse audit
 

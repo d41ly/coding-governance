@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-2 — one command opens a build, and reopens one that has landed
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node a · Tier-2 · base bafb40d4 · streams tooling · order 2 · ratified 2026-12-26
+**Status:** CLOSED · rev-4 · 2026-12-27 · node a · Tier-2 · base bafb40d4 · streams tooling · order 2 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -23,11 +23,13 @@
 | [2026-12-26-build-TOOL-aProppedDoor-2-red-fix-5.md](../build/2026-12-26-build-TOOL-aProppedDoor-2-red-fix-5.md) | red-fix | — |
 | [2026-12-26-build-TOOL-aProppedDoor-2-widen-2.md](../build/2026-12-26-build-TOOL-aProppedDoor-2-widen-2.md) | widen | — |
 | [2026-12-26-build-TOOL-aProppedDoor-2-widen-8.md](../build/2026-12-26-build-TOOL-aProppedDoor-2-widen-8.md) | widen | — |
+| [2026-12-27-build-TOOL-aProppedDoor-1-seen-red.md](../build/2026-12-27-build-TOOL-aProppedDoor-1-seen-red.md) | journal | TOOL-aProppedDoor-1 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-fold.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-2-build-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-2-build-brief.md) | journal | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-2-fix-round1.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-2-fix-round1.md) | journal | — |
+| [2026-12-26-prompt-TOOL-aProppedDoor-2-fold-2.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-2-fold-2.md) | research | TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-2-fold.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-2-fold.md) | research | TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-7 |
 | [2026-12-26-review-TOOL-aProppedDoor-1-diff-review-round1.md](../reviews/2026-12-26-review-TOOL-aProppedDoor-1-diff-review-round1.md) | diff-review | TOOL-aProppedDoor-1 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-review-TOOL-aProppedDoor-1-diff-review-round2.md](../reviews/2026-12-26-review-TOOL-aProppedDoor-1-diff-review-round2.md) | diff-review | TOOL-aProppedDoor-1 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
@@ -118,7 +120,10 @@ build whose run has finished.
    holds the views the first call rendered, and the repair that preflight asked for has made them stale.
 5. **Write.** Read the judged tree into the index, so nothing is committed that step 4 did not see. Add the
    `spec-audit:` line where S7 says so and stage it, run `--bind-readme`, then `render_index_views own`. For each path
-   the verb writes it keeps two blobs, of the bytes it wrote and of the bytes before.
+   the verb writes it keeps two blobs, of the bytes it wrote and of the bytes before. Two files are asked again first,
+   since another process may have saved one after the tree was judged. The README is compared with the judged tree before
+   the line goes into it. The registry is compared after `--bind-readme`, by the one-row rule of `check_opening_writes`.
+   Where the README moved, or the registry holds more than the row of this build, check 122 stops the opening.
 6. **Commit** `records(<slug>): the build opens`, or `the build reopens`. The hooks run. The stage is first tested
    with `git diff --cached --quiet`, and a stage that holds nothing makes no commit. Where step 4 left a path out, the
    whole stage is judged at check 114 now, after the render and before the commit. `write_opening_stage` then compares
@@ -192,20 +197,25 @@ a line added now would be read by nobody.
 forces nothing, because another process may have written in this tree since the verb began:
 
 1. Each path on the verb's list gets its earlier bytes back, or is removed where there was no file, but only while it
-   still holds the bytes the verb wrote. No other file is touched, an ignored or untracked one included.
+   still holds the bytes the verb wrote. No other file is touched, an ignored or untracked one included. The registry is
+   on the list only where the row of this build is all that sets it apart from the judged tree. Any other registry stays
+   as it is, that row included, which the next run takes. The same holds where the generator failed, so the older bytes
+   are never written over a row of another process.
 2. Where step 3 cut a branch, the index saved right after the cut goes back.
-3. A file that was staged just as the new branch holds it, and then edited further, would make git refuse the switch. Its
-   bytes are kept, and it stands as its index entry for the switch.
+3. A path that was staged just as the new branch holds it, and then changed further, would make git refuse the switch.
+   The entry itself is moved into the scratch directory, be it a link, a folder or a file with its mode, and the path
+   stands as its index entry for the switch. A path whose folder is now a link or a file is not set aside, since its name
+   leads elsewhere, and git refuses the switch.
 4. A plain `git switch` leaves the new branch. It carries what is not committed, and refuses where it would write over it.
 5. The index saved at the start goes back, under git's own lock. A staged change that the new branch holds too is
    written again from that index, since a switch reads it as unchanged and drops it.
 6. The branch is deleted by `git update-ref -d` with the commit it was cut at, so a branch
    that somebody put a commit on meanwhile stays.
-7. The files of step 3 get their bytes again, whatever the switch answered.
+7. The entries of step 3 are moved back, whatever the switch answered.
 
 Where `HEAD` or the branch moved meanwhile, that is somebody's work, so nothing goes back. The last line then says so, as
 it names every path it could not put back, and gives the tree as found and the saved index. One limit stays: a rendered
-view comes back with the line endings git gives it. The README and the registry come back byte for byte.
+view comes back with the line endings git gives it. The README, and a registry on the list, come back byte for byte.
 
 After the commit nothing is undone. The last line then reads:
 
@@ -392,6 +402,9 @@ New arm: tools/runlog/selftest.py · covers AC10 · beside the arms of a run's s
   deviation 37 guards by the Skill's template, as built, per 2026-12-26-build-TOOL-aProppedDoor-2-deviation-28,
   2026-12-26-build-TOOL-aProppedDoor-2-deviation-29, 2026-12-26-build-TOOL-aProppedDoor-2-deviation-30,
   2026-12-26-build-TOOL-aProppedDoor-2-deviation-33, 2026-12-26-build-TOOL-aProppedDoor-2-deviation-34.
+- rev-4 · 2026-12-27 · §4 · fold: a stopped opening moves the entry of a further changed path aside and back, and the
+  README and the registry are asked again before a write there counts as the verb's own, as built, per
+  2026-12-26-build-TOOL-aProppedDoor-2-deviation-38, 2026-12-26-build-TOOL-aProppedDoor-2-deviation-39.
 
 ## 10. Reuse audit
 
