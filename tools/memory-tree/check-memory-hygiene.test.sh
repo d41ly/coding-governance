@@ -5807,7 +5807,7 @@ check_dcp() { # <label> <want exit> <got exit> [<text the output must hold>]...
   for _w in "$@"; do n=$((n+1)); [[ $out_dc == *"$_w"* ]] || { echo "FAIL [decompose] $_l: no '$_w' in: $out_dc"; st=1; }; done
 }
 _dc_say="HYGIENE check 12 FAILED — a build's feature designs, its fork records and its specs disagree, or one of them cannot be read (SPEC_FORK_RECORD_CUTOFF "
-_dc_bt='`'; _dc_one=memory/builds/tFix/spec/2026-11-02-spec-TOOL-tFix-1.md; _dc_rec=memory/builds/tFix/build/2026-11-02-build-TOOL-tFix-1
+printf -v _dc_bt "\\x60"; _dc_one=memory/builds/tFix/spec/2026-11-02-spec-TOOL-tFix-1.md; _dc_rec=memory/builds/tFix/build/2026-11-02-build-TOOL-tFix-1
 while IFS='|' read -r _dc_p _dc_x _dc_w _dc_n <&3; do   # <plant>|<exit>|<text>|<findings>
   "$_PY" "$HERE/design_lib.py" --decompose-fixture "$TMP/dcp-$_dc_p" --plant "$_dc_p" >/dev/null
   out_dc=$(run_dcp "$_dc_p"); check_dcp "$_dc_p" "$_dc_x" "$?" "$_dc_w" "· $_dc_n finding(s)"
