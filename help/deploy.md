@@ -191,7 +191,7 @@ prints it for you as its last line, with the commit filled in.
 | `recommend` | records whether this landing should be reviewed, one record per landing, committed on your branch. No signal is read at this stage yet, so it says `unarmed` | another change is staged, or the commit was refused. Exit 2 |
 | `notify` | makes sure that each build that depends on this one was told of the landing, once | a message could not be posted. Exit 1 |
 | `snapshot` | saves the build's card in the build folder, one commit on your branch | the card was not saved. Exit 2 |
-| `unlease` | copies the build's mail into its folder, lands that copy, deletes the mail from the remote, and ends the build's leases | the copy could not land. Exit 3, and nothing was deleted |
+| `unlease` | copies the build's mail into its folder, lands that copy, deletes the mail from the remote, and ends the build's leases, or [hands them over](#when-units-are-left-for-another-run) | the copy could not land. Exit 3, and nothing was deleted |
 | `close` | records that the build is over, and lands that record | one of its three conditions does not hold. Exit 3 |
 
 You can also run one step alone, with its name in place of `run`: `--deploy current <slug>`.
@@ -223,13 +223,26 @@ bash tools/unattended/unattended.sh --lease take-over build <slug>
 
 After `unlease`, the lease reads `landed` for good. Nobody can take that build again, and `--lease prune` never deletes the lease.
 
+### When units are left for another run
+
+A landing can leave units `DEFERRED`: a spec run leaves all of them, and a build run may leave some. The build is not over
+then, so `unlease` ends nothing for good. It hands over the build's lease and the lease of each deferred unit, which then
+read `released`, and it prints `build lease released`. The next run of the same build takes them with
+`--lease acquire build <slug>`. A unit that was finished still reads `landed`.
+
+`close` works on the released leases, so this run closes as any other. Run `close` before the next run takes the lease:
+after that, `check_unleased` holds until the next run ends it.
+
+If the bar on the landed commit was red when `unlease` ran, `close` comes later, and here it cannot land yet. It prints
+`records — held · the lander's --land exited 1`, exit 3, because the lander still wants a lease that has ended for good.
+
 ### When the close waits
 
 `close` prints `close — <slug> · held · <condition> · <why>` and names the first condition that does not hold:
 
 | Condition | What it needs |
 |---|---|
-| `check_unleased` | the build's leases have ended and its mail is copied and deleted. Run `--deploy unlease` |
+| `check_unleased` | the build's leases have ended, or `unlease` handed them over, and its mail is copied and deleted. Run `--deploy unlease` |
 | `check_released` | the policy key `build.closes` lets a landing close the build. A value that waits for a release holds it here |
 | `check_core_settled` | the full bar on the landed commit was green, or [its red is settled](#when-a-red-is-settled) |
 

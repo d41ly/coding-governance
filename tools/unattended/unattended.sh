@@ -47,6 +47,7 @@
 #   unattended.sh --problems-for <item>                            # the problems on the remote whose subject meets a seed path on stdin: a state line, then one row each; 0 in every state, 2 on a refused item
 #   unattended.sh --fork-state <slug> <unit>#<F-id>                # who decided one F-item of a unit's section 8: agent, owner, open or absent; read-only, 2 on a refused item
 #   unattended.sh --lease acquire|renew|release|take-over|offer <kind> <name> [<sub>] [--witness <sha>] [--as <status>] [--for draw] [--to <fleet tag>[/<session>]]   # one lease of a build, unit, cadence run or request, by compare-and-swap; one line
+#   unattended.sh --lease draw build <slug> --row <row>            # the draw held by --for draw written on its root and released, one commit and one push: a landed record at the hold's epoch whose `draw` key is the row; 0 drawn, 1 refused, 2 not written
 #   unattended.sh --lease flush                                    # push this node's queued offline lease writes, oldest first
 #   unattended.sh --lease status <kind> <name> [<sub>]             # one lease read, read-only: tail, fleet tag, session, status, verdict, epoch, TAB-separated; or `lease — none · <tail>`
 #   unattended.sh --lease show build <slug>                        # one build lease's witness alone, read-only, or `-` where it holds none or no lease exists
@@ -70,7 +71,7 @@
 #   unattended.sh --deploy land <slug>                             # deploy.land: the build put in the landing queue, then the lander's --land run once from this tree and its outcome routed; 0 the remote holds the landing, 2 nothing tried, 3 held or unreachable, 4 refused, back to Test
 #   unattended.sh --deploy recommend <slug> [<sha>]                # deploy.recommend: the deploy stage scored by --recommend, its one record per landing committed alone; 0 recorded, already recorded, no unit to anchor one, or off, 1 refused by --recommend, 2 not read or not committed
 #   unattended.sh --deploy notify <slug> [<sha>]                   # deploy.notify: each dependent's landed notice found, a missing one posted once; 0 each posted, or off, 1 one not posted, 2 not read
-#   unattended.sh --deploy unlease <slug> [<sha>]                  # deploy.unlease: the build's mail copied and landed, its refs pruned, each unit lease and the build lease written landed; 0 closed or off, 2 refused or not done, 3 held
+#   unattended.sh --deploy unlease <slug> [<sha>]                  # deploy.unlease: the build's mail copied and landed, its refs pruned, each unit lease and the build lease written landed, or, where the landing deferred a unit, that unit's lease and the build's handed over; 0 closed, handed over or off, 2 refused or not done, 3 held
 #   unattended.sh --deploy close <slug> [<sha>] [--release-outcome <kind>]   # deploy.close: the three terms graded, then the build's transition into landed recorded and landed; 0 closed or off, 2 not recorded, 3 held, the term named
 #   unattended.sh --deploy record <slug> <sha>                     # deploy.record: one landing's record on the remote, refs/gov/landing/<sha>, created once; 0 recorded, already recorded or off, 1 no landing or a refused record, 2 not written
 #   unattended.sh --deploy field <sha> <key> <text>                # one settable field of that record, by compare-and-swap; 0 set, unchanged or off, 1 no record, 2 not settable or not written, 3 a refused record or a write lost three times
@@ -2497,7 +2498,7 @@ CLAIM_ROWS=""; CL_WHY=""; CL_OFFLINE=""; CL_QUEUED=""; GQ_HOLD=""; GQ_DIR=""
 CW_ACT=""; CW_SHA=""; CW_NODE=""; CW_WHO=""; CW_SESS=""; CW_FROM=""; CW_CLS=""; CW_STATUS=""
 CW_EPOCH=0; CW_KIND=""; CW_TAG=""; CW_WIT=""; CW_LEASE=""; CW_CAUSE=""; CW_HINT=""; CW_DRAW=""; CW_MODE=""
 WC_WHY=""; WC_BEAT=""; WC_EPOCH=""
-WL_REF=""; WL_KIND=""; WL_SLUG=""; WL_VERDICT=""; WL_WITNESS=""; WL_TAG=""; WL_QUEUE=""; WL_OFFER=""; WL_ODL=""
+WL_REF=""; WL_KIND=""; WL_SLUG=""; WL_VERDICT=""; WL_WITNESS=""; WL_TAG=""; WL_QUEUE=""; WL_OFFER=""; WL_ODL=""; WL_LINE=""
 
 # THE ONE REMOTE, counted once. SETS rather than prints, because check 24 is a `fail` and a `fail`
 # inside a command substitution is captured as the URL with its status lost. `observe_anchor` calls
@@ -2955,6 +2956,10 @@ CLAIM_MODES="preflight take-over holder status beat lease"
 # tombstone. `foreign-tombstone` refuses each run column by its own check carrying `tombstone`, and
 # the status column announces it, exit unchanged, so a run still closes over its own tombstone.
 # CW_DRAW is 1 where the row is a draw's hold, whoever reads it.
+# DEPL-dShippedRelease-69 S8 - the hold a draw MINTS has no tombstone beneath it, so its record says so,
+# `hold: draw`, and a chain of `held` records reaching that line is a draw's hold as one reaching a
+# tombstone is. A run's own hold, which `status` writes and may create too, carries no such line. Under
+# `draw` a terminal legacy claim is a lease ref the remote does not hold, so it is a create on that tip.
 # TOOL-dPlacedRequest-20 - AN OFFER, in the `lease` mode only and tested before every other row: a
 # record whose `offer` is neither `-` nor this node's fleet tag, nor that tag, `/` and this harness's
 # session (CLAUDE_CODE_SESSION_ID unset, empty or `absent` is no session and forms no such value), is
@@ -3023,11 +3028,12 @@ check_claim_writable() { # slug · mode · lease keepalive · lease session · t
       c_tail=$c_slug; [ "$c_kind" = unit ] || c_tail="$c_slug/build"
       dh=$(GIT log --first-parent --format='%x01%H%n%B' "$c_sha" -- 2>/dev/null | CW_BEAT="$c_bsha" awk '
         function check_draw_hold() { fin = 1
-          if (st == "held") { fin = 0; if (c == ENVIRON["CW_BEAT"]) rb = (rn == "" ? "absent" : rn); return 0 }
+          if (st == "held") { if (c == ENVIRON["CW_BEAT"]) rb = (rn == "" ? "absent" : rn); if (mk) { hit = 1; return 1 }; fin = 0; return 0 }
           if (st == "landed" || st == "withdrawn") hit = 1
           return 1 }
-        substr($0, 1, 1) == "\001" { if (c != "" && check_draw_hold()) exit; c = substr($0, 2); sub(/\r$/, "", c); st = ""; rn = ""; next }
+        substr($0, 1, 1) == "\001" { if (c != "" && check_draw_hold()) exit; c = substr($0, 2); sub(/\r$/, "", c); st = ""; rn = ""; mk = 0; next }
         { sub(/\r$/, "") }
+        $0 == "hold: draw" { mk = 1 }
         /^status: / && st == "" { st = substr($0, 9) }
         /^renews: / && rn == "" { rn = substr($0, 9) }
         END { if (!fin && c != "") check_draw_hold(); if (hit) print (rb == "" ? "?" : rb) }')
@@ -3088,7 +3094,7 @@ check_claim_writable() { # slug · mode · lease keepalive · lease session · t
           else CW_CAUSE=live-holder; return 1; fi ;;
         *) CW_CAUSE=tombstone; return 1 ;;
       esac ;;
-    lease:foreign-terminal) CW_CAUSE=tombstone; return 1 ;;
+    lease:foreign-terminal) [ "$la:$CW_KIND" = draw:- ] || { CW_CAUSE=tombstone; return 1; }; CW_ACT=create ;;
     lease:*) CW_CAUSE=live-holder; return 1 ;;
     preflight:foreign-tombstone|take-over:foreign-tombstone)
       fail 107 "this slug's lease on the remote is a tombstone, its build landed or withdrawn, which only a patch build's draw takes, so a driver would revive a finished build; nothing was written, and the lease names its last writer: $CW_WHO"
@@ -3307,6 +3313,9 @@ read_feed_lease_tip() { # lease ref -> nothing, `unreadable <commit>`, `tombston
 # (TOOL-dPlacedRequest-41 S2), rc 2 `gov-queue.lock busy` on its lock. WL_OFFER and WL_ODL fill
 # `offer` and `offer-deadline` for `write_lease_offer` (TOOL-dPlacedRequest-20) and are `-` on every
 # other write, so an acquisition of an offered lease carries no stale offer.
+# DEPL-dShippedRelease-69 S7 and S8 - WL_LINE is one more line of the record, after every key: `draw: <row>` on the
+# write that records a draw and releases its hold, `hold: draw` on the hold a draw mints. That second one alone takes
+# a tombstone the feed holds as it would the remote's own: parented on it, at its epoch plus one.
 write_claim() { # slug · status · keepalive · strict|holder|soft|quiet · [run-state file] · [lease stamp] -> 0 written, 1 lost, 2 not completed, 3 a feed tombstone; WC_WHY
   local slug="$1" st="$2" ka="$3" pol="$4" rel="${5:-}" lease="${6:-}" c rc node host sid msg ref exp="" ep kd sl tag ren wit wv rv er lf pt pe ft="" wt co
   WC_WHY=""; WC_BEAT=$(read_utc_now); WC_EPOCH=""
@@ -3341,6 +3350,10 @@ write_claim() { # slug · status · keepalive · strict|holder|soft|quiet · [ru
   # it would continue, so its create is refused below, `epoch-fence` at the verb; a cadence `run` or a
   # legacy claim takes the plain create at epoch 1.
   case "$ft:$kd" in "unreadable "*:build|"unreadable "*:unit) ;; "unreadable "*) ft="" ;; esac
+  case "$ft:$WL_LINE" in
+    "tombstone "*":hold: draw") ft=${ft#tombstone }
+      ft="$ft $(GIT log -1 --format=%B "$ft" -- 2>/dev/null | awk '{ sub(/\r$/, "") } /^epoch: [1-9][0-9]*$/ { print substr($0, 8); f = 1; exit } END { if (!f) print 0 }')" ;;
+  esac
   case "$ft" in ""|"tombstone "*|"unreadable "*) ;; *) pt=${ft%% *}; pe=${ft#* } ;; esac
   case "$CW_ACT" in create|take|take-announced) ep=$((pe + 1)) ;; *) ep=$pe ;; esac
   [ "$ep" -ge 1 ] 2>/dev/null || ep=1
@@ -3373,6 +3386,7 @@ write_claim() { # slug · status · keepalive · strict|holder|soft|quiet · [ru
     # THE NODE BEAT (TOOL-dWellOiledMachine-52 S4): the `node-` lines `write_claim_beat` rendered, on that
     # beat's record and on no other write's, after every key above.
     [ -z "${WC_NODE:-}" ] || msg+=$'\n'"${WC_NODE//$'\r'/}"
+    [ -z "$WL_LINE" ] || msg+=$'\n'"$WL_LINE"
     msg=${msg%"${msg##*[!$'\n']}"}
     if ! c=$(build_gov_commit "$pt" "$msg"); then
       WC_WHY="the claim commit could not be built in this clone"; rc=2
@@ -5037,8 +5051,34 @@ LEASE_STALE_HINT=' · stale, so --lease take-over takes it'
 # is gated until it is named exempt. `prune`, `flush`, `fence` and `status` name no holder and run with
 # no session as their own units state; `prune` and `fence` are dispatched to their own writers before
 # this verb, and no read here asks for an identity they do not need.
-run_lease_verb() { # act · kind · name · sub · witness · release status · purpose · offer target -> 0 written, 1 refused, 2 not written
-  local act="$1" kind="${2:-}" name="${3:-}" sub="${4:-}" warg="${5:-}" as="${6:-}" fp="${7:-}" to="${8:-}" ref tail lname sl tag sid st rc wv wit wk="" k hd ow la ot os odl=""
+# DEPL-dShippedRelease-69 S7: `draw`, a holder act, writes `landed` over a draw's hold this session has, at the hold's
+# epoch, the record's `draw` key its `--row`: the draw and the release are one commit and one push, so no reader meets
+# a drawn root still held, or one released with its draw lost. Any other lease is refused, `no-hold` where this session
+# has one that is no draw's hold, and a row outside the grammar is refused before any read. A draw is never queued: its
+# row counts what the remote held when it was made, so an unanswered read refuses it `offline` whatever
+# `leases.offline` says.
+# S8: `--for draw` over a lease ref the remote does not hold mints the hold where `check_draw_root` finds the build
+# closed on the default branch, and is refused `live-root`, exit 1, or `no-root`, exit 2, otherwise. A draw spends the
+# budget of a build that is over, and a hold on any other would keep its own next run out.
+check_draw_row() { # row -> 0 when it reads `draw · <cause> · <item> · <spent>/<total>`, one line
+  local LC_ALL=C re='^draw · [A-Za-z0-9._:+@-]+ · [A-Za-z0-9._:+@-]+ · [0-9]+/[0-9]+$'
+  [[ $1 =~ $re ]]
+}
+DR_WHY=""
+check_draw_root() { # slug -> 0 a closed build of the advertised tip; 1 a live one, DR_WHY its status; 2 no README there, DR_WHY opening `no-root`, or not read
+  DR_WHY=""; ADVQ_DONE=0
+  read_advertised_tip || { DR_WHY="the default branch did not read, so whether $1 is closed is unknown: $ADVQ_WHY"; return 2; }
+  run_loop_verb deploy_items.py build-status --slug "$1" --sha "$ADVQ_SHA" --root . </dev/null || { DR_WHY=$_bd_why; return 2; }
+  DR_WHY=${_bd_out##*$'\n'}; DR_WHY=${DR_WHY%$'\r'}
+  case "$_bd_rc:$DR_WHY" in
+    0:"build-status — $1 · "*) return 0 ;;
+    1:"build-status — $1 · absent") DR_WHY="no-root · $1/build · ${ADVQ_REF#refs/heads/} at ${ADVQ_SHA:0:8} holds no README of $1"; return 2 ;;
+    1:"build-status — $1 · "*) DR_WHY="its README on ${ADVQ_REF#refs/heads/} at ${ADVQ_SHA:0:8} reads ${DR_WHY##* · }, and a draw holds a closed build"; return 1 ;;
+    *) DR_WHY="the status of $1 did not read: ${DR_WHY:-exit $_bd_rc}"; return 2 ;;
+  esac
+}
+run_lease_verb() { # act · kind · name · sub · witness · release status · purpose · offer target · draw row -> 0 written, 1 refused, 2 not written
+  local act="$1" kind="${2:-}" name="${3:-}" sub="${4:-}" warg="${5:-}" as="${6:-}" fp="${7:-}" to="${8:-}" row="${9:-}" ref tail lname sl tag sid st rc wv wit wk="" k hd ow la ot os odl=""
   # OFF IS AN OUTCOME (TOOL-dPlacedRequest-34 S23): with RUN_CLAIMS not on, every act this verb runs
   # prints `lease — off · <tail>`, the act's own word where it names no lease, reads and writes
   # nothing and exits 0, so a caller never reads the switch as a refusal; `fence` keeps its line.
@@ -5052,7 +5092,7 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
   [ "$STORE_MODE" != none ] || { echo "lease — not acquired · host $STORE_HOST writes no refs"; return 2; }
   case "$act" in
     prune|flush|fence|status) ;;
-    acquire|take-over|renew|release|offer|*)
+    acquire|take-over|renew|release|offer|draw|*)
       case "${CLAUDE_CODE_SESSION_ID:-absent}" in
         absent) echo "lease not written — no session: CLAUDE_CODE_SESSION_ID is unset and no keepalive identifies this holder"; return 2 ;;
       esac ;;
@@ -5063,7 +5103,11 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
     [ -n "$GQ_PUSHED" ] || [ "$rc" != 0 ] || echo "lease — flush · nothing queued"
     return "$rc"
   fi
-  case "$act" in acquire|renew|release|take-over|offer) ;; *) echo "lease not written — the act is acquire, renew, release, take-over, offer or flush, not '$act'"; return 2 ;; esac
+  case "$act" in acquire|renew|release|take-over|offer|draw) ;; *) echo "lease not written — the act is acquire, renew, release, take-over, offer, draw or flush, not '$act'"; return 2 ;; esac
+  if [ "$act" = draw ]; then
+    [ "$kind" = build ] || { echo "lease not written — --lease draw names a build lease, and a $kind lease holds no draw"; return 2; }
+    check_draw_row "$row" || { echo "lease not written — --lease draw takes --row 'draw · <cause> · <item> · <spent>/<total>', not '$row'"; return 2; }
+  fi
   derive_lease_ref "$kind" "$name" "$sub" >/dev/null || { echo "lease not written — $LEASE_WHY"; return 2; }
   ref=$LEASE_REF; tail=${ref#"$LEASE_NS"/}
   case "$kind" in build) lname=$name; sl=$name ;; unit) lname=$tail; sl=$name ;; *) lname=$tail; sl=- ;; esac
@@ -5097,6 +5141,7 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
   else
     [ -z "$as" ] || { echo "lease not written — --as names a release's status, and $act takes none"; return 2; }
     st=live; [ "$la" != draw ] || st=held; [ "$act" != offer ] || st=released
+    [ "$act" != draw ] || { la=release; st=landed; }
   fi
   for k in leases leases.granularity leases.renewal leases.overlap leases.offline; do
     read_lease_policy "$k" >/dev/null || { echo "lease not written — $k refused: $LP_VALUE"; return 2; }
@@ -5142,6 +5187,7 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
   elif [ -n "$CL_OFFLINE" ]; then
     ow=$CL_WHY
     read_lease_policy leases.offline >/dev/null
+    [ "$act" != draw ] || LP_VALUE=refuse
     case "$LP_VALUE" in
       refuse) echo "lease refused — offline · $tail · $ow"; return 1 ;;
       follow-leases)
@@ -5176,9 +5222,21 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
     3) echo "lease not written — $tail holds no lease to $act"; remove_gov_queue_hold; return 2 ;;
     *) echo "lease not written — the claim table declined $tail"; remove_gov_queue_hold; return 2 ;;
   esac
+  WL_LINE=""
+  if [ "$act" = draw ]; then
+    [ -n "$CW_DRAW" ] || { echo "lease refused — no-hold · $tail · it is no draw's hold: --lease acquire build $name --for draw takes one"; return 1; }
+    WL_LINE="draw: $row"
+  elif [ "$la:$CW_ACT" = draw:create ]; then
+    check_draw_root "$name"; rc=$?
+    case "$rc" in
+      0) WL_LINE="hold: draw" ;;
+      1) echo "lease refused — live-root · $tail · $DR_WHY"; remove_gov_queue_hold; return 1 ;;
+      *) echo "lease not written — $DR_WHY"; remove_gov_queue_hold; return 2 ;;
+    esac
+  fi
   # A DRAW'S HOLD, WRITTEN BY ITS OWN HOLDER, stays `held`, and its one release is `--as landed`.
   if [ -n "$CW_DRAW" ] && { [ "$CW_CLS" = mine ] || [ "$CW_CLS" = same ]; }; then
-    if [ "$act" != release ]; then st=held
+    if [ "$la" != release ]; then st=held
     elif [ "$st" != landed ]; then echo "lease not written — a draw's hold is released --as landed"; remove_gov_queue_hold; return 2; fi
   fi
   # THE WITNESS VERDICT (TOOL-dPlacedRequest-25 S1): `question` for an open question, `new` for a
@@ -5203,7 +5261,7 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
   CW_NODE=""
   if [ "$act" = offer ]; then write_lease_offer "$lname" "$to" "$odl"; rc=$?
   else write_claim "$lname" "$st" absent quiet "" ""; rc=$?; fi
-  WL_REF=""; WL_KIND=""; WL_SLUG=""; WL_TAG=""; WL_VERDICT=""; WL_WITNESS=""
+  WL_REF=""; WL_KIND=""; WL_SLUG=""; WL_TAG=""; WL_VERDICT=""; WL_WITNESS=""; WL_LINE=""
   # A FEED TOMBSTONE (TOOL-dPlacedRequest-28): `write_claim` built nothing, queued or not.
   [ "$rc" != 3 ] || { remove_gov_queue_hold; echo "lease refused — tombstone · $tail · $WC_WHY"; return 1; }
   if [ -n "$WL_QUEUE" ]; then
@@ -5215,6 +5273,7 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
   case "$rc" in
     0) case "$act:$CW_ACT:$st" in
          offer:*) echo "lease — $tail · offer $to · epoch $WC_EPOCH" ;;
+         draw:*) echo "lease — $tail · drawn · epoch $WC_EPOCH" ;;
          *:write:released) echo "lease — $tail · released · epoch $WC_EPOCH" ;;
          *:write:*) echo "lease — $tail · released $st · epoch $WC_EPOCH" ;;
          *) echo "lease — $tail · $CW_ACT · epoch $WC_EPOCH" ;;
@@ -5319,16 +5378,18 @@ write_lease_offer() { # name · target · window seconds -> write_claim's rc, WC
   return "$rc"
 }
 
-# THE CLOSE WRITER (TOOL-dWellOiledMachine-58 S12, §8 F8): one unit lease of <slug> written `withdrawn` or
-# `landed`, in `write_lease_offer`'s shape, and only `run_unlease` calls it. `read_claims quiet`, a read that does not
-# answer printing `lease not written — <why>`, exit 2, nothing queued; then `check_claim_writable <tail>
+# THE CLOSE WRITER (TOOL-dWellOiledMachine-58 S12, §8 F8): one unit lease of <slug> written `withdrawn`,
+# `landed` or, for a unit its landing deferred, `released` (DEPL-dShippedRelease-69 S2), in `write_lease_offer`'s
+# shape, and only `run_unlease` calls it. `read_claims quiet`, a read that does not answer printing
+# `lease not written — <why>`, exit 2, nothing queued; then `check_claim_writable <tail>
 # lease <fleet tag> <session> release`, its table unchanged: its rc 0, and its rc 1 with CW_CAUSE
 # `live-holder`, write the record through `write_claim`, CW_ACT `write`, WL_QUEUE empty, the WL_ names as
 # `run_lease_verb` sets them; another refusal prints `lease refused — <cause> · <tail>`, exit 1; rc 3
 # prints `lease — none · <tail>`, exit 0. A write prints `lease — <tail> · released <status> · epoch
 # <n>`, exit 0, or `lease not written — <WC_WHY>`, exit 2. It neither sets nor reads GOV_DOOR_VERB, so
-# the record door's tombstone rule (S4) is its one gate over another session's lease.
-write_lease_tombstone() { # slug · unit id · [withdrawn|landed] -> 0 written or none, 1 refused, 2 not written
+# the record door's tombstone rule (S4) is its one gate over another session's lease. The door has no rule for a
+# hand-over, so a `released` write over another session's lease is refused here, `live-holder`.
+write_lease_tombstone() { # slug · unit id · [withdrawn|landed|released] -> 0 written or none, 1 refused, 2 not written
   local slug="${1:-}" id="${2:-}" st="${3:-withdrawn}" ref tail tag sid rc
   derive_lease_ref unit "$slug" "$id" >/dev/null || { echo "lease not written — $LEASE_WHY"; return 2; }
   ref=$LEASE_REF; tail=${ref#"$LEASE_NS"/}
@@ -5336,8 +5397,8 @@ write_lease_tombstone() { # slug · unit id · [withdrawn|landed] -> 0 written o
   tag=$(resolve_fleet_tag) || { echo "lease not written — this node has no row in fleet.toml, so it writes no lease: $tag"; return 2; }
   FLEET_TAG=$tag; sid=${CLAUDE_CODE_SESSION_ID:-absent}
   check_claim_writable "$tail" lease "$tag" "$sid" release; rc=$?
-  case "$rc:$CW_CAUSE" in
-    0:*|1:live-holder) ;;
+  case "$rc:$CW_CAUSE:$st" in
+    0:*|1:live-holder:landed|1:live-holder:withdrawn) ;;
     1:*) echo "lease refused — $CW_CAUSE · $tail"; return 1 ;;
     3:*) echo "lease — none · $tail"; return 0 ;;
     *) echo "lease not written — the claim table declined $tail"; return 2 ;;
@@ -5349,7 +5410,8 @@ write_lease_tombstone() { # slug · unit id · [withdrawn|landed] -> 0 written o
   write_claim "$tail" "$st" absent quiet "" ""; rc=$?
   WL_REF=""; WL_KIND=""; WL_SLUG=""; WL_TAG=""; WL_VERDICT=""; WL_WITNESS=""
   [ "$rc" = 0 ] || { echo "lease not written — $WC_WHY"; return 2; }
-  echo "lease — $tail · released $st · epoch $WC_EPOCH"
+  st="released $st"
+  echo "lease — $tail · ${st#released released} · epoch $WC_EPOCH"
 }
 
 # THE CLOSING WRITER (TOOL-dWellOiledMachine-58 S7, S9): whether this session may quiesce or unlease
@@ -5481,16 +5543,30 @@ run_quiesce_verb() { # slug · request id or empty -> 0 done, 3 waiting, 2 refus
 # ref is pruned until `git cat-file -e <advertised tip>:<copy>` finds each one on the default branch. `unlease —
 # <slug> · <n> unit lease(s) · <m> mail ref(s) · build lease <status>` exit 0; `unlease — held · <why>` exit 3,
 # every mail ref and the build lease as they were; `unlease — not done · <why>` exit 2. Both are re-runnable.
+# A CARRY-FORWARD IS NO END (DEPL-dShippedRelease-69 S2). A landing whose units table holds a DEFERRED row, a spec run's
+# among them, leaves a build another run of the slug has to lease, and a tombstone keeps every run out for good. So under
+# `landed` `read_carry_forward` asks that landing first, and where it deferred a unit the build lease is released with no
+# `--as`, a hand-over any session takes, and so is the lease of each unit it deferred; a unit it finished takes `landed`
+# as before. `unlease — <slug> · already handed over`, exit 0, where that is done: the build lease `released` and no mail
+# ref left. One released with mail still there is not done, and the refusal below names who may do it, its holder. A
+# landing that does not read ends the verb, exit 2, before any write, since its tombstone could not be taken back.
 # WHAT THIS DOES NOT CHECK: a message posted after the copies were read, which the record door refuses to prune as
 # `not-copied`, so the next run copies it.
-run_unlease() { # slug · --as · withdrawn|landed · [the landed sha, under landed] -> 0 closed already or now, 2 refused or not done, 3 held
-  local slug="${1:-}" as="${3:-}" sha="${4:-}" out rc=0 m=0 ref tip d rec
-  local -a mails=()
-  UT_COUNT=0
+run_unlease() { # slug · --as · withdrawn|landed · [the landed sha, under landed] -> 0 closed or handed over, already or now, 2 refused or not done, 3 held
+  local slug="${1:-}" as="${3:-}" sha="${4:-}" out rc=0 m=0 ref tip rec end=${3:-}
+  UT_COUNT=0; UT_CARRIED=""
   check_slug_shape "$slug" || { echo "unlease — not done · the build is no build-folder name: $slug"; return 2; }
   [ "$RUN_CLAIMS" = on ] || { echo "unlease — not done · RUN_CLAIMS is not on, so no lease is read"; return 2; }
   check_closing_writer "$slug" || rc=$?
   case "$CC_STATUS" in landed|withdrawn) echo "unlease — $slug · already closed"; return 0 ;; esac
+  if [ "$as" = landed ] && { [ "$rc" = 0 ] || [ "$CC_STATUS" = released ]; }; then
+    read_carry_forward "$slug" "$sha" || return 2
+    [ -z "$UT_CARRIED" ] || end=released
+    if [ "$CC_STATUS:$end" = released:released ]; then
+      read_unlease_mail "$slug" || return 2
+      [ "${#UT_MAILS[@]}" != 0 ] || { echo "unlease — $slug · already handed over"; return 0; }
+    fi
+  fi
   [ "$rc" = 0 ] || { echo "unlease — refused · not-holder · $CC_WHY"; return 2; }
   write_binding_build "$slug" || { echo "unlease — not done · this session's binding could not name $slug its closing build"; return 2; }
   [ "$as" = landed ] || write_unit_tombstones "$slug" "$as" || return 2
@@ -5506,37 +5582,60 @@ run_unlease() { # slug · --as · withdrawn|landed · [the landed sha, under lan
       GIT cat-file -e "$ADVQ_SHA:$rec" 2>/dev/null || { echo "unlease — held · $rec is not on ${ADVQ_REF#refs/heads/} at ${ADVQ_SHA:0:8}, so no mail ref is pruned"; return 3; }
     done
   fi
-  resolve_claim_remote >/dev/null || { echo "unlease — not done · the clone does not declare exactly one remote, check 24"; return 2; }
-  d=$(mktemp -d) || { echo "unlease — not done · no scratch directory to bound the read in"; return 2; }
-  observe_remote "$d/fetch" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "+refs/gov/mail/$slug/*:refs/gov/remote/mail/$slug/*" && rc=0 || rc=$?
-  rm -rf "$d"
-  [ "$rc" = 0 ] || { echo "unlease — not done · the mail refs of $slug did not read, git fetch exited $rc: $CR_URL"; return 2; }
-  add_feed_sightings refs/gov/remote/
-  mapfile -t mails < <(GIT for-each-ref --format='%(refname)%09%(objectname)' "refs/gov/remote/mail/$slug/" 2>/dev/null | tr -d '\r')
+  read_unlease_mail "$slug" || return 2
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
-  for out in ${mails[@]+"${mails[@]}"}; do
-    [ -n "$out" ] || continue
+  for out in ${UT_MAILS[@]+"${UT_MAILS[@]}"}; do
     ref=${out%%$'\t'*}; ref="refs/gov/${ref#refs/gov/remote/}"; tip=${out#*$'\t'}
     resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
     remove_gov_ref "$ref" "$tip" || { echo "unlease — not done · $ref · $GOVREF_WHY"; return 2; }
     m=$((m + 1))
   done
   [ "$as" != landed ] || write_unit_tombstones "$slug" "$as" || return 2
-  out=$(run_lease_verb release build "$slug" "" "" "$as" "" ""); rc=$?
+  out=$(run_lease_verb release build "$slug" "" "" "${end#released}" "" ""); rc=$?
   printf '%s\n' "$out"
-  [ "$rc" = 0 ] || { echo "unlease — not done · the build lease of $slug was not written $as"; return 2; }
-  echo "unlease — $slug · $UT_COUNT unit lease(s) · $m mail ref(s) · build lease $as"
+  [ "$rc" = 0 ] || { echo "unlease — not done · the build lease of $slug was not written $end"; return 2; }
+  echo "unlease — $slug · $UT_COUNT unit lease(s) · $m mail ref(s) · build lease $end"
 }
 
-# The unit leases of <slug> no tombstone ends, each written <status> by `write_lease_tombstone`, its line
-# printed and UT_COUNT raised by one; the first refusal ends the walk. `run_unlease` is its one caller.
-UT_COUNT=0
+# Whether the landing <sha> of <slug> carries a unit forward, by the loop kit's `deploy_items.py carry-forward`, its
+# answer in UT_CARRIED: the units that landing deferred, one space between them, or nothing where it deferred none. The
+# verb's exit alone is no answer, since a crash of it exits 1 too, so its own line has to say the same.
+read_carry_forward() { # slug · landed sha -> 0 with UT_CARRIED, 2 not read, its line printed
+  local said
+  UT_CARRIED=""
+  run_loop_verb deploy_items.py carry-forward --slug "$1" --sha "$2" --root . </dev/null || { echo "unlease — not done · $_bd_why"; return 2; }
+  said=${_bd_out##*$'\n'}; said=${said%$'\r'}
+  case "$_bd_rc:$said" in
+    0:"carry-forward — $1 · deferred "?*) UT_CARRIED=${said##* · deferred } ;;
+    1:"carry-forward — $1 · no unit deferred") ;;
+    *) echo "unlease — not done · whether ${2:0:8} carries a unit forward did not read: ${said:-exit $_bd_rc}"; return 2 ;;
+  esac
+}
+
+# The mail refs of <slug> the remote holds, by one bounded, pruned fetch: UT_MAILS, `<cached ref> TAB <tip>` each.
+read_unlease_mail() { # slug -> 0 with UT_MAILS, 2 not read, its line printed
+  local d rc
+  UT_MAILS=()
+  resolve_claim_remote >/dev/null || { echo "unlease — not done · the clone does not declare exactly one remote, check 24"; return 2; }
+  d=$(mktemp -d) || { echo "unlease — not done · no scratch directory to bound the read in"; return 2; }
+  observe_remote "$d/fetch" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "+refs/gov/mail/$1/*:refs/gov/remote/mail/$1/*" && rc=0 || rc=$?
+  rm -rf "$d"
+  [ "$rc" = 0 ] || { echo "unlease — not done · the mail refs of $1 did not read, git fetch exited $rc: $CR_URL"; return 2; }
+  add_feed_sightings refs/gov/remote/
+  mapfile -t UT_MAILS < <(GIT for-each-ref --format='%(refname)%09%(objectname)' "refs/gov/remote/mail/$1/" 2>/dev/null | tr -d '\r')
+}
+
+# The unit leases of <slug> no tombstone ends, each written <status> by `write_lease_tombstone`, or `released` where
+# UT_CARRIED names its unit, its line printed and UT_COUNT raised by one; the first refusal ends the walk.
+# `run_unlease` is its one caller.
+UT_COUNT=0; UT_CARRIED=""; UT_MAILS=()
 write_unit_tombstones() { # slug · withdrawn|landed -> 0 each written, 2 the claims unread or one refused, its line printed
-  local slug="$1" as="$2" l_tail out rc
+  local slug="$1" as l_tail out rc
   local -a units=()
   read_claims quiet || { echo "unlease — not done · $CL_WHY"; return 2; }
   while IFS= read -r l_tail; do l_tail=${l_tail%%$'\t'*}; [ -z "$l_tail" ] || units+=("${l_tail##*/}"); done < <(read_quiesce_leases "$slug")
   for l_tail in ${units[@]+"${units[@]}"}; do
+    as=$2; case " $UT_CARRIED " in *" $l_tail "*) as=released ;; esac
     out=$(write_lease_tombstone "$slug" "$l_tail" "$as"); rc=$?
     printf '%s\n' "$out"
     [ "$rc" = 0 ] || { echo "unlease — not done · the unit lease $slug/unit/$l_tail was not written $as"; return 2; }
@@ -22819,23 +22918,25 @@ while [ $# -gt 0 ]; do
     --lease)        refuse_waive_unless_preflight --lease
                     shift; LV_ACT=${1:-}; [ $# -eq 0 ] || shift
                     export GOV_DOOR_VERB="lease.$LV_ACT"   # TOOL-dWellOiledMachine-58: the verb the record door reads
-                    LV_POS=(); LV_WIT=""; LV_AS=""; LV_FOR=""; LV_TO=""; LV_AFTER=""; _rl_rc=""
+                    LV_POS=(); LV_WIT=""; LV_AS=""; LV_FOR=""; LV_TO=""; LV_AFTER=""; LV_ROW=""; _rl_rc=""
                     # TOOL-dWellOiledMachine-1007 S2 - named keys of every lease, read-only; it takes no option, so
                     # it reads its own words before the options below are parsed.
                     if [ "$LV_ACT" = fields ]; then print_lease_fields "$@"; _rl_rc=$?; set --; fi
                     while [ $# -gt 0 ]; do
                       case "$1" in
-                        --witness|--as|--for|--to|--after)
+                        --witness|--as|--for|--to|--after|--row)
                           if [ $# -lt 2 ] || [ -z "$2" ]; then echo "lease not written — $1 takes a value"; _rl_rc=2; break; fi
-                          case "$1" in --witness) LV_WIT=$2 ;; --as) LV_AS=$2 ;; --to) LV_TO=$2 ;; --after) LV_AFTER=$2 ;; *) LV_FOR=$2 ;; esac
+                          case "$1" in --witness) LV_WIT=$2 ;; --as) LV_AS=$2 ;; --to) LV_TO=$2 ;; --after) LV_AFTER=$2 ;; --row) LV_ROW=$2 ;; *) LV_FOR=$2 ;; esac
                           shift 2 ;;
-                        --*) echo "lease not written — --lease takes --witness <sha>, --as <status>, --for draw, --to <fleet tag>[/<session>] or a fence's --after <tip>, not $1"; _rl_rc=2; break ;;
+                        --*) echo "lease not written — --lease takes --witness <sha>, --as <status>, --for draw, --to <fleet tag>[/<session>], a draw's --row <row> or a fence's --after <tip>, not $1"; _rl_rc=2; break ;;
                         *) LV_POS+=("$1"); shift ;;
                       esac
                     done
                     if [ -n "$_rl_rc" ]; then :
                     elif [ -n "$LV_AFTER" ] && [ "$LV_ACT" != fence ]; then
                       echo "lease not written — --after belongs to --lease fence alone"; _rl_rc=2
+                    elif [ -n "$LV_ROW" ] && [ "$LV_ACT" != draw ]; then
+                      echo "lease not written — --row belongs to --lease draw alone"; _rl_rc=2
                     elif [ "$LV_ACT" = flush ]; then
                       if [ "${#LV_POS[@]}" -gt 0 ] || [ -n "$LV_TO" ]; then echo "lease not written — --lease flush takes no argument"; _rl_rc=2
                       else run_lease_verb flush; _rl_rc=$?; fi
@@ -22866,7 +22967,7 @@ while [ $# -gt 0 ]; do
                     elif [ "${#LV_POS[@]}" -lt 2 ] || [ "${#LV_POS[@]}" -gt 3 ]; then
                       echo "lease not written — --lease <act> <kind> <name> [<sub>]: build <slug>, unit <slug> <id>, run <cadence> <period> or request <content key>"; _rl_rc=2
                     else
-                      run_lease_verb "$LV_ACT" "${LV_POS[0]}" "${LV_POS[1]}" "${LV_POS[2]:-}" "$LV_WIT" "$LV_AS" "$LV_FOR" "$LV_TO"; _rl_rc=$?
+                      run_lease_verb "$LV_ACT" "${LV_POS[0]}" "${LV_POS[1]}" "${LV_POS[2]:-}" "$LV_WIT" "$LV_AS" "$LV_FOR" "$LV_TO" "$LV_ROW"; _rl_rc=$?
                     fi
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dWellOiledMachine-58 S7 and S9 - the two closing items the record door admits, life.quiesce and

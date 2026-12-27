@@ -8468,6 +8468,11 @@
       "file": "tools/playbook/edge_grammar.py"
     },
     {
+      "id": "check_carried_close",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_carrier_parse",
       "kind": "function",
       "file": "tools/check-slow-suites.py"
@@ -9376,6 +9381,16 @@
       "id": "check_draw_cause",
       "kind": "function",
       "file": "tools/loop/budget.py"
+    },
+    {
+      "id": "check_draw_root",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_draw_row",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "check_drive",
@@ -11041,6 +11056,11 @@
       "id": "check_lease_deny",
       "kind": "function",
       "file": "tools/runtime/gate-guard.test.sh"
+    },
+    {
+      "id": "check_lease_draw",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_lease_fresh",
@@ -31038,6 +31058,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_build_status",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "print_call_refused",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -31081,6 +31106,11 @@
       "id": "print_card_unwritten",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "print_carry_forward",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "print_chain_verdict",
@@ -34223,6 +34253,11 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "read_carry_forward",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "read_case_list",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -34688,6 +34723,11 @@
       "file": "tools/codebase-map/map_diff.py"
     },
     {
+      "id": "read_commit_readme",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_commit_rules",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
@@ -35126,6 +35166,11 @@
       "id": "read_default_value",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "read_deferred_units",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_defined",
@@ -37091,6 +37136,11 @@
       "id": "read_intake",
       "kind": "function",
       "file": "tools/runtime/intake.py"
+    },
+    {
+      "id": "read_intake_answer",
+      "kind": "function",
+      "file": "tools/loop/placement.py"
     },
     {
       "id": "read_intake_keys",
@@ -39316,6 +39366,11 @@
       "id": "read_patch_lines",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "read_patch_parent",
+      "kind": "function",
+      "file": "tools/loop/budget.py"
     },
     {
       "id": "read_patch_receipt",
@@ -43820,6 +43875,11 @@
     {
       "id": "read_unit_rows",
       "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "read_unit_rows",
+      "kind": "function",
       "file": "tools/playbook/instruction_units.py"
     },
     {
@@ -43861,6 +43921,11 @@
       "id": "read_universal_cap",
       "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
+    },
+    {
+      "id": "read_unlease_mail",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "read_unnamed_count",
@@ -49746,6 +49811,11 @@
       "id": "resolve_browser",
       "kind": "function",
       "file": "tools/runtime/visual_capture.py"
+    },
+    {
+      "id": "resolve_budget_root",
+      "kind": "function",
+      "file": "tools/loop/budget.py"
     },
     {
       "id": "resolve_budget_tool",
@@ -64758,6 +64828,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "test_carry_forward_landing",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "test_ceiling_decides_before_any_label",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
@@ -65608,6 +65683,11 @@
       "file": "tools/memory-recall/test_recall_floor.py"
     },
     {
+      "id": "test_landing_intake",
+      "kind": "function",
+      "file": "tools/loop/placement.py"
+    },
+    {
       "id": "test_lang_mode_ratchet",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
@@ -65626,6 +65706,11 @@
       "id": "test_launch_role",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "test_lease_ended",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "test_lease_store",

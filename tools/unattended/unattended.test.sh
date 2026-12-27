@@ -21672,14 +21672,18 @@ hit  "$la_out" "fleet.toml"
 # ---- THE VERB'S OWN REFUSALS (refusal-branch-with-no-arm): each argument or table refusal exits 2 with
 # ---- its own line and writes nothing, so collapsing any one of them reds its row.
 la_n=$(git --git-dir="$LF/origin.git" for-each-ref refs/gov | grep -c .)
-for la_row in "bogus build tFix|the act is acquire, renew, release, take-over, offer or flush" \
+for la_row in "bogus build tFix|the act is acquire, renew, release, take-over, offer, draw or flush" \
     "acquire build|--lease <act> <kind> <name> [<sub>]" \
     "acquire nope tFix|the lease kind is build, unit, run or request" \
     "acquire build tFix --witness HEAD|--witness names a renewal's witness" \
     "release build tFix --as bogus|a release names its status with --as" \
     "renew build tFix --as landed|--as names a release's status" \
     "renew build tFix --witness|--witness takes a value" \
-    "renew build tFix --bogus x|--lease takes --witness <sha>, --as <status>, --for draw, --to <fleet tag>[/<session>] or a fence's --after <tip>, not --bogus" \
+    "renew build tFix --bogus x|--lease takes --witness <sha>, --as <status>, --for draw, --to <fleet tag>[/<session>], a draw's --row <row> or a fence's --after <tip>, not --bogus" \
+    "renew build tFix --row x|lease not written — --row belongs to --lease draw alone" \
+    "draw unit tFix TOOL-tFix-2 --row x|lease not written — --lease draw names a build lease, and a unit lease holds no draw" \
+    "draw build tFix|lease not written — --lease draw takes --row 'draw · <cause> · <item> · <spent>/<total>', not ''" \
+    "draw build tFix --row x|lease not written — --lease draw takes --row 'draw · <cause> · <item> · <spent>/<total>', not 'x'" \
     "flush extra|--lease flush takes no argument" \
     "renew build tNone|holds no lease to renew"; do
   la_out=$(run_lease_arm ${la_row%%|*}); la_rc=$?
@@ -21834,6 +21838,23 @@ cl_out=$(cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s2 GOV_RUNLO
 same "DSR4 --deploy unlease as a session holding no build lease exits 2" "$cl_rc" "2"; hit "$cl_out" "unlease — refused · not-holder"
 cl_out=$(cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "$SCRIPT" --deploy unlease tFix nosuch 2>&1); cl_rc=$?
 same "DSR4 --deploy unlease of no commit exits 2" "$cl_rc · $cl_out" "2 · unlease — not done · nosuch names no commit here and is no full sha"
+# ---- DEPL-dShippedRelease-69 S2: the landing's own rows say whether the lease is ended or handed over, so one that does
+# ---- not read, a crash of the reader and a loop kit that is not here each end the closer before any write; and a
+# ---- hand-over of a unit lease another session holds live is refused, where the door would let it by. The hand-over
+# ---- itself is `deploy_fixture.py --case engine-two-runs`.
+cl_no=0123456789012345678901234567890123456789; cl_why="unlease — not done · whether 01234567 carries a unit forward did not read: "
+cl_out=$(cd "$LF/c1" && write_writer_binding s1 daily-agent && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "$SCRIPT" --deploy unlease tFix "$cl_no" 2>&1); cl_rc=$?
+same "DSR69 S2 --deploy unlease over a landing this clone cannot read exits 2" "$cl_rc" "2"; hit "$cl_out" "${cl_why}deploy.carry-forward — refused · the tree of 01234567 does not read here"
+cl_out=$( run_loop_verb() { _bd_rc=1; _bd_out="Traceback: planted"; _bd_why=$_bd_out; }; read_carry_forward tFix "$cl_no" ); cl_rc=$?
+same "DSR69 S2 a crash of the reader, whose exit is a false answer's, is no answer" "$cl_rc · $cl_out" "2 · ${cl_why}Traceback: planted"
+cl_out=$( run_loop_verb() { _bd_why="no loop kit"; return 1; }; read_carry_forward tFix "$cl_no" ); cl_rc=$?
+same "DSR69 S2 with no loop kit the closer writes nothing" "$cl_rc · $cl_out" "2 · unlease — not done · no loop kit"
+same "DSR69 S2 ...and the build lease is unmoved" "$(git --git-dir="$LF/origin.git" rev-parse -q --verify refs/gov/leases/tFix/build)" "$cl_tip"
+seed_lease_at tFix/unit/TOOL-tFix-8 tFix unit b s-o live "$(derive_claim_now)" 1 >/dev/null
+cl_out=$( cd "$LF/c1" && export USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 && set +u && . "$SCRIPT" >/dev/null 2>&1 && load_driver_conf >/dev/null 2>&1
+  write_lease_tombstone tFix TOOL-tFix-8 released ); cl_rc=$?
+same "DSR69 S2 a unit lease another session holds live is not handed over" "$cl_rc · $cl_out · $(read_lease_field tFix/unit/TOOL-tFix-8 status)" "1 · lease refused — live-holder · tFix/unit/TOOL-tFix-8 · live"
+git --git-dir="$LF/origin.git" update-ref -d refs/gov/leases/tFix/unit/TOOL-tFix-8
 # ---- DEPL-dShippedRelease-58: the recommendation of a landing is refused before the scoring where the commit is not
 # ---- here, and where the index holds anything else, which its own commit would carry.
 cl_out=$(cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "$SCRIPT" --deploy recommend tFix nosuch 2>&1); cl_rc=$?
@@ -24484,6 +24505,37 @@ for dt_row in "renew build tFix --for draw|--for draw names a build lease's acqu
   dt_out=$(run_lease_arm ${dt_row%%|*}); dt_rc=$?
   same "DPR16 the refusal of [${dt_row%%|*}] exits 2" "$dt_rc" "2"; hit "$dt_out" "${dt_row#*|}"
 done
+# ---- DEPL-dShippedRelease-69 S7 and S8: `--for draw` over no lease ref mints its hold on a build closed at the
+# ---- advertised tip and is refused on any other or an unread one, each with its own line and no ref written; a draw
+# ---- takes a draw's hold alone, and is never queued. The writes themselves are `deploy_fixture.py --case lease-draw`.
+git --git-dir="$LF/origin.git" update-ref -d refs/gov/leases/tFix/build
+dt_at=$(git -C "$LF/c1" rev-parse origin/main); dt_at="main at ${dt_at:0:8}"
+dt_out=$(run_lease_arm acquire build tFix --for draw); dt_rc=$?
+same "DSR69 S8 a build whose README holds no status line is not closed, exit 1" "$dt_rc" "1"
+hit  "$dt_out" "lease refused — live-root · tFix/build · its README on $dt_at reads none, and a draw holds a closed build"
+dt_out=$(run_lease_arm acquire build tNoRoot --for draw); dt_rc=$?
+same "DSR69 S8 a slug with no README exits 2" "$dt_rc" "2"
+hit  "$dt_out" "lease not written — no-root · tNoRoot/build · $dt_at holds no README of tNoRoot"
+for dt_a in "1|no loop kit|no loop kit" "0|Traceback: planted|the status of tFix did not read: Traceback: planted"; do
+  dt_out=$( cd "$LF/c1" && export USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 && set +u && . "$SCRIPT" >/dev/null 2>&1 && load_driver_conf >/dev/null 2>&1
+    dt_w=${dt_a#*|}; run_loop_verb() { _bd_rc=1; _bd_why=${dt_w%%|*}; _bd_out=$_bd_why; return "${dt_a%%|*}"; }
+    run_lease_verb acquire build tFix "" "" "" draw 2>/dev/null ); dt_rc=$?
+  same "DSR69 S8 a status that does not read is no closed build [${dt_a%%|*}]" "$dt_rc" "2"; hit "$dt_out" "lease not written — ${dt_a##*|}"
+done
+dt_t=$(git --git-dir="$LF/origin.git" rev-parse refs/heads/main)
+git --git-dir="$LF/origin.git" update-ref refs/heads/main "$(git --git-dir="$LF/origin.git" commit-tree "$dt_t^{tree}" -p "$dt_t" -m elsewhere)"
+dt_out=$(run_lease_arm acquire build tFix --for draw); dt_rc=$?
+git --git-dir="$LF/origin.git" update-ref refs/heads/main "$dt_t"
+same "DSR69 S8 a tip this clone lacks exits 2" "$dt_rc" "2"; hit "$dt_out" "lease not written — the default branch did not read, so whether tFix is closed is unknown: "
+same "DSR69 S8 none of them wrote a lease" "$(git --git-dir="$LF/origin.git" for-each-ref refs/gov/leases/tFix/build refs/gov/leases/tNoRoot | grep -c .)" "0"
+dt_l="draw · patch:tPatch · item.entry.claim · 1/4"
+seed_lease_at tNh/build tNh build a s1 live "$(derive_claim_now)" 1 >/dev/null
+dt_out=$(run_lease_arm draw build tNh --row "$dt_l"); dt_rc=$?
+same "DSR69 S7 a lease of this session that is no draw's hold exits 1, unmoved" "$dt_rc $(read_lease_field tNh/build status)" "1 live"
+hit  "$dt_out" "lease refused — no-hold · tNh/build · it is no draw's hold: --lease acquire build tNh --for draw takes one"
+mv "$LF/origin.git" "$LF/away.git"; dt_out=$(run_lease_arm draw build tNh --row "$dt_l"); dt_rc=$?; mv "$LF/away.git" "$LF/origin.git"
+same "DSR69 S7 a draw whose remote does not answer exits 1 and queues nothing" "$dt_rc $(cat "$LF/c1/.git/gov-queue.log" 2>/dev/null | grep -c tNh)" "1 0"
+hit  "$dt_out" "lease refused — offline · tNh/build · "
 # ---- AC12: CLAIM_READS names both new classes; the GH19 arm types each of their cells.
 dt_rows=$(sed -n 's/^CLAIM_READS="\(.*\)"$/\1/p' "$SCRIPT")
 hit  "$dt_rows" "foreign-tombstone"
@@ -25341,12 +25393,12 @@ same "DPR40 AC2 with no session the flush exits 0, the queue empty and the lease
   "$il_rc $(grep -c . "$LF/c1/.git/gov-queue.log") $(git --git-dir="$LF/origin.git" for-each-ref refs/gov/leases/tQueue | grep -c .)" "0 0 1"
 run_lease_arm acquire build tFix >/dev/null
 il_refs=$(git --git-dir="$LF/origin.git" for-each-ref --format='%(refname) %(objectname)' refs/gov); il_rc=""
-for il_a in "acquire build tFix" "take-over build tFix" "renew build tFix" "release build tFix --as withdrawn" "offer build tFix --to b"; do
+for il_a in "acquire build tFix" "take-over build tFix" "renew build tFix" "release build tFix --as withdrawn" "offer build tFix --to b" "draw build tFix"; do
   il_out=$(run_offer_arm "$LF/c1" daily-agent - $il_a)
   il_rc="$il_rc$? $(printf '%s\n' "$il_out" | grep -cxF 'lease not written — no session: CLAUDE_CODE_SESSION_ID is unset and no keepalive identifies this holder') "
 done
-same "DPR40 AC4 acquire, take-over, renew, release and offer each exit 2 printing no session, the origin unmoved" \
-  "$il_rc$([ "$(git --git-dir="$LF/origin.git" for-each-ref --format='%(refname) %(objectname)' refs/gov)" = "$il_refs" ] && echo unmoved || echo moved)" "2 1 2 1 2 1 2 1 2 1 unmoved"
+same "DPR40 AC4 acquire, take-over, renew, release, offer and draw each exit 2 printing no session, the origin unmoved" \
+  "$il_rc$([ "$(git --git-dir="$LF/origin.git" for-each-ref --format='%(refname) %(objectname)' refs/gov)" = "$il_refs" ] && echo unmoved || echo moved)" "2 1 2 1 2 1 2 1 2 1 2 1 unmoved"
 il_out=$(run_offer_arm "$LF/c1" daily-agent - seize build tFix); il_rc=$?
 il_o2=$(run_lease_arm seize build tFix); il_rc="$il_rc $?"
 same "DPR40 S2 an act on neither list is gated with no session, and meets the act check with one" \

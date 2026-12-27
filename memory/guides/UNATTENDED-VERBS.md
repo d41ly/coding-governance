@@ -631,7 +631,12 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   build <slug>`, `unit <slug> <id>`, `run <cadence> <period>` or `request <content key>`, the key twelve
   lower-case hex digits (PINNED) that `--request` printed, `--witness <sha>` on a renewal and
   `--as landed|aborted|withdrawn` on a release; `--lease flush` pushes this node's queued offline
-  writes. `--lease offer <kind> <name> [<sub>] --to <fleet tag>` offers an absent or `released`
+  writes. `--lease acquire build <slug> --for draw` holds a closed build for a patch's draw on its budget, over
+  its tombstone or, where the remote holds no lease of it, over nothing, refused `live-root` (exit 1) while its
+  README on the default branch reads live and `no-root` (exit 2) where there is none; `--lease draw build <slug>
+  --row 'draw · <cause> · <item> · <spent>/<total>'` then writes that row and releases the hold in one commit,
+  `lease — <tail> · drawn · epoch <n>`, and refuses `no-hold` (exit 1) a lease that is no draw's hold, exit 2 any
+  other row (DEPL-dShippedRelease-69). `--lease offer <kind> <name> [<sub>] --to <fleet tag>` offers an absent or `released`
   lease to one node for `leases.offer-seconds`, printing `lease — <tail> · offer <target> · epoch <n>`,
   and `--to <fleet tag>/<session>` to one session of it; inside the window every other node, and
   every other session of the named one, is refused `offered`. A tag `fleet.toml` does not hold, or
@@ -641,7 +646,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `lease refused — <cause> · <tail> · <holder>` (exit 1; `live-holder`, `tombstone`, `epoch-fence`,
   `overlap`, `offline`, or an offer's `offered`, naming its target, and `terminal`), or
   `lease not written — <why>` (exit 2: no session, `CLAUDE_CODE_SESSION_ID` unset, empty or
-  `absent`, at a holder act, `acquire`, `take-over`, `renew`, `release` or `offer`, before any read,
+  `absent`, at a holder act, `acquire`, `take-over`, `renew`, `release`, `offer` or `draw`, before any read,
   while `flush`, `prune` and `fence` run with no session; a bad segment, a level `leases.granularity` excludes, a refused policy key, a node with no `fleet.toml` row, a witness
   that records no transition and is no open question, or an offline write whose ref's newest queued
   line is no readable queued commit, `<tail> · queued commit unreadable; nothing queued`, nothing
@@ -743,11 +748,14 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   - `--deploy unlease <slug> [<sha>]`, under `GOV_DOOR_VERB=deploy.unlease`: the build's mail is copied into its
     folder and, with the snapshot and, where the close is due, its transition, landed as one records-only
     landing through `LANDER --prepare` and `--land`, gated as any landing. No mail ref is pruned until each copy
-    is on the default branch. Then the unit leases and the build lease read `landed`, for good. `unlease — held`
+    is on the default branch. Then the unit leases and the build lease read `landed`, for good, unless the
+    landing left a unit DEFERRED, a spec run's among them: then the build lease and each deferred unit's read
+    `released`, so the next run of the slug acquires them, and asked again it prints `already handed over`
+    (DEPL-dShippedRelease-69). `unlease — held`
     or `records — held`, exit 3, leaves the refs and the lease as they were. It runs from a clean run branch that
     holds `<sha>`.
   - `--deploy close <slug> [<sha>]`: the build's transition into `landed`, recorded once every lease and the
-    mailbox are over, `build.closes` lets it, and the full bar on the landed commit is settled. `close — <slug> ·
+    mailbox are over, a lease that landing handed over among them, `build.closes` lets it, and the full bar on the landed commit is settled. `close — <slug> ·
     held · <term> · <why>` exit 3 names the first that does not hold. A filed red declares one wait, `core-settled`,
     to `flow.wait-ceiling` hours after the landing was recorded: a core verdict of any landing asks the close again,
     and past it the owner gets one item. The transition is recorded and landed from a worktree of the advertised tip at
