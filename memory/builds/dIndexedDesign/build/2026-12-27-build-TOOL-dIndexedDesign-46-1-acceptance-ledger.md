@@ -34,6 +34,8 @@ suite, no slice of one and no gate leg ran.
   The case of `spec-audit: yes` reads as TOOL-dIndexedDesign-52 S1 restates it: a refusal naming the key, `readme` and the value,
   as a bare key is, shown `(empty)`. So is an undated project default, naming `project`, and a conf that ends in a `return`,
   an `exit`, an unbound reference or a syntax error; one that ends in `false` is read.
+  Note, TOOL-dIndexedDesign-52 S3: over a README carrying `spec-audit: yes`, `--design-exit` exits 2 naming `spec-audit`; this case
+  replaces the criterion's, which read that no lens line is printed.
 - AC10 — `grep -n "TOOL-dIndexedDesign-46 S"` — over the ledgers of TOOL-dIndexedDesign-20, TOOL-dIndexedDesign-34,
   TOOL-dIndexedDesign-35, TOOL-dIndexedDesign-36 and TOOL-dIndexedDesign-38 it prints the notes of S1, S3, S6, S7, S9, S12, S21, S23,
   S26 and S27, each a continuation line. `loop.toml` holds the `[[stand-in]]` row of `item.design.ready`, whose item
