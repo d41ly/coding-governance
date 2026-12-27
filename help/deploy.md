@@ -236,11 +236,9 @@ then, so `unlease` ends nothing for good. It hands over the build's lease and th
 read `released`, and it prints `build lease released`. The next run of the same build takes them with
 `--lease acquire build <slug>`. A unit that was finished still reads `landed`.
 
-`close` works on the released leases, so this run closes as any other. Run `close` before the next run takes the lease:
+`close` works on the released leases, so this run closes as any other. That includes a `close` that comes later, for
+example because the bar on the landed commit was red when `unlease` ran. Run `close` before the next run takes the lease:
 after that, `check_unleased` holds until the next run ends it.
-
-If the bar on the landed commit was red when `unlease` ran, `close` comes later, and here it cannot land yet. It prints
-`records — held · the lander's --land exited 1`, exit 3, because the lander still wants a lease that has ended for good.
 
 ### Review a landing
 
@@ -295,12 +293,13 @@ left one by one: `notify`, `snapshot`, `unlease`, `close`.
 | `check_released` | the policy key `build.closes` lets a landing close the build. A value that waits for a release holds it here |
 | `check_core_settled` | the full bar on the landed commit was green, or [its red is settled](#when-a-red-is-settled) |
 | `check_landing_review` | the landing's review is finished, or your policy asked for none. See [Review a landing](#review-a-landing) |
+| `test_late_records_lease` | the lander would let the record by. The line above it, `late-records — <slug> · refused · <why>`, says why not. If the remote did not answer, run `close` again. See [Land the records of a landed build](landing.md#land-the-records-of-a-landed-build) |
 
 On a red with a filed patch, the build waits by itself. Each new answer of a bar on any landed commit asks `close` again,
 so the patch's green closes the build. After `flow.wait-ceiling` hours, counted from the landing record, you get one owner
 item. To end the wait, write the exception above or raise that key, then run `--deploy close <slug> <sha>`.
 
-**A close that comes later lands by itself.** The build's leases have ended by then, so `close` does not use your tree. It
+**A close that comes later lands by itself.** The build's leases have ended or been handed over by then, so `close` does not use your tree. It
 makes a worktree of the default branch at `.git/gov/close-wake/<slug>`, on a branch `records/<slug>`, records the close
 there, lands it with your lander and removes both again.
 

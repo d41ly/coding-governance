@@ -9798,6 +9798,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "check_fence_causes",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_fence_records",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -11053,12 +11058,22 @@
       "file": "tools/loop/placement.py"
     },
     {
+      "id": "check_late_carried",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_late_close",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_late_held",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_late_lease",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
     },
@@ -19541,6 +19556,11 @@
       "id": "derive_feed_row",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "derive_fence_cause",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "derive_fetch_url",
@@ -40921,6 +40941,11 @@
       "id": "read_recorded_grammars",
       "kind": "function",
       "file": "tools/memory-tree/id_grammar.py"
+    },
+    {
+      "id": "read_recorded_landings",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_recorded_phase",
@@ -66258,6 +66283,11 @@
       "file": "tools/drift-audit/selftest.py"
     },
     {
+      "id": "test_late_records_lease",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "test_launch",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
@@ -66611,6 +66641,11 @@
       "id": "test_native_parentless_row_is_orphan_and_reaped",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_newest_carried",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "test_next",

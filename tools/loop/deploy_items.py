@@ -13,7 +13,7 @@ landing review the policy asks for, before `item.deploy.notify`, and `dispose-la
     python deploy_items.py admit --slug <slug> [--root <path>]
     python deploy_items.py land --build <slug> [--root <path>]
     python deploy_items.py outcome <sha> [--root <path>]
-    python deploy_items.py records-landing --slug <slug> [--root <path>]
+    python deploy_items.py records-landing | late-records --slug <slug> [--root <path>]
     python deploy_items.py queue-exit --slug <slug> --tree <tree> --why <why> [--root <path>]
     python deploy_items.py read-landing <sha> [--at <commit>] [--root <path>]
     python deploy_items.py check-distill <sha> [--at <commit>] [--root <path>]
@@ -33,7 +33,8 @@ landing review the policy asks for, before `item.deploy.notify`, and `dispose-la
     python deploy_items.py --selftest
 
 `parents` exits 0 for `land`, 3 for `awaiting`, 4 for `route`; `admit` 0 for admitted, 3 for not yet, 4 for a
-remote that did not answer; `records-landing` 0 for a landing of records alone, 1 for any other; `land` 0 for a landing the
+remote that did not answer; `records-landing` 0 for a landing of records alone, 1 for any other; `late-records` 0 where the
+build's lease lets a landing of them go without a fence, 1 where it does not or was not read; `land` 0 for a landing the
 remote holds, 3 for one that waits, 4 for a route back; `outcome`
 0, 1 for `unlanded`; `queue-exit` 0 for a row written; `read-landing` 0 for a record, 1 for none or a refused one;
 `check-distill` as `read-landing`, and 1 for a field that claims a join nobody made; `core` 0 for a green or a red on the
@@ -130,6 +131,13 @@ WAIT_ITEM, LEAVE_OPTION = "wait-deadline", "leave-queue"
 #: The one build lease verdict of `--claims` that lets an entry hold the others back, the one a finished build reads, and
 #: the one a hand-over leaves.
 LEASE_LIVE, LEASE_OVER, LEASE_HANDED = "live", "terminal", "released"
+#: The verdict of a lease whose record or age nobody could read, and the word for a name `--claims` prints no row of.
+LEASE_UNKNOWN, LEASE_NONE = "unknown", "none"
+#: How a landing of records goes without a fence past a lease that is not terminal, and the causes of the driver's fence read
+#: that say another run holds that lease, or nobody. `offline` is none of them, and a cause not named here lets nothing by
+#: (DEPL-dShippedRelease-94).
+LATE_CARRIED, FENCE_CAUSES = "carry-forward", ("live-holder", "tombstone", "offered")
+FENCE_REFUSED, FENCE_HELD, FENCE_NO_LEASE = "lease refused — ", "fence — refs/gov/leases/", "fence — none · no lease on the remote"
 #: The parent states that take a build out of the queue.
 QUEUE_ENDS = ("landed", "withdrawn", "superseded")
 #: The default of `landing.order` and the line every run under it prints, no plan priority existing yet
@@ -139,8 +147,9 @@ PLAN_REASON = "landing.order: %s reads first-verified — no plan priority in th
 #: The value that leaves the order to the owner, the item's kind and its two options, the second recommended.
 OWNER_ORDER, ORDER_ITEM, ORDER_OPTIONS = "owner-orders", "landing-order", ("land-next", "hold")
 #: The driver's calls, each sourced by `run_queue_driver`: one namespace's bounded read into this node's cache, or
-#: `queue off` where the repository takes no leases; the rows of `--claims`; and one entry written by compare-and-swap on
-#: the tip read. A read the remote did not answer exits `EXIT_UNANSWERED`, by the driver's own flag and never its text.
+#: `queue off` where the repository takes no leases; the rows of `--claims`; the fence read of one build's lease, its answer
+#: alone; and one entry written by compare-and-swap on the tip read. A read the remote did not answer exits
+#: `EXIT_UNANSWERED`, by the driver's own flag and never its text.
 READ_QUEUE_SH = r'''load_driver_conf || exit 2
 [ "$RUN_CLAIMS" = on ] || { echo "queue off"; exit 0; }
 read_gov_namespace quiet "$2" || { echo "$GN_WHY"; [ -z "$GN_OFFLINE" ] || exit 4; exit 2; }
@@ -151,6 +160,7 @@ print_claims; rc=$?
 [ -z "$CL_OFFLINE" ] || { echo "$CL_WHY"; exit 4; }
 exit "$rc"
 '''
+READ_FENCE_SH = '( load_driver_conf && main --lease fence build "$2" ) 2>/dev/null'
 WRITE_QUEUE_SH = r'''load_driver_conf || exit 2
 t=$(resolve_fleet_tag 2>/dev/null) || t=-
 c=$(build_gov_commit "$3" "$4"$'\n'"fleet-tag: $t") || { echo "the commit could not be built in this clone"; exit 2; }
@@ -954,6 +964,20 @@ def test_records_commit(sha, slug, root, commit=None):
     return passed == ["none"] or not passed and commit["subject"].startswith((MOVE_SUBJECT % slug, CARD_SUBJECT % slug))
 
 
+def read_recorded_landings(slug, root):
+    """The sha of each landing record that reads and names `slug`, the records fetched when this is first asked and each read
+    as it is asked for. `RemoteUnanswered` where the remote did not answer; ValueError where they do not read."""
+    rc, said = run_queue_driver(root, READ_QUEUE_SH, LANDING_NS)
+    if rc != 0:
+        raise (RemoteUnanswered if rc == EXIT_UNANSWERED else ValueError)("the landing records do not read: %s" % said[-1])
+    for sha, at in read_build_landings({slug}, root):
+        state, got = read_landing(sha, root, at)
+        if state == DEAD:
+            raise RemoteUnanswered("the landing record of %s does not read: %s" % (sha[:8], got))
+        if state == RECORDED:
+            yield sha
+
+
 def test_records_landing(slug, root):
     """Whether what `root`'s HEAD would land is `slug`'s records and nothing else, for a build that has landed: the range of
     the commits the default branch lacks holds one at least and `test_records_commit` is true of each, and a landing record
@@ -966,16 +990,7 @@ def test_records_landing(slug, root):
     commits = read_records_commits(slug, root, "%s..HEAD" % tip)
     if not commits or not all(test_records_commit(c["sha"], slug, root, c) for c in commits):
         return False
-    rc, said = run_queue_driver(root, READ_QUEUE_SH, LANDING_NS)
-    if rc != 0:
-        raise (RemoteUnanswered if rc == EXIT_UNANSWERED else ValueError)("the landing records do not read: %s" % said[-1])
-    for sha, at in read_build_landings({slug}, root):
-        state, got = read_landing(sha, root, at)
-        if state == DEAD:
-            raise RemoteUnanswered("the landing record of %s does not read: %s" % (sha[:8], got))
-        if state == RECORDED:
-            return True
-    return False
+    return next(read_recorded_landings(slug, root), None) is not None
 
 
 def print_records_landing(slug, root):
@@ -983,6 +998,53 @@ def print_records_landing(slug, root):
     held = test_records_landing(slug, root)
     print("records-landing — %s · %s" % (slug, "records alone" if held else "no landing of records alone"))
     return 0 if held else 1
+
+
+def test_newest_carried(slug, root):
+    """Whether the newest landing of `slug` carries units forward, by `test_carry_forward_landing` at its commit: the landing
+    whose hand-over the build's lease is in. The slug names no commit, so the landing records do; the newest is the one no
+    other recorded landing contains, by history and no clock, and where two are, each has to carry. False with no record."""
+    shas = list(read_recorded_landings(slug, root))
+    if not shas:
+        return False
+    rc, newest = read_git(root, "merge-base", "--independent", *shas)
+    if rc != 0 or not newest:
+        raise ValueError("the landings of %s have no order here, git merge-base exited %d" % (slug, rc))
+    return all(test_carry_forward_landing(slug, sha, root) for sha in newest.split())
+
+
+def derive_fence_cause(rc, said):
+    """`(cause, why)` of the driver's one fence read, which exited `rc` and said the lines `said`: the cause where it names a
+    lease this session does not hold, one of `FENCE_CAUSES`, or `LEASE_NONE` for no lease on the remote, else empty with why.
+    A fence line says this session holds it; leases off, `offline`, a cause not listed, an exit and a line that do not
+    belong together and more lines than one are each no such answer."""
+    line = said[0] if len(said) == 1 else ""
+    if (rc, line) == (0, FENCE_NO_LEASE):
+        return LEASE_NONE, ""
+    if rc == 0 and line.startswith(FENCE_HELD):
+        return "", "this session holds its build lease, so the landing without the flag is its route"
+    cause = line.removeprefix(FENCE_REFUSED).split(" ")[0] if rc == 1 and line.startswith(FENCE_REFUSED) else ""
+    return (cause, "") if cause in FENCE_CAUSES else ("", "the fence read names no other holder, exit %d: %s" % (rc, said[-1]))
+
+
+def test_late_records_lease(slug, root):
+    """Whether the build lease of `slug` lets a landing of its records go without a fence, one line saying how or why not
+    (DEPL-dShippedRelease-94 S1). `--claims` reads it terminal; or its newest landing carries units forward, so that the lease
+    is another run's or nobody's, and the driver's fence read says so by its cause. A lease this session holds is fenced
+    instead, and whatever was not read, the claims, the landings or the fence, lets nothing by. What it does not check: a lease
+    written after the read, which `test_records_landing` confines to the build's own records."""
+    try:
+        word = read_build_leases(root).get(slug, LEASE_NONE)
+        how, why = LEASE_OVER if word == LEASE_OVER else "", "its build lease reads '%s', and nobody can say whose it is" % word
+        if word not in (LEASE_OVER, LEASE_UNKNOWN):
+            why = "its build lease reads '%s', not terminal, and its newest landing hands no unit to another run" % word
+            if test_newest_carried(slug, root):
+                cause, why = derive_fence_cause(*run_queue_driver(root, READ_FENCE_SH, slug))
+                how = cause and "%s · %s" % (LATE_CARRIED, cause)
+    except ValueError as e:
+        how, why = "", str(e)
+    print("late-records — %s · %s" % (slug, how or "refused · %s" % why))
+    return bool(how)
 
 
 def test_queue_entry_owed(build, entries, root):
@@ -2300,7 +2362,8 @@ def run_deploy_close(slug, sha, root):
     """`item.deploy.close`: the build closes where its leases are over, its release lets it, its landed commit's bar is
     settled and its landing review is disposed or was not placed -> 0 its transition is owed, `NOTHING_OWED` the default branch holds it; 3 naming the first term that does not
     hold, and on a filed red the wait that asks again. It writes nothing in `root`: no lease is left to land by from here, so
-    the driver records and lands the transition in a tree of its own (DEPL-dShippedRelease-68 S3)."""
+    the driver records and lands the transition in a tree of its own (DEPL-dShippedRelease-68 S3), which is owed only where
+    the lander would let it by, `test_late_records_lease` (DEPL-dShippedRelease-94 S4)."""
     full = resolve_full_sha(sha, root)
     held, why = check_unleased(slug, full, root)
     term = check_close_due(slug, full, root) if held else ("check_unleased", why)
@@ -2308,7 +2371,11 @@ def run_deploy_close(slug, sha, root):
         tip, why = read_advertised_tip(root)
         if not tip:
             raise ValueError("the advertised tip is unread: %s" % why)
-        return NOTHING_OWED if print_standing_close(slug, full, tip, root) else 0
+        if print_standing_close(slug, full, tip, root):
+            return NOTHING_OWED
+        if test_late_records_lease(slug, root):
+            return 0
+        term = ("test_late_records_lease", "no lander would land its record now")
     print("%s — %s · held · %s · %s" % (SAY_CLOSE, slug, *term))
     if term[0] == "check_core_settled" and term[1].startswith("filed "):
         print("%s — %s · %s" % (SAY_CLOSE, slug, write_core_wait(slug, full, root)))
@@ -3291,25 +3358,35 @@ LATE_USAGE = ((("--land", "--slug", FX_BUILD, "--records-after-close", "--record
 
 
 def check_late_refusals(w):
-    """DEPL-dShippedRelease-68 AC2: `--land --records-after-close` over a prepared merge of records alone, a landing record
-    naming the build. A call of another shape is an argument refusal. No lease on the remote, a live one, one read terminal
-    before the turn and live again before the push, one that does not read, a product file in the range and no loop kit
-    beside the lander are each refused with exit 1, one line saying why and the remote's tip where it was. All but the third
-    leave the turn that `--prepare` took untouched."""
+    """DEPL-dShippedRelease-68 AC2 and DEPL-dShippedRelease-94 AC3: `--land --records-after-close` over a prepared merge of
+    records alone, a landing record naming the build. A call of another shape is an argument refusal. Of a landing that deferred
+    nothing, no lease on the remote and a live one; an answer about the lease that failed, and one of exit 0 the lander does not
+    know; of a landing that carries a unit forward, a lease handed over before the turn and this session's before the push, and
+    a product file in the range under one still handed over; and no loop kit beside the lander are each refused with exit 1, one
+    line saying why and the remote's tip where it was. All but the fifth leave the turn that `--prepare` took untouched."""
+    carried = w.read_ref(FX_MAIN)
+    w.write_landed(FX_BUILD)
+    run_fixture_git(w.a, "fetch", "-q", FIXTURE_REMOTE)
     w.write_lander_clone(w.a, FX_BUILD)
     prior = w.read_ref(FX_MAIN)
     for argv, line in LATE_USAGE:
         rc, said = w.run_push_main(w.a, *argv)
         w.check("%s exits 2" % " ".join(argv), rc == 2 and said.splitlines() == [line], (rc, said))
-    w.write_hub_commit("%s/%s" % (LANDING_NS, prior), render_landing_body({
-        "sha": prior, "builds": FX_BUILD, "units": "TOOL-%s-1" % FX_BUILD, "outcome": "landed-gated", "pre-push": "plant",
-        "closes": "at-landing", **LANDING_UNSET}))
+
+    def write_landing(sha):
+        """The landing record of `sha` on the hub, the build's one."""
+        w.write_hub_commit("%s/%s" % (LANDING_NS, sha), render_landing_body({
+            "sha": sha, "builds": FX_BUILD, "units": "TOOL-%s-1" % FX_BUILD, "outcome": "landed-gated", "pre-push": "plant",
+            "closes": "at-landing", **LANDING_UNSET}))
+    write_landing(prior)
     run_fixture_git(w.a, "reset", "-q", "--hard", FIXTURE_REMOTE + "/main")
     write_fixture_commit(w.a, {"memory/builds/%s/note.md" % FX_BUILD: "late\n"}, "records(%s): late\n\nPass: none" % FX_BUILD)
     w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
     turn = w.read_ref(FX_TICKET)
     kits = w.render_launchers()
-    loop, driver = (next(p for p in kits if p.endswith("/" + name)) for name in (pathlib.Path(__file__).name, "unattended.sh"))
+    loop, lease = next(p for p in kits if p.endswith("/" + pathlib.Path(__file__).name)), "refs/gov/leases/%s/build" % FX_BUILD
+    said_by = "its lease does not let them by, late-records exit %%d: late-records — %s · %%s" % FX_BUILD
+    finished = "refused · its build lease reads '%s', not terminal, and its newest landing hands no unit to another run"
 
     def run_late(label, why, moved=False):
         """One landing under the flag, refused with `why` in its line, the turn renewed first where `moved`."""
@@ -3318,20 +3395,29 @@ def check_late_refusals(w):
         w.check("%s is refused, exit 1, nothing pushed" % label, (rc, cls, w.read_ref(FX_MAIN), lines) == (1, "refused", prior, [
             "push-main: --records-after-close refused for '%s', so nothing was pushed (exit 1): %s" % (FX_BUILD, why)]) and
             moved == (w.read_ref(FX_TICKET) != turn), (rc, cls, lines or said[-300:]))
-    run_late("a build with no lease", "its build lease reads 'none', not terminal")
+    run_late("a build with no lease", said_by % (1, finished % LEASE_NONE))
     w.write_lease(FX_BUILD)
-    run_late("a live lease", "its build lease reads 'live', not terminal")
-    w.write_lease(FX_BUILD, "landed")
-    asked, row = (w.top / "asked").as_posix(), "%s\\ta\\t-\\t-\\t" % FX_BUILD
-    write_fixture_files(w.a, {driver: "#!/usr/bin/env bash\necho 'the remote did not answer'\nexit 2\n"})
-    run_late("a lease that does not read", "its lease was not read, --claims exit 2: the remote did not answer")
-    write_fixture_files(w.a, {driver: '#!/usr/bin/env bash\nword=terminal; [ ! -f "%s" ] || word=live\n'
-                              ': > "%s"; printf "%s$word\\n"\n' % (asked, asked, row)})
-    run_late("a lease live again before the push", "its build lease reads 'live', not terminal", moved=True)
+    held = w.read_ref(lease)
+    run_late("a live lease", said_by % (1, finished % LEASE_LIVE))
+    for label, code, answer in (("a lease that was not read", 1, "refused · the remote did not answer"),
+                                ("an answer of exit 0 the lander does not know", 0, "let by")):
+        write_fixture_files(w.a, {loop: "import sys\nsys.stdout.reconfigure(encoding='utf-8')\nprint('late-records — %s · %s')\n"
+                                  "sys.exit(%d)\n" % (FX_BUILD, answer, code)})
+        run_late(label, said_by % (code, answer))
+    run_fixture_git(w.hub, "update-ref", "-d", "%s/%s" % (LANDING_NS, prior))
+    write_landing(carried)
+    w.write_lease(FX_BUILD, LEASE_HANDED)
+    # the first ask's last read, then the lease taken by this session: the second ask is over another holder than the first
+    write_fixture_files(w.a, {loop: "import atexit, subprocess, sys\nif sys.argv[1] == 'records-landing':\n    atexit.register("
+                              "subprocess.run, %r)\n%s" % (["git", "--git-dir", w.hub.as_posix(), "update-ref", lease, held], kits[loop])})
+    run_late("a lease handed over at the first ask and this session's at the second", said_by % (
+        1, "refused · this session holds its build lease, so the landing without the flag is its route"), moved=True)
     turn = w.read_ref(FX_TICKET)
-    write_fixture_files(w.a, {driver: kits[driver]})
+    write_fixture_files(w.a, {loop: kits[loop]})
+    w.write_lease(FX_BUILD, LEASE_HANDED)
     write_fixture_commit(w.a, {"product.txt": "x\n"}, "records(%s): x\n\nPass: none" % FX_BUILD)
-    run_late("a product file in the range", "HEAD is not its records alone, records-landing exit 1: records-landing — %s · no "
+    run_late("DEPL-dShippedRelease-94 AC3: a product file in the range under a released lease", "HEAD is not its records alone, "
+             "records-landing exit 1: records-landing — %s · no "
              "landing of records alone" % FX_BUILD)
     (w.a / loop).unlink()
     run_late("a lander with no loop kit beside it", "no loop kit holding deploy_items.py beside this lander")
@@ -3441,8 +3527,9 @@ LANDING_PLANTS = {
     "admission-unanswered": ("the remote gone before each read `admit` makes of it", check_admission_unanswered, {}),
     "admission-exits": ("`admit` stubbed to each exit beside the lander", check_admission_exits, {}),
     "admission-no-python": ("no python launcher the lander can run", check_admission_no_python, {}),
-    "records-after-close": ("the lander's `--records-after-close` where the build is not closed or more than its records "
-                            "would land", check_late_refusals, {}),
+    "records-after-close": ("the lander's `--records-after-close` where the build's lease is this session's or its landing "
+                            "deferred nothing, or more than its records would land", check_late_refusals,
+                            {"rows": LANDING_ROWS["spec-run-one-closed"]}),
     "class-attended": ("an attended landing over a default green bar", check_attended_landing, {}),
     "class-attended-lost": ("the remote gone inside a landing's push", check_attended_lost, {}),
     "outcome-buried": ("a landed commit with no outcome record, one later landing on top", check_outcome_remote, {}),
@@ -3575,9 +3662,11 @@ def main(argv):
     pa = sub.add_parser("admit", help="ask whether the landing queue lets a build land now, queueing one that has no entry")
     pa.add_argument("--slug", required=True)
     pa.add_argument("--root", default=".")
-    pn = sub.add_parser("records-landing", help="say whether HEAD would land a landed build's records and nothing else")
-    pn.add_argument("--slug", required=True)
-    pn.add_argument("--root", default=".")
+    for name, text in (("records-landing", "say whether HEAD would land a landed build's records and nothing else"),
+                       ("late-records", "say whether a build's lease lets a landing of its records go without a fence")):
+        pn = sub.add_parser(name, help=text)
+        pn.add_argument("--slug", required=True)
+        pn.add_argument("--root", default=".")
     pl = sub.add_parser("land", help="queue a build, run the lander once and route its outcome")
     pl.add_argument("--build", required=True)
     pl.add_argument("--root", default=".")
@@ -3673,6 +3762,8 @@ def main(argv):
             return run_admit(args.slug, root)
         if args.verb == "records-landing":
             return print_records_landing(args.slug, root)
+        if args.verb == "late-records":
+            return 0 if test_late_records_lease(args.slug, root) else 1
         if args.verb == "land":
             return run_deploy_land(args.build, root)
         if args.verb == "outcome":
