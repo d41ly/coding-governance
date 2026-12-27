@@ -3002,16 +3002,16 @@ check_input_arm "TOOL-dIndexedDesign-12 AC5 with no playbook kit the module load
 # TOOL-dIndexedDesign-46, the closing review's M9: `--bundle` over a small repository holding the three kits it runs, untracked,
 # so its cold tag index is built inside the call: the lines are the resolver's own. RED with `derive_tag_bundles` returning
 # no lines, and with its bound cut to one second.
-bd=$base/bundle; mkdir -p "$bd/kits" "$bd/src"; bd_g=gov; bd_said=""; bd_want=""
+bd=$base/bundle; bd_kits=$bd/kits; mkdir -p "$bd_kits" "$bd/src"; bd_g=gov; bd_said=""; bd_want=""
 for bd_k in "playbook gov_tag.py" "policy policy.py"; do
-  bd_dir=$(resolve_kit_dir "$PY" "${bd_k% *}" "${bd_k#* }" "$MEMORY_TREE") && cp -r "${MEMORY_TREE%"$MEMORY_TREE_DIR"}$bd_dir" "$bd/kits/${bd_k% *}"
+  bd_dir=$(resolve_kit_dir "$PY" "${bd_k% *}" "${bd_k#* }" "$MEMORY_TREE") && cp -r "${MEMORY_TREE%"$MEMORY_TREE_DIR"}$bd_dir" "$bd_kits/${bd_k% *}"
 done
-cp -r "$MEMORY_TREE" "$bd/kits/memory-tree"
+bd_tree=$bd_kits/memory-tree; bd_play=$bd_kits/playbook; cp -r "$MEMORY_TREE" "$bd_tree"
 printf 'kits/\n' > "$bd/.gitignore"; printf 'MEMORY_ROOT=memory\nDISCIPLINES="tooling"\nFAMILIES="tooling:TOOL"\n' > "$bd/.memory-tree.conf"
 printf '# %s:feature feature.alpha\ndef alpha():\n    return 1\n' "$bd_g" > "$bd/src/alpha.py"
 if (cd "$bd" && git init -q --template= -b main . && git add -A && git -c user.name=f -c user.email=f@x commit -q --no-verify -m bundle) >/dev/null 2>&1; then
-  bd_said=$(cd "$bd" && "$PY" kits/memory-tree/design_lib.py --bundle feature.alpha 2>&1 | tr -d '\r')
-  bd_want=$(cd "$bd" && "$PY" kits/playbook/gov_tag.py bundle feature.alpha 2>/dev/null | tr -d '\r')
+  bd_said=$(cd "$bd" && "$PY" "$bd_tree/design_lib.py" --bundle feature.alpha 2>&1 | tr -d '\r')
+  bd_want=$(cd "$bd" && "$PY" "$bd_play/gov_tag.py" bundle feature.alpha 2>/dev/null | tr -d '\r')
 fi
 [[ $bd_want == "tags: bundle · feature.alpha · src/alpha.py"* && $bd_said == "$bd_want" ]]
 check_input_arm "TOOL-dIndexedDesign-46 --bundle over a cold index prints the lines the playbook kit's own bundle verb prints" $?
