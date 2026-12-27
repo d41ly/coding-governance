@@ -521,8 +521,9 @@ on a row nobody wrote. One that left the queue joins again the same way, unless 
 landed build is not put back. A landing of records alone is admitted whatever the order, `admit — <slug> · records-only ·
 no queue order`, and still takes the ticket. `test_records_landing(slug, root)`, the verb `records-landing --slug <slug>`,
 is true where every non-merge commit HEAD holds past the default branch changes that build's folder alone and carries
-`Pass: none`, or is the commit of its move, and a landing record that reads names the build. It does not read what a merge
-commit itself changed, since the lander folds minted versions and regenerated files into the merge it prepares.
+`Pass: none`, or is the commit of its move or of the card saved after it, and a landing record that reads names the build.
+It does not read what a merge commit itself changed, since the lander folds minted versions and regenerated files into the
+merge it prepares.
 
 THE OWNER'S EXIT. A `landing-turn` wait past its deadline raises a `wait-deadline` item for its build, the runtime
 kit's `turn-ceiling` outcome, whose option `leave-queue` no other wait offers. When another build asks `admit` and
@@ -669,12 +670,15 @@ holds the verb the field is refused. It does not check that a verb does its item
 | `snapshot` | `run_deploy_snapshot` | nothing: the kickoff engine's terminal card follow |
 | `close` | `run_deploy_close` | `check_unleased`, `check_released`, `check_core_settled`, in that order |
 
-`close` records row T3 through `loop_transition.py record` where every term holds, `release-outcome` a field of it where
-one is given, and the driver lands it. The records landing asks `check_close_due`, the last two terms, while the lease is
-still live, so the transition rides the landing that carries the mailbox's copies: `run_landing_records`, the verb
-`landing-records`, commits those copies and that transition, and refuses a tree holding any other work. Exit 5 of either
-verb, `NOTHING_OWED`, is its word for nothing left to land, so no crash reads as one. A filed red declares the runtime kit's
-wait `core-settled`, its clock the landing record's first commit.
+`close` judges the terms and writes nothing: exit 0 says the default branch is owed row T3, exit 5 that it holds it. The
+driver then has `landing-records --closing` record that row through `loop_transition.py record`, `release-outcome` a field
+of it where one is given, in a worktree of its own, and lands it by the lander's `--records-after-close`, since the lease
+that `check_unleased` finds over can fence nothing (DEPL-dShippedRelease-68). The records landing before it asks
+`check_close_due`, the last two terms, while the lease is still live, so the transition rides the landing that carries
+the mailbox's copies: `run_landing_records`, the verb `landing-records`, commits those copies and that transition, and
+refuses a tree holding any other work. Exit 5 of either verb, `NOTHING_OWED`, is its word for nothing left to land, so no
+crash reads as one. A filed red declares the runtime kit's wait `core-settled`, its clock the landing record's first
+commit.
 
 What the walk does not check: that the lander was reached through it, since `--land` reads no comparison record; a mail ref
 holding only owner items, which the sweep may raise about a build that is over and which keeps no mailbox open; and a

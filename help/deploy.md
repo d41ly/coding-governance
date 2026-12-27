@@ -206,9 +206,10 @@ the queue. A build landed by `LANDER_MODE="primary"` has no prepared merge, so i
 **Exit 3 means wait, not failure.** Run the same command again later, on this machine or on another. Each step finds what
 it did before and does it once, so nothing is posted, landed or deleted twice.
 
-Run the last form from a clean run branch that holds the landed commit, not from the default branch. `unlease` and
-`close` each make a commit there and land it with your lander, so the merge bar checks it like any landing. One landing is
-enough when nothing holds the close.
+Run the last form from a clean run branch that holds the landed commit, not from the default branch. `unlease` makes a
+commit there and lands it with your lander, so the merge bar checks it like any landing. One landing is enough when nothing
+holds the close: it carries the record that the build is over. Otherwise [`close` lands that record
+later](#when-the-close-waits), and it works from any tree.
 
 ### If the machine stops in the middle
 
@@ -235,6 +236,20 @@ After `unlease`, the lease reads `landed` for good. Nobody can take that build a
 On a red with a filed patch, the build waits by itself. Each new answer of a bar on any landed commit asks `close` again,
 so the patch's green closes the build. After `flow.wait-ceiling` hours, counted from the landing record, you get one owner
 item. To end the wait, write the exception above or raise that key, then run `--deploy close <slug> <sha>`.
+
+**A close that comes later lands by itself.** The build's leases have ended by then, so `close` does not use your tree. It
+makes a worktree of the default branch at `.git/gov/close-wake/<slug>`, on a branch `records/<slug>`, records the close
+there, lands it with your lander and removes both again.
+
+| It prints | Exit | Then |
+|---|---|---|
+| `records — held · landing turn` or `· landing queue` | 3 | another landing is ahead. Run the same command again later |
+| `records — held · the lander's <step> exited <n>` | 3 | repair what the lines above it name, then run it again |
+| `records — held · the default branch did not read` | 3 | the remote did not answer. Run it again |
+| `records — held · another close of <slug> on this node holds <path>` | 3 | wait for that one |
+| `records — not landed · <path> stands and is no late landing's of <slug>` | 2 | something else is at that path. Move it, then run it again |
+| `records — not landed · the branch records/<slug> stands with no worktree` | 2 | rename or delete that branch, then run it again |
+| `records — not landed · no worktree at <path>` | 2 | git could not make the worktree, and the line says why, such as a full disk |
 
 `--close` is another command. It runs before the push and checks that the build is finished. `--deploy close` runs after the
 push and records that the build is over.

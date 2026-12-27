@@ -6,7 +6,8 @@ bar's verdict on a landed commit, written, read, routed and settled (DEPL-dShipp
 a record (DEPL-dShippedRelease-53), and the walk over the items around a landing, to the build's close
 (DEPL-dShippedRelease-4) and past a bar that still runs (DEPL-dShippedRelease-56), and the documented order, which lands
 through the queue, with the recommendation a walk records once (DEPL-dShippedRelease-58), and a landing of records alone,
-which takes the turn and skips the queue's order (DEPL-dShippedRelease-59), each over a scratch world of its own.
+which takes the turn and skips the queue's order (DEPL-dShippedRelease-59), or comes after its build's lease is over
+(DEPL-dShippedRelease-68), each over a scratch world of its own.
 
     python deploy_fixture.py --all
     python deploy_fixture.py --case <name>
@@ -169,6 +170,27 @@ FX_UNLEASE = r'''load_driver_conf || exit 2
 export GOV_DOOR_VERB=deploy.unlease
 LANDER="bash $2"
 run_unlease "$3" --as landed "$4"
+'''
+#: A late close whose lander is a plant: `$2` the act that exits `$3`, any other exiting 0, each call and the directory it was
+#: made in a line of the file `$4`; `$5` the build and `$6` the landed sha.
+FX_LATE_HELD = r'''load_driver_conf || exit 2
+export GOV_DOOR_VERB=deploy.close
+ACT=$2 CODE=$3 LOG=$4
+run_planted() { echo "$* · $PWD" >> "$LOG"; [ "$1" != "$ACT" ] || return "$CODE"; }
+LANDER=run_planted
+run_deploy_verb close "$5" "$6"
+'''
+#: What a late close meets at the path it would make, `$2` the build, `$3` the landed sha and `$4` the tip of main: a
+#: directory that is nobody's leftover, then a branch of its name with no worktree, then another close of the build in progress.
+FX_LATE_REFUSED = r'''load_driver_conf || exit 2
+LANDER=run_planted; run_planted() { echo "the lander ran"; }
+d=$(git rev-parse --path-format=absolute --git-common-dir)/gov/close-wake
+mkdir -p "$d/$2"; echo kept > "$d/$2/file"
+run_late_records_landing "$2" "$3"; echo "exit $? · $(<"$d/$2/file")"; rm -rf "$d/$2"
+git branch -q "records/$2" "$4"
+run_late_records_landing "$2" "$3"; echo "exit $? · $(git rev-parse "records/$2")"; git branch -q -D "records/$2"
+write_dir_lock "$d/$2.lock" fx 600 fx; write_dir_lock_pid "$d/$2.lock" close "$BASHPID"
+run_late_records_landing "$2" "$3"; echo "exit $? · $(<"$d/$2.lock/owner")"; remove_dir_lock "$d/$2.lock" fx
 '''
 #: The records landing alone, `$2` the build and `$3` the landed sha.
 FX_RECORDS = '( load_driver_conf && run_records_landing "$2" "$3" )'
@@ -1178,7 +1200,8 @@ FX_MODULE = "import sys\n__file__ = %r\nsys.path.insert(0, %r)\nexec(compile(ope
 def write_engine_world(w, mode):
     """The hub's main holding what a landing of the fixture build needs to be closed from its records: a spec, so a record
     has an anchor, `fixtureTwo` as its dependent, the lander under `mode`, and the kickoff engine with the two modules it
-    commits a card by, each a launcher of this tree's own. The clone `a` then stands on its run branch, its session holding the build's lease -> the tip of main."""
+    commits a card by, each a launcher of this tree's own, and the kits the lander calls, which a worktree of main needs.
+    The clone `a` then stands on its run branch, its session holding the build's lease -> the tip of main."""
     from loop_transition import KICKOFF_ENGINE, KICKOFF_HOME, render_child_edges
     engine = next(p for d in KIT.parents for p in d.glob("*/%s/%s" % (KICKOFF_HOME, KICKOFF_ENGINE)))
     conf = (di.FX_CONF % "on").replace('LANDER="echo land"', 'LANDER="bash %s"' % (KIT.parent / di.LANDER).as_posix())
@@ -1187,7 +1210,7 @@ def write_engine_world(w, mode):
         ("loop", "loop_transition.py"), ("memory-tree", "build_records.py"))]
     tip = write_main_commit(w, {
         ".unattended.conf": conf.replace('LANDER_MODE="primary"', 'LANDER_MODE="%s"' % mode),
-        "memory/builds/%s/README.md" % di.FX_BUILD: readme, **di.render_fixture_specs(di.FX_BUILD, ["CLOSED"]),
+        "memory/builds/%s/README.md" % di.FX_BUILD: readme, **w.render_launchers(), **di.render_fixture_specs(di.FX_BUILD, ["CLOSED"]),
         "kick/%s/%s" % (KICKOFF_HOME, KICKOFF_ENGINE): '#!/usr/bin/env bash\nexec bash "%s" "$@"\n' % engine.as_posix(),
         **{"kick/%s/%s" % (p.parent.name, p.name): FX_MODULE % (str(p), str(p.parent)) for p in modules}}, "world")
     write_fixture_files(w.hub, {"hooks/post-receive": FX_REF_LOG % (w.top / "refs").as_posix()})
@@ -1323,7 +1346,8 @@ def check_records_held(w, sha, mail):
 
 def check_unqueued_ask(w):
     """DEPL-dShippedRelease-59 AC3, `fixtureTwo` the head after the fixture build landed from the clone `a`: a build with no
-    entry is queued by its own ask and waits, no later ask queues it again, and a landed one is not put back by a later ask."""
+    entry is queued by its own ask and waits, no later ask queues it again, and a landed one is not put back by a later ask,
+    until its branch holds a commit that no landing does."""
     rc, said = w.run_verb(w.b, "admit", "--slug", di.FX_NEXT)
     chain = [row["slug"] for row in read_queue_chain(w)]
     w.check("DEPL-dShippedRelease-59 AC3: with no entry and a head queued the ask exits 3 and the queue gains it", rc == 3 and
@@ -1332,6 +1356,11 @@ def check_unqueued_ask(w):
     owed = [di.test_queue_entry_owed(slug, entries, w.a) for slug in (di.FX_BUILD, di.FX_TWO, di.FX_NEXT, di.FX_LONE)]
     w.check("DEPL-dShippedRelease-59 S2: of a landed build, two queued ones and one with no entry the last alone is "
             "owed one", owed == [False, False, False, True], owed)
+    run_fixture_git(w.a, "commit", "-q", "--allow-empty", "-m", "TOOL-%s-1: more" % di.FX_BUILD)
+    again = di.test_queue_entry_owed(di.FX_BUILD, entries, w.a), [e["left"] for e in entries if e["slug"] == di.FX_BUILD]
+    run_fixture_git(w.a, "reset", "-q", "--soft", "HEAD^")
+    w.check("DEPL-dShippedRelease-59 S2: a build that left the queue is owed an entry again once its branch holds a commit the "
+            "default branch lacks", again == (True, [di.LEFT_LANDED]), again)
 
 
 def check_records_order(w, sha):
@@ -1368,11 +1397,101 @@ def check_records_order(w, sha):
             entries == [(di.FX_BUILD, di.LEFT_LANDED), (di.FX_TWO, ""), (di.FX_NEXT, "")], (rc, said[-6:], entries))
 
 
+def read_wake_state(w):
+    """`(the worktrees of the clone `a` beside itself, its branches a late close names, what stands under its close-wake
+    directory)`."""
+    trees = [ln for ln in run_fixture_git(w.a, "worktree", "list", "--porcelain").splitlines() if ln.startswith("worktree ")][1:]
+    wake = w.a / ".git/gov/close-wake"
+    return ([t.rpartition("/")[2] for t in trees], read_git(w.a, "for-each-ref", "refs/heads/records/")[1],
+            sorted(p.name for p in wake.iterdir()) if wake.is_dir() else [])
+
+
+def write_wake_state(w):
+    """The clone `a` as a session's tree no records landing may use, ahead of main by another build's commit and dirty, and a
+    worktree of someone else's under its close-wake directory -> `read_wake_state` as every late close has to leave it, and
+    the tree's `(HEAD, status)`."""
+    di.write_fixture_commit(w.a, {"product.txt": "another build's work\n"}, "TOOL-%s-9: ahead" % di.FX_TWO)
+    write_fixture_files(w.a, {"product.txt": "and uncommitted\n"})
+    run_fixture_git(w.a, "worktree", "add", "-q", "-b", "elsewhere", (w.a / ".git/gov/close-wake/other").as_posix(),
+                    FIXTURE_REMOTE + "/main")
+    return (["other"], "", ["other"]), read_session_tree(w)
+
+
+def read_session_tree(w):
+    """`(HEAD, status)` of the clone `a`."""
+    return read_git(w.a, "rev-parse", "HEAD")[1], read_git(w.a, "status", "--porcelain")[1]
+
+
+def check_late_held(w, sha):
+    """DEPL-dShippedRelease-68 S2 and AC3 over the red landing of `sha`, green since, its lease over: what a late close
+    refuses at the path it would make, then two closes held by a planted lander, the second beside a killed one's worktree."""
+    write_core_plant(w, sha, "GREEN")
+    alone, tree = write_wake_state(w)
+    at, name, tip = (w.a / ".git/gov/close-wake" / di.FX_BUILD).as_posix(), di.FX_BUILD, w.read_ref(di.FX_MAIN)
+    _rc, said = di.run_queue_driver(w.a, FX_LATE_REFUSED, name, sha, tip)
+    lines = [ln for ln in said if ln.startswith(("records — ", "exit ", "the lander"))]
+    want = [("records — not landed · ", "/close-wake/%s stands and is no late landing's of %s, so it is left as it is: move it, "
+             "then ask again" % (name, name)), ("exit 2 · kept", ""),
+            ("records — not landed · the branch records/%s stands with no worktree at " % name,
+             "/close-wake/%s, so it is left as it is: rename or delete it, then ask again" % name), ("exit 2 · " + tip, ""),
+            ("records — held · another close of %s on this node holds " % name, "/close-wake/%s.lock" % name), ("exit 3 · fx", "")]
+    w.check("DEPL-dShippedRelease-68 S2: a path, a branch and a close of its name that are not its own are each left, no lander "
+            "run", len(lines) == len(want) and all(ln.startswith(a) and ln.endswith(b) for ln, (a, b) in zip(lines, want)) and
+            read_wake_state(w) == alone, (lines, read_wake_state(w)))
+    log = w.top / "late.log"
+    for act, code, line, calls in (
+            ("--prepare", 5, "landing queue", ["--prepare --slug " + name]),
+            ("--land", 6, "landing turn", ["--prepare --slug " + name, "--land --slug %s --records-after-close" % name])):
+        if code == 6:
+            run_fixture_git(w.a, "worktree", "add", "-q", "-b", "records/" + name, at, FIXTURE_REMOTE + "/main")
+        log.write_text("", encoding="utf-8")
+        rc, said = di.run_queue_driver(w.a, FX_LATE_HELD, act, code, log.as_posix(), name, sha)
+        ran = [ln.partition(" · ") for ln in log.read_text(encoding="utf-8").splitlines()]
+        w.check("DEPL-dShippedRelease-68 AC3: a lander exit %d holds the close, its worktree gone and the session's tree as it was%s"
+                % (code, ", a killed one's worktree taken away first" if code == 6 else ""), rc == 3 and
+                "records — held · %s · the lander's %s exited %d, and the next --deploy close %s %s makes them again" % (
+                    line, act, code, name, sha[:8]) in said and [r[0] for r in ran] == calls and
+                all(r[2].endswith("/close-wake/" + name) for r in ran) and (read_wake_state(w), read_session_tree(w)) ==
+                (alone, tree) and w.read_ref(di.FX_MAIN) == tip, (rc, said[-4:], ran, read_wake_state(w), read_session_tree(w)))
+
+
+def check_late_close(w, sha):
+    """DEPL-dShippedRelease-68 AC1 after the records landing of `sha`, under `owner-orders`: the build unleased with its close
+    not due, then the verdict green and the close landed past the fence, from a session's tree that is dirty and ahead."""
+    name, lease, main = di.FX_BUILD, "refs/gov/leases/%s/build" % di.FX_BUILD, FIXTURE_REMOTE + "/main"
+    rc, said = run_deploy(w, w.a, "unlease", name, sha)
+    early = w.run_verb(w.a, "close", name, sha)
+    w.check("DEPL-dShippedRelease-68 AC1: unleased with no verdict yet, its close is not due", rc == 0 and
+            read_lease_word(w, w.a) == di.LEASE_OVER and early[0] == 3 and "held · check_core_settled" in early[1], (rc, said[-600:], early))
+    write_core_plant(w, sha, "GREEN")
+    write_main_commit(w, {".githooks/gate-env.sh": "GATE_POST_MERGE=local\n"})
+    (alone, tree), tip, stood = write_wake_state(w), w.read_ref(di.FX_MAIN), w.read_ref(lease)
+    rc, said = run_deploy(w, w.a, "close", name, sha, "--release-outcome", "verified")
+    made = di.read_close_commit(name, sha, main, w.a)
+    paths = read_git(w.hub, "diff", "--name-only", tip, "main")[1].splitlines()
+    w.check("DEPL-dShippedRelease-68 AC1: the late transition reaches the default branch past the fence, records alone, and the "
+            "build is closed", rc == 0 and "close — %s · closed · %s" % (name, sha[:8]) in said and
+            "push-main: fence — none · terminal build\n" in said and "records — landed · %s\n" % name in said and
+            "notice —" not in said and made and "release-outcome=verified" in read_git(
+                w.a, "log", "-1", "--format=%(trailers:key=Gov-Transition,valueonly)", made)[1] and
+            paths and all(p.startswith("memory/builds/%s/" % name) for p in paths), (rc, said[-1500:], made, paths))
+    w.check("DEPL-dShippedRelease-68 S2: the turn is given back, the lease unmoved, its worktree gone, the other one and the "
+            "session's tree as they were, and the post-merge bar asked for from there", (w.read_ref(di.FX_TICKET),
+            w.read_ref(lease), read_wake_state(w), read_session_tree(w)) == ("", stood, alone, tree) and
+            said.count("post-merge bar — not started from this tree, which goes with its landing") == 1 and
+            said.count("post-merge bar NOT started — no run-gates kit") == 1, (read_wake_state(w), read_session_tree(w), said[-900:]))
+    tip = w.read_ref(di.FX_MAIN)
+    again = w.run_verb(w.a, "close", name, sha)
+    w.check("DEPL-dShippedRelease-68 S3: asked again it finds the transition there and owes nothing", again[0] == di.NOTHING_OWED and
+            "its transition stands at %s" % str(made)[:8] in again[1] and w.read_ref(di.FX_MAIN) == tip, again)
+
+
 def check_engine_records(w):
     """DEPL-dShippedRelease-93 AC1 and DEPL-dShippedRelease-4 AC4, AC6 and AC7 over one landing typed by hand, `--land --slug`
     and no `land` verb: it leaves the queue, its notice is found or posted, its recommendation is recorded once
     (DEPL-dShippedRelease-58 AC5), its lease stays while its records cannot land, they land ahead of the build queued behind
-    it (DEPL-dShippedRelease-59), and a build is withdrawn beside it."""
+    it (DEPL-dShippedRelease-59), its close comes after its lease is over (DEPL-dShippedRelease-68), and a build is withdrawn
+    beside it."""
     write_engine_world(w, "in-place")
     write_note(w)
     w.write_queue(di.FX_BUILD, di.FX_TWO)
@@ -1411,6 +1530,7 @@ def check_engine_records(w):
             "records — nothing to land" in said and "is not on main at" in said and w.read_ref(mail) == stood and
             read_lease_word(w, w.a) == di.LEASE_LIVE, (rc, said[-600:]))
     check_records_order(w, sha)
+    check_late_close(w, sha)
     before = w.read_ref(di.FX_MAIN)
     w.write_lease(di.FX_TWO)
     rc, said = w.run_script(w.a, DRIVER, "--unlease", di.FX_TWO)
@@ -1475,7 +1595,8 @@ def read_core_wait(w):
 def check_engine_close(w):
     """DEPL-dShippedRelease-4 AC10, AC11 and AC13 and DEPL-dShippedRelease-56 AC1 and AC2 over one red landing under
     `primary`: the walk while its bar runs and again on the red, what `--landed` leaves, each term holding the close, the wait
-    of a filed red woken and past its deadline, then the transition recorded."""
+    of a filed red woken and past its deadline, then the transition recorded, and a late close refused and held
+    (DEPL-dShippedRelease-68)."""
     write_main_commit(w, di.render_fixture_specs(di.FX_BUILD, ["CLOSED"]), "specs")
     write_item_holder(w)
     red = write_core_landing(w, "red", record=False)
@@ -1491,10 +1612,10 @@ def check_engine_close(w):
     run_fixture_git(w.a, "checkout", "-q", "-f", "HEAD", "--", ".")
     terms, head = ("check_unleased", "check_released", "check_core_settled"), read_git(w.a, "rev-parse", "HEAD")[1]
 
-    def run_close(held, *flags):
+    def run_close(held):
         planted = {name: (lambda *_args, name=name: (held[name], "planted")) for name in held}
         with mock.patch.multiple(di, **planted):
-            return w.run_verb(w.a, "close", di.FX_BUILD, red, *flags)
+            return w.run_verb(w.a, "close", di.FX_BUILD, red)
     for term in terms:
         rc, said = run_close({name: name != term for name in terms})
         w.check("AC10: %s false holds the close, named, nothing recorded" % term, rc == 3 and "close — %s · held · %s · planted" % (
@@ -1539,16 +1660,20 @@ def check_engine_close(w):
     run_fixture_git(w.a, "checkout", "-q", "-f", "HEAD", "--", ".")
     w.check("AC10: the driver's --close records no transition of this item", di.read_close_commit(
         di.FX_BUILD, red, "HEAD", w.a) is None, read_git(w.a, "log", "-1", "--format=%s")[1])
-    rc, said = run_close(dict.fromkeys(terms, True), "--release-outcome", "verified")
+    rc, said = run_close(dict.fromkeys(terms, True))
+    w.check("DEPL-dShippedRelease-68 S3: with every term true the close owes its transition and writes nothing in this tree",
+            (rc, said, read_git(w.a, "rev-parse", "HEAD")[1]) == (0, "", head), (rc, said))
+    rc, said = w.run_verb(w.a, "landing-records", di.FX_BUILD, red, "--closing", "--release-outcome", "verified")
     line = read_git(w.a, "log", "-1", "--format=%(trailers:key=Gov-Transition,valueonly)")[1]
-    w.check("AC10: with every term true it records row T3, the release's outcome a field of it", rc == 0 and line.startswith(
+    w.check("AC10: asked for it, the driver's verb records row T3, the release's outcome a field of it", rc == 0 and line.startswith(
         "deploying -> landed · build=%s · item=%s · sha=%s" % (di.FX_BUILD, di.CLOSE_ITEM, red[:8])) and
         "release-outcome=verified" in line, (rc, said, line))
     made, subject = read_git(w.a, "log", "-1", "--format=%H %s")[1].split(" ", 1)
     w.check("DEPL-dShippedRelease-59 S1: that commit's subject is the one a records landing takes for the build's move",
             subject.startswith(di.MOVE_SUBJECT % di.FX_BUILD), subject)
-    rc, said = run_close(dict.fromkeys(terms, True))
+    rc, said = w.run_verb(w.a, "landing-records", di.FX_BUILD, red, "--closing")
     w.check("AC10: and once", rc == 0 and "stands at %s" % made[:8] in said and read_git(w.a, "rev-parse", "HEAD")[1] == made, said)
+    check_late_held(w, red)
 
 
 #: Each case: its text, its check and the world it takes, the ones that take the longest first: one that started last would
@@ -1590,6 +1715,7 @@ CASES = {
 CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", "engine-notify": "engine-records",
               "engine-records-queued": "engine-records", "engine-records-owner-orders": "engine-records",
               "engine-records-unqueued": "engine-records", "engine-records-held": "engine-records",
+              "engine-late-close": "engine-records", "engine-late-close-held": "engine-close",
               "engine-mailbox": "engine-records", "engine-land-direct": "engine-records", "engine-order": "engine-landed",
               "engine-tombstone": "engine-landed", "engine-core-killed": "engine-landed", "engine-red-wait": "engine-close",
               "engine-landed-modes": "engine-close", "engine-core-running": "engine-close",

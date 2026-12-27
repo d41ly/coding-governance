@@ -19,6 +19,9 @@
 #                                            in place, and move the branch to that merge.
 #   push-main.sh --land     --slug <slug>    push that prepared merge, and nothing else, as the
 #                                            default branch.
+#   push-main.sh --land     --slug <slug> --records-after-close
+#                                            the same landing for a closed build's records alone, which
+#                                            no lease is left to fence.
 #   push-main.sh --carry    --slug <slug>    print what such a push would publish that rode in
 #                                            through the LOCAL default branch; exit 1 on a commit
 #                                            belonging to another build.
@@ -127,6 +130,15 @@
 # it adds the 5. A queue that could not be asked is no 5: a remote that did not answer it is the 3, and any
 # other failure of it the 1 (DEPL-dShippedRelease-72).
 #
+# A CLOSED BUILD'S RECORDS (DEPL-dShippedRelease-68). `--records-after-close`, under `--land` alone, lands what a build
+# still owes once its lease is over: the record of its close, made after the tombstone, which the fence refuses for good.
+# It passes the fence, and so asks for no notice, only while BOTH hold: the unattended driver's `--claims` reads the
+# build lease `terminal`, and the loop kit's `deploy_items.py records-landing` says HEAD would land that build's records
+# and nothing else. Both are read before the turn is taken, in place of the queue's order, which a records landing skips,
+# and again before each push. A live or missing lease, any other commit, a kit that is absent and a read that does not
+# answer each refuse, exit 1, nothing pushed. It takes the landing ticket and runs the bar as any `--land` does. It starts
+# no post-merge bar, since the tree it lands from is taken away after it, and names the command that does.
+#
 # THE LANDING QUEUE AND THE FENCED TURN (DEPL-dShippedRelease-12). Under `--slug`, `--land` and the attended
 # landing ask the loop kit's `deploy_items.py admit --slug <slug>` once, before they take the ticket, and ONLY ITS
 # EXIT 0 LANDS (DEPL-dShippedRelease-72): its exit 3 is the exit 5 above, `held`; its exit 4, a remote that did not
@@ -155,12 +167,14 @@ PUSH_MAIN_VERSION=1.8   # gov:kit push-main@1.8 — the deployer's read
 # ---- ARGUMENTS, parsed before the first git call ------------------------------------------------
 # BASE accepted no arguments and IGNORED any it was given, so a mistyped `--land` ran the attended
 # path and pushed the local default branch — the exact hazard these flags exist to remove. Anything
-# that is not one of the six flags or its `--slug` is therefore refused, and that refusal is the
-# one observable change to the no-flag contract. It reaches only an invocation that passed something.
+# that is not one of the six flags, its `--slug` or `--land`'s own `--records-after-close` is therefore
+# refused, and that refusal is the one observable change to the no-flag contract. It reaches only an
+# invocation that passed something.
 MODE=""
 SLUG=""
 SLUG_SET=""
 PM_SHA=""   # `--post-merge`'s value
+RECORDS_AFTER_CLOSE=""   # set by `--records-after-close`, for `--land` alone
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --prepare|--land|--carry|--prepared|--release|--post-merge)
@@ -181,14 +195,24 @@ while [ "$#" -gt 0 ]; do
         exit 2
       fi
       SLUG=$2; SLUG_SET=1; shift 2 ;;
+    --records-after-close)
+      if [ -n "$RECORDS_AFTER_CLOSE" ]; then
+        echo "push-main: --records-after-close is given twice." >&2
+        exit 2
+      fi
+      RECORDS_AFTER_CLOSE=1; shift ;;
     --slug=*)
       echo "push-main: spell the slug as two words, '--slug <slug>': $1" >&2
       exit 2 ;;
     *)
-      echo "push-main: unrecognised argument '$1' — the flags are --prepare, --land, --carry, --prepared, --release and --post-merge <sha>, each with --slug <slug>; no argument at all is the attended landing, and '--slug <slug>' alone is the attended landing fenced on that build's lease." >&2
+      echo "push-main: unrecognised argument '$1' — the flags are --prepare, --land, --carry, --prepared, --release and --post-merge <sha>, each with --slug <slug>, and --land takes --records-after-close too; no argument at all is the attended landing, and '--slug <slug>' alone is the attended landing fenced on that build's lease." >&2
       exit 2 ;;
   esac
 done
+if [ -n "$RECORDS_AFTER_CLOSE" ] && [ "$MODE" != land ]; then
+  echo "push-main: --records-after-close is --land's alone: push-main.sh --land --slug <slug> --records-after-close" >&2
+  exit 2
+fi
 # THE ATTENDED LANDING TAKES `--slug` TOO (TOOL-dPlacedRequest-15 S6): with it the landing fences on
 # that build's lease, and without it the landing names no build and covers no lease.
 if [ -n "$MODE" ] || [ -n "$SLUG_SET" ]; then
@@ -626,7 +650,9 @@ run_post_merge() {  # [sha, HEAD by default · `undeclared`] -> 0 always; one st
     '')    return 0 ;;
     ci)    echo "push-main: post-merge bar — GATE_POST_MERGE=ci at ${tip:0:8}, so remote CI runs it; nothing started here." >&2
            return 0 ;;
-    local) ;;
+    local) [ -z "$RECORDS_AFTER_CLOSE" ] || {
+             echo "push-main: post-merge bar — not started from this tree, which goes with its landing. From one that stays: push-main.sh --post-merge ${tip:0:8} --slug $SLUG" >&2
+             return 0; } ;;
     *)     echo "push-main: post-merge bar NOT started — GATE_POST_MERGE at ${tip:0:8} is '$pm', outside 'local ci'." >&2
            return 0 ;;
   esac
@@ -712,6 +738,30 @@ check_fence_beat() {  # tip · beat -> 0 when the beat is parented on the tip, i
   return 1
 }
 
+# `check_records_after_close` — may this landing go without a fence (DEPL-dShippedRelease-68 S1)? Both kits are found
+# before anything is read off the remote. WHAT THIS DOES NOT CHECK: a lease written after the read; a tombstone is for
+# good, so none follows it.
+check_records_after_close() {  # -> 0 the build lease of SLUG reads terminal and HEAD would land its records alone; 1 refused, its line printed
+  local driver loop out rc why
+  if ! driver=$(resolve_lander_kit unattended unattended.sh); then why=$driver
+  elif ! loop=$(resolve_lander_kit loop deploy_items.py); then why=$loop
+  else
+    out=$("${BASH:-bash}" "$top/${driver#*$'\t'}/unattended.sh" --claims 2>&1 </dev/null); rc=$?
+    out=${out//$'\r'/}
+    if [ "$rc" != 0 ]; then why="its lease was not read, --claims exit $rc: ${out##*$'\n'}"
+    else
+      rc=$(awk -F'\t' -v s="$SLUG" '$1 == s && NF >= 5 { print $5; exit }' <<<"$out")
+      if [ "$rc" != terminal ]; then why="its build lease reads '${rc:-none}', not terminal"
+      else
+        out=$("${loop%%$'\t'*}" "$top/${loop#*$'\t'}/deploy_items.py" records-landing --slug "$SLUG" 2>&1 </dev/null) && return 0 || rc=$?
+        out=${out//$'\r'/}; why="HEAD is not its records alone, records-landing exit $rc: ${out##*$'\n'}"
+      fi
+    fi
+  fi
+  echo "push-main: --records-after-close refused for '$SLUG', so nothing was pushed (exit 1): $why" >&2
+  return 1
+}
+
 # `read_fence_line` asks the unattended driver beside this lander, `--lease fence build <slug>`, and
 # parses its result in ONE place, failing closed. No `--slug`, or no driver beside this lander, is no
 # fence, and so is exit 0 with one `fence — none · …` line. Exit 0 with one `fence — <lease ref> <tip>
@@ -730,6 +780,11 @@ read_fence_line() {  # [tip a failed push fenced on] -> 0 with FENCE_REF, FENCE_
   local got rc dir out rest fr ft fb kit=unattended anchor=unattended.sh
   FENCE_REF=""; FENCE_TIP=""; FENCE_BEAT=""
   [ -n "$SLUG" ] || return 0
+  if [ -n "$RECORDS_AFTER_CLOSE" ]; then
+    check_records_after_close || return 1
+    echo "push-main: fence — none · terminal build" >&2
+    return 0
+  fi
   got=$(resolve_lander_kit "$kit" "$anchor"); rc=$?
   if [ "$rc" = 1 ]; then
     if [ -f "$self_dir/$kit/$anchor" ] || [ -f "$self_dir/../$kit/$anchor" ]; then
@@ -1620,7 +1675,7 @@ run_ticket_take() { # -> 0 go on, TICKET_STATE set; 6 another holder kept it pas
         hint="An attended landing's ticket has no release verb; it expires"
         [[ $TICKET_HOLDER =~ ^build:[A-Za-z][A-Za-z0-9-]*$ ]] && hint="If that landing was abandoned, drop its ticket first: push-main.sh --release --slug ${TICKET_HOLDER#build:}"
         [ -z "$TICKET_UNREAD" ] || hint="$hint. The last read failed: $TICKET_WHY"
-        echo "push-main: landing ticket — $TICKET_HOLDER holds it until $utc and the wait of ${TICKET_WAIT}s is over, so nothing was pushed (exit 6). Run the same command again: push-main.sh${MODE:+ --$MODE}${SLUG:+ --slug $SLUG}. $hint." >&2
+        echo "push-main: landing ticket — $TICKET_HOLDER holds it until $utc and the wait of ${TICKET_WAIT}s is over, so nothing was pushed (exit 6). Run the same command again: push-main.sh${MODE:+ --$MODE}${SLUG:+ --slug $SLUG}${RECORDS_AFTER_CLOSE:+ --records-after-close}. $hint." >&2
         return 6
       fi
       trap - INT TERM
@@ -1697,6 +1752,8 @@ check_queue_admission() { # -> 0 go on; else the lander's exit, its lines printe
   local out rc
   [ -z "$QUEUE_ASKED" ] || return 0
   QUEUE_ASKED=1
+  # Records alone wait for no order, so their own test is asked here, before the turn (DEPL-dShippedRelease-68 S1).
+  if [ -n "$RECORDS_AFTER_CLOSE" ]; then check_records_after_close; return; fi
   resolve_queue_program; rc=$?
   [ "$rc" != 2 ] || return 0
   if [ "$rc" != 0 ]; then

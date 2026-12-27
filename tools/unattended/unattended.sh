@@ -5548,36 +5548,114 @@ write_unit_tombstones() { # slug · withdrawn|landed -> 0 each written, 2 the cl
 # declared lander as any landing is, gated and under the landing ticket; nothing here passes the lander by. The loop
 # kit's `deploy_items.py landing-records` decides what there is: it refuses a tree that is dirty, off a run branch
 # holding <sha>, or ahead of the default branch by anything but <slug>'s build folder; commits the mailbox copies as
-# one `Pass: none` commit; records the build's transition where its close is due, or, under `closing`, leaves that to
-# the caller that just wrote it; and says whether HEAD holds a commit the default branch lacks. Then `--prepare` and
+# one `Pass: none` commit; records the build's transition where its close is due; and says whether HEAD holds a commit
+# the default branch lacks. `run_records_acts` then lands them from the directory it is called in: `--prepare` and
 # `--land`, both `--slug <slug>`, GOV_LANDING_NOTICE `off`, since a records landing announces nothing: its own notice
 # would be a message no copy of this landing holds. Exit 5 is the landing queue's refusal, `held · landing queue`,
 # and exit 6 another landing's ticket kept past the wait, `held · landing turn`. Any other refusal runs the lander's
 # `--release --slug <slug>`, whatever that answers, since `--land` keeps the ticket on a failure and every other
-# landing would wait on this one (DEPL-dShippedRelease-59 S3). Each leaves the commits on the run branch, so each is
-# held, exit 3, and a re-run lands them. Exit 4 is a push that landed with no gate's word for it, which the next
-# read of the tip judges.
+# landing would wait on this one (DEPL-dShippedRelease-59 S3). Each is held, exit 3, its line ending on what the caller
+# says of the records, and here they stay on the run branch, so a re-run lands them. Exit 4 is a push that landed with
+# no gate's word for it, which the next read of the tip judges.
 # WHAT THIS DOES NOT CHECK: what the records say, which the merge bar at the push reads.
-run_records_landing() { # slug · landed sha · [closing] -> 0 landed or nothing to land, 2 a tree it cannot land from, 3 held
-  local act rc
-  run_loop_verb deploy_items.py landing-records "$1" "$2" ${3:+--closing} --root . </dev/null || { echo "records — not landed · $_bd_why"; return 2; }
+run_records_landing() { # slug · landed sha -> 0 landed or nothing to land, 2 a tree it cannot land from, 3 held
+  run_loop_verb deploy_items.py landing-records "$1" "$2" --root . </dev/null || { echo "records — not landed · $_bd_why"; return 2; }
   [ -z "$_bd_out" ] || printf '%s\n' "$_bd_out"
   case "$_bd_rc" in
     0) ;;
     5) return 0 ;;   # its own word for nothing to land, so no crash reads as one
     *) return 2 ;;
   esac
+  run_records_acts "$1" "so the records of $1 stay on this branch" || return # passes run_records_acts's exit through: 3
+}
+run_records_acts() { # slug · what a held landing leaves · [--land's own flag] -> 0 landed, 3 held, its line printed
+  local act rc flag=""
   for act in --prepare --land; do
-    GOV_LANDING_NOTICE=off $LANDER "$act" --slug "$1" </dev/null && rc=0 || rc=$?
+    [ "$act" = --prepare ] || flag=${3:-}
+    GOV_LANDING_NOTICE=off $LANDER "$act" --slug "$1" $flag </dev/null && rc=0 || rc=$?
     case "$act:$rc" in
       *:0|--land:4) ;;
-      *:5) echo "records — held · landing queue · the lander's $act exited 5, so the records of $1 stay on this branch"; return 3 ;;
-      *:6) echo "records — held · landing turn · the lander's $act exited 6, so the records of $1 stay on this branch"; return 3 ;;
+      *:5) echo "records — held · landing queue · the lander's $act exited 5, $2"; return 3 ;;
+      *:6) echo "records — held · landing turn · the lander's $act exited 6, $2"; return 3 ;;
       *) $LANDER --release --slug "$1" </dev/null || :   # exit 1 is no ticket of this build's to give back
-         echo "records — held · the lander's $act exited $rc, so the records of $1 stay on this branch"; return 3 ;;
+         echo "records — held · the lander's $act exited $rc, $2"; return 3 ;;
     esac
   done
   echo "records — landed · $1"
+}
+
+# THE LATE RECORDS LANDING (DEPL-dShippedRelease-68). A close not due at the records landing above comes after the
+# build lease's tombstone, from a wake whose tree is nobody's run branch, so nothing of the session's tree is read or
+# written. `run_late_records_landing` adds a worktree of the advertised tip at `<git common dir>/gov/close-wake/<slug>`
+# on a branch `records/<slug>`, has `landing-records --closing` record the transition there, and lands it by
+# `run_records_acts`, `--land` under `--records-after-close`, which holds the lease and the range to that. The worktree
+# and its branch are this call's and go with it, whatever its exit, the next close making the record again from the tip
+# it finds. A post-merge bar the landed tip declares `local` is asked for from the session's tree, which stays.
+# ONE CLOSE OF A BUILD AT A TIME on this node, under `<slug>.lock` beside the worktree, which names this process and the
+# shell that lands: a second is held, and a lock is broken once both are gone. A path found there is taken away only
+# where it is plainly such a killed run's, a worktree of this clone on that branch (`check_wake_leftover`); any other
+# path, and a branch of that name with no worktree, is somebody's, so the add is refused, exit 2, naming it.
+# WHAT THIS DOES NOT CHECK: a close of the same build on another node, which the landing ticket orders and whose
+# transition the second one then finds on the default branch.
+check_wake_leftover() { # path · branch -> 0 where a killed late landing left it: a worktree of this clone on that branch, or one git no longer lists
+  local g="" h=""
+  { IFS= read -r g <"$1/.git"; } 2>/dev/null || :
+  g=${g%$'\r'}
+  [[ $g == "gitdir: "*/worktrees/?* ]] || return 1
+  g=${g#gitdir: }
+  [ -d "$g" ] || return 0
+  { IFS= read -r h <"$g/HEAD"; } 2>/dev/null || :
+  [ "${h%$'\r'}" = "ref: refs/heads/$2" ]
+}
+remove_wake_tree() { # path · branch -> 0 always; one line where the path stays
+  cd "$ROOT" || return 0
+  # Once the path is gone git drops its row of it; `prune` would drop the row of anybody's worktree that is away.
+  GIT worktree remove --force "$1" >/dev/null 2>&1 || { rm -rf "$1"; GIT worktree remove --force "$1" >/dev/null 2>&1 || :; }
+  GIT branch -q -D "$2" >/dev/null 2>&1 || :
+  [ ! -e "$1" ] || echo "records — the worktree of a late landing stays, for the next one to take away: $1"
+}
+run_late_records_landing() { # slug · landed sha · [the release's outcome] -> 0 the default branch holds the transition, 2 it could not be made ready, 3 held
+  local d wt rc tok="$BASHPID.$RANDOM" b="records/$1"
+  d=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || d=""
+  d=${d%$'\r'}/gov/close-wake; wt="$d/$1"
+  mkdir -p "$d" 2>/dev/null || { echo "records — not landed · no directory for a worktree: $d"; return 2; }
+  write_dir_lock "$wt.lock" "$tok" 86400 close-wake || { echo "records — held · another close of $1 on this node holds $wt.lock"; return 3; }
+  write_dir_lock_pid "$wt.lock" close "$BASHPID"
+  if [ -e "$wt" ] && check_wake_leftover "$wt" "$b"; then remove_wake_tree "$wt" "$b"; fi
+  if [ -e "$wt" ]; then
+    echo "records — not landed · $wt stands and is no late landing's of $1, so it is left as it is: move it, then ask again"; rc=2
+  else
+    # A shell of its own, so its EXIT trap takes the worktree away on a signal too and leaves the driver's trap alone.
+    ( WAKE_MADE=""; builtin trap '[ -z "$WAKE_MADE" ] || remove_wake_tree "$wt" "$b"' EXIT
+      write_dir_lock_pid "$wt.lock" wake "$BASHPID"
+      run_wake_landing "$1" "$2" "${3:-}" "$wt" "$b" ); rc=$?
+  fi
+  remove_dir_lock "$wt.lock" "$tok"
+  return "$rc"
+}
+# The body of `run_late_records_landing`, in the subshell whose trap removes the worktree once WAKE_MADE is set.
+run_wake_landing() { # slug · landed sha · the release's outcome or empty · worktree path · its branch -> as run_late_records_landing
+  local out at
+  ADVQ_DONE=0
+  read_advertised_tip || { echo "records — held · the default branch did not read, so there is no tip to land $1 on: $ADVQ_WHY"; return 3; }
+  if GIT show-ref -q --verify "refs/heads/$5"; then
+    echo "records — not landed · the branch $5 stands with no worktree at $4, so it is left as it is: rename or delete it, then ask again"; return 2
+  fi
+  WAKE_MADE=1
+  out=$(GIT worktree add -q -b "$5" "$4" "$ADVQ_SHA" 2>&1) || { echo "records — not landed · no worktree at $4: ${out##*$'\n'}"; return 2; }
+  run_loop_verb deploy_items.py landing-records "$1" "$2" --closing ${3:+--release-outcome "$3"} --root "$4" </dev/null || { echo "records — not landed · $_bd_why"; return 2; }
+  [ -z "$_bd_out" ] || printf '%s\n' "$_bd_out"
+  case "$_bd_rc" in
+    0) ;;
+    5) return 0 ;;   # another node's close landed it since this one was judged
+    3) return 3 ;;
+    *) return 2 ;;
+  esac
+  cd "$4" || return 2
+  run_records_acts "$1" "and the next --deploy close $1 ${2:0:8} makes them again" --records-after-close || return # passes run_records_acts's exit through: 3
+  at=$(GIT rev-parse HEAD); at=${at%$'\r'}
+  cd "$ROOT" || return 0
+  [ "$(read_policy_key "$(GIT show "$at:.githooks/gate-env.sh" 2>/dev/null)" GATE_POST_MERGE)" != local ] || $LANDER --post-merge "$at" --slug "$1" </dev/null || :
 }
 
 # --lease prune, ONLY A RUN'S TOMBSTONE (TOOL-dPlacedRequest-16 S7): each cadence `run` lease and each
@@ -6144,9 +6222,10 @@ run_deploy_recommend() { # slug · landed sha -> 0 recorded, already recorded or
 # the landed commit too, `read_landing_commit`'s over the build's run-state file where none is given. The walk,
 # `--deploy run`, reads the two lists to know which items this driver runs, so an item joins it by joining one here.
 # The loop kit's `deploy_items.py` holds the walk and every item's judgement; the two below that land a commit do it
-# here, by `run_records_landing`. `--deploy unlease` is `run_unlease <slug> --as landed`, every write under
-# GOV_DOOR_VERB `deploy.unlease`, a closing verb of the record door. `--deploy close` prints `close — <slug> ·
-# closed · <sha8>` once the transition's commit is on the default branch. `--deploy land` is the landing itself, the item
+# here, `unlease` by `run_records_landing` and `close`, whose lease is over, by `run_late_records_landing`.
+# `--deploy unlease` is `run_unlease <slug> --as landed`, every write under GOV_DOOR_VERB `deploy.unlease`, a closing verb
+# of the record door. `--deploy close` prints `close — <slug> · closed · <sha8>` once the transition's commit is on the
+# default branch. `--deploy land` is the landing itself, the item
 # the walk stops short of and starts after: the loop kit's `land`, which queues the build and runs the lander's `--land`,
 # so a landing takes its place in the queue, which a bare lander does not give it (DEPL-dShippedRelease-58 S1).
 # DARK: while RUN_CLAIMS is not `on` a verb that would write a lease, a message, a card, a transition or a
@@ -6198,9 +6277,9 @@ run_deploy_verb() { # run|field|<item> · its arguments -> the item's exit; 2 fo
       out=$(resolve_landing_sha "$sha") || { echo "unlease — not done · $sha names no commit here and is no full sha"; return 2; }
       run_unlease "$slug" --as landed "$out" ;;
     close)
-      run_deploy_program close "$slug" "$sha" ${out:+--release-outcome "$out"}; out=$?
-      case "$out" in
-        0) run_records_landing "$slug" "$sha" closing || return ;; # passes run_records_landing's exit through: 2 3
+      run_deploy_program close "$slug" "$sha"; to=$?
+      case "$to" in
+        0) run_late_records_landing "$slug" "$sha" "$out" || return ;; # passes run_late_records_landing's exit through: 2 3
         5) ;;   # the default branch holds the transition already
         3) return 3 ;;
         *) return 2 ;;
