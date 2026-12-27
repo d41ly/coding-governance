@@ -3552,17 +3552,19 @@ def test_tether_status_names_every_state():
 # ================================================================ the session hook (TOOL-aTetheredBrood-6)
 
 HOOK_SESSION = "session-of-the-hook"
+HOOK_FRAGMENTS = ("procmon-hook.fragment.json", "procmon-session.fragment.json")
 HOOK_BEAT = {"owner": "session:x:1:1", "start": 1, "at": 0, "tick": 20, "mode": "report", "found": 0,
              "ended": 0, "kept": 0, "unsure": 0, "unsure_names": [], "ended_total": 0, "blind": [],
              "exiting": False}
 
 
 class HookFixture:
-    """A repository holding a copy of the hook, a conf from the template, and a `tether.py` and a
-    `reap.py` that are stubs: the one writes a line to `calls`, the other prints nothing."""
+    """A repository holding a copy of the hook, its two fragments, a conf from the template, and a
+    `tether.py` and a `reap.py` that are stubs: the one writes a line to `calls`, the other prints nothing.
+    `budgets` is the pair of `budget-ms` written over the shipped ones, a call's and a session start's."""
 
     def __init__(self, root, tether="open(sys.argv[0] + '.calls', 'a').write('x')", reap="pass",
-                 declared=True, old="", new=""):
+                 declared=True, old="", new="", budgets=()):
         self.root, self.kit = root, os.path.join(root, "kit")
         self.home = os.path.join(root, ".git", "procmon")
         self.calls = os.path.join(self.kit, "tether.py.calls")
@@ -3575,6 +3577,12 @@ class HookFixture:
         if old and hook.count(old) != 1:
             raise AssertionError("procmon-hook.js holds %r %d times" % (old, hook.count(old)))
         self.write_file("procmon-hook.js", hook.replace(old, new) if old else hook)
+        for at, name in enumerate(HOOK_FRAGMENTS):
+            with open(os.path.join(HERE, name), encoding="utf-8") as fh:
+                row = json.load(fh)
+            if budgets:
+                row["budget-ms"] = budgets[at]
+            self.write_file(name, json.dumps(row))
         if tether is not None:
             self.write_file("tether.py", "import sys, time\n%s\n" % tether)
         self.write_file("reap.py", reap + "\n")
@@ -3798,6 +3806,64 @@ def test_hook_halves_are_independent():
            (0, ["there is no tether.py beside this hook", flagged], True),
            (0, 1, ["process-monitor: found 1 = end", "process-monitor: could NOT run"]),
            (0, ["process-monitor: the owner half could NOT run — TypeError", flagged])])
+
+
+def test_hook_ends_inside_its_budget():
+    """TOOL-aSparedStart-3 AC1 to AC5: a census, then a `tether.py`, that hangs is one line naming the bound
+    it had, inside the budget of the event's own fragment, and the stamp is left, so the next call starts
+    nothing. The budgets here are small ones; the hung-census arm of the adopter's suite runs the shipped."""
+    hang = "import sys, time\nopen(sys.argv[0] + '.calls', 'a').write('x')\ntime.sleep(60)"
+    cut = "process-monitor: could NOT run — the census did not answer within"
+    call, session = 5000, 7000
+
+    def run_timed(fixture, event="PostToolUse"):
+        """Exit, whether it ended inside the budget, the lines less the seconds a cut-off one names, and
+        those seconds."""
+        started = time.monotonic()
+        code, out, _calls = fixture.run_hook(event)
+        inside = time.monotonic() - started < (session if event == "SessionStart" else call) / 1000
+        bounds = [float(n) for n in re.findall(r"within ([0-9.]+) s$", out, re.M)]
+        return code, inside, re.sub(r"within [0-9.]+ s$", "within", out, flags=re.M).splitlines(), bounds
+
+    def measure_starts(fixture):
+        """How often the reap.py stub was started."""
+        path = os.path.join(fixture.kit, "reap.py.calls")
+        return os.path.getsize(path) if os.path.exists(path) else 0
+
+    with build_scratch_dir() as tmp:
+        fixture = HookFixture(os.path.join(tmp, "r"), reap=hang, budgets=(call, session))
+        fixture.write_beat(build_beat())
+        code, inside, lines, bounds = run_timed(fixture)
+        census = (code, inside, lines, [1 <= n < 3 for n in bounds], os.path.exists(fixture.stamp),
+                  fixture.run_hook_here()[:2], measure_starts(fixture))
+        fixture.write_beat(build_beat())
+        code, inside, lines, bounds = run_timed(fixture, "SessionStart")
+        start = (code, inside, lines, [3 < n < 5 for n in bounds], measure_starts(fixture))
+    with build_scratch_dir() as tmp:
+        fixture = HookFixture(os.path.join(tmp, "r"), hang.split("\n", 1)[1], hang, budgets=(call, session))
+        fixture.write_beat(None)
+        code, inside, lines, bounds = run_timed(fixture)
+        owner_half = (code, inside, [line.split("up; ")[-1] for line in lines], [1 <= n < 3 for n in bounds],
+                      os.path.exists(fixture.stamp), fixture.run_hook_here()[1:], measure_starts(fixture))
+    with build_scratch_dir() as tmp:
+        fixture, read, shipped = HookFixture(os.path.join(tmp, "r")), [], []
+        for name in HOOK_FRAGMENTS:
+            with open(os.path.join(HERE, name), encoding="utf-8") as fh:
+                shipped.append(json.load(fh)["budget-ms"])
+        asked = "const h = require(process.argv[1]); console.log(h.readBudgetMs(false), h.readBudgetMs(true))"
+        for broken in (None, "", "{"):
+            if broken == "":
+                os.unlink(os.path.join(fixture.kit, HOOK_FRAGMENTS[1]))
+            elif broken:
+                fixture.write_file(HOOK_FRAGMENTS[1], broken)
+            told = subprocess.run([shutil.which("node"), "-e", asked, os.path.join(fixture.kit, "procmon-hook.js")],
+                                  capture_output=True, text=True, timeout=60).stdout
+            read.append([int(n) for n in told.split()])
+    check("test_hook_ends_inside_its_budget", (census, start, owner_half, read),
+          ((0, True, [cut], [True], True, (0, ""), 1), (0, True, [cut], [True], 2),
+           (0, True, ["starting it again failed: no answer within",
+                      "process-monitor: could NOT run — no time was left to start the census"], [True], True,
+            ("", 1), 0), [shipped, [10000, 10000], [10000, 10000]]))
 
 
 def test_hook_undeclared_starts_nothing():

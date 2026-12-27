@@ -31563,6 +31563,11 @@
       "file": "tools/runtime/breaker-gate.js"
     },
     {
+      "id": "readBudgetMs",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
       "id": "readBytes",
       "kind": "function",
       "file": "tools/runtime/stop-guard.js"
@@ -45526,6 +45531,11 @@
       "id": "renderRouteText",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "renderSeconds",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
     },
     {
       "id": "renderSettingsDeny",
@@ -64189,6 +64199,11 @@
     },
     {
       "id": "test_hook_counts_and_silence",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_hook_ends_inside_its_budget",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },

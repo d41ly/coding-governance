@@ -141,6 +141,7 @@ is something to say:
 | `git-bash: ... on msys pid N, which is wedged` | the Git Bash read hung on process N, and a probe of its own `/proc` entry hung too; `not wedged` means the probe answered and the host was slow | find what process N is before you end it; the watcher never ends it for you |
 | `found N = ended N + kept N + unsure N` | the last read's figures, each unsure process named after it | nothing; an unsure process is yours to judge |
 | `N process(es) past the declared ceiling` | the census half: old processes in scope | `reap.py --sweep --dry-run`, as the line says |
+| `could NOT run` | the census failed or was too slow, so old processes were not looked for; it is tried again once `PROCMON_THROTTLE_S` has passed | `reap.py --sweep --dry-run`, to look by hand |
 
 Nothing is printed when the figures are all zero.
 
