@@ -9,6 +9,12 @@
 | [2026-12-26-build-TOOL-aLeanOrder-1-replay-sheet.md](../build/2026-12-26-build-TOOL-aLeanOrder-1-replay-sheet.md) | research | — |
 | [2026-12-26-build-TOOL-aLeanOrder-1-trial-protocol.md](../build/2026-12-26-build-TOOL-aLeanOrder-1-trial-protocol.md) | research | — |
 | [2026-12-27-build-TOOL-aLeanOrder-1-1-acceptance-ledger.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-1-acceptance-ledger.md) | log | — |
+| [2026-12-27-build-TOOL-aLeanOrder-1-deviation-1.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-deviation-1.md) | deviation | — |
+| [2026-12-27-build-TOOL-aLeanOrder-1-deviation-2.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-deviation-2.md) | deviation | — |
+| [2026-12-27-build-TOOL-aLeanOrder-1-deviation-3.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-deviation-3.md) | deviation | — |
+| [2026-12-27-build-TOOL-aLeanOrder-1-deviation-4.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-deviation-4.md) | deviation | — |
+| [2026-12-27-build-TOOL-aLeanOrder-1-red-fix-1.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-red-fix-1.md) | red-fix | — |
+| [2026-12-27-build-TOOL-aLeanOrder-1-red-fix-2.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-red-fix-2.md) | red-fix | — |
 | [2026-12-27-build-TOOL-aLeanOrder-1-reuse-scout.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-reuse-scout.md) | research | — |
 | [2026-12-27-build-TOOL-aLeanOrder-1-trial-instruments.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-trial-instruments.md) | research | — |
 | [2026-12-27-build-TOOL-aLeanOrder-1-trial-results.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-trial-results.md) | research | — |
