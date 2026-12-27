@@ -8375,6 +8375,19 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     # ---- repository must not queue behind a complaint about a kit descriptor.
     demand_writable_target(target, "apply", receipt)
     _pre_dirty = read_head_diff(target, receipt)   # before the first write; the renormalize guard reads it
+    # `.gitattributes` IS ANSWERED HERE AND NOT BY THAT READ. This verb splices its block into whatever
+    # the file holds and stages it, so afterwards nothing tells an operator's lines from gov's. Where the
+    # receipt claims a row of the path, the precondition above has already judged the operator's part, and
+    # what is left dirty is gov's block. Where it claims none, any state but clean is the operator's, and
+    # so is one git could not read. `status`, because `git diff HEAD` lists no untracked file; the flag,
+    # because a `status.showUntrackedFiles=no` in the operator's config hides one from `status` too.
+    _pre_dirty.discard(".gitattributes")
+    if not any(f.get("path") == ".gitattributes" for f in (receipt or {}).get("files") or []):
+        _ga_status = subprocess.run(["git", "-C", str(target), "status", "--porcelain",
+                                     "--untracked-files=all", "--", ".gitattributes"],
+                                    capture_output=True)
+        if _ga_status.returncode != 0 or _ga_status.stdout:
+            _pre_dirty.add(".gitattributes")
 
     # ---- DEPL-aRepatriatedFork-21 S1. The target's `[[own]]` rows, through the ONE grader `adopt`
     # ---- calls, before any write is computed: a malformed declaration is a finding naming the row,
@@ -8998,16 +9011,18 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
             # the index, so every file this run wrote or staged is in the second read: `_pre_dirty`,
             # read before the first write, is what tells an operator's change from the run's own.
             # GOV'S OWN WRITES STILL COME OFF. A second `apply` over an uncommitted first one finds
-            # the first run's files dirty before it starts. They are `staged` plus `.gitattributes`,
-            # which ATTRIBUTES writes and stages without listing it there. A seed that first run staged
-            # is skipped here, so it is in neither: the first read takes it off by its receipt `oid`.
+            # the first run's files dirty before it starts, and `staged` lists the ones this run wrote.
+            # A seed that first run staged is skipped here, so it is not listed: the first read takes it
+            # off by its receipt `oid`. `.gitattributes`, which ATTRIBUTES writes and stages, is not
+            # listed either and is NOT subtracted: `_pre_dirty` holds it only where no receipt claims it
+            # and the operator had it uncommitted, and then their lines are why this refuses.
             # TWO LIMITS. A file an adopter program wrote in an earlier, uncommitted run has no `oid` in
             # the receipt, so a second run over it still refuses. And an operator's edit to a seed
             # refuses every time while it is UNSTAGED, but once when it is STAGED: the refused run
             # records that index blob as the row's `oid`, so the next one reads it as gov's staging.
             # The content was in the index already, so no worktree-only work is folded in.
             dirty = sorted((set(lf_paths) & read_head_diff(target) & _pre_dirty)
-                           - set(staged) - {".gitattributes"})
+                           - set(staged))
             missing_wt = [p for p in lf_paths if not (target / p).exists()]
             if dirty or missing_wt:
                 r.fail(f"the pinned population is not clean relative to HEAD "

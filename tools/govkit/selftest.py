@@ -3665,6 +3665,7 @@ def check_renormalize_guard(tmp: pathlib.Path) -> None:
     renormalize guards of `apply` and `update --write` refuse only what was dirty before the run, the
     receipt pair is never staged, and the index check names only a CRLF or mixed blob. A seed an
     uncommitted install staged refuses neither verb, and an operator's unstaged edit to it refuses both.
+    A first `apply` refuses over a `.gitattributes` the operator edited or left untracked.
 
     WHAT THIS DOES NOT CHECK: `update`'s own-writes term alone, an edit made while a run is going, and a
     STAGED edit to a seed, which refuses once and then reads as gov's own staging.
@@ -3796,6 +3797,27 @@ def check_renormalize_guard(tmp: pathlib.Path) -> None:
     named = _re.findall(r"'([^']*)' is pinned eol=lf and its INDEX blob is not LF", p.stdout + p.stderr)
     check("[aFC-3 AC7] the index check names the CRLF blob and nothing else", named == ["crlf.md"],
           str(named))
+
+    # ---- Fix pass 2. The operator's own `.gitattributes`, uncommitted before a FIRST `apply`: edited, then
+    # ---- untracked in a target whose config hides untracked files, which the first read cannot list.
+    t = build_pinned("ga-edited")
+    (t / ".gitattributes").write_text("* text=auto eol=lf\n*.dat binary\n", encoding="utf-8", newline="\n")
+    check("[aFC-3 GA] LIVENESS the edit to the tracked .gitattributes is uncommitted",
+          run_gov_git(t, "diff", "--name-only", "HEAD") == ".gitattributes",
+          run_gov_git(t, "diff", "--name-only", "HEAD"))
+    p = run_verb(t, "apply")
+    check("[aFC-3 GA] a first apply refuses over an edited .gitattributes, naming it alone",
+          p.returncode == 1 and read_refused(p) == [".gitattributes"], p.stdout[-1500:] + p.stderr[-600:])
+    t = build_pinned("ga-untracked")
+    git(t, "rm", "-q", "--cached", "--", ".gitattributes")
+    git(t, "commit", "-qm", "the attributes file leaves the index")
+    git(t, "config", "status.showUntrackedFiles", "no")
+    shown = [run_gov_git(t, "status", "--porcelain", *flag) for flag in ((), ("--untracked-files=all",))]
+    check("[aFC-3 GA] LIVENESS the .gitattributes is untracked and the target's config hides it",
+          (t / ".gitattributes").is_file() and shown == ["", "?? .gitattributes"], str(shown))
+    p = run_verb(t, "apply")
+    check("[aFC-3 GA] a first apply refuses over a hidden untracked .gitattributes, naming it alone",
+          p.returncode == 1 and read_refused(p) == [".gitattributes"], p.stdout[-1500:] + p.stderr[-600:])
 
     # ---- The closing review's F2. The first run stages a seed and the next one skips it, so the seed is
     # ---- dirty before that run and no write of it: only its receipt `oid` says gov staged it.
