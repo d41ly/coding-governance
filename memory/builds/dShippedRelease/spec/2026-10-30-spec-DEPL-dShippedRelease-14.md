@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-14 — the landing review, blocking the build's close and never the push
 
-**Status:** CLOSED · rev-8 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32
+**Status:** INPROGRESS · rev-9 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0424@2fe22720 whole
 
@@ -20,7 +20,10 @@
 | [2026-12-27-build-DEPL-dShippedRelease-14-deviation-916.md](../build/2026-12-27-build-DEPL-dShippedRelease-14-deviation-916.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-14-widen-30.md](../build/2026-12-27-build-DEPL-dShippedRelease-14-widen-30.md) | widen | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
+| [2026-12-27-prompt-DEPL-dShippedRelease-14-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-14-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-14-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-14-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-14-build-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-14-build-brief.md) | research | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-14-fix-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-14-fix-brief.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-14-fold.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-14-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
@@ -29,10 +32,11 @@
 ## 1. Goal
 
 Nothing reviews a landing (`gap-deploy-06`'s review half). This unit runs the `landing review`
-breakpoint TOOL-dDeclaredLoop-19 places, over the landed range, with the lenses `review.pin` passes
-from dFairHearing's catalogue until dCalibratedLens's Deploy lenses land, and makes it block
-`deploy.close` and never the push. A landing with no review placed says so in words of its own, so
-"blocks the close" cannot read as a green nobody earned.
+breakpoint TOOL-dDeclaredLoop-19 places, over the landed range, and makes it block `deploy.close` and
+never the push. Until dCalibratedLens's Deploy lenses land it runs with the lenses `review.pin`'s landing
+pin selects from dFairHearing's catalogue, the diff kind's default lenses, and passes no `preset`. A
+landing with no review placed says so in words of its own, so "blocks the close" cannot read as a green
+nobody earned.
 
 This unit owns no node. It reads `item.deploy.close`, `item.deploy.notify`, `item.review.pin`,
 `item.review.dispose`, `policy-key.review.<stage>` and `record-kind.landing`.
@@ -68,17 +72,21 @@ This unit owns no node. It reads `item.deploy.close`, `item.deploy.notify`, `ite
   (TOOL-dDeclaredLoop-20 §3), the outcome `intake` of the landed `item.review.dispose` row. `python deploy_items.py dispose-landing <sha> <report>` reads the review
   record's confirmed findings and files each through `write_review_patches(slug, sha, findings)`,
   `python intake.py file --origin landing --build <slug> --sha <sha>` with the canonical text
-  `landing-review <sha> <finding id>`, the post-close row DEPL-dShippedRelease-13 §4 states. It then
-  sets `review` to `disposed · <n> finding(s) · <report path>`. A second run files nothing. A report
-  whose `## Verdict` line is absent is refused, exit 2, and `review` stays `pending`. Observed by AC5, AC6.
+  `landing-review <sha> <finding id>`, the post-close row DEPL-dShippedRelease-13 §4 states.
+  `tools/runtime/intake.py#write_intake` keys its refusal of a landing on the build, the sha and the text,
+  where DEPL-dShippedRelease-13 S12 built it on the build and the sha, so one landing files one patch request
+  per text. The disposal then sets `review` to `disposed · <n> finding(s) · <report path>`. A second run files
+  nothing. A report whose `## Verdict` line is absent is refused, exit 2, and `review` stays `pending`. Observed by AC5, AC6.
 - **S5** — The record reaches the tree: the review record under `memory/builds/<slug>/reviews/` joins
   the paths `run_records_landing` stages (DEPL-dShippedRelease-4 S7), so it rides the records landing
   `run_unlease` drives. Observed by AC6.
 - **S6** — The walk's order. A breakpoint is no `[[item]]` row, so `run_deploy_items`
-  (DEPL-dShippedRelease-4 S1) gains one step: before the item a `derive_breakpoints` row's `position`
-  names, it runs the row's verb, which for `landing review` is this unit's `--deploy review`. That is
-  the one place flow-steps:494 puts it, between `item.deploy.recommend` and `item.deploy.notify`.
-  Observed by AC3.
+  (DEPL-dShippedRelease-4 S1) gains one step: it runs `--deploy review` ahead of `item.deploy.notify` on
+  every walk that reaches that item, whatever `review.deploy` reads, and reads no `derive_breakpoints` row
+  itself, since S1's verb alone writes `not-placed`. The breakpoint's name and its place are read from
+  `STAGE_REVIEWS` in `tools/loop/breakpoints.py`, and its verb is the constant `REVIEW_VERB` of
+  `tools/loop/deploy_items.py`. The step stands in the one place flow-steps:494 puts the review, between
+  `item.deploy.recommend` and `item.deploy.notify`. Observed by AC3.
 - **S7** — The docs: `help/deploy.md` states when a landing review runs and what `not-placed` means;
   `tools/workflows/README.md` states `--landing`; `tools/unattended/VERBS.template.md`, rendered to
   `memory/guides/UNATTENDED-VERBS.md`, states `--deploy review` and `dispose-landing`. NOT OBSERVED by
@@ -127,7 +135,7 @@ close and `run_unlease` (DEPL-dShippedRelease-4).
 - **hands-off** `DEPL-dShippedRelease-85` — `dispose-landing`'s `<n>`, which that unit derives (review id 88)
 - **hands-off** `DEPL-dShippedRelease-90` — `dispose-landing` and `read_landing_pin`, which that unit's stamp and term read (review id 4)
 - **hands-off** `DEPL-dShippedRelease-106` — the text and code which the round-2 minors batch repairs (review ids 20, 75, 97)
-- **hands-off** `DEPL-dShippedRelease-108` — S6's step, whose row condition this unit supersedes (round-3 id 1)
+- **hands-off** `DEPL-dShippedRelease-108` — S6's step, built with no row condition as that unit's S1 asks, whose default that unit proves through the real walk (round-3 id 1)
 - **hands-off** `DEPL-dShippedRelease-109` — `read_landing_pin`, reached by the door S3 names (round-3 id 2)
 - **hands-off** `DEPL-dShippedRelease-110` — `dispose-landing` and S4's order (round-3 id 29)
 - **hands-off** `DEPL-dShippedRelease-113` — `dispose-landing` and S5's records landing (round-3 id 3)
@@ -205,6 +213,12 @@ At the default `review.deploy`, `opt-in`, this is one printed line per landing a
 - `tools/unattended/unattended.sh`: the verb, S5's path, S8
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`: S7
 - `help/deploy.md`: S7
+- `tools/runtime/intake.py` and `help/runtime.md`: S4's refusal per text
+- `tools/loop/kit.toml`: the kit S3's pin is read from, in `resolves`
+- `tools/govkit/usage.toml`: the `dispose-landing` command `help/deploy.md` gives
+- `tools/unattended/unattended.test.sh`: the rows of the `review` verb and of a finished run's refusals
+- `tools/loop/README.md`: the walk's step, the disposal and the close term
+- `memory/map/generated/symbols.json`, which the hook renders
 
 ### Alternatives rejected
 
@@ -230,37 +244,46 @@ At the default `review.deploy`, `opt-in`, this is one printed line per landing a
 - observability — `review` on the landing record, printed by `read-landing`.
 - risks — a build under `owed` whose review never runs holds its lease and its close: the walk's exit 3
   says so at each beat, and the lease ages to `stale` as any live one does.
-- testing — `deploy_fixture.py` cases and one `review_pin.py` case over a catalogue with no Deploy lens.
+- testing — `deploy_fixture.py` cases, the pin's among them, over the shipped catalogue, which holds no Deploy
+  lens, and a copy whose catalogue holds one.
 - migration — none.
 - user docs — `help/deploy.md`, `tools/workflows/README.md`.
 
 ## 6. Acceptance criteria
+
+The `review-` cases below run in the worlds of `engine-landed`, `engine-two-runs-queue`, `engine-walk` and
+`core-routes`, which hold every check, each named by its criterion. `--case` takes each `review-` name through
+`tools/loop/deploy_fixture.py#CASE_NAMES`, which runs the world it maps to.
 
 - **AC1** — When `python deploy_fixture.py --case review-not-placed` runs `--deploy review` at the default
   `review.deploy`, `read-landing` prints `review<TAB>not-placed · review.deploy=opt-in`, the close prints
   `not placed` and passes the term, and neither output holds the word `clean`.
   Red when: "blocks the close" reads as a green with no review placed.
 - **AC2** — When `python deploy_fixture.py --case review-owed` plants `.governance/policy.toml` with
-  `review.deploy = "owed"`, the landing stands on the remote, `--deploy review` exits 3, `--deploy close`
-  exits 3 printing `held · check_landing_review · pending`; a planted disposed field lets it pass; a
-  planted `review: lgtm` holds it.
+  `review.deploy = "owed"`, the landing stands on the remote and `--deploy review` exits 3. The close, asked in
+  the case's own process with its lease term `check_unleased` planted true, exits 3 printing
+  `held · check_landing_review · pending`; a disposed field lets it pass; a planted `review: lgtm` holds it.
   Red when: the review blocks the push, or a close passes with the review pending.
 - **AC3** — When `python deploy_fixture.py --case review-values` plants each of `off`, `opt-in`, `owed` and
   `owed-above-tier` with a Tier-2 spec and with none, `owed` in both and `owed-above-tier` with the Tier-2
   spec fire `--trigger`, cause `owed`, and no other does, and a `review.breakpoints` member naming
   `item.deploy.notify` fires it under `off`, cause `placement`; the walk reaches the verb after `deploy.recommend` and before `deploy.notify`.
   Red when: a value places a review `derive_breakpoints` did not.
-- **AC4** — When `python review_pin.py --landing <sha>` runs in a fixture whose `lenses.toml` holds no row
-  naming `landing`, it prints `diff-review`, a `base` equal to `git rev-parse <sha>^1`, no `preset` key
-  and `diff defaults · no Deploy lens`, and exits 0; a planted `landing` row prints `Deploy`.
+- **AC4** — When `python review_pin.py --landing <sha>` runs in the world of `core-routes`, by the shipped
+  `review_pin.py`, whose `lenses.toml` holds no row naming `landing`, it prints `diff-review`, a `base`
+  equal to `git rev-parse <sha>^1`, no `preset` key and `diff defaults · no Deploy lens`, and exits 0; a copy
+  beside it whose catalogue holds a `landing` row prints `Deploy`.
   Red when: a tree with no Deploy lens fails to pin, the clause's seen-on case, or `preset` is passed.
 - **AC5** — When `python deploy_fixture.py --case review-disposed` plants a report with two confirmed
-  findings, `python deploy_items.py dispose-landing <sha> <report>` files two intakes with two keys, and a
-  second run files none; a report with no `## Verdict` line exits 2 and `review` stays `pending`.
+  findings, `python deploy_items.py dispose-landing <sha> <report>` files two intakes with two keys, one per
+  text, on a landing whose red filed its own already, and a second run files none; a report
+  with no `## Verdict` line exits 2 and `review` stays `pending`.
   Red when: a finding files nothing, or a re-run files twice.
-- **AC6** — When `python deploy_fixture.py --case review-clean` walks a build whose planted report reads
-  `## Verdict: CLEAN`, `review` reads `disposed · 0 finding(s)`, the report is on the default branch in
-  the records landing, and `deploy.close` records its transition.
+- **AC6** — When `python deploy_fixture.py --case review-clean` runs `--deploy review`, `--deploy unlease` and
+  `--deploy close` by name, on a build whose planted report reads `## Verdict: CLEAN`, `review` reads
+  `disposed · 0 finding(s)`, the report is on the default branch in the one records
+  landing that carries the build's transition into `landed`, which `deploy.unlease` drives before `deploy.close`
+  is asked, and `deploy.close` then exits 0, printing the build `closed`.
   Red when: a clean review holds the close, or its record stays off the tree.
 - **AC7** — When `python deploy_fixture.py --case review-trigger-landed` runs the real `unattended.sh --trigger fixture
   --subject landing:<sha> --cause owed` on a build whose landing the default branch holds, it exits 0 and its
@@ -270,11 +293,13 @@ At the default `review.deploy`, `opt-in`, this is one printed line per landing a
 
 ## 7. Gates
 
-`memory hygiene` · `unattended kit gate` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit version markers` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `govkit selftest`
+`memory hygiene` · `unattended kit gate` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit version markers` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix`
 
-New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC5 AC6 AC7 · the `review-` cases, the failing case `review-not-placed` staged against `check_landing_review` passing `pending` · none
+New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC5 AC6 AC7 · the `review-` names in the worlds of `engine-landed`, `engine-two-runs-queue`, `engine-walk` and `core-routes`, the failing case `review-not-placed` staged against `check_landing_review` passing `pending` · none
 
-New arm: tools/workflows/review_pin.py · covers AC4 · its fixture with no `landing` row, the failing case a planted `preset` key in the landing pin · none
+New arm: tools/loop/deploy_fixture.py · covers AC4 · the pin in the world of `core-routes`, by the shipped kit with no `landing` row and by a copy that holds one, the failing case a planted `preset` key in the landing pin · none
+
+New arm: tools/unattended/unattended.test.sh · covers AC7 · the rows of the `review` verb with leases off and of a finished run's refusals, the failing case a finished run that fires the subject `closing` · none
 
 ## 8. Open questions
 
@@ -325,6 +350,7 @@ New arm: tools/workflows/review_pin.py · covers AC4 · its fixture with no `lan
 - rev-6 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 144); no scope, design or criterion moved.
 - rev-7 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `spawn-guard self-test`, whose guards Files touched's `tools/unattended/unattended.sh` and `tools/workflows/review_pin.py` trip, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-8 · 2026-12-26 · §2 S1, S3, S4 and new S8, §3, §4, §6 AC3 and new AC7, §7, §8 F6, §10 · re-grounded on HEAD `04fefcde5c`: the parents read as landed, S1 asks the landed `read_breakpoints` by position and names the owner's placed request, the landed `--trigger` refuses a finished run, so S8 admits a landing's own subject (F6), AC3 states which values fire, the `landing` origin is unit 13 S12's, versions are the lander's to mint, line citations become symbols, and the leg line gains the leg `tools/workflows/review_pin.py` trips, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §6 AC7: the fixture build is `fixture`, since the slug grammar refuses the two-letter `fx`.
+- rev-9 · 2026-12-27 · §1, §2 S4 and S6, §3 Edges, §4 Files touched, §5 testing, §6 the lead, AC2, AC4, AC5 and AC6, §7 · the built unit's deviation records folded, each checked against the pass commit `7f9333b005`: 2026-10-30-build-DEPL-dShippedRelease-14-deviation-141 (the landing pin selects the diff kind's default lenses and passes no `preset`, which §2 S3 and §8 F2 already carried), 2026-12-27-build-DEPL-dShippedRelease-14-deviation-913 (the walk runs the review's verb whether or not a row places one, so the edge to DEPL-dShippedRelease-108 hands off no row condition), 2026-12-27-build-DEPL-dShippedRelease-14-deviation-914 (the intake refuses a landing's patch per text), 2026-12-27-build-DEPL-dShippedRelease-14-deviation-915 (the files more the change needs, whose `tools/govkit/usage.toml` trips the two legs §7 gains), 2026-12-27-build-DEPL-dShippedRelease-14-deviation-916 (the criteria's names answer in worlds that stood, and the pin is checked in `core-routes`; `review-clean` runs `unlease` by name, so AC6 states the transition where that case finds it). No status, and no criterion's label, moved.
 
 ## 10. Reuse audit
 
