@@ -6770,7 +6770,8 @@ say("dated", rc != 99 and " · rev-1 · %s · " % date in re.search(r"(?m)^\*\*S
 rc, said = grade(order, "12", "CLOSED")
 say("closed", rc == 0 and said.strip(), said)
 rc, said = grade(order, "12", fork="open")
-say("open", rc == 0 and "Recommended: (a)" in spec.read_text(encoding="utf-8") and "leave it open, and name it in `summary`:" in order, said)
+say("open", rc == 0 and "Recommended: (a)" in spec.read_text(encoding="utf-8") and "leave it open, and name it in `summary`:" in order
+    and "State each one here, never in the design alone" in order, said)
 rc, said = grade(order, "12", "CLOSED", fork="open")
 say("open-closed", rc == 1 and "F1" in said, said)
 rc, said = grade(order, "25", retire="first")

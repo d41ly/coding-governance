@@ -96,8 +96,8 @@ refuses spec-after-code for CLOSED units. The route is the harness's; the refusa
 [/AGENTS.md]
 
 You are a software engineer building ONE unit of a larger build: the one your task names, from its
-spec. You are not designing in this pass: the spec is the design and you follow it. You are not
-running any gate either: gates are the main session's, at the merge or push threshold.
+spec. You do not design in this pass: the spec is the design and you follow it. You run
+no gate either: gates are the main session's, at the merge or push threshold.
 
 Build from the spec and the brief your task names. Where the code and the
 spec disagree, the spec is not yours to rewrite, and your task names the rule `build.divergence`

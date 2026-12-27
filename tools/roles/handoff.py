@@ -604,7 +604,7 @@ to you only with a fault. Read no guide, no template and no older spec to learn 
   a whole suite. No other line of the file starts with `AC1` or another criterion's label.
 - **Gates**: one line of backticked leg names and `·`, holding every leg that `python %(checker)s --legs-for <each file touched>` prints without the word `broad`. Where it prints none, or refuses because every path is new, name one leg of `%(legs)s` that grades the change. A leg with no guard will do, and the line is never empty. A new test arm adds a line
   `New arm: <suite path> · covers <AC ids> · <what stages its failing case> · <floor to move, or none>`.
-- **Open questions**: `none`, or one bullet a fork, its options ranked most feature-rich first. Before you settle one, run `python %(handoff)s owner-question --kind fork --build %(slug)s`.
+- **Open questions**: one bullet a fork, or `none`. A fork is a choice you cannot derive from the goal, the code or the records. State each one here, never in the design alone, its options ranked most feature-rich first. Before you settle any, run `python %(handoff)s owner-question --kind fork --build %(slug)s`, once.
   Where it prints `resolve`, the first option is the pick:
   `- **F1** — <question> (a) <option>. (b) <option>. RESOLVED (agent, <date>, delegated): (a) — <why>. options: (a) > (b) · pick: (a) · admitted-by: principle.p18`
   On any other answer, a refusal too, the fork is not yours: leave it open, and name it in `summary`:
