@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-13 — `deploy.core`: the core checks read on the landed tree, the per-SHA verdict and the patch a red files
 
-**Status:** CLOSED · rev-7 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 9 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-41
+**Status:** CLOSED · rev-8 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 9 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-41
 
 **Carries:** cl-dClosedLoop-0423@a0a019f7 whole
 **Carries:** node:item.deploy.core
@@ -29,6 +29,8 @@
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-12-27-prompt-DEPL-dShippedRelease-13-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-13-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-2-spec-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-13-3-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-3-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-13-4-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-4-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-13-build-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-build-brief.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-13-fix-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-fix-brief.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-13-fold-2.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-fold-2.md) | research | — |
@@ -275,6 +277,8 @@ pay before: about the bar's own time, on the turnstile.
 - `tools/loop/README.md`: the item, its reader and its settlement
 - `tools/loop/kit.toml`: `runtime.act-ceiling` among the policy keys that kit reads
 - `tools/govkit/usage.toml`: the verbs `read-core-verdict` and `core-settled`, which `help/deploy.md` anchors
+- `.lexicon.conf`: the naming pin counts the two names of `post-merge.sh`'s inline wrong-shell block
+- `tools/run-gates/selftest-budgets.txt`: the lander suite's row prices its rows pm10 to pm12
 
 ### Alternatives rejected
 
@@ -364,7 +368,7 @@ shared case opens on its label.
 
 ## 7. Gates
 
-`memory hygiene` · `unattended kit gate` · `push-main self-test` · `run-gates canary` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit version markers` · `python resolver (behaviour + inline parity + idiom ban)` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `govkit selftest` · `record door fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `loop termination` · `docs` · `govkit refusal join` · `govkit acceptance matrix`
+`memory hygiene` · `unattended kit gate` · `push-main self-test` · `run-gates canary` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit version markers` · `python resolver (behaviour + inline parity + idiom ban)` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `govkit selftest` · `record door fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `loop termination` · `docs` · `govkit refusal join` · `govkit acceptance matrix` · `straggler-guard arms`
 
 New arm: tools/push-main.test.sh · covers AC2 AC3 · `--post-merge` on an undeclared key and a shown run, and `--publish` with a broken push, staged against the base lander, which refuses the flag · none
 
@@ -443,6 +447,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC4 AC5 AC6 AC7 AC8 AC9 AC11
 - rev-5 · 2026-12-04 · §2 S12, the preconditions · §3 Edges · §4 Inventory, Files touched · §6 AC11 · §7 · §8 F3 · the ask for the `landing` intake origin is withdrawn and S12 builds it on TOOL-dWellOiledMachine-27's `intake.py`, observed by AC11, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 10, and a hands-off to DEPL-dShippedRelease-69.
 - rev-6 · 2026-12-26 · §1, §2 S1, S2, S4 to S8, S10 to S12, §3, §4, §5, §6 AC10, §7, §8 F1, F9 and F10, §10 · re-grounded on HEAD `04fefcde5c`: the lander has five flags, each needing `--slug`, so S4 is the sixth, the post-merge script's new ref write must wire the record door (F9), the landed `item.deploy.core` row has its witness, its outcomes and no stand-in row, so S10 narrows to its deadline (F10), S6 states the backend's printed line, S12 extends the landed `intake.py`, whose help page joins Files touched, the parents read as landed, and line citations become symbols, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-7 · 2026-12-27 · §2 S1 to S4, S7, S9, the preconditions · §3 Edges · §4 The routes, Files touched · §6 the lead, AC2, AC7, AC8 and AC11 · §7 · §8 F4 · the built unit's deviations folded: a refused `--publish` writes no record (2026-12-27-build-DEPL-dShippedRelease-13-deviation-862), the later stamp decides between the ref and the file (2026-12-27-build-DEPL-dShippedRelease-13-deviation-863), the start asked for by name runs under `ci` too (2026-12-27-build-DEPL-dShippedRelease-13-deviation-864), criteria share cases (2026-12-27-build-DEPL-dShippedRelease-13-deviation-865), the verb's exits and clocks (2026-12-27-build-DEPL-dShippedRelease-13-deviation-866), an exception read by the register's functions (2026-12-27-build-DEPL-dShippedRelease-13-deviation-867) and three more files (2026-12-27-build-DEPL-dShippedRelease-13-deviation-868), whose `tools/govkit/usage.toml` trips the two legs §7 gains; 2026-10-30-build-DEPL-dShippedRelease-13-deviation-131 was already carried by §2 S5 and §8 F2.
+- rev-8 · 2026-12-27 · §4 Files touched · §7 · the naming pin and the suite budget join the list (2026-12-27-build-DEPL-dShippedRelease-13-deviation-869); `.lexicon.conf` trips the leg §7 gains.
 
 ## 10. Reuse audit
 
