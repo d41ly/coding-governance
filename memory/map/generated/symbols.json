@@ -12408,6 +12408,11 @@
       "file": "tools/integrations/release_fixture.py"
     },
     {
+      "id": "check_pick_floor",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "check_pickaxe_parity",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
@@ -21636,6 +21641,11 @@
       "id": "derive_pick",
       "kind": "function",
       "file": "tools/runtime/pick.py"
+    },
+    {
+      "id": "derive_pick_floor",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "derive_pin",
@@ -38006,11 +38016,6 @@
       "id": "read_last_valid_value",
       "kind": "function",
       "file": "tools/policy/policy.py"
-    },
-    {
-      "id": "read_last_verified",
-      "kind": "function",
-      "file": "tools/integrations/release.py"
     },
     {
       "id": "read_launch",

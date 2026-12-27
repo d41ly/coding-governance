@@ -22,6 +22,7 @@ the engine's compare-and-swap and the lease's own suite decide.
 import argparse
 import concurrent.futures
 import contextlib
+import functools
 import io
 import json
 import os
@@ -351,6 +352,55 @@ def check_pick(w):
         "nothing was", ""), said.strip()[-160:])
 
 
+def check_pick_floor(w):
+    """DEPL-dShippedRelease-55 AC1 to AC3: a pick never goes back, in a new environment, after a verified release and after one
+    that ended any other way; and a record that does not read is never read as none."""
+    line = [write_landing(w) for _n in range(3)]
+    set_policy(w)
+    rc, said = run_release(w, "tick")
+    w.check("an environment listed over three green landings takes the newest", rc == 0 and read_state(w)[1] == line[2] and
+            read_outcome(w, line[2]) == "verified", read_state(w))
+    rc, said = run_release(w, "tick")
+    w.check("and the next tick promotes no older one", (rc, said) == (0, "release — staging · nothing\n") and
+            len(read_calls(w, "promote")) == 1, (said.strip(), read_calls(w, "promote")))
+    line.append(write_landing(w))
+    write_release_plant(w, line[3], "staging", "rolled-back")
+    rc, said = run_release(w, "tick")
+    w.check("a commit rolled back is not picked again, nor any under it", rc == 0 and said.endswith("staging · nothing\n") and
+            len(read_calls(w, "promote")) == 1, said.strip())
+    line.append(write_landing(w))
+    rc, said = run_release(w, "tick")
+    w.check("and holds back no later landing", rc == 0 and "staging · picked · %s" % line[4][:8] in said and
+            read_outcome(w, line[4]) == "verified", said.strip().splitlines()[0])
+    for outcome in rel.RELEASE_OUTCOMES:   # two green landings with no record lie between the verified one and this end
+        name = "ended-" + outcome
+        write_release_plant(w, line[1], name)
+        write_release_plant(w, line[4], name, outcome)
+        landing, newest = rel.read_pick_candidate(name, None, w.a)
+        floor = rel.derive_pick_floor(name, w.a)
+        w.check("%s ends the walk, and only verified moves the floor" % outcome, (landing, newest[0], floor) == (
+            None, line[4], line[4 if outcome == "verified" else 1]), (landing, newest[0][:8], floor[:8]))
+    landing, newest = rel.read_pick_candidate("unlisted", None, w.a)
+    w.check("with no record there is no floor, and the newest is what it lacks", landing["sha"] == line[4] and newest is None and
+            rel.derive_pick_floor("unlisted", w.a) is None, landing["sha"][:8])
+    ref, calls = rel.derive_release_ref(line[4], "staging"), read_calls(w, "promote")
+    for text, why in (("gov-release forged\n\noutcome: verified\n", "refused"), (di.render_record_body(
+            rel.RELEASE_HEAD, rel.RELEASE_FIELDS, {**dict.fromkeys(rel.RELEASE_FIELDS, "-"), "sha": line[4],
+                                                   "environment": "elsewhere", "outcome": "verified"}), "in elsewhere")):
+        w.write_hub_commit(ref, text)
+        rc, said = run_release(w, "tick")
+        w.check("a record that is %s stops the pick with its reason" % why, rc == 2 and why in said and
+                read_calls(w, "promote") == calls and read_lease_state(w)[0] == "released", said.strip()[-160:])
+    run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, (w.top / "gone.git").as_posix())
+    for read in (functools.partial(rel.read_pick_candidate, "staging", None), functools.partial(
+            rel.derive_pick_floor, "staging")):
+        try:
+            got = read(w.a)
+        except ValueError as e:
+            got = str(e)
+        w.check("nor is a remote that does not answer an environment with none", "did not answer" in str(got), got)
+
+
 def check_approvals(w):
     """AC7: the three values of `deploy.promotion` over one environment marked production and one not."""
     names, prod = ("staging", "production"), 'release.env.production.production = "true"'
@@ -603,6 +653,7 @@ CASES = {
     "environments": ("names and keys that are refused, and no environment", check_environments),
     "stale-rollback": ("a holder taken over between its promotion and its rollback", check_stale_rollback),
     "pick": ("three landings, two environments and a second holder", check_pick),
+    "pick-floor": ("five landings, each way a release ends and a record that does not read", check_pick_floor),
     "approvals": ("the three values of deploy.promotion", check_approvals),
     "no-cas": ("an engine with no compare-and-swap, the operator, and an engine that fails", check_no_cas),
     "verify": ("a verify that exits 0, 1, 3 and 127, and its judgment", check_verify),
@@ -611,6 +662,8 @@ CASES = {
     "runs": ("the project's own job and a node's tick", check_runs),
     "wake": ("a build whose lease is a tombstone", check_wake),
 }
+#: The criteria that name a case of their own and share the world of another: `--case` takes either name.
+CASE_NAMES = {"pick-rolled-back": "pick-floor", "pick-new-environment": "pick-floor"}
 
 
 def run_case(case, blind):
@@ -668,12 +721,12 @@ def main(argv):
     ap = argparse.ArgumentParser(prog="release_fixture.py", description="Run the release program's cases.")
     how = ap.add_mutually_exclusive_group(required=True)
     how.add_argument("--all", action="store_true", help="run every case")
-    how.add_argument("--case", choices=list(CASES))
+    how.add_argument("--case", choices=[*CASES, *CASE_NAMES])
     ap.add_argument("--blind", action="store_true", help="give the case an engine that ignores --expect")
     args = ap.parse_args(argv)
     if args.all and args.blind:
         ap.error("--blind takes --case")
-    return run_every_case() if args.all else run_case(args.case, args.blind)
+    return run_every_case() if args.all else run_case(CASE_NAMES.get(args.case, args.case), args.blind)
 
 
 if __name__ == "__main__":
