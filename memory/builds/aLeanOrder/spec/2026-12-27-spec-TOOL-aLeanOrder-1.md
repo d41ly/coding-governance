@@ -1,6 +1,6 @@
 # TOOL-aLeanOrder-1 — the spec writer's order says it is complete, what a spec's form is, and its call budget
 
-**Status:** INPROGRESS · rev-5 · 2026-12-27 · node a · Tier-2 · base b8985a24 · streams tooling
+**Status:** CLOSED · rev-5 · 2026-12-27 · node a · Tier-2 · base b8985a24 · streams tooling
 
 <!-- gen:spec-records -->
 

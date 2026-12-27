@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+refreshed-at: a030d58b0df7daac535555a8e1aa62ffe3fa8f43 · park · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 142e1760dbc38b344795c23f231bd0176feec95b
 phase: BUILDING
@@ -51,3 +52,8 @@ base: ecb1e197e719c705c724a65dfb7630a1c95d0523
 2026-12-27T10:46:41Z draw · fix-pass · TOOL-aLeanOrder-1 · 5/6 · 20261227T104641Z-283652
 
 2026-12-27T10:46:42Z dispatch · item 19dae8fd TOOL-aLeanOrder-1 · reason tools/roles/agents/gov-builder.agent.md tools/roles/agents/gov-spec-writer.agent.md
+2026-12-27T11:06:00Z draw · review-round · aLeanOrder · 6/6 · 20261227T110600Z-b4e7b3
+
+2026-12-27T11:06:00Z review · item aLeanOrder · reason verdict CLEAN WITH FIXES · blockers 0 · round-minors 4 · CONVERGED · highs 0 · minors 0
+
+2026-12-27T11:07:16Z decision · item Publish the commits of aNumberedPlace and aKeenWhetstone that this branch carries from local main, so that this build can land — options: push those builds first from local main; keep them local and let this build wait · reason the task says the owner has not approved publishing them, and the lander refuses a landing that carries another build's commits · withheld others-work

@@ -46,13 +46,13 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 1 unit(s) · node a · opened 2026-12-26 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node a · opened 2026-12-26 · streams tooling
 ids TOOL-aLeanOrder-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aLeanOrder-1 — the spec writer's order says it is complete, what a spec's form is, and its call budget](spec/2026-12-27-spec-TOOL-aLeanOrder-1.md) | — | 2 | INPROGRESS | rev-5 | 2026-12-27 |
+| [TOOL-aLeanOrder-1 — the spec writer's order says it is complete, what a spec's form is, and its call budget](spec/2026-12-27-spec-TOOL-aLeanOrder-1.md) | — | 2 | CLOSED | rev-5 | 2026-12-27 |
 <!-- /gen:build-units -->
 
 Records: 33 bound to this build, across 4 record folder(s).

@@ -5,7 +5,7 @@
 
 kind: research-return
 
-Every figure is PINNED, measured on node a on 2026-12-26 and 2026-12-27 over 112 counted runs of `gov-builder` and `gov-spec-writer`. The protocol
+Every figure is PINNED, measured on node a on 2026-12-26 and 2026-12-27 over 117 counted runs of `gov-builder` and `gov-spec-writer`. The protocol
 beside this record names the tasks, the forms and what makes each lose. Each part of it was committed before the runs it governs.
 
 ## The answer
@@ -15,8 +15,9 @@ It does not need the paperwork steps, the checks, the first command or a worked 
 
 - **Spec writer: the lean order wins, confirmed on held-out tasks.** It is today's order with three texts added: this order is complete; the form of a
   spec in seven lines, with the checks left to the harness; a call budget. Two runs a side on each of two unseen tasks, every grade of the list equal. One fault
-  of the tested text shows only outside that list, in the last section but one, and is mended in what ships. The order the built renderer prints was then replayed ten
-  times, as the closing review mended its text twice. In its final form it beat today's on both tasks, 26.0 calls against 83.5 and 19.5 against 29.0, with every grade full.
+  of the tested text shows only outside that list, in the last section but one, and is mended in what ships. The order that ships was then replayed fifteen
+  times over its versions, since the closing review and these replays mended its text. As it stands now it beat today's on both tasks: 30.0 calls against 83.5, and 17 against 29.0,
+  with every grade full.
 - **Builder: the lean order beats today on every task, and is not confirmed over straight**, the form that waits unlanded in aStraightErrand at `3925cfe265`. It
   made fewer calls than straight on both unseen tasks, but on b4 it wrote more output tokens. The rule asked for less of both on both.
 - **The builder's form cannot ship yet in any case.** Its close needs aStraightErrand's `close_pass.py`. The form that needs nothing, where the agent closes the pass
@@ -203,11 +204,11 @@ settle it. Each new text was replayed, with the changed lines put into the order
 | Task, form | Calls | Off the job | Wall, s | Output, thousand | Faults sent back | Grade |
 |---|---|---|---|---|---|---|
 | s3 second text | 28 | 12 | 863 | 44.7 | 0 | 17/17 |
-| s3 final text | 23, 29 | 10, 13 | 746, 1042 | 44.1, 46.4 | 1 | 17/17, 17/17 |
+| s3 third text | 23, 29 | 10, 13 | 746, 1042 | 44.1, 46.4 | 1 | 17/17, 17/17 |
 | s4 second text | 18 | 8 | 597 | 18.9 | 0 | 12/13 |
-| s4 final text | 21, 18 | 12, 7 | 583, 428 | 20.0, 21.5 | 0 | 13/13, 13/13 |
+| s4 third text | 21, 18 | 12, 7 | 583, 428 | 20.0, 21.5 | 0 | 13/13, 13/13 |
 
-| Mean a run | Today | First text, 2 runs | Final text, 2 runs |
+| Mean a run | Today | First text, 2 runs | Third text, 2 runs |
 |---|---|---|---|
 | s3, calls | 83.5 | 25.0 | 26.0 |
 | s3, output tokens | 94,000 | 41,800 | 45,300 |
@@ -216,26 +217,57 @@ settle it. Each new text was replayed, with the changed lines put into the order
 | s4, output tokens | 28,500 | 18,500 | 20,800 |
 | s4, wall | 1,271 s | 389 s | 506 s (PINNED) |
 
-- **One miss.** The run of the second text on s4 left the register of grown shell files out of the files it touches, one of that task's eleven points. The other four shipped runs on s4
-  named it, and no line about files had changed. The commit hook asks for that row, so a builder would meet it. It is the only lost point in ten shipped runs.
-- All ten grade READY. **The last six state no fork at all**, where the first two shipped runs on s3 stated six. The answers did not go missing: the key order of a table and the moment
-  a build collects are decided in the design section, with reasons. But a choice that the new line would hand to the owner can be made there without asking, and here it was. The line for an
-  open fork was never used, so nothing is known of how a writer handles one.
+- **One miss.** The run of the second text on s4 left the register of grown shell files out of the files it touches, one of that task's eleven points. The other six shipped runs on s4
+  named it, and no line about files had changed. The commit hook asks for that row, so a builder would meet it. It is the only lost point in fifteen shipped runs.
+- All six grade READY. **The last six state no fork at all**, where the first two shipped runs on s3 stated six. The answers did not go missing: the key order of a table and the moment
+  a build collects are decided in the design section, with reasons. But a choice that the new line would hand to the owner can be made there without asking, and here it was. Round 6
+  mends it.
 - One of the last two on s3 came back with two faults, a Readers clause on two items and an unpinned figure. Its author mended both in one call and 20 s (PINNED).
   The trial's own closing step had first skipped that check for the last two texts, by a list of form names nobody had extended. The other five specs had no fault when checked.
 - A writer now returns what it found wrong in its order as `repair` rows. Three of the six did, each naming the same wrong date in a path.
+
+### Round 6, the fork line, and the text that ships
+
+On s3 every spec written before the review stated two to five forks: today's two, the tested form's two and the first shipped text's two. The three written over the second and
+third texts stated none. The mended line had said what a writer loses by raising a fork, and not that it has to raise it. Two wordings were tried.
+
+- The fourth text calls a fork "a choice the brief leaves open and another writer could settle otherwise". It brought five forks back on s3. On s4 it raised one that the code answers.
+- The fifth text, which ships, uses the role's own words: "a choice you cannot derive from the goal, the code or the records", and adds "never in the design alone".
+
+| Task, form | Calls | Off the job | Wall, s | Output, thousand | Faults sent back | Grade |
+|---|---|---|---|---|---|---|
+| s3 fourth text | 26 | 8 | 711 | 41.5 | 1 | 17/17 |
+| s3 fifth text, ships | 31, 29 | 7, 8 | 839, 652 | 52.7, 47.6 | 1 | 17/17, 17/17 |
+| s4 fourth text | 22 | 12 | 433 | 20.9 | 1 | 13/13 |
+| s4 fifth text, ships | 17 | 8 | 279 | 19.6 | 0 | 13/13 |
+
+| Mean a run | Today, 2 runs | The text that ships |
+|---|---|---|
+| s3, calls | 83.5 | 30.0, 2 runs |
+| s3, output tokens | 94,000 | 50,200 |
+| s3, wall | 3,098 s | 746 s (PINNED) |
+| s4, calls | 29.0 | 17, 1 run |
+| s4, output tokens | 28,500 | 19,600 |
+| s4, wall | 1,271 s | 279 s (PINNED) |
+
+- Both s3 specs of the shipping text state one fork, the same question in both: may a build drop rows that a command is still reading. Each left it open, with both sides and a
+  recommendation, and named it in its return, because the door had answered that it is the owner's. The plan grades such a spec FORKED, which holds the unit until the fork is settled.
+- The one s4 spec states none, and none is needed there.
+- A stated fork costs little: 30.0 calls against 26.0 with none stated.
+- Every red line went back to the agent that wrote the spec, and each of the five was mended in one to three calls. Three of them were the Readers clause, left off an item that retires a name.
+- These runs hold the changed lines put into the order of round 4. The renderer's own output holds the same lines, which arm 79 reads.
 
 ## What the lean form missed
 
 - **The fork record.** Every fork a spec settles owes a line with its options and the principle it was picked by. The form text of the trial left that line out, and
   the grading list did not ask for it. The plan's own grader was run over the kept specs afterwards: of the eight lean specs at high effort it holds five back as
   FORKED, and of today's eight none. So "every grade equal" is true of the list and not of the plan. None of the spec writer's four checks reads the record before a unit closes,
-  so the harness could not see it. The text that ships carries the record's form, and rounds 4 and 5 were graded for it.
+  so the harness could not see it. The text that ships carries the record's form, and rounds 4 to 6 were graded for it.
 - **s1's hidden hole.** `git merge-tree` reads the worktree's `.gitattributes`. The first spec missed it, and its closing review found it. Both lean runs
   saw it, and neither of today's two did.
 - **s3's hidden hole.** `tools/playbook/tag_index.py#derive_extractor_versions` reads memory-tree beside the running code, so one worktree misreads the version of another.
-  One of today's two runs found it, with 93 calls (PINNED), and none of the seven lean runs did, the five shipped ones among them. The landed unit missed it as well.
-- So a shorter search can miss what a long one finds, and here it went both ways. Thirteen runs do not settle it.
+  One of today's two runs found it, with 93 calls (PINNED), and none of the ten lean runs did, the eight shipped ones among them. The landed unit missed it as well.
+- So a shorter search can miss what a long one finds, and here it went both ways. Sixteen runs do not settle it.
 - Straight left AC4 of b4, the traced guard run, to the main loop in all three runs. Its order allows that. The lean runs took it.
 
 ## What this does not show
