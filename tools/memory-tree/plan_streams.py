@@ -56,9 +56,10 @@ def read_build_home(root, slug) -> tuple:
     return conf, m
 
 
-def read_build_units(root, slug) -> tuple:
-    """`(units, unread)`: the unit record of each of the build's tracked specs whose status is not terminal, ordered
-    by id as the build index orders them, and the path of each spec carrying no status header."""
+def read_build_units(root, slug, done=False) -> tuple:
+    """`(units, unread)`: the unit record of each of the build's tracked specs whose status is not terminal, and of the
+    terminal ones too under `done`, ordered by id as the build index orders them, and the path of each spec carrying no
+    status header."""
     conf, m = read_build_home(root, slug)
     place, units, unread = build_spec_path_re(m), [], []
     for rel in design_lib.read_tracked_builds(root, m):
@@ -69,19 +70,20 @@ def read_build_units(root, slug) -> tuple:
         unit = gen_build_index.parse_spec(str(pathlib.Path(root, rel)), _id_alternation(conf))
         if unit is None:
             unread.append(rel)
-        elif unit["status"] not in TERMINAL:
+        elif done or unit["status"] not in TERMINAL:
             units.append(unit)
     return sorted(units, key=lambda u: gen_build_index._roster_sort_key(u["id"])), unread
 
 
 def read_foreign_rows(root, slug) -> list:
-    """`[(this build's unit, the other build's unit, path, acknowledged)]`: the overlap record's rows of this build,
-    from the join that writes them, never a second parse of the record."""
+    """`[(this build's unit, the other build's unit, path, acknowledged, the other build)]`: the overlap record's rows of
+    this build, from the join that writes them, never a second parse of the record."""
     _conf, m = read_build_home(root, slug)
     designs = design_lib.read_live_designs(root, design_lib.read_tracked_builds(root, m), m)
-    own = {d.unit for d in designs if d.build == slug}
+    homes = {d.unit: d.build for d in designs}
     rows = design_lib.derive_design_overlaps(root, (), {d.path for d in designs if d.build == slug}, m, designs)
-    return [(a, b, path, said) if a in own else (b, a, path, said) for a, b, path, said in rows]
+    turned = [(a, b, path, said) if homes[a] == slug else (b, a, path, said) for a, b, path, said in rows]
+    return [(mine, other, path, said, homes[other]) for mine, other, path, said in turned]
 
 
 def read_newest_record(root, slug, kind) -> str | None:
@@ -123,9 +125,10 @@ def check_stream_pairing(plan, units, pairs) -> tuple:
     """`(findings, notes)` of `plan`, `parse_stream_plan`'s answer, over the build's `units` and its overlap rows
     `pairs`. A finding is a unit planned other than once or not of the build (`coverage`), two units of one stream
     planned against their declared orders (`order`), two units that can run at once whose write sets meet (`pairing`),
-    or one of unknown write set beside a unit it can run at once with (`unknown`). A note is one line per overlap row,
+    or one of unknown write set beside a unit it can run at once with (`unknown`). A unit of `units` whose status is
+    terminal is done: the plan may name it or not, and it runs at once with nothing. A note is one line per overlap row,
     which this build's plan cannot sequence and `design.overlap` has already disposed."""
-    known = {u["id"]: u for u in units}
+    known, done = {u["id"]: u for u in units}, {u["id"] for u in units if u["status"] in TERMINAL}
     entries = [(at, name, uid, order) for at, (name, held) in enumerate(plan) for uid, order in held]
     homes = {}
     for _at, name, uid, _order in entries:
@@ -134,9 +137,9 @@ def check_stream_pairing(plan, units, pairs) -> tuple:
                 for uid, names in homes.items() if uid not in known]
     findings += [f"coverage — {uid} ({', '.join(names)}) · is planned {len(names)} times, and a unit is planned once"
                  for uid, names in homes.items() if uid in known and len(names) > 1]
-    findings += [f"coverage — {uid} · is in no stream" for uid in known if uid not in homes]
+    findings += [f"coverage — {uid} · is in no stream" for uid in known if uid not in homes and uid not in done]
     alone = {}
-    for a, b in itertools.combinations([e for e in entries if e[2] in known], 2):
+    for a, b in itertools.combinations([e for e in entries if e[2] in known and e[2] not in done], 2):
         (at_a, name_a, uid_a, order_a), (at_b, name_b, uid_b, order_b) = a, b
         if uid_a == uid_b:
             continue
@@ -157,7 +160,7 @@ def check_stream_pairing(plan, units, pairs) -> tuple:
             findings.append(f"pairing — {uid_a} ({name_a}) · {uid_b} ({name_b}) · {max(meet, key=len)}")
     findings += alone.values()
     notes = [f"foreign overlap — {mine} ({', '.join(homes.get(mine, ['unplanned']))}) · {other} · {path} · "
-             f"{'' if said else 'un'}acknowledged" for mine, other, path, said in pairs]
+             f"{'' if said else 'un'}acknowledged" for mine, other, path, said, _build in pairs]
     return findings, notes
 
 
@@ -195,8 +198,10 @@ def run_context(root, slug) -> tuple:
     out += [f"unread {rel} · no status header, so no unit is read from it" for rel in unread]
     out += [f"meets {a['id']} · {b['id']} · {max(meet, key=len)}" for a, b in itertools.combinations(units, 2)
             if (meet := design_lib.derive_write_meet(a["writes"], b["writes"]))]
-    out += [f"foreign {mine} · {other} · {path} · {'' if said else 'un'}acknowledged"
-            for mine, other, path, said in read_foreign_rows(root, slug)]
+    held = {}   # the other build -> whether each of its overlaps is acknowledged
+    for *_row, said, build in read_foreign_rows(root, slug):
+        held.setdefault(build, []).append(said)
+    out += [f"foreign {build} · {len(said)} overlap(s) · {said.count(False)} unacknowledged" for build, said in held.items()]
     return out, 0
 
 
@@ -230,12 +235,13 @@ def run_write(root, slug, source) -> tuple:
 
 
 def run_check(root, slug) -> tuple:
-    """`(lines, exit)`: the build's newest stream-plan record graded over the specs and the overlap rows as they stand."""
+    """`(lines, exit)`: the build's newest stream-plan record graded over the specs and the overlap rows as they stand, a
+    unit that closed since it was planned read as done, so a build's progress reds no plan."""
     rel = read_newest_record(root, slug, KIND)
     if rel is None:
         return [f"coverage — {slug} holds no {KIND} record"], 1
     findings, notes = check_plan_text(root, slug, pathlib.Path(root, rel).read_bytes().decode("utf-8"),
-                                      read_build_units(root, slug)[0])
+                                      read_build_units(root, slug, done=True)[0])
     return findings + notes + [f"{SAY}: {rel} · {len(findings)} finding(s)"], 1 if findings else 0
 
 
@@ -275,7 +281,8 @@ FX_PLANS = {
 #: the run-decision cases: the policy value committed, whether the README asks, and what `when` answers
 FX_WHEN = {"when-off": ("off", True, "skip — ", 1), "when-always": ("always", False, "run — ", 0),
            "when-opt-in-asked": (None, True, "run — ", 0), "when-opt-in-silent": (None, False, "skip — ", 1)}
-PLANTS = (*FX_PLANS, "foreign-row", *FX_WHEN, "write", "recheck", "parallel-step", "harness-skip", "harness-run")
+PLANTS = (*FX_PLANS, "foreign-row", *FX_WHEN, "write", "recheck", "closed-unit", "absent-unit", "parallel-step", "harness-skip",
+          "harness-run")
 #: node over a rendered harness as the runtime evaluates it, an `agent` stub recording each spawn
 FX_STUB = r"""
 const got = JSON.parse(require('fs').readFileSync(0, 'utf8'))
@@ -339,19 +346,20 @@ def check_plan_plant(top, root, plant) -> tuple:
 
 
 def check_foreign_plant(top, root) -> tuple:
-    """The other build's overlap printed by `context`, by `write` and by `check`, and red in none."""
+    """The other build's overlap counted by `context`, printed by `write` and by `check`, and red in none."""
     row = f"{FX_FOUR} · {FX_FAR} · {FX_LAST} · unacknowledged"
     seen, rc = run_verb(root, ["context", FX_BUILD])
     lines, ok = check_plan_plant(top, root, None)
     again, rc2 = run_verb(root, ["check", FX_BUILD])
     note = "foreign overlap — " + row.replace(" · ", " (right) · ", 1)
-    return seen + lines + again, (rc == 0 and f"foreign {row}" in seen and seen[0] == "overlap record: none yet"
+    return seen + lines + again, (rc == 0 and f"foreign {FX_OTHER} · 1 overlap(s) · 1 unacknowledged" in seen and seen[0] == "overlap record: none yet"
                                   and ok and note in lines and rc2 == 0 and note in again)
 
 
 def check_write_plant(top, root, plant) -> tuple:
     """Two plans written as two records, each serving every unit; then, under `recheck`, a spec revised to meet a unit
-    of the other stream, which reds the newest one."""
+    of the other stream, which reds the newest one; under `closed-unit` the same spec revised so and closed, which reds
+    nothing; and under `absent-unit` that spec gone, which reds the plan naming its unit."""
     out, ok = [], True
     for n in (1, 2):
         lines, held = check_plan_plant(top, root, None)
@@ -360,12 +368,16 @@ def check_write_plant(top, root, plant) -> tuple:
               and f":** {KIND} {' '.join(FX_UNITS)}\n" in text and text.count("```toml") == 1
               and not record_kinds.check_stream_plan(text, lines[-1], root))
         out += lines
-    if plant == "recheck":
-        rel, text = render_fixture_spec(FX_FOUR, 2, [FX_LAST, FX_SHARED])
-        pathlib.Path(root, rel).write_text(text, encoding="utf-8", newline="\n")
+    rel, text = render_fixture_spec(FX_FOUR, 2, [FX_LAST, FX_SHARED])
+    if plant in ("recheck", "closed-unit"):
+        shut = re.sub(r"^\*\*Status:\*\* [A-Z]+ ", "**Status:** CLOSED ", text, count=1, flags=re.M)
+        pathlib.Path(root, rel).write_text(shut if plant == "closed-unit" else text, encoding="utf-8", newline="\n")
+    if plant == "absent-unit":
+        pathlib.Path(root, rel).unlink()
     lines, rc = run_verb(root, ["check", FX_BUILD])
-    want = f"pairing — {FX_THREE} (left) · {FX_FOUR} (right) · {FX_SHARED}"
-    return out + lines, ok and ((rc == 1 and want in lines) if plant == "recheck" else rc == 0)
+    want = {"recheck": f"pairing — {FX_THREE} (left) · {FX_FOUR} (right) · {FX_SHARED}",
+            "absent-unit": f"coverage — {FX_FOUR} (right) · is no unit of the build left to plan"}.get(plant)
+    return out + lines, ok and ((rc == 1 and want in lines) if want else rc == 0)
 
 
 def check_parallel_plant() -> tuple:
@@ -387,11 +399,11 @@ def run_harness_stub(script, args, answer) -> dict:
     node = shutil.which("node")
     if not node:
         raise ValueError("no node on PATH, so the rendered harness was not run")
-    p = subprocess.run([node, "-e", FX_STUB], input=json.dumps({"script": str(script), "args": args, "answer": answer}),
-                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
-    if p.returncode:
-        raise ValueError(f"node over {pathlib.Path(script).name} exited {p.returncode}: {p.stderr.strip()[-300:]}")
-    return json.loads(p.stdout)
+    status, out, err = design_lib.run_bounded([node, "-e", FX_STUB], None, 120,
+                                              stdin=json.dumps({"script": str(script), "args": args, "answer": answer}))
+    if status:
+        raise ValueError(f"node over {pathlib.Path(script).name} exited {status}: {err.strip()[-300:]}")
+    return json.loads(out)
 
 
 def check_harness_plant(plant) -> tuple:
@@ -436,7 +448,7 @@ def run_fixture(plant) -> tuple:
                     ok = rc == FX_WHEN[plant][3] and lines[0].startswith(FX_WHEN[plant][2])
                 elif plant == "foreign-row":
                     lines, ok = check_foreign_plant(top, root)
-                elif plant in ("write", "recheck"):
+                elif plant in ("write", "recheck", "closed-unit", "absent-unit"):
                     lines, ok = check_write_plant(top, root, plant)
                 else:
                     lines, ok = check_plan_plant(top, root, plant)

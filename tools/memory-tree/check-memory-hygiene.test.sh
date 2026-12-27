@@ -4413,7 +4413,7 @@ check_rs32 'a MUST whose symbol sits in a longer one' 1 "kits/a.py at $RS32SHA h
 check_rs32 'a MUST on a TOML key' 0 '0 finding(s)' 's/a.py :: build_a3\( \|$\)/a.toml :: key_x\1/'
 check_rs32 'a MUST on a commented TOML key' 1 "kits/a.toml at $RS32SHA names \`key_y\` and defines it nowhere" 's/a.py :: build_a3\( \|$\)/a.toml :: key_y\1/'
 # --- TOOL-dIndexedDesign-46 AC13: each other shape that defines a symbol, and a symbol holding `(` read as its own text.
-# --- RED at the close by dropping the `const` shape from `tree_lib.py`'s DEFINITION_SHAPES, then the `re.escape` beside it.
+# --- RED at the close by dropping the `const` shape from `tree_lib.py`'s _JS_SHAPES, then the `re.escape` beside it.
 printf 'class ShapeOne:\n    pass\nSHAPE_TWO = 1\n' >> "$RS32/kits/a.py"; printf 'shape_three() {\n  :\n}\n' > "$RS32/kits/a.sh"
 printf 'const shapeFour = 1\n' > "$RS32/kits/a.js"; printf 'open(x) = 1\nopeny = 1\n' > "$RS32/kits/b.toml"; write_rs32_commit -m 'the other shapes'
 RS32SHA=$(git -C "$RS32" rev-parse --short=8 HEAD)
@@ -4423,6 +4423,36 @@ check_rs32 'a MUST on a shell function' 0 '0 finding(s)' 's/a.py :: build_a3\( \
 check_rs32 'a MUST on a JS const' 0 '0 finding(s)' 's/a.py :: build_a3\( \|$\)/a.js :: shapeFour\1/'
 check_rs32 'a MUST whose symbol holds a parenthesis' 0 '0 finding(s)' 's/a.py :: build_a3\( \|$\)/b.toml :: open(x)\1/'
 check_rs32 'a MUST whose symbol matches as a pattern alone' 1 "kits/b.toml at $RS32SHA holds no \`open(y)\`" 's/a.py :: build_a3\( \|$\)/b.toml :: open(y)\1/'
+# --- TOOL-dIndexedDesign-46, the closing review's M4: each definition `check_symbol_defined` once denied, and beside it a
+# --- twin that names the symbol, in a comment and for some in a use, and defines nothing. One process, one line per row that answers wrong. RED with a row of
+# --- DEFINITION_SHAPES dropped, and, for the Python rows, with `read_python_names` leaving `ast.AnnAssign` out.
+out=$("$_PY" - "$HERE" 2>&1 <<'SHAPES'
+import sys
+sys.path.insert(0, sys.argv[1])
+from tree_lib import check_symbol_defined
+fence = chr(96) * 3
+rows = (
+    ("a.sh", "CAP=3", "# CAP=3"), ("a.sh", "readonly CAP=3", "# readonly CAP=3"), ("a.sh", "  local x CAP", "  echo $CAP"),
+    ("a.sh", "CAP+=x", "# CAP+=x"), ("a.py", "class A:\n    CAP = 1", "class A:\n    # CAP = 1\n    pass"),
+    ("a.py", "class A:\n    CAP: int", "f(CAP=1)  # CAP: int"), ("a.py", "CAP, b = 1, 2", "# CAP, b = 1, 2"),
+    ("a.py", f"x = '''\n{fence}\n'''\ndef CAP(): pass", "# def CAP(): pass"),
+    ("a.py", "print 'x'\nCAP: int", "print 'x'\n# CAP: int"),
+    ("a.js", "class A {\n  CAP(a, b) {", "// CAP(a, b) {"), ("a.js", "o = {\n  CAP: 1,", "// CAP: 1,"),
+    ("a.js", "  static async CAP(x = f()) {", "CAP(function () {"), ("a.js", "let CAP;", "// let CAP;"),
+    ("a.mjs", "export function CAP() {", "// export function CAP() {\nCAP()"),
+    ("a.cjs", "const CAP = 1", "// const CAP = 1\nf(CAP)"),
+    ("a.ts", "  private CAP(x: string): void {", "// private CAP(x: string): void {\nCAP(x)"),
+    ("a.tsx", "export interface CAP {", "// export interface CAP {\n<CAP />"),
+    ("a.jsx", "export default function CAP() {", "// function CAP() {\n<CAP />"),
+    ("a.go", "func CAP() {}", "// func CAP() {}"), ("hook", "#!/usr/bin/env bash\nCAP() {", "#!/usr/bin/env bash\n# CAP() {"))
+for path, defines, names in rows:
+    got = check_symbol_defined(path, "CAP", defines), check_symbol_defined(path, "CAP", names)
+    if got != (True, False):
+        print("FAIL [symbol shapes]", path, repr(defines), "and", repr(names), "read", got)
+print("shapes", len(rows))
+SHAPES
+)
+n=$((n+20)); [ "$out" = 'shapes 20' ] || { printf '%s\n' "$out"; echo "FAIL [symbol shapes] a definition is denied, a mention is taken for one, or the table did not run"; st=1; }
 check_rs32 'an anchor whose path is absent' 1 "names kits/none.py, absent at $RS32SHA" 's/^- the kit — kits.a.py/- the kit — kits\/none.py/'
 check_rs32 'a match with no row' 1 'the match kits/a.py :: build_a2 has no `## Establishes` row seam-2' '/^- seam-2 /d'
 check_rs32 'a row of another kind' 1 'the row seam-2 is of kind `finding`, not `seam`' 's/^- seam-2 · seam/- seam-2 · finding/'
@@ -5809,7 +5839,8 @@ n=$((n+1)); [ "$(grep -c . <<<"$out_ag")" = 1 ] || { echo "FAIL [spec agreement]
 # ---- TOOL-dIndexedDesign-8 AC2 AC3 AC4 AC6 — THE DECOMPOSE JOINS, each plant of `--decompose-fixture` graded by the CLI
 # ---- and by check 12: the planted fault red, its clean twin green, and each `design.forks` value over one fork set. RED at
 # ---- the close by dropping the fork record `fork-recorded` writes. TOOL-dIndexedDesign-38 AC22 adds a class outside the
-# ---- three, a fact with no FACT-QUESTION prefix, a FACT-QUESTION that is no fact, and a pick off its own options.
+# ---- three, a fact with no FACT-QUESTION prefix, a FACT-QUESTION that is no fact, and a pick off its own options. A root
+# ---- file nobody has written yet is outside the boundary, and a policy key among the write words is no finding and named.
 run_dcp() { ( cd "$TMP/dcp-$1" && "$_PY" "$HERE/design_lib.py" --decompose tFix 2>&1 ); }   # <plant>
 run_dcp12() { ( cd "$TMP/dcp-$1" && bash "$SCRIPT" --only 12 2>/dev/null ); }   # <plant>
 check_dcp() { # <label> <want exit> <got exit> [<text the output must hold>]...
@@ -5835,6 +5866,8 @@ undeclared-interface|1|- **hands-off** TOOL-tFix-2 — close_record, the door it
 undeclared-interface-row|1|decompose edge ${_dc_one/tFix-1.md/tFix-2.md} — the Interfaces row|1
 boundary|1|tools/other/use.py|1
 boundary-wide|1|decompose boundary ${_dc_one/tFix-1.md/tFix-2.md} — TOOL-tFix-2 writes|1
+boundary-root|1|TOOL-tFix-2 writes ${_dc_bt}NEWFILE.md$_dc_bt, outside every boundary|1
+boundary-key|0|graded by no boundary: TOOL-tFix-2 ${_dc_bt}design.forks$_dc_bt|0
 fork-unrecorded|1|decompose fork $_dc_one — TOOL-tFix-1 F1 carries an agent mark of 2026-11-02 and no fork record: write ${_dc_rec}-fork-2.md, bound ${_dc_bt}fork TOOL-tFix-1$_dc_bt, with ${_dc_bt}Fork: F1$_dc_bt|3
 fork-two-units|0|2 resolved fork(s) of 3 spec(s)|0
 fork-recorded|0|1 resolved fork(s) of 3 spec(s)|0
@@ -6659,7 +6692,9 @@ done
 
 # RAISED 1198 -> 1202 by TOOL-dIndexedDesign-53: the numbered findings' four, top-level and never skipped. COUNTED by a
 # probe that ran the lines alone; OWED: observed at the close.
-FLOOR_ASSERTIONS=1202
+# RAISED 1202 -> 1232 by TOOL-dIndexedDesign-46, the closing review's M4 and M13: the symbol shapes' twenty and the two
+# boundary plants' ten, top-level and never skipped. COUNTED by the arms cut out and run alone.
+FLOOR_ASSERTIONS=1232
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"

@@ -174,7 +174,9 @@ PFX="${KIT_REL:+$KIT_REL/}"
 # RAISED 332 -> 348 by TOOL-dIndexedDesign-2: its 16 overlap assertions, counted by a probe that ran the block alone.
 
 # RAISED 348 -> 350 by TOOL-dIndexedDesign-38: the two slugs `--record` refuses. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=350
+# RAISED 350 -> 352 by TOOL-dIndexedDesign-46, the closing review's M8 and M9: the tally's kit arm and the bundle arm, both
+# top-level. COUNTED by the arms cut out and run alone.
+FLOOR_ASSERTIONS=352
 # RAISED 304 -> 318 by TOOL-dIndexedDesign-16: 14 assertions, the design.coverage arms, counted by a probe of that
 # block alone, not by a run: the pass runs no suite.
 # RAISED 132 -> 168 at TOOL-dTrueNorth-2, by its 36 carries-join `arm` calls: the clean line, each
@@ -2843,7 +2845,8 @@ def read_whole(at="."):
     return dl.derive_whole_tallies(at, [path])
 
 
-store = hs.resolve_store(".", "carried-clauses", [os.path.join(dl.KIT, n) for n in ("design_lib.py", "tree_lib.py")])
+code, mark = dl.derive_tally_code()
+store = hs.resolve_store(".", "carried-clauses", code)
 hs.remove_tree(store.root)
 head = run_git("rev-parse", "HEAD")
 cold = dl.read_carried_tallies(".", [path])
@@ -2866,7 +2869,7 @@ add_step("amended")
 print("TALLY history", [n for n, ok in steps if not ok])
 
 run_git("reset", "-q", "--hard", head)
-fields = [head, dl.resolve_revision_paths([path])[1], dl.derive_history_state(store.root.parents[2])]
+fields = [head, dl.resolve_revision_paths([path])[1], dl.derive_history_state(store.root.parents[2]), mark]
 key = store.derive_key(fields)
 item, held, whole = store.derive_item_path(key), store.read(fields), read_whole()
 lie = held.replace('"n":3', '"n":7')
@@ -2903,6 +2906,20 @@ run_git("fetch", "-q", "--unshallow", at="../carries-shallow")
 wrong += [] if short[path]["n"] == 1 else ["the clone was not shallow"]
 wrong += [] if dl.read_carried_tallies("../carries-shallow", [path]) == whole else ["shallow count kept"]
 print("TALLY unreachable and shallow", wrong)
+
+pathlib.Path(path).write_text(text + "\n**Edges:** implements=cl-dBeta-0009@0123abcd\n", encoding="utf-8", newline="\n")
+run_git("commit", "-qam", "an edge", "--no-verify")
+
+
+def raise_absent(anchor):
+    raise dl.DesignRefusal(f"no playbook kit holds {anchor}")
+
+
+real, dl.resolve_playbook_file = dl.resolve_playbook_file, raise_absent
+short = dl.read_carried_tallies(".", [path])[path]["ids"]
+dl.resolve_playbook_file = real
+print("TALLY kit", len(short), dl.read_carried_tallies(".", [path]) == read_whole(), len(read_whole()[path]["ids"]),
+      sorted(os.path.basename(p) for p in code))
 PROBE
 tl_path="$CSPEC/$CCUT-spec-TOOL-dAlpha-1.md"
 tl_out=$(cd "$tl_d" && "$PY" "$base/tally_probe.py" "$tl_path" "$MEMORY_TREE" 2>&1)
@@ -2912,7 +2929,11 @@ check_input_arm "dLightToll-1 a cold, a warm, a reset and an amended tally each 
 check_input_arm "dLightToll-1 a stale, torn, malformed or impossible item is a miss, and the plant reaches the answer where its header goes unread" $?
 [[ $tl_out == *"TALLY unreachable and shallow []"* ]]
 check_input_arm "dLightToll-1 a tip the repository lacks, and a shallow clone's count once the history arrives, are each read whole" $?
-[[ $tl_out == *"TALLY history []"*"reached 7"*"shallow []"* ]] || printf '%s\n' "$tl_out" | tail -5
+# The key names every module that decides a binding, and whether the playbook kit resolved (the closing review's M8). RED
+# with `mark` left out of the fields `read_carried_tallies` passes, which serves the count made without the kit.
+[[ $tl_out == *"TALLY kit 1 True 2 ['backlog.py', 'design_lib.py', 'edge_grammar.py', 'id_grammar.py', 'tag_index.py', 'tree_lib.py']"* ]]
+check_input_arm "TOOL-dIndexedDesign-46 a tally stored with no playbook kit is a miss once the kit resolves, and its key names each parser" $?
+[[ $tl_out == *"TALLY history []"*"reached 7"*"shallow []"*"TALLY kit 1 True 2 "* ]] || printf '%s\n' "$tl_out" | tail -5
 # The dispatch key: the digest of a warm read's input record stays across a commit that moves no spec and
 # moves at one that does. The record is taken by the checker's own trace, armed at its load.
 tl_rec=$base/tally.rec
@@ -2977,6 +2998,23 @@ for name, call in (("edges", lambda: d.read_spec_edge_lines("")), ("bundle", lam
         print("AC5", name, "refused", e)' "$nd/memory-tree" 2>&1)
 [[ $ed_bare == *"AC5 loads []"*"AC5 edges refused no playbook kit"*"AC5 bundle refused no playbook kit"* ]]
 check_input_arm "TOOL-dIndexedDesign-12 AC5 with no playbook kit the module loads and both functions refuse naming it" $?
+
+# TOOL-dIndexedDesign-46, the closing review's M9: `--bundle` over a small repository holding the three kits it runs, untracked,
+# so its cold tag index is built inside the call: the lines are the resolver's own. RED with `derive_tag_bundles` returning
+# no lines, and with its bound cut to one second.
+bd=$base/bundle; mkdir -p "$bd/kits" "$bd/src"; bd_g=gov; bd_said=""; bd_want=""
+for bd_k in "playbook gov_tag.py" "policy policy.py"; do
+  bd_dir=$(resolve_kit_dir "$PY" "${bd_k% *}" "${bd_k#* }" "$MEMORY_TREE") && cp -r "${MEMORY_TREE%"$MEMORY_TREE_DIR"}$bd_dir" "$bd/kits/${bd_k% *}"
+done
+cp -r "$MEMORY_TREE" "$bd/kits/memory-tree"
+printf 'kits/\n' > "$bd/.gitignore"; printf 'MEMORY_ROOT=memory\nDISCIPLINES="tooling"\nFAMILIES="tooling:TOOL"\n' > "$bd/.memory-tree.conf"
+printf '# %s:feature feature.alpha\ndef alpha():\n    return 1\n' "$bd_g" > "$bd/src/alpha.py"
+if (cd "$bd" && git init -q --template= -b main . && git add -A && git -c user.name=f -c user.email=f@x commit -q --no-verify -m bundle) >/dev/null 2>&1; then
+  bd_said=$(cd "$bd" && "$PY" kits/memory-tree/design_lib.py --bundle feature.alpha 2>&1 | tr -d '\r')
+  bd_want=$(cd "$bd" && "$PY" kits/playbook/gov_tag.py bundle feature.alpha 2>/dev/null | tr -d '\r')
+fi
+[[ $bd_want == "tags: bundle · feature.alpha · src/alpha.py"* && $bd_said == "$bd_want" ]]
+check_input_arm "TOOL-dIndexedDesign-46 --bundle over a cold index prints the lines the playbook kit's own bundle verb prints" $?
 
 # TOOL-dIndexedDesign-16 AC1 AC2 AC5 AC8 AC15: the carries join under each `design.coverage` value, over the chain
 # repository the carries arms seed, its stale pin planted. The policy is read at the landed revision, local main

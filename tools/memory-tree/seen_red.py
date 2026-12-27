@@ -67,6 +67,8 @@ RUN_FACTS = "## Run facts"
 # is `## <n>. Gates` or its tagged form, `head` empty where the match is a fenced block stepped over.
 GATES_HEAD = re.compile(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1|\Z)"
                         r"|^## (?P<head>[0-9]+[.]|\[section[.]gates\]) Gates[ \t]*\r?$", re.M | re.S)
+# Where the section ends, `end` empty where the match is a fenced block stepped over.
+GATES_END = re.compile(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1|\Z)|^(?P<end>## )", re.M | re.S)
 
 
 def extract_gates(text):
@@ -76,7 +78,7 @@ def extract_gates(text):
     `## 5. Production-readiness checklist`, which slides every later section up one — so the ordinal
     read grades whatever happens to sit seventh, and once the S7 arm below turns a silent read into a
     VERDICT that becomes a red on a spec the format permits. Both heading forms are read
-    (TOOL-dIndexedDesign-9 S8), and a heading inside a fence is none.
+    (TOOL-dIndexedDesign-9 S8), and a heading inside a fence is none and ends no section.
 
     Returns None when the spec carries NO Gates heading at all. That is a different fact from an
     empty section and the report keeps the two apart, because they have different remedies.
@@ -85,7 +87,7 @@ def extract_gates(text):
     if not m:
         return None
     rest = text[m.end():]
-    nxt = re.search(r"^## ", rest, re.M)
+    nxt = next((x for x in GATES_END.finditer(rest) if x["end"]), None)
     return rest[:nxt.start()] if nxt else rest
 
 

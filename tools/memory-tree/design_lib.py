@@ -43,8 +43,8 @@ carries join's tally below where its store cannot answer.
 THE CARRIES JOIN'S HISTORY, `read_carried_tallies` (TOOL-dLightToll-1): for each path how many revisions
 were read and in how many each clause id was carried, the two counts the join uses. The tally of every
 spec at one commit is one item of the history verdict store's `carried-clauses` leg, keyed by that
-commit's sha, the pathspec, the repository's shallow and graft state, and the working bytes of this file
-and `tree_lib.py`. A revision is a non-merge commit and a path it changed against its own first parent,
+commit's sha, the pathspec, the repository's shallow and graft state, whether the playbook kit resolved, and
+the working bytes of every module that decides a binding, `derive_tally_code`'s list. A revision is a non-merge commit and a path it changed against its own first parent,
 so the count at HEAD is the stored one plus the revisions only HEAD reaches, less those only the stored
 commit reaches, which one `git log --left-right` of the symmetric difference lists, whichever way the
 branch moved. An item stale, torn, foreign or no tally, a commit git cannot log from, a blob the object
@@ -119,8 +119,10 @@ import json
 import os
 import pathlib
 import re
+import signal
 import subprocess
 import sys
+import tempfile
 from typing import NamedTuple
 
 KIT =os.path.dirname(os.path.abspath(__file__))
@@ -188,6 +190,59 @@ def run_git(root, *args, stdin=None, extra_env=None):
     env = {k: v for k, v in env.items() if v is not None}
     return subprocess.run(["git", "--no-replace-objects", "--literal-pathspecs", "-C", str(root), *args],
                           input=stdin, capture_output=True, env=env)
+
+
+# >>> run_tree_kill_py -- canonical copy: run_tree_kill.py in the gov lib dir (byte-identical; gated)
+def run_tree_kill(proc):
+    """Kill a timed-out child and what it started, then reap it: `taskkill /T` on Windows, the child's
+    own process group on POSIX. Each step is best-effort, because the child may already be gone."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=30)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        proc.kill()
+    except OSError:
+        pass
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        pass
+# <<< run_tree_kill_py
+
+
+# >>> run_bounded_py -- canonical copy: run_bounded.py in the gov lib dir (byte-identical; gated)
+def run_bounded(argv, cwd, bound, env=None, merge=False, stdin=None, text=True):
+    """`(status, out, err)` of `argv` run in `cwd` for at most `bound` seconds: status the exit code, or
+    'TIMEOUT' for a run cut off, its tree killed. Output goes to files, so a descendant holding it never
+    holds the call. `merge` puts stderr in `out`, `stdin` is a text to hand over, `text=False` gives bytes.
+    A start that fails raises OSError."""
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err, tempfile.TemporaryFile() as sent:
+        if stdin is not None:
+            sent.write(stdin.encode("utf-8", "replace"))
+            sent.seek(0)
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL if stdin is None else sent,
+                                stdout=out, stderr=subprocess.STDOUT if merge else err,
+                                **({} if os.name == "nt" else {"start_new_session": True}))
+        try:
+            status = proc.wait(timeout=bound)
+        except subprocess.TimeoutExpired:
+            run_tree_kill(proc)
+            status = "TIMEOUT"
+        except BaseException:   # an interrupt or any other exit: no child outlives the caller
+            run_tree_kill(proc)
+            raise
+        said = []
+        for sink in (out, err):
+            sink.seek(0)
+            data = sink.read()
+            said.append(data.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n") if text else data)
+    return status, said[0], said[1]
+# <<< run_bounded_py
 
 
 # >>> pin_hash_py
@@ -628,6 +683,10 @@ EDGE_BULLET = re.compile(r"^(?:-|\*)[ \t]*\*\*([^*]+)\*\*[ \t]+(.*)$")
 # this one, read here by `derive_dir_segments` (TOOL-dGroundRules-32 S9).
 #: The kit's one bound, in seconds, on a command it runs (TOOL-dIndexedDesign-46 S22); one that outlives it is killed
 PROBE_TIMEOUT_SECONDS = 30
+#: The bound on one `gov_tag.py bundle`, which builds the tag index first where the clone holds none: twice the 325s such a
+#: build took on node d (PINNED, finding M9 of the closing review of TOOL-dIndexedDesign-1's build). A build cut short
+#: leaves no index, so a shorter bound would refuse every retry too
+BUNDLE_TIMEOUT_SECONDS = 650
 #: A citation's trailing line or line range
 CITE_TAIL = re.compile(r":\d+(-\d+)?$")
 NOT_A_TOKEN = re.compile(r"^(GATE_|\{\{|\$|~|'|\"|<)")
@@ -645,6 +704,11 @@ SPEC_SECTION_TAGS = {
     "Reuse audit": "section.reuse-audit",
 }
 SPEC_HEADING = re.compile(r"^## (?:[0-9]+[.]|\[(?P<tag>[^\]]*)\]) (?P<title>.*?)[ \t]*\r?$")
+#: What a file nobody has written yet is told from a policy key by, where its write word holds no `/`
+ROOT_FILE_EXTENSIONS = frozenset(
+    ".cfg .cjs .conf .css .csv .html .ini .js .json .jsonl .jsx .lock .log .md .mjs .py .sh .toml .ts .tsv .tsx .txt .yaml .yml".split())
+#: What a numbered heading's title opens with where the section is the Non-goals one, whatever follows it
+NON_GOALS_PREFIX = "Non-goals"
 # An entry's opening line in a spec's revision log (TOOL-dFoldedAudit-6 S1), the pattern check 12's
 # REV_SCOPE_CUTOFF arm reads. The list marker is what stops an indented continuation opening a phantom
 # entry. WHOLE_TOKEN is the boundary `deviation_join.check_approver` tests.
@@ -671,14 +735,24 @@ def read_spec_headings(text):
     """`[(line number, tag, title)]` of every spec section heading outside a fence, in order: `## <n>. <Title>`
     at any ordinal, whose value is never read, or `## [<tag>] <Title>` where `<tag>` is the one
     `SPEC_SECTION_TAGS` gives that title. A tagged heading naming another title's tag, an unknown tag, a
-    title the table lacks and an indented line are no section heading (TOOL-dIndexedDesign-9 S1, S2)."""
+    title the table lacks and an indented line are no section heading (TOOL-dIndexedDesign-9 S1, S2). One numbered
+    title is read by its prefix, `NON_GOALS_PREFIX`: the rule the two shell readers of the Edges block hold, the
+    unattended kit's `read_consumes_from` and check 12's Edges arm, so `## 3. Non-goals` is that section in all three."""
     out = []
     for n, line in unfenced_lines(text):
         m = SPEC_HEADING.match(line) if line is not None else None
         tag = SPEC_SECTION_TAGS.get(m["title"]) if m else None
+        if m and m["tag"] is None and m["title"].startswith(NON_GOALS_PREFIX):
+            tag = "section.non-goals"
         if tag and m["tag"] in (None, tag):
             out.append((n, tag, m["title"]))
     return out
+
+
+def scan_section_ends(text):
+    """The number of every line of `text` that ends a section: a `## ` line outside a fence, whatever its title. The one
+    test the section readers here ask, so a heading quoted in a fence ends no section for any of them."""
+    return {n for n, line in unfenced_lines(text) if line is not None and line.startswith("## ")}
 
 
 def read_spec_section(text, tag):
@@ -688,8 +762,7 @@ def read_spec_section(text, tag):
     if at is None:
         return None
     lines = text.split("\n")
-    end = next((n for n, line in unfenced_lines(text) if line is not None and n > at and line.startswith("## ")),
-               len(lines) + 1)
+    end = min((n for n in scan_section_ends(text) if n > at), default=len(lines) + 1)
     return "\n".join(lines[at:end - 1])
 
 
@@ -703,16 +776,17 @@ def read_spec_edges(text, verb):
     the dispatcher's reader, `read_consumes_from` in the unattended kit's lib-unattended.sh, on every
     id-shaped consumes-from target, which that kit's driver suite holds in its `edges-agreement` case
     (KICK-dKeptSession-62 S16, S17). Their one departure is a bare id run: this reads it as the target,
-    and `read_consumes_from` reports it unreadable, so `--dispatch` refuses the spec."""
+    and `read_consumes_from` reports it unreadable, so `--dispatch` refuses the spec. As in that reader a `## `
+    line inside a fence ends no section, and every other fenced line of the section is read as written."""
     text = text.replace("\r", "")
-    tags = {n: tag for n, tag, _title in read_spec_headings(text)}
+    tags, ends = {n: tag for n, tag, _title in read_spec_headings(text)}, scan_section_ends(text)
     out, in3, edges, cur = [], False, False, None
     for n, line in enumerate(text.split("\n"), 1):
         if cur is not None and line.startswith("  "):
             cur[1] += "\n" + line
             continue
         cur = None
-        if line.startswith("## "):
+        if n in ends:
             in3, edges = tags.get(n) == "section.non-goals", False
         elif line.startswith("### "):
             edges = in3 and bool(re.match(r"### Edges[ \t]*$", line))
@@ -959,21 +1033,20 @@ def derive_tag_bundles(tags, root):
     """`{tag: [manifest line, ...]}`, in the order given, each the lines the playbook kit's
     `gov_tag.py bundle <tag>` prints when run at `root` (TOOL-dIndexedDesign-12 S5). The fold, the row
     budget and the mode are that verb's own. Any exit but 0 is a DesignRefusal naming the tag, the exit and the
-    last line the verb wrote to stderr, and so is a call that outlives `PROBE_TIMEOUT_SECONDS` and is killed."""
+    last line the verb wrote to stderr, and so is a call that outlives `BUNDLE_TIMEOUT_SECONDS` and is killed with
+    what it started."""
     tool = resolve_playbook_file("gov_tag.py")
     out = {}
     for tag in tags:
-        try:
-            r = subprocess.run([sys.executable, str(tool), "bundle", tag], cwd=str(root), capture_output=True, text=True,
-                               encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=PROBE_TIMEOUT_SECONDS,
-                               env=dict(os.environ, PYTHONIOENCODING="utf-8"))   # a piped child takes the locale codec else
-        except subprocess.TimeoutExpired:
-            raise DesignRefusal(f"the bundle of {tag} was killed at the {PROBE_TIMEOUT_SECONDS}s bound, so nothing of it "
-                                "was read") from None
-        if r.returncode:
-            why = [line.strip() for line in r.stderr.splitlines() if line.strip()] or ["nothing on stderr"]
-            raise DesignRefusal(f"the bundle of {tag} was refused, exit {r.returncode}: {why[-1]}")
-        out[tag] = r.stdout.splitlines()
+        status, said, err = run_bounded([sys.executable, str(tool), "bundle", tag], str(root), BUNDLE_TIMEOUT_SECONDS,
+                                        env=dict(os.environ, PYTHONIOENCODING="utf-8"))   # a child takes the locale codec else
+        if status == "TIMEOUT":
+            raise DesignRefusal(f"the bundle of {tag} was killed at the {BUNDLE_TIMEOUT_SECONDS}s bound, so nothing of it "
+                                "was read")
+        if status:
+            why = [line.strip() for line in err.splitlines() if line.strip()] or ["nothing on stderr"]
+            raise DesignRefusal(f"the bundle of {tag} was refused, exit {status}: {why[-1]}")
+        out[tag] = said.splitlines()
     return out
 
 
@@ -985,6 +1058,8 @@ def derive_tag_bundles(tags, root):
 # is `## <n>. Gates` or its tagged form, `head` empty where the match is a fenced block stepped over.
 GATES_HEAD = re.compile(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1|\Z)"
                         r"|^## (?P<head>[0-9]+[.]|\[section[.]gates\]) Gates[ \t]*\r?$", re.M | re.S)
+# Where the section ends, `end` empty where the match is a fenced block stepped over.
+GATES_END = re.compile(r"^[ \t]*(```|~~~).*?(?:^[ \t]*\1|\Z)|^(?P<end>## )", re.M | re.S)
 
 
 def extract_gates(text):
@@ -994,7 +1069,7 @@ def extract_gates(text):
     `## 5. Production-readiness checklist`, which slides every later section up one — so the ordinal
     read grades whatever happens to sit seventh, and once the S7 arm below turns a silent read into a
     VERDICT that becomes a red on a spec the format permits. Both heading forms are read
-    (TOOL-dIndexedDesign-9 S8), and a heading inside a fence is none.
+    (TOOL-dIndexedDesign-9 S8), and a heading inside a fence is none and ends no section.
 
     Returns None when the spec carries NO Gates heading at all. That is a different fact from an
     empty section and the report keeps the two apart, because they have different remedies.
@@ -1003,7 +1078,7 @@ def extract_gates(text):
     if not m:
         return None
     rest = text[m.end():]
-    nxt = re.search(r"^## ", rest, re.M)
+    nxt = next((x for x in GATES_END.finditer(rest) if x["end"]), None)
     return rest[:nxt.start()] if nxt else rest
 
 
@@ -1091,12 +1166,12 @@ def read_rev_log(text):
     """`{N: entry}` from the section tagged `section.revision-log`, in either heading form. An entry is a
     `- rev-<N>` line plus every non-blank line after it, REV_SCOPE_CUTOFF's own definition, so a citation
     wrapped onto a continuation line is the entry's. A spec with no such section reads `{}`, and a
-    revision logged twice holds both entries."""
+    revision logged twice holds both entries. A `## ` line inside a fence ends no section."""
     text = text.replace("\r", "")
-    tags = {n: tag for n, tag, _title in read_spec_headings(text)}
+    tags, ends = {n: tag for n, tag, _title in read_spec_headings(text)}, scan_section_ends(text)
     out, inside, cur = {}, False, None
     for n, line in enumerate(text.split("\n"), 1):
-        if line.startswith("## "):
+        if n in ends:
             inside, cur = tags.get(n) == "section.revision-log", None
         elif inside and (m := REV_ENTRY.match(line)):
             cur = int(m[1])
@@ -1782,14 +1857,31 @@ def read_interface_rows(text):
     return out
 
 
-def check_feature_designs(root, slug, held=None):
+def scan_boundary_words(root, writes, bounds):
+    """`(outside, ungraded)` of one unit's write words `writes` against its features' boundaries `bounds`, each a path
+    with no trailing slash. A word is graded where `check_meet_path` reads a path in it and it holds a `/`, names a file
+    of the tree, or ends in an extension of `ROOT_FILE_EXTENSIONS`, so a root file nobody has written yet is graded and a
+    policy key such as `design.forks` is not. `ungraded` holds each other dotted word with no `/`, which no reading of
+    the word alone can tell from a key: a planned root file of another extension, `.gitattributes` say, is one."""
+    outside, ungraded = [], []
+    for w in filter(check_meet_path, writes):
+        if "/" not in w and os.path.splitext(w)[1] not in ROOT_FILE_EXTENSIONS and not pathlib.Path(root, w).is_file():
+            ungraded.append(w)
+        elif not any(w.rstrip("/") == b or w.startswith(b + "/") for b in bounds):   # inside one, never merely meeting it
+            outside.append(w)
+    return outside, ungraded
+
+
+def check_feature_designs(root, slug, held=None, ungraded=None):
     """THE INTERFACE SCHEMA CHECK of one build (S5): `[(check, path, detail)]`, [] for a build with no `feature-design`
     record. `unit`: a design's unit off the roster. `undesigned`: a spec's `implements=feature.<seg>` no record designs.
     `membership`: a design's unit whose spec does not implement the feature. `party`: an interface's producer or consumer
     that is no unit of the feature. `edge`: a `**hands-off**` bullet or an Interfaces row between two units of one feature
     that backticks no name or contract their feature declares. `boundary`: a declared write path no boundary of the unit's
-    features holds, where one declares any, a directory wider than the boundary included. `held` is
-    `read_feature_designs`' own. What it does not check is the CLI's population line."""
+    features holds, where one declares any, a directory wider than the boundary included and a root file nobody has
+    written yet, where its extension says it is a file (`scan_boundary_words`). `held` is `read_feature_designs`' own,
+    and `ungraded`, a list, takes `(unit, word)` of each word the boundary could not grade, which the CLI's population
+    line prints beside what else this does not check."""
     designs = read_feature_designs(root, slug, held=held)
     if not designs:
         return []
@@ -1819,11 +1911,11 @@ def check_feature_designs(root, slug, held=None):
                                for t in (name, contract)} & set(named):
                 out.append(("edge", path, f"{what} `{line.replace('`', '')[:160]}` between {uid} and {target} names "
                             f"{', '.join(f'`{t}`' for t in named) or 'nothing in backticks'}, no interface of {', '.join(shared)}"))
-        bounds = [b.rstrip("/") for f in mine for b in designs[f]["boundaries"]]   # inside one, never merely meeting it
-        out += [("boundary", path, f"{uid} writes `{w}`, outside every boundary of {', '.join(mine)}")
-                for w in (read_spec_writes(text) or () if bounds else ()) if check_meet_path(w)
-                and ("/" in w or pathlib.Path(root, w).is_file())
-                and not any(w.rstrip("/") == b or w.startswith(b + "/") for b in bounds)]
+        bounds = [b.rstrip("/") for f in mine for b in designs[f]["boundaries"]]
+        outside, unread = scan_boundary_words(root, read_spec_writes(text) or () if bounds else (), bounds)
+        out += [("boundary", path, f"{uid} writes `{w}`, outside every boundary of {', '.join(mine)}") for w in outside]
+        if ungraded is not None:
+            ungraded += [(uid, w) for w in unread]
     return out
 
 
@@ -2064,8 +2156,8 @@ def read_input_kinds(root):
 
 
 DECOMPOSE_PLANTS = ("feature", "unknown-unit", "undesigned", "unclaimed-unit", "foreign-party", "undeclared-interface",
-                    "undeclared-interface-row", "boundary", "boundary-wide", "fork-unrecorded", "fork-recorded", "fork-resolver",
-                    "fork-pick", "fork-pick-foreign", "fork-stray", "fork-two-units", "fork-class-unlisted",
+                    "undeclared-interface-row", "boundary", "boundary-wide", "boundary-root", "boundary-key", "fork-unrecorded",
+                    "fork-recorded", "fork-resolver", "fork-pick", "fork-pick-foreign", "fork-stray", "fork-two-units", "fork-class-unlisted",
                     "fork-fact-unmarked", "fork-question-unfact", "fork-classes", "fork-classes-park", "fork-classes-held",
                     "fork-classes-owner", "reentry-additive", "reentry-consumer", "reentry-breaking", "reentry-held", "input",
                     "inventory", "inventory-missing", "inventory-unbuilt", "inventory-amender", "inventory-of")
@@ -2134,6 +2226,7 @@ def write_reentry_fixture(root, files, plant):
 def write_decompose_fixture(top, plant):
     """`--decompose-fixture`: a scratch repository at `top` holding the build `tFix`, its feature `feature.record-door`
     and one planted case of `DECOMPOSE_PLANTS`, committed on `main`, HEAD's commit returned. `feature` is the clean case,
+    `boundary-root` a unit writing a root file no commit holds, `boundary-key` one whose write word is a policy key,
     `fork-recorded` the clean twin of the three fork faults, and each `fork-classes` case one preference and one fact fork,
     both recorded, under agent marks, or the owner's in `fork-classes-owner`, and the value `DECOMPOSE_FORKS` plants.
     `fork-two-units` records an F1 of two units, each ranking its options its own way, and `fork-unrecorded` records the
@@ -2157,6 +2250,7 @@ def write_decompose_fixture(top, plant):
                             f"{ranked[uid][:3]}.\n  options: {ranked[uid]} · pick: {ranked[uid][:3]} · admitted-by: principle.p18"
                             for fid in asked.get(uid, ())) or "none" for uid in ranked}
     door, use = "**Edges:** implements=feature.record-door", {"boundary": "tools/other/use.py",
+                                                               "boundary-root": "NEWFILE.md", "boundary-key": "design.forks",
                                                                "boundary-wide": "tools/fix/"}.get(plant, "tools/fix/use.py")
     taken = "close_record" if plant == "undeclared-interface-row" else "open_record"
     handed = "close_record" if plant == "undeclared-interface" else "open_record"
@@ -2368,6 +2462,20 @@ def add_revision_tallies(root, tallies, span, pathspec, carried):
     return len(revs)
 
 
+def derive_tally_code():
+    """`(paths, mark)`: every module that decides which clauses a spec text binds, the key of the `carried-clauses`
+    store, which the read below and its arms both take from here. This kit's four are always there; the playbook kit's
+    edge parser and the tag forms it reads are there where that kit resolves, and `mark` says whether it did, because a
+    text's `implements=` edges are read as none without it. WHAT IT LEAVES OUT: the tree's conf, whose families decide
+    only whether a line naming a unit id is refused, and `extract_code.py`, `gen_build_index.py` and the like, which
+    route to the parsers and decide no binding."""
+    paths = [os.path.join(KIT, name) for name in ("design_lib.py", "tree_lib.py", "id_grammar.py", "backlog.py")]
+    try:
+        return paths + [str(resolve_playbook_file(name)) for name in ("edge_grammar.py", "tag_index.py")], "edges read"
+    except DesignRefusal:
+        return paths, "no playbook kit, no edge read"
+
+
 def read_carried_tallies(root, paths, memory_root="memory"):
     """`{path: {"n": <revisions read>, "ids": {<clause id>: <revisions carrying it>}}}` for every path of
     `paths`, `{}` for one with no revision (TOOL-dLightToll-1): THE CARRIES JOIN'S HISTORY READ, what
@@ -2383,8 +2491,8 @@ def read_carried_tallies(root, paths, memory_root="memory"):
     paths, pathspec = resolve_revision_paths(paths, memory_root)
     if not paths:
         return {}
-    store = history_store.resolve_store(root, "carried-clauses",
-                                        [os.path.join(KIT, name) for name in ("design_lib.py", "tree_lib.py")])
+    code, mark = derive_tally_code()
+    store = history_store.resolve_store(root, "carried-clauses", code)
     if not store.stored:
         return derive_whole_tallies(root, paths, memory_root)
     state = derive_history_state(store.root.parents[2])
@@ -2395,7 +2503,7 @@ def read_carried_tallies(root, paths, memory_root="memory"):
         if tip is None or tip in tried:
             continue
         tried.add(tip)
-        tallies = read_stored_tallies(store, [tip, pathspec, state])
+        tallies = read_stored_tallies(store, [tip, pathspec, state, mark])
         if tallies is None:
             continue
         try:
@@ -2410,7 +2518,7 @@ def read_carried_tallies(root, paths, memory_root="memory"):
         break
     try:
         head = read_git_output(root, ("rev-parse", "--verify", "HEAD^{commit}")).decode("ascii").strip()
-        tallies = read_stored_tallies(store, [served, pathspec, state]) if served else None
+        tallies = read_stored_tallies(store, [served, pathspec, state, mark]) if served else None
         span = head if tallies is None else f"{served}...{head}"
         tallies = {} if tallies is None else tallies
         count = add_revision_tallies(root, tallies, span, pathspec, carried)
@@ -2418,7 +2526,7 @@ def read_carried_tallies(root, paths, memory_root="memory"):
         count = None
     if count is None:
         return derive_whole_tallies(root, paths, memory_root)
-    if store.write([head, pathspec, state], json.dumps(tallies, sort_keys=True, separators=(",", ":"))):
+    if store.write([head, pathspec, state, mark], json.dumps(tallies, sort_keys=True, separators=(",", ":"))):
         store.write_tip(head)
         shared.write_tip(head)
     store.remove_aged()
@@ -2713,12 +2821,12 @@ def run_decompose_verb(argv):
             date = SPEC_FILE_DATE.search(path)
             if place.match(path) and date and date[1] >= cutoff:
                 dated.add(path[len(memory_root) + 8:].split("/")[0])
-        designed, findings, specs, resolved = [], [], 0, 0
+        designed, findings, ungraded, specs, resolved = [], [], [], 0, 0
         for build in argv or builds:
             mine = held.get(build, {})
             if mine.get("feature-design"):
                 designed.append(build)
-                findings += check_feature_designs(root, build, mine["feature-design"])
+                findings += check_feature_designs(root, build, mine["feature-design"], ungraded)
             if cutoff and (build in dated or mine.get("fork")):
                 findings += check_fork_records(root, build, forks, mine.get("fork", []))
                 texts = [text for _path, _uid, text in read_unit_specs(root, build, memory_root, cutoff)]
@@ -2732,7 +2840,9 @@ def run_decompose_verb(argv):
     print(f"design-lib: decompose graded {len(designed)} of {len(argv or builds)} build(s) for features"
           + (f" ({render_overlap_names(designed)})" if designed else ", none holding a feature-design record") + " · "
           + (f"{resolved} resolved fork(s) of {specs} spec(s) dated on or after {cutoff}, design.forks {forks}" if cutoff
-             else "the fork join off, SPEC_FORK_RECORD_CUTOFF being blank") + f" · {len(findings)} finding(s) · does not check "
+             else "the fork join off, SPEC_FORK_RECORD_CUTOFF being blank") + f" · {len(findings)} finding(s) · "
+          + (f"{len(ungraded)} write word(s) with no `/`, no file and no known extension graded by no boundary: "
+             + ", ".join(f"{uid} `{w}`" for uid, w in ungraded) + " · " if ungraded else "") + "does not check "
           "what an interface's contract means, whether a fork's options are the real ones or ranked well, a fork nobody "
           "declared, or a build that writes no feature-design record; a goal class is self-declared")
     return 1 if findings else 0
