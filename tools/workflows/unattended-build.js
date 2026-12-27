@@ -3962,8 +3962,35 @@ if (coverageReading) {
     return !!e && !subjects.some(function (s) { return s.id === e.unit && Number(s.rev) >= Number(e.rev) })
   }).map(function (e) { return e.unit }).concat(promotedIds)
     .filter(function (id, i, all) { return !!id && all.indexOf(id) === i })
+  // A PROMOTED BLOCKER LEAVES ITS OWN SUBJECT WHERE IT STOOD (the review's round 1, M5): the Design exit holds each unit a
+  // BLOCKED audit's blockers name until its revision moves, a promotion edits no spec but the new one, and a further
+  // reading at the same revision clears nothing. So the hand-out orders the bump, whose line cites the audit too, since
+  // `--audit-pins` takes a revision for the audit's own by that citation. With no `disposal` declared the return joins no
+  // finding to a unit, so the units are the report's to name. A unit a fold or a sibling edit moved is owed no bump, and
+  // neither is a built one, whose spec is frozen and which nothing dispatches.
+  const confirmed = disposalDeclared && Array.isArray(auRaw.confirmedFindings) ? auRaw.confirmedFindings.map(function (f) { return f && f.id }) : []
+  const taken = dispositions.filter(function (e) {
+    return !!e && e.severity === 'BLOCKER' && e.nature === 'new-mechanism' && confirmed.indexOf(e.id) !== -1
+  })
+  const waiting = auditedIds.filter(function (id) { return buildUnits.some(function (u) { return u.id === id }) })
+  const held = waiting.filter(function (id) {
+    return pastPin.indexOf(id) === -1 && taken.some(function (e) { return e.specs.indexOf(id) !== -1 })
+  })
+  const unjoined = !disposalDeclared && au.blockers > 0 && promotedIds.length > 0 && waiting.length > 0
+  const bumpOrder = !held.length && !unjoined ? ''
+    : 'BUMP the revision of the spec of each unit a promoted blocker is about, since this audit\'s BLOCKED verdict holds that unit until its revision moves: ' +
+      (unjoined
+        ? 'this return joins no blocker to a unit, so read them from ' + lastReport + ', on the `**Specs:**` line of each BLOCKER item, and where one has no such line take every unbuilt unit the audit read (' +
+          waiting.join(', ') + ')'
+        : held.map(function (id) {
+          const by = taken.filter(function (e) { return e.specs.indexOf(id) !== -1 }).map(function (e) { return e.unit })
+          return id + ', whose blocker went to ' + by.filter(function (u, i) { return by.indexOf(u) === i }).join(' and ')
+        }).join('; ')) +
+      '. Each bump adds a revision-log line that names the promoted unit which took the blocker and cites the audit\'s record, ' + lastReport + ', by its file stem. ' +
+      (unjoined ? 'Add each unit so bumped to the coverage reading ordered next. ' : '')
+  pastPin.push(...held)
   if (pastPin.length) {
-    handOut.nextAction = 'READ COVERAGE before the first --dispatch, once the disposal\'s folds and specs are committed: ' + pastPin.join(', ') +
+    handOut.nextAction = bumpOrder + 'READ COVERAGE before the first --dispatch, once the disposal\'s folds and specs are committed: ' + pastPin.join(', ') +
       ' stand' + (pastPin.length === 1 ? 's' : '') + ' past this audit\'s pin, and the Design exit refuses a revision no reading pins. Run ' +
       '`tools/workflows/tier2-review.js` with kind spec-audit and `coverage: only` over those specs and commit its record; one that a further audit ' +
       'round reads needs no such review. Then: ' + handOut.nextAction

@@ -3335,9 +3335,17 @@ ask_home_of() { # ask id -> the slug segment, printed and left in `_ask_home` (T
 # One spelling of a set's identity, whoever brings its hashes: the piece records below, or an attended caller's `--set`,
 # so an order or a space the caller chose is never read as another set.
 render_set_identity() { # hashes, split at commas and line ends -> each trimmed, sorted in the C locale and comma-joined, or nothing where none is left
-  local _all=${1//,/$'\n'}
-  _all=$(printf '%s\n' "$_all" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d' | LC_ALL=C sort)
-  [ -z "$_all" ] || printf '%s\n' "${_all//$'\n'/,}"
+  local _v _all=${1//,/$'\n'}
+  local -a _in=()
+  mapfile -t _in <<< "$_all"
+  _all=""
+  for _v in "${_in[@]}"; do
+    _v=${_v#"${_v%%[![:space:]]*}"}; _v=${_v%"${_v##*[![:space:]]}"}
+    [ -z "$_v" ] || _all+=$_v$'\n'
+  done
+  [ -n "$_all" ] || return 0
+  _all=$(LC_ALL=C sort <<< "${_all%$'\n'}")
+  printf '%s\n' "${_all//$'\n'/,}"
 }
 # A playbook run's set identity (TOOL-dIndexedDesign-11), which the set writer, the close and the set check each ask.
 derive_set_identity() { # records root · run -> the run's piece hashes, sorted in the C locale and comma-joined, or nothing where it has no piece record

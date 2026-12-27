@@ -938,9 +938,10 @@ remove_sets_edits
 # ---- produces. A caller's hashes come in any order, spaced or not at all, and another piece's hash still reds. RED staged
 # ---- at the close by the writer storing `--set` as it was given.
 AT_LIST=$(sed -n 's/^set: //p' "$SR")
+printf -v AT_NONE 'f%.0s' {1..40}   # a hash no piece carries
 write_attended() { ( cd "$W" && bash "$HERE/unattended.sh" "$@" --records-root "${SET_REL%/*}" --run dScriptedRepeat --verdict PASS 2>&1 ); }   # a verb, a dash for its slug and its own flags -> what the driver said
 for _c in 'the other order|0|--set|'"${AT_LIST#*,},${AT_LIST%,*}" 'a space after the comma|0|--set|'"${AT_LIST%,*}, ${AT_LIST#*,}" 'no --set|0' \
-  'a hash no piece carries|1|--set|'"${AT_LIST%,*},$(printf 'f%.0s' {1..40})"; do
+  'a hash no piece carries|1|--set|'"${AT_LIST%,*},$AT_NONE"; do
   IFS='|' read -r -a _at <<< "$_c"
   ( cd "$W" && git rm -q "$SET_REL" ) >/dev/null
   for _p in one two; do write_attended --record-piece - --path "${PFX}${KIT_NAME}/fixture-pieces/$_p/piece.md" --leg fixture-shape >/dev/null; done
