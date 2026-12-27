@@ -180,3 +180,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-27T04:15:23Z dispatch · item bca1c97d DEPL-dShippedRelease-56 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/loop/README.md tools/govkit/registry.toml tools/gate-legs.json
 
 2026-12-27T04:15:26Z brief · item DEPL-dShippedRelease-56 · reason b27ecd2375d8 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-build-brief.md
+2026-12-27T06:18:04Z draw · fix-pass · DEPL-dShippedRelease-56 · 9/256 · 20261227T061804Z-7d111f
+
+2026-12-27T06:18:04Z dispatch · item cf37f3ec DEPL-dShippedRelease-56 · reason tools/lib/gov-ref.sh tools/memory-tree/gov-claim.sh tools/run-gates/post-merge.sh tools/runtime/bindings.sh tools/unattended/unattended.sh tools/push-main.sh skills/session-kickoff/manifest-check.sh tools/lib/resolve-python.test.sh tools/memory-tree/door_fixture.py tools/loop/deploy_fixture.py tools/unattended/unattended.test.sh
+
+2026-12-27T06:18:05Z brief · item DEPL-dShippedRelease-56 · reason 09e3cf539aa2 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-fix-brief.md

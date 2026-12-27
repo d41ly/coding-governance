@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-27T07:39:25+02:00 @ 8fd74db5dc29f3f28dcd026d765cc17b118e64b0
+last-audit: 2026-12-27T08:17:15+02:00 @ cf37f3eca04a45ad7f38f97c28f3f20dceef52d0
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: 5984e0cc03e3f45e8bb7ba9ea521ab2bf0a2538b
+last-body-change: cf37f3eca04a45ad7f38f97c28f3f20dceef52d0
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -123,9 +123,9 @@ correction> · prune when <condition>`. Starts empty; prune per-entry, never del
 - 2026-11-22 · `GATE_ATTRIBUTE=<rev>` over `pass-legs.sh` · it attributes no red there: every red reads `DEAD PROBE`, its
   bound 0s (DERIVED: run-gates' `attributing red legs` line, the sum of the red legs' R ceilings), so a pass's red is told inherited only by running that leg at the pass base
   by hand and comparing its findings (dKeptSession) · prune when a pass leg's red reads OWN or INHERITED under it.
-- 2026-11-23 · `unattended.sh --audit` over a harnessed unit · it reads the run tree's writes, so a builder
-  committing in its pass worktree reads STALLED while it works; read that worktree's log before stopping it
-  (dKeptSession) · prune when the audit reads the pass branch.
+- 2026-12-27 · `unattended.sh --audit` and `--wake` over a harnessed unit · both read the run tree's writes, so a builder
+  working in its pass worktree reads STALLED and the wake `FULL · tree idle`; look at that worktree and at its agent's
+  transcript before stopping it (`DEPL-dShippedRelease-154`) · prune when they read the pass branch.
 - 2026-12-04 · `GATE_FULL=1` in the gate commands above · a full bar ignores every guard yet still skips a
   `scope_of` child that `tools/run-gates/scope-proof.txt` proves a subset of its parent while the parent
   executes, printing `GATE skip  <child>  (scoped: <parent> runs in this bar)`; a reused, held or sampled
@@ -185,9 +185,13 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
   across repos. `both expired ... unproven either way` means contention, and now SKIPS that arm
   loudly rather than redding — re-run quiet before believing a latency claim.
   `TOOL-aPacedTurnstile-2`.
-- Landings take turns: `push-main.sh` holds one ticket on the remote (`--release --slug <slug>` drops yours).
+- Landings take turns: `push-main.sh` asks the landing queue first and exits 5 where another build is ahead
+  (`help/landing.md`), then holds one ticket on the remote (`--release --slug <slug>` drops yours).
   Never wait for it inside `run-gates.sh --hold`: that holds the machine's one bar slot, which the
   ticket's holder needs, so neither finishes (seen 2026-12-25). `TOOL-aQueuedLanding-1`.
+- Every worktree of a clone shares one tag index under one write lock. Two builds on different kit versions take
+  turns re-reading the tree into it, so a render gives up and `pass-legs.sh` ends with `no leg started`: wait until
+  `python tools/playbook/gov_tag.py show <tag>` answers in seconds, then run it again (seen 2026-12-27).
 - The pre-commit hook renders a stale codebase map or build index, in every commit form, only where
   `memory.staged-render` reads `on` at the landed revision, so a branch never arms its own switch:
   there, run the generator's `--write` and stage it by hand (`help/commit-render.md`).

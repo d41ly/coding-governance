@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-56 — a `running` core passes to `deploy.record`, so a landing record exists for the length of the bar
 
-**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-153
+**Status:** INPROGRESS · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-153 DEPL-dShippedRelease-156
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -15,7 +15,10 @@
 | [2026-12-27-build-DEPL-dShippedRelease-56-deviation-888.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-deviation-888.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-56-deviation-889.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-deviation-889.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-56-deviation-890.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-deviation-890.md) | deviation | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-56-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-56-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-build-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-build-brief.md) | research | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-56-fix-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-fix-brief.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-fold.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
 
@@ -73,8 +76,29 @@ killed supervisor leaves none, the state unit 1 §8 F2 refused.
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`: S1
-- `tools/loop/deploy_fixture.py`: the cases of §6
+- `tools/loop/deploy_items.py`: S1, and `unittest.mock` loaded only in the fixture functions that
+  patch with it
+- `tools/loop/deploy_fixture.py`: the checks of §6, and the cut below
+- `tools/push-main.sh`: `run_post_merge` creates the bar's log itself, so `--post-merge` finds it
+  whenever the background job opens it
+- `tools/govkit/registry.toml`, rendered to `tools/gate-legs.json`: the `deploy items` ceiling, set by
+  the new reading
+- `tools/loop/README.md`: `WALK_RECORD_ON_HOLD`, and what it does not pass
+- `help/deploy.md`: the record step runs first while the bar runs
+
+DEPL-dShippedRelease-153 rides this unit: the deploy fixture starts fewer processes and overlaps more
+cases. The calls of the driver, the lander and the kits take nearly all of a case's time and its world
+hardly any, so the cut is made in the calls:
+
+- A landing record that is no case's subject is planted by `write_landing_plant`, and the case
+  `landing-written` holds the planted text equal to the driver's.
+- Two cases, `engine-land-direct` and `distill-idempotent`, and the closing walk of `engine-records`
+  are folded into cases that build the same world.
+- Some repeated item answers are read in the case's own process.
+- `CASE_JOBS` and `CASE_BOUND_S` are set again.
+
+No world is copied from a template, which would share the small part and add a world that one case
+could spoil for the next.
 
 ## 5. Production-readiness checklist
 
@@ -85,16 +109,22 @@ killed supervisor leaves none, the state unit 1 §8 F2 refused.
 - risks — a walk that passes one hold could pass others; the map names one pair and a second pair is
   a spec change.
 - testing — the criteria of §6 and the arm of §7.
-- migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- migration — N/A — the walk lands in this same build and the lander's log keeps its path, so no
+  installed state moves.
+- user docs — `help/deploy.md` says that the record step runs first while the bar runs.
 
 ## 6. Acceptance criteria
+
+`engine-core-running` and `engine-core-killed` are names in `tools/loop/deploy_fixture.py#CASE_NAMES`:
+`--case` runs `engine-close` for the first and `engine-landed` for the second, and each check there is
+named by its criterion.
 
 - **AC1** — When `python deploy_fixture.py --case engine-core-running` walks a landing whose core
   reads `running`, the walk exits 3 and `read-landing` prints `core<TAB>pending`.
   Red when: no landing record exists while the bar runs.
 - **AC2** — When the verdict turns red and the walk re-runs, `read-landing` prints `core<TAB>red`
-  with a `patch-key`, and exactly one ref exists under `refs/gov/landing/`.
+  with a `patch-key`, and exactly one ref exists under `refs/gov/landing/`. That second walk is
+  `run_deploy_items` itself over the driver's own verbs, ended before `item.deploy.distill`.
   Red when: the verdict stays in the bar's record and never reaches the landing record.
 - **AC3** — When `--case engine-core-killed` stops the walk after the write and a second clone's
   `--deploy run` follows, the second walk prints `already recorded` and finishes.
@@ -102,7 +132,7 @@ killed supervisor leaves none, the state unit 1 §8 F2 refused.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `govkit selftest` · `record door fixtures` · `adopt instructions selftest` · `recall floor arms` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `measure-legs selftest` · `run-gates gov canary` · `run-gates canary`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `engine-core-running`, its failing case the map emptied · none
 
@@ -116,6 +146,7 @@ none
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 106); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 138); no scope, design or criterion moved.
 - rev-4 · 2026-12-26 · §4, §10 · re-grounded on HEAD `04fefcde5c`: the bar's measurement is cited by the constant it sits above, the landed `item.deploy.core` row already waits on `running`, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-5 · 2026-12-27 · §4 Files touched, §5 migration and user docs, §6 lead and AC2, §7 · the built unit's deviation records folded, each checked against the pass commit `350a7e0cfe`: 2026-12-27-build-DEPL-dShippedRelease-56-deviation-887 (the two named cases run in the worlds `CASE_NAMES` maps them to, and AC2's second walk ends before `item.deploy.distill`), 2026-12-27-build-DEPL-dShippedRelease-56-deviation-888 (the help page and the loop kit's README say that the walk passes one hold), 2026-12-27-build-DEPL-dShippedRelease-56-deviation-889 (DEPL-dShippedRelease-153 rides this unit) and 2026-12-27-build-DEPL-dShippedRelease-56-deviation-890 (the lander creates the post-merge log itself); §7's leg line gains the legs whose guards the added paths trip; no status, label or number moved.
 
 ## 10. Reuse audit
 
