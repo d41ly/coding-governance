@@ -44,6 +44,7 @@
 | [2026-12-27-prompt-TOOL-dIndexedDesign-46-3-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-3-spec-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-dIndexedDesign-46-4-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-4-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-dIndexedDesign-46-5-reuse-scout.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-5-reuse-scout.md) | log | — |
+| [2026-12-27-prompt-TOOL-dIndexedDesign-46-6-builder.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-6-builder.md) | log | — |
 | [2026-12-27-prompt-TOOL-dIndexedDesign-46-close-reds.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-close-reds.md) | research | — |
 | [2026-12-27-prompt-TOOL-dIndexedDesign-46-fix-round1-2.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-fix-round1-2.md) | research | — |
 | [2026-12-27-prompt-TOOL-dIndexedDesign-46-fix-round1.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-fix-round1.md) | research | — |

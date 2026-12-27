@@ -30,6 +30,7 @@ Nothing this brief does not name. No spec edit, no record, no push, no merge, no
 
 ### Limitations
 
+- THE TASK IS THIS BRIEF, not the unit's spec, which is built and closed: read `memory/builds/dIndexedDesign/prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-close-reds.md` whole first, and build its four Items and nothing of the spec.
 - Work in the run's own tree, `C:/projects/coding-governance/.claude/worktrees/elastic-wozniak-8c02fd`, where nobody else is building. Stage only the files of the fix you are committing, never `git add -A`.
 - Run no merge bar and no `*.test.sh` suite.
 - Each message ends with the trailer block `Red-fix: <leg name, exactly as above>`, `Pass: none`, `Gov-Session: 1367d4d0-23c5-4fb4-b995-0cd944adc5bf`, then `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`, and names no unit id.
