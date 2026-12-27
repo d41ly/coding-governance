@@ -304,4 +304,4 @@ tools/roles/adopt-roles.test.sh	printf-subst	1	b3e896d79fd1964956961000d8bb0169b
 tools/roles/return-check.sh	path-subst	1	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-5-widen-42
 tools/roles/adopt-roles.test.sh	var-pipe	1	c5902af2ee989d4554a8b8f98487a513f62387e0	widened:2026-12-14-build-TOOL-dFreeFlow-14-widen-8
 tools/hooks/annotations-read.test.sh	cat-file	3	5d48ce2e2a042c7068cc5fa95ff8055d1272bd9c	widened:2026-12-20-build-TOOL-dLightToll-6-widen-6
-tools/hooks/annotations-read.test.sh	pure-fn-subst	8	656444ea772db8f12bbe6a5c209ed80d53fa0132	widened:2026-12-27-build-TOOL-aSparedStart-2-widen-6
+tools/hooks/annotations-read.test.sh	pure-fn-subst	9	63e263ceca1668f8d7c9caf5ad608b386babc458	widened:2026-12-27-build-TOOL-aSparedStart-2-widen-8
