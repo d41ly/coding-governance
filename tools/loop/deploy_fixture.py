@@ -5,7 +5,8 @@ landing queue (DEPL-dShippedRelease-93), the distill check that measured nothing
 bar's verdict on a landed commit, written, read, routed and settled (DEPL-dShippedRelease-13) and read before its landing has
 a record (DEPL-dShippedRelease-53), and the walk over the items around a landing, to the build's close
 (DEPL-dShippedRelease-4) and past a bar that still runs (DEPL-dShippedRelease-56), and the documented order, which lands
-through the queue, with the recommendation a walk records once (DEPL-dShippedRelease-58), each over a scratch world of its own.
+through the queue, with the recommendation a walk records once (DEPL-dShippedRelease-58), and a landing of records alone,
+which takes the turn and skips the queue's order (DEPL-dShippedRelease-59), each over a scratch world of its own.
 
     python deploy_fixture.py --all
     python deploy_fixture.py --case <name>
@@ -157,6 +158,20 @@ PROGRAM=$2
 resolve_position_engine() { PE_PY=$(resolve_python) || return 1; PE_PATH=$PROGRAM; }
 ( main --deploy distill "$3" "$4" )
 '''
+
+#: A lander that writes each call into the file beside it and exits as another says, and what `--deploy unlease` runs, under it:
+#: `$2` the lander, `$3` the build, `$4` the landed sha.
+FX_LANDER = """#!/usr/bin/env bash
+echo "$*" >> "$0.log"
+[ "$1" = --release ] || exit "$(<"$0.rc")"
+"""
+FX_UNLEASE = r'''load_driver_conf || exit 2
+export GOV_DOOR_VERB=deploy.unlease
+LANDER="bash $2"
+run_unlease "$3" --as landed "$4"
+'''
+#: The records landing alone, `$2` the build and `$3` the landed sha.
+FX_RECORDS = '( load_driver_conf && run_records_landing "$2" "$3" )'
 
 
 def write_run_commit(w):
@@ -1292,10 +1307,72 @@ def check_recommend_once(w):
             (rc, said, carded))
 
 
+def check_records_held(w, sha, mail):
+    """DEPL-dShippedRelease-59 AC4 over the landing of `sha`: a planted lander that exits 5, then one that exits 1, under what
+    `--deploy unlease` runs: each holds with the mail ref `mail` where it was, and only the second gives the ticket back, once."""
+    stub, stood = w.top / "lander", w.read_ref(mail)
+    write_fixture_files(w.top, {"lander": FX_LANDER})
+    for code, line, owed in ((5, "records — held · landing queue · ", 0), (1, "records — held · the lander's --prepare exited 1,", 1)):
+        write_fixture_files(w.top, {"lander.rc": "%d\n" % code, "lander.log": ""})
+        rc, said = di.run_queue_driver(w.a, FX_UNLEASE, stub.as_posix(), di.FX_BUILD, sha)
+        calls = (w.top / "lander.log").read_text(encoding="utf-8").splitlines()
+        w.check("DEPL-dShippedRelease-59 AC4: a lander exit %d holds, the mail ref kept, %d ticket(s) given back" % (code, owed),
+                rc == 3 and any(ln.startswith(line) for ln in said) and w.read_ref(mail) == stood and calls ==
+                ["--prepare --slug " + di.FX_BUILD, "--release --slug " + di.FX_BUILD][:1 + owed], (rc, calls, said[-1]))
+
+
+def check_unqueued_ask(w):
+    """DEPL-dShippedRelease-59 AC3, `fixtureTwo` the head after the fixture build landed from the clone `a`: a build with no
+    entry is queued by its own ask and waits, no later ask queues it again, and a landed one is not put back by a later ask."""
+    rc, said = w.run_verb(w.b, "admit", "--slug", di.FX_NEXT)
+    chain = [row["slug"] for row in read_queue_chain(w)]
+    w.check("DEPL-dShippedRelease-59 AC3: with no entry and a head queued the ask exits 3 and the queue gains it", rc == 3 and
+            "admit — %s · queued, entry 3" % di.FX_NEXT in said and chain[-1] == di.FX_NEXT, (rc, said, chain))
+    entries = di.read_queue_entries(w.a)[2]
+    owed = [di.test_queue_entry_owed(slug, entries, w.a) for slug in (di.FX_BUILD, di.FX_TWO, di.FX_NEXT, di.FX_LONE)]
+    w.check("DEPL-dShippedRelease-59 S2: of a landed build, two queued ones and one with no entry the last alone is "
+            "owed one", owed == [False, False, False, True], owed)
+
+
+def check_records_order(w, sha):
+    """DEPL-dShippedRelease-59 AC1 and AC2 after the landing of `sha` from the clone `a`, `fixtureTwo` the queue's head: what
+    is a landing of records alone and what is not, then one admitted by position and landed by the driver under `owner-orders`
+    with no order given. The core verdict goes first, so no close is due and no card is saved beside it."""
+    def write_records(files, subject="records(%s): a note" % di.FX_BUILD, trailer="\n\nPass: none"):
+        return di.write_fixture_commit(w.a, files, subject + trailer)
+    run_fixture_git(w.hub, "update-ref", "-d", "refs/gov/%s/%s" % (di.CORE_NS, sha))
+    folder = "memory/builds/%s/" % di.FX_BUILD
+    held = write_records({folder + "note.md": "one\n"})
+    before = di.test_records_landing(di.FX_BUILD, w.a)
+    write_landing_plant(w, sha)
+    move = di.MOVE_SUBJECT % di.FX_BUILD + "deploying -> landed"
+    got = [before, di.test_records_landing(di.FX_BUILD, w.a), di.test_records_landing(di.FX_TWO, w.a)]
+    for files, subject, trailer in (({}, move, ""), ({folder + "own.md": "x\n"}, "TOOL-fixture-1: work", ""),
+                                    ({"own/x": "x\n"}, "records(%s): x" % di.FX_BUILD, "\n\nPass: none")):
+        write_records(files, subject, trailer)
+        got.append(di.test_records_landing(di.FX_BUILD, w.a))
+        run_fixture_git(w.a, "reset", "-q", "--hard", held)
+    w.check("DEPL-dShippedRelease-59 S1: records alone, of a build with a landing record, and the build's move beside them; "
+            "neither another build's, a commit with no trailer nor one outside the folder",
+            got == [False, True, False, True, False, False], got)
+    rc, said = w.run_verb(w.a, "admit", "--slug", di.FX_BUILD)
+    w.check("DEPL-dShippedRelease-59 AC1: by position it is admitted past the build ahead of it", rc == 0 and said.splitlines() ==
+            ["admit — %s · records-only · no queue order" % di.FX_BUILD], (rc, said))
+    write_main_commit(w, {".governance/policy.toml": '[landing]\norder = "%s"\n' % di.OWNER_ORDER})
+    rc, said = di.run_queue_driver(w.a, FX_RECORDS, di.FX_BUILD, sha)
+    entries = [(e["slug"], e["left"]) for e in di.read_queue_entries(w.b)[2]]
+    w.check("DEPL-dShippedRelease-59 AC1 and AC2: with a build queued ahead, under owner-orders and no order given, it reaches main "
+            "and every other entry stands", rc == 0 and "records — landed · %s" % di.FX_BUILD in said and
+            "admit — %s · records-only · no queue order" % di.FX_BUILD in said and
+            read_git(w.hub, "merge-base", "--is-ancestor", held, "main")[0] == 0 and
+            entries == [(di.FX_BUILD, di.LEFT_LANDED), (di.FX_TWO, ""), (di.FX_NEXT, "")], (rc, said[-6:], entries))
+
+
 def check_engine_records(w):
     """DEPL-dShippedRelease-93 AC1 and DEPL-dShippedRelease-4 AC4, AC6 and AC7 over one landing typed by hand, `--land --slug`
     and no `land` verb: it leaves the queue, its notice is found or posted, its recommendation is recorded once
-    (DEPL-dShippedRelease-58 AC5), its lease stays while its records cannot land, and a build is withdrawn beside it."""
+    (DEPL-dShippedRelease-58 AC5), its lease stays while its records cannot land, they land ahead of the build queued behind
+    it (DEPL-dShippedRelease-59), and a build is withdrawn beside it."""
     write_engine_world(w, "in-place")
     write_note(w)
     w.write_queue(di.FX_BUILD, di.FX_TWO)
@@ -1304,6 +1381,7 @@ def check_engine_records(w):
     check_queue_held(w)
     landed = w.run_push_main(w.a, "--land", "--slug", di.FX_BUILD)[0]
     check_landed_exit(w, sha, landed)
+    check_unqueued_ask(w)
     mail = "refs/gov/mail/%s/a/%s" % (di.FX_BUILD, di.FX_SID)
     notice = w.read_ref(mail)
     rc, said = run_deploy(w, w.a, "notify", di.FX_BUILD)
@@ -1318,10 +1396,11 @@ def check_engine_records(w):
     before, stood = w.read_ref(di.FX_MAIN), w.read_ref(mail)
     w.write_ticket("build:elsewhere")
     rc, said = run_deploy(w, w.a, "unlease", di.FX_BUILD, sha)
-    w.check("AC6: with the records landing refused it holds, the mail ref and the build lease as they were", rc == 3 and
-            "records — held · the lander's --prepare exited 6" in said and w.read_ref(mail) == stood and
+    w.check("AC6 and DEPL-dShippedRelease-59 AC4: with the records landing refused it holds, the mail ref and the build lease as "
+            "they were", rc == 3 and "records — held · landing turn · the lander's --prepare exited 6" in said and w.read_ref(mail) == stood and
             read_lease_word(w, w.a) == di.LEASE_LIVE and w.read_ref(di.FX_MAIN) == before, (rc, said[-600:]))
     run_fixture_git(w.hub, "update-ref", "-d", di.FX_TICKET)
+    check_records_held(w, sha, mail)
     unseen = w.a / ".git/info/exclude"
     kept = unseen.read_text(encoding="utf-8")
     unseen.write_text(kept + di.MAIL_COPIES + "\n", encoding="utf-8", newline="\n")
@@ -1331,6 +1410,8 @@ def check_engine_records(w):
     w.check("AC6: with a copy git does not see, and so nothing to land, it holds by reading the default branch", rc == 3 and
             "records — nothing to land" in said and "is not on main at" in said and w.read_ref(mail) == stood and
             read_lease_word(w, w.a) == di.LEASE_LIVE, (rc, said[-600:]))
+    check_records_order(w, sha)
+    before = w.read_ref(di.FX_MAIN)
     w.write_lease(di.FX_TWO)
     rc, said = w.run_script(w.a, DRIVER, "--unlease", di.FX_TWO)
     w.check("AC7: a build withdrawn runs no records landing", rc == 0 and "build lease withdrawn" in said and "records —" not in
@@ -1463,7 +1544,9 @@ def check_engine_close(w):
     w.check("AC10: with every term true it records row T3, the release's outcome a field of it", rc == 0 and line.startswith(
         "deploying -> landed · build=%s · item=%s · sha=%s" % (di.FX_BUILD, di.CLOSE_ITEM, red[:8])) and
         "release-outcome=verified" in line, (rc, said, line))
-    made = read_git(w.a, "rev-parse", "HEAD")[1]
+    made, subject = read_git(w.a, "log", "-1", "--format=%H %s")[1].split(" ", 1)
+    w.check("DEPL-dShippedRelease-59 S1: that commit's subject is the one a records landing takes for the build's move",
+            subject.startswith(di.MOVE_SUBJECT % di.FX_BUILD), subject)
     rc, said = run_close(dict.fromkeys(terms, True))
     w.check("AC10: and once", rc == 0 and "stands at %s" % made[:8] in said and read_git(w.a, "rev-parse", "HEAD")[1] == made, said)
 
@@ -1505,6 +1588,8 @@ CASES = {
 }
 #: The criteria that name a case of their own and share the world of another: `--case` takes either name.
 CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", "engine-notify": "engine-records",
+              "engine-records-queued": "engine-records", "engine-records-owner-orders": "engine-records",
+              "engine-records-unqueued": "engine-records", "engine-records-held": "engine-records",
               "engine-mailbox": "engine-records", "engine-land-direct": "engine-records", "engine-order": "engine-landed",
               "engine-tombstone": "engine-landed", "engine-core-killed": "engine-landed", "engine-red-wait": "engine-close",
               "engine-landed-modes": "engine-close", "engine-core-running": "engine-close",

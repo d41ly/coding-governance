@@ -686,7 +686,11 @@ order = "owner-orders"
 
 The queue passes over a build that cannot land yet, so it holds up nobody, and keeps its place: one whose parent holds
 it, one that is paused, and one whose build lease nobody holds. A build that landed, was withdrawn or was
-superseded is out of the queue. A build that never joined it lands when nobody is waiting.
+superseded is out of the queue. A build that never joined it joins at the end the first time it asks to land.
+
+The records a build leaves after its landing, such as the copies of its mail, take no turn in this order: they
+land ahead of every waiting build and move none of them. That holds only for commits that change nothing outside the
+build's own folder.
 
 A queue entry carries its own parents' answer. When a build joins, its machine asks what `deploy_items.py parents` asks,
 and writes `parents-admit: yes` in the entry when the answer is `land`, else `parents-admit: no`. On `yes` the queue
@@ -711,7 +715,8 @@ Three things take a build out while it is still running, and each leaves a row i
 
 - **Ask whether a build may land now:** `python tools/loop/deploy_items.py admit --slug <slug>` <!-- usage: script:tools/loop/deploy_items.py#admit 40ac4f3c -->
   exits 0 when it may and 3 when it must wait, naming the build at the head. It exits 2 on a read it refuses,
-  naming what it refused, and 4 when the remote does not answer. The lander lands on 0 alone.
+  naming what it refused, and 4 when the remote does not answer. The lander lands on 0 alone. Asking for a build
+  that is not in the queue puts it there, with the commit you have checked out, so ask from that build's own tree.
 
   <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
   ```bash

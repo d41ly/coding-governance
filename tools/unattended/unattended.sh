@@ -5551,9 +5551,12 @@ write_unit_tombstones() { # slug · withdrawn|landed -> 0 each written, 2 the cl
 # one `Pass: none` commit; records the build's transition where its close is due, or, under `closing`, leaves that to
 # the caller that just wrote it; and says whether HEAD holds a commit the default branch lacks. Then `--prepare` and
 # `--land`, both `--slug <slug>`, GOV_LANDING_NOTICE `off`, since a records landing announces nothing: its own notice
-# would be a message no copy of this landing holds. An exit 5 or 6 is another landing ahead, and any other refusal
-# leaves the commits on the run branch, so each is held, exit 3, and a re-run lands them. Exit 4 is a push that
-# landed with no gate's word for it, which the next read of the tip judges.
+# would be a message no copy of this landing holds. Exit 5 is the landing queue's refusal, `held · landing queue`,
+# and exit 6 another landing's ticket kept past the wait, `held · landing turn`. Any other refusal runs the lander's
+# `--release --slug <slug>`, whatever that answers, since `--land` keeps the ticket on a failure and every other
+# landing would wait on this one (DEPL-dShippedRelease-59 S3). Each leaves the commits on the run branch, so each is
+# held, exit 3, and a re-run lands them. Exit 4 is a push that landed with no gate's word for it, which the next
+# read of the tip judges.
 # WHAT THIS DOES NOT CHECK: what the records say, which the merge bar at the push reads.
 run_records_landing() { # slug · landed sha · [closing] -> 0 landed or nothing to land, 2 a tree it cannot land from, 3 held
   local act rc
@@ -5568,8 +5571,10 @@ run_records_landing() { # slug · landed sha · [closing] -> 0 landed or nothing
     GOV_LANDING_NOTICE=off $LANDER "$act" --slug "$1" </dev/null && rc=0 || rc=$?
     case "$act:$rc" in
       *:0|--land:4) ;;
-      *:5|*:6) echo "records — held · the lander's $act exited $rc, another landing is ahead of the records of $1"; return 3 ;;
-      *) echo "records — held · the lander's $act exited $rc, so the records of $1 stay on this branch"; return 3 ;;
+      *:5) echo "records — held · landing queue · the lander's $act exited 5, so the records of $1 stay on this branch"; return 3 ;;
+      *:6) echo "records — held · landing turn · the lander's $act exited 6, so the records of $1 stay on this branch"; return 3 ;;
+      *) $LANDER --release --slug "$1" </dev/null || :   # exit 1 is no ticket of this build's to give back
+         echo "records — held · the lander's $act exited $rc, so the records of $1 stay on this branch"; return 3 ;;
     esac
   done
   echo "records — landed · $1"
