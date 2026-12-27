@@ -3663,9 +3663,11 @@ def check_update_safety(tmp: pathlib.Path) -> None:
 def check_renormalize_guard(tmp: pathlib.Path) -> None:
     """DEPL-aFittedClock-3 AC1-AC5, AC7 — over a target whose own attributes pin EVERY path to LF, the
     renormalize guards of `apply` and `update --write` refuse only what was dirty before the run, the
-    receipt pair is never staged, and the index check names only a CRLF or mixed blob.
+    receipt pair is never staged, and the index check names only a CRLF or mixed blob. A seed an
+    uncommitted install staged refuses neither verb, and an operator's unstaged edit to it refuses both.
 
-    WHAT THIS DOES NOT CHECK: `update`'s own-writes term alone, and an edit made while a run is going.
+    WHAT THIS DOES NOT CHECK: `update`'s own-writes term alone, an edit made while a run is going, and a
+    STAGED edit to a seed, which refuses once and then reads as gov's own staging.
 
     MODULE-LEVEL so a pass can run it alone."""
     env = dict(os.environ, GOVKIT_NO_REMOTE_PROBE="1")
@@ -3794,6 +3796,42 @@ def check_renormalize_guard(tmp: pathlib.Path) -> None:
     named = _re.findall(r"'([^']*)' is pinned eol=lf and its INDEX blob is not LF", p.stdout + p.stderr)
     check("[aFC-3 AC7] the index check names the CRLF blob and nothing else", named == ["crlf.md"],
           str(named))
+
+    # ---- The closing review's F2. The first run stages a seed and the next one skips it, so the seed is
+    # ---- dirty before that run and no write of it: only its receipt `oid` says gov staged it.
+    seed = f"{PFX}demo/seed.txt"
+    seeded = kit.replace("[[lf_pin]]", '[[files]]\ninclude = ["seed.txt"]\nrole = "seed"\n\n[[lf_pin]]')
+    (g / PFX / "demo" / "kit.toml").write_text(seeded, encoding="utf-8", newline="\n")
+    (g / seed).write_text("seed\n", encoding="utf-8", newline="\n")
+    settle(g, "C, with a seed")
+    t = build_pinned("seeded", seed)
+    p = run_verb(t, "apply")
+    row = next((f for f in json.loads((t / rcpt).read_text(encoding="utf-8"))["files"] if f["path"] == seed), {})
+    check("[aFC-3 F2] LIVENESS the first apply lands and stages the seed, and its row records the oid",
+          p.returncode == 0 and row.get("role") == "seed" and bool(row.get("oid")) and seed in read_staged(t),
+          str(row) + p.stdout[-900:] + p.stderr[-600:])
+    edited = tmp / "edited"
+    shutil.copytree(t, edited)
+    for args in (("apply",), ("apply", "--resume")):
+        p = run_verb(t, *args)
+        check(f"[aFC-3 F2] {' '.join(args)} over the uncommitted install exits 0 and refuses nothing",
+              p.returncode == 0 and not read_refused(p), p.stdout[-1500:] + p.stderr[-600:])
+    # UNSTAGED, and run twice: a refused run rewrites the receipt, and must not turn the edit into gov's.
+    (edited / seed).write_text("seed\nan operator edit\n", encoding="utf-8", newline="\n")
+    for nth in ("first", "second"):
+        p = run_verb(edited, "apply")
+        check(f"[aFC-3 F2] an unstaged edit to the seed refuses the {nth} apply over it, naming it alone",
+              p.returncode == 1 and read_refused(p) == [seed], p.stdout[-1500:] + p.stderr[-600:])
+    (g / PFX / "demo" / "kit.toml").write_text(
+        seeded.replace("[adopt]", '[[lf_pin]]\npattern = "{kit}/*.py"\nwhy = "a second pin"\n\n[adopt]'),
+        encoding="utf-8", newline="\n")
+    settle(g, "D, the pin block moves")
+    p = run_verb(edited, "update", "--write")
+    check("[aFC-3 F2] update --write refuses over the unstaged edit to the seed, naming it alone",
+          p.returncode == 1 and read_refused(p) == [seed], p.stdout[-1500:] + p.stderr[-600:])
+    p = run_verb(t, "update", "--write")
+    check("[aFC-3 F2] update --write over the uncommitted install exits 0 and renormalizes",
+          p.returncode == 0 and "renormalize: re-staged" in p.stdout, p.stdout[-1500:] + p.stderr[-600:])
 
 
 def check_fragment_wiring(tmp: pathlib.Path) -> None:
@@ -4008,6 +4046,50 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
     added, said = run_merges_quiet(h, mrows, landed_=(smp, sg))
     check("fragment wiring: landed-merger joins no fragment that landed itself",
           "rendered again" not in said and said.count(f"hooks: {sg} already wired") == 1, said)
+
+    # own-pack (the closing review's F1): the adopter wired its own `stop-guard` from its own fragment, and
+    # gov's receipt also names one. settings-merge.py alone lands: the adopter's row and entry stay, and the
+    # wired stall-recorder, the prompt pack here, is rendered again, with and without a `fragment` key.
+    # NOT CHECKED: a later `apply`, which counts gov's stop-guard as landed and replaces the adopter's pack.
+    h = build_hook_target("frag-own-pack")
+    set_prompt_pack(h / sr)
+    (h / "own").mkdir()
+    shutil.copy(h / PFX / KIT_NAMES["runtime"] / "stop-guard.js", h / "own" / "stop-guard.js")
+    own = "own/stop-guard.fragment.json"
+    (h / own).write_text(json.dumps(dict(json.loads((h / sg).read_text(encoding="utf-8")),
+                                         hook_path="own/stop-guard.js")), encoding="utf-8")
+    sfile, table = h / ".claude" / "settings.json", h / ".claude" / "hook-packs.json"
+
+    def read_stop() -> tuple:
+        """The `Stop` event as the table and the settings file hold it."""
+        return (json.loads(table.read_text(encoding="utf-8"))["events"].get("Stop"),
+                json.loads(sfile.read_text(encoding="utf-8"))["hooks"].get("Stop"))
+
+    def remove_prompt_timeout() -> None:
+        sfile.write_text(_re.sub(r',\s*"timeout": 45', "", sfile.read_text(encoding="utf-8")),
+                         encoding="utf-8", newline="\n")
+
+    p = subprocess.run([sys.executable, smp, "--fragment", own, "--fragment", sr], cwd=h, capture_output=True,
+                       text=True, encoding="utf-8")
+    mine = read_stop()
+    remove_prompt_timeout()
+    check("fragment wiring: own-pack LIVENESS the stop-guard row names the adopter's fragment, and the prompt "
+          "entry carries no timeout", [r.get("fragment") for r in mine[0] or []] == [own] and bool(mine[1])
+          and read_prompt_timeout(h) is None, str(mine) + p.stderr)
+    orows = [*srow, {"path": sr, "kit": "runtime"}]
+    added, said = run_merges_quiet(h, orows, landed_=(smp,))
+    check("fragment wiring: own-pack leaves the adopter's row and settings entry as they are",
+          added == {} and read_stop() == mine, str(read_stop()) + said)
+    check("fragment wiring: own-pack still renders the pack wired from the receipt's own fragment",
+          read_prompt_timeout(h) == 45 and "1 wired fragment(s) are rendered again" in said, said)
+    body = json.loads(table.read_text(encoding="utf-8"))
+    body["events"]["UserPromptSubmit"][0].pop("fragment")
+    table.write_text(json.dumps(body), encoding="utf-8")
+    remove_prompt_timeout()
+    added, said = run_merges_quiet(h, orows, landed_=(smp,))
+    check("fragment wiring: own-pack renders a row of an older vintage, which holds no fragment key",
+          read_prompt_timeout(h) == 45 and "1 wired fragment(s) are rendered again" in said
+          and read_stop() == mine, said)
 
 
 def set_prompt_pack(frag: pathlib.Path) -> None:

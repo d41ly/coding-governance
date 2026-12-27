@@ -8,6 +8,8 @@
 |---|---|---|
 | [2026-12-27-build-DEPL-aFittedClock-3-deviation-1.md](../build/2026-12-27-build-DEPL-aFittedClock-3-deviation-1.md) | deviation | — |
 | [2026-12-27-build-DEPL-aFittedClock-3-deviation-2.md](../build/2026-12-27-build-DEPL-aFittedClock-3-deviation-2.md) | deviation | — |
+| [2026-12-27-build-DEPL-aFittedClock-3-deviation-3.md](../build/2026-12-27-build-DEPL-aFittedClock-3-deviation-3.md) | deviation | — |
+| [2026-12-27-build-DEPL-aFittedClock-3-deviation-4.md](../build/2026-12-27-build-DEPL-aFittedClock-3-deviation-4.md) | deviation | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-3-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-3-prompt-writer.md) | log | — |

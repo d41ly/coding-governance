@@ -6739,7 +6739,11 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
 
     TOOL-aFittedClock-1 S2: where the run landed `settings-merge.py` itself, every fragment ALREADY
     WIRED joins the merge, so the entries are rendered by the landed vintage. Wired is a pack row of
-    the fragment's name: one with no row is an owner's unwire and stays out.
+    the fragment's name: one with no row is an owner's unwire and stays out. So does one whose row
+    records another `fragment` path, an adopter's own pack under a name gov also ships; a row with no
+    such key is an older vintage's and joins. That covers THIS JOIN ALONE: a fragment in `landed` is
+    merged whatever its row records, and a later `apply` counts every receipt fragment as landed, so
+    it replaces that pack with gov's.
     """
     frags = sorted((str(f["path"]), str(f.get("kit"))) for f in rows
                    if str(f.get("path", "")).endswith(".fragment.json")
@@ -6768,8 +6772,9 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
         wired = read_pack_rows()
         joined = {(str(f["path"]), str(f.get("kit"))) for f in rows
                   if str(f.get("path", "")).endswith(".fragment.json") and f.get("kit") not in skip
-                  and read_frag_name(str(f["path"])) in wired  # a missing file names nothing
-                  } - set(frags)
+                  # A missing file names nothing, and a name with no row reads as another fragment's.
+                  and wired.get(read_frag_name(str(f["path"])), {"fragment": None}
+                                ).get("fragment", f["path"]) == f["path"]} - set(frags)
         if joined:
             print(f"govkit {verb} — hooks: {sm} landed, so {len(joined)} wired fragment(s) are rendered again")
             frags = sorted([*frags, *joined])
@@ -8189,10 +8194,17 @@ def release_write_lock() -> None:
     _HELD_LOCK = None
 
 
-def read_head_diff(target: pathlib.Path) -> set[str]:
+def read_head_diff(target: pathlib.Path, receipt: dict | None = None) -> set[str]:
     """The paths whose index or worktree differs from HEAD, minus the receipt pair, which every
     writing run rewrites. Both renormalize guards read it twice: before the run's first write and at
     the guard. Before the first commit there is no HEAD, git fails, and the answer is empty.
+
+    WITH `receipt`, WHICH THE FIRST READ PASSES, gov's own earlier staging comes off too: a path whose
+    row records an `oid` and which `dirty_claimed_paths`, the one definition of that staging, does not
+    call dirty. An uncommitted install leaves its seeds in that state, and the next run skips them, so
+    they are no write of it. Two kinds of path are never asked about and so stay in the answer: one
+    with no file in the worktree, which that function reports under a longer string, and one whose name
+    is not ASCII, which it decodes in the host codepage and could read as absent from the index.
 
     NO PATHSPEC. `git diff` rejects `--pathspec-from-file`, and a large population as argv is a
     `WinError 206` on a real adopter. The caller intersects, so one process has neither bound.
@@ -8205,7 +8217,11 @@ def read_head_diff(target: pathlib.Path) -> set[str]:
     """
     out = subprocess.run(["git", "-C", str(target), "diff", "--name-only", "-z", "HEAD"],
                          capture_output=True, text=True, encoding="utf-8")
-    return {p for p in out.stdout.split("\0") if p and p not in ADOPT_STAGED_RECEIPT}
+    differs = {p for p in out.stdout.split("\0") if p and p not in ADOPT_STAGED_RECEIPT}
+    landed = {f["path"]: f["oid"] for f in (receipt or {}).get("files") or []
+              if f.get("oid") and f.get("path") in differs and f["path"].isascii()
+              and (target / f["path"]).is_file()}
+    return differs - (set(landed) - set(dirty_claimed_paths(target, list(landed), landed)))
 
 
 def demand_writable_target(target: pathlib.Path, verb: str, receipt: dict | None) -> None:
@@ -8358,7 +8374,7 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     # ---- BEFORE the descriptor validation below, because a refusal about the state of the
     # ---- repository must not queue behind a complaint about a kit descriptor.
     demand_writable_target(target, "apply", receipt)
-    _pre_dirty = read_head_diff(target)   # before the first write; the renormalize guard reads it
+    _pre_dirty = read_head_diff(target, receipt)   # before the first write; the renormalize guard reads it
 
     # ---- DEPL-aRepatriatedFork-21 S1. The target's `[[own]]` rows, through the ONE grader `adopt`
     # ---- calls, before any write is computed: a malformed declaration is a finding naming the row,
@@ -8983,7 +8999,13 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
             # read before the first write, is what tells an operator's change from the run's own.
             # GOV'S OWN WRITES STILL COME OFF. A second `apply` over an uncommitted first one finds
             # the first run's files dirty before it starts. They are `staged` plus `.gitattributes`,
-            # which ATTRIBUTES writes and stages without listing it there.
+            # which ATTRIBUTES writes and stages without listing it there. A seed that first run staged
+            # is skipped here, so it is in neither: the first read takes it off by its receipt `oid`.
+            # TWO LIMITS. A file an adopter program wrote in an earlier, uncommitted run has no `oid` in
+            # the receipt, so a second run over it still refuses. And an operator's edit to a seed
+            # refuses every time while it is UNSTAGED, but once when it is STAGED: the refused run
+            # records that index blob as the row's `oid`, so the next one reads it as gov's staging.
+            # The content was in the index already, so no worktree-only work is folded in.
             dirty = sorted((set(lf_paths) & read_head_diff(target) & _pre_dirty)
                            - set(staged) - {".gitattributes"})
             missing_wt = [p for p in lf_paths if not (target / p).exists()]
@@ -10494,7 +10516,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     # downgrade is a preview of something that will never be allowed to happen.
     if write:
         demand_writable_target(target, "update", receipt)
-        _pre_dirty = read_head_diff(target)   # before the first write; the renormalize guard reads it
+        _pre_dirty = read_head_diff(target, receipt)   # before the first write; the renormalize guard reads it
     # TOOL-dSafePassage-4 S2, S3. Under --rollback the ancestry test is reversed and the reverse
     # set is read here, so a refusal of it lands before any write; only this one refusal is lifted.
     _rb_rows: list = []
@@ -13556,9 +13578,10 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
             # ONLY WHAT WAS DIRTY BEFORE THE RUN REFUSES (DEPL-aFittedClock-3), the rule `apply`'s guard
             # states: `_pre_dirty` was read before the first write, so a path a regenerate, a step or
             # an adopter wrote is not in it, and neither is one somebody edits while the run is going.
-            # A path the operator had already dirtied stays theirs, and still refuses. `written_paths`
-            # is the set the verify pass derives, landings included, and `_reaped` the outbox files
-            # this run removed. No arm observes this subtraction alone.
+            # A path the operator had already dirtied stays theirs, and still refuses, within the two
+            # limits `apply`'s guard states. `written_paths` is the set the verify pass derives,
+            # landings included, and `_reaped` the outbox files this run removed. No arm observes this
+            # subtraction alone.
             _rn_dirty = sorted((set(_rn_lf) & read_head_diff(target) & _pre_dirty)
                                - written_paths - _reaped)
             # `deleted` IS REMOVED FROM THE ABSENCE TEST, and this is where this spelling departs
