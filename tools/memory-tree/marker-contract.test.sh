@@ -811,8 +811,8 @@ fi
 # heading inside a fence is none. `design_lib.read_spec_section` holds it, and every reader that cannot import it, being
 # another kit's, a slice of shipped bytes or awk inside the hygiene engine, spells its own title and tag pair. This table
 # is where the rule is data. Each row is one heading with the tag it is, or `none`: the ten titles numbered as Tier-2
-# numbers them, the five a Tier-1 spec numbers otherwise, the ten tagged, and for each title the five headings that are
-# none. Each reader is handed the row in the place of the section it reads, every other section standing numbered, and
+# numbers them, the five a Tier-1 spec numbers otherwise, the ten tagged, each of those again ending in the CR a CRLF
+# spec carries (TOOL-dIndexedDesign-38 S24), and for each title the five headings that are none. Each reader is handed the row in the place of the section it reads, every other section standing numbered, and
 # must see that section exactly where the row's tag is its own. WHAT THIS DOES NOT CHECK: a reader nobody added here,
 # the title prefix some numbered readers admit, which no tracked spec spells, and the canon, which the hygiene suite arms.
 SECT="$T/sect"; mkdir -p "$SECT"
@@ -851,6 +851,7 @@ rows = [(f"numbered {t}", t, f"## {n}. {t}", TAGS[t]) for n, t in enumerate(TITL
 rows += [(f"Tier-1 number {n}", t, f"## {n}. {t}", TAGS[t]) for n, t in (
     (5, "Acceptance criteria"), (6, "Gates"), (7, "Open questions"), (8, "Revision log"), (9, "Reuse audit"))]
 rows += [(f"tagged {t}", t, f"## [{TAGS[t]}] {t}", TAGS[t]) for t in TITLES]
+rows += [(f"ending in CR, {row}", t, heading + "\r", tag) for row, t, heading, tag in list(rows)]
 for n, t in enumerate(TITLES, 1):
     other = TAGS[TITLES[n % len(TITLES)]]
     rows += [(f"another title's tag, {t}", t, f"## [{other}] {t}", None),

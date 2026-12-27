@@ -1140,14 +1140,15 @@ name = "overlap"
 tag = "record.overlap"
 layer = "layer.memory"
 home = "memory/builds/*/build/*-overlap-[0-9]*.md"
-id-rule = "<date>-build-<first unit id>-overlap-<n>.md"
-schema = { form = "rows" }
+id-rule = "<date>-build-<unit id>-overlap-<n>.md"
+schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.overlap.required", fields = ["Policy", "Read at"] }
 writer = "design_lib.py --overlaps --record <slug>"
 readers = []
 readers-none = "no work-order read key hands an overlap record; TOOL-dIndexedDesign-15's planner reads the newest by its build folder"
 lifecycle = "append-only"
 check = "memory hygiene"
 purpose = { text = "a build's cross-build overlaps: one row per unit pair whose declared write sets meet, and whether it is acknowledged", source = "owner" }
+unarmed = "no overlap record yet; design_lib.py --overlaps --record <slug> arms it"
 
 [[record-kind]]
 name = "seams"
@@ -1265,3 +1266,17 @@ lifecycle = "append-only"
 check = "memory hygiene"
 purpose = { text = "a revised plan's verdict on each built unit, pinned to the input that revised it", source = "owner" }
 unarmed = "no inventory record yet; the architect's first one arms it"
+
+[[record-kind]]
+name = "coverage-lens"
+tag = "record.coverage-lens"
+layer = "layer.memory"
+home = "memory/builds/*/reviews/*.md"
+id-rule = ""
+schema = { form = "fields", fields = ["Serves"] }
+writer = "tier2-review.js coverage=only"
+readers = []
+readers-none = "no work-order read key hands a lens reading; --design-exit's coverage join reads it through read_bindings"
+lifecycle = "append-only"
+check = "memory hygiene"
+purpose = { text = "a coverage-only review's reading of each spec's clauses against the design view, pinned by revision", source = "owner" }

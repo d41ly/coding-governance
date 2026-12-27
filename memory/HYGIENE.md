@@ -358,7 +358,8 @@ Carried from the charter's v3.5 node section when v4.0 cut it to one `[ids]` pra
     `SPEC_EDGES_CUTOFF`: one bullet per edge, `**consumes-from**` or `**hands-off**` plus a
     backticked sibling id or the bare word `external`, or the single word `none`. A third bullet,
     `**overlaps**` plus a backticked unit id of another build or a path, acknowledges a shared write
-    set; it owes a payload and is joined to nothing. The SHAPE arm
+    set; it owes a payload and is joined to nothing, and a payload holding `/` or `.` is a path, red where
+    it is a root such as `tools/`, `.`, a glob or holds `..`. The SHAPE arm
     runs under `--staged`; there the reciprocity, order and payload JOINS read each staged spec's
     whole build from the worktree and report an edge either of whose ends is staged.
     The live specs of one build dated on or after `SPEC_AGREEMENT_CUTOFF` are cross-read on three axes
@@ -783,7 +784,8 @@ carry it too:
   `fork` (one resolved fork of a spec's open questions, its class, its resolver, its ranked options and its pick, written by
   hand) · `diff` (a feature's interface changes between two commits, one `Change` line each, and the level it re-enters at,
   written by `design_lib.py --reentry --write`) · `inventory` (a revised plan's verdict on each built unit, one `Verdict`
-  line each, written by hand). The typed kinds, `TYPED_RECORD_KINDS` in `tools/memory-tree/tree_lib.py`, are
+  line each, written by hand) · `overlap` (a build's cross-build overlaps, one row per unit pair, written by
+  `design_lib.py --overlaps --record <slug>`). The typed kinds, `TYPED_RECORD_KINDS` in `tools/memory-tree/tree_lib.py`, are
   those after `research`: each record is named `<date>-build-<unit id>-<kind>-<n>.md` in a build's
   `build/` folder, and the kind and that name are joined both ways. An open kind field stops being
   groupable the first time two authors spell one relation differently. Every record the door writes
@@ -941,7 +943,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-84 kinds · 28 purposes pending
+85 kinds · 28 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -1029,6 +1031,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `roster` | `record.roster` | `memory/builds/*/README.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a build's planned units: the README's authored Units table, the roster the build method detects |
 | `diff` | `record.diff` | `memory/builds/*/build/*-diff-[0-9]*.md` | `design_lib.py --reentry --write` | — | `gov-architect`, `gov-planner`, `item.design.reentry` | `memory hygiene` | a feature's interface changes between two revisions, each additive or breaking, and the re-entry level they derive |
 | `inventory` | `record.inventory` | `memory/builds/*/build/*-inventory-[0-9]*.md` | `hand` | — | `gov-architect`, `gov-planner`, `item.design.inventory` | `memory hygiene` | a revised plan's verdict on each built unit, pinned to the input that revised it |
+| `coverage-lens` | `record.coverage-lens` | `memory/builds/*/reviews/*.md` | `tier2-review.js coverage=only` | — | `gov-architect`, `gov-planner`, `gov-synthesizer` | `memory hygiene` | a coverage-only review's reading of each spec's clauses against the design view, pinned by revision |
 
 <!-- /gen:record-kinds -->
 

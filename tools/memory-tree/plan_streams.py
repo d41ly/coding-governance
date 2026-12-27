@@ -48,11 +48,10 @@ class PlanRefusal(ValueError):
 
 # ------------------------------------------------------------------------------------------ the reads
 def read_build_home(root, slug) -> tuple:
-    """`(conf, memory root)` of the tree at `root`; a PlanRefusal where `slug` names no build folder with a README."""
+    """`(conf, memory root)` of the tree at `root`; a DesignRefusal where `slug` names no build folder with a README."""
     conf = gen_build_index.load_conf(str(root))
     m = conf["MEMORY_ROOT"]
-    if not build_records.SLUG.match(slug) or not pathlib.Path(root, m, "builds", slug, "README.md").is_file():
-        raise PlanRefusal(f"{slug!r} names no build of this tree: {m}/builds/<slug>/README.md is absent")
+    design_lib.check_build_readme(root, slug, m)
     return conf, m
 
 

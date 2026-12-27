@@ -2972,7 +2972,7 @@ if (verdict === 'CONVERGING') {
       ? buildUnits.map(function (u) { return { id: u.id, order: u.order, specPath: u.specPath || '', briefPath: u.briefPath || '' } })
       : [],
     nextAction:
-      'FOLD the confirmed findings in ' + lastReport + ' as rev-N bumps with their section 9 lines, ' +
+      'FOLD the confirmed findings in ' + lastReport + ' as rev-N bumps with their `[section.revision-log]` lines, ' +
       'then re-invoke this harness with round: ' + (roundNo + 1) + ', subjectRound: ' + subjectRound +
       (auditIds.length ? ', auditIds: ' + JSON.stringify(auditIds) : '') +
       ', and copy this return\'s prevSubjects' + (handPrior ? ' and priorFindings' : '') + ' as those args. Do not build. ' +

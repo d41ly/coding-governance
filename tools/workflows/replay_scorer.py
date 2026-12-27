@@ -1185,11 +1185,14 @@ def measure_class_picks(cases, picks):
     return hits, named, f"hits {hits} · named {named} · precision {round(100 * hits / named, 1) if named else 0:g}%"
 
 
-def measure_class_verdict(mine, anchor):
-    """`armed`, or `unarmed — <the first test it failed>`, `hits` or `precision`, of two `(hits, named)` pairs: more hits
+def measure_class_verdict(mine, anchor, parsed):
+    """`armed`, or `unarmed — <the first test it failed>`: `parsed <n> of <d>`, `parsed` being that pair, where a dispatched
+    case did not parse (TOOL-dIndexedDesign-38 S23); then `hits` or `precision`, of two `(hits, named)` pairs: more hits
     than the anchor's, a higher precision, and one of at least BUG_CLASS_PRECISION percent. Compared as integers, so a
     precision that prints rounded up to the floor still fails it."""
     (hits, named), (their_hits, their_named) = mine, anchor
+    if parsed[0] != parsed[1]:
+        return f"unarmed — parsed {parsed[0]} of {parsed[1]}"
     if hits <= their_hits:
         return "unarmed — hits"
     if hits * their_named <= their_hits * named or 100 * hits < BUG_CLASS_PRECISION * named:
@@ -1199,7 +1202,8 @@ def measure_class_verdict(mine, anchor):
 
 def measure_class_experiment(manifest, arms, repo="."):
     """The bug-class-intent experiment's lines, a scout naming classes from a unit's spec against the five the path
-    anchors rank first, over closed code reviews: the rule lines, each arm's figures and the anchor's over the cases every
+    anchors rank first, over closed code reviews: the rule lines, one `unparsed` line per answer `read_class_answer` refuses,
+    which leaves its case unparsed and never refuses the run, each arm's figures and the anchor's over the cases every
     arm answered, one verdict per arm, and the instance's, `armed` only where every arm is. WHAT IT DOES NOT CHECK: that
     a review found every class its diff holds."""
     cases, results = read_scouted_population(manifest["cases"], manifest["results"], repo)
@@ -1209,17 +1213,26 @@ def measure_class_experiment(manifest, arms, repo="."):
         raise Refusal(f"case {shapeless}: no `classes` and `anchor` lists, so its answers have no index and no baseline")
     lines, by_id = check_one_variable(arms), {c["id"]: c for c in cases}
     replies = {a["name"]: rows if isinstance(rows := results.get(a["name"]), dict) else {} for a in arms}
-    parsed = {arm: {cid: row for cid, row in rows.items() if cid in by_id and isinstance(row, dict)} for arm, rows in replies.items()}
-    lines += measure_parsed(arms, parsed)
-    picks = {arm: {cid: read_class_answer(arm, by_id[cid], row) for cid, row in rows.items()} for arm, rows in parsed.items()}
-    ids, unanswered = derive_paired_cases([c["id"] for c in cases], picks)
-    paired = [by_id[cid] for cid in ids]
+    picks, torn = {arm: {} for arm in replies}, []
+    for arm, cid, row in ((arm, cid, row) for arm, rows in replies.items() for cid, row in rows.items()):
+        if cid in by_id and isinstance(row, dict):
+            try:
+                picks[arm][cid] = read_class_answer(arm, by_id[cid], row)
+            except Refusal as exc:
+                torn.append(f"unparsed {exc}")
+    lines += measure_parsed(arms, picks) + torn
+    try:
+        ids, unanswered = derive_paired_cases([c["id"] for c in cases], picks)
+    except Refusal as exc:   # an arm with no answer left, or no case every arm answered: each such arm is unarmed below
+        ids, unanswered = [], {arm: [c["id"] for c in cases if c["id"] not in rows] for arm, rows in picks.items()}
+        lines.append(f"unpaired {exc}")
+    paired, sent = [by_id[cid] for cid in ids], {a["name"]: a["dispatched"] for a in arms}
     their_hits, their_named, anchor = measure_class_picks(paired, {c["id"]: c["anchor"] for c in paired})
     verdicts = {}
     for arm in picks:
         hits, named, figure = measure_class_picks(paired, picks[arm])
         lines.append(f"{render_population(ids, len(cases), unanswered, arm)} · {figure}")
-        verdicts[arm] = measure_class_verdict((hits, named), (their_hits, their_named))
+        verdicts[arm] = measure_class_verdict((hits, named), (their_hits, their_named), (len(picks[arm]), sent[arm]))
     lines.append(f"paired {len(ids)} of {len(cases)} · anchor · {anchor}")
     lines += [f"verdict {arm}: {verdict}" for arm, verdict in verdicts.items()]
     return lines + [f"verdict bug-class-intent: {'armed' if set(verdicts.values()) == {'armed'} else 'unarmed'}"]
@@ -3221,13 +3234,24 @@ def run_selftest():
     arm_one = "intent@medium#1"
 
     def check_class_refuses_arm():
-        """TOOL-dIndexedDesign-14 AC3: six classes, a class the index lacks, and an answer of another shape each refuse by arm and case."""
-        good = {"a": ["c0"], "b": ["c2"], "c": []}
-        return (check_refused(lambda: measure_class_fixture(class_cases, {arm_one: dict(good, b=[f"c{n}" for n in range(6)])}),
-                              "arm " + arm_one, "case b", "6 classes, past BUG_CLASS_CAP 5")
-                or check_refused(lambda: measure_class_fixture(class_cases, {arm_one: dict(good, a=["c99"])}),
-                                 "arm " + arm_one, "case a", "c99, absent from the case's index")
-                or check_refused(lambda: read_class_answer(arm_one, class_cases[0], {"seams": []}), "case a", "no `classes` list"))
+        """TOOL-dIndexedDesign-14 AC3: six classes, a class the index lacks, and an answer of another shape each refuse by arm and
+        case. TOOL-dIndexedDesign-38 AC17: such an answer leaves its case unparsed and the run standing, and an arm that parsed ten
+        of its cases, each with a hit and nothing else, reads unarmed. RED with the parsed test dropped from the verdict."""
+        good = {"a": ["c0", "c1"], "b": ["c2", "c3"], "c": []}
+        for cid, names, why in (("b", [f"c{n}" for n in range(6)], "the answer names 6 classes, past BUG_CLASS_CAP 5"),
+                                ("a", ["c99"], "the answer names c99, absent from the case's index")):
+            got = measure_class_fixture(class_cases, {arm_one: dict(good, **{cid: names})})
+            if got[1:3] != [f"parsed {arm_one}: 2 of 3", f"unparsed arm {arm_one} case {cid}: {why}"] or (
+                    got[-2:] != [f"verdict {arm_one}: unarmed — parsed 2 of 3", "verdict bug-class-intent: unarmed"]):
+                return f"an answer refused for case {cid} printed {got!r}"
+        many = [build_class_case(f"k{n}", ["c0"], ["c0" if n == 0 else "c9", "c5"]) for n in range(47)]
+        got = measure_class_fixture(many, {arm_one: {f"k{n}": ["c0"] for n in range(10)}})
+        if got[-2] != f"verdict {arm_one}: unarmed — parsed 10 of 47":
+            return f"ten parsed cases of forty-seven printed {got!r}"
+        got = measure_class_fixture(class_cases, {arm_one: {"a": ["c99"]}})
+        if got[-2] != f"verdict {arm_one}: unarmed — parsed 0 of 3":
+            return f"an arm with no answer left printed {got!r}"
+        return check_refused(lambda: read_class_answer(arm_one, class_cases[0], {"seams": []}), "case a", "no `classes` list")
 
     def check_class_verdict_arm():
         """TOOL-dIndexedDesign-14 AC3: an arm is armed on more hits, a higher precision and the floor together, and the instance

@@ -434,6 +434,10 @@ KINDS = {
         "closed": (),
         "repeatable": ("Of", "Verdict"),
     },
+    "overlap": {   # TOOL-dIndexedDesign-38 S10: a build's cross-build overlaps, written by `design_lib.py --overlaps --record`
+        "required": ("Policy", "Read at"),
+        "closed": (),
+    },
 }
 if set(KINDS) != set(TYPED_RECORD_KINDS):
     raise ImportError("build_records: the kind table and tree_lib.TYPED_RECORD_KINDS differ on "

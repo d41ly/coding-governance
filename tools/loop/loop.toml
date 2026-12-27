@@ -1226,6 +1226,11 @@ kind = "record-kind.inventory"
 version = 1
 fields = "78287b41"
 
+[[record-version]]
+kind = "record-kind.overlap"
+version = 1
+fields = "36f66117"
+
 # The probe program's trigger causes (TOOL-dPlacedRequest-7 S3, I17): a point the policy key probe.points
 # names, the owner, an owner's observation at placement, a role's raised probe, and a patch build's red-first
 # reproduction.
@@ -1728,7 +1733,7 @@ seed = "write-set"
 map = "base"
 needs = [["item.design.input", "item.design.overlaps", "item.design.streams"]]
 outcomes = ["authored", "feature-fork", "probe"]
-witness = { class = "history", by = "the format check on the spec at its SHA, every raised fork joined to its fork record" }
+witness = { class = "history", by = "memory-hygiene check 12's grade of the spec at its SHA, every raised fork joined to its fork record by design_lib.py --decompose" }
 owner = "dIndexedDesign"
 routes = { authored = "item.design.recommend", feature-fork = "item.design.decompose", probe = "stand-in:{prefix}/loop/probe.py" }
 
@@ -1767,7 +1772,7 @@ inputs = ["layer.memory:each spec's status and tier, and the spec audit's dispos
 allowance = "none"
 returns = "record-kind.readiness"
 outcomes = ["ready", "not-ready"]
-witness = { class = "history", by = "derived READY: none MISSING, THIN, FORKED or UNCARRIED" }
+witness = { class = "history", by = "unattended.sh's derive_ready_state, READY where no unit reads MISSING, THIN, FORKED or UNCARRIED" }
 owner = "dIndexedDesign"
 routes = { ready = "item.design.exit", not-ready = "item.design.unit-spec" }
 

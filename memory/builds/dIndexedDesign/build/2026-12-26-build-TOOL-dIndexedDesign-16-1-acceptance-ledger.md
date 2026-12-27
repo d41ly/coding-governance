@@ -23,6 +23,8 @@ a lower-case `d`.
 - AC6 — `derive_ready_state` — over a READY spec the lines name: `UNCARRIED` under `refuse`, `READY` under `warn` and
   `off`; over a FORKED one, `FORKED`; given no lines, it read its own unit. The `plan_state` slice is the same bytes in
   this pass's driver and in its parent's.
+  Note, TOOL-dIndexedDesign-38 S1: `plan_state` is compared across this unit's own pass commit and its first parent, never against the base, since
+  TOOL-dIndexedDesign-9 S5 moved the slice before it. The two are the same bytes.
 - AC7 — `bash tools/unattended/unattended.sh --phase` — into `BUILDING` with an uncarried clause it was refused naming
   the clause and `design.coverage refuse`, the phase unmoved; `--dispatch` of a READY unit with a stale pin was refused
   at check 49; under `warn` both admitted, each finding a `WARN` line naming the ask's file. A design view that was not
@@ -33,6 +35,7 @@ a lower-case `d`.
   `**Serves:** coverage-lens` and its shape line `coverage=only`, which `shape_run.py --parse-line` read; `skip` handed
   none; `all` was refused naming the three values, and `with` beside `design-audit` naming `unit-spec`.
   `unattended-build.js` under `every-exit` with no `specAudit` scheduled one `only` review.
+  Note, TOOL-dIndexedDesign-38 S38: the coverage brief reads a spec's sections by `design_lib.py --section`, the verb TOOL-dIndexedDesign-9 landed.
 - AC10 — `coverage: 'only'` — OWED to the main loop: a live run over the planted carrier and its twin. The spawn guard
   admits the harness only at its landed blob, so no run of this branch can make it before the landing.
 - AC11 — `--design-exit` — `none` for a unit no reading pins, exit 1; cleared by a `coverage-lens` record at the header

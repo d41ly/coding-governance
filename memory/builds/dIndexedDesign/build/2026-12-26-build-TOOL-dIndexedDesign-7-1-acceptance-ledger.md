@@ -17,6 +17,8 @@ instrument is `2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.py`.
 - AC4 — `measure` — run at the base: `2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.md` names the commit, the four
   tables, a line per section tag and `PENDING`. The main loop filed the asks for the `structure` lines,
   TOOL-dIndexedDesign-56, TOOL-dIndexedDesign-57 and TOOL-dIndexedDesign-58, in the build's `BACKLOG.md`.
+  Note, TOOL-dIndexedDesign-38 S39: the population is the one `measure` derives and its record states, in place of the count the spec's design typed. The
+  record was read again at the same commit under TOOL-dIndexedDesign-38 S31, and no recommendation changed.
 - AC5 — `python tools/check-spec-tokens.py` — exit 1 with a `spec-tokens: fields` line naming the row that takes `read_x`,
   and with a bullet of the other verb; exit 0 with the **consumes-from** bullet carrying it.
 - AC6 — `### Invariants` — exit 1 with three findings and no fourth: the undefined `AC9`, the term defined twice and the

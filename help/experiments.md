@@ -124,8 +124,9 @@ script beside the cases file, whose name ends `-replay-corpus.py`, writes the ca
 out and why; its `check` verb derives them again and names each case that differs.
 
 **Its verdict rule.** A scout names at most five classes. A named class is a hit where a confirmed finding of that
-review carries it. A run passes when it has more hits than the five classes the paths rank first, a higher precision than
-theirs, and a precision of at least 20%. The step is armed only when every rerun passes; the last line
+review carries it. An answer that names a sixth class, or one the index does not hold, does not parse: the scorer prints
+its case as `unparsed` and goes on. A run passes when every case it was sent parsed, it has more hits than the five classes
+the paths rank first, a higher precision than theirs, and a precision of at least 20%. The step is armed only when every rerun passes; the last line
 `replay_scorer.py --experiment` prints is `verdict bug-class-intent: armed` or `unarmed`.
 
 **Where the verdict is recorded.** The results and the manifest are committed beside the cases file, and the commit that

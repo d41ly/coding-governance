@@ -9038,12 +9038,35 @@ write_dx_spec "$dx_hb"
 o=$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes b.sh); same "design exit: a carried unit with a current reading dispatches under refuse" "$?" 0
 write_dx_policy off
 hit  "$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes c.sh)" "design-exit: coverage off"
+# ---- TOOL-dIndexedDesign-38 AC9 AC16 - AN EXIT OF THE COVERAGE READ OTHER THAN 0 OR 1, by a driver copy with no policy kit
+# ---- beside it and then over a committed policy file that is invalid: both verbs refuse naming the exit. The copy has no
+# ---- loop kit, whose step-exit read would refuse the move first, on `autonomy`. RED staged at the close by
+# ---- `check_design_exit` returning 0 where `read_design_exit` returns 2.
+dx_c=$(mktemp -d); mkdir -p "$dx_c/u"; cp "$HERE/unattended.sh" "$HERE/lib-unattended.sh" "$dx_c/u/"
+seed_fixture_kits "$dx_c/u" --whole memory-tree || exit 2; cp "$HERE/../check-spec-tokens.py" "$dx_c/"
+run_dx_bare() { printf . >>"$DRV_PROC_TALLY"; ( cd "$dx_d" && bash "$dx_c/u/unattended.sh" "$@" 2>&1 ); }   # argv... -> the copy
+sed -i 's/^phase: .*/phase: RESEARCHING/' "$dx_d/memory/builds/dFix/RUN.md"
+for dx_v in 'no policy kit' 'design.coverage: "nonsense" is not one of'; do
+  if [ "$dx_v" != 'no policy kit' ]; then
+    seed_fixture_kits "$dx_c/u" --whole policy || exit 2
+    printf '[policy-file]\non-invalid = "refuse"\n' > "$dx_d/.governance/policy.toml"; git -C "$dx_d" commit -q -am refuse --no-verify
+    write_dx_policy nonsense
+  fi
+  o=$(run_dx_bare --phase dFix BUILDING --witness "$dx_base"); same "design exit: an unread coverage refuses the move, $dx_v" "$?" 1
+  hit  "$o" "so the Design exit is refused rather than passed: --design-exit exited 2: "; hit "$o" "$dx_v"
+  same "design exit: ...and the phase is as it was, $dx_v" "$(grep -c '^phase: RESEARCHING$' "$dx_d/memory/builds/dFix/RUN.md")" 1
+  o=$(run_dx_bare --dispatch dFix --pass ARCH-dFix-1 --writes f.sh); same "design exit: an unread coverage refuses the dispatch, $dx_v" "$?" 1
+  hit  "$o" "so the Design exit is refused rather than passed: --design-exit exited 2: "; hit "$o" "$dx_v"
+done
+write_dx_policy off; rm -rf "$dx_c/policy"
 sed -i 's|^DESIGN_VIEW=.*|DESIGN_VIEW="memory/design/gone.md"|' "$dx_d/.memory-tree.conf"
 o=$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes d.sh); same "design exit: a coverage nobody could read refuses" "$?" 1
 hit  "$o" "design.coverage could not be read, so the Design exit is refused rather than passed: "
 sed -i 's|^SPEC_CARRIES_CUTOFF=.*|SPEC_CARRIES_CUTOFF=""|' "$dx_d/.memory-tree.conf"
 hit  "$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes e.sh)" "design-exit: off — SPEC_CARRIES_CUTOFF is blank, so no coverage is read for dFix"
-rm -rf "$dx_d"
+o=$(run_dx_bare --dispatch dFix --pass ARCH-dFix-1 --writes g.sh); same "hand-off: no policy kit beside the driver refuses" "$?" 1
+hit  "$o" "the hand-off is refused rather than passed: no usable python or no policy kit resolves beside this kit"
+rm -rf "$dx_d" "$dx_c"
 # ---- TOOL-dIndexedDesign-1 AC1 to AC4 - THE HAND-OFF TABLE, `check_handoff_unit` sliced as `plan_state` is: value, state,
 # ---- audit, tier and what each owes, a refusal's own words or `admit`. RED staged at the close by READY admitted unaudited.
 slice_fn check_handoff_unit
@@ -9120,6 +9143,8 @@ o=$(run_ho --dispatch tHand --pass TOOL-tHand-2 --writes b.txt); same "hand-off:
 hit  "$o" "$ho_ho-2 · READY · design.handoff ready-plus-audit · audit none: run a spec audit pinning TOOL-tHand-2@rev-<N>"
 printf '## Verdict: CLEAN\n\n**Serves:** spec-audit TOOL-tHand-2@rev-1\n' > "$ho_d/$ho_b/reviews/2026-08-21-review-TOOL-tHand-2-audit.md"; write_ho_commit audit
 hit  "$(run_ho --dispatch tHand --pass TOOL-tHand-2 --writes b.txt)" "dispatch declared"
+printf '## Verdict: BLOCKED\n\n**Serves:** spec-audit TOOL-tHand-2@rev-1\n' > "$ho_d/$ho_b/reviews/2026-08-22-review-TOOL-tHand-2-audit.md"; write_ho_commit blocked
+hit  "$(run_ho --dispatch tHand --pass TOOL-tHand-2 --writes b.txt)" "$ho_ho-2 · READY · design.handoff ready-plus-audit · audit blocked: revise and re-audit"
 rm "$ho_d/memory/project/stale-header-waiver.txt"; write_ho_commit registry   # without it the generator refuses, exit 2
 hit  "$(run_ho --dispatch tHand --pass TOOL-tHand-2 --writes b.txt)" "$ho_ho-2 · READY · design.handoff ready-plus-audit · audit unread: "
 printf '[policy-file]\non-invalid = "refuse"\n' > "$ho_d/.governance/policy.toml"; write_ho_commit refuse
@@ -28463,7 +28488,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # own lines; no suite ran, and the arm's RED-first observation is the close's.
 # RAISED 4986 -> 5007 by TOOL-dIndexedDesign-3: the policy opt-in's 11 region-three assertions and 10 region-four. COUNTED
 # by a probe that ran the two blocks over a fixture of its own; no suite ran, and the RED-first observation is the close's.
-FLOOR_ASSERTIONS=5007
+
+# RAISED 5007 -> 5024 by TOOL-dIndexedDesign-38: the unread exit's 14 region-three assertions, the absent kit's 2 and the
+# blocked audit's 1, top-level and never skipped. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=5024
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28716,7 +28744,9 @@ FLOOR_SHARD_2=363
 # RAISED 574 -> 578 by TOOL-dIndexedDesign-10: the same 3 region-three assertions and the prologue's 1.
 # RAISED 578 -> 582 by TOOL-dIndexedDesign-11: the same 4 region-three assertions.
 # RAISED 582 -> 593 by TOOL-dIndexedDesign-3: the same 11 region-three assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=593
+
+# RAISED 593 -> 610 by TOOL-dIndexedDesign-38: the same 17 region-three assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=610
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.

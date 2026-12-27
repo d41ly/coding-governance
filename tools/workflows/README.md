@@ -222,7 +222,10 @@ a warm verifier context the range's commit messages; the
 old `regressions` lens is retired. A spec audit runs five lenses of its own, in this order:
 `coherence`, `grounding`, `reuse`, `blast-radius` and `failure-envelope` (TOOL-aEvidencedLens-1),
 or, under the `design-audit` preset (below), the five of `DESIGN_LENSES`, and under `whole-design` the five
-walkers of `WHOLE_DESIGN_LENSES`. Every set has one source,
+walkers of `WHOLE_DESIGN_LENSES`. Beside the five stands the coverage stage, one more finder outside every lens literal,
+which asks whether each design clause a subject spec carries is contradicted by that spec. The `coverage` argument decides
+it: `skip`, the default, never runs it; `with` runs it beside the lenses; `only` runs it alone and writes a `coverage-lens`
+record in place of a spec audit's. It takes a spec audit under the `unit-spec` preset. Every set has one source,
 `lenses.toml`, this kit's lens catalogue (below); `DIFF_LENSES`, `SPEC_LENSES`, `DESIGN_LENSES` and `WHOLE_DESIGN_LENSES` in
 the harness are its render, and the method and the memory-tree README point at the literal. The
 fan-out leg holds each rendered literal to exactly five slots, and five is also the most the
@@ -670,7 +673,7 @@ Every return carries seven fields beside the counts:
   the counts may take its `0` and `CONVERGED` as one.
 
 - `shape` — one record line, also logged, opening `review-shape` and carrying, in this order, `kind`,
-  `round`, `intensity`, `at`, `raw`, `confirmed`, `refuted`, `merged`, `unverified`, `blocker`, `high`,
+  `round`, `intensity`, `coverage=<with|only|skip>`, the `coverage` argument, `skip` on a diff review, `at`, `raw`, `confirmed`, `refuted`, `merged`, `unverified`, `blocker`, `high`,
   `medium`, `low`, `agents`, `out-tokens`, `trigger`, `shape`, `efforts` and `role-sha`, each as
   `<field>=<value>`. Its grammar is `SHAPE_RE` in the memory-tree kit's `shape_run.py`, the one spelling of
   it (TOOL-dTotalRecall-11): the suite's shape arm parses each exit's line through `shape_run.py

@@ -20,8 +20,8 @@ section named counted.
 
 WHAT COUNTS AS A REVISION is one step of the header's `rev-<N>`: a commit moving it by two counts two, and an edit
 moving no number counts none. A unit's first build commit is the oldest non-merge commit that changes a path
-outside the memory root and names the unit in its `Pass:` trailer, or in its subject where it carries no such
-trailer. A unit with no such commit is set apart, and so is one whose spec file first appears after it.
+outside the memory root and names the unit in its `Pass:` trailer, or, where it carries no such trailer, at the head
+of its subject, `build(<slug>): <id> —` (TOOL-dIndexedDesign-38 S31). A unit with no such commit is set apart, and so is one whose spec file first appears after it.
 
 WHAT IT DOES NOT SEE: a divergence no revision recorded, or one a revision-log entry names no section for, which
 counts as `untagged`; a revision whose entry cites another document's section, which counts as this spec's; the
@@ -40,6 +40,7 @@ sys.dont_write_bytecode = True          # the instrument writes nothing in the w
 REPO = pathlib.Path(__file__).resolve().parents[4]
 UNIT = "TOOL-dIndexedDesign-7"
 UID = re.compile(r"(?<![A-Za-z0-9-])[A-Z][A-Za-z0-9]*-[A-Za-z][A-Za-z0-9]*-[0-9]+(?![A-Za-z0-9-])")
+SUBJECT_HEAD = re.compile(r"build\([^)]*\): (" + UID.pattern + r") — ")
 SPEC_NAME = re.compile(r"[A-Za-z0-9._-]+-spec-[A-Za-z0-9._-]+\.md")
 #: section 4's thresholds, the writer's own and the weakest tier of bound, printed beside every result
 STRUCTURE_FACTOR, TRIM_BYTES = 2, 0.05
@@ -116,8 +117,11 @@ def read_log(raw):
 
 
 def derive_named_units(subject, passes):
-    """The units a commit names: its `Pass:` trailer's, where it carries one, else its subject's."""
-    return set(UID.findall(passes)) if passes.strip() else set(UID.findall(subject))
+    """The units a commit names, each a whole token: its `Pass:` trailer's, where it carries one, else the one its
+    subject opens with after `build(<slug>): `."""
+    if passes.strip():
+        return set(UID.findall(passes))
+    return {m[1]} if (m := SUBJECT_HEAD.match(subject)) else set()
 
 
 def read_corpus():
@@ -188,12 +192,12 @@ def measure_findings(corpus):
 
 
 def derive_entry_tags(entry, text, ordinals=None):
-    """Every section tag a revision-log entry, or a finding's address, names: a number through the headings of `text`,
-    its own spec, or through `ordinals`, a tag as itself, and an `S`, `AC` or `F` item by its label's section."""
+    """Every section tag a revision-log entry, or a finding's address, names, each reference read alone by the scorer's
+    `extract_section_ref`: a number through the headings of `text`, its own spec, or through `ordinals`, a tag as
+    itself, and an `S`, `AC` or `F` item by its label's section."""
     ordinals = scorer.extract_spec_ordinals(text) if text is not None else ordinals or scorer.CANON_ORDINALS
-    tags = {m[2].lower() if m[2] else ordinals.get(int(m[1])) for m in scorer.SECTION_REF.finditer(entry)}
-    tags |= {scorer.ITEM_SECTIONS[m[1]] for m in scorer.ITEM_SECTION.finditer(entry)}
-    return tags & set(TAGS)
+    refs = [m[0] for pattern in (scorer.SECTION_REF, scorer.ITEM_SECTION) for m in pattern.finditer(entry)]
+    return {scorer.extract_section_ref(f"x.md:{ref}", {"x.md": ordinals})[1] for ref in refs} & set(TAGS)
 
 
 def measure_divergence(corpus):
@@ -390,11 +394,13 @@ def read_findings_case():
 
 def read_divergence_case():
     """AC2: the spec at rev-1, a build commit naming the unit by its trailer, then rev-2 naming `§4 · AC3`; an earlier
-    commit whose subject names the unit and whose trailer says `none` is no build commit."""
+    commit whose subject names the unit and whose trailer says `none` is no build commit, nor is one of unit twelve or
+    one naming the unit past the head of its subject (TOOL-dIndexedDesign-38 AC24)."""
     path = derive_fixture_path(1)
     one = render_spec("TOOL-tFix-1", 2, 1, ["- rev-1 · 2027-01-02 · initial draft."], "INPROGRESS")
     two = render_spec("TOOL-tFix-1", 2, 2, ["- rev-1 · 2027-01-02 · initial draft.", "- rev-2 · 2027-01-03 · §4 · AC3 · it moved."])
     log = read_log("".join(f"\x1e{sha}\x1f2027-01-02\x1f{subject}\x1f{passes}\x1f\n{names}\n" for sha, subject, passes, names in (
+        ("a0", "build(tFix): TOOL-tFix-12 — another unit", "", "tools/x.py"), ("a5", "fix(x): what TOOL-tFix-1 needs", "", "tools/x.py"),
         ("a2", "wip TOOL-tFix-1", "none", "tools/x.py"), ("a1", "records(TOOL-tFix-1): specced", "", "memory/x.md"),
         ("a3", "build: the unit", "TOOL-tFix-1", "tools/x.py"), ("a4", "records(TOOL-tFix-1): rev-2", "none", "memory/x.md"))))
     got = measure_divergence(build_corpus({path: two}, log=log, revisions={path: [("a1", None, one), ("a4", one, two)]}))

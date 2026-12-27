@@ -15,6 +15,7 @@ and renders in place. Scratch files and repositories stood outside the tree.
 - AC3 — `SPEC_TAGS_CUTOFF=2026-11-01` — the engine over the suite arm's own scratch tree: the tagged pair past the date clean,
   the numbered pair and both mixed specs red naming the canon, the tagged pair before it red; key blank, the reverse.
   With the date test held at false in a copy of the engine the arm printed five failures.
+  Note, TOOL-dIndexedDesign-38 S33: `SPEC_TAGS_CUTOFF` stays blank past this build, until the arming ask of TOOL-dIndexedDesign-7 is answered.
 - AC4 — `check-memory-hygiene.sh --only 12` — the five planted findings printed for the numbered copy and for the tagged
   one. With the tag cut from two sites in a copy, the arm named both on the tagged copy alone.
 - AC5 — `plan_state` — sliced and sourced: `FORKED` on the tagged Tier-1 spec, `READY` with the item resolved, and
@@ -24,6 +25,8 @@ and renders in place. Scratch files and repositories stood outside the tree.
 - AC7 — `x.md:AC2` — it and `x.md:section 5` read `section.acceptance` over the Tier-1 subject, and `x.md:[section.scope] S5`
   read `section.scope`; the adapter's inline arms all passed in process, and two failed with `ITEM_SECTIONS` mapped by number.
   The flag's own run, the factory's git-reading arms with it, is owed to the close.
+  Note, TOOL-dIndexedDesign-38 S34: a direct probe answers this criterion, both `x.md:AC2` and `x.md:section 5` reading `section.acceptance`; the flag's
+  own run is the close's.
 - AC8 — `check-spec-tokens.py` — its `main` called in process from a scratch repository printed the same leg and path lines
   for the pair; the other readers agreed on every row of the contract's table; both `diff` calls printed nothing.
 - AC9 — `python tools/memory-tree/gen_build_index.py --new-spec tFix-1 --tier 1` — run as `TOOL-tFix-1`: under the set key
@@ -35,6 +38,7 @@ and renders in place. Scratch files and repositories stood outside the tree.
   fence test cut, `read_consumes_from` read the fenced one.
 - AC12 — `grep -n "SPEC_TAGS_CUTOFF" tools/memory-tree/SPEC-TEMPLATE.template.md` — the section and the rule stand in it and
   in its render, which the kit's own renderer wrote.
+  Note, TOOL-dIndexedDesign-38 S37: `grep -n "SPEC_TAGS_CUTOFF" tools/memory-tree/SPEC-TEMPLATE.template.md` stands whole on the criterion's first line.
 - AC13 — `read_section_tag` — `section.acceptance` for both forms and None for the mismatched one; `check_spec_sections`
   printed no finding over the registry and one naming `section.acceptance-criteria` with that tag staged back. The
   `record_kinds.py --check` run itself is a gate leg, owed to the close.
