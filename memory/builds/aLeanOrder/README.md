@@ -52,10 +52,10 @@ ids TOOL-aLeanOrder-1
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aLeanOrder-1 — the spec writer's order says it is complete, what a spec's form is, and its call budget](spec/2026-12-27-spec-TOOL-aLeanOrder-1.md) | — | 2 | INPROGRESS | rev-3 | 2026-12-27 |
+| [TOOL-aLeanOrder-1 — the spec writer's order says it is complete, what a spec's form is, and its call budget](spec/2026-12-27-spec-TOOL-aLeanOrder-1.md) | — | 2 | INPROGRESS | rev-4 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 27 bound to this build, across 4 record folder(s).
+Records: 29 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -80,8 +80,8 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-TOOL-aLeanOrder-1-9-fix-brief.md`, `2026-12-27-prompt-TOOL-aLeanOrder-1-8-fix-brief.md` and 14 more under prompts/ |
-| reviews | `2026-12-27-review-TOOL-aLeanOrder-1-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-27-review-TOOL-aLeanOrder-1-diff-review-round1.md` (CLEAN WITH FIXES) |
+| briefs | `2026-12-27-prompt-TOOL-aLeanOrder-1-9-fix-brief.md`, `2026-12-27-prompt-TOOL-aLeanOrder-1-8-fix-brief.md` and 15 more under prompts/ |
+| reviews | `2026-12-27-review-TOOL-aLeanOrder-1-diff-review-round3.md` (CLEAN WITH FIXES), `2026-12-27-review-TOOL-aLeanOrder-1-diff-review-round2.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
 | widen | `2026-12-27-build-TOOL-aLeanOrder-1-widen-3.md`, `2026-12-27-build-TOOL-aLeanOrder-1-widen-2.md` and 1 more under build/ |
 | research | `2026-12-27-build-TOOL-aLeanOrder-1-trial-results.md`, `2026-12-27-build-TOOL-aLeanOrder-1-trial-instruments.md` and 3 more under build/ |
 | logs | `2026-12-27-build-TOOL-aLeanOrder-1-1-acceptance-ledger.md` |
