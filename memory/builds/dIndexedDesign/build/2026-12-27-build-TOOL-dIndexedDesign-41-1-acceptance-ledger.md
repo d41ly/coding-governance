@@ -12,6 +12,7 @@ gate leg ran. S1 to S3 had landed in the passes the spec's Rollout names, so thi
   units 16, 1 and 3, `tools/unattended/unattended.sh` reads at its token of `REFUSAL_CEILINGS`, and that token is the one the
   run's BASE `bafb40d45d` holds. In the form TOOL-dIndexedDesign-51 restates, every commit of `git log` over the driver from
   BASE to this pass's base reads the same, the pass commit of unit 38 among them.
+  Note, TOOL-dIndexedDesign-51 S3: the three named passes give way to every commit of `git log --format=%H <base>..HEAD` over the driver.
 - AC2 — `python tools/memory-tree/check-arms.py --report` — at `13ad8a5c35` the site of `print_unready_refusal` and the one of
   `check_run_markers` each read ARMED by `unattended.test.sh`. The first site's signature is the run
   `--dispatch refuses a build pass for a unit not ready to build`, the literal TOOL-dIndexedDesign-48 gives it. In the form
@@ -20,6 +21,7 @@ gate leg ran. S1 to S3 had landed in the passes the spec's Rollout names, so thi
   Note, TOOL-dIndexedDesign-48 S3: `--dispatch refuses a build pass for a unit not ready to build` is the site's signature, and only the THIN arms carry it.
   Note, TOOL-dIndexedDesign-47 S2: for the composed THIN site, "read armed" gives way to a staged break `check-arms.py` reads both ways:
   unarmed with the THIN arms deleted, ARMED with them restored. The clause for the folded `fail 9` site stands.
+  Note, TOOL-dIndexedDesign-51 S4: the plant reads "one literal `fail 49 "` site inside `check_design_exit`", which holds none.
 - AC3 — `grep -n "TOOL-dIndexedDesign-41 S4"` — over the ledger of unit 38 it prints the note, a continuation line under AC5's
   answer that names `check-arms.py`; that unit's pass wrote it.
 
