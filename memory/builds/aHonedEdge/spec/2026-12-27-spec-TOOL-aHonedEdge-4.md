@@ -6,9 +6,9 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 |
+| [2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 |
 | [2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 |
-| [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 |
+| [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 |
 | [2026-12-27-build-TOOL-aHonedEdge-4-1-trial.py](../build/2026-12-27-build-TOOL-aHonedEdge-4-1-trial.py) | log | — |
 | [2026-12-27-build-TOOL-aHonedEdge-4-2-subjects.json](../build/2026-12-27-build-TOOL-aHonedEdge-4-2-subjects.json) | log | — |
 | [2026-12-27-build-TOOL-aHonedEdge-4-3-looks.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-4-3-looks.tsv) | log | — |
