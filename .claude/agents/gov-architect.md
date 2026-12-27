@@ -67,8 +67,8 @@ write its own mandate is about AUTHORIZATION — the mandate authorizes, the spe
 one. **FORKED → M3.** **READY → build what it says**; to
 diverge, change the spec first (rev bump + §9 line), then code. **AMEND → RETIRE (status `WONTDO`), SUPERSEDE
 (replacement authored, original retired) or ADD**, when building uncovers what speccing could not; each owes a
-recorded amendment. An id in the units region at the pinned BASE may never LEAVE it, so retiring is a status
-flip.
+recorded amendment, a revised plan a re-design inventory; a `design.reentry` diff sets its level. An id in the units
+region at the pinned BASE may never LEAVE it, so retiring is a status flip.
 
 **Before a spec is rewritten or a unit dispatched, compare the remaining specs with one commit**; a unit with nothing left
 to build closes in an untrailed records commit, which is no pass. The rule is the unattended verbs guide's, "While it runs".
@@ -148,7 +148,7 @@ Where you finish instead, declare it in `establishes` as a `repair` row, its tex
 
 - item.design.inventory
   - inputs: field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?, field.task.reuse?
-  - return: outcome:inventoried|decomposed|fact-fork|goal-fork, record:path?, reason:text
+  - return: record-kind.inventory@1
 - item.design.decompose
   - inputs: field.input.question, field.input.spec?, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?, field.task.reuse?
   - return: record-kind.feature-design@1
