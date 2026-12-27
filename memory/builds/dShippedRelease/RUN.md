@@ -236,3 +236,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-27T16:11:37Z dispatch · item eaeb5a2e DEPL-dShippedRelease-51 · reason tools/workflows/review_pin.py tools/loop/deploy_fixture.py tools/workflows/README.md
 
 2026-12-27T16:11:42Z brief · item DEPL-dShippedRelease-51 · reason 3d5d5063f825 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-51-build-brief.md
+
+2026-12-27T16:14:18Z dispatch · item 5e478071 DEPL-dShippedRelease-15 · reason tools/integrations/kit.toml tools/integrations/adapters.py tools/integrations/release.py tools/integrations/release_fixture.py tools/integrations/README.md tools/govkit/registry.toml tools/runtime/points.toml tools/runtime/owner_items.py tools/loop/loop.toml tools/loop/loop_lib.py tools/loop/deploy_items.py tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt help/reference/policy.md memory/project/docs-undocumented.txt tools/policy/presets.toml memory/project/unnamed-keys.txt tools/memory-tree/record-kinds.toml tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md tools/gate-legs.json help/release.md help/README.md
+
+2026-12-27T16:14:21Z brief · item DEPL-dShippedRelease-15 · reason c9fe3fa582e0 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-15-build-brief.md
