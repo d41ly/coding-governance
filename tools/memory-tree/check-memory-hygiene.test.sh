@@ -4412,6 +4412,17 @@ check_rs32 'a MUST whose symbol a comment and a string name' 1 "kits/a.py at $RS
 check_rs32 'a MUST whose symbol sits in a longer one' 1 "kits/a.py at $RS32SHA holds no \`build_a\`" 's/build_a3\( \|$\)/build_a\1/'
 check_rs32 'a MUST on a TOML key' 0 '0 finding(s)' 's/a.py :: build_a3\( \|$\)/a.toml :: key_x\1/'
 check_rs32 'a MUST on a commented TOML key' 1 "kits/a.toml at $RS32SHA names \`key_y\` and defines it nowhere" 's/a.py :: build_a3\( \|$\)/a.toml :: key_y\1/'
+# --- TOOL-dIndexedDesign-46 AC13: each other shape that defines a symbol, and a symbol holding `(` read as its own text.
+# --- RED at the close by dropping the `const` shape from `tree_lib.py`'s DEFINITION_SHAPES, then the `re.escape` beside it.
+printf 'class ShapeOne:\n    pass\nSHAPE_TWO = 1\n' >> "$RS32/kits/a.py"; printf 'shape_three() {\n  :\n}\n' > "$RS32/kits/a.sh"
+printf 'const shapeFour = 1\n' > "$RS32/kits/a.js"; printf 'open(x) = 1\nopeny = 1\n' > "$RS32/kits/b.toml"; write_rs32_commit -m 'the other shapes'
+RS32SHA=$(git -C "$RS32" rev-parse --short=8 HEAD)
+check_rs32 'a MUST on a class' 0 '0 finding(s)' 's/build_a3\( \|$\)/ShapeOne\1/'
+check_rs32 'a MUST on a module constant' 0 '0 finding(s)' 's/build_a3\( \|$\)/SHAPE_TWO\1/'
+check_rs32 'a MUST on a shell function' 0 '0 finding(s)' 's/a.py :: build_a3\( \|$\)/a.sh :: shape_three\1/'
+check_rs32 'a MUST on a JS const' 0 '0 finding(s)' 's/a.py :: build_a3\( \|$\)/a.js :: shapeFour\1/'
+check_rs32 'a MUST whose symbol holds a parenthesis' 0 '0 finding(s)' 's/a.py :: build_a3\( \|$\)/b.toml :: open(x)\1/'
+check_rs32 'a MUST whose symbol matches as a pattern alone' 1 "kits/b.toml at $RS32SHA holds no \`open(y)\`" 's/a.py :: build_a3\( \|$\)/b.toml :: open(y)\1/'
 check_rs32 'an anchor whose path is absent' 1 "names kits/none.py, absent at $RS32SHA" 's/^- the kit — kits.a.py/- the kit — kits\/none.py/'
 check_rs32 'a match with no row' 1 'the match kits/a.py :: build_a2 has no `## Establishes` row seam-2' '/^- seam-2 /d'
 check_rs32 'a row of another kind' 1 'the row seam-2 is of kind `finding`, not `seam`' 's/^- seam-2 · seam/- seam-2 · finding/'
@@ -6640,7 +6651,7 @@ done
 
 # RAISED 1145 -> 1186 by TOOL-dIndexedDesign-38: the fork class's twenty-four, the MUST's eight, the evidence's five and
 # the refused payload's four, top-level and never skipped. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=1186
+FLOOR_ASSERTIONS=1198
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"

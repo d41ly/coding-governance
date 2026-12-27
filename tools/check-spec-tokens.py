@@ -625,7 +625,6 @@ def derive_legs_path(root):
 SEC = r"^## %s\.[^\n]*\n(.*?)(?=\n## |\Z)"
 # `TICK`, a backticked token, sits in the `acceptance_reader` block beside `extract_acceptance`.
 CITE = re.compile(r"`([^`\s]+\.[A-Za-z0-9]+):(\d+)(?:-\d+)?`")
-CITE_TAIL = re.compile(r":\d+(-\d+)?$")
 # A shell source command, `.` or `source` at a command position — a line or code-span start, after a
 # separator or quote, or after a space — and its operand ending in `.sh`, stopped before a backtick.
 SOURCE_CMD = re.compile(r"(?:^|[;&|('\"`]|\s)(?:\.|source)\s+([^\s;&|'\"()`]+\.sh)\b")
@@ -1027,7 +1026,7 @@ def extract_files_touched(text, files):
     for word in words:
         if len(load_design_lib().derive_dir_segments(word)) == 1:
             roots.append(word)
-        elif check_path_shaped(word, files) or load_design_lib().check_dir_shaped(word):
+        elif load_design_lib().check_meet_path(word, files):
             paths.append(word)
     return paths, roots
 
@@ -1366,6 +1365,8 @@ SPEC_DATE = load_design_lib().SPEC_FILE_DATE if DESIGN_LIB else None
 # which its `derive_dir_segments` reads too (TOOL-dGroundRules-32 S9). Bound like SPEC_DATE, so a
 # checker copied without the kit binds none and `main` refuses before any join reads it.
 NOT_A_TOKEN = load_design_lib().NOT_A_TOKEN if DESIGN_LIB else None
+# A citation's trailing line, which the kit's `check_path_shaped` reads too (TOOL-dIndexedDesign-53 S10).
+CITE_TAIL = load_design_lib().CITE_TAIL if DESIGN_LIB else None
 # The Gates section by its heading text: the kit's one slice, which `read_spec_arm_lines` reads too
 # (TOOL-dWellOiledMachine-97 S15). Bound like NOT_A_TOKEN, so `main` refuses before any join reads it.
 extract_gates = load_design_lib().extract_gates if DESIGN_LIB else None
@@ -1634,26 +1635,6 @@ def derive_carries_coverage(root, files=None, conf=None, building=False):
             "by_spec": {p: list(by_spec[p]) for p in measured.get(b, []) if p in by_spec}}
     return {"state": "armed", "cutoff": cutoff, "policy": policy, "measured": len(home), "skipped": skipped,
             "withdrawn": sorted(design["retired"]), "builds": builds}
-
-
-def check_path_shaped(tok, files):
-    """A path this join can resolve. The pre-wiring run over the live corpus produced every one of
-    these exclusions as a near-miss, and each would otherwise red an innocent spec.
-
-    A GLOB is a population, not a path — `tools/*/kit.toml` names a set and `git ls-files` will never
-    hold it. A `path:line` token belongs to the citation join, which grades the line number too;
-    grading it here reports the whole token as an untracked path, which is both wrong and confusing.
-    A trailing `/` or `.` is prose about path normalisation, not a path.
-    """
-    if NOT_A_TOKEN.match(tok) or " " in tok:
-        return False
-    if "*" in tok or "?" in tok:
-        return False
-    if CITE_TAIL.search(tok):
-        return False
-    if tok.rstrip("/.") != tok:
-        return False
-    return ("/" in tok and "." in tok.rsplit("/", 1)[1]) or tok in files
 
 
 def check_bare_shaped(tok, exts):
@@ -2480,7 +2461,7 @@ def scan_live_spec(root, f, files, bare, ctx):
             if why:
                 bar_toks.append((tok, why))
             for word in tok.split():
-                if check_path_shaped(word, files):
+                if load_design_lib().check_path_shaped(word, files):
                     counts["graded"] += 1
                     if word not in files:
                         hits.append((f, "path", word, "not tracked by git ls-files"))

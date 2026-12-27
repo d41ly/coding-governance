@@ -2462,6 +2462,12 @@ async function runCoverageArms() {
   const covered = runs.with.result.ledger.filter((e) => e.lens === 'coverage')
   ck(covered.length === 1 && covered[0].id === 6 && covered[0].verdict === 'confirmed' && runs.only.result.ledger.map((e) => e.lens).join(' ') === 'coverage',
     'coverage: its finding is tagged coverage, numbered after the lenses, and verified')
+  // TOOL-dIndexedDesign-46 AC12 - the stage's own yield row. RED staged at the close by mapping `runningLensKeys` alone.
+  const credit = (r) => (r.result.lensYield || []).map((e) => e.lens + ' ' + e.confirmed).join(', ')
+  const summed = (r) => (r.result.lensYield || []).reduce((n, e) => n + e.confirmed, 0) === r.result.confirmed
+  ck(/, coverage 1$/.test(credit(runs.with)) && ['skip', 'with', 'only'].every((v) => summed(runs[v])) && credit(runs.skip).indexOf('coverage') === -1,
+    'coverage: a with run holds a yield row crediting its finding, and the rows sum to the confirmed total: ' + credit(runs.with))
+  ck(credit(runs.only) === 'coverage 1', 'coverage: an only run holds its one yield row: ' + credit(runs.only))
   const share = (r) => r.logs.filter((l) => l.indexOf('checklist: ') === 0)
   const only = runs.only.trace.find((t) => t.label === 'synth').prompt
   ck(share(runs.with).length === 1 && share(runs.with)[0] === share(runs.skip)[0] && share(runs.with)[0].indexOf('coverage') === -1 &&
@@ -4331,7 +4337,7 @@ printf '%s\n' "$out"
 # JOINED at 664 when the two builds met: each side's own increments over the shared base.
 # RAISED 664 -> 682 by TOOL-dIndexedDesign-16: 18 assertions, the `coverage:` arms, counted by a probe of that
 # function alone, not by a run: the pass runs no suite.
-FLOOR_ASSERTIONS=682
+FLOOR_ASSERTIONS=684
 executed=$(printf '%s\n' "$out" | sed -n 's/^---- \([0-9][0-9]*\) passed.*/\1/p' | tail -1)
 if [ -z "$executed" ]; then
   echo "FAIL the runner printed no assertion count at all — it died before its summary line"

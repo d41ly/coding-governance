@@ -8303,6 +8303,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "check_build_slug",
+      "kind": "function",
+      "file": "tools/memory-tree/backlog.py"
+    },
+    {
       "id": "check_build_unit",
       "kind": "function",
       "file": "tools/codebase-map/dossier_move.py"
@@ -11773,6 +11778,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "check_overlap_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
       "id": "check_overlay_order",
       "kind": "function",
       "file": "tools/govkit/steps/adopter_rules_to_overlay.py"
@@ -12050,7 +12060,7 @@
     {
       "id": "check_path_shaped",
       "kind": "function",
-      "file": "tools/check-spec-tokens.py"
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "check_paths_emission",
@@ -12146,6 +12156,11 @@
       "id": "check_pl_value",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "check_placed_audit",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
     },
     {
       "id": "check_placeholder",
@@ -20826,6 +20841,11 @@
       "id": "derive_next_lines",
       "kind": "function",
       "file": "tools/runtime/next.py"
+    },
+    {
+      "id": "derive_next_record_number",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
     },
     {
       "id": "derive_node_env",
@@ -33176,6 +33196,11 @@
       "id": "read_audit_ask_record",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_audit_default",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
     },
     {
       "id": "read_audit_pins",
@@ -48118,6 +48143,11 @@
       "file": "tools/loop/loop_transition.py"
     },
     {
+      "id": "render_record_name",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
       "id": "render_recut",
       "kind": "function",
       "file": "tools/run-gates/keep_tails.py"
@@ -53366,6 +53396,11 @@
       "id": "run_audit",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "run_audit_read",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
     },
     {
       "id": "run_b1_push",
@@ -71646,6 +71681,11 @@
       "id": "write_trusted_hooks",
       "kind": "function",
       "file": "tools/check-wiring.sh"
+    },
+    {
+      "id": "write_typed_record",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "write_typed_request",

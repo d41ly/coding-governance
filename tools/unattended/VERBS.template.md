@@ -39,10 +39,12 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   as at `--close`. Where the loop kit does not resolve, nothing is read and the move goes on.
   The move into `BUILDING` is the build's Design exit: under `design.coverage` `refuse` it is refused, check 19,
   while a design clause of the build is carried by no spec or carried wrongly, or a unit's coverage reading is
-  missing, naming the first finding and `design.coverage`; `warn` and `off` read as at `--dispatch`.
+  missing, naming the first finding and `design.coverage`; `warn` and `off` read as at `--dispatch`, and so does
+  a `--design-exit` of any exit but 0 and 1, which is refused.
   The hand-off is graded there too, over every unit of the roster whose spec exists and is neither `CLOSED` nor
   `WONTDO`, by `design.handoff`: `derived-ready` refuses a unit that grades THIN, FORKED or UNCARRIED;
-  `ready-plus-audit` refuses those and a Tier-2 unit with no spec audit pinning its current revision;
+  `ready-plus-audit` refuses those and a Tier-2 unit with no spec audit pinning its current revision, or one that
+  reads `blocked` there;
   `status-and-tier` refuses THIN alone. A `DEFERRED` unit is graded too. The refusal, check 19, names the unit, its
   state, the value and the remedy.
   While the owner attends, by `handoff.py owner-question` asked with the run's session and lease start, each held
@@ -362,11 +364,13 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   its spec's own finding, a clause carried stale, dropped or in conflict, or a coverage reading its revision
   owes and lacks, is refused at check 49 naming the first one and `design.coverage`. Under `warn` each prints
   as a `WARN` line and the dispatch stands: file the ask the line names. Under `off` nothing is read, and it
-  says so. A coverage that cannot be read refuses. Only a build the design view names is read.
+  says so. A coverage that cannot be read refuses, and so does a `gen_build_index.py --design-exit` that exits neither
+  0 nor 1: the refusal quotes its exit and what it printed. Only a build the design view names is read.
   The hand-off follows in every build: `design.handoff` reads `derived-ready`, `ready-plus-audit` or `status-and-tier`.
   `derived-ready`, the default, admits a unit whose derived state is READY and refuses UNCARRIED;
   `ready-plus-audit` also refuses a Tier-2 unit unless a `spec-audit` record pins its spec's current revision, or
-  only that audit's own fold moved it since; `status-and-tier` refuses neither. No value admits a THIN unit, and the
+  only that audit's own fold moved it since, and one whose audit at that revision reads `blocked`, its verdict being
+  `BLOCKED`, until the spec is revised and audited again; `status-and-tier` refuses neither. No value admits a THIN unit, and the
   FORKED hold below stands under all three.
   The refusal, check 49, reads `hand-off refused — <unit> · <state> · design.handoff <value>` and the remedy. A key
   or an audit that cannot be read refuses; `gen_build_index.py --audit-pins <build>` prints what each audit pins.

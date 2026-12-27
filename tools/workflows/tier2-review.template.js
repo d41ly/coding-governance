@@ -3537,7 +3537,8 @@ function buildWalkFields() {
   return isWalk ? { walkTable: walkRows, walkGaps: walkGaps, cellsSampled: cellsSampled, cellsRefuted: cellsRefuted } : {}
 }
 
-// TOOL-aEvidencedLens-6 - THE PER-LENS YIELD, one row per lens that RAN, in dispatch order. `rows` is
+// TOOL-aEvidencedLens-6 - THE PER-LENS YIELD, one row per lens that RAN, in dispatch order, then the coverage stage's
+// where it ran, so the rows' confirmed counts sum to the run's (TOOL-dIndexedDesign-46 S14). `rows` is
 // the ledger (or [] before the verify stage); `items` the synthesis's item list, or null when none can
 // be trusted (no synthesis, a dead one, or a tally fault), which nulls `defects` and `unique` rather
 // than guessing a split the tally itself refused. Items are read with the tally's own rules: a
@@ -3557,7 +3558,7 @@ function deriveLensYield(rows, items) {
     for (const k of owners) defects[k] = (defects[k] || 0) + 1
     if (owners.size === 1) for (const k of owners) unique[k] = (unique[k] || 0) + 1
   }
-  return runningLensKeys.map((k) => {
+  return runningLensKeys.concat(coverageRuns ? [COVERAGE_KEY] : []).map((k) => {
     const mine = rows.filter((e) => e.lens === k)
     const n = { confirmed: 0, refuted: 0, merged: 0, uncertain: 0, unverified: 0 }
     for (const e of mine) n[e.verdict === 'refuted' && extractDuplicateTarget(e.reason) !== null ? 'merged' : e.verdict]++

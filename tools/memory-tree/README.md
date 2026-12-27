@@ -923,8 +923,10 @@ each unit whose coverage reading `design.coverage.semantic` owes and no tracked 
 `coverage-lens` record, or a `spec-audit` record whose review-shape line says `coverage=with`, pinning the
 spec's header revision with a verdict other than `BLOCKED`. Under `with-spec-audit` a reading is owed where
 `check_spec_audit_declared` says the build declares an audit: the policy key `review.design` first, read by the loop
-kit, and only under `opt-in` the README's `spec-audit:` key or the run's recorded fact. With `--unit` it prints that
-unit's lines alone. It
+kit, and only under `opt-in` a dated `spec-audit:` key of the README, else a dated `SPEC_AUDIT_DEFAULT` of the
+`.unattended.conf` at the landed revision, else the owner's placed `spec audit` there. A key of either that is present and
+holds no date, and a conf that cannot be evaluated to its end, is refused, never read as absent. With `--unit` it prints
+that unit's lines alone. It
 exits 1 when `design.coverage` is `refuse` and any line printed, 0 otherwise, and 2 where it could not read.
 
 `--audit-pins <slug>` prints one line per unit of a build, in unit order, for the same driver's hand-off, and writes
@@ -1310,7 +1312,7 @@ only mitigation; there is no detector.
 
 ### M4 — the spec-audit lens catalogue
 
-The one source of the catalogue is `<prefix>/workflows/lenses.toml`, and `SPEC_LENSES` in `<prefix>/workflows/tier2-review.js` is its render; each lens's brief is in both.
+The one source of the catalogue is `<prefix>/workflows/lenses.toml`, and `SPEC_LENSES` in `<prefix>/workflows/tier2-review.js` is its render; each lens's brief is in both. The coverage stage is no lens of it: its one brief is `COVERAGE_BRIEF` in that file.
 
 ## Running this engine verbatim — the four adopter routes
 

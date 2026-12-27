@@ -9,6 +9,8 @@ place.
 **Evidences:** TOOL-dIndexedDesign-36
 - AC1 — `grep -c` — over `tools/memory-tree/BUILD-METHOD.template.md`: "THIN unit and on nothing else" is found on no
   line, where the base holds it on one, and "UNCARRIED or unaudited unit" is found on one line.
+  Note, TOOL-dIndexedDesign-46 S27: AC1 and AC2 were read again over the paragraph joined by `tr '\n' ' '`: the template and the render each
+  hold the clause once and the old one nowhere.
 - AC2 — `grep -n "UNCARRIED or unaudited unit"` — the render of `adopt-memory-tree.sh --render` and the template print the
   same text at the same line number.
 - AC3 — `wc -c memory/guides/BUILD-METHOD.md` — the render stands inside the byte and line figures of M1's budget line; it

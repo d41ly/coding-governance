@@ -12,6 +12,8 @@ suite, no slice of one and no gate leg ran.
   first parent the two `plan_state` slices are the same bytes; that unit's ledger holds the note of S1.
 - AC2 — `python gen_build_index.py --design-exit dIndexedDesign` — OWED to the main loop after the landing: the spawn guard admits
   the harness only at its landed blob, so no run of this branch can make the reading.
+  Note, TOOL-dIndexedDesign-46 S1: S2 and AC2 name one population, every roster unit, `CLOSED` ones included, whose header revision no
+  `coverage-lens` reading pins.
 - AC3 — `--design-exit` under `with-spec-audit` — over a chain build with `review.design` `owed` and no README key it printed a
   `lens` line and exited 1; with `off` and a dated `spec-audit:` key it printed none and exited 0; under the default the key alone
   decided.
@@ -25,11 +27,15 @@ suite, no slice of one and no gate leg ran.
   Note, TOOL-dIndexedDesign-41 S4: S5 reads "no net new site", and `check-arms.py` counts none added by this pass.
   Note, TOOL-dIndexedDesign-53 S1: the third clause reads "`check_design_exit`'s body holds no `fail <n> "`", and the `--dispatch`
   refusal goes through the THIN site.
+  Note, TOOL-dIndexedDesign-46 S23: S5 to S7 write `tools/unattended/unattended.sh` and only read `REFUSAL_CEILINGS`, and S15 to S17
+  write `.memory-tree.conf`, which corrects the write-set claim of the spec's Goal and Design.
 - AC6 — `grep -c ">>> resolve_bash_py" placement.py` — 0; the one `resolve_bash(` call is `run_unattended_verb`'s, and
   `placement.py --fixture --plant repeat-playbook` held.
 - AC7 — `python record_kinds.py --check` — its reader, `check_record_kinds`, was called in process over this tree and named no red,
   the `coverage-lens` row holding every column; `read_bindings` read a scratch `coverage-lens` record and the record
   `--overlaps --record` wrote as `bound`, each under its own kind. The leg itself is owed to the close.
+  Note, TOOL-dIndexedDesign-46 S3: an `overlap` record's keyed fields are `Policy` and `Read at`; its pair rows stay unkeyed bullets, and
+  the grammar of TOOL-dIndexedDesign-2 spells no field of the per-kind row.
 - AC8 — `design_lib.py --overlaps` — over two builds sharing `.memory-tree.conf` alone it printed the pair, and
   `derive_parallel_step` read `no` over the same two write sets; the payload `tools/` was printed as refused, acknowledged nothing
   and red in check 12; `--record ../x`, `--record tNope` and `plan_streams.py write tNope` each exited 2 and wrote nothing.
@@ -48,6 +54,9 @@ suite, no slice of one and no gate leg ran.
   `x.md:[section.scope]`, the bracketed address, as this unit's deviation record 627 says.
 - AC15 — `grep -nE "section[- ][0-9]"` — nothing over the lens literal, the coverage, probe-policy and `emit-spec` texts and the fold
   order; the coverage brief holds `design_lib.py --section`.
+  Note, TOOL-dIndexedDesign-46 S21: the `COVERAGE_BRIEF` clause was green before this unit's order, so S38 is observed by the ledger of
+  TOOL-dIndexedDesign-16, whose note names the edge.
+  Note, TOOL-dIndexedDesign-46 S26: the harness renders of this pass were written by `check-protocol-parity.test.sh --render`.
 - AC16 — `--dispatch` and `--phase BUILDING` — over an invalid committed policy file and again with no policy kit, each refused
   naming `--design-exit exited 2`, the phase unmoved; with the loop kit beside the driver the move is refused first by check 82, as
   this unit's deviation record 629 says. The `bash -x` trace over a roster of three units held one `read_design_exit` call.
@@ -68,6 +77,8 @@ suite, no slice of one and no gate leg ran.
 - AC23 — `design_lib.py --reentry tFix --base <rev>` — a feature record misnamed at the base alone exited 2 naming it.
 - AC24 — `--fixture divergence` — with a commit of `TOOL-tFix-12` and one naming unit one past its subject's head planted first, M2
   took unit one's own; the instrument reads each reference through `extract_section_ref`.
+  Note, TOOL-dIndexedDesign-46 S9: over a Tier-1 spec alone M1 read `section.acceptance`, and with `extract_section_ref` stubbed it read
+  the stub's section.
 - AC25 — `grep -n "TOOL-dIndexedDesign-38 S"` — the notes stand in the ledgers of units 2, 3, 4, 6, 7, 8, 9, 12 and 16, each a
   continuation line under its criterion.
 - AC26 — `extract_section_ref`, which `review_replay.py` imports — `x.md:AC2` and `x.md:section 5` over a scratch Tier-1 subject

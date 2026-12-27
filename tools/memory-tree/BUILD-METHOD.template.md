@@ -132,7 +132,7 @@ is reviewed by it.
 and an unattended run has no next prompt to reset it: three direct audits exhaust it mid-set. Agents
 inside a `Workflow` sidechain are not counted. Shape and caps: {{REVIEW_PROTOCOL}}.
 
-**Lenses: 3–5, primed with the mandate, the overview and the spec format.** The catalogue is `SPEC_LENSES` in
+**Lenses: 3–5, primed with the mandate, the overview and the spec format.** The catalogue is `SPEC_LENSES` and `COVERAGE_BRIEF` in
 `{{TOOL_ROOT}}workflows/tier2-review.js`.
 Lenses probe read-only: no write under the repo, temp files in the run's scratch, commands bounded, no bar or suite.
 
