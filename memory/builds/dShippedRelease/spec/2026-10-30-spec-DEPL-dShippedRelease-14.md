@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-14 — the landing review, blocking the build's close and never the push
 
-**Status:** INPROGRESS · rev-9 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-9 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0424@2fe22720 whole
 
