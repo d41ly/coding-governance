@@ -25,9 +25,10 @@ Every observation is of 2026-12-26 on node a, in scratch repositories outside th
   it, and each receipt shape gave the pending set the criterion names.
 - AC4 — `fixture walk --plant needs-kit` — `rollback: 3 reached · stopped at none` over a `failed` record, and `fx/s2` in the
   reverse set where it is recorded `applied`.
-- AC5 — `test_step_owed` — the builder's probe over 43 rows: the two rows dropped for the default kits, none for the other
-  three receipts.
-- AC6 — `check_needs_kit_rows` — two `ok` lines, and two `FAIL` lines naming both rows without the key. It took 88 s and 77 s.
+- AC5 — `test_step_owed` — the builder's probe over every declared row: the two rows dropped for the default kits, none for
+  the other three receipts.
+- AC6 — `check_needs_kit_rows` — two `ok` lines, and two `FAIL` lines naming both rows without the key. Its
+  cost is in deviation 2 of this unit.
 - AC7 — `test_step_owed` — the filter sits below the `read_steps` call of `tools/govkit/upgrade_walk.py` and above
   `resolve_arm_rows`. The leg's own walk is owed.
 - AC8 — `needs-kit` — both help pages and the module docstring describe the key.
