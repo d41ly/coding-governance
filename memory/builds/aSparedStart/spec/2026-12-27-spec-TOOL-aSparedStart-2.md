@@ -9,6 +9,7 @@
 | [2026-12-27-build-TOOL-aSparedStart-2-deviation-2.md](../build/2026-12-27-build-TOOL-aSparedStart-2-deviation-2.md) | deviation | — |
 | [2026-12-27-build-TOOL-aSparedStart-2-deviation-5.md](../build/2026-12-27-build-TOOL-aSparedStart-2-deviation-5.md) | deviation | — |
 | [2026-12-27-build-TOOL-aSparedStart-2-deviation-6.md](../build/2026-12-27-build-TOOL-aSparedStart-2-deviation-6.md) | deviation | — |
+| [2026-12-27-build-TOOL-aSparedStart-2-deviation-7.md](../build/2026-12-27-build-TOOL-aSparedStart-2-deviation-7.md) | deviation | — |
 | [2026-12-27-build-TOOL-aSparedStart-2-red-fix-1.md](../build/2026-12-27-build-TOOL-aSparedStart-2-red-fix-1.md) | red-fix | — |
 | [2026-12-27-build-TOOL-aSparedStart-2-red-fix-2.md](../build/2026-12-27-build-TOOL-aSparedStart-2-red-fix-2.md) | red-fix | — |
 | [2026-12-27-build-TOOL-aSparedStart-2-widen-2.md](../build/2026-12-27-build-TOOL-aSparedStart-2-widen-2.md) | widen | — |

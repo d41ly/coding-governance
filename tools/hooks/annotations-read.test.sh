@@ -210,8 +210,9 @@ check_true "dLightToll-6 AC9: ...keeps its answer in the common dir's gov folder
 check_true "dLightToll-6 AC9: ...and creates no annotations entry in the common dir" [ ! -e "$V/.git/annotations" ]
 
 # ---- TOOL-aSparedStart-2: which refs the key holds, and the item a started read leaves. Labels name that unit's
-# criteria, and M1, M2, M3 and L1 the findings of its build's first diff review. NOT CHECKED HERE: a run killed during the config listing, two calls at once, a reftable clone, and the
-# time a kept call takes.
+# criteria, M1, M2, M3 and L1 the findings of its build's first diff review, and round 2 M1 the second's. NOT CHECKED
+# HERE: a run killed during the config listing, two calls at once but for one that runs whole within the other's read,
+# a rename that fails, a reftable clone, and the time a kept call takes.
 # Rewrites the kept value of the repository $1 in place to the grammar's other value, so the next call's output
 # shows whether the file or the policy answered.
 set_other_value() {
@@ -282,13 +283,17 @@ done
 
 # The policy kit of this stage counts each read outside itself, then answers or throws where CUT_END says so, and
 # else kills its own process, as the dispatcher kills a run at its budget. So every started item below is one a killed
-# or refused run left; only its age is altered.
+# or refused run left; only its age is altered. Before that end it moves refs/heads/main to CUT_MOVE where that is
+# set, and runs the hook once more, whole and with an answer, over the payload CUT_SECOND where that is.
 C="$TMP/cut"; CHOOK="$C/${HERE##*/}/${HOOK##*/}"; C_POLICY="$C/${POLICY_DIR##*/}"
 mkdir -p "${CHOOK%/*}" "$C_POLICY"
 cp "$HOOK" "$HERE/scratch-guard.js" "${CHOOK%/*}/"
 cat > "$C_POLICY/policy-mirror.js" <<'JS'
-exports.readPolicy = () => {
+exports.readPolicy = (key, { repo }) => {
+  const { execFileSync } = require('child_process'), { CUT_MOVE, CUT_SECOND } = process.env
   require('fs').appendFileSync(process.env.CUT_READS, 'read\n')
+  if (CUT_MOVE) execFileSync('git', ['update-ref', 'refs/heads/main', CUT_MOVE], { cwd: repo })
+  if (CUT_SECOND) execFileSync(process.execPath, [process.argv[1]], { input: CUT_SECOND, env: { ...process.env, CUT_MOVE: '', CUT_SECOND: '' } })
   if (process.env.CUT_END === 'answer') return { value: 'voluntary' }
   if (process.env.CUT_END === 'refuse') throw new Error('policy: refused')
   process.kill(process.pid, 'SIGKILL')
@@ -350,6 +355,21 @@ check_reads "aSparedStart-2 M2: ...so the first environment's next call reads no
 GOV_FIXTURE=other read_cut m-held
 check_reads "aSparedStart-2 M2: ...and a second call under the other is inside its own hold" 2
 
+# The landed ref moves during a read that answers, so that call keeps nothing. In the first arm another call then runs
+# whole within the same read and keeps its own answer; in the second arm there is none.
+TIP=$(git -C "$D" rev-parse main)
+BEFORE=$(git -C "$D" rev-parse main~1)
+remove_cut
+CUT_END=answer CUT_MOVE=$BEFORE CUT_SECOND=$(build_payload Read file_path "$DW/src/a.py" "$DW" o-second) read_cut o-first
+check_reads "aSparedStart-2 round 2 M1 liveness: the ref moved, so the second call is outside the first one's hold" 2
+check_true "aSparedStart-2 round 2 M1: ...and the answer it kept outlives the end of the first" grep -qF '"value":"voluntary"' "$D"/.git/gov/annotations-grammar-*.json
+read_cut o-third
+check_reads "aSparedStart-2 round 2 M1: ...so a third call reads no policy" 2
+remove_cut
+CUT_END=answer CUT_MOVE=$TIP read_cut o-alone
+check_reads "aSparedStart-2 round 2 M1 liveness: a call with no other beside it reads the policy" 1
+check_true "aSparedStart-2 round 2 M1: ...and its own started item goes where the ref moved" [ -z "$(read_kept_path "$D")" ]
+
 # git's config listing fails and nothing else does, by a preload, since node starts no script as git on Windows.
 cat > "$TMP/no-listing.js" <<'JS'
 const cp = require('child_process'), run = cp.spawnSync
@@ -385,9 +405,9 @@ n=$((pass+fail))
 # it: 9 AC4 assertions and 8 AC5 assertions; 18 with TOOL-dLinkedLibrary-52's AC23 arm; 40 with the 22 of
 # TOOL-dLightToll-6's kept-answer arms; 43 with its 3 AC9 assertions, the answer kept under `gov/`.
 # 64 with the 21 of TOOL-aSparedStart-2: 5 AC1, 5 AC2, 7 AC3 and AC4, and 4 AC5; 78 with the 14 of its fix pass:
-# 4 M3, 3 L1, 4 M2 and 3 M1.
+# 4 M3, 3 L1, 4 M2 and 3 M1; 83 with the 5 of its second fix pass, round 2 M1.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=78
+FLOOR_ASSERTIONS=83
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

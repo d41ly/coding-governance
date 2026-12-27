@@ -276,18 +276,18 @@ function deriveGrammarKey(hit, common, files, local) {
   return hash.digest('hex')
 }
 
-/** Writes `item` as the kept grammar file, whole: beside it first and then by rename. False where that failed, which
- * leaves the file as it was. */
+/** Writes `item` as the kept grammar file, whole: beside it first and then by rename. The text it wrote, or an empty
+ * string where that failed, which leaves the file as it was. */
 function writeGrammarItem(file, item) {
-  const temp = `${file}.${process.pid}`
+  const temp = `${file}.${process.pid}`, text = JSON.stringify(item) + '\n'
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true })
-    fs.writeFileSync(temp, JSON.stringify(item) + '\n', 'utf8')
+    fs.writeFileSync(temp, text, 'utf8')
     fs.renameSync(temp, file)
-    return true
+    return text
   } catch {
     try { fs.rmSync(temp, { force: true }) } catch { /* a stray temporary file answers nothing */ }
-    return false
+    return ''
   }
 }
 
@@ -298,8 +298,9 @@ function writeGrammarItem(file, item) {
  * and under GRAMMAR_HOLD_MS old is silence (TOOL-aSparedStart-2), and its key leaves out the config files only git
  * can name. A torn, misshapen, foreign or expired item is a miss. A refused or absent read leaves its started item.
  * A sound value that cannot be kept, with no key, a moved key or a failed write, removes it, since that read is
- * over. One file per worktree, HEAD being an input, and per environment, so that no call replaces the item of one
- * whose `readGrammarVars` differ. */
+ * over, but only while the file still holds that very item: another call may have put its own there since, and
+ * `pid` tells two calls of one millisecond apart. One file per worktree, HEAD being an input, and per environment,
+ * so that no call replaces the item of one whose `readGrammarVars` differ. */
 function readGrammar(hit, common) {
   const id = crypto.createHash('sha1').update(JSON.stringify([hit.toplevel, readGrammarVars()])).digest('hex').slice(0, 16)
   const file = path.join(common, 'gov', `annotations-grammar-${id}.json`)
@@ -313,18 +314,19 @@ function readGrammar(hit, common) {
       if (age >= 0 && age < GRAMMAR_HOLD_MS) return undefined
     }
   } catch { /* a miss: the policy answers */ }
+  let begun = ''
   try {
-    writeGrammarItem(file, { key: deriveGrammarKey(hit, common, [], true), files: [], local: true, started: Date.now() })
+    begun = writeGrammarItem(file, { key: deriveGrammarKey(hit, common, [], true), files: [], local: true, pid: process.pid, started: Date.now() })
   } catch { /* no key, so no call can be told that this read began */ }
   let config = null, key = ''
   try { config = readConfigFiles(hit.toplevel); key = deriveGrammarKey(hit, common, config.files, config.local) } catch { key = '' }
   const value = readPolicyValue('annotations.grammar', hit.toplevel).value
   if (!checkValue(value)) return value
-  let written = false
+  let written = ''
   try {
-    written = key !== '' && deriveGrammarKey(hit, common, config.files, config.local) === key && writeGrammarItem(file, { key, ...config, value })
+    if (key !== '' && deriveGrammarKey(hit, common, config.files, config.local) === key) written = writeGrammarItem(file, { key, ...config, value })
   } catch { /* an input went unreadable during the read: nothing is kept */ }
-  try { if (!written) fs.rmSync(file, { force: true }) } catch { /* held open by another call: the item stands until its hold ends */ }
+  try { if (!written && begun && fs.readFileSync(file, 'utf8') === begun) fs.rmSync(file, { force: true }) } catch { /* gone, or held open by another call: then it stands until its hold ends */ }
   return value
 }
 
