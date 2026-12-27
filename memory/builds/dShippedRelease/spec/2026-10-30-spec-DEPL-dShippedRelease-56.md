@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-56 — a `running` core passes to `deploy.record`, so a landing record exists for the length of the bar
 
-**Status:** INPROGRESS · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-153 DEPL-dShippedRelease-156
+**Status:** CLOSED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-153 DEPL-dShippedRelease-156
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,10 +16,12 @@
 | [2026-12-27-build-DEPL-dShippedRelease-56-deviation-889.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-deviation-889.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-56-deviation-890.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-deviation-890.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-56-deviation-891.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-deviation-891.md) | deviation | — |
+| [2026-12-27-build-DEPL-dShippedRelease-56-widen-19.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-widen-19.md) | widen | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-build-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-build-brief.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-fix-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-fix-brief.md) | research | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-56-fold-2.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-fold-2.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-fold.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
 
