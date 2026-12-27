@@ -32,6 +32,37 @@ prove: 4be1c07d52 · proven-smaller · each part of the proof holds · owed: sui
 It can take long. Each command that exercises the change runs at least 12 times, and up to ten times more when timed.
 Progress on stderr says which one is running.
 
+## Find where to look
+
+`measure.py` reads the code files a range changed and names the four to look at first, with the reason for each. It uses
+commands alone, so it costs no agent tokens: <!-- usage: script:tools/improve/measure.py 57f9b362 -->
+<!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
+
+```bash
+python tools/improve/measure.py main..HEAD
+python tools/improve/measure.py main..HEAD --budget 0 --json
+```
+
+It runs the range's code as you, in copies, and changes nothing in your repository. Measure only a range you would run.
+It exits 0 with an answer, also where the pick is empty and it says why, and 2 where it refuses the range.
+
+A file passes a limit where the range added 50 net lines or more, a process launch or a definition nobody names, or
+where a command of the file now starts more processes, opens more files or opens one file more often. Files over a limit
+come first, then the files changed most often in thirty days. A limit says where to look, never that something is wrong.
+
+- `--order plain`: rank by how often a file changed, with no reading. The default is `aimed`.
+- `--budget <seconds>`: how long the runs may take together. The default is 1800, and `0` starts none.
+- `--repo`, `--work` and `--json` are those of `prove.py`.
+
+The first revision has to be an ancestor of the second. After a merge of `main` into your branch, name
+`$(git merge-base main HEAD)`, or the files that came with the merge are listed too.
+
+- `not read` means a figure could not be taken, with the reason. It is never a zero.
+- `no command` lists the files no command can prove a change to. They are never picked, since `prove.py` would refuse
+  each change to them.
+- An unused definition is one whose name stands nowhere else outside `memory/`. A name composed at run time is listed
+  wrongly, and `prove.py` can still read the removal as `unproven`, because it searches `memory/` too.
+
 ## The verdicts
 
 | Verdict | What it means | What to do |

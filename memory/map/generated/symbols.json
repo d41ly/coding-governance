@@ -5458,6 +5458,11 @@
       "file": ".githooks/pre-push.test.sh"
     },
     {
+      "id": "build_ranges",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "build_reader_coverage_repo",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -12528,9 +12533,24 @@
       "file": "tools/memory-tree/door_fixture.py"
     },
     {
+      "id": "check_range_breaks",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
+      "id": "check_range_command",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_range_whole",
       "kind": "function",
       "file": "tools/unattended/check-pass-order.test.sh"
+    },
+    {
+      "id": "check_ranges",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_ranked",
@@ -17863,6 +17883,11 @@
       "file": "tools/govkit/fixture_target.py"
     },
     {
+      "id": "derive_by_touches",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "derive_byte_cut",
       "kind": "function",
       "file": "tools/playbook/memory_index.py"
@@ -20600,6 +20625,11 @@
     {
       "id": "derive_order",
       "kind": "function",
+      "file": "tools/improve/measure.py"
+    },
+    {
+      "id": "derive_order",
+      "kind": "function",
       "file": "tools/process-monitor/tether.py"
     },
     {
@@ -20656,6 +20686,11 @@
       "id": "derive_outside_probe_plant",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "derive_over",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
     },
     {
       "id": "derive_overlaps_line",
@@ -26915,6 +26950,11 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/improve/measure.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/improve/prove.py"
     },
     {
@@ -28338,6 +28378,11 @@
       "file": "tools/runtime/dispatch.test.sh"
     },
     {
+      "id": "measure_files",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
+    },
+    {
       "id": "measure_fixture",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
@@ -28633,6 +28678,11 @@
       "file": "tools/run-gates/run-gates.runlog.test.sh"
     },
     {
+      "id": "measure_range",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
+    },
+    {
       "id": "measure_raw37",
       "kind": "function",
       "file": "tools/push-main.test.sh"
@@ -28736,6 +28786,11 @@
       "id": "measure_run",
       "kind": "function",
       "file": "tools/memory-recall/check-recall.py"
+    },
+    {
+      "id": "measure_same",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "measure_scalar_pins",
@@ -39265,6 +39320,11 @@
     {
       "id": "read_population",
       "kind": "function",
+      "file": "tools/improve/measure.py"
+    },
+    {
+      "id": "read_population",
+      "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
@@ -39601,6 +39661,11 @@
       "id": "read_quiesce_leases",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_range",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
     },
     {
       "id": "read_range",
@@ -41613,6 +41678,11 @@
       "file": "tools/playbook/overlay_rows.py"
     },
     {
+      "id": "read_sources",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
+    },
+    {
       "id": "read_sp_key",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -42496,6 +42566,11 @@
       "id": "read_touched_shell",
       "kind": "function",
       "file": "tools/run-gates/pass_shell.py"
+    },
+    {
+      "id": "read_touches",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
     },
     {
       "id": "read_trace_events",
@@ -47323,6 +47398,11 @@
       "file": "tools/loop/placement.py"
     },
     {
+      "id": "render_plain",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "render_planted_row",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -48141,6 +48221,11 @@
       "id": "render_symbols_json",
       "kind": "function",
       "file": "tools/codebase-map/map_lib.py"
+    },
+    {
+      "id": "render_table",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
     },
     {
       "id": "render_table",
@@ -58218,6 +58303,11 @@
       "file": "tools/loop/policy_edit.py"
     },
     {
+      "id": "run_range",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "run_rank",
       "kind": "function",
       "file": "tools/memory-tree/record_origin.py"
@@ -62026,6 +62116,11 @@
       "id": "scan_unrotated",
       "kind": "function",
       "file": "tools/runtime/graph_fixture.py"
+    },
+    {
+      "id": "scan_unused",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
     },
     {
       "id": "scan_values",

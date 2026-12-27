@@ -734,10 +734,10 @@ def measure_reach(bench, hunks, old_runs, new_runs):
     return {"changed": changed, "reached": changed - len(missed), "missed": missed}
 
 
-def measure_work(old_runs, new_runs):
+def measure_work(old_runs, new_runs, counts=COUNTS):
     """Return each count's readings and whether it is lower or higher by more than the old side's own spread."""
     found = {}
-    for count in COUNTS:
+    for count in counts:
         old, new = [run[count] for run in old_runs], [run[count] for run in new_runs]
         spread = max(old) - min(old)
         found[count] = {"old": old, "new": new, "reading": "lower" if min(old) - max(new) > spread else
@@ -911,12 +911,16 @@ def measure_commit(repo, commit, work=None, limit=None, timed=False, bench=None)
     return found
 
 
+def render_plain(text):
+    """One line of text with each run of control characters as one space."""
+    return re.sub(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]+", " ", text)
+
+
 def render_line(found):
     """The one line a person reads, with no control character in it."""
-    line = (f"prove: {found['commit'][:10]} · {' + '.join(found['verdicts'])}{' · gate' if found['gate'] else ''} · "
-            f"{found['reason']} · owed: {', '.join(found['owed']) or 'none'} · "
-            f"not counted: {found['not_counted']} child(ren) not Python")
-    return re.sub(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]+", " ", line)
+    return render_plain(f"prove: {found['commit'][:10]} · {' + '.join(found['verdicts'])}{' · gate' if found['gate'] else ''} · "
+                        f"{found['reason']} · owed: {', '.join(found['owed']) or 'none'} · "
+                        f"not counted: {found['not_counted']} child(ren) not Python")
 
 
 def main():

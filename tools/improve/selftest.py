@@ -9,10 +9,15 @@ verdict its plant has to get and words the reason has to hold, so a plant whose 
 BREAKS then grades one plant again with one rule of prove.py replaced by a stand-in that breaks it, and fails where the
 verdict stays: a check nobody saw fail proves nothing.
 
-The direct check of one plant, which starts no suite:
+The same repository holds the ranges of RANGES, whose commits are dated. measure.py reads them, each file of the range
+`limits` passes the limits its row of OVER names, and each row of RANGE_BREAKS moves one outcome.
+
+The direct check of one plant or one range, which starts no suite:
 
     python -c "import selftest; print(selftest.run_plant('smaller'))"
     python -c "import selftest; print(selftest.run_plant('smaller', broken='measure_size'))"
+    python -c "import selftest; print(selftest.run_range('limits', budget=0))"
+    python -c "import selftest; print(selftest.run_range('limits', broken='scan_unused', budget=0))"
 
 What it does NOT see: how noise moves a time. The timed plants run for real and are timed by a fixed clock.
 """
@@ -31,7 +36,8 @@ import time
 from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-import prove  # noqa: E402  the file under test, beside this one
+import measure  # noqa: E402  the files under test, beside this one
+import prove  # noqa: E402
 
 
 # >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
@@ -369,6 +375,59 @@ PLANTS = {
     "an empty commit": ("list.py", [], "size", ["does-not-apply"], "changes nothing"),
 }
 
+# --- the planted ranges -------------------------------------------------------------------------------------------
+READ_PY = '''\
+import os
+import pathlib
+import subprocess
+import sys
+
+if sys.argv[1:] != ["--check"]:
+    sys.exit(2)
+for name in ("one",):
+    subprocess.run(["git", "--version"])
+rows = pathlib.Path("data/rows.txt").read_text(encoding="utf-8").split()
+print("rows", len(rows))
+'''
+SHOWN = 'print("rows", len(rows))\n'
+HEAD_TIME = 1780000000  # the head of the range `limits`; it lies more than a window before any run of this suite
+SETUP = {
+    **{ROOT + name: READ_PY for name in ("long.py", "starts.py", "spare.py", "forks.py", "reads.py", "again.py",
+                                         "busy.py", "sour.py")},
+    ROOT + "mended.py": READ_PY + "sys.exit(1)\n", ROOT + "moody.py": READ_PY + "print(os.getpid())\n",
+    ROOT + "bare.py": "print('bare')\n", ROOT + "gone.py": READ_PY,
+    "data/more.txt": "more\n", "page.md": "a page\n",
+}
+# (range that ends here or None, days before the head, {path: its new text, None to delete it}), in commit order
+STEPS = (
+    ("setup", 40, SETUP),
+    (None, 5, {
+        ROOT + "long.py": READ_PY + "# a line of prose\n" * 60,
+        ROOT + "starts.py": READ_PY + 'if len(rows) > 900:\n    os.system("git --version")\n',
+        ROOT + "spare.py": READ_PY + "\n\ndef idle_rows():\n    return 1\n",
+        ROOT + "forks.py": READ_PY.replace('("one",)', '("one", "two")'),
+        ROOT + "reads.py": READ_PY + 'pathlib.Path("data/more.txt").read_bytes()\n',
+        ROOT + "again.py": READ_PY + 'pathlib.Path("data/rows.txt").read_bytes()\n',
+        ROOT + "fresh.py": 'import pathlib\n\n# --check reads two files\nfor name in ("rows", "more"):\n'
+                           '    print(len(pathlib.Path(f"data/{name}.txt").read_bytes()))\n',
+        ROOT + "mended.py": READ_PY, ROOT + "moody.py": READ_PY, ROOT + "sour.py": READ_PY + "sys.exit(1)\n",
+        ROOT + "busy.py": READ_PY + "# one\n", ROOT + "bare.py": "print('one')\n", ROOT + "gone.py": None,
+        ROOT + "list.test.py": "assert True\n", ROOT + "fixtures/plan.py": "pass\n", "memory/note.py": "pass\n",
+        f"{ROOT}{prove.KIT.name}/prove.py": "assert True\n"}),
+    (None, 4, {ROOT + "busy.py": READ_PY + "# two\n", ROOT + "bare.py": "print('two')\n"}),
+    (None, 3, {ROOT + "busy.py": READ_PY + "# three\n", ROOT + "bare.py": "print('three')\n",
+               ROOT + "starts.py": READ_PY + 'if len(rows) > 901:\n    os.system("git --version")\n'}),
+    ("limits", 0, {ROOT + "bare.py": "print('four')\n"}),
+    ("a page alone", -1, {"page.md": "the page\n"}),
+    ("a file with no command alone", -2, {ROOT + "bare.py": "print('five')\n"}),
+)
+RANGES = tuple(name for name, *_ in STEPS[1:] if name)
+# the files of the range `limits` in the order they have to be ranked, each with the limits it has to pass
+OVER = {ROOT + name: over for name, over in (
+    ("again.py", ["open", "repeat"]), ("starts.py", ["launches"]), ("forks.py", ["spawn"]), ("long.py", ["net_lines"]),
+    ("reads.py", ["open"]), ("spare.py", ["unused"]), ("busy.py", []), ("fresh.py", []), ("mended.py", []), ("moody.py", []))}
+TOUCHES = {ROOT + "busy.py": 3, ROOT + "bare.py": 4, ROOT + "starts.py": 2}  # each other file has one
+
 
 def read_nothing_missed(*_):
     """Reach as if every changed line had run."""
@@ -404,13 +463,36 @@ BREAKS = (
     ("smaller", "measure_size", lambda texts: {"code_lines": 0, "other_lines": 0}),
     ("fewer processes and smaller", "derive_verdict", derive_first),
 )
+
+
+def derive_by_touches(files, order):
+    """The ranking with the limits ignored."""
+    return sorted(files, key=lambda row: (-row["touches"], row["path"]))
+
+
+def measure_same(old_runs, new_runs, counts=prove.COUNTS):
+    """Counts that never differ."""
+    return {count: {"old": [run[count] for run in old_runs], "new": [run[count] for run in new_runs], "reading": "same"}
+            for count in counts}
+
+
+# (the function whose rule is broken, its stand-in, the options of the run, what the outcome is read by)
+RANGE_BREAKS = (
+    ("check_judging_file", lambda path: False, {"budget": 0}, lambda found: len(found["no_command"])),
+    ("derive_order", derive_by_touches, {"budget": 0}, lambda found: found["pick"]),
+    ("measure_work", measure_same, {}, lambda found: {row["path"]: row["over"] for row in found["files"]}[ROOT + "forks.py"]),
+    ("scan_unused", lambda repo, head, texts: dict.fromkeys(texts, []), {"budget": 0},
+     lambda found: {row["path"]: row["over"] for row in found["files"]}[ROOT + "spare.py"]),
+)
 FIXTURE = {}
 
 
-def run_fixture_git(repo, *args):
+def run_fixture_git(repo, *args, at=None):
     """Run git in the fixture with no setting of this machine; return its output, or stop at its error."""
     env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1")
+    if at is not None:
+        env.update(GIT_AUTHOR_DATE=f"@{at} +0000", GIT_COMMITTER_DATE=f"@{at} +0000")
     done = subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
                           capture_output=True, text=True, encoding="utf-8", env=env, timeout=120)
     if done.returncode:
@@ -418,8 +500,28 @@ def run_fixture_git(repo, *args):
     return done.stdout.strip()
 
 
+def build_ranges(repo, base):
+    """Commit STEPS on top of the base, and return {range: (its base, its head)}."""
+    run_fixture_git(repo, "checkout", "-q", "--detach", base)
+    ranges, start = {}, None
+    for name, days, texts in STEPS:
+        for path, text in texts.items():
+            file = repo / path
+            if text is None:
+                file.unlink()
+                continue
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(text, encoding="utf-8", newline="\n")
+        run_fixture_git(repo, "add", "-A")
+        run_fixture_git(repo, "commit", "-qm", name or "a step", at=HEAD_TIME - days * 86400)
+        if name:
+            head = run_fixture_git(repo, "rev-parse", "HEAD")
+            ranges[name], start = (start, head), head
+    return ranges
+
+
 def build_fixture():
-    """Make the repository, its plants and their bench once; return them as a mapping."""
+    """Make the repository, its plants, its ranges and the bench of the plants once; return them as a mapping."""
     if FIXTURE:
         return FIXTURE
     folder = pathlib.Path(init_owned_tempdir()).resolve()
@@ -447,6 +549,7 @@ def build_fixture():
         commits[name] = run_fixture_git(repo, "rev-parse", "HEAD")
     run_fixture_git(repo, "merge", "-q", "--no-ff", "-m", "a merge", commits["smaller"])
     commits["a merge"] = run_fixture_git(repo, "rev-parse", "HEAD")
+    ranges = build_ranges(repo, base)
     run_fixture_git(repo, "checkout", "-q", "main")
     (folder / "w").mkdir()
     bench = prove.build_bench(repo, folder / "w", base, base)
@@ -455,7 +558,7 @@ def build_fixture():
         """The sleep one side's wait.py holds. It stands for that side's time, so a busy machine fails no plant."""
         return float(re.search(r"sleep\(([\d.]+)\)", prove.read_side_text(bench[side], ROOT + "wait.py"))[1])
     bench["clock"] = read_fixed_clock
-    FIXTURE.update(folder=folder, repo=repo, commits=commits, bench=bench)
+    FIXTURE.update(folder=folder, repo=repo, commits=commits, ranges=ranges, bench=bench)
     return FIXTURE
 
 
@@ -471,6 +574,16 @@ def run_plant(name, broken=None):
         return prove.measure_commit(made["repo"], made["commits"][name], bench=bench)
 
 
+def run_range(name, broken=None, **options):
+    """Measure one range and return the object `--json` prints; `broken` names the rule a stand-in breaks first."""
+    made, swap = build_fixture(), contextlib.nullcontext()
+    if broken:
+        stand_in = next(row[1] for row in RANGE_BREAKS if row[0] == broken)
+        swap = mock.patch.object(measure if hasattr(measure, broken) else prove, broken, stand_in)
+    with swap:
+        return measure.measure_range(made["repo"], *made["ranges"][name], **options)
+
+
 def derive_digest(folder):
     """One digest over the name and bytes of every file of a directory, .git included."""
     total = hashlib.sha256()
@@ -479,10 +592,10 @@ def derive_digest(folder):
     return total.hexdigest()
 
 
-def run_cli(commit, *args):
-    """Run prove.py over the fixture as a person does; return the finished process."""
+def run_cli(subject, *args, tool="prove.py"):
+    """Run a command of the kit over the fixture as a person does; return the finished process."""
     made = build_fixture()
-    return subprocess.run([sys.executable, str(prove.KIT / "prove.py"), commit, "--repo", str(made["repo"]), *args],
+    return subprocess.run([sys.executable, str(prove.KIT / tool), subject, "--repo", str(made["repo"]), *args],
                           capture_output=True, text=True, encoding="utf-8", timeout=600)
 
 
@@ -570,6 +683,100 @@ def check_runs(expect):
     expect(calls and calls == inside, "every subprocess call sits in the two bounded blocks", calls, blocks)
 
 
+def check_ranges(expect):
+    """The readings, the ranking and what is said of a reading that was not taken."""
+    found = run_range("limits")
+    files = {row["path"]: row for row in found["files"]}
+    for path, over in OVER.items():
+        expect(path in files and files[path]["over"] == over, f"{path} passes its limits and no other", files.get(path))
+    expect(list(files) == list(OVER) and found["pick"] == list(OVER)[:4], "the aimed order and its pick", list(files), found["pick"])
+    bare = {row["path"]: row for row in found["no_command"]}
+    touches = {path: row["touches"] for path, row in {**files, **bare}.items()}
+    expect(touches == {path: TOUCHES.get(path, 1) for path in touches}, "touches of the window alone", touches)
+    expect(list(bare) == [ROOT + "bare.py", ROOT + "sour.py"] and bare[ROOT + "sour.py"]["reason"] == "exit code 1",
+           "the files no command can prove, and no judging file, record or deleted file", bare)
+    expect(files[ROOT + "spare.py"]["unused"] == ["idle_rows"], "the unused name", files[ROOT + "spare.py"]["unused"])
+    again = files[ROOT + "again.py"]["commands"][0]
+    expect({"path": "data/rows.txt", "opens": 2} in again["repeated"], "the repeated path", again["repeated"])
+    # the full reason of moody.py quotes a process id, which would differ from run to run
+    for name, why, spawn in (("mended.py", "exit code 1", 1), ("moody.py", "it does not repeat itself", 1),
+                             ("fresh.py", "the file is not in the base", 0)):
+        command = files[ROOT + name]["commands"][0]
+        expect(command["not_read"] == {"base": why} and command["spawn"] == {"old": None, "new": spawn, "reading": None}
+               and command["open"]["new"] > 1 and command["open"]["old"] is None, f"{name} shows the head's counts alone", command)
+    expect(not found["budget_reached"] and found["empty"] is None, "a full run says nothing is missing", found["empty"])
+
+    with mock.patch.object(prove, "build_bench", side_effect=RuntimeError("a bench was built")):
+        idle, plain = run_range("limits", budget=0), run_range("limits", order="plain")
+    FIXTURE["whole"] = {"{}": found, json.dumps({"budget": 0}): idle}  # check_range_breaks compares with these
+    reasons = [command["not_read"] for row in idle["files"] for command in row["commands"]]
+    expect(reasons and all(why["head"] == "the budget of 0 s was spent" for why in reasons) and idle["budget_reached"],
+           "a budget of 0 leaves every command unread and says so", reasons)
+    expect({row["path"]: row["over"] for row in idle["files"]}[ROOT + "long.py"] == ["net_lines"], "git is read with no budget")
+    ranked = [row["path"] for row in plain["files"]]
+    expect(ranked == sorted([*OVER, ROOT + "sour.py"], key=lambda path: (-TOUCHES.get(path, 1), path)), "the plain order", ranked)
+    taken = [row[key] for row in plain["files"] for key in measure.SOURCE_READINGS] + [
+        value for row in plain["files"] for command in row["commands"] for key in measure.RUN_COUNTS for value in command[key].values()]
+    expect(taken and set(taken) == {None}, "the plain order takes no reading", taken)
+
+    def read_stub(bench, side, argv):
+        """One command refused, one slower than the budget, the others alike."""
+        if argv[0] == ROOT + "starts.py":
+            raise prove.Refused("planted")
+        time.sleep(3 if argv[0] == ROOT + "forks.py" else 0)
+        return [{"spawn": 1, "open": 1, "opens": {}, "not_counted": 0} for _ in range(3)], None
+    with mock.patch.object(prove, "measure_command", read_stub):
+        found = run_range("limits", budget=3)
+    left = {row["path"][len(ROOT):]: row["commands"][0]["not_read"] for row in found["files"]}
+    spent = "the budget of 3 s was spent"
+    expect(left["starts.py"] == {"head": "prove.py refused the run"} and left["again.py"] is None and left["busy.py"] is None,
+           "one refused run leaves the others standing", left)
+    expect(left["forks.py"] == {"base": spent} and left["long.py"] == {"head": spent, "base": spent} and found["budget_reached"],
+           "a spent budget cuts the rest and says so", left)
+
+
+def check_range_breaks(expect):
+    """Measure the range under each stand-in; the outcome its row reads has to move."""
+    whole = build_fixture().get("whole", {})
+    for function, _, options, read_outcome in RANGE_BREAKS:
+        held = whole.get(json.dumps(options)) or run_range("limits", **options)
+        got = read_outcome(run_range("limits", broken=function, **options))
+        expect(got != read_outcome(held), f"the range `limits`: the outcome moves when {function} is broken", got)
+
+
+def check_range_command(expect):
+    """What measure.py prints, the same bytes twice, its refusals, and a repository and directory left as they were."""
+    made = build_fixture()
+    work, before = made["folder"] / "ranges", derive_digest(made["repo"])
+    work.mkdir()
+    base, head = made["ranges"]["limits"]
+    keys = {"base", "head", "order", "limits", "files", "pick", "no_command", "budget_reached", "empty"}
+    for args in (("--json",), ()):
+        first, second = (run_cli(f"{base}..{head}", "--work", str(work), *args, tool="measure.py") for _ in range(2))
+        expect(first.returncode == 0 and first.stdout and first.stdout == second.stdout, "the same bytes twice", first.stderr[-300:])
+        if args:
+            expect(set(json.loads(first.stdout)) == keys, "one object with every key", first.stdout[:200])
+        else:
+            expect(first.stdout.startswith("measure: ") and "not read · " + ROOT + "mended.py --check · base · exit code 1\n"
+                   in first.stdout, "a reading not taken has its line", first.stdout)
+    for name, lines, words in (("a page alone", 1, "the range changed no code file"),
+                               ("a file with no command alone", 3, "no changed code file has a command")):
+        done = run_cli("..".join(made["ranges"][name]), tool="measure.py")
+        expect(done.returncode == 0 and words in done.stdout and done.stdout.count("\n") == lines, f"{name}: the reason", done.stdout)
+    expect(f"no command · {ROOT}bare.py" in done.stdout, "the file with no command is listed", done.stdout)
+    for text in (head, f"{base}...{head}", f"{head}..{base}", f"{base}..nothing"):
+        done = run_cli(text, tool="measure.py")
+        expect(done.returncode == 2 and "REFUSING" in done.stdout, "a range that is none is refused", text, done.stdout)
+    with mock.patch.object(prove, "measure_command", side_effect=RuntimeError("planted")):
+        try:
+            run_range("limits", work=work)
+            expect(False, "a planted exception is raised")
+        except RuntimeError:
+            pass
+    expect(not list(work.iterdir()), "the work directory is empty again", list(work.iterdir()))
+    expect(derive_digest(made["repo"]) == before, "the repository of the range is unchanged")
+
+
 def main():
     """Run every part, print one line per failure and the totals; return 0 when nothing failed."""
     counted = {"passed": 0, "failed": 0}
@@ -579,9 +786,10 @@ def main():
         counted["passed" if holds else "failed"] += 1
         if not holds:
             print(f"improve: FAILED · {name} · {' · '.join(map(str, shown))}", flush=True)
-    for part in (check_plants, check_breaks, check_command_line, check_runs):
+    for part in (check_plants, check_breaks, check_command_line, check_runs, check_ranges, check_range_breaks, check_range_command):
         part(add_result)
-    print(f"improve: {counted['passed']} passed, {counted['failed']} failed · {len(PLANTS)} plants · {len(BREAKS)} broken rules")
+    print(f"improve: {counted['passed']} passed, {counted['failed']} failed · {len(PLANTS)} plants · {len(RANGES)} ranges · "
+          f"{len(BREAKS) + len(RANGE_BREAKS)} broken rules")
     return 1 if counted["failed"] else 0
 
 

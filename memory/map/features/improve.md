@@ -1,11 +1,11 @@
-# improve — is one commit a proven improvement over its parent
+# improve — where to look for an improvement, and is one commit a proven one
 
 ```toml
 feature = "improve"
-title = "One command that runs a commit's old and new code over the same inputs and says whether it is proven smaller, faster or cheaper to run, with a planted red for each gate file it touches"
+title = "One command that runs a commit's old and new code over the same inputs and says whether it is proven smaller, faster or cheaper to run, with a planted red for each gate file it touches, and one that ranks the code files of a range by where to look"
 status = "shipped"
 streams = ["tooling"]
-decisions = ["TOOL-aHonedEdge-1"]
+decisions = ["TOOL-aHonedEdge-1", "TOOL-aHonedEdge-2"]
 
 stage = ["step.build", "step.test"]
 
@@ -34,3 +34,6 @@ count, a time or a size; extend via a key of its result, never a second grader.
 
 seam: `prove.run_command` — reuse for the processes a Python command starts and the files it opens, per path; extend via
 the observer's rows, never a second audit hook.
+
+seam: `measure.measure_range` — reuse for which code files of a range to look at first and why; extend via a row of
+`LIMITS` and its reading, never a second ranking.
