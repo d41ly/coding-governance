@@ -12,7 +12,11 @@
 | [2026-12-27-build-TOOL-aFaithfulMirror-1-research-live-worktrees.md](../build/2026-12-27-build-TOOL-aFaithfulMirror-1-research-live-worktrees.md) | research | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-2-spec-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aFaithfulMirror-1-3-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-3-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aFaithfulMirror-1-4-builder.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-4-builder.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-brief.md) | research | — |
+| [2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix.md) | research | — |
+| [2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
