@@ -3,7 +3,7 @@
 
 # gov-builder handoff — TOOL-dIndexedDesign-46
 
-<!-- gov:handoff role=gov-builder build=dIndexedDesign unit=TOOL-dIndexedDesign-46 item=- path=memory/builds/dIndexedDesign/prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-6-builder.md role-sha=23f11a9bdec4 task-sha=7a0fce081dda -->
+<!-- gov:handoff role=gov-builder build=dIndexedDesign unit=TOOL-dIndexedDesign-46 item=- path=memory/builds/dIndexedDesign/prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-7-builder.md role-sha=23f11a9bdec4 task-sha=5b19f1e9673b -->
 
 ## Role
 
@@ -124,14 +124,20 @@ Where you finish instead, declare it in `establishes` as a `repair` row, its tex
 - [tools] read a tool's refusal rather than routing around it
 - [roles] building runs in a role agent
 [/AGENTS.md#practices-at-build]
-[memory/builds/dIndexedDesign/prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-6-builder.md · Level 6 · The task: this unit's goal, scope and acceptance; yields to levels 0 to 5]
+[memory/builds/dIndexedDesign/prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-7-builder.md · Level 6 · The task: this unit's goal, scope and acceptance; yields to levels 0 to 5]
 This handoff is for build `dIndexedDesign`, unit `TOOL-dIndexedDesign-46`.
 Your root is this work order: read past it only for what your own work produces from.
 Not supplied, optional: `upstream:rows`, `input:code`.
 
+### framing:job
+
+Repair the four product reds of the closing bar that the close-reds brief lists as its Items 1 to 4, each at its cause and each in its own commit in the red-fix lane. The brief is the task; the unit's spec is built and closed, and nothing of it is to be built.
+
+Framed by: memory/builds/dIndexedDesign/prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-6-prompt-writer.md task-sha=90504a2d39a1
+
 ### input:spec
 
-<!-- gov:fact key=record:memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-46.md@8ca84ef8863c class=claimed -->
+<!-- gov:fact key=record:memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-46.md@d896128348f7 class=claimed -->
 
 ```
 Handed by reference, not copied: read memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-46.md whole before you act on it; the fact key above names the blob it was cut at.
@@ -183,6 +189,21 @@ authored: Read the Reuse field of the card's ## task section at c:/projects/codi
 
 proceed-recorded
 
+### framing:open
+
+- memory/builds/dIndexedDesign/prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-close-reds.md
+- help/red-fix-lane.md
+- tools/memory-tree/SPEC-TEMPLATE.template.md
+- tools/memory-tree/HYGIENE.template.md
+- tools/workflows/experiment.template.js
+- tools/memory-tree/design_lib.py#write_agreement_fixture
+- tools/memory-tree/ratchet.py#FX_REMOTE
+- tools/memory-tree/check-memory-hygiene.test.sh
+- tools/unattended/unattended.test.sh
+- tools/memory-tree/marker-contract.test.sh
+- tools/memory-tree/kit.toml
+- tools/gate-legs.json
+
 ### memory
 
 slot memory · searched-empty
@@ -203,6 +224,14 @@ slot code · not-installed: the work order names no item, so it has no write set
 
 slot bug-classes · searched-empty
 
+### framing:population
+
+Four legs, one commit each: `memory hygiene`; `review-join ban (no ref-keyed join)`; `remote literals (kit code names no remote)`; `layer dependencies (the core never depends on an expansion)`.
+
+### row contract
+
+Per member of the population, in its order, one row: `<member id> · <evidence of search> · <verdict> · <one-line reason>`. The verdict is one of `committed`, `returned`, the set your return's `outcome` declares, or `undecided`, the escape, where your evidence of search decides none of them.
+
 ### return-schema
 
 The JSON of your return passes this schema, and a return with no JSON holds its rows as `- ` lines of a `## Establishes` section, empty where you establish none.
@@ -210,4 +239,20 @@ The JSON of your return passes this schema, and a return with no JSON holds its 
 ```json
 {"allOf": [{"type": "object", "required": ["establishes"], "properties": {"establishes": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]* · (seam|criterion|interface|fork|finding|repair) · \\S.*$"}}}}], "anyOf": [{"type": "object", "required": ["outcome", "checks"], "properties": {"outcome": {"enum": ["committed", "returned"]}, "commit": {"type": "string", "pattern": "^[0-9a-f]{7,40}$"}, "why": {"type": "string"}, "checks": {"type": "array"}, "deviations": {"type": "array"}}}, {"type": "object", "required": ["outcome", "rule", "remedy", "actor"], "properties": {"outcome": {"const": "refused"}, "rule": {"type": "string", "minLength": 1}, "remedy": {"type": "string", "minLength": 1}, "actor": {"type": "string", "minLength": 1}}}, {"type": "object", "required": ["outcome", "subject", "question", "kind"], "properties": {"outcome": {"const": "probe"}, "subject": {"type": "string", "minLength": 1}, "question": {"type": "string", "minLength": 1}, "kind": {"type": "string", "minLength": 1}}}, {"type": "object", "required": ["outcome", "handed", "found", "read"], "properties": {"outcome": {"const": "contradicted"}, "handed": {"type": "string", "minLength": 1}, "found": {"type": "string", "minLength": 1}, "read": {"type": "string", "minLength": 1}}}]}
 ```
-[/memory/builds/dIndexedDesign/prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-6-builder.md]
+
+### framing:added
+
+The brief replaces the role's usual commit form: four commits, no unit id in any message. It also admits no record, so a mismatch you find is returned in `why`, not written as a deviation record. The return has one `commit` field, so give all four shas with their legs in `checks`.
+Item 1: the id is at line 298 of the template and of memory/TEMPLATE-SPEC.md; the hygiene template spells an id `FAMILY-<slug>-<seq>`. The render command is `tools/memory-tree/adopt-memory-tree.sh --render`, which refreshes four documents.
+Item 2: the filter is at line 83 of both files. The kit descriptor names `check-protocol-parity.test.sh --render` as the renderer: that is its render mode, not the suite the brief bars. If the role refuses it, name that in the return.
+Item 3: the callers are at line 5821 of check-memory-hygiene.test.sh and line 1416 of unattended.test.sh.
+Item 4: the suite resolves the two kits at lines 823 and 824 and passes them on at line 827; the neighbouring `optional` rows of kit.toml are at about lines 15 to 23.
+The red output of each leg is kept in memory/builds/dIndexedDesign/build/, in the leg-tail files 2 (hygiene), 4 (review-join), 6 (remote literals) and 7 (layers) of TOOL-dIndexedDesign-1.
+The tree already holds uncommitted changes that are not yours: memory/guides/SESSION-KICKOFF.md, memory/project/fork-ceilings.txt, a deleted prompt and some untracked records.
+
+### framing:no-stop
+
+The job is complete when all four fixes are committed, each acceptance line of the brief is observed or named as owed, and the return gives the four shas, each with its leg, its one red line from before the fix, and anything owed. One leg fixed is not the end.
+
+Incomplete means a member of the population, its full list included, left with no row: the task is not done while one is left.
+[/memory/builds/dIndexedDesign/prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-7-builder.md]
