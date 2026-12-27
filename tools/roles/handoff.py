@@ -598,7 +598,7 @@ to you only with a fault. Read no guide, no template and no older spec to learn 
 
 - **Header**: the status OPEN becomes SPECCED and the date becomes today's. Nothing else on that line changes.
 - **Scope**: `- **S1** — <what is built>. Observed by AC1.`, or `NOT OBSERVED: <why>` in place of the criterion.
-  An item that retires, removes or replaces a backticked name adds `**Readers:** by name: <what spells it, or READER NOT IN TREE and why> by value: <what derives from its value, or NO VALUE READERS and why>`.
+  An item that retires, removes or replaces a backticked name adds `**Readers:** by name: <each file or name that spells it, in backticks, a path with no #symbol, or READER NOT IN TREE and why> by value: <each reader of its value, in backticks, or NO VALUE READERS and why>`.
 - **Files touched**: one backticked path a bullet, all of them, tests and help pages too.
 - **Acceptance**: `- **AC1** — When `<command>` runs, <what it shows>.` and under it `  Red when: <the break that turns it red>.` No criterion runs
   a whole suite. No other line of the file starts with `AC1` or another criterion's label.
@@ -1500,6 +1500,39 @@ def resolve_unit_spec(root, memory_root, slug, unit):
         raise lib.RolesError("input:spec — %d files define %s on their first line, %s; one unit keeps one spec"
                              % (len(found), unit, " and ".join(found)))
     return found[0] if found else None
+
+
+def check_utc_stamp(value):
+    """Whether `value` is a UTC stamp, `YYYY-MM-DDTHH:MM:SSZ`, the one shape `owner-question --since` takes. `strptime`
+    takes an unpadded field, which the round trip refuses."""
+    try:
+        return datetime.datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").isoformat() + "Z" == value
+    except ValueError:
+        return False
+
+
+def read_run_start(root, build, session=None):
+    """The start of the unattended run of `build` that `session` holds, or None (TOOL-aLeanOrder-1): `lease-utc` under
+    `## Run facts` of the build's `RUN.md`, `session` this process's own for None. None where `build` is no slug, the file
+    does not read, its `phase` is absent, held, landing or terminal, its `session` is another, or its stamp is of
+    another shape, so the caller answers as with no run. The unattended driver passes the same two facts itself.
+    WHAT THIS DOES NOT CHECK: that a run whose record still reads live is running."""
+    conf = root / ".memory-tree.conf"
+    memory_root = lib.read_conf_key(conf, "MEMORY_ROOT") if conf.is_file() else None
+    session = session or os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if not (build and session and memory_root and SLUG_RE.match(build)):
+        return None
+    try:
+        text = lib.load_text(root / memory_root / "builds" / build / "RUN.md")
+    except (lib.RolesError, ValueError):
+        return None
+    facts = {}
+    for key, value in re.findall(r"(?m)^(phase|session|lease-utc): *(.*)$", extract_card_section(text, "Run facts") or ""):
+        facts.setdefault(key, value.strip())
+    if facts.get("phase", "") in ("", "HELD", "LANDING", "LANDED", "ABORTED") or facts.get("session") != session:
+        return None
+    start = facts.get("lease-utc", "")
+    return start if check_utc_stamp(start) else None
 
 
 def render_scaffold_texts(root, memory_root, slug, role, unit, item):
@@ -4456,13 +4489,8 @@ def main(argv):
             sent[name] = value
         if "question" not in sent:
             ap.error("send takes --input question=<file>")
-    if a.verb == "owner-question" and a.since is not None:
-        try:
-            since = datetime.datetime.strptime(a.since, "%Y-%m-%dT%H:%M:%SZ").isoformat() + "Z"
-        except ValueError:
-            since = None
-        if since != a.since:   # strptime takes an unpadded field, which the round trip refuses
-            ap.error("--since '%s' is not a UTC stamp, YYYY-MM-DDTHH:MM:SSZ" % a.since)
+    if a.verb == "owner-question" and a.since is not None and not check_utc_stamp(a.since):
+        ap.error("--since '%s' is not a UTC stamp, YYYY-MM-DDTHH:MM:SSZ" % a.since)
     if a.verb == "route-repair":
         if not SLUG_RE.match(a.build):
             ap.error("--build '%s' is not a slug of letters" % a.build)
@@ -4625,8 +4653,9 @@ def main(argv):
         # TOOL-dBoundRoles-11 S5: the shell door of `resolve_owner_question`, printing `<answer> · <source>`, the
         # source `derive_attended`'s, and holding no rule of its own; a refusal, an unknown kind included, exits 2
         # naming it. No flag says whether the owner attends (TOOL-dFurnishedOrders-16 S3).
+        # A build named with no `--since` has its run's start read here (TOOL-aLeanOrder-1).
         try:
-            attended, source = lib.derive_attended(root, a.session, a.build, a.since)
+            attended, source = lib.derive_attended(root, a.session, a.build, a.since or read_run_start(root, a.build, a.session))
             answer = lib.resolve_owner_question(a.kind, attended, root)
             sys.stdout.buffer.write(("%s · %s\n" % (answer, source)).encode("utf-8"))
         except lib.RolesError as e:

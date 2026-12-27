@@ -267,8 +267,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +1 for arm 70's command case, +1 for arm 68's twohomes case and -1 for arm 65's excerpt case (TOOL-dFurnishedOrders-73).
 # +3 for arm 77 (TOOL-dUncutBrief-1).
 # +1 for arm 6's check of its copy of the policy kit (TOOL-dFullSatchel-3).
-# +20 for arm 79 (TOOL-aLeanOrder-1), nine of them at its closing review.
-FLOOR_ASSERTIONS=464
+# +22 for arm 79 and +2 for arm 41's leased and idle cases (TOOL-aLeanOrder-1), its closing reviews included.
+FLOOR_ASSERTIONS=468
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -2673,6 +2673,12 @@ check_arm "arm 40 AC2 the orienter's typed question planting an anchor the order
 # ----             is counted, the run-log kit a stub there; and a value that is no UTC stamp exits 2 naming the flag.
 # ----             Its failing case, owed at the close over the suite: `if start:` read as `if False:` in
 # ----             `roles_lib.py`, under which window prints 0
+# ----   leased    TOOL-aLeanOrder-1: with `--build` and no `--since`, the start is `lease-utc` of the build's `RUN.md` while
+# ----             its phase is live and its session is the one that asks: the prompt that launched the run reads away, a later
+# ----             owner turn attends, and an explicit `--since` wins. Its failing case: `read_run_start` not asked
+# ----   idle      ...and a run held, landing, landed, aborted or with no phase, one of another session, a start of another
+# ----             shape or none, and no file each answer as with no run. Its failing cases: each of those tests dropped from
+# ----             `read_run_start`. NOT CHECKED: that a run whose record reads live is running
 # ----   blind     TOOL-dFurnishedOrders-28 AC1 AC2: a transcript, or a run-log kit, that is not there, and a stub of
 # ----             its verb that hangs, exits 2 or prints a line outside its grammar, each read away with `--since` and
 # ----             attended without it, the source naming the cause and no path; a posture that adds `ask-live` attends
@@ -2801,6 +2807,23 @@ real = verb.read_bytes()
 verb.write_text("print(\"not-a-time owner typed\\n2026-01-01T00:02:00Z keepalive\")\n", encoding="utf-8")
 got.append((door(*fork, "--since", T1), gone + " (1 unparsed)"))
 say("window", *got, ((int(any(rc != 2 or out or "--since" not in err for rc, out, err in bad)), "refused"), "refused"))
+verb.write_bytes(real)
+life.write_text(stub + "print(\"unattended\")\n", encoding="utf-8")
+record, typed = fx / sys.argv[5] / "builds" / "tFix" / "RUN.md", "owner · owner-turn typed"
+record.parent.mkdir(parents=True, exist_ok=True)
+def ask_run(*more, phase="BUILDING", who=sid, start=T1):   # the door over the build alone, its run-state file holding these facts
+    record.write_text("# tFix - run state\n\n## Run facts\nphase: %s\nlease-utc: %s\nsession: %s\n\n## Parked\n\nphase: HELD\n"
+                      % (phase, start, who), encoding="utf-8")
+    return door(*fork, "--build", "tFix", *more)
+turns("go")
+got = [(ask_run(), gone), (ask_run("--since", "2026-01-01T00:00:30Z"), typed + " at 2026-01-01T00:01:00Z")]
+turns("go", "hold on")
+say("leased", *got, (ask_run(), typed + " at 2026-01-01T00:02:00Z"))
+turns("go")
+got = [(ask_run(phase=p), typed) for p in ("HELD", "LANDING", "LANDED", "ABORTED", "")]
+got += [(ask_run(who="another"), typed), (ask_run(start="2026-1-1T00:01:30Z"), typed), (ask_run(start=""), typed)]
+record.unlink()
+say("idle", *got, (door(*fork, "--build", "tFix"), typed))
 def blind(why, *more):   # the door inside the window, then outside it, over one unread cause
     return [(door(*fork, *more, "--since", T1), "resolve · away: unread since " + T1 + ": " + why), (door(*fork, *more), unread + " " + why)]
 verb.write_bytes(real)
@@ -2881,7 +2904,7 @@ say("nopolicy", (door(*fork), unread), (door(*fork, "--since", T1), "owner · ow
     ((int(rc != 2 or out != "" or "no policy kit answers it" not in err), "refused"), "refused"))
 rc, out, err = door(*fork, "--attended")
 print("flag %d" % int(rc == 2 and out == "" and "--attended" in err))
-' "$FX" "$FX/$KREL" "$FX/$_pk" "$FX/${_pk%policy}runtime" 2>&1)
+' "$FX" "$FX/$KREL" "$FX/$_pk" "$FX/${_pk%policy}runtime" "$MR" 2>&1)
 A41=${A41//$'\r'/}
 check_arm "arm 41 AC5 with no run.on-owner-question set, a fork and an owner gate each print resolve" \
    "$([ "$_rc41" = 0 ] && [[ $A41 == *'default 1'* ]] && echo 1 || echo 0)"
@@ -2899,6 +2922,10 @@ check_arm "arm 41 attendance AC1 a build's override is the value in force, and a
    "$([[ $A41 == *'override 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 attendance window AC1 AC2 AC3 AC4 only an owner turn after --since attends, and a bad stamp exits 2" \
    "$([[ $A41 == *'window 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 41 attendance leased with a build and no --since a live run of the session is the window, and an explicit --since wins" \
+   "$([[ $A41 == *'leased 1'* ]] && echo 1 || echo 0)"
+check_arm "arm 41 attendance idle a run held, landing or over, another session's, or with no readable start gives no window" \
+   "$([[ $A41 == *'idle 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 attendance blind AC1 AC2 turns nobody can read are away inside a run, attended outside, each cause named" \
    "$([[ $A41 == *'blind 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 attendance noloop AC1 AC2 with no loop kit the turns decide inside a run, and outside one the owner attends" \
@@ -2913,7 +2940,7 @@ check_arm "arm 41 attendance AC1 with no policy kit the owner attends outside a 
    "$([[ $A41 == *'nopolicy 1'* ]] && echo 1 || echo 0)"
 check_arm "arm 41 attendance AC3 --attended is no flag of the door" \
    "$([[ $A41 == *'flag 1'* ]] && echo 1 || echo 0)"
-[ "$A41" = $'default 1\nvalue 1\nowner 1\nunknown 1\nturns 1\nposture 1\noverride 1\nwindow 1\nblind 1\nnoloop 1\ncauses 1\nbytes 1\nholder 1\nnopolicy 1\nflag 1' ] || printf '    %s\n' "${A41//$'\n'/$'\n'    }"
+[ "$A41" = $'default 1\nvalue 1\nowner 1\nunknown 1\nturns 1\nposture 1\noverride 1\nwindow 1\nleased 1\nidle 1\nblind 1\nnoloop 1\ncauses 1\nbytes 1\nholder 1\nnopolicy 1\nflag 1' ] || printf '    %s\n' "${A41//$'\n'/$'\n'    }"
 
 # ---- arm 42 (TOOL-dBoundRoles-47 AC1): one criterion across the fence, the strip and the graded text. One backticked
 # ---- `record:` span the order does not hand, planted in a typed `--input question=` and in the prose of the scratch
@@ -6577,19 +6604,22 @@ _v=0; [[ $A77 == *$'\nplaceholder 1\n'* ]] && _v=1; _a77+=$_v; check_arm "arm 77
 # ---- words in every other slot, passes every check of the command the text's `summary` names, none of them `not run`. Its legs come
 # ---- from the `--legs-for` command the Gates line prints, over a path one leg guards and a path none does. `dated`: its header
 # ---- carries today. `closed`: check 12 passes it at CLOSED too, where it reads the fork's record. `open` and `open-closed`: the
-# ---- shape of a fork left open passes at SPECCED and is refused at CLOSED. `readers` and `no-readers`: check 25 passes an item that
-# ---- retires a name with the Scope line's clause and refuses it without. `cut-red-when` and `cut-record`: the same fill from the
+# ---- shape of a fork left open passes at SPECCED and is refused at CLOSED. `readers`, `readers-escape` and `no-readers`: check 25
+# ---- passes an item that retires a name with the Scope line's clause, each half a reader spelled only as well as the clause asks, or
+# ---- the value half its escape, and refuses it without. `cut-red-when` and `cut-record`: the same fill from the
 # ---- text without its `Red when:` shape, and without the fork's record, is refused, so no pass is a check that read nothing.
+# ---- `asks`: the command of the Open questions line, run as printed, exits 0 with one `<answer> · <source>` line.
 # ---- `blocked`, `rows` and `role` read the budget, the return object and the role source. The failing cases: each form line
 # ---- cut from `CLOSING_TEXT`, the record cut from the settled fork, a mark that resolves put on the open one, the Readers
-# ---- clause cut, the date cut from the Header line, the budget's and the return object's earlier words, a sentence cut from the
+# ---- clause cut, or its word on backticks or on a symbol, the date cut from the Header line, a wrong kind or a misspelled flag in the
+# ---- command, the open fork's or the budget's words cut, the return object's earlier words, a sentence cut from the
 # ---- role source, `SCAFFOLD_MARKER` changed, a spec found for no unit, and each condition dropped from the helper in turn.
-# ---- WHAT IT DOES NOT CHECK: that an agent obeys the texts, that it asks who settles a fork or what that command answers, that a
+# ---- WHAT IT DOES NOT CHECK: that an agent obeys the texts, that it asks who settles a fork or heeds the answer, that a
 # ---- dispatcher runs the owed command, that what a filled line says is true, that a refused return passes the return check, or the
 # ---- planning verb's grade of a fork, whose grammar check 12 shares.
 A79T="$HERE/.."
 if ! [ -f "$A79T/check-spec-tokens.py" ] || ! [ -f "$MT_SRC/gov_record.py" ] || ! [ -f "$A79T/lexicon/lexicon.py" ] || ! [ -f "$A79T/policy/policy.py" ] || ! [ -f "$REPO/$MR/TEMPLATE-SPEC.md" ]; then
-  echo "SKIP arm 79 — no spec-tokens checker with its memory-tree, lexicon and policy kits and a spec template were found from $KREL"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-20))
+  echo "SKIP arm 79 — no spec-tokens checker with its memory-tree, lexicon and policy kits and a spec template were found from $KREL"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-22))
 else
 build_fixture; _rc79=$?
 A79R=$FX; [[ $FXK == */* ]] && A79R=$FX/${FXK%/*}
@@ -6693,11 +6723,15 @@ def fill(text, fork="settled", retire=None):   # the scaffold filled by the six 
     was, now, today = re.search(r"status ([A-Z]+) becomes ([A-Z]+)( and the date becomes today.s)?", header).groups()
     out = re.sub(r"(?m)^(\*\*Status:\*\* )%s( · rev-1 · )(\S+)" % was, lambda m: m[1] + now + m[2] + (date if today else m[3]), scaffold)
     item = shapes(scope)
-    if retire is not None:   # the item retires a name, with the clause of the Scope line or without it
+    if retire is not None:   # the item retires a name, with the clause of the Scope line, `first` or `escape` for its value, or none
         item = item.replace(". Observed", " and retires `old_name`. Observed")
+        def answer(slot):   # a reader, spelled as the slot says and no better, or the escape the slot spells
+            if retire == "escape" and "value" in slot:
+                return re.search(r"or ([A-Z ]+) and why", slot)[1] + ", since nothing compares it"
+            token = touched[1] + ("" if "value" in slot or "no #symbol" in slot else "#render_handoff")
+            return "`%s`" % token if "in backticks" in slot else token
         clause = re.search(r"adds `(\*\*Readers:\*\* .*?)`\.", scope)[1] if retire else ""
-        clause = clause.replace("<what spells it, or READER NOT IN TREE and why>", "`%s`" % touched[1])
-        item += "\n  " + re.sub(r"<what derives.* or ([A-Z ]+) and why>", r"\1, since nothing compares it", clause) if retire else ""
+        item += "\n  " + re.sub(r"<([^<>]*)>", lambda m: answer(m[1]), clause) if retire else ""
     out = re.sub(r"(?m)^- \*\*S1\*\* .*$", lambda m: item, out)
     out = re.sub(r"(?m)^- \*\*AC1\*\* .*\n  Red when: .*$", lambda m: shapes(acceptance), out)
     bullet = "- `%s`" if "one backticked path a bullet" in files else "- %s"
@@ -6726,11 +6760,13 @@ say("dated", rc != 99 and " · rev-1 · %s · " % date in re.search(r"(?m)^\*\*S
 rc, said = grade(order, "12", "CLOSED")
 say("closed", rc == 0 and said.strip(), said)
 rc, said = grade(order, "12", fork="open")
-say("open", rc == 0 and "Recommended: (a)" in spec.read_text(encoding="utf-8"), said)
+say("open", rc == 0 and "Recommended: (a)" in spec.read_text(encoding="utf-8") and "leave it open, and name it in `summary`:" in order, said)
 rc, said = grade(order, "12", "CLOSED", fork="open")
 say("open-closed", rc == 1 and "F1" in said, said)
-rc, said = grade(order, "25", retire=True)
-say("readers", rc == 0 and "**Readers:** by name: `" in spec.read_text(encoding="utf-8"), said)
+rc, said = grade(order, "25", retire="first")
+say("readers", rc == 0 and re.search(r"by name: `[^`#]+` by value: `[^`]+`", spec.read_text(encoding="utf-8")), said)   # check 25 passes a name with no backticks
+rc, said = grade(order, "25", retire="escape")
+say("readers-escape", rc == 0 and "by value: NO VALUE READERS, since" in spec.read_text(encoding="utf-8"), said)
 rc, said = grade(order, "25", retire=False)
 say("no-readers", rc == 1 and "carry no **Readers:** clause" in said and "S1" in said, said)
 cut = re.sub(r" and under it `  Red when: [^`]*`", "", order)
@@ -6740,7 +6776,11 @@ cut = re.sub(r" options: [^`]*principle\.p18`", "`", order)
 rc, said = grade(cut, "12", "CLOSED")
 say("cut-record", cut != order and rc == 1 and "F1" in said, said)
 closing, budget = (order.partition("\n%s\n" % h)[2].partition("\n### ")[0] for h in (handoff.CLOSING_HEAD, handoff.BUDGET_HEAD))
-say("blocked", "the unit in `refused` as `<unit> · blocked: " in budget, budget)
+say("blocked", all(s in budget for s in ("with `authored` empty", "the unit in `refused` as `<unit> · blocked: ",
+                                       "`summary` still ends with the owed command")), budget)
+asked = re.search(r"(?m)^- \*\*Open questions\*\*: .* run `python (\S+) ([^`]*)`", order)   # the command as the line prints it
+rc, said = run(sys.executable, "-B", asked[1], *asked[2].split()) if asked else (99, "the Open questions line prints no command")
+say("asks", rc == 0 and re.fullmatch(r"[a-z-]+ · \S.*", said.strip()), said)
 say("rows", "\"establishes\": [" in closing and "\"establishes\": []" not in closing and "`repair` row" in closing, closing[-600:])
 source = " ".join((kit / "agents/gov-spec-writer.agent.md").read_text(encoding="utf-8").split())
 say("role", all("Where the work order says it is complete, " + s in source for s in (
@@ -6763,11 +6803,13 @@ dated|...and its header carries today's date where the scaffold's was an earlier
 closed|...and check 12 at CLOSED, where the settled fork's record is read
 open|a fork left open in the order's shape passes check 12 at SPECCED
 open-closed|...and is refused at CLOSED by its label
-readers|a scope item that retires a name passes check 25 with the clause of the Scope line
-no-readers|...and is refused without it
+readers|a scope item that retires a name passes check 25 with the clause of the Scope line, a reader in each half as it spells one
+readers-escape|...and with the escape it gives for a value nobody reads
+no-readers|...and is refused without the clause
 cut-red-when|the filled spec is refused where the acceptance line lost its Red when half
 cut-record|...and is refused at CLOSED where the settled fork lost its record
-blocked|a writer at its call limit returns the unit in refused
+blocked|a writer at its call limit authors nothing, returns the unit in refused and still names the owed command
+asks|the command of the Open questions line runs as printed and answers in one line
 rows|the return object leaves establishes to the writer's rows
 role|the role source hands the steps, the return and the four gates over to a complete order
 CASES

@@ -15203,6 +15203,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "check_utc_stamp",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
+    },
+    {
       "id": "check_value",
       "kind": "function",
       "file": "tools/policy/policy.py"
@@ -40641,6 +40646,11 @@
       "id": "read_run_session",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "read_run_start",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "read_run_state",

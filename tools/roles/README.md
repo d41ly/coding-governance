@@ -508,7 +508,7 @@ The writer then runs no checker. The return's `summary` names the command that i
 THE DISPATCHER RUNS IT, `python <prefix>/check-spec-tokens.py --run-checks <spec path>`: where it exits other than 0, the
 dispatcher sends the red lines back to the same agent and runs it again after the fix.
 Where the return holds the unit in `refused` as blocked, the dispatcher reads what is missing, supplies it and sends the same agent on.
-A fork the writer left open, which `summary` names, is the owner's to settle and never the dispatcher's. NOT CHECKED: that the dispatcher runs it, nor that the agent obeys the
+For a fork it left open, which `summary` names, ask `handoff.py owner-question --kind fork --build <slug>` again. On `resolve`, settle it by `principle.p18` with its record. On any other answer it is the owner's. NOT CHECKED: that the dispatcher runs it, nor that the agent obeys the
 texts; the commit hook's hygiene check refuses a spec whose form is broken, and the bar runs the rest.
 THE ENTRY POINTS (TOOL-aCountedHours-27): the framing's `open` lists what the destination opens first, `- <path>` or
 `- <path>#<symbol>` a line, placed as `### framing:open` after the handed inputs. `handoff.check_entry_points`, at the
@@ -1201,6 +1201,8 @@ leaves one `repairs unread:` note. `facts`, and so the unit harness that takes i
 <source>`: `run.on-owner-question`'s answer while the owner is away, `owner` while he attends, `roles_lib.derive_attended`'s
 reading. With `--since`, the run's start as `YYYY-MM-DDTHH:MM:SSZ`, he attends only by a turn after the run started, never by
 the prompt that launched it, unless the `attendance` value in force adds `ask-live`; a value of another shape exits 2.
+With `--build` and no `--since`, `handoff.read_run_start` takes the start from `lease-utc` of that build's `RUN.md`, only while its
+phase is neither held, landing nor terminal and its `session` is the one that asks; nothing checks that such a run is running.
 
 ## The `/build` Skill
 
