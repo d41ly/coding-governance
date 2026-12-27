@@ -21,7 +21,7 @@ landing — 1a2b3c4d · recorded · from 9f8e7d6c
 ```
 
 The last word is the default branch's tip before the landing. Running it again is safe: it prints `already recorded` and
-changes nothing. <!-- usage: verb:unattended.sh:--deploy a0dcc59f -->
+changes nothing. <!-- usage: verb:unattended.sh:--deploy 0c2d22f2 -->
 
 Another machine may record the landing instead, when it takes over the build. It cannot see whether a bar ran on the
 first machine, so it does not guess. The record reads `landed-ungated`, and `pre-push` says
@@ -115,7 +115,7 @@ remote: `verdict`, `published` and `run_id`, one per line, or `verdict none` whe
 
 A red on the landed commit stays open until something settles it.
 `python tools/loop/deploy_items.py core-settled <sha>` says whether anything has. It exits 0 for settled, 1 for open and 2
-when it could not find out. So far it only answers: no step refuses to close a build on an open red yet.
+when it could not find out. [The deploy step `close`](#when-the-close-waits) refuses to close a build on an open red.
 <!-- usage: script:tools/loop/deploy_items.py#core-settled 39c250bb -->
 
 | It prints | Why |
@@ -165,6 +165,74 @@ The exits of `--deploy distill`:
 | 2 | the landing is another build's, or the remote did not answer. In the second case, run it again |
 | 3 | the record is refused, or three writes in a row were lost |
 
+## Run the deploy steps
+
+A landing is not the end of a build. The steps around it run in one order, and one command runs them:
+
+<!-- run: no — writes refs on the remote and commits, and carries placeholders the shell reads as redirects -->
+```bash
+bash tools/unattended/unattended.sh --deploy run <slug> --to-land
+bash tools/unattended/unattended.sh --deploy run <slug> <sha>
+```
+
+The first form runs the steps before the landing: run it after the last `--prepare` and before `--close`. The second runs
+those after the landing. `--landed` prints it for you as its last line, with the commit filled in.
+
+| Step | What it does | It stops the run when |
+|---|---|---|
+| `current` | checks that a green bar still stands for the tree you are about to land, and keeps the answer at `refs/gov/comparison/<sha>` | the tree has no green bar, or the default branch moved since. Exit 1: prepare and test again |
+| `mandate` | checks that the owner let this build land, by the policy key `autonomy` | nobody did. Exit 1 |
+| `parents` | checks that every parent build has landed | one has not, exit 3, or one ended without landing, exit 4 |
+| `core` | the full bar on the landed commit, described above | the bar still runs, exit 3 |
+| `record`, `distill` | the record, and its line on the decision rows | the write failed |
+| `notify` | makes sure that each build that depends on this one was told of the landing, once | a message could not be posted. Exit 1 |
+| `snapshot` | saves the build's card in the build folder, one commit on your branch | the card was not saved. Exit 2 |
+| `unlease` | copies the build's mail into its folder, lands that copy, deletes the mail from the remote, and ends the build's leases | the copy could not land. Exit 3, and nothing was deleted |
+| `close` | records that the build is over, and lands that record | one of its three conditions does not hold. Exit 3 |
+
+You can also run one step alone, with its name in place of `run`: `--deploy current <slug>`.
+
+A step that has no command yet prints `unarmed`, and one that another build will bring prints `stand-in`. Neither is a pass.
+The run goes on past both.
+
+**Exit 3 means wait, not failure.** Run the same command again later, on this machine or on another. Each step finds what
+it did before and does it once, so nothing is posted, landed or deleted twice.
+
+Run the second form from a clean run branch that holds the landed commit, not from the default branch. `unlease` and
+`close` each make a commit there and land it with your lander, so the merge bar checks it like any landing. One landing is
+enough when nothing holds the close.
+
+### If the machine stops in the middle
+
+The build's lease stays live after `--landed`, until `unlease` ends it. If the session that landed the build dies, another
+one can take the build over once the lease is stale, and run the second form:
+
+<!-- run: no — writes a lease on the remote, and carries placeholders the shell reads as redirects -->
+```bash
+bash tools/unattended/unattended.sh --lease take-over build <slug>
+```
+
+After `unlease`, the lease reads `landed` for good. Nobody can take that build again, and `--lease prune` never deletes the lease.
+
+### When the close waits
+
+`close` prints `close — <slug> · held · <condition> · <why>` and names the first condition that does not hold:
+
+| Condition | What it needs |
+|---|---|
+| `check_unleased` | the build's leases have ended and its mail is copied and deleted. Run `--deploy unlease` |
+| `check_released` | the policy key `build.closes` lets a landing close the build. A value that waits for a release holds it here |
+| `check_core_settled` | the full bar on the landed commit was green, or [its red is settled](#when-a-red-is-settled) |
+
+On a red with a filed patch, the build waits by itself. Each new answer of a bar on any landed commit asks `close` again,
+so the patch's green closes the build. After `flow.wait-ceiling` hours, counted from the landing record, you get one owner
+item. To end the wait, write the exception above or raise that key, then run `--deploy close <slug> <sha>`.
+
+`--close` is another command. It runs before the push and checks that the build is finished. `--deploy close` runs after the
+push and records that the build is over.
+
+With `RUN_CLAIMS` off there is no lease to end: the second form prints `deploy — dark: RUN_CLAIMS is off` and does nothing.
+
 ## Fill in a field
 
 The steps after a landing do this for you. By hand:
@@ -190,4 +258,6 @@ commit on the ref, and `git log refs/gov/remote/landing/<sha>` shows them after 
 - `core` and `review` can be written by anyone who may push. Before you act on one, check it at its source. The source
   of `core`, `refs/gov/core-verdict/<sha>`, can be written by them too.
 - With `GATE_POST_MERGE=ci`, a CI run that never answers reads `running` for as long as you ask.
+- `close` does not read whether a release worked: no step reads a release yet.
+- A message sent to the build's mail while `unlease` runs stops it, exit 2. Run it again.
 - A landing you push without a build name leaves no record.

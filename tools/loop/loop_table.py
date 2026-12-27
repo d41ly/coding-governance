@@ -764,7 +764,7 @@ def main(argv):
                   ("move stand-in", move + ["planning", "--item", "item.plan.exit", "--outcome", "recorded"], 0,
                    "move — build · planning → designing · item.plan.exit", "stand-in dRankedPlan"),
                   ("move landed", move + ["deploying", "--item", "item.deploy.close", "--outcome", "closed"], 0,
-                   "move — build · deploying → landed · item.deploy.close · stand-in dShippedRelease", ""),
+                   "move — build · deploying → landed · item.deploy.close", ""),
                   ("move refused", move + ["planning", "--item", "item.plan.triage-judge", "--outcome", "refuse"], 0,
                    "move — build · planning → refused", ""),
                   ("move withdrawn", move + ["building", "--item", "item.life.close", "--outcome", "withdrawn",

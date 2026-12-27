@@ -5024,6 +5024,22 @@ hit "$(run_hostile_verb entry-claim 'yes\nphase: LANDED')" "claim not written �
 hit "$(run_hostile_verb lease 'yes\nphase: LANDED')" "lease — off"
 # --deploy needs none either: the switch off is an outcome there too.
 hit "$(run_hostile_verb deploy 'yes\nphase: LANDED')" "landing — not written: RUN_CLAIMS is off"
+# ---- DEPL-dShippedRelease-4: the walk after a landing, and each item that writes, is dark there too, exit 0; a form
+# ---- no item takes, a slug that is no folder name and an item with no landed commit to read are each exit 2.
+for _dv in "run tRun $BASE" "notify tRun $BASE" "snapshot tRun" "unlease tRun $BASE" "close tRun $BASE --release-outcome verified"; do
+  out=$(run --deploy $_dv); rc=$?
+  same "DSR4 --deploy $_dv is dark, exit 0" "$rc · $out" "0 · deploy — dark: RUN_CLAIMS is off"
+done
+_dv="landing — not written: the form is --deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for current, mandate, parents, snapshot, --deploy <item> <slug> [<sha>] for record, distill, core, notify, unlease, close, close taking --release-outcome <kind> last, and --deploy field <sha> <key> <text>"
+for _df in "nothing tRun" "current tRun $BASE" "close tRun $BASE --release-outcome" "run"; do
+  out=$(run --deploy $_df); rc=$?
+  same "DSR4 --deploy $_df is no form, exit 2" "$rc · $out" "2 · $_dv"
+done
+out=$(run --deploy core a/b); rc=$?
+same "DSR4 --deploy over a slug that is no folder name exits 2" "$rc · $out" "2 · deploy — not run: the build is no build-folder name: a/b"
+out=$(run --deploy core tRun); rc=$?
+same "DSR4 --deploy with no landed commit to read exits 2, naming the form that gives one" "$rc · $out" \
+  "2 · deploy — core · no landed commit: memory/builds/tRun/RUN.md holds no LANDING committed at HEAD, so name it: --deploy core tRun <sha>"
 hit "$(run_hostile_verb quiesce 'yes\nphase: LANDED')" "RUN_CLAIMS is not on, so no lease is read"
 # ---- ...and the two refusals by name, each form. The file is byte-identical after each (AC4's rule).
 # ---- The CR values ride variables: a `$'\r'` spelled inside a command substitution loses the byte
@@ -19978,13 +19994,15 @@ seed_claim tRun 00000000-0000-4000-8000-000000000016 k-older live "$(derive_clai
 out=$(run --resume tRun --keepalive-id k1); rc=$?
 same "AC18 the same-session row exits 0" "$rc" "0"
 same "AC18 ...and rewrites the claim under the holder's keepalive" "$(read_claim_field tRun keepalive)" "k1"
-# ---- AC20: --landed writes released over the run's own live claim (TOOL-dPlacedRequest-16 S2), and
-# ---- --claims reads it released.
+# ---- AC20: --landed leaves the run's own claim live (DEPL-dShippedRelease-4 AC9, AC13, which ended the
+# ---- `released` of TOOL-dPlacedRequest-16 S2), --claims reads it live, and its last line names the walk that
+# ---- closes it. RED against a driver whose --landed writes a status.
 build_claim_landing
 out=$(run --landed tRun)
 hit  "$out" "phase LANDED · witness"
-same "AC20 --landed writes released" "$(read_claim_field tRun status)" "released"
-same "AC20 ...which --claims reads released" "$(bash "$SCRIPT" --claims 2>/dev/null | awk -F'\t' '$1 == "tRun" { print $5 }')" "released"
+same "AC20 --landed leaves the claim live" "$(read_claim_field tRun status)" "live"
+same "AC20 ...which --claims reads live" "$(bash "$SCRIPT" --claims 2>/dev/null | awk -F'\t' '$1 == "tRun" { print $5 }')" "live"
+same "AC20 ...and its last line names the walk" "$(printf '%s\n' "$out" | tail -1)" "next: --deploy run tRun $(git rev-parse HEAD)"
 remove_claim_landing
 # ...and under LANDER_MODE=in-place, where --landed stages nothing and only observes (spec rev-7).
 arm_claim_fixture; mutate .unattended.conf 's/^LANDER_MODE="primary"$/LANDER_MODE="in-place"/'; fixture
@@ -19992,7 +20010,8 @@ rm -f "$GH_STOP" "$GH_LOG"; run --preflight tRun --keepalive-id k1 >/dev/null
 sed -i 's/^phase: .*/phase: LANDING/' memory/builds/tRun/RUN.md; fixture; git push -q -f origin HEAD:main
 out=$(run --landed tRun)
 hit  "$out" "phase LANDED (derived: "
-same "AC20 the in-place --landed writes released too" "$(read_claim_field tRun status)" "released"
+same "AC20 the in-place --landed leaves it live too" "$(read_claim_field tRun status)" "live"
+same "AC20 ...and names the walk" "$(printf '%s\n' "$out" | tail -1)" "next: --deploy run tRun $(git rev-parse HEAD)"
 remove_claim_landing
 
 # ---- --beat: off, it names the switch; on a LIVE run it skips a beat not yet due and renews one that
@@ -21809,6 +21828,12 @@ for cl_v in --quiesce --unlease; do
   cl_out=$(cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "$SCRIPT" "$cl_v" tFix extra words 2>&1); cl_rc=$?
   same "WOM58 S7/S9 $cl_v outside its form exits 2" "$cl_rc" "2"; hit "$cl_out" "not done · the form is $cl_v <slug>"
 done
+# ---- DEPL-dShippedRelease-4: the closer of a landed build is the same body, so it refuses the same session; a
+# ---- landed commit it cannot name is exit 2 before any read of the lease.
+cl_out=$(cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s2 GOV_RUNLOG=0 bash "$SCRIPT" --deploy unlease tFix HEAD 2>&1); cl_rc=$?
+same "DSR4 --deploy unlease as a session holding no build lease exits 2" "$cl_rc" "2"; hit "$cl_out" "unlease — refused · not-holder"
+cl_out=$(cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "$SCRIPT" --deploy unlease tFix nosuch 2>&1); cl_rc=$?
+same "DSR4 --deploy unlease of no commit exits 2" "$cl_rc · $cl_out" "2 · unlease — not done · nosuch names no commit here and is no full sha"
 same "WOM58 S7/S9 ...and the build lease s1 holds is unmoved" "$(git --git-dir="$LF/origin.git" rev-parse -q --verify refs/gov/leases/tFix/build)" "$cl_tip"
 # ---- AC19: CLAIM_MODES names `lease`; the GH19 arm above holds its eight cells typed.
 hit  "$gc_modes" "lease"

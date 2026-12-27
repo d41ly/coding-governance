@@ -31,7 +31,7 @@ policies = [
   "review.design.round-count", "review.design.rounds", "review.findings", "review.follow-up",
   "review.left-shift", "review.max-rounds", "review.opt-in", "review.twin", "review.unclassed",
   "review.unverified", "run.owner-deadline", "runtime.act-ceiling", "runtime.agents-in-flight", "transitions.record",
-  "verdict.peer.signers", "verdict.remote.pin",
+  "verdict.peer.signers", "verdict.remote.pin", "verdict.tree",
 ]
 resolves = ["agent-cap", "playbook-render", "policy", "roles", "runtime", "unattended"]
 # The definition names no other kit's file. Its reader is stdlib only but for `read_actor_base`, which

@@ -3,7 +3,8 @@
 (DEPL-dShippedRelease-1), a spec run landed past an unbuilt parent (DEPL-dShippedRelease-82), a landed build out of the
 landing queue (DEPL-dShippedRelease-93), the distill check that measured nothing (DEPL-dShippedRelease-2), and the full
 bar's verdict on a landed commit, written, read, routed and settled (DEPL-dShippedRelease-13) and read before its landing has
-a record (DEPL-dShippedRelease-53), each over a scratch world of its own.
+a record (DEPL-dShippedRelease-53), and the walk over the items around a landing, to the build's close
+(DEPL-dShippedRelease-4), each over a scratch world of its own.
 
     python deploy_fixture.py --all
     python deploy_fixture.py --case <name>
@@ -13,7 +14,7 @@ lander and reader in them, one line per check. The exit is 0 where every check o
 raises is a miss and the next case runs. `--all` runs `CASE_JOBS` cases at once (DEPL-dShippedRelease-153), each in a
 process, an environment and a temp directory of its own, prints each case's lines whole and in the order of `CASES`, and
 ends on `deploy-fixture: <n> case(s) · <m> missed`. A case that passes `CASE_BOUND_S`, or ends without its closing line,
-is a miss by name.
+is a miss by name. `--case` takes the names of `CASE_NAMES` too, each a criterion held in another case's world.
 
 WHAT IT DOES NOT CHECK: a remote other than a local bare repository, so no slow or refusing host; the record door's scan,
 which the memory-tree kit's own fixture drives; the default branch's bar, the clones' hook being a stub and the bar on a
@@ -22,8 +23,10 @@ landed commit one script of the case's; and a real remote CI, whose backend the 
 import argparse
 import concurrent.futures
 import contextlib
+import io
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -938,8 +941,373 @@ def check_core_unplanted(w):
     w.check("S3: a setter that crashed is no absent record", got == di.NOT_RECORDED, got)
 
 
-#: Each case: its text, its check and the world it takes.
+# ------------------------------------------------------------------------------- the walk and its items
+def write_green_tree(w, clone, commit="HEAD"):
+    """The full bar's green verdict on the tree of `commit`, as the runner leaves it in the git dir of `clone`."""
+    sha, tree = (read_git(clone, "rev-parse", name)[1] for name in (commit, "%s^{tree}" % commit))
+    write_fixture_files(clone / ".git/gate-verdict", {tree: "tree\t%s\nsha\t%s\nverdict\tGREEN\nkind\tfull\nrun_id\tplant\nreused"
+                                                      "\t0\nreused_cache\t0\nselection\tnone\n" % (tree, sha)})
+
+
+def write_main_commit(w, files, subject="policy"):
+    """`files` committed on the hub's main from the clone `b` and fetched into the clone `a` -> the commit."""
+    run_fixture_git(w.b, "fetch", "-q", FIXTURE_REMOTE)
+    run_fixture_git(w.b, "checkout", "-q", "-f", "-B", "main", FIXTURE_REMOTE + "/main")
+    sha = di.write_fixture_commit(w.b, files, subject)
+    run_fixture_git(w.b, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+    run_fixture_git(w.a, "fetch", "-q", FIXTURE_REMOTE)
+    return sha
+
+
+def check_engine_walk(w):
+    """DEPL-dShippedRelease-4 AC1, AC2 and AC3 over one build before its landing: the walk's order and its stops, whether a
+    green verdict still stands for the tree about to land, and what the owner's word for it is under each `autonomy`."""
+    rows, ran = di.read_items(di.KIT), []
+    swap = {"item.deploy.notify": ["item.deploy.core"], "item.deploy.recommend": ["item.deploy.notify"]}
+    planted = [{**row, "needs": swap.get(row["tag"], row["needs"])} for row in rows]
+    definition, where = di.read_definition(di.KIT)
+    held = {**definition, "stand-in": [*definition["stand-in"], {"item": "item.deploy.distill", "owner": "dPlanted"}]}
+    verbs = di.read_deploy_verbs(w.a)
+    want = {"current", "mandate", "parents", "snapshot", "record", "distill", "core", "notify", "unlease", "close"}
+    w.check("AC1: the driver names the items it runs, and which take the landed commit", want <= set(verbs) and verbs["close"]
+            and not verbs["mandate"], verbs)
+
+    def run_walk(rc_of, before=None, after=di.LAND_ITEM):
+        said = io.StringIO()
+        with mock.patch.multiple(di, read_items=lambda _kit: planted, read_definition=lambda _kit: (held, where),
+                                 read_deploy_verbs=lambda _root: {name: verbs[name] for name in want},
+                                 run_deploy_item=lambda name, _slug, sha, _root: ran.append((name, sha)) or rc_of.get(name, 0)), \
+                contextlib.redirect_stdout(said):
+            rc = di.run_deploy_items(di.FX_BUILD, "1" * 40, w.a, before, after)
+        lines = [ln.removeprefix("deploy — ") for ln in said.getvalue().splitlines()]
+        return rc, lines
+    rc, said = run_walk({"record": 3})
+    order = [ln.split(" · ")[0].rpartition(".")[2] for ln in said if ln.startswith("item.")]
+    w.check("AC1: the walk follows the planted needs, not the shipped order", rc == 3 and order[:3] == ["core", "notify",
+            "record"], said)
+    w.check("AC1: an exit 3 stops it there, named as held", said[-1] == "item.deploy.record · held · exit 3" and
+            [name for name, _sha in ran] == ["core", "notify", "record"], (said, ran))
+    ran.clear()
+    rc, said = run_walk({})
+    w.check("AC1: run again from the top it reaches the end, each item given the commit it takes", rc == 0 and
+            [name for name, _sha in ran] == ["core", "notify", "record", "snapshot", "unlease", "close"] and
+            {name for name, sha in ran if sha} == {"core", "notify", "record", "unlease", "close"}, (said, ran))
+    w.check("AC1: a stand-in and an item with no verb are said and passed", "item.deploy.distill · stand-in dPlanted" in said and
+            [ln for ln in said if "unarmed" in ln] == ["item.deploy.%s · unarmed · no --deploy %s · %s" % row for row in (
+                ("recommend", "recommend", "dDeclaredLoop"), ("released", "released", "dShippedRelease"))], said)
+    ran.clear()
+    rc, said = run_walk({}, before=di.LAND_ITEM, after=None)
+    w.check("AC1: --to-land stops short of the landing", rc == 0 and [name for name, _sha in ran] == ["current", "mandate",
+            "parents"] and said[-1] == "fixture · walked to the landing", (said, ran))
+
+    base = write_main_commit(w, {**di.render_fixture_specs(di.FX_BUILD, ["CLOSED"]), "memory/builds/tPatch/README.md":
+                                 di.render_fixture_readme("tPatch")}, "specs")
+    run = "memory/builds/%s/RUN.md"
+    run_fixture_git(w.a, "checkout", "-q", "-B", "branch/fixture-run", FIXTURE_REMOTE + "/main")
+    di.write_fixture_commit(w.a, {run % di.FX_BUILD: di.render_fixture_run(di.FX_BUILD, "LANDING", base) + "branch-ref: refs/"
+                                  "heads/branch/fixture-run\n", run % "tNone": di.render_fixture_run("tNone", "BUILDING", base),
+                                  "memory/builds/tNone/README.md": di.render_fixture_readme("tNone")}, "TOOL-fixture-1: work")
+    run_fixture_git(w.a, "checkout", "-q", "--detach", FIXTURE_REMOTE + "/main")
+    run_fixture_git(w.a, "merge", "-q", "--no-ff", "-m", "prepared", "branch/fixture-run")
+    run_fixture_git(w.a, "checkout", "-q", "-B", "branch/fixture-run")
+    head = read_git(w.a, "rev-parse", "HEAD")[1]
+    ref = "refs/gov/comparison/%s" % head
+
+    def read_comparison(ref):
+        return dict(ln.split(": ", 1) for ln in read_git(w.hub, "log", "-1", "--format=%b", ref, "--")[1].splitlines() if ": " in ln)
+    rc, said = run_deploy(w, w.a, "current", di.FX_BUILD)
+    w.check("AC2: with no verdict on the tree it is stale", rc == 1 and read_comparison(ref).get("verdict-tree") == "none", said)
+    write_green_tree(w, w.a)
+    rc, said = run_deploy(w, w.a, "current", di.FX_BUILD)
+    got = read_comparison(ref)
+    w.check("AC2: a green prepared merge on the tip is current, on the record", rc == 0 and tuple(got) == di.COMPARISON_FIELDS
+            and (got["result"], got["mode"], got["tip"]) == ("current", "prepared-merge", base), (rc, got))
+    stood = w.read_ref(ref)
+    run_deploy(w, w.a, "current", di.FX_BUILD)
+    w.check("AC2: asked again it writes nothing", w.read_ref(ref) == stood, stood)
+
+    rc, said = run_deploy(w, w.a, "mandate", di.FX_BUILD)
+    w.check("AC3: under plan-only an authorization the run can reach passes", rc == 0 and "the plan's authorization stands" in
+            said, (rc, said))
+    rc, said = run_deploy(w, w.a, "mandate", "tNone")
+    w.check("AC3: a build no owner committed does not", rc == 1 and "does not read met" in said, (rc, said))
+    w.write_hub_commit("refs/gov/claims/tPatch", "gov-claim claims/tPatch\n\nclaimant-key: a:s\nsession: s\ndisposition: patch\n")
+    rc, said = run_deploy(w, w.a, "mandate", "tPatch")
+    w.check("AC3: a placed patch answers by its own ratification", rc == 0 and "a placed patch reads auto" in said, (rc, said))
+    di.read_memory_tree("build_records.py")
+    import build_records
+    for word in ("three-gates", "every-stage"):
+        write_main_commit(w, {".governance/policy.toml": 'autonomy = "%s"\n' % word})
+        rc, said = run_deploy(w, w.a, "mandate", di.FX_BUILD)
+        w.check("AC3: under %s the plan alone does not" % word, rc == 1 and "%s is held" % di.MANDATE_ITEM in said, (rc, said))
+        if word == "three-gates":
+            rc, said = run_deploy(w, w.a, "current", di.FX_BUILD)
+            w.check("AC2: once the tip moves it is stale", rc == 1 and read_comparison(ref)["result"] == "stale", (rc, said))
+        rel = build_records.write_disposition(w.a, di.FX_BUILD, "TOOL-fixture-1", di.MANDATE_ITEM, "authorized", "terminal")
+        run_fixture_git(w.a, "add", "-A")
+        rc, said = run_deploy(w, w.a, "mandate", di.FX_BUILD)
+        w.check("AC3: and the owner's disposition of its gate passes it", rc == 0 and "is released" in said, (rc, said))
+        run_fixture_git(w.a, "rm", "-q", "-f", "--", rel)
+    write_main_commit(w, {".governance/policy.toml": '[verdict]\ntree = "build-tip"\n'})
+    side = read_git(w.a, "rev-parse", "HEAD^2")[1]
+    write_green_tree(w, w.a, side)
+    rc, said = run_deploy(w, w.a, "current", di.FX_BUILD)
+    got = read_comparison("refs/gov/comparison/%s" % side)
+    w.check("AC2: under build-tip the build's own side is compared, and a moved tip is not", rc == 0 and
+            (got.get("result"), got.get("mode")) == ("current", "build-tip"), (rc, said, got))
+
+
+#: What the hub writes down of each ref it takes, in the order it takes them: the sha before, the sha after and the ref.
+FX_REF_LOG = '#!/bin/sh\ncat >> "%s"\n'
+
+
+#: A module the kickoff engine imports to commit a card, where it finds the one tracked file of that name: this tree's own.
+FX_MODULE = "import sys\n__file__ = %r\nsys.path.insert(0, %r)\nexec(compile(open(__file__, encoding='utf-8').read(), __file__, 'exec'))\n"
+
+
+def write_engine_world(w, mode):
+    """The hub's main holding what a landing of the fixture build needs to be closed from its records: a spec, so a record
+    has an anchor, `fixtureTwo` as its dependent, the lander under `mode`, and the kickoff engine with the two modules it
+    commits a card by, each a launcher of this tree's own. The clone `a` then stands on its run branch, its session holding the build's lease -> the tip of main."""
+    from loop_transition import KICKOFF_ENGINE, KICKOFF_HOME, render_child_edges
+    engine = next(p for d in KIT.parents for p in d.glob("*/%s/%s" % (KICKOFF_HOME, KICKOFF_ENGINE)))
+    conf = (di.FX_CONF % "on").replace('LANDER="echo land"', 'LANDER="bash %s"' % (KIT.parent / di.LANDER).as_posix())
+    readme = di.render_fixture_readme(di.FX_BUILD) + "\n" + render_child_edges([di.FX_TWO]) + "\n"
+    modules = [di.resolve_kit_dir(home, anchor, KIT) / anchor for home, anchor in (
+        ("loop", "loop_transition.py"), ("memory-tree", "build_records.py"))]
+    tip = write_main_commit(w, {
+        ".unattended.conf": conf.replace('LANDER_MODE="primary"', 'LANDER_MODE="%s"' % mode),
+        "memory/builds/%s/README.md" % di.FX_BUILD: readme, **di.render_fixture_specs(di.FX_BUILD, ["CLOSED"]),
+        "kick/%s/%s" % (KICKOFF_HOME, KICKOFF_ENGINE): '#!/usr/bin/env bash\nexec bash "%s" "$@"\n' % engine.as_posix(),
+        **{"kick/%s/%s" % (p.parent.name, p.name): FX_MODULE % (str(p), str(p.parent)) for p in modules}}, "world")
+    write_fixture_files(w.hub, {"hooks/post-receive": FX_REF_LOG % (w.top / "refs").as_posix()})
+    (w.hub / "hooks/post-receive").chmod(0o755)
+    w.write_lander_clone(w.a, di.FX_BUILD)
+    w.write_lease(di.FX_BUILD)
+    return tip
+
+
+def write_closed_run(w):
+    """The run record of the fixture build committed at LANDING on the run branch of the clone `a`, as its close leaves it."""
+    return di.write_fixture_commit(w.a, {FX_RUN: di.render_fixture_run(di.FX_BUILD, "LANDING").replace(
+        "run-branch: %s" % di.FX_KEPT, "run-branch: refs/heads/branch/%s-run\nbranch-ref: refs/heads/branch/%s-run" % (
+            di.FX_BUILD, di.FX_BUILD)) + "units-at-landing: TOOL-%s-1\n" % di.FX_BUILD}, "records(%s): close" % di.FX_BUILD)
+
+
+def read_ref_log(w):
+    """`[(the sha after, the ref)]` of each ref the hub took, oldest first."""
+    path = w.top / "refs"
+    rows = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+    return [tuple(ln.split()[1:]) for ln in rows]
+
+
+def read_lease_word(w, clone, slug=di.FX_BUILD):
+    """The verdict of the build lease of `slug`, by the driver's `--claims` in `clone`."""
+    return di.read_build_leases(clone).get(slug)
+
+
+def set_lease_aged(clone, slug):
+    """Every sighting the clone's change feed holds of the build lease of `slug` moved to the start of the year: the age the
+    clock of this node reads."""
+    feed = clone / ".git/gov-feed.log"
+    ref = "\trefs/gov/leases/%s/build\t" % slug
+    feed.write_text("".join(re.sub(r"\d{4}-\d\d-\d\dT[\d:]+Z", "2026-01-01T00:00:00Z", ln) if ref in ln else ln
+                            for ln in feed.read_text(encoding="utf-8").splitlines(keepends=True)), encoding="utf-8", newline="\n")
+
+
+def check_closed_walk(w, clone, sha, before, **who):
+    """The walk after the landing of `sha` run in `clone` to its end: one landing of records alone since `before`, holding
+    each copy, and the lease's tombstone after the last mail ref went -> what the hub's main and the lease then read."""
+    rc, said = w.run_script(clone, DRIVER, "--deploy", "run", di.FX_BUILD, sha, **who)
+    w.check("AC9: the walk reaches deploy.close and ends", rc == 0 and "close — %s · closed · %s" % (di.FX_BUILD, sha[:8]) in said
+            and "notify — %s · already posted" % sha[:8] in said and "deploy — %s · walked\n" % di.FX_BUILD in said,
+            (rc, said[-900:]))
+    line = read_git(w.hub, "rev-list", "--first-parent", "%s..main" % before)[1].split()
+    paths = read_git(w.hub, "diff", "--name-only", before, "main")[1].splitlines()
+    kinds = [kind for kind in ("-card-", "-mailbox-message-", "-transition-") if any(kind in p for p in paths)]
+    w.check("AC5: one landing, records alone, holds the snapshot, the copies and the transition", len(line) == 1 and
+            len(kinds) == 3 and all(p.startswith("memory/builds/%s/" % di.FX_BUILD) for p in paths), (line, paths))
+    copies = [read_git(w.hub, "show", "main:" + p)[1] for p in paths if "-mailbox-message-" in p]
+    w.check("AC6: each message has its one copy on the default branch, marked undisposed", len(copies) == 2 and all(
+        "**State:** undisposed" in text for text in copies) and any("a note nobody answered" in text for text in copies), copies)
+    log, lease = read_ref_log(w), "refs/gov/leases/%s/build" % di.FX_BUILD
+    gone = [n for n, (new, ref) in enumerate(log) if ref.startswith("refs/gov/mail/%s/" % di.FX_BUILD) and not new.strip("0")]
+    w.check("AC6 and AC7: the default branch took the copies before a mail ref went, and the tombstone is the last write",
+            bool(gone) and max(n for n, (new, _ref) in enumerate(log) if new == w.read_ref(di.FX_MAIN)) < gone[0] and
+            gone[-1] < max(n for n, (_new, ref) in enumerate(log) if ref == lease), log[-14:])
+    w.check("AC9: the build lease reads terminal", read_lease_word(w, clone) == di.LEASE_OVER, lease)
+    return w.read_ref(di.FX_MAIN), w.read_ref(lease)
+
+
+def write_note(w):
+    """One message of the fixture build to its dependent that nobody answers, posted from the clone `a`."""
+    body = w.top / "note.txt"
+    body.write_text("a note nobody answered\n", encoding="utf-8", newline="\n")
+    w.run_script(w.a, DRIVER, "--mail", "post", di.FX_BUILD, "--to", "build:%s" % di.FX_TWO, "--kind", "intake", "--subject",
+                 "a note", body.as_posix())
+
+
+def check_engine_records(w):
+    """DEPL-dShippedRelease-4 AC4 to AC7 over one landing made by the lander and walked by the session that made it."""
+    write_engine_world(w, "in-place")
+    write_note(w)
+    w.run_push_main(w.a, "--prepare", "--slug", di.FX_BUILD)
+    sha = write_closed_run(w)
+    landed = w.run_push_main(w.a, "--land", "--slug", di.FX_BUILD)[0]
+    mail = "refs/gov/mail/%s/a/%s" % (di.FX_BUILD, di.FX_SID)
+    notice = w.read_ref(mail)
+    rc, said = run_deploy(w, w.a, "notify", di.FX_BUILD)
+    w.check("AC4: the notice that rode the landing's push is found, and none is posted", (landed, rc) == (0, 0) and
+            "%s · already posted" % sha[:8] in said and w.read_ref(mail) == notice, (landed, rc, said))
+    run_fixture_git(w.hub, "update-ref", mail, notice + "^")
+    rc, said = run_deploy(w, w.a, "notify", di.FX_BUILD, sha)
+    count = read_git(w.hub, "log", "--format=%H", "--fixed-strings", "--grep=subject: landing %s" % di.FX_BUILD, mail)[1].split()
+    w.check("AC4: a missing one is posted, once", rc == 0 and "%s · posted" % sha[:8] in said and len(count) == 1, (said, count))
+    write_core_plant(w, sha, "GREEN")
+    before, stood = w.read_ref(di.FX_MAIN), w.read_ref(mail)
+    w.write_ticket("build:elsewhere")
+    rc, said = run_deploy(w, w.a, "unlease", di.FX_BUILD, sha)
+    w.check("AC6: with the records landing refused it holds, the mail ref and the build lease as they were", rc == 3 and
+            "records — held · the lander's --prepare exited 6" in said and w.read_ref(mail) == stood and
+            read_lease_word(w, w.a) == di.LEASE_LIVE and w.read_ref(di.FX_MAIN) == before, (rc, said[-600:]))
+    run_fixture_git(w.hub, "update-ref", "-d", di.FX_TICKET)
+    unseen = w.a / ".git/info/exclude"
+    kept = unseen.read_text(encoding="utf-8")
+    unseen.write_text(kept + di.MAIL_COPIES + "\n", encoding="utf-8", newline="\n")
+    run_fixture_git(w.a, "reset", "-q", "--hard", FIXTURE_REMOTE + "/main")   # the copies the held run committed go with it
+    rc, said = run_deploy(w, w.a, "unlease", di.FX_BUILD, sha)
+    unseen.write_text(kept, encoding="utf-8", newline="\n")
+    w.check("AC6: with a copy git does not see, and so nothing to land, it holds by reading the default branch", rc == 3 and
+            "records — nothing to land" in said and "is not on main at" in said and w.read_ref(mail) == stood and
+            read_lease_word(w, w.a) == di.LEASE_LIVE, (rc, said[-600:]))
+    end = check_closed_walk(w, w.a, sha, before)
+    refs = run_fixture_git(w.hub, "for-each-ref", "--format=%(refname)", di.LANDING_NS).split()
+    w.check("AC5: and raises no landing record of its own", refs == ["%s/%s" % (di.LANDING_NS, sha)], refs)
+    rc, said = run_deploy(w, w.a, "run", di.FX_BUILD, sha)
+    w.check("AC5: a second walk lands nothing, posts nothing and writes no lease", rc == 0 and end == (w.read_ref(di.FX_MAIN),
+            w.read_ref("refs/gov/leases/%s/build" % di.FX_BUILD)) and not w.read_ref(mail) and
+            "unlease — %s · already closed" % di.FX_BUILD in said, (rc, said[-900:]))
+
+
+def check_engine_landed(w):
+    """DEPL-dShippedRelease-4 AC8, AC9 and AC13 over one landing, `in-place`: observed by the session that made it, then
+    taken over, walked and closed by another on the other clone, and what the closed lease refuses after."""
+    write_engine_world(w, "in-place")
+    lease = "refs/gov/leases/%s/build" % di.FX_BUILD
+    w.write_hub_commit(lease, (di.FX_LEASE % (di.FX_BUILD, di.FX_BUILD, "live")).replace("renews: -", "renews: yes"))   # it ages
+    write_note(w)
+    sha = write_closed_run(w)
+    run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+    rc, said = w.run_script(w.a, DRIVER, "--landed", di.FX_BUILD)
+    w.check("AC9 and AC13: under in-place --landed leaves the lease live and names the walk", rc == 0 and
+            read_lease_word(w, w.a) == di.LEASE_LIVE and "next: --deploy run %s %s" % (di.FX_BUILD, sha) in said, (rc, said[-600:]))
+    hub = run_fixture_git(w.a, "remote", "get-url", FIXTURE_REMOTE)
+    run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, (w.top / "gone.git").as_posix())
+    queued = w.run_script(w.a, DRIVER, "--lease", "renew", "build", di.FX_BUILD)
+    run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, hub)
+    run_fixture_git(w.b, "fetch", "-q", FIXTURE_REMOTE)
+    w.write_lander_clone(w.b, di.FX_BUILD)
+    di.run_runtime_verb(w.b, "session_binding.py", "set", FX_SID_NEXT, "node", "a")
+    taker = {"CLAUDE_CODE_SESSION_ID": FX_SID_NEXT}
+    early = read_lease_word(w, w.b)
+    set_lease_aged(w.b, di.FX_BUILD)
+    rc, said = w.run_script(w.b, DRIVER, "--lease", "take-over", "build", di.FX_BUILD, **taker)
+    w.check("AC9: once it has aged a second node takes the build over", (early, rc) == (di.LEASE_LIVE, 0), (early, rc, said))
+    write_core_plant(w, sha, "GREEN")
+    end = check_closed_walk(w, w.b, sha, w.read_ref(di.FX_MAIN), **taker)
+    rc, said = w.run_script(w.a, DRIVER, "--lease", "flush")
+    w.check("AC8: a claim queued before the close lands nothing when it is replayed", queued[0] == 0 and "queued" in queued[1]
+            and "yield" in said and w.read_ref(lease) == end[1], (queued, rc, said))
+    rc, said = w.run_script(w.a, DRIVER, "--lease", "acquire", "build", di.FX_BUILD)
+    pruned = w.run_script(w.a, DRIVER, "--lease", "prune", "build", di.FX_BUILD)
+    w.check("AC8: nobody takes the closed build again, and its tombstone is never pruned", (rc, pruned[0]) == (1, 1) and
+            "refused — tombstone" in said and w.read_ref(lease) == end[1] != "", (said, pruned))
+    w.write_lease(di.FX_TWO)
+    rc, said = w.run_script(w.a, DRIVER, "--unlease", di.FX_TWO)
+    w.check("AC7: a build withdrawn runs no records landing", rc == 0 and "build lease withdrawn" in said and "records —" not in
+            said and w.read_ref(di.FX_MAIN) == end[0], (rc, said))
+
+
+def read_core_wait(w):
+    """The keys of the one wait the fixture build holds on its core verdict, {} where the hub holds none."""
+    refs = run_fixture_git(w.hub, "for-each-ref", "--format=%(contents:body)", "refs/gov/waits/%s/" % di.FX_BUILD)
+    return dict(ln.split(": ", 1) for ln in refs.splitlines() if ": " in ln)
+
+
+def check_engine_close(w):
+    """DEPL-dShippedRelease-4 AC10, AC11 and AC13 over one red landing under `primary`: what `--landed` leaves, each term
+    holding the close, the wait of a filed red woken and past its deadline, then the transition recorded."""
+    write_main_commit(w, di.render_fixture_specs(di.FX_BUILD, ["CLOSED"]), "specs")
+    write_item_holder(w)
+    red = write_core_landing(w, "red")
+    rc, said = w.run_script(w.a, DRIVER, "--landed", di.FX_BUILD)
+    w.check("AC13: under primary --landed leaves the lease live too, and names the walk", rc == 0 and "phase LANDED" in said and
+            read_lease_word(w, w.a) == di.LEASE_LIVE and "next: --deploy run %s %s" % (di.FX_BUILD, red) in said, (rc, said[-500:]))
+    run_fixture_git(w.a, "checkout", "-q", "-f", "HEAD", "--", ".")
+    terms, head = ("check_unleased", "check_released", "check_core_settled"), read_git(w.a, "rev-parse", "HEAD")[1]
+
+    def run_close(held, *flags):
+        planted = {name: (lambda *_args, name=name: (held[name], "planted")) for name in held}
+        with mock.patch.multiple(di, **planted):
+            return w.run_verb(w.a, "close", di.FX_BUILD, red, *flags)
+    for term in terms:
+        rc, said = run_close({name: name != term for name in terms})
+        w.check("AC10: %s false holds the close, named, nothing recorded" % term, rc == 3 and "close — %s · held · %s · planted" % (
+            di.FX_BUILD, term) in said and read_git(w.a, "rev-parse", "HEAD")[1] == head, (rc, said))
+    write_core_plant(w, red, "RED", "pushed")
+    rc, said = run_close(dict.fromkeys(terms[:2], True))
+    w.check("AC10: a red nobody filed holds it", rc == 3 and "check_core_settled · unfiled" in said and not read_core_wait(w), said)
+    run_deploy(w, w.a, "core", di.FX_BUILD, red)
+    rc, said = run_deploy(w, w.a, "close", di.FX_BUILD, red)
+    w.check("AC10: a live lease holds it", rc == 3 and "check_unleased · %s live" % di.FX_BUILD in said, (rc, said))
+    w.write_lease(di.FX_BUILD, "landed")
+    rc, said = run_deploy(w, w.a, "close", di.FX_BUILD, red)
+    first = read_core_wait(w)
+    w.check("AC10 and AC11: a filed red not yet green holds it, on a wait for every core verdict", rc == 3 and
+            "check_core_settled · filed %s" % di.derive_red_key(red) in said and (first.get("state"), first.get("on"),
+            first.get("record")) == ("open", "refs/gov/core-verdict/", red), (rc, said, first))
+
+    def run_sweep(verdict=None):
+        if verdict:
+            w.write_hub_commit("refs/gov/core-verdict/%s" % (verdict * 40), "another landing's verdict\n")
+        rc, said = di.run_runtime_verb(w.a, "waits.py", "sweep")
+        print("\n".join(said))
+        return rc, "\n".join(said), read_core_wait(w)
+    rc, said, again = run_sweep("2")
+    w.check("AC11: a verdict wakes it, the close is asked again, and it waits on with the seconds that were left", rc == 0 and
+            "wait — woken" in said and "held · check_core_settled" in said and again.get("state") == "open" and
+            0 < int(again.get("deadline-seconds", 0)) < int(first["deadline-seconds"]), (rc, said, again))
+    write_main_commit(w, {".governance/policy.toml": "[flow]\nwait-ceiling = 0\n"})
+    late = run_sweep("3")[2]
+    time.sleep(2)
+    raised = [run_sweep() for _ in (1, 2)]
+    items = di.read_build_items(di.WAIT_ITEM, di.FX_BUILD, w.a)
+    w.check("AC11: past the deadline it raises one owner item, by however many sweeps", late.get("deadline-seconds") == "0" and
+            raised[0][2].get("state") == "raised" and len(items) == 1 and "raised 0" in raised[1][1], (late, raised, items))
+    rc, said = run_deploy(w, w.a, "close", di.FX_BUILD, red)
+    w.check("AC11: and asked again no wait is declared over it, the owner's item holding no mailbox open", rc == 3 and
+            "the owner holds it" in said and read_core_wait(w).get("state") == "raised", (rc, said))
+    w.run_script(w.a, DRIVER, "--close", di.FX_BUILD)
+    run_fixture_git(w.a, "checkout", "-q", "-f", "HEAD", "--", ".")
+    w.check("AC10: the driver's --close records no transition of this item", di.read_close_commit(
+        di.FX_BUILD, red, "HEAD", w.a) is None, read_git(w.a, "log", "-1", "--format=%s")[1])
+    rc, said = run_close(dict.fromkeys(terms, True), "--release-outcome", "verified")
+    line = read_git(w.a, "log", "-1", "--format=%(trailers:key=Gov-Transition,valueonly)")[1]
+    w.check("AC10: with every term true it records row T3, the release's outcome a field of it", rc == 0 and line.startswith(
+        "deploying -> landed · build=%s · item=%s · sha=%s" % (di.FX_BUILD, di.CLOSE_ITEM, red[:8])) and
+        "release-outcome=verified" in line, (rc, said, line))
+    made = read_git(w.a, "rev-parse", "HEAD")[1]
+    rc, said = run_close(dict.fromkeys(terms, True))
+    w.check("AC10: and once", rc == 0 and "stands at %s" % made[:8] in said and read_git(w.a, "rev-parse", "HEAD")[1] == made, said)
+
+
+#: Each case: its text, its check and the world it takes. The three that walk a landing to its close come first: they take
+#: the longest, and one that started last would run alone.
 CASES = {
+    "engine-records": ("one landing by the lander, walked to its close by the session that made it", check_engine_records, {}),
+    "engine-landed": ("one landing observed, then taken over, walked and closed by another session", check_engine_landed, {}),
+    "engine-close": ("one red landing's close, held by each term, waited on, and recorded", check_engine_close, {}),
+    "engine-walk": ("a build before its landing: the walk's order, its verdict and its owner's word", check_engine_walk, {}),
     "landing-written": ("a landing recorded in one clone, read in the other", check_landing_written, {}),
     "landing-idempotent": ("one landing recorded twice, and commits that are no landing", check_landing_idempotent, {}),
     "landing-takeover": ("a landing recorded from the clone that never landed it", check_landing_takeover, {}),
@@ -967,6 +1335,10 @@ CASES = {
     "core-walk-unplanted": ("the core item run before its landing has a record, then the record", check_core_unplanted, {}),
     "core-settled-filed": ("a filed red under later landings and an exception", check_core_settled_filed, {}),
 }
+#: The criteria DEPL-dShippedRelease-4 names a case for that share the world of another: `--case` takes either name.
+CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk",
+              "engine-notify": "engine-records", "engine-mailbox": "engine-records", "engine-order": "engine-records",
+              "engine-tombstone": "engine-landed", "engine-red-wait": "engine-close", "engine-landed-modes": "engine-close"}
 
 
 def run_case(case):
@@ -1018,9 +1390,9 @@ def main(argv):
     ap = argparse.ArgumentParser(prog="deploy_fixture.py", description=__doc__.split("\n\n")[0])
     how = ap.add_mutually_exclusive_group(required=True)
     how.add_argument("--all", action="store_true", help="run every case")
-    how.add_argument("--case", choices=list(CASES))
+    how.add_argument("--case", choices=[*CASES, *CASE_NAMES])
     args = ap.parse_args(argv)
-    return run_case(args.case) if args.case else run_every_case()
+    return run_case(CASE_NAMES.get(args.case, args.case)) if args.case else run_every_case()
 
 
 if __name__ == "__main__":

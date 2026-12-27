@@ -191,12 +191,13 @@ region = "local"
 
 # The command adapters (TOOL-dWellOiledMachine-6 S8): the supervisor runs a command item only through its row here.
 # `commands` names the `command:<name>` actors the row serves; `run` and `probe` are argvs in which `{python}` is
-# the supervisor's interpreter, `{prefix}` the tool root this kit sits in and `{tool}` the file `anchor` of the kit
-# homed at `kit`, found by resolve_kit_dir; the item's own `args` follow `run`. `python supervise.py
+# the supervisor's interpreter, `{prefix}` the tool root this kit sits in, `{tool}` the file `anchor` of the kit
+# homed at `kit`, found by resolve_kit_dir, and `{slug}` the build the supervisor drives, since an item's answer names
+# none (DEPL-dShippedRelease-4 S14); the item's own `args` follow `run`. `python supervise.py
 # --check-adapters` grades each row through `check_command_adapter_row`.
 [[point]]
 name = "point.command-adapters"
-purpose = "a command item's runner: the lander, the record door and the bar"
+purpose = "a command item's runner: the lander, the deploy items and the bar"
 contract = "a row declares commands, run (an argv) and class, idempotent or reconcile; a reconcile row adds probe, an argv exiting 0 where the effect has already landed (TOOL-dWellOiledMachine-6 S8)"
 
 [[adapter]]
@@ -211,17 +212,123 @@ retention = "forever"
 region = "remote"
 grant = { service = "local", scopes = [], secret = "anonymous" }
 
+# The core Deploy items (DEPL-dShippedRelease-4 S14): each is the unattended driver's `--deploy <item> <slug>`, which
+# takes the landed commit off the build's run-state file, and each is idempotent, so a second run finds its effect.
 [[adapter]]
 point = "point.command-adapters"
-name = "record-door"
-commands = ["deploy.record"]
-class = "idempotent"         # content-addressed: a second write of one record is `exists`
-kit = "memory-tree"
-anchor = "gov_record.py"
-run = ["{python}", "{tool}"]
+name = "deploy-current"
+commands = ["deploy.current"]
+class = "idempotent"
+kit = "unattended"
+anchor = "unattended.sh"
+run = ["bash", "{tool}", "--deploy", "current", "{slug}"]
 tenancy = "project"
 retention = "forever"
-region = "local"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "deploy-mandate"
+commands = ["deploy.mandate"]
+class = "idempotent"
+kit = "unattended"
+anchor = "unattended.sh"
+run = ["bash", "{tool}", "--deploy", "mandate", "{slug}"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "deploy-core"
+commands = ["deploy.core"]
+class = "idempotent"
+kit = "unattended"
+anchor = "unattended.sh"
+run = ["bash", "{tool}", "--deploy", "core", "{slug}"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "deploy-record"
+commands = ["deploy.record"]
+class = "idempotent"
+kit = "unattended"
+anchor = "unattended.sh"
+run = ["bash", "{tool}", "--deploy", "record", "{slug}"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "deploy-distill"
+commands = ["deploy.distill"]
+class = "idempotent"
+kit = "unattended"
+anchor = "unattended.sh"
+run = ["bash", "{tool}", "--deploy", "distill", "{slug}"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "deploy-notify"
+commands = ["deploy.notify"]
+class = "idempotent"
+kit = "unattended"
+anchor = "unattended.sh"
+run = ["bash", "{tool}", "--deploy", "notify", "{slug}"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "deploy-snapshot"
+commands = ["deploy.snapshot"]
+class = "idempotent"
+kit = "unattended"
+anchor = "unattended.sh"
+run = ["bash", "{tool}", "--deploy", "snapshot", "{slug}"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "deploy-unlease"
+commands = ["deploy.unlease"]
+class = "idempotent"
+kit = "unattended"
+anchor = "unattended.sh"
+run = ["bash", "{tool}", "--deploy", "unlease", "{slug}"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "deploy-close"
+commands = ["deploy.close"]
+class = "idempotent"
+kit = "unattended"
+anchor = "unattended.sh"
+run = ["bash", "{tool}", "--deploy", "close", "{slug}"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
 grant = { service = "local", scopes = [], secret = "anonymous" }
 
 [[adapter]]

@@ -1065,10 +1065,6 @@ item = "item.test.exit"
 owner = "dWitnessedBar"
 
 [[stand-in]]
-item = "item.deploy.current"
-owner = "dShippedRelease"
-
-[[stand-in]]
 item = "item.life.request"
 owner = "dWellOiledMachine"
 
@@ -1079,10 +1075,6 @@ owner = "dRankedPlan"
 [[stand-in]]
 item = "item.plan.triage-judge"
 owner = "dRankedPlan"
-
-[[stand-in]]
-item = "item.deploy.close"
-owner = "dShippedRelease"
 
 [[stand-in]]
 item = "item.life.close"

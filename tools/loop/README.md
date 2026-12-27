@@ -631,6 +631,34 @@ What it does not check: that a bar ran, since any push grant can write the ref; 
 `running` with no clock of its own; and, where a later landing replaced the start record, when a run began, its log's
 last write standing in.
 
+### The walk over the items
+
+`run_deploy_items(slug, sha, root, before, after)` (DEPL-dShippedRelease-4), the verb `run`, walks the items of
+`step.deploy` for `--deploy run`. The order is `derive_needs_order` over the rows' `needs`, typed nowhere: with `--to-land`
+the items before `item.deploy.land`, else those after it. Each runs through the unattended driver's `--deploy <item>`, which
+`read_deploy_verbs` finds on the driver's own two lists, so an item joins the walk by joining the driver. One a
+`[[stand-in]]` row holds prints `stand-in`, one with no verb `unarmed`, and neither stops the walk. The first exit that is
+not 0 does, and is its own.
+
+| the item | its function | what it reads |
+|---|---|---|
+| `current` | `run_deploy_current` | HEAD's place on the advertised tip under `verdict.tree`, and the run-gates kit's `verdict_backends.py read`; it writes the `comparison` record |
+| `mandate` | `run_deploy_mandate` | `autonomy`, then the driver's `--authorization`, a placed patch's ratification or its held gates |
+| `notify` | `run_deploy_notify` | the build's sent mail, for the `landed` message each dependent is owed |
+| `snapshot` | `run_deploy_snapshot` | nothing: the kickoff engine's terminal card follow |
+| `close` | `run_deploy_close` | `check_unleased`, `check_released`, `check_core_settled`, in that order |
+
+`close` records row T3 through `loop_transition.py record` where every term holds, `release-outcome` a field of it where
+one is given, and the driver lands it. The records landing asks `check_close_due`, the last two terms, while the lease is
+still live, so the transition rides the landing that carries the mailbox's copies: `run_landing_records`, the verb
+`landing-records`, commits those copies and that transition, and refuses a tree holding any other work. Exit 5 of either
+verb, `NOTHING_OWED`, is its word for nothing left to land, so no crash reads as one. A filed red declares the runtime kit's
+wait `core-settled`, its clock the landing record's first commit.
+
+What the walk does not check: that the lander was reached through it, since `--land` reads no comparison record; a mail ref
+holding only owner items, which the sweep may raise about a build that is over and which keeps no mailbox open; and a
+core verdict written between a close's read of it and the wait it declares, which the wait's deadline answers.
+
 `deploy_fixture.py --all` runs `CASE_JOBS` cases at once, each in a process and a temp directory of its own, and prints
 each case's lines whole and in the declared order. A case past `CASE_BOUND_S`, or one that ends without its closing
 line, is a miss by name.
@@ -643,6 +671,7 @@ python <prefix>/loop/deploy_items.py core-settled <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py derive-red-key <sha> [--root <path>]
 python <prefix>/loop/deploy_fixture.py --all
 python <prefix>/loop/deploy_fixture.py --case distill-empty-join
+python <prefix>/loop/deploy_fixture.py --case engine-walk
 ```
 
 ## The transition record
@@ -669,7 +698,8 @@ and `scenario` and `scenario-settled`, the build's scenarios and any conflict se
 the writer derives through `scenario.py`'s `derive_move_scenarios` and refuses from a `--field` too, and
 `budget` and `draw`, `BUDGET_FIELDS`, a move's rework budget rows, which the writer derives through
 `budget.py`'s `render_budget_fields` where a set without `log` leaves the build no record, and refuses
-from a `--field` as well, and `disposed`, the mail the move disposed, derived and refused as they are.
+from a `--field` as well, and `disposed`, the mail the move disposed, derived and refused as they are,
+and `release-outcome`, what a build's release came to, which `--deploy close --release-outcome` gives.
 
 **The mail guard** (KICK-dKeptSession-5 S9, S10). After the set is read and before `derive_move`, the
 writer runs the unattended kit's `--mail read <slug>` once, `read_mail_rows`, under

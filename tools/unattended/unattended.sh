@@ -53,7 +53,7 @@
 #   unattended.sh --lease fields <key>...                          # the named record keys of every lease, read-only, one TAB-separated line each, its name first; or `lease — none`
 #   unattended.sh --lease prune [<kind> <name> [<sub>]]            # delete each run lease and legacy run claim terminal past leases.queued-claim-days; never a build or unit lease
 #   unattended.sh --quiesce <slug> [--request <id>]                # life.quiesce: hold the run, ask each other holder of a unit lease of <slug> to stop, record the quiesce once each acked or passed runtime.act-ceiling; 0 done, 3 waiting, 2 refused or not done
-#   unattended.sh --unlease <slug>                                 # life.unlease: each unit lease withdrawn, the build's mail copied then pruned, the build lease withdrawn, under the record door; 0 closed, 2 refused or not done
+#   unattended.sh --unlease <slug>                                 # life.unlease: each unit lease withdrawn, the build's mail copied then pruned, the build lease withdrawn, under the record door; 0 closed, now or already, 2 refused or not done
 #   unattended.sh --lease fence build <slug> [--after <tip>]       # the fence an effect push carries: this session's lease, its tip and a beat on it; one line, pushes nothing; --after re-fences a same-holder, same-epoch move from <tip>; `unit <slug> <id>` fences a unit branch's push on its unit lease
 #   unattended.sh --register decision <build> <item> <fork> <file> # one create-only decision on the remote, keyed by item and fork; 0 written, 1 exists, 2 not written
 #   unattended.sh --register problem <subject> <item> <file>       # one create-only problem on the remote, its id from the filing and its text; the same exits
@@ -65,6 +65,11 @@
 #   unattended.sh --mail landing <slug> <landed sha>               # the landed notice to each dependent, built for the lander's one atomic push and written to no ref; one `notice —` line; 0 built or none, 2 not built
 #   unattended.sh --card-ref write <slug> --message <file>         # the build card's ref on the remote, by compare-and-swap; `card-ref — off` while RUN_CLAIMS is not on; 0 written, 1 lost, 2 not written
 #   unattended.sh --card-ref lookup <slug>                         # that ref read into this node's cache, read-only: its commit and message, `card-ref — none` or `— off`; 0 read, 2 not read
+#   unattended.sh --deploy run <slug> [<sha>] [--to-land]          # Deploy's items walked in their needs order, each through its own verb: with --to-land those before the landing, else those after it; the first non-zero exit stops the walk and is its own, 3 held; 0 walked, or off, 2 refused
+#   unattended.sh --deploy current|mandate|parents|snapshot <slug>   # one item on the build alone: the graded tree against the tip about to land, the owner's gate, each parent landed, the card's terminal snapshot; 0 goes on, 1 stale or not authorized, 2 not read or not written, 3 a parent awaited, 4 a parent withdrawn
+#   unattended.sh --deploy notify <slug> [<sha>]                   # deploy.notify: each dependent's landed notice found, a missing one posted once; 0 each posted, or off, 1 one not posted, 2 not read
+#   unattended.sh --deploy unlease <slug> [<sha>]                  # deploy.unlease: the build's mail copied and landed, its refs pruned, each unit lease and the build lease written landed; 0 closed or off, 2 refused or not done, 3 held
+#   unattended.sh --deploy close <slug> [<sha>] [--release-outcome <kind>]   # deploy.close: the three terms graded, then the build's transition into landed recorded and landed; 0 closed or off, 2 not recorded, 3 held, the term named
 #   unattended.sh --deploy record <slug> <sha>                     # deploy.record: one landing's record on the remote, refs/gov/landing/<sha>, created once; 0 recorded, already recorded or off, 1 no landing or a refused record, 2 not written
 #   unattended.sh --deploy field <sha> <key> <text>                # one settable field of that record, by compare-and-swap; 0 set, unchanged or off, 1 no record, 2 not settable or not written, 3 a refused record or a write lost three times
 #   unattended.sh --deploy distill <slug> <sha>                    # deploy.distill: that record's `distill` line, `unarmed` and never green while nothing joins the decision rows; 0 set, unchanged or off, 1 no record or a field that claims a join, 2 another build's landing or not written, 3 a refused record or a write lost three times
@@ -3833,13 +3838,15 @@ read_mail_order() { # slug · mail ref -> 0 with MO_TIP, MO_SEQ and MO_AFTER; 2 
 # whose id a cached ref already holds is not built again; the rest are chained by `build_mail_chain` on
 # this session's mail ref tip read. It pushes nothing and writes no ref. ONE LINE: `notice — <mail ref>
 # <tip read or 0> <chain tip>` exit 0; `notice — none · <why>` exit 0 for RUN_CLAIMS off, no session
-# id, no dependent, a dependents read that did not answer (where `write_landed_notices` posts nothing
+# id, no dependent, GOV_LANDING_NOTICE `off`, which `run_records_landing` alone sets (DEPL-dShippedRelease-4 S7),
+# a dependents read that did not answer (where `write_landed_notices` posts nothing
 # either) or every message already held; `notice — not built · <why>` exit 2 for a refused message or a
 # read that did not answer, on which the lander pushes nothing.
 build_landing_notice() { # slug · landed sha -> 0 with one `notice —` line; 2 with `notice — not built · <why>`
   local slug="${1:-}" sha="${2:-}" sid="${CLAUDE_CODE_SESSION_ID:-}" tag ref d rc dep id dl out f ps k=0
   local -a deps=() msgs=()
   [ "$RUN_CLAIMS" = on ] || { echo "notice — none · leases are off"; return 0; }
+  [ "${GOV_LANDING_NOTICE:-}" != off ] || { echo "notice — none · a records landing announces nothing"; return 0; }
   check_slug_shape "$slug" || { echo "notice — not built · the build is no build-folder name: $slug"; return 2; }
   [[ $sha =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] || { echo "notice — not built · the landed sha is no full sha: $sha"; return 2; }
   ps=${sha:0:8}
@@ -5303,17 +5310,17 @@ write_lease_offer() { # name · target · window seconds -> write_claim's rc, WC
   return "$rc"
 }
 
-# THE CLOSE WRITER (TOOL-dWellOiledMachine-58 S12, §8 F8): one unit lease of <slug> written `withdrawn`,
-# in `write_lease_offer`'s shape, and only `--unlease` calls it. `read_claims quiet`, a read that does not
+# THE CLOSE WRITER (TOOL-dWellOiledMachine-58 S12, §8 F8): one unit lease of <slug> written `withdrawn` or
+# `landed`, in `write_lease_offer`'s shape, and only `run_unlease` calls it. `read_claims quiet`, a read that does not
 # answer printing `lease not written — <why>`, exit 2, nothing queued; then `check_claim_writable <tail>
 # lease <fleet tag> <session> release`, its table unchanged: its rc 0, and its rc 1 with CW_CAUSE
 # `live-holder`, write the record through `write_claim`, CW_ACT `write`, WL_QUEUE empty, the WL_ names as
 # `run_lease_verb` sets them; another refusal prints `lease refused — <cause> · <tail>`, exit 1; rc 3
-# prints `lease — none · <tail>`, exit 0. A write prints `lease — <tail> · released withdrawn · epoch
+# prints `lease — none · <tail>`, exit 0. A write prints `lease — <tail> · released <status> · epoch
 # <n>`, exit 0, or `lease not written — <WC_WHY>`, exit 2. It neither sets nor reads GOV_DOOR_VERB, so
 # the record door's tombstone rule (S4) is its one gate over another session's lease.
-write_lease_tombstone() { # slug · unit id -> 0 written or none, 1 refused, 2 not written
-  local slug="${1:-}" id="${2:-}" ref tail tag sid rc
+write_lease_tombstone() { # slug · unit id · [withdrawn|landed] -> 0 written or none, 1 refused, 2 not written
+  local slug="${1:-}" id="${2:-}" st="${3:-withdrawn}" ref tail tag sid rc
   derive_lease_ref unit "$slug" "$id" >/dev/null || { echo "lease not written — $LEASE_WHY"; return 2; }
   ref=$LEASE_REF; tail=${ref#"$LEASE_NS"/}
   read_claims quiet || { echo "lease not written — $CL_WHY"; return 2; }
@@ -5330,10 +5337,10 @@ write_lease_tombstone() { # slug · unit id -> 0 written or none, 1 refused, 2 n
   WL_REF=$ref; WL_KIND=unit; WL_SLUG=$slug; WL_TAG=$tag; WL_VERDICT=none; WL_WITNESS=${CW_WIT:--}
   [ "$CW_CLS" != mine ] || [ -z "$CW_TAG" ] || WL_TAG=$CW_TAG
   CW_NODE=""
-  write_claim "$tail" withdrawn absent quiet "" ""; rc=$?
+  write_claim "$tail" "$st" absent quiet "" ""; rc=$?
   WL_REF=""; WL_KIND=""; WL_SLUG=""; WL_TAG=""; WL_VERDICT=""; WL_WITNESS=""
   [ "$rc" = 0 ] || { echo "lease not written — $WC_WHY"; return 2; }
-  echo "lease — $tail · released withdrawn · epoch $WC_EPOCH"
+  echo "lease — $tail · released $st · epoch $WC_EPOCH"
 }
 
 # THE CLOSING WRITER (TOOL-dWellOiledMachine-58 S7, S9): whether this session may quiesce or unlease
@@ -5450,35 +5457,46 @@ run_quiesce_verb() { # slug · request id or empty -> 0 done, 3 waiting, 2 refus
   echo "quiesce — done · $slug"
 }
 
-# --unlease <slug>, life.unlease (TOOL-dWellOiledMachine-58 S9), every write under GOV_DOOR_VERB
-# `life.unlease`, in this order: refused unless `check_closing_writer` admits this session, `unlease —
-# refused · not-holder · <why>` exit 2; a build lease that is a `landed` tombstone prints `unlease — <slug>
-# · landed: its close ends at the lander until deploy.unlease lands`, exit 0; the binding's `build` named
-# (`write_binding_build`); each unit lease written `withdrawn` through `write_lease_tombstone` (§8 F8),
-# a refusal ending the verb with nothing pruned; each message the build wrote given a `mailbox-message`
-# record by `loop_transition.py mail-records`, run through `run_loop_verb` (§8 F6); only then each ref
-# under `refs/gov/mail/<slug>/`, read by one bounded, pruned fetch, deleted through `remove_gov_ref <ref>
-# <tip read>`, a ref the fetch no longer finds done; then the build lease through `--lease release build
-# <slug> --as withdrawn`. `unlease — <slug> · <n> unit lease(s) · <m> mail ref(s) · build lease
-# withdrawn` exit 0; `unlease — not done · <why>` exit 2, re-runnable.
-run_unlease_verb() { # slug -> 0 closed or landed, 2 refused or not done
-  local slug="${1:-}" out rc n=0 m=0 l_tail ref tip d
-  local -a units=() mails=()
+# THE CLOSER, ONE BODY FOR `life.unlease` AND `deploy.unlease` (TOOL-dWellOiledMachine-58 S9,
+# DEPL-dShippedRelease-4 S8), the landed `run_unlease_verb` moved here and given the status it writes, so `--unlease` and
+# `--deploy unlease` cannot drift apart; every write is under the GOV_DOOR_VERB its caller exported. A build lease already
+# terminal, `landed` or `withdrawn`, prints `unlease — <slug> · already closed`, exit 0, whoever asks, since it
+# writes nothing. Otherwise: refused unless `check_closing_writer` admits this session, `unlease — refused ·
+# not-holder · <why>` exit 2; the binding's `build` named (`write_binding_build`); each message the build wrote
+# given a `mailbox-message` record by `loop_transition.py mail-records`, run through `run_loop_verb` (§8 F6);
+# only then each ref under `refs/gov/mail/<slug>/`, read by one bounded, pruned fetch, deleted through
+# `remove_gov_ref <ref> <tip read>`, a ref the fetch no longer finds done; and last the build lease through
+# `--lease release build <slug> --as <status>`, since a prune needs it live. Each unit lease is written the same
+# status through `write_lease_tombstone` (§8 F8), before the copies under `withdrawn` and after the prunes under
+# `landed`, a refusal ending the verb. Under `landed` alone the copies are landed by `run_records_landing`, and no
+# ref is pruned until `git cat-file -e <advertised tip>:<copy>` finds each one on the default branch. `unlease —
+# <slug> · <n> unit lease(s) · <m> mail ref(s) · build lease <status>` exit 0; `unlease — held · <why>` exit 3,
+# every mail ref and the build lease as they were; `unlease — not done · <why>` exit 2. Both are re-runnable.
+# WHAT THIS DOES NOT CHECK: a message posted after the copies were read, which the record door refuses to prune as
+# `not-copied`, so the next run copies it.
+run_unlease() { # slug · --as · withdrawn|landed · [the landed sha, under landed] -> 0 closed already or now, 2 refused or not done, 3 held
+  local slug="${1:-}" as="${3:-}" sha="${4:-}" out rc=0 m=0 ref tip d rec
+  local -a mails=()
+  UT_COUNT=0
   check_slug_shape "$slug" || { echo "unlease — not done · the build is no build-folder name: $slug"; return 2; }
   [ "$RUN_CLAIMS" = on ] || { echo "unlease — not done · RUN_CLAIMS is not on, so no lease is read"; return 2; }
-  check_closing_writer "$slug" || { echo "unlease — refused · not-holder · $CC_WHY"; return 2; }
-  [ "$CC_STATUS" != landed ] || { echo "unlease — $slug · landed: its close ends at the lander until deploy.unlease lands"; return 0; }
+  check_closing_writer "$slug" || rc=$?
+  case "$CC_STATUS" in landed|withdrawn) echo "unlease — $slug · already closed"; return 0 ;; esac
+  [ "$rc" = 0 ] || { echo "unlease — refused · not-holder · $CC_WHY"; return 2; }
   write_binding_build "$slug" || { echo "unlease — not done · this session's binding could not name $slug its closing build"; return 2; }
-  read_claims quiet || { echo "unlease — not done · $CL_WHY"; return 2; }
-  while IFS= read -r l_tail; do l_tail=${l_tail%%$'\t'*}; [ -z "$l_tail" ] || units+=("${l_tail##*/}"); done < <(read_quiesce_leases "$slug")
-  for l_tail in ${units[@]+"${units[@]}"}; do
-    out=$(write_lease_tombstone "$slug" "$l_tail"); rc=$?
-    printf '%s\n' "$out"
-    [ "$rc" = 0 ] || { echo "unlease — not done · the unit lease $slug/unit/$l_tail was not withdrawn"; return 2; }
-    n=$((n + 1))
-  done
+  [ "$as" = landed ] || write_unit_tombstones "$slug" "$as" || return 2
   run_loop_verb loop_transition.py mail-records "--build=$slug" || { echo "unlease — not done · $_bd_why"; return 2; }
   [ "$_bd_rc" = 0 ] || { echo "unlease — not done · the mail records were not written: $_bd_why"; return 2; }
+  if [ "$as" = landed ]; then
+    run_records_landing "$slug" "$sha" || return # passes run_records_landing's exit through: 2 3
+    ADVQ_DONE=0
+    read_advertised_tip || { echo "unlease — held · the default branch did not read, so no copy is proven on it: $ADVQ_WHY"; return 3; }
+    for rec in "$ROOT/$M/builds/$slug/build/"*-mailbox-message-*.md; do
+      [ -f "$rec" ] || continue
+      rec="$M/builds/$slug/build/${rec##*/}"
+      GIT cat-file -e "$ADVQ_SHA:$rec" 2>/dev/null || { echo "unlease — held · $rec is not on ${ADVQ_REF#refs/heads/} at ${ADVQ_SHA:0:8}, so no mail ref is pruned"; return 3; }
+    done
+  fi
   resolve_claim_remote >/dev/null || { echo "unlease — not done · the clone does not declare exactly one remote, check 24"; return 2; }
   d=$(mktemp -d) || { echo "unlease — not done · no scratch directory to bound the read in"; return 2; }
   observe_remote "$d/fetch" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$CR_URL" "+refs/gov/mail/$slug/*:refs/gov/remote/mail/$slug/*" && rc=0 || rc=$?
@@ -5494,10 +5512,58 @@ run_unlease_verb() { # slug -> 0 closed or landed, 2 refused or not done
     remove_gov_ref "$ref" "$tip" || { echo "unlease — not done · $ref · $GOVREF_WHY"; return 2; }
     m=$((m + 1))
   done
-  out=$(run_lease_verb release build "$slug" "" "" withdrawn "" ""); rc=$?
+  [ "$as" != landed ] || write_unit_tombstones "$slug" "$as" || return 2
+  out=$(run_lease_verb release build "$slug" "" "" "$as" "" ""); rc=$?
   printf '%s\n' "$out"
-  [ "$rc" = 0 ] || { echo "unlease — not done · the build lease of $slug was not withdrawn"; return 2; }
-  echo "unlease — $slug · $n unit lease(s) · $m mail ref(s) · build lease withdrawn"
+  [ "$rc" = 0 ] || { echo "unlease — not done · the build lease of $slug was not written $as"; return 2; }
+  echo "unlease — $slug · $UT_COUNT unit lease(s) · $m mail ref(s) · build lease $as"
+}
+
+# The unit leases of <slug> no tombstone ends, each written <status> by `write_lease_tombstone`, its line
+# printed and UT_COUNT raised by one; the first refusal ends the walk. `run_unlease` is its one caller.
+UT_COUNT=0
+write_unit_tombstones() { # slug · withdrawn|landed -> 0 each written, 2 the claims unread or one refused, its line printed
+  local slug="$1" as="$2" l_tail out rc
+  local -a units=()
+  read_claims quiet || { echo "unlease — not done · $CL_WHY"; return 2; }
+  while IFS= read -r l_tail; do l_tail=${l_tail%%$'\t'*}; [ -z "$l_tail" ] || units+=("${l_tail##*/}"); done < <(read_quiesce_leases "$slug")
+  for l_tail in ${units[@]+"${units[@]}"}; do
+    out=$(write_lease_tombstone "$slug" "$l_tail" "$as"); rc=$?
+    printf '%s\n' "$out"
+    [ "$rc" = 0 ] || { echo "unlease — not done · the unit lease $slug/unit/$l_tail was not written $as"; return 2; }
+    UT_COUNT=$((UT_COUNT + 1))
+  done
+}
+
+# THE RECORDS LANDING (DEPL-dShippedRelease-4 S7): what a landing leaves to say of itself, landed through the
+# declared lander as any landing is, gated and under the landing ticket; nothing here passes the lander by. The loop
+# kit's `deploy_items.py landing-records` decides what there is: it refuses a tree that is dirty, off a run branch
+# holding <sha>, or ahead of the default branch by anything but <slug>'s build folder; commits the mailbox copies as
+# one `Pass: none` commit; records the build's transition where its close is due, or, under `closing`, leaves that to
+# the caller that just wrote it; and says whether HEAD holds a commit the default branch lacks. Then `--prepare` and
+# `--land`, both `--slug <slug>`, GOV_LANDING_NOTICE `off`, since a records landing announces nothing: its own notice
+# would be a message no copy of this landing holds. An exit 5 or 6 is another landing ahead, and any other refusal
+# leaves the commits on the run branch, so each is held, exit 3, and a re-run lands them. Exit 4 is a push that
+# landed with no gate's word for it, which the next read of the tip judges.
+# WHAT THIS DOES NOT CHECK: what the records say, which the merge bar at the push reads.
+run_records_landing() { # slug · landed sha · [closing] -> 0 landed or nothing to land, 2 a tree it cannot land from, 3 held
+  local act rc
+  run_loop_verb deploy_items.py landing-records "$1" "$2" ${3:+--closing} --root . </dev/null || { echo "records — not landed · $_bd_why"; return 2; }
+  [ -z "$_bd_out" ] || printf '%s\n' "$_bd_out"
+  case "$_bd_rc" in
+    0) ;;
+    5) return 0 ;;   # its own word for nothing to land, so no crash reads as one
+    *) return 2 ;;
+  esac
+  for act in --prepare --land; do
+    GOV_LANDING_NOTICE=off $LANDER "$act" --slug "$1" </dev/null && rc=0 || rc=$?
+    case "$act:$rc" in
+      *:0|--land:4) ;;
+      *:5|*:6) echo "records — held · the lander's $act exited $rc, another landing is ahead of the records of $1"; return 3 ;;
+      *) echo "records — held · the lander's $act exited $rc, so the records of $1 stay on this branch"; return 3 ;;
+    esac
+  done
+  echo "records — landed · $1"
 }
 
 # --lease prune, ONLY A RUN'S TOMBSTONE (TOOL-dPlacedRequest-16 S7): each cadence `run` lease and each
@@ -5926,7 +5992,7 @@ print_card_ref() { # slug -> 0 read or off, 2 not read
 # WHAT THIS DOES NOT CHECK: who writes the ref, which the record door scans and judges no writer of, so
 # `read_landing` treats the text as a claim; and a landing outside a build, which has no slug to record under.
 LANDING_TIP=""; LANDING_WHY=""
-read_landing_ref() { # full sha · [`landing`, or `core-verdict` for the bar's] -> 0 with LANDING_TIP, empty where the remote holds no record; 2 with LANDING_WHY
+read_landing_ref() { # full sha · [`landing`, `core-verdict` for the bar's, or `comparison`] -> 0 with LANDING_TIP, empty where the remote holds no record; 2 with LANDING_WHY
   local d rc ns=${2:-landing}
   LANDING_TIP=""; LANDING_WHY=""
   resolve_claim_remote >/dev/null || { LANDING_WHY="the clone does not declare exactly one remote, check 24"; return 2; }
@@ -5942,12 +6008,12 @@ read_landing_ref() { # full sha · [`landing`, or `core-verdict` for the bar's] 
   LANDING_TIP=$(GIT rev-parse --verify -q "refs/gov/remote/$ns/$1^{commit}" 2>/dev/null) || LANDING_TIP=""
   LANDING_TIP=${LANDING_TIP%$'\r'}
 }
-write_landing_ref() { # full sha · tip expected or empty · body -> as write_gov_ref, GOVREF_WHY its cause
+write_landing_ref() { # full sha · tip expected or empty · body · [`landing`, or `comparison` for deploy.current's] -> as write_gov_ref, GOVREF_WHY its cause
   local c
   c=$(build_gov_commit "$2" "$3") || { GOVREF_WHY="the commit could not be built in this clone"; return 2; }
   [ -n "$RUNLOG_GITDIR" ] || resolve_runlog_dirs || :
   resolve_gov_door; GOVREF_RUNNER=observe_remote; GOVREF_REMOTE=$CR_NAME; GOVREF_GITDIR=$RUNLOG_GITDIR
-  write_gov_ref "refs/gov/landing/$1" "$2" "$c"
+  write_gov_ref "refs/gov/${4:-landing}/$1" "$2" "$c"
 }
 print_landing_held() { # full sha -> 0 the record at LANDING_TIP stands; 1 refused, 2 not read, its line printed
   run_loop_verb deploy_items.py read-landing "$1" --at "$LANDING_TIP" --root . </dev/null
@@ -6018,6 +6084,76 @@ run_landing_core() { # slug · sha -> 0 green or red, each on the record; 2 no a
   run_loop_verb deploy_items.py core "$1" "$sha" --root . </dev/null
   printf '%s\n' "${_bd_out:-core — ${sha:0:8} · not read · $_bd_why}"
   return "$_bd_rc" # passes the loop kit's exit through: 0 2 3 4
+}
+
+# THE ITEMS AROUND THE LANDING (DEPL-dShippedRelease-4 S1 to S11). `--deploy <item> <slug> [<sha>]` runs one item of
+# Deploy's program; DEPLOY_SLUG_VERBS names the items that take the build alone and DEPLOY_SHA_VERBS those that take
+# the landed commit too, `read_landing_commit`'s over the build's run-state file where none is given. The walk,
+# `--deploy run`, reads the two lists to know which items this driver runs, so an item joins it by joining one here.
+# The loop kit's `deploy_items.py` holds the walk and every item's judgement; the two below that land a commit do it
+# here, by `run_records_landing`. `--deploy unlease` is `run_unlease <slug> --as landed`, every write under
+# GOV_DOOR_VERB `deploy.unlease`, a closing verb of the record door. `--deploy close` prints `close — <slug> ·
+# closed · <sha8>` once the transition's commit is on the default branch.
+# DARK: while RUN_CLAIMS is not `on` a verb that would write a lease, a message, a card or a transition prints
+# `deploy — dark: RUN_CLAIMS is off`, exit 0. `current`, `mandate` and `parents` read, so they answer either way.
+DEPLOY_SLUG_VERBS="current mandate parents snapshot"
+DEPLOY_SHA_VERBS="record distill core notify unlease close"
+DEPLOY_FORMS="--deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for ${DEPLOY_SLUG_VERBS// /, }, --deploy <item> <slug> [<sha>] for ${DEPLOY_SHA_VERBS// /, }, close taking --release-outcome <kind> last, and --deploy field <sha> <key> <text>"
+run_deploy_program() { # deploy_items.py's verb and arguments -> its exit, its lines printed as they come; 2 where the loop kit does not resolve
+  resolve_position_engine deploy_items.py || { echo "deploy — not run: the loop kit's deploy_items.py or python does not resolve beside this kit"; return 2; }
+  "$PE_PY" "$PE_PATH" "$@" --root . </dev/null
+}
+run_deploy_verb() { # run|field|<item> · its arguments -> the item's exit; 2 for no form of it
+  local verb="${1:-}" slug="${2:-}" sha="" to="" out=""
+  if [ "$verb:$#" = field:4 ]; then set_landing_field "$2" "$3" "$4"; return; fi
+  case " run $DEPLOY_SLUG_VERBS $DEPLOY_SHA_VERBS " in
+    *" ${verb:-?} "*) [ $# -ge 2 ] && shift 2 || verb="" ;;
+    *) verb="" ;;
+  esac
+  case " run $DEPLOY_SHA_VERBS " in
+    *" ${verb:-?} "*) case "${1:-}" in ""|-*) ;; *) sha=$1; shift ;; esac ;;
+  esac
+  case "$verb:${1:-}" in
+    run:--to-land) to=--to-land; shift ;;
+    close:--release-outcome) if [ -n "${2:-}" ]; then out=$2; shift 2; fi ;;
+  esac
+  if [ -z "$verb" ] || [ $# != 0 ]; then echo "landing — not written: the form is $DEPLOY_FORMS"; return 2; fi
+  check_slug_shape "$slug" || { echo "deploy — not run: the build is no build-folder name: $slug"; return 2; }
+  if [ "$RUN_CLAIMS" != on ]; then
+    case "$verb$to" in
+      snapshot|notify|unlease|close|run) echo "deploy — dark: RUN_CLAIMS is off"; return 0 ;;
+      run--to-land) echo "deploy — dark: RUN_CLAIMS is off, so the items before the landing answer and write nothing" ;;
+    esac
+  fi
+  case " $DEPLOY_SHA_VERBS run " in
+    *" $verb$to "*)
+      if [ -z "$sha" ]; then
+        runmd_of "$slug" >/dev/null
+        sha=$(read_landing_commit "$_runmd") \
+          || { echo "deploy — $verb · no landed commit: $_runmd holds no LANDING committed at HEAD, so name it: --deploy $verb $slug <sha>"; return 2; }
+      fi ;;
+  esac
+  case "$verb" in
+    record) write_landing_record "$slug" "$sha" ;;
+    distill) write_landing_distill "$slug" "$sha" ;;
+    core) run_landing_core "$slug" "$sha" ;;
+    unlease)
+      out=$(resolve_landing_sha "$sha") || { echo "unlease — not done · $sha names no commit here and is no full sha"; return 2; }
+      run_unlease "$slug" --as landed "$out" ;;
+    close)
+      run_deploy_program close "$slug" "$sha" ${out:+--release-outcome "$out"}; out=$?
+      case "$out" in
+        0) run_records_landing "$slug" "$sha" closing || return ;; # passes run_records_landing's exit through: 2 3
+        5) ;;   # the default branch holds the transition already
+        3) return 3 ;;
+        *) return 2 ;;
+      esac
+      echo "close — $slug · closed · ${sha:0:8}" ;;
+    notify) run_deploy_program notify "$slug" "$sha" ;;
+    run) run_deploy_program run "$slug" ${sha:+"$sha"} ${to:+"$to"} ;;
+    parents) run_deploy_program parents --build "$slug" ;;
+    *) run_deploy_program "$verb" "$slug" ;;
+  esac
 }
 
 # --request, THE PROJECT-LEVEL REQUEST RECORD (TOOL-dPlacedRequest-19). An owner's request that is not
@@ -10958,6 +11094,16 @@ write_landed_notices() { # slug · landed sha -> 0, one post's lines per depende
   return 0
 }
 
+# THE ACT AFTER THE LANDING (DEPL-dShippedRelease-4 S10, S16): neither arm of `--landed` writes the build lease, so
+# it stays live until `deploy.unlease`, and a node that finds the holder gone takes it over and finishes the walk;
+# left alone it ages to `stale`, announced at every later --preflight of another slug. This line is what prevents
+# that. Where no loop kit resolves nothing can walk, so it names the lease verb that ends the build by hand.
+print_deploy_next() { # slug · landed sha -> 0, one line where RUN_CLAIMS is on
+  [ "$RUN_CLAIMS" = on ] || return 0
+  if resolve_position_engine deploy_items.py; then echo "next: --deploy run $1 $2"
+  else echo "next: --lease release build $1 --as landed — no loop kit resolves here to walk the deploy items"; fi
+}
+
 # S1 - THE SOLE PRODUCER OF `LANDED`, and it is an OBSERVATION rather than a claim.
 #
 # Two preconditions, and both are load-bearing:
@@ -10985,7 +11131,7 @@ write_landed_notices() { # slug · landed sha -> 0, one post's lines per depende
 # does NOT check: that the id named by `keepalive` was ever the run's job, that no job under another
 # id still fires, or anything about a stop the hook did not record. One line, one id, one substring.
 verb_landed() { # slug
-  local slug="$1" rel cur head lbranch unp oldest akind rbref rbtip _sk
+  local slug="$1" rel cur head lbranch unp oldest akind rbref rbtip
   check_slug "$slug" || return 1
   runmd_of "$slug" >/dev/null; rel=$_runmd
   check_run_state "$rel" "run to mark landed" || return 1
@@ -11046,15 +11192,8 @@ WTS
       # TOOL-dDerivedDocket-28 S11 - the in-place landing writes no terminal until a rotation that
       # may never come, so the ledger goes HERE, beside the one write this verb makes.
       remove_procs_ledger "$slug"
-      # TOOL-aGraftedHelix-1 S9 (spec rev-7) - THE IN-PLACE LANDING'S STATUS WRITE. This branch stages
-      # nothing, so the claim reads `released` (TOOL-dPlacedRequest-16 S2) once the observation above is written, announced and never
-      # failing the verb like the staged writes; left `live` it would age to `stale` and be announced at
-      # every later --preflight of another slug.
-      if [ "$RUN_CLAIMS" = on ] && read_claims soft; then
-        fact "$rel" keepalive >/dev/null; _sk=$_fact
-        fact "$rel" session >/dev/null; check_claim_writable "$slug" status "$_sk" "$_fact" "$_sk" "$rel" && write_claim "$slug" released "$_sk" soft "$rel"
-      fi
       write_landed_notices "$slug" "$DP_LANDING"
+      print_deploy_next "$slug" "$DP_LANDING"
       return 0
     fi
     if [ -z "$DP_LANDING" ]; then
@@ -11299,13 +11438,6 @@ WTS
   set_fact "$rel" phase LANDED || return 1
   remove_procs_ledger "$slug"
   stage_or_fail "$rel" || return 1
-  # TOOL-aGraftedHelix-1 S9 - THE STATUS WRITE, after the record is staged: the claim reads `released`, the build lease handed over (TOOL-dPlacedRequest-16 S2).
-  # Announced and never failing the verb when this call may not write it or the write does not
-  # complete, because the local record is the truth and the claim then ages to `stale`.
-  if [ "$RUN_CLAIMS" = on ] && read_claims soft; then
-    fact "$rel" keepalive >/dev/null; _sk=$_fact
-    fact "$rel" session >/dev/null; check_claim_writable "$slug" status "$_sk" "$_fact" "$_sk" "$rel" && write_claim "$slug" released "$_sk" soft "$rel"
-  fi
   if [ "$akind" = remote ]; then
     echo "unattended: phase LANDED · witness $head · anchor remote · observed on $AREF at $ASHA · unpushed on local $lbranch: $unp"
   else
@@ -11314,6 +11446,7 @@ WTS
   print_progress "$slug" landing "${head:0:8}"
   print_pick_lines "$rel"
   write_landed_notices "$slug" "$head"
+  print_deploy_next "$slug" "$head"
   return 0
 }
 
@@ -22599,7 +22732,7 @@ while [ $# -gt 0 ]; do
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     --unlease)      refuse_waive_unless_preflight --unlease
                     export GOV_DOOR_VERB=life.unlease
-                    if [ $# = 2 ]; then run_unlease_verb "$2"; _rl_rc=$?
+                    if [ $# = 2 ]; then run_unlease "$2" --as withdrawn; _rl_rc=$?
                     else echo "unlease — not done · the form is --unlease <slug>"; _rl_rc=2; fi
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-12 - one create-only decision or problem on the remote; no slug, because a
@@ -22678,14 +22811,10 @@ while [ $# -gt 0 ]; do
                     elif [ $# = 3 ] && [ "${2:-}" = lookup ]; then print_card_ref "$3"; _rl_rc=$?
                     else echo "card-ref not written — the form is --card-ref write <slug> --message <file>, or --card-ref lookup <slug>"; _rl_rc=2; fi
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
-    # DEPL-dShippedRelease-1 - the landing record; no slug verb, because `record`, `field`, `distill` or `core` comes first.
+    # DEPL-dShippedRelease-1 and -4 - Deploy's items and the walk over them; no slug verb, because the item comes first.
     --deploy)       refuse_waive_unless_preflight --deploy
                     export GOV_DOOR_VERB="deploy.${2:-}"
-                    if [ $# = 4 ] && [ "$2" = record ]; then write_landing_record "$3" "$4"; _rl_rc=$?
-                    elif [ $# = 5 ] && [ "$2" = field ]; then set_landing_field "$3" "$4" "$5"; _rl_rc=$?
-                    elif [ $# = 4 ] && [ "$2" = distill ]; then write_landing_distill "$3" "$4"; _rl_rc=$?
-                    elif [ $# = 4 ] && [ "$2" = core ]; then run_landing_core "$3" "$4"; _rl_rc=$?
-                    else echo "landing — not written: the form is --deploy record <slug> <sha>, --deploy field <sha> <key> <text>, --deploy distill <slug> <sha>, or --deploy core <slug> <sha>"; _rl_rc=2; fi
+                    shift; run_deploy_verb "$@"; _rl_rc=$?
                     RUNLOG_CLEAN=1; exit "$_rl_rc" ;;
     # TOOL-dPlacedRequest-19 - an owner's request recorded by its content key; no slug, because a
     # request is not yet a build.

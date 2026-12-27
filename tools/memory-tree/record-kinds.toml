@@ -1161,6 +1161,20 @@ check = "record-kinds"
 purpose = { text = "gov's reading of one adopter against one release: how far its kits are behind and which upgrade steps wait", source = "owner" }
 
 [[record-kind]]
+name = "comparison"
+tag = "record.comparison"
+layer = "layer.runtime"
+home = "refs/gov/comparison/*"
+id-rule = "<compared sha>"
+schema = { form = "header", source = "{prefix}/loop/deploy_items.py:COMPARISON_FIELDS", fields = ["sha", "tree", "verdict-tree", "tip", "mode", "result"] }
+writer = "unattended.sh --deploy current"
+readers = []
+readers-none = "the route reads the verb's exit; the record is its witness"
+lifecycle = "append-only"
+check = "deploy items"
+purpose = { text = "whether a verdict still stands for the tree about to land, one per compared commit", source = "owner" }
+
+[[record-kind]]
 name = "landing"
 tag = "record.landing"
 layer = "layer.runtime"

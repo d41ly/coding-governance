@@ -18,7 +18,9 @@ the run ends `waits-fixture: PASS|FAIL — <n> failed`. A case past CASE_BOUND_S
 THE PLANTS, each a break the cases it names must catch, red: `no-cas-no-raised-check`, a sweep whose lost
 compare-and-swap reads as won, whose `raised` check is removed and whose owner item is keyed by the run's time (AC4,
 AC5, AC8); `id-by-time`, a wait id keyed by the run's time (AC1); `wake-unchanged`, a wait read as arrived with its
-`on` tip unchanged (AC2); `wake-ignores-lease`, a wake run with no lease read and none taken (AC3). A dry run that
+`on` tip unchanged (AC2); `wake-ignores-lease`, a wake run with no lease read and none taken (AC3); and
+`wake-keyed-by-id`, every wake of a wait under one lease name, so its second never runs (`woken-twice`,
+DEPL-dShippedRelease-4 AC15). A dry run that
 writes is a break of `resume-tick.sh`, staged there by whoever observes this arm (AC6).
 
 The builds are `fxWait`, `fxFree` and `fxHeld`, not the spec's `fx`: the slug grammar refuses a two-letter slug.
@@ -351,11 +353,36 @@ def run_case_parent_landing(w):
              second[0] == 0 and w.run_git(w.origin, "rev-parse", f"refs/gov/waits/{FX}/{wid}") == tip, second)]
 
 
+def run_case_woken_twice(w):
+    """DEPL-dShippedRelease-4 AC15: a wait on a whole namespace, declared again after its wake, wakes again under a lease of
+    its own; the cache's own namespace stays refused."""
+    on = "refs/gov/core-verdict/"
+    bad = w.run_waits("a", "declare", "owner-request", "r9", FREE, "--on", "refs/gov/remote/", "--seconds", "60")
+    refused = w.read_refs(FREE)
+    ran, leases, wid = [], [], ""
+    for n in (1, 2):
+        rc, _out, wid = w.run_declare("a", "r9", build=FREE, on=on)
+        w.write_on(f"{on}{n}")
+        swept = w.run_waits("a", "sweep")
+        ran.append((rc, swept[0], len(w.read_wakes(wid))))
+        name = wid if n == 1 else f"{wid}-{n}"
+        _rc, lease = w.run_driver_on("a", "--lease", "status", "run", "wake", name)
+        leases.append(((lease.strip().split("\n") or [""])[0].split("\t") + [""] * 4)[3])
+    again = w.run_waits("a", "sweep")
+    return [("AC15 the cache's own namespace exits 2 and writes no wait",
+             bad[0] == 2 and "wait — refused" in bad[1] and not refused, (bad, refused)),
+            ("AC15 the first arrival under the namespace runs the wake, its lease the wait id's",
+             ran[0] == (0, 0, 1) and leases[0] == "landed", (ran, leases)),
+            ("AC15 declared again, the second arrival runs it again under <wait id>-2",
+             ran[1] == (0, 0, 2) and leases[1] == "landed", (ran, leases)),
+            ("AC15 a sweep with nothing declared again runs none", again[0] == 0 and len(w.read_wakes(wid)) == 2, again)]
+
+
 CASES = {"declare": run_case_declare, "wake": run_case_wake, "unleased-request": run_case_unleased_request,
          "owner-request-past": run_case_owner_request_past, "two-nodes": run_case_two_nodes,
          "dry-run-tick": run_case_dry_run_tick, "closed-and-holder": run_case_closed_and_holder,
-         "parent-landing": run_case_parent_landing}
-PLANTS = ("no-cas-no-raised-check", "id-by-time", "wake-unchanged", "wake-ignores-lease")
+         "parent-landing": run_case_parent_landing, "woken-twice": run_case_woken_twice}
+PLANTS = ("no-cas-no-raised-check", "id-by-time", "wake-unchanged", "wake-ignores-lease", "wake-keyed-by-id")
 
 
 def set_plant(plant):
@@ -376,8 +403,10 @@ def set_plant(plant):
     elif plant == "wake-unchanged":
         waits.check_wait_arrived = lambda wait, tip: True
     elif plant == "wake-ignores-lease":
-        waits.check_wake_due = lambda wait, claims: wait["state"] == "woken"
+        waits.check_wake_due = lambda wait, claims, name: wait["state"] == "woken"
         waits.write_wake_lease = lambda repo, wid, act: (0, "planted")
+    elif plant == "wake-keyed-by-id":
+        waits.derive_wake_name = lambda repo, wait: wait["id"]
 
 
 def run_child(plant, wakes, argv) -> int:

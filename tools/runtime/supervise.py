@@ -294,9 +294,12 @@ def check_adapters(path) -> int:
     return 1 if refused else 0
 
 
-def render_adapter_argv(argv, row, here):
-    """`argv` with `{python}`, `{prefix}` and `{tool}` filled; LookupError where `{tool}`'s kit does not resolve."""
-    subs = {"{python}": sys.executable, "{prefix}": str(pathlib.Path(here).parent)}
+def render_adapter_argv(argv, row, here, slug=""):
+    """`argv` with `{python}`, `{prefix}`, `{tool}` and `{slug}` filled; LookupError where `{tool}`'s kit does not resolve,
+    or where it names a build and `slug` is none (DEPL-dShippedRelease-4 S14): an unfilled token is an item run on no build."""
+    subs = {"{python}": sys.executable, "{prefix}": str(pathlib.Path(here).parent), "{slug}": slug}
+    if not slug and any("{slug}" in w for w in argv):
+        raise LookupError(f"the row {row.get('name')} names a build and none was given")
     if any("{tool}" in w for w in argv):
         subs["{tool}"] = str(launch.resolve_kit_dir(row["kit"], row["anchor"], here) / row["anchor"])
     out = []
@@ -307,17 +310,17 @@ def render_adapter_argv(argv, row, here):
     return out
 
 
-def run_command_item(row, here, repo, args=()):
-    """S8: one command item through its row -> (`witnessed` or `ran`, exit). A `reconcile` row's probe runs first,
+def run_command_item(row, here, repo, args=(), slug=""):
+    """S8: one command item of the build `slug` through its row -> (`witnessed` or `ran`, exit). A `reconcile` row's probe runs first,
     and its exit 0 is the landed effect, recorded as the item's witness and not run again."""
     if check_command_adapter_row(row):
         raise ValueError(f"{SAY} — refused · {POINT}/{row.get('name')} · {check_command_adapter_row(row)}")
     if row["class"] == "reconcile":
-        p = subprocess.run(render_adapter_argv(row["probe"], row, here), cwd=str(repo), stdin=subprocess.DEVNULL,
+        p = subprocess.run(render_adapter_argv(row["probe"], row, here, slug), cwd=str(repo), stdin=subprocess.DEVNULL,
                            capture_output=True, timeout=BOUND)
         if p.returncode == 0:
             return "witnessed", 0
-    argv = render_adapter_argv(row["run"], row, here) + [str(a) for a in args]
+    argv = render_adapter_argv(row["run"], row, here, slug) + [str(a) for a in args]
     if argv[0] == "bash":
         argv[0] = hosts.resolve_bash(argv[1] if len(argv) > 1 else "")
     p = subprocess.run(argv, cwd=str(repo), stdin=subprocess.DEVNULL, capture_output=True, timeout=COMMAND_BOUND)
@@ -1087,7 +1090,7 @@ class Supervisor:
             print(f"{SAY} — {self.slug} · command {name} · refused · no row at {POINT} serves it", flush=True)
             return None
         try:
-            how, rc = run_command_item(row, self.here, self.repo, nxt.get("args") or ())
+            how, rc = run_command_item(row, self.here, self.repo, nxt.get("args") or (), self.slug)
         except (ValueError, LookupError, OSError, subprocess.SubprocessError) as exc:
             print(f"{SAY} — {self.slug} · command {name} · refused · {exc}", flush=True)
             return None
@@ -1977,7 +1980,8 @@ def run_plant_kill_restart(fx):
 
 def run_plant_adapters(fx):
     """AC7: --check-adapters names a row with no class and a reconcile row with no probe; the lander's probe
-    finding the sha held records the item witnessed and runs nothing."""
+    finding the sha held records the item witnessed and runs nothing. DEPL-dShippedRelease-4 AC12: the row that serves a
+    deploy item names the supervisor's build, and with no build it is refused."""
     planted = fx.top / "points.toml"
     planted.write_text(f'[[point]]\nname = "{POINT}"\npurpose = "p"\ncontract = "c"\n\n'
                        f'[[adapter]]\npoint = "{POINT}"\nname = "noclass"\ncommands = ["x.y"]\nrun = ["true"]\n\n'
@@ -1989,11 +1993,19 @@ def run_plant_adapters(fx):
     (fx.runtime.parent / "push-main.sh").write_text(f'#!/bin/sh\necho ran > "{marker.as_posix()}"\n', encoding="utf-8")
     sup = fx.build_supervisor()
     got = sup.run_command({"item": "item.deploy.land", "key": "k"}, "deploy.land")
+    row = next((r for r in read_adapter_rows() if "deploy.close" in r["commands"]), {"run": []})
+    argv = render_adapter_argv(row["run"], row, HERE, sup.slug)
+    try:
+        bare = render_adapter_argv(row["run"], row, HERE)
+    except LookupError as exc:
+        bare = str(exc)
     return [("AC7 a row with no class and a reconcile row with no probe exit 1, naming both",
              p.returncode == 1 and "noclass · no class" in p.stdout and "noprobe · a reconcile row with no probe" in p.stdout,
              p.stdout),
             ("AC7 the lander whose probe finds the sha held is witnessed and push-main.sh is not run",
-             got == ("witnessed", 0) and not marker.exists(), got)]
+             got == ("witnessed", 0) and not marker.exists(), got),
+            (f"DEPL-dShippedRelease-4 AC12 the adapter of deploy.close renders {' '.join(argv[2:])}, its build filled",
+             argv[2:] == ["--deploy", "close", sup.slug] and "names a build" in bare, (argv, bare))]
 
 
 def run_plant_shared_row(fx):
