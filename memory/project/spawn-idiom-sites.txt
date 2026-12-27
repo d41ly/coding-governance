@@ -266,7 +266,7 @@ tools/unattended/unattended.sh	cat-file	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d
 tools/unattended/unattended.sh	date-fmt	7	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.sh	path-subst	12	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.sh	printf-subst	7	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/unattended/unattended.sh	pure-fn-subst	42	4e4acaa11ca0be70e9fe729dcb0ebadd9482da8f	widened:2026-12-24-build-TOOL-dFurnishedOrders-72-widen-73
+tools/unattended/unattended.sh	pure-fn-subst	43	51eb74e62702d4631b0ed7b544e5a64131b172f5	widened:2026-12-27-build-DEPL-dShippedRelease-68-widen-27
 tools/unattended/unattended.sh	var-pipe	63	001613935dc9fbb37dd7921974b8af123b3d766b	widened:2026-12-27-build-DEPL-dShippedRelease-58-widen-24
 tools/unattended/unattended.test.sh	cat-file	17	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.test.sh	date-fmt	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

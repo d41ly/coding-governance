@@ -206,3 +206,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-27T08:55:39Z dispatch · item 76eaa831 DEPL-dShippedRelease-68 · reason tools/push-main.sh tools/push-main.test.sh tools/unattended/unattended.sh tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md
 
 2026-12-27T08:55:41Z brief · item DEPL-dShippedRelease-68 · reason 7a6ed8a4e26f memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-68-build-brief.md
+2026-12-27T10:22:37Z draw · fix-pass · DEPL-dShippedRelease-68 · 11/256 · 20261227T102237Z-86cfc5
+
+2026-12-27T10:22:37Z dispatch · item 51eb74e6 DEPL-dShippedRelease-68 · reason tools/unattended/unattended.sh tools/loop/deploy_fixture.py
+
+2026-12-27T10:22:42Z brief · item DEPL-dShippedRelease-68 · reason 82c7a4ebb28c memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-68-fix-brief.md
