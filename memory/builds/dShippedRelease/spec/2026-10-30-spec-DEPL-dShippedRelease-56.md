@@ -15,6 +15,7 @@
 | [2026-12-27-build-DEPL-dShippedRelease-56-deviation-888.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-deviation-888.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-56-deviation-889.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-deviation-889.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-56-deviation-890.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-deviation-890.md) | deviation | — |
+| [2026-12-27-build-DEPL-dShippedRelease-56-deviation-891.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-deviation-891.md) | deviation | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-build-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-build-brief.md) | research | — |

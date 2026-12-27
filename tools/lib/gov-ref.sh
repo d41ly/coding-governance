@@ -14,9 +14,14 @@
 # create, whose tip read is empty, is the one parentless commit. It prints nothing and returns 1 when
 # git cannot build it. `write_gov_ref` pushes `--porcelain --force-with-lease=<ref>:<expected>`, the
 # expected sha EMPTY for a create, and the porcelain line whose second field ends in `:<ref>` decides,
-# never the exit alone: `!` with `(stale info)` or `(fetch first)` is 1, LOST; any other `!`, no status
-# line, or the bound firing (124) is 2, NOT COMPLETED; any other flag is 0. The cause is in
-# GOVREF_WHY. An EMPTY source returns 2 `no source` and pushes nothing, so a failed build captured as
+# never the exit alone: `!` with a lost wording is 1, LOST; any other `!`, no status line, or the bound
+# firing (124) is 2, NOT COMPLETED; any other flag is 0. The cause is in GOVREF_WHY. THE LOST WORDINGS are
+# this git's own `(stale info)` and `(fetch first)`, and a remote's whose ref moved between its check and
+# its write: `(incorrect old value provided)`, `is at <sha> but expected <sha>` and, for a ref deleted there,
+# `(reference does not exist)` or `reference is missing but expected <sha>`. `(reference already exists)`
+# STAYS 2, although a create can lose so: git 2.54 also gives a lock file another process holds those
+# words, on an update as on a create, so only a caller's second read of the ref tells the two apart.
+# An EMPTY source returns 2 `no source` and pushes nothing, so a failed build captured as
 # `c=$(build_gov_commit …)` is never a deletion; `remove_gov_ref` is the one deletion form, its
 # expected sha non-empty, and it reaches the same push and porcelain read through `write_gov_ref`,
 # which admits an empty source only when `remove_gov_ref` is its caller. NO CLAIM REF IS PRUNED
@@ -85,7 +90,9 @@ write_gov_ref() {    # ref · expected sha or empty · src · [lower commit ...]
   elif [ "${line:0:1}" != '!' ]; then rc=0
   else
     case "$line" in
-      *"(stale info)"*|*"(fetch first)"*) GOVREF_WHY="lost the race on the lease: ${line##*$'\t'}"; rc=1 ;;
+      *"(stale info)"*|*"(fetch first)"*|*"(incorrect old value provided)"*|*": is at "*" but expected "*|\
+      *"(reference does not exist)"*|*": reference is missing but expected "*)
+        GOVREF_WHY="lost the race on the lease: ${line##*$'\t'}"; rc=1 ;;
       *) GOVREF_WHY="the push was refused: ${line##*$'\t'}"; rc=2 ;;
     esac
   fi

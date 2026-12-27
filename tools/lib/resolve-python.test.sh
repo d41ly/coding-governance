@@ -2316,8 +2316,8 @@ out=$( (cd "$LLD" && GOV_PYTHON="$REALPY" bash "tools/$LL_DRIFT/adopt-drift-audi
 # lease-protected ref. A scratch clone writes a create and a parented second tip, then a `git`
 # function failing only `commit-tree` builds the third: the build returns 1 and prints nothing, the
 # write returns 2 `no source`, and the origin still names the second tip, whose parent is the first.
-# WHAT THIS DOES NOT CHECK: the porcelain reading, the lease or the hook's token, which the unattended
-# suite and the pre-push suite drive through their own callers.
+# WHAT THIS DOES NOT CHECK: the porcelain reading, which the lost-race arm below grades, and the lease or the
+# hook's token, which the unattended suite and the pre-push suite drive through their own callers.
 gr="$TMP/gov-ref"; mkdir -p "$gr"
 gr_got=$(cd "$gr" && GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@x GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@x \
   GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0="$gr/no-hooks" \
@@ -2364,6 +2364,32 @@ why=named
 claim=kept
 run=0
 run=gone" ] || bad "the canonical remove_gov_ref deleted a claim ref, or no longer deletes a run ref: ${gc_got//$'\n'/ | }"; ok
+# A LOST RACE IS NO REFUSAL (DEPL-dShippedRelease-156): a planted runner prints status
+# line per wording and `write_gov_ref` answers each, in the canonical and in the memory-tree kit's inlined
+# copy. The first six name a ref that moved or went, 1; the rest are a lock file another process holds, in
+# its own words and in the words git 2.54 gives it, a hook's refusal and a remote's policy, 2.
+# WHAT THIS DOES NOT CHECK: that git still prints these wordings, since no push reaches a remote here.
+gl="$TMP/gov-ref-lost"; mkdir -p "$gl"
+blk gov_ref_sh "$ROOT/${PFX}$LL_MTREE/gov-claim.sh" > "$gl/copy.sh"
+for gl_src in "$HERE/gov-ref.sh" "$gl/copy.sh"; do
+  gl_got=$(cd "$gl" && bash -c '
+  . "$1"; . "$2"; ref=refs/gov/runs/tFix
+  run_line() { printf "To x\n!\tdeadbeef:%s\t%s\nDone\n" "$ref" "$said" >"$1"; return 1; }
+  GOVREF_RUNNER=run_line; GOVREF_REMOTE=origin; GOVREF_GITDIR=""; GOVREF_DOOR=(true)   # the stub door: this arm grades the writer
+  while IFS= read -r said; do write_gov_ref "$ref" cafe1234 deadbeef; printf "%s " "$?"; done <<LINES
+[rejected] (stale info)
+[rejected] (fetch first)
+[remote rejected] (incorrect old value provided)
+[remote rejected] (cannot lock ref '\''$ref'\'': is at 1111111 but expected 2222222)
+[remote rejected] (reference does not exist)
+[remote rejected] (cannot lock ref '\''$ref'\'': reference is missing but expected 2222222)
+[remote rejected] (cannot lock ref '\''$ref'\'': Unable to create '\''/r/$ref.lock'\'': File exists.)
+[remote rejected] (reference already exists)
+[remote rejected] (pre-receive hook declined)
+[remote rejected] (protected branch hook declined)
+LINES' _ "$gl_src" "$HERE/gov-feed.sh" 2>&1 | tr -d '\r')
+  [ "$gl_got" = "1 1 1 1 1 1 2 2 2 2 " ] || bad "write_gov_ref in ${gl_src##*/} read a lost race as a refusal, or a refusal as lost: ${gl_got//$'\n'/ | }"; ok
+done
 
 # ---- 2q. THE FEED WRITER CENSUS (TOOL-dPlacedRequest-13 S9, AC7, AC9, AC11) ------------------------
 # Parity holds the carriers' `gov_feed_sh` copies to the canonical; this holds every governance ref
