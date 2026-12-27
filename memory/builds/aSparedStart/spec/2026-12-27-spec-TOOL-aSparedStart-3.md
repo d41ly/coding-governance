@@ -1,6 +1,6 @@
 # TOOL-aSparedStart-3 — the process monitor's hook ends inside its pack's budget and always leaves its stamp
 
-**Status:** INPROGRESS · rev-1 · 2026-12-27 · node a · Tier-1 · base 7bc5c93d · streams tooling · order 3
+**Status:** CLOSED · rev-2 · 2026-12-28 · node a · Tier-1 · base 7bc5c93d · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,9 @@
 |---|---|---|
 | [2026-12-27-build-TOOL-aSparedStart-3-deviation-3.md](../build/2026-12-27-build-TOOL-aSparedStart-3-deviation-3.md) | deviation | — |
 | [2026-12-27-build-TOOL-aSparedStart-3-widen-4.md](../build/2026-12-27-build-TOOL-aSparedStart-3-widen-4.md) | widen | — |
+| [2026-12-28-build-TOOL-aSparedStart-1-acceptance-ledger.md](../build/2026-12-28-build-TOOL-aSparedStart-1-acceptance-ledger.md) | log | TOOL-aSparedStart-1 TOOL-aSparedStart-2 |
+| [2026-12-28-build-TOOL-aSparedStart-1-agent-ledger.md](../build/2026-12-28-build-TOOL-aSparedStart-1-agent-ledger.md) | log | TOOL-aSparedStart-1 TOOL-aSparedStart-2 |
+| [2026-12-28-build-TOOL-aSparedStart-1-role-metrics.tsv](../build/2026-12-28-build-TOOL-aSparedStart-1-role-metrics.tsv) | log | TOOL-aSparedStart-1 TOOL-aSparedStart-2 |
 | [2026-12-27-prompt-TOOL-aSparedStart-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aSparedStart-1-brief.md) | research | TOOL-aSparedStart-1 TOOL-aSparedStart-2 |
 | [2026-12-27-prompt-TOOL-aSparedStart-1-fold.md](../prompts/2026-12-27-prompt-TOOL-aSparedStart-1-fold.md) | research | TOOL-aSparedStart-1 TOOL-aSparedStart-2 |
 | [2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1.md) | diff-review | TOOL-aSparedStart-1 TOOL-aSparedStart-2 |
@@ -98,8 +101,10 @@ Three facts about `spawnSync`, probed on node v24.22.3, fix the shape:
 
 ### What is printed
 
-`<n>` is `done.timeout` in seconds, rounded to one decimal, so 2000 still reads `2 s`. Neither new text holds the
-word `watcher`, whose absence `leak_shapes.py#run_heartbeat_missing` reads as a silent owner half.
+`<n>` is `done.timeout` in seconds, which `renderSeconds` cuts down to one decimal and never rounds up. So 2000 still
+reads `2 s`, and a bound just under 8000 ms reads `7.9 s` and not `8 s`: the line never names more time than the child
+had. Neither new text holds the word `watcher`, whose absence `leak_shapes.py#run_heartbeat_missing` reads as a silent
+owner half.
 
 | Outcome | Owner half, where it now names the failure | Census half, the whole line |
 |---|---|---|
@@ -216,6 +221,9 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-27 · initial draft.
+- rev-2 · 2026-12-28 · §4 What is printed · folds `2026-12-27-build-TOOL-aSparedStart-3-deviation-3`: the printed
+  seconds are cut down to one decimal by `renderSeconds`, never rounded up. No status, criterion label or criterion
+  number moves.
 
 ## 9. Reuse audit
 

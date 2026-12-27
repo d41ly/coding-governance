@@ -1,6 +1,6 @@
 # TOOL-aSparedStart-1 — a pack names the environment variable it needs, and the dispatcher does not start it without one
 
-**Status:** INPROGRESS · rev-1 · 2026-12-27 · node a · Tier-1 · base 7bc5c93d · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-28 · node a · Tier-1 · base 7bc5c93d · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
@@ -9,10 +9,15 @@
 | [2026-12-27-build-TOOL-aSparedStart-1-deviation-1.md](../build/2026-12-27-build-TOOL-aSparedStart-1-deviation-1.md) | deviation | — |
 | [2026-12-27-build-TOOL-aSparedStart-1-deviation-4.md](../build/2026-12-27-build-TOOL-aSparedStart-1-deviation-4.md) | deviation | — |
 | [2026-12-27-build-TOOL-aSparedStart-1-widen-1.md](../build/2026-12-27-build-TOOL-aSparedStart-1-widen-1.md) | widen | — |
+| [2026-12-28-build-TOOL-aSparedStart-1-acceptance-ledger.md](../build/2026-12-28-build-TOOL-aSparedStart-1-acceptance-ledger.md) | log | TOOL-aSparedStart-2 TOOL-aSparedStart-3 |
+| [2026-12-28-build-TOOL-aSparedStart-1-agent-ledger.md](../build/2026-12-28-build-TOOL-aSparedStart-1-agent-ledger.md) | log | TOOL-aSparedStart-2 TOOL-aSparedStart-3 |
+| [2026-12-28-build-TOOL-aSparedStart-1-role-metrics.tsv](../build/2026-12-28-build-TOOL-aSparedStart-1-role-metrics.tsv) | log | TOOL-aSparedStart-2 TOOL-aSparedStart-3 |
 | [2026-12-27-prompt-TOOL-aSparedStart-1-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aSparedStart-1-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aSparedStart-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aSparedStart-1-brief.md) | research | TOOL-aSparedStart-2 TOOL-aSparedStart-3 |
 | [2026-12-27-prompt-TOOL-aSparedStart-1-fix.md](../prompts/2026-12-27-prompt-TOOL-aSparedStart-1-fix.md) | research | — |
 | [2026-12-27-prompt-TOOL-aSparedStart-1-fold.md](../prompts/2026-12-27-prompt-TOOL-aSparedStart-1-fold.md) | research | TOOL-aSparedStart-2 TOOL-aSparedStart-3 |
+| [2026-12-28-prompt-TOOL-aSparedStart-1-1-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aSparedStart-1-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aSparedStart-1-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aSparedStart-1-2-spec-writer.md) | log | — |
 | [2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1.md) | diff-review | TOOL-aSparedStart-2 TOOL-aSparedStart-3 |
 | [2026-12-27-review-TOOL-aSparedStart-1-diff-review-round2.md](../reviews/2026-12-27-review-TOOL-aSparedStart-1-diff-review-round2.md) | diff-review | TOOL-aSparedStart-2 TOOL-aSparedStart-3 |
 
@@ -41,7 +46,8 @@ where that variable is unset.
 - **S5** — The words. `help/runtime.md`, the `point.hook-packs` contract in `tools/runtime/points.toml`, the
   header of `tools/runtime/dispatch.js` and the schema docstring of `tools/settings-merge.py` each say that
   the field exists. The help page also says what it does. Observed by AC6.
-- **S6** — The arms in `tools/runtime/dispatch.test.sh` and in the self-test of `tools/settings-merge.py`.
+- **S6** — The arms in `tools/runtime/dispatch.test.sh` and in the self-test of `tools/settings-merge.py`, and the
+  plant `wrong-env` of the breaker's own fixture, `tools/runtime/breaker.py`, which `tools/runtime/selftest.py` runs.
   NOT OBSERVED by a criterion: the main loop observes each one red and then green at the close (section 6).
 
 ## 3. Non-goals (OUT)
@@ -96,6 +102,18 @@ unchanged.
 `python tools/settings-merge.py --fragment tools/runtime/breaker-gate.fragment.json`, run from the worktree
 root, writes the row. Do not edit `.claude/hook-packs.json` by hand.
 
+### The breaker's fixture
+
+`tools/runtime/breaker.py#build_world` builds the breaker's pack row for a scratch world. It reads the fragment from the
+scratch copy of the kit, and the row carries that fragment's `needs-env` where it has one. The fixture therefore tests
+the field that ships: a wrong variable name there reds its `trip` case, where every suite would otherwise stay green while
+an ended act's calls were admitted.
+
+`PLANTS` gains `wrong-env`, which rewrites the copied fragment's `GOV_ACT` to `GOV_ATC`. The dispatcher then never starts
+the breaker pack, a call passes after the trip, and that case's own AC4 is red. The plant loop of `test_breaker` in
+`tools/runtime/selftest.py` runs it. The loop takes only a failed `AC` line of the case as red, so a plant that finds
+nothing to break does not pass.
+
 ### The help page
 
 Three passages of `help/runtime.md`, in the section "Hook packs" and in the breaker section:
@@ -141,8 +159,11 @@ console.log("shipped:", run(repo, { ...shipped, "budget-ms": 1 }));
 ### Inventory
 
 - `needs-env` — a fragment and pack-row key. No lexicon cell grades a JSON key.
-- `_ENV_NAME` — the pattern constant in `tools/settings-merge.py`. No new function is minted, so the symbol
-  map does not move.
+- `_ENV_NAME` — the pattern constant in `tools/settings-merge.py`.
+- `wrong-env` — a key of `PLANTS` in `tools/runtime/breaker.py`.
+- `run_need` — a helper of the arm in `tools/runtime/dispatch.test.sh`. It clears the pack's mark, runs the dispatcher
+  and reads the mark, once for each of the arm's seven runs. The symbol map indexes the shell functions of a suite too,
+  so the pre-commit render adds its row to `memory/map/generated/symbols.json`. No product function is minted.
 
 ### Files touched (estimate)
 
@@ -150,9 +171,12 @@ console.log("shipped:", run(repo, { ...shipped, "budget-ms": 1 }));
 - `tools/runtime/dispatch.test.sh`
 - `tools/settings-merge.py`
 - `tools/runtime/breaker-gate.fragment.json`
+- `tools/runtime/breaker.py`
+- `tools/runtime/selftest.py`
 - `tools/runtime/points.toml`
 - `.claude/hook-packs.json`
 - `help/runtime.md`
+- `memory/map/generated/symbols.json`, re-rendered because the suite gains a function
 
 ### Bug classes
 
@@ -203,13 +227,14 @@ on 2026-12-27, or states why it cannot be.
 
 ## 6. Gates
 
-`lexicon naming predicates` · `check-wiring self-test` · `settings-merge selftest` · `govkit selftest` · `runtime points registry` · `docs` · `help page commands` · `hook destinations (every declared hook path ships)`
+`lexicon naming predicates` · `check-wiring self-test` · `settings-merge selftest` · `govkit selftest` · `runtime points registry` · `runtime selftest` · `recall floor` · `recall floor arms` · `docs` · `help page commands` · `hook destinations (every declared hook path ships)`
 
 The self-tests in that line are held suites. They run at the close only on the owner's typed opt-in, and are
 warned as owed otherwise.
 
 New arm: tools/runtime/dispatch.test.sh · covers AC1 AC2 · a planted pack that writes a mark and then refuses or exits 1, over the row with `needs-env` and `GOV_ACT` unset, empty and set, and over the row without the field; the skip line removed from the fixture's dispatcher turns the unset and empty cases red · none
 New arm: tools/settings-merge.py · covers AC4 AC5 · in `check_fragment_arms`, each malformed value refused naming `field needs-env`, a sound one loaded and printed, and its row carrying the key between `witness` and `fragment`; the check removed from `check_pack_fields` turns it red · none
+New arm: tools/runtime/selftest.py · covers none · in `test_breaker`, the `trip` case of the breaker's fixture under the plant `wrong-env`, whose fragment names a variable nothing sets, so its AC4 fails; the same case is green with no plant · none
 
 No leg runs `tools/runtime/dispatch.test.sh`, so its arm is observed by a direct check.
 
@@ -220,6 +245,11 @@ none
 ## 8. Revision log
 
 - rev-1 · 2026-12-27 · initial draft.
+- rev-2 · 2026-12-28 · §2 S6 · §4 The breaker's fixture, Inventory, Files touched (estimate) · §6 · folds
+  `2026-12-27-build-TOOL-aSparedStart-1-deviation-1`: the symbol map gains the row of the arm's helper `run_need`; and
+  `2026-12-27-build-TOOL-aSparedStart-1-deviation-4`: the breaker's fixture carries the fragment's `needs-env`, and the
+  plant `wrong-env` reds it. The leg line gains the legs of the files now listed. No status, criterion label or
+  criterion number moves.
 
 ## 9. Reuse audit
 

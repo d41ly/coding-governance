@@ -38,18 +38,18 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-27 · streams tooling
+**Build status:** CLOSED · 3 unit(s) · node a · opened 2026-12-27 · streams tooling
 ids TOOL-aSparedStart-1 TOOL-aSparedStart-2 TOOL-aSparedStart-3
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aSparedStart-1 — a pack names the environment variable it needs, and the dispatcher does not start it without one](spec/2026-12-27-spec-TOOL-aSparedStart-1.md) | 1 | 1 | INPROGRESS | rev-1 | 2026-12-27 |
-| [TOOL-aSparedStart-2 — the annotations hook keeps its answer across refs that cannot change it, and a cut-off read is not retried at once](spec/2026-12-27-spec-TOOL-aSparedStart-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-27 |
-| [TOOL-aSparedStart-3 — the process monitor's hook ends inside its pack's budget and always leaves its stamp](spec/2026-12-27-spec-TOOL-aSparedStart-3.md) | 3 | 1 | INPROGRESS | rev-1 | 2026-12-27 |
+| [TOOL-aSparedStart-1 — a pack names the environment variable it needs, and the dispatcher does not start it without one](spec/2026-12-27-spec-TOOL-aSparedStart-1.md) | 1 | 1 | CLOSED | rev-2 | 2026-12-28 |
+| [TOOL-aSparedStart-2 — the annotations hook keeps its answer across refs that cannot change it, and a cut-off read is not retried at once](spec/2026-12-27-spec-TOOL-aSparedStart-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-28 |
+| [TOOL-aSparedStart-3 — the process monitor's hook ends inside its pack's budget and always leaves its stamp](spec/2026-12-27-spec-TOOL-aSparedStart-3.md) | 3 | 1 | CLOSED | rev-2 | 2026-12-28 |
 <!-- /gen:build-units -->
 
-Records: 25 bound to this build, across 4 record folder(s).
+Records: 30 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -80,10 +80,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-TOOL-aSparedStart-2-fix.md`, `2026-12-27-prompt-TOOL-aSparedStart-2-fix-2.md` and 4 more under prompts/ |
+| briefs | `2026-12-28-prompt-TOOL-aSparedStart-1-2-spec-writer.md`, `2026-12-28-prompt-TOOL-aSparedStart-1-1-prompt-writer.md` and 6 more under prompts/ |
 | reviews | `2026-12-27-review-TOOL-aSparedStart-1-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-27-build-TOOL-aSparedStart-3-deviation-3.md`, `2026-12-27-build-TOOL-aSparedStart-2-deviation-7.md` and 5 more under build/ |
 | red-fix | `2026-12-27-build-TOOL-aSparedStart-2-red-fix-2.md`, `2026-12-27-build-TOOL-aSparedStart-2-red-fix-1.md` |
 | widen | `2026-12-27-build-TOOL-aSparedStart-3-widen-4.md`, `2026-12-27-build-TOOL-aSparedStart-2-widen-8.md` and 6 more under build/ |
+| logs | `2026-12-28-build-TOOL-aSparedStart-1-role-metrics.tsv`, `2026-12-28-build-TOOL-aSparedStart-1-agent-ledger.md` and 1 more under build/ |
 | card ref | `refs/gov/builds/aSparedStart/card` |
 <!-- /gen:build-routes -->
