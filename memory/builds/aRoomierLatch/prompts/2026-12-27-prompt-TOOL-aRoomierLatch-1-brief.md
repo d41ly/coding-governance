@@ -1,6 +1,7 @@
 # Brief — aRoomierLatch: two record hooks get the time a loaded machine needs
 
 **Serves:** research TOOL-aRoomierLatch-1
+**Caused-by:** TOOL-aRoomierLatch-1
 
 ## The prompt
 
