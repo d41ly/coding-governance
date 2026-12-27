@@ -1,16 +1,25 @@
 # TOOL-aSkippedRung-1 — an upgrade step declares the kit it needs, and the walk owes it only where the receipt claims that kit
 
-**Status:** SPECCED · rev-1 · 2026-12-26 · node a · Tier-2 · base 444ea8d9 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-27 · node a · Tier-2 · base 444ea8d9 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-26-build-TOOL-aSkippedRung-1-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-aSkippedRung-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-26-build-TOOL-aSkippedRung-1-deviation-1.md](../build/2026-12-26-build-TOOL-aSkippedRung-1-deviation-1.md) | deviation | — |
 | [2026-12-26-build-TOOL-aSkippedRung-1-deviation-2.md](../build/2026-12-26-build-TOOL-aSkippedRung-1-deviation-2.md) | deviation | — |
 | [2026-12-26-prompt-TOOL-aSkippedRung-1-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-1-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aSkippedRung-1-2-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-1-2-spec-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aSkippedRung-1-3-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-1-3-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aSkippedRung-1-4-builder.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-1-4-builder.md) | log | — |
+| [2026-12-26-prompt-TOOL-aSkippedRung-1-5-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-1-5-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aSkippedRung-1-6-reviewer.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-1-6-reviewer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aSkippedRung-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-1-brief.md) | research | TOOL-aSkippedRung-2 |
+| [2026-12-27-prompt-TOOL-aSkippedRung-1-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aSkippedRung-1-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aSkippedRung-1-2-skeptic.md](../prompts/2026-12-27-prompt-TOOL-aSkippedRung-1-2-skeptic.md) | log | — |
+| [2026-12-27-prompt-TOOL-aSkippedRung-2-fold.md](../prompts/2026-12-27-prompt-TOOL-aSkippedRung-2-fold.md) | research | TOOL-aSkippedRung-2 |
+| [2026-12-27-review-TOOL-aSkippedRung-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-aSkippedRung-1-diff-review-round1.md) | diff-review | TOOL-aSkippedRung-2 |
 
 <!-- /gen:spec-records -->
 
@@ -151,6 +160,11 @@ It prints `not owed · <id> · release-0 claims no <kit>` for each row it drops.
 - S6, S7: `tools/govkit/selftest.py`
 - S8: `tools/govkit/upgrade_walk.py`
 - S9: `help/upgrade-steps.md`, `help/runtime.md`
+- `memory/map/generated/symbols.json`, re-rendered from the changed sources. The pre-commit hook refuses a commit that
+  leaves it stale.
+- `memory/LIVE.md`, `memory/builds/aSkippedRung/README.md` and this spec, each moved only by the index generator, which
+  the pre-commit hook runs and stages.
+- This unit's deviation records, in the pass commit.
 
 TOOL-aSkippedRung-2 edits another section of `help/runtime.md`, so the two build passes run one after the other, in
 either order. `tools/govkit/refusal_join.py` does not move: its `BRANCH_PIN` is a floor, and S1 adds one branch above it.
@@ -217,7 +231,8 @@ Every probe runs over a scratch repository. `C:/projects/sdr` is never written.
   prints opens `ok`. With the two `needs-kit` lines taken out of a scratch copy's `tools/runtime/kit.toml`, it
   prints a `FAIL` line naming both rows and their refusals.
   Red when: a landed attended row whose witness refuses in a default install carries no key.
-  cost: under a minute. fixture: built by the arm, committed on `main`.
+  cost: under two minutes. Two direct runs took 88 s and 77 s (PINNED 2026-12-26), each beside another probe on node a.
+  No run on an idle node was measured. fixture: built by the arm, committed on `main`.
 - **AC7** — When `grep -n 'test_step_owed' tools/govkit/upgrade_walk.py` runs, it prints the filter on `ctx["rows"]`, below
   the `read_steps` call and above `resolve_arm_rows`.
   Red when: the leg still grades a row its adopter does not owe.
@@ -230,7 +245,7 @@ Every probe runs over a scratch repository. `C:/projects/sdr` is never written.
 
 ## 7. Gates
 
-`step-rows-frozen` · `govkit selfcheck` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor arms` · `lexicon naming predicates` · `docs` · `help page commands` · `upgrade-walk`
+`step-rows-frozen` · `govkit selfcheck` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `docs` · `help page commands` · `upgrade-walk`
 
 `govkit selftest`, `policy fixtures`, `recall floor arms` and `upgrade-walk` are held suites. They run only on the owner's
 typed opt-in, so the main loop observes each new arm RED and then GREEN by a direct run of the arm.
@@ -252,6 +267,10 @@ New arm: `tools/govkit/selftest.py` · covers AC6 · `check_needs_kit_rows` over
 ## 9. Revision log
 
 - rev-1 · 2026-12-26 · initial draft, from the brief and the driver's two rulings on the predicate and the class arm.
+- rev-2 · 2026-12-27 · §4 Files touched · AC6's cost · §7's leg line · folds two deviation records, with no design change:
+  `2026-12-26-build-TOOL-aSkippedRung-1-deviation-1` (the records and generated files in the pass commit, of which
+  `memory/map/generated/symbols.json` trips the guard of `recall floor`, so §7 names that leg),
+  `2026-12-26-build-TOOL-aSkippedRung-1-deviation-2` (the class arm's measured cost).
 
 ## 10. Reuse audit
 

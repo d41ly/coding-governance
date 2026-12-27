@@ -38,17 +38,17 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 2 unit(s) · node a · opened 2026-12-26 · streams tooling
+**Build status:** CLOSED · 2 unit(s) · node a · opened 2026-12-26 · streams tooling
 ids TOOL-aSkippedRung-1 TOOL-aSkippedRung-2
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aSkippedRung-1 — an upgrade step declares the kit it needs, and the walk owes it only where the receipt claims that kit](spec/2026-12-26-spec-TOOL-aSkippedRung-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-26 |
-| [TOOL-aSkippedRung-2 — the wiring check reads a rule a source composes into its rule line](spec/2026-12-26-spec-TOOL-aSkippedRung-2.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-26 |
+| [TOOL-aSkippedRung-1 — an upgrade step declares the kit it needs, and the walk owes it only where the receipt claims that kit](spec/2026-12-26-spec-TOOL-aSkippedRung-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-27 |
+| [TOOL-aSkippedRung-2 — the wiring check reads a rule a source composes into its rule line](spec/2026-12-26-spec-TOOL-aSkippedRung-2.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 12 bound to this build, across 3 record folder(s).
+Records: 29 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -76,8 +76,10 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-26-prompt-TOOL-aSkippedRung-2-3-spec-writer.md`, `2026-12-26-prompt-TOOL-aSkippedRung-2-2-prompt-writer.md` and 3 more under prompts/ |
+| briefs | `2026-12-27-prompt-TOOL-aSkippedRung-2-fold.md`, `2026-12-27-prompt-TOOL-aSkippedRung-2-4-spec-writer.md` and 17 more under prompts/ |
+| reviews | `2026-12-27-review-TOOL-aSkippedRung-1-diff-review-round1.md` |
 | deviation | `2026-12-27-build-TOOL-aSkippedRung-2-deviation-3.md`, `2026-12-26-build-TOOL-aSkippedRung-2-deviation-2.md` and 3 more under build/ |
 | widen | `2026-12-27-build-TOOL-aSkippedRung-2-widen-2.md`, `2026-12-26-build-TOOL-aSkippedRung-2-widen-1.md` |
+| logs | `2026-12-26-build-TOOL-aSkippedRung-2-1-acceptance-ledger.md`, `2026-12-26-build-TOOL-aSkippedRung-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aSkippedRung/card` |
 <!-- /gen:build-routes -->

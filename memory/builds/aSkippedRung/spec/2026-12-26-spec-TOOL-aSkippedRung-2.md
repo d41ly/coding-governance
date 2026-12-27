@@ -1,11 +1,12 @@
 # TOOL-aSkippedRung-2 — the wiring check reads a rule a source composes into its rule line
 
-**Status:** SPECCED · rev-1 · 2026-12-26 · node a · Tier-2 · base 444ea8d9 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-27 · node a · Tier-2 · base 444ea8d9 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-26-build-TOOL-aSkippedRung-2-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-aSkippedRung-2-1-acceptance-ledger.md) | log | — |
 | [2026-12-26-build-TOOL-aSkippedRung-2-deviation-1.md](../build/2026-12-26-build-TOOL-aSkippedRung-2-deviation-1.md) | deviation | — |
 | [2026-12-26-build-TOOL-aSkippedRung-2-deviation-2.md](../build/2026-12-26-build-TOOL-aSkippedRung-2-deviation-2.md) | deviation | — |
 | [2026-12-26-build-TOOL-aSkippedRung-2-widen-1.md](../build/2026-12-26-build-TOOL-aSkippedRung-2-widen-1.md) | widen | — |
@@ -14,6 +15,15 @@
 | [2026-12-26-prompt-TOOL-aSkippedRung-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-1-brief.md) | research | TOOL-aSkippedRung-1 |
 | [2026-12-26-prompt-TOOL-aSkippedRung-2-2-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-2-2-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aSkippedRung-2-3-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-2-3-spec-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aSkippedRung-2-4-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-2-4-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-aSkippedRung-2-5-builder.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-2-5-builder.md) | log | — |
+| [2026-12-26-prompt-TOOL-aSkippedRung-2-fix.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-2-fix.md) | research | — |
+| [2026-12-27-prompt-TOOL-aSkippedRung-2-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aSkippedRung-2-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aSkippedRung-2-2-builder.md](../prompts/2026-12-27-prompt-TOOL-aSkippedRung-2-2-builder.md) | log | — |
+| [2026-12-27-prompt-TOOL-aSkippedRung-2-3-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aSkippedRung-2-3-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aSkippedRung-2-4-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aSkippedRung-2-4-spec-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aSkippedRung-2-fold.md](../prompts/2026-12-27-prompt-TOOL-aSkippedRung-2-fold.md) | research | TOOL-aSkippedRung-1 |
+| [2026-12-27-review-TOOL-aSkippedRung-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-aSkippedRung-1-diff-review-round1.md) | diff-review | TOOL-aSkippedRung-1 |
 
 <!-- /gen:spec-records -->
 
@@ -26,7 +36,8 @@ sources join the rule to the line at run time. This unit makes the check read th
 ## 2. Scope (IN)
 
 - **S1** — In `tools/check-wiring.sh#check_packs`, a declared rule also counts as spelled in a source that composes its
-  rule line and holds the rule as a whole quoted string. Observed by AC1, AC2 and AC3.
+  rule line and holds the rule as a whole quoted string, where the command of a pack declaring the rule names that
+  source. Observed by AC1, AC2 and AC3.
 - **S2** — Nothing else about the join moves. A declared rule no source holds stays UNWIRED, and so does an undeclared
   rule a source spells out. Observed by AC3 and AC4.
 - **S3** — The comment above the join says what a composed rule line is, and its WHAT THIS DOES NOT CHECK gains the two
@@ -60,8 +71,11 @@ none
 | `act-binding-early` | the same seven | the same calls |
 | `inflight-admit` | `held-past-hold` | `tools/runtime/inflight.py#HOLD_RULE` |
 
-`tools/runtime/act_binding.py` composes its line as well and holds the same seven rules. The join is per directory, so
-either file spells them, and which file does stays unchecked, as the comment already says.
+Two siblings compose a rule line and quote a pack's rules without being the script that refuses:
+`tools/runtime/act_binding.py` quotes the same seven, and `tools/runtime/breaker.py` quotes `breaker-open`, which
+`tools/runtime/breaker-gate.js` refuses by. The join is per directory, so a quoted name read in any composing source
+would let either sibling hide the loss of the refusal. No declaring pack's command names either file, so a rule quoted
+there does not count.
 
 **The predicate.** A source composes its rule line where its text matches `COMPOSED`, one new pattern beside the two:
 
@@ -69,15 +83,32 @@ either file spells them, and which file does stays unchecked, as the comment alr
 COMPOSED = re.compile(r"rule \u2014 (?:[\"'\x60]\s*\+|%s|\$?\{)")
 ```
 
-That is `rule — ` followed by a closing quote and `+`, by `%s`, or by a `{` or `${` placeholder. In such a source, each
-rule declared for the source's directory counts as spelled where the source holds it between two equal quotes: `"`, `'`
-or a backtick. The loop that fills `spelled` takes those rules as a third list, beside what the two patterns find:
+That is `rule — ` followed by a closing quote and `+`, by `%s`, or by a `{` or `${` placeholder. In such a source, a
+rule declared for the source's directory counts as spelled where both of these hold:
+
+1. The source holds the rule between two equal quotes: `"`, `'` or a backtick.
+2. The command of a pack declaring that rule names the source, as a whole path segment or word.
+
+The loop that fills `declared` keeps the words of the pack's command beside each of its rules:
 
 ```python
-held = [x for _p, x in declared[os.path.dirname(f)] if any(q + x + q in src for q in "\"'\x60")] if COMPOSED.search(src) else []
+words = set(re.findall(r"[^/\\\s\"']+", str(r["command"])))
+declared.setdefault(os.path.dirname(found[0]), []).extend((r.get("name"), x, words) for x in rules)
 ```
 
-- The test is per source file. A rule quoted in a sibling that composes no line gains nothing.
+The loop that fills `spelled` takes the rules so held as a third list, beside what the two patterns find:
+
+```python
+held = [x for _p, x, words in declared[os.path.dirname(f)] if os.path.basename(f) in words and any(f"{q}{x}{q}" in src for q in "\"'\x60")] if COMPOSED.search(src) else []
+```
+
+- The test is per source file. `act-binding.js` is named as its packs' script, and `inflight.py` as the argument of
+  `pyrun.sh`. A rule quoted in a sibling no such command names gains nothing, whether or not the sibling composes a line.
+- A pack whose script leaves both the rule and the line to a file its command does not name reads UNWIRED, which is loud.
+- The rule is formatted between its quotes, not concatenated. A refusal entry that names no rule gives `None`, on which a
+  concatenation raises and loses every line the grade had collected. Formatted, it reads UNWIRED, naming its pack.
+- `RULE_LIT` and `REFUSAL_CALL` do not move and ask nothing of the command. Which file spells a rule they find stays
+  unchecked, as the comment says.
 - `held` has declared rules only, so the other direction, which reds an undeclared spelled rule, cannot see it.
 - The join's population, its file set and its messages stay as they are.
 
@@ -87,8 +118,8 @@ held = [x for _p, x in declared[os.path.dirname(f)] if any(q + x + q in src for 
 2. In a composing source, a quoted string that merely equals a declared rule's name counts as its spelling.
    `act-binding.js` has one today: it also returns `["shape"]`, so the check would miss the loss of the `shape` deny.
 
-**Tried on 2026-12-26**, with a copy of the check carrying this change, in scratch repositories on node a. Every
-figure here is PINNED to that date.
+**Tried on 2026-12-26**, in scratch repositories on node a, with a copy of the check carrying the predicate of rev-1,
+which did not yet read the command. Every figure of this table and of the scan below it is PINNED to that date.
 
 | fixture | base check | changed check |
 |---|---|---|
@@ -101,9 +132,13 @@ figure here is PINNED to that date.
 A scan of every tracked fragment of class `refuse` found 48 declared rules in four directories. The 15 were the only
 ones unspelled before the change, none was after it, and no undeclared rule appeared.
 
+**Tried again on 2026-12-27**, the real-pack arm in scratch repositories on node a, PINNED to that date. Over the check
+of ff05716b37, which carries the predicate of rev-1, its two loss cases fail: the rule line gone from `breaker-gate.js`,
+and a deny renamed in `act-binding.js`. Over the check as built, all four of its cases pass.
+
 ### Inventory
 
-`COMPOSED` and `held`, both inside the check's embedded python. No function, file, key or leg is minted.
+`COMPOSED`, `words` and `held`, all inside the check's embedded python. No function, file, key or leg is minted.
 
 ### Files touched (estimate)
 
@@ -112,6 +147,11 @@ ones unspelled before the change, none was after it, and no undeclared rule appe
 - S5: `tools/check-wiring.test.sh`
 - `memory/project/shell-role.txt`: both shell files gain code lines, and the ledger only shrinks without a widen. Its
   two rows move through `python tools/memory-tree/ratchet.py widen`, which writes the widen record.
+- `memory/map/generated/symbols.json`, re-rendered from the changed sources. The pre-commit hook refuses a commit that
+  leaves it stale.
+- `memory/LIVE.md`, `memory/builds/aSkippedRung/README.md` and this spec, each moved only by the index generator, which
+  the pre-commit hook runs and stages.
+- This unit's deviation records, in the pass commit.
 
 The brief lists the first and third files alone. The page is added because it says today that every declared rule is
 spelled as a `rule —` line. TOOL-aSkippedRung-1 edits the same page in its section on upgrade steps, so the two build
@@ -189,6 +229,12 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-26 · initial draft.
+- rev-2 · 2026-12-27 · S1 · §4 The cause, The predicate, Tried, Inventory, Files touched · folds three deviation records,
+  the third a stricter predicate, which S1 now states as well:
+  `2026-12-26-build-TOOL-aSkippedRung-2-deviation-1` (the rule formatted between its quotes),
+  `2026-12-26-build-TOOL-aSkippedRung-2-deviation-2` (the records and generated files in the pass commit),
+  `2026-12-27-build-TOOL-aSkippedRung-2-deviation-3` (a quoted rule counts only in the source a declaring pack's
+  command names).
 
 ## 10. Reuse audit
 
