@@ -40,18 +40,18 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 3 unit(s) · node a · opened 2026-12-27 · streams deployer+playbook+tooling
+**Build status:** CLOSED · 3 unit(s) · node a · opened 2026-12-27 · streams deployer+playbook+tooling
 ids DEPL-aFittedClock-3 PLAY-aFittedClock-2 TOOL-aFittedClock-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aFittedClock-1 — a dispatcher entry gets the time its own event needs, and an update applies it](spec/2026-12-27-spec-TOOL-aFittedClock-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-27 |
-| [PLAY-aFittedClock-2 — the charter names a kit file at the directory this install holds it in](spec/2026-12-27-spec-PLAY-aFittedClock-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-27 |
-| [DEPL-aFittedClock-3 — the renormalize guard refuses only what was dirty before the run](spec/2026-12-27-spec-DEPL-aFittedClock-3.md) | 3 | 2 | SPECCED | rev-2 | 2026-12-27 |
+| [TOOL-aFittedClock-1 — a dispatcher entry gets the time its own event needs, and an update applies it](spec/2026-12-27-spec-TOOL-aFittedClock-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-27 |
+| [PLAY-aFittedClock-2 — the charter names a kit file at the directory this install holds it in](spec/2026-12-27-spec-PLAY-aFittedClock-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-27 |
+| [DEPL-aFittedClock-3 — the renormalize guard refuses only what was dirty before the run](spec/2026-12-27-spec-DEPL-aFittedClock-3.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 22 bound to this build, across 3 record folder(s).
+Records: 36 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -81,7 +81,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-TOOL-aFittedClock-1-brief.md`, `2026-12-27-prompt-TOOL-aFittedClock-1-5-builder.md` and 14 more under prompts/ |
+| briefs | `2026-12-27-prompt-TOOL-aFittedClock-1-brief.md`, `2026-12-27-prompt-TOOL-aFittedClock-1-5-builder.md` and 24 more under prompts/ |
+| reviews | `2026-12-27-review-DEPL-aFittedClock-3-diff-review-round1.md` |
 | deviation | `2026-12-27-build-TOOL-aFittedClock-1-deviation-2.md`, `2026-12-27-build-TOOL-aFittedClock-1-deviation-1.md` and 4 more under build/ |
+| logs | `2026-12-27-build-TOOL-aFittedClock-1-1-acceptance-ledger.md`, `2026-12-27-build-PLAY-aFittedClock-2-1-acceptance-ledger.md` and 1 more under build/ |
 | card ref | `refs/gov/builds/aFittedClock/card` |
 <!-- /gen:build-routes -->

@@ -1,17 +1,20 @@
 # PLAY-aFittedClock-2 — the charter names a kit file at the directory this install holds it in
 
-**Status:** SPECCED · rev-1 · 2026-12-27 · node a · Tier-2 · base 444ea8d9 · streams playbook · order 2
+**Status:** CLOSED · rev-1 · 2026-12-27 · node a · Tier-2 · base 444ea8d9 · streams playbook · order 2
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-27-build-PLAY-aFittedClock-2-1-acceptance-ledger.md](../build/2026-12-27-build-PLAY-aFittedClock-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-fold.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-fold.md) | research | TOOL-aFittedClock-1 DEPL-aFittedClock-3 |
 | [2026-12-27-prompt-PLAY-aFittedClock-2-1-prompt-writer.md](../prompts/2026-12-27-prompt-PLAY-aFittedClock-2-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-PLAY-aFittedClock-2-2-spec-writer.md](../prompts/2026-12-27-prompt-PLAY-aFittedClock-2-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-PLAY-aFittedClock-2-3-prompt-writer.md](../prompts/2026-12-27-prompt-PLAY-aFittedClock-2-3-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-PLAY-aFittedClock-2-4-builder.md](../prompts/2026-12-27-prompt-PLAY-aFittedClock-2-4-builder.md) | log | — |
 | [2026-12-27-prompt-PLAY-aFittedClock-2-5-builder.md](../prompts/2026-12-27-prompt-PLAY-aFittedClock-2-5-builder.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFittedClock-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aFittedClock-1-brief.md) | research | TOOL-aFittedClock-1 DEPL-aFittedClock-3 |
+| [2026-12-27-review-DEPL-aFittedClock-3-diff-review-round1.md](../reviews/2026-12-27-review-DEPL-aFittedClock-3-diff-review-round1.md) | diff-review | TOOL-aFittedClock-1 DEPL-aFittedClock-3 |
 
 <!-- /gen:spec-records -->
 

@@ -1,19 +1,23 @@
 # TOOL-aFittedClock-1 — a dispatcher entry gets the time its own event needs, and an update applies it
 
-**Status:** SPECCED · rev-1 · 2026-12-27 · node a · Tier-2 · base 444ea8d9 · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-27 · node a · Tier-2 · base 444ea8d9 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-27-build-TOOL-aFittedClock-1-1-acceptance-ledger.md](../build/2026-12-27-build-TOOL-aFittedClock-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-27-build-TOOL-aFittedClock-1-deviation-1.md](../build/2026-12-27-build-TOOL-aFittedClock-1-deviation-1.md) | deviation | — |
 | [2026-12-27-build-TOOL-aFittedClock-1-deviation-2.md](../build/2026-12-27-build-TOOL-aFittedClock-1-deviation-2.md) | deviation | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-fix.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-fix.md) | research | DEPL-aFittedClock-3 |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-fold.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-fold.md) | research | PLAY-aFittedClock-2 DEPL-aFittedClock-3 |
 | [2026-12-27-prompt-TOOL-aFittedClock-1-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aFittedClock-1-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFittedClock-1-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aFittedClock-1-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFittedClock-1-3-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aFittedClock-1-3-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFittedClock-1-4-builder.md](../prompts/2026-12-27-prompt-TOOL-aFittedClock-1-4-builder.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFittedClock-1-5-builder.md](../prompts/2026-12-27-prompt-TOOL-aFittedClock-1-5-builder.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFittedClock-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aFittedClock-1-brief.md) | research | PLAY-aFittedClock-2 DEPL-aFittedClock-3 |
+| [2026-12-27-review-DEPL-aFittedClock-3-diff-review-round1.md](../reviews/2026-12-27-review-DEPL-aFittedClock-3-diff-review-round1.md) | diff-review | PLAY-aFittedClock-2 DEPL-aFittedClock-3 |
 
 <!-- /gen:spec-records -->
 
@@ -30,8 +34,11 @@ again, so an adopter receives the correction without wiring anything by hand.
   only where the time is greater. The defaults are two module constants (§4 Data model). Observed by AC1.
 - **S2** — `tools/govkit/govkit.py#run_fragment_merges` adds the wired fragments to its merge where the
   target's `settings-merge.py` is in `landed`. A wired fragment is a receipt row whose file exists and
-  whose fragment name has a row in `.claude/hook-packs.json`. A fragment with no row stays unwired, and
-  a kit in `skip` stays out. It prints one line saying how many joined. Observed by AC2 and AC3.
+  whose fragment name has a row in `.claude/hook-packs.json`. That row must also hold no `fragment` key,
+  as an older vintage wrote it, or one equal to the receipt row's path, so an adopter's own pack under a
+  name gov also ships stays out. A fragment with no row stays unwired, and a kit in `skip` stays out. It
+  prints one line saying how many joined. This covers the join alone; §4 states what a later `apply`
+  does. Observed by AC2 and AC3.
 - **S3** — The `update` verb stops putting an untouched kit into `_fr_skip`. That set becomes the inert
   kits, the held kits and the kits the receipt does not claim. Without this S2 does nothing in the case
   it exists for (§4 Evidence). Observed by AC2.
@@ -100,7 +107,8 @@ The test becomes `budget > _EVENT_DEFAULT_SECONDS.get(ev, _HOOK_DEFAULT_SECONDS)
 2. Move `table`, `read_pack_rows` and `read_frag_name` up beside it. They keep their bodies.
 3. Where `sm` is in `landed` and `settings-merge` is not in `skip`, add each `.fragment.json` receipt row
    that is not already in `frags`, whose kit is not in `skip`, whose file exists and whose
-   `read_frag_name` is a key of `read_pack_rows()`. Keep `frags` sorted.
+   `read_frag_name` is a key of `read_pack_rows()`. The pack row under that key must hold no `fragment`
+   key, or one equal to the receipt row's path. Keep `frags` sorted.
 4. Where any joined, print
    `govkit <verb> — hooks: <sm> landed, so <n> wired fragment(s) are rendered again`.
 5. The rest of the function is unchanged. A joined fragment has a row before the merge, so it never
@@ -108,6 +116,10 @@ The test becomes `budget > _EVENT_DEFAULT_SECONDS.get(ev, _HOOK_DEFAULT_SECONDS)
 
 `apply` passes every receipt path as `landed`, so nothing is left to join there. The rollback call in
 `write_kit_restore` passes fragment paths only, so `sm` is never in its `landed`.
+
+The test on the `fragment` key covers this join alone. A fragment in `landed` is merged whatever its pack
+row records, so a later `apply` still replaces an adopter's pack of the same name with gov's, as at the
+base.
 
 One merge call carries every fragment, as today. A joined fragment that `settings-merge.py` refuses
 therefore refuses the whole call, and the existing `REFUSED by settings-merge` lines name each one.
@@ -136,6 +148,8 @@ foreign `PostToolUse` entry keeps its own. `.claude/hook-packs.json` does not mo
 - `tools/govkit/selftest.py`
 - `help/runtime.md`
 - `.claude/settings.json`
+- `memory/map/generated/symbols.json`, as `gen_map.py --write` renders it. The pre-commit hook refuses a
+  commit whose symbol file does not list the new functions and constants.
 
 ### Bug classes
 
@@ -150,7 +164,7 @@ foreign `PostToolUse` entry keeps its own. `.claude/hook-packs.json` does not mo
 ## 5. Production-readiness checklist
 
 - security — no new surface. The merge runs the target's own `settings-merge.py`, as it does today, and an
-  owner's unwire stays unwired.
+  owner's unwire stays unwired. The join leaves an adopter's own pack as it is; a later `apply` does not.
 - perf / scale — at most one extra merge call per `update`, and one `--resolve-fragment` call per joined
   fragment, only on a run that lands `settings-merge.py`.
 - error / empty / loading states — an absent or unreadable pack table joins nothing, since
@@ -199,13 +213,13 @@ foreign `PostToolUse` entry keeps its own. `.claude/hook-packs.json` does not mo
 
 ## 7. Gates
 
-`settings-merge selftest` · `govkit selftest` · `govkit selfcheck` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `playbook parity`
+`settings-merge selftest` · `govkit selftest` · `govkit selfcheck` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `playbook parity`
 
 The self-tests run only on the owner's typed opt-in. Each new arm is observed RED over 444ea8d9 and then
 GREEN by a direct run of that arm.
 
 New arm: `tools/settings-merge.py` · covers AC1 · arm 7f beside 7e in `check_render_arms`; one default for every event reds the 45 · none
-New arm: `tools/govkit/selftest.py` · covers AC3 · in `check_fragment_wiring`; the base joins nothing, so the entry with an empty skip set does not move · none
+New arm: `tools/govkit/selftest.py` · covers AC3 · in `check_fragment_wiring`; the base joins nothing, so the entry with an empty skip set does not move, and a join by name alone replaces an adopter's own pack · none
 New arm: `tools/govkit/selftest.py` · covers AC2 AC4 · a new function over a scratch gov of two entries, run after `check_fragment_wiring`; restoring `touched_kits` in `_fr_skip` reds AC2 · none
 
 ## 8. Open questions
@@ -215,6 +229,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-27 · initial draft.
+- rev-2 · 2026-12-27 · §2 S2 · §4 The join, Files touched · §5 · §7 · folds
+  `2026-12-27-build-TOOL-aFittedClock-1-deviation-1` and `2026-12-27-build-TOOL-aFittedClock-1-deviation-2`,
+  as built at `e4c2a55daa`. §7 names `recall floor`, which the symbol file trips.
 
 ## 10. Reuse audit
 

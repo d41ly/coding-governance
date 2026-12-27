@@ -1,21 +1,33 @@
 # DEPL-aFittedClock-3 — the renormalize guard refuses only what was dirty before the run
 
-**Status:** SPECCED · rev-2 · 2026-12-27 · node a · Tier-2 · base 444ea8d9 · streams deployer · order 3
+**Status:** CLOSED · rev-3 · 2026-12-27 · node a · Tier-2 · base 444ea8d9 · streams deployer · order 3
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-27-build-DEPL-aFittedClock-3-1-acceptance-ledger.md](../build/2026-12-27-build-DEPL-aFittedClock-3-1-acceptance-ledger.md) | log | — |
 | [2026-12-27-build-DEPL-aFittedClock-3-deviation-1.md](../build/2026-12-27-build-DEPL-aFittedClock-3-deviation-1.md) | deviation | — |
 | [2026-12-27-build-DEPL-aFittedClock-3-deviation-2.md](../build/2026-12-27-build-DEPL-aFittedClock-3-deviation-2.md) | deviation | — |
 | [2026-12-27-build-DEPL-aFittedClock-3-deviation-3.md](../build/2026-12-27-build-DEPL-aFittedClock-3-deviation-3.md) | deviation | — |
 | [2026-12-27-build-DEPL-aFittedClock-3-deviation-4.md](../build/2026-12-27-build-DEPL-aFittedClock-3-deviation-4.md) | deviation | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-10-skeptic.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-10-skeptic.md) | log | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-11-builder.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-11-builder.md) | log | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-12-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-12-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-13-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-13-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-3-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-3-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-4-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-4-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-5-builder.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-5-builder.md) | log | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-6-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-6-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-7-reviewer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-7-reviewer.md) | log | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-8-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-8-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-9-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-9-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-fix.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-fix.md) | research | TOOL-aFittedClock-1 |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-fold.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-fold.md) | research | TOOL-aFittedClock-1 PLAY-aFittedClock-2 |
 | [2026-12-27-prompt-TOOL-aFittedClock-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aFittedClock-1-brief.md) | research | TOOL-aFittedClock-1 PLAY-aFittedClock-2 |
+| [2026-12-27-review-DEPL-aFittedClock-3-diff-review-round1.md](../reviews/2026-12-27-review-DEPL-aFittedClock-3-diff-review-round1.md) | diff-review | TOOL-aFittedClock-1 PLAY-aFittedClock-2 |
 
 <!-- /gen:spec-records -->
 
@@ -27,12 +39,15 @@ run's first write, so an adopter's first install and first update finish in one 
 
 ## 2. Scope (IN)
 
-- **S1** — One new function in `tools/govkit/govkit.py`, `read_head_diff(target)`, returns the paths that
-  differ from HEAD, minus the pair `ADOPT_STAGED_RECEIPT` names. It replaces both guards' own
-  `git diff` read. Observed by AC1, AC2 and AC6.
-- **S2** — `_cmd_apply` and `_cmd_update` each call it right after `demand_writable_target` and keep the
-  answer, then call it again at the guard. A path refuses only where it is pinned to LF, differs now,
-  differed at the first call, and is no write of this run. Observed by AC1, AC2, AC3 and AC4.
+- **S1** — One new function in `tools/govkit/govkit.py`, `read_head_diff(target, receipt=None)`, returns
+  the paths that differ from HEAD, minus the pair `ADOPT_STAGED_RECEIPT` names. It replaces both guards'
+  own `git diff` read. Observed by AC1, AC2 and AC6.
+- **S2** — `_cmd_apply` and `_cmd_update` each call it with the receipt right after
+  `demand_writable_target` and keep the answer, then call it again with the target alone at the guard.
+  Given the receipt, it also leaves out what an earlier, uncommitted run of gov staged: a path whose row
+  records an `oid` and which `dirty_claimed_paths` does not call dirty. A path refuses only where it is
+  pinned to LF, differs now, is in the first answer, and is no write of this run. §4 states the limits.
+  Observed by AC1, AC2, AC3 and AC4, and by the arm in §7.
 - **S3** — In `_cmd_apply` the run's own writes are its `staged` list plus `.gitattributes`, which that
   verb writes and stages itself. Observed by AC1.
 - **S4** — The receipt pair leaves the LF path list of both verbs, so the renormalize never stages it.
@@ -85,11 +100,23 @@ labelled `[-2]` that follow it read a receipt that is not there, so this unit's 
 ### The reader
 
 ```python
-def read_head_diff(target: pathlib.Path) -> set[str]:
+def read_head_diff(target: pathlib.Path, receipt: dict | None = None) -> set[str]:
     out = subprocess.run(["git", "-C", str(target), "diff", "--name-only", "-z", "HEAD"],
                          capture_output=True, text=True, encoding="utf-8")
-    return {p for p in out.stdout.split("\0") if p and p not in ADOPT_STAGED_RECEIPT}
+    differs = {p for p in out.stdout.split("\0") if p and p not in ADOPT_STAGED_RECEIPT}
+    landed = {f["path"]: f["oid"] for f in (receipt or {}).get("files") or []
+              if f.get("oid") and f.get("path") in differs and f["path"].isascii()
+              and (target / f["path"]).is_file()}
+    return differs - (set(landed) - set(dirty_claimed_paths(target, list(landed), landed)))
 ```
+
+The receipt is what tells a seed from an operator's edit. The first run stages the seed and the next run
+skips it, so it is dirty before that run and no write of it. `dirty_claimed_paths` is the one definition of
+gov's own staging: a path whose index blob is the recorded `oid` and whose worktree file matches the index.
+
+A path with no worktree file is never asked about, nor is one whose name is not ASCII. Both stay in the
+answer. `dirty_claimed_paths` reports the first under a longer string, and it decodes names in the host
+codepage, so it could read the second as absent from the index.
 
 The argv stays a literal list holding `-z`, because the suite's `check_git_split_parses` grades that
 shape. The comments on `-z` and on the absent pathspec move here from the two guards. `update`'s copy
@@ -99,7 +126,8 @@ The function sits above `demand_writable_target`. `ADOPT_STAGED_RECEIPT` stays w
 
 ### The guards
 
-Both verbs bind `_pre_dirty = read_head_diff(target)` on the statement after `demand_writable_target`.
+Both verbs bind `_pre_dirty = read_head_diff(target, receipt)` on the statement after
+`demand_writable_target`.
 In `_cmd_update` that is inside the `if write:` of the ordinary path. The source-mode call returns
 before the guard and gets no read. Each guard then computes its dirty list as the LF set, intersected
 with `read_head_diff(target)` and with `_pre_dirty`, minus its own writes.
@@ -112,8 +140,17 @@ with `read_head_diff(target)` and with `_pre_dirty`, minus its own writes.
 The third term of `update`'s set today, the declared paths of a `[[regenerate]]` block that were clean
 before its argv ran, is deleted. Such a path was clean before the run too, so `_pre_dirty` answers it.
 
-The own-writes term still matters after S2. A second `apply` over an uncommitted first one finds the
-first run's staged files dirty before it starts, and they are its own writes.
+The own-writes term still matters after S2. A second `apply` over an uncommitted first one finds
+`.gitattributes` dirty before it starts, and that file's receipt row has no `oid` to take it off by.
+
+Two limits remain, and the comment at `apply`'s guard states both:
+
+- **A file an adopter program wrote in an earlier, uncommitted run.** Where it is tracked and pinned, a
+  second run refuses over it, as at the base. The receipt holds no `oid` for it, so nothing there tells
+  it from an operator's edit.
+- **An operator's edit to a seed.** Unstaged, it refuses every time. Staged, it refuses once: the refused
+  run records the index blob as the row's `oid`, so the next run reads it as gov's own staging. That
+  content was in the index already, so no worktree-only work is folded in.
 
 ### The receipt pair
 
@@ -162,6 +199,8 @@ no `check` line of these arms changes.
 
 - `tools/govkit/govkit.py`
 - `tools/govkit/selftest.py`
+- `memory/map/generated/symbols.json`, as `gen_map.py --write` renders it. The pre-commit hook refuses a
+  commit whose symbol file does not list the two new functions.
 
 ### Bug classes
 
@@ -180,8 +219,12 @@ no `check` line of these arms changes.
 ## 5. Production-readiness checklist
 
 - security — the guard still stands between the run and an operator's uncommitted work. A path dirty
-  before the run refuses as before, unless the run itself wrote it.
-- perf / scale — one more `git diff` per writing run. It takes no pathspec, so no command line grows.
+  before the run refuses as before, unless this run wrote it or the receipt shows that gov staged it.
+  The limit on a staged edit to a seed is in §4.
+- perf / scale — one more `git diff` per writing run, with no pathspec. Where files the receipt records
+  differ from HEAD, the first read adds one `dirty_claimed_paths` call, which names those files on git's
+  command line. The precondition above it already names every row a writing verb can write, so an
+  uncommitted install adds no larger list than that one, plus its seeds.
 - error / empty / loading states — before the first commit `git diff HEAD` fails and both reads are
   empty, so nothing refuses, as today. With a HEAD, the precondition just above the first read already
   refuses a target whose `git diff` fails, wherever a receipt claims a path.
@@ -201,9 +244,12 @@ Every criterion runs a scratch gov whose one kit declares an `lf_pin`, over a sc
 `.gitattributes` holds `* text=auto eol=lf` and which tracks a `notes.md` no receipt claims.
 
 - **AC1** — When `govkit.py apply` runs for the first time over the target, it exits 0 and its output does
-  not hold `not clean relative to HEAD`. The same command run again with nothing committed also exits 0.
-  Red when: `.gitattributes` is not in `apply`'s own writes, which refuses the second run, or the guard
-  does not read `_pre_dirty`, which with the base's own writes refuses the first.
+  not hold `not clean relative to HEAD`. The same command run again with nothing committed also exits 0
+  where the files the first run left are its landed files, its seeds and `.gitattributes`. One kind of
+  file does not come off: a pinned, tracked file that an adopter program wrote in that earlier run has no
+  `oid` in the receipt, so the second run refuses over it, as at the base. No arm observes that refusal.
+  Red when: `.gitattributes` is not in `apply`'s own writes, or the first read does not take the receipt
+  and the first run landed a seed. Each refuses the second run.
 - **AC2** — When `govkit.py update --write` runs over the committed install and gov's pin block has moved,
   it exits 0 and prints `renormalize: re-staged`. Afterwards `git diff --cached --name-only` names
   neither path of `ADOPT_STAGED_RECEIPT`.
@@ -238,12 +284,12 @@ Every criterion runs a scratch gov whose one kit declares an `lf_pin`, over a sc
 
 ## 7. Gates
 
-`govkit selfcheck` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `playbook parity`
+`govkit selfcheck` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `policy fixtures` · `check-wiring self-test` · `lexicon naming predicates` · `playbook parity`
 
 The self-tests run only on the owner's typed opt-in. The new arm is observed RED over 444ea8d9 and then
 GREEN by a direct call of its function.
 
-New arm: `tools/govkit/selftest.py` · covers AC1 AC2 AC3 AC4 AC5 AC7 · a new function `check_renormalize_guard`, called after `check_update_safety`; the base engine refuses over the run's own writes in every case, and reports `logo.bin` and `flat.json` as not LF · none
+New arm: `tools/govkit/selftest.py` · covers AC1 AC2 AC3 AC4 AC5 AC7 · a new function `check_renormalize_guard`, called after `check_update_safety`; the base engine refuses over the run's own writes in every case, and reports `logo.bin` and `flat.json` as not LF; it also installs and updates a target that tracks a pinned file the kit's adopter and its regenerate write, where neither verb may refuse, which reds when a guard does not read `_pre_dirty`; and it runs `apply`, `apply --resume` and `update --write` over an uncommitted install that landed a seed, which red when the first read does not take the receipt, and over an unstaged edit to that seed, which must refuse · none
 
 ## 8. Open questions
 
@@ -254,11 +300,16 @@ none
 - rev-1 · 2026-12-27 · initial draft.
 - rev-2 · 2026-12-27 · S6 · AC7 · §3 · §4 · §7 · the driver's amendment before the build: the index check
   after the renormalize reports only `i/crlf` and `i/mixed`, and the arm covers it.
+- rev-3 · 2026-12-27 · §2 S1, S2 · §4 The reader, The guards, Files touched · §5 · §6 AC1 · §7 · §10 ·
+  folds `2026-12-27-build-DEPL-aFittedClock-3-deviation-1`, `2026-12-27-build-DEPL-aFittedClock-3-deviation-2`,
+  `2026-12-27-build-DEPL-aFittedClock-3-deviation-3` and `2026-12-27-build-DEPL-aFittedClock-3-deviation-4`,
+  as built at `e4c2a55daa`. §7 names `recall floor`, which the symbol file trips.
 
 ## 10. Reuse audit
 
 - No reuse scout record exists for this unit, since the house index passed its time bound. For the read,
-  no existing seam fits. `dirty_claimed_paths` reads only the paths a receipt claims,
+  no existing seam fits. `dirty_claimed_paths` reads only the paths a receipt claims, so the first read
+  calls it for those alone,
   `demand_adopt_index_clean` compares only the index with HEAD, and `read_dirty_paths` belongs to the
   run-gates kit and reads `git status`. The new function is the two guards' own read, made one. The seams
   reused are `ADOPT_STAGED_RECEIPT`, `written_paths` and, for the arm, `build_scratch_gov`, `SAFE_REG` and
