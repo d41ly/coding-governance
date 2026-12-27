@@ -3660,6 +3660,142 @@ def check_update_safety(tmp: pathlib.Path) -> None:
           and f"--pin {PFX}demo/other.py" not in p.stdout, p.stdout[-1500:])
 
 
+def check_renormalize_guard(tmp: pathlib.Path) -> None:
+    """DEPL-aFittedClock-3 AC1-AC5, AC7 — over a target whose own attributes pin EVERY path to LF, the
+    renormalize guards of `apply` and `update --write` refuse only what was dirty before the run, the
+    receipt pair is never staged, and the index check names only a CRLF or mixed blob.
+
+    WHAT THIS DOES NOT CHECK: `update`'s own-writes term alone, and an edit made while a run is going.
+
+    MODULE-LEVEL so a pass can run it alone."""
+    env = dict(os.environ, GOVKIT_NO_REMOTE_PROBE="1")
+    receipt_pair = {".governance/install.json", ".governance/install.sums"}
+    kit = (SAFE_HEAD + 'version_from = { none = "fixture" }\n\n[check]\nnone = "fixture"\n\n'
+           '[[files]]\ninclude = "**"\nrole = "engine"\n\n'
+           '[[lf_pin]]\npattern = "{kit}/*.sh"\nwhy = "a fixture pin"\n\n'
+           '[[regenerate]]\nargv = ["bash", "{kit}/run.sh"]\nwrites = ["made.md"]\n\n'
+           '[adopt]\nargv = ["bash", "{kit}/run.sh"]\nmutates_index = false\n')
+    # The kit's program rewrites `made.md` where the target has one, and only the `six` target does.
+    program = 'if [ -f made.md ]; then echo %s > made.md; fi\n'
+    g = build_scratch_gov(tmp / "gov")
+    engine = g / PFX / KIT_NAMES["govkit"]
+    engine.mkdir(parents=True)
+    for src in (GOVKIT, GOVKIT.parent / "adopters.toml", GOVKIT.parent / "upgrade_steps.py"):
+        shutil.copy2(src, engine / src.name)
+    (engine / "registry.toml").write_text(SAFE_REG, encoding="utf-8", newline="\n")
+    (g / PFX / "demo").mkdir()
+    (g / PFX / "demo" / "run.sh").write_text(program % "v1", encoding="utf-8", newline="\n")
+    (g / PFX / "demo" / "kit.toml").write_text(kit, encoding="utf-8", newline="\n")
+    settle(g, "A")
+
+    def run_verb(t: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(engine / "govkit.py"), *args, "--target", str(t)],
+                              capture_output=True, text=True, encoding="utf-8", env=env)
+
+    def build_pinned(tag: str, *paths: str, files: dict | None = None) -> pathlib.Path:
+        """A target pinning every path, with the liveness of the pin asserted per path."""
+        t = build_target(tmp / tag, SAFE_DEPLOY, template=TEMPLATES, files={
+            ".gitattributes": "* text=auto eol=lf\n", "notes.md": "notes\n", **(files or {})})
+        for path in (".gitattributes", "notes.md", *sorted(receipt_pair), *paths):
+            check(f"[aFC-3] LIVENESS git resolves eol=lf for {path} in the {tag} target",
+                  run_gov_git(t, "check-attr", "eol", "--", path) == f"{path}: eol: lf",
+                  run_gov_git(t, "check-attr", "eol", "--", path))
+        return t
+
+    def write_crlf_blob(t: pathlib.Path, path: str, body: bytes) -> None:
+        """Commit `body` as `path`'s blob from the index, past the clean filter `git add` applies."""
+        oid = subprocess.run(["git", "-C", str(t), "hash-object", "-w", "--stdin"], input=body,
+                             capture_output=True).stdout.decode().strip()
+        git(t, "update-index", "--add", "--cacheinfo", f"100644,{oid},{path}")
+        git(t, "commit", "-qm", f"a CRLF blob at {path}")
+        check(f"[aFC-3] LIVENESS the committed {path} blob holds CRLF",
+              run_gov_git(t, "ls-files", "--eol", "--", path).startswith("i/crlf"),
+              run_gov_git(t, "ls-files", "--eol", "--", path))
+
+    def read_refused(p: subprocess.CompletedProcess) -> list[str]:
+        """The paths the guard's refusal names, one list over every such line."""
+        return [n for m in _re.findall(r"not clean relative to HEAD \(([^)]*)\)", p.stdout + p.stderr)
+                for n in m.split(", ")]
+
+    def read_staged(t: pathlib.Path) -> set[str]:
+        return set(run_gov_git(t, "diff", "--cached", "--name-only").splitlines())
+
+    # ---- AC1, and AC7's first half in the same first install: both blobs git leaves alone.
+    t = build_pinned("one", "logo.bin", "flat.json", files={
+        "logo.bin": b"\x89PNG\r\n\x1a\n\x00\x01\r\n", "flat.json": '{"a": 1}'})
+    fields = [run_gov_git(t, "ls-files", "--eol", "--", n).split()[0] for n in ("logo.bin", "flat.json")]
+    check("[aFC-3 AC7] LIVENESS git reports the binary i/-text and the unterminated file i/none",
+          fields == ["i/-text", "i/none"], str(fields))
+    p = run_verb(t, "apply")
+    check("[aFC-3 AC1] a first apply over a target pinning every path exits 0 and refuses nothing",
+          p.returncode == 0 and not read_refused(p), p.stdout[-1500:] + p.stderr[-600:])
+    check("[aFC-3 AC7] ...and reports neither the binary nor the file with no line ending",
+          "/RENORMALIZE]" in p.stdout and "INDEX blob is not LF" not in p.stdout,
+          p.stdout[-1500:])
+    p = run_verb(t, "apply")
+    check("[aFC-3 AC1] the same apply again, nothing committed, exits 0 and refuses nothing",
+          p.returncode == 0 and not read_refused(p), p.stdout[-1500:] + p.stderr[-600:])
+    settle(t, "the install")
+
+    # ---- AC5. The committed receipt blob holds CRLF, and `apply` neither stages nor grades it.
+    five = tmp / "five"
+    shutil.copytree(t, five)
+    rcpt = ".governance/install.json"
+    write_crlf_blob(five, rcpt, (five / rcpt).read_bytes().replace(b"\n", b"\r\n"))
+    p = run_verb(five, "apply")
+    check("[aFC-3 AC5] apply over a committed CRLF receipt blob exits 0 and does not stage it",
+          p.returncode == 0 and rcpt not in read_staged(five),
+          p.stdout[-1500:] + p.stderr[-600:] + str(read_staged(five)))
+
+    # ---- S2, `apply`. A tracked, pinned path the kit's adopter writes is in no list of own writes, so
+    # ---- only the read before the first write tells it from an operator's edit.
+    six = build_pinned("six", "made.md", files={"made.md": "before\n"})
+    p = run_verb(six, "apply")
+    check("[aFC-3 S2] apply passes over a clean pinned path its adopter wrote",
+          p.returncode == 0 and not read_refused(p) and (six / "made.md").read_bytes() == b"v1\n",
+          p.stdout[-1500:] + p.stderr[-600:])
+    settle(six, "the install")
+
+    # ---- AC2, AC3. Gov's pin block moves; the same install is updated clean, then with an edit.
+    three = tmp / "three"
+    shutil.copytree(t, three)
+    (g / PFX / "demo" / "kit.toml").write_text(
+        kit.replace("[adopt]", '[[lf_pin]]\npattern = "{kit}/*.py"\nwhy = "a second pin"\n\n[adopt]'),
+        encoding="utf-8", newline="\n")
+    (g / PFX / "demo" / "run.sh").write_text(program % "v2", encoding="utf-8", newline="\n")
+    settle(g, "B")
+    p = run_verb(t, "update", "--write")
+    check("[aFC-3 AC2] update --write over a moved pin block exits 0 and renormalizes",
+          p.returncode == 0 and "renormalize: re-staged" in p.stdout, p.stdout[-1500:] + p.stderr[-600:])
+    check("[aFC-3 AC2] ...and stages the block it wrote and neither file of the receipt pair",
+          ".gitattributes" in read_staged(t) and not receipt_pair & read_staged(t), str(read_staged(t)))
+    (three / "notes.md").write_text("notes\nan operator edit\n", encoding="utf-8", newline="\n")
+    p = run_verb(three, "update", "--write")
+    check("[aFC-3 AC3] update --write refuses over an operator's earlier edit, naming it alone",
+          p.returncode == 1 and read_refused(p) == ["notes.md"], p.stdout[-1500:] + p.stderr[-600:])
+    check("[aFC-3 AC3] ...and does not stage it", "notes.md" not in read_staged(three),
+          str(read_staged(three)))
+
+    p = run_verb(six, "update", "--write")
+    check("[aFC-3 S2] update --write passes over a clean pinned path its regenerate wrote",
+          p.returncode == 0 and "renormalize: re-staged" in p.stdout
+          and (six / "made.md").read_bytes() == b"v2\n", p.stdout[-1500:] + p.stderr[-600:])
+
+    # ---- AC4, and AC7's second half: the refusal leaves the CRLF blob in place, so it is reported.
+    t = build_pinned("four", "crlf.md", files={
+        "logo.bin": b"\x89PNG\r\n\x1a\n\x00\x01\r\n", "flat.json": '{"a": 1}'})
+    (t / "crlf.md").write_bytes(b"one\r\ntwo\r\n")
+    write_crlf_blob(t, "crlf.md", b"one\r\ntwo\r\n")
+    (t / "notes.md").write_text("notes\nan operator edit\n", encoding="utf-8", newline="\n")
+    p = run_verb(t, "apply")
+    check("[aFC-3 AC4] a first apply refuses over an operator's earlier edit, naming it alone",
+          p.returncode == 1 and read_refused(p) == ["notes.md"], p.stdout[-1500:] + p.stderr[-600:])
+    check("[aFC-3 AC4] ...and does not stage it", "notes.md" not in read_staged(t), str(read_staged(t)))
+    named = _re.findall(r"'([^']*)' is pinned eol=lf and its INDEX blob is not LF", p.stdout + p.stderr)
+    check("[aFC-3 AC7] the index check names the CRLF blob and nothing else", named == ["crlf.md"],
+          str(named))
+
+
 def check_fragment_wiring(tmp: pathlib.Path) -> None:
     """TOOL-aRepatriatedFork-11 S3/S4, driven through the two helpers `update` calls: a target with
     only gate-guard wired lands stall-recorder and stop-guard, the step wires exactly those two and
@@ -10050,6 +10186,7 @@ def main() -> int:
         check_apply_owned(tmp / "ao")
         check_pytest_ini_probe(tmp / "pi")
         check_update_safety(tmp / "us")
+        check_renormalize_guard(tmp / "rg")
         check_mode_carry(tmp / "mc")
         check_mode_never_down(tmp / "nd")
         check_hold_region()
@@ -12741,15 +12878,12 @@ user_skills = "/tmp/gk-fake-skills"
         # earlier refusal and the guard it names was unreachable. Appended AFTER the close marker,
         # which leaves the block byte-identical and keeps `current` the right answer above.
         #
-        # THE SECOND RULE ARMS THE SUBTRACTION. With `.gitattributes` itself inside the pinned
-        # population, gov's OWN write lands there — so a run that fails to subtract its own writes
-        # refuses its own renormalize, and the AC1/AC2 arms below go red instead of passing while
-        # the guard is broken. Observed both ways on a scratch fixture: with the subtraction removed
-        # the write run exits non-zero naming `.gitattributes`, with it in place every arm is green.
-        # ADDED AFTER `apply`, not before, because `apply`'s own `ours` set is its `staged` list and
-        # never carries this path, so a target holding this rule at install time makes `apply` refuse
-        # its own renormalize. That is `apply`'s defect and is left where it is rather than repaired
-        # from a unit scoped to move a write between verbs.
+        # THE SECOND RULE PUTS GOV'S OWN WRITE IN THE PINNED POPULATION. `.gitattributes` is clean
+        # when the run starts and dirty at the guard. Two terms each pass it (DEPL-aFittedClock-3): the
+        # guard refuses only a path that was dirty before the run's first write, and `update` takes its
+        # own writes off. So the AC1/AC2 arms below go red only where both are gone, and no arm observes
+        # `update`'s own-writes term alone. `check_renormalize_guard` observes the first term, over a
+        # path a kit's own program writes.
         _ga.write_text(_ga.read_text(encoding="utf-8")
                        + "*.md text eol=lf\n.gitattributes text eol=lf\n",
                        encoding="utf-8", newline="\n")
@@ -12848,10 +12982,9 @@ user_skills = "/tmp/gk-fake-skills"
         check("[-2] ...and its mode names the splice rather than apply's original create",
               _arow.get("mode") == "spliced", str(_arow))
 
-        # ---- AC5. A PINNED PATH THIS RUN DID NOT WRITE, left dirty. The subtraction is what makes
-        # ---- this arm mean anything: without it every run above would have refused its own
-        # ---- renormalize and this one would pass for the wrong reason, which is the defect
-        # ---- `apply`'s own `ours` set was measured to have.
+        # ---- AC5. A PINNED PATH DIRTY BEFORE THE RUN, which this run did not write. The guard refuses
+        # ---- that and nothing else: the runs above wrote pinned paths that were clean before they
+        # ---- started and passed, so a refusal here is about the operator's edit.
         settle(ap, "after the pin-block write")
         _ga.write_text(
             _ga.read_text(encoding="utf-8").replace(

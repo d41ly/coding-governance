@@ -8189,6 +8189,25 @@ def release_write_lock() -> None:
     _HELD_LOCK = None
 
 
+def read_head_diff(target: pathlib.Path) -> set[str]:
+    """The paths whose index or worktree differs from HEAD, minus the receipt pair, which every
+    writing run rewrites. Both renormalize guards read it twice: before the run's first write and at
+    the guard. Before the first commit there is no HEAD, git fails, and the answer is empty.
+
+    NO PATHSPEC. `git diff` rejects `--pathspec-from-file`, and a large population as argv is a
+    `WinError 206` on a real adopter. The caller intersects, so one process has neither bound.
+
+    `-z` AND A NUL SPLIT. `.split()` splits on arbitrary whitespace, so a dirty `a b.txt` arrived as
+    two tokens, and a non-ASCII name arrives C-quoted under git's default `core.quotePath`. Neither
+    matched `eol_population`, which holds raw names, so the guard passed and the renormalize folded
+    the operator's uncommitted content into an index gov does not own. Measured on git 2.55: `-z`
+    disables the quoting as well as the terminator, so `core.quotepath=false` beside it is inert.
+    """
+    out = subprocess.run(["git", "-C", str(target), "diff", "--name-only", "-z", "HEAD"],
+                         capture_output=True, text=True, encoding="utf-8")
+    return {p for p in out.stdout.split("\0") if p and p not in ADOPT_STAGED_RECEIPT}
+
+
 def demand_writable_target(target: pathlib.Path, verb: str, receipt: dict | None) -> None:
     """Steps 1 and 2 of the build's precondition order, for a run that WILL write.
 
@@ -8339,6 +8358,7 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     # ---- BEFORE the descriptor validation below, because a refusal about the state of the
     # ---- repository must not queue behind a complaint about a kit descriptor.
     demand_writable_target(target, "apply", receipt)
+    _pre_dirty = read_head_diff(target)   # before the first write; the renormalize guard reads it
 
     # ---- DEPL-aRepatriatedFork-21 S1. The target's `[[own]]` rows, through the ONE grader `adopt`
     # ---- calls, before any write is computed: a malformed declaration is a finding naming the row,
@@ -8953,32 +8973,19 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
     # ---- pinned population is empty.
     if pins:
         want = eol_population(target)
-        lf_paths = sorted(p for p, v in want.items() if v == "lf")
+        # THE RECEIPT PAIR LEAVES THE LIST HERE, so no later use stages or grades it: this verb
+        # writes the receipt again below, and a staged copy would be stale at once.
+        lf_paths = sorted(p for p, v in want.items()
+                          if v == "lf" and p not in ADOPT_STAGED_RECEIPT)
         if lf_paths:
-            # GOV'S OWN WRITES ARE NOT "SOMEBODY'S WORK-IN-PROGRESS". `git diff HEAD` covers the
-            # index, and STAGE has already `git add`-ed everything this run landed — so on a normal
-            # first install every pinned path gov just wrote came back dirty and the renormalize
-            # refused itself. `staged` is the paths this run actually wrote; what remains after
-            # subtracting them is a change gov did not make, which is the only thing this guard is
-            # for. Measured: without this, a clean fixture target failed here on the DEFAULT
-            # selection, naming two files gov had itself just landed.
-            ours = set(staged)
-            # NO PATHSPEC, FILTERED HERE. `git diff` does not take `--pathspec-from-file`, and
-            # passing 25 KiB of paths as argv is what DEPL-dRetiredFork-4 was fixing. Asking for
-            # the WHOLE diff and intersecting in python has neither bound: one process, no
-            # command line, and the filter is visible instead of being git's.
-            _lfset = set(lf_paths)
-            # `-z` AND A NUL SPLIT. `.split()` splits on ARBITRARY WHITESPACE, and this answer is a
-            # list of paths: a dirty `a b.txt` arrived as two tokens and a non-ASCII name arrived
-            # C-quoted under git's default `core.quotePath`, so neither was ever a member of
-            # `_lfset` — which `eol_population` fills from `git ls-files -z` and therefore holds
-            # RAW. The guard passed and the renormalize below folded the operator's uncommitted
-            # content into an index gov does not own, which is verbatim what the refusal refuses.
-            # Measured on git 2.55: `-z` disables the quoting as well as the terminator, so
-            # `core.quotepath=false` beside it would be inert and is deliberately not here.
-            _alldiff = subprocess.run(["git", "-C", str(target), "diff", "--name-only", "-z",
-                                       "HEAD"], capture_output=True, text=True, encoding="utf-8")
-            dirty = [p for p in _alldiff.stdout.split("\0") if p and p in _lfset and p not in ours]
+            # ONLY WHAT WAS DIRTY BEFORE THE RUN REFUSES (DEPL-aFittedClock-3). `git diff HEAD` covers
+            # the index, so every file this run wrote or staged is in the second read: `_pre_dirty`,
+            # read before the first write, is what tells an operator's change from the run's own.
+            # GOV'S OWN WRITES STILL COME OFF. A second `apply` over an uncommitted first one finds
+            # the first run's files dirty before it starts. They are `staged` plus `.gitattributes`,
+            # which ATTRIBUTES writes and stages without listing it there.
+            dirty = sorted((set(lf_paths) & read_head_diff(target) & _pre_dirty)
+                           - set(staged) - {".gitattributes"})
             missing_wt = [p for p in lf_paths if not (target / p).exists()]
             if dirty or missing_wt:
                 r.fail(f"the pinned population is not clean relative to HEAD "
@@ -9007,8 +9014,11 @@ def _cmd_apply(root: pathlib.Path, target: pathlib.Path, mode: str, kits: list[s
                    f"LF-index verification could not run. Refusing to report it clean")
         _lfset2 = set(lf_paths)
         idx = _idxr.stdout if (_idxr is not None and _idxr.returncode == 0) else ""
+        # ONLY `i/crlf` AND `i/mixed` ARE NOT LF. git answers `i/none` for a blob with no line ending
+        # and `i/-text` for a binary, and the renormalize moves neither, so reporting them failed every
+        # first install over a target that pins every path and tracks one (DEPL-aFittedClock-3 S6).
         bad = [ln.split("\t")[-1] for ln in idx.split("\0")
-               if ln and ln.split("\t")[-1] in _lfset2 and "i/lf" not in ln.split()[0]]
+               if ln and ln.split("\t")[-1] in _lfset2 and ln.split()[0] in ("i/crlf", "i/mixed")]
         for b in bad:
             r.fail(f"'{b}' is pinned eol=lf and its INDEX blob is not LF after the renormalize")
         covers_nothing = [p for p, _c, _w in pins
@@ -10484,6 +10494,7 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     # downgrade is a preview of something that will never be allowed to happen.
     if write:
         demand_writable_target(target, "update", receipt)
+        _pre_dirty = read_head_diff(target)   # before the first write; the renormalize guard reads it
     # TOOL-dSafePassage-4 S2, S3. Under --rollback the ancestry test is reversed and the reverse
     # set is read here, so a refusal of it lands before any write; only this one refusal is lifted.
     _rb_rows: list = []
@@ -13539,32 +13550,17 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
                   f"rollback cannot undo")
         else:
             _rn_want = eol_population(target)
-            _rn_lf = sorted(p for p, v in _rn_want.items() if v == "lf")
-            # GOV'S OWN WRITES ARE NOT SOMEBODY'S WORK-IN-PROGRESS. `git diff HEAD` covers the index
-            # and this run has `git add`ed everything it moved, so without the subtraction every
-            # normal run finds its own writes and refuses its own renormalize — and the arm asserting
-            # the refusal then passes for the wrong reason. `written_paths` is the set the verify
-            # pass already derives for exactly this question, landings included; re-enumerating the
-            # four lists here would be a second answer that omits them.
-            # TOOL-aRoutedQuill-5 S6: a path a `[[regenerate]]` block DECLARES it writes is this run's
-            # own write too — memory-tree's `--arm-routing` appends to `.memory-tree.conf`, which is
-            # pinned — so it is not somebody's work-in-progress either. Declared paths only, never a
-            # status entry an argv merely touched, and only one CLEAN before the argv ran: a path the
-            # operator had already dirtied stays theirs, and still refuses the renormalize.
-            _rn_ours = written_paths | _reaped | {p for _s in _rg_snap.values()
-                                                  for p in (_s.get("paths") or [])
-                                                  if p not in (_s.get("status") or {})}
-            # NO PATHSPEC, FILTERED HERE, for the reason `git_pathspec`'s own header records:
-            # `git diff` rejects `--pathspec-from-file` and a large population as argv is a
-            # `WinError 206` on a real adopter. One process, no command line, python does the join.
-            _rn_set = set(_rn_lf)
-            # `-z` AND A NUL SPLIT, for the reason `_cmd_apply`'s copy of this read records: a
-            # whitespace split over a list of paths loses a spaced name to tokenisation and a
-            # non-ASCII one to git's C-quoting, and `_rn_set` holds neither spelling.
-            _rn_diff = subprocess.run(["git", "-C", str(target), "diff", "--name-only", "-z",
-                                       "HEAD"], capture_output=True, text=True)
-            _rn_dirty = [p for p in _rn_diff.stdout.split("\0")
-                         if p and p in _rn_set and p not in _rn_ours]
+            # THE RECEIPT PAIR LEAVES THE LIST, as in `apply`: this verb writes it again below.
+            _rn_lf = sorted(p for p, v in _rn_want.items()
+                            if v == "lf" and p not in ADOPT_STAGED_RECEIPT)
+            # ONLY WHAT WAS DIRTY BEFORE THE RUN REFUSES (DEPL-aFittedClock-3), the rule `apply`'s guard
+            # states: `_pre_dirty` was read before the first write, so a path a regenerate, a step or
+            # an adopter wrote is not in it, and neither is one somebody edits while the run is going.
+            # A path the operator had already dirtied stays theirs, and still refuses. `written_paths`
+            # is the set the verify pass derives, landings included, and `_reaped` the outbox files
+            # this run removed. No arm observes this subtraction alone.
+            _rn_dirty = sorted((set(_rn_lf) & read_head_diff(target) & _pre_dirty)
+                               - written_paths - _reaped)
             # `deleted` IS REMOVED FROM THE ABSENCE TEST, and this is where this spelling departs
             # from `apply`'s. A path withdrawn under `--write-withdrawals` is legitimately gone from
             # the worktree, so `apply`'s "pinned and missing" reading would refuse the renormalize
@@ -13969,7 +13965,8 @@ def derive_attribution(root: pathlib.Path, src: str, ours: bytes, to_commit: str
     return None
 
 
-# DEPL-aRepatriatedFork-17 S5. The pair `adopt --staged --write` stages with its result.
+# DEPL-aRepatriatedFork-17 S5. The pair `adopt --staged --write` stages with its result, and the pair
+# neither renormalize guard counts as dirty nor re-stages (DEPL-aFittedClock-3).
 ADOPT_STAGED_RECEIPT = (".governance/install.json", ".governance/install.sums")
 
 

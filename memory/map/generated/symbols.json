@@ -12948,6 +12948,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "check_renormalize_guard",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_repair_fields",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
@@ -35806,6 +35811,11 @@
       "id": "read_head_comment",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
+    },
+    {
+      "id": "read_head_diff",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "read_head_sha",
