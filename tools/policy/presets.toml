@@ -280,6 +280,8 @@ pairs = [["review.max-rounds", "review.design.round-count"], ["install.deprecati
 "install.baseline" = "reuse"
 "tests.history-verdicts" = "stored"
 "tests.fixture-templates" = "shared"
+"improve.close" = "opt-in"
+"improve.gates" = "auto"
 
 [preset.standard]
 "charter.override" = "explicit-override"
@@ -537,6 +539,8 @@ pairs = [["review.max-rounds", "review.design.round-count"], ["install.deprecati
 "install.baseline" = "reuse"
 "tests.history-verdicts" = "stored"
 "tests.fixture-templates" = "shared"
+"improve.close" = "opt-in"
+"improve.gates" = "auto"
 
 [preset.strict]
 "charter.override" = "absolute"
@@ -794,6 +798,8 @@ pairs = [["review.max-rounds", "review.design.round-count"], ["install.deprecati
 "install.baseline" = "reuse"
 "tests.history-verdicts" = "stored"
 "tests.fixture-templates" = "shared"
+"improve.close" = "opt-in"
+"improve.gates" = "auto"
 
 [preset.guarded]
 "charter.override" = "explicit-override"
@@ -1051,3 +1057,5 @@ pairs = [["review.max-rounds", "review.design.round-count"], ["install.deprecati
 "install.baseline" = "reuse"
 "tests.history-verdicts" = "stored"
 "tests.fixture-templates" = "shared"
+"improve.close" = "opt-in"
+"improve.gates" = "auto"

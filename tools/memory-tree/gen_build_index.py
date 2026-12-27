@@ -391,6 +391,7 @@ FRONT_MATTER_KEYS = {
     "implements":     ("authored",             "tags",      False),
     "may":            ("authored",             "ids",       False),
     "spec-audit":     ("authored",             "date",      False),
+    "improve":        ("authored",             "date",      False),
     "authorized-by":  ("authored",             "word",      False),
     "asks":           ("authored",             "id-ranges", False),
     "slug-grammar":   ("authored",             "grammar",   False),

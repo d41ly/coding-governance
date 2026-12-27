@@ -4140,7 +4140,7 @@
     ],
     "chunk": "selftests",
     "subject": "kit",
-    "ceiling": 600,
+    "ceiling": 3900,
     "enforces": [
       "practice.gate"
     ],

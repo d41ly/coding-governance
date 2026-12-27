@@ -18,6 +18,8 @@ requires = ["memory-tree", "review-harness", "kickoff-manifest", "loop", "playbo
 optional = [
   { part = "unattended.sh", point = "point.runtime.reading", fallback = "the close prints no drift delta, said" },
   { part = "unattended.sh", point = "point.runtime.reading", fallback = "no run record is owed, said" },
+  { part = "unattended.sh", point = "point.runtime.cadence", fallback = "no improvement step is owed, so the closing round is recorded as before" },
+  { part = "unattended.test.sh", point = "point.runtime.cadence", fallback = "the improvement step arms skip with the slot line, their assertions counted" },
   { part = "unattended.test.sh", point = "point.runtime.install-target", fallback = "the dispatch arms announce their skip" },
   { part = "unattended.test.sh", point = "point.runtime.reading", fallback = "the run-record and drift-delta arms skip with the slot line, their assertions counted" },
   { part = "unattended.test.sh", point = "point.memory.consult", fallback = "the conf-spelling arm's MAP_ROOT half skips, said, its assertions counted" },

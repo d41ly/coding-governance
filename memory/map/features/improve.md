@@ -2,10 +2,10 @@
 
 ```toml
 feature = "improve"
-title = "One command that runs a commit's old and new code over the same inputs and says whether it is proven smaller, faster or cheaper to run, with a planted red for each gate file it touches, and one that ranks the code files of a range by where to look"
+title = "A command that runs a commit's old and new code over the same inputs and says whether it is proven smaller, faster or cheaper to run, with a planted red for each gate file it touches, one that ranks the code files of a range by where to look, and one that runs the improvement step a build can owe before its closing review"
 status = "shipped"
 streams = ["tooling"]
-decisions = ["TOOL-aHonedEdge-1", "TOOL-aHonedEdge-2"]
+decisions = ["TOOL-aHonedEdge-1", "TOOL-aHonedEdge-2", "TOOL-aHonedEdge-3"]
 
 stage = ["step.build", "step.test"]
 
@@ -37,3 +37,6 @@ the observer's rows, never a second audit hook.
 
 seam: `measure.measure_range` — reuse for which code files of a range to look at first and why; extend via a row of
 `LIMITS` and its reading, never a second ranking.
+
+seam: `improve.derive_answer` — reuse for whether a build owes the improvement step; extend via a row of its answer, never
+a second reader of the README key.

@@ -9876,6 +9876,42 @@ same "a round under a refused bound wrote nothing" "$(grep -c 'review · item R1
 git update-ref refs/remotes/origin/main "$BASE"
 reset_tree
 
+# ---- TOOL-aHonedEdge-3 AC2 AC3: THE IMPROVEMENT STEP HOLDS A CLOSING ROUND AND NOTHING ELSE. A build that never
+# ---- asked prints no line of it, and neither does a key that stands in the working tree alone, which the call reads
+# ---- at the derived BASE. Under a landed `improve.close = "every"` the slug's round is refused in the site the review
+# ---- bounds share, its record byte for byte as it was, a spec subject's round is recorded, and once a settled record
+# ---- stands the slug's is too, its answer printed. The failing cases, owed at the close: the refusal taken out of
+# ---- `verb_review`, and the bare answer printed. WHAT IT DOES NOT CHECK: who may write the key, which the improve
+# ---- kit's own suite plants, and an install with no improve kit, whose arms skip here.
+bcopen; crdrop
+out=$(run --review tRun --subject tRun --verdict BLOCKED --blockers 3)
+miss "$out" "improve"
+same "a build that never asked has its closing round recorded" "$(grep -c ' review · item tRun · reason' memory/builds/tRun/RUN.md)" "1"
+if ! resolve_kit_dir "$_rkd_py" improve improve.py "$HERE" >/dev/null 2>&1; then
+  n=$((n+10))
+  echo "  SKIP slot point.runtime.cadence · not-installed: the improvement step arms skip, no improve kit resolving beside this one; their 10 assertions are counted, not run"
+else
+  crdrop; mutate memory/builds/tRun/README.md '/^slug: tRun$/a improve: 2026-08-20'
+  miss "$(run --review tRun --subject tRun --verdict BLOCKED --blockers 3)" "improve"
+  write_tracking_policy '[improve]\nclose = "every"\n'
+  crdrop; before=$(sum)
+  out=$(run --review tRun --subject tRun --verdict BLOCKED --blockers 3)
+  hit "$out" "UNATTENDED check 37 FAILED — --review records no round here: "
+  hit "$out" "the improvement step this build asked for is still owed, so its closing review waits and nothing is recorded: "
+  hit "$out" "improve.py open tRun --base "
+  same "a round held for the improvement step wrote nothing" "$(sum)" "$before"
+  hit "$(run --review tRun --subject S9 --verdict BLOCKED --blockers 3)" "S9 · round 1"
+  mkdir -p memory/builds/tRun/build
+  printf '# ARCH-tRun-1 — the step\n\n- State: settled\n- Units: none\n- Range: not read\n- Outcome: dropped: a probe\n' \
+    > memory/builds/tRun/build/2026-08-20-build-ARCH-tRun-1-improvement.md
+  out=$(run --review tRun --subject tRun --verdict BLOCKED --blockers 3)
+  hit "$out" "unattended: improve: done · memory/builds/tRun/build/2026-08-20-build-ARCH-tRun-1-improvement.md"
+  hit "$out" "tRun · round 1"
+  same "a settled step lets the closing round be recorded" "$(grep -c ' review · item tRun · reason' memory/builds/tRun/RUN.md)" "1"
+  git update-ref refs/remotes/origin/main "$BASE"
+fi
+reset_tree
+
 # ---- TOOL-dDeclaredLoop-30: THE REWORK BUDGET REFUSES A ROUND AND A DISPATCH. A policy file at HEAD setting
 # ---- flow.rework-budget = 0 leaves nothing to draw, through this tree's budget.py: the build slug's second
 # ---- round is refused in verb_review's `fail 37` and a unit's second dispatch in verb_dispatch's `fail 49`,
@@ -28147,7 +28183,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # from another repository (h9c). COUNTED by a probe that ran the block alone; no suite ran.
 # RAISED 4902 -> 4903 by TOOL-dFullSatchel-3: its 1 region-one check of the policy kit's copy, counted either way by
 # the skip branch above it. Counted by reading; no suite ran, and the arm's RED-first observation is the close's.
-FLOOR_ASSERTIONS=4903
+# RAISED 4903 -> 4915 by TOOL-aHonedEdge-3: 12 region-four assertions, the improvement step before a closing round, 10
+# of them counted either way by the skip branch above them. Counted by reading; no suite ran, and the arms' RED-first
+# observation is the close's.
+FLOOR_ASSERTIONS=4915
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28432,7 +28471,8 @@ FLOOR_SHARD_3=518
 # RAISED 503 -> 508 by TOOL-dFurnishedOrders-72: the same 5 region-four one-question assertions, see FLOOR_ASSERTIONS.
 
 # RAISED 614 -> 615 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=615
+# RAISED 615 -> 627 by TOOL-aHonedEdge-3: the same 12 region-four improvement-step assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=627
 # RAISED 331 -> 332 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 FLOOR_SHARD_5=332
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.

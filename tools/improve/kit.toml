@@ -9,6 +9,10 @@ scope = "repo"
 # Pinned at the command, which lands in the same unit as this descriptor.
 version_from = { file = "prove.py", pattern = "^KIT_IMPROVE_VERSION = " }
 requires = []
+requires_if = [
+  { kit = "policy", why = "TOOL-aHonedEdge-3: improve.py reads improve.close and improve.gates through the policy kit's policy.py resolve, found by the inline resolve_kit_dir block at call time. Where the kit does not resolve, the module's DEFAULTS hold, which the self-test compares with the catalogue. This row is a DECLARATION `govkit selfcheck` grades and nothing else: it SELECTS no kit" },
+  { kit = "memory-tree", why = "TOOL-aHonedEdge-3: improve.py files the one ask that names a waiting gate batch through the memory-tree kit's gov_record.py new ask, a subprocess found by the inline resolve_kit_dir block at call time. Where the kit does not resolve, or its door refuses, the ask's text is printed instead and the record says so. This row is a DECLARATION `govkit selfcheck` grades and nothing else: it SELECTS no kit" },
+]
 
 [[files]]
 include = "**"

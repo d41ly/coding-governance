@@ -1946,6 +1946,22 @@ summary = "Whether a self-test that opts into the template cache builds each bas
 usage = 'tests.fixture-templates = "per-case"'
 owner = "dQuietDisk"
 
+[[key]]
+name = "improve.close"
+allowed = ["off", "opt-in", "every"]
+default = "opt-in"
+summary = "Whether a build owes one improvement step before its closing review: never, only where its README carries a dated `improve:` key the owner asked for, or always; while the step is owed the closing review round is refused."
+usage = 'improve.close = "every"'
+owner = "aHonedEdge"
+
+[[key]]
+name = "improve.gates"
+allowed = ["auto", "owner"]
+default = "auto"
+summary = "What happens to the proven gate changes of an improvement step: they land in a commit of their own like the ordinary ones, or they stay off the branch as a patch file that one ask names, for the owner to land."
+usage = 'improve.gates = "owner"'
+owner = "aHonedEdge"
+
 [[namespace]]
 name = "bar"
 purpose = "How the merge bar treats a red leg: whether a red bar or pass leg may be fixed inline with no spec, its record written after."
@@ -1969,6 +1985,10 @@ purpose = "What a bug-class record under the memory tree's gotchas folder must c
 [[namespace]]
 name = "help"
 purpose = "What the docs leg does with a stale help page, an undeclared verb or flag, a broken link or an undocumented member."
+
+[[namespace]]
+name = "improve"
+purpose = "How the improvement step at the end of a build runs: whether a build owes it, and whether a proven gate change waits for the owner."
 
 [[namespace]]
 name = "install"

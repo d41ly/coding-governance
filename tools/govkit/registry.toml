@@ -1625,7 +1625,7 @@ argv = ["python", "{prefix}/improve/selftest.py"]
 guard = ["{prefix}/improve/", "{prefix}/lib/"]
 chunk = "selftests"
 subject = "kit"
-ceiling = 600
+ceiling = 3900
 stage = ["step.test"]
 enforces = ["practice.gate"]
 

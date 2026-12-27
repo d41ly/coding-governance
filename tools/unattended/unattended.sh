@@ -10016,12 +10016,13 @@ read_spec_rev() { # spec path -> the N of its header's rev-N, empty when it has 
 # THE ENGINE, ABSOLUTE: `resolve_kit_dir` answers relative to the tree holding this kit, which is the
 # working tree in every install, and the engine's own driver plants run this kit over a scratch
 # repository, where a relative answer would name a file that is not there. A script name, where given,
-# finds that loop kit script the same way: `--rescope --flow` runs `adapt.py` (TOOL-dDeclaredLoop-28).
-resolve_position_engine() { # [script] -> sets PE_PY and PE_PATH; 1 where python or the loop kit's script does not resolve
+# finds that loop kit script the same way: `--rescope --flow` runs `adapt.py` (TOOL-dDeclaredLoop-28). A second
+# argument names another kit's home, as `check_improvement` does (TOOL-aHonedEdge-3).
+resolve_position_engine() { # [script · kit home] -> sets PE_PY and PE_PATH; 1 where python or that kit's script does not resolve
   local _d _r=$KIT_DIR _s=${1:-position.py}
   PE_PATH=""
   PE_PY=$(resolve_python 2>/dev/null) && [ -n "$PE_PY" ] || return 1
-  _d=$(resolve_kit_dir "$PE_PY" loop "$_s" "$KIT_DIR" 2>/dev/null) && [ -n "$_d" ] || return 1
+  _d=$(resolve_kit_dir "$PE_PY" "${2:-loop}" "$_s" "$KIT_DIR" 2>/dev/null) && [ -n "$_d" ] || return 1
   while [ -n "$_r" ] && [ ! -e "$_r/.git" ]; do _r=${_r%/*}; done
   PE_PATH="${_r:-.}/$_d/$_s"
   [ -f "$PE_PATH" ]
@@ -10050,6 +10051,33 @@ run_loop_verb() { # script · verb · flag=value... -> sets _bd_out, _bd_why to 
   fi
   _bd_why=${_bd_out%%$'\n'*}; _bd_why=${_bd_why%$'\r'}
   [ -n "$_bd_why" ] || _bd_why="$1 $2 printed nothing and exited $_bd_rc"
+  return 0
+}
+# THE IMPROVEMENT STEP, ASKED BEFORE A CLOSING ROUND (TOOL-aHonedEdge-3 S4). `improve.py owed` answers from the
+# policy, the build README at the run's BASE and the step's record. The BASE is DERIVED here, in one command
+# substitution, so a refusal of `observe_anchor` or `trusted_base` prints nothing and moves no global of the
+# caller; without one the call names no base, and the kit says what it could not read. Exit 1 is the one answer
+# that holds the round. The bare `improve: not owed` prints nothing, so a build that never asked closes as it
+# did, and an install with no improve kit or no python is silent too. Every other answer, a crash and a fired
+# bound included, is one printed line and the round goes on, because an improvement never blocks a landing.
+IMPROVE_BOUND=120
+check_improvement() { # slug · run-state file -> 0 where the round may go on; 1 where the step is owed, the kit's line in _im_why
+  local _im_base _im_rc
+  _im_why=""
+  resolve_position_engine improve.py improve || return 0
+  _im_base=$( { observe_anchor && trusted_base "$2" allow-degenerate; } >/dev/null 2>&1 && printf '%s %s' "$TB" "$ANCHOR_KIND")
+  set -- "$1"
+  [ -z "$_im_base" ] || set -- "$1" "--base=${_im_base% *}" "--anchor=${_im_base#* }"
+  RB_BOUND=$IMPROVE_BOUND run_bounded "$PE_PY" "$PE_PATH" owed "$@"; _im_rc=$?
+  _im_why=${RB_OUT%%$'\n'*}; _im_why=${_im_why%$'\r'}
+  [ "$_im_rc" != 1 ] || [ "${_im_why#improve: owed}" = "$_im_why" ] || return 1
+  [ "$_im_rc:$_im_why" != "0:improve: not owed" ] || return 0
+  case "$_im_rc" in
+    124|137) _im_why="improve.py owed ran past its ${IMPROVE_BOUND}s bound" ;;
+    0|2) [ -n "$_im_why" ] || _im_why="improve.py owed printed nothing and exited $_im_rc" ;;
+    *) _im_why="improve.py owed exited $_im_rc: $_im_why" ;;
+  esac
+  echo "unattended: $_im_why"
   return 0
 }
 run_budget_verb() { # verb · flag=value... -> sets _bd_why to the script's first line and _bd_rc to its exit, 2 where it does not resolve
@@ -18847,8 +18875,17 @@ verb_review() { # slug · subject · verdict · blockers · disposition · highs
   # slug and takes the closing bound; every other subject is a spec audit and takes the spec bound; both,
   # and the ceiling past which a round reads CEILING, are the policy keys `load_review_bounds` reads. The
   # same equality `review_last_reason` and the --close term make. A bound that does not read records nothing.
-  if ! load_review_bounds; then
-    fail 37 "the review bounds do not read, so this round cannot be bounded and nothing is recorded: $_rb_why"
+  # THE IMPROVEMENT STEP COMES BEFORE THEM (TOOL-aHonedEdge-3 S4), on the build's own slug alone: a round refused
+  # for an owed step draws on no budget and writes no row. The two refusals share ONE site, because the census
+  # stands at its ceiling; each keeps its own sentence in `_rv_why`.
+  local _rv_why=""
+  if [ "$subj" = "$slug" ] && ! check_improvement "$slug" "$rel"; then
+    _rv_why="the improvement step this build asked for is still owed, so its closing review waits and nothing is recorded: $_im_why"
+  elif ! load_review_bounds; then
+    _rv_why="the review bounds do not read, so this round cannot be bounded and nothing is recorded: $_rb_why"
+  fi
+  if [ -n "$_rv_why" ]; then
+    fail 37 "--review records no round here: $_rv_why"
     return 1
   fi
   # THE COUNT IS BLOCKERS PLUS THIS ROUND'S HIGHS, AND EACH SUBJECT HAS ITS TARGET (TOOL-dDeclaredLoop-32).
