@@ -170,3 +170,4 @@ tools/runtime/resume-tick.sh	761	281f3e208ffa21c9c557dcbc7eb8a9c04bb89b0a	widene
 tools/runtime/session-binding.sh	160	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/roles/answered-calls.test.sh	368	09557cdefdb95cdc72b6cdfbcf53fbd42a617482	widened:2026-12-24-build-TOOL-dFurnishedOrders-73-widen-69
 tools/unattended/fixture-kits.sh	107	0d0e1e5b89bbc10124408fd4484a76e9b07973f4	widened:2026-12-25-build-TOOL-dRedeemedHarness-3-widen-10
+tools/integrations/engines/compose-systemd-host.sh	128	0b21c5cae1a0951973f9b0e2c92160f410d8e466	widened:2026-12-28-build-DEPL-dShippedRelease-6-widen-34

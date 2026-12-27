@@ -228,6 +228,11 @@
       "file": "tools/playbook/edge_grammar.py"
     },
     {
+      "id": "EngineStop",
+      "kind": "class",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "ExperimentFixture",
       "kind": "class",
       "file": "tools/runtime/shape.py"
@@ -1121,6 +1126,11 @@
       "id": "StructureDrift",
       "kind": "class",
       "file": "tools/memory-tree/merge-rows.py"
+    },
+    {
+      "id": "StubHost",
+      "kind": "class",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "Supervisor",
@@ -7783,6 +7793,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "check_adopter_names",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "check_adopter_owned",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -7861,6 +7876,11 @@
       "id": "check_allowed",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
+    },
+    {
+      "id": "check_already_there",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "check_ancestor",
@@ -8543,6 +8563,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "check_cas_rule",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "check_case",
       "kind": "function",
       "file": "tools/memory-tree/door_fixture.py"
@@ -8893,6 +8918,11 @@
       "file": "tools/govkit/steps/fanout_cap.py"
     },
     {
+      "id": "check_compose_promote",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "check_composed_run",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
@@ -9116,6 +9146,11 @@
       "id": "check_date",
       "kind": "function",
       "file": "tools/runtime/harness.py"
+    },
+    {
+      "id": "check_dead_probe",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "check_deadline_passed",
@@ -9511,6 +9546,11 @@
       "id": "check_engine_rows",
       "kind": "function",
       "file": "tools/run-gates/check-receipt.py"
+    },
+    {
+      "id": "check_engine_runs",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
     },
     {
       "id": "check_engine_walk",
@@ -10613,6 +10653,11 @@
       "file": "tools/runtime/hosts.py"
     },
     {
+      "id": "check_hostile_words",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "check_house_step",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -11358,6 +11403,16 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "check_lock_released",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
+      "id": "check_locked",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "check_login",
       "kind": "function",
       "file": "tools/runtime/resume-tick.sh"
@@ -11836,6 +11891,11 @@
       "id": "check_no_turn",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_no_verify_value",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "check_node_beat",
@@ -12588,6 +12648,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "check_planted_policy",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "check_playbook_hole_modes",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -12843,6 +12908,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "check_promote",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "check_prompt_brief",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -13071,6 +13141,11 @@
       "id": "check_reaches",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "check_read_back_other",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "check_read_call",
@@ -14383,6 +14458,11 @@
       "file": "tools/playbook/adopt-playbook.sh"
     },
     {
+      "id": "check_signature",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "check_signature_shape",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -14706,6 +14786,11 @@
       "id": "check_stale_holder",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_stale_rollback",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "check_stale_rollback",
@@ -15281,6 +15366,11 @@
       "id": "check_sys_stdout",
       "kind": "function",
       "file": "tools/gate-lint/encoding_posture.py"
+    },
+    {
+      "id": "check_systemd_promote",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "check_table_case",
@@ -15881,6 +15971,21 @@
       "id": "check_unread_params",
       "kind": "function",
       "file": "tools/run-gates/py_reads.py"
+    },
+    {
+      "id": "check_unreadable",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
+      "id": "check_unset_image",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
+      "id": "check_unsigned",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "check_until",
@@ -16933,6 +17038,11 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "cmd_promote",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "cmd_prose",
       "kind": "function",
       "file": "tools/runlog/runlog.py"
@@ -16960,7 +17070,17 @@
     {
       "id": "cmd_read_back",
       "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
+      "id": "cmd_read_back",
+      "kind": "function",
       "file": "tools/memory-tree/convert_registry.py"
+    },
+    {
+      "id": "cmd_read_current",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "cmd_ready",
@@ -17066,6 +17186,11 @@
       "id": "cmd_residue",
       "kind": "function",
       "file": "tools/process-monitor/tether.py"
+    },
+    {
+      "id": "cmd_rollback",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "cmd_route",
@@ -20238,6 +20363,11 @@
       "file": "tools/runlog/model.py"
     },
     {
+      "id": "derive_image_digest",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "derive_image_path",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -21761,6 +21891,11 @@
       "id": "derive_position_into",
       "kind": "function",
       "file": "tools/loop/position.py"
+    },
+    {
+      "id": "derive_posix_path",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "derive_practice_rank",
@@ -27670,6 +27805,16 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/integrations/engines/compose-systemd-host.sh"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/integrations/release.py"
     },
     {
@@ -31266,6 +31411,11 @@
       "id": "print_agent_return",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "print_answer",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose-systemd-host.sh"
     },
     {
       "id": "print_asbuilt_verdicts",
@@ -35053,6 +35203,16 @@
       "file": "tools/roles/check_roles.py"
     },
     {
+      "id": "read_compose_digest",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose-systemd-host.sh"
+    },
+    {
+      "id": "read_compose_label",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose-systemd-host.sh"
+    },
+    {
       "id": "read_composed_items",
       "kind": "function",
       "file": "tools/loop/loop_items.py"
@@ -35811,6 +35971,11 @@
       "id": "read_engine_conf_reader",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "read_engine_values",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "read_enrich_value",
@@ -38521,6 +38686,16 @@
       "id": "read_live_census",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "read_live_digest",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose-systemd-host.sh"
+    },
+    {
+      "id": "read_live_digest",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "read_live_readmes",
@@ -43343,6 +43518,11 @@
       "file": "tools/codebase-map/house_index.py"
     },
     {
+      "id": "read_systemd_digest",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose-systemd-host.sh"
+    },
+    {
       "id": "read_table",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -47983,6 +48163,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "render_host_script",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "render_house_index",
       "kind": "function",
       "file": "tools/codebase-map/house_index.py"
@@ -51768,6 +51953,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "resolve_node_sh",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
       "id": "resolve_node_tag",
       "kind": "function",
       "file": "tools/run-gates/run-selftests.sh"
@@ -54450,6 +54640,11 @@
     {
       "id": "run_case",
       "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
+      "id": "run_case",
+      "kind": "function",
       "file": "tools/integrations/release_fixture.py"
     },
     {
@@ -55353,6 +55548,11 @@
       "file": "tools/playbook/overlay_rows.py"
     },
     {
+      "id": "run_compose_swap",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose-systemd-host.sh"
+    },
+    {
       "id": "run_composition_plant",
       "kind": "function",
       "file": "tools/loop/composition.py"
@@ -56001,6 +56201,11 @@
       "id": "run_fixture",
       "kind": "function",
       "file": "tools/govkit/steps/node_salt.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "run_fixture",
@@ -57336,6 +57541,11 @@
       "id": "run_host_act",
       "kind": "function",
       "file": "tools/runtime/run.py"
+    },
+    {
+      "id": "run_host_script",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
       "id": "run_hostile_verb",
@@ -61263,6 +61473,11 @@
       "file": "tools/runtime/resume-tick.sh"
     },
     {
+      "id": "run_swap",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose-systemd-host.sh"
+    },
+    {
       "id": "run_sweep",
       "kind": "function",
       "file": "tools/process-monitor/reap.py"
@@ -61281,6 +61496,11 @@
       "id": "run_switch_probe",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_systemd_swap",
+      "kind": "function",
+      "file": "tools/integrations/engines/compose-systemd-host.sh"
     },
     {
       "id": "run_table_bash",

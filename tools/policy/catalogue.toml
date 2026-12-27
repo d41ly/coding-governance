@@ -1315,6 +1315,62 @@ usage = 'release.env.production.production = "true"'
 owner = "dShippedRelease"
 
 [[key]]
+name = "release.engine.compose-systemd.<environment>.host-kind"
+allowed = ["compose", "systemd"]
+default = "compose"
+summary = "How the compose-systemd engine changes what runs in this environment: a compose project brought up again, or a systemd unit started again."
+usage = 'release.engine.compose-systemd.staging.host-kind = "systemd"'
+owner = "dShippedRelease"
+
+[[key]]
+name = "release.engine.compose-systemd.<environment>.image"
+allowed = { type = "pattern", regex = '[a-z0-9][a-z0-9./_:-]*', or = [""] }
+default = ""
+summary = "The repository of this environment's image, with no tag; empty, no promotion runs."
+usage = 'release.engine.compose-systemd.staging.image = "registry.example/team/app"'
+owner = "dShippedRelease"
+
+[[key]]
+name = "release.engine.compose-systemd.<environment>.unit"
+allowed = { type = "name", item = "[A-Za-z0-9][A-Za-z0-9_.@-]*", or = [""] }
+default = ""
+summary = "The compose project or the systemd unit that runs this environment's image; empty, the engine reads nothing."
+usage = 'release.engine.compose-systemd.staging.unit = "app"'
+owner = "dShippedRelease"
+
+[[key]]
+name = "release.engine.compose-systemd.<environment>.state-dir"
+allowed = { type = "pattern", regex = '(?:/[A-Za-z0-9_.-]+)+' }
+default = "/var/lib/gov-release"
+summary = "The directory on the host that holds this environment's lock and, for a compose project, the env file that names the image."
+usage = 'release.engine.compose-systemd.staging.state-dir = "/srv/app/release"'
+owner = "dShippedRelease"
+
+[[key]]
+name = "release.engine.compose-systemd.<environment>.tag"
+allowed = { type = "pattern", regex = '(?:[A-Za-z0-9_][A-Za-z0-9_.-]*)?\{sha(?:12)?\}[A-Za-z0-9_.-]*' }
+default = "{sha}"
+summary = "How a commit names its image's tag: {sha} is the full commit id and {sha12} its first twelve digits."
+usage = 'release.engine.compose-systemd.staging.tag = "main-{sha12}"'
+owner = "dShippedRelease"
+
+[[key]]
+name = "release.engine.compose-systemd.<environment>.transport"
+allowed = { type = "pattern", regex = '[A-Za-z0-9_./:@=+-]+(?: [A-Za-z0-9_./:@=+-]+)*', or = [""] }
+default = ""
+summary = "The command that reaches this environment's host, a shell call after it; empty, the host is the node itself."
+usage = 'release.engine.compose-systemd.staging.transport = "ssh deploy@staging.example"'
+owner = "dShippedRelease"
+
+[[key]]
+name = "release.engine.compose-systemd.<environment>.verify-signature"
+allowed = { type = "pattern", regex = '(?=.*\{image\})[A-Za-z0-9_./:@=+{}-]+(?: [A-Za-z0-9_./:@=+{}-]+)*', or = [""] }
+default = ""
+summary = "The command that checks an image's signature before it is promoted, {image} its name and digest; empty, no image is promoted."
+usage = 'release.engine.compose-systemd.staging.verify-signature = "cosign verify --key /etc/gov/app.pub {image}"'
+owner = "dShippedRelease"
+
+[[key]]
 name = "integrations.tracker"
 allowed = ["none", "mirror-out"]
 default = "none"

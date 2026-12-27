@@ -161,12 +161,11 @@ def resolve_environment_adapter(environment, fact, root):
 
 
 def resolve_engine(environment, root):
-    """The environment's engine row. ValueError naming the gap where it cannot compare and swap and `deploy.runs` does not
-    name the operator: run by a tick, a stale holder's promotion would stand."""
+    """The environment's engine row. ValueError where `check_engine_runs` refuses it under this project's `deploy.runs`."""
     row = resolve_environment_adapter(environment, "engine", root)
-    if row["cas"] == "none" and di.read_policy_value("deploy.runs", root) != "operator":
-        raise ValueError("the engine %s declares cas = none, so it cannot refuse a stale promotion and runs only under "
-                         "deploy.runs = operator" % row["name"])
+    why = adapters.check_engine_runs(row, di.read_policy_value("deploy.runs", root))
+    if why:
+        raise ValueError(why)
     return row
 
 
@@ -508,8 +507,8 @@ def run_release_pick(environment, root):
         raise ValueError("%s is no environment of release.environments" % environment)
     engine, verify = resolve_engine(environment, root), resolve_environment_adapter(environment, "verify", root)
     owed = "owed" if check_approval_owed(environment, root) else "none-owed"
-    for row in (engine, verify):
-        why = adapters.check_adapter_probe(row, root)
+    for row, words in ((engine, (environment,)), (verify, ())):
+        why = adapters.check_adapter_probe(row, root, words)
         if why:
             raise ValueError("the %s adapter %s cannot answer: %s" % (row["kind"], row["name"], why))
     said = di.run_queue_driver(root, TAKE_LEASE_SH, LEASE_WORD, environment)[1][-1]

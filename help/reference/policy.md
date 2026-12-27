@@ -420,6 +420,62 @@ Whether this environment is production, whose promotions owner-approves-prod lea
 release.env.production.production = "true"
 ```
 
+## `release.engine.compose-systemd.<environment>.host-kind`
+<!-- usage: policy:release.engine.compose-systemd.<environment>.host-kind 5133b392 -->
+How the compose-systemd engine changes what runs in this environment: a compose project brought up again, or a systemd unit started again.
+
+```text
+release.engine.compose-systemd.staging.host-kind = "systemd"
+```
+
+## `release.engine.compose-systemd.<environment>.image`
+<!-- usage: policy:release.engine.compose-systemd.<environment>.image d6b47b04 -->
+The repository of this environment's image, with no tag; empty, no promotion runs.
+
+```text
+release.engine.compose-systemd.staging.image = "registry.example/team/app"
+```
+
+## `release.engine.compose-systemd.<environment>.unit`
+<!-- usage: policy:release.engine.compose-systemd.<environment>.unit 4fd63239 -->
+The compose project or the systemd unit that runs this environment's image; empty, the engine reads nothing.
+
+```text
+release.engine.compose-systemd.staging.unit = "app"
+```
+
+## `release.engine.compose-systemd.<environment>.state-dir`
+<!-- usage: policy:release.engine.compose-systemd.<environment>.state-dir 5ca484fc -->
+The directory on the host that holds this environment's lock and, for a compose project, the env file that names the image.
+
+```text
+release.engine.compose-systemd.staging.state-dir = "/srv/app/release"
+```
+
+## `release.engine.compose-systemd.<environment>.tag`
+<!-- usage: policy:release.engine.compose-systemd.<environment>.tag cfa4274a -->
+How a commit names its image's tag: {sha} is the full commit id and {sha12} its first twelve digits.
+
+```text
+release.engine.compose-systemd.staging.tag = "main-{sha12}"
+```
+
+## `release.engine.compose-systemd.<environment>.transport`
+<!-- usage: policy:release.engine.compose-systemd.<environment>.transport e56ab6e0 -->
+The command that reaches this environment's host, a shell call after it; empty, the host is the node itself.
+
+```text
+release.engine.compose-systemd.staging.transport = "ssh deploy@staging.example"
+```
+
+## `release.engine.compose-systemd.<environment>.verify-signature`
+<!-- usage: policy:release.engine.compose-systemd.<environment>.verify-signature 36bf7fd6 -->
+The command that checks an image's signature before it is promoted, {image} its name and digest; empty, no image is promoted.
+
+```text
+release.engine.compose-systemd.staging.verify-signature = "cosign verify --key /etc/gov/app.pub {image}"
+```
+
 ## `budgets.enforce`
 Documented on [help/size-caps.md](../size-caps.md).
 

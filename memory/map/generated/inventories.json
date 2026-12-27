@@ -30,6 +30,7 @@
       "codebase-map kit selftest",
       "commit keys name their act",
       "commit-keys selftest",
+      "compose-systemd engine fixtures",
       "core kinds",
       "core meta-check",
       "core practices conformance",
