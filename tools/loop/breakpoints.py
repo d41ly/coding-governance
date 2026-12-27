@@ -379,7 +379,7 @@ def read_plan_ratification(root, build):
     return "held", line or (p.stderr.strip().splitlines() or ["ratify.py check exited %d" % p.returncode])[-1]
 
 
-def read_breakpoints(build, root, spec_audit=False, delegated=False, rev=None):
+def read_breakpoints(build, root, spec_audit=False, delegated=False, at=None):
     """`derive_breakpoints` over `build`'s policy, steps, composed tags, tiers and placed breakpoints, each
     owner line's release
     read: `passed before placement` on each owner gate of a build opened before this module was placed,
@@ -388,17 +388,17 @@ def read_breakpoints(build, root, spec_audit=False, delegated=False, rev=None):
     and `root_from`, the conf `resolve_memory_root_source` read the root from (TOOL-dDeclaredLoop-75 S8).
     Under an `attendance` value whose `[[attendance]]` row adds a member, the plan gate's entry carries
     `attended`, the `(value, adds)` pair `list` prints its attendance line from (KICK-dKeptSession-17 S6).
-    With the full commit `rev` the policy and the build's folder, its tiers and placed breakpoints, are read as that
+    With the full commit `at` the policy and the build's folder, its tiers and placed breakpoints, are read as that
     commit holds them, so what is there now changes no reviewer's line (DEPL-dShippedRelease-73). The composition,
     which says which tags there are, and every owner line's release are read as without it."""
     check_slug(build)
     root = pathlib.Path(root).absolute()
-    values = read_policy_values(root, rev)
-    values["review.breakpoints"] = read_tag_policy("review.breakpoints", root, build, rev)
+    values = read_policy_values(root, at)
+    values["review.breakpoints"] = read_tag_policy("review.breakpoints", root, build, at)
     rows = read_build_item_rows(build, root)
     tags = [r.get("tag") for r in rows]
     acts = [r.get("tag") for r in rows if str(r.get("actor", "")).startswith("role:")]
-    with (build_commit_tree(root, rev, ":(top,glob)*", "%s/builds/%s" % (resolve_memory_root(root), build)) if rev else
+    with (build_commit_tree(root, at, ":(top,glob)*", "%s/builds/%s" % (resolve_memory_root(root), build)) if at else
           contextlib.nullcontext(root)) as held:   # the confs at the top name the memory root and the id families
         tiers = [tier for _uid, _status, tier in read_build_headers(build, held)]
         placed = read_placed_breakpoints(build, held)

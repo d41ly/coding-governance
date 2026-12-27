@@ -277,8 +277,9 @@ while Deploy's items run on the landed commit. A holder that dies there leaves i
 another node takes it over, and `--deploy run <slug>` finishes the same walk. The walk's `--deploy
 unlease` is what ends it (`--unlease` for a build that never landed). A landing that leaves a unit DEFERRED,
 a spec run's among them, is no end either: there `--deploy unlease` hands the build lease over, and the
-lease of each unit it deferred, so the slug's next run acquires them, and `--deploy close` takes the
-released leases as ended (DEPL-dShippedRelease-69). Only a release
+lease of each unit it deferred, so the slug's next run acquires them (DEPL-dShippedRelease-69). The record of
+that release ends in `handover: <landed sha>`, and its epoch goes on the landing record, so `--deploy close`
+passes at or past that epoch, whoever holds the lease (DEPL-dShippedRelease-95). Only a release
 `--as landed` or `--as withdrawn`, theirs or `--lease release`'s own, writes a build or unit lease terminal, a TOMBSTONE,
 at Deploy's release or a withdrawal; a cadence `run` lease takes `--as landed` or `--as aborted`, and
 every other pair prints `lease not written — --as <status> on a <kind> lease`, exit 2. A tombstone

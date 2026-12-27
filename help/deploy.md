@@ -57,6 +57,7 @@ python tools/loop/deploy_items.py read-landing <sha>
 | `distill` | what that deploy step said, `pending` until it runs |
 | `review` | `unfired` until the walk reaches the review, then `not-placed` and the policy value that asked for no review, `pending` while a review runs, or `disposed` with its count of findings and its report: see [Review a landing](#review-a-landing) |
 | `carries` | what the landing brought in, `-` until it is worked out |
+| `handover-epoch` | the epoch at which `unlease` [handed the build's lease over](#when-units-are-left-for-another-run), a number that rises each time another run takes the lease. `-` when it did not hand it over |
 
 Three answers are not a record:
 
@@ -236,9 +237,21 @@ then, so `unlease` ends nothing for good. It hands over the build's lease and th
 read `released`, and it prints `build lease released`. The next run of the same build takes them with
 `--lease acquire build <slug>`. A unit that was finished still reads `landed`.
 
-`close` works on the released leases, so this run closes as any other. That includes a `close` that comes later, for
-example because the bar on the landed commit was red when `unlease` ran. Run `close` before the next run takes the lease:
-after that, `check_unleased` holds until the next run ends it.
+`unlease` also writes the epoch of that hand-over to `handover-epoch` on the landing record. `close` compares it with the
+epoch of the lease now, so this run closes as any other, whether or not the next run has taken the lease. That includes a
+`close` that comes later, for example because the bar on the landed commit was red when `unlease` ran. It prints
+`check_unleased — carried · epoch <now> ≥ <at the hand-over>`.
+
+If the machine stops in the middle, run `--deploy unlease <slug> <sha>` again, on any machine. It finds the hand-over in the
+lease's own history, writes the epoch and prints `already handed over`. It does not touch the lease or the mail of the run
+that has the build now.
+
+| `unlease` prints, with exit 2 | Then |
+|---|---|
+| `… which the landing record of <sha> does not say: run --deploy record …` | there is no landing record. Run `--deploy record <slug> <sha>`, then `unlease` again |
+| `… which the landing record of <sha> does not say: ask again` | the remote did not take the write, or the record is refused, and the line above says which. Run it again |
+| `… waits in this node's queue …` | the remote was away. Run `--lease flush`, then `unlease` again |
+| `… it was released by hand …` | somebody released the lease without `unlease`. Take it with `--lease acquire build <slug>`, then run `unlease` again |
 
 ### Review a landing
 
@@ -308,7 +321,7 @@ After `dispose-landing`, run the walk again with `--deploy run <slug> <sha>`. It
 
 | Condition | What it needs |
 |---|---|
-| `check_unleased` | the build's leases have ended, or `unlease` handed them over, and its mail is copied and deleted. Run `--deploy unlease` |
+| `check_unleased` | the build's leases have ended and its mail is copied and deleted, or `unlease` handed the build over. Run `--deploy unlease`. `dead probe` means that the remote did not answer, or that the lease's record is broken |
 | `check_released` | the policy key `build.closes` lets a landing close the build. A value that waits for a release holds it here |
 | `check_core_settled` | the full bar on the landed commit was green, or [its red is settled](#when-a-red-is-settled) |
 | `check_landing_review` | the landing's review is finished, or your policy asked for none. `forged` means that `review` says so and nothing bears it out. See [Review a landing](#review-a-landing) |
@@ -346,7 +359,7 @@ The steps after a landing do this for you. By hand:
 bash tools/unattended/unattended.sh --deploy field <sha> <key> <text>
 ```
 
-Only `core`, `patch-key`, `distill`, `review` and `carries` can be set. Two machines may write at once: the one that
+Only `core`, `patch-key`, `distill`, `review`, `carries` and `handover-epoch` can be set. Two machines may write at once: the one that
 loses reads the record again and applies its field on top, up to three times, so no value is lost. Each write is one more
 commit on the ref, and `git log refs/gov/remote/landing/<sha>` shows them after a read.
 
@@ -366,4 +379,5 @@ commit on the ref, and `git log refs/gov/remote/landing/<sha>` shows them after 
 - With `GATE_POST_MERGE=ci`, a CI run that never answers reads `running` for as long as you ask.
 - `close` does not read whether a release worked: no step reads a release yet.
 - A message sent to the build's mail while `unlease` runs stops it, exit 2. Run it again.
+- `close` believes `handover-epoch`, which anyone who may push can write.
 - A landing you push without a build name leaves no record.

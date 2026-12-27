@@ -21862,6 +21862,35 @@ cl_out=$( cd "$LF/c1" && export USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 G
   write_lease_tombstone tFix TOOL-tFix-8 released ); cl_rc=$?
 same "DSR69 S2 a unit lease another session holds live is not handed over" "$cl_rc · $cl_out · $(read_lease_field tFix/unit/TOOL-tFix-8 status)" "1 · lease refused — live-holder · tFix/unit/TOOL-tFix-8 · live"
 git --git-dir="$LF/origin.git" update-ref -d refs/gov/leases/tFix/unit/TOOL-tFix-8
+# ---- DEPL-dShippedRelease-95 S1: the hand-over is known by its own record and its epoch goes on the landing record, so
+# ---- a read of it that is no answer, an epoch nobody could write, a hand-over still queued and a lease released by hand
+# ---- each end the closer on a line that names the next command. A hand-over read back, and one asked again once the next
+# ---- run holds the lease, are `deploy_fixture.py --case engine-two-runs-late-close`.
+cl_why="unlease — not done · tFix is handed over at epoch 4, which the landing record of 01234567 does not say: "
+cl_out=$( run_loop_verb() { _bd_rc=1; _bd_out="Traceback: planted"; _bd_why=$_bd_out; }; read_handover_epoch tFix "$cl_no" ); cl_rc=$?
+same "DSR95 S1 a crash of the reader of a hand-over is no answer" "$cl_rc · $cl_out" "2 · unlease — not done · whether 01234567 handed tFix over did not read: Traceback: planted"
+cl_out=$( run_loop_verb() { _bd_why="no loop kit"; return 1; }; read_handover_epoch tFix "$cl_no" ); cl_rc=$?
+same "DSR95 S1 with no loop kit no hand-over is read" "$cl_rc · $cl_out" "2 · unlease — not done · no loop kit"
+cl_out=$( run_loop_verb() { _bd_rc=0; _bd_out="handover — tFix · epoch 4"; }; read_handover_epoch tFix "$cl_no"; echo "$? $UT_EPOCH" )
+same "DSR95 S1 a hand-over is read with its epoch" "$cl_out" "0 4"
+cl_out=$( set_landing_field() { return 1; }; UT_EPOCH=4; write_handover_epoch tFix "$cl_no" ); cl_rc=$?
+same "DSR95 S1 an epoch with no landing record to hold it names the act that makes one" "$cl_rc · $cl_out" "2 · ${cl_why}run --deploy record tFix 01234567, then ask again"
+cl_out=$( set_landing_field() { return 2; }; UT_EPOCH=4; write_handover_epoch tFix "$cl_no" ); cl_rc=$?
+same "DSR95 S1 an epoch that did not land is asked again" "$cl_rc · $cl_out" "2 · ${cl_why}ask again"
+cl_out=$( RUN_CLAIMS=on; check_closing_writer() { CC_STATUS=released; CC_WHY=planted; return 1; }; read_handover_epoch() { UT_EPOCH=""; }
+  run_unlease tFix --as landed "$cl_no" ); cl_rc=$?
+same "DSR95 S1 a lease released by hand is taken back first" "$cl_rc · $cl_out" "2 · unlease — refused · not-holder · planted · it was released by hand, so take it first: --lease acquire build tFix"
+cl_out=$( RUN_CLAIMS=on; check_closing_writer() { CC_STATUS=live; }; read_handover_epoch() { UT_EPOCH=""; }; read_carry_forward() { UT_CARRIED=TOOL-tFix-1; }
+  write_binding_build() { :; }; run_loop_verb() { _bd_rc=0; }; run_records_landing() { :; }; read_advertised_tip() { :; }; read_unlease_mail() { :; }
+  write_unit_tombstones() { :; }; run_lease_verb() { echo "planted · $1 $2 $3 · as '$6' · $WL_HANDOVER"; }; run_unlease tFix --as landed "$cl_no" ); cl_rc=$?
+same "DSR95 S1 a hand-over the offline queue holds is not done" "$cl_rc · $cl_out" "2 · planted · release build tFix · as '' · $cl_no
+unlease — not done · the hand-over of tFix waits in this node's queue, so its epoch is not written: run --lease flush, then ask again"
+# ---- DEPL-dShippedRelease-159: what a close names to land by.
+cl_out=$( LANDER=echo; RUN_CLAIMS=on; resolve_position_engine() { :; }; render_land_command tFix; echo; RUN_CLAIMS=off; render_land_command tFix; echo
+  RUN_CLAIMS=on; resolve_position_engine() { return 1; }; render_land_command tFix )
+same "DSR159 a close lands through the queue, and by the lander alone with the claims off or no loop kit" "${cl_out#*unattended.sh }" "--deploy land tFix
+echo --land --slug tFix
+echo --land --slug tFix"
 # ---- DEPL-dShippedRelease-58: the recommendation of a landing is refused before the scoring where the commit is not
 # ---- here, and where the index holds anything else, which its own commit would carry.
 cl_out=$(cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "$SCRIPT" --deploy recommend tFix nosuch 2>&1); cl_rc=$?

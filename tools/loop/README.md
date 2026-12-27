@@ -591,7 +591,9 @@ is the header `gov-landing <sha>`, a blank line and one `<key>: <value>` line pe
 This kit renders, parses and judges the text; the unattended kit's driver owns the ref. `run_deploy_record(build, sha,
 root)`, the verb `landing-body`, prints the record `--deploy record` creates, and `print_landing_change`, the verb
 `landing-change`, the record with one field set, its value on stdin, for `--deploy field`. Neither writes. The fields
-of `LANDING_UNSET` start unset and are the ones an item may set; the rest are the landing's identity.
+of `LANDING_UNSET` start unset and are the ones an item may set; the rest are the landing's identity. `handover-epoch`
+(DEPL-dShippedRelease-95) is `-` until `deploy.unlease` hands the build lease over. A record written before that field was one
+is refused, `it has the missing field(s) handover-epoch`, exit 1, as any record with a field missing is.
 
 `read_landing(sha, root)`, the verb `read-landing <sha>`, is the one reader. It answers `(state, got)`:
 
@@ -722,7 +724,7 @@ Any push grant can write that field, so `check_landing_review` lets the close pa
 | a placement or a default branch that does not read | refused, exit 2 |
 
 `read_review_cause` reads the policy and the build's folder as the landed commit holds them, through `read_breakpoints` with that
-commit as its `rev`, for the verb that writes `not-placed` and for the close alike, so nothing changed since turns an honest
+commit as its `at`, for the verb that writes `not-placed` and for the close alike, so nothing changed since turns an honest
 answer into a forged one. The two askers of the close's terms read the report in two places. `--deploy close` reads the tip the
 remote advertises. The records landing that brings the report reads its own HEAD, since no tip holds the report before that push.
 
@@ -730,20 +732,35 @@ What this does not check: that the report reviewed this landing, what its verdic
 a trigger that fired where the field was then not written, or two walks at once, each of which fires a second review of the
 one landing.
 
-`check_unleased` takes a lease as ended by `test_lease_ended` (DEPL-dShippedRelease-69): terminal, or `released` where
-`test_carry_forward_landing` finds a `DEFERRED` row in the build's units table at the landed commit. Such a landing owes the
-slug another run, so the driver's closer, which asks the verb `carry-forward --slug <slug> --sha <sha>`, hands the build
-lease over and with it the lease of each unit that verb names, where any other landing leaves a tombstone. The verb exits 0
-and prints the units, 1 and `no unit deferred`, or 2 on a commit it cannot read, and the closer takes neither exit without its
-line. `test_spec_run_landing` asks something else: whether every unit is deferred, so that the landing carries no product.
-What this does not check: a lease the next run has acquired already, which holds a close asked again after it
-(DEPL-dShippedRelease-95). `build-status --slug <slug> --sha <sha>` prints a build's status word at a commit, exit 0 where
+`check_unleased` asks one of two things. Where `test_carry_forward_landing` finds a `DEFERRED` row in the build's units table at
+the landed commit, the landing owes the slug another run (DEPL-dShippedRelease-69), so the driver's closer, which asks the verb
+`carry-forward --slug <slug> --sha <sha>`, hands the build lease over and with it the lease of each unit that verb names. The
+verb exits 0 and prints the units, 1 and `no unit deferred`, or 2 on a commit it cannot read, and the closer takes neither exit
+without its line. The term then reads no lease's state, which is the next run's by now, but whether the hand-over happened
+(DEPL-dShippedRelease-95): `check_handed_over` compares the record's `handover-epoch` with the epoch `read_lease_epoch` finds by
+the driver's `--lease status`.
+
+| the landing | what `check_unleased` answers |
+|---|---|
+| carried units, and the lease's epoch is at or above `handover-epoch` | passes, `carried · epoch <n> ≥ <the hand-over's>` |
+| carried units, and the record, the lease or its epoch does not read | held, `dead probe`, or the record's state |
+| carried units, and `handover-epoch` is no epoch | held, naming it |
+| carried units, and it is `-`, or above the lease's epoch, or there is no lease | as the next row, `--deploy unlease` named |
+| any other | passes with the build lease terminal, no unit lease held and the mailbox closed |
+
+A unit lease that reads `released` under a terminal build lease is nobody's and nothing would end it, so it holds no close
+(DEPL-dShippedRelease-161). `read_handover_epoch`, the verb `handover-epoch --slug <slug> --sha <sha>`, finds a hand-over in the
+lease's own history, by the line `handover: <sha>` its record ends on, exit 1 for none. The closer asks it first and again after
+the release, so a walk killed between the two writes is finished with the epoch of its own hand-over, and `notify` asks it so
+that no notice goes into the next run's mailbox. What this does not check: who wrote `handover-epoch`, which any push grant can.
+`test_spec_run_landing` asks something else: whether every unit is deferred, so that the landing carries no product.
+`build-status --slug <slug> --sha <sha>` prints a build's status word at a commit, exit 0 where
 that is closed, for the driver's `--lease acquire --for draw`.
 
 `close` judges the terms and writes nothing: exit 0 says the default branch is owed row T3, exit 5 that it holds it. The
 driver then has `landing-records --closing` record that row through `loop_transition.py record`, `release-outcome` a field
 of it where one is given, in a worktree of its own, and lands it by the lander's `--records-after-close`, since the lease
-that `check_unleased` finds over can fence nothing (DEPL-dShippedRelease-68).
+that `check_unleased` finds over, or another run's, can fence nothing (DEPL-dShippedRelease-68).
 
 WHOSE LEASE LETS IT BY (DEPL-dShippedRelease-94). `test_late_records_lease(slug, root)`, the verb `late-records --slug
 <slug>`, is asked by `close` before it owes the driver a landing, and by the lander before its turn and again before each
