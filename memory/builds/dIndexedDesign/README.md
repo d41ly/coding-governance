@@ -76,7 +76,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 40 unit(s) · node d · opened 2026-10-21 · streams tooling
+**Build status:** CLOSED · 40 unit(s) · node d · opened 2026-10-21 · streams tooling
 ids TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13
 ids TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-17 TOOL-dIndexedDesign-18 TOOL-dIndexedDesign-19 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-21 TOOL-dIndexedDesign-22 TOOL-dIndexedDesign-23 TOOL-dIndexedDesign-24 TOOL-dIndexedDesign-25
 ids TOOL-dIndexedDesign-26 TOOL-dIndexedDesign-27 TOOL-dIndexedDesign-28 TOOL-dIndexedDesign-29 TOOL-dIndexedDesign-30 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37
@@ -120,7 +120,7 @@ ids TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63 TOOL-dIndexedDesign-64 TOOL-dI
 | [TOOL-dIndexedDesign-38 — the round-1 spec audit's 42 minors batched: shared budgets priced, one resolver and one path rule, readers that refuse what they cannot read, and every unbuildable criterion restated](spec/2026-10-28-spec-TOOL-dIndexedDesign-38.md) | 17 | 2 | CLOSED | rev-9 | 2026-12-27 |
 | [TOOL-dIndexedDesign-40 — the three new cutoff keys ship blank in the passes that add them, so `cutoff_keys_armed` holds its pin at every pass tip](spec/2026-10-28-spec-TOOL-dIndexedDesign-40.md) | 18 | 2 | CLOSED | rev-2 | 2026-12-26 |
 | [TOOL-dIndexedDesign-41 — the design-exit refusals add no net `fail` site, so `unattended.sh` stays within its refusal ceiling at every pass tip](spec/2026-10-28-spec-TOOL-dIndexedDesign-41.md) | 18 | 2 | CLOSED | rev-5 | 2026-12-27 |
-| [TOOL-dIndexedDesign-46 — the round-1 audit of units 31 to 38: its 27 minors batched, one writer and one allocator per typed name, one predicate per question, and every vacuous criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-46.md) | 19 | 2 | INPROGRESS | rev-7 | 2026-12-27 |
+| [TOOL-dIndexedDesign-46 — the round-1 audit of units 31 to 38: its 27 minors batched, one writer and one allocator per typed name, one predicate per question, and every vacuous criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-46.md) | 19 | 2 | CLOSED | rev-7 | 2026-12-27 |
 | [TOOL-dIndexedDesign-47 — unit 41 AC2's armed half becomes a staged break: with the THIN arms deleted in a scratch clone, the composed THIN site reads UNARMED](spec/2026-10-28-spec-TOOL-dIndexedDesign-47.md) | 19 | 2 | CLOSED | rev-3 | 2026-12-27 |
 | [TOOL-dIndexedDesign-48 — the composed THIN site opens with a literal run no other `fail` message or arm line carries, and the THIN arms are re-pinned to it](spec/2026-10-28-spec-TOOL-dIndexedDesign-48.md) | 19 | 2 | CLOSED | rev-3 | 2026-12-26 |
 | [TOOL-dIndexedDesign-49 — every cause composed into the `--dispatch` refusal is armed by its own clause text, and the cause list is derived from the code](spec/2026-10-28-spec-TOOL-dIndexedDesign-49.md) | 19 | 2 | CLOSED | rev-4 | 2026-12-27 |
