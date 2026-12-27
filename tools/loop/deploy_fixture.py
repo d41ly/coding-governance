@@ -11,8 +11,8 @@ which takes the turn and skips the queue's order (DEPL-dShippedRelease-59) with 
 units forward, which hands its lease to the next run, with a draw on a closed build's (DEPL-dShippedRelease-69), its late close
 landed past the lease it handed over (DEPL-dShippedRelease-94) and past the next run that holds it (DEPL-dShippedRelease-95), and the review of a landing, placed, fired, disposed and holding the close (DEPL-dShippedRelease-14), its range from the tip the lander
 recorded (DEPL-dShippedRelease-51) or from the one the graph answers where no record is (DEPL-dShippedRelease-52), its walk
-run again after the disposal (DEPL-dShippedRelease-60) and its field forged
-(DEPL-dShippedRelease-73), each over a scratch world of its own.
+run again after the disposal (DEPL-dShippedRelease-60), its field forged
+(DEPL-dShippedRelease-73) and that field before any review was fired (DEPL-dShippedRelease-79), each over a scratch world of its own.
 
     python deploy_fixture.py --all
     python deploy_fixture.py --case <name>
@@ -255,6 +255,9 @@ FX_TRIGGERS = r'''load_driver_conf || exit 2
 slug=$2; shift 2
 for subject in "$@"; do ( main --trigger "$slug" --subject "$subject" --cause owed ) 2>&1; echo "exit $? · $subject"; done
 '''
+#: What stands before the driver's own call in `TRIGGER_REVIEW_SH`, so that its `--trigger` fires nothing and exits 1, by the
+#: driver's own `fail`, since `main` exits on what that left and not on the verb's return.
+FX_NO_TRIGGER = 'run_trigger() { fail 37 "planted: no review of $2 for $3"; return 1; } && main --trigger'
 #: A landing record's `review` that lets a build close, for a case whose subject is another term, and the policy file under
 #: which every landing's review is owed.
 FX_HANDED = {"handover-epoch": "1"}   # and the hand-over a landing of the first holder of a lease leaves on it
@@ -346,10 +349,12 @@ def check_landing_written(w):
     rc, said = run_deploy(w, w.a, "record", di.FX_BUILD, sha)
     w.check("the record is written, the tip before it named", (landed, rc) == (0, 0) and
             "landing — %s · recorded · from %s" % (sha[:8], prior[:8]) in said, said.strip()[-200:])
-    rc, _said, rows = read_record(w, w.b, sha)
+    rc, printed, rows = read_record(w, w.b, sha)
     want = dict(zip(di.LANDING_FIELDS, (sha, di.FX_BUILD, FX_UNITS, "landed-gated", "plant", "pending", "-", "at-landing",
                                         "pending", "unfired", "-", "-", "1")))
     w.check("the other clone prints every field in order", rc == 0 and rows == list(want.items()), (rc, rows))
+    w.check("DEPL-dShippedRelease-79 AC1: a record no item has touched says that no review was fired, and its other verdicts are "
+            "pending", rc == 0 and {"review\tunfired", "distill\tpending", "core\tpending"} <= set(printed.splitlines()), printed)
     wrote = read_git(w.hub, "log", "-1", "--format=%B", "%s/%s" % (di.LANDING_NS, sha))[1]
     planted = read_git(w.hub, "log", "-1", "--format=%B", write_landing_plant(w, sha))[1]
     w.check("the record the other cases plant is the one it writes", planted == wrote != "", (wrote, planted))
@@ -1284,6 +1289,24 @@ def check_review_disposed(w, sha):
             receipts == {p.name: p.read_bytes() for p in (w.a / ".git/requests").glob("*.intake")}, again)
 
 
+def check_review_unfired(w, sha):
+    """DEPL-dShippedRelease-79 AC2 and AC3 over the green landing of `sha`, whose own tree owes it a review nobody fired yet: a
+    trigger that exits 1 leaves the record as it was, and once the build's lease is over the close is held by that word alone.
+    The trigger's stub stands inside the driver's own call of it, and each term ahead of the review's passes unplanted."""
+    ref = "%s/%s" % (di.LANDING_NS, sha)
+    stood = w.read_ref(ref)
+    with mock.patch.object(di, "TRIGGER_REVIEW_SH", di.TRIGGER_REVIEW_SH.replace("main --trigger", FX_NO_TRIGGER)):
+        rc, said = w.run_verb(w.a, "review", di.FX_BUILD, sha)
+    printed = read_record(w, w.b, sha)[1]
+    w.check("DEPL-dShippedRelease-79 AC2: a trigger that exits 1 is the verb's own exit, and the record still says that none was fired",
+            (rc, said) == (1, "UNATTENDED check 37 FAILED — planted: no review of landing:%s for owed\n" % sha) and
+            "review\tunfired" in printed.splitlines() and w.read_ref(ref) == stood != "", (rc, said, printed))
+    w.write_lease(di.FX_BUILD, "landed")
+    rc, said = run_deploy(w, w.a, "close", di.FX_BUILD, sha)
+    w.check("DEPL-dShippedRelease-79 AC3: a landing nobody walked holds the close by that word, and never as forged", rc == 3 and
+            "close — %s · held · check_landing_review · unfired\n" % di.FX_BUILD in said and "forged" not in said, (rc, said))
+
+
 def check_review_pin(w, sha, bare):
     """DEPL-dShippedRelease-14 AC4 over the landing of `sha` in the clone `a`: the pin of a tree whose catalogue holds no Deploy
     lens, of one whose catalogue does, and of `bare`, a commit that wrote no run record, and of no commit. Then the landings
@@ -1497,16 +1520,16 @@ if __name__ == "__main__":
 """
 
 
-def write_core_landing(w, word="green", slug=di.FX_BUILD, env="", record=True):
-    """A commit of `slug` landed past the lander, its tree's bar answering `word` and its gate-env file holding `env`, and
-    its landing record -> its sha."""
+def write_core_landing(w, word="green", slug=di.FX_BUILD, env="", record=True, files=()):
+    """A commit of `slug` landed past the lander, its tree's bar answering `word`, its gate-env file holding `env` and the
+    `files` in it, and its landing record -> its sha."""
     run_fixture_git(w.a, "fetch", "-q", FIXTURE_REMOTE)
     run_fixture_git(w.a, "checkout", "-q", "-f", "-B", "branch/%s-run" % slug, FIXTURE_REMOTE + "/main")
     prior = w.read_ref(di.FX_MAIN)
     sha = di.write_fixture_commit(w.a, {
         "memory/builds/%s/RUN.md" % slug: di.render_fixture_run(slug, "LANDING") + "units-at-landing: TOOL-%s-1\n" % slug,
         "bar.sh": FX_BAR, "verdict.txt": word + "\n",
-        ".githooks/gate-env.sh": (env if "GOV_GATE_CMD" in env else 'GOV_GATE_CMD="bash bar.sh"\n' + env)},
+        ".githooks/gate-env.sh": (env if "GOV_GATE_CMD" in env else 'GOV_GATE_CMD="bash bar.sh"\n' + env), **dict(files)},
         "TOOL-%s-1: %s" % (slug, word))
     run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
     run_fixture_git(w.b, "fetch", "-q", FIXTURE_REMOTE)
@@ -1646,7 +1669,7 @@ def check_core_routes(w):
     """DEPL-dShippedRelease-13 AC4, AC7, AC8 and AC11: a green, a red and a running bar planted and routed, the red's one
     patch request filed and ratified, and what settles neither."""
     write_item_holder(w)
-    green, red = write_core_landing(w), write_core_landing(w, "red")
+    green, red = write_core_landing(w, files=FX_OWED), write_core_landing(w, "red")
     write_core_plant(w, green, "GREEN")
     rc, said = run_deploy(w, w.a, "core", di.FX_BUILD, green)
     w.check("AC4: a green sets core green", rc == 0 and read_core_fields(w, green) == ("green", "-"), (rc, said))
@@ -1695,6 +1718,7 @@ def check_core_routes(w):
         w.hub, "log", "-1", "--format=%B", "refs/gov/%s/%s" % (di.CORE_NS, loose))[1].replace(loose, green))
     rc, said = w.run_verb(w.b, "read-core-verdict", loose)
     w.check("S3: a record of another commit is refused", other and rc == 1 and "refused · its sha field names" in said, (rc, said))
+    check_review_unfired(w, green)
 
 
 def check_core_ci(w):
@@ -1969,6 +1993,10 @@ def check_engine_walk(w):
     w.check("DEPL-dShippedRelease-14 AC3: in the shipped order the walk reaches the landing review after deploy.recommend, and held "
             "there it runs no deploy.notify", rc == 3 and [name for name, _sha in ran][-2:] == ["recommend", "review"] and
             said[-1] == "landing review · held · exit 3", (rc, said, ran))
+    ran.clear()
+    rc, said = run_walk({"review": 1}, items=rows)
+    w.check("DEPL-dShippedRelease-79 S2: a trigger that refuses stops the walk there with its own exit", rc == 1 and
+            ran[-1][0] == "review" and said[-1] == "landing review · stopped · exit 1", (rc, said, ran))
     ran.clear()
     rc, said = run_walk({}, items=rows, want=want - {"review"})
     w.check("DEPL-dShippedRelease-14 S6: a driver with no verb for it is said, and the walk goes on", rc == 0 and
@@ -2606,7 +2634,8 @@ CASES = {
     "engine-walk": ("a build before its landing: the walk's order, its verdict and its owner's word", check_engine_walk, {}),
     "lease-draw": ("a closed build drawn on over no lease, a tombstone and a lost one", check_lease_draw,
                    {"parent": di.FX_PARENT}),
-    "core-routes": ("a green, a red and a running bar planted, and the red landing's review pinned, fired and disposed", check_core_routes, {}),
+    "core-routes": ("a green, a red and a running bar planted, the red landing's review pinned, fired and disposed, and the "
+                    "green one's not fired", check_core_routes, {}),
     "core-ci": ("GATE_POST_MERGE=ci over a stub backend", check_core_ci, {}),
     "engine-spec-run-land": ("a spec run landed past a held parent, ahead of its flip and after it", check_spec_run_land,
                              {"parent": di.FX_PARENT}),
@@ -2646,6 +2675,7 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "review-range-no-merge": "core-routes", "review-rewalk": "engine-two-runs-queue",
               "review-forged-not-placed": "engine-two-runs-queue", "review-forged-disposed": "engine-two-runs-queue",
               "review-values": "engine-walk", "review-disposed": "core-routes", "review-trigger-landed": "core-routes",
+              "review-initial": "landing-written", "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",
               "engine-land-order": "landing-written", "engine-recommend-rewalk": "engine-records", "engine-wired": "engine-walk"}
 
 

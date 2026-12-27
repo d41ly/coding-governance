@@ -55,7 +55,7 @@ python tools/loop/deploy_items.py read-landing <sha>
 | `patch-key` | the key of the red that a patch should fix, else `-` |
 | `closes` | when the build closes, the policy key `build.closes` at the landing |
 | `distill` | what that deploy step said, `pending` until it runs |
-| `review` | `unfired` until the walk reaches the review, then `not-placed` and the policy value that asked for no review, `pending` while a review runs, or `disposed` with its count of findings and its report: see [Review a landing](#review-a-landing) |
+| `review` | `unfired` until a review is started or found not to be asked for, then `not-placed` and the policy value that asked for no review, `pending` while a review runs, or `disposed` with its count of findings and its report: see [Review a landing](#review-a-landing) |
 | `carries` | what the landing brought in, `-` until it is worked out |
 | `handover-epoch` | the epoch at which `unlease` [handed the build's lease over](#when-units-are-left-for-another-run), a number that rises each time another run takes the lease. `-` when it did not hand it over |
 | `record-epoch` | the epoch at which this landing held the build's lease, written with the record and never changed. `-` when the build had no lease |
@@ -338,7 +338,7 @@ After `dispose-landing`, run the walk again with `--deploy run <slug> <sha>`. It
 | `check_unleased` | the build's leases have ended and its mail is copied and deleted, or `unlease` handed the build over. Run `--deploy unlease`. `dead probe` means that the remote did not answer, or that the lease's record is broken. `forged · handover-epoch` means that the record names a hand-over that the lease's history does not hold. Run `--deploy unlease` again: where the lease was handed over, it writes the epoch that the history holds. `git log refs/gov/remote/landing/<sha>` shows who wrote the other one |
 | `check_released` | the policy key `build.closes` lets a landing close the build. A value that waits for a release holds it here |
 | `check_core_settled` | the full bar on the landed commit was green, or [its red is settled](#when-a-red-is-settled) |
-| `check_landing_review` | the landing's review is finished, or your policy asked for none. `forged` means that `review` says so and nothing bears it out. See [Review a landing](#review-a-landing) |
+| `check_landing_review` | the landing's review is finished, or your policy asked for none. `unfired` means that no review was started and nothing says that none is needed: run the walk again. `pending` means that a review was started and its report is not filed yet. `forged` means that `review` says so and nothing bears it out. See [Review a landing](#review-a-landing) |
 | `test_late_records_lease` | the lander would let the record by. The line above it, `late-records — <slug> · refused · <why>`, says why not. If the remote did not answer, run `close` again. See [Land the records of a landed build](landing.md#land-the-records-of-a-landed-build) |
 
 On a red with a filed patch, the build waits by itself. Each new answer of a bar on any landed commit asks `close` again,
