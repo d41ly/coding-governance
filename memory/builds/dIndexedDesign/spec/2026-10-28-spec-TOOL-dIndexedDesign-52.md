@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-52 — the standalone `--design-exit` opt-in reader refuses a present undated value and a conf it cannot evaluate, as the driver does
 
-**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 20 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 20 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -150,7 +150,7 @@ unit's own pass at order 20, alone at that order.
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python tools/memory-tree/gen_build_index.py --design-exit tFix` runs under
+- **AC1** — When `python tools/memory-tree/gen_build_index.py --design-exit dFix` runs under
   `with-spec-audit` over a fixture README carrying `spec-audit: yes`, and again over one carrying a bare
   `spec-audit:`, it exits 2 each time, printing `spec-audit`, `readme` and the value, `(empty)` for the
   bare line. Over a README carrying `spec-audit: 2026-10-01` it prints a lens line. Over the
@@ -158,7 +158,8 @@ unit's own pass at order 20, alone at that order.
   exits 2 nor prints a lens line.
   Red when: an undated value reads absent or declared, a dated one refuses, or a README value refuses
   under `off`.
-  fixture: scratch repositories under `%TEMP%/tfix-52`, which the tree does not hold today.
+  fixture: scratch repositories under `%TEMP%/tfix-52`, which the tree does not hold today, their build `dFix`,
+  since the design view admits a build whose slug opens with `d` alone and the opt-in of any other is never read.
 - **AC2** — When the fixture README carries no `spec-audit:` line and its `.unattended.conf` declares
   `SPEC_AUDIT_DEFAULT="soon"`, `--design-exit` exits 2 naming `SPEC_AUDIT_DEFAULT` and `project`. When the
   conf holds `return 0` before the key, it exits 2 naming the read as cut short. When the conf declares
@@ -194,6 +195,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 · the undated R
   README key, by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-3 · 2026-12-04 · §3 Edges · the opt-in edge re-cites `tools/loop/breakpoints.py#read_stage_review`, landed, and drops the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 39.
 - rev-4 · 2026-12-26 · §1 · §2 S1 · §3 Non-goals · §4 Evidence, Data model, Alternatives rejected · §7 · §8 F1 · §10 · the driver's reads re-cited by symbol; it refuses a malformed key before `review.design` is read, which F1 states and leaves, and it reads a fourth source, the owner's placed `spec audit`; the third conf reader is `tools/hooks/scratch-guard.js#readConfKey`; the leg line gains `branch-guard self-test` and `govkit selftest`, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-5 · 2026-12-27 · §6 AC1 · folds `2026-12-27-build-TOOL-dIndexedDesign-52-deviation-642` against the pass commit f8d6de0bd5: the probe reads the chain build `dFix`, whose slug the design view's row grammar admits, in place of one it refuses, and the code is unchanged, by `2026-12-26-prompt-TOOL-dIndexedDesign-53-fold`.
 
 ## 10. Reuse audit
 

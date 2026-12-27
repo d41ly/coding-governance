@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-41 — the design-exit refusals add no net `fail` site, so `unattended.sh` stays within its refusal ceiling at every pass tip
 
-**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 18 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 18 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -132,13 +132,18 @@ None.
 S1 lands in unit 16's pass (order 3), S2 in unit 1's (order 4) and S3 in unit 3's (order 16), each ahead
 of this unit's order. Each unit's Edges block names its item, and its builder reads it there. S4 and
 AC1 to AC3 are this unit's own pass at order 18, beside `TOOL-dIndexedDesign-40`, which writes no shell
-file. `harness arms (fail branches armed or pinned)` reads green at every tip from unit 16's on.
+file. That pass changes no line of the driver or its suite, and carries the repairs of
+`TOOL-dIndexedDesign-38` its build brief hands it, each named by its path under Files touched. `harness arms (fail branches armed or pinned)` reads green at every tip from unit 16's on.
 
 ### Files touched (estimate)
 
 - `tools/unattended/unattended.sh`: S1 to S3, in the passes of units 16, 1 and 3
-- `tools/unattended/unattended.test.sh`: the composed sites' arms, unchanged in text
+- `tools/unattended/unattended.test.sh`: the composed sites' arms, unchanged in text, in those same passes
 - `memory/builds/dIndexedDesign/build/`: S4's ledger note and the recorded censuses
+- `tools/memory-tree/check-memory-hygiene.test.sh`: one variable takes its backtick from an escape, since the
+  shell-hygiene scan read the literal one as a command substitution feeding a loop
+- `memory/project/shell-role.txt`: the driver's row lowered to its measured count, since a shell file under its
+  row fails the ledger leg
 
 ### Alternatives rejected
 
@@ -212,6 +217,7 @@ file. `harness arms (fail branches armed or pinned)` reads green at every tip fr
   46; nothing else moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test`, `tier2-review self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-26 · §1 · §2 S1, S3 · §3 Non-goals, Edges · §4 Evidence, Inventory, Alternatives rejected · §5 · AC1, AC2 · §7 · §8 F2 · §10 · the census and its ceiling both read 352, the THIN site moved into `check_unit_spec`, which `--check-specs` shares, so S1 holds it in one helper; the `fail 31` pair is one site already, so the byte-identical `fail 9` pair is the fold; the unreadable `review.design` refusal is landed as `read_design_review`'s one site; line citations became symbols; the edge from TOOL-dIndexedDesign-3 names that landed site, and nothing joins it, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-5 · 2026-12-27 · §4 Rollout, Files touched · folds `2026-12-27-build-TOOL-dIndexedDesign-41-deviation-634` against the pass commit d9dda24bdc: the pass writes the hygiene suite and the shell-line ledger, each a repair of TOOL-dIndexedDesign-38, and no line of the driver or its suite, S1 to S3 having landed in the passes the Rollout names, by `2026-12-26-prompt-TOOL-dIndexedDesign-53-fold`.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-49 — every cause composed into the `--dispatch` refusal is armed by its own clause text, and the cause list is derived from the code
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 19 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 19 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -144,7 +144,8 @@ its two clauses. S3 and AC1 to AC3 are this unit's own pass at order 19, beside 
   figure: the list is DERIVED at each commit read; the floor of two is PINNED by unit 16 S7 and unit 41 S1.
 - **AC2** — When AC1's `python -c` probe runs at unit 1's pass commit, it lists at least four causes,
   each armed. When the same probe runs with its second path argument pointed at a scratch copy of that
-  commit's test file, the design-exit arm line deleted from the copy, the coverage clause counts 0.
+  commit's test file, each line that asserts the coverage clause deleted from the copy, the arm at the move into
+  `BUILDING` and the arm at the dispatch, the coverage clause counts 0.
   Red when: a cause counts 0 at the commit, or the deletion leaves the coverage clause armed.
 - **AC3** — When `grep -n "TOOL-dIndexedDesign-49 S3"` runs over unit 16's acceptance ledger, it prints
   the note under AC7's answer, naming `design.coverage`.
@@ -154,7 +155,7 @@ its two clauses. S3 and AC1 to AC3 are this unit's own pass at order 19, beside 
 
 `harness arms (fail branches armed or pinned)` · `unattended kit gate` · `memory hygiene` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`
 
-New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 · the design-exit refusal at `--dispatch` asserted by its clause text, staged by deleting that arm line · none
+New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 · the design-exit refusal at `--dispatch` asserted by its clause text, staged by deleting that arm line and the one at the move into `BUILDING`, which asserts the clause too · none
 
 ## 8. Open questions
 
@@ -167,6 +168,7 @@ none
   TOOL-dIndexedDesign-41 S1 and S2.
 - rev-2 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-3 · 2026-12-26 · §1 · §2 S2 · §3 Non-goals · §4 Evidence · §10 · line citations became symbols, the THIN cause is the one `check_unit_spec` sets, the census already meets its ceiling, and unit 3's refusal is landed at a site of its own, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-4 · 2026-12-27 · §6 AC2 · §7 New arm · folds `2026-12-27-build-TOOL-dIndexedDesign-49-deviation-640` against the pass commit dda6b48735: TOOL-dIndexedDesign-16 armed the coverage clause at both verbs that read the Design exit, so the staged break deletes each line that asserts it, and no line of the driver or its suite changes, by `2026-12-26-prompt-TOOL-dIndexedDesign-53-fold`.
 
 ## 10. Reuse audit
 

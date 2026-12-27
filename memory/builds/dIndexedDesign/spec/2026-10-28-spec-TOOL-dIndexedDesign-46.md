@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-46 — the round-1 audit of units 31 to 38: its 27 minors batched, one writer and one allocator per typed name, one predicate per question, and every vacuous criterion made to observe
 
-**Status:** CLOSED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 19 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-7 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 19 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -81,8 +81,8 @@ M4, and ids 7 and 20 share L1. Id 33 is the lens-yield part of id 26, whose book
 
 ## 2. Scope (IN)
 
-Every item builds at this unit's pass, on the code its unit built, unless it names an earlier act. A
-"ledger note" is §4's rule.
+Every item builds at this unit's pass, on the code its unit built, unless it names an earlier act or says
+what an earlier pass landed. A "ledger note" is §4's rule.
 
 - **S1** — id 4. One population. The one reading unit 38 S2 makes, by `tier2-review.js` with
   `coverage: 'only'`, takes every roster spec that no `coverage-lens` reading pins at its header revision,
@@ -94,19 +94,20 @@ Every item builds at this unit's pass, on the code its unit built, unless it nam
   which names the file and takes `<n>` (S8). That writer heads a record with a `**Serves:**` line of one unit,
   so the call's `place` hook widens it to every unit unit 2 S6 names. Observed by AC2.
 - **S3** — id 15. The overlap record's keyed fields. Unit 38 S10's per-kind row for `overlap` requires
-  `Policy`, the `design.overlap` value read, and `Read at`, the commit it read. The per-pair rows stay
-  unkeyed bullets that the factory's `FIELD` regex does not read, passed as `write_record`'s `lines`, and
-  S10's "the fields unit 2 §4's grammar spells" is superseded. The `overlap` row's `schema` in
-  `tools/memory-tree/record-kinds.toml` lists the two. Ledger note under unit 38 AC7. Observed by AC3.
+  `Policy`, the `design.overlap` value read, and `Read at`, the commit it read, and the `overlap` row's
+  `schema` in `tools/memory-tree/record-kinds.toml` lists the two. Unit 38's pass landed both, so this pass
+  leaves that file as it stood and adds the one writer behind them, S4's: the per-pair rows stay unkeyed bullets
+  that the factory's `FIELD` regex does not read, passed as `write_record`'s `lines`. Ledger note under unit 38
+  AC7. Observed by AC3.
 - **S4** — id 23. One call for both typed writers. The overlap writer and `--reentry --write` both name
-  their file through the same factory call, `write_record`, which unit 34 S2 already gives the diff writer,
-  and `design_lib.py` holds no `-<kind>-<n>.md` name pattern of its own. Observed by AC2.
-- **S5** — id 6. The step-9 order, bound where `--dispatch` reads it. This is an act ahead of this
-  unit's order, at the build run's M2 cross-read before its first code pass. Unit 20's §3 Edges gains
-  `consumes-from TOOL-dIndexedDesign-13`, and unit 13's gains the mirrored hands-off, each a rev bump
-  whose §9 line names this unit and report id 6. `--dispatch` then refuses unit 20 while unit 13 is not
-  CLOSED (`tools/unattended/unattended.sh#verb_dispatch`), and unit 38 AC27 becomes a check rather than a
-  record. Observed by AC4.
+  their file through the same factory call, `write_record`, which unit 34 S2 already gives the diff writer.
+  `design_lib.py` makes that call in one place, `write_typed_record`, and holds no `-<kind>-<n>.md` name pattern
+  of its own. Observed by AC2.
+- **S5** — id 6. The step-9 order, held without an edge. The act was the build run's, at its M2 cross-read
+  ahead of this unit's order, and it did not run: neither unit 20's §3 Edges nor unit 13's names the other, at
+  the commit before unit 13's pass or since. Both units are CLOSED and frozen, so this pass adds no edge, no
+  `--dispatch` refusal ever bound the pair, and unit 38 AC27 stays a record. Unit 13's pass precedes unit 20's.
+  Observed by AC4.
 - **S6** — id 14. The diff number's scope. A diff record's `<n>` is the next number free within the
   build, the factory's collision scope (`tools/memory-tree/build_records.py#read_records`). That supersedes unit 20 S4's "the next number free for that
   unit" and unit 34 S2's sentence equating the two. Ledger notes under unit 20 AC5 and unit 34 AC3.
@@ -144,7 +145,9 @@ Every item builds at this unit's pass, on the code its unit built, unless it nam
   `tools/unattended/unattended.sh#check_authorization` applies decide: a dated README `spec-audit:` key,
   else a dated `SPEC_AUDIT_DEFAULT` on the default branch. Last, where neither that rule nor the policy
   owes the audit, the owner's placed `spec audit`, a disposition record in the build's `build/` folder whose
-  Item is `item.entry.place`, declares it, the driver's fourth source. An undated value reads absent.
+  Item is `item.entry.place`, declares it, the driver's fourth source. There is no fifth: the `spec-audit`
+  fact of the build's `RUN.md`, which the reader took since TOOL-dIndexedDesign-16, stood in for the project
+  default now read itself, and its selftest arm gives way to one arm per input class. An undated value reads absent.
   Observed by AC9.
 - **S12** — id 24. An act ahead of this unit's order, at unit 38's pass. Of unit 38 S4's four items only
   `item.design.ready` holds a `[[stand-in]]` row in `tools/loop/loop.toml`, and that row stays, the ruling
@@ -157,9 +160,9 @@ Every item builds at this unit's pass, on the code its unit built, unless it nam
   · by value: NO VALUE READERS — this item deletes no row, so no reader loses one. Observed by AC10.
 - **S13** — id 28. The roles carriers. `python tools/roles/check_roles.py --write` re-renders the
   `gen:roles-catalogue` region of `tools/roles/README.md` after unit 38 S18's `plan` change.
-  The `/build` bullet of `tools/roles/README.md`, and in `tools/roles/kit.toml` the comment over
-  `requires_if` and that key's `why` text, say "the harnesses `workflows.toml` names", never a count.
-  Observed by AC11.
+  The `/build` bullet of `tools/roles/README.md` says "the harnesses `workflows.toml` names", never a count. In
+  `tools/roles/kit.toml` the comment over `requires_if` and that key's `why` text already say so, by an earlier
+  pass, so this pass leaves the descriptor as it stood. Observed by AC11.
 - **S14** — id 33. The lens-yield row. `tools/workflows/tier2-review.template.js#deriveLensYield` maps
   `runningLensKeys`, which never holds `coverage`, so it takes the coverage slot unit 44 S1 adds to
   `FINDER_SLOTS` as an extra row when that stage dispatched. The row credits its confirmed findings, so a
@@ -167,8 +170,9 @@ Every item builds at this unit's pass, on the code its unit built, unless it nam
   `findersRunning` carries its agent count. Observed by AC12.
 - **S15** — id 38. Unit 13's definition shapes, listed per extension. For py: `def <s>`, `class <s>`
   or `<s> =` at line start. For sh: `<s>()` or `function <s>`. For js: `function <s>`,
-  `(const|let|var) <s> =` or `class <s>`. `<symbol>` is `re.escape`d before it is spliced. Observed by
-  AC13.
+  `(const|let|var) <s> =` or `class <s>`. `<symbol>` is `re.escape`d before it is spliced. The shapes landed
+  with unit 38 S27, in `tools/memory-tree/tree_lib.py#check_symbol_defined`, so this pass leaves that file as it
+  stood and adds the arms. Observed by AC13.
 - **S16** — id 39. Unit 31's required keys are typed. `prompt`, `repo` and `sha_before` must each be
   present and hold a non-empty string, else `--blind` exits 2 naming the case id and the key. Observed
   by AC14.
@@ -218,8 +222,7 @@ Every item builds at this unit's pass, on the code its unit built, unless it nam
 - Any HIGH of the audit: `TOOL-dIndexedDesign-39` to `-45`.
 - Raising `LENS_SLOTS`, `REFUSAL_CEILINGS`, `cutoff_keys_armed` or BUILD-METHOD's budget: no clause of this
   build asks for one.
-- Rewriting a CLOSED spec's text. Each repaired unit is answered in its ledger, except S5's edge, which
-  lands before any code.
+- Rewriting a CLOSED spec's text. Each repaired unit is answered in its ledger, and S5 writes no edge.
 - The report's left-shift gates and checklist entries. No clause of this build names them.
 
 ### Edges
@@ -270,7 +273,10 @@ A note is never its own `- AC` line.
 | Minted | Kind | Lexicon cell |
 |---|---|---|
 | `check_build_slug` | Python function, `backlog.py` | `py.function`, answered OK by `lexicon.py --suggest` |
-| `Policy`, `Read at` | `overlap` record fields | none |
+| `derive_next_record_number`, `render_record_name` | Python functions, `build_records.py` | `py.function`, each answered OK by `lexicon.py --suggest` |
+| `write_typed_record` | Python function, `design_lib.py` | `py.function`, answered OK by `lexicon.py --suggest` |
+| `read_audit_default`, `check_placed_audit`, `run_audit_read` | Python functions, `gen_build_index.py` | `py.function`, each answered OK by `lexicon.py --suggest` |
+| `Policy`, `Read at` | `overlap` record fields, landed by unit 38's pass | none |
 
 ### Migration
 
@@ -278,26 +284,28 @@ No record is rewritten. `PROBE_TIMEOUT_SECONDS` moves module and keeps its value
 
 ### Rollout
 
-The pass lands every item at order 19 except S5 and S12. S5 is the build run's M2 cross-read, before its
-first code pass, and S12 is unit 38's pass. Unit 38's Edges block names S12, and its builder reads it
+The pass lands every item at order 19 except S5 and S12. S5's act was the build run's M2 cross-read, which did
+not make it, and S12 is unit 38's pass. Unit 38's Edges block names S12, and its builder reads it
 there. S1's reading runs last, after the landing.
 
 ### Files touched (estimate)
 
 - `tools/memory-tree/design_lib.py`: S2, S4, S9, S10, S19, S22
-- `tools/memory-tree/build_records.py`, `tools/memory-tree/record-kinds.toml`: S3
+- `tools/memory-tree/build_records.py`: S2 to S4 and S8, the shared name and number and the overlap plant
+- `tools/memory-tree/check-memory-hygiene.test.sh`: S15's arms
 - `tools/memory-tree/gen_build_index.py`: S11, S22, S24
 - `tools/memory-tree/backlog.py`, `tools/memory-tree/plan_streams.py`: S24
 - `tools/check-spec-tokens.py`: S10
 - `tools/workflows/tier2-review.template.js`, its render `tools/workflows/tier2-review.js` by
   `check-protocol-parity.test.sh --render`, and `tools/workflows/tier2-review.test.sh`: S14
 - `tools/workflows/replay_scorer.py`: S16
-- `tools/roles/README.md`, `tools/roles/kit.toml`: S13
+- `tools/workflows/README.md`: S14, the `lensYield` paragraph, which states the rows
+- `tools/roles/README.md`: S13
 - `tools/unattended/VERBS.template.md`, and `memory/guides/UNATTENDED-VERBS.md` its render: S20
 - `tools/memory-tree/BUILD-METHOD.template.md`, `memory/guides/BUILD-METHOD.md` its render, and
   `tools/memory-tree/README.md`: S25
-- `memory/builds/dIndexedDesign/spec/`: S5's two edges, at the M2 cross-read
 - `memory/builds/dIndexedDesign/build/`: the ledger notes and unit 7's instrument fixture (S9)
+- `memory/project/shell-role.txt`, the shell-role ledger, with its widen record in the build's `build/` folder
 - `memory/builds/dIndexedDesign/reviews/`: S1's record
 
 ### Alternatives rejected
@@ -306,7 +314,7 @@ there. S1's reading runs last, after the landing.
 - **Fold each fix into its unit's spec.** Lost to the owner's 2026-10-05 ruling M4 records: none is
   folded.
 - **Distinct orders for units 13 and 20 (S5).** Lost to the edge: an order change re-sequences the whole
-  step, while the edge binds only the pair that needs it.
+  step, while the edge binds only the pair that needs it. The edge was never written either, and the order held.
 
 ## 5. Production-readiness checklist
 
@@ -314,7 +322,8 @@ there. S1's reading runs last, after the landing.
 - perf / scale — S1 is one review over the specs no reading pins.
 - error / empty / loading states — S16 turns a silent miss into a named refusal.
 - observability — S14 makes the yield table sum to the confirmed total.
-- risks — S5 and S12 act before this unit's order. AC4 and AC10 read the history that shows they did.
+- risks — S12 acts before this unit's order, and AC10 reads what shows it did. S5's act did not run, so no
+  refusal held unit 20 behind unit 13, and AC4 reads the history that shows the order held.
 - testing — AC1 to AC20 by probe, fixture or ledger grep; the arms §7 declares.
 - migration — §4 Migration.
 - user docs — none under `help/`; the guides are S20's and S25's.
@@ -332,10 +341,10 @@ there. S1's reading runs last, after the landing.
 - **AC3** — When `build_records.py`'s reader reads a scratch `-overlap-1.md` with `Policy`, `Read at` and
   two pair rows, it reads `bound`. Without `Read at`, it refuses naming the field.
   Red when: the pair rows are refused, or a missing keyed field passes.
-- **AC4** — When `read_consumes_from` from `tools/unattended/lib-unattended.sh` reads unit 20's spec at
-  the commit before unit 13's pass, it prints `TOOL-dIndexedDesign-13`. When `git log --format=%s` lists
-  the pass commits at the close, unit 13's precedes unit 20's.
-  Red when: the edge is absent before step 9, or the order is reversed.
+- **AC4** — When `git log --format=%s` lists the pass commits at the close, unit 13's precedes unit 20's. When
+  `read_consumes_from` from `tools/unattended/lib-unattended.sh` reads unit 20's spec at the commit before unit
+  13's pass, it prints no `TOOL-dIndexedDesign-13`, since S5's act did not run.
+  Red when: the order is reversed.
 - **AC5** — When `design_lib.py --reentry tFix --base <rev> --write` runs over a scratch build tracking
   `2026-10-28-build-TOOL-tFix-1-diff-1.md`, for a feature whose first unit is `TOOL-tFix-2`, it writes
   `2026-10-28-build-TOOL-tFix-2-diff-2.md`, and both read `bound`.
@@ -379,11 +388,12 @@ there. S1's reading runs last, after the landing.
 - **AC14** — When `python replay_scorer.py --blind` reads three planted cases with
   `"prompt": ""`, `"repo": null` and no `sha_before`, it exits 2 for each, naming the case id and the key.
   Red when: an empty or non-string value is dispatched.
-- **AC15** — When `git show --stat <p>` runs, `<p>` being unit 35's pass commit, it lists no `*.test.sh`
-  file. When `bash tools/workflows/check-verifier-fanout.sh` runs on a scratch copy of the rendered
+- **AC15** — When `git show <p> -- tools/workflows/tier2-review.test.sh` runs, `<p>` being the pass commit of
+  unit 16, it adds no line naming the slot count: unit 35 closed with nothing left to build and has no pass
+  commit of its own, its scope landing in that one. When `bash tools/workflows/check-verifier-fanout.sh` runs on a scratch copy of the rendered
   `tier2-review.js` with a sixth `SPEC_LENSES` entry, it exits 1 with a `SLOTS` line naming the `unit-spec`
   literal, and over the render itself it exits 0.
-  Red when: unit 35's pass adds a redundant arm, or the six-entry copy is admitted.
+  Red when: that commit adds a redundant arm, or the six-entry copy is admitted.
 - **AC16** — When `grep -nE "\"(preference|goal)\"" design_lib.py` runs in the memory-tree kit, it prints
   no line of the fork join. When a scratch copy of the per-kind table gains a `Class` value, the join
   admits a record using it.
@@ -445,6 +455,7 @@ New arm: tools/memory-tree/build_records.py · covers AC3 AC6 · the `typed-kind
 - rev-4 · 2026-12-03 · §7 · the leg line spells the retired agent-cap self-test leg by the name `tools/gate-legs.json` holds for it, `spawn-guard self-test` and gains `codebase-map gate coverage`, `codebase-map kit selftest`, `drift-audit selftest`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-04 · §2 S12 · §3 Edges · §6 AC10 · §8 F2 · S12, AC10 and F2 read TOOL-dIndexedDesign-1 S7's witness-reader table in place of ask TOOL-dIndexedDesign-23, which is withdrawn, through a new consumes-from edge, and the opt-in edge re-cites `tools/loop/breakpoints.py#read_stage_review`, dropping the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 37, 38.
 - rev-6 · 2026-12-26 · §2 S1 to S8, S10 to S14, S17 to S19, S22, S24, S25 · §3, its Edges · §4 Evidence, Inventory, Migration, Files touched · §5 · AC1, AC9, AC10, AC15, AC19, AC20 · §7 · §10 · the factory's `write_record` is landed and serves S8, so S2 and S4 call it; the agent-cap suite is gone and the sixth-slot fixture exists, so S17 and S18 are served and their files and arm go; one of S12's four items holds a stand-in row; the opt-in reads the loop kit's landed reader and a fourth source, the placed `spec audit`; the slug grammar replaced the two-part test; BUILD-METHOD's row is 31744; S1's reading follows the landing, as unit 38 §8 F5 rules; line citations became symbols; the leg line gains `branch-guard self-test`, `govkit selftest`, `manifest-check self-test` and `measure-legs selftest`, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-7 · 2026-12-27 · §2 preamble, S3 to S5, S11, S13, S15 · §3 Non-goals · §4 Inventory, Rollout, Files touched, Alternatives rejected · §5 risks · AC4, AC15 · folds `2026-12-27-build-TOOL-dIndexedDesign-46-deviation-635`, `2026-12-27-build-TOOL-dIndexedDesign-46-deviation-636`, `2026-12-27-build-TOOL-dIndexedDesign-46-deviation-637`, `2026-12-27-build-TOOL-dIndexedDesign-46-deviation-638`, `2026-12-27-build-TOOL-dIndexedDesign-46-deviation-639` against the pass commit a24caeb505: the edge from unit 20 to unit 13 was never written and the order held without it; the opt-in reader takes no value from `RUN.md`; the overlap fields, the kit descriptor's words and the symbol shapes were in place, so the pass adds the one writer, the roles README's bullet and the arms; AC15 reads unit 16's commit, which carries unit 35's scope; the workflows README, the hygiene suite that holds S15's arms and the shell-role ledger join Files touched, and the Inventory names each function minted, by `2026-12-26-prompt-TOOL-dIndexedDesign-53-fold`.
 
 ## 10. Reuse audit
 
