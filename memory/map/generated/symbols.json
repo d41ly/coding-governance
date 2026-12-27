@@ -7093,6 +7093,11 @@
       "file": "tools/process-monitor/procmon-hook.js"
     },
     {
+      "id": "checkHeldLeg",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "checkItemBinding",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
@@ -31683,6 +31688,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "readGateAllowance",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "readGateLegs",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -44961,6 +44971,11 @@
       "id": "renderBrief",
       "kind": "function",
       "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "renderBrokenIndex",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "renderCanonical",

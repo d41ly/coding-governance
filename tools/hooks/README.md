@@ -836,11 +836,28 @@ polling rows are unarmed, and one witness line names the three starts. The rows:
 The allowlist is the role index's `gates` list for that type, which the roles kit renders from the
 role's `gates` field, else the `[gates]` table of its policy file; a type the index does not name, `workflow-subagent` and every
 built-in among them, may run nothing. `checkRoleGate`'s comment is the ONE evaluation order. An absent
-index adds no arm, except in a governed tree, where it refuses a candidate naming the index and its
+index adds no row of its own checkout, except in a governed tree, where it refuses a candidate naming the index and its
 re-render (TOOL-dBoundRoles-6 S3); a broken one refuses a candidate; a manifest that does not read leaves G1 unarmed
 with one witness line, and G2 and G3 still bind; a throw inside the arm refuses a role agent. The
 refusal names the type, the simple command, the row, the leg, the allowlist and the index, and says
 to return the need and verify with a fixture or a probe of your own code.
+
+**A script in another checkout** (`TOOL-aDistantLatch-1`). A command no row refuses at that root, and that is
+no allowlisted leg there, meets row G1 once more where its script lies in another checkout: `checkHeldLeg`
+grades it by the role index, the allowlist and the gate manifest of the checkout holding the script, each read
+once per command. The words after the script resolve against that checkout, as its manifest's own rows do.
+
+| The holding checkout | Verdict |
+|---|---|
+| has no role index | the one the root gave, whether or not it holds rendered role agents |
+| has a role index that does not read | refused, naming that index |
+| has an index whose manifest is not named or does not read | admitted, one witness line naming the reason |
+
+Rows G2 and G3 are decided before it, so that checkout's allowlist admits no runner and no suite they
+refuse. Where the root's own checkout has no index and is not governed, this is the one row that binds, so a
+bar runner run from there is still admitted. It does not check whether the holding checkout is of the same
+repository, nor see one whose index was deleted, a script reached through a variable, a leg with an argument
+its row does not carry, or a Git Bash spelling, `/c/<path>`, of a leg of the root's own checkout.
 
 **Its ceiling.** The match is textual: a gate reached through an interpreter, an alias, a function,
 an assembled path or a `$(…)` inside quotes passes it, and so does a scoped variant of a leg that
