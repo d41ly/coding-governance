@@ -1,6 +1,6 @@
 # DEPL-aFittedClock-3 — the renormalize guard refuses only what was dirty before the run
 
-**Status:** SPECCED · rev-1 · 2026-12-27 · node a · Tier-2 · base 444ea8d9 · streams deployer · order 3
+**Status:** SPECCED · rev-2 · 2026-12-27 · node a · Tier-2 · base 444ea8d9 · streams deployer · order 3
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-27-prompt-DEPL-aFittedClock-3-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-2-spec-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-3-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-3-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFittedClock-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aFittedClock-1-brief.md) | research | TOOL-aFittedClock-1 PLAY-aFittedClock-2 |
 
 <!-- /gen:spec-records -->
@@ -33,6 +34,9 @@ run's first write, so an adopter's first install and first update finish in one 
   AC5.
 - **S5** — The comments that describe the old rule state the new one: those at both guards, the one on
   `ADOPT_STAGED_RECEIPT`, and the two in `tools/govkit/selftest.py` named in §4. Observed by AC6.
+- **S6** — The check of the index after the renormalize in `_cmd_apply` reports only a pinned blob whose
+  index field in `git ls-files --eol` is `i/crlf` or `i/mixed`. A binary blob and a blob with no line
+  ending pass. Observed by AC7.
 
 ## 3. Non-goals (OUT)
 
@@ -45,6 +49,8 @@ run's first write, so an adopter's first install and first update finish in one 
   brief accepts this cost.
 - No repair of the `u2pins` fixture in `tools/govkit/selftest.py`. Its `apply --kits push-main` is refused
   at the base, because push-main requires run-gates (§4 Evidence).
+- No exemption for a CRLF text file the target marks `-text` under an `eol=lf` rule. Git never converts
+  it, so S6's check still reports it, as at the base.
 - No version bump. The lander mints it.
 
 ### Edges
@@ -109,6 +115,27 @@ first run's staged files dirty before it starts, and they are its own writes.
 later use follows from that one place: the missing-path test, the renormalize, the staging journal
 lines, the index check and the row's `renormalized` list. Both verbs write the receipt again after the
 renormalize, so a staged copy would be stale at once.
+
+### The index check after the renormalize
+
+The check asks whether the field holds `i/lf`, so it reports every other answer git gives. Read with git
+2.56.1 under `* text=auto eol=lf` (PINNED 2026-12-27):
+
+| Blob | Field before `git add --renormalize` | Field after |
+|---|---|---|
+| LF text | `i/lf` | `i/lf` |
+| CRLF text | `i/crlf` | `i/lf` |
+| mixed text | `i/mixed` | `i/lf` |
+| no line ending, or empty | `i/none` | `i/none` |
+| binary | `i/-text` | `i/-text` |
+
+The renormalize cannot move the last two rows, so the base fails every first `apply` over a target that
+pins every path and tracks such a file. A binary may hold CR bytes, as a PNG's signature does, and git
+still leaves it alone. The main loop saw ten such findings over a clone of SDR at its pre-adoption commit
+(PINNED 2026-12-27).
+
+The test becomes `ln.split()[0] in ("i/crlf", "i/mixed")`. The message, the population and the count in
+the step line follow from it unchanged. `_cmd_update` holds no such check.
 
 ### Comments in the suite
 
@@ -193,6 +220,15 @@ Every criterion runs a scratch gov whose one kit declares an `lf_pin`, over a sc
   and four calls, two in each verb. `git grep -nE "left where it is rather than repaired|THE SECOND RULE ARMS THE SUBTRACTION" -- tools/govkit/selftest.py`
   prints nothing.
   Red when: a guard keeps its own read, or a comment still describes the old rule.
+- **AC7** — When a first `govkit.py apply` runs over the target, which also tracks `logo.bin`, a binary
+  with a NUL byte, and `flat.json`, a file with no newline, it exits 0 and its output does not hold
+  `INDEX blob is not LF`. When the run of AC4 is made over a target that tracks those two and a
+  `crlf.md` whose committed blob holds CRLF, the only path its `INDEX blob is not LF` lines name is
+  `crlf.md`.
+  Red when: the check reports every field but `i/lf`, as at the base, which names `logo.bin` and
+  `flat.json`, or it stops reporting `i/crlf`, which leaves `crlf.md` unnamed.
+  fixture: a renormalize that runs turns `crlf.md` into LF, so the second run uses the refusal over
+  `notes.md`, which leaves the CRLF blob in place. The blob is written as in AC5.
 
 ## 7. Gates
 
@@ -201,7 +237,7 @@ Every criterion runs a scratch gov whose one kit declares an `lf_pin`, over a sc
 The self-tests run only on the owner's typed opt-in. The new arm is observed RED over 444ea8d9 and then
 GREEN by a direct call of its function.
 
-New arm: `tools/govkit/selftest.py` · covers AC1 AC2 AC3 AC4 AC5 · a new function `check_renormalize_guard`, called after `check_update_safety`; the base engine refuses over the run's own writes in every case · none
+New arm: `tools/govkit/selftest.py` · covers AC1 AC2 AC3 AC4 AC5 AC7 · a new function `check_renormalize_guard`, called after `check_update_safety`; the base engine refuses over the run's own writes in every case, and reports `logo.bin` and `flat.json` as not LF · none
 
 ## 8. Open questions
 
@@ -210,6 +246,8 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-27 · initial draft.
+- rev-2 · 2026-12-27 · S6 · AC7 · §3 · §4 · §7 · the driver's amendment before the build: the index check
+  after the renormalize reports only `i/crlf` and `i/mixed`, and the arm covers it.
 
 ## 10. Reuse audit
 

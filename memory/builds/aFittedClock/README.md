@@ -48,10 +48,10 @@ ids DEPL-aFittedClock-3 PLAY-aFittedClock-2 TOOL-aFittedClock-1
 |---|---|---|---|---|---|
 | [TOOL-aFittedClock-1 — a dispatcher entry gets the time its own event needs, and an update applies it](spec/2026-12-27-spec-TOOL-aFittedClock-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-27 |
 | [PLAY-aFittedClock-2 — the charter names a kit file at the directory this install holds it in](spec/2026-12-27-spec-PLAY-aFittedClock-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-27 |
-| [DEPL-aFittedClock-3 — the renormalize guard refuses only what was dirty before the run](spec/2026-12-27-spec-DEPL-aFittedClock-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-27 |
+| [DEPL-aFittedClock-3 — the renormalize guard refuses only what was dirty before the run](spec/2026-12-27-spec-DEPL-aFittedClock-3.md) | 3 | 2 | SPECCED | rev-2 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 7 bound to this build, across 2 record folder(s).
+Records: 11 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -81,6 +81,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-TOOL-aFittedClock-1-brief.md`, `2026-12-27-prompt-TOOL-aFittedClock-1-2-spec-writer.md` and 5 more under prompts/ |
+| briefs | `2026-12-27-prompt-TOOL-aFittedClock-1-brief.md`, `2026-12-27-prompt-TOOL-aFittedClock-1-4-builder.md` and 9 more under prompts/ |
 | card ref | `refs/gov/builds/aFittedClock/card` |
 <!-- /gen:build-routes -->
