@@ -29,3 +29,5 @@ anchor-ref: refs/heads/main
 base: ecb1e197e719c705c724a65dfb7630a1c95d0523
 
 ## Parked
+
+2026-12-27T05:08:32Z brief · item TOOL-aLeanOrder-1 · reason eefbe608b46c memory/builds/aLeanOrder/prompts/2026-12-26-prompt-TOOL-aLeanOrder-1-brief.md

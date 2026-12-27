@@ -1,7 +1,6 @@
 ---
 slug: aLeanOrder
 opened: 2026-12-26
-status: OPEN
 ids: TOOL-aLeanOrder-1
 authorized-by: prompt
 ---
@@ -43,24 +42,26 @@ none
 
 | # | Unit | Mechanism |
 |---|---|---|
-| 1 | `TOOL-aLeanOrder-1` | the tested winner, provisional until the trials pick it: what a role agent is handed by default |
+| 1 | `TOOL-aLeanOrder-1` | the spec writer's order says that it is complete, holds the form of a spec, leaves the checks to its dispatcher and sets a call budget, by default |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-26 · streams tooling
+**Build status:** SPECCED · 1 unit(s) · node a · opened 2026-12-26 · streams tooling
 ids TOOL-aLeanOrder-1
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-aLeanOrder-1 — the spec writer's order says it is complete, what a spec's form is, and its call budget](spec/2026-12-27-spec-TOOL-aLeanOrder-1.md) | — | 2 | SPECCED | rev-1 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 9 bound to this build, across 2 record folder(s).
+Records: 16 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-aLeanOrder-1.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -78,7 +79,8 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
-| briefs | `2026-12-26-prompt-TOOL-aLeanOrder-1-brief.md`, `2026-12-26-prompt-TOOL-aLeanOrder-1-5-spec-writer.md` and 5 more under prompts/ |
-| research | `2026-12-26-build-TOOL-aLeanOrder-1-trial-protocol.md`, `2026-12-26-build-TOOL-aLeanOrder-1-replay-sheet.md` |
+| the units | the units table above |
+| briefs | `2026-12-27-prompt-TOOL-aLeanOrder-1-4-reuse-scout.md`, `2026-12-27-prompt-TOOL-aLeanOrder-1-3-spec-writer.md` and 9 more under prompts/ |
+| research | `2026-12-27-build-TOOL-aLeanOrder-1-trial-results.md`, `2026-12-27-build-TOOL-aLeanOrder-1-trial-instruments.md` and 3 more under build/ |
 | card ref | `refs/gov/builds/aLeanOrder/card` |
 <!-- /gen:build-routes -->
