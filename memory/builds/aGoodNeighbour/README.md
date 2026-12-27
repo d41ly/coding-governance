@@ -53,7 +53,7 @@ ids TOOL-aGoodNeighbour-1
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aGoodNeighbour-1 — an extractor's version is derived from the kit its registry sits in](spec/2026-12-27-spec-TOOL-aGoodNeighbour-1.md) | — | 2 | CLOSED | rev-2 | 2026-12-27 |
+| [TOOL-aGoodNeighbour-1 — an extractor's version is derived from the kit its registry sits in](spec/2026-12-27-spec-TOOL-aGoodNeighbour-1.md) | — | 2 | CLOSED | rev-3 | 2026-12-27 |
 <!-- /gen:build-units -->
 
 Records: 17 bound to this build, across 4 record folder(s).

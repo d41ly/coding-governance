@@ -1,6 +1,6 @@
 # TOOL-aGoodNeighbour-1 — an extractor's version is derived from the kit its registry sits in
 
-**Status:** CLOSED · rev-2 · 2026-12-27 · node a · Tier-2 · base ba648934 · streams tooling
+**Status:** CLOSED · rev-3 · 2026-12-27 · node a · Tier-2 · base ba648934 · streams tooling · closes TOOL-aProppedDoor-14
 
 <!-- gen:spec-records -->
 
@@ -316,6 +316,8 @@ none
 - rev-2 · 2026-12-27 · section 4 folded to what was built at 33033cbcbf: Files touched, by
   `2026-12-27-build-TOOL-aGoodNeighbour-1-deviation-1`, and The plant, by
   `2026-12-27-build-TOOL-aGoodNeighbour-1-deviation-2`.
+- rev-3 · 2026-12-27 · section 3, the hand-off of the ask: the status line closes TOOL-aProppedDoor-14, whose build reached
+  main before this one. No scope, design or criterion moves.
 
 ## 10. Reuse audit
 
