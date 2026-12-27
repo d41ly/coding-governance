@@ -41,13 +41,14 @@ Over 360 of them that is a median of 7 calls and 80 s (PINNED). The lean builder
 
 ## What each role needs
 
-From round 1, where each of three things was changed in half of the runs, and from the past runs named below.
+From round 1, where each of three things was changed in half of the runs, and from the past runs named below. A mean is taken from the runs before the
+tables round them.
 
 | Text or duty | Builder | Spec writer |
 |---|---|---|
-| The paperwork: records, checks, commit | **hurts**: 40.9 calls with it, 20.1 without | no effect on calls; off-job calls 18.8 with it, 13.3 without |
-| The long order the prompt writer frames | **hurts**: 35.9 calls, against 24.5 for a card cut from the spec | **needed**: a card raised calls from 32.1 to 36.2 and output by a fifth |
-| "This order is complete" | helps: 32.1 calls without it, 27.1 with it | helps: 36.6 without, 31.8 with |
+| The paperwork: records, checks, commit | **hurts**: 40.0 calls with it, 20.1 without | no effect on calls; off-job calls 18.8 with it, 13.3 without |
+| The long order the prompt writer frames | **hurts**: 35.6 calls, against 24.5 for a card cut from the spec | **needed**: a card raised calls from 32.1 to 36.2 and output by a fifth |
+| "This order is complete" | helps: 32.1 calls without it, 28.0 with it | helps: 36.6 without, 31.8 with |
 | Slices of the method in the role file | partly read twice: openings of the method fell from 97% to 66% | do nothing: openings of the template 87% to 73%, characters read unchanged |
 | The first command named | nothing: mean calls went up | nothing: 26.3 calls, against 23.3 for the same order without it |
 | A finished example | not tried | nothing: 27.3 calls, against 23.3 |
@@ -203,8 +204,8 @@ sentence the role file gained was not in front of them. And the s4 order was ren
 - **s1's hidden hole.** `git merge-tree` reads the worktree's `.gitattributes`. The first spec missed it, and its closing review found it. Both lean runs
   saw it, and neither of today's two did.
 - **s3's hidden hole.** `tools/playbook/tag_index.py#derive_extractor_versions` reads memory-tree beside the running code, so one worktree misreads the version of another.
-  One of today's two runs found it, with 93 calls (PINNED), and none of the six lean runs did, the shipped ones among them. The landed unit missed it as well.
-- So a shorter search can miss what a long one finds, and here it went both ways. Eight runs do not settle it.
+  One of today's two runs found it, with 93 calls (PINNED), and none of the four lean runs did, the two shipped ones among them. The landed unit missed it as well.
+- So a shorter search can miss what a long one finds, and here it went both ways. Ten runs do not settle it.
 - Straight left AC4 of b4, the traced guard run, to the main loop in all three runs. Its order allows that. The lean runs took it.
 
 ## What this does not show

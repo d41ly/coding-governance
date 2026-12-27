@@ -12,3 +12,5 @@
 - AC6 — `grep -c` — the sentence is counted twice in the role's source and twice in the rendered agent file · PINNED 2026-12-27
 - AC7 — `grep -n "run-checks"` — help/roles.md and tools/roles/README.md each name the dispatcher · PINNED 2026-12-27
 - AC8 — `unattended.sh --check-specs` — its grader, `plan_state`, run alone on each of the four specs, reads READY and none FORKED; every grade is full, and mean calls are 25.0 on s3 and 16.5 on s4 against 83.5 and 29.0 · PINNED 2026-12-27
+- seen-red — `roles adopter self-test` — red `426510c92a` — green `426510c92a` — arm 79 alone, not the suite: each condition of `render_scaffold_texts` dropped singly, the helper's call removed, the marker changed, the `Red when:` half and the fork record cut from the text
+- seen-red — `roles render selftest` — red `426510c92a` — green `426510c92a` — arm 24's `scaffold-texts` alone, with `render_handoff`'s call of `render_scaffold_texts` removed
