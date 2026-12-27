@@ -876,15 +876,15 @@ interface or a consumer removed, and a producer or a contract changed, are `brea
 feature's affected units, and its level, `unit` or `feature`, with the triggers of `design.reentry` that hold and the
 item it routes to. `interface-change` holds on a breaking change, `two-plus-units` where the changes touch two units, and
 the other two values only when passed as `--flag`, for every feature read. `--write` writes one `diff` record per changed
-feature, `<date>-build-<unit id>-diff-<n>.md`. Exit 1 is a usage error, 2 a record, a revision or a key it cannot read.
+feature, `<date>-build-<unit id>-diff-<n>.md`, `<n>` the build's next `diff` number, given by the record factory. Exit 1
+is a usage error, 2 a record, a revision or a key it cannot read.
 `python <kit>/gen_build_index.py --inventory <slug>` joins a revised plan's re-design inventory to the units already
 built. The architect writes the record by hand, `<date>-build-<unit id>-inventory-<n>.md` in the build's `build/` folder,
 bound `inventory`, with the `Input` pin `--input` printed, one `- **Of:** <slug> @ <rev>` line per build whose units it
 rules on, and one `- **Verdict:** <unit id> · <verdict> · <reason>` line per unit that reads `CLOSED` there. A verdict is
 `kept`, `amended <unit id>`, naming a unit of the revised build whose Goal or Scope backticks the built one, or
-`retired`. Exit 1 is a finding, 2 a record that cannot be graded. The bindings reader admits neither kind until
-TOOL-dIndexedDesign-34 types them, so until then `--inventory` refuses such a record by name, and a committed `diff` or
-`inventory` record reds check 21.
+`retired`. Exit 1 is a finding, 2 a record that cannot be graded. Both are typed kinds, so check 21 reds a `diff` or
+`inventory` record its file name does not match.
 
 `--doctor <slug>` prints every failing rule one build folder owes, in one run, and writes nothing.
 `--doctor` runs two graders past their first failure: `hygiene`, the gate's full `--offenders` run

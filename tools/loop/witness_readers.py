@@ -49,7 +49,7 @@ def read_decompose_witness(repo, slug):
 def read_reentry_witness(repo, slug):
     """`item.design.reentry`'s reader (TOOL-dIndexedDesign-20 S10): held where the build holds a committed record bound
     `diff`, its inputs the last commit that changed each, newest first. A record the memory-tree kit refuses to read
-    holds nothing, which is every `diff` record until TOOL-dIndexedDesign-34 types the kind."""
+    holds nothing."""
     from loop_lib import read_memory_tree
     read_memory_tree("design_lib.py")
     from design_lib import DesignRefusal, read_kind_records

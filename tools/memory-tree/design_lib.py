@@ -1962,27 +1962,24 @@ def resolve_commit(root, rev):
     return r.stdout.decode("ascii", "replace").strip()
 
 
-def write_reentry_record(root, slug, feature, sides, shas, changes, said, memory_root="memory", today=None):
-    """The diff record of one changed feature (S4), its repo-relative path returned: `<date>-build-<first unit
-    id>-diff-<n>.md` in the build's `build/` folder, `<n>` the next number free for that unit, bound to every unit the
-    feature declares in `sides`, its answers at base and at head. `said` is `(affected, level, triggers)` as printed."""
+def write_reentry_record(root, slug, feature, sides, shas, changes, said):
+    """The diff record of one changed feature (S4), its repo-relative path returned: the record factory names it, by
+    the feature's first unit, and numbers it, and its Serves line is widened here to every unit the feature declares in
+    `sides`, its answers at base and at head. `said` is `(affected, level, triggers)` as printed. A write the factory
+    refuses is a DesignRefusal."""
+    from build_records import write_record   # noqa: E402  the factory reads this module, so here and not at the top
     units = list(dict.fromkeys(u for side in reversed(sides) for u in side.get(feature, {}).get("units", ())))
-    folder, (affected, level, triggers) = pathlib.Path(root, memory_root, "builds", slug, "build"), said
-    taken = [int(m[1]) for p in folder.glob(f"*-build-{units[0]}-diff-*.md")
-             if (m := re.search(re.escape(f"-build-{units[0]}-diff-") + r"([0-9]+)\.md$", p.name))]
-    n = max(taken, default=0) + 1
-    rel = f"{memory_root}/builds/{slug}/build/{today or datetime.date.today().isoformat()}-build-{units[0]}-diff-{n}.md"
+    affected, level, triggers = said
     fields = [("Feature", feature), ("Base", shas[0][:8]), ("Head", shas[1][:8]),
               *(("Change", f"{c.element} · {c.field} {c.op} · {c.kind}") for c in changes),
               ("Affected", " ".join(affected)), ("Triggers", " ".join(triggers) or "none"), ("Level", level),
               ("Route", REENTRY_ROUTES[level])]
-    text = "\n".join([f"# {units[0]} diff {n} — {feature}", "",
-                      f"**Serves:** diff {' '.join(units)}", f"**Caused-by:** {units[0]}", "",
-                      *(f"- **{key}:** {value}" for key, value in fields), ""])
-    folder.mkdir(parents=True, exist_ok=True)
-    with open(pathlib.Path(root, rel), "x", encoding="utf-8", newline="\n") as fh:
-        fh.write(text)
-    return rel
+    head = f"**Serves:** diff {units[0]}\n"
+    wide = f"**Serves:** diff {' '.join(units)}\n**Caused-by:** {units[0]}\n"
+    try:
+        return write_record(root, slug, units[0], "diff", feature, fields, place=lambda text: text.replace(head, wide, 1))
+    except ValueError as e:
+        raise DesignRefusal(f"the diff record of {feature} was not written: {e}") from None
 
 
 #: The loop item whose row holds the design input's kinds and their routes, the one list of them (S6)
@@ -2698,8 +2695,7 @@ def run_reentry_verb(argv):
             print(f"design-lib: reentry {feature} · level {level} · triggers {' '.join(triggers) or 'none'} · route "
                   f"{REENTRY_ROUTES[level]}")
             if changes and "--write" in flags:
-                written.append(write_reentry_record(root, slug, feature, sides, shas, changes, (affected, level, triggers),
-                                                    memory_root))
+                written.append(write_reentry_record(root, slug, feature, sides, shas, changes, (affected, level, triggers)))
                 print(f"design-lib: reentry {feature} · wrote {written[-1]}")
     except (DesignRefusal, OSError) as e:
         print(f"design-lib: REFUSING — {e}")

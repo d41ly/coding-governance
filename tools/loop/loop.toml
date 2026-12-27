@@ -1216,6 +1216,16 @@ kind = "record-kind.stream-plan"
 version = 1
 fields = "d8f50b15"
 
+[[record-version]]
+kind = "record-kind.diff"
+version = 1
+fields = "f25646e1"
+
+[[record-version]]
+kind = "record-kind.inventory"
+version = 1
+fields = "78287b41"
+
 # The probe program's trigger causes (TOOL-dPlacedRequest-7 S3, I17): a point the policy key probe.points
 # names, the owner, an owner's observation at placement, a role's raised probe, and a patch build's red-first
 # reproduction.

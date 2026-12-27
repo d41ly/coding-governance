@@ -13163,6 +13163,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "check_repeat_plant",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
+    },
+    {
       "id": "check_repeats_name",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -19156,6 +19161,11 @@
       "id": "derive_field_lines",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "derive_field_pairs",
+      "kind": "function",
+      "file": "tools/memory-tree/build_records.py"
     },
     {
       "id": "derive_field_tag",

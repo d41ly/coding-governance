@@ -781,7 +781,9 @@ carry it too:
   paragraph, written by `core.py adopt practices --rule` and `adopt decisions --ratify`,
   TOOL-dLinkedLibrary-8, and `adopt instructions --rule`, TOOL-dLinkedLibrary-23) ·
   `fork` (one resolved fork of a spec's open questions, its class, its resolver, its ranked options and its pick, written by
-  hand). The typed kinds, `TYPED_RECORD_KINDS` in `{{KIT_DIR}}/tree_lib.py`, are
+  hand) · `diff` (a feature's interface changes between two commits, one `Change` line each, and the level it re-enters at,
+  written by `design_lib.py --reentry --write`) · `inventory` (a revised plan's verdict on each built unit, one `Verdict`
+  line each, written by hand). The typed kinds, `TYPED_RECORD_KINDS` in `{{KIT_DIR}}/tree_lib.py`, are
   those after `research`: each record is named `<date>-build-<unit id>-<kind>-<n>.md` in a build's
   `build/` folder, and the kind and that name are joined both ways. An open kind field stops being
   groupable the first time two authors spell one relation differently. Every record the door writes

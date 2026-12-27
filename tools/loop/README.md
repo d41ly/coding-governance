@@ -814,8 +814,8 @@ first; an item no entry names reads `unread` (TOOL-dIndexedDesign-1). The build 
 landing: it adds the entry and deletes the item's `[[stand-in]]` row. An entry beside a kept row, or naming no
 declared item, answers `invalid-input`. Two items are armed: `item.design.decompose`, held where the build holds a
 committed `feature-design` record and the memory-tree kit's `design_lib.py --decompose <slug>` exits 0
-(TOOL-dIndexedDesign-8), and `item.design.reentry`, held where it holds a committed `diff` record, which no build does
-until TOOL-dIndexedDesign-34 types that kind (TOOL-dIndexedDesign-20).
+(TOOL-dIndexedDesign-8), and `item.design.reentry`, held where it holds a committed `diff` record
+(TOOL-dIndexedDesign-20).
 
 `<slug> --mail-interrupts [--local]` (KICK-dKeptSession-10) prints the build's open mail as `interrupt —
 mailbox` lines, `read_mail_interrupts` reading `mailbox.reads` through the policy kit's `resolve` and the

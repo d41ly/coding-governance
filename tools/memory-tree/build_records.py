@@ -4,8 +4,9 @@
 Extracted from `deviation_join.py` at its second instance, the exception kind. A typed record is one file,
 `<MEMORY_ROOT>/builds/<build>/build/<date>-build-<unit id>-<kind>-<n>.md`, `<n>` unique within its build and
 kind, its id the file's stem. Its fields are bold-key bullets, `- **Key:** value`, read with `FIELD`, the one
-field grammar of this kit. Each kind in `KINDS` names its required fields and its closed sets;
-`read_record` refuses a field given twice, a required field missing, a value outside its closed set, a
+field grammar of this kit. Each kind in `KINDS` names its required fields, its closed sets and, as
+`repeatable`, the fields it takes one line per value of, each read as a list, one line giving a list of one;
+`read_record` refuses any other field given twice, a required field missing, a value outside its closed set, a
 `Caused-by` that is not one id and a file name outside the grammar, naming each, and returns the fields
 whatever it found. `read_records` reads a kind's TRACKED population, the one `design_lib.read_tracked_builds`
 lists, and names two files of one build sharing one `<n>`. A kind's own rules ride in as hooks: the
@@ -231,7 +232,8 @@ kind into a scratch git repository, through `new <kind>` where the kind has a do
 otherwise, asserts `tree_lib.read_bindings` reads each `bound` and `gen_build_index.py --print-bindings`
 prints no `A` row, and asserts no door takes another door's flags: exit 0 PASS, 1 FAIL naming each failure.
 It also holds a `feature-design` record, untyped, to the same two reads, and a `fork` record whose `Class` is
-outside its closed set to that one refusal (TOOL-dIndexedDesign-32).
+outside its closed set to that one refusal (TOOL-dIndexedDesign-32), a `-diff-<n>.md` record bound `research` to
+its `malformed` reading (TOOL-dIndexedDesign-34), and the repeatable fields to `check_repeat_plant`.
 """
 from __future__ import annotations
 
@@ -309,7 +311,7 @@ METHOD_MARKS = ("judge claimed", "visual")   # a method entry's optional trailin
 METHOD_LINE = re.compile(r"- method · (?P<exit>-?\d+|timeout):(?P<hash>[0-9a-f]{12}) · (?P<command>(?:(?! · )\S)"
                          r"(?:(?! · ).)*)(?P<marks>(?: · (?:judge claimed|visual))*)")
 
-# kind -> its required fields and its closed sets, `(field, allowed values)` in refusal order
+# kind -> its required fields, its closed sets, `(field, allowed values)` in refusal order, and its `repeatable` fields
 KINDS = {
     "deviation": {
         "required": ("Departs from", "Hand-off", "Before", "After", "Cause", "Reason", "Evidence", "Risk",
@@ -422,6 +424,16 @@ KINDS = {
         "closed": (("Level", ("unit", "feature")), ("Class", ("fact", "preference", "goal")),
                    ("Resolver", ("agent", "owner"))),
     },
+    "diff": {   # TOOL-dIndexedDesign-34 S1: a feature's interface changes, written by `design_lib.py --reentry --write`
+        "required": ("Feature", "Base", "Head", "Change", "Affected", "Triggers", "Level", "Route"),
+        "closed": (("Level", ("unit", "feature")),),
+        "repeatable": ("Change",),
+    },
+    "inventory": {   # TOOL-dIndexedDesign-34 S1: written by hand; `gen_build_index.py --inventory` joins it
+        "required": ("Input", "Of", "Verdict"),
+        "closed": (),
+        "repeatable": ("Of", "Verdict"),
+    },
 }
 if set(KINDS) != set(TYPED_RECORD_KINDS):
     raise ImportError("build_records: the kind table and tree_lib.TYPED_RECORD_KINDS differ on "
@@ -495,22 +507,24 @@ def derive_record_name(kind):
 def read_record(path, text, kind, check_line=None, check_fields=None):
     """-> (fields, malformed, name match) for one `kind` record. `check_line(key, value, next line)` returns
     the refusals of one field as it is read, `check_fields(fields)` those of the whole record before the
-    `Caused-by` rule; both are a kind's own rules."""
+    `Caused-by` rule; both are a kind's own rules. A field the kind names `repeatable` reads as the list of its
+    values in file order, whatever their count, and any other as a string."""
     lines = text.replace("\r\n", "\n").split("\n")
+    spec = KINDS[kind]
     fields, bad, seen = {}, [], {}
     for n, ln in enumerate(lines):
         m = FIELD.match(ln)
         if not m:
             continue
         key, value = m.group(1), m.group(2).strip()
-        if key in seen:
+        many = key in spec.get("repeatable", ())
+        if key in seen and not many:
             bad.append((key, f"is given twice, at lines {seen[key]} and {n + 1}"))
             continue
         seen[key] = n + 1
-        fields[key] = value
+        fields[key] = [*fields.get(key, ()), value] if many else value
         if check_line:
             bad += check_line(key, value, lines[n + 1] if n + 1 < len(lines) else "")
-    spec = KINDS[kind]
     name = derive_record_name(kind).search(path)
     if not name:
         bad.append(("file name", f"is not <date>-build-<unit id>-{kind}-<n>.md in a build's build/ folder"))
@@ -1317,15 +1331,15 @@ def write_recommendation(root, build, unit, stage, score, source, binds, reason,
     return write_record(root, build, unit, "recommendation", f"{stage} review", fields, today)
 
 
-def check_field_keys(fields):
+def check_field_keys(fields, kind=None):
     """Why one of `fields`' names is refused, or an empty string: outside `FIELD_KEY` whole, or given twice
-    (TOOL-dTotalRecall-121 S1). Both writers call it before any other read of the fields, so a name holding a
-    line break cannot forge a record line."""
+    (TOOL-dTotalRecall-121 S1) and not `repeatable` in `kind`, which the record door never passes. Both writers call
+    it before any other read of the fields, so a name holding a line break cannot forge a record line."""
     seen = set()
     for key, _value in fields:
         if not re.fullmatch(FIELD_KEY, key):
             return f"the field name {key!r} is outside the key grammar {FIELD_KEY}"
-        if key in seen:
+        if key in seen and key not in KINDS.get(kind, {}).get("repeatable", ()):
             return f"the field {key} is given twice, and a record names each field once"
         seen.add(key)
     return ""
@@ -1366,7 +1380,7 @@ def write_record(root, build, unit, kind, title, fields, today=None, lines=(), c
     if "pending" in KINDS[kind]:   # PLAY-dOrderedCharter-55 S8: refused before any write, as `read` refuses it
         raise ValueError(f"the {kind} kind is pending on {KINDS[kind]['pending']}, which gives it fields, so no "
                          f"record of it is written")
-    why = check_field_keys(fields)
+    why = check_field_keys(fields, kind)
     if why:
         raise ValueError(why)
     if not SLUG.match(build):
@@ -1997,6 +2011,47 @@ def check_bindings(root, plant, written, run_git):
             if not any(ln.startswith(f"S\t{rel}\t{kind}\t") for ln in lines)]
     if not written:
         bad.append("no typed kind was written, so no A row proves nothing")
+    return bad
+
+
+#: the fields the `typed-kinds` plant gives the kinds that declare a repeatable field, as `read_record` returns them
+REPEAT_FIELDS = {
+    "inventory": {"Input": "memory/builds/tKinds/README.md@0123abcd", "Of": ["tKinds @ 0123abcd", "tOld @ 4567cdef"],
+                  "Verdict": ["ARCH-tKinds-1 · kept · its door stands", "ARCH-tOld-1 · retired · nothing reads it"]},
+    "diff": {"Feature": "feature.record-door", "Base": "0123abcd", "Head": "4567cdef",
+             "Change": ["close record · interface added · additive", "record door · contract changed · breaking"],
+             "Affected": "ARCH-tKinds-1", "Triggers": "interface-change", "Level": "feature",
+             "Route": "item.design.decompose"},
+}
+
+
+def derive_field_pairs(fields, most=None):
+    """`fields`, a reader's answer, as the `(key, value)` pairs a writer takes, at most `most` of each list."""
+    return [(key, one) for key, value in fields.items()
+            for one in (value[:most] if isinstance(value, list) else [value])]
+
+
+def check_repeat_plant(root, written):
+    """TOOL-dIndexedDesign-43 S1, S2 and TOOL-dIndexedDesign-53 S14 over `written`'s record of each `REPEAT_FIELDS`
+    kind: read back whole with no refusal, a list per repeatable field, a list of one where a line stands alone,
+    and a field the kind does not name still refused twice, at the read and at the write. -> the failures."""
+    bad = []
+    for kind, fields in REPEAT_FIELDS.items():
+        if kind not in written:
+            bad.append(f"{kind}: no record of it was written, so its repeatable fields went unread")
+            continue
+        rel, once = written[kind], {k: v[:1] if isinstance(v, list) else v for k, v in fields.items()}
+        alone = "\n".join(f"- **{k}:** {v}" for k, v in derive_field_pairs(fields, 1))
+        for said, text, want in (("as written", (root / rel).read_text(encoding="utf-8"), fields),
+                                 ("one line per field", alone, once)):
+            got, refused, _name = read_record(rel, text, kind)
+            if refused or got != want:
+                bad.append(f"{kind}: {said}, it read back {got} refused {refused}, not {want}")
+        key = next(iter(fields))
+        if [k for k, why in read_record(rel, f"{alone}\n- **{key}:** x", kind)[1] if "is given twice" in why] != [key]:
+            bad.append(f"{kind}: a second {key} line is not refused as given twice")
+        if "is given twice" not in check_field_keys([(key, "x"), (key, "y")], kind):
+            bad.append(f"{kind}: the writer takes a second {key} field")
     return bad
 
 
@@ -3670,7 +3725,8 @@ def run_fixture(plant):
                             bad.append(f"{kind}: new {kind} took {other}'s {DOOR_ARGV[other][1][0]}, exiting {rc}")
                 else:
                     written[kind] = write_record(root, "tKinds", unit, kind, "the typed-kinds round trip",
-                                                 [("Caused-by", unit)])
+                                                 derive_field_pairs(REPEAT_FIELDS.get(kind, {"Caused-by": unit})))
+            bad += check_repeat_plant(root, written)
             # PLAY-dOrderedCharter-49 S53: a value forging a field and a --rule the catalogue lacks each refuse,
             # exit 1, naming why, and write nothing
             held = sorted(p.name for p in (root / "memory/builds/tKinds/build").glob("*.md"))
@@ -3706,6 +3762,13 @@ def run_fixture(plant):
             if research in changes or changes != [written.get("change")]:
                 bad.append(f"read_changes selected {changes}, not the change record alone")
             bad += check_bindings(root, plant, [*written.items(), ("feature-design", feature)], run_git)
+            # TOOL-dIndexedDesign-34: a file on a typed kind's stem says it is one, planted after the clean reads
+            misnamed = "memory/builds/tKinds/build/2026-01-01-build-ARCH-tKinds-1-diff-2.md"
+            with open(root / misnamed, "w", encoding="utf-8", newline="\n") as fh:
+                fh.write(f"# {unit} diff 2\n\n**Serves:** research {unit}\n")  # census: kept cause-writer fixture: a record head its fixture plants
+            got = read_bindings(str(root), [misnamed], read_design_conf(root))[misnamed]
+            if got["state"] != "malformed" or "named as a diff record" not in got["why"]:
+                bad.append(f"diff: {misnamed}, bound `research`, reads {got['state']} — {got['why']}")
     except (subprocess.CalledProcessError, OSError, ValueError) as exc:
         bad.append(f"the fixture could not be built: {exc}")
     finally:

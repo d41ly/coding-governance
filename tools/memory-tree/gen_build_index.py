@@ -7969,9 +7969,7 @@ def test_reentry_joins(arm) -> None:
     """TOOL-dIndexedDesign-20 AC1 to AC8 and AC12 — each re-entry, input and inventory plant of
     `design_lib.write_decompose_fixture`, graded by the verb an operator runs, red cases and clean twins alike. RED,
     observed at the close, by `INTERFACE_CLASSES` giving a removed interface `additive`, and by the loop's F6 row firing on
-    `breaking`. Until TOOL-dIndexedDesign-34 types `inventory`, the bindings reader is lent the token for the inventory
-    arms alone, after one arm that reads the refusal without it. The loop kit's own arms are `unarmed` where it is absent."""
-    import tree_lib   # by attribute: the token tuple is lent to the reader itself
+    `breaking`. The loop kit's own arms are `unarmed` where it is absent."""
     with tempfile.TemporaryDirectory() as tmp:
         def run_verb(plant, verb, *args):
             """`<exit> <stdout>` of one verb in the plant's repository, written on first use."""
@@ -8082,33 +8080,27 @@ def test_reentry_joins(arm) -> None:
                     write_text(path, text)
             return run_verb(plant, run_at)
 
-        tokens = tree_lib.RECORD_KIND_TOKENS
-        if "inventory" not in tokens:
-            arm("TOOL-dIndexedDesign-20 S8 — an inventory the bindings reader does not admit is refused, never none",
-                "2 build-index: memory/builds/tFix/build/", lambda: run_inventory("inventory"))
-            tree_lib.RECORD_KIND_TOKENS = (*tokens, "inventory")
-        try:
-            retired = "- **Verdict:** TOOL-tFix-3 · retired · nothing reads it\n"
-            for ac, plant, edit, want in (
-                    ("AC7", "inventory", None, "0 build-index: inventory — tFix holds 1 inventory record(s), over tFix @ "),
-                    ("AC7", "inventory-missing", None, "TOOL-tFix-3 · reads CLOSED at its Of revision and has no `Verdict`"),
-                    ("AC7", "inventory-unbuilt", None, "TOOL-tFix-3 · `retired` rules on a unit that reads OPEN at its Of"),
-                    ("AC7", "inventory-amender", None, "TOOL-tFix-2 · `amended TOOL-tFix-4` names a unit whose Goal and Scope"),
-                    ("S8", "inventory", (" · its door stands", ""), "TOOL-tFix-1 · `kept` gives no reason"),
-                    ("S8", "inventory", ("· kept ·", "· keep ·"), "TOOL-tFix-1 · `keep` is no verdict"),
-                    ("S8", "inventory", ("amended TOOL-tFix-4", "amended TOOL-tFix-2"), "names the unit it amends"),
-                    ("S8", "inventory", ("amended TOOL-tFix-4", "amended TOOL-tFix-9"), "names no unit of tFix"),
-                    ("S8", "inventory", (retired, retired * 2), "TOOL-tFix-3 · has 2 verdicts"),
-                    ("S8", "inventory", ("- **Input:** ", "Input: "), "it has no `Input` line"),
-                    ("S8", "inventory", ("- **Of:** ", "Of: "), "it has no `Of` line"),
-                    ("AC8", "inventory-of", None, "1 build-index: inventory — memory/builds/tFix/build/2026-11-02-build-TOOL-tFix-1-"
-                                                  "inventory-1.md — TOOL-tOld-1 · reads CLOSED at its Of revision and has no"),
-                    ("AC8", "inventory-of", (retired, retired + "- **Verdict:** TOOL-tOld-1 · kept · it stands\n"), "0 build-index"),
-                    ("AC8", "inventory-of", ("tOld @ ", "tOld @ f00"), "names no commit of this repository")):
-                arm(f"TOOL-dIndexedDesign-20 {ac} — --inventory over {plant}{f' with {edit[1].strip()!r}' if edit else ''}", want,
-                    lambda plant=plant, edit=edit: run_inventory(plant, edit))
-        finally:
-            tree_lib.RECORD_KIND_TOKENS = tokens
+        retired = "- **Verdict:** TOOL-tFix-3 · retired · nothing reads it\n"
+        for ac, plant, edit, want in (
+                ("AC7", "inventory", None, "0 build-index: inventory — tFix holds 1 inventory record(s), over tFix @ "),
+                ("AC7", "inventory-missing", None, "TOOL-tFix-3 · reads CLOSED at its Of revision and has no `Verdict`"),
+                ("AC7", "inventory-unbuilt", None, "TOOL-tFix-3 · `retired` rules on a unit that reads OPEN at its Of"),
+                ("AC7", "inventory-amender", None, "TOOL-tFix-2 · `amended TOOL-tFix-4` names a unit whose Goal and Scope"),
+                ("S8", "inventory", ("inventory TOOL-tFix-1 TOOL-tFix-2 TOOL-tFix-3\n", "inventory no unit\n"),
+                 "2 build-index: memory/builds/tFix/build/"),
+                ("S8", "inventory", (" · its door stands", ""), "TOOL-tFix-1 · `kept` gives no reason"),
+                ("S8", "inventory", ("· kept ·", "· keep ·"), "TOOL-tFix-1 · `keep` is no verdict"),
+                ("S8", "inventory", ("amended TOOL-tFix-4", "amended TOOL-tFix-2"), "names the unit it amends"),
+                ("S8", "inventory", ("amended TOOL-tFix-4", "amended TOOL-tFix-9"), "names no unit of tFix"),
+                ("S8", "inventory", (retired, retired * 2), "TOOL-tFix-3 · has 2 verdicts"),
+                ("S8", "inventory", ("- **Input:** ", "Input: "), "it has no `Input` line"),
+                ("S8", "inventory", ("- **Of:** ", "Of: "), "it has no `Of` line"),
+                ("AC8", "inventory-of", None, "1 build-index: inventory — memory/builds/tFix/build/2026-11-02-build-TOOL-tFix-1-"
+                                              "inventory-1.md — TOOL-tOld-1 · reads CLOSED at its Of revision and has no"),
+                ("AC8", "inventory-of", (retired, retired + "- **Verdict:** TOOL-tOld-1 · kept · it stands\n"), "0 build-index"),
+                ("AC8", "inventory-of", ("tOld @ ", "tOld @ f00"), "names no commit of this repository")):
+            arm(f"TOOL-dIndexedDesign-20 {ac} — --inventory over {plant}{f' with {edit[1].strip()!r}' if edit else ''}", want,
+                lambda plant=plant, edit=edit: run_inventory(plant, edit))
 
     try:
         loop = backlog.resolve_kit_dir("loop", "loop_table.py", os.path.dirname(os.path.abspath(__file__)))
