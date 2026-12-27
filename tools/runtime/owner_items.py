@@ -93,9 +93,12 @@ SAY = "owner item"
 #: supervisor's three (TOOL-dWellOiledMachine-47 S2, S7, S8): a limit hold past `runtime.hold-ceiling`, restarts
 #: past `runtime.restarts` in an hour, and a position answering `invalid-input`; and a cycle of builds waiting on each
 #: other, which the wait graph raises (TOOL-dWellOiledMachine-50 S4); and the order of one landing under
-#: `landing.order = "owner-orders"`, which the loop kit's landing queue raises (DEPL-dShippedRelease-12 S3).
+#: `landing.order = "owner-orders"`, which the loop kit's landing queue raises (DEPL-dShippedRelease-12 S3); and the full
+#: bar on a landed commit that was refused twice, gave no verdict in its time or could not be published, which the loop
+#: kit's `deploy.core` raises (DEPL-dShippedRelease-13 S7).
 OWNER_ITEM_KINDS = ("fork", "owner-gate", "ratification", "owner-write", "refusal", "approval", "wait-deadline",
-                    "hold-ceiling", "restarts", "invalid-input", "cycle", "session-stopped", "landing-order")
+                    "hold-ceiling", "restarts", "invalid-input", "cycle", "session-stopped", "landing-order",
+                    "core-verdict")
 #: The kinds silence never decides (S5).
 OWNER_ONLY_KINDS = ("ratification", "owner-write")
 #: The kinds pushed while an owner session reads as open (TOOL-aNarrowedTick-2 S3): the stopped run has just written

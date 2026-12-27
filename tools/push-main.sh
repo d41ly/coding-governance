@@ -25,6 +25,9 @@
 #   push-main.sh --prepared --slug <slug>    exit 0 when HEAD carries a prepared merge; read-only.
 #   push-main.sh --release  --slug <slug>    drop that build's landing ticket, for a landing that was
 #                                            abandoned; exit 1 when the remote holds none of its.
+#   push-main.sh --post-merge <sha> --slug <slug>
+#                                            start the post-merge bar on a landed commit, unless a run
+#                                            for it already shows. Lands nothing and takes no ticket.
 #
 # THE LANDING TICKET (TOOL-aQueuedLanding-1). Where `.unattended.conf` reads RUN_CLAIMS="on", one landing at
 # a time holds `refs/gov/landing-ticket/<branch>` on the remote, so no other landing moves the default
@@ -69,6 +72,10 @@
 # tip, detached, and returns at once, logging to `<common-dir>/gate-post-merge-<sha8>.log` and
 # recording the start in `<common-dir>/gate-post-merge.start`; `ci` says remote CI owns it. What
 # this does NOT check: whether that bar ever finished, or what it published.
+# `--post-merge <sha>` is the same start asked for by name (DEPL-dShippedRelease-13 S4), by the unattended
+# kit's `--deploy core`: it runs under an undeclared key and under `ci` too, since its caller decided that a
+# local run is owed, and prints `post-merge bar already shows for <sha8>` and starts none where the start
+# record or the per-sha log names the sha. Exit 0 started or shown, 1 not started, 2 a <sha> that is no commit.
 #
 # THE FENCED PUSH (TOOL-dPlacedRequest-15). Given `--slug`, under `--land` or the attended landing,
 # each attempt first asks the unattended driver beside this lander for the fence, `--lease fence
@@ -148,19 +155,26 @@ PUSH_MAIN_VERSION=1.8   # gov:kit push-main@1.8 — the deployer's read
 # ---- ARGUMENTS, parsed before the first git call ------------------------------------------------
 # BASE accepted no arguments and IGNORED any it was given, so a mistyped `--land` ran the attended
 # path and pushed the local default branch — the exact hazard these flags exist to remove. Anything
-# that is not one of the five flags or its `--slug` is therefore refused, and that refusal is the
+# that is not one of the six flags or its `--slug` is therefore refused, and that refusal is the
 # one observable change to the no-flag contract. It reaches only an invocation that passed something.
 MODE=""
 SLUG=""
 SLUG_SET=""
+PM_SHA=""   # `--post-merge`'s value
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --prepare|--land|--carry|--prepared|--release)
+    --prepare|--land|--carry|--prepared|--release|--post-merge)
       if [ -n "$MODE" ]; then
         echo "push-main: '$1' and '--$MODE' are two different acts — run one flag per invocation." >&2
         exit 2
       fi
-      MODE=${1#--}; shift ;;
+      MODE=${1#--}; shift
+      [ "$MODE" = post-merge ] || continue
+      if [ -z "${1:-}" ]; then
+        echo "push-main: --post-merge needs the landed sha as its value." >&2
+        exit 2
+      fi
+      PM_SHA=$1; shift ;;
     --slug)
       if [ "$#" -lt 2 ]; then
         echo "push-main: --slug needs the build slug as its value." >&2
@@ -171,7 +185,7 @@ while [ "$#" -gt 0 ]; do
       echo "push-main: spell the slug as two words, '--slug <slug>': $1" >&2
       exit 2 ;;
     *)
-      echo "push-main: unrecognised argument '$1' — the flags are --prepare, --land, --carry, --prepared and --release, each with --slug <slug>; no argument at all is the attended landing, and '--slug <slug>' alone is the attended landing fenced on that build's lease." >&2
+      echo "push-main: unrecognised argument '$1' — the flags are --prepare, --land, --carry, --prepared, --release and --post-merge <sha>, each with --slug <slug>; no argument at all is the attended landing, and '--slug <slug>' alone is the attended landing fenced on that build's lease." >&2
       exit 2 ;;
   esac
 done
@@ -272,7 +286,7 @@ gd=$(git rev-parse --git-dir)
 # THE TRUSTED HOOKS (TOOL-dWellOiledMachine-10 S14). A landing runs the hooks core.hooksPath names, and only
 # the copy check-wiring's session arm takes from the default branch, `<git-common-dir>/gov/hooks`, is one a
 # branch cannot have weakened; a landing under any other value is refused, exit 2, naming both paths. The
-# two read-only flags land nothing and are not refused. WHAT THIS DOES NOT CHECK: the copy's freshness, and
+# two read-only flags and `--post-merge` land nothing and are not refused. WHAT THIS DOES NOT CHECK: the copy's freshness, and
 # a `-c core.hooksPath=` given to a git this script does not start.
 # Both sides pass through ONE normaliser (TOOL-dWellOiledMachine-79 S22), so `C:\…`, `C:/…` and `/c/…` spellings
 # of one directory compare equal: `pwd -W` where the shell has it (MSYS), else `pwd -P`.
@@ -280,7 +294,7 @@ derive_abs_dir() { # <dir> -> its absolute spelling on stdout; rc 1 where it is 
   (cd "$1" 2>/dev/null && { pwd -W 2>/dev/null || pwd -P; })
 }
 case "$MODE" in
-  carry|prepared) ;;
+  carry|prepared|post-merge) ;;
   *) _hp_trusted=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/gov/hooks
      _hp_cur=$(git config core.hooksPath 2>/dev/null || true)
      _hp_a=$(derive_abs_dir "$_hp_trusted") || _hp_a=""
@@ -315,7 +329,8 @@ allowfile="$gd/pre-push-allow"
 #
 # NOT INSTALLED FOR THE TWO READ-ONLY FLAGS. `--carry` and `--prepared` answer a question and write
 # nothing, and a trap that removes a file is a write — one a concurrent `--land` in this same
-# worktree would feel. Their claim to write nothing is kept true here rather than asserted.
+# worktree would feel. Their claim to write nothing is kept true here rather than asserted. `--post-merge`
+# pushes nothing and holds no ticket, so it installs none either.
 #
 # THE EXIT TRAP ALSO DROPS THE LANDING TICKET (TOOL-aQueuedLanding-1) where TICKET_DROP is set. The signal
 # trap does not: a signal that resumes leaves a landing which still needs its ticket.
@@ -330,7 +345,7 @@ LAND_TRIED=""    # the last push's exit, or empty before one, so the hook's allo
 LAND_LOST=""     # set where a probe of the remote failed and nothing had refused
 LAND_CLASS=""    # the class the outcome record was written for, empty where none was
 case "$MODE" in
-  carry|prepared) ;;
+  carry|prepared|post-merge) ;;
   # A signal RESUMES here, deliberately, unlike the F5 fix in run-selftests. bash defers a trap until
   # the foreground `git push` returns, so an exiting handler would publish the push and then exit
   # before write_lander_marker: a landed push with no marker, which `--landed` refuses. Resuming lets
@@ -598,12 +613,15 @@ read_policy_key() { # file text · key -> the LAST `<key>=` line's value, cleane
 # this lander was handed before it joined it, and with `--owner` it declares itself a detached owner of
 # its legs. The python goes as a path: the script admits files alone and an override may be a bare name.
 outer_owners=${PROCMON_OWNERS:-}; owner_py=""; owner_kit=""
-run_post_merge() {  # -> 0 always; one stderr line whenever the landed tip declares anything
-  local tip blob pm py dir gcd log pid winpid got rc
+# GIVEN A SHA AND `undeclared`, by `--post-merge` alone, it starts on that sha whatever `local`, `ci` or no
+# value it declares (DEPL-dShippedRelease-13 S4): the caller read the key, and asks because a local run is owed.
+run_post_merge() {  # [sha, HEAD by default · `undeclared`] -> 0 always; one stderr line whenever the landed tip declares anything
+  local tip=${1:-} blob pm py dir gcd log pid winpid got rc
   local -a own=()
-  tip=$(git rev-parse HEAD 2>/dev/null) || return 0
-  blob=$(git show "$tip:.githooks/gate-env.sh" 2>/dev/null) || return 0
+  [ -n "$tip" ] || tip=$(git rev-parse HEAD 2>/dev/null) || return 0
+  blob=$(git show "$tip:.githooks/gate-env.sh" 2>/dev/null) || blob=""
   pm=$(read_policy_key "$blob" GATE_POST_MERGE)
+  if [ "${2:-}" = undeclared ]; then case "$pm" in ''|ci) pm=local ;; esac; fi
   case "$pm" in
     '')    return 0 ;;
     ci)    echo "push-main: post-merge bar — GATE_POST_MERGE=ci at ${tip:0:8}, so remote CI runs it; nothing started here." >&2
@@ -639,6 +657,24 @@ run_post_merge() {  # -> 0 always; one stderr line whenever the landed tip decla
     echo "push-main: post-merge bar started on ${tip:0:8} — pid $pid, log $log; the start record could not be written." >&2
   fi
   return 0
+}
+
+# `--post-merge <sha>`: the one start, asked for by name. A run SHOWS where the start record's `sha` or the
+# per-sha log is that commit's, whoever started it and whether or not it ended: the record it leaves says that.
+cmd_post_merge() { # exits 0 started or already shown · 1 not started, its line printed · 2 <sha> names no commit here
+  local sha gcd key val
+  sha=$(git rev-parse -q --verify "$PM_SHA^{commit}" 2>/dev/null) || sha=""
+  [ -n "$sha" ] || { echo "push-main: --post-merge $PM_SHA names no commit in this repository." >&2; exit 2; }
+  gcd=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit "$obs"
+  val=""
+  [ ! -f "$gcd/gate-post-merge.start" ] || IFS=$'\t' read -r key val <"$gcd/gate-post-merge.start"   # its first line is `sha<TAB><sha>`
+  if [ "$val" = "$sha" ] || [ -f "$gcd/gate-post-merge-${sha:0:8}.log" ]; then
+    echo "push-main: post-merge bar already shows for ${sha:0:8}" >&2
+    exit 0
+  fi
+  run_post_merge "$sha" undeclared
+  [ -f "$gcd/gate-post-merge-${sha:0:8}.log" ] || exit 1
+  exit 0
 }
 
 # ---- THE FENCE, read once per attempt and pushed atomically — TOOL-dPlacedRequest-15 -------------
@@ -1434,7 +1470,7 @@ TICKET_CLONE=""   # `<host>:<absolute git dir>` of a landing with no slug: for t
 TICKET_LIFE=${GOV_LANDING_TICKET_LIFE:-10800}; TICKET_WAIT=${GOV_LANDING_TICKET_WAIT:-$TICKET_LIFE}
 # Emptied before the conf is sourced, so a value this process inherited decides nothing.
 case "$MODE" in
-  carry|prepared) ;;
+  carry|prepared|post-merge) ;;
   *) [ ! -f .unattended.conf ] || TICKET_ON=$(RUN_CLAIMS=""; . ./.unattended.conf >/dev/null 2>&1; printf '%s' "${RUN_CLAIMS:-}") ;;
 esac
 if [ "$TICKET_ON" = on ]; then
@@ -3024,6 +3060,7 @@ case "$MODE" in
   carry)    cmd_carry ;;
   prepared) cmd_prepared ;;
   release)  cmd_release ;;
+  post-merge) cmd_post_merge ;;
 esac
 
 # ---- THE ATTENDED LANDING, from the primary tree with the default branch checked out -------------

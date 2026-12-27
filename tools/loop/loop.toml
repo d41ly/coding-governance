@@ -2171,7 +2171,7 @@ witness = { class = "history", by = "the bar's verdict for the landed SHA" }
 owner = "dShippedRelease"
 routes = { green = "item.deploy.record", red = "item.deploy.record", refused = "stand-in:{prefix}/memory-tree/build_records.py", running = "item.deploy.core", no-verdict = "stand-in:{prefix}/memory-tree/build_records.py" }
 waits = ["running"]
-deadline = "policy.flow.wait-ceiling"
+deadline = "policy.runtime.act-ceiling"
 on-deadline = "no-verdict"
 
 [[item]]

@@ -1672,19 +1672,21 @@ runtime kit and is not yet wired into this repository's settings.
 receipts, one `<key> <receipt>` line each. `python intake.py fixture` runs the record's cases over
 scratch repositories.
 
-## Requests that reach no owner session: the mailbox and cadence origins
+## Requests that reach no owner session: the mailbox, cadence and landing origins
 
 A request can reach a machine with no owner session to type it: as an `intake` message in a build's
-mailbox, sent by a session that does not hold the build's lease, or filed by a cadence item. Each still
+mailbox, sent by a session that does not hold the build's lease, filed by a cadence item, or filed for a
+landing whose full bar was red. Each still
 gets an intake record, in the same `<key>.md` and `<key>.intake`, its receipt marking where it came from.
 
-Three origins write receipts, and only two can ratify: `origin=hook` ratifies, `origin=mailbox` ratifies only when its `proof` is its own content key and names a request ref whose owner-binding proof checks, and `origin=cadence` never ratifies.
+Four origins write receipts, and three can ratify: `origin=hook` ratifies, `origin=mailbox` ratifies only when its `proof` is its own content key and names a request ref whose owner-binding proof checks, `origin=landing` ratifies only for a recorded landing of a build you already approved, and `origin=cadence` never ratifies.
 
 ```text
 origin=hook session=6c1e… received-utc=… redacted=0 bytes=412 capped=no                     ratifies
 origin=mailbox sender=9a2b… tag=b message=m-17 proof=3f2a9c01b4de received-utc=… …          ratifies when the proof checks
 origin=mailbox sender=act-0a1b2c3d4e5f tag=a message=m-18 proof=none received-utc=… …        does not
 origin=cadence filer=item.maintain.sweep received-utc=… …                                    does not
+origin=landing build=dFoo sha=1a2b3c4d… received-utc=… …                                     ratifies when the landing is that build's
 ```
 
 **The mailbox files itself.** At each item boundary the loop's position engine files every open `intake`
@@ -1695,6 +1697,13 @@ kit's folder, `python intake.py file --origin mailbox --message <id> --sender <s
 [--proof <content key>]` files the text on its stdin, and filing one message id twice exits 2 with no new
 receipt. A cadence item files with `python intake.py file --origin cadence --filer <item tag>`; no item
 registered at `point.cadence-items` files yet.
+
+**A red landing files its own patch.** When the full bar on a landed commit is red, the step
+`--deploy core` ([The landing record](deploy.md)) files `python intake.py file --origin landing --build
+<slug> --sha <landed sha>`, with the text `default-branch-red <landed sha>`. One build and commit file once: a second
+filing exits 2. The patch needs no new approval from you, because it repairs a build that you approved. So its
+receipt ratifies only while both of these hold: the build's README is on the default branch, and the landing
+record of that commit names the build. A receipt for a commit that no record names does not ratify.
 
 **What ratifies.** `python intake.py ratifies <key>` prints `intake — <key> · ratifies · <origin>` (exit 0)
 when any receipt ratifies, else `intake — <key> · does not ratify · <origins>` (exit 1), each receipt's

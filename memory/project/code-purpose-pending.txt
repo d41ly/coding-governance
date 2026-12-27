@@ -2000,6 +2000,8 @@ tools/loop/composition.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	
 tools/loop/composition.py::run_composition_plant.check_owed	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/composition.py::run_composition_plant.read_tags	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/composition.py::run_composition_plant.write_plant_move	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/loop/deploy_fixture.py::check_core_ci.run_core	none	1	d99345f0c5bf5594bff827e2d79bedf83909ca25	seeded
+tools/loop/deploy_fixture.py::check_core_routes.run_file	none	1	d99345f0c5bf5594bff827e2d79bedf83909ca25	seeded
 tools/loop/deploy_fixture.py::check_two_runs.check_step	none	1	e5e19fd6756b9b360516b4a236c3a132958162a0	seeded
 tools/loop/deploy_fixture.py::remove_tree.set_writable	none	1	164c563f09916049ed80f82799b732c8b62169ef	seeded
 tools/loop/deploy_items.py::LandingWorld.__init__	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
@@ -3627,7 +3629,6 @@ tools/push-main.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bf
 tools/push-main.sh::remove_dir_lock	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.sh::remove_new_untracked	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.sh::resolve_health_log	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
-tools/push-main.sh::run_post_merge	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.sh::write_dir_lock	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.sh::write_dir_lock_pid	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/push-main.sh::write_dir_lock_wait	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3898,6 +3899,7 @@ tools/run-gates/post-merge.sh::print_feed	none	1	a052fc6b1c3de8f630a8aa83d1662f2
 tools/run-gates/post-merge.sh::read_proc_token	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/post-merge.sh::read_record_root	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/post-merge.sh::read_remote_red	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/run-gates/post-merge.sh::refuse_wrong_shell	none	1	d99345f0c5bf5594bff827e2d79bedf83909ca25	seeded
 tools/run-gates/post-merge.sh::remove_dir_lock	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/post-merge.sh::remove_gov_ref	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/run-gates/post-merge.sh::remove_red_ref	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

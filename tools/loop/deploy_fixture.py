@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """deploy_fixture.py — the core Deploy cases: the landing record written, taken over, forged, raced and dark
 (DEPL-dShippedRelease-1), a spec run landed past an unbuilt parent (DEPL-dShippedRelease-82), a landed build out of the
-landing queue (DEPL-dShippedRelease-93), and the distill check that measured nothing (DEPL-dShippedRelease-2), each over
-a scratch world of its own.
+landing queue (DEPL-dShippedRelease-93), the distill check that measured nothing (DEPL-dShippedRelease-2), and the full
+bar's verdict on a landed commit, written, read, routed and settled (DEPL-dShippedRelease-13), each over a scratch world of
+its own.
 
     python deploy_fixture.py --all
     python deploy_fixture.py --case <name>
@@ -15,7 +16,8 @@ ends on `deploy-fixture: <n> case(s) · <m> missed`. A case that passes `CASE_BO
 is a miss by name.
 
 WHAT IT DOES NOT CHECK: a remote other than a local bare repository, so no slow or refusing host; the record door's scan,
-which the memory-tree kit's own fixture drives; and the default branch's bar, the clones' hook being a stub.
+which the memory-tree kit's own fixture drives; the default branch's bar, the clones' hook being a stub and the bar on a
+landed commit one script of the case's; and a real remote CI, whose backend the `core-ci` case stubs.
 """
 import argparse
 import concurrent.futures
@@ -26,7 +28,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import traceback
+from unittest import mock
 
 sys.dont_write_bytecode = True
 KIT = pathlib.Path(__file__).absolute().parent
@@ -556,6 +560,341 @@ def check_distill_no_reader(w):
             (p.returncode, p.stdout.strip()))
 
 
+POST_MERGE = di.resolve_kit_dir("run-gates", "post-merge.sh", KIT) / "post-merge.sh"
+#: The bar of a landed commit: one line per run in the file it is told of, a wait for `go` where the tree asks for one, and
+#: the answer the tree holds, `moved` taking HEAD away under the bar, which makes the post-merge script refuse.
+FX_BAR = """#!/usr/bin/env bash
+echo ran >> "$FX_BARS"
+word=$(<verdict.txt)
+if [ "$word" = wait ]; then for ((i = 0; i < 600; i++)); do [ -f "$FX_BARS.go" ] && break; sleep 0.2; done; exit 0; fi
+[ "$word" != moved ] || git checkout -q --detach HEAD~1
+[ "$word" != red ]
+"""
+#: The hub's hook that refuses `refs/gov/bar-red` and takes every other ref, while the file it names stands.
+FX_NO_BAR_RED = """#!/usr/bin/env bash
+[ "$1" != refs/gov/bar-red ] || [ ! -f "%s" ] || { echo "planted refusal" >&2; exit 1; }
+"""
+#: The run-gates kit's backend reader as the core item meets it: `rows` of the file beside it, and the line it holds.
+FX_BACKEND = """import pathlib, sys
+TOOL_ROOT, PLANT = "", pathlib.Path(__file__).parent / "plant"
+class Refusal(Exception): pass
+def read_backends(_root): return [] if PLANT.read_text(encoding="utf-8") == "no row" else [{"name": "remote-ci"}]
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    print("verdict: remote-ci · %s" % PLANT.read_text(encoding="utf-8"))
+    sys.exit(0 if " GREEN " in PLANT.read_text(encoding="utf-8") else 1)
+"""
+
+
+def write_core_landing(w, word="green", slug=di.FX_BUILD, env="", record=True):
+    """A commit of `slug` landed past the lander, its tree's bar answering `word` and its gate-env file holding `env`, and
+    its landing record -> its sha."""
+    run_fixture_git(w.a, "fetch", "-q", FIXTURE_REMOTE)
+    run_fixture_git(w.a, "checkout", "-q", "-f", "-B", "branch/%s-run" % slug, FIXTURE_REMOTE + "/main")
+    prior = w.read_ref(di.FX_MAIN)
+    sha = di.write_fixture_commit(w.a, {
+        "memory/builds/%s/RUN.md" % slug: di.render_fixture_run(slug, "LANDING") + "units-at-landing: TOOL-%s-1\n" % slug,
+        "bar.sh": FX_BAR, "verdict.txt": word + "\n",
+        ".githooks/gate-env.sh": (env if "GOV_GATE_CMD" in env else 'GOV_GATE_CMD="bash bar.sh"\n' + env)},
+        "TOOL-%s-1: %s" % (slug, word))
+    run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+    run_fixture_git(w.b, "fetch", "-q", FIXTURE_REMOTE)
+    home = w.a / ".git" / di.OUTCOME_DIR
+    write_fixture_files(home, {sha: "class: landed-gated\nlanding_prior_tip: %s\nallow: %s\nrun: plant\nbar: default\n" % (
+        prior, sha)})
+    if record:
+        run_deploy(w, w.a, "record", slug, sha)
+    return sha
+
+
+def write_core_plant(w, sha, verdict, published="none", stamped="2026-01-01T00:00:00Z"):
+    """A core verdict of `sha` on the hub, as the post-merge script renders one."""
+    values = (sha, verdict, published, "planted", "plant-1", "post-merge", "a", stamped)
+    w.write_hub_commit("refs/gov/%s/%s" % (di.CORE_NS, sha), "gov-core-verdict %s\n\n%s\n" % (
+        sha, "\n".join("%s: %s" % pair for pair in zip(di.CORE_FIELDS, values))))
+
+
+def write_bar_launcher(w):
+    """The post-merge script at this tree's prefix in the clone `a`, where the lander looks for it, a launcher of the real
+    one that git does not see."""
+    prefix = di.derive_rel_path(KIT.parent, next(d for d in KIT.parents if (d / ".git").exists()))
+    write_fixture_files(w.a, {"%s/%s/%s" % (prefix, POST_MERGE.parent.name, POST_MERGE.name):
+                              '#!/usr/bin/env bash\nexec bash "%s" "$@"\n' % POST_MERGE.as_posix(),
+                              ".git/info/exclude": "/%s/\n" % prefix})
+
+
+def set_bar_env(w):
+    """The environment of a case that runs a bar: the file each run is counted in, and a queue of its own."""
+    os.environ.update(FX_BARS=(w.top / "bars").as_posix(), GATE_TURNSTILE_DIR=(w.top / "turnstile").as_posix())
+
+
+def read_bar_count(w):
+    """How many bars ran."""
+    bars = w.top / "bars"
+    return len(bars.read_text(encoding="utf-8").split()) if bars.is_file() else 0
+
+
+def check_waited(test, seconds=120):
+    """Whether `test()` came true inside `seconds`: a detached bar tells nobody when it is done."""
+    until = time.monotonic() + seconds
+    while not test():
+        if time.monotonic() > until:
+            return False
+        time.sleep(0.5)
+    return True
+
+
+def read_verdict_rows(w, clone, sha):
+    """`(exit, {key: value})` of `read-core-verdict` in `clone`."""
+    rc, said = w.run_verb(clone, "read-core-verdict", sha)
+    return rc, dict(ln.split("\t", 1) for ln in said.splitlines() if "\t" in ln)
+
+
+def read_core_fields(w, sha):
+    """`(core, patch-key)` of the landing record of `sha`, read from the clone `b`."""
+    got = dict(read_record(w, w.b, sha)[2])
+    return got.get("core"), got.get("patch-key")
+
+
+def write_item_holder(w):
+    """The case's session holding the fixture build's lease from the clone `a`, bound to its node: who may raise an item."""
+    w.write_lease(di.FX_BUILD)
+    di.run_runtime_verb(w.a, "session_binding.py", "set", di.FX_SID, "node", "a")
+
+
+def read_open_items(w):
+    """The owner items `core-verdict` the fixture build raised."""
+    return di.read_build_items(di.CORE_ITEM, di.FX_BUILD, w.a)
+
+
+def check_core_record(w):
+    """DEPL-dShippedRelease-13 AC1 and AC2, over three bars: the verdict of each landed commit read from the other clone,
+    still there after later landings; a publication that failed beside a red, tried again with no bar; a refusal."""
+    set_bar_env(w)
+    blocked = w.top / "blocked"
+    write_fixture_files(w.hub, {"hooks/update": FX_NO_BAR_RED % blocked.as_posix()})
+    (w.hub / "hooks/update").chmod(0o755)
+    red = write_core_landing(w, "red", record=False)
+    blocked.touch()
+    w.run_script(w.a, POST_MERGE, red)
+    rc, first = read_verdict_rows(w, w.b, red)
+    w.check("AC1 and AC2: the other clone reads the verdict and the failed publication apart", rc == 0 and list(first) ==
+            list(di.CORE_PRINTED) and (first["verdict"], first["published"]) == ("RED", "failed") and
+            first["run_id"].startswith("post-merge-"), first)
+    moved = write_core_landing(w, "moved", record=False)
+    w.run_script(w.a, POST_MERGE, moved)
+    got = read_verdict_rows(w, w.b, moved)
+    w.check("AC2: a refused run leaves a record too", got[0] == 0 and got[1].get("verdict") == "REFUSED", got)
+    w.check("AC1: a later run leaves the first record as it was", read_verdict_rows(w, w.b, red) == (0, first), first)
+    blocked.unlink()
+    bars = read_bar_count(w)
+    w.run_script(w.a, POST_MERGE, "--publish", red)
+    got = read_verdict_rows(w, w.b, red)[1]
+    w.check("AC2: --publish reads pushed with no bar run, its run id kept", (got["published"], got["run_id"], bars,
+            read_bar_count(w)) == ("pushed", first["run_id"], 2, 2) and w.read_ref("refs/gov/bar-red") == red, (got, bars))
+    rc, said = w.run_script(w.a, POST_MERGE, "--publish", run_fixture_git(w.a, "rev-parse", FIXTURE_REMOTE + "/main~2"))
+    w.check("S2: a commit with no verdict publishes nothing, exit 2", rc == 2 and "no verdict of" in said, (rc, said))
+    line = read_git(w.hub, "rev-list", "--count", "refs/gov/%s/%s" % (di.CORE_NS, red))[1]
+    w.check("S1: the second write is one more commit on the ref", line == "2", line)
+
+
+def check_core_undeclared(w):
+    """DEPL-dShippedRelease-13 AC3: `--deploy core` on a tree that declares no post-merge bar starts one, finds it while it
+    runs, and reads its green once it ends. A dead remote reads no verdict and never `none`."""
+    set_bar_env(w)
+    write_bar_launcher(w)
+    sha = write_core_landing(w, "wait")
+    common = w.a / ".git"
+    w.check("no record reads none", read_verdict_rows(w, w.a, sha) == (0, {"verdict": "none"}), "")
+    rc, said = run_deploy(w, w.a, "core", di.FX_BUILD, sha)
+    start = (common / di.CORE_START).read_text(encoding="utf-8")
+    w.check("a run starts and the start record names the commit", rc == 3 and "core — %s · running" % sha[:8] in said and
+            "sha\t%s\n" % sha in start, (rc, said, start))
+    ran = check_waited(lambda: read_bar_count(w) == 1)
+    rc, said = run_deploy(w, w.a, "core", di.FX_BUILD, sha)
+    w.check("a second run prints already shows and starts none", ran and rc == 3 and "already shows for %s" % sha[:8] in said
+            and (common / di.CORE_START).read_text(encoding="utf-8") == start and read_bar_count(w) == 1, (rc, said))
+    (w.top / "bars.go").touch()
+    done = check_waited(lambda: (common / di.CORE_DIR / sha).is_file() and not list(common.glob("gate-pm.*")))
+    rc, said = run_deploy(w, w.a, "core", di.FX_BUILD, sha)
+    w.check("once it ends its green is read onto the landing", done and rc == 0 and read_core_fields(w, sha) == ("green", "-"),
+            (done, rc, said))
+    run_fixture_git(w.b, "remote", "set-url", FIXTURE_REMOTE, (w.top / "gone.git").as_posix())
+    rc, said = w.run_verb(w.b, "read-core-verdict", sha)
+    w.check("a dead read is no none", rc == 2 and "dead probe" in said and "none" not in said, (rc, said))
+
+
+def check_core_routes(w):
+    """DEPL-dShippedRelease-13 AC4, AC7, AC8 and AC11: a green, a red and a running bar planted and routed, the red's one
+    patch request filed and ratified, and what settles neither."""
+    write_item_holder(w)
+    green, red = write_core_landing(w), write_core_landing(w, "red")
+    write_core_plant(w, green, "GREEN")
+    rc, said = run_deploy(w, w.a, "core", di.FX_BUILD, green)
+    w.check("AC4: a green sets core green", rc == 0 and read_core_fields(w, green) == ("green", "-"), (rc, said))
+    got = w.run_verb(w.b, "core-settled", green)
+    w.check("AC8: a green settles", got == (0, "settled · green\n"), got)
+    write_core_plant(w, red, "RED", "pushed")
+    got = w.run_verb(w.b, "core-settled", red)
+    w.check("AC8: a red with no filing is open", got == (1, "open · unfiled\n"), got)
+    key = w.run_verb(w.a, "derive-red-key", red)[1].strip()
+    runs = [run_deploy(w, w.a, "core", di.FX_BUILD, red) for _n in range(2)]
+    w.check("AC4: a red sets core red and the patch's key", [rc for rc, _said in runs] == [0, 0] and
+            read_core_fields(w, red) == ("red", key), runs)
+    filed = sorted(path.name for path in (w.a / ".git/requests").glob("*.intake"))
+    got = di.run_runtime_verb(w.a, "intake.py", "ratifies", key)
+    w.check("AC7: two runs filed one request, and it ratifies", filed == [key + ".intake"] and
+            got == (0, ["intake — %s · ratifies · landing" % key]), (filed, got))
+    got = w.run_verb(w.a, "core", di.FX_TWO, red)
+    w.check("S7: another build's landing is refused", got[0] == 2 and "is the build %s's" % di.FX_BUILD in got[1], got)
+
+    def run_file(slug, sha, text):
+        return di.run_runtime_verb(w.a, "intake.py", "file", "--origin", "landing", "--build", slug, "--sha", sha, text=text)
+    got = run_file(di.FX_BUILD, red, di.RED_TEXT % red)
+    w.check("AC11: a second filing for one build and sha is refused", got[0] == 2 and "already filed as %s" % key in got[1][-1],
+            got)
+    loose = write_core_landing(w, record=False)
+    for what, slug, sha, why in (("a landing nobody recorded", di.FX_BUILD, loose, "no landing record names"),
+                                 ("a build that did not land it", di.FX_TWO, red, "is the build %s's" % di.FX_BUILD)):
+        got = run_file(slug, sha, "a patch for %s" % what)
+        other, script = got[1][-1].split()[2], di.resolve_kit_dir("runtime", "intake.py", KIT) / "intake.py"
+        p = subprocess.run([sys.executable, str(script), "ratifies", other], cwd=str(w.a), stdin=subprocess.DEVNULL,
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=di.WAIT_BOUND_S)
+        w.check("AC11: %s does not ratify, and why" % what, p.returncode == 1 and why in p.stderr and
+                p.stdout.strip() == "intake — %s · does not ratify · landing" % other, (p.stdout, p.stderr))
+    now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    for started, want, items in ((now, 3, 0), ("2026-01-01T00:00:00Z", 4, 1)):
+        write_fixture_files(w.a / ".git", {di.CORE_START: "sha\t%s\nstarted\t%s\n" % (loose, started)})
+        rc, said = run_deploy(w, w.a, "core", di.FX_BUILD, loose)
+        w.check("AC4: a run begun %s exits %d with %d owner item(s)" % (started, want, items), rc == want and
+                (" · running" in said) == (want == 3) and len(read_open_items(w)) == items, (rc, said))
+    write_core_plant(w, loose, "GREEN")
+    other = w.write_hub_commit("refs/gov/%s/%s" % (di.CORE_NS, loose), read_git(
+        w.hub, "log", "-1", "--format=%B", "refs/gov/%s/%s" % (di.CORE_NS, loose))[1].replace(loose, green))
+    rc, said = w.run_verb(w.b, "read-core-verdict", loose)
+    w.check("S3: a record of another commit is refused", other and rc == 1 and "refused · its sha field names" in said, (rc, said))
+
+
+def check_core_ci(w):
+    """DEPL-dShippedRelease-13 AC5: `GATE_POST_MERGE=ci` over a stub backend, each answer on one landed commit in turn, the
+    red last, since it is the answer the record keeps."""
+    marker, stub = w.top / "started", w.top / "stub"
+    write_bar_launcher(w)
+    launcher = next(w.a.rglob(POST_MERGE.name))
+    launcher.write_text('#!/usr/bin/env bash\necho "$1" > "%s"\n' % marker.as_posix(), encoding="utf-8", newline="\n")
+    write_fixture_files(stub, {"verdict_backends.py": FX_BACKEND, "plant": "no row"})
+    sha = write_core_landing(w, "red", env="GATE_POST_MERGE=ci\n")
+    real = di.resolve_kit_dir
+
+    def run_core(answer, commit=sha):
+        (stub / "plant").write_text(answer, encoding="utf-8")
+        rc, said = w.run_verb(w.a, "core", di.FX_BUILD, commit)
+        started = check_waited(marker.is_file, 20) if rc == 3 and " · running · " not in said else marker.is_file()
+        for path in (marker, *(w.a / ".git").glob("gate-post-merge*.log"), w.a / ".git" / di.CORE_START):
+            path.unlink(missing_ok=True)
+        return rc, started, said
+    with mock.patch.object(di, "resolve_kit_dir", lambda home, anchor, here: stub if anchor == "verdict_backends.py" else
+                           real(home, anchor, here)):
+        rc, started, said = run_core("no row")
+        w.check("with no backend the default refuses, naming the key and the backend", (rc, started) == (2, False) and
+                "no remote-ci backend is registered · policy-file.on-missing-expansion: refuse" in said, (rc, said))
+        for answer, want in (("HELD · x · no pin", 2), ("DEAD PROBE · x · HTTP 500", 2), ("NONE · x · not completed", 3)):
+            rc, started, said = run_core(answer.replace("x", sha[:8]))
+            w.check("%s is no green and starts nothing" % answer.partition(" · ")[0], (rc, started) == (want, False) and
+                    read_core_fields(w, sha)[0] == "pending", (rc, said))
+        rc, started, said = run_core("GREEN · %s · witness claimed: run 7" % sha[:8])
+        w.check("a claimed green starts the local run", (rc, started) == (3, True) and read_core_fields(w, sha)[0] == "pending",
+                (rc, said))
+        run_fixture_git(w.b, "checkout", "-q", "-B", "main", FIXTURE_REMOTE + "/main")
+        di.write_fixture_commit(w.b, {".governance/policy.toml": '[policy-file]\non-missing-expansion = "fallback-reported"\n'},
+                                "policy")
+        run_fixture_git(w.b, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+        rc, started, said = run_core("no row")
+        w.check("under fallback-reported the local run starts and says why", (rc, started) == (3, True) and
+                "a local run decides · GATE_POST_MERGE is ci" in said, (rc, said))
+        rc, started, said = run_core("RED · %s · run 7's bar step concluded failure" % sha[:8])
+        got = di.read_core_verdict(sha, w.b)
+        w.check("a remote red is published for the hook and recorded", (rc, started) == (0, False) and got[0] == di.RECORDED and
+                (got[1]["verdict"], got[1]["source"], got[1]["run_id"]) == ("RED", "remote-ci", "7") and w.read_ref("refs/gov/bar-red") == sha and
+                read_core_fields(w, sha)[0] == "red", (rc, said, got))
+        later = write_core_landing(w, env="GATE_POST_MERGE=ci\n")
+        rc, started, said = run_core("GREEN · %s · witness witnessed: run 8" % later[:8], later)
+        w.check("a witnessed green sets core green and clears the red", (rc, started) == (0, False) and
+                read_core_fields(w, later)[0] == "green" and not w.read_ref("refs/gov/bar-red"), (rc, said))
+
+
+def check_core_republish(w):
+    """DEPL-dShippedRelease-13 AC6: a publication that failed beside a red, tried once more and no further, its verdict
+    routed first; and a refusal run once more after a fetch, by a bar that refuses again."""
+    write_item_holder(w)
+    write_bar_launcher(w)
+    blocked = w.top / "blocked"
+    write_fixture_files(w.hub, {"hooks/update": FX_NO_BAR_RED % blocked.as_posix()})
+    (w.hub / "hooks/update").chmod(0o755)
+    blocked.touch()
+    red = write_core_landing(w, "red")
+    write_core_plant(w, red, "RED", "failed")
+    runs = [run_deploy(w, w.a, "core", di.FX_BUILD, red) for _n in range(2)]
+    w.check("the red takes its route whatever its publication", [rc for rc, _said in runs] == [0, 0] and
+            read_core_fields(w, red)[0] == "red", runs)
+    w.check("the publication is tried once, then one owner item", [said.count("publish FAILED") for _rc, said in runs] == [1, 0]
+            and len(read_open_items(w)) == 1, runs)
+    blocked.unlink()
+    green = write_core_landing(w)
+    write_core_plant(w, green, "GREEN", "failed")
+    rc, said = run_deploy(w, w.a, "core", di.FX_BUILD, green)
+    got = read_verdict_rows(w, w.b, green)[1]
+    w.check("a second try that holds raises nothing", rc == 0 and got["published"] != "failed" and got["run_id"] == "plant-1" and
+            len(read_open_items(w)) == 1, (rc, said, got))
+    refused = write_core_landing(w, env="export GOV_GATE_CMD=x\n")
+    write_core_plant(w, refused, "REFUSED")
+    rc, said = run_deploy(w, w.a, "core", di.FX_BUILD, refused)
+    copy = w.a / ".git" / di.CORE_DIR / refused
+    done = check_waited(copy.is_file)
+    w.check("a refusal runs once more after a fetch", rc == 3 and "run once more after a fetch" in said and done, (rc, said))
+    runs = [run_deploy(w, w.a, "core", di.FX_BUILD, refused) for _n in range(2)]
+    w.check("the second refusal sets core refused and raises one item", [rc for rc, _said in runs] == [4, 4] and
+            read_core_fields(w, refused)[0] == "refused" and len(read_open_items(w)) == 2 and
+            not any("started on" in said for _rc, said in runs), runs)
+
+
+def check_core_settled_filed(w):
+    """DEPL-dShippedRelease-13 AC9: a filed red stays open under an unrelated green on top of it, settles by its own patch's,
+    and by an exception that names the landing while `core.exceptions` admits one."""
+    red = write_core_landing(w, "red")
+    write_core_plant(w, red, "RED", "pushed")
+    run_deploy(w, w.a, "core", di.FX_BUILD, red)
+    key = di.derive_red_key(red)
+    still_open = (1, "open · filed %s\n" % key)
+    got = w.run_verb(w.b, "core-settled", red)
+    w.check("a filed red not yet patched is open, on a node that filed nothing too", got == still_open, got)
+    later = write_core_landing(w, slug=di.FX_TWO)
+    write_core_plant(w, later, "GREEN")
+    got = w.run_verb(w.b, "core-settled", red)
+    w.check("a green on top of it by an unrelated build leaves it open", got == still_open, got)
+    claim = "refs/gov/claims/%s" % di.FX_TWO
+    w.write_hub_commit(claim, "gov-claim claims/%s\n\nclaimant-key: a:s\nsession: s\ncontent-key: %s\ndisposition: patch\n" % (
+        di.FX_TWO, key))
+    got = w.run_verb(w.b, "core-settled", red)
+    w.check("the same green settles it once that build is its patch", got == (0, "settled · patch-green %s\n" % later), got)
+    write_core_plant(w, later, "RED", "kept")
+    got = w.run_verb(w.b, "core-settled", red)
+    w.check("a patch that landed red does not", got == still_open, got)
+    di.read_memory_tree("build_records.py")
+    import build_records
+    path = build_records.write_exception(w.a, di.FX_BUILD, "TOOL-%s-1" % di.FX_BUILD, "principle.p16", di.EXCUSED % red,
+                                         "the fixture's own")
+    run_fixture_git(w.a, "add", "-A")
+    got = w.run_verb(w.a, "core-settled", red)
+    w.check("an exception on this landing settles it", got == (0, "settled · excepted %s\n" % pathlib.Path(path).stem), (got, path))
+    run_fixture_git(w.b, "checkout", "-q", "-B", "main", FIXTURE_REMOTE + "/main")
+    di.write_fixture_commit(w.b, {".governance/policy.toml": '[core]\nexceptions = "none"\n'}, "policy")
+    run_fixture_git(w.b, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+    run_fixture_git(w.a, "fetch", "-q", FIXTURE_REMOTE)
+    got = w.run_verb(w.a, "core-settled", red)
+    w.check("and does not under core.exceptions none", got == still_open, got)
+
+
 #: Each case: its text, its check and the world it takes.
 CASES = {
     "landing-written": ("a landing recorded in one clone, read in the other", check_landing_written, {}),
@@ -577,6 +916,12 @@ CASES = {
     "distill-empty-join": ("a distill field that claims rows nobody joined", check_distill_empty_join, {}),
     "distill-idempotent": ("the distill check run three times", check_distill_idempotent, {}),
     "distill-no-reader": ("the decision rows' stand-in gone, and no reader of them", check_distill_no_reader, {}),
+    "core-record": ("three landed commits run through a stub bar, one publication refused", check_core_record, {}),
+    "core-undeclared": ("the core item on a tree that declares no post-merge bar", check_core_undeclared, {}),
+    "core-routes": ("a green, a red and a running bar planted", check_core_routes, {}),
+    "core-ci": ("GATE_POST_MERGE=ci over a stub backend", check_core_ci, {}),
+    "core-republish": ("a failed publication and a refused bar planted", check_core_republish, {}),
+    "core-settled-filed": ("a filed red under later landings and an exception", check_core_settled_filed, {}),
 }
 
 

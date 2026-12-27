@@ -733,6 +733,22 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   another build, or a read or write that did not complete (exit 2); a refused record, or a write lost
   three times (exit 3). Dark behind `RUN_CLAIMS`: each of the three prints
   `landing — not written: RUN_CLAIMS is off` and exits 0.
+  `--deploy core <slug> <sha>` runs `item.deploy.core` (DEPL-dShippedRelease-13): the full bar on the landed
+  commit, its verdict read off `refs/gov/core-verdict/<sha>`, which the post-merge script writes. With no
+  verdict it has the lander start that bar, `push-main.sh --post-merge`, unless a run for the commit shows,
+  under `GATE_POST_MERGE` `local` or undeclared; under `ci` it reads the `remote-ci` backend, a
+  witnessed answer published as that ref and as `refs/gov/bar-red`, and starts the local bar on a green that is
+  only claimed, or with no such backend under `policy-file.on-missing-expansion: fallback-reported`. It ends on one
+  `core — <sha8> · …` line. `green` sets the record's `core`. `red` files one patch request, keyed by the
+  content key of `default-branch-red <sha>`, then sets `patch-key` and `core`. Both exit 0: the exit says that the
+  answer is on the record, and the line says which. `running` exits 3 for the next beat. A refused bar is run
+  once more after a fetch; `refused · twice` sets `core` to `refused`, and `no verdict` is a run past
+  `runtime.act-ceiling` hours: each raises the owner item `core-verdict` and exits 4. A failed publication is
+  tried once more, then raises that item, and moves no exit. No answer, another build's landing, or a write
+  that did not complete exits 2. What settles a red is the loop kit's `deploy_items.py core-settled <sha>`:
+  the filed patch's own build landed green on top of it, or an exception record that excuses `landing:<sha>`
+  under `core.exceptions`; a red with no filing is `open · unfiled` whatever else exists. With
+  `RUN_CLAIMS` off it still starts and reads the bar, and its record writes print the line above.
 
 **The record door.** Every write to `refs/gov/leases|mail|requests|runs/` — `write_gov_ref`'s five
 copies, the lander's fence and notice, the commit queue's beat — first runs `gov_record.py door <ref>

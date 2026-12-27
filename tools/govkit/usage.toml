@@ -611,6 +611,20 @@ verb = "check-distill"
 flags = ["--at=", "--root="]
 
 [[usage]]
+id = "script:{prefix}/loop/deploy_items.py#read-core-verdict"
+shape = "verb"
+entry = "{prefix}/loop/deploy_items.py"
+verb = "read-core-verdict"
+flags = ["--root="]
+
+[[usage]]
+id = "script:{prefix}/loop/deploy_items.py#core-settled"
+shape = "verb"
+entry = "{prefix}/loop/deploy_items.py"
+verb = "core-settled"
+flags = ["--root="]
+
+[[usage]]
 id = "script:{prefix}/loop/loop_transition.py"
 shape = "verb"
 entry = "{prefix}/loop/loop_transition.py"
