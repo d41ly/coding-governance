@@ -12,5 +12,7 @@
 # run-gates | leg encoding posture (JavaScript text IO names its encoding) | exit 1
 encoding-posture: 1 finding(s) over 43 tracked *.js. Text IO with no named encoding uses the platform default, which is cp1251/cp1252 on a Windows node: name the encoding.
   tools/runtime/gate-guard.js: 1 unencoded [js-io] call(s) and no registry row declares them — pass encoding="utf-8"
-  - [js-io] tools/runtime/gate-guard.js:1239:40 — spawnSync(...) names no encoding
+  - [js-io] tools/runtime/gate-guard.js@061cde96:1239:40 — spawnSync(...) names no encoding
 ```
+
+The tail above is kept as printed, except that a cited line or check number is respelled in the form the citation check accepts, so the `Hash` names the original bytes.

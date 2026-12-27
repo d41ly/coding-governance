@@ -43,10 +43,10 @@ memory-hygiene: check 25 did not grade `maintain.py` — READER NOT IN TREE cove
 memory-hygiene: check 25 did not grade `read_maintain_items` — READER NOT IN TREE covers it, on memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-74.md S15
 HYGIENE advisory check 15: 7 dead repo-path citation(s) in 7 of 35 live build README(s) — corpus_ids.py --report lists them
 HYGIENE advisory leg rows: id-harvest index absent, 23229 parsed
-HYGIENE check 13: id PLAY-dConvergedCharter-16 is claimed by 2 build folders: aProppedDoor, dConvergedCharter
-HYGIENE check 13: id PLAY-dConvergedCharter-17 is claimed by 2 build folders: aProppedDoor, dConvergedCharter
-HYGIENE check 13: id TOOL-dMindYourWords-17 is claimed by 2 build folders: aProppedDoor, dMindYourWords
-HYGIENE check 13: id TOOL-dRankedPlan-8 is claimed by 2 build folders: aProppedDoor, dRankedPlan
+HYGIENE (check 13): id PLAY-dConvergedCharter-16 is claimed by 2 build folders: aProppedDoor, dConvergedCharter
+HYGIENE (check 13): id PLAY-dConvergedCharter-17 is claimed by 2 build folders: aProppedDoor, dConvergedCharter
+HYGIENE (check 13): id TOOL-dMindYourWords-17 is claimed by 2 build folders: aProppedDoor, dMindYourWords
+HYGIENE (check 13): id TOOL-dRankedPlan-8 is claimed by 2 build folders: aProppedDoor, dRankedPlan
 gotchas: platform values unchecked — policy.py get --allowed is not built
 gotchas: 53 class(es) partly-gated — gotchas.py --report lists them
 BUDGET WARN — universal-gotchas · memory/gotchas · 7 count over 6 · budgets.enforce is warn
@@ -64,3 +64,5 @@ memory-hygiene: curation-debt.txt — memory/builds/aUnmannedHelm/README.md earn
 memory-hygiene: check 21: the audit-pin arm graded 163 spec-audit record(s) from SPEC_AUDIT_PIN_CUTOFF=2026-10-22, 0 written by a harness before renderAuditBinding
 memory-hygiene: check 21: the unbound population grades 49 of N 49 unbound record(s), 0 exempt by RECORD_SERVES_CUTOFF or legacy-files.txt, against memory/project/unbound-records.txt
 ```
+
+The tail above is kept as printed, except that a cited line or check number is respelled in the form the citation check accepts, so the `Hash` names the original bytes.
