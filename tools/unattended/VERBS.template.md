@@ -686,7 +686,12 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   nothing: its `witness` alone, or `-` where it holds none or no lease exists (exit 0), `lease — off ·
   <slug>/build` with `RUN_CLAIMS` off, `lease not written` for a read that does not answer or any
   other shape (exit 2); a dependent build's engine reads its parent's witness with it
-  (KICK-dKeptSession-7). `--lease fields <key>...` reads every lease and writes nothing: one
+  (KICK-dKeptSession-7). `--lease released build <slug> <epoch>` reads which landing handed that lease
+  over at that epoch, off the lease's own history, and writes nothing: `lease — <slug>/build · handed over ·
+  epoch <n> · <landed sha>` (exit 0), `… · no hand-over · epoch <n>` (exit 1), the off line (exit 0), or `lease not
+  written` for a read that does not answer, a record there that names a landing and is no release, or any
+  other shape (exit 2); a lease released by hand names no landing, so it is no hand-over
+  (DEPL-dShippedRelease-123). `--lease fields <key>...` reads every lease and writes nothing: one
   TAB-separated line per lease, its name as `--claims` prints it, then each named key's value in the
   order named, `-` where the record holds none and a repeated key's values joined by `; ` (exit 0);
   `lease — none` where the remote holds no lease and `lease — off` with `RUN_CLAIMS` off (exit 0);
@@ -765,14 +770,15 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     is on the default branch. Then the unit leases and the build lease read `landed`, for good, unless the
     landing left a unit DEFERRED, a spec run's among them: then the build lease and each deferred unit's read
     `released`, so the next run of the slug acquires them (DEPL-dShippedRelease-69). That release's record ends in
-    `handover: <sha>`, and the last step writes its epoch to the landing record's `handover-epoch`
+    `handover: <sha>`, and the last step writes its epoch to the landing record's `handover-epoch`, which no other verb does
     (DEPL-dShippedRelease-95). Asked again it writes that epoch where a killed walk left it out, whoever holds the lease
     since, and prints `already handed over`; with no landing record it is exit 2, naming `--deploy record`. `unlease — held`
     or `records — held`, exit 3, leaves the refs and the lease as they were. It runs from a clean run branch that
     holds `<sha>`.
   - `--deploy close <slug> [<sha>]`: the build's transition into `landed`, recorded once every lease and the
     mailbox are over, or, for a landing that handed the lease over, once that lease is at or past the record's
-    `handover-epoch`, whatever run holds it, `build.closes` lets it, the full bar on the landed commit is settled, and the
+    `handover-epoch`, whatever run holds it, where that epoch is no earlier than `record-epoch` and is the one at which the
+    lease's own history hands this landing over, `forged` else (DEPL-dShippedRelease-123), `build.closes` lets it, the full bar on the landed commit is settled, and the
     landing's review is disposed or was not placed, which it prints as `landing review — <sha8> · not placed · <value>`. `close — <slug> ·
     held · <term> · <why>` exit 3 names the first that does not hold. A filed red declares one wait, `core-settled`,
     to `flow.wait-ceiling` hours after the landing was recorded: a core verdict of any landing asks the close again,
@@ -795,13 +801,14 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   the core verdict where the bar has already answered, and each field a later item fills, still unset. The
   outcome is the lander's own record on this node, and on a node holding none it is what the remote says,
   `landed-ungated` with `pre-push: ungated · no outcome record on this node`; the units are the
-  `units-at-landing` fact of the build's run-state file at `<sha>`. It prints
+  `units-at-landing` fact of the build's run-state file at `<sha>`; `record-epoch` is the epoch at which that landing held
+  the build's lease, `-` with no lease, and a lease that does not read is exit 2 (DEPL-dShippedRelease-123). It prints
   `landing — <sha8> · recorded · from <the tip before>`, or `· already recorded` where a record stands, whatever fields have moved since (exit 0); `· refused · <why>` where the commit is no
   landing or the record there fails the reader's check (exit 1); `· not written · <why>` (exit 2).
-  `--deploy field <sha> <key> <text>` sets one of `core`, `patch-key`, `distill`, `review`, `carries` and `handover-epoch`
+  `--deploy field <sha> <key> <text>` sets one of `core`, `patch-key`, `distill`, `review` and `carries`
   by a commit on the tip read, re-read and applied again on a lost write, three attempts at most:
   `· <key> set` or `· <key> unchanged`, which writes nothing (exit 0); `· absent` (exit 1); a key no
-  item sets, a value holding a line end, or a write that did not complete (exit 2); a refused record, or
+  item sets, `handover-epoch` and `record-epoch` among them, a value holding a line end, or a write that did not complete (exit 2); a refused record, or
   a write lost three times (exit 3). The one reader is the loop kit's `deploy_items.py read-landing
   <sha>`, which refuses a record whose SHA, fields or outcome do not hold and one whose commit the
   default branch lacks, since any push grant can write the ref.

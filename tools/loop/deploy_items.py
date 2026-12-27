@@ -28,6 +28,7 @@ landing review the policy asks for, before `item.deploy.notify`, and `dispose-la
     python deploy_items.py dispose-landing <sha> <report> [--root <path>]
     python deploy_items.py close <slug> <sha> [--root <path>]
     python deploy_items.py carry-forward | handover-epoch | build-status --slug <slug> [--sha <sha>] [--root <path>]
+    python deploy_items.py handover-landing --slug <slug> --epoch <n> [--root <path>]
     python deploy_items.py check-wired [--root <path>]
     python deploy_items.py --fixture --plant <case> [--value <v>]
     python deploy_items.py --selftest
@@ -45,6 +46,7 @@ authorization; `notify` 1 for a notice not posted; `review` 0 where no review is
 disposed, else the exit of the trigger that refused it; `dispose-landing` 0 for each finding filed and the record set; `close` 0 for a transition the default branch is owed, 5 for one it
 holds, 3 for a term that does not hold; `check-wired` 1 for an item not wired; `carry-forward` 0 for a landing that
 deferred a unit, 1 for none; `handover-epoch` 0 for a landing that handed its build's lease over, 1 for one that did not;
+`handover-landing` 0 where a landing handed the lease over at that epoch, 1 where none did;
 `build-status` 0 for a build closed at the commit, 1 for any other and for `absent`, no
 README there. Each exits 2 on a refused read.
 `landing-body`, `landing-change` and `landing-distill` are the unattended driver's: they print the text its `--deploy
@@ -186,13 +188,16 @@ LAND_EXITS = {"landed-gated": 0, "landed-ungated": 0, "already-held": 0, "held":
 LANDING_NS, LANDING_CACHE = "refs/gov/landing", "refs/gov/remote/landing"
 #: The record's fields in the order written, a pure literal: the `landing` row of the record kinds holds the same list.
 LANDING_FIELDS = ("sha", "builds", "units", "outcome", "pre-push", "core", "patch-key", "closes", "distill", "review",
-                  "carries", "handover-epoch")
+                  "carries", "handover-epoch", "record-epoch")
 #: The record's first line.
 LANDING_HEAD = "gov-landing %(sha)s"
 #: The lander's classes that are a landing, and the fields a later item sets, with what each holds until then.
 LANDING_CLASSES = ("landed-gated", "landed-ungated", "nothing-pushed")
 LANDING_UNSET = {"core": "pending", "patch-key": "-", "distill": "pending", "review": "unfired", "carries": "-",
                  "handover-epoch": "-"}
+#: The one of them no item sets by `--deploy field`: the driver's closer alone writes it, off the lease's own history, and the
+#: driver refuses it at that verb. And what `record-epoch` says of a build with no lease (DEPL-dShippedRelease-123).
+CLOSER_FIELD, EPOCH_NONE = "handover-epoch", "-"
 #: An epoch as a lease states it, and the line `deploy.unlease` ends the record of a lease on where it hands that lease over: it
 #: names the landing, so the epoch of that hand-over is read again whoever holds the lease since. And this node's copy of the
 #: leases, as the driver fetches them (DEPL-dShippedRelease-95).
@@ -452,24 +457,44 @@ def print_carry_forward(slug, sha, root):
     return 0 if units else 1
 
 
-def read_handover_epoch(slug, sha, root):
-    """The epoch at which the landing of the full `sha` handed the build lease of `slug` over, None where it did not: the epoch of
-    the one record of that lease which ends on `HANDOVER_LINE` with that landing, whatever was written on it since. It reads
-    this node's copy of the lease, which the caller has just had fetched. ValueError where that copy does not read or names the
-    landing in a record that is no release, neither of which is no hand-over (DEPL-dShippedRelease-95)."""
-    ref = LEASE_CACHE % slug
+def read_handovers(slug, root):
+    """`[(landed sha, epoch)]` of each record of the build lease of `slug` that ends on a `HANDOVER_LINE`, newest first, the epoch None
+    where that record is no release at an epoch: the one reader of the hand-overs on a lease's history (DEPL-dShippedRelease-123).
+    It reads this node's copy of the lease, which the caller has just had fetched. ValueError where that copy does not read."""
+    ref, opens = LEASE_CACHE % slug, HANDOVER_LINE % ""
     if resolve_commit(root, ref) is None:
-        return None
-    line = HANDOVER_LINE % sha
-    rc, said = read_git(root, "log", "-1", "--first-parent", "--format=%B", "--fixed-strings", "--grep=" + line, ref, "--")
+        return []
+    rc, said = read_git(root, "log", "--first-parent", "--format=%B%x00", "--grep=^" + opens, ref, "--")
     if rc != 0:
         raise ValueError("the history of the build lease of %s does not read here, git log exited %d" % (slug, rc))
-    if not said:
-        return None
-    record = dict(ln.split(": ", 1) for ln in said.splitlines() if ": " in ln)
-    if line not in said.splitlines() or record.get("status") != LEASE_HANDED or not EPOCH.fullmatch(record.get("epoch", "")):
+    found = []
+    for lines in (text.splitlines() for text in said.split("\0")):
+        record = dict(ln.split(": ", 1) for ln in lines if ": " in ln)
+        handed = record.get("status") == LEASE_HANDED and EPOCH.fullmatch(record.get("epoch", ""))
+        found += [(ln[len(opens):], int(record["epoch"]) if handed else None) for ln in lines if ln.startswith(opens)]
+    return found
+
+
+def read_handover_epoch(slug, sha, root):
+    """The epoch at which the landing of the full `sha` handed the build lease of `slug` over, None where it did not: that of the
+    newest of `read_handovers` naming it, whatever was written on the lease since. ValueError where the record that names it is no
+    release, which is not no hand-over (DEPL-dShippedRelease-95)."""
+    named = [epoch for landed, epoch in read_handovers(slug, root) if landed == sha]
+    if named and named[0] is None:
         raise ValueError("the record of the build lease of %s that names %s is no hand-over" % (slug, sha[:8]))
-    return int(record["epoch"])
+    return named[0] if named else None
+
+
+def print_handover_landing(slug, epoch, root):
+    """The verb `handover-landing`, for the driver's `--lease released`: the landing that handed the build lease of `slug` over at
+    `epoch`, printed -> 0, 1 for none. ValueError where none does and a record naming a landing is no hand-over, since that one may
+    have been it. The line and the exit say the same, as `print_carry_forward`'s do."""
+    found = read_handovers(slug, root)
+    landed = next((sha for sha, at in found if at == epoch), None)
+    if landed is None and any(at is None for _sha, at in found):
+        raise ValueError("a record of the build lease of %s that names a landing is no hand-over" % slug)
+    print("handover — %s · epoch %d · %s" % (slug, epoch, landed or "none"))
+    return 0 if landed else 1
 
 
 def print_handover_epoch(slug, sha, root):
@@ -1474,10 +1499,20 @@ def derive_core_fields(sha, root):
     return fields
 
 
+def derive_record_epoch(slug, sha, root):
+    """The `record-epoch` of the landing record of the full `sha`: the epoch at which that landing held the build lease of `slug`,
+    `EPOCH_NONE` where the remote holds none. That is the lease's epoch now, except where this landing handed it over before it had a
+    record: the next run may hold it by then, so the hand-over's own epoch is the one. No `handover-epoch` below it is this
+    landing's (DEPL-dShippedRelease-123 S2). ValueError where the lease does not read."""
+    epoch = read_lease_epoch(slug, root)   # first, since it fetches what the other reads
+    return str(read_handover_epoch(slug, sha, root) or epoch or EPOCH_NONE)
+
+
 def run_deploy_record(build, sha, root):
     """`item.deploy.record`'s text for the landing of `sha` by `build`: the tip before it on the first line, then the
     record's body, which the unattended driver writes -> 0; 1 naming why it is no landing, nothing written. The units
-    are the ones the run froze at its close, read at `sha`, and the core verdict the one `derive_core_fields` copies.
+    are the ones the run froze at its close, read at `sha`, the core verdict the one `derive_core_fields` copies and the epoch
+    `derive_record_epoch`'s, which no later write moves.
     ValueError where a source does not read."""
     full = resolve_full_sha(sha, root)
     got = read_landing_outcome(full, root)
@@ -1493,7 +1528,7 @@ def run_deploy_record(build, sha, root):
         raise ValueError("%s at %s holds no units-at-landing fact, so what landed is unsaid" % (path, full[:8]))
     fields = {"sha": full, "builds": build, "units": " ".join(units.split()), "outcome": got["class"],
               "pre-push": derive_landing_gate(got), "closes": read_policy_value("build.closes", root), **LANDING_UNSET,
-              **derive_core_fields(full, root)}
+              "record-epoch": derive_record_epoch(build, full, root), **derive_core_fields(full, root)}
     print("%s\n%s" % (got["landing_prior_tip"], render_landing_body(fields)), end="")
     return 0
 
@@ -1504,7 +1539,7 @@ def print_landing_change(sha, key, value, at, root):
     value the record cannot hold."""
     full = resolve_full_sha(sha, root)
     if key not in LANDING_UNSET:
-        raise ValueError("%s is not settable: %s are" % (key, ", ".join(LANDING_UNSET)))
+        raise ValueError("%s is not settable: %s are" % (key, ", ".join(k for k in LANDING_UNSET if k != CLOSER_FIELD)))
     state, got = read_landing(full, root, at)
     if state != RECORDED:
         print_landing_state(full, state, got)
@@ -2327,28 +2362,40 @@ def read_lease_epoch(slug, root):
 
 
 def check_handed_over(slug, sha, root):
-    """What the landing of `sha`, which carries units forward, says of its hand-over -> None where it says none, or the lease is
-    at no epoch as late, so that the leases themselves are the answer; else `(held, why)`. An epoch at or above the hand-over's
-    is a state at or after it, since an epoch never falls while a lease lives, so the hand-over happened and the leases and the
-    mail there now are the next run's (DEPL-dShippedRelease-95 S3). A read that failed holds, as a value that is no epoch does.
-    WHAT IT DOES NOT CHECK: who wrote the field, which any push grant can."""
+    """What the landing of `sha`, which carries units forward, says of its hand-over -> None where it says none, so that the leases
+    themselves are the answer; else `(held, why)`. Its `handover-epoch` is a claim any push grant can write, so it stands only where it
+    is no earlier than `record-epoch`, the lease is at no epoch below it, and the lease's own history hands this landing over at it:
+    then the leases and the mail there now are the next run's (DEPL-dShippedRelease-95 S3). Any other value is `forged`, and a read
+    that failed is a dead probe (DEPL-dShippedRelease-123 S5).
+    WHAT IT DOES NOT CHECK: who wrote the lease's history, which a push grant can write too, in the open."""
     state, got = read_landing(sha, root)
     if state != RECORDED:
         return False, render_landing_unread(state, got)
-    handed = got["handover-epoch"]
-    if handed == LANDING_UNSET["handover-epoch"]:
+    handed, bound = got[CLOSER_FIELD], got["record-epoch"]
+    if handed == LANDING_UNSET[CLOSER_FIELD]:
         return None
     if not EPOCH.fullmatch(handed):
-        return False, "handover-epoch is no epoch: %s" % handed
+        return False, render_forged_epoch("%s is no epoch" % handed[:40])
+    if bound != EPOCH_NONE and not (EPOCH.fullmatch(bound) and int(bound) <= int(handed)):
+        return False, render_forged_epoch("%s is below record-epoch %s" % (handed, bound[:40]))
     try:
         epoch = read_lease_epoch(slug, root)
+        named = read_handover_epoch(slug, sha, root)
     except (ValueError, LookupError) as e:
         return False, "%s · %s" % (DEAD, e)
     if epoch is None or epoch < int(handed):
-        return None
+        return False, render_forged_epoch("%s is above the lease's epoch %s" % (handed, epoch or EPOCH_NONE))
+    if named != int(handed):
+        return False, render_forged_epoch("the lease's history hands %s over at %s, not at %s" % (
+            sha[:8], "epoch %d" % named if named else "no epoch", handed))
     why = "carried · epoch %d ≥ %s" % (epoch, handed)
     print("check_unleased — %s" % why)
     return True, why
+
+
+def render_forged_epoch(why):
+    """Why `check_unleased` holds on a hand-over the landing record states and nothing bears out."""
+    return "forged · %s · %s" % (CLOSER_FIELD, why)
 
 
 def check_unleased(slug, sha, root):
@@ -3886,6 +3933,10 @@ def main(argv):
         pv.add_argument("--slug", required=True)
         pv.add_argument("--sha", default="HEAD")
         pv.add_argument("--root", default=".")
+    pg = sub.add_parser("handover-landing", help="print the landing that handed a build's lease over at an epoch, off this node's copy of it")
+    pg.add_argument("--slug", required=True)
+    pg.add_argument("--epoch", required=True, type=int)
+    pg.add_argument("--root", default=".")
     px = sub.add_parser("check-wired", help="check that every deploy item has a verb of the driver and an adapter row")
     px.add_argument("--root", default=".")
     pw = sub.add_parser("run", help="walk Deploy's items in their needs order through the unattended driver")
@@ -3976,6 +4027,8 @@ def main(argv):
             return print_carry_forward(args.slug, args.sha, root)
         if args.verb == "handover-epoch":
             return print_handover_epoch(args.slug, args.sha, root)
+        if args.verb == "handover-landing":
+            return print_handover_landing(args.slug, args.epoch, root)
         if args.verb == "build-status":
             return print_build_status(args.slug, args.sha, root)
         if args.verb == "current":

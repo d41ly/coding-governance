@@ -21885,6 +21885,38 @@ cl_out=$( RUN_CLAIMS=on; check_closing_writer() { CC_STATUS=live; }; read_handov
   write_unit_tombstones() { :; }; run_lease_verb() { echo "planted · $1 $2 $3 · as '$6' · $WL_HANDOVER"; }; run_unlease tFix --as landed "$cl_no" ); cl_rc=$?
 same "DSR95 S1 a hand-over the offline queue holds is not done" "$cl_rc · $cl_out" "2 · planted · release build tFix · as '' · $cl_no
 unlease — not done · the hand-over of tFix waits in this node's queue, so its epoch is not written: run --lease flush, then ask again"
+# ---- DEPL-dShippedRelease-123 S1: the door sets neither epoch `deploy.close` compares, whatever the switch reads, and no write is
+# ---- tried; another key goes on to the writer. S4: `--lease released` refuses every shape but its one, reads nothing with the
+# ---- claims off, and takes no exit of the loop kit without its line. The landing it names, off a real lease, is
+# ---- `deploy_fixture.py --case engine-handover-forged`.
+cl_out=$( set_landing_field() { echo "writer · $2"; }; run_deploy_verb field "$cl_no" handover-epoch 0; echo "exit $?"
+  run_deploy_verb field "$cl_no" record-epoch 0; echo "exit $?"; run_deploy_verb field "$cl_no" carries x; echo "exit $?" )
+same "DSR123 S1 --deploy field sets neither epoch of the hand-over" "$cl_out" "landing — not written: handover-epoch is not settable: --deploy unlease writes it, off the lease's own history
+exit 2
+landing — not written: record-epoch is not settable: --deploy record writes it with the record
+exit 2
+writer · carries
+exit 0"
+for cl_why in "unit tFix 1" "build tFix" "build tFix 1 --as landed"; do
+  cl_out=$(run_lease_arm released $cl_why); cl_rc=$?
+  same "DSR123 S4 --lease released $cl_why is no form, exit 2" "$cl_rc · $cl_out" "2 · lease not written — --lease released takes build <slug> <epoch> and nothing else"
+done
+cl_out=$( RUN_CLAIMS=on; read_claims() { echo reached; }; print_lease_released tFix 01 ); cl_rc=$?
+same "DSR123 S4 an epoch that is no positive number is refused before any read" "$cl_rc · $cl_out" "2 · lease not written — --lease released takes an epoch, a positive number, not '01'"
+cl_out=$( RUN_CLAIMS=on; read_claims() { echo reached; }; print_lease_released a/b 1 ); cl_rc=$?
+same "DSR123 S4 so is a slug that names no lease" "$cl_rc · $cl_out" "2 · lease not written — 'a/b' is not a legal one-segment ref name"
+cl_out=$( RUN_CLAIMS=off; print_lease_released tFix 1 ); cl_rc=$?
+same "DSR123 S4 with the claims off it says so, exit 0" "$cl_rc · $cl_out" "0 · lease — off · tFix/build"
+cl_out=$( RUN_CLAIMS=on; read_claims() { CL_WHY="no answer"; return 1; }; print_lease_released tFix 1 ); cl_rc=$?
+same "DSR123 S4 a remote that does not answer is no answer" "$cl_rc · $cl_out" "2 · lease not written — no answer"
+cl_out=$( RUN_CLAIMS=on; read_claims() { :; }; run_loop_verb() { _bd_why="no loop kit"; return 1; }; print_lease_released tFix 1 ); cl_rc=$?
+same "DSR123 S4 with no loop kit the history is not read" "$cl_rc · $cl_out" "2 · lease not written — no loop kit"
+cl_out=$( RUN_CLAIMS=on; read_claims() { :; }; run_loop_verb() { _bd_rc=1; _bd_out="Traceback: planted"; }; print_lease_released tFix 1 ); cl_rc=$?
+same "DSR123 S4 a crash of its reader, whose exit is a none's, is no answer" "$cl_rc · $cl_out" "2 · lease not written — the history of the build lease of tFix did not read: Traceback: planted"
+cl_out=$( RUN_CLAIMS=on; read_claims() { :; }; run_loop_verb() { _bd_rc=1; _bd_out="handover — tFix · epoch 3 · none"; }; print_lease_released tFix 3 ); cl_rc=$?
+same "DSR123 S4 an epoch at which no landing handed over exits 1" "$cl_rc · $cl_out" "1 · lease — tFix/build · no hand-over · epoch 3"
+cl_out=$( RUN_CLAIMS=on; read_claims() { :; }; run_loop_verb() { _bd_rc=0; _bd_out="handover — tFix · epoch 3 · $cl_no"; }; print_lease_released tFix 3 ); cl_rc=$?
+same "DSR123 S4 a landing that handed over is named" "$cl_rc · $cl_out" "0 · lease — tFix/build · handed over · epoch 3 · $cl_no"
 # ---- DEPL-dShippedRelease-159: what a close names to land by.
 cl_out=$( LANDER=echo; RUN_CLAIMS=on; resolve_position_engine() { :; }; render_land_command tFix; echo; RUN_CLAIMS=off; render_land_command tFix; echo
   RUN_CLAIMS=on; resolve_position_engine() { return 1; }; render_land_command tFix )

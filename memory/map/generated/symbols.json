@@ -10373,6 +10373,11 @@
       "file": "tools/process-monitor/leak_shapes.py"
     },
     {
+      "id": "check_handover_forged",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_handover_reads",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
@@ -22233,6 +22238,11 @@
       "file": "tools/runlog/model.py"
     },
     {
+      "id": "derive_record_epoch",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "derive_record_events",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -31778,6 +31788,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "print_handover_landing",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "print_harness_args",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -31854,6 +31869,11 @@
     },
     {
       "id": "print_lease_fields",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "print_lease_released",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
@@ -37116,6 +37136,11 @@
       "id": "read_handover_epoch",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_handovers",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_handpicked_copies",
@@ -48116,6 +48141,11 @@
       "id": "render_for_work_order",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "render_forged_epoch",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "render_framing_blocks",
