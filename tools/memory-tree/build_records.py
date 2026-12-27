@@ -233,7 +233,8 @@ otherwise, asserts `tree_lib.read_bindings` reads each `bound` and `gen_build_in
 prints no `A` row, and asserts no door takes another door's flags: exit 0 PASS, 1 FAIL naming each failure.
 It also holds a `feature-design` record, untyped, to the same two reads, and a `fork` record whose `Class` is
 outside its closed set to that one refusal (TOOL-dIndexedDesign-32), a `-diff-<n>.md` record bound `research` to
-its `malformed` reading (TOOL-dIndexedDesign-34), and the repeatable fields to `check_repeat_plant`.
+its `malformed` reading (TOOL-dIndexedDesign-34), the repeatable fields to `check_repeat_plant`, and the overlap
+record's pair rows and its number beside an untracked one to `check_overlap_plant` (TOOL-dIndexedDesign-46).
 """
 from __future__ import annotations
 
@@ -506,6 +507,11 @@ def derive_stem(kind):
 def derive_record_name(kind):
     """The name grammar of a `kind` record in a build's `build/` folder, `build` and `n` its groups."""
     return re.compile(r"(?:^|/)builds/(?P<build>[^/]+)/build/" + derive_stem(kind) + r"(?P<n>\d+)\.md$")
+
+
+def render_record_name(day, unit, kind, n):
+    """The file name `derive_record_name` reads, of one record: every writer and finding that names a file asks here."""
+    return f"{day}-build-{unit}-{kind}-{n}.md"
 
 
 def read_record(path, text, kind, check_line=None, check_fields=None):
@@ -1372,6 +1378,16 @@ def write_prior_bytes(root, rel, wrote, prior):
     return "so it was put back as it was"
 
 
+def derive_next_record_number(root, slug, kind):
+    """The number the next `kind` record of the build `slug` takes under `root` (TOOL-dIndexedDesign-53 S3): one more than
+    the highest `-<kind>-<n>.md` among the files of its `build/` folder on disk, tracked or not. It creates nothing, so
+    `write_record`'s exclusive create is what holds two writers apart."""
+    memory_root = (read_design_conf(root).get("MEMORY_ROOT") or "memory").strip().strip("/")
+    name, out = re.compile(derive_stem(kind) + r"(\d+)\.md"), pathlib.Path(root, memory_root, "builds", slug, "build")
+    taken = [int(m.group(1)) for p in out.glob(f"*-{kind}-*.md") if (m := name.fullmatch(p.name))]
+    return max(taken, default=0) + 1
+
+
 def write_record(root, build, unit, kind, title, fields, today=None, lines=(), check=None, place=None):
     """The record writer every door shares: the next `kind` record of `build` under `root`'s own memory tree,
     headed `# <unit> <kind> <n> — <title>`, then `Serves: <kind> <unit>` bolded, each `(key, value)` of
@@ -1406,13 +1422,10 @@ def write_record(root, build, unit, kind, title, fields, today=None, lines=(), c
     if not folder.is_dir():
         raise ValueError(f"{memory_root}/builds/{build}/ is no build folder of this tree")
     out = folder / "build"
-    stem = derive_stem(kind)
-    taken = [int(m.group(1)) for p in (out.glob(f"*-{kind}-*.md") if out.is_dir() else ())
-             if (m := re.fullmatch(stem + r"(\d+)\.md", p.name))]
-    n = max(taken, default=0) + 1
+    n = derive_next_record_number(root, build, kind)
     day = today or datetime.date.today().isoformat()
     for _attempt in range(MINT_RETRIES):
-        path = out / f"{day}-build-{unit}-{kind}-{n}.md"
+        path = out / render_record_name(day, unit, kind, n)
         body = [f"# {unit} {kind} {n} — {title}", "", f"**Serves:** {kind} {unit}", ""]  # census: kept cause-writer door: its Caused-by is a field the door passes in fields
         body += [f"- **{key}:** {value}" for key, value in fields]
         body += [""] + list(lines) if lines else []
@@ -2062,6 +2075,28 @@ def check_repeat_plant(root, written):
             bad.append(f"{kind}: a second {key} line is not refused as given twice")
         if "is given twice" not in check_field_keys([(key, "x"), (key, "y")], kind):
             bad.append(f"{kind}: the writer takes a second {key} field")
+    return bad
+
+
+def check_overlap_plant(root, unit):
+    """TOOL-dIndexedDesign-46 S3, S8 over the fixture build, whose one overlap record no `git add` has reached: two more
+    of another day, whose names never clash with it, take the next two numbers and move no byte of it, each reads back
+    with its pair rows passed over, and one with no `Read at` is refused naming that field alone. -> the failures."""
+    folder, bad = pathlib.Path(root, "memory/builds/tKinds/build"), []
+    held = {p.name: p.read_bytes() for p in folder.glob("*-overlap-*.md")}
+    rows = [f"- {unit} · ARCH-tOther-{n} · kits/a.py · unacknowledged" for n in (1, 2)]
+    said = [("Policy", "warn"), ("Read at", "0123abcd"), ("Caused-by", unit)]
+    wrote = [write_record(root, "tKinds", unit, "overlap", "two pairs", said, today="2026-01-02", lines=rows) for _row in rows]
+    if len(held) != 1 or [rel.rpartition("-")[2] for rel in wrote] != ["2.md", "3.md"]:
+        bad.append(f"overlap: beside {sorted(held)}, untracked, two writes made {wrote}, not numbers 2 and 3")
+    if any((folder / name).read_bytes() != body for name, body in held.items()):
+        bad.append("overlap: a write moved the untracked record before it")
+    text = (root / wrote[0]).read_text(encoding="utf-8")
+    for what, body, want in (("two pair rows", text, []),
+                             ("no `Read at`", text.replace("- **Read at:** 0123abcd\n", ""), [("Read at", "is missing")])):
+        got = check_typed_record(wrote[0], body, "overlap")
+        if got != want or not all(row in body for row in rows):
+            bad.append(f"overlap: a record with {what} read back {got}, not {want}")
     return bad
 
 
@@ -3736,7 +3771,7 @@ def run_fixture(plant):
                 else:
                     written[kind] = write_record(root, "tKinds", unit, kind, "the typed-kinds round trip",
                                                  derive_field_pairs(REPEAT_FIELDS.get(kind, {"Caused-by": unit})))
-            bad += check_repeat_plant(root, written)
+            bad += check_repeat_plant(root, written) + check_overlap_plant(root, unit)
             # PLAY-dOrderedCharter-49 S53: a value forging a field and a --rule the catalogue lacks each refuse,
             # exit 1, naming why, and write nothing
             held = sorted(p.name for p in (root / "memory/builds/tKinds/build").glob("*.md"))

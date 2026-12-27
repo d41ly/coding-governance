@@ -719,7 +719,8 @@ Every return carries seven fields beside the counts:
   dispositions so, and `-` in every cell when the set was refused. A
   cell is `-` when its value is absent or empty, a `|` is escaped, and line breaks fold to a space.
 - `lensYield` — per lens, `defects` and `unique` are `null` when no item list can be trusted (see below).
-  One row per lens that RAN, in dispatch order, none for a lens a light run skipped:
+  One row per lens that RAN, in dispatch order, none for a lens a light run skipped, then one for the
+  coverage stage where it ran, so the rows' `confirmed` counts sum to the run's:
   `lens`, `returned` (false for a lens that died), `raw`, `confirmed`, `refuted`, `merged` (a refuted
   row whose reason opens `duplicate of id=<n>`, out of `refuted`), `uncertain`,
   `unverified` (every finding neither confirmed, merged nor refuted, the uncertain ones included), `precision`

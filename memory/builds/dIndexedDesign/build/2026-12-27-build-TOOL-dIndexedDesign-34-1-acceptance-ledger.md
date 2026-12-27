@@ -15,6 +15,10 @@ place. Each scratch repository stood under `%TEMP%`, and the plants are the ones
   number being the build's. `python build_records.py read` took the record it wrote with no refusal. With the build's folder
   gone from the tree the verb exited 2 with the factory's reason. `grep -n "build_records" design_lib.py` printed the import
   inside `write_reentry_record`.
+  Note, TOOL-dIndexedDesign-46 S6: S2's `<n>` is the next number free within the build, the scope
+  `tools/memory-tree/build_records.py#read_records` reds on.
+  Note, TOOL-dIndexedDesign-46 S7: `TOOL-tFix-2` took `-diff-2.md` beside a tracked `-diff-1.md` of `TOOL-tFix-1`, and the import grep is
+  dropped for that reading.
 - AC4 — `python -c "import build_records"` — imported; in a scratch copy of the kit with the `inventory` row out of `KINDS`, and in
   one with it out of `TYPED_RECORD_KINDS`, the import refused naming `inventory`.
 - AC5 — `python -c` — `loop_items.check_record_versions` over `tools/loop/loop.toml` gave the two

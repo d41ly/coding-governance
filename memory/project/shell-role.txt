@@ -72,7 +72,7 @@ tools/memory-recall/adopt-memory-recall.sh	240	e5bbc4e3fa1814889739855e3a0a03d37
 tools/memory-recall/recall-opened.test.sh	100	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/adopt-memory-tree.sh	642	31a5a0f7477ed368564e784a9276dabd2d1e27f9	widened:2026-12-22-build-TOOL-cFencedWalk-1-widen-1
 tools/memory-tree/check-memory-hygiene.sh	2400	c37f82d7f7a941fb0b67a2020c65ab2828a1bd70	widened:2026-12-27-build-TOOL-dIndexedDesign-38-widen-35
-tools/memory-tree/check-memory-hygiene.test.sh	4373	c37f82d7f7a941fb0b67a2020c65ab2828a1bd70	widened:2026-12-27-build-TOOL-dIndexedDesign-38-widen-35
+tools/memory-tree/check-memory-hygiene.test.sh	4382	afe235f29f1ae71a2f71486270d678a3767164be	widened:2026-12-27-build-TOOL-dIndexedDesign-46-widen-36
 tools/memory-tree/check-method-carriers.sh	223	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/memory-tree/check-method-carriers.test.sh	123	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/memory-tree/check-verdict-epoch.sh	339	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
@@ -148,7 +148,7 @@ tools/workflows/check-review-join.test.sh	531	ae3ba28ea51052e9e1bd07e5bf00619bd6
 tools/workflows/check-verifier-fanout.sh	275	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/workflows/check-verifier-fanout.test.sh	1472	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-25-widen-26
 tools/workflows/spec-audit-optin.test.sh	500	52bd8411dd2337b770ccd98f0417c398d8680c16	widened:2026-12-20-build-TOOL-dWellOiledMachine-1013-widen-95
-tools/workflows/tier2-review.test.sh	3965	e21eee3d24b46758d53e08133c4f198c96b8df55	widened:2026-12-26-build-TOOL-dIndexedDesign-16-widen-7
+tools/workflows/tier2-review.test.sh	3971	afe235f29f1ae71a2f71486270d678a3767164be	widened:2026-12-27-build-TOOL-dIndexedDesign-46-widen-36
 tools/workflows/unattended-build.test.sh	3441	c7a8f914eb0c19ff0d31f0b3d5618524a5822e02	widened:2026-12-26-build-TOOL-dIndexedDesign-5-widen-16
 tools/lib/template-cache.sh	81	f40895118614da5291bbeefa1701f88caaca8aa3	widened:2026-11-22-build-TOOL-dQuietDisk-37-widen-22
 tools/lib/owned-scratch.sh	39	3470633ba7207796277d51f89fca8329073ba9d3	widened:2026-11-22-build-TOOL-dQuietDisk-9-widen-15

@@ -916,10 +916,12 @@ SCOUTED_SEAM_INPUT_KEYS = ("prompt", "repo", "sha_before", "slug")
 
 def derive_scouted_seam_input(case):
     """What a scouted-seam case hands a scout: the keys SCOUTED_SEAM_INPUT_KEYS names, in its order, and nothing
-    else, so a key added to a case file is withheld until that tuple names it. A required key absent refuses."""
-    absent = next((k for k in SCOUTED_SEAM_INPUT_KEYS if k != "slug" and k not in case), None)
-    if absent is not None:
-        raise Refusal(f"case {case['id']}: no `{absent}`, a key every scouted-seam scout is handed")
+    else, so a key added to a case file is withheld until that tuple names it. A required key refuses where it is
+    absent or holds anything but a string with a character other than white space (TOOL-dIndexedDesign-46 S16)."""
+    bad = next((k for k in SCOUTED_SEAM_INPUT_KEYS if k != "slug" and not (isinstance(case.get(k), str) and case[k].strip())), None)
+    if bad is not None:
+        raise Refusal(f"case {case['id']}: " + (f"no `{bad}`" if bad not in case else f"`{bad}` holds {case[bad]!r}, no non-empty string")
+                      + ", a key every scouted-seam scout is handed")
     return {k: case[k] for k in SCOUTED_SEAM_INPUT_KEYS if k in case}
 
 
@@ -3162,7 +3164,7 @@ def run_selftest():
 
     def check_blind_keys_arm():
         """TOOL-dIndexedDesign-31: a planted key no tuple names never prints, though the deny-list it replaced prints it,
-        and a case lacking a required key refuses naming both."""
+        and a case whose required key is absent, or holds no non-empty string, refuses naming both."""
         planted = {"hint", "probe_evidence"}
         cases = [dict(c, slug="s", hint="x.py", probe_evidence="x.py ranked first") for c in blind]
         with tempfile.TemporaryDirectory() as tmp:
@@ -3179,9 +3181,14 @@ def run_selftest():
                 entry["case_input"] = held
             if not all(planted <= set(c["input"]) for c in loose):
                 return f"the deny-list printed no planted key, so the fixture proves nothing: {loose!r}"
-        with tempfile.TemporaryDirectory() as tmp:
-            root, src = build_blind_repo(tmp, [{k: v for k, v in blind[0].items() if k != "sha_before"}, blind[1]])
-            return check_refused(lambda: read_blind("scouted-seam", src, repo=root), "case a", "`sha_before`")
+        for key, first in (("sha_before", {k: v for k, v in blind[0].items() if k != "sha_before"}),
+                           ("prompt", dict(blind[0], prompt="")), ("repo", dict(blind[0], repo=None))):
+            with tempfile.TemporaryDirectory() as tmp:
+                root, src = build_blind_repo(tmp, [first, blind[1]])
+                why = check_refused(lambda: read_blind("scouted-seam", src, repo=root), "case a", f"`{key}`")
+            if why:
+                return why
+        return None
 
     def check_blind_controls_arm():
         """A case set with no control refuses, and one held out on every case prints."""

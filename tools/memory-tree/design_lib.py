@@ -626,6 +626,10 @@ TICKED = re.compile(r"`([^`\n]+)`")
 EDGE_BULLET = re.compile(r"^(?:-|\*)[ \t]*\*\*([^*]+)\*\*[ \t]+(.*)$")
 # A deploy-time token or an env assignment is never a path or a leg: the spec-token checker binds
 # this one, read here by `derive_dir_segments` (TOOL-dGroundRules-32 S9).
+#: The kit's one bound, in seconds, on a command it runs (TOOL-dIndexedDesign-46 S22); one that outlives it is killed
+PROBE_TIMEOUT_SECONDS = 30
+#: A citation's trailing line or line range
+CITE_TAIL = re.compile(r":\d+(-\d+)?$")
 NOT_A_TOKEN = re.compile(r"^(GATE_|\{\{|\$|~|'|\"|<)")
 # The spec format's sections, each canonical title and its tag (TOOL-dIndexedDesign-9 S1), in canon order: the
 # one table, printed by `--section-table`, which the hygiene engine builds the tagged canon from. A section is
@@ -956,7 +960,6 @@ def derive_tag_bundles(tags, root):
     `gov_tag.py bundle <tag>` prints when run at `root` (TOOL-dIndexedDesign-12 S5). The fold, the row
     budget and the mode are that verb's own. Any exit but 0 is a DesignRefusal naming the tag, the exit and the
     last line the verb wrote to stderr, and so is a call that outlives `PROBE_TIMEOUT_SECONDS` and is killed."""
-    from gen_build_index import PROBE_TIMEOUT_SECONDS   # noqa: E402  the kit's one bound on a command it runs
     tool = resolve_playbook_file("gov_tag.py")
     out = {}
     for tag in tags:
@@ -1164,12 +1167,37 @@ def check_writes_intersect(a, b):
     return any(check_guard_trips(p, q) or check_guard_trips(q, p) for p in a for q in b)
 
 
-def check_meet_path(tok):
-    """Whether a write-set word names a path two write sets can meet on (TOOL-dIndexedDesign-37 S1): a directory of
-    two or more real segments by `check_dir_shaped`, a file path with no empty, `.` or `..` segment, or a root file,
-    which is a word with no `/` and a `.` in it. A word with a space or a glob, or one `NOT_A_TOKEN` matches, is none.
-    WHAT THIS DOES NOT CHECK: that the file exists, so a policy key such as `design.forks` or a bare basename reads
+def check_path_shaped(tok, files):
+    """A path a join over the tracked `files` can resolve. The pre-wiring run over the live corpus produced every one of
+    these exclusions as a near-miss, and each would otherwise red an innocent spec.
+
+    A GLOB is a population, not a path — `tools/*/kit.toml` names a set and `git ls-files` will never
+    hold it. A `path:line` token belongs to the citation join, which grades the line number too;
+    grading it here reports the whole token as an untracked path, which is both wrong and confusing.
+    A trailing `/` or `.` is prose about path normalisation, not a path.
+    """
+    if NOT_A_TOKEN.match(tok) or " " in tok:
+        return False
+    if "*" in tok or "?" in tok:
+        return False
+    if CITE_TAIL.search(tok):
+        return False
+    if tok.rstrip("/.") != tok:
+        return False
+    return ("/" in tok and "." in tok.rsplit("/", 1)[1]) or tok in files
+
+
+def check_meet_path(tok, files=None):
+    """THE ONE WRITE-SET PATH PREDICATE (TOOL-dIndexedDesign-46 S10): whether a write-set word names a path. Given
+    `files`, the tracked paths, it answers as `check_path_shaped` or `check_dir_shaped` does, for a join that resolves
+    each word against the tree. Given none, it answers whether two write sets can meet on the word
+    (TOOL-dIndexedDesign-37 S1): a directory of two or more real segments by `check_dir_shaped`, a file path with no
+    empty, `.` or `..` segment, or a root file, which is a word with no `/` and a `.` in it. A word with a space or a
+    glob, or one `NOT_A_TOKEN` matches, is none.
+    WHAT THE SECOND DOES NOT CHECK: that the file exists, so a policy key such as `design.forks` or a bare basename reads
     as a root file, and a root file with no `.` in its name, `Makefile` say, reads as none."""
+    if files is not None:
+        return check_path_shaped(tok, files) or check_dir_shaped(tok)
     if NOT_A_TOKEN.match(tok) or " " in tok or "*" in tok or "?" in tok:
         return False
     if tok.endswith("/"):
@@ -1312,10 +1340,22 @@ def render_overlap_row(row):
     return f"{a} · {b} · {path} · {'' if said else 'un'}acknowledged"
 
 
+def write_typed_record(root, build, units, kind, title, fields, **given):
+    """THE ONE CALL of the record factory's writer (TOOL-dIndexedDesign-46 S2, S4): the next `kind` record of `build`, its
+    repo-relative path returned. The factory names it by the first of `units` and numbers it within the build; its Serves
+    line is widened here to every one. A write the factory refuses is a DesignRefusal."""
+    from build_records import write_record   # noqa: E402  the factory reads this module, so here and not at the top
+    head = f"**Serves:** {kind} {units[0]}\n"
+    wide = f"**Serves:** {kind} {' '.join(units)}\n**Caused-by:** {units[0]}\n"
+    try:
+        return write_record(root, build, units[0], kind, title, fields, place=lambda text: text.replace(head, wide, 1), **given)
+    except ValueError as e:
+        raise DesignRefusal(f"the {kind} record of {build} was not written: {e}") from None
+
+
 def write_overlap_record(root, build, designs, rows, today=None, memory_root="memory"):
-    """The next overlap record of `build` (TOOL-dIndexedDesign-2 S6), its repo-relative path returned:
-    `<date>-build-<first unit id>-overlap-<n>.md` in the build's `build/` folder, the typed kind's two fields, `Policy`
-    the value of `design.overlap` and `Read at` the commit read (TOOL-dIndexedDesign-38 S10), then one row per pair. It
+    """The next overlap record of `build` (TOOL-dIndexedDesign-2 S6), its repo-relative path returned: `Policy`, the
+    value of `design.overlap`, and `Read at`, the commit read (TOOL-dIndexedDesign-38 S10), then one row per pair. It
     serves each unit of the build holding a row, or every live unit where none does, whose one row is then `none`. A
     build with no live unit or no folder is a DesignRefusal."""
     own = sorted((d for d in designs if d.build == build), key=derive_design_order)
@@ -1328,17 +1368,9 @@ def write_overlap_record(root, build, designs, rows, today=None, memory_root="me
         raise DesignRefusal("git names no HEAD commit, so the record could not say what it read")
     paired = {u for row in rows for u in row[:2]}
     units = list(dict.fromkeys(d.unit for d in own if d.unit in paired or not rows))
-    taken = [int(m[1]) for p in (folder / "build").glob("*-overlap-*.md") if (m := re.search(r"-overlap-([0-9]+)\.md$", p.name))]
-    n = max(taken, default=0) + 1
-    rel = f"{memory_root}/builds/{build}/build/{today or datetime.date.today().isoformat()}-build-{units[0]}-overlap-{n}.md"
-    body = [f"- {render_overlap_row(row)}" for row in rows] or ["- none"]
-    text = "\n".join([f"# {units[0]} overlap {n} — the write sets of {build} that meet another build's", "",
-                      f"**Serves:** overlap {' '.join(units)}", f"**Caused-by:** {units[0]}", "",
-                      f"- **Policy:** {value}", f"- **Read at:** {at.stdout.decode('ascii').strip()}", "", *body, ""])
-    (folder / "build").mkdir(exist_ok=True)
-    with open(pathlib.Path(root, rel), "x", encoding="utf-8", newline="\n") as fh:
-        fh.write(text)
-    return rel
+    return write_typed_record(root, build, units, "overlap", f"the write sets of {build} that meet another build's",
+                              [("Policy", value), ("Read at", at.stdout.decode("ascii").strip())], today=today,
+                              lines=[f"- {render_overlap_row(row)}" for row in rows] or ["- none"])
 
 
 #: A unit id as a spec spells one, with its optional pin; group 1 is the slug.
@@ -1570,11 +1602,11 @@ FORK_ITEM_OPEN = re.compile(r"(?:- \*\*(?=(?:FACT-QUESTION[^A-Za-z0-9]+)?F[0-9]+
                             r"F[0-9]+(?:[^A-Za-z0-9]|$)))(?P<fact>FACT-QUESTION[^A-Za-z0-9]+)?(?P<id>F[0-9]+)")
 FORK_MARK = re.compile(r"RESOLVED \((owner|agent), ([0-9]{4}-[0-9]{2}-[0-9]{2})(?:, delegated)?\)")
 FORK_FIELDS = ("Fork", "Level", "Class", "Resolver", "Options", "Pick")
-FORK_CLASSES = ("fact", "preference", "goal")
-#: `design.forks`: each value's admitted fork classes per resolver, so a class outside the three is admitted by none
-FORK_ADMITS = {"agents-feature-rich-expandable": {"agent": FORK_CLASSES, "owner": FORK_CLASSES},
-               "preference-forks-park": {"agent": ("fact", "goal"), "owner": FORK_CLASSES},
-               "owner-decides-all": {"agent": (), "owner": FORK_CLASSES}}
+#: `design.forks`: each value's admitted fork classes per resolver, None for every class the kind's closed set holds in
+#: `build_records.KINDS`, the one home of that set (TOOL-dIndexedDesign-46 S19)
+FORK_ADMITS = {"agents-feature-rich-expandable": {"agent": None, "owner": None},
+               "preference-forks-park": {"agent": ("fact", "goal"), "owner": None},
+               "owner-decides-all": {"agent": (), "owner": None}}
 
 
 def read_served_kind(text):
@@ -1870,10 +1902,8 @@ def check_fork_records(root, slug, forks, held=None):
     memory_root = (read_design_conf(root).get("MEMORY_ROOT") or "memory").replace("\\", "/").strip("/")
     if held is None:
         held = read_kind_records(root, ("fork",), slug).get(slug, {}).get("fork", [])
-    from build_records import KINDS, derive_stem   # noqa: E402  the factory reads this module, so here and not at the top
-    name, folder = re.compile(derive_stem("fork") + r"([0-9]+)\.md"), pathlib.Path(root, memory_root, "builds", slug, "build")
-    taken = [int(m[1]) for p in folder.glob("*-fork-*.md") if (m := name.fullmatch(p.name))]
-    numbers = itertools.count(max(taken, default=0) + 1)
+    from build_records import KINDS, derive_next_record_number, render_record_name   # noqa: E402  read here, since it imports this
+    numbers = itertools.count(derive_next_record_number(root, slug, "fork"))
     records, out = {}, []
     for path, ids, text in held:
         said = {f: v[0] for f, v in read_record_lines(path, text, FORK_FIELDS).items()}
@@ -1892,7 +1922,7 @@ def check_fork_records(root, slug, forks, held=None):
             if path is None:
                 if resolver:
                     out.append(("fork", spec, f"{uid} {fid} carries an {resolver} mark of {date} and no fork record: write "
-                                f"{memory_root}/builds/{slug}/build/{date}-build-{uid}-fork-{next(numbers)}.md, bound "
+                                f"{memory_root}/builds/{slug}/build/{render_record_name(date, uid, 'fork', next(numbers))}, bound "
                                 f"`fork {uid}`, with `Fork: {fid}`"))
                 continue
             if resolver is None:
@@ -1918,7 +1948,8 @@ def check_fork_records(root, slug, forks, held=None):
                 out.append(("fork", path, f"{uid} {fid} is recorded as a {said['Class']} fork, and its item in {spec} "
                             f"carries {'the' if item['fact'] else 'no'} FACT-QUESTION prefix: a fork a probe decides is a fact, "
                             "and no other is"))
-            if said["Class"] not in FORK_ADMITS[forks][resolver]:
+            admitted = FORK_ADMITS[forks][resolver]
+            if admitted is not None and said["Class"] not in admitted:
                 out.append(("fork", path, f"{uid} {fid} is a {said['Class']} fork under an {resolver} mark, which design.forks "
                             f"{forks} does not admit: the owner marks it, or it is parked and stays open"))
         for key in [k for k in records if k[0] == uid]:
@@ -2002,23 +2033,15 @@ def resolve_commit(root, rev):
 
 
 def write_reentry_record(root, slug, feature, sides, shas, changes, said):
-    """The diff record of one changed feature (S4), its repo-relative path returned: the record factory names it, by
-    the feature's first unit, and numbers it, and its Serves line is widened here to every unit the feature declares in
-    `sides`, its answers at base and at head. `said` is `(affected, level, triggers)` as printed. A write the factory
-    refuses is a DesignRefusal."""
-    from build_records import write_record   # noqa: E402  the factory reads this module, so here and not at the top
+    """The diff record of one changed feature (S4), its repo-relative path returned, serving every unit the feature
+    declares in `sides`, its answers at base and at head. `said` is `(affected, level, triggers)` as printed."""
     units = list(dict.fromkeys(u for side in reversed(sides) for u in side.get(feature, {}).get("units", ())))
     affected, level, triggers = said
     fields = [("Feature", feature), ("Base", shas[0][:8]), ("Head", shas[1][:8]),
               *(("Change", f"{c.element} · {c.field} {c.op} · {c.kind}") for c in changes),
               ("Affected", " ".join(affected)), ("Triggers", " ".join(triggers) or "none"), ("Level", level),
               ("Route", REENTRY_ROUTES[level])]
-    head = f"**Serves:** diff {units[0]}\n"
-    wide = f"**Serves:** diff {' '.join(units)}\n**Caused-by:** {units[0]}\n"
-    try:
-        return write_record(root, slug, units[0], "diff", feature, fields, place=lambda text: text.replace(head, wide, 1))
-    except ValueError as e:
-        raise DesignRefusal(f"the diff record of {feature} was not written: {e}") from None
+    return write_typed_record(root, slug, units, "diff", feature, fields)
 
 
 #: The loop item whose row holds the design input's kinds and their routes, the one list of them (S6)
@@ -2118,6 +2141,7 @@ def write_decompose_fixture(top, plant):
     build. An item whose record's class is `fact` carries the FACT-QUESTION prefix, but in `fork-fact-unmarked`, and in
     `fork-question-unfact` beside a `preference` record; `fork-class-unlisted` records a class outside the three, and
     `fork-pick-foreign` a pick that is none of its own options. A re-entry, input or inventory case takes its two commits from `write_reentry_fixture`."""
+    from build_records import render_record_name   # noqa: E402  the factory reads this module, so here and not at the top
     root, resolver = write_scratch_repo(top), "owner" if plant == "fork-classes-owner" else "agent"
     one, two, three = (f"TOOL-tFix-{n}" for n in (1, 2, 3))
     mark = f"RESOLVED ({resolver}, {FIXTURE_DAY}" + (", delegated)" if resolver == "agent" else ")")
@@ -2154,7 +2178,7 @@ def write_decompose_fixture(top, plant):
              + "".join(f"| {n} | `{u}` |\n" for n, u in enumerate((one, two, three), 1)) + "\n<!-- /roster:units -->\n",
              **build_feature_record(units, ("record door", one, consumers, "open_record"), bound=bound), **dict(specs)}
     for n, (uid, fid, kind) in enumerate(((u, f, k) for u, own in held.items() for f, k in own.items()), 1):
-        files[f"memory/builds/tFix/build/{FIXTURE_DAY}-build-{uid}-fork-{n}.md"] = (
+        files["memory/builds/tFix/build/" + render_record_name(FIXTURE_DAY, uid, "fork", n)] = (
             f"# {uid} fork {n} — which door {fid} opens\n\n**Serves:** fork {uid}\n**Caused-by:** {uid}\n\n"
             f"- **Fork:** {'F7' if plant == 'fork-stray' else fid}\n"
             f"- **Level:** unit\n- **Class:** {kind}\n- **Resolver:** {'owner' if plant == 'fork-resolver' else resolver}\n"
@@ -2511,10 +2535,10 @@ def run_bundle_verb(tags):
 
 
 def check_build_readme(root, slug, memory_root="memory"):
-    """A DesignRefusal unless `slug` is whole a build slug, by `backlog.SLUG_RE`, and names a build holding a README: the
-    guard of a write into a build's folder (TOOL-dIndexedDesign-38 S42)."""
-    from backlog import SLUG_RE   # noqa: E402  the kit's one slug grammar
-    if not SLUG_RE.fullmatch(slug) or not pathlib.Path(root, memory_root, "builds", slug, "README.md").is_file():
+    """A DesignRefusal unless `slug` is whole a build slug, by `backlog.check_build_slug`, and names a build holding a
+    README: the guard of a write into a build's folder (TOOL-dIndexedDesign-38 S42)."""
+    from backlog import check_build_slug   # noqa: E402  the kit's one slug guard
+    if not check_build_slug(slug) or not pathlib.Path(root, memory_root, "builds", slug, "README.md").is_file():
         raise DesignRefusal(f"{slug!r} names no build of this tree: {memory_root}/builds/<slug>/README.md is absent")
 
 

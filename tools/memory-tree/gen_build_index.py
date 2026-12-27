@@ -203,7 +203,7 @@ from tree_lib import (  # noqa: E402  the kit's shared helpers
     parse_conf, parse_spec_h1, read_adding_commits, read_bindings, read_blobs_at, read_id_pins, read_policy_value,
     read_reuse_scouts, read_text, record_paths, unfenced, unfenced_lines,
     add_leg_counts, check_reuse_scout, read_rows_at, read_scout_classes, render_leg_line,
-    build_roster_re, derive_roster_params, extract_roster_ids, extract_roster_row,
+    build_roster_re, derive_roster_params, extract_roster_ids, extract_roster_row, scan_bash,
 )
 import atexit
 import time
@@ -4279,33 +4279,103 @@ def cmd_check_reuse_scouts(root: str, conf: dict, slug: str | None, staged: bool
     return 2 if unread else 1 if found else 0
 
 
+#: An opt-in's date, the shape the unattended driver's `check_authorization` admits and nothing looser
+AUDIT_DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+#: The conf on stdin evaluated the driver's way (TOOL-dIndexedDesign-52 S2): the key blanked first, then two newlines and
+#: a sentinel printed from inside the evaluated text, so it appears only where the read reached the end. The evaluation
+#: sits in a function, as the driver's does, since a `return` outside one ends nothing
+AUDIT_DEFAULT_SH = ("set -u; _cf=$(cat); SPEC_AUDIT_DEFAULT=''; exec 3>&1; read_conf() { "
+                    "eval \"$_cf\"$'\\n\\n''printf \"OK %s\" \"${SPEC_AUDIT_DEFAULT:-}\" >&3'; }; read_conf >/dev/null 2>&1")
+
+
+def run_audit_read(root: str, argv: list, what: str, blob: bytes | None = None):
+    """One bounded child of the opt-in's reader at `root`, `blob` its stdin; one that outlives the kit's bound is a
+    Problem naming `what`."""
+    try:
+        return subprocess.run(argv, cwd=root, input=blob or b"", capture_output=True, timeout=design_lib.PROBE_TIMEOUT_SECONDS,
+                              env=dict(_build_git_env(), PYTHONIOENCODING="utf-8"))
+    except subprocess.TimeoutExpired:
+        raise Problem(f"{what}: its reader outlived {design_lib.PROBE_TIMEOUT_SECONDS}s") from None
+
+
+def read_audit_default(root: str) -> tuple:
+    """`(landed revision, SPEC_AUDIT_DEFAULT there, blank for none)`, the revision the policy kit's shim names. A revision
+    nobody can name, a conf not evaluated to its end and a value that is no date are each a Problem, never no default."""
+    say, bash = "the project's SPEC_AUDIT_DEFAULT was not read", scan_bash()
+    try:
+        shim = backlog.resolve_kit_dir("policy", "policy-shim.sh", os.path.dirname(os.path.abspath(__file__))) / "policy-shim.sh"
+    except LookupError as exc:
+        raise Problem(f"{say}: {exc}") from None
+    if not bash[0]:
+        raise Problem(f"{say}: {bash[2]}")
+    landed = run_audit_read(root, [bash[0], shim.as_posix(), "landed"], say)
+    if landed.returncode:
+        raise Problem(f"{say}: {landed.stderr.decode('utf-8', 'replace').strip()}")
+    rev = landed.stdout.decode("ascii", "replace").strip()
+    held = design_lib.run_git(root, "show", f"{rev}:.unattended.conf")
+    if held.returncode:
+        return rev, ""
+    said = run_audit_read(root, [bash[0], "-c", AUDIT_DEFAULT_SH], say, held.stdout).stdout.decode("utf-8", "replace")
+    if not said.startswith("OK "):
+        raise Problem(f"SPEC_AUDIT_DEFAULT is unknown, source project: the read of .unattended.conf at {rev[:8]} was cut short "
+                      "before its end, by a return, an exit, an unbound reference or a syntax error")
+    value = said[3:]
+    if value and not AUDIT_DATE_RE.fullmatch(value):
+        raise Problem(f"SPEC_AUDIT_DEFAULT, source project, reads {value!r} in .unattended.conf at {rev[:8]}, which is no "
+                      "YYYY-MM-DD date")
+    return rev, value
+
+
+def check_placed_audit(root: str, rev: str, slug: str) -> bool:
+    """Whether the build's `build/` folder at `rev` holds the owner's placed `spec audit`: a disposition record whose Item
+    is `item.entry.place`, its Disposition `breakpoint` and its Reason that name, whole or before ` · request `."""
+    folder = f"{load_conf(root)['MEMORY_ROOT']}/builds/{slug}/build/"
+    paths = [p for p in read_tree_paths(root, rev) if p.startswith(folder) and re.search(r"-disposition-[0-9][^/]*\.md$", p)]
+    for path, text in read_blobs_at_rev(root, rev, paths).items():
+        said = design_lib.read_record_lines(path, text or "", ())
+        if ("item.entry.place" in said.get("Item", ()) and "breakpoint" in said.get("Disposition", ())
+                and any(re.match(r"spec audit(?: · request |$)", reason) for reason in said.get("Reason", ()))):
+            return True
+    return False
+
+
 def check_spec_audit_declared(root: str, slug: str) -> bool:
-    """THE ONE PREDICATE for "the build declares a spec audit" (TOOL-dIndexedDesign-38 S3), in the order the unattended
-    driver reads the opt-in: `review.design` first, through the loop kit's `breakpoints.py stage --stage=design` at the
-    landed revision, where `owed` declares one and `not-owed` none, whatever the README carries; and under `opt-in`, or where
-    no loop kit answers, the README's `spec-audit:` key, or the `spec-audit:` fact the driver recorded in the run-state
-    file, which holds a project default's too (TOOL-dIndexedDesign-16 S9). A read the verb refuses is a Problem."""
+    """THE ONE PREDICATE for "the build declares a spec audit" (TOOL-dIndexedDesign-38 S3), over the four sources the
+    unattended driver's `check_authorization` reads, in its order (TOOL-dIndexedDesign-46 S11). `review.design` comes first,
+    through the loop kit's `breakpoints.py stage --stage=design` at the landed revision: `owed` declares one and `not-owed`
+    none, and no other source is read. Under `opt-in`, or where no loop kit answers, a dated `spec-audit:` line of the
+    working tree's README declares it, else a dated `SPEC_AUDIT_DEFAULT` at the landed revision, else the owner's placed
+    `spec audit` there.
+
+    A key that is there and holds no date, a bare one included, is a Problem naming the key, its source and the value, and
+    so is a read that did not finish: only a missing key reads absent (TOOL-dIndexedDesign-52 S1)."""
+    say = f"review.design was not read for {slug}"
     try:
         verb = backlog.resolve_kit_dir("loop", "breakpoints.py", os.path.dirname(os.path.abspath(__file__))) / "breakpoints.py"
-        done = subprocess.run([sys.executable, str(verb), "stage", "--stage=design", f"--build={slug}"], cwd=root,
-                              capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL,
-                              env=dict(_build_git_env(), PYTHONIOENCODING="utf-8"), timeout=PROBE_TIMEOUT_SECONDS)
+        done = run_audit_read(root, [sys.executable, str(verb), "stage", "--stage=design", f"--build={slug}"], say)
     except LookupError:   # an install without the loop kit, which the driver reads as opt-in too
         done = None
-    except subprocess.TimeoutExpired:
-        raise Problem(f"review.design was not read for {slug}: the loop kit's reader outlived {PROBE_TIMEOUT_SECONDS}s")
-    said = (done.stdout.strip() or done.stderr.strip()).split("\n")[0] if done else ""
+    said = (done.stdout.strip() or done.stderr.strip()).decode("utf-8", "replace").split("\n")[0].strip() if done else ""
     if done and done.returncode and not (done.returncode == 2 and said.startswith("breakpoints: unarmed · ")):
-        raise Problem(f"review.design was not read for {slug}, exit {done.returncode}: {said}")
+        raise Problem(f"{say}, exit {done.returncode}: {said}")
     answer = said.rpartition(" · ")[2] if done and not done.returncode else "opt-in"
     if answer != "opt-in":
         return answer == "owed"
-    folder = os.path.join(root, load_conf(root)["MEMORY_ROOT"], "builds", slug)
-    readme = os.path.join(folder, "README.md")
-    if os.path.isfile(readme) and parse_front_matter(readme, slug).get("spec-audit"):
+    readme = os.path.join(root, load_conf(root)["MEMORY_ROOT"], "builds", slug, "README.md")
+    text, why = read_text_or_none(readme) if os.path.isfile(readme) else ("", "")
+    if why:
+        raise Problem(f"spec-audit, source readme, was not read: the README of {slug} is {why}")
+    head = text.split("\n")
+    keys = itertools.takewhile(lambda line: line.rstrip() != "---", head[1:] if head[0].rstrip() == "---" else ())
+    key = next((line for line in keys if line.startswith("spec-audit:")), None)
+    if key is not None:
+        value = key.partition(":")[2].strip()
+        if not AUDIT_DATE_RE.fullmatch(value):
+            raise Problem(f"spec-audit, source readme, reads {value or '(empty)'} in the README of {slug}, which is no "
+                          "YYYY-MM-DD date, so whether the build declares a spec audit is unknown")
         return True
-    run_state, _why = read_text_or_none(os.path.join(folder, "RUN.md"))
-    return bool(run_state and re.search(r"^spec-audit: \d{4}-\d{2}-\d{2}\s*$", run_state, re.M))
+    rev, value = read_audit_default(root)
+    return bool(value) or check_placed_audit(root, rev, slug)
 
 
 def read_lens_readings(root: str, conf: dict, slug: str) -> dict:
@@ -5332,10 +5402,9 @@ PROBE_ALLOW_KEY = "PROBE_ALLOW"
 #: separated by whitespace — the two separators cannot be the same character or a two-token entry
 #: would be indistinguishable from two one-token ones.
 PROBE_ENTRY_SEP = "|"
-#: The bound, in seconds. A command that outlives it is KILLED and reported as never answered,
-#: which is a different outcome from a failure and is printed as one: a probe that hung tells you
-#: nothing about the ask, and reporting it as a red would be a claim the run cannot support.
-PROBE_TIMEOUT_SECONDS = 30
+#: The bound is `design_lib.PROBE_TIMEOUT_SECONDS`. A command that outlives it is KILLED and reported as never
+#: answered, a different outcome from a failure: a probe that hung tells you nothing about the ask, and
+#: reporting it as a red would be a claim the run cannot support.
 #: How much of a probe's output is printed. The whole of it would land in a transcript.
 PROBE_TAIL_LINES = 20
 #: Refused BEFORE the command is split, never escaped. Every one of these means something to a
@@ -5449,10 +5518,10 @@ def cmd_probe(root: str, conf: dict, corpus, ask_id: str) -> int:
     if why:
         print(f"probe {ask_id} · REFUSED · {why}")
         return 2
-    status, output, answered = run_probe(root, argv, PROBE_TIMEOUT_SECONDS)
+    status, output, answered = run_probe(root, argv, design_lib.PROBE_TIMEOUT_SECONDS)
     if not answered:
         print(f"probe {ask_id} · NEVER ANSWERED · `{' '.join(argv)}` outlived the "
-              f"{PROBE_TIMEOUT_SECONDS}s bound and was killed, so it says nothing about this ask")
+              f"{design_lib.PROBE_TIMEOUT_SECONDS}s bound and was killed, so it says nothing about this ask")
         return 2
     print(f"probe {ask_id} · RAN · `{' '.join(argv)}` · exit {status}")
     tail = [line for line in output.split("\n") if line.strip()][-PROBE_TAIL_LINES:]
@@ -7608,28 +7677,54 @@ def test_coverage_region(arm) -> None:
             lambda: read_exit() + "END")
         write_lens(1, kind="spec-audit", tail=shape % "skip")
         arm("TOOL-dIndexedDesign-16 S9 — and one that did not is none", f"rc=1 {lens_none}", read_exit)
-        write_policy('design.coverage.semantic = "with-spec-audit"\n')
-        arm("TOOL-dIndexedDesign-16 AC11 — with-spec-audit owes nothing where no audit is declared", "rc=0 END",
-            lambda: read_exit() + "END")
-        write_text(os.path.join(t, "memory", "builds", "dAlpha", "RUN.md"), f"## Run facts\nspec-audit: {cut}\n")
-        arm("TOOL-dIndexedDesign-16 S9 — and owes it where the run-state file records one", f"rc=1 {lens_none}", read_exit)
-        # TOOL-dIndexedDesign-38 AC3 — `review.design` outranks that record both ways, through the loop kit's reader. RED
-        # staged at the close by `check_spec_audit_declared` answering from the build's own files first.
+        semantic, clean = 'design.coverage.semantic = "with-spec-audit"\n', read_text(readme["dAlpha"])
+
+        def read_optin(key=None, conf="", policy=""):
+            """The exit's lines, or its refusal, over a README holding `spec-audit:<key>`, a committed project conf and
+            what `policy` adds to the policy file."""
+            write_text(readme["dAlpha"], clean if key is None else clean.replace("\nopened: ", f"\nspec-audit:{key}\nopened: ", 1))
+            write_text(os.path.join(t, ".unattended.conf"), conf)
+            write_policy(semantic + policy)
+            rc, said = _read_mode(cmd_design_exit, t, conf_on, "dAlpha")
+            return f"rc={rc} " + " | ".join(ln.removeprefix("design-exit: ") for ln in said.splitlines()
+                                            if " · design.coverage.semantic " not in ln) + " END"
+
+        # TOOL-dIndexedDesign-46 AC9 and TOOL-dIndexedDesign-52 AC1, AC2 — each input class of the opt-in answered as the
+        # driver answers it. RED staged at the close by a present key that holds no date reading absent.
+        dated, placed = f'SPEC_AUDIT_DEFAULT="{cut}"\n', f"memory/builds/dAlpha/build/{cut}-build-ARCH-dAlpha-1-disposition-1.md"
+        for said, want, key, conf in (
+                ("owes nothing where no audit is declared", "rc=0  END", None, ""),
+                ("owes one under a dated README key", f"rc=1 {lens_none} END", f" {cut}", ""),
+                ("refuses a README key of no date, a dated default beside it", "spec-audit, source readme, reads yes in", " yes", dated),
+                ("refuses a bare README key", "spec-audit, source readme, reads (empty) in", "", ""),
+                ("owes one under a dated project default, the conf ending in `false`", f"rc=1 {lens_none} END", None, dated + "false\n"),
+                ("refuses a project default of no date", "SPEC_AUDIT_DEFAULT, source project, reads 'soon' in", None,
+                 'SPEC_AUDIT_DEFAULT="soon"\n'),
+                ("refuses a project conf cut short", "SPEC_AUDIT_DEFAULT is unknown, source project: the read of", None,
+                 "return 0\n" + dated)):
+            arm(f"TOOL-dIndexedDesign-46 AC9 — with-spec-audit {said}", want, lambda key=key, conf=conf: read_optin(key, conf))
+        write_text(os.path.join(t, *placed.split("/")), f"# ARCH-dAlpha-1 disposition 1 — t\n\n**Serves:** disposition ARCH-dAlpha-1\n\n"  # census: kept cause-writer fixture: a record head its fixture plants
+                   "- **Item:** item.entry.place\n- **Disposition:** breakpoint\n- **Channel:** prompt\n"
+                   "- **Reason:** spec audit · request 0a1b\n- **Caused-by:** ARCH-dAlpha-1\n")
+        arm("TOOL-dIndexedDesign-46 AC9 — with-spec-audit owes one where the owner placed a spec audit", f"rc=1 {lens_none} END",
+            read_optin)
+        os.remove(os.path.join(t, *placed.split("/")))
+        # TOOL-dIndexedDesign-38 AC3 — `review.design` outranks the build's own files both ways, through the loop kit's reader.
+        # RED staged at the close by `check_spec_audit_declared` answering from the README first.
         try:
             backlog.resolve_kit_dir("loop", "breakpoints.py", os.path.dirname(os.path.abspath(__file__)))
         except LookupError as exc:
             print(f"arm unarmed TOOL-dIndexedDesign-38 AC3 — {exc}")
         else:
-            write_policy('design.coverage.semantic = "with-spec-audit"\nreview.design = "off"\n')
-            arm("TOOL-dIndexedDesign-38 AC3 — a policy of off declares no audit whatever the build records", "rc=0 END",
-                lambda: read_exit() + "END")
-            os.remove(os.path.join(t, "memory", "builds", "dAlpha", "RUN.md"))
-            write_policy('design.coverage.semantic = "with-spec-audit"\nreview.design = "owed"\n')
-            arm("TOOL-dIndexedDesign-38 AC3 — a policy of owed declares one with nothing recorded", f"rc=1 {lens_none}", read_exit)
-            write_text(os.path.join(t, "memory", "builds", "dAlpha", "RUN.md"), f"## Run facts\nspec-audit: {cut}\n")
+            for key in (f" {cut}", " yes"):
+                arm(f"TOOL-dIndexedDesign-38 AC3 — a policy of off declares no audit over a README key of{key}", "rc=0  END",
+                    lambda key=key: read_optin(key, policy='review.design = "off"\n'))
+            arm("TOOL-dIndexedDesign-38 AC3 — a policy of owed declares one with nothing recorded", f"rc=1 {lens_none} END",
+                lambda: read_optin(policy='review.design = "owed"\n'))
+        write_text(readme["dAlpha"], clean)
         write_policy('design.coverage.semantic = "off"\n')
         arm("TOOL-dIndexedDesign-16 AC11 — off owes nothing", "rc=0 END", lambda: read_exit() + "END")
-        run("git", "rm", "-q", "-r", "-f", "--", "memory/builds/dAlpha/RUN.md", "memory/builds/dAlpha/reviews", cwd=t)
+        run("git", "rm", "-q", "-r", "-f", "--", ".unattended.conf", "memory/builds/dAlpha/reviews", cwd=t)
         write_policy("")
         cmd_write(t, conf_on)
         # AC11 — the checker staged alone owes a render while the key is set, and not while it is blank.
@@ -11195,7 +11290,7 @@ def cmd_selftest() -> int:
         arm("a command that outlives the bound is killed and reported as NEVER ANSWERED",
             "status=None answered=False", lambda: f"status={_sleep[0]} answered={_sleep[2]}")
         arm("the declared default bound is a positive number of seconds", "True",
-            lambda: str(isinstance(PROBE_TIMEOUT_SECONDS, int) and PROBE_TIMEOUT_SECONDS > 0))
+            lambda: str(isinstance(design_lib.PROBE_TIMEOUT_SECONDS, int) and design_lib.PROBE_TIMEOUT_SECONDS > 0))
         _rc9d, _so9d, _se9d = _read_asks_run(
             et, _build_probe_tree(_RUNNABLE, _probe_ask, rows=[backlog.render_scope_row(
                 "EXMP-aFoo-40", (("seen", "`memory/builds/aBar/README.md`@abc1234 run `git log`"),))]),
@@ -12171,7 +12266,7 @@ def read_doctor_args(argv: list) -> str:
     slug = argv[0]
     if "/" in slug or "\\" in slug:
         raise Problem(f"--doctor takes a slug, not a path: `{slug}`. {DOCTOR_USAGE}")
-    if not backlog.SLUG_RE.match(slug):
+    if not backlog.check_build_slug(slug):
         raise Problem(f"`{slug}` is not a build slug. {DOCTOR_USAGE}")
     return slug
 

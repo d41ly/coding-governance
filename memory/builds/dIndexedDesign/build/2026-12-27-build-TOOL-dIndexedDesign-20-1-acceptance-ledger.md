@@ -20,6 +20,7 @@ block, `test_reentry_joins`, was run alone outside its suite and every arm of it
   latter `feature`; with `[]`, no valid revision before it, exit 2 naming `design.reentry`; `--flag interface-change` exit 1.
 - AC5 — `--reentry tFix --base HEAD~1 --write` — two runs over `reentry-breaking` wrote `-TOOL-tFix-1-diff-1.md` and
   `-diff-2.md`, each bound `diff TOOL-tFix-1 TOOL-tFix-2`, its `Change`, `Triggers`, `Level` and `Route` as printed.
+  Note, TOOL-dIndexedDesign-46 S6: the `<n>` of a `diff` record is the next number free within the build, not within the unit.
 - AC6 — `python design_lib.py --input tFix --kind amendment <path>` — over `--plant input` it printed the kind, the path at the
   head's sha8 and route `item.design.reentry`; `--kind plan-revision` printed `item.design.inventory`; `--kind patch` exit 1
   naming the two outcomes; a path the head does not hold exit 1; over a plant with no loop row exit 2.

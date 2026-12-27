@@ -24,7 +24,8 @@ sys.dont_write_bytecode = True
 KIT = pathlib.Path(__file__).resolve().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
-import build_records  # noqa: E402  siblings of this file, reached by the path insert above
+import backlog  # noqa: E402  siblings of this file, reached by the path insert above
+import build_records  # noqa: E402
 import design_lib  # noqa: E402
 import gen_build_index  # noqa: E402
 import record_kinds  # noqa: E402
@@ -202,6 +203,8 @@ def run_context(root, slug) -> tuple:
 def run_write(root, slug, source) -> tuple:
     """`(lines, exit)`: the plan in the TOML file `source` graded, and written as the next record where nothing is
     found. The record is composed from the parsed plan, never from the file's own text."""
+    if not backlog.check_build_slug(slug):   # before any read, since this verb writes into the build's folder
+        raise PlanRefusal(f"{slug!r} is no build slug")
     units, _unread = read_build_units(root, slug)
     if not units:
         raise PlanRefusal(f"{slug} holds no unit outside {' and '.join(TERMINAL)}, so there is nothing to plan")

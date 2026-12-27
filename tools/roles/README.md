@@ -1150,7 +1150,7 @@ Protocols section lists.
   gate and spawn guard arm on. `--check` grades all three and is the `roles render wiring` leg.
 - Start a new session after an install or an update that moved an agent type: a running session
   cannot spawn a type written after it started.
-- `/build` drives three of the harnesses the workflow table names, which all ship in the `review-harness`
+- `/build` drives the harnesses `workflows.toml` names, which ship in the `review-harness`
   kit, not a default. Without it the role agents, the handoffs and the gates still work, and the
   catalogue checker, the agent render and `check-wiring.sh` each print a `note` per absent harness,
   which `.claude/roles.json` does not list. The agent render is the one reader that prints `misplaced`, for a harness its kit holds elsewhere

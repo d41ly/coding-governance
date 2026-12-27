@@ -12,6 +12,7 @@ The unit had nothing left to build. The `gov-researcher` of `memory/builds/dInde
   window is only the lack of a `coverage-lens` reading.
 - AC2 — `coverage: 'with'` — a stub run spawned the five spec lenses and then the coverage agent, whose finding reached the
   Verify stage tagged lens `coverage`; `grep -c 'key = "coverage"'` over `tools/workflows/lenses.toml` printed 0.
+  Note, TOOL-dIndexedDesign-46 S26: the render step is `check-protocol-parity.test.sh --render`, which writes `tier2-review.js`.
 - AC3 — `coverage: 'only'` — the coverage agent alone ran, no spec lens, its record carrying `**Serves:** coverage-lens`;
   under `coverage: 'skip'` no coverage agent ran. Staged copies without each skip failed.
 - AC4 — `coverage: 'with'` — no share line named `coverage` under it or `'skip'`, and none printed under `'only'`; the
