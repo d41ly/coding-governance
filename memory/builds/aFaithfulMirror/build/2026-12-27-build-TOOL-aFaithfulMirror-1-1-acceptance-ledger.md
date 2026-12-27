@@ -31,3 +31,24 @@ staged breaks in a scratch clone. Each break was staged alone in that clone, and
 
 The pinned values were also worked out apart from the kits, by `hashlib` over the same bytes, and are equal. Deviations 2
 and 3 say how the plant departs from the spec's table.
+
+## The fix pass after the closing review's round 2
+
+The fixture `KNOWN_KITS` now reaches every branch of the import walk that decides which modules a version covers, and
+`KNOWN_ANSWER` is pinned again with `INDEX_SCHEMA` at 5. `neighbour-version` exits 0 with its five steps held, in this
+tree and in a scratch clone. One script then staged each break alone in that clone. Each run exited 1 with step 5 FAILED
+on other versions, and where nothing more is said step 5 alone failed:
+
+- only the start's own imports followed, so `known_deep` is lost: steps 1, 4 and 5 FAILED.
+- `from known_from import a` unread, and apart from it `from known_from_dotted.sub import b` with its name not cut.
+- `import known_dotted.sub` with its name not cut.
+- the relative `from .known_relative import c` read as an absolute one.
+- the `body` of a function unread, and apart from it the field `body` dropped whole: steps 2 to 5 FAILED for each.
+- the field `handlers`, `orelse`, `finalbody` or `cases` dropped, four breaks.
+- the last directory winning `known_shared`, which both kit directories hold with different bytes.
+- the literal `__import__("known_dynamic")` read as an import.
+- the three of fix pass 1 again: the sort reversed; the running kit's memory-tree read, steps 2 to 5 FAILED; and
+  `INDEX_SCHEMA` moved, with equal values under another number.
+
+The pins equal a `hashlib` computation over closures typed by hand, which calls no walk of the kits. No branch of the fix
+record is left that moves nothing, so `tag_index.py` is not edited. The runs used Python 3.15, the floor, which parses `match`.

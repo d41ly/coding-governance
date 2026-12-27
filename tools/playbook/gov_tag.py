@@ -947,17 +947,42 @@ print(json.dumps([versions, parsed]))
 
 
 #: the known answer of `neighbour-version`: a playbook kit and a memory-tree of fixed bytes, no path of this install in
-#: them, then the `INDEX_SCHEMA` number and the versions, conf key and versions digest that number's rules derive
+#: them, then the `INDEX_SCHEMA` number and the versions, conf key and versions digest that number's rules derive.
+#: Each import reaches a module no other one does; `known_relative`, `known_dynamic` and memory-tree's `known_shared`
+#: stay out. So the answer moves with each kind of import, each field `scan_static_names` walks and the order of `dirs`
 KNOWN_KITS = {
     "playbook/tag_index.py": "import tree_lib\n",
-    "playbook/known_extractor.py": "import known_helper\n",
+    "playbook/known_extractor.py": '''import known_helper, known_shared, known_dotted.sub
+from known_from import a
+from known_from_dotted.sub import b
+from .known_relative import c
+__import__("known_dynamic")
+def extract_known():
+    import known_body
+try:
+    pass
+except ImportError:
+    import known_handlers
+else:
+    import known_orelse
+finally:
+    import known_finalbody
+match a:
+    case 1:
+        import known_cases
+''',
+    "playbook/known_relative.py": "RELATIVE = 1\n",
+    "playbook/known_shared.py": "SHARED = 1\n",
     "playbook/namespaces.toml": derive_fixture_row("known", "known_extractor:extract_known"),
     "memory-tree/tree_lib.py": "ANCHOR = 1\n",
-    "memory-tree/known_helper.py": "HELPER = 1\n",
+    "memory-tree/known_helper.py": "import known_deep\n",
+    "memory-tree/known_shared.py": "SHARED = 2\n",
+    **{f"memory-tree/known_{name}.py": f"{name.upper()} = 1\n" for name in (
+        "deep", "dotted", "from", "from_dotted", "dynamic", "body", "handlers", "orelse", "finalbody", "cases")},
 }
 KNOWN_CONF = ("records", "CHARTER.md", "kits/known")
-KNOWN_ANSWER = (5, {"tag_index:extract_citations": "8c251e32a645", "known_extractor:extract_known": "496c5c9b3840"},
-                "feacda7860b5", "2a83a33362a6")
+KNOWN_ANSWER = (5, {"tag_index:extract_citations": "8c251e32a645", "known_extractor:extract_known": "df12d0c01d9e"},
+                "feacda7860b5", "5ddcefc45530")
 
 
 def run_kit_child(where, tops) -> tuple:
