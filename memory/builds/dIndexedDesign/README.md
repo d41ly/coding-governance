@@ -89,7 +89,7 @@ ids TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63 TOOL-dIndexedDesign-64 TOOL-dI
 |---|---|---|---|---|---|
 | [TOOL-dIndexedDesign-9 — spec sections named by tag across tiers: one heading rule, one reader and its twins, and the tagged canon behind a cutoff](spec/2026-10-28-spec-TOOL-dIndexedDesign-9.md) | 1 | 2 | CLOSED | rev-7 | 2026-12-26 |
 | [TOOL-dIndexedDesign-12 — the structured spec's typed edges: `implements=` and `decides=` read through one spec-site adapter, and `design.seams` reading a tag's bundle](spec/2026-10-28-spec-TOOL-dIndexedDesign-12.md) | 2 | 2 | CLOSED | rev-7 | 2026-12-26 |
-| [TOOL-dIndexedDesign-16 — design coverage by policy: the carries join read at each Design exit and each spec revision, `UNCARRIED`, and the coverage lens](spec/2026-10-28-spec-TOOL-dIndexedDesign-16.md) | 3 | 2 | INPROGRESS | rev-8 | 2026-12-26 |
+| [TOOL-dIndexedDesign-16 — design coverage by policy: the carries join read at each Design exit and each spec revision, `UNCARRIED`, and the coverage lens](spec/2026-10-28-spec-TOOL-dIndexedDesign-16.md) | 3 | 2 | CLOSED | rev-8 | 2026-12-26 |
 | [TOOL-dIndexedDesign-1 — the Design-to-Build hand-off as `design.handoff` says](spec/2026-10-28-spec-TOOL-dIndexedDesign-1.md) | 4 | 2 | CLOSED | rev-10 | 2026-12-26 |
 | [TOOL-dIndexedDesign-35 — the coverage lens runs as its own one-agent stage, so `SPEC_LENSES` stays at the agent-cap hook's five-lens bound and no checklist share reaches a lens that does not run](spec/2026-10-28-spec-TOOL-dIndexedDesign-35.md) | 4 | 2 | CLOSED | rev-6 | 2026-12-26 |
 | [TOOL-dIndexedDesign-36 — BUILD-METHOD M6 names the refusals `--dispatch` gained, and stops saying it refuses "on nothing else"](spec/2026-10-28-spec-TOOL-dIndexedDesign-36.md) | 5 | 2 | CLOSED | rev-4 | 2026-12-26 |
