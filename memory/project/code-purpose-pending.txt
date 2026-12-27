@@ -2004,6 +2004,8 @@ tools/loop/deploy_fixture.py::check_carried_close.read_leases	none	1	a599c532e4d
 tools/loop/deploy_fixture.py::check_core_ci.run_core	none	1	d99345f0c5bf5594bff827e2d79bedf83909ca25	seeded
 tools/loop/deploy_fixture.py::check_core_routes.run_file	none	1	d99345f0c5bf5594bff827e2d79bedf83909ca25	seeded
 tools/loop/deploy_fixture.py::check_core_unplanted.run_walk	none	1	fab08f8574d394d45ef48618eb4dd31997da225a	seeded
+tools/loop/deploy_fixture.py::check_derived_tips.read_tip	none	1	97ad8c4f8d39e49ed63bc693d7ae9ee954857021	seeded
+tools/loop/deploy_fixture.py::check_derived_tips.write_planted	none	1	97ad8c4f8d39e49ed63bc693d7ae9ee954857021	seeded
 tools/loop/deploy_fixture.py::check_engine_close.run_close	none	1	e3f4a9f81b22f50fd29e0ecffa7ff8c6ed0166f4	seeded
 tools/loop/deploy_fixture.py::check_engine_close.run_sweep	none	1	e3f4a9f81b22f50fd29e0ecffa7ff8c6ed0166f4	seeded
 tools/loop/deploy_fixture.py::check_engine_walk.read_comparison	none	1	e3f4a9f81b22f50fd29e0ecffa7ff8c6ed0166f4	seeded
@@ -2013,7 +2015,6 @@ tools/loop/deploy_fixture.py::check_items_wired.run_wired	none	1	730d90a81d9e039
 tools/loop/deploy_fixture.py::check_records_order.write_records	none	1	60f848fb89547774f9c5457fb6e35cc66b6efcd1	seeded
 tools/loop/deploy_fixture.py::check_review_disposed.read_filed	none	1	9ac9fb334e423767d6ee8f42b179645e1be30a3b	seeded
 tools/loop/deploy_fixture.py::check_review_pin.check_unpinned	none	1	7e63f57d762c10e62e7b186f2a158f7a00a2c8b0	seeded
-tools/loop/deploy_fixture.py::check_review_pin.run_pin	none	1	7e63f57d762c10e62e7b186f2a158f7a00a2c8b0	seeded
 tools/loop/deploy_fixture.py::check_review_values.run_review	none	1	9ac9fb334e423767d6ee8f42b179645e1be30a3b	seeded
 tools/loop/deploy_fixture.py::check_two_runs.check_step	none	1	e5e19fd6756b9b360516b4a236c3a132958162a0	seeded
 tools/loop/deploy_fixture.py::remove_tree.set_writable	none	1	164c563f09916049ed80f82799b732c8b62169ef	seeded

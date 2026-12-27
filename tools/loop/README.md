@@ -551,6 +551,14 @@ or was not reached, no gate judged the tree, so no row is written and the build 
 <sha>`, reads the record the lander wrote on this node, `<git common dir>/gov/landing-outcome/<sha>`, and derives from the
 remote where there is none.
 
+THE DERIVED PRIOR TIP (DEPL-dShippedRelease-52). With no record, `derive_landing_prior_tip(sha, root)` answers the first
+parent of the nearest merge on the first-parent line of `<sha>` that the lander prepared, and `outcome` prints it as
+`landing_prior_tip` beside `prior-source: prior-derived`. It knows such a merge by its subject, which names the tip it was
+made on. Any other merge is passed over, since its first parent can be a commit of the build: a close that is itself a merge,
+or the reconcile of an attended landing. A landing with no prepared merge of its own therefore answers an older tip. Where no
+such merge is found, or `<sha>` is not on the default branch's first-parent line and so ended no landing, the class still
+prints, the tip is `-` and `prior-source` reads `prior-underived · <why>`.
+
 | outcome | exit of `land` |
 |---|---|
 | `landed-gated`, `landed-ungated`, `already-held` | 0 |

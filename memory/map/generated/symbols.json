@@ -9228,6 +9228,11 @@
       "file": "tools/unattended/check-unattended.sh"
     },
     {
+      "id": "check_derived_tips",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_descriptor_catalog_arms",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -13736,6 +13741,11 @@
       "id": "check_review_bounds",
       "kind": "function",
       "file": "tools/loop/review_bounds.py"
+    },
+    {
+      "id": "check_review_derived",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_review_disposed",
@@ -20644,6 +20654,11 @@
     },
     {
       "id": "derive_landing_gate",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "derive_landing_prior_tip",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
     },
@@ -37096,6 +37111,11 @@
       "id": "read_held_slugs",
       "kind": "function",
       "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
+      "id": "read_held_tip",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_history_groups",
@@ -57611,6 +57631,11 @@
       "id": "run_landing_fixture",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "run_landing_pin",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "run_landing_plant",

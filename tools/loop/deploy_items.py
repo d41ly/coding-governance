@@ -195,6 +195,10 @@ LANDING_UNSET = {"core": "pending", "patch-key": "-", "distill": "pending", "rev
 REVIEW_FIRED = "pending"
 #: The class of a commit the default branch does not contain, read from the remote alone: the lander writes it nowhere.
 UNLANDED = "unlanded"
+#: The subject the lander writes on the merge it prepares, a git extended regex and a Python one: it names the tip it merged
+#: onto. And what `prior-source` says of a prior tip read from the graph, and of one the graph does not answer.
+LANDER_MERGE = r"^merge: .* land onto [^ ]+ at ([0-9a-f]{8})$"
+PRIOR_DERIVED, PRIOR_UNDERIVED = "prior-derived", "prior-underived"
 #: The states `read_landing` answers and the exit of `read-landing` for each. A dead probe is no answer, never `absent`.
 RECORDED, ABSENT, REFUSED, DEAD = "recorded", "absent", "refused", "dead probe"
 LANDING_EXITS = {RECORDED: 0, ABSENT: 1, REFUSED: 1, DEAD: 2}
@@ -1143,11 +1147,38 @@ def resolve_full_sha(sha, root):
     return full
 
 
+def derive_landing_prior_tip(sha, root):
+    """The tip of the default branch before the landing of `sha`, read from the graph where no outcome record is
+    (DEPL-dShippedRelease-52): the first parent of the nearest merge at or under `sha` on its first-parent line that the
+    lander prepared, the merge naming that parent as the tip it was made on. ValueError where there is none, which is exit
+    2 at a command line.
+
+    A merge that names no tip is passed over, never answered with its first parent: a close that is itself a merge, and
+    the attended landing's own reconcile, have a commit of the build there. So a landing that brought no prepared merge
+    answers an older tip, and its range reads wider than it was and never narrower."""
+    rc, said = read_git(root, "rev-list", "--first-parent", "--min-parents=2", "--max-count=1", "--extended-regexp",
+                        "--grep=" + LANDER_MERGE, "--format=%P%n%s", sha, "--")
+    if rc != 0:
+        raise ValueError("the first-parent line of %s does not read, git rev-list exited %d" % (sha, rc))
+    if not said:
+        cut = read_git(root, "rev-parse", "--is-shallow-repository")[1] == "true"
+        raise ValueError("no merge the lander prepared is on the first-parent line of %s%s" % (
+            sha, ", as far as this shallow clone holds it" if cut else ""))
+    head, parents, subject = said.split("\n")
+    named = re.search(LANDER_MERGE, subject)
+    if not named or not parents.startswith(named[1]):
+        raise ValueError("under %s the merge %s does not name its own first parent as the tip it was made on" % (
+            sha, head.split()[1][:8]))
+    return parents.split()[0]
+
+
 def read_landing_outcome(sha, root):
     """The outcome of the landing of `sha`, a dict holding `class` and `landing_prior_tip`: the record the lander wrote
-    on this node, `from` `record`; else what the remote says, `from` `remote`, a commit the default branch contains
-    reading `landed-ungated` with that commit's first parent, since no evidence of a bar is here, and any other
-    `UNLANDED`, which is no landing. ValueError where neither can be read."""
+    on this node, `from` `record`; else what the remote says, `from` `remote`. There a commit the default branch does not
+    contain is `UNLANDED`, no landing, and one it contains is `landed-ungated`, since no evidence of a bar is here, with a
+    `prior-source`: `PRIOR_DERIVED` beside the tip `derive_landing_prior_tip` answers, or `PRIOR_UNDERIVED` and why, the
+    tip then `-`, where that refuses or where no landing ended on the commit, the default branch's first-parent line
+    lacking it. ValueError where neither the record nor the remote can be read."""
     full = resolve_full_sha(sha, root)
     path = resolve_outcome_path(full, root)
     if path.is_file():
@@ -1155,9 +1186,16 @@ def read_landing_outcome(sha, root):
         if not fields.get("class") or not fields.get("landing_prior_tip"):
             raise ValueError("the outcome record %s names no class or no prior tip" % path.as_posix())
         return {"sha": full, "from": "record", **fields}
-    landed = check_landing_held(full, root) is None
-    return {"sha": full, "from": "remote", "class": "landed-ungated" if landed else UNLANDED,
-            "landing_prior_tip": resolve_commit(root, full + "^") or "-" if landed else "-"}
+    tip, held = read_held_tip(full, root)
+    got = {"sha": full, "from": "remote", "class": "landed-ungated" if held else UNLANDED, "landing_prior_tip": "-"}
+    if not held:
+        return got
+    try:
+        if full not in read_git(root, "rev-list", "--first-parent", tip, "--not", full + "^@", "--")[1].split():
+            raise ValueError("%s is not on the first-parent line of the default branch, so no landing ended on it" % full)
+        return {**got, "landing_prior_tip": derive_landing_prior_tip(full, root), "prior-source": PRIOR_DERIVED}
+    except ValueError as e:
+        return {**got, "prior-source": "%s · %s" % (PRIOR_UNDERIVED, e)}
 
 
 def print_landing_outcome(sha, root):
@@ -1296,13 +1334,19 @@ def check_landing_body(text, sha):
     return fields
 
 
-def check_landing_held(sha, root):
-    """None where the default branch, as the remote advertises it now, contains `sha`, else why not. `RemoteUnanswered`
-    where the remote does not say."""
+def read_held_tip(sha, root):
+    """`(tip, held)`: the default branch's tip as the remote advertises it now, and whether it contains `sha`.
+    `RemoteUnanswered` where the remote does not say."""
     tip, why = read_advertised_tip(root)
     if not tip:
         raise RemoteUnanswered("the advertised tip is unread: %s" % why)
-    held = read_git(root, "merge-base", "--is-ancestor", sha, tip)[0] == 0
+    return tip, read_git(root, "merge-base", "--is-ancestor", sha, tip)[0] == 0
+
+
+def check_landing_held(sha, root):
+    """None where the default branch, as the remote advertises it now, contains `sha`, else why not. `RemoteUnanswered`
+    where the remote does not say."""
+    tip, held = read_held_tip(sha, root)
     return None if held else "the default branch does not contain it, its tip %s" % tip[:8]
 
 
@@ -3400,8 +3444,8 @@ def check_landing_class(w):
         first = got["landing_prior_tip"]
         w.check("the prior tip is the tip before the push", first == prior != sha, first[:8])
         other = dict(ln.split(": ", 1) for ln in w.run_verb(w.b, "outcome", sha)[1].splitlines())
-        w.check("a second node reads it landed-ungated with its first parent",
-                (other["class"], other["from"], other["landing_prior_tip"]) == ("landed-ungated", "remote", prior), other)
+        w.check("a second node reads it landed-ungated and derives the same tip", (other["class"], other["from"], other[
+            "landing_prior_tip"], other["prior-source"]) == ("landed-ungated", "remote", prior, PRIOR_DERIVED), other)
 
 
 #: The invocations of the lander's `--records-after-close` that are no call of it, and the whole line each is refused with.
