@@ -4,7 +4,8 @@
 landing queue (DEPL-dShippedRelease-93), the distill check that measured nothing (DEPL-dShippedRelease-2), and the full
 bar's verdict on a landed commit, written, read, routed and settled (DEPL-dShippedRelease-13) and read before its landing has
 a record (DEPL-dShippedRelease-53), and the walk over the items around a landing, to the build's close
-(DEPL-dShippedRelease-4) and past a bar that still runs (DEPL-dShippedRelease-56), each over a scratch world of its own.
+(DEPL-dShippedRelease-4) and past a bar that still runs (DEPL-dShippedRelease-56), and the documented order, which lands
+through the queue, with the recommendation a walk records once (DEPL-dShippedRelease-58), each over a scratch world of its own.
 
     python deploy_fixture.py --all
     python deploy_fixture.py --case <name>
@@ -116,6 +117,8 @@ DRIVER = di.resolve_kit_dir("unattended", "unattended.sh", KIT) / "unattended.sh
 #: about when the longest case does, so more would only take memory: the processes of one case hold 479 MB at their peak
 #: (PINNED, node d, 2026-12-27), and the cases together stay under a quarter of a host's memory.
 CASE_JOBS, CASE_BOUND_S = 6, 950
+#: The guide that states the order of a landing, as the unattended kit ships it.
+GUIDE = DRIVER.with_name("VERBS.template.md")
 FX_UNITS = "TOOL-fixture-1 TOOL-fixture-2"
 FX_RUN = "memory/builds/%s/RUN.md" % di.FX_BUILD
 #: The session of the build run that takes a spec run's lease over, another than the world's own.
@@ -197,14 +200,30 @@ def read_record(w, clone, sha):
     return rc, said, [tuple(ln.split("\t", 1)) for ln in said.splitlines() if "\t" in ln]
 
 
+def read_documented_order():
+    """The commands of a landing in the order `GUIDE` states them, as it spells each."""
+    stated = GUIDE.read_text(encoding="utf-8").partition("**The order, where ")[2].partition(":**")[2].partition("`.")[0]
+    return re.findall(r"`([^`]+)`", stated + "`")
+
+
 def check_landing_written(w):
-    """AC1: a landing made by this tree's lander, recorded in one clone and read in the other."""
+    """AC1: a landing made by this tree's lander, recorded in one clone and read in the other. DEPL-dShippedRelease-58 AC2: it
+    is landed by the command the documented order names between the close and `--landed`, and the queue holds its entry."""
+    steps = read_documented_order()
+    w.check("DEPL-dShippedRelease-58 AC2: the documented order lands through the deploy item", steps == [
+        "--prepare", "--deploy run <slug> --to-land", "--close <slug>", "--deploy land <slug>", "--landed <slug>",
+        "--deploy run <slug>"], steps)
     w.write_lander_clone(w.a, di.FX_BUILD)
     prior = w.read_ref(di.FX_MAIN)
     write_run_commit(w)
     w.run_push_main(w.a, "--prepare", "--slug", di.FX_BUILD)
-    landed = w.run_push_main(w.a, "--land", "--slug", di.FX_BUILD)[0]
-    sha = read_git(w.a, "rev-parse", "HEAD")[1]
+    sha, tree = (read_git(w.a, "rev-parse", name)[1] for name in ("HEAD", "HEAD^{tree}"))
+    step = (steps[3:4] or [""])[0].replace("<slug>", di.FX_BUILD).split()
+    lander = step[:1] == ["LANDER"]
+    landed = w.run_script(w.a, KIT.parent / di.LANDER if lander else DRIVER, *step[lander:])[0]
+    chain = [[row.get(key) for key in ("slug", "tree", "exit")] for row in read_queue_chain(w)]
+    w.check("DEPL-dShippedRelease-58 AC2: the queue ref holds the build's entry, then its exit", w.read_ref(di.FX_MAIN) == sha and
+            chain == [[di.FX_BUILD, tree, None], [di.FX_BUILD, tree, "yes"]], (landed, chain))
     rc, said = run_deploy(w, w.a, "record", di.FX_BUILD, sha)
     w.check("the record is written, the tip before it named", (landed, rc) == (0, 0) and
             "landing — %s · recorded · from %s" % (sha[:8], prior[:8]) in said, said.strip()[-200:])
@@ -376,9 +395,11 @@ def check_spec_run_land(w):
     di.write_fixture_commit(w.a, {}, "TOOL-%s-1: one unit deferred" % di.FX_BUILD)
     w.run_push_main(w.a, "--prepare", "--slug", di.FX_BUILD)
     prior = w.read_ref(di.FX_MAIN)
-    rc, said = w.run_verb(w.a, "parents", "--build", di.FX_BUILD)
+    rc, said = run_deploy(w, w.a, "parents", di.FX_BUILD)
     w.check("one row still OPEN holds the walk and names the flip", rc == 3 and "%s — awaiting · 1 parent(s)" % di.SAY in said
             and "%s — 1 of 2 unit row(s) at HEAD not DEFERRED · " % di.SAY in said, (rc, said.splitlines()[-1]))
+    rc = di.run_deploy_items(di.FX_BUILD, None, w.a, before=di.LAND_ITEM, after=di.MANDATE_ITEM)
+    w.check("DEPL-dShippedRelease-58 AC1: and the walk to the landing runs that verb and stops on its exit 3", rc == 3, rc)
     rc, said = w.run_verb(w.a, "land", "--build", di.FX_BUILD)
     w.check("a landing ahead of the flip is held and pushes nothing", rc == 3 and " · held · lander exit 5 · " in said and
             w.read_ref(di.FX_MAIN) == prior and read_own_answers(w) == ["no"], (rc, read_own_answers(w)))
@@ -979,6 +1000,41 @@ def write_main_commit(w, files, subject="policy"):
     return sha
 
 
+def check_items_wired(w, rows, verbs, planted):
+    """DEPL-dShippedRelease-58 AC3 and AC4: `check-wired` over the shipped tables, then over each with one thing about it
+    changed, `planted` a definition whose stand-in holds `item.deploy.distill`. No process is started."""
+    adapters = di.read_command_adapters()
+
+    def run_wired(want, label, adapters=adapters, verbs=verbs, items=rows, definition=None):
+        said = io.StringIO()
+        with mock.patch.multiple(di, read_command_adapters=lambda: adapters, read_deploy_verbs=lambda _root: verbs,
+                                 read_items=lambda _kit: items, **({"read_definition": lambda _kit: definition} if definition else {})), \
+                contextlib.redirect_stdout(said):
+            rc = di.main(["check-wired"])
+        w.check("DEPL-dShippedRelease-58 AC4: " + label, rc == want[0] and all(line in said.getvalue() for line in want[1:]),
+                (rc, said.getvalue()))
+
+    def build_rows(command, **fields):
+        return [{**a, **fields} if command in a["commands"] else a for a in adapters]
+    less = [a for a in adapters if "deploy.distill" not in a["commands"]]
+    owed = ["%s — item.%s · unarmed · owed %s\n" % (di.SAY_WIRED, c, a["owed"]) for a in adapters if a.get("owed") for c in a["commands"]]
+    refused = "%s — item.deploy.%%s · refused · %%s\n" % di.SAY_WIRED
+    run_wired((0, *owed, " · 0 refused\n"), "every item is wired, and one whose verb is owed is said")
+    run_wired((1, refused % ("distill", "no adapter row for command:deploy.distill"), " · 1 refused\n"),
+              "an adapter row taken out is named", less)
+    run_wired((0, " · 0 refused\n"), "and is not missed where a stand-in holds the item", less, definition=planted)
+    run_wired((1, refused % ("distill", "2 adapter rows for command:deploy.distill")), "so is an item two rows serve",
+              adapters + [a for a in adapters if a not in less])
+    run_wired((1, refused % ("land", "the adapter lander does not run --deploy land {slug}")), "so is a row that runs the lander alone",
+              build_rows("deploy.land", run=["bash", "{prefix}/push-main.sh"]))
+    run_wired((1, refused % ("land", "its adapter is owed dPlanted, and the driver holds --deploy land")),
+              "so is a row still owed a verb that is here", build_rows("deploy.land", owed="dPlanted"))
+    run_wired((1, refused % ("land", "no --deploy land in the driver")), "so is an item whose verb is gone",
+              verbs={name: takes for name, takes in verbs.items() if name != "land"})
+    run_wired((2, "deploy.check-wired — refused · the loop definition holds no item of %s" % di.DEPLOY_STEP),
+              "and a definition with no such item is refused, not passed", items=[r for r in rows if r["step"] != di.DEPLOY_STEP])
+
+
 def check_engine_walk(w):
     """DEPL-dShippedRelease-4 AC1, AC2 and AC3 over one build before its landing: the walk's order and its stops, whether a
     green verdict still stands for the tree about to land, and what the owner's word for it is under each `autonomy`."""
@@ -988,7 +1044,8 @@ def check_engine_walk(w):
     definition, where = di.read_definition(di.KIT)
     held = {**definition, "stand-in": [*definition["stand-in"], {"item": "item.deploy.distill", "owner": "dPlanted"}]}
     verbs = di.read_deploy_verbs(w.a)
-    want = {"current", "mandate", "parents", "snapshot", "record", "distill", "core", "notify", "unlease", "close"}
+    want = {"current", "mandate", "parents", "land", "snapshot", "record", "distill", "core", "recommend", "notify", "unlease",
+            "close"}
     w.check("AC1: the driver names the items it runs, and which take the landed commit", want <= set(verbs) and verbs["close"]
             and not verbs["mandate"], verbs)
 
@@ -1010,11 +1067,11 @@ def check_engine_walk(w):
     ran.clear()
     rc, said = run_walk({})
     w.check("AC1: run again from the top it reaches the end, each item given the commit it takes", rc == 0 and
-            [name for name, _sha in ran] == ["core", "notify", "record", "snapshot", "unlease", "close"] and
-            {name for name, sha in ran if sha} == {"core", "notify", "record", "unlease", "close"}, (said, ran))
+            [name for name, _sha in ran] == ["core", "notify", "record", "recommend", "snapshot", "unlease", "close"] and
+            {name for name, sha in ran if sha} == {"core", "notify", "record", "recommend", "unlease", "close"}, (said, ran))
     w.check("AC1: a stand-in and an item with no verb are said and passed", "item.deploy.distill · stand-in dPlanted" in said and
-            [ln for ln in said if "unarmed" in ln] == ["item.deploy.%s · unarmed · no --deploy %s · %s" % row for row in (
-                ("recommend", "recommend", "dDeclaredLoop"), ("released", "released", "dShippedRelease"))], said)
+            [ln for ln in said if "unarmed" in ln] == [
+                "item.deploy.released · unarmed · no --deploy released · dShippedRelease"], said)
     for code, last, reached in (({"core": 3}, "core · held · exit 3", ["core", "record"]),
                                 ({"core": 3, "record": 2}, "core · held · exit 3", ["core", "record"]),
                                 ({"core": 2}, "core · stopped · exit 2", ["core"]),
@@ -1029,6 +1086,7 @@ def check_engine_walk(w):
     rc, said = run_walk({}, before=di.LAND_ITEM, after=None)
     w.check("AC1: --to-land stops short of the landing", rc == 0 and [name for name, _sha in ran] == ["current", "mandate",
             "parents"] and said[-1] == "fixture · walked to the landing", (said, ran))
+    check_items_wired(w, rows, verbs, (held, where))
 
     base = write_main_commit(w, {**di.render_fixture_specs(di.FX_BUILD, ["CLOSED"]), "memory/builds/tPatch/README.md":
                                  di.render_fixture_readme("tPatch")}, "specs")
@@ -1185,9 +1243,9 @@ def check_closed_walk(w, clone, sha, before, **who):
             in said and "landing — %s · recorded" % sha[:8] not in said, said[:900])
     line = read_git(w.hub, "rev-list", "--first-parent", "%s..main" % before)[1].split()
     paths = read_git(w.hub, "diff", "--name-only", before, "main")[1].splitlines()
-    kinds = [kind for kind in ("-card-", "-mailbox-message-", "-transition-") if any(kind in p for p in paths)]
-    w.check("AC5: one landing, records alone, holds the snapshot, the copies and the transition", len(line) == 1 and
-            len(kinds) == 3 and all(p.startswith("memory/builds/%s/" % di.FX_BUILD) for p in paths), (line, paths))
+    kinds = [sum(kind in p for p in paths) for kind in ("-recommendation-", "-card-", "-mailbox-message-", "-transition-")]
+    w.check("AC5: one landing, records alone, holds the recommendation, the snapshot, the copies and the transition",
+            len(line) == 1 and kinds[0] == 1 and all(kinds) and all(p.startswith("memory/builds/%s/" % di.FX_BUILD) for p in paths), (line, paths))
     copies = [read_git(w.hub, "show", "main:" + p)[1] for p in paths if "-mailbox-message-" in p]
     w.check("AC6: each message has its one copy on the default branch, marked undisposed", len(copies) == 2 and all(
         "**State:** undisposed" in text for text in copies) and any("a note nobody answered" in text for text in copies), copies)
@@ -1208,10 +1266,36 @@ def write_note(w):
                  "a note", body.as_posix())
 
 
+def check_recommend_once(w):
+    """DEPL-dShippedRelease-58 AC5 after a landing of the clone `a`: a recommendation whose commit is refused stays staged, the
+    next run commits that one, a third writes nothing, and the card's snapshot finds an index it can commit from."""
+    tip, hook = read_git(w.a, "rev-parse", "HEAD")[1], w.a / ".git/gov/hooks/pre-commit"
+    write_fixture_files(w.a, {".git/gov/hooks/pre-commit": "#!/bin/sh\nexit 1\n"})
+    hook.chmod(0o755)
+    rc, said = run_deploy(w, w.a, "recommend", di.FX_BUILD)
+    staged = read_git(w.a, "diff", "--cached", "--name-only")[1].split()
+    w.check("DEPL-dShippedRelease-58 S1: a refused commit exits 2 with the record left staged", (rc, len(staged)) == (2, 1) and
+            "not committed · %s is left as it is, and the same command commits it" % staged[0] in said, (rc, staged, said))
+    hook.unlink()
+    first, again = (run_deploy(w, w.a, "recommend", di.FX_BUILD) for _ in (1, 2))
+    made = read_git(w.a, "rev-list", "%s..HEAD" % tip)[1].split()
+    paths = read_git(w.a, "diff", "--name-only", tip, "HEAD")[1].split()
+    w.check("DEPL-dShippedRelease-58 AC5: run twice the branch gains one commit of that one record, and the index is empty",
+            (first[0], again[0], len(made), paths) == (0, 0, 1, staged) and "-recommendation-" in paths[0] and
+            "· recorded · %s\n" % paths[0] in first[1] and "· already recorded · %s\n" % paths[0] in again[1] and
+            read_git(w.a, "status", "--porcelain")[1] == "", (first, again, made, paths))
+    w.check("DEPL-dShippedRelease-58 AC5: its trailer reads Pass: none", read_git(
+        w.a, "log", "-1", "--format=%(trailers:key=Pass,valueonly)")[1].strip() == "none", made)
+    rc, said = run_deploy(w, w.a, "snapshot", di.FX_BUILD)
+    carded = read_git(w.a, "diff", "--name-only", made[0], "HEAD")[1].split() if made else []
+    w.check("DEPL-dShippedRelease-58 AC5: the snapshot then commits its card", rc == 0 and len(carded) == 1 and "-card-" in carded[0],
+            (rc, said, carded))
+
+
 def check_engine_records(w):
     """DEPL-dShippedRelease-93 AC1 and DEPL-dShippedRelease-4 AC4, AC6 and AC7 over one landing typed by hand, `--land --slug`
-    and no `land` verb: it leaves the queue, its notice is found or posted, its lease stays while its records cannot land,
-    and a build is withdrawn beside it."""
+    and no `land` verb: it leaves the queue, its notice is found or posted, its recommendation is recorded once
+    (DEPL-dShippedRelease-58 AC5), its lease stays while its records cannot land, and a build is withdrawn beside it."""
     write_engine_world(w, "in-place")
     write_note(w)
     w.write_queue(di.FX_BUILD, di.FX_TWO)
@@ -1229,6 +1313,7 @@ def check_engine_records(w):
     rc, said = run_deploy(w, w.a, "notify", di.FX_BUILD, sha)
     count = read_git(w.hub, "log", "--format=%H", "--fixed-strings", "--grep=subject: landing %s" % di.FX_BUILD, mail)[1].split()
     w.check("AC4: a missing one is posted, once", rc == 0 and "%s · posted" % sha[:8] in said and len(count) == 1, (said, count))
+    check_recommend_once(w)
     write_core_plant(w, sha, "GREEN")
     before, stood = w.read_ref(di.FX_MAIN), w.read_ref(mail)
     w.write_ticket("build:elsewhere")
@@ -1423,7 +1508,8 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "engine-mailbox": "engine-records", "engine-land-direct": "engine-records", "engine-order": "engine-landed",
               "engine-tombstone": "engine-landed", "engine-core-killed": "engine-landed", "engine-red-wait": "engine-close",
               "engine-landed-modes": "engine-close", "engine-core-running": "engine-close",
-              "distill-idempotent": "distill-unarmed"}
+              "distill-idempotent": "distill-unarmed", "engine-to-land": "engine-spec-run-land",
+              "engine-land-order": "landing-written", "engine-recommend-rewalk": "engine-records", "engine-wired": "engine-walk"}
 
 
 def run_case(case):

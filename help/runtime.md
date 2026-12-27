@@ -1251,10 +1251,11 @@ A lock the runtime waits on (`hold_lock`) is broken the same way when it goes st
 **Command adapters.** An item run by a command rather than a role runs only through its row at
 `point.command-adapters` in `points.toml`. A row names the commands it serves, `run` and its `class`:
 `idempotent`, safe to run twice, or `reconcile`, which adds a `probe` that exits 0 when the effect has
-already landed. The lander (`push-main.sh`) is `reconcile`, probing whether the remote already holds
-the commit, so a landing that already happened is recorded and never pushed twice; the record door
-and the bar are `idempotent`. `python supervise.py --check-adapters` refuses a row with no class,
-another class, or a `reconcile` row with no probe, and exits 1 naming each.
+already landed. The landing (the row `lander`, which runs [`--deploy land`](deploy.md#run-the-deploy-steps))
+is `reconcile`, probing whether the remote already holds the commit, so a landing that already happened is
+recorded and never pushed twice; the other deploy steps and the bar are `idempotent`. `python supervise.py
+--check-adapters` refuses a row with no class, another class, or a `reconcile` row with no probe, and exits 1
+naming each. A row with `owed` names a command that is not built yet and the unit that will build it.
 
 The journal lines are `act-launch`, `act-adopt`, `act-killed`, `act-exit`, `relaunch` and
 `limit-hold`, each keyed by `act=`. `python supervise.py --fixture` runs every case over a scratch

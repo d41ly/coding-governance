@@ -646,6 +646,12 @@ record, `core` reading `pending`, for the length of its bar, and a killed walk l
 own exit is printed and changes nothing. The re-run meets the core item again, which sets the verdict on that record, and the
 record item then prints `already recorded`. No other item is passed on a hold, and no other exit of the core item is.
 
+`check_deploy_items_wired(root)` (DEPL-dShippedRelease-58), the verb `check-wired`, joins every item of `step.deploy` that no
+`[[stand-in]]` row holds to a verb of the driver, for the walk, and to one row at the runtime kit's
+`point.command-adapters` whose `run` is that verb, for the supervisor. It exits 1 naming each item that lacks one. A row's
+`owed` names the unit that builds a verb the driver lacks: the item then prints `unarmed · owed <unit>`, and once the driver
+holds the verb the field is refused. It does not check that a verb does its item's work.
+
 | the item | its function | what it reads |
 |---|---|---|
 | `current` | `run_deploy_current` | HEAD's place on the advertised tip under `verdict.tree`, and the run-gates kit's `verdict_backends.py read`; it writes the `comparison` record |
@@ -675,6 +681,7 @@ python <prefix>/loop/deploy_items.py check-distill <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py read-core-verdict <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py core-settled <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py derive-red-key <sha> [--root <path>]
+python <prefix>/loop/deploy_items.py check-wired [--root <path>]
 python <prefix>/loop/deploy_fixture.py --all
 python <prefix>/loop/deploy_fixture.py --case distill-empty-join
 python <prefix>/loop/deploy_fixture.py --case engine-walk

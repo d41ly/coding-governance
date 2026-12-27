@@ -728,6 +728,15 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     reads it, or a placed patch's ratification; under `three-gates` and `every-stage` the owner's disposition
     of the gate before `item.deploy.mandate`, never the plan's alone. Exit 1 names what is missing.
   - `--deploy parents <slug>`: the loop kit's `deploy_items.py parents`, 3 for a parent not landed.
+  - `--deploy land <slug>` (DEPL-dShippedRelease-58): the landing, which neither walk runs, by the loop kit's
+    `deploy_items.py land`: the build takes its place in the landing queue, then the lander's `--land` runs once
+    from this tree and its outcome is routed. 0 the remote holds the landing; 3 held behind another build or a
+    parent, or the remote unreachable, so run it again; 4 refused, back to Test; 2 nothing was tried.
+  - `--deploy recommend <slug> [<sha>]` (DEPL-dShippedRelease-58): `--recommend <slug> --stage deploy`, its record
+    committed alone, `Pass: none`, on this branch. One per landing: where the build folder holds a deploy-stage
+    record that `<sha>`'s tree lacks, it prints `already recorded` and that record, and writes none. A build with no
+    unit in its generated region has none to write. Exit 1 is `--recommend`'s refusal; 2 is an index holding
+    staged changes, or a commit refused, the record left staged for the same command.
   - `--deploy notify <slug> [<sha>]`: each dependent's `landed` notice found, as the landing's push carried it,
     `already posted`, or posted once. A build whose lease is over is sent nothing: its mailbox is closed.
   - `--deploy snapshot <slug>`: the card's terminal snapshot, one commit in this tree.
@@ -744,9 +753,9 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     and past it the owner gets one item.
   **`--close` and `--deploy close` are two acts, and neither runs the other.** `--close` is before the push: it
   grades the Definition of Done on the graded merge and commits `LANDING`. `--deploy close` is after the push and
-  after `--deploy unlease`: it records that the build is over. Dark behind `RUN_CLAIMS`: `snapshot`, `notify`,
-  `unlease`, `close` and the walk after the landing print `deploy — dark: RUN_CLAIMS is off` and exit 0; the
-  items before the landing answer either way.
+  after `--deploy unlease`: it records that the build is over. Dark behind `RUN_CLAIMS`: `recommend`, `notify`,
+  `snapshot`, `unlease`, `close` and the walk after the landing print `deploy — dark: RUN_CLAIMS is off` and exit 0;
+  the items before the landing answer either way, and `land` lands with no queue.
 - `--deploy` — the landing record, `refs/gov/landing/<sha>`, one ref per landed SHA over the empty tree
   (DEPL-dShippedRelease-1). `--deploy record <slug> <sha>` creates it: what landed, how it was gated,
   the core verdict where the bar has already answered, and each field a later item fills, still unset. The
@@ -2022,13 +2031,16 @@ render that refuses blocks nothing; say so in the wrap-up.
 ### Land
 
 **The order, where the tool root holds the loop kit and `RUN_CLAIMS` is `on`:** the last `--prepare` and its bar,
-`--deploy run <slug> --to-land`, `--close <slug>`, `LANDER --land --slug <slug>`, `--landed <slug>`,
-`--deploy run <slug>`. Under `primary` there is no prepared merge to compare, so the first walk is left out and
-its `mandate` and `parents` are asked one by one. The lease stays live to the end of the last walk.
+`--deploy run <slug> --to-land`, `--close <slug>`, `--deploy land <slug>`, `--landed <slug>`,
+`--deploy run <slug>`. `--deploy land` queues the build and then runs the lander, so the landing takes its turn;
+`LANDER --land` typed by hand still lands and gives the build no place in the queue. Under `primary` there is no
+prepared merge to compare or to land, so the first walk is left out, its `mandate` and `parents` are asked one by
+one, and the landing is the lander's own, below. The lease stays live to the end of the last walk.
 
-Under `primary`, run `LANDER --slug <slug>` from the primary tree; under `in-place`, `LANDER --land
---slug <slug>` from this worktree, then `--landed`, which there OBSERVES and writes nothing — commit
-nothing after the push. The slug fences the push on the build's lease (`--lease fence` above): the
+Under `primary`, run `LANDER --slug <slug>` from the primary tree; under `in-place`, `--deploy land <slug>`
+from this worktree, or `LANDER --land --slug <slug>` where no loop kit resolves or `RUN_CLAIMS` is off, then
+`--landed`, which there OBSERVES and writes nothing — commit nothing after the push. The exits below are the
+lander's own: `--deploy land` prints its lines and exits by the outcome, 3 to run it again, 4 for a refusal. The slug fences the push on the build's lease (`--lease fence` above): the
 lander exits 1 pushing nothing on a `lease refused` line or a fence read it cannot parse, `fenced`
 when the lease was taken after the read, so end the run `--abort <slug> --code claim-lost`, and
 `unfenced` when the remote refuses `--atomic`. A lease moved by this holder's own write at the same

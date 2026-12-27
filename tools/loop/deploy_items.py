@@ -5,6 +5,7 @@ reads the landing record `item.deploy.record` writes (DEPL-dShippedRelease-1), `
 `item.deploy.distill` set on it (DEPL-dShippedRelease-2), and `core` runs `item.deploy.core`, the full bar on the landed
 commit, whose verdict `read-core-verdict` and `core-settled` read (DEPL-dShippedRelease-13). `run` walks them, and
 `current`, `mandate`, `notify`, `snapshot` and `close` are the items around the landing (DEPL-dShippedRelease-4).
+`check-wired` joins every item to its verb of the driver and its adapter row (DEPL-dShippedRelease-58).
 
     python deploy_items.py parents --build <slug> [--root <path>]
     python deploy_items.py admit --slug <slug> [--root <path>]
@@ -21,6 +22,7 @@ commit, whose verdict `read-core-verdict` and `core-settled` read (DEPL-dShipped
     python deploy_items.py current | mandate | snapshot <slug> [--root <path>]
     python deploy_items.py notify <slug> <sha> [--root <path>]
     python deploy_items.py close <slug> <sha> [--release-outcome <outcome>] [--root <path>]
+    python deploy_items.py check-wired [--root <path>]
     python deploy_items.py --fixture --plant <case> [--value <v>]
     python deploy_items.py --selftest
 
@@ -32,7 +34,7 @@ landing record or left for the record's own write to copy, 3 while the bar runs,
 `read-core-verdict` 0 for a verdict or `none`, 1 for a refused record; `core-settled` 0 for settled, 1 for open; `run` 0
 for a walk to its end, else the exit of the item that stopped it; `current` 1 for stale; `mandate` 1 for a missing
 authorization; `notify` 1 for a notice not posted; `close` 0 for a transition this tree owes the default branch, 5 for one it
-holds, 3 for a term that does not hold. Each exits 2 on a refused read.
+holds, 3 for a term that does not hold; `check-wired` 1 for an item not wired. Each exits 2 on a refused read.
 `landing-body`, `landing-change` and `landing-distill` are the unattended driver's: they print the text its `--deploy
 record`, `field` and `distill` write, and write nothing. So is `landing-records`, which commits what a records landing
 carries, 0 with a commit to land and 5 with none. Run an item through the driver, `--deploy <item>`: it names the verb the
@@ -210,7 +212,9 @@ rm -rf "$GN_DIR"
 '''
 #: The walk (DEPL-dShippedRelease-4): the step whose items it runs, the tag of its landing, and the items it judges here.
 DEPLOY_STEP, MANDATE_ITEM, CLOSE_ITEM = "step.deploy", "item.deploy.mandate", "item.deploy.close"
-SAY_WALK, SAY_CLOSE = "deploy", "close"
+SAY_WALK, SAY_CLOSE, SAY_WIRED = "deploy", "close", "wired"
+#: The runtime kit's point whose adapter rows run a command item for the supervisor (DEPL-dShippedRelease-58).
+ADAPTER_POINT = "point.command-adapters"
 #: The one hold the walk writes past before it stops: the item that exits held, and the item run beside its wait
 #: (DEPL-dShippedRelease-56). The full bar runs for the length of a landing's wait, and the landing is on record for it.
 WALK_RECORD_ON_HOLD = {"item.deploy.core": "item.deploy.record"}
@@ -1587,6 +1591,52 @@ def read_deploy_verbs(root):
     if rc != 0 or not lists.get("slug") or not lists.get("sha"):
         raise ValueError("the driver's --deploy verbs do not read: %s" % said[-1])
     return {**dict.fromkeys(lists["slug"].split(), False), **dict.fromkeys(lists["sha"].split(), True)}
+
+
+def read_command_adapters():
+    """The adapter rows at `ADAPTER_POINT`, by the runtime kit's own reader of its registry. LookupError where that kit does
+    not resolve."""
+    home = resolve_kit_dir("runtime", "points.py", KIT)
+    if str(home) not in sys.path:
+        sys.path.insert(0, str(home))
+    import points
+    return [row for row in points.read_points()[1] if row.get("point") == ADAPTER_POINT]
+
+
+def check_deploy_items_wired(root):
+    """Whether every item of `step.deploy` that no `[[stand-in]]` row holds can run: a verb of the unattended driver, for the
+    walk, and one adapter row whose `run` is that verb, for the supervisor -> 0, 1 with a line per item that cannot. A row's
+    `owed` names the unit that builds a verb the driver lacks: it excuses the verb alone, its item printed `unarmed`, and
+    is refused itself once the driver holds that verb. ValueError on a definition with no such item, which would pass by
+    joining nothing. It does not check that a verb does its item's work."""
+    rows = [row for row in read_items(KIT) if row["step"] == DEPLOY_STEP]
+    if not rows:
+        raise ValueError("the loop definition holds no item of %s" % DEPLOY_STEP)
+    held = {row.get("item") for row in read_stand_ins(*read_definition(KIT))}
+    verbs, adapters, missed = read_deploy_verbs(root), read_command_adapters(), 0
+    for row in rows:
+        tag, (kind, _colon, command) = row["tag"], row["actor"].partition(":")
+        if tag in held:
+            continue
+        name = tag.rpartition(".")[2]
+        serving = [a for a in adapters if kind == "command" and command in (a.get("commands") or [])]
+        owed = " ".join(a["owed"] for a in serving if a.get("owed"))
+        why = []
+        if len(serving) != 1:
+            why.append("%s for %s" % ("%d adapter rows" % len(serving) if serving else "no adapter row", row["actor"]))
+        elif serving[0].get("run", [])[-3:] != ["--deploy", name, "{slug}"]:
+            why.append("the adapter %s does not run --deploy %s {slug}" % (serving[0].get("name"), name))
+        if owed and name in verbs:
+            why.append("its adapter is owed %s, and the driver holds --deploy %s" % (owed, name))
+        elif not owed and name not in verbs:
+            why.append("no --deploy %s in the driver" % name)
+        if why:
+            missed += 1
+            print("%s — %s · refused · %s" % (SAY_WIRED, tag, " · ".join(why)))
+        elif owed:
+            print("%s — %s · unarmed · owed %s" % (SAY_WIRED, tag, owed))
+    print("%s — %d item(s) of %s · %d refused" % (SAY_WIRED, len(rows), DEPLOY_STEP, missed))
+    return 1 if missed else 0
 
 
 def run_deploy_item(name, slug, sha, root):
@@ -3110,6 +3160,8 @@ def main(argv):
         pv = sub.add_parser(name, help=text)
         pv.add_argument("sha")
         pv.add_argument("--root", default=".")
+    px = sub.add_parser("check-wired", help="check that every deploy item has a verb of the driver and an adapter row")
+    px.add_argument("--root", default=".")
     pw = sub.add_parser("run", help="walk Deploy's items in their needs order through the unattended driver")
     pw.add_argument("build")
     pw.add_argument("sha", nargs="?")
@@ -3184,6 +3236,8 @@ def main(argv):
         if args.verb == "run":
             ends = {"before": LAND_ITEM} if args.to_land else {"after": LAND_ITEM}
             return run_deploy_items(args.build, args.sha and resolve_full_sha(args.sha, root), root, **ends)
+        if args.verb == "check-wired":
+            return check_deploy_items_wired(root)
         if args.verb == "current":
             return run_deploy_current(args.build, root)
         if args.verb == "mandate":
