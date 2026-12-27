@@ -126,6 +126,10 @@ EXIT_CODE_RE = re.compile(r"exit code (-?[0-9]{1,5})", re.I)
 RESULT_RC_RE = re.compile(r"Exit code (-?[0-9]{1,5})")
 HOOK_LEAD_RE = re.compile(r"\s*(?:Pre|Post)ToolUse:")
 LEAD_TAG_RE = re.compile(r"\s*<([a-z][a-z0-9-]{0,40})>")
+# One block the desktop app writes into a transcript on its own, its opening tag with or without attributes. Matched
+# block after block from the start, never as one repeated pattern: backtracking would stretch a block over the owner's
+# words up to a later closing tag.
+APP_NOTICE_RE = re.compile(r"\s*<(system-reminder|side-sessions-event)(?:\s[^>]*)?>.*?</\1>\s*", re.S)
 EPOCH_RE = re.compile(r"[0-9]{1,12}(?:\.[0-9]{1,9})?")
 
 # The READY witnesses `derive_ready_point` reads: the charter's READY micro-format, list marker
@@ -134,6 +138,9 @@ READY_TEXT_RE = re.compile(r"^(?:- )?READY — (?!none yet)\S+ · node ", re.M)
 READY_CARD_WORDS = ("--card", "--append")
 INTERRUPT_LEAD = "[Request interrupted by user"
 DRIVER_SCRIPT = "unattended.sh"
+#: The driver's verbs that start a run: `--preflight`, and `--open-build`, which commits a build's folder and ends
+#: in that same preflight (TOOL-aProppedDoor-2 S10). Every reader of a run's start asks this, in `model.py` too.
+OPENING_VERBS = ("--preflight", "--open-build")
 BAR_SCRIPT = "run-gates.sh"
 GIT_NAMES = frozenset({"git", "git.exe"})
 GIT_OPTS_WITH_ARG = frozenset({"-C", "-c", "--git-dir", "--work-tree", "--namespace",
@@ -812,6 +819,15 @@ def _read_text(rec) -> str | None:
     return "\n".join(parts) if parts else None
 
 
+def _check_app_notice(text) -> bool:
+    """Whether `text` is app notices whole: one or more APP_NOTICE_RE blocks and nothing but white space beside them
+    (TOOL-aProppedDoor-6). A block quoting its own closing tag ends there and leaves a rest, so it is no notice."""
+    at = 0
+    while m := APP_NOTICE_RE.match(text, at):
+        at = m.end()
+    return 0 < at == len(text)
+
+
 def _derive_owner_class(rec, text) -> str | None:
     """`interrupt`, `human` or `candidate` for a main-file text record, before the keepalive join."""
     if text.startswith(INTERRUPT_LEAD):
@@ -827,7 +843,7 @@ def _derive_owner_class(rec, text) -> str | None:
     m = LEAD_TAG_RE.match(text)
     if m and (m.group(1).startswith("local-command-") or m.group(1) == "task-notification"):
         return None
-    return "candidate"
+    return None if _check_app_notice(text) else "candidate"
 
 
 def derive_notices(text, value) -> list:
@@ -1363,7 +1379,7 @@ def read_session_ids(slug, journal_path) -> tuple:
 
 
 def scan_preflights(projects_root, slug=None) -> list:
-    """`(sid, slug)` for every local session whose main file RUNS `unattended.sh --preflight <slug>`.
+    """`(sid, slug)` for every local session whose main file RUNS `unattended.sh` with one of `OPENING_VERBS`.
 
     Only a shell call's input counts: a mention in a tool's output or in narration is not a run.
     The attribution is a heuristic and every consumer is told so. The sessions read are
@@ -1373,7 +1389,7 @@ def scan_preflights(projects_root, slug=None) -> list:
     root = pathlib.Path(projects_root)
     if not root.is_dir():
         return []
-    out = set()
+    out, verbs = set(), [v.encode() for v in OPENING_VERBS]
     for path in derive_main_transcripts(root):
         sid = path.name[:-len(".jsonl")]
         try:
@@ -1382,7 +1398,7 @@ def scan_preflights(projects_root, slug=None) -> list:
             continue
         with fh:
             for raw in fh:
-                if b"--preflight" not in raw or DRIVER_SCRIPT.encode() not in raw:
+                if not any(v in raw for v in verbs) or DRIVER_SCRIPT.encode() not in raw:
                     continue
                 try:
                     rec = parse_record(raw)
@@ -1395,7 +1411,7 @@ def scan_preflights(projects_root, slug=None) -> list:
                     if not isinstance(block, dict) or block.get("type") != "tool_use":
                         continue
                     cls, _flags, verb, found = derive_tool_class(block.get("name"), block.get("input"))
-                    if cls == "driver" and verb == "--preflight" and found and (
+                    if cls == "driver" and verb in OPENING_VERBS and found and (
                             slug is None or found == slug):
                         out.add((sid, found))
     return sorted(out)

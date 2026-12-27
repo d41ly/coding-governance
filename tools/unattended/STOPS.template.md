@@ -65,7 +65,7 @@ facts is a hand-off nothing can land or settle.
 ## 3. The release conditions
 
 ```
-condition = "after " <utc-instant> | "probe " ("host" | "gate" | "api") | "owner"
+condition = "after " <utc-instant> | "probe " ("host" | "gate" | "api") | "owner" | "attend"
 ```
 
 `<utc-instant>` is ISO-8601 in UTC to the second with a trailing `Z`, the shape the `held-at` fact
@@ -83,6 +83,17 @@ What each means at `--resume`:
   the API it runs under.
 - **`owner`** is met on any resume, and nothing schedules one. A hold whose release needs a human act
   on the machine is released by whoever restarts it.
+- **`attend`** is met by the owner's own attendance record of this build, written after the hold
+  (`TOOL-aProppedDoor-3`). After means past `attendance-tip` on the remote's ref, never a later stamp, since two
+  clocks wrote the two stamps. `lifecycle.py attend` and `unattend` write one under the owner's terminal proof, so
+  either answer ends the hold: with the first the run goes on attended, with the second alone. With no such
+  record, or a remote that gives no answer, the resume prints `still held` and writes nothing. So it does where the
+  ref was rewritten and no longer descends from `attendance-tip`: take that line out of the record, which is then asked
+  by `held-at`, and the owner attends again. `--hold <slug> --until attend` prints the
+  owner's command and the line the session leaves running in the background, whose end wakes it: exit 0 with the
+  owner's record, 2 where the ref was rewritten, 1 past `flow.wait-ceiling`. A session that
+  closed meanwhile is resumed by hand. Where no runtime kit is installed nobody could write the record, and where
+  the remote does not answer nothing could tell a new record from an old one, so `--hold` refuses the condition.
 
 ## 4. What `--hold` refuses
 
@@ -98,7 +109,8 @@ that is not what the tree holds — and the take-over would re-verify a mandate 
 3. Exactly one of `--reaped <id>` and `--keepalive-unreachable <node>`. A keepalive still firing into
    a HELD run re-dispatches its units at the next tick. The driver cannot reap a job in a session
    store it cannot see; it can only record that somebody did. `--reaped` must name the record's
-   `keepalive` fact, which a holder that replaced its own job re-recorded.
+   `keepalive` fact, which a holder that replaced its own job re-recorded. A run `--open-build --attended`
+   opened has the placeholder `attended-<slug>` there, and its hold row reads `no keepalive was made`.
 4. The tree must be clean and committed.
 5. Under `ANCHOR_SCOPE=published`, the branch tip must be on its remote. Under `local` no push is
    owed, so a hold parks work that may exist on this node only, and `--scheduled` says so.
@@ -142,8 +154,9 @@ take-over prints the push as its first act. Work that exists on one node only is
 | `hold-until` | the condition, verbatim after validation |
 | `hold-reason` | free text, stored and printed as a quotation only |
 | `held-at` | UTC, ISO-8601 with a trailing `Z` |
+| `attendance-tip` | under `attend` only: the commit `refs/gov/attendance` stood at on the remote, or `none`; a record without it is asked by `held-at` |
 | `hold-unpushed` | HEAD's sha, only where the exception above fired; absent otherwise |
-| `resume-owed` | `<name> · fire <UTC instant>`, or `none · owner`, `none · limit` |
+| `resume-owed` | `<name> · fire <UTC instant>`, or `none · owner`, `none · attend`, `none · limit` |
 | `hold-streak` | `<n> · at <sha8>` — consecutive holds between which nothing but this run's own records changed |
 | `hold-run` | the Workflow runId `--pending-run` named — the review a second `deferred-platform` held on — or EMPTY, rewritten by every hold so none inherits an earlier stop's run |
 
@@ -550,7 +563,7 @@ The node tick, `gov-resume-tick`, launches the restart a hold records once its f
 |---|---|---|
 | `after <instant>` | yes | the instant, or `held-at` plus 60 s when it has already passed |
 | `probe host`, `probe gate`, `probe api` | yes | `held-at` plus the driver's `HOLD_FIRE_DELAY_SECONDS` |
-| `owner` | no | — |
+| `owner`, `attend` | no | — |
 
 An `after` hold fires AT ITS INSTANT and never at `held-at` plus the delay: a usage limit that
 resets at a named time restarts into the same limit otherwise. Each schedule is ONE-SHOT. A `probe`

@@ -53,7 +53,7 @@ The first `--dispatch` of a build also writes the build's route on the orientati
 gate reads. It does that once for each build, where the session's card does not route it yet. If the route
 cannot be written, the dispatch still stands and one line says why. No append by hand is needed for a later
 unit, because the gate admits it by its dispatch row. A spawn whose marker names an `item=` tag still needs
-its unit on the card. An attended build has no run-state file, so it still appends for each unit.
+its unit on the card. A build with no run still appends for each unit.
 
 **In flight** means dispatched with no pass commit on the run's branch yet. A pass that died, or came back
 with no commit, still counts, and so does one that committed on its own branch and was never merged. So the
@@ -78,8 +78,8 @@ inside the generated regions, which need no declaration.
 The line names and does not decide. `--dispatch` still refuses what it refused before. The line cannot see
 a check that still runs over a finished pass, so a unit that depends on that pass waits for the verdict.
 
-**A supervised build** reads `next:` and launches one unit at a time. It passes over the `start:` line. An
-attended build has no run-state file, so it gets no such line.
+**A supervised build** reads `next:` and launches one unit at a time. It passes over the `start:` line. A
+build with no run gets no such line.
 
 ## When a unit's spec is written
 
@@ -98,7 +98,7 @@ come from the order. Three optional arguments tell the harness what is due:
 
 | Argument | What to pass |
 |---|---|
-| `inFlight` | the ids after `in flight:` on the `start:` line. In an attended build, the units whose spec reads INPROGRESS |
+| `inFlight` | the ids after `in flight:` on the `start:` line. In a build with no run, the units whose spec reads INPROGRESS |
 | `deferred` | the ids whose status column in `--plan` reads DEFERRED. A unit that names one in its `Parents` cell still waits |
 | `units[].parents` | the ids in the unit's `Parents` cell. Left out, every unit of a lower order is a parent. An empty list makes the unit due at once |
 

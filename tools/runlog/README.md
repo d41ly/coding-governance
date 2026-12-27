@@ -166,8 +166,10 @@ event kind's fields and every rule with its evidence are the unit's spec
 
 - **Owner turns come from the main file only.** A `human` origin is a turn whatever its text. An absent
   origin is a turn unless the record is meta, a compact summary, a `<local-command-…>` echo, a task
-  notification or a keepalive fire. Absorbed `queued_command` prompts of human origin and interrupts
-  are turns too.
+  notification, a keepalive fire or an app notice. An app notice is a line the desktop app wrote on its own: one or
+  more whole `<system-reminder>` or `<side-sessions-event>` blocks with only white space beside them. Any other word
+  on the line makes it a turn, and so does a block that quotes its own closing tag. Absorbed `queued_command`
+  prompts of human origin and interrupts are turns too.
 - **`turns` tells a missing transcript from an empty one.** It exits 3, printing nothing on stdout and naming
   the session on stderr, where the session has no transcript. Otherwise its last line is `untimed <n>`, the main
   file's records that would yield an event and carry no readable time: `extract` drops them from its events, so a

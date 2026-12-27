@@ -1,6 +1,6 @@
 ---
 name: unattended
-description: Start, resume, or close a run that will merge and push with NO owner turn between start and finish. Use when the owner wants a committed build carried to landing unattended, when a previous unattended run needs resuming after compaction or process death, or when one needs closing. Do NOT use for ordinary work where the explicit ask before a merge and a push still applies — that is the default, and this skill is the narrow exception to it.
+description: Start, resume, or close a run that will merge and push with NO owner turn between start and finish. Use when the owner wants a build carried to landing, when kickoff's Step 5 sends a request on, or when a run needs resuming or closing. Do NOT use for a task that needs no build, or for a build the owner typed he wants to attend: that is /build.
 ---
 <!-- gov:kit unattended@1.166 -->
 [.claude/skills/unattended/SKILL.md · Level 4 · A Skill, followed when its trigger holds; yields to levels 0 to 3]
@@ -8,13 +8,13 @@ description: Start, resume, or close a run that will merge and push with NO owne
 # Unattended runs
 
 The contract is `{{MEMORY_ROOT}}/guides/UNATTENDED-PROTOCOL.md` with
-`{{MEMORY_ROOT}}/guides/UNATTENDED-VERBS.md`. This Skill is a ROUTER: pick a path below, then follow
-its steps in that verbs file's section `The paths, in order`, which wins any difference. Every
+`{{MEMORY_ROOT}}/guides/UNATTENDED-VERBS.md`. Pick a path and follow its steps in
+that file's section `The paths, in order`, and that file wins. Every
 `unattended.sh` here is `bash {{KIT_DIR}}/unattended.sh`.
 
 ## Before any path — schedule the idle-wake NOW
 
-First act, before orienting: `{{KEEPALIVE_CREATE}}` at {{KEEPALIVE_INTERVAL}}; keep the id. Each tick
+`{{KEEPALIVE_CREATE}}` at {{KEEPALIVE_INTERVAL}}; keep the id. Each tick
 runs `unattended.sh --wake <slug> --keepalive-id <id>`. `HEALTHY` ends the turn. `FULL` runs
 `unattended.sh --resume <slug> --keepalive-id <id>`, then `unattended.sh --audit <slug>`. A
 background task's starter runs `unattended.sh --register-task <slug> --task <name> --heartbeat <path>`,
@@ -28,7 +28,7 @@ A value mixing a slug and ids is refused before any verb.
 | You were handed | Path | Declares |
 |---|---|---|
 | a build folder naming its units, or carrying `asks:` | Start a run | `slug` |
-| prose or a prompt file, as `{{AUTH_PARAM}} <value>`, no build folder | Start a run from a PROMPT | `prompt` |
+| prose or a prompt file, as `{{AUTH_PARAM}} <value>` or from kickoff's Step 5, no build folder | Start a run from a PROMPT | `prompt` |
 | an existing PLAYBOOK and a number of pieces | Start a PLAYBOOK run | `recipe` |
 | a topic and no playbook, handed the same way | Author a PLAYBOOK | `prompt` |
 | ids, a prompt naming ids, or a FILING HOME's slug | Ids go through the scaffold | nothing: the OWNER lands the README |
@@ -63,11 +63,14 @@ A value mixing a slug and ids is refused before any verb.
 1. The build folder authorizes at this project's anchor, `{{ANCHOR_SCOPE}}`; read it, it is the roster.
 2. Only if a handle to waive was named: ONE `AskUserQuestion`, default-deny.
 3. **Preflight:** `unattended.sh --preflight <slug> --keepalive-id <id>`, plus
-   `--waive <handle> --reason "<why>"` per confirmed pair. Keep its spec-audit line. It refuses a carried branch.
+   `--waive <handle> --reason "<why>"` per confirmed pair. Keep its spec-audit line.
 4. Then `/session-kickoff`, if the project ships it — after preflight, never before.
 5. A README carrying `asks:`: read `{{MEMORY_ROOT}}/guides/UNATTENDED-ASKS.md` whole first.
 6. A pre-flip BASE is parked with `{{MEMORY_TREE_DIR}}/migrate_backlog.py --recipe`, never relocated.
-7. **Then `run <slug>`**, `python {{TOOL_ROOT}}runtime/run.py <slug>`, once.
+7. **Then `run <slug>`**, `python {{TOOL_ROOT}}runtime/run.py <slug>`. Its `run —` line names the driver.
+   `supervisor` runs the passes: watch by `--status`. `this session drives`: you do, from the `next.py`
+   it prints, by the verbs guide's "While it runs". `driver not known`: run it again. `hosted in session`:
+   `/build`'s hosted section. `refused`, or exit 1: act on the reason given, then run it again.
 
 ## Ids go through the scaffold
 
@@ -76,20 +79,19 @@ scaffold recipe: relay it to the owner verbatim, reap the keepalive, and stop.
 
 ## Start a run from a PROMPT
 
-Only when the invocation carries `{{AUTH_PARAM}}`, and only under the `published` or `local` anchor; this
-project declares `{{ANCHOR_SCOPE}}`.
+Only with `{{AUTH_PARAM}}` or from kickoff's Step 5, under a `published` or `local` anchor; this project's is `{{ANCHOR_SCOPE}}`.
 
-1. **Orient from the prose**; RUN the orientation probes before step 3.
+1. **Orient from the prose**; RUN the orientation probes before step 3. From Step 5: done.
 2. **Decide whether to ask, ONCE**: one `AskUserQuestion`, every gap in it; it confirms a brief that quotes the session.
-3. **Dirty tree or carried branch? Use a fresh worktree.** Write the build folder, `{{MEMORY_ROOT}}/builds/<slug>/README.md`, with `authorized-by: prompt`, and the prompt record with its brief.
-4. **Commit, then PUSH THE BRANCH.**
-5. **Preflight**, as on the slug path.
-6. **The kickoff hand-back**, at the slug path's step 4, then `run <slug>` as at its step 7.
+3. **Dirty tree or carried branch: new worktree.** Write the build folder `{{MEMORY_ROOT}}/builds/<slug>/README.md`, with `authorized-by: prompt` and the prompt record with its brief.
+4. **Commit, then PUSH THE BRANCH**: `unattended.sh --open-build <slug> --keepalive-id <id>`; it reopens a finished build. If the owner's words ask to attend: reap the idle-wake, `--open-build <slug> --attended`, run the wait it prints in the background, end the turn.
+5. **Preflight** ends it. Repair a refusal and rerun.
+6. **The kickoff hand-back**, not twice in one tree; `run <slug>`: slug path steps 4 and 7.
 
 ## Start a PLAYBOOK run
 
 For declared content; there is no machine half: an ordinary code build takes the
-slug or the prompt path. Record each piece and the set:
+slug or prompt path. Record each piece and the set:
 `unattended.sh --record-piece <slug> --path <piece> --leg <name> --verdict PASS|FAIL|NA` and
 `unattended.sh --record-set <slug> --leg <name> --verdict PASS`.
 
@@ -150,13 +152,14 @@ unattended.sh --exhausted <slug>
 unattended.sh --record-round <slug> --subject <s> --audited "<ids>" --blockers <N> --highs <N>
 unattended.sh --record-round <slug> --owner-stop <path>
 unattended.sh --chain-verdict <slug>
+unattended.sh --check-pushed <shas
 ```
 
 A pass commit's `Pass: <unit-id>` trailer is graded by `unattended.sh --check-commit "$1"`.
 
 ## Resume
 
-The supervisor runs passes; `python {{TOOL_ROOT}}runtime/next.py <slug>`'s last `next —` line is your
+Step 7 says who runs the passes; `python {{TOOL_ROOT}}runtime/next.py <slug>`'s last `next —` line is your
 step, then `unattended.sh --resume <slug> --keepalive-id <id>`. A take-over
 reaps with `{{KEEPALIVE_DELETE}}` first.
 
@@ -168,15 +171,11 @@ under `in-place` after `{{LANDER}} --prepare --slug <slug>` and
 
 **TWO items have NO override: `authorization-reachable` and `pieces-complete`**: protocol §1.
 
-**A `hold ·` line from `gates-green` is your next step, whatever its code.** The item prints one
-when the bar ended for a reason that is not this run's to fix: `host-degraded` until `probe gate`
-when the bar was killed at its backstop before it acquired the repository, `host-degraded` until
-`probe host` when the runner exited HOST, and `inherited-red` until `probe gate` for an inherited red
-the policy parks. Take it in this order: commit the staged records, which carry the `gates-run` fact
-and any ask the item filed; push the branch; reap the keepalive; then run `--hold` with the code and
-the condition the line names, its reason, and `--reaped <id>`. `--hold` refuses a dirty tree, and
-under `ANCHOR_SCOPE=published` an unpublished tip, so it comes last. When that push fails as the
-remote answers nothing, take the hold as `platform-unavailable` instead, accepted over an unpublished tip.
+**A `hold ·` line from `gates-green` is your next step, whatever its code.** The bar ended for a
+reason not this run's to fix. In this order: commit the staged records and any ask the item filed;
+push the branch; reap the keepalive; then `--hold` with the line's code, condition, reason and
+`--reaped <id>`. `--hold` refuses a dirty tree, and under `ANCHOR_SCOPE=published` an unpublished
+tip; if the remote answers nothing, hold as `platform-unavailable`.
 
 Other items: `unattended.sh --close <slug> --override <item> --reason "<why>"`, per item.
 

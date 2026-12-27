@@ -1059,22 +1059,56 @@ fi
 # less the line that says what the local default branch left out, where this clone holds no ref for the remote's.
 # WHAT THIS DOES NOT SEE: a push with --no-verify; a merge's own content; a commit another remote-tracking ref
 # already holds. `--decide` runs no push and skips it.
+#
+# WORK WITHOUT A RUN, ahead of it and over the same list (TOOL-aProppedDoor-5): where `.unattended.conf` declares
+# RUN_RECORD_CUTOFF, `unattended.sh --check-pushed` reads the list on stdin and refuses a commit that does the work of a build
+# opened on or after that date while the build had no live run in that commit's own tree. This is the half that sees a
+# commit whose hook was skipped. Exit 1 beside its check 123 refuses as `work-unrecorded`, which is the name written where
+# another finding stands beside it, every reason printed. Any other exit but 0, an older kit's refusal of the verb among
+# them, a missing kit or python, and a failed listing print one line and refuse nothing. The key is read with no
+# process, the last assignment of it, so a conf that declares none pays nothing here.
 if [ -z "$DECIDE" ]; then
+  _wr_cut="" _wr_dir="" _wr_bad=""
+  if [ -f "$top/.unattended.conf" ]; then
+    while IFS= read -r _wr_l || [ -n "$_wr_l" ]; do
+      _wr_l=${_wr_l%$'\r'}; _wr_l=${_wr_l#"${_wr_l%%[![:space:]]*}"}; _wr_l=${_wr_l#export }
+      case "$_wr_l" in RUN_RECORD_CUTOFF=*) _wr_cut=${_wr_l#*=}; _wr_cut=${_wr_cut%%[[:space:]]*}; _wr_cut=${_wr_cut//[\"\']/} ;; esac
+    done < "$top/.unattended.conf"
+  fi
   _rl_goes="a bar grades it only on a push to the default branch, and on any other it goes out ungraded."
   _rl_py="" _rl_dir="" _rl_bad="" _rl_dead=""
   while read -r _ _rl_s _; do
     [ -n "${_rl_s//0/}" ] || continue
     _rl_new=$(git -c log.showSignature=false log --stdin --no-merges --full-history --format=%H --not --remotes -- :/ 2>/dev/null <<< "$_rl_s"); _rl_rc=$?
     if [ "$_rl_rc" != 0 ]; then
-      echo "pre-push: the routed-commits check did NOT run — git log could not list what this push publishes (exit $_rl_rc); $_rl_goes" >&2
+      echo "pre-push: the routed-commits check did NOT run — git log could not list what this push publishes (exit $_rl_rc)${_wr_cut:+, and nothing asked whether a commit has a live run}; $_rl_goes" >&2
       continue
     fi
     [ -n "$_rl_new" ] || continue
+    if [ -n "$_wr_cut" ]; then
+      if [ -z "$_wr_dir" ]; then   # looked up once too; `-` is no answer
+        _rl_py=${_rl_py:-${_rg_py:-$(resolve_python 2>/dev/null || true)}}
+        if [ -z "$_rl_py" ] || ! _wr_dir=$(resolve_kit_dir "$_rl_py" unattended unattended.sh "$top/${GOV_KITROOT:-.}" 2>/dev/null < /dev/null); then
+          _wr_dir=-
+          echo "pre-push: nothing asked whether a commit has a live run — no usable python, or no unattended kit under '$top'" >&2
+        fi
+      fi
+      if [ "$_wr_dir" != - ]; then
+        _rl_out=$(cd "$top" && env ${push_remote:+"GOV_REMOTE=$push_remote"} bash "$top/${_wr_dir%$'\r'}/unattended.sh" --check-pushed 2>&1 <<< "$_rl_new"); _rl_rc=$?
+        case $_rl_rc:$'\n'$_rl_out in
+          0:*) ;;
+          1:*$'\n''UNATTENDED check 123 FAILED'*) printf '%s\n' "$_rl_out" >&2; _wr_bad=1 ;;
+          *) printf '%s\n' "$_rl_out" >&2
+             echo "pre-push: whether each commit of ${_rl_s:0:8} has a live run was NOT judged (exit $_rl_rc); it goes out unasked" >&2 ;;
+        esac
+      fi
+    fi
+    [ "$_rl_dir" != - ] || continue
     if [ -z "$_rl_dir" ]; then   # looked up once, at the first list that holds a commit
-      _rl_py=${_rg_py:-$(resolve_python 2>/dev/null || true)}
+      _rl_py=${_rl_py:-${_rg_py:-$(resolve_python 2>/dev/null || true)}}
       if [ -z "$_rl_py" ] || ! _rl_dir=$(resolve_kit_dir "$_rl_py" memory-tree routed_commits.py "$top/${GOV_KITROOT:-.}" 2>/dev/null < /dev/null); then
         echo "pre-push: the routed-commits check did NOT run — no usable python, or no memory-tree kit under '$top'; $_rl_goes" >&2
-        break
+        _rl_dir=-; continue
       fi
     fi
     # The remote this push goes to is the one asked what has landed; a push to a URL leaves it to the ladder.
@@ -1092,14 +1126,19 @@ if [ -z "$DECIDE" ]; then
   if [ -n "$_rl_dead" ]; then
     why="pre-push: REFUSING — the routed-commits check could not judge $_rl_dead, which this push would publish. Its output is above: repair the memory-tree kit, or the commit it names, and push again (TOOL-aSingleRefusal-5)."
     echo "$why" >&2
-    if [ -z "$_rl_bad" ]; then
+    if [ -z "$_rl_bad$_wr_bad" ]; then
       write_refusal routed-commits-unjudged "$why"; RUNLOG_CLEAN=1; exit 1
     fi
   fi
   if [ -n "$_rl_bad" ]; then
     why="pre-push: REFUSING — this push would publish a commit that breaks a rule of routed_commits.py. It is named above and can still be changed (TOOL-aLapsedWaiver-2)."
     echo "$why" >&2
-    write_refusal routed-commits "$why"; RUNLOG_CLEAN=1; exit 1
+    [ -n "$_wr_bad" ] || { write_refusal routed-commits "$why"; RUNLOG_CLEAN=1; exit 1; }
+  fi
+  if [ -n "$_wr_bad" ]; then
+    why="pre-push: REFUSING — this push would publish a commit that does the work of a build while no run of it was live. It is named above, with the way out (TOOL-aProppedDoor-5)."
+    echo "$why" >&2
+    write_refusal work-unrecorded "$why"; RUNLOG_CLEAN=1; exit 1
   fi
 fi
 

@@ -997,7 +997,7 @@ tag = "record.attendance-override"
 layer = "layer.runtime"
 home = "refs/gov/attendance"
 id-rule = "refs/gov/attendance"
-schema = { form = "header", fields = ["value", "scope", "build", "session", "fleet-tag", "written-utc"] }
+schema = { form = "header", fields = ["value", "scope", "build", "session", "fleet-tag", "written-utc", "confirms", "at"] }
 writer = "lifecycle.py"
 readers = []
 readers-none = "read by lifecycle.py's resolve_attendance and the loop kit's read_breakpoints, never filled into a work order"

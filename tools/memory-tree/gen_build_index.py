@@ -4,6 +4,7 @@
     python <prefix>/memory-tree/gen_build_index.py --check         # drift gate (writes nothing)
     python <prefix>/memory-tree/gen_build_index.py --check --with-verdicts  # checks 29 and 30's verdicts first
     python <prefix>/memory-tree/gen_build_index.py --write         # (re)render every artifact
+    python <prefix>/memory-tree/gen_build_index.py --write --blobs  # the same, naming each path written and its blob
     python <prefix>/memory-tree/gen_build_index.py --check-coverage [--staged]  # a chain spec INPROGRESS on red coverage
     python <prefix>/memory-tree/gen_build_index.py --design-exit <slug> [--unit <id>]  # coverage at a Design exit
     python <prefix>/memory-tree/gen_build_index.py --check-asbuilt [--staged]   # the as-built view's verdicts
@@ -15,6 +16,7 @@
     python <prefix>/memory-tree/gen_build_index.py --reuse-scouts [<slug>] --check [--staged]  # the scouts' returns, graded
     python <prefix>/memory-tree/gen_build_index.py --inventory <slug>  # a revised plan's verdicts joined to its built units
     python <prefix>/memory-tree/gen_build_index.py --new-spec <ID> --tier <1|2>  # forwarded to `gov_record.py new spec`
+    python <prefix>/memory-tree/gen_build_index.py --bind-readme <slug>  # the registry row of a README already written
     python <prefix>/memory-tree/gen_build_index.py --print-relations  # every README relation edge and its state
     python <prefix>/memory-tree/gen_build_index.py --print-front-matter-findings  # each README key the schema refuses
     python <prefix>/memory-tree/gen_build_index.py --selftest      # fixtures, in a temp dir
@@ -4892,10 +4894,28 @@ def cmd_survey(root: str, conf: dict) -> int:
     return 0
 
 
-def cmd_write(root: str, conf: dict, staged: bool = False) -> int:
+def derive_blob_name(data: bytes, algorithm: str) -> str:
+    """The name git gives `data` as a blob, unfiltered, in a repository whose objects use `algorithm`."""
+    return hashlib.new(algorithm, b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def print_rendered(rel: str, text: str | None, algorithm: str) -> None:
+    """The line `--write --blobs` owes one path it is about to write as `text`, or to remove where that is None; nothing
+    where `algorithm` is '', a write without that flag."""
+    if algorithm:
+        blob = "-" if text is None else derive_blob_name(text.encode("utf-8"), algorithm)
+        print(f"build-index: rendered {blob} {rel}", flush=True)
+
+
+def cmd_write(root: str, conf: dict, staged: bool = False, blobs: bool = False) -> int:
+    """`--write`, and `--write-staged` with `staged`. Under `blobs`, the flag `--write --blobs`, each path this call
+    writes is printed as `build-index: rendered <blob> <path>`, `<blob>` naming the bytes it writes and `-` a file it
+    removes, so that a caller sharing the tree with another process can tell the render's writes from that one's. The
+    line comes just before the write, so a render that raises or is killed part way has named all it touched."""
     read_library_switch(root)
     # TOOL-aLightenedLoop-1 S2 — any stamp goes before anything is written, so a write that refuses
     # part way leaves none behind.
+    algorithm = run("git", "rev-parse", "--show-object-format", cwd=root).strip() if blobs else ""
     stamp = resolve_render_stamp(root)
     if stamp:
         with contextlib.suppress(FileNotFoundError):
@@ -4952,6 +4972,7 @@ def cmd_write(root: str, conf: dict, staged: bool = False) -> int:
             if staged:
                 to_stage.append(rel)
                 undo[rel] = pathlib.Path(view_path).read_bytes() if os.path.isfile(view_path) else None
+            print_rendered(rel, views[rel], algorithm)
             write_text(view_path, views[rel])
             written[rel] = views[rel]
         artifacts, orphans, unmanaged, verdicts, guarded = plan(root, conf, create_missing=True)
@@ -4972,9 +4993,11 @@ def cmd_write(root: str, conf: dict, staged: bool = False) -> int:
                 path = os.path.join(root, rel)
                 undo.setdefault(rel, pathlib.Path(path).read_bytes() if os.path.isfile(path) else None)
         for rel, text in sorted(artifacts.items()):
+            print_rendered(rel, text, algorithm)
             write_text(os.path.join(root, rel), text)
             written[rel] = text
         for p in orphans:
+            print_rendered(p, None, algorithm)
             os.remove(os.path.join(root, p))
             print(f"build-index: removed orphaned shard {p}")
         for p in unmanaged:
@@ -5936,20 +5959,23 @@ def render_new_build_readme(slug: str, ids: list, opened: str, at: str, grammar:
     return "\n".join(head + body) + "\n"
 
 
-def add_contract_row(root: str, conf: dict, rel: str) -> None:
-    """Append `rel` to the registry as a BOUND ledger row, at HEAD's sha. The exempt rows are NOT touched.
+def add_contract_row(root: str, conf: dict, rel: str) -> bool:
+    """Append `rel` to the registry as a BOUND ledger row, at HEAD's sha, unless a row of either binding
+    names it already: a README both bound and exempt is refused by `check_contract_registry`
+    (TOOL-aProppedDoor-2 S5). The exempt rows are NOT touched. -> whether a row was added.
 
     Bound and not exempt, because an exemption is not coverage and a brand-new README has no
     history to be grandfathered for — it is written by this very function, to the canon's shape.
     """
     path = os.path.join(root, conf["MEMORY_ROOT"], CONTRACT_REGISTRY)
     text = read_text(path)
-    if any(line.split("\t")[:2] == [rel, "bound"] for line in text.split("\n")):
-        return
+    if any(line.split("\t", 1)[0] == rel for line in text.split("\n")):
+        return False
     sha, why = LL.read_head_sha(root)
     if not sha:
         raise Problem(f"{CONTRACT_REGISTRY}: {why}, so the bound row for {rel} has no sha to carry")
     write_text(path, text.rstrip("\n") + "\n" + "\t".join([rel, "bound", "1", sha, "seeded"]) + "\n")
+    return True
 
 
 def read_slug_grammar(root: str):
@@ -6193,6 +6219,27 @@ def render_placed_build_readme(slug: str, args: dict, opened: str, grammar: str)
         MARK_OPEN,
         MARK_CLOSE,
     ]) + "\n"
+
+
+def cmd_bind_readme(root: str, conf: dict, slug: str) -> int:
+    """`--bind-readme <slug>`: the registry row of a build README a person or an agent wrote, added through
+    `add_contract_row` and staged (TOOL-aProppedDoor-2 S5). The unattended driver's `--open-build` calls it
+    before its render, which refuses a README no row names. It writes no README and renders nothing."""
+    m = conf["MEMORY_ROOT"]
+    if not read_slug_grammar(root).BUILD_SLUG_RE.match(slug):
+        raise Problem(f"--bind-readme: `{slug}` is not a build slug, so it names no README to bind")
+    rel = f"{m}/builds/{slug}/README.md"
+    if not os.path.isfile(os.path.join(root, rel)):
+        raise Problem(f"--bind-readme {slug}: {rel} is not in this tree, so there is nothing to bind")
+    registry = f"{m}/{CONTRACT_REGISTRY}"
+    # Read whole first, so an absent registry, or one in the old grammar, is that reader's named refusal.
+    read_contract_rows(root, conf)
+    if not add_contract_row(root, conf, rel):
+        print(f"build-index: {registry} already names {rel}, so no row was added")
+        return 0
+    run("git", "add", "--", registry, cwd=root)
+    print(f"build-index: added the row of {rel} to {registry} and staged it")
+    return 0
 
 
 def cmd_placed_build(root: str, conf: dict, args: dict) -> int:
@@ -7450,6 +7497,44 @@ def test_staged_write(arm) -> None:
               and not os.path.exists(view_path))
         arm("TOOL-aTrimmedWait-8 AC3 — a plan() refusal removes the view the run created", "ARM-PASS",
             lambda: build_arm_result(ok, rc, out))
+
+        # TOOL-aProppedDoor's closing review, round 2, items 2 and 9 — the real `--write --blobs`, whose lines the
+        # unattended driver parses. RED with either loop's `print_rendered` taken out, and, for the second arm, with the
+        # lines printed after the last write.
+        def read_rendered():
+            """(exit, {path: blob} of the lines in the one form the driver parses, the other `rendered` lines)."""
+            p = subprocess.run([sys.executable, gbi, "--write", "--blobs"], cwd=d, capture_output=True, text=True,
+                               encoding="utf-8", env=_build_git_env())
+            lines = [ln for ln in p.stdout.splitlines() if ln.startswith("build-index: rendered")]
+            hits = [re.fullmatch(r"build-index: rendered ([0-9a-f]{40}|[0-9a-f]{64}|-) (\S.*)", ln) for ln in lines]
+            return p.returncode, {m[2]: m[1] for m in hits if m}, [ln for ln, m in zip(lines, hits) if not m]
+
+        def read_moved():
+            """{path: the blob git gives the bytes it holds now, `-` where it is gone}, of each path git shows changed."""
+            moved = [ln[3:] for ln in run("git", "status", "--porcelain", "-uall", cwd=d).split("\n") if ln]
+            return {rel: run("git", "hash-object", "--no-filters", "--", rel, cwd=d).strip()
+                    if os.path.isfile(os.path.join(d, rel)) else "-" for rel in moved}
+
+        run("git", "reset", "-q", "--hard", cwd=d)
+        write_text(view_path, read_text(view_path).replace("first. | baseline", "first, quietly. | baseline"))
+        write_text(os.path.join(d, "memory/LIVE.md"), "stale\n")
+        write_text(os.path.join(d, shard), "stale\n")
+        run("git", "add", "-A", cwd=d)
+        run("git", "commit", "-q", "-m", "stale", "--no-verify", cwd=d)
+        got, want = read_rendered(), read_moved()
+        arm("TOOL-aProppedDoor-2 — --write --blobs names each path git then shows changed, from both write loops and the "
+            "orphan removal, by the blob git gives its bytes", "ARM-PASS", lambda: build_arm_result(
+                got == (0, want, []) and want.get(shard) == "-" and {view_rel, "memory/LIVE.md"} <= set(want), got[0],
+                f"printed={got[1:]} git={want}"))
+        run("git", "reset", "-q", "--hard", cwd=d)
+        write_text(readme_d, read_text(readme_d).replace("streams: arch", alias_pair))
+        run("git", "add", "--", readme, cwd=d)
+        run("git", "commit", "-q", "-m", "a README plan() refuses", "--no-verify", cwd=d)
+        got, want = read_rendered(), read_moved()
+        arm("TOOL-aProppedDoor-2 — a render plan() refuses has named the view it wrote", "ARM-PASS",
+            lambda: build_arm_result(got[0] != 0 and got[1:] == (want, []) and list(want) == [view_rel], got[0],
+                                     f"printed={got[1:]} git={want}"))
+        run("git", "reset", "-q", "--hard", "HEAD~2", cwd=d)
         # AC4 — the guarded decline over a moved view: an authored row in the ARCH family's view.
         run("git", "reset", "-q", "--hard", cwd=d)
         on_d4 = on_d + 'BACKLOG_MODE="builds"\nASK_CUTOFF="2099-01-01"\n'
@@ -11773,6 +11858,36 @@ def cmd_selftest() -> int:
         arm("a placed patch whose README exists is refused", "already exists, so nothing was written",
             lambda: _read_placed_fm("zFixPatch", ["--request", "3f9c2a7d01be", "--origin", "aFoo"]))
 
+        # TOOL-aProppedDoor-2 AC8 — `--bind-readme` adds one bound row for a README somebody wrote and stages the
+        # registry; a second call adds none, and neither does one for a README an exempt row names. RED, observed at
+        # the close, is `add_contract_row` looking for a bound row alone, which binds the exempt README too.
+        def _read_bind(slug, *exempt):
+            """What one `--bind-readme` call adds for `slug`, its README named by an exempt row first where asked."""
+            home = f"memory/builds/{slug}/README.md"
+            path = os.path.join(sc, "memory", CONTRACT_REGISTRY)
+            if exempt:
+                write_text(path, "".join(x + "\n" for x in read_text(path).splitlines() if not x.startswith(home + "\t"))
+                           + "\t".join([home, "exempt", "1", "abcdef12", "seeded"]) + "\n")
+            before = read_text(path)
+            rc, _out = _read_mode(cmd_bind_readme, sc, _pb_conf, slug)
+            after = read_text(path)
+            return (f"rc={rc} added={[x.split(chr(9))[1] for x in after.splitlines() if x not in before.splitlines()]} "
+                    f"rows={sum(x.startswith(home + chr(9)) for x in after.splitlines())}")
+
+        write_text(os.path.join(sc, "memory/builds/zWrittenByHand/README.md"), "---\nslug: zWrittenByHand\n---\n")
+        arm("TOOL-aProppedDoor-2 AC8 — --bind-readme adds one bound row for a README already written",
+            "rc=0 added=['bound'] rows=1", lambda: _read_bind("zWrittenByHand"))
+        arm("TOOL-aProppedDoor-2 AC8 — a second call adds none", "rc=0 added=[] rows=1", lambda: _read_bind("zWrittenByHand"))
+        arm("TOOL-aProppedDoor-2 AC8 — a README an exempt row names gains no bound row beside it",
+            "rc=0 added=[] rows=1", lambda: _read_bind("aFoo", "exempt"))
+        arm("TOOL-aProppedDoor-2 AC8 — a slug whose README is not in the tree is refused",
+            "is not in this tree, so there is nothing to bind", lambda: cmd_bind_readme(sc, _pb_conf, "zNotWritten"))
+        # TOOL-aProppedDoor-2 — the name `--write --blobs` prints for the bytes it wrote is the one git gives them.
+        arm("TOOL-aProppedDoor-2 — derive_blob_name names bytes as git does", run("git", "hash-object", "--no-filters", "--",
+            f"memory/{CONTRACT_REGISTRY}", cwd=sc).strip(), lambda: derive_blob_name(
+                pathlib.Path(sc, "memory", CONTRACT_REGISTRY).read_bytes(),
+                run("git", "rev-parse", "--show-object-format", cwd=sc).strip()))
+
         # TOOL-dTotalRecall-5 AC3 — both doors check a new slug against the grammar in force's
         # `mint_re`, which refuses a dated slug under the default `date=none`, before any write; and
         # a placed patch's `--origin` is read against BUILD_SLUG_RE, every grammar a build was minted
@@ -13059,17 +13174,17 @@ def main(argv: list) -> int:
         return cmd_selftest()
     if mode not in ("--check", "--write", "--write-staged", "--check-format", "--print-bindings", "--survey",
                     "--check-asbuilt",
-                    "--report", "--bump", "--asks", "--new-build", "--placed-build", "--new-spec", "--doctor",
+                    "--report", "--bump", "--asks", "--new-build", "--placed-build", "--bind-readme", "--new-spec", "--doctor",
                     "--check-coverage", "--design-exit", "--audit-pins", "--print-front-matter", "--print-typed-derived",
                     "--print-relations",
                     "--print-front-matter-findings", "--latest-records", "--units", "--reuse-scouts", "--inventory"):
         print("usage: gen_build_index.py "
-              "[--check [--staged|--with-verdicts]|--write|--write-staged|--check-coverage [--staged]|"
+              "[--check [--staged|--with-verdicts]|--write [--blobs]|--write-staged|--check-coverage [--staged]|"
               "--check-asbuilt [--staged]|--design-exit <slug> [--unit <id>]|--audit-pins <slug>|"
               "--check-format|--survey|--report|--bump|"
               "--print-bindings|--print-front-matter <slug>|--print-typed-derived|--print-relations|"
               "--print-front-matter-findings|"
-              "--asks|--new-build|--placed-build|--new-spec|--doctor|--latest-records <slug>|--units|"
+              "--asks|--new-build|--placed-build|--bind-readme <slug>|--new-spec|--doctor|--latest-records <slug>|--units|"
               "--reuse-scouts <slug> [--bug-classes <id>]|--reuse-scouts [<slug>] --check [--staged]|"
               "--inventory <slug>|--selftest]")
         return 2
@@ -13248,6 +13363,10 @@ def main(argv: list) -> int:
             return run_shim_new_build_to_record(argv[2:])
         if mode == "--placed-build":
             return cmd_placed_build(root, conf, read_placed_build_args(argv[2:]))
+        if mode == "--bind-readme":
+            if len(argv) != 3:
+                raise Problem("usage: gen_build_index.py --bind-readme <slug>")
+            return cmd_bind_readme(root, conf, argv[2])
         if mode == "--new-spec":
             return run_shim_new_spec_to_record(argv[2:])
         if mode == "--check-format":
@@ -13289,7 +13408,7 @@ def main(argv: list) -> int:
                 _COVERAGE_MEMO = None
         if mode == "--write-staged":
             return cmd_write(root, conf, staged=True)
-        return cmd_check(root, conf) if mode == "--check" else cmd_write(root, conf)
+        return cmd_check(root, conf) if mode == "--check" else cmd_write(root, conf, blobs="--blobs" in argv[2:])
     except Problem as exc:
         print(f"build-index: {exc}")
         return 1

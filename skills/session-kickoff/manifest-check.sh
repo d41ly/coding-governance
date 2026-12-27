@@ -69,7 +69,7 @@
 #          READY line pins a BASE that is not HEAD, an id reader that could not answer, or a route
 #          the tree cannot check: no MEMORY_ROOT, or no defined-id set).
 set -u
-KIT_MANIFEST_VERSION="1.54"   # gov:kit kickoff-manifest@1.54 — the registry id
+KIT_MANIFEST_VERSION="1.55"   # gov:kit kickoff-manifest@1.55 — the registry id
 # TWO NUMBERS, not one (TOOL-aRepatriatedFork-15 S4). KIT_MANIFEST_VERSION above is the kit's
 # VINTAGE: it bumps whenever a shipped byte of this kit moves, which is what `govkit.py epoch` grades.
 # MANIFEST_FORMAT is the manifest FORMAT, the only number an adopter's `kickoff-manifest: v<N>`
@@ -143,7 +143,7 @@ KICKOFF_TASK_SKELETON_1_4
 # spelled byte for byte; `### Limitations` and `### Reuse` follow them, so a reader grading the five in
 # order still finds them. Unlike TASK_SKELETON, nothing seals a copy of this against the constant.
 read -r -d '' BRIEF_SKELETON <<'KICKOFF_BRIEF_SKELETON' || true
-<!-- the brief: <MEMORY_ROOT>/builds/<build>/prompts/<date>-prompt-<FAMILY>-<slug>-<seq>-brief.md, named for the first unit it serves; drafted at Step 3, written at Step 5, committed with that unit's spec after go -->
+<!-- the brief: <MEMORY_ROOT>/builds/<build>/prompts/<date>-prompt-<FAMILY>-<slug>-<seq>-brief.md, named for the first unit it serves; drafted at Step 3, written at Step 5, committed with the build folder by the opening, or with that unit's spec where no run can open -->
 # Brief — <build>: <the build in a few words>
 
 **Serves:** research <FAMILY-slug-seq> [<FAMILY-slug-seq> …]
@@ -182,7 +182,7 @@ read -r -d '' BRIEF_SKELETON <<'KICKOFF_BRIEF_SKELETON' || true
 
 ## Owner confirmation
 
-Asked: <the hand-back question, verbatim>
+Asked: <the question put to the owner, verbatim>
 Answer: <the owner's reply, verbatim>
 
 <!-- the card's route: once every spec it names is tracked, pipe from the heading down to --card --append --session <sid>; append again when the build changes, or, in a build with no run-state file, when that set changes -->

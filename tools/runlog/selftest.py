@@ -1729,6 +1729,9 @@ FIXTURE_PROJECT = "fixture-project"
 NARRATION_FROM, NARRATION_TO = "2026-09-13T10:00:30Z", "2026-09-13T10:02:00Z"
 # Typed here rather than imported from the CLI, so the frame arm compares against a second source.
 NARRATION_CLOSE = "==== END TRANSCRIPT TEXT ===="
+# A line the desktop app writes when a session it started ends a turn: one block of each of its two tags.
+APP_NOTICE = ("<system-reminder>\nfixture notice text\n</system-reminder>\n"
+              '<side-sessions-event kind="turn-end">fixture event text</side-sessions-event>')
 AC8_RECORDS = 20000
 AC8_SPLIT = (("main", 8000), ("agent", 6000), ("workflow", 6000))
 
@@ -2054,7 +2057,9 @@ def test_extract_turns():
     TOOL-dFurnishedOrders-37 AC1: the missing transcript exits 3, and a prompt whose time does not read is counted on
     the last line. The failing case, owed at the close: exit 0 for the first and no `untimed` line.
     TOOL-dFurnishedOrders-42 AC3: a transcript holding no event prints `untimed 0` alone and exits 0. Its failing case,
-    owed at the close: the verb printing nothing where it read no event."""
+    owed at the close: the verb printing nothing where it read no event.
+    TOOL-aProppedDoor-6 AC1, AC2: a line of app notices and nothing else is no turn, and one that also carries words is.
+    The failing cases, owed at the close: the rule taken out, and a rule that reads the first tag alone."""
     base, projects = build_projects("runlog-turns-")
     wake = {"type": "tool_use", "id": "toolu_t1", "name": "CronCreate", "input": {"cron": "*/5 * * * *", "prompt": "wake"}}
     rows = [{"type": "assistant", "uuid": "t-a1", "timestamp": "2026-09-13T10:00:00.000Z",
@@ -2074,6 +2079,21 @@ def test_extract_turns():
     check("extract turns dFO37 AC1: an owner prompt whose time does not read is counted on the last line",
           (r.returncode, r.stdout.splitlines()),
           (0, ["2026-09-13T10:01:00Z owner typed", "2026-09-13T10:02:00Z keepalive", "untimed 1"]))
+    # A row carries an origin only where it says so: an origin is read before the notice rule and would hide it.
+    noticed, human = str(uuid.uuid4()), {"origin": {"kind": "human"}}
+    for label, lines, turns in (
+            ("AC1: a line of one pair of notices, and a line of two, are no turn",
+             (("go", {}), (APP_NOTICE, {}), (APP_NOTICE + "\n" + APP_NOTICE, {})), (1,)),
+            ("AC2: words after a notice are a turn, with human origin and with none",
+             ((APP_NOTICE + "\nhold on", human), (APP_NOTICE, {}), (APP_NOTICE + "\nhold on", {})), (1, 3)),
+            ("AC2: ...and so are words before a notice or between two",
+             (("hold on\n" + APP_NOTICE, {}), (APP_NOTICE + "\nhold on\n" + APP_NOTICE, {})), (1, 2))):
+        write_transcript_lines(projects / FIXTURE_PROJECT / f"{noticed}.jsonl", [
+            {"type": "user", "uuid": f"t-n{m}", "timestamp": f"2026-09-13T10:0{m}:00.000Z",
+             "message": {"role": "user", "content": text}, **origin} for m, (text, origin) in enumerate(lines, 1)])
+        r = run_runlog(["turns", "--session", noticed, "--transcripts", str(projects)], base, env)
+        check(f"extract turns aPD6 {label}", (r.returncode, r.stdout.splitlines()),
+              (0, [f"2026-09-13T10:0{m}:00Z owner typed" for m in turns] + ["untimed 0"]))
     empty = str(uuid.uuid4())
     write_transcript_lines(projects / FIXTURE_PROJECT / f"{empty}.jsonl", [])
     r = run_runlog(["turns", "--session", empty, "--transcripts", str(projects)], base, env)
@@ -2146,6 +2166,11 @@ def test_extract_ac6_narration():
     owner_text, owner_pieces = render_template(rules["github-token"].positive, rng)
     sid = build_scenario(projects, "narration", plant={"@@PLANT_AGENT@@": agent_text,
                                                        "@@PLANT_OWNER@@": owner_text})
+    # TOOL-aProppedDoor-6: a notice line inside the window, which narration leaves out as no owner's words. The failing
+    # case, owed at the close: the rule taken out of `_derive_owner_class`.
+    with open(projects / FIXTURE_PROJECT / f"{sid}.jsonl", "ab") as fh:
+        fh.write((json.dumps({"type": "user", "uuid": "n-notice", "timestamp": "2026-09-13T10:01:45.000Z",
+                              "message": {"role": "user", "content": APP_NOTICE}}) + "\n").encode("utf-8"))
     on_disk = read_tree_text(projects)
     EMITTED.clear()
     check_true("extract AC6 liveness: the planted values are in the transcript on disk",
@@ -2169,6 +2194,8 @@ def test_extract_ac6_narration():
            "Before the window" in out, "After the window" in out, "private fixture thought" in out,
            "fixture-command-text" in out, "fixture tool output line" in out),
           (True, True, False, False, False, False, False))
+    check("extract aPD6: an app notice in the window is on disk and not in the narration",
+          ("fixture notice text" in on_disk, "fixture notice text" in out), (True, False))
     # The frame. Split on LF alone: the CLI's stdout is read in text mode, which turns a raw CR into
     # LF, so a CR the frame let through would surface here as a closing marker at column 0.
     lines = out.split("\n")
@@ -2197,6 +2224,12 @@ def test_extract_ac7_discover():
           rx.scan_preflights(projects), [(hit, "tFixture")])
     check("extract AC7 near miss: a slug named only in tool output, narration or grep's argument "
           "is attributed nowhere", rx.scan_preflights(projects, "tOther"), [])
+    # TOOL-aProppedDoor-2 AC10: the verb that opens a build ends in that preflight, so its call is a run's start too. The
+    # failing case, owed at the close: the one verb the reader knew, in place of `OPENING_VERBS`.
+    _ob, opens = build_projects("runlog-aPD2-")
+    opened = build_scenario(opens, "discover-hit", plant={"--preflight": "--open-build"})
+    check("extract aPD2 AC10: discovery attributes the session whose shell call RUNS --open-build",
+          rx.scan_preflights(opens, "tFixture"), [(opened, "tFixture")])
     _cb, primary, _linked, _made = build_scratch_clone()
     r = run_runlog(["extract", "--discover", "--transcripts", str(projects)], primary,
                    build_arm_env(base))
@@ -4611,7 +4644,13 @@ def test_model_ac13_ac14_positions_usage():
 def test_model_ac15_ac18_journal_join():
     """AC15 and AC18: a journal's runs are cut by its successful record-creating preflights, each
     joined to the start commit its own call made by a named key; a refused preflight and a START whose
-    commit never reached the clone start no run."""
+    commit never reached the clone start no run. TOOL-aProppedDoor-2 AC10: an ended `--open-build` with exit 0 and no
+    phase before it creates a record as a preflight does, and one refused creates none. Its failing case, owed at
+    the close: the reader comparing with `--preflight` alone."""
+    made = {"verb": "--open-build", "state": "ended", "rc": "0", "exit": "clean", "phase_from": None}
+    check("model aPD2 AC10: an --open-build that exits 0 creates a record, and a refused one or another verb does not",
+          [rl_model.check_record_creating({**made, **kw}) for kw in ({}, {"rc": "1"}, {"verb": "--status"})],
+          [True, False, False])
     rm = f"memory/builds/{FX_SLUG}/RUN.md"
     first, s0 = build_history([{"t": derive_minute(0), "subject": "base", "files": build_base_files()}])
     base = s0[1]

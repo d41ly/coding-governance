@@ -45,3 +45,4 @@
 .memory-tree.conf	SPEC_AGREEMENT_CUTOFF	99991231	e4c5204597dbe96a705d26f2744f77dbc59c9921	widened:2026-12-26-build-TOOL-dIndexedDesign-6-widen-11
 .memory-tree.conf	SPEC10_PROBE_CUTOFF	99991231	dc6200d7cd3f6fd75f65f8c72929223f2e0ad3f1	widened:2026-12-26-build-TOOL-dIndexedDesign-4-widen-14
 .memory-tree.conf	SPEC_FORK_RECORD_CUTOFF	99991231	b582462e515128ba0779e5551d6f76cb029e687b	widened:2026-12-27-build-TOOL-dIndexedDesign-8-widen-33
+.unattended.conf	RUN_RECORD_CUTOFF	20261228	22622516e1e6a03f15692017f19bcb34ffa56838	widened:2026-12-26-build-TOOL-aProppedDoor-5-widen-4

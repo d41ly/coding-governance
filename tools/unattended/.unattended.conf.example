@@ -93,7 +93,7 @@ UNIT_STALL_BOUND="1800"
 # build brief asks for, so one late beat never reads STALLED.
 TASK_STALL_BOUND="5400"
 
-# the stop-guard blocks a bound session's turn end at most this many times per run and session, then allows and says so; the harness itself ends a turn after 8 consecutive blocks, so a value above 8 is unreachable inside one turn
+# the stop-guard blocks a bound session's turn end at most this many times between two commits, then allows and says so; the harness itself ends a turn after 8 consecutive blocks, so a value above 8 is unreachable inside one turn
 STOP_GUARD_BLOCKS="6"
 
 # The bound, in seconds, past which `--liveness` reads a RUN as STALE when no signal it reads has
@@ -496,6 +496,14 @@ PROMPT_BRIEF_CUTOFF=""
 # than the five the driver keeps for older records. Read only for a record PROMPT_BRIEF_CUTOFF grades.
 # BLANK in the example for the same reason; blank keeps the five and `--preflight` announces that it did.
 PROMPT_BRIEF_SKELETON_CUTOFF=""
+
+# RUN_RECORD_CUTOFF - the README `opened:` date from which a commit that does a build's work is refused
+# while that build has no live run, by the commit-msg hook through `--check-commit` and by the pre-push
+# hook through `--check-pushed`. Work is a new file under the build's spec/, build/ or reviews/, or a
+# path outside every build folder that opening the build may not write. Anything but an ISO date refuses
+# at load. BLANK in the example, like every sibling cutoff here and for the same reason; blank turns
+# the refusal OFF and prints nothing, because the hook asks at every commit.
+RUN_RECORD_CUTOFF=""
 
 # RUNLOG_SESSION_VARS - the NAMES of environment variables whose values each run-log START line
 # records as `sess.<NAME>=`, space-separated, eight at most. The run log is the driver's own

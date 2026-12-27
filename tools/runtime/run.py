@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""run.py — `run <build>`: the build handed to the node's supervisor, the only driver in every mode, the owner's
-session its client; or, where the act harness cannot carry a headless act, the driver hosted in the session with
-every act it hosts bound (TOOL-dWellOiledMachine-25).
+"""run.py — `run <build>`: the build handed to the node's supervisor, the owner's session its client; or to the
+session itself, where no supervisor starts; or, where the act harness cannot carry a headless act, the driver hosted
+in the session with every act it hosts bound (TOOL-dWellOiledMachine-25).
 
     python run.py <slug>                      the host decision, the build lease, then the supervisor or the session;
                                               the `next —` tail last. Exit 0 · 1 the lease refused · 2 usage
@@ -9,7 +9,7 @@ every act it hosts bound (TOOL-dWellOiledMachine-25).
                                               reads `next — none · terminal`; an interrupt ends the client alone
     python run.py --host-act <slug>           before each harness call the hosted driver makes: the act minted and
                                               bound, its harness args printed last. Exit 0 · 2 refused, no act written
-    python run.py --fixture [--plant <case>]  AC1 to AC5 and AC7 over a scratch install; exit 0 held, 1 missed
+    python run.py --fixture [--plant <case>]  each plant over a scratch install; exit 0 held, 1 missed
 
 THE HOST DECISION (S4), `derive_driver_host`: `runtime.act-harness` read once per `run` by the policy kit's `get` as a
 bounded process, a refusal or no policy kit answering `session` with `runtime.act-harness refused`; then the
@@ -20,22 +20,32 @@ THE VERB (S1), in order: the host decision; the build lease, `unattended.sh --le
 line printed and exit 1; under `supervisor`, a hosted marker left from an earlier hosted run removed, the node tick run
 with `--build <slug>`, `resume-tick.sh --repo <top> --build <slug>`, which serves that lease alone and none of the tick's
 other steps: its `run_supervisors` starts the slug's supervisor or finds it live. Its `supervisor — <slug>` lines and
-every `resume-tick:` line print, a refusal and a timeout among them, then `run — <slug> · supervisor · epoch <n>`, which
-says who drives and never that a supervisor started (TOOL-aNarrowedTick-1); under `session`, the hosted marker
-`<git-common-dir>/gov/supervisors/<slug>.hosted` written holding `epoch <n>`, then `run — <slug> · hosted in session ·
-<row> <value>`. Last, the line `next.py --tail <slug>` prints.
+every `resume-tick:` line print, a refusal and a timeout among them, then one `run —` line saying who drives, as `WHO
+DRIVES` below reads it; under `session`, the hosted marker `<git-common-dir>/gov/supervisors/<slug>.hosted` written
+holding `epoch <n>`, then `run — <slug> · hosted in session · <row> <value>`. Last, the line `next.py --tail <slug>`
+prints.
+
+WHO DRIVES (TOOL-aProppedDoor-7), `derive_driver` over the lines the tick printed: `supervisor` where one of the slug's
+reads `started`, `live` or `starting elsewhere`, printing `run — <slug> · supervisor · epoch <n>`; `unknown` where one
+reads `liveness unknown` or the tick timed out, printing `run — <slug> · driver not known · <why> · next: python
+<kit>/run.py <slug>`; else `session`, the last line's words the reason, printing `run — <slug> · this session drives ·
+<why> · next: python <kit>/next.py <slug>`. A `session` answer while the slug's supervisor is alive, as a tick refused
+over a live build gives, is printed as `supervisor`. Where the session drives, the hosted marker is written holding
+`driver session` and no epoch: no later tick starts a second driver, `--host-act` mints nothing, and the next
+`run.py <slug>` removes it and asks the tick again.
 
 ONE DRIVER PER BUILD (S3): the tick skips a slug whose hosted marker exists; `--host-act` refuses, exit 2, `run —
 refused · <slug> · supervisor <pid> drives it`, while the slug's pid file names a pid the unattended library's
 `check_pid_alive` reads `yes` under its recorded image and stamp.
 
-THE HOSTED ACT (S5), `--host-act`: refused, exit 2, where the supervisor drives, where no hosted marker names an epoch,
-and where `<loop kit>/position.py <slug> --json` exits 2 or prints no answer, or no loop kit is found. An answer other
-than `act` prints its terminal `next —` line, exit 0. On `act`: `supervise.write_act_binding` mints the act at the
-marker's epoch, writes its named call and its binding; while the build's attendance adds `announce`, the `step —`
-line is written to the announce log and printed (TOOL-dWellOiledMachine-26); then `run — <slug> · hosted act <act> ·
-<item> · script <target>` and, last, the harness args with `act` set as one JSON line, which the Skill passes
-unchanged. Every sibling kit is a process found by `launch.resolve_kit_dir`, since a kit imports no sibling kit.
+THE HOSTED ACT (S5), `--host-act`: refused, exit 2, where the supervisor drives, where the hosted marker reads
+`driver session`, its line naming `next.py`, where no hosted marker names an epoch, and where
+`<loop kit>/position.py <slug> --json` exits 2 or prints no answer, or no loop kit is found. An answer other than `act`
+prints its terminal `next —` line, exit 0. On `act`: `supervise.write_act_binding` mints the act at the marker's
+epoch, writes its named call and its binding; while the build's attendance adds `announce`, the `step —` line is
+written to the announce log and printed (TOOL-dWellOiledMachine-26); then `run — <slug> · hosted act <act> · <item>
+· script <target>` and, last, the harness args with `act` set as one JSON line, which the Skill passes unchanged.
+Every sibling kit is a process found by `launch.resolve_kit_dir`, since a kit imports no sibling kit.
 
 THE CLIENT (S2), `--follow`: its first line names the owner's controls, `lifecycle.py` of this kit, which the
 supervisor honours at its next beat. Every RUN_FOLLOW_SECONDS it prints each line appended to the slug's announce log
@@ -43,12 +53,16 @@ since it started, then the tail where it changed; it writes nothing and survives
 
 WHAT IT DOES NOT CHECK: that the supervisor the tick started keeps running, which the next tick and the supervisor's
 journal own; a `check_pid_alive` reading `unknown`, which does not refuse `--host-act`; that the owner's session runs
-the args it printed, which act-binding.js judges at the call; the hosted path's harness, which still runs the
-attended mode and its five losses until the spike's rows read `yes`.
+the args it printed, which act-binding.js judges at the call; the mode of a hosted harness call, which the `/build`
+Skill sets: `mode: 'unattended'` for a build with a run, and the attended mode with its five losses only for a build
+with none. The plant `skill-answers` reads that each Skill which calls the verb, of `/build` and `/unattended` where its
+kit is installed, is there and names each answer `run_build` prints, in backticks and in one step: never whether the words beside an answer are right, and never a `run —` line printed
+outside `run_build`.
 """
 from __future__ import annotations
 
 import contextlib
+import inspect
 import io
 import json
 import os
@@ -72,6 +86,9 @@ RUN_FOLLOW_SECONDS = 5      # the client reads two small files; a supervisor bea
 TICK_BOUND = 600            # seconds the node tick may take
 START_BOUND = 60            # seconds the fixture allows one start of one build
 SPIKE_ROWS = ("subagent-start", "schema-return")
+#: The two Skills that call the verb and act on its `run —` line, each with the kit that installs it and a file of it.
+RUN_SKILLS = {"build": ("roles", "roles_lib.py"), "unattended": ("unattended", "unattended.sh")}
+SESSION_DRIVES = "driver session"   # the hosted marker's one line where no supervisor started: it names no epoch
 EPOCH_RE = re.compile(r"· epoch (\d+)\b")
 SLUG_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 
@@ -104,18 +121,48 @@ def derive_driver_host(harness):
     return "supervisor", None, None
 
 
+def read_tick_lines(slug, said) -> list:
+    """The lines of the tick's output that the verb prints: the slug's `supervisor —` lines and each `resume-tick:`."""
+    return [ln for ln in said.splitlines() if ln.startswith((f"supervisor — {slug} ·", "resume-tick:"))]
+
+
+def derive_driver(slug, said):
+    """TOOL-aProppedDoor-7 S1: the tick's text -> (`supervisor`, `session` or `unknown`, why; None for a supervisor).
+    The state is the whole field after the slug, so `not started` is never `started`."""
+    lines, head = read_tick_lines(slug, said), f"supervisor — {slug} · "
+    states = [ln.removeprefix(head).split(" · ")[0].strip() for ln in lines if ln.startswith(head)]
+    if any(s in ("started", "live", "starting elsewhere") for s in states):
+        return "supervisor", None
+    for ln in lines:
+        if ln.startswith(head + "liveness unknown"):
+            return "unknown", ln.removeprefix(head)
+        if ln.startswith("resume-tick: timed out"):
+            return "unknown", ln.split(" · ")[0]
+    return "session", lines[-1].removeprefix(head) if lines else "the tick printed no line for this build"
+
+
 # ------------------------------------------------------------------------------------------ the marker and the pid file
 def resolve_hosted_path(repo, slug) -> pathlib.Path:
     return supervise.resolve_pid_path(repo, slug).with_suffix(".hosted")
 
 
+def write_hosted_marker(repo, slug, line):
+    marker = resolve_hosted_path(repo, slug)
+    marker.parent.mkdir(parents=True, exist_ok=True)
+    marker.write_text(line + "\n", encoding="utf-8", newline="\n")
+
+
+def read_hosted_marker(repo, slug) -> str:
+    """The hosted marker's text, empty where none reads."""
+    try:
+        return resolve_hosted_path(repo, slug).read_text(encoding="utf-8")
+    except (OSError, ValueError):
+        return ""
+
+
 def read_hosted_epoch(repo, slug):
     """The `epoch <n>` the hosted marker holds, or None."""
-    try:
-        text = resolve_hosted_path(repo, slug).read_text(encoding="utf-8")
-    except (OSError, ValueError):
-        return None
-    m = re.search(r"^epoch (\d+)$", text, re.M)
+    m = re.search(r"^epoch (\d+)$", read_hosted_marker(repo, slug), re.M)
     return int(m[1]) if m else None
 
 
@@ -184,17 +231,23 @@ def run_build(slug, here=HERE, repo=".") -> int:
         print(read_tail(slug, here, repo), flush=True)
         return 1
     epoch = int(m[1])
-    marker = resolve_hosted_path(repo, slug)
     if host == "supervisor":
-        marker.unlink(missing_ok=True)   # a marker left from an earlier hosted run
+        resolve_hosted_path(repo, slug).unlink(missing_ok=True)   # a marker left from an earlier run
         said = run_tick(here, repo, slug)
-        for ln in said.splitlines():
-            if ln.startswith((f"supervisor — {slug} ·", "resume-tick:")):
-                print(ln, flush=True)
-        print(f"{SAY} — {slug} · supervisor · epoch {epoch}", flush=True)
+        for ln in read_tick_lines(slug, said):
+            print(ln, flush=True)
+        driver, why = derive_driver(slug, said)
+        kit = pathlib.Path(here).as_posix()
+        # a tick refused before it looked says nothing of a supervisor already running
+        if driver == "supervisor" or (driver == "session" and read_live_supervisor(repo, slug, here) is not None):
+            print(f"{SAY} — {slug} · supervisor · epoch {epoch}", flush=True)
+        elif driver == "session":
+            write_hosted_marker(repo, slug, SESSION_DRIVES)
+            print(f"{SAY} — {slug} · this session drives · {why} · next: python {kit}/next.py {slug}", flush=True)
+        else:
+            print(f"{SAY} — {slug} · driver not known · {why} · next: python {kit}/run.py {slug}", flush=True)
     else:
-        marker.parent.mkdir(parents=True, exist_ok=True)
-        marker.write_text(f"epoch {epoch}\n", encoding="utf-8", newline="\n")
+        write_hosted_marker(repo, slug, f"epoch {epoch}")
         print(f"{SAY} — {slug} · hosted in session · {row} {value}", flush=True)
     print(read_tail(slug, here, repo), flush=True)
     return 0
@@ -268,6 +321,9 @@ def run_host_act(slug, here=HERE, repo=".", writer=None) -> int:
         pid = read_live_supervisor(repo, slug, here)
         if pid is not None:
             raise RunRefused(f"supervisor {pid} drives it")
+        if SESSION_DRIVES in read_hosted_marker(repo, slug).splitlines():
+            raise RunRefused("this session drives the build, so no hosted act is minted · next: python "
+                             f"{pathlib.Path(here).as_posix()}/next.py {slug}")
         epoch = read_hosted_epoch(repo, slug)
         if epoch is None:
             raise RunRefused(f"not hosted in session: no marker {resolve_hosted_path(repo, slug).name} names an epoch")
@@ -426,6 +482,118 @@ def run_plant_start(fx):
             ("AC1 each run ends with a next line", all(x and x[0].startswith("next — ") for x in last), last),
             ("AC1 one supervisor start", fx.read_starts() == 1 and "started" in one and "started" not in two,
              (fx.read_starts(), two[-400:]))]
+
+
+def run_plant_session_drives(fx):
+    """TOOL-aProppedDoor-7 AC1, AC3, AC4: both spike rows `yes` on a host with no tick registered: one `run —` line
+    names the session, its reason and `next.py`; `--host-act` mints nothing; a later tick, the host registered, starts
+    none; the verb again hands the build over, and a tick refused over the live supervisor leaves it named."""
+    import act as act_mod
+    fx.set_spike()
+    (fx.top / "registered").unlink()
+    rc, one = fx.run_verb(FX)
+    lines = one.strip().splitlines()
+    ours = [ln for ln in lines if ln.startswith(f"{SAY} —")]
+    why = "not started: run.host requesting-node not registered"
+    tail = f" · next: python {fx.runtime.resolve().as_posix()}/next.py {FX}"
+    read = lambda: sorted(p.name for p in act_mod.resolve_acts_dir(fx.clone).glob("*"))  # noqa: E731
+    acts = read()
+    fx.set_position(FX_ACT)
+    fx.set_stage_cap(1, fan=1)
+    hrc, host = fx.run_verb("--host-act", FX)
+    minted = [n for n in read() if n not in acts]
+    fx.set_position(FX_AWAITING)
+    (fx.top / "registered").write_text("", encoding="utf-8")
+    tick, starts = fx.run_tick(), fx.read_starts()
+    _rc, two = fx.run_verb(FX)
+    (fx.clone / ".unattended.conf").unlink()
+    _rc, over = fx.run_verb(FX)
+    want = f"{SAY} — {FX} · supervisor · epoch 1"
+    got = [derive_driver(FX, said) for said in (f"supervisor — {FX} · liveness unknown · not started",
+           "resume-tick: timed out after 15 s · it may have started the supervisor", "",
+           f"supervisor — {FX} · not started: run.host x not registered",
+           f"supervisor — {FX} · started · adopted 0 · killed 0\nresume-tick: timed out after 15 s",
+           f"supervisor — {FX} · live", f"supervisor — {FX} · starting elsewhere")]
+    return [("AC1 one run line names the session, the tick's reason and next.py", rc == 0 and ours ==
+             [f"{SAY} — {FX} · this session drives · {why}{tail}"], (rc, one[-700:])),
+            ("AC1 the last line is the next line", lines[-1:] and lines[-1].startswith("next — "), lines[-1:]),
+            ("AC3 the driver of each tick text", [d for d, _why in got] == ["unknown", "unknown", "session", "session",
+             "supervisor", "supervisor", "supervisor"], got),
+            ("AC3 the reason is the tick's own words", [w for _d, w in got] == ["liveness unknown · not started",
+             "resume-tick: timed out after 15 s", "the tick printed no line for this build",
+             "not started: run.host x not registered", None, None, None], got),
+            ("AC4 --host-act exits 2 naming next.py and writes no act", hrc == 2 and host.strip().endswith(tail.strip(" ·"))
+             and not minted, (hrc, host[-500:], minted)),
+            ("AC4 a later tick with the host registered starts none", f"supervisor — {FX} · hosted in session" in tick
+             and "started" not in tick and starts == 0, (starts, tick[-600:])),
+            ("AC4 the verb again hands the build to the supervisor", want in two.splitlines()
+             and "this session drives" not in two, two[-500:]),
+            ("a tick refused over a live supervisor still names it", "resume-tick:" in over and want in over.splitlines()
+             and not resolve_hosted_path(fx.clone, FX).exists(), over[-500:])]
+
+
+def read_run_answers() -> list:
+    """The answer of each `run —` line `run_build` prints, read from its source; ValueError where one is unread."""
+    source = inspect.getsource(run_build)
+    answers = re.findall(r"\{SAY\} — (?:\{slug\} · )?([a-z][a-z ]*[a-z]) · ", source)
+    if not answers or len(answers) != source.count("{SAY} —"):
+        raise ValueError(f"{source.count('{SAY} —')} run line(s) in run_build, the answers read {answers}")
+    return list(dict.fromkeys(answers))
+
+
+def read_owed_skills(here) -> list:
+    """The Skills of RUN_SKILLS whose own kit is installed beside `here`, so each has to be there to be read."""
+    owed = []
+    for name, (kit, anchor) in RUN_SKILLS.items():
+        with contextlib.suppress(LookupError):
+            launch.resolve_kit_dir(kit, anchor, here)
+            owed.append(name)
+    return owed
+
+
+def check_skill_answers(home, answers, owed) -> dict:
+    """{each Skill of `owed`: the answers its best block under `home` leaves out, or that the Skill is not there}. A
+    block is one numbered step or one paragraph, since an answer named elsewhere tells no session what the line asks."""
+    missing = {}
+    for name in owed:
+        path = pathlib.Path(home, name, "SKILL.md")
+        missing[name] = [f"no {path.as_posix()}"]
+        if path.is_file():
+            blocks = [" ".join(b.split()) for b in re.split(r"\n(?=\s*\n|\d+\. )", path.read_text(encoding="utf-8"))]
+            missing[name] = min(([a for a in answers if f"`{a}`" not in b] for b in blocks), key=len)
+    return missing
+
+
+def run_plant_skill_answers(fx):
+    """TOOL-aProppedDoor-7, the closing review's item 4: each answer `run_build` prints is named by both installed
+    Skills that call the verb; a planted Skill whose step leaves one out is caught. Round 2's item 8: a Skill whose kit is
+    installed and which is not there fails by name, and only a Skill of a kit that is not installed is not asked for."""
+    answers = read_run_answers()
+    root = next((d for d in HERE.parents if (d / ".git").exists()), HERE.parent)
+    env = {k: v for k, v in os.environ.items() if k != "GOV_HARNESS_TABLES"}   # this install's tables, not the fixture's
+    _rc, named, _err = supervise.run_kit_tool(HERE, "policy", "policy.py", ["get", "runtime.harnesses"], root, env)
+    rc, home, err = supervise.run_kit_tool(HERE, "runtime", "harness.py", ["install-target", "skill", *named.split()], root, env)
+    home = os.environ.get("GOV_SKILL_HOME") or home.strip()
+    owed = read_owed_skills(HERE)
+    missing = check_skill_answers(root / home, answers, owed)
+    one, other = RUN_SKILLS
+    planted = fx.top / "skills" / one / "SKILL.md"
+    kit, anchor = RUN_SKILLS[one]
+    alone = fx.top / "alone" / kit / anchor
+    alone.parent.mkdir(parents=True)
+    alone.write_text("", encoding="utf-8")
+    planted.parent.mkdir(parents=True)
+    planted.write_text("5. Start.\n" + "".join(f"   - `{a}`: act.\n" for a in answers[:-1])
+                       + f"6. Later, `{answers[-1]}`.\n", encoding="utf-8")
+    said = (f"the installed {' and '.join('/' + n for n in owed)} name every answer: {', '.join(answers)}" if owed
+            else f"neither kit of {', '.join(RUN_SKILLS)} is installed here, so nothing was compared")
+    return [(said, bool(home) and not any(missing.values()), missing or (rc, err[-300:])),
+            ("a step that leaves one answer out is caught, though the file names it elsewhere",
+             check_skill_answers(fx.top / "skills", answers, [one]) == {one: answers[-1:]}, answers),
+            ("a Skill that is not there is named, and is no pass", check_skill_answers(fx.top / "skills", answers, [other])
+             == {other: [f"no {(fx.top / 'skills' / other / 'SKILL.md').as_posix()}"]}, other),
+            ("only the Skill of an installed kit is asked for", (read_owed_skills(alone.parent.parent / HERE.name),
+             read_owed_skills(fx.top / "nowhere" / HERE.name)) == ([one], []), one)]
 
 
 def run_plant_spike_failed(fx):
@@ -641,9 +809,11 @@ def run_plant_whole_tick(fx):
              said[-800:])]
 
 
-PLANTS = {"start": run_plant_start, "spike-failed": run_plant_spike_failed, "follow": run_plant_follow,
-          "two-drivers": run_plant_two_drivers, "hosted-act": run_plant_hosted_act, "actors": run_plant_actors,
-          "one-build": run_plant_one_build, "whole-tick": run_plant_whole_tick}
+PLANTS = {"start": run_plant_start, "session-drives": run_plant_session_drives,
+          "skill-answers": run_plant_skill_answers,
+          "spike-failed": run_plant_spike_failed, "follow": run_plant_follow, "two-drivers": run_plant_two_drivers,
+          "hosted-act": run_plant_hosted_act, "actors": run_plant_actors, "one-build": run_plant_one_build,
+          "whole-tick": run_plant_whole_tick}
 
 
 def run_fixture(plant=None) -> int:

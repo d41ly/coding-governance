@@ -539,8 +539,9 @@ its first run of the new gate. Skip this whole section if you are scaffolding fr
    renders `LIVE.md` and the `ledger/<month>.md` shards from each build's `README.md` front matter plus
    every spec's `**Status:**` header. Nothing about work state is authored after this, so nothing about
    it can rot.
-3. **Front matter is the prerequisite, and it is per build.** `slug` · `node` · `opened` · `streams` ·
-   `roster` · `ids` are ALL REQUIRED on every `builds/<slug>/README.md`. `status:` is required *only*
+3. **Front matter is the prerequisite, and it is per build.** `slug` · `opened` · `ids` are
+   REQUIRED on every `builds/<slug>/README.md`. Type no `node`, `roster` or `streams`: the generator
+   derives them, and refuses them typed on a new README. `status:` is required *only*
    when no spec under that build carries a parseable `**Status:**` header. Once one does,
    `gen_build_index.py --write` takes the scaffold's `status: OPEN` out, and `--check` names the README
    as drift until it has. Any other `status:` value beside such a spec is refused, because that is two
@@ -735,7 +736,7 @@ exits 0, so an installed-but-undeclared kit is a legal state rather than a red.
 ## 3g — The roles kit (default)
 
 The role catalogue: one agent definition per governed role, the workflow table that says which role
-drives which workflow, and the `/build` Skill an attended session follows after kickoff's go. It is
+drives which workflow, and the `/build` Skill, which opens and follows a build its owner asked to attend. It is
 in the default selection, so `govkit apply` installs it, and `govkit update --write` installs it into
 a tree whose receipt predates it, printing `default-gained`.
 
