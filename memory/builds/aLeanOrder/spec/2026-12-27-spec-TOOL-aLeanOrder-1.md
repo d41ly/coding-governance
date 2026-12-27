@@ -1,6 +1,6 @@
 # TOOL-aLeanOrder-1 — the spec writer's order says it is complete, what a spec's form is, and its call budget
 
-**Status:** INPROGRESS · rev-2 · 2026-12-27 · node a · Tier-2 · base b8985a24 · streams tooling
+**Status:** INPROGRESS · rev-3 · 2026-12-27 · node a · Tier-2 · base b8985a24 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -29,7 +29,9 @@
 | [2026-12-27-prompt-TOOL-aLeanOrder-1-6-builder.md](../prompts/2026-12-27-prompt-TOOL-aLeanOrder-1-6-builder.md) | log | — |
 | [2026-12-27-prompt-TOOL-aLeanOrder-1-7-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aLeanOrder-1-7-spec-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aLeanOrder-1-8-fix-brief.md](../prompts/2026-12-27-prompt-TOOL-aLeanOrder-1-8-fix-brief.md) | log | — |
+| [2026-12-27-prompt-TOOL-aLeanOrder-1-9-fix-brief.md](../prompts/2026-12-27-prompt-TOOL-aLeanOrder-1-9-fix-brief.md) | log | — |
 | [2026-12-27-review-TOOL-aLeanOrder-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-aLeanOrder-1-diff-review-round1.md) | diff-review | — |
+| [2026-12-27-review-TOOL-aLeanOrder-1-diff-review-round2.md](../reviews/2026-12-27-review-TOOL-aLeanOrder-1-diff-review-round2.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
@@ -60,6 +62,9 @@ fewer calls and less output on every held-out task, and here the session has not
   a unit returned as blocked and with an open fork. Observed by AC7.
 - **S8** — the main loop replays the order the new code prints, on the two held-out tasks, before the
   build closes. Observed by AC8.
+- **S9** — `handoff.py owner-question` handed a build reads the start of that build's run from its
+  `RUN.md`, so the prompt that launched the run does not count as the owner attending it.
+  Observed by AC12.
 
 ## 3. Non-goals (OUT)
 
@@ -135,7 +140,8 @@ Copy them as they stand, with these changes and no others:
 - Return object, the unit: the id is the order's unit.
 - Header, a new line that stands first: OPEN becomes SPECCED and the date becomes today's.
 - Scope, a second line of the bullet: an item that retires, removes or replaces a backticked name adds
-  a `**Readers:**` clause, by name and by value.
+  a `**Readers:**` clause, by name and by value. The clause says that each reader stands in backticks,
+  a path with no `#symbol`, and gives the escape of each half.
 - Gates, the first sentence: one line of backticked leg names and `·`, holding every leg that
   `python <checker> --legs-for <each file touched>` prints without the word `broad`.
 - Gates, a new second sentence: where that prints none, or refuses because every path is new, the
@@ -152,7 +158,9 @@ Copy them as they stand, with these changes and no others:
   `summary` still ends with the owed command.
 
 The exact words of each line changed or added in rev-2 are the fenced lines of
-`memory/builds/aLeanOrder/prompts/2026-12-27-prompt-TOOL-aLeanOrder-1-8-fix-brief.md`.
+`memory/builds/aLeanOrder/prompts/2026-12-27-prompt-TOOL-aLeanOrder-1-8-fix-brief.md`, except the Readers
+clause, whose words are the fenced lines under "M1 and M2" of
+`memory/builds/aLeanOrder/prompts/2026-12-27-prompt-TOOL-aLeanOrder-1-9-fix-brief.md`.
 
 Where the command prints `resolve`, the first option is the pick, and the fork is settled in this
 shape, on one line of the text:
@@ -189,6 +197,28 @@ The marker is spelled once in `handoff.py`, as a constant the test reads. The te
 the agent in any case. The arm of S5 takes its scaffold from the real writer, so a marker that moves
 in `gen_build_index.py` leaves the order without its texts and reds that arm.
 
+### The run's window
+
+The verb `owner-question` answers for the build it is handed, so it reads that build's run itself. The
+line the order prints stays as it is, and every other caller gets the right answer from the same place.
+
+With `--build` and no `--since`, a small helper in `handoff.py` reads `phase`, `session` and `lease-utc`
+under `## Run facts` of `<memory root>/builds/<slug>/RUN.md`. It gives `lease-utc` as the start only
+where all of these hold:
+
+1. The file exists.
+2. `phase` is none of `HELD`, `LANDING`, `LANDED` and `ABORTED`.
+3. `session` is the session that asks: `--session`, else this process's own.
+4. `lease-utc` has the shape `--since` takes.
+
+In every other case the answer is what it is today. An explicit `--since` wins. Nothing new is printed
+about the choice, because the source part of the answer names the start already
+(`tools/roles/roles_lib.py#derive_attended`).
+
+The helper's docstring says what it does not check: that a run whose record still reads live is
+running. `tools/unattended/unattended.sh#read_owner_question` passes both flags already and is not
+edited. The README's part "Who answers an owner question" gains one sentence on this.
+
 ### The role file
 
 `tools/roles/agents/gov-spec-writer.agent.md` gains one sentence after the paragraph that ends
@@ -215,8 +245,9 @@ agent did.
 A unit returned in `refused` as blocked is not finished and not lost. What stands is in the file. The
 dispatcher reads what is missing, supplies it and sends the same agent on.
 
-An open fork named in `summary` is the owner's to settle, and the dispatcher does not pick for them.
-The four checks pass over such a spec, since check 12 reads the forks only at a terminal status. The
+For a fork the writer left open, which `summary` names, the dispatcher asks
+`handoff.py owner-question --kind fork --build <slug>` again. On `resolve` it settles the fork by
+`principle.p18` with its record. On any other answer the fork is the owner's. The four checks pass over such a spec, since check 12 reads the forks only at a terminal status. The
 planning verb grades it FORKED, and `--dispatch` holds the unit until the fork is settled.
 
 If the dispatcher forgets, the commit hook's hygiene check still refuses a spec that breaks the form.
@@ -297,12 +328,14 @@ a unit of a build that has none.
   Red when: the source is edited and the agent file is not rendered again, or a sentence is cut.
 - **AC7** — When `grep -n "run-checks" help/roles.md tools/roles/README.md` runs, each file has a line
   that names the dispatcher as the one who runs it, and `grep -n "blocked" help/roles.md tools/roles/README.md`
-  finds in each a sentence on sending the same agent on. Each also says an open fork is the owner's.
-  Red when: either page is left as it is.
+  finds in each a sentence on sending the same agent on. Each also tells the dispatcher to ask
+  `owner-question` again for an open fork, to settle it on `resolve`, and to leave it to the owner on
+  any other answer.
+  Red when: either page is left as it is, or says an open fork is never the dispatcher's.
 - **AC8** — When the main loop replays the shipped order twice on each of the held-out tasks s3 and
   s4, no grade is below today's 17/17 and 13/13, and the mean calls are below today's 83.5 and 29.0.
-  Those four replays ran the rev-1 text and stand as they are. The main loop also replays the rev-2
-  order once on s3 and once on s4, held to the same grades and the same call bounds.
+  Those four replays ran the rev-1 text and stand as they are. The main loop also replays the rev-3
+  order twice on each of s3 and s4, held to the same grades and the same call bounds.
   Each replayed spec grades READY by the plan's own grader, `unattended.sh --check-specs` over its
   build and unit. One that it names FORKED passes only where the clone's
   `handoff.py owner-question --kind fork` did not print `resolve` and `summary` names each open fork.
@@ -312,15 +345,28 @@ a unit of a build that has none.
   `memory/builds/aLeanOrder/build/2026-12-27-build-TOOL-aLeanOrder-1-trial-results.md`.
 - **AC9** — When the filled spec of AC5 holds the open shape in place of the settled one,
   `bash tools/memory-tree/check-memory-hygiene.sh --only 12 --spec <spec path>` exits 0 at SPECCED and
-  refuses it at CLOSED, naming F1.
-  Red when: the open shape in the text carries a mark that resolves it.
+  refuses it at CLOSED, naming F1. The `owner-question` command, taken from the Open questions line
+  and run in the fixture, exits 0 and prints `<answer> · <source>`.
+  Red when: the open shape in the text carries a mark that resolves it, or the command in the text has
+  a wrong `--kind` value or misspells `--build`.
 - **AC10** — When a scope item of the filled spec retires a backticked name and carries the clause of
   the Scope line, `bash tools/memory-tree/check-memory-hygiene.sh --only 25 --spec <spec path>` exits 0,
-  and with the clause cut it refuses the spec.
-  Red when: the Scope line loses the `**Readers:**` clause or either half of it.
+  and with the clause cut it refuses the spec. The clause is filled both ways, by the first
+  alternative of each half, with backticks only where the text asks for them, and by the
+  `NO VALUE READERS` escape.
+  Red when: the Scope line loses the `**Readers:**` clause, either half of it, or its word on
+  backticks.
 - **AC11** — When a `python -c` probe reads the rendered texts, `### your budget` names `refused` for a
-  pass that stops at its limit, and the return object does not give `establishes` as an empty list.
-  Red when: either line goes back to its rev-1 words.
+  pass that stops at its limit, with `authored` empty, and says `summary` still ends with the owed
+  command. The return object does not give `establishes` as an empty list, and the Open questions line
+  says to name an open fork in `summary`.
+  Red when: any one of these phrases is cut, or a line goes back to its rev-1 words.
+- **AC12** — When `python tools/roles/handoff.py owner-question --kind fork --build <slug> --session <sid>`
+  runs over a fixture whose newest turn is the owner prompt that launched the run, older than the
+  lease, it prints `resolve` for a live run of that session. With an owner turn after the lease it
+  prints `owner`. With the same file at `HELD`, and with the same file naming another session, it
+  answers as it does with no file. These are four cases of arm 41, run as that arm alone.
+  Red when: the verb ignores `RUN.md`, or the helper drops its test of the phase or of the session.
 
 ## 7. Gates
 
@@ -339,7 +385,8 @@ runs check 12 already and has no unattended kit. The two read one grammar. The f
 `FORK_ITEM_CUTOFF` and `FORK_RECORD_CUTOFF` at or before the scaffold's date, or the record goes
 unread, and the arm proves that by the red case with the record cut.
 
-New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC5 AC6 AC9 AC10 AC11 · each of the six form lines cut from the constant, the settled fork's record cut, a mark put on the open fork, the Readers clause cut, the date cut from the Header line, the budget and `establishes` lines put back, a sentence cut from the role source, the marker constant changed, and each condition dropped in turn · `FLOOR_ASSERTIONS` by the arm's own count
+New arm: tools/roles/adopt-roles.test.sh · covers AC1 AC3 AC5 AC6 AC9 AC10 AC11 · each of the six form lines cut from the constant, the settled fork's record cut, a mark put on the open fork, a wrong `--kind` value and a misspelled `--build` in the command, the Readers clause cut, its word on backticks cut, the date cut from the Header line, the budget and `establishes` lines put back, the empty `authored`, the owed command and the open fork's name in `summary` each cut, a sentence cut from the role source, the marker constant changed, and each condition dropped in turn · `FLOOR_ASSERTIONS` by the arm's own count
+New arm: tools/roles/adopt-roles.test.sh · covers AC12 · four window cases in arm 41, red with the helper's call removed, its phase test dropped and its session test dropped · `FLOOR_ASSERTIONS` by the count of the cases
 New arm: tools/roles/render_agents.py · covers AC4 · a `gov-spec-writer` case in `check_frame_cases`, red with the helper's call removed · none
 
 What no gate here checks: that an agent obeys the texts, that a dispatcher runs the owed command, or
@@ -370,6 +417,7 @@ by name until then.
 
 - rev-1 · 2026-12-27 · initial draft.
 - rev-2 · 2026-12-27 · from `2026-12-27-review-TOOL-aLeanOrder-1-diff-review-round1`, by its fix brief: a fork is settled only where `owner-question` says so and is else left open, the Header, Scope, Gates, return and budget lines change, the helper's own test for a unit goes, S2, S5, S7, AC2, AC3, AC5, AC6 and AC7 follow, AC8 adds a replay of the rev-2 order and says when an open fork passes, and AC9 to AC11 are new. F1 to F4 stand: the task that opened this run told it to decide its forks itself and list them at the end.
+- rev-3 · 2026-12-27 · from `2026-12-27-review-TOOL-aLeanOrder-1-diff-review-round2`, by its fix brief: `owner-question` reads the start of the build's run from `RUN.md` (S9, AC12), the Readers clause says what goes in backticks, the dispatcher asks again for an open fork, AC7, AC9, AC10 and AC11 follow, and AC8's second replay is of the rev-3 order, twice on each task.
 
 ## 10. Reuse audit
 

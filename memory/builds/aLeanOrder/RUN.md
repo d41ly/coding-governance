@@ -33,3 +33,10 @@ base: ecb1e197e719c705c724a65dfb7630a1c95d0523
 2026-12-27T05:08:32Z brief · item TOOL-aLeanOrder-1 · reason eefbe608b46c memory/builds/aLeanOrder/prompts/2026-12-26-prompt-TOOL-aLeanOrder-1-brief.md
 
 2026-12-27T05:24:22Z dispatch · item 142e1760 TOOL-aLeanOrder-1 · reason tools/roles/handoff.py tools/roles/agents/gov-spec-writer.agent.md tools/roles/render_agents.py tools/roles/adopt-roles.test.sh tools/roles/README.md help/roles.md memory/project/shell-role.txt
+2026-12-27T08:06:57Z budget · frozen · 1 unit(s) · 6
+2026-12-27T08:06:57Z draw · fix-pass · TOOL-aLeanOrder-1 · 1/6 · 20261227T080657Z-5b7dbe
+
+2026-12-27T08:06:57Z dispatch · item 596a6232 TOOL-aLeanOrder-1 · reason tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/render_agents.py tools/roles/README.md help/roles.md memory/project/shell-role.txt
+2026-12-27T08:48:57Z draw · fix-pass · TOOL-aLeanOrder-1 · 2/6 · 20261227T084857Z-1033f1
+
+2026-12-27T08:48:57Z dispatch · item a54ce73d TOOL-aLeanOrder-1 · reason tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/README.md help/roles.md memory/project/shell-role.txt
