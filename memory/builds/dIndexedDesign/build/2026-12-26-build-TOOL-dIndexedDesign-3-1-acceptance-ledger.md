@@ -11,6 +11,7 @@ build, which ran the lines this pass adds to `unattended.test.sh`; every asserti
 - AC1 — `unattended.sh --preflight` over a prompt-mode build — `owed` committed on the pushed run branch alone printed
   `not owed (opt-in)`; landed on the default branch, `opted in by policy review.design: owed`. `read_design_review` with an
   empty revision printed the `review.design unread` line and answered `opt-in`.
+  Note, TOOL-dIndexedDesign-38 S3: `check_spec_audit_declared` reads the same opt-in in the same order for a Design exit under `with-spec-audit`.
 - AC2 — `unattended.sh --close` after `owed` landed past the pinned BASE — `specs-audited — not owed: the spec audit is
   opt-in`, and no check 53.
 - AC3 — `unattended.sh --preflight` over a default branch whose one policy file is invalid TOML — check 55 naming

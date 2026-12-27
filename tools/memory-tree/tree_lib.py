@@ -893,7 +893,7 @@ BIND_HEAD_LINES = 12
 TYPED_RECORD_KINDS = ("deviation", "exception", "override", "change", "red-fix", "disposition", "acceptance",
                       "transition", "recommendation", "widen", "leg-tail", "flake", "gate-health", "card",
                       "probe-trigger", "probe", "stream-plan", "shape-run", "mailbox-message", "act", "quiesce",
-                      "census", "ruling", "fork", "diff", "inventory")
+                      "census", "ruling", "fork", "diff", "inventory", "overlap")
 # `seams` (TOOL-dIndexedDesign-13 S3) and `feature-design` (TOOL-dIndexedDesign-8 S1) are untyped, their names ending in a
 # word and not `<n>`; `fork` (TOOL-dIndexedDesign-32 S1), one resolved fork of a spec, is typed and written by hand.
 RECORD_KIND_TOKENS = ("spec-audit", "coverage-lens", "diff-review", "log", "seams", "feature-design",
@@ -1405,12 +1405,36 @@ def read_scout_classes(root, slug, unit) -> tuple:
     return rel, [row["name"] for row in sections["bug_classes"]][:BUG_CLASS_CAP]
 
 
+#: The line shapes that define a symbol `%s`, one pattern list per extension (TOOL-dIndexedDesign-38 S27); any other
+#: file defines one as a key, `KEY_SHAPES`, and a markdown file as a heading too.
+DEFINITION_SHAPES = {
+    ".py": (r"[ \t]*(?:async[ \t]+)?(?:def|class)[ \t]+%s", r"%s[ \t]*(?::[^=]*)?=(?!=)"),
+    ".sh": (r"[ \t]*function[ \t]+%s", r"[ \t]*%s[ \t]*\([ \t]*\)"),
+    ".js": (r"[ \t]*(?:export[ \t]+)?(?:default[ \t]+)?(?:async[ \t]+)?(?:function[ \t]*\*?|class)[ \t]*%s",
+            r"[ \t]*(?:export[ \t]+)?(?:const|let|var)[ \t]+%s[ \t]*="),
+}
+KEY_SHAPES = (r"[ \t]*(?:[-*][ \t]+)?[\"'`*]*%s[\"'`*]*[ \t]*[=:]", r"[ \t]*\[\[?[ \t]*[\"']?%s[\"']?[ \t]*\]",
+              r".*[{,][ \t]*\"%s\"[ \t]*:")
+
+
+def check_symbol_defined(path, symbol, text) -> bool:
+    """Whether `text`, the file `path`'s, defines `symbol` (TOOL-dIndexedDesign-38 S27): a line outside a fence that holds it
+    as a whole token in a shape of `DEFINITION_SHAPES` for a `.py`, `.sh` or `.js` path, else as a key or, in a `.md`, in a
+    heading. Every shape opens at the line's start, so a comment defines nothing. WHAT IT DOES NOT CHECK: which scope a
+    definition sits in, or a line of a string that reads as one."""
+    token, ext = rf"(?<![\w.-]){re.escape(symbol)}(?![\w-])", os.path.splitext(path)[1]
+    shapes = DEFINITION_SHAPES.get(ext, KEY_SHAPES + ((r"#{1,6}[ \t].*%s",) if ext == ".md" else ()))
+    found = re.compile("|".join(shape.replace("%s", token) for shape in shapes))
+    return any(line is not None and found.match(line) for _n, line in unfenced_lines(text.replace("\r\n", "\n")))
+
+
 def check_reuse_scout(rec, root) -> list:
     """The findings of one `seams` record, `rec` a row of `read_reuse_scouts` (TOOL-dIndexedDesign-13 S5), each
     `<record>:<line>: <why>`, [] for a conforming one: a section missing, repeated or out of `SCOUT_SECTIONS`' order,
     or empty with no `none`; a line outside its section's grammar; `SCOUT_RANGES`; an anchor's path absent at the
     index sha; more matches than `MATCH_CAP`, more MUSTs than `MUST_CAP`, or a SHOULD before a MUST; a MUST that
-    duplicates nothing, its `duplicates` naming no sketch line, or its path or its symbol in it absent at the sha;
+    duplicates nothing, its `duplicates` naming no sketch line, its path absent at the sha, or its symbol absent from
+    that file as a whole token or not defined there (`check_symbol_defined`);
     more bug classes than `BUG_CLASS_CAP`, or one no `kind: class` record of the catalogue at the sha names
     (TOOL-dIndexedDesign-14 S7); and a match with no `seam` row under `## Establishes`, or a row that is no match's.
     Every path is read in one batch, and the catalogue only where a class is named. ValueError naming the record
@@ -1495,8 +1519,10 @@ def check_reuse_scout(rec, root) -> list:
         kind, body = batch[f"{sha}:{hit['path']}"]
         if kind != "blob":
             add_finding(n, f"{must} duplicates nothing: {hit['path']} is no file at {sha}")
-        elif hit["symbol"] not in body.decode("utf-8", "replace"):
+        elif not re.search(rf"(?<![\w.-]){re.escape(hit['symbol'])}(?![\w-])", text := body.decode("utf-8", "replace")):
             add_finding(n, f"{must} duplicates nothing: {hit['path']} at {sha} holds no `{hit['symbol']}`")
+        elif not check_symbol_defined(hit["path"], hit["symbol"], text):
+            add_finding(n, f"{must} duplicates nothing: {hit['path']} at {sha} names `{hit['symbol']}` and defines it nowhere")
     want, rowed = {f"seam-{k}": (n, f"{hit['path']} :: {hit['symbol']}") for k, n, hit in matches}, set()
     for n, _line, hit in parsed.get("Establishes", ()):
         if hit is None:

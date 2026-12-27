@@ -15,6 +15,8 @@ and then by the new arm's own block, run alone outside its suite.
   1 naming the record and `TOOL-tFix-9`; `--plant undesigned` exit 1 naming the spec that implements `feature.ghost`.
 - AC3 — `design_lib.py --decompose tFix` — over `--plant undeclared-interface` exit 1 naming the bullet and `close_record`;
   over `--plant undeclared-interface-row` exit 1 naming the row; over `--plant boundary` exit 1 naming `tools/other/use.py`.
+  Note, TOOL-dIndexedDesign-38 S32: the row of `--plant undeclared-interface-row` is read through `read_spec_section(text, "section.design")`, so the
+  check owes no `sections` column.
 - AC4 — `design_lib.py --decompose tFix` — over `--plant fork-unrecorded` exit 1 naming `TOOL-tFix-1` and `F1`; over the
   plants `fork-recorded`, `fork-resolver` and `fork-pick` exit 0, exit 1 naming the two resolvers, and exit 1 naming both
   picks.
@@ -35,6 +37,7 @@ and then by the new arm's own block, run alone outside its suite.
   red, and one red naming its home with the key out. OWED to the close: `python record_kinds.py --check`, a gate leg.
 - AC9 — `grep -n "SPEC_FORK_RECORD_CUTOFF" TEMPLATE-SPEC.md .memory-tree.conf.example` — a line in each, and
   `grep -n "feature design" BUILD-METHOD.md` found the clause, the render inside the byte figure its M1 declares.
+  Note, TOOL-dIndexedDesign-38 S16: `SPEC_FORK_RECORD_CUTOFF` ships blank in `.memory-tree.conf`; an owner-attended landing arms it.
 - AC10 — `python tools/loop/loop_items.py check` — `check_record_versions` over this tree gave the
   `record-version record-kind.feature-design · 1 ·` line and no refusal naming that kind; `--fixture --plant untyped-version`
   and `--fixture --plant untyped-unregistered` each exited 1 naming its kind. OWED to the close: the verb itself, a gate leg.

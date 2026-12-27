@@ -708,6 +708,22 @@ resolve_index_generator() {
   esac
 }
 
+# THE POLICY KIT'S DIRECTORY where THIS install put it, a path the caller can open from its own directory, since
+# `resolve_kit_dir` answers relative to the checkout this kit sits in (TOOL-dIndexedDesign-38 S12). -> the path, or
+# status 1 with nothing printed, which each caller turns into its own named miss, never a guess.
+resolve_policy_kit() {
+  local d="" py="" here top
+  declare -F resolve_python >/dev/null && py=$(resolve_python 2>/dev/null) || py=""
+  case "${BASH_SOURCE[0]}" in */*) here=${BASH_SOURCE[0]%/*} ;; *) here=. ;; esac
+  [ -n "$py" ] && d=$(resolve_kit_dir "$py" policy policy.py "$here" 2>/dev/null) && [ -n "$d" ] || return 1
+  d=${d%$'\r'}
+  if [ ! -f "$d/policy.py" ]; then
+    top=$(unset GIT_DIR GIT_WORK_TREE; git -C "$here" rev-parse --show-toplevel 2>/dev/null) && d=$top/$d
+    [ -f "$d/policy.py" ] || return 1
+  fi
+  printf '%s\n' "$d"
+}
+
 # THE SLUG GRAMMAR (TOOL-dTotalRecall-5 S7). Every slug and id reader of this kit splices the memory-tree
 # kit's slug class, which that kit's hygiene script prints as `--print-slug-re`, `^(<class>)$`: asked
 # once per shell and kept, SLUG_RE_ERE for a slug reader and SLUG_CLASS for an id reader, which wraps it

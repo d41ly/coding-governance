@@ -836,12 +836,14 @@ rule and its instrument are the build record of TOOL-dIndexedDesign-7.
 **The design index** (TOOL-dIndexedDesign-2). Two live specs of different builds can declare one path, and nothing on
 either branch says so. `design_lib.derive_design_overlaps` is the one join: over every tracked spec that is neither
 CLOSED nor WONTDO, DEFERRED included, one row per pair of units in different builds and per path both declare
-under Files touched, by the containment rule `check_writes_intersect` that `--dispatch` holds. A one-segment root such
-as `tools/` declares nothing, and a `New arm:` suite path is not read. `python <kit>/design_lib.py --overlaps
+under Files touched, by the containment rule `check_writes_intersect` that `--dispatch` holds, over the words
+`check_meet_path` admits, a root file among them. A one-segment root such as `tools/` or a glob declares nothing, and a `New arm:` suite path is not read. `python <kit>/design_lib.py --overlaps
 [<spec>...]` prints the rows and one counts line, over every live spec or for the named ones alone.
 
 A spec acknowledges a pair with an `**overlaps**` bullet under its `### Edges`, naming the other unit's id or the
-shared path; either side's bullet is enough, and hygiene check 12 asks it for a backticked payload and no mirror.
+shared path; either side's bullet is enough, and hygiene check 12 asks it for a backticked payload and no mirror. A
+payload holding a `/` or a `.` is a path by `check_meet_path`: a root such as `tools/`, `.`, a glob or a `..` acknowledges
+nothing, `--overlaps` prints it as refused, and check 12 reds its bullet.
 The policy key `design.overlap` says what an unacknowledged pair does. Under `warn`, the default, the spec-token checker's
 overlap arm prints one line per live spec that holds one, and the unattended driver's `--overlaps` prints up to
 three for the specs the branch changed. Under `refuse` the arm makes each such spec a hit, so the check exits 1 and
@@ -849,9 +851,9 @@ three for the specs the branch changed. Under `refuse` the arm makes each such s
 section lists the unacknowledged pairs by build under every value.
 
 `--overlaps --record <slug>` writes the build's overlap record,
-`<date>-build-<first unit id>-overlap-<n>.md` in its `build/` folder: one row per pair, acknowledged or not, the
-value of `design.overlap` and the commit read. Each run writes the next `<n>`. The record's Serves kind, `overlap`, is not
-one the bindings reader admits yet, so a record committed before TOOL-dIndexedDesign-38 types the kind reds check 21.
+`<date>-build-<first unit id>-overlap-<n>.md` in its `build/` folder, a typed record of the kind `overlap`: the value of
+`design.overlap` as `Policy`, the commit read as `Read at`, and one row per pair, acknowledged or not. Each run writes the
+next `<n>`. A slug that is no build slug, or names no build with a README, is refused with exit 2 and nothing written.
 
 **The feature level** (TOOL-dIndexedDesign-8). A build may group its units into features, each with one `feature-design`
 record, `<date>-build-<first unit id>-feature-<seg>.md` in its `build/` folder, naming the feature's units, one
@@ -862,7 +864,8 @@ a unit off the roster, a feature no record designs, a listed unit that declares 
 of no such feature, a `**hands-off**` bullet or `### Interfaces` row between two units of one feature that backticks no
 interface it declares, and a declared write outside the feature's boundary. A build with no such record is graded by none
 of these. It also joins each resolved F-item of a spec dated on or after `SPEC_FORK_RECORD_CUTOFF` to its `fork` record as
-`design.forks` admits. Exit 1 is a finding, 2 a record that cannot be read or a key that does not resolve.
+`design.forks` admits. A record's `Level`, `Class` and `Resolver` hold a value of the kind's closed set, its `Pick` is one of
+its `Options`, and its `Class` reads `fact` exactly where the F-item carries `FACT-QUESTION`. Exit 1 is a finding, 2 a record that cannot be read or a key that does not resolve.
 `--decompose-fixture <dir> --plant <case>` writes a scratch build for each case.
 
 **Re-entry** (TOOL-dIndexedDesign-20). When a design changes, an additive interface change stays at the unit, and a
@@ -918,13 +921,17 @@ driver, and writes nothing. After a head line naming both policy values and the 
 an uncarried clause or an unnamed node, and `design-exit: lens <id>@rev-<N> · <none|past <M>|blocked>` for
 each unit whose coverage reading `design.coverage.semantic` owes and no tracked record gives. A reading is a
 `coverage-lens` record, or a `spec-audit` record whose review-shape line says `coverage=with`, pinning the
-spec's header revision with a verdict other than `BLOCKED`. With `--unit` it prints that unit's lines alone. It
+spec's header revision with a verdict other than `BLOCKED`. Under `with-spec-audit` a reading is owed where
+`check_spec_audit_declared` says the build declares an audit: the policy key `review.design` first, read by the loop
+kit, and only under `opt-in` the README's `spec-audit:` key or the run's recorded fact. With `--unit` it prints that
+unit's lines alone. It
 exits 1 when `design.coverage` is `refuse` and any line printed, 0 otherwise, and 2 where it could not read.
 
 `--audit-pins <slug>` prints one line per unit of a build, in unit order, for the same driver's hand-off, and writes
 nothing: the unit id, its spec's header revision and a verdict, TAB-separated. `current` says a `spec-audit` record
 of the build pins that revision or a later one, or that only the audit's own fold moved the spec since; `past <N>`
-that the highest pin is revision `<N>` and the spec moved on; `none` that no `spec-audit` record pins the unit. A
+that the highest pin is revision `<N>` and the spec moved on; `blocked` that the highest pin, at the header revision or
+later, is a record's whose verdict is `BLOCKED`; `none` that no `spec-audit` record pins the unit. A
 `coverage-lens` record is no audit here. It exits 2, on stderr, for a slug no build holds.
 
 `--reuse-scouts <slug>` prints one `<record> TAB <ids> TAB <index sha or ->` line per reuse scout record of a
@@ -935,7 +942,9 @@ writes anything. Both read through `tree_lib.read_reuse_scouts`, the one reader,
 `seams` record names, at most `BUG_CLASS_CAP`, for the roles kit's work order (TOOL-dIndexedDesign-14).
 `check_reuse_scout` holds the grammar and the caps, `MATCH_CAP`, `MUST_CAP` and `BUG_CLASS_CAP`, 0 until the
 `bug-class-intent` experiment is won, so `## Bug classes` reads `none`. It exits 1 on a finding, each
-naming its record and line, and 2 on a record whose `**Index:**` line names no commit here; its last line counts
+naming its record and line, and 2 on a record whose `**Index:**` line names no commit here. A MUST's symbol stands in its
+file at that commit as a whole token, in a definition for a `.py`, `.sh` or `.js` file and as a key or a heading
+elsewhere, so a comment naming it is no implementation. The last line counts
 the records graded and the `research` ones passed over.
 
 `--check-asbuilt [--staged]` is hygiene check 30's delegate and writes nothing. It prints the as-built

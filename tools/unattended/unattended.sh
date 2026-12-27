@@ -7498,13 +7498,12 @@ print_spec_agreement() { # slug · --ref <sha>... -> the lines; always 0
 print_design_overlaps() { # the default-branch tracking ref, or empty -> the block; always 0
   local anc="$1" _ovpy _ovpol _ovkit _ovtop _ovv _ovout _ovsum _ovn _ovp _ovspecs=() _ovat=" UNAVAILABLE — "
   if ! _ovpy=$(resolve_python 2>/dev/null) || [ -z "$_ovpy" ] \
-     || ! _ovpol=$(resolve_kit_dir "$_ovpy" policy policy.py "$KIT_DIR" 2>/dev/null) || [ -z "$_ovpol" ] \
+     || ! _ovpol=$(resolve_policy_kit) \
      || ! _ovkit=$(resolve_kit_dir "$_ovpy" memory-tree design_lib.py "$KIT_DIR" 2>/dev/null) || [ -z "$_ovkit" ]; then
     echo "unattended: design index${_ovat}no usable python, no policy kit or no memory-tree kit resolves beside this kit"
     return 0
   fi
   _ovtop=$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)
-  [ -f "$_ovpol/policy.py" ] || _ovpol="$_ovtop/$_ovpol"
   [ -f "$_ovkit/design_lib.py" ] || _ovkit="$_ovtop/$_ovkit"
   if ! _ovv=$("$_ovpy" "$_ovpol/policy.py" get design.overlap 2>&1); then
     echo "unattended: design index${_ovat}design.overlap could not be read: ${_ovv//$'\n'/ }"
@@ -8779,7 +8778,8 @@ check_handoff_unit() { # design.handoff value · unit · spec file · design sta
         [ "$_hu_tier" != Tier-1 ] || return 0
         [ "$5" != current ] || return 0
         _hu_said=" · audit $5"
-        _hu_fix="run a spec audit pinning $2@rev-<N> at the spec's header revision, or set design.handoff in .governance/policy.toml" ;;
+        [ "$5" != blocked ] || _hu_fix="revise and re-audit, since the audit pinning $2 at the spec's header revision blocked it"
+        [ -n "$_hu_fix" ] || _hu_fix="run a spec audit pinning $2@rev-<N> at the spec's header revision, or set design.handoff in .governance/policy.toml" ;;
       *) _hu_fix="the design state is none this gate knows" ;;
     esac
   fi
@@ -8865,24 +8865,20 @@ check_design_exit() { # slug · [unit] -> 0 admitted · 1 with the refusal in _d
   fi
   check_handoff_units "$slug" ${_dx_grade[@]+"${_dx_grade[@]}"}
 }
-# TOOL-dIndexedDesign-1 S2 - THE HAND-OFF, the policy read once and each unit graded by `check_handoff_unit`. Where no
-# policy kit resolves the catalogue default holds, with one NOTE, as `read_lease_policy` reads its keys; a refused
-# read refuses. The audit pins are read once too, and only under `ready-plus-audit`.
+# TOOL-dIndexedDesign-1 S2 - THE HAND-OFF, the policy read once and each unit graded by `check_handoff_unit`. A read
+# the policy kit refuses, or no policy kit beside this kit that requires it, refuses the hand-off, never a default
+# (TOOL-dIndexedDesign-38 S12). The audit pins are read once too, and only under `ready-plus-audit`.
 check_handoff_units() { # slug · `<unit> <state> <spec>`... -> 0 · 1 with the refusal in _dx_msg
-  local slug="$1" _hopy _hopol _hov _hoa _hol _hou _host _hosp _hon=0 _hofirst="" _horows=""; shift
+  local slug="$1" _hopol _hov="no usable python or no policy kit resolves beside this kit" _hord=1 _hoa _hol _hou _host _hosp _hon=0 _hofirst="" _horows=""; shift
   if [ $# = 0 ]; then echo "design-exit: hand-off — no unit graded"; return 0; fi
-  if ! _hopy=$(resolve_python 2>/dev/null) || [ -z "$_hopy" ] \
-     || ! _hopol=$(resolve_kit_dir "$_hopy" policy policy.py "$KIT_DIR" 2>/dev/null) || [ -z "$_hopol" ]; then
-    _hov=derived-ready
-    echo "unattended: NOTE - no policy kit resolves beside this kit, so design.handoff takes its catalogue default, derived-ready." >&2
-  else
-    [ -f "$_hopol/policy.py" ] || _hopol="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$_hopol"
-    if ! _hov=$("$_hopy" "$_hopol/policy.py" get design.handoff 2>&1); then
-      _dx_msg="design.handoff could not be read, so the hand-off is refused rather than passed: ${_hov//$'\n'/ } · build $slug"
-      return 1
-    fi
-    _hov=${_hov%$'\r'}
+  if _hopol=$(resolve_policy_kit); then
+    _hov=$("$(resolve_python 2>/dev/null)" "$_hopol/policy.py" get design.handoff 2>&1); _hord=$?
   fi
+  if [ "$_hord" != 0 ]; then
+    _dx_msg="design.handoff could not be read, so the hand-off is refused rather than passed: ${_hov//$'\n'/ } · build $slug"
+    return 1
+  fi
+  _hov=${_hov%$'\r'}
   [ "$_hov" != ready-plus-audit ] || read_audit_pins "$slug"
   for _hol in "$@"; do
     read -r _hou _host _hosp <<<"$_hol"; _hoa=-
@@ -12875,11 +12871,10 @@ check_run_markers() { # run-state file -> 0 · 1 after its one fail 9
 # TOOL-dIndexedDesign-16 S8 - WHETHER A DESIGN EXIT OWES A COVERAGE READING, `design.coverage.semantic`, which the main
 # loop passes the build harness as `coverageSemantic`. A read the policy kit refuses is printed as one, never a value.
 read_coverage_semantic() { # -> CS_VALUE: the key's value, or `unread (<why>)`
-  local py d out
+  local d out
   CS_VALUE="unread (no policy kit resolves beside this kit)"
-  py=$(resolve_python 2>/dev/null) && [ -n "$py" ] && d=$(resolve_kit_dir "$py" policy policy.py "$KIT_DIR" 2>/dev/null) && [ -n "$d" ] || return 0
-  [ -f "$d/policy.py" ] || d="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$d"
-  out=$("$py" "$d/policy.py" get design.coverage.semantic 2>&1) || out="unread (${out//$'\n'/ })"
+  d=$(resolve_policy_kit) || return 0
+  out=$("$(resolve_python 2>/dev/null)" "$d/policy.py" get design.coverage.semantic 2>&1) || out="unread (${out//$'\n'/ })"
   CS_VALUE=${out//$'\r'/}
 }
 

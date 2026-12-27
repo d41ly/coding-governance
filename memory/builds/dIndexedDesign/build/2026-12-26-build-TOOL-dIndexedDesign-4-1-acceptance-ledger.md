@@ -23,6 +23,7 @@ every assertion held.
   its `§10` finding, and passed the same spec dated before the key, announcing that the join graded none.
 - AC7 — `SPEC10_PROBE_CUTOFF="2026-13-01"` — exit 2 with one `HYGIENE — cannot run` line naming the key, and so for a day no month
   holds; blank, it graded as at base; `grep -n SPEC10_PROBE_CUTOFF .memory-tree.conf.example` printed the blank declaration.
+  Note, TOOL-dIndexedDesign-38 S17: `SPEC10_PROBE_CUTOFF` ships blank in `.memory-tree.conf`; an owner-attended landing arms it.
 - AC8 — `python reuse_entries.py owed tFix` — over the fixture build of the `owed-new-seam` plant under `new-seam`, it printed the
   unit whose outcome line reads `no existing seam fits` and the unit whose prose spells it, and not the `seam` unit.
 - AC9 — `grep -n "\*\*Outcome:\*\*" TEMPLATE-SPEC.md` — the §10 rules with all three outcomes; `grep -n "lost to" TEMPLATE-SPEC.md`

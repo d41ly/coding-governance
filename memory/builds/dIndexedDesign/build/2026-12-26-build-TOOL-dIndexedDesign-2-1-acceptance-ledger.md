@@ -10,6 +10,8 @@ and then by the new arms' own blocks, each run alone outside its suite.
 **Evidences:** TOOL-dIndexedDesign-2
 - AC1 — `python design_lib.py --overlaps` — exactly the three rows, each `unacknowledged`, then the counts line; with a
   DEFERRED spec dropped from the population, the arm's block failed.
+  Note, TOOL-dIndexedDesign-38 S11: a write-set word joins where `check_meet_path` admits it, so a root file joins, and a root directory or a glob
+  declares nothing.
 - AC2 — `**overlaps**` — naming `TOOL-tB-1` it acknowledged that row alone; the path bullet on the other side acknowledged
   both rows of that path and no other.
 - AC3 — `python tools/check-spec-tokens.py` — `spec-tokens: overlap` line and exit 0 with no policy file; one `[overlap]`

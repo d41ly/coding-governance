@@ -69,7 +69,7 @@ The return is recorded under the build's `build/` folder as
 it serves and its index sha, or `-` where it carries none. With `--check` after the slug it grades each `seams` record
 instead, or every build's where no slug is given: the sections and their order, each line's grammar, both
 caps, that no bug class is named, every anchor's path, and that each MUST names a sketch line and an implementation that existed at
-the index sha. It prints each fault with its record and line and exits 1. Memory-hygiene check 32 runs it
+the index sha: its symbol defined in the file, not merely named in it. It prints each fault with its record and line and exits 1. Memory-hygiene check 32 runs it
 over every build, and over the staged records in the pre-commit hook. A record bound `research`, written
 before the sections existed, is listed as before and never graded.
 

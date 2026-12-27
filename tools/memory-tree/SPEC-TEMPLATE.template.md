@@ -181,8 +181,8 @@ an absent region cannot be told from a spec nobody has recorded against.
   bullet per class, `` - `<name>` — <why this unit can hit it> ``, `<name>` the `name` key of a `kind: class`
   record chosen from `{{MEMORY_ROOT}}/gotchas/INDEX.md`; the builder's work order carries exactly those, and a name
   with no such record refuses its render. A unit that names none leaves the sub-head out. `### Alternatives rejected` holds
-  one bullet per candidate, `- <candidate> — lost to <test> · <evidence>`, the evidence a tracked path or a backticked command
-  naming a tracked script; `design_lib.py --reuse` grades it from `SPEC10_PROBE_CUTOFF`, §10 below.
+  one bullet per candidate, `- <candidate> — lost to <test> · <evidence>`, the evidence a tracked path, with or without a
+  `:<line>`, or a backticked command naming a tracked script; `design_lib.py --reuse` grades it from `SPEC10_PROBE_CUTOFF`, §10 below.
 - **A watched path brings its manifest.** Where the project keeps a kickoff manifest, a unit that
   edits a path the manifest's `watch:` line names lists the manifest under
   `### Files touched (estimate)` as well, with its `last-audit` re-stamp named beside it. The

@@ -45,15 +45,15 @@ consumers today, each family documented on its own page:
   harness's `coverage` argument runs that lens;
 - `design.handoff`, which the unattended driver reads at the move into `BUILDING` and at each `--dispatch`. It says
   what a unit owes before its build starts. `derived-ready`, the default, wants its spec READY, with every fork
-  resolved and every carried clause current; `ready-plus-audit` also wants a spec audit of the current revision for
-  a Tier-2 unit; `status-and-tier` refuses only a spec with no scope, acceptance or gates. A dispatch still holds a
+  resolved and every carried clause current; `ready-plus-audit` also wants a spec audit of the current revision, one that did
+  not end `BLOCKED`, for a Tier-2 unit; `status-and-tier` refuses only a spec with no scope, acceptance or gates. A dispatch still holds a
   unit with an open fork under every value, by `run.on-owner-question`;
 - `design.overlap`, which the spec-token check and the unattended driver's `--overlaps` read. It says what happens
   while two live specs of different builds declare the same path and neither acknowledges it. `warn`, the default,
   prints one line for each such spec, at spec-write and in the kickoff card; `refuse` also fails the check, so
   each `--dispatch` of the build is refused; `index-only` names none at either point. `memory/LIVE.md` lists the
   overlaps by build under every value. A spec acknowledges one with an `**overlaps**` bullet under its `### Edges`,
-  naming the other unit or the path. `python tools/memory-tree/design_lib.py --overlaps` prints every pair, and <!-- usage: script:tools/memory-tree/design_lib.py fc515209 -->
+  naming the other unit or the path; a whole tool root such as `tools/`, or a glob, acknowledges nothing. `python tools/memory-tree/design_lib.py --overlaps` prints every pair, and <!-- usage: script:tools/memory-tree/design_lib.py fc515209 -->
   `--overlaps --record <build>` writes a build's own as a record;
 - `design.forks`, which the memory-tree kit's fork join reads. It says whose mark may resolve an open question of a
   spec, by the class the question's `fork` record states. `agents-feature-rich-expandable`, the default, lets an agent

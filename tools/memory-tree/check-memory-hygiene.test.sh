@@ -1062,6 +1062,12 @@ write_edge_spec 171 25 12 '- **hands-off** — something, somewhere.'
 # 172 — an `external` payload whose PROSE names a sibling in this build. A joinable edge written
 #       as an unjoinable one, which both joins would otherwise skip in silence.
 write_edge_spec 172 25 13 '- **consumes-from** external — in practice the work `ARCH-tFixture-161` does.'
+# 177 — TOOL-dIndexedDesign-38 AC8: a payload that is a path no two write sets meet on, a root, a `..` and a glob, each red;
+#       174's two-segment path is its control. RED-first, staged at the close: any payload that is not empty admitted.
+write_edge_spec 177 25 18 '- **overlaps** `src/` — a root.
+- **overlaps** `src/../a.sh` — a climb.
+- **overlaps** `src/*.sh` — a glob.
+- **overlaps** `.memory-tree.conf` — a root file, which two write sets do meet on.'
 # 173, 174, 175, 176 — TOOL-dIndexedDesign-2 AC7: the acknowledgement verb. A unit of another build, and a sibling
 #       with no mirror, pass; a misspelled head and a bullet with no payload each red. RED-first, staged at the
 #       close: an `E` record written for the verb, which demands 174's mirror.
@@ -1566,6 +1572,10 @@ miss 'tFixture-173.md (§3'                                # TOOL-dIndexedDesign
 miss 'tFixture-174.md (§3'                                # ...nor of a sibling, nor of a path
 hit  'tFixture-175.md (§3 `### Edges` bullets whose head is neither'
 hit  'tFixture-176.md (§3 `### Edges` bullet **overlaps** with no backticked payload'
+hit  'tFixture-177.md (§3 `### Edges` bullet **overlaps** names `src/`, no path of two segments'   # TOOL-dIndexedDesign-38 AC8
+hit  'tFixture-177.md (§3 `### Edges` bullet **overlaps** names `src/../a.sh`, no path'
+hit  'tFixture-177.md (§3 `### Edges` bullet **overlaps** names `src/*.sh`, no path'
+miss 'bullet **overlaps** names `.memory-tree.conf`'
 hit  'a §3 edge names a sibling that declares no matching edge back, so one author read the handoff and the other never saw it'
 hit  'tFixture-164.md (§3 declares **hands-off** `ARCH-tFixture-165` and that unit declares no matching **consumes-from**'
 miss 'tFixture-162.md (§3 declares'                       # the mutual pair is silent both ways
@@ -4396,6 +4406,12 @@ check_rs32 'a SHOULD before a MUST' 1 'the MUST kits/a.py :: build_a2 stands aft
   's/^- MUST kits.a.py :: build_a1 — call it · duplicates c1$/- SHOULD kits\/a.py :: build_a1 — extend it/'
 check_rs32 'a MUST naming no sketch line' 1 'the MUST kits/a.py :: build_a2 duplicates nothing: no `## Sketch` line is c9' 's/duplicates c2$/duplicates c9/'
 check_rs32 'a MUST whose symbol is absent' 1 "kits/a.py at $RS32SHA holds no \`absent_symbol\`" 's/build_a3\( \|$\)/absent_symbol\1/'
+printf '# build_x names it\nheld = "build_x"\n' >> "$RS32/kits/a.py"; printf 'key_x = 1\n# key_y = 1\n' > "$RS32/kits/a.toml"; write_rs32_commit -m 'the shapes'
+RS32SHA=$(git -C "$RS32" rev-parse --short=8 HEAD)
+check_rs32 'a MUST whose symbol a comment and a string name' 1 "kits/a.py at $RS32SHA names \`build_x\` and defines it nowhere" 's/build_a3\( \|$\)/build_x\1/'   # TOOL-dIndexedDesign-38 AC21
+check_rs32 'a MUST whose symbol sits in a longer one' 1 "kits/a.py at $RS32SHA holds no \`build_a\`" 's/build_a3\( \|$\)/build_a\1/'
+check_rs32 'a MUST on a TOML key' 0 '0 finding(s)' 's/a.py :: build_a3\( \|$\)/a.toml :: key_x\1/'
+check_rs32 'a MUST on a commented TOML key' 1 "kits/a.toml at $RS32SHA names \`key_y\` and defines it nowhere" 's/a.py :: build_a3\( \|$\)/a.toml :: key_y\1/'
 check_rs32 'an anchor whose path is absent' 1 "names kits/none.py, absent at $RS32SHA" 's/^- the kit — kits.a.py/- the kit — kits\/none.py/'
 check_rs32 'a match with no row' 1 'the match kits/a.py :: build_a2 has no `## Establishes` row seam-2' '/^- seam-2 /d'
 check_rs32 'a row of another kind' 1 'the row seam-2 is of kind `finding`, not `seam`' 's/^- seam-2 · seam/- seam-2 · finding/'
@@ -5781,7 +5797,8 @@ n=$((n+1)); [ "$(grep -c . <<<"$out_ag")" = 1 ] || { echo "FAIL [spec agreement]
 
 # ---- TOOL-dIndexedDesign-8 AC2 AC3 AC4 AC6 — THE DECOMPOSE JOINS, each plant of `--decompose-fixture` graded by the CLI
 # ---- and by check 12: the planted fault red, its clean twin green, and each `design.forks` value over one fork set. RED at
-# ---- the close by dropping the fork record `fork-recorded` writes.
+# ---- the close by dropping the fork record `fork-recorded` writes. TOOL-dIndexedDesign-38 AC22 adds a class outside the
+# ---- three, a fact with no FACT-QUESTION prefix, a FACT-QUESTION that is no fact, and a pick off its own options.
 run_dcp() { ( cd "$TMP/dcp-$1" && "$_PY" "$HERE/design_lib.py" --decompose tFix 2>&1 ); }   # <plant>
 run_dcp12() { ( cd "$TMP/dcp-$1" && bash "$SCRIPT" --only 12 2>/dev/null ); }   # <plant>
 check_dcp() { # <label> <want exit> <got exit> [<text the output must hold>]...
@@ -5790,7 +5807,7 @@ check_dcp() { # <label> <want exit> <got exit> [<text the output must hold>]...
   for _w in "$@"; do n=$((n+1)); [[ $out_dc == *"$_w"* ]] || { echo "FAIL [decompose] $_l: no '$_w' in: $out_dc"; st=1; }; done
 }
 _dc_say="HYGIENE check 12 FAILED — a build's feature designs, its fork records and its specs disagree, or one of them cannot be read (SPEC_FORK_RECORD_CUTOFF "
-_dc_one=memory/builds/tFix/spec/2026-11-02-spec-TOOL-tFix-1.md; _dc_rec=memory/builds/tFix/build/2026-11-02-build-TOOL-tFix-1
+_dc_bt='`'; _dc_one=memory/builds/tFix/spec/2026-11-02-spec-TOOL-tFix-1.md; _dc_rec=memory/builds/tFix/build/2026-11-02-build-TOOL-tFix-1
 while IFS='|' read -r _dc_p _dc_x _dc_w _dc_n <&3; do   # <plant>|<exit>|<text>|<findings>
   "$_PY" "$HERE/design_lib.py" --decompose-fixture "$TMP/dcp-$_dc_p" --plant "$_dc_p" >/dev/null
   out_dc=$(run_dcp "$_dc_p"); check_dcp "$_dc_p" "$_dc_x" "$?" "$_dc_w" "· $_dc_n finding(s)"
@@ -5807,11 +5824,15 @@ undeclared-interface|1|- **hands-off** TOOL-tFix-2 — close_record, the door it
 undeclared-interface-row|1|decompose edge ${_dc_one/tFix-1.md/tFix-2.md} — the Interfaces row|1
 boundary|1|tools/other/use.py|1
 boundary-wide|1|decompose boundary ${_dc_one/tFix-1.md/tFix-2.md} — TOOL-tFix-2 writes|1
-fork-unrecorded|1|decompose fork $_dc_one — TOOL-tFix-1 F1 carries an agent mark of 2026-11-02 and no fork record: write ${_dc_rec}-fork-2.md, bound \`fork TOOL-tFix-1\`, with \`Fork: F1\`|3
+fork-unrecorded|1|decompose fork $_dc_one — TOOL-tFix-1 F1 carries an agent mark of 2026-11-02 and no fork record: write ${_dc_rec}-fork-2.md, bound ${_dc_bt}fork TOOL-tFix-1$_dc_bt, with ${_dc_bt}Fork: F1$_dc_bt|3
 fork-two-units|0|2 resolved fork(s) of 3 spec(s)|0
 fork-recorded|0|1 resolved fork(s) of 3 spec(s)|0
 fork-resolver|1|TOOL-tFix-1 F1 reads Resolver owner|1
 fork-pick|1|TOOL-tFix-1 F1 reads Pick (b), and its span in $_dc_one reads pick: (a)|1
+fork-pick-foreign|1|TOOL-tFix-1 F1 reads Pick (c), which is none of its Options, (a) > (b)|2
+fork-class-unlisted|1|TOOL-tFix-1 F1 reads Class preferences, which is none of fact, preference, goal|1
+fork-fact-unmarked|1|TOOL-tFix-1 F1 is recorded as a fact fork, and its item in $_dc_one carries no FACT-QUESTION prefix|1
+fork-question-unfact|1|TOOL-tFix-1 F1 is recorded as a preference fork, and its item in $_dc_one carries the FACT-QUESTION prefix|1
 fork-stray|1|TOOL-tFix-1 F7 has a record, and $_dc_one holds no such F-item|2
 fork-classes|0|design.forks agents-feature-rich-expandable|0
 fork-classes-park|1|TOOL-tFix-1 F1 is a preference fork under an agent mark, which design.forks preference-forks-park|1
@@ -5886,6 +5907,8 @@ check_rj_plant 'AC3 a SHOULD unanswered' 1 "**Outcome:** no existing seam fits $
 check_rj_plant 'AC3 a SHOULD answered' 0 "**Outcome:** no existing seam fits $RJR-should.md" "$RJA" '0 finding(s)'
 check_rj_plant 'AC4 no test' 1 "**Outcome:** seam $RJR-should.md" '- a cache — slower' '(§10 rejects a candidate with no test it lost to: `- a cache — slower`'
 check_rj_plant 'AC4 evidence untracked' 1 "**Outcome:** seam $RJR-should.md" '- a cache — lost to its fixture · kits/gone.py' 'kits/gone.py is no tracked path' ' 1 finding(s)'
+check_rj_plant 'AC4 evidence with a line suffix' 0 "**Outcome:** seam $RJR-should.md" '- a cache — lost to its fixture · kits/a.py'':1-2' '0 finding(s)'   # TOOL-dIndexedDesign-38 AC21
+check_rj_plant 'AC4 evidence in prose' 1 "**Outcome:** seam $RJR-should.md" '- a cache — lost to its fixture · the table above' 'on evidence that is prose, `the table above`: evidence is a tracked path' ' 1 finding(s)'
 check_rj_plant 'AC5 no candidate' 1 "**Outcome:** no existing seam fits $RJR-none.md" '' '`### Alternatives rejected` holds no bullet'
 check_rj_plant 'AC5 another absence' 1 "**Outcome:** no existing seam fits $RJR-none.md" '- none — lost to time · kits/a.py' 'the one admitted absence is `only one mechanism exists`'
 check_rj_plant 'AC5 the one absence' 0 "**Outcome:** no existing seam fits $RJR-none.md" "$RJN" '0 finding(s)'
@@ -6614,7 +6637,10 @@ done
 
 # RAISED 1040 -> 1145 by TOOL-dIndexedDesign-8 on 2026-12-27: the decompose joins' hundred and five, top-level and never
 # skipped. COUNTED by a probe that ran the block alone; OWED: observed at the close.
-FLOOR_ASSERTIONS=1145
+
+# RAISED 1145 -> 1186 by TOOL-dIndexedDesign-38: the fork class's twenty-four, the MUST's eight, the evidence's five and
+# the refused payload's four, top-level and never skipped. Counted by reading; OWED: observed at the close.
+FLOOR_ASSERTIONS=1186
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"

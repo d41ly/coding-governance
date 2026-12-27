@@ -2541,6 +2541,15 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
     for (i = 1; i <= rd_nk; i++) if (index(lc, rd_k[i]) > 0) return 1
     return 0
   }
+  function check_meet_payload(tok,    k, p, m) {
+    # The twin of design_lib.py`s check_overlap_payload (TOOL-dIndexedDesign-38 S21): 1 where a payload acknowledges.
+    if (tok !~ /[\/.]/) return 1
+    if (tok ~ /^(GATE_|[{][{]|[$~<"\047])/ || tok ~ /[ *?]/) return 0
+    if (tok !~ /\//) return (tok != "." && tok != "..")
+    m = split(tok, p, "/"); if (tok ~ /\/$/) { while (m > 0 && p[m] == "") m--; if (m < 2) return 0 }
+    for (k = 1; k <= m; k++) if (p[k] == "" || p[k] == "." || p[k] == "..") return 0
+    return 1
+  }
   # ---- TOOL-dPavedRoad-4: the edge extraction as ONE function, so a `J` sibling read under
   # ---- --staged leaves the same E and U records a `P` spec does, its last field 0 rather than 1.
   # ---- It reads the globals the pass holds (f, body, n, hdr, fdate) and leaves its counters global,
@@ -2579,6 +2588,11 @@ bad12_raw=$(printf '%s\n' "$c12_sel" | awk -F'\t' -v canon="$SPEC_CANON" -v cano
         # here can mirror, so it leaves no record: its shape and a non-empty backticked payload are all it owes.
         if (mark && L !~ /\*\*overlaps\*\*[ 	]+`[^`]*[^` 	][^`]*`/)
           print f " (§3 `### Edges` bullet **overlaps** with no backticked payload: name the other unit id, or the shared path)"
+        else if (mark) {
+          eg_t = L; sub(/^[^`]*`/, "", eg_t); sub(/`.*$/, "", eg_t)
+          if (!check_meet_payload(eg_t))
+            print f " (§3 `### Edges` bullet **overlaps** names `" eg_t "`, no path of two segments or a root file and no unit id, so it acknowledges nothing)"
+        }
         continue
       }
       if (L !~ /^(-|\*)[ 	]*\*\*(consumes-from|hands-off)\*\*[ 	]/) {

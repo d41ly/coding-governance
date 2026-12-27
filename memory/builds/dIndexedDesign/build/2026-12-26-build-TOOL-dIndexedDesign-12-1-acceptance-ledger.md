@@ -24,6 +24,7 @@ and renders in place. Scratch files and the scratch install stood outside the tr
 - AC6 — `grep -n "implements=" tools/memory-tree/SPEC-TEMPLATE.template.md` — the section, its three forms and the
   `**Carries:**` rule stand in it and in `memory/TEMPLATE-SPEC.md`, which the kit's own renderer wrote. The parity leg is
   owed to the close.
+  Note, TOOL-dIndexedDesign-38 S37: `grep -n "implements=" tools/memory-tree/SPEC-TEMPLATE.template.md` stands whole on the criterion's first line.
 - AC7 — `python tools/playbook/edge_grammar.py --fixture --plant spec-implements-clause` — exit 1 with one red, the
   `tests` line's `pins a target`; `--list` printed the `implements` row with `clause-id` in its `to` and `pin clause`.
 

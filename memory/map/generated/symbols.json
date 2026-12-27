@@ -8053,11 +8053,6 @@
       "file": "tools/memory-recall/check-recall.py"
     },
     {
-      "id": "check_audit_declared",
-      "kind": "function",
-      "file": "tools/memory-tree/gen_build_index.py"
-    },
-    {
       "id": "check_audit_fold",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
@@ -8301,6 +8296,11 @@
       "id": "check_build_open",
       "kind": "function",
       "file": "tools/runtime/discover.py"
+    },
+    {
+      "id": "check_build_readme",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "check_build_unit",
@@ -11768,6 +11768,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "check_overlap_payload",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "check_overlay_order",
       "kind": "function",
       "file": "tools/govkit/steps/adopter_rules_to_overlay.py"
@@ -14168,6 +14173,11 @@
       "file": "tools/workflows/spec-audit-optin.test.sh"
     },
     {
+      "id": "check_spec_audit_declared",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "check_spec_audit_optin",
       "kind": "function",
       "file": "tools/check-wiring.sh"
@@ -14856,6 +14866,11 @@
       "id": "check_sweep_entry",
       "kind": "function",
       "file": "tools/runtime/workspace.py"
+    },
+    {
+      "id": "check_symbol_defined",
+      "kind": "function",
+      "file": "tools/memory-tree/tree_lib.py"
     },
     {
       "id": "check_symbols",
@@ -51248,6 +51263,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "resolve_policy_kit",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
       "id": "resolve_position_engine",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -54919,6 +54939,11 @@
     },
     {
       "id": "run_dx",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_dx_bare",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
     },

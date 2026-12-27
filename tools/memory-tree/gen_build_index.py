@@ -4279,10 +4279,28 @@ def cmd_check_reuse_scouts(root: str, conf: dict, slug: str | None, staged: bool
     return 2 if unread else 1 if found else 0
 
 
-def check_audit_declared(root: str, conf: dict, slug: str) -> bool:
-    """Whether the build declares a spec audit: its README's `spec-audit:` key, or the `spec-audit:` fact the
-    driver recorded in its run-state file, which holds a project default's too (TOOL-dIndexedDesign-16 S9)."""
-    folder = os.path.join(root, conf["MEMORY_ROOT"], "builds", slug)
+def check_spec_audit_declared(root: str, slug: str) -> bool:
+    """THE ONE PREDICATE for "the build declares a spec audit" (TOOL-dIndexedDesign-38 S3), in the order the unattended
+    driver reads the opt-in: `review.design` first, through the loop kit's `breakpoints.py stage --stage=design` at the
+    landed revision, where `owed` declares one and `not-owed` none, whatever the README carries; and under `opt-in`, or where
+    no loop kit answers, the README's `spec-audit:` key, or the `spec-audit:` fact the driver recorded in the run-state
+    file, which holds a project default's too (TOOL-dIndexedDesign-16 S9). A read the verb refuses is a Problem."""
+    try:
+        verb = backlog.resolve_kit_dir("loop", "breakpoints.py", os.path.dirname(os.path.abspath(__file__))) / "breakpoints.py"
+        done = subprocess.run([sys.executable, str(verb), "stage", "--stage=design", f"--build={slug}"], cwd=root,
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL,
+                              env=dict(_build_git_env(), PYTHONIOENCODING="utf-8"), timeout=PROBE_TIMEOUT_SECONDS)
+    except LookupError:   # an install without the loop kit, which the driver reads as opt-in too
+        done = None
+    except subprocess.TimeoutExpired:
+        raise Problem(f"review.design was not read for {slug}: the loop kit's reader outlived {PROBE_TIMEOUT_SECONDS}s")
+    said = (done.stdout.strip() or done.stderr.strip()).split("\n")[0] if done else ""
+    if done and done.returncode and not (done.returncode == 2 and said.startswith("breakpoints: unarmed · ")):
+        raise Problem(f"review.design was not read for {slug}, exit {done.returncode}: {said}")
+    answer = said.rpartition(" · ")[2] if done and not done.returncode else "opt-in"
+    if answer != "opt-in":
+        return answer == "owed"
+    folder = os.path.join(root, load_conf(root)["MEMORY_ROOT"], "builds", slug)
     readme = os.path.join(folder, "README.md")
     if os.path.isfile(readme) and parse_front_matter(readme, slug).get("spec-audit"):
         return True
@@ -4325,7 +4343,7 @@ def cmd_design_exit(root: str, conf: dict, slug: str, unit: str | None = None, r
     one `build · <arm> <ref>` line per finding of the exit-only arms, and one `lens <id>@rev-<N> ·
     <none|past <M>|blocked>` line per unit whose coverage-lens reading is owed and missing. `unit` keeps that
     unit's spec and lens lines alone. A reading is owed under `design.coverage.semantic every-exit` for every
-    unit, under `with-spec-audit` where `check_audit_declared`, and never under `off`.
+    unit, under `with-spec-audit` where `check_spec_audit_declared`, and never under `off`.
 
     Exit 1 when `design.coverage` is `refuse` and any line was printed, else 0; a refusal is `main()`'s 2.
     WHAT IT DOES NOT GRADE, each said on its line: a build the design view does not name, a unit whose spec
@@ -4351,7 +4369,7 @@ def cmd_design_exit(root: str, conf: dict, slug: str, unit: str | None = None, r
         # the exit-only arms: what `by_spec` holds under no spec
         lines += [f"build · {arm} {ref}" for _where, arm, ref, _why in entry["findings"] or ()
                   if arm in ("uncarried", "node")]
-    owed = semantic == "every-exit" or (semantic == "with-spec-audit" and check_audit_declared(root, conf, slug))
+    owed = semantic == "every-exit" or (semantic == "with-spec-audit" and check_spec_audit_declared(root, slug))
     findings, readings = len(lines), read_lens_readings(root, conf, slug) if owed and units else {}
     for uid, rev in dict.fromkeys(units.values()) if owed else ():
         at = readings.get(uid, {})
@@ -4374,6 +4392,8 @@ def cmd_audit_pins(root: str, conf: dict, slug: str) -> int:
     build, in unit order, for the unattended driver's hand-off. The verdict is `current` where a `spec-audit`
     record of the build pins the unit at its header revision or above, or only the audit's own fold moved it
     past, `past <N>` where `derive_past_pin_ids` names it past its highest pin, and `none` where none pins it.
+    It is `blocked` where the highest pin at or above the header revision is a record's whose `## Verdict:` is
+    `BLOCKED` (TOOL-dIndexedDesign-38 S26), since an audit that blocked a spec stands until its revision moves.
     It reads the units and the records the render reads, and no other kind of record counts, a `coverage-lens`
     reading included. Exit 0; a slug no build holds is `main()`'s 2."""
     with contextlib.redirect_stdout(sys.stderr):   # a note of `collect`'s is no unit line
@@ -4384,9 +4404,20 @@ def cmd_audit_pins(root: str, conf: dict, slug: str) -> int:
         tracked = [p for p in run("git", "ls-files", "--", folder, cwd=root).split("\n") if p]
         records = [dict(rec, path=p) for p, rec in read_bindings(root, tracked, conf).items() if rec["state"] == "bound"]
     past = dict(token.rsplit("@rev-", 1) for token in derive_past_pin_ids(build["units"], records, root))
-    pinned = {i for r in records if r.get("kind") == "spec-audit" for i in (r.get("pins") or {})}
+    pinned, held = {}, {}
+    for r in records:
+        if r.get("kind") == "spec-audit":
+            for i, rev in (r.get("pins") or {}).items():
+                pinned.setdefault(i, []).append((int(rev), r["path"]))
+                held[r["path"]] = None
+    for path in held:
+        verdict = re.search(r"^## Verdict:[ \t]*(\S+)", read_text_or_none(os.path.join(root, path))[0] or "", re.M)
+        held[path] = verdict and verdict.group(1)
     for u in build["units"]:
-        verdict = f"past {past[u['id']]}" if u["id"] in past else "current" if u["id"] in pinned else "none"
+        top = max((rev for rev, _path in pinned.get(u["id"], ())), default=-1)
+        blocked = top >= int(u["rev"]) and any(held[path] == "BLOCKED" for rev, path in pinned[u["id"]] if rev == top)
+        verdict = (f"past {past[u['id']]}" if u["id"] in past else "blocked" if blocked
+                   else "current" if u["id"] in pinned else "none")
         print(f"{u['id']}\t{u['rev']}\t{verdict}")
     return 0
 
@@ -7582,6 +7613,20 @@ def test_coverage_region(arm) -> None:
             lambda: read_exit() + "END")
         write_text(os.path.join(t, "memory", "builds", "dAlpha", "RUN.md"), f"## Run facts\nspec-audit: {cut}\n")
         arm("TOOL-dIndexedDesign-16 S9 — and owes it where the run-state file records one", f"rc=1 {lens_none}", read_exit)
+        # TOOL-dIndexedDesign-38 AC3 — `review.design` outranks that record both ways, through the loop kit's reader. RED
+        # staged at the close by `check_spec_audit_declared` answering from the build's own files first.
+        try:
+            backlog.resolve_kit_dir("loop", "breakpoints.py", os.path.dirname(os.path.abspath(__file__)))
+        except LookupError as exc:
+            print(f"arm unarmed TOOL-dIndexedDesign-38 AC3 — {exc}")
+        else:
+            write_policy('design.coverage.semantic = "with-spec-audit"\nreview.design = "off"\n')
+            arm("TOOL-dIndexedDesign-38 AC3 — a policy of off declares no audit whatever the build records", "rc=0 END",
+                lambda: read_exit() + "END")
+            os.remove(os.path.join(t, "memory", "builds", "dAlpha", "RUN.md"))
+            write_policy('design.coverage.semantic = "with-spec-audit"\nreview.design = "owed"\n')
+            arm("TOOL-dIndexedDesign-38 AC3 — a policy of owed declares one with nothing recorded", f"rc=1 {lens_none}", read_exit)
+            write_text(os.path.join(t, "memory", "builds", "dAlpha", "RUN.md"), f"## Run facts\nspec-audit: {cut}\n")
         write_policy('design.coverage.semantic = "off"\n')
         arm("TOOL-dIndexedDesign-16 AC11 — off owes nothing", "rc=0 END", lambda: read_exit() + "END")
         run("git", "rm", "-q", "-r", "-f", "--", "memory/builds/dAlpha/RUN.md", "memory/builds/dAlpha/reviews", cwd=t)
@@ -9397,6 +9442,17 @@ def cmd_selftest() -> int:
                    + "\n## 9. Revision log\n\n- rev-2 · 2026-08-02 · §6 · folded from 2026-08-02-review-ARCH-tOne-2-b\n")
         arm("TOOL-dIndexedDesign-1 S3 — a unit only its audit's own fold moved past the pin reads current",
             "ARCH-tOne-2\t2\tcurrent\n", lambda: _read_mode(cmd_audit_pins, t1h, conf1h, "tOne")[1])
+        # TOOL-dIndexedDesign-38 AC20 — a blocked audit at the header revision, beside a clean one of the same revision and
+        # one of a lower: the first reads `blocked` and the unit whose blocked pin is the lower one does not. RED staged at
+        # the close by the verdict never read.
+        for name, verdict, serves in (("4-e", "BLOCKED", "ARCH-tOne-1@rev-2"), ("5-f", "BLOCKED", "ARCH-tOne-3@rev-1"),
+                                      ("6-g", "CLEAN", "ARCH-tOne-3@rev-2")):
+            write_text(os.path.join(t1h, rv5 + f"2026-08-03-review-ARCH-tOne-{name}.md"),
+                       f"## Verdict: {verdict}\n\n**Serves:** spec-audit {serves}\n")  # census: kept cause-writer fixture: a record head its fixture plants
+        run("git", "add", "-A", cwd=t1h)
+        arm("TOOL-dIndexedDesign-38 AC20 — --audit-pins reads a unit its newest audit blocked as blocked",
+            "rc=0 ARCH-tOne-1\t2\tblocked\nARCH-tOne-2\t2\tcurrent\nARCH-tOne-3\t2\tcurrent\nEND",
+            lambda: "rc=%s %sEND" % _read_mode(cmd_audit_pins, t1h, conf1h, "tOne"))
         # TOOL-dFoldedAudit-15 AC28 — THE GENERATOR CITES FROM THE JOIN'S POPULATION. One cited record clears
         # the unit under `reviews/` and clears nothing outside it, where its pin still counts. Against a
         # generator citing every `spec-audit` record the first arm reds.
