@@ -816,6 +816,21 @@ it reads at each launch, so `govkit` refuses a selection naming `runtime` withou
 3. **Its suite is gov's.** `selftest.py` and its fixtures are withheld from the install, so the
    `runtime selftest` leg runs on gov's bar and not yours.
 
+<!-- govkit:entry integrations -->
+## 3l — Adopt the integrations kit (optional)
+
+The adapters to services outside the repository, and the release program, `release.py`, which promotes a
+landed commit through your environments. `help/release.md` is its page. It requires the loop, runtime and
+unattended kits, so `govkit` refuses a selection naming `integrations` without them.
+
+1. A selection other than the default adds `integrations` to `kits` in `.governance/deploy.toml`.
+2. **What the install runs.** Nothing: the kit renders nothing and seeds nothing. The leg
+   `integrations adapters` then grades the header of each adapter in your point registry.
+3. **It is off until you turn it on.** `release.environments` is empty by default, and
+   `python <prefix>/integrations/release.py tick` then prints `release — no environments` and exits 0.
+4. **Without it.** A build closes at its landing. The release slot prints
+   `release slot — release-runner · unarmed`, and the daily tick's row prints `not installed`.
+
 <!-- govkit:entry branch-reconcile -->
 ## 3h — Adopt the branch-reconcile kit (optional)
 

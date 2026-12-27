@@ -361,8 +361,64 @@ verdict.peer.signers = ["b ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA01XHzWJLfi5hyD6
 ## `help.enforce`
 Documented on [help/docs-leg.md](../docs-leg.md).
 
+## `deploy.runs`
+<!-- usage: policy:deploy.runs ae515a66 -->
+Where a release's actors run: the landing node, the adopter's CI, or the operator by hand.
+
+```text
+deploy.runs = "landing-node"
+```
+
+## `deploy.promotion`
+<!-- usage: policy:deploy.promotion cfb49a9c -->
+Who approves promoting a SHA into an environment.
+
+```text
+deploy.promotion = "auto-on-green"
+```
+
+## `deploy.on-verify-fail`
+<!-- usage: policy:deploy.on-verify-fail 7061c0e0 -->
+What a failed verify does: roll back and ask, halt and alert, or roll forward.
+
+```text
+deploy.on-verify-fail = "roll-forward"
+```
+
 ## `build.divergence`
 Documented on [help/roles.md](../roles.md).
+
+## `release.environments`
+<!-- usage: policy:release.environments 4256f44a -->
+The environments a landed SHA is promoted through, in order; empty runs no release.
+
+```text
+release.environments = ["staging", "production"]
+```
+
+## `release.env.<environment>.engine`
+<!-- usage: policy:release.env.<environment>.engine 4269928b -->
+The deploy-engine adapter that promotes into this environment.
+
+```text
+release.env.staging.engine = "compose-systemd"
+```
+
+## `release.env.<environment>.verify`
+<!-- usage: policy:release.env.<environment>.verify 4269928b -->
+The verify adapter that judges a SHA once it is promoted into this environment.
+
+```text
+release.env.staging.verify = "http-health"
+```
+
+## `release.env.<environment>.production`
+<!-- usage: policy:release.env.<environment>.production c536229b -->
+Whether this environment is production, whose promotions owner-approves-prod leaves to the owner.
+
+```text
+release.env.production.production = "true"
+```
 
 ## `budgets.enforce`
 Documented on [help/size-caps.md](../size-caps.md).
@@ -584,7 +640,7 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (189)
+## Not yet summarised (185)
 - `preset`
 - `design.forks`
 - `design.reentry`
@@ -696,9 +752,6 @@ tests.fixture-templates = "per-case"
 - `build.push`
 - `build.unit-holders`
 - `build.spend-cap`
-- `deploy.runs`
-- `deploy.promotion`
-- `deploy.on-verify-fail`
 - `deploy.currency`
 - `currency.max-behind`
 - `currency.on-behind`
@@ -710,7 +763,6 @@ tests.fixture-templates = "per-case"
 - `kits.cadence`
 - `kits.host`
 - `kits.watch-cadence`
-- `release.environments`
 - `integrations.tracker`
 - `maintain.host`
 - `maintain.cadence`

@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 248 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 229 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 250 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 229 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -83,6 +83,8 @@ Inventories: gate-legs: 248 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `instruction render (one renderer of record)` | playbook |
 | `instruction units (schema, one fact)` | playbook |
 | `instruction units selftest` | playbook |
+| `integrations adapters` | integrations |
+| `integrations release` | integrations |
 | `kickoff engine size <=18KiB` | session-kickoff |
 | `kickoff-manifest ratchet` | baseline |
 | `kit conformance` | playbook |
@@ -269,6 +271,7 @@ Inventories: gate-legs: 248 · kits: 21 · git-hooks: 5 · harness-hooks: 24 · 
 | `gate-lint` | gate-lint |
 | `govkit` | govkit |
 | `hooks` | agent-cap |
+| `integrations` | integrations |
 | `lexicon` | lexicon |
 | `lib` | baseline |
 | `loop` | loop |

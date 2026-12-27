@@ -341,7 +341,8 @@ period once.
 ### Cadence items: `point.cadence-items`, the tick and the period's budget
 
 A program that runs on a cadence, such as Maintain or the Loop Review, registers as an `[[adapter]]` row
-of `points.toml` at `point.cadence-items`. The owning build adds the row; none ships today.
+of `points.toml` at `point.cadence-items`. The owning build adds the row. One ships: the daily
+[release](release.md) tick, whose row runs nothing where the `integrations` kit is not installed.
 
 ```toml
 [[adapter]]
@@ -349,7 +350,9 @@ point = "point.cadence-items"
 name = "loop-review"          # the cadence segment of the period lease
 host-key = "maintain.host"    # the policy key naming the host it runs on
 period = "weekly"             # daily, weekly or every-session; or period-key, below
-run = ["python", "loop_review.py"]
+run = ["{python}", "{tool}"]  # filled as a command adapter's: {tool} from kit and anchor, {prefix} the tool root
+kit = "observability"
+anchor = "loop_review.py"
 events = []
 tenancy = "local"
 retention = "none"
@@ -375,6 +378,7 @@ For each row, in file order, the tick:
 2. takes the period from the row, or from its `period-key`'s value, and keys it, then reads the period's lease;
 3. reads the period's budget, and while it is open, runs the program as `cadence.py run` does.
 
+A row whose kit is not installed prints `cadence — <name> · not installed · <why>` before any of these.
 A row that cannot go ahead prints one line and runs nothing: `cadence — <name> · <key> refused`,
 `cadence — <name> · host <host> not ready`, or `· not read · <why>` when the remote does not answer.
 A `period-key` the policy does not answer prints `cadence — <name> · <key> refused` too. A value that is no

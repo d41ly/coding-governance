@@ -569,6 +569,34 @@ verb = "route"
 flags = ["--build=", "--state=", "--root="]
 
 [[usage]]
+id = "script:{prefix}/integrations/adapters.py#new"
+shape = "verb"
+entry = "{prefix}/integrations/adapters.py"
+verb = "new"
+flags = ["--kind=", "--run=", "--witness-source=", "--probe=", "--fallback=", "--grant=", "--cas=", "--kit=", "--anchor=", "--tenancy=", "--retention=", "--region=", "--points="]
+
+[[usage]]
+id = "script:{prefix}/integrations/release.py#tick"
+shape = "verb"
+entry = "{prefix}/integrations/release.py"
+verb = "tick"
+flags = ["--ci", "--root="]
+
+[[usage]]
+id = "script:{prefix}/integrations/release.py#judge"
+shape = "verb"
+entry = "{prefix}/integrations/release.py"
+verb = "judge"
+flags = ["--root="]
+
+[[usage]]
+id = "script:{prefix}/integrations/release.py#read"
+shape = "verb"
+entry = "{prefix}/integrations/release.py"
+verb = "read"
+flags = ["--root="]
+
+[[usage]]
 id = "script:{prefix}/loop/deploy_items.py"
 shape = "verb"
 entry = "{prefix}/loop/deploy_items.py"

@@ -1,0 +1,156 @@
+# Releasing a landed commit
+
+**What it is.** A build closes when its commit lands. If your project also runs somewhere, a release
+takes that commit from the default branch to each of your environments, one after the other, and
+checks it in each. A release is off until you list an environment. It needs the `integrations` kit,
+and it does not hold up a landing or a build's close.
+
+<!-- usage: entry:integrations -->
+
+A release moves one commit into one environment at a time:
+
+1. It takes the environment's lease, so one node at a time works on it.
+2. It picks the newest landed commit whose full bar is green and that the environment has not had.
+   In the second environment and later ones, it picks only a commit verified in the one before.
+3. It asks for an approval, where you want one.
+4. It promotes the commit through your deploy engine.
+5. It runs your check against the environment.
+6. It writes down how that ended, and hands the lease over.
+
+An older commit that a release passed over is never gone back to.
+
+## Turning it on
+
+You need two adapters: a deploy engine, which puts a commit into an environment, and a verify, which
+checks it there. Each is a command and a row in the runtime kit's `points.toml`. No engine ships with
+the kit, and the [kit's README](../tools/integrations/README.md) says what yours must do. This writes
+the row of a verify, and refuses one that leaves a part out:
+
+<!-- run: no — it appends a row to the point registry of the tree it runs in -->
+```bash
+python tools/integrations/adapters.py new point.flow.release my-check --kind verify --run '["python", "deploy/check.py"]' --probe '["python", "deploy/check.py", "--ready"]' --witness-source "the health page, by commit" --fallback "no release"
+```
+
+<!-- usage: script:tools/integrations/adapters.py#new 62d47420 -->
+
+Then name your environments in `.governance/policy.toml`, in the order a commit goes through them:
+
+```toml
+[release]
+environments = ["staging", "production"]
+
+[release.env.staging]
+engine = "my-engine"
+verify = "my-check"
+
+[release.env.production]
+engine = "my-engine"
+verify = "my-check"
+production = "true"
+
+[deploy]
+promotion = "owner-approves-prod"
+```
+
+Land that change. Every setting is read from the default branch, never from your working tree.
+
+An environment's name becomes part of a git ref, so git must accept it as one. `a..b` and `x.lock`
+are refused, and so is a name spelled as a day, such as `2026-01-31`.
+
+## When it runs
+
+- When a landed commit's full bar is green, the node that read it starts a release tick. The deploy
+  step prints `release slot — 1 runner(s)`. What the tick said is in `release/slot-<sha>.log`, under
+  the git common directory.
+- Once a day, the node tick runs one more. It meets a commit whose first tick never ran.
+
+You can run one by hand:
+
+<!-- run: no — it promotes into the environments the project lists -->
+```bash
+python tools/integrations/release.py tick
+```
+
+<!-- usage: script:tools/integrations/release.py#tick 76a2b9ec -->
+
+It prints one line per step, `release — <environment> · <what>`:
+
+| Line | Meaning |
+|---|---|
+| `no environments` | The list is empty, so nothing ran. |
+| `nothing` | No green landed commit is left for this environment. |
+| `skip · held elsewhere` | Another session holds the environment. After `leases.expiry-hours` with no sign of life, a tick takes it over. |
+| `skip · another run of this node works on it` | A tick of this node is still at work there. |
+| `picked · <sha> · over <id>` | The commit it will promote, and the deployment it will replace. |
+| `held · ...` | It waits for you. Answer the owner item, and the next tick goes on. |
+| `stale · compare-and-swap refused` | Another node changed the environment first. Nothing was promoted and nothing was recorded. |
+| `refused · ...` | A setting, an adapter or a read is wrong. The line names it, and nothing was changed after it. |
+
+The command exits 0 when it is done or has nothing to do, 2 when it refused, and 3 when it waits.
+
+## The settings
+
+| Key | What it decides |
+|---|---|
+| `release.environments` | Your environments, in order. An empty list runs no release. |
+| `release.env.<environment>.engine` | The deploy engine's name in `points.toml`. |
+| `release.env.<environment>.verify` | The verify's name in `points.toml`. |
+| `release.env.<environment>.production` | `true` marks it as production. |
+| `deploy.promotion` | `auto-on-green` asks nobody. `owner-approves-prod` asks you before a production environment. `owner-approves-each` asks before every one. |
+| `deploy.runs` | `landing-node` lets a node's tick run the release. `adopter-ci` leaves it to a job of your own, which adds `--ci` to the tick. `operator` asks a person to run the engine. |
+| `deploy.on-verify-fail` | What a failed check does. See below. |
+
+**What silence means.** Each owner item recommends the answer that changes nothing in the
+environment. If you do not answer in time and `run.on-owner-silence` is `apply-recommendation`, an
+approval is refused, and the commit is recorded as `held`.
+
+**An engine that cannot compare and swap** says so in its row, `cas = "none"`. It runs only where
+`deploy.runs` is `operator`. You deploy by hand and answer `promoted`, and the release then reads the
+engine to confirm it.
+
+## When the check fails
+
+- `roll-forward` leaves the commit there and files an ask for a fix.
+- `rollback-and-ask` puts back the last commit that was verified in that environment, checks it, and
+  files the ask. With no such commit, or where that check is not green, the environment is halted.
+- `halt-and-alert` changes nothing, files the ask and halts the environment.
+
+A halted environment gets no new commit until you answer its `release-halted` item with `resume`.
+`keep-halted` is the recommended answer, so silence keeps it halted, and that answer is final. To use
+the environment again after it, list it under a new name.
+
+A check can also say that a person or a role must judge its output. The pass then prints `needs
+judgment` with the file that holds the output. Answer it with:
+
+<!-- run: no — it needs a pass that waits for a judgment, and carries a placeholder the shell reads as a redirect -->
+```bash
+python tools/integrations/release.py judge staging <sha> real-failure
+```
+
+<!-- usage: script:tools/integrations/release.py#judge bf794987 -->
+
+`real-failure` counts as a failed check. `probe-failure` and `undecided` ask you whether to check
+again or to record the commit as `unverified`.
+
+## Reading what happened
+
+<!-- run: no — it needs a released commit, and carries a placeholder the shell reads as a redirect -->
+```bash
+python tools/integrations/release.py read <sha> staging
+```
+
+<!-- usage: script:tools/integrations/release.py#read ba6af291 -->
+
+It prints the record of that commit in that environment: how it ended, the deployment it made, the
+one it replaced, and the setting that let it through. A release ends as `verified`, `held`,
+`rolled-forward`, `rolled-back`, `halted` or `unverified`. It exits 1 when there is no record.
+
+The records are refs on your remote, so every node reads the same ones. Once a commit's release is
+over, `refs/gov/release-exit/<sha>` says so.
+
+## What it does not check
+
+- Whether your engine compares anything. Its row says how, and a stale promotion is what tests it.
+- What changed in an environment between two ticks, by hand or by another tool, until the next one
+  reads the current deployment.
+- Who wrote a record. Anyone who may push can write one.

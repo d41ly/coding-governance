@@ -33,10 +33,28 @@ name = "point.flow.verdict-backend"
 purpose = "local-hook and peer-node, both core and built by dWitnessedBar; remote-ci"
 contract = "declared by the layer register's layer.flow row"
 
+# The release slot (DEPL-dShippedRelease-15): the core runs each `release-runner` row when a landed commit's full bar is
+# green, and a runner reaches each environment through the `deploy-engine` and `verify` rows the policy names for it. Every
+# row here carries the header the integrations kit's `adapters.py --check` grades. No engine ships in this file.
 [[point]]
 name = "point.flow.release"
 purpose = "the release.* program and its engines"
-contract = "declared by the layer register's layer.flow row"
+contract = "a row carries the adapter header, and its run argv takes its kind's words: a release-runner none; a verify <environment> <sha>, exit 0 green, 1 red, 3 needing judgment, any other a dead probe; a deploy-engine read-current <environment>, promote <environment> <sha> --expect <id>, rollback <environment> <sha> --expect <id> and read-back <environment> <sha>, exit 0 done, 2 refused, 3 compare-and-swap refused, 4 unreachable, where read-current and read-back print the id of the deployment the environment runs now, none for an empty one, read-back exits 2 where that is another commit, and promote and rollback change nothing where the id is not the expected one (DEPL-dShippedRelease-15 S5)"
+
+[[adapter]]
+point = "point.flow.release"
+name = "release-runner"
+kind = "release-runner"
+kit = "integrations"
+anchor = "release.py"
+run = ["{python}", "{tool}", "tick"]
+witness-source = "refs/gov/release-exit/<sha>, the record that a commit's release is over"
+probe = ["{python}", "{tool}", "environments"]
+fallback = "no release: a build closes at its landing"
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
 
 [[point]]
 name = "point.flow.version"
@@ -389,6 +407,99 @@ retention = "none"
 region = "local"
 grant = { service = "local", scopes = [], secret = "anonymous" }
 
+# The release items (DEPL-dShippedRelease-15 S14): each runs one item of the release program over every listed environment,
+# or over the one its argument names. The deploy walk reads none of them, since they hold no step.
+[[adapter]]
+point = "point.command-adapters"
+name = "release-pick"
+commands = ["release.pick"]
+class = "idempotent"
+kit = "integrations"
+anchor = "release.py"
+run = ["{python}", "{tool}", "item", "pick"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "release-approve-owner"
+commands = ["release.approve-owner"]
+class = "idempotent"
+kit = "integrations"
+anchor = "release.py"
+run = ["{python}", "{tool}", "item", "approve-owner"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "release-approve-auto"
+commands = ["release.approve-auto"]
+class = "idempotent"
+kit = "integrations"
+anchor = "release.py"
+run = ["{python}", "{tool}", "item", "approve-auto"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "release-promote"
+commands = ["release.promote"]
+class = "idempotent"
+kit = "integrations"
+anchor = "release.py"
+run = ["{python}", "{tool}", "item", "promote"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "release-verify"
+commands = ["release.verify"]
+class = "idempotent"
+kit = "integrations"
+anchor = "release.py"
+run = ["{python}", "{tool}", "item", "verify"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "release-route"
+commands = ["release.route"]
+class = "idempotent"
+kit = "integrations"
+anchor = "release.py"
+run = ["{python}", "{tool}", "item", "route"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "release-record"
+commands = ["release.record"]
+class = "idempotent"
+kit = "integrations"
+anchor = "release.py"
+run = ["{python}", "{tool}", "item", "record"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
 # The visual capture (TOOL-dWellOiledMachine-29 S5): a pinned tree served, the cache busted, each viewport taken and
 # each screenshot kept by its hash after the secret scan. `browsers` is the globs `resolve_browser` reads, in order,
 # where `GOV_BROWSER` is unset: Chromium-family binaries, which visual-capture.js drives over the DevTools protocol.
@@ -490,12 +601,29 @@ grant = { service = "local", scopes = [], secret = "anonymous" }
 # The cadence items (TOOL-dWellOiledMachine-59 S1, S2): a program registered with its host key, its period, its argv
 # and its events. The row names the period as `period`, or as `period-key`, the policy key that holds it, never both
 # (TOOL-dWellOiledMachine-1000). `python cadence.py tick` runs it once per period at the node tick, under the
-# period's own rework budget. `python cadence.py --check` grades each row through `check_cadence_row`. No item
-# ships: each program's owning build registers its row here.
+# period's own rework budget. `python cadence.py --check` grades each row through `check_cadence_row`. Each
+# program's owning build registers its row here. The tokens of `run` are a command adapter's, `{tool}` from `kit`
+# and `anchor`, and a row whose kit is not installed runs nothing.
 [[point]]
 name = "point.cadence-items"
 purpose = "a program with its host key, its period, its lease and its events"
 contract = "an [[adapter]] row carries host-key, period or period-key, run and events (TOOL-dWellOiledMachine-59 S1)"
+
+# The release tick, once a day (DEPL-dShippedRelease-15 S13): it meets a landed commit whose release slot never ran, its node
+# gone before the bar ended. Its own run lease is `release/<day>`, and it holds each environment's as `release/<name>`.
+[[adapter]]
+point = "point.cadence-items"
+name = "release"
+host-key = "run.host"
+period = "daily"
+kit = "integrations"
+anchor = "release.py"
+run = ["{python}", "{tool}", "tick"]
+events = ["record.release", "record.release-exit"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
 
 # The actor kinds (TOOL-dWellOiledMachine-25 S6): the closed set of kinds an item's `actor` names, the loop kit's
 # ACTOR_KINDS (TOOL-dDeclaredLoop-9 S1), each handled by the supervisor alone. `kinds` is that set;

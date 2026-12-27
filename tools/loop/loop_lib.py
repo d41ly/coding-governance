@@ -65,9 +65,10 @@ one of which meets it. The breakpoint program's rows, tagged `item.review.<name>
 program's, tagged `item.probe.<name>`, the entry program's, tagged `item.entry.<name>`, and the adopt
 program's, tagged `item.adopt.<name>`, carry the step `none` and sit in no step, each segment one of
 `PROGRAM_SEGMENTS` (TOOL-dDeclaredLoop-50, TOOL-dPlacedRequest-7, TOOL-dPlacedRequest-3,
-TOOL-dLinkedLibrary-8). The distribution's own rows, tagged `item.kits.<name>`, sit in the `kits` program at
-step `none` or in the gov step they name, never in both (DEPL-dShippedRelease-10). An `item.adopt.` row, or an
-`item.kits.` row at no step, may route an outcome to `ROUTE_END`, `end`, which ends its
+TOOL-dLinkedLibrary-8), and so do the release program's, tagged `item.release.<name>`
+(DEPL-dShippedRelease-15). The distribution's own rows, tagged `item.kits.<name>`, sit in the `kits` program at
+step `none` or in the gov step they name, never in both (DEPL-dShippedRelease-10). An `item.adopt.` row, an
+`item.release.` row, or an `item.kits.` row at no step, may route an outcome to `ROUTE_END`, `end`, which ends its
 program, since that program has no step and so no exit item; `end` on any other row is refused.
 `check_program` grades the rows as one needs graph,
 ordered by the needs-graph helper below: every need declared, no cycle, each outcome set closed
@@ -245,15 +246,16 @@ NO_STEP = "none"
 #: The programs that sit in no step: each its rows' tag segment, `item.<segment>.<name>`, each row at step
 #: `NO_STEP`, and its key in `check_program`'s return: the breakpoint program (TOOL-dDeclaredLoop-50),
 #: the probe program (TOOL-dPlacedRequest-7) and the entry program, the flow's router before any step
-#: (TOOL-dPlacedRequest-3), the adopt program, the core's own `adopt` command (TOOL-dLinkedLibrary-8 S9), and the
-#: kits program, the distribution's work outside the loop (DEPL-dShippedRelease-10 S13).
-PROGRAM_SEGMENTS = ("review", "probe", "entry", "adopt", "kits")
+#: (TOOL-dPlacedRequest-3), the adopt program, the core's own `adopt` command (TOOL-dLinkedLibrary-8 S9), the kits
+#: program, the distribution's work outside the loop (DEPL-dShippedRelease-10 S13), and the release program, a landed
+#: commit's way through the project's environments, which outlives its build (DEPL-dShippedRelease-15 S14).
+PROGRAM_SEGMENTS = ("review", "probe", "entry", "adopt", "kits", "release")
 #: The one segment whose row may name a gov step instead of `NO_STEP`: it is then that step's, and in no program here.
 KITS_SEGMENT = "kits"
 #: The route target that ends a program holding no step, admitted on the rows below alone (TOOL-dLinkedLibrary-8 S9).
 ROUTE_END = "end"
 #: The tag openings of the rows `ROUTE_END` is admitted on, each only at step `NO_STEP`.
-END_ROWS = ("item.adopt.", "item.kits.")
+END_ROWS = ("item.adopt.", "item.kits.", "item.release.")
 #: The route of a role item's `probe` outcome: the probe tool, whose line names the asker (TOOL-dPlacedRequest-7 S8).
 PROBE_STAND_IN = "stand-in:{prefix}/loop/probe.py"
 #: The reach words that are no gov step: the entry step and the review breakpoint.
@@ -1558,7 +1560,8 @@ def check_program(data, where, layers, stages=()):
     five. An item tagged `item.<segment>.<name>`, the segment one of `PROGRAM_SEGMENTS`, is that program's,
     its `step` `none`, and the program is returned under the key `<segment>`: the breakpoint program's
     `review` (TOOL-dDeclaredLoop-50), the probe program's `probe` (TOOL-dPlacedRequest-7) and the entry
-    program's `entry` (TOOL-dPlacedRequest-3) and the adopt program's `adopt` (TOOL-dLinkedLibrary-8). An
+    program's `entry` (TOOL-dPlacedRequest-3), the adopt program's `adopt` (TOOL-dLinkedLibrary-8) and the release
+    program's `release` (DEPL-dShippedRelease-15). An
     `item.kits.<name>` row names `none`, then it is returned under `kits`, or a gov step, then under that step
     alone (DEPL-dShippedRelease-10 S13). LoopError
     naming `where`, the item and the field that does not hold: a tag opening no `item.<step>.` of a gov

@@ -162,8 +162,9 @@ the adopt program's, the core's own `adopt` command (TOOL-dLinkedLibrary-8), eac
 on a gov step's row stays refused. A tag `item.kits.<name>` is the distribution's (DEPL-dShippedRelease-10):
 its `step` is `none`, and it sits in the `kits` program, or a gov step, and it sits in that step alone, as
 `item.kits.version`, the lander's version mint, sits in `step.test`; a row naming neither is refused, the
-plant `kits-no-step`. A program with no step has no exit item, so an `item.adopt.` row, or an `item.kits.` row
-at step `none`, may route an outcome to `ROUTE_END`, `end`, and `end` on any other row is refused
+plant `kits-no-step`. A tag `item.release.<name>` is the release program's (DEPL-dShippedRelease-15), a landed commit's
+way through a project's environments, which outlives its build and so holds no step. A program with no step has no exit item,
+so an `item.adopt.` row, an `item.release.` row, or an `item.kits.` row at step `none`, may route an outcome to `ROUTE_END`, `end`, and `end` on any other row is refused
 naming the row, the plant `end-on-kits-step` among them; the plants `adopt-need`, an adopt row needing an undeclared item, and `end-on-step`,
 `end` on a step's row, each stage a row the check refuses. It refuses a tag opening no `item.<step>.` of a gov step or a `step` other than
 that one, a tag declared twice, a need naming no declared item, and a needs cycle, each cycle named
@@ -173,7 +174,8 @@ item, `transition` or a stand-in; and, where `layers` is not `None`, an input wh
 first `:` is no layer tag. Each `[[step]]` row's `exit` must be a declared item of that step. It
 returns `{step tag: [item tags in needs order]}`, one order filtered per step, and each program of
 `PROGRAM_SEGMENTS` under its segment, which `--check` prints as `loop: program review`,
-`loop: program probe`, `loop: program entry`, `loop: program adopt` and `loop: program kits`. A review, probe, entry, adopt or step-less kits row is graded for its needs, outcomes, routes and inputs, and is no step's exit. The order and the
+`loop: program probe`, `loop: program entry`, `loop: program adopt`, `loop: program kits` and `loop: program release`. A
+review, probe, entry, adopt, release or step-less kits row is graded for its needs, outcomes, routes and inputs, and is no step's exit. The order and the
 cycles come from the needs-graph helper, `derive_needs_order` and `scan_cycles`, the `needs_graph_py`
 block this module carries inline beside govkit's and the memory-tree kit's backlog copies.
 
@@ -622,6 +624,11 @@ write that failed leaves the newer one in the copy alone.
 | `REFUSED` | one re-run after a fetch, then `core: refused` and the owner item `core-verdict` | 3, then 4 |
 | none | the bar started, or found running; past `runtime.act-ceiling` hours the owner item | 3, then 4 |
 | a refused read, a dead probe, a field not written | nothing | 2 |
+
+A green opens the release slot (DEPL-dShippedRelease-15). `run_release_slot(sha, root)` starts each `release-runner` row at
+`point.flow.release` of the runtime kit's registry in a process of its own, keeps what it says in
+`<common-dir>/release/slot-<sha8>.log`, and prints `release slot — <n> runner(s)` above the `core —` line. It reads the core's
+own point and names no kit, so a tree with no such row starts none. It decides nothing: the exit is the verdict's.
 
 Asked before the landing has a record, it finds the driver's `--deploy field` answering `absent`, ends its line on
 `record pending` and keeps the verdict's exit. `run_deploy_record` then copies the verdict as it renders the record, through

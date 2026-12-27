@@ -49,6 +49,9 @@ machines/sessions on the same repo.
   closed specs with no product commit, hand-kept inventories disagreeing with their source. Stdlib +
   git, seconds, no agents; every signal carries a liveness assertion, so a probe that cannot move
   prints DEAD PROBE rather than a reassuring 0. See `tools/drift-audit/README.md`.
+- **`tools/integrations/`** — adapters to outside services under one header, and the release program: a landed
+  commit promoted through a project's environments, each promotion a compare-and-swap on what the environment
+  runs. Off until a project lists an environment. See `tools/integrations/README.md`.
 - **`tools/branch-reconcile/`** — which worktrees, branches and stash entries landed, and which still
   hold work: one read-only, byte-stable report giving each a verdict with its evidence. See
   `tools/branch-reconcile/README.md`.

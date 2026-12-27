@@ -57,3 +57,6 @@ reuse.house-index-dirs	1	aa78c0f0b3ff090b8a6efd843dd3edfe9ba42ebe	widened:2026-1
 reuse.house-index-kinds	1	aa78c0f0b3ff090b8a6efd843dd3edfe9ba42ebe	widened:2026-12-15-build-TOOL-dLinkedLibrary-1-widen-29
 build.divergence	1	6887c45c77aff061d94794cc1f442f1f288104a5	widened:2026-12-14-build-TOOL-dFreeFlow-2-widen-2
 roles.handoff-inputs	1	7a23b7a1b88b60fd3eb717b5e44504d8f88b28e4	widened:2026-12-14-build-TOOL-dFreeFlow-4-widen-5
+release.env.<environment>.engine	1	454e7439200de95014754b5d29258c2fd42a3e99	widened:2026-12-27-build-DEPL-dShippedRelease-15-widen-31
+release.env.<environment>.verify	1	454e7439200de95014754b5d29258c2fd42a3e99	widened:2026-12-27-build-DEPL-dShippedRelease-15-widen-31
+release.env.<environment>.production	1	454e7439200de95014754b5d29258c2fd42a3e99	widened:2026-12-27-build-DEPL-dShippedRelease-15-widen-31

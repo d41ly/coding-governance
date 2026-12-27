@@ -1,0 +1,40 @@
+# integrations — adapters to outside services, and the release of a landed commit through environments
+
+```toml
+feature = "integrations"
+title = "The header every adapter to an outside service carries, with its check and factory, and the release program, which promotes a landed green commit through a project's environments behind a lease and the engine's compare-and-swap"
+status = "shipped"
+streams = ["deployer"]
+decisions = ["DEPL-dShippedRelease-15"]
+
+stage = ["step.deploy"]
+
+[claims]
+gate-legs = ["integrations adapters", "integrations release"]
+kits = ["integrations"]
+git-hooks = []
+harness-hooks = []
+workflow-scripts = []
+skill-engines = []
+rendered-skills = []
+gotcha-classes = []
+guides = []
+backlog-shards = []
+lexicon-verbs = []
+[paths]
+globs = ["tools/integrations/**", "help/release.md"]
+```
+
+## Reuse affordance
+
+seam: `tools/integrations/adapters.py#check_adapter_header` — reuse for any adapter row that reaches outside the repository;
+extend via a kind in `ADAPTER_KINDS` and the field that kind alone needs, never a second header.
+
+seam: `tools/integrations/adapters.py#run_adapter_argv` — reuse for running any such adapter: bounded, its own secret alone in
+its environment, a run that gave no answer told apart from one that did; extend via the row's `run`, never a second runner.
+
+seam: `tools/integrations/release.py#run_engine_verb` — reuse for every call of a deploy engine; extend via the engine's own
+adapter, never a second caller.
+
+seam: `tools/integrations/release.py#write_release` — reuse for any record of a landed commit released somewhere, an
+artifact's address in place of an environment among them; extend via `RELEASE_FIELDS` and the `release` record kind.

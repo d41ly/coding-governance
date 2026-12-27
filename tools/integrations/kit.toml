@@ -1,0 +1,63 @@
+# kit.toml — the integrations kit, declared as data. Read by the deployer; the keys are kit-schema.toml's.
+
+id = "integrations"
+purpose = "adapters to outside services: the header every adapter carries, and the release of a landed commit through environments"
+home = "integrations"
+scope = "repo"
+layer = "layer.integrations"
+version_from = { file = "adapters.py", pattern = "^KIT_INTEGRATIONS_VERSION = " }
+# The program reads landings, verdicts and owner items through the loop kit's `deploy_items.py`, its adapters through the
+# runtime kit's point registry, and its leases and records through the unattended kit's driver. None is optional: without
+# one there is nothing to promote, nothing to promote with, or no fence.
+requires = ["loop", "runtime", "unattended"]
+records = ["release", "release-exit", "release-passes"]
+policies = [
+  "deploy.on-verify-fail", "deploy.promotion", "deploy.runs", "release.env.<environment>.engine",
+  "release.env.<environment>.production", "release.env.<environment>.verify", "release.environments",
+]
+
+[[files]]
+include = "**"
+role = "engine"
+
+[adopt]
+argv = []
+mutates_index = false
+why_no_adopter = "installation is a copy: nothing is configured and nothing is rendered"
+
+[check]
+none = "the kit renders nothing, so there is no installed output to compare"
+
+# THE HEADERS' LEG SHIPS: its subject is the target's own point registry, so a red means an adapter there cannot be trusted
+# to say when it failed.
+[[gate_leg]]
+tag = "leg.integrations.integrations-adapters"
+tests = ["feature.integrations"]
+enforces = ["principle.p16"]
+name = "integrations adapters"
+subject = "repo"
+purpose = "checks the header of every adapter to an outside service"
+argv = ["python", "{kit}/adapters.py", "--check"]
+guard = ["{kit}/", "{prefix}/runtime/"]
+ceiling = 60
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "declarations"
+
+# THE PROGRAM'S CASES, a leg of this kit's own code: held on an automatic bar, as each kit's own suite is, and run by hand
+# where that code changes. Its cases drive the unattended kit's driver, the loop kit's landings and the runtime kit's items.
+[[gate_leg]]
+tag = "leg.integrations.integrations-release"
+tests = ["feature.integrations"]
+enforces = ["practice.gate"]
+name = "integrations release"
+subject = "kit"
+purpose = "drives a landed commit through stub environments, past each way a pass ends"
+argv = ["python", "{kit}/release_fixture.py", "--all"]
+guard = ["{kit}/", "{prefix}/loop/deploy_items.py", "{prefix}/runtime/points.toml", "{prefix}/runtime/owner_items.py"]
+ceiling = 1500
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "selftests"

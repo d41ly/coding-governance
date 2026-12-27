@@ -1186,18 +1186,24 @@ owner = "dWellOiledMachine"
 name = "deploy.runs"
 allowed = ["landing-node", "adopter-ci", "operator"]
 default = "landing-node"
+summary = "Where a release's actors run: the landing node, the adopter's CI, or the operator by hand."
+usage = 'deploy.runs = "landing-node"'
 owner = "dShippedRelease"
 
 [[key]]
 name = "deploy.promotion"
 allowed = ["owner-approves-prod", "auto-on-green", "owner-approves-each"]
 default = "auto-on-green"
+summary = "Who approves promoting a SHA into an environment."
+usage = 'deploy.promotion = "auto-on-green"'
 owner = "dShippedRelease"
 
 [[key]]
 name = "deploy.on-verify-fail"
 allowed = ["rollback-and-ask", "halt-and-alert", "roll-forward"]
 default = "roll-forward"
+summary = "What a failed verify does: roll back and ask, halt and alert, or roll forward."
+usage = 'deploy.on-verify-fail = "roll-forward"'
 owner = "dShippedRelease"
 
 [[key]]
@@ -1280,6 +1286,32 @@ name = "release.environments"
 allowed = { type = "list", item = "[A-Za-z0-9][A-Za-z0-9_.-]*", registry = "registered environments" }
 empty = "allowed"
 default = []
+summary = "The environments a landed SHA is promoted through, in order; empty runs no release."
+usage = 'release.environments = ["staging", "production"]'
+owner = "dShippedRelease"
+
+[[key]]
+name = "release.env.<environment>.engine"
+allowed = { type = "name", item = "[a-z0-9][a-z0-9-]*", or = [""] }
+default = ""
+summary = "The deploy-engine adapter that promotes into this environment."
+usage = 'release.env.staging.engine = "compose-systemd"'
+owner = "dShippedRelease"
+
+[[key]]
+name = "release.env.<environment>.verify"
+allowed = { type = "name", item = "[a-z0-9][a-z0-9-]*", or = [""] }
+default = ""
+summary = "The verify adapter that judges a SHA once it is promoted into this environment."
+usage = 'release.env.staging.verify = "http-health"'
+owner = "dShippedRelease"
+
+[[key]]
+name = "release.env.<environment>.production"
+allowed = ["true", "false"]
+default = "false"
+summary = "Whether this environment is production, whose promotions owner-approves-prod leaves to the owner."
+usage = 'release.env.production.production = "true"'
 owner = "dShippedRelease"
 
 [[key]]

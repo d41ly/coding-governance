@@ -210,6 +210,10 @@ id = "check-install-prefix"
 descriptor = "{prefix}/govkit/entries/check-install-prefix.kit.toml"
 kind = "flat"
 
+[[entry]]
+id = "integrations"
+descriptor = "{prefix}/integrations/kit.toml"
+
 # ------------------------------------------------------------------------------------- succession
 # TOOL-dSafePassage-1 S2. A `[[retired]]` row names an entry id or an upgrade-step id that left the
 # live population: `id`, `successor` (a live id of the same kind, or "none") and `surfaces`. The
