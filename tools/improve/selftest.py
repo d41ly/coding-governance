@@ -321,6 +321,34 @@ print("rows", count)
 sys.exit(count != 40)
 '''
 CALM_PY = GATE_PY.replace("sys.exit(count != 40)", "sys.exit(0)")
+# it leaves a stamp, two numbered files, a longer config and new stat data, repairs a fault and prints a clock and a limit
+STAMP_PY = r'''import os
+import pathlib
+import subprocess
+import sys
+import time
+
+if sys.argv[1:] != ["--check"]:
+    sys.exit(1)
+start = time.perf_counter()
+path, git = pathlib.Path("data/rows.txt"), pathlib.Path(".git")
+good = "".join(f"row{n}\n" for n in range(40))
+text = path.read_text(encoding="utf-8") if path.exists() else ""
+rows = text.split()
+(git / "seen").write_text("yes\n", encoding="utf-8")
+for name in ("stamp-1", "stamp-2"):
+    (git / name).write_text(f"{len(rows)}\n", encoding="utf-8")
+with open(git / "config", "a", encoding="utf-8") as handle:
+    handle.write(f"# {len(rows)} rows\n")
+if text != good:
+    pathlib.Path("report.txt").write_text(f"{len(rows)} rows\n", encoding="utf-8")
+    path.write_text(good, encoding="utf-8", newline="\n")
+os.utime(".gitattributes")
+subprocess.run(["git", "status", "--porcelain"], stdout=subprocess.DEVNULL)
+count = len(rows)
+print("rows", count, rows)
+print(f"took {time.perf_counter() - start:.6f} s, a run may take 300 s")
+'''
 # a file that a leg names is a gate file, so the scripts of the ordinary plants have a --check and no leg
 LEGS = [
     {"name": "deaf", "subject": "repo", "chunk": "product", "argv": ["python3", "{prefix}/deaf.py"], "guard": None},
@@ -333,6 +361,7 @@ LEGS = [
 ]
 FILES = {
     ROOT + "list.py": LIST_PY, ROOT + "wait.py": WAIT_PY, ROOT + "deaf.py": DEAF_PY, ROOT + "lone.py": "print('alone')\n",
+    ROOT + "stamp.py": STAMP_PY,
     ROOT + "check_rows.py": GATE_PY, ROOT + "check_calm.py": CALM_PY,
     ROOT + "gate-legs.json": json.dumps(LEGS, indent=1) + "\n", ROOT + "list.test.py": "pass\n",
     ROOT + "fixtures/rows.json": "[]\n", ROOT + "size-limits.txt": "list.py 900\n",
@@ -342,6 +371,7 @@ FILES = {
 FEWER = ('("one", "two")', '("one",)')
 SHORTER = ("    rows = text.split()\n    return rows\n", "    return text.split()\n")
 GATE_EDIT = [("unique = set(rows)\ncount = len(unique)\n", "count = len(set(rows))\n")]
+SHORTER_STAMP = ('count = len(rows)\nprint("rows", count, rows)\n', 'print("rows", len(rows), rows)\n')
 # name: (file, edits, Claims trailer, wanted verdicts, words the reason has to hold)
 PLANTS = {
     "fewer processes": ("list.py", [FEWER], "work", ["proven-less-work"], "each part"),
@@ -357,10 +387,25 @@ PLANTS = {
         ["behaviour-changed"], "data/rows.txt, "),
     "a file left for the next run": (
         "list.py", [("    rows = text.split()\n", '    rows = text.split()\n    pathlib.Path("rows.cache").write_text(text)\n')],
-        "speed", ["behaviour-changed"], "the unaltered tree · left behind: ?? rows.cache"),
+        "speed", ["behaviour-changed"], "the unaltered tree · left behind: rows.cache"),
     "a file left inside .git": (
         "list.py", [("    rows = text.split()\n", '    rows = text.split()\n    pathlib.Path(".git/rows.cache").write_text(text)\n')],
         "speed", ["behaviour-changed"], "left behind: .git/rows.cache"),
+    "a status and a clock": ("stamp.py", [SHORTER_STAMP], "size", ["proven-smaller"], "each part"),
+    "a write dropped": ("stamp.py", [(r'(git / "seen").write_text("yes\n", encoding="utf-8")' "\n", "")], "size",
+                        ["behaviour-changed"], "left behind by the old side alone: .git/seen"),
+    "a write with other contents": ("stamp.py", [('"yes', '"no'), SHORTER_STAMP], "size", ["behaviour-changed"], ".git/seen line 1"),
+    "one of two numbered files dropped": ("stamp.py", [('("stamp-1", "stamp-2")', '("stamp-1",)'), SHORTER_STAMP], "size",
+                                          ["behaviour-changed"], "left behind by the old side alone: .git/stamp-#"),
+    "a file of .git rewritten otherwise": ("stamp.py", [('f"# {len(rows)} rows', '"# rows'), SHORTER_STAMP], "size",
+                                           ["behaviour-changed"], ".git/config line"),
+    "a report on a fault dropped": (
+        "stamp.py", [(r'    pathlib.Path("report.txt").write_text(f"{len(rows)} rows\n", encoding="utf-8")' "\n", "")], "size",
+        ["behaviour-changed"], "left behind by the old side alone: report.txt"),
+    "an altered file no longer repaired": (
+        "stamp.py", [(r'    path.write_text(good, encoding="utf-8", newline="\n")' "\n", "")], "size", ["behaviour-changed"],
+        "left behind by the old side alone: data/rows.txt"),
+    "a printed limit changed": ("stamp.py", [("300 s", "900 s"), SHORTER_STAMP], "size", ["behaviour-changed"], "stdout line 2"),
     "a comment": ("list.py", [("    total = 0\n", "    total = 0  # the sum\n")], "size", ["no-gain"], "no speed"),
     "more processes": ("list.py", [('("one", "two")', '("one", "two", "three")')], "work", ["no-gain"], "spawn is higher"),
     "slower": ("wait.py", [("time.sleep(0.2)", "time.sleep(0.4)")], "speed", ["no-gain"], "no speed"),
@@ -458,11 +503,25 @@ def derive_first(found, settled, derive=prove.derive_verdict):
     return verdicts[:1], reason
 
 
+def scan_one_way(old, new, *_):
+    """The comparison as it was: every duration blanked, and what is left behind by name, in the new side's direction alone."""
+    for part in ("exit", "stdout", "stderr"):
+        was, now = (re.sub(prove.DURATION, "<TIME>", str(side[part])) for side in (old, new))
+        if was != now:
+            return f"{part}: old {was!r}, new {now!r}"
+    held = {name for name, _ in old["left"]}
+    return next((f"left behind: {name}" for name, _ in new["left"] if name not in held), None)
+
+
 # (plant, the function of prove.py whose rule is broken, the stand-in that breaks it)
 BREAKS = (
     ("a test edited", "check_judging_file", lambda path: False),
-    ("changed output", "scan_difference", lambda old, new: None),
-    ("a change seen only on an altered tree", "scan_difference", lambda old, new: None),
+    ("changed output", "scan_difference", lambda *_: None),
+    ("a change seen only on an altered tree", "scan_difference", lambda *_: None),
+    *((name, "scan_difference", scan_one_way) for name in (
+        "a write dropped", "a write with other contents", "one of two numbered files dropped",
+        "a file of .git rewritten otherwise", "a report on a fault dropped", "an altered file no longer repaired",
+        "a printed limit changed")),
     ("a replaced line and a branch no command runs", "measure_reach", read_nothing_missed),
     ("a gate that always exits 0", "check_planted_red", bool),
     ("more processes", "measure_work", measure_swapped),
@@ -855,15 +914,18 @@ def check_plants(expect):
     expect([row["reason"] for row in deaf["passed_over"]] == ["exit code 1"] and "--loud" in deaf["passed_over"][0]["argv"],
            "a failing command is passed over and a held leg is none", deaf["passed_over"])
     expect([row["argv"] for row in faster["commands"]] == [[ROOT + "wait.py", "--check"]], "--check is the command", faster["commands"])
+    control = seen["a status and a clock"]
+    expect(not control["passed_over"], "a status and a clock repeat themselves", control["passed_over"])
     slower = seen["slower"]["speed"]
     expect(slower["reading"] == "not-shown" and len(slower["pairs"]) == prove.PARAMS["pairs"], "a slower plant is timed", slower)
 
 
 def check_breaks(expect):
     """Grade the plants of BREAKS under their stand-ins; each verdict has to move."""
-    for name, function, _ in BREAKS:
+    for name, function, stand_in in BREAKS:
         got = run_plant(name, broken=function)
-        expect(got["verdicts"] != PLANTS[name][3], f"{name}: the verdict moves when {function} is broken", got["verdicts"])
+        moved = got["proven"] if stand_in is scan_one_way else got["verdicts"] != PLANTS[name][3]
+        expect(moved, f"{name}: the verdict moves when {function} is broken", got["verdicts"], got["reason"])
 
 
 def check_command_line(expect):
@@ -898,7 +960,7 @@ def check_command_line(expect):
 
 
 def check_runs(expect):
-    """Opens counted per path, a child that is no Python, the folders of .git kept, and a timeout that leaves no child."""
+    """Opens per path, a child that is no Python, what a run leaves and what is put back, clocks, and a timeout's children."""
     made = build_fixture()
     bench, marker = made["bench"], made["folder"] / "outlived"
     code = ("import subprocess\nfor _ in range(3):\n    open('data/rows.txt').close()\n"
@@ -913,11 +975,47 @@ def check_runs(expect):
     before = {path for path in (bench["new"] / ".git").rglob("*") if path.is_dir()}
     run = prove.run_command(bench, "new", ["-c", writer])
     after = {path for path in (bench["new"] / ".git").rglob("*") if path.is_dir()}
-    expect(run["exit"] == 0 and run["left"] == [".git/planted/deep/row"], "a file in a new folder of .git is named",
+    expect(run["exit"] == 0 and run["left"] == [(".git/planted/deep/row", "")], "a file in a new folder of .git is named",
            run["exit"], run["left"], run["stderr"])
     expect(before == after, "a run leaves the folders of .git as it found them", *sorted(map(str, before ^ after)))
     difference = prove.scan_difference(kept, prove.run_command(bench, "new", lister))
     expect(difference is None, "a listing of .git does not show the run before it", difference)
+    folder = bench["old"] / ".git"
+    config, head, index = files = folder / "config", folder / "refs/remotes/origin/HEAD", folder / "index"
+    held = [file.read_bytes() for file in files]
+    code = f"import os\nopen('.git/config', 'a').write('# more\\n')\nos.remove('.git/refs/remotes/origin/HEAD')"
+    first, second = (prove.run_command(bench, "old", ["-c", code]) for _ in range(2))
+    names = [name for name, _ in first["left"]]
+    expect(names == [".git/config", ".git/refs/remotes/origin/HEAD, removed"] and first["left"] == second["left"],
+           "a rewritten and a removed file of .git are named, the same twice", first["left"], second["left"], first["stderr"])
+    expect(held == [prove.read_content(file) for file in files], "and both are put back", config.read_bytes()[-80:], head.exists())
+    link = ("import os, sys\nif sys.platform == 'win32':\n    import _winapi\n    _winapi.CreateJunction(os.path.abspath('data'), "
+            "os.path.abspath('.git/link'))\nelse:\n    os.symlink(os.path.abspath('data'), '.git/link')")
+    run = prove.run_command(bench, "old", ["-c", link])
+    expect([name for name, _ in run["left"]] == [".git/link"] and not os.path.lexists(folder / "link")
+           and (bench["old"] / "data/rows.txt").exists(), "a link to a folder goes and what lies behind it stays", run["left"], run["stderr"])
+    for was, now in ((b"\xff", b"\xfe"), (b"a\r\n", b"a\n")):
+        pair = [prove.run_command(bench, "old", ["-c", f"open('.git/seen', 'wb').write({data!r})"]) for data in (was, now)]
+        difference = prove.scan_difference(*pair)
+        expect(difference and difference.startswith(".git/seen line 1"), f"{was!r} and {now!r} differ", difference)
+    status = "import os, subprocess\nos.utime('data/rows.txt')\nsubprocess.run(['git', 'status'], stdout=subprocess.DEVNULL)"
+    run = prove.run_command(bench, "old", ["-c", status])
+    expect(run["left"] == [] and index.read_bytes() == held[2], "new stat data in the index is no trace", run["left"], run["stderr"])
+    blob = prove.read_git(bench["old"], "rev-parse", "HEAD:.gitattributes")
+    code = f"import subprocess\nsubprocess.run(['git', 'update-index', '--cacheinfo', '100644,{blob},data/rows.txt'], check=True)"
+    run = prove.run_command(bench, "old", ["-c", code])
+    prove.remove_changes(bench, "old")
+    entries = dict(run["left"]).get(".git/index", "").split("\n")
+    expect([name for name, _ in run["left"]] == [".git/index", "data/rows.txt"] and [row[:2] for row in entries] == ["- ", "+ "]
+           and blob in entries[1], "a changed entry of the index is named with both its lines", run["left"], run["stderr"])
+    first, *others = readings = [{"exit": 0, "stdout": text, "stderr": "", "left": []} for text in (
+        "took 0.1 s of 300 s", "took 0.2 s of 300 s", "took 0.1 s of 300 s", "took 0.7 s of 300 s", "took 0.1 s of 900 s")]
+    clocks = prove.derive_clocks(readings[:3])
+    expect(len(clocks) == 1, "one of the two durations of a line is a clock", clocks)
+    difference = prove.scan_difference(first, others[2], clocks)
+    expect(difference is None, "another reading of the clock is no difference", difference)
+    difference = prove.scan_difference(first, others[3], clocks)
+    expect(difference and "of 900 s" in difference, "another limit beside the clock is one", difference)
     child = f"import time; time.sleep(6); open({str(marker)!r}, 'w').close()"
     code = f"import subprocess, sys, time\nsubprocess.Popen([sys.executable, '-c', {child!r}])\ntime.sleep(60)"
     run = prove.run_command(bench, "old", ["-c", code], limit=2)

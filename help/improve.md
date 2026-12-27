@@ -121,7 +121,7 @@ and one ask names it. <!-- usage: policy:improve.gates 8bcde6c4 -->
 | `proven-faster` | faster in five alternating pairs, same behaviour | the same; the time holds for your machine |
 | `no-gain` | behaviour is the same, and nothing is better or a count is higher | drop the commit, or say what else it is for |
 | `unproven` | a part of the proof is missing, and the line names it | add a command that reaches the line, or have a person review it |
-| `behaviour-changed` | the same input gives another exit, output or left file, and the line shows the first difference | fix the commit, or land it as a change of behaviour |
+| `behaviour-changed` | the same input gives another exit or output, a printed limit such as `300 s` included, or a file is dropped, added or left with other contents; the line shows the first difference | fix the commit, or land it as a change of behaviour |
 | `does-not-apply` | the commit is empty, or edits a test, fixture, waiver, limit, manifest or this tool | split the commit: what judges a change cannot be part of it |
 
 The three proven verdicts combine, as in `proven-less-work + proven-smaller`.
@@ -142,5 +142,11 @@ The command starts no held suite. `owed: suite <name>` names each one whose guar
 
 - Work done by a child process that is not Python. The line says how many it could not follow, at least.
 - A changed line in a shell or JavaScript file. Only Python lines are recorded, so such a commit reads `unproven`.
+- A file written outside the copy, the temp directory included, and what a command adds to `.git/objects`. Of git's own
+  files, the logs are not compared, and the index only by its entries.
+- A file's time or mode, an empty folder, and what stands inside a repository the command made.
+- The figure of a clock. A printed duration that differed between runs of the old code is not compared, and any other is.
 - An input nobody tried. It alters files the command read, a few of them, and no argument or environment variable.
 - How the change behaves on another machine or operating system.
+
+A command that commits, or that prints a time only on an altered input, can read as changed although it behaves the same.

@@ -18258,6 +18258,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "derive_clocks",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "derive_closure",
       "kind": "function",
       "file": "tools/run-gates/py_reads.py"
@@ -20131,6 +20136,11 @@
       "id": "derive_lease_renews",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "derive_left",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "derive_leg_argv",
@@ -34518,6 +34528,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "read_content",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "read_contract_registry",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -44556,6 +44571,11 @@
       "id": "remove_clock_refs",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "remove_clocks",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "remove_clone_conf",
@@ -61363,6 +61383,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "scan_durations",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "scan_engine_imports",
       "kind": "function",
       "file": "tools/memory-tree/row_grammar.py"
@@ -61676,6 +61701,11 @@
       "id": "scan_named",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "scan_one_way",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "scan_open_calls",
