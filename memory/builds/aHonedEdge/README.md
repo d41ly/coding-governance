@@ -63,7 +63,7 @@ ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4
 | [TOOL-aHonedEdge-1 — the proof command: one commit graded against its parent](spec/2026-12-27-spec-TOOL-aHonedEdge-1.md) | 1 | 2 | INPROGRESS | rev-1 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 10 bound to this build, across 3 record folder(s).
+Records: 15 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -93,6 +93,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-27-prompt-TOOL-aHonedEdge-4-spec-brief.md`, `2026-12-27-prompt-TOOL-aHonedEdge-3-spec-brief.md` and 7 more under prompts/ |
-| research | `2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md` |
+| deviation | `2026-12-27-build-TOOL-aHonedEdge-1-deviation-4.md`, `2026-12-27-build-TOOL-aHonedEdge-1-deviation-3.md` and 2 more under build/ |
+| research | `2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md`, `2026-12-27-build-TOOL-aHonedEdge-1-dossier-improve.md` |
 | card ref | `refs/gov/builds/aHonedEdge/card` |
 <!-- /gen:build-routes -->

@@ -1,0 +1,38 @@
+# improve — the dossier's prose, for memory/map/features/improve.md
+
+**Serves:** research TOOL-aHonedEdge-1
+**Caused-by:** TOOL-aHonedEdge-1
+
+The kit is the judge of build aKeenWhetstone turned into a command. The judge graded the arms of a trial; the command
+grades any one commit against its parent and keeps nothing between runs.
+
+## Constraints & why
+
+**It never writes the caller's repository.** Each git call there reads, carries `--no-optional-locks` and fetches
+nothing, so a run cannot refresh an index another session is using. The commit's tree is put into a copy.
+
+**Both copies answer `HEAD` with the parent.** A command that asks git for the revision would otherwise print two
+answers for two sides, and the comparison would read them as changed behaviour.
+
+**A gate owes a planted red.** A gate that never fails passes every comparison of its green output, so an edit that
+disarms it would look like an improvement. One altered tree on which old and new fail alike is the evidence that the
+check still checks.
+
+**What judges a change is never provable.** A test, a fixture, a waiver, a limit, the leg manifest and the kit itself
+settle `does-not-apply` from the paths alone, before anything runs.
+
+**Every added statement owes a run.** The judge asked it of one line per added block and of none in a block that
+replaced lines, so new code behind a branch no command takes could pass.
+
+## Shared seams
+
+- `measure_commit` — the object `--json` prints, for a caller that acts on a verdict.
+- `run_command` and `measure_command` — a Python command run in a copy with its starts, opens per path and lines counted.
+- `run_bounded`, `run_tree_kill`, `remove_tree`, `test_held` and `resolve_prefix_token` — carried inline from their
+  canonical copies and held to them by the parity table.
+
+## Gaps
+
+- Only Python lines are recorded, so a change to a shell or JavaScript file reads `unproven`.
+- A child that is not Python is counted as a start and not followed. The output gives the least number of them.
+- A command that moves `HEAD` inside its copy is not put back.

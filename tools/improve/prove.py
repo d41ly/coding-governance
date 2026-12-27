@@ -1,0 +1,948 @@
+#!/usr/bin/env python3
+"""prove — grade one commit against its parent: is it a proven improvement, and which kind?
+
+    python <this kit>/prove.py <commit> [--repo <dir>] [--work <dir>] [--limit <seconds>] [--time] [--json]
+
+It runs the commands that exercise the changed files, once with the parent's code and once with the commit's, over the
+same trees: the tree as it is, and copies of it with one read file altered. Exit code, output, error output and files
+left behind have to be equal, and every changed line has to have run. Only then do the counts, the time and the size
+decide which verdict it gets. The kit's README holds the verdicts, the output and the names other tools import.
+
+Exit 0 proven, 1 any other verdict, 2 nothing was graded, with a `prove: REFUSING` line.
+
+The caller's repository is read and never written. The runs happen in two copies under a fresh work directory, which is
+removed on every exit but a kill. The commit's code runs as you: prove only commits you would run.
+
+What it does NOT see:
+- a child that is not Python is neither counted nor followed, nor is a Python child that ignores PYTHONPATH or is killed;
+  the output says how many starts it could not follow, at least;
+- a command that counts its own source reads as changed;
+- a time holds for this node only;
+- a lambda, a comprehension and a one-line compound statement count as reached when their statement is;
+- a changed line of a shell or JavaScript file is never reached, because only Python lines are recorded;
+- a file left outside the copy and outside the run's temp directory.
+"""
+import argparse
+import ast
+import contextlib
+import io
+import json
+import math
+import os
+import pathlib
+import platform
+import random
+import re
+import shutil
+import signal
+import statistics
+import subprocess
+import sys
+import tempfile
+import time
+import tokenize
+
+KIT_IMPROVE_VERSION = "1.0"
+
+PARAMS = {
+    "seed": 20261226,
+    "limit_seconds": 300,     # what an old run may take for its command to qualify
+    "later_runs": 3,          # every later run may take this many times the limit
+    "git_seconds": 300,
+    "work_runs": 3,
+    "trees": 3,
+    "trees_moved": 2,
+    "tries": 12,
+    "pairs": 5,
+    "resamples": 10000,
+    "interval": 0.95,
+    "code": r"\.(py|js|mjs|cjs|ts|sh|ps1)$|^\.githooks/",
+    # a file that judges a change: a test, a fixture, a waiver or baseline list, a threshold, a policy or a conf file
+    "judges": r"selftest|fixture|waiver|baseline|\.test\.|(^|/)test_|_test\.|(^|/)tests?/|(^|/)conftest\.py$"
+              r"|^memory/project/[^/]+\.txt$|^\.governance/|(^|/)\.[\w-]+\.conf$"
+              r"|(budget|limit|ceiling|cutoff|threshold|floor|pins?|pending|debt|legacy|exempt)[^/]*"
+              r"\.(txt|tsv|toml|json|conf)$",
+    # <root> is the tool root with its slash
+    "gate": r"^(<root>gate-legs\.json$|<root>run-gates/|\.githooks/|\.github/)|(^|/)check[-_][^/]*$",
+}
+# the one declared list of volatile text; <COPY> and <TEMP> are replaced by path before these apply
+NORMALISE = (
+    (r"\b(?:\d+h)?\d+m\d+s\b", "<TIME>"),
+    (r"\b\d+(?:\.\d+)? ?(?:ms|s|secs?|seconds?)\b", "<TIME>"),
+)
+OPERATIONS = ("deleted", "cut to half", "a line doubled", "two lines swapped", "a digit changed")
+COUNTS = ("spawn", "open")
+PROVEN = ("proven-faster", "proven-less-work", "proven-smaller")
+# the methodology's classes that owe timing beside the comparison
+TIMED_CLASSES = r"(?i)process spawn|repeated read|algorithmic cost"
+KIT = pathlib.Path(__file__).resolve().parent
+
+OBSERVER = '''\
+"""Loaded by each Python process of an observed run: counts starts, and opens per path, and lists the lines run."""
+import atexit, os, sys, time
+out, root = os.environ.get("IMPROVE_OUT"), os.environ.get("IMPROVE_ROOT")
+if out and root:
+    root = os.path.normcase(os.path.abspath(root)) + os.sep
+    start = os.getcwd()
+    starts = {"_winapi.CreateProcess" if sys.platform == "win32" else "subprocess" + ".Popen", "os.system", "os.spawn",
+              "os.exec", "os.posix_spawn", "os.startfile"}
+    state = {"on": True, "spawn": 0, "open": 0}
+    opens, lines = {}, {}
+
+    def locate(path, at=None):
+        full = os.path.abspath(path if at is None else os.path.join(at, path))
+        return full[len(root):].replace(os.sep, "/") if os.path.normcase(full).startswith(root) else None
+
+    def watch(event, args):
+        if not state["on"]:
+            return
+        if event in starts:
+            state["spawn"] += 1
+        elif event == "open":
+            state["open"] += 1
+            if isinstance(args[0], (str, bytes)):
+                try:
+                    path = locate(os.fsdecode(args[0]))
+                except (OSError, ValueError):
+                    path = None
+                if path:
+                    opens[path] = opens.get(path, 0) + 1
+
+    def write():
+        state["on"] = False
+        name = "%d-%d.txt" % (os.getpid(), time.time_ns())
+        with open(os.path.join(out, name), "w", encoding="utf-8", errors="surrogateescape", newline="\\n") as handle:
+            handle.write("count\\t%d\\t%d\\n" % (state["spawn"], state["open"]))
+            for path, times in sorted(opens.items()):
+                handle.write("file\\t%d\\t%s\\n" % (times, path))
+            for path, seen in sorted(lines.items()):
+                handle.write("line\\t%s\\t%s\\n" % (path, ",".join(map(str, sorted(seen)))))
+
+    if hasattr(sys, "monitoring"):
+        names, tool = {}, 4
+
+        def reach(code, line):
+            name = code.co_filename
+            if name not in names:
+                names[name] = None if name.startswith("<") else locate(name, start)
+            if names[name]:
+                lines.setdefault(names[name], set()).add(line)
+            return sys.monitoring.DISABLE
+
+        sys.monitoring.use_tool_id(tool, "improve")
+        sys.monitoring.register_callback(tool, sys.monitoring.events.LINE, reach)
+        sys.monitoring.set_events(tool, sys.monitoring.events.LINE)
+    atexit.register(write)
+    sys.addaudithook(watch)
+'''
+
+
+# --- blocks carried inline ----------------------------------------------------------------------------------------
+
+# >>> remove_tree_py — canonical copy: owned_scratch.py in gov's lib dir (byte-identical; gated)
+# A TREE REMOVAL THAT NEVER SWALLOWS A READ-ONLY FILE (TOOL-dQuietDisk-9 S1). git writes its objects
+# read-only, and on Windows an unlink of one raises, so `rmtree(..., ignore_errors=True)` left every
+# fixture repository's objects in the temp folder. The hook clears the bit on the failing path and
+# retries it once; a removal that still fails raises nothing and answers False, as `ignore_errors` did.
+def remove_tree(path) -> bool:
+    """`path` removed, read-only files included; True when it is gone. Never raises."""
+    def set_writable(func, failed, _exc):
+        try:
+            os.chmod(failed, 0o700)
+            func(failed)
+        except OSError:
+            pass
+    try:
+        shutil.rmtree(path, onexc=set_writable)
+    except OSError:
+        pass
+    return not os.path.lexists(path)
+
+
+@contextlib.contextmanager
+def build_scratch_dir(prefix=None):
+    """A fresh `tempfile.mkdtemp` directory for the `with` block, removed by `remove_tree` on exit."""
+    made = tempfile.mkdtemp(prefix=prefix)
+    try:
+        yield made
+    finally:
+        remove_tree(made)
+# <<< remove_tree_py
+
+
+# >>> run_tree_kill_py -- canonical copy: run_tree_kill.py in the gov lib dir (byte-identical; gated)
+def run_tree_kill(proc):
+    """Kill a timed-out child and what it started, then reap it: `taskkill /T` on Windows, the child's
+    own process group on POSIX. Each step is best-effort, because the child may already be gone."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], stdout=subprocess.DEVNULL,
+                           stderr=subprocess.DEVNULL, timeout=30)
+        else:
+            os.killpg(proc.pid, signal.SIGKILL)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        proc.kill()
+    except OSError:
+        pass
+    try:
+        proc.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        pass
+# <<< run_tree_kill_py
+
+
+# >>> run_bounded_py -- canonical copy: run_bounded.py in the gov lib dir (byte-identical; gated)
+def run_bounded(argv, cwd, bound, env=None, merge=False, stdin=None, text=True):
+    """`(status, out, err)` of `argv` run in `cwd` for at most `bound` seconds: status the exit code, or
+    'TIMEOUT' for a run cut off, its tree killed. Output goes to files, so a descendant holding it never
+    holds the call. `merge` puts stderr in `out`, `stdin` is a text to hand over, `text=False` gives bytes.
+    A start that fails raises OSError."""
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err, tempfile.TemporaryFile() as sent:
+        if stdin is not None:
+            sent.write(stdin.encode("utf-8", "replace"))
+            sent.seek(0)
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL if stdin is None else sent,
+                                stdout=out, stderr=subprocess.STDOUT if merge else err,
+                                **({} if os.name == "nt" else {"start_new_session": True}))
+        try:
+            status = proc.wait(timeout=bound)
+        except subprocess.TimeoutExpired:
+            run_tree_kill(proc)
+            status = "TIMEOUT"
+        except BaseException:   # an interrupt or any other exit: no child outlives the caller
+            run_tree_kill(proc)
+            raise
+        said = []
+        for sink in (out, err):
+            sink.seek(0)
+            data = sink.read()
+            said.append(data.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n") if text else data)
+    return status, said[0], said[1]
+# <<< run_bounded_py
+
+
+# >>> hold_predicate -- canonical copy: held_halves.py in the gov run-gates kit (byte-identical; gated)
+def test_held(leg):
+    """The runner's kit hold, one statement of it: a manifest row whose `subject` is `kit` or whose
+    `chunk` is `selftests`, the `kit` source of `run-gates.sh#derive_hold_source`. A `quarantine` or
+    `level` hold is a selection row, never a manifest key, so no reader of one row can see it. The
+    drift-audit kit carries this block inline, and `resolve-python.test.sh`'s parity table reds a copy
+    that drifts (TOOL-dWitnessedBar-51 S21)."""
+    return leg.get("subject") == "kit" or leg.get("chunk") == "selftests"
+# <<< hold_predicate
+
+
+# >>> resolve_prefix_token -- canonical copy: resolve_prefix_token.py in the gov lib dir (byte-identical; gated)
+def resolve_prefix_token(spelled, troot):
+    """<spelled> with its {prefix} token resolved against the tool root <troot>.
+
+    An empty or "." root is a root install: the token drops with its slash, and a bare token
+    becomes ".". Any other root replaces the token. Text with no token passes unchanged.
+    """
+    spelled = str(spelled)
+    if not troot or troot == ".":
+        return spelled.replace("{prefix}/", "").replace("{prefix}", ".")
+    return spelled.replace("{prefix}", troot)
+# <<< resolve_prefix_token
+
+
+class Refused(Exception):
+    """Nothing can be graded; the text says why."""
+
+
+class Changed(Exception):
+    """A timed run did not do the work of the kept old run; the text holds the difference."""
+
+
+# --- the repository -----------------------------------------------------------------------------------------------
+
+def run_git(repo, *args, check=True):
+    """Return (exit code, output bytes) of one bounded git command, or refuse with its error."""
+    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
+    env.update(GIT_NO_REPLACE_OBJECTS="1", GIT_NO_LAZY_FETCH="1")  # one history for both copies, and no fetch into the caller's
+    status, out, err = run_bounded(["git", "-C", str(repo), "--no-optional-locks", "-c", "core.quotepath=off",
+                                    "-c", "core.hooksPath=", *args], None, PARAMS["git_seconds"], env=env, text=False)
+    verb = args[2] if args[0] == "-c" else args[0]
+    if status == "TIMEOUT":
+        raise Refused(f"git {verb} ran past {PARAMS['git_seconds']} s in {repo}")
+    if check and status:
+        raise Refused(f"git {verb} failed in {repo}: {err.decode('utf-8', 'replace').strip()[:300]}")
+    return status, out
+
+
+def read_git(repo, *args):
+    """The stripped text a git command prints."""
+    return run_git(repo, *args)[1].decode("utf-8", "replace").strip()
+
+
+def read_git_paths(repo, *args):
+    """The paths a git command prints under -z, which quotes no name."""
+    return [path for path in run_git(repo, *args)[1].decode("utf-8", "replace").split("\0") if path]
+
+
+def read_commit(repo, name):
+    """Return (sha, parent sha, touched paths, Class trailer, Claims trailer) of a commit with exactly one parent."""
+    sha = read_git(repo, "rev-parse", "--verify", f"{name}^{{commit}}")
+    parents = read_git(repo, "rev-list", "--parents", "-n1", sha).split()[1:]
+    if len(parents) != 1:
+        raise Refused(f"{sha[:10]} is a {'merge' if parents else 'root'} commit; one with exactly one parent can be graded")
+    files = read_git_paths(repo, "diff-tree", "-r", "-z", "--no-renames", "--ignore-submodules=none", "--name-only",
+                           parents[0], sha)
+    trailers = [f"%(trailers:key={key},valueonly,separator=%x2C)" for key in ("Class", "Claims")]
+    kind, claims = read_git(repo, "-c", "log.showSignature=false", "log", "-1", "--encoding=UTF-8",
+                            f"--format={trailers[0]}%x00{trailers[1]}", sha).split("\0")
+    return sha, parents[0], files, kind.strip(), claims.strip()
+
+
+def check_work(repo, work):
+    """Refuse a work directory inside the repository: in one of its worktrees or in its git directory."""
+    listed = run_git(repo, "worktree", "list", "--porcelain")[1].decode("utf-8", "replace").splitlines()
+    places = [line[len("worktree "):] for line in listed if line.startswith("worktree ")]
+    places.append(read_git(repo, "rev-parse", "--path-format=absolute", "--git-common-dir"))
+    for place in (pathlib.Path(place).resolve() for place in places):
+        if work == place or place in work.parents:
+            raise Refused(f"--work lies inside the repository: {place}")
+
+
+# --- what the paths and the manifest say --------------------------------------------------------------------------
+
+def resolve_tool_root():
+    """The directory above this kit's own, relative to its repository; its bare name where no repository holds it."""
+    home = next((folder for folder in KIT.parents if (folder / ".git").exists()), None)
+    return KIT.parent.relative_to(home).as_posix() if home else KIT.parent.name
+
+
+TOOL_ROOT = resolve_tool_root()
+ROOT_SLASH = "" if TOOL_ROOT == "." else TOOL_ROOT + "/"
+MANIFEST = ROOT_SLASH + "gate-legs.json"
+
+
+def check_judging_file(path):
+    """Whether a path judges the change: a test, a fixture, a list or limit a gate reads, the manifest or this kit."""
+    return bool(path == MANIFEST or path.startswith(f"{ROOT_SLASH}{KIT.name}/") or re.search(PARAMS["judges"], path))
+
+
+def read_manifest(bench):
+    """Return the legs of the parent's manifest with their prefix resolved, or None where it has no manifest."""
+    text = read_side_text(bench["old"], MANIFEST)
+    if text is None:
+        return None
+    try:
+        return [{**leg, "argv": [resolve_prefix_token(word, TOOL_ROOT) for word in leg["argv"]],
+                 "guard": [resolve_prefix_token(cell, TOOL_ROOT) for cell in leg.get("guard") or []]}
+                for leg in json.loads(text)]
+    except (ValueError, TypeError, KeyError, AttributeError) as err:
+        raise Refused(f"the manifest {MANIFEST} does not parse: {type(err).__name__} {err}") from None
+
+
+def check_gate_file(path, legs):
+    """Whether a path is a gate file: its name says so, or a leg of the parent's manifest names it."""
+    pattern = PARAMS["gate"].replace("<root>", re.escape(ROOT_SLASH))
+    return bool(re.search(pattern, path)) or any(path in leg["argv"] for leg in legs or ())
+
+
+def read_commands(bench, paths):
+    """Return {path: its candidate commands}: the file's repo legs, then its own --check, both read at the parent."""
+    legs, found = read_manifest(bench) or [], {}
+    for path in paths:
+        own = found[path] = []
+        if not path.endswith(".py"):
+            continue
+        for leg in legs:
+            argv = leg["argv"]
+            if (leg.get("subject") == "repo" and not test_held(leg) and len(argv) > 1 and argv[0].startswith("python")
+                    and argv[1] == path and argv[1:] not in own):
+                own.append(argv[1:])
+        if re.search(r"--check(?![\w-])", read_side_text(bench["old"], path) or "") and [path, "--check"] not in own:
+            own.append([path, "--check"])
+    return found
+
+
+def derive_owed_suites(files, legs):
+    """The held legs whose guard covers a touched file. This tool never runs one."""
+    return [f"suite {leg.get('name')}" for leg in legs or () if test_held(leg) and any(
+        path == cell or (cell.endswith("/") and path.startswith(cell)) for cell in leg["guard"] for path in files)]
+
+
+# --- copies and runs ----------------------------------------------------------------------------------------------
+
+def build_bench(repo, work, old, new, limit=None):
+    """Return the two copies under `work`: HEAD, main and origin/main at `old` in both, and `new`'s tree in the second."""
+    if not hasattr(sys, "monitoring"):
+        raise Refused("this Python has no sys.monitoring; the proof needs 3.12 or newer")
+    repo, work = pathlib.Path(repo).resolve(), pathlib.Path(work).resolve()
+    check_work(repo, work)
+    sha = {side: read_git(repo, "rev-parse", "--verify", f"{name}^{{commit}}") for side, name in (("old", old), ("new", new))}
+    bench = {"repo": repo, "work": work, "sha": sha, "runs": 0, "kept": {}, "limit": limit or PARAMS["limit_seconds"],
+             "observer": work / "observer"}
+    objects = read_git(repo, "rev-parse", "--path-format=absolute", "--git-path", "objects")
+    for side in ("old", "new"):
+        copy = bench[side] = work / side
+        copy.mkdir(parents=True)
+        run_git(copy, "init", "-q", "-b", "main", "--template=")
+        (copy / ".git/objects/info").mkdir(exist_ok=True)
+        (copy / ".git/objects/info/alternates").write_text(objects + "\n", encoding="utf-8", newline="\n")
+        with open(copy / ".git/config", "a", encoding="utf-8", newline="\n") as handle:
+            handle.write("[core]\n\tfsmonitor = false\n\tlongpaths = true\n")  # a monitor would outlive the run
+        for ref in ("refs/heads/main", "refs/remotes/origin/main"):
+            run_git(copy, "update-ref", ref, sha["old"])
+        run_git(copy, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
+        remove_changes(bench, side)
+    bench["observer"].mkdir()
+    (bench["observer"] / "sitecustomize.py").write_text(OBSERVER, encoding="utf-8", newline="\n")
+    return bench
+
+
+def remove_changes(bench, side):
+    """Put one copy back at its side's tree with nothing beside it; HEAD stays at the parent."""
+    # eight writers: with one, a checkout of 24031 files took 116 s on a busy Windows node, and with eight 12 s
+    run_git(bench[side], "-c", "checkout.workers=8", "read-tree", "--reset", "-u", bench["sha"][side])
+    run_git(bench[side], "clean", "-ffdxq")
+
+
+def scan_copy(copy):
+    """Return (status lines, files in .git that are not objects), what a run can leave behind."""
+    status = run_git(copy, "status", "--porcelain", "-uall", "--ignored")[1].decode("utf-8", "replace").splitlines()
+    inside = set()
+    for folder, names, files in os.walk(copy / ".git"):
+        if pathlib.Path(folder) == copy / ".git":
+            names.remove("objects")
+        inside.update(os.path.join(folder, name) for name in files)
+    return set(status), inside
+
+
+def derive_text(raw, copy, temp):
+    """Decode one output stream and take the declared volatile text out of it."""
+    text = raw.decode("utf-8", "replace").replace("\r\n", "\n")
+    for path, mark in ((temp, "<TEMP>"), (copy, "<COPY>")):
+        plain = path.as_posix()
+        drive = re.match(r"([A-Za-z]):(/.*)", plain)
+        forms = {plain, str(path), str(path).replace("\\", "\\\\")} | ({f"/{drive[1]}{drive[2]}"} if drive else set())
+        for form in sorted(forms, key=len, reverse=True):
+            text = re.sub(re.escape(form), mark, text, flags=re.I)
+    for pattern, mark in NORMALISE:
+        text = re.sub(pattern, mark, text)
+    return text
+
+
+def run_command(bench, side, argv, observed=True, limit=None):
+    """Run one Python command in one copy with an empty temp directory, and return its reading.
+
+    `limit` defaults to the later runs' bound. An unobserved run holds no counts, opens or lines.
+    """
+    copy = bench[side]
+    bench["runs"] += 1
+    folder = bench["work"] / f"r{bench['runs']}"
+    temp, out = folder / "t", folder / "o"
+    temp.mkdir(parents=True)
+    out.mkdir()
+    env = {key: value for key, value in os.environ.items() if not key.startswith(("GIT_", "IMPROVE_"))}
+    env.pop("PYTHONPATH", None)
+    env.update(TMP=str(temp), TEMP=str(temp), TMPDIR=str(temp), PYTHONDONTWRITEBYTECODE="1")
+    if observed:
+        env.update(PYTHONPATH=str(bench["observer"]), IMPROVE_OUT=str(out), IMPROVE_ROOT=str(copy))
+    before = scan_copy(copy)
+    start = time.perf_counter()
+    code, stdout, stderr = run_bounded([sys.executable, *argv], copy, limit or bench["limit"] * PARAMS["later_runs"],
+                                       env=env, text=False)
+    seconds = time.perf_counter() - start
+    after = scan_copy(copy)
+    fresh = after[1] - before[1]
+    left = sorted(after[0] - before[0]) + sorted(
+        re.sub(r"[0-9a-f]{8,}|\d+", "#", os.path.relpath(name, copy).replace(os.sep, "/"))  # gov:one-root — under the copy
+        for name in fresh)
+    for name in fresh:  # a file kept in .git would serve the next run
+        pathlib.Path(name).unlink(missing_ok=True)
+    reading = {"exit": code, "stdout": derive_text(stdout, copy, temp), "stderr": derive_text(stderr, copy, temp),
+               "left": left, "seconds": round(seconds, 3)}
+    if observed:
+        reading.update(spawn=0, open=0, opens={}, lines={})
+        processes = 0
+        for name in sorted(out.iterdir()):
+            for line in name.read_text(encoding="utf-8", errors="surrogateescape").splitlines():
+                kind, first, second = line.split("\t", 2)
+                if kind == "count":
+                    processes += 1
+                    reading["spawn"] += int(first)
+                    reading["open"] += int(second)
+                elif kind == "file":
+                    reading["opens"][second] = reading["opens"].get(second, 0) + int(first)
+                else:
+                    reading["lines"].setdefault(first, set()).update(map(int, second.split(",")))
+        if code != "TIMEOUT" and not processes:
+            raise Refused(f"the observer wrote nothing for: {' '.join(argv)}")
+        reading["not_counted"] = max(0, reading["spawn"] - max(0, processes - 1))
+    remove_tree(folder)
+    return reading
+
+
+def scan_difference(old, new):
+    """Return the first thing in which two readings differ, or None."""
+    if old["exit"] != new["exit"]:
+        return f"exit code: old {old['exit']}, new {new['exit']}"
+    for stream in ("stdout", "stderr"):
+        if old[stream] != new[stream]:
+            a, b = old[stream].split("\n"), new[stream].split("\n")
+            at = next((n for n, pair in enumerate(zip(a, b)) if pair[0] != pair[1]), min(len(a), len(b)))
+            old_line, new_line = (rows[at][:300] if at < len(rows) else "(no line)" for rows in (a, b))
+            return f"{stream} line {at + 1}: old `{old_line}`, new `{new_line}`"
+    extra = [name for name in new["left"] if name not in old["left"]]
+    return f"left behind: {extra[0]}" if extra else None
+
+
+def measure_command(bench, side, argv):
+    """Take three observed runs on the unaltered tree; return (readings, None) or (readings, why it does not qualify)."""
+    remove_changes(bench, side)
+    runs, reason = [], None
+    while len(runs) < PARAMS["work_runs"] and not reason:
+        print(f"prove: {side} · {' '.join(argv)} · run {len(runs) + 1}", file=sys.stderr, flush=True)
+        run = run_command(bench, side, argv, limit=bench["limit"])
+        runs.append(run)
+        status = [name for name in run["left"] if not name.startswith(".git/")]
+        if run["exit"] == "TIMEOUT":
+            reason = f"it ran past {bench['limit']} s"
+        elif run["exit"]:
+            reason = f"exit code {run['exit']}"
+        elif status:
+            reason = f"it leaves the copy changed: {status[0]}"
+        elif difference := scan_difference(runs[0], run):
+            reason = f"it does not repeat itself: {difference}"
+    if reason:
+        remove_changes(bench, side)
+    return runs, reason
+
+
+# --- the altered trees --------------------------------------------------------------------------------------------
+
+def build_perturbations(copy, opened, argv):
+    """Yield up to the bound of tries: (path, operation, new bytes or None), always the same for one command.
+
+    A folder is drawn first and then a file in it, so a few settings files are not lost among thousands of records. No
+    file is changed twice before each has been changed once.
+    """
+    tracked = set(read_git_paths(copy, "ls-files", "-z"))
+    paths = sorted(p for p in opened if p in tracked and not re.search(PARAMS["code"], p)
+                   and not (copy / p).is_symlink() and (copy / p).stat().st_size)
+    chance, tried = random.Random(f"{PARAMS['seed']} {' '.join(argv)}"), set()
+    for n in range(PARAMS["tries"] * 20 if paths else 0):
+        if len(tried) == PARAMS["tries"]:
+            return
+        used, folders = {path for path, _ in tried}, {}
+        for path in [path for path in paths if path not in used] or paths:
+            folders.setdefault(tuple(path.split("/")[:-1][:2]), []).append(path)
+        path, operation = chance.choice(folders[chance.choice(sorted(folders))]), OPERATIONS[(len(tried) + n) % len(OPERATIONS)]
+        data = (copy / path).read_bytes()
+        lines = data.splitlines(keepends=True)
+        if operation == "deleted":
+            made = None
+        elif operation == "cut to half":
+            made = data[:len(data) // 2]
+        elif operation == "a line doubled":
+            at = chance.randrange(len(lines))
+            made = b"".join(lines[:at + 1] + lines[at:])
+        elif operation == "two lines swapped":
+            a, b = chance.randrange(len(lines)), chance.randrange(len(lines))
+            lines[a], lines[b] = lines[b], lines[a]
+            made = b"".join(lines)
+        else:
+            digits = [m.start() for m in re.finditer(rb"\d", data)]
+            at = chance.choice(digits) if digits else 0
+            made = data[:at] + str((int(data[at:at + 1]) + 1) % 10).encode() + data[at + 1:] if digits else data
+        if made != data and (path, made) not in tried:
+            tried.add((path, made))
+            yield path, operation, made
+
+
+def run_altered(bench, side, argv, path, made):
+    """Return the reading of one command over a copy with one file altered, and put the copy back."""
+    file = bench[side] / path
+    file.unlink(missing_ok=True)  # first, so a link is replaced and nothing is written through it
+    if made is not None:
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_bytes(made)
+    run = run_command(bench, side, argv)
+    remove_changes(bench, side)
+    return run
+
+
+def check_planted_red(trees):
+    """Whether one altered tree made the old gate exit non-zero; the unaltered tree gave exit 0, so the alteration did."""
+    return any(tree["run"]["exit"] != 0 for tree in trees)
+
+
+def read_old_side(bench, argv, gate):
+    """Return the old command's readings on the unaltered tree and on the altered ones, taken once for a bench.
+
+    It stops at two moved trees and three in all. For a gate it goes on, inside the same bound of tries, until one tree
+    made it exit non-zero, and keeps that tree.
+    """
+    if tuple(argv) in bench["kept"]:
+        return bench["kept"][tuple(argv)]
+    runs, reason = measure_command(bench, "old", argv)
+    side = {"runs": runs, "reason": reason, "tried": 0, "unfit": 0, "moved": 0, "trees": []}
+    moved, still, red = [], [], None
+    for path, operation, made in build_perturbations(bench["old"], runs[0]["opens"], argv) if not reason else ():
+        run = run_altered(bench, "old", argv, path, made)
+        side["tried"] += 1
+        print(f"prove: old · {' '.join(argv)} · altered tree {side['tried']} · {path}, {operation}", file=sys.stderr, flush=True)
+        if run["exit"] == "TIMEOUT" or "Traceback (most recent call last)" in run["stderr"]:
+            side["unfit"] += 1  # a traceback prints line numbers, so an unchanged behaviour would read as changed
+            continue
+        tree = {"path": path, "operation": operation, "made": made, "run": run}
+        (moved if scan_difference(runs[0], run) else still).append(tree)
+        if red is None and check_planted_red([tree]):
+            red = tree
+        if len(moved) >= PARAMS["trees_moved"] and len(moved + still) >= PARAMS["trees"] and (red or not gate):
+            break
+    side["moved"] = len(moved)
+    side["trees"] = (moved + still)[:PARAMS["trees"]]
+    if gate and red and not any(tree is red for tree in side["trees"]):
+        side["trees"][-1] = red
+    bench["kept"][tuple(argv)] = side
+    return side
+
+
+def run_new_side(bench, argv, old):
+    """Return (the new readings over the old side's trees, the first difference or None), stopping at that difference."""
+    runs, name = [], " ".join(argv)
+    for n in range(PARAMS["work_runs"]):
+        print(f"prove: new · {name} · run {n + 1}", file=sys.stderr, flush=True)
+        runs.append(run_command(bench, "new", argv))
+        if difference := scan_difference(old["runs"][0], runs[-1]):
+            return runs, f"{name} · the unaltered tree · {difference}"
+    for tree in old["trees"]:
+        print(f"prove: new · {name} · {tree['path']}, {tree['operation']}", file=sys.stderr, flush=True)
+        runs.append(run_altered(bench, "new", argv, tree["path"], tree["made"]))
+        if difference := scan_difference(tree["run"], runs[-1]):
+            return runs, f"{name} · {tree['path']}, {tree['operation']} · {difference}"
+    return runs, None
+
+
+# --- the measures -------------------------------------------------------------------------------------------------
+
+def read_code_lines(text):
+    """Return the numbers of the lines that hold code: no comment, no blank and no docstring."""
+    skip, found = set(), set()
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.body:
+            first = node.body[0]
+            if isinstance(first, ast.Expr) and isinstance(first.value, ast.Constant) and isinstance(first.value.value, str):
+                skip.add((first.lineno, first.col_offset))
+    idle = (tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT, tokenize.ENDMARKER,
+            tokenize.ENCODING)
+    for token in tokenize.generate_tokens(io.StringIO(text).readline):
+        if token.type not in idle and not (token.type == tokenize.STRING and token.start in skip):
+            found.update(range(token.start[0], token.end[0] + 1))
+    return found
+
+
+def read_statements(text):
+    """Return {line: (statement, enclosing definition names)}, each line under its innermost statement."""
+    found = {}
+
+    def add_statement(node, names):
+        """Give a statement its lines, then let its children take theirs."""
+        if isinstance(node, (ast.stmt, ast.excepthandler, ast.match_case)):
+            first = min([node.pattern.lineno if isinstance(node, ast.match_case) else node.lineno]
+                        + [d.lineno for d in getattr(node, "decorator_list", [])])
+            last = node.body[-1].end_lineno if isinstance(node, ast.match_case) else node.end_lineno
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                names = names + (node.name,)
+            found.update(dict.fromkeys(range(first, last + 1), (node, names)))
+        for child in ast.iter_child_nodes(node):
+            add_statement(child, names)
+    add_statement(ast.parse(text), ())
+    return found
+
+
+def check_reached(line, statements, ran):
+    """Whether a run executed the statement that holds a line; a function's header needs its body to run."""
+    node, _ = statements[line]
+    if isinstance(node, (ast.Global, ast.Nonlocal)):
+        return True
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return any(node.body[0].lineno <= n <= node.end_lineno for n in ran)
+    return any(own in ran for own, (holder, _) in statements.items() if holder is node)
+
+
+def read_hunks(bench, files):
+    """Return {path: [(old start, old count, new start, new count)]} for each touched path, empty where none is shown.
+
+    The options pin what the graded commit's attributes and the user's settings could change in the diff.
+    """
+    found, path = {file: [] for file in files}, None
+    text = run_git(bench["new"], "diff-tree", "-r", "-p", "-U0", "--inter-hunk-context=0", "--text", "--no-textconv",
+                   "--no-ext-diff", "--ignore-submodules=none", "--diff-algorithm=myers", "--indent-heuristic",
+                   "--no-renames", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", bench["sha"]["old"],
+                   bench["sha"]["new"])[1].decode("utf-8", "replace")
+    for line in text.split("\n"):
+        if line.startswith("diff --git "):  # a quoted name matches no touched path, so that path keeps no hunk
+            path = line[len("diff --git a/"):][:(len(line) - len("diff --git a/") - len(" b/")) // 2]
+        elif (hit := re.match(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line)) and path in found:
+            found[path].append(tuple(1 if cell is None else int(cell) for cell in hit.groups()))
+    return found
+
+
+def read_side_text(copy, path):
+    """The text of one file in a copy, or None where it is not there."""
+    try:
+        return (copy / path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+
+
+def measure_reach(bench, hunks, old_runs, new_runs):
+    """Return how many changed lines a run reached, and those it did not.
+
+    A changed or removed old code line needs an old run, or a removed definition whose name stands nowhere else. Every
+    added code line needs a new run. A file that is no Python counts as one line, reached when a run opened it.
+    """
+    changed, missed = 0, []
+    for path, spans in hunks.items():
+        if not spans:
+            changed += 1
+            missed.append(f"{path}, whose diff shows no line")
+            continue
+        if not path.endswith(".py"):
+            changed += 1
+            if re.search(PARAMS["code"], path) or not any(path in run["opens"] for run in old_runs + new_runs):
+                missed.append(path)
+            continue
+        sides = []
+        for side, runs in (("old", old_runs), ("new", new_runs)):
+            text = read_side_text(bench[side], path) or ""
+            try:
+                sides.append((read_code_lines(text), read_statements(text),
+                              set().union(*(run["lines"].get(path, ()) for run in runs))))
+            except (SyntaxError, tokenize.TokenError):
+                return {"changed": 1, "reached": 0, "missed": [f"{path}, which does not parse"]}
+        (old_code, old_nodes, old_ran), (new_code, new_nodes, new_ran) = sides
+        standing = {names for _, names in new_nodes.values()}
+        for old_at, old_count, new_at, new_count in spans:
+            before = [n for n in range(old_at, old_at + old_count) if n in old_code]
+            after = [n for n in range(new_at, new_at + new_count) if n in new_code]
+            changed += len(before) + len(after)
+            for line in before:
+                gone = [names[-1] for names in (old_nodes[line][1][:n] for n in range(1, len(old_nodes[line][1]) + 1))
+                        if names not in standing]
+                if not check_reached(line, old_nodes, old_ran) and not any(
+                        run_git(bench["new"], "grep", "-qwF", "-e", name, check=False)[0] == 1 for name in gone):
+                    missed.append(f"{path} old line {line}")
+            missed += [f"{path} new line {line}" for line in after if not check_reached(line, new_nodes, new_ran)]
+    return {"changed": changed, "reached": changed - len(missed), "missed": missed}
+
+
+def measure_work(old_runs, new_runs):
+    """Return each count's readings and whether it is lower or higher by more than the old side's own spread."""
+    found = {}
+    for count in COUNTS:
+        old, new = [run[count] for run in old_runs], [run[count] for run in new_runs]
+        spread = max(old) - min(old)
+        found[count] = {"old": old, "new": new, "reading": "lower" if min(old) - max(new) > spread else
+                        "higher" if min(new) - max(old) > spread else "same"}
+    return found
+
+
+def measure_pairs(run_side):
+    """Time old and new in alternating pairs; `run_side` runs one side and returns its seconds."""
+    pairs = []
+    for n in range(PARAMS["pairs"]):
+        order = ("old", "new") if n % 2 == 0 else ("new", "old")
+        taken = {side: run_side(side) for side in order}
+        pairs.append({"first": order[0], **taken, "difference": round(taken["new"] - taken["old"], 3)})
+        if {pair["difference"] < 0 for pair in pairs} == {True, False}:
+            break  # one pair has gone each way, so no interval over these pairs can clear zero
+    differences = [pair["difference"] for pair in pairs]
+    chance = random.Random(PARAMS["seed"])
+    medians = sorted(statistics.median(chance.choices(differences, k=len(differences))) for _ in range(PARAMS["resamples"]))
+    tail = (1 - PARAMS["interval"]) / 2
+    interval = [medians[int(tail * len(medians))], medians[math.ceil((1 - tail) * len(medians)) - 1]]
+    faster = len(pairs) == PARAMS["pairs"] and interval[1] < 0
+    return {"pairs": pairs, "median": statistics.median(differences), "interval": interval,
+            "reading": "faster" if faster else "not-shown"}
+
+
+def measure_speed(bench, argv):
+    """Time one command on both sides; each timed run has to do the work of the kept old one."""
+    remove_changes(bench, "old")
+    remove_changes(bench, "new")
+
+    def run_side(side):
+        """One timed, unobserved run of a side."""
+        print(f"prove: {side} · {' '.join(argv)} · timed", file=sys.stderr, flush=True)
+        run = run_command(bench, side, argv, observed=False)
+        if difference := scan_difference(bench["kept"][tuple(argv)]["runs"][0], run):
+            raise Changed(f"{' '.join(argv)} · a timed run of the {side} side · {difference}")
+        return bench["clock"](side) if "clock" in bench else run["seconds"]
+    return {"command": " ".join(argv), **measure_pairs(run_side)}
+
+
+def measure_size(texts):
+    """Return code lines removed less added over (old, new) texts of Python files, the other lines apart."""
+    code = other = 0
+    for old, new in texts:
+        for text, sign in ((old, 1), (new, -1)):
+            if text:
+                try:
+                    lines = len(read_code_lines(text))
+                except (SyntaxError, tokenize.TokenError):  # reach has already refused the commit
+                    lines = len(text.splitlines())
+                code += sign * lines
+                other += sign * (len(text.splitlines()) - lines)
+    return {"code_lines": code, "other_lines": other}
+
+
+def derive_verdict(found, settled):
+    """Return (verdicts, reason): the first verdict that applies, the proven ones combined.
+
+    `settled` maps does-not-apply, behaviour-changed and unproven to the reason met for it, where one was met.
+    """
+    for verdict in ("does-not-apply", "behaviour-changed", "unproven"):
+        if verdict in settled:
+            return [verdict], settled[verdict]
+    work = [(" ".join(row["argv"]), count, cell["reading"]) for row in found["commands"] for count, cell in row["work"].items()]
+    higher = [f"{count} is higher for {command}" for command, count, reading in work if reading == "higher"]
+    if higher:
+        return ["no-gain"], higher[0]
+    held = [(found["speed"] or {}).get("reading") == "faster", any(reading == "lower" for *_, reading in work),
+            found["size"]["code_lines"] > 0]
+    verdicts = [name for name, holds in zip(PROVEN, held) if holds]
+    return (verdicts, "each part of the proof holds") if verdicts else (["no-gain"], "no speed, count or size is better")
+
+
+# --- the verb -----------------------------------------------------------------------------------------------------
+
+def measure_commit(repo, commit, work=None, limit=None, timed=False, bench=None):
+    """Grade one commit against its parent and return the object `--json` prints.
+
+    `bench` is one a caller built at the same parent; it is used again, with its old readings, and stays.
+    """
+    sha, parent, files, kind, claims = read_commit(repo, commit)
+    limit = bench["limit"] if bench else limit or PARAMS["limit_seconds"]
+    found = {"commit": sha, "parent": parent, "class": kind, "claims": claims, "verdicts": [], "proven": False, "reason": "",
+             "files": files, "gate": [], "manifest": None, "commands": [], "passed_over": [], "reach": None, "size": None,
+             "speed": None, "owed": [], "not_counted": 0, "node": platform.node(), "python": platform.python_version(),
+             "params": {**PARAMS, "limit_seconds": limit}}
+    settled = {}
+
+    def run_steps(bench):
+        """Fill `found` step by step; a changed behaviour or a file with no command stops it."""
+        legs = read_manifest(bench)
+        found["manifest"] = MANIFEST if legs is not None else None
+        if legs is None:
+            print(f"prove: the parent has no {MANIFEST} · commands by --check alone, gate files by name alone",
+                  file=sys.stderr, flush=True)
+        gates = found["gate"] = [path for path in files if check_gate_file(path, legs)]
+        found["owed"] = derive_owed_suites(files, legs)
+        candidates = read_commands(bench, files)
+        bare = [path for path in files if re.search(PARAMS["code"], path) and not candidates[path]]
+        if bare or not any(candidates.values()):
+            settled["unproven"] = (f"no command exercises {', '.join(bare)}" if bare else
+                                   f"no planted red for {gates[0]}: no command runs it" if gates else
+                                   f"no command exercises the change to {files[0]}")
+            return
+        old_runs, new_runs = [], []
+        for path in files:
+            for argv in candidates[path]:
+                old = read_old_side(bench, argv, path in gates)
+                if old["reason"]:
+                    found["passed_over"].append({"path": path, "argv": argv, "reason": old["reason"]})
+                    continue
+                row = {"path": path, "argv": argv, "seconds": max(run["seconds"] for run in old["runs"]),
+                       "trees": {"tried": old["tried"], "unfit": old["unfit"], "moved": old["moved"],
+                                 "used": [{"path": tree["path"], "operation": tree["operation"], "exit": tree["run"]["exit"]}
+                                          for tree in old["trees"]]},
+                       "red": None, "work": {}}
+                found["commands"].append(row)
+                runs, difference = run_new_side(bench, argv, old)
+                found["not_counted"] = max([found["not_counted"], *(run["not_counted"] for run in runs)])
+                if difference:
+                    settled["behaviour-changed"] = difference
+                    return
+                row["work"] = measure_work(old["runs"], runs[:PARAMS["work_runs"]])
+                row["red"] = check_planted_red(old["trees"]) if path in gates else None
+                old_runs += old["runs"] + [tree["run"] for tree in old["trees"]]
+                new_runs += runs
+                if old["moved"] < PARAMS["trees_moved"] or len(old["trees"]) < PARAMS["trees"]:
+                    settled.setdefault("unproven", f"{' '.join(argv)} · {old['moved']} of {old['tried']} altered trees changed "
+                                                   f"the old output, {PARAMS['trees_moved']} are needed")
+            if candidates[path] and not any(row["path"] == path for row in found["commands"]):
+                why = next(row["reason"] for row in found["passed_over"] if row["path"] == path)
+                settled.setdefault("unproven", f"no command of {path} qualifies: {why}")
+        reach = found["reach"] = measure_reach(bench, read_hunks(bench, files), old_runs, new_runs)
+        if reach["missed"]:
+            settled.setdefault("unproven", f"no run reached {reach['missed'][0]}")
+        for path in gates:
+            if not any(row["path"] == path and row["red"] for row in found["commands"]):
+                settled.setdefault("unproven", f"no planted red for {path}")
+        found["size"] = measure_size([(read_side_text(bench["old"], path), read_side_text(bench["new"], path))
+                                      for path in files if path.endswith(".py")])
+        higher = any(cell["reading"] == "higher" for row in found["commands"] for cell in row["work"].values())
+        if (timed or "speed" in re.split(r"[,\s]+", claims)) and "unproven" not in settled and not higher:
+            try:
+                found["speed"] = measure_speed(bench, max(found["commands"], key=lambda row: row["seconds"])["argv"])
+            except Changed as err:
+                settled["behaviour-changed"] = str(err)
+
+    judging = [path for path in files if check_judging_file(path)]
+    if judging or not files:
+        settled["does-not-apply"] = f"it edits a file that judges it: {judging[0]}" if judging else "the commit changes nothing"
+    elif bench:
+        if bench["sha"]["old"] != parent:
+            raise Refused(f"the bench is not at the parent {parent[:10]}")
+        bench["sha"]["new"] = sha
+        remove_changes(bench, "new")
+        run_steps(bench)
+    else:
+        base = pathlib.Path(work or tempfile.gettempdir()).resolve()
+        check_work(repo, base)  # before the directory is made, since that would write into the repository
+        base.mkdir(parents=True, exist_ok=True)
+        with build_scratch_dir(str(base / "p")) as made:
+            run_steps(build_bench(repo, made, parent, sha, limit))
+        if os.path.lexists(made):
+            print(f"prove: the work directory could not be removed: {made}", file=sys.stderr, flush=True)
+    found["verdicts"], found["reason"] = derive_verdict(found, settled)
+    found["proven"] = found["verdicts"][0] in PROVEN
+    if "does-not-apply" not in settled and not found["speed"] and (
+            re.search(TIMED_CLASSES, kind) or "proven-less-work" in found["verdicts"]):
+        found["owed"].append("timing")
+    return found
+
+
+def render_line(found):
+    """The one line a person reads, with no control character in it."""
+    line = (f"prove: {found['commit'][:10]} · {' + '.join(found['verdicts'])}{' · gate' if found['gate'] else ''} · "
+            f"{found['reason']} · owed: {', '.join(found['owed']) or 'none'} · "
+            f"not counted: {found['not_counted']} child(ren) not Python")
+    return re.sub(r"[\x00-\x1f\x7f-\x9f\u2028\u2029]+", " ", line)
+
+
+def main():
+    """Grade the commit the arguments name and return the exit status."""
+    sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace", newline="\n")
+    sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace", newline="\n")
+    parser = argparse.ArgumentParser(description="grade one commit against its parent")
+    parser.add_argument("commit", help="a revision that names one commit with exactly one parent")
+    parser.add_argument("--repo", default=".", help="the repository that holds the commit (default: here)")
+    parser.add_argument("--work", help="where the run's own directory is made (default: the system temp directory)")
+    parser.add_argument("--limit", type=int, default=PARAMS["limit_seconds"],
+                        help="seconds an old run may take for its command to qualify (default: %(default)s)")
+    parser.add_argument("--time", action="store_true", help="time the change even where the commit claims no speed")
+    parser.add_argument("--json", action="store_true", help="print one JSON object")
+    args = parser.parse_args()
+    try:
+        if args.limit < 1:
+            raise Refused("--limit has to be at least 1")
+        found = measure_commit(args.repo, args.commit, args.work, args.limit, args.time)
+    except (Refused, OSError) as err:
+        # under --json stdout holds the object or nothing
+        print(f"prove: REFUSING · {err}", file=sys.stderr if args.json else sys.stdout)
+        return 2
+    print(json.dumps(found, indent=1, ensure_ascii=False) if args.json else render_line(found))
+    return 0 if found["proven"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

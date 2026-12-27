@@ -6,6 +6,11 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-27-build-TOOL-aHonedEdge-1-deviation-1.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-deviation-1.md) | deviation | — |
+| [2026-12-27-build-TOOL-aHonedEdge-1-deviation-2.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-deviation-2.md) | deviation | — |
+| [2026-12-27-build-TOOL-aHonedEdge-1-deviation-3.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-deviation-3.md) | deviation | — |
+| [2026-12-27-build-TOOL-aHonedEdge-1-deviation-4.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-deviation-4.md) | deviation | — |
+| [2026-12-27-build-TOOL-aHonedEdge-1-dossier-improve.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-dossier-improve.md) | research | — |
 | [2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md) | research | TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-2-orienter.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-2-orienter.md) | log | — |

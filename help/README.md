@@ -41,6 +41,7 @@ One task-oriented page per user-facing feature: what it is, how to use it, a sho
 - [Reading the code record](code.md) — `gov_code.py show`, `callers`, `tests` and `where` for one definition or word, `gov_code.py map` for the code by kit, their line grammar, and the `git grep` floor a degraded record or an unextracted language falls to.
 - [Process cleanup](process-cleanup.md) — what a session leaves behind: which idioms are refused and what to write instead, what is ended and when, what is only reported, what a session line means, and how to switch it off.
 - [The runtime kit](runtime.md) — how an act's role agent is launched, choosing `runtime.spawn-backend`, what a launch is granted, and the capability rows the platform spike recorded.
+- [Proving an improvement](improve.md) — how `prove.py` grades one commit against its parent, what each verdict means and what to do about it, the planted red a gate file owes, what is still owed after a proof, and what the command does not see.
 - [The memory re-measure](memory-measure.md) — how many memory bytes each agent reads over every read channel, how to run `runlog.py memory`, what each verdict word means, and how the thirty-day ask is answered.
 - [The instruction layer](concepts/instruction-layer.md) — the ladder, units, the overlay and composition, and the reference pages rendered from each registry's rows.
 - [Change one of gov's rules](tasks/change-a-gov-rule.md) — amend, replace, exclude and re-pin one of gov's instruction units from your overlay, with the commands.

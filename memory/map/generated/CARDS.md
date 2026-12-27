@@ -109,6 +109,16 @@ govkit — a declared kit population, and the selfcheck that keeps it honest
 - gotcha-classes 5: `fixture-lacks-a-gate-the-consumer-has.md`, `a-new-local-collides-in-a-long-function.md`, `guard-above-a-fold-makes-its-fallback-dead.md`, `verdict-printed-before-the-step-that-reverts-it.md`, `a-suite-types-a-count-the-tree-grows.md`
 - globs 4: `tools/govkit/*`, `tools/govkit/entries/*`, `tools/*/kit.toml`, `skills/deploy-governance/*`
 
+## improve
+
+One command that runs a commit's old and new code over the same inputs and says whether it is proven smaller, faster or cheaper to run, with a planted red fo...
+
+- status `shipped` · streams `tooling` · dossier `memory/map/features/improve.md`
+- decisions 1: `TOOL-aHonedEdge-1`
+- gate-legs 1: `improve selftest`
+- kits 1: `improve`
+- globs 1: `tools/improve/**`
+
 ## install-prefix
 
 dead paths in shipped text — the wrong-prefix half and the deleted-file half, and the two gates that hold them

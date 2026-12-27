@@ -1133,6 +1133,12 @@ entry = "{prefix}/process-monitor/wait.py"
 flags = ["--bound=", "--every=", "--exists=", "--matches"]
 
 [[usage]]
+id = "script:{prefix}/improve/prove.py"
+shape = "verb"
+entry = "{prefix}/improve/prove.py"
+flags = ["--repo=", "--work=", "--limit=", "--time", "--json"]
+
+[[usage]]
 id = "script:{prefix}/runtime/profile.py#show"
 shape = "verb"
 entry = "{prefix}/runtime/profile.py"
