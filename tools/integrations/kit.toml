@@ -12,7 +12,11 @@ version_from = { file = "adapters.py", pattern = "^KIT_INTEGRATIONS_VERSION = " 
 requires = ["loop", "runtime", "unattended"]
 records = ["release", "release-exit", "release-passes"]
 policies = [
-  "deploy.on-verify-fail", "deploy.promotion", "deploy.runs", "release.env.<environment>.engine",
+  "deploy.on-verify-fail", "deploy.promotion", "deploy.runs", "release.engine.compose-systemd.<environment>.host-kind",
+  "release.engine.compose-systemd.<environment>.image", "release.engine.compose-systemd.<environment>.state-dir",
+  "release.engine.compose-systemd.<environment>.tag", "release.engine.compose-systemd.<environment>.transport",
+  "release.engine.compose-systemd.<environment>.unit", "release.engine.compose-systemd.<environment>.verify-signature",
+  "release.env.<environment>.engine",
   "release.env.<environment>.production", "release.env.<environment>.verify", "release.environments",
 ]
 
@@ -57,6 +61,22 @@ purpose = "drives a landed commit through stub environments, past each way a pas
 argv = ["python", "{kit}/release_fixture.py", "--all"]
 guard = ["{kit}/", "{prefix}/loop/deploy_items.py", "{prefix}/runtime/points.toml", "{prefix}/runtime/owner_items.py"]
 ceiling = 1500
+stage = ["step.test"]
+
+[gate_leg.gov]
+chunk = "selftests"
+
+# THE ENGINE'S CASES, held as the program's are: stub daemons on a scratch PATH, and no real one is asked.
+[[gate_leg]]
+tag = "leg.integrations.compose-systemd-engine-fixtures"
+tests = ["feature.integrations"]
+enforces = ["practice.gate"]
+name = "compose-systemd engine fixtures"
+subject = "kit"
+purpose = "drives the compose-systemd engine over stub daemons, past each way a swap is refused"
+argv = ["python", "{kit}/engines/compose_systemd.py", "--fixture", "--all"]
+guard = ["{kit}/engines/", "{kit}/adapters.py"]
+ceiling = 900
 stage = ["step.test"]
 
 [gate_leg.gov]

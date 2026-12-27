@@ -877,6 +877,33 @@
     ]
   },
   {
+    "name": "compose-systemd engine fixtures",
+    "tag": "leg.integrations.compose-systemd-engine-fixtures",
+    "tests": [
+      "feature.integrations"
+    ],
+    "purpose": "drives the compose-systemd engine over stub daemons, past each way a swap is refused",
+    "argv": [
+      "python",
+      "{prefix}/integrations/engines/compose_systemd.py",
+      "--fixture",
+      "--all"
+    ],
+    "guard": [
+      "{prefix}/integrations/engines/",
+      "{prefix}/integrations/adapters.py"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 900,
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "lexicon naming predicates",
     "pass_leg": true,
     "tag": "leg.lexicon.lexicon-naming-predicates",

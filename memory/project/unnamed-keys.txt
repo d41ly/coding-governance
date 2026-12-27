@@ -60,3 +60,10 @@ roles.handoff-inputs	1	7a23b7a1b88b60fd3eb717b5e44504d8f88b28e4	widened:2026-12-
 release.env.<environment>.engine	1	454e7439200de95014754b5d29258c2fd42a3e99	widened:2026-12-27-build-DEPL-dShippedRelease-15-widen-31
 release.env.<environment>.verify	1	454e7439200de95014754b5d29258c2fd42a3e99	widened:2026-12-27-build-DEPL-dShippedRelease-15-widen-31
 release.env.<environment>.production	1	454e7439200de95014754b5d29258c2fd42a3e99	widened:2026-12-27-build-DEPL-dShippedRelease-15-widen-31
+release.engine.compose-systemd.<environment>.host-kind	1	0b21c5cae1a0951973f9b0e2c92160f410d8e466	widened:2026-12-28-build-DEPL-dShippedRelease-6-widen-33
+release.engine.compose-systemd.<environment>.image	1	0b21c5cae1a0951973f9b0e2c92160f410d8e466	widened:2026-12-28-build-DEPL-dShippedRelease-6-widen-33
+release.engine.compose-systemd.<environment>.unit	1	0b21c5cae1a0951973f9b0e2c92160f410d8e466	widened:2026-12-28-build-DEPL-dShippedRelease-6-widen-33
+release.engine.compose-systemd.<environment>.state-dir	1	0b21c5cae1a0951973f9b0e2c92160f410d8e466	widened:2026-12-28-build-DEPL-dShippedRelease-6-widen-33
+release.engine.compose-systemd.<environment>.tag	1	0b21c5cae1a0951973f9b0e2c92160f410d8e466	widened:2026-12-28-build-DEPL-dShippedRelease-6-widen-33
+release.engine.compose-systemd.<environment>.transport	1	0b21c5cae1a0951973f9b0e2c92160f410d8e466	widened:2026-12-28-build-DEPL-dShippedRelease-6-widen-33
+release.engine.compose-systemd.<environment>.verify-signature	1	0b21c5cae1a0951973f9b0e2c92160f410d8e466	widened:2026-12-28-build-DEPL-dShippedRelease-6-widen-33

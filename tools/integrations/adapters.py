@@ -13,14 +13,15 @@ THE HEADER is on the adapter's own `[[adapter]]` row of the runtime kit's point 
                     never a value: `grants.py`'s `check_adapter_grant` grades it
     witness-source  where its outcome is read back from, keyed by the commit or a receipt
     probe           an argv that exits 0 where the adapter can answer: the adapter's own liveness, apart from `grant.probe`,
-                    which prints the scopes the credential holds
+                    which prints the scopes the credential holds; a `deploy-engine`'s is handed the environment after it
     fallback        what the core does without it
     run             the argv the adapter is run by, its words after it the kind's own; `{python}`, `{prefix}` and `{tool}` in it
                     and in `probe` are filled as the runtime kit's command adapters fill them, `{tool}` from `kit` and `anchor`
     cas             a `deploy-engine` row's: how it compares and swaps, `native`, `built` around it, or `none`
 
 `check_adapter_header(row)` answers why a row is refused, or None. `--check` runs it over every row that carries a `kind`, one
-line per refusal; `new` appends a row that passes it, the registry's own check and the grant's, and writes nothing else.
+line per refusal, and over a deploy engine's `check_engine_runs` too, the rule that joins its `cas` to the project's
+`deploy.runs`; `new` appends a row that passes it, the registry's own check and the grant's, and writes nothing else.
 
 A FAILED READ IS A DEAD PROBE, never an answer: `run_adapter_argv` gives a run that did not start, was cut off or was killed
 an exit of its own, 127 or 124, so no caller reads silence as green, and `check_adapter_probe` answers why a probe is dead. A
@@ -165,9 +166,19 @@ def check_adapter_header(row):
             return "%s is no argv of non-empty words" % field
     if any("{tool}" in word for word in row["run"] + row["probe"]) and not (row.get("kit") and row.get("anchor")):
         return "{tool} is named with no kit and anchor"
-    if row["kind"] == "deploy-engine" and row.get("cas") not in CAS_VALUES:
+    # the operator may run any engine, so only a `cas` that is no word of `CAS_VALUES` is refused here
+    return check_engine_runs(row, "operator") if row["kind"] == "deploy-engine" else None
+
+
+def check_engine_runs(row, runs):
+    """Why the deploy engine `row` may not run where `deploy.runs` reads `runs`, or None: one that cannot compare and swap would
+    let a stale holder's promotion stand, so a person runs it."""
+    if row.get("cas") not in CAS_VALUES:
         return "cas %r is none of %s, and an engine that cannot compare and swap says none" % (
             row.get("cas"), ", ".join(CAS_VALUES))
+    if row["cas"] == "none" and runs != "operator":
+        return "the engine %s declares cas = none, so it cannot refuse a stale promotion and runs only under " \
+               "deploy.runs = operator, which reads %s" % (row.get("name"), runs)
     return None
 
 
@@ -204,21 +215,31 @@ def run_adapter_argv(row, field, words, root, bound=RUN_BOUND_S):
     return (EXIT_CUT_OFF, out, "cut off after %d s" % bound) if status == "TIMEOUT" else (status, out, err)
 
 
-def check_adapter_probe(row, root):
-    """Why the adapter `row` cannot answer now, by its own `probe`, or None. Any exit but 0 is a dead probe."""
-    rc, _out, err = run_adapter_argv(row, "probe", (), root, PROBE_BOUND_S)
+def check_adapter_probe(row, root, words=()):
+    """Why the adapter `row` cannot answer now, by its own `probe` with `words` after it, or None. Any exit but 0 is a dead
+    probe."""
+    rc, _out, err = run_adapter_argv(row, "probe", words, root, PROBE_BOUND_S)
     said = err.strip().splitlines()[-1:]
     return None if rc == 0 else " · ".join(["its probe is dead, exit %d" % rc, *said])
 
 
 def check_headers(path):
-    """`--check`: one line per refused header, then the count -> 0, 1 with a refusal, 2 where no row carries a header."""
+    """`--check`: one line per refused header and per deploy engine that holds, then the count -> 0, 1 with a refusal, 2 where
+    no row carries a header. `deploy.runs` is read, for the project at the cwd, only where an engine declares no
+    compare-and-swap: under every value the others run."""
     rows, refused = read_header_rows(path), 0
+    runs = None
+    if any(row["kind"] == "deploy-engine" and row.get("cas") == "none" for row in rows):
+        from deploy_items import read_policy_value  # here and not at the top: a registry without such a row needs none of it
+        runs = read_policy_value("deploy.runs", ".")
     for row in rows:
-        why = check_adapter_header(row)
+        engine = row["kind"] == "deploy-engine"
+        why = check_adapter_header(row) or (check_engine_runs(row, runs) if engine else None)
         if why:
             refused += 1
-            print("%s — %s/%s · refused · %s" % (SAY, row.get("point"), row.get("name"), why))
+        if why or engine:
+            print("%s — %s/%s · %s" % (SAY, row.get("point"), row.get("name"), "refused · %s" % why if why else
+                                       "cas %s" % row["cas"]))
     if not rows:
         print("%s — no row of %s carries a kind, so no header was graded" % (SAY, pathlib.Path(path or POINTS_FILE).name))
         return 2
@@ -269,7 +290,7 @@ def main(argv):
     if argv[:1] == ["--check"] and len(argv) <= 2:
         try:
             return check_headers(argv[1] if len(argv) == 2 else None)
-        except ValueError as e:
+        except (ValueError, LookupError) as e:
             print("%s — not read · %s" % (SAY, e))
             return 2
     ap = argparse.ArgumentParser(prog="adapters.py", description="Grade the headers with --check, or append a row with new.")

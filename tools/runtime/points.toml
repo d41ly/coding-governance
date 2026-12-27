@@ -35,7 +35,8 @@ contract = "declared by the layer register's layer.flow row"
 
 # The release slot (DEPL-dShippedRelease-15): the core runs each `release-runner` row when a landed commit's full bar is
 # green, and a runner reaches each environment through the `deploy-engine` and `verify` rows the policy names for it. Every
-# row here carries the header the integrations kit's `adapters.py --check` grades. No engine ships in this file.
+# row here carries the header the integrations kit's `adapters.py --check` grades. The one engine that ships is
+# `compose-systemd` (DEPL-dShippedRelease-6), whose row stands where `adapters.py new` appended it, past the points below.
 [[point]]
 name = "point.flow.release"
 purpose = "the release.* program and its engines"
@@ -634,3 +635,19 @@ name = "point.actor-kinds"
 purpose = "a kind of actor an item can name"
 contract = "each kind of kinds has a handler check_actor_handler answers, the supervisor the only driver (TOOL-dWellOiledMachine-25 S6)"
 kinds = ["role", "command", "executor", "hook", "owner"]
+
+[[adapter]]
+point = "point.flow.release"
+name = "compose-systemd"
+kind = "deploy-engine"
+run = ["{python}", "{tool}"]
+witness-source = "the running image's digest, which read-back reads from the host's daemon for a commit"
+probe = ["{python}", "{tool}", "read-current"]
+fallback = "no release; the build closes at landing"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+cas = "built"
+kit = "integrations"
+anchor = "engines/compose_systemd.py"
+tenancy = "project"
+retention = "none"
+region = "remote"

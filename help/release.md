@@ -22,9 +22,10 @@ An older commit that a release passed over is never gone back to.
 ## Turning it on
 
 You need two adapters: a deploy engine, which puts a commit into an environment, and a verify, which
-checks it there. Each is a command and a row in the runtime kit's `points.toml`. No engine ships with
-the kit, and the [kit's README](../tools/integrations/README.md) says what yours must do. This writes
-the row of a verify, and refuses one that leaves a part out:
+checks it there. Each is a command and a row in the runtime kit's `points.toml`. One engine ships with
+the kit, [`compose-systemd`](#the-compose-systemd-engine), for signed container images. For any other,
+and for a verify, the [kit's README](../tools/integrations/README.md) says what yours must do. This
+writes the row of a verify, and refuses one that leaves a part out:
 
 <!-- run: no — it appends a row to the point registry of the tree it runs in -->
 ```bash
@@ -108,6 +109,58 @@ approval is refused, and the commit is recorded as `held`.
 `deploy.runs` is `operator`. You deploy by hand and answer `promoted`, and the release then reads the
 engine to confirm it.
 
+## The compose-systemd engine
+
+`compose-systemd` runs a signed container image on a host you reach by a command, under docker compose
+or systemd. Your CI builds, signs and pushes an image for each commit, tagged by its commit id. Set it as the
+environment's `release.env.<environment>.engine`, then give it that environment's values:
+
+| Key | What it holds |
+|---|---|
+| `release.engine.compose-systemd.<environment>.host-kind` | `compose`, the default, or `systemd`. |
+| `release.engine.compose-systemd.<environment>.image` | The image's repository, with no tag. |
+| `release.engine.compose-systemd.<environment>.unit` | The compose project's name, or the systemd service's. |
+| `release.engine.compose-systemd.<environment>.state-dir` | A directory on the host for the engine's lock and env file. `/var/lib/gov-release` by default. |
+| `release.engine.compose-systemd.<environment>.tag` | The image's tag for a commit: `{sha}` is the full id, the default, and `{sha12}` its first twelve digits. |
+| `release.engine.compose-systemd.<environment>.transport` | The command that reaches the host, such as `ssh deploy@staging.example`. Empty means this machine. |
+| `release.engine.compose-systemd.<environment>.verify-signature` | The command that checks a signature. It must hold `{image}`, which becomes the image and its digest. With no command, nothing is promoted. |
+
+```toml
+[release.engine.compose-systemd.staging]
+image = "registry.example/team/app"
+unit = "app"
+transport = "ssh deploy@staging.example"
+verify-signature = "cosign verify --key /etc/gov/app.pub {image}"
+```
+
+A value holds letters, digits and `_./:@=+-` alone, so a longer command goes into a script of yours.
+
+**Your compose file or unit takes its image from `GOV_IMAGE`.** Write `image: ${GOV_IMAGE}` in the
+compose file, or use `$GOV_IMAGE` in the unit's `ExecStart`. The engine sets it to the image and its
+digest:
+
+- Under `compose`, in `<state-dir>/<environment>.env`. It brings the project up again from the
+  compose files and env files it was last started with.
+- Under `systemd`, in `/etc/systemd/system/<unit>.service.d/gov-image.conf`. It then reloads systemd
+  and starts the service again.
+
+Start the project or the service once by hand, from an image of your registry, before its first
+release. Under `systemd`, `GOV_IMAGE` must already name an image by its digest. The node needs
+`docker` with its `buildx` plugin, which looks up a tag's digest.
+
+**What it reads.** A deployment's id is the digest of the image that runs, asked of docker or systemd
+each time. A container that restarts, a service that is not active, containers that run two images and
+a host that does not answer each stop the release by name. None is read as an empty environment.
+
+**What `locked` means.** Another promotion holds `<state-dir>/<environment>.lock` on the host, a
+directory. The engine never breaks it. A promotion that was killed leaves it there, and every later
+one then stops with `locked`. Check on the host that no `docker compose` or `systemctl` command still
+runs for that environment, look at what it runs, then remove that empty directory. The next tick goes on.
+
+**What the comparison does not stop.** The lock binds this engine alone. If you change the host by
+hand between its comparison and its swap, nothing stops you, and the next comparison reads what you
+did.
+
 ## When the check fails
 
 - `roll-forward` leaves the commit there and files an ask for a fix.
@@ -150,6 +203,7 @@ over, `refs/gov/release-exit/<sha>` says so.
 
 ## What it does not check
 
+- Whether `verify-signature` checks a signature. The engine reads its exit alone.
 - Whether your engine compares anything. Its row says how, and a stale promotion is what tests it.
 - What changed in an environment between two ticks, by hand or by another tool, until the next one
   reads the current deployment.

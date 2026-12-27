@@ -8,6 +8,8 @@ that wants releases. This file is for whoever writes an adapter.
 - `adapters.py` — the header, its check and the command that adds a row.
 - `release.py` — the release program: one pass for one environment.
 - `release_fixture.py` — the program's cases, over a stub engine, a stub verify and a bare remote.
+- `engines/compose_systemd.py` — the deploy engine `compose-systemd`, for signed container images on compose and systemd hosts,
+  with its cases, `--fixture`. `engines/compose-systemd-host.sh` is its half that runs on the host.
 
 ## Writing an adapter
 
@@ -19,7 +21,7 @@ carries the header:
 | `kind` | `deploy-engine`, `verify` or `release-runner` |
 | `grant` | the service and the scopes the adapter needs, with its `secret` a reference to where the secret lives |
 | `witness-source` | where the adapter's outcome is read back from, keyed by the commit or a receipt |
-| `probe` | an argv that exits 0 where the adapter can answer now |
+| `probe` | an argv that exits 0 where the adapter can answer now; a `deploy-engine`'s is handed the environment after it |
 | `fallback` | what gov does without the adapter |
 | `run` | the argv it is run by; the words after it are the kind's own |
 | `cas` | on a `deploy-engine`: how it compares and swaps, `native`, `built` around it, or `none` |
@@ -50,7 +52,9 @@ A **deploy engine** takes four verbs and has four exits: 0 done, 2 refused, 3 co
 **The compare-and-swap is the fence.** Two nodes can both believe they hold an environment, for instance when one slept past
 its lease. The engine is the only place that can tell them apart, so `promote` and `rollback` must change nothing and exit 3
 where the current deployment is not the expected one. Do the comparison where the change is made, in one step. An engine that
-cannot says `cas = "none"`, and then it runs only where `deploy.runs` is `operator`.
+cannot says `cas = "none"`, and then it runs only where `deploy.runs` is `operator`: `--check` and the program both refuse it
+elsewhere. Where the host offers no such step, build one around it, as `compose-systemd` does: a lock on the host, the id read
+from what runs and not from a file, the comparison and the change, all inside the lock.
 
 A **verify** takes `<environment> <sha>` and exits 0 for green, 1 for red, and 3 where a person or a role must judge what it
 printed. Any other exit is a dead probe.
