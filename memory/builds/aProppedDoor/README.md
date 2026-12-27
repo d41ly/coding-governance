@@ -65,11 +65,11 @@ ids TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoo
 | [TOOL-aProppedDoor-2 — one command opens a build, and reopens one that has landed](spec/2026-12-26-spec-TOOL-aProppedDoor-2.md) | 2 | 2 | CLOSED | rev-4 | 2026-12-27 |
 | [TOOL-aProppedDoor-3 — an owner who asks to attend gets a held run, and only the owner's record releases it](spec/2026-12-26-spec-TOOL-aProppedDoor-3.md) | 3 | 2 | CLOSED | rev-4 | 2026-12-27 |
 | [TOOL-aProppedDoor-5 — a commit that does a build's work is refused while the build has no live run](spec/2026-12-26-spec-TOOL-aProppedDoor-5.md) | 3 | 2 | CLOSED | rev-4 | 2026-12-27 |
-| [TOOL-aProppedDoor-4 — the kickoff opens the build as a run, and only words the owner typed make it attended](spec/2026-12-26-spec-TOOL-aProppedDoor-4.md) | 4 | 2 | CLOSED | rev-3 | 2026-12-27 |
+| [TOOL-aProppedDoor-4 — the kickoff opens the build as a run, and only words the owner typed make it attended](spec/2026-12-26-spec-TOOL-aProppedDoor-4.md) | 4 | 2 | CLOSED | rev-4 | 2026-12-27 |
 | [TOOL-aProppedDoor-8 — the stop guard's refusals start again when the run makes a commit](spec/2026-12-26-spec-TOOL-aProppedDoor-8.md) | 5 | 1 | CLOSED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 114 bound to this build, across 4 record folder(s).
+Records: 122 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -104,9 +104,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-27-prompt-TOOL-aProppedDoor-4-fix-guide.md`, `2026-12-27-prompt-TOOL-aProppedDoor-1-2-spec-writer.md` and 36 more under prompts/ |
 | reviews | `2026-12-26-review-TOOL-aProppedDoor-1-diff-review-round3.md`, `2026-12-26-review-TOOL-aProppedDoor-1-diff-review-round2.md` and 1 more under reviews/ |
-| deviation | `2026-12-26-build-TOOL-aProppedDoor-8-deviation-27.md`, `2026-12-26-build-TOOL-aProppedDoor-8-deviation-26.md` and 42 more under build/ |
-| red-fix | `2026-12-26-build-TOOL-aProppedDoor-7-red-fix-6.md`, `2026-12-26-build-TOOL-aProppedDoor-5-red-fix-4.md` and 4 more under build/ |
+| deviation | `2026-12-27-build-TOOL-aProppedDoor-4-deviation-43.md`, `2026-12-27-build-TOOL-aProppedDoor-4-deviation-42.md` and 44 more under build/ |
+| red-fix | `2026-12-27-build-TOOL-aProppedDoor-3-red-fix-7.md`, `2026-12-26-build-TOOL-aProppedDoor-7-red-fix-6.md` and 5 more under build/ |
 | widen | `2026-12-26-build-TOOL-aProppedDoor-8-widen-7.md`, `2026-12-26-build-TOOL-aProppedDoor-5-widen-5.md` and 8 more under build/ |
+| leg-tail | `2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-4.md`, `2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-3.md` and 2 more under build/ |
+| flake | `2026-12-27-build-TOOL-aProppedDoor-1-flake-1.md` |
 | logs | `2026-12-27-build-TOOL-aProppedDoor-4-4-stop-copy-script.txt`, `2026-12-27-build-TOOL-aProppedDoor-4-3-acceptance-script.txt` and 11 more under build/ |
 | open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/aProppedDoor/card` |

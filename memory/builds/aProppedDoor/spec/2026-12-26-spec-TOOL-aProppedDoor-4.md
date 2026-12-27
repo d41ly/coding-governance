@@ -1,6 +1,6 @@
 # TOOL-aProppedDoor-4 — the kickoff opens the build as a run, and only words the owner typed make it attended
 
-**Status:** CLOSED · rev-3 · 2026-12-27 · node a · Tier-2 · base bafb40d4 · streams tooling · order 4 · closes PLAY-aStandingOrder-2 · ratified 2026-12-26
+**Status:** CLOSED · rev-4 · 2026-12-27 · node a · Tier-2 · base bafb40d4 · streams tooling · order 4 · closes PLAY-aStandingOrder-2 · ratified 2026-12-26
 
 <!-- gen:spec-records -->
 
@@ -17,6 +17,8 @@
 | [2026-12-27-build-TOOL-aProppedDoor-4-2-acceptance.md](../build/2026-12-27-build-TOOL-aProppedDoor-4-2-acceptance.md) | journal | TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 |
 | [2026-12-27-build-TOOL-aProppedDoor-4-3-acceptance-script.txt](../build/2026-12-27-build-TOOL-aProppedDoor-4-3-acceptance-script.txt) | journal | — |
 | [2026-12-27-build-TOOL-aProppedDoor-4-4-stop-copy-script.txt](../build/2026-12-27-build-TOOL-aProppedDoor-4-4-stop-copy-script.txt) | journal | — |
+| [2026-12-27-build-TOOL-aProppedDoor-4-deviation-42.md](../build/2026-12-27-build-TOOL-aProppedDoor-4-deviation-42.md) | deviation | — |
+| [2026-12-27-build-TOOL-aProppedDoor-4-deviation-43.md](../build/2026-12-27-build-TOOL-aProppedDoor-4-deviation-43.md) | deviation | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-4-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-1-prompt-writer.md) | log | — |
@@ -198,10 +200,10 @@ Each was read whole on 2026-12-26. Whoever builds one re-reads it against this u
 
 | Spec | What this unit makes stale |
 |---|---|
-| `PLAY-dConvergedCharter-16` rev-5 | S4's reader list: `/build`, the verbs guide, the `/unattended` Skill and `help/open-build.md` now cite the kickoff's Step 5 by name. S6: a stub in place of `SKILL.md` names no `--open-build`, so check 12 reds until unit 12 of that build has retired the check, or `KICKOFF_ENGINE` names the moved engine file |
-| `PLAY-dConvergedCharter-17` rev-6 | S4's first two bullets and AC5: they point the attended line and the kickoff's hand-off at `run.py <slug>`, which opens no run. Both must name `--open-build` first. S3 and F2: the client they keep now opens the run, and its hosted section is in two parts |
-| `TOOL-dRankedPlan-8` rev-3 | S4: `re-orient` "goes to Step 5's hand-back". Step 5 goes on into the opening, and only Step 5b hands back. A session that re-orients inside a run must take Step 5b, or it opens a second one. `RESUME.md` says so as built |
-| `TOOL-dMindYourWords-17` rev-5 | Row A of "The carriers": its hits in `SKILL.md`, `WIRE-INTO-PROJECT.md` and `tools/roles/README.md` are reworded here. The sentence after the table, which counts the build Skill and `mode: 'attended'` as the kept sense: that mode now names a build with no run |
+| rev-5 of `PLAY-dConvergedCharter-16` | S4's reader list: `/build`, the verbs guide, the `/unattended` Skill and `help/open-build.md` now cite the kickoff's Step 5 by name. S6: a stub in place of `SKILL.md` names no `--open-build`, so check 12 reds until unit 12 of that build has retired the check, or `KICKOFF_ENGINE` names the moved engine file |
+| rev-6 of `PLAY-dConvergedCharter-17` | S4's first two bullets and AC5: they point the attended line and the kickoff's hand-off at `run.py <slug>`, which opens no run. Both must name `--open-build` first. S3 and F2: the client they keep now opens the run, and its hosted section is in two parts |
+| rev-3 of `TOOL-dRankedPlan-8` | S4: `re-orient` "goes to Step 5's hand-back". Step 5 goes on into the opening, and only Step 5b hands back. A session that re-orients inside a run must take Step 5b, or it opens a second one. `RESUME.md` says so as built |
+| rev-5 of `TOOL-dMindYourWords-17` | Row A of "The carriers": its hits in `SKILL.md`, `WIRE-INTO-PROJECT.md` and `tools/roles/README.md` are reworded here. The sentence after the table, which counts the build Skill and `mode: 'attended'` as the kept sense: that mode now names a build with no run |
 
 Their line numbers and the 18432-byte row that three of them quote were out of date before this unit.
 
@@ -345,6 +347,8 @@ New arm: tools/unattended/check-unattended.test.sh · covers AC2 · beside the a
   2026-12-26-build-TOOL-aProppedDoor-4-deviation-22, 2026-12-26-build-TOOL-aProppedDoor-4-deviation-23,
   2026-12-26-build-TOOL-aProppedDoor-4-deviation-24, 2026-12-26-build-TOOL-aProppedDoor-4-deviation-25.
 - rev-3 · 2026-12-27 · §7 · adds runtime selftest, whose guard covers the two Skills since `2026-12-26-build-TOOL-aProppedDoor-7-deviation-37`.
+- rev-4 · 2026-12-27 · §4 · the table of the four deferred specs opens each row with the revision, since a row that opens with
+  an id defines it, per 2026-12-27-build-TOOL-aProppedDoor-4-deviation-43. No fact in it moved.
 
 ## 10. Reuse audit
 
