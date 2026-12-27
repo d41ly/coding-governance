@@ -1958,6 +1958,7 @@ tag = "leg.gov.every-held-leg-is-budgeted-every-budget-row-resolves"
 tests = ["feature.run-gates"]
 purpose = "checks each held self-test's on-demand cost declaration"
 argv = ["bash", "{prefix}/run-gates/run-selftests.sh", "--check"]
+reads = { history = "it reads `git blame` for the commit that last moved each budget row and that commit's suite (TOOL-dIndexedDesign-16)." }
 chunk = "declarations"
 subject = "repo"
 ceiling = 300

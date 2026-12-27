@@ -4388,27 +4388,85 @@ def check_spec_audit_declared(root: str, slug: str) -> bool:
     return bool(value) or check_placed_audit(root, rev, slug)
 
 
-#: A severity word of a review record's heading, and the line that names the units an item's fix would change
+#: A severity word of a review record's heading, the line that names the units an item's fix would change, and the raw
+#: finding ids an item's own heading lists
 SEVERITY_WORD_RE = re.compile(r"\b(blockers?|high|medium|low)\b", re.I)
-SPECS_LINE_RE = re.compile(r"\*\*Specs:\*\*[ \t]+(\S.*)")
+SPECS_LINE_RE = re.compile(r" {0,3}\*\*Specs:\*\*(.*)")
+ITEM_IDS_RE = re.compile(r"\((?:ids?|findings?)[ \t]+(\d+(?:[ \t,]+(?:and[ \t]+)?\d+)*)\)")
 
 
-def read_blocked_units(text: str, count) -> set | None:
-    """The unit ids the blockers of a spec audit's record `text` name on their `**Specs:**` lines, or None where they
-    cannot be told apart: fewer such lines than `count`, the blockers its review-shape line tallies, or none at all. The
-    severity of a line is the outermost severity heading over it, since an item's own title may hold any word."""
-    open_heads, named, held = [], set(), 0
-    for _n, line in unfenced_lines(text.replace("\r\n", "\n")):
+def read_audit_shape(text: str) -> dict:
+    """The fields of a review record's review-shape line, or `{}` where it has none that reads: an audit from before the
+    line, two of them, or one its grammar refuses."""
+    import shape_run   # the review-shape line's one grammar; it reaches this module's siblings, so not at the top
+    try:
+        return shape_run.parse_shape_line(shape_run.read_shape_line(text))
+    except ValueError:
+        return {}
+
+
+def read_blocked_units(text: str, count, pins, known) -> set | None:
+    """The unit ids the blockers of a BLOCKED spec audit's record `text` name on their `**Specs:**` lines, or None, which
+    holds every unit the audit pins, wherever they cannot be told apart. `count` is the review-shape line's `blocker=`,
+    None where the record has no line that reads; `pins` the ids the record pins; `known` the build's unit ids.
+
+    A blocker ITEM is a heading straight under an outermost severity heading that says blocker, whatever its own title
+    says, and a deeper heading is a part of its item. A `**Specs:**` line runs on to the next blank line, heading or
+    `**Specs:**` line. None is answered where:
+      * the record ends inside a fence, or a blocker section holds no item;
+      * a token under a blocker is no id of `known` or `pins`, a `@rev-<N>` or a trailing mark included, so nothing
+        unread is dropped, or a line there names no pinned unit;
+      * an item has no line of its own, since one of another item covers nothing for it;
+      * `count` reads as no number, or is below the number of items;
+      * the headings list raw finding ids that total fewer than `count`, an item listing none counted as one. The
+        review tallies raw findings and writes one line per item, so `count` over items says a merge and no gap.
+
+    WHAT IT DOES NOT SEE: a blocker the report leaves out where no item heading lists its ids, or one it writes with no
+    heading of its own."""
+    units, named, heads, lines, last = set(known) | set(pins), set(), [], [], 0
+    sections, items = [], []   # `[level, items under it]` per blocker section, `[own line, raw ids]` per item
+    for n, line in unfenced_lines(text.replace("\r\n", "\n")):
         if line is None:
             return None
-        if head := re.match(r"(#+)[ \t]", line):
-            open_heads = [h for h in open_heads if h[0] < len(head[1])]
-            if word := SEVERITY_WORD_RE.search(line):
-                open_heads.append((len(head[1]), word[1].lower().startswith("blocker")))
-        elif open_heads and open_heads[0][1] and (specs := SPECS_LINE_RE.match(line)):
-            held += 1
-            named.update(specs[1].replace("`", " ").replace(",", " ").split())
-    return named if held and str(count).isdigit() and held >= int(count) else None
+        if head := re.match(r" {0,3}(#{1,6})(?:[ \t]|$)", line):
+            last, level = 0, len(head[1])
+            heads = [h for h in heads if h[0] < level]
+            if heads and heads[0][1]:
+                item = None
+                if len(heads) == 1:
+                    ids = ITEM_IDS_RE.search(line)
+                    item = [False, set(re.findall(r"\d+", ids[1])) if ids else set()]
+                    items.append(item)
+                    sections[-1] += 1
+                heads.append((level, True, item))
+            elif heads or (word := SEVERITY_WORD_RE.search(line)):
+                blocker = not heads and word[1].lower().startswith("blocker")
+                if blocker:
+                    sections.append(0)
+                heads.append((level, blocker, None))
+        elif heads and heads[0][1] and (specs := SPECS_LINE_RE.match(line)):
+            lines.append(specs[1])
+            last = n
+            if heads[-1][2] is not None:
+                heads[-1][2][0] = True
+        elif last and n == last + 1 and line.strip():
+            lines[-1] += " " + line
+            last = n
+        else:
+            last = 0
+    for line in lines:
+        tokens = set(line.replace("`", " ").replace(",", " ").split())
+        if tokens - units or not tokens & set(pins):
+            return None
+        named |= tokens
+    if not items or not all(sections) or not all(own for own, _ids in items):
+        return None
+    if not str(count).isdecimal() or int(count) < len(items):
+        return None
+    raw = set().union(*(ids for _own, ids in items))
+    if raw and len(raw) + sum(not ids for _own, ids in items) < int(count):
+        return None
+    return named
 
 
 def read_lens_readings(root: str, conf: dict, slug: str) -> dict:
@@ -4418,10 +4476,9 @@ def read_lens_readings(root: str, conf: dict, slug: str) -> dict:
     the verdict `BLOCKED`, since a contradiction found stands until the spec moves; a record with no
     `## Verdict` line judged nothing and is no reading. A `spec-audit` record's `BLOCKED` is of the units its
     blockers name alone (`read_blocked_units`), and of every unit it pins where that cannot be told."""
-    import shape_run   # the review-shape line's one grammar; it reaches this module's siblings, so not at the top
     folder = f"{conf['MEMORY_ROOT']}/builds/{slug}/"
     tracked = [p for p in run("git", "ls-files", "--", folder, cwd=root).split("\n") if p]
-    out: dict = {}
+    out, known = {}, spec_ids(root, tracked, conf)
     for rel, rec in read_bindings(root, tracked, conf).items():
         if rec["state"] != "bound" or rec["kind"] not in PINNED_RECORD_KINDS or not rec.get("pins"):
             continue
@@ -4431,13 +4488,10 @@ def read_lens_readings(root: str, conf: dict, slug: str) -> dict:
             continue
         blocked, named = verdict.group(1) == "BLOCKED", None
         if rec["kind"] == "spec-audit":
-            try:
-                shape = shape_run.parse_shape_line(shape_run.read_shape_line(text))
-            except ValueError:   # an audit from before the line, or one whose line does not read
-                continue
+            shape = read_audit_shape(text)
             if shape.get("coverage") != "with":
                 continue
-            named = read_blocked_units(text, shape.get("blocker")) if blocked else None
+            named = read_blocked_units(text, shape.get("blocker"), rec["pins"], known) if blocked else None
         for unit, rev in rec["pins"].items():
             at = out.setdefault(unit, {})
             at[int(rev)] = at.get(int(rev), False) or (blocked and (named is None or unit in named))
@@ -4500,7 +4554,9 @@ def cmd_audit_pins(root: str, conf: dict, slug: str) -> int:
     record of the build pins the unit at its header revision or above, or only the audit's own fold moved it
     past, `past <N>` where `derive_past_pin_ids` names it past its highest pin, and `none` where none pins it.
     It is `blocked` where the highest pin at or above the header revision is a record's whose `## Verdict:` is
-    `BLOCKED` (TOOL-dIndexedDesign-38 S26), since an audit that blocked a spec stands until its revision moves.
+    `BLOCKED` (TOOL-dIndexedDesign-38 S26) and whose blockers name the unit, or cannot be told apart, the answer
+    `read_blocked_units` gives `read_lens_readings` too: an audit that blocked a spec stands until its revision moves,
+    and one with no review-shape line that reads holds every unit it pins.
     It reads the units and the records the render reads, and no other kind of record counts, a `coverage-lens`
     reading included. Exit 0; a slug no build holds is `main()`'s 2."""
     with contextlib.redirect_stdout(sys.stderr):   # a note of `collect`'s is no unit line
@@ -4511,18 +4567,20 @@ def cmd_audit_pins(root: str, conf: dict, slug: str) -> int:
         tracked = [p for p in run("git", "ls-files", "--", folder, cwd=root).split("\n") if p]
         records = [dict(rec, path=p) for p, rec in read_bindings(root, tracked, conf).items() if rec["state"] == "bound"]
     past = dict(token.rsplit("@rev-", 1) for token in derive_past_pin_ids(build["units"], records, root))
-    pinned, held = {}, {}
+    pinned, known = {}, spec_ids(root, tracked, conf)
     for r in records:
-        if r.get("kind") == "spec-audit":
-            for i, rev in (r.get("pins") or {}).items():
-                pinned.setdefault(i, []).append((int(rev), r["path"]))
-                held[r["path"]] = None
-    for path in held:
-        verdict = re.search(r"^## Verdict:[ \t]*(\S+)", read_text_or_none(os.path.join(root, path))[0] or "", re.M)
-        held[path] = verdict and verdict.group(1)
+        if r.get("kind") == "spec-audit" and r.get("pins"):
+            text = read_text_or_none(os.path.join(root, r["path"]))[0] or ""
+            verdict = re.search(r"^## Verdict:[ \t]*(\S+)", text, re.M)
+            held = ()
+            if verdict and verdict[1] == "BLOCKED":
+                held = read_blocked_units(text, read_audit_shape(text).get("blocker"), r["pins"], known)
+                held = r["pins"] if held is None else held
+            for i, rev in r["pins"].items():
+                pinned.setdefault(i, []).append((int(rev), i in held))
     for u in build["units"]:
-        top = max((rev for rev, _path in pinned.get(u["id"], ())), default=-1)
-        blocked = top >= int(u["rev"]) and any(held[path] == "BLOCKED" for rev, path in pinned[u["id"]] if rev == top)
+        top = max((rev for rev, _held in pinned.get(u["id"], ())), default=-1)
+        blocked = top >= int(u["rev"]) and any(held for rev, held in pinned[u["id"]] if rev == top)
         verdict = (f"past {past[u['id']]}" if u["id"] in past else "blocked" if blocked
                    else "current" if u["id"] in pinned else "none")
         print(f"{u['id']}\t{u['rev']}\t{verdict}")
@@ -7719,24 +7777,69 @@ def test_coverage_region(arm) -> None:
         # for a blocker's, which holds the second.
         reviews = os.path.join(t, "memory", "builds", "dAlpha", "reviews")
 
-        def write_audit(blockers, *more):
-            """One BLOCKED audit of both units whose one blocker names the first, its tally `blockers`, and each of `more`,
-            a `(name, text)` pair, beside it."""
-            text = ("## Verdict: BLOCKED\n\n**Serves:** spec-audit ARCH-dAlpha-1@rev-1 ARCH-dAlpha-2@rev-1\n"  # census: kept cause-writer fixture: a record head its fixture plants
-                    "**Caused-by:** ARCH-dAlpha-1\n\n## BLOCKER\n\n### B1. A high clause contradicts a low one\n\n"
-                    "**Specs:** ARCH-dAlpha-1\n\n## HIGH\n\n### H1. A blocker reworded\n\n**Specs:** ARCH-dAlpha-2\n\n"
-                    + (shape % "with").replace("blocker=0", f"blocker={blockers}"))
+        b1_head = "### B1. A high clause contradicts a low one"
+        b1 = f"{b1_head}\n\n**Specs:** ARCH-dAlpha-1\n"
+
+        def render_audit(blockers, items=b1):
+            """A BLOCKED audit of both units whose blocker section holds `items`, by default one that names the first unit,
+            its tally `blockers`, or no review-shape line under None."""
+            return ("## Verdict: BLOCKED\n\n**Serves:** spec-audit ARCH-dAlpha-1@rev-1 ARCH-dAlpha-2@rev-1\n"  # census: kept cause-writer fixture: a record head its fixture plants
+                    f"**Caused-by:** ARCH-dAlpha-1\n\n## BLOCKER\n\n{items}\n"
+                    "## HIGH\n\n### H1. A blocker reworded\n\n**Specs:** ARCH-dAlpha-2\n\n"
+                    + ("" if blockers is None else (shape % "with").replace("blocker=0", f"blocker={blockers}")))
+
+        def write_audit(blockers, *more, items=b1):
+            """`render_audit`'s record, and each of `more`, a `(name, text)` pair, beside it."""
             shutil.rmtree(reviews)
-            for name, body in (("audit", text), *more):
+            for name, body in (("audit", render_audit(blockers, items)), *more):
                 write_text(os.path.join(reviews, f"{cut}-review-ARCH-dAlpha-1-{name}.md"), body)
             run("git", "add", "-A", cwd=t)
 
         write_audit(1)
         arm("TOOL-dIndexedDesign-46 M5 — a BLOCKED audit holds the unit its blocker names and covers the other",
             "rc=1 lens ARCH-dAlpha-1@rev-1 · blocked END", lambda: read_exit() + " END")
-        write_audit(2)
-        arm("TOOL-dIndexedDesign-46 M5 — one with a blocker that names no unit holds every unit it pins",
-            "rc=1 lens ARCH-dAlpha-1@rev-1 · blocked | lens ARCH-dAlpha-2@rev-1 · blocked END", lambda: read_exit() + " END")
+        # TOOL-dIndexedDesign-16, the closing review's round 2 — H1 and M1 are what `read_blocked_units` cannot tell apart,
+        # and M2 that the hand-off's reader answers as the exit's does. Every case runs over the function, which costs no
+        # git call, and the ones marked run through both readers too. RED on the readers before them: a token that did not
+        # read, or a line past the first, released the second unit, a merged item held it, and `--audit-pins` held both.
+        def read_both():
+            rc, said = _read_mode(cmd_audit_pins, t, conf_on, "dAlpha")
+            return f"{read_exit()} / rc={rc} " + " | ".join(ln.replace("\t", " ") for ln in said.splitlines()) + " END"
+
+        def render_both(*held):
+            """What `read_both` answers where the audit holds `held`, the numbers of the two units."""
+            lens = " | ".join(f"lens ARCH-dAlpha-{n}@rev-1 · blocked" for n in held)
+            pins = " | ".join(f"ARCH-dAlpha-{n} 1 {'blocked' if n in held else 'current'}" for n in (1, 2))
+            return f"rc=1 {lens} / rc=0 {pins} END"
+
+        b2 = "\n### B2. A second one (id 2)\n\n"
+        for joint, what, count, items, held in (
+                (True, "a blocker naming one of two units holds that one alone", 1, b1, (1,)),
+                (True, "one item over two findings holds the unit it names", 2, b1.replace("low one", "low one (ids 1, 2)"), (1,)),
+                (False, "two items each naming a unit hold both", 2, b1 + b2 + "**Specs:** ARCH-dAlpha-2\n", (1, 2)),
+                (False, "a wrapped line names every unit of it", 1, f"{b1_head}\n\n**Specs:** ARCH-dAlpha-1,\nARCH-dAlpha-2\n", (1, 2)),
+                (False, "an item part's own line adds its unit", 1, b1 + "\n#### Beside it\n\n**Specs:** ARCH-dAlpha-2\n", (1, 2)),
+                (True, "an id pinned to a revision holds every unit", 1, b1.replace("-1\n", "-1@rev-1\n"), (1, 2)),
+                (False, "an id with a mark after it holds every unit", 1, b1.replace("-1\n", "-1;\n"), (1, 2)),
+                (False, "the word none holds every unit", 1, b1.replace("ARCH-dAlpha-1", "none"), (1, 2)),
+                (False, "one good id beside an unknown one holds every unit", 1, b1.replace("-1\n", "-1 ARCH-dAlpha-9\n"), (1, 2)),
+                (False, "a wrapped line whose second half does not read holds every unit", 1, b1.replace("-1\n", "-1,\nARCH-dAlpha-2.\n"), (1, 2)),
+                (False, "two lines under one item beside a bare one hold every unit", 2, b1 + "\n**Specs:** ARCH-dAlpha-1\n" + b2 + "Bare.\n", (1, 2)),
+                (False, "two items, one with no line of its own, hold every unit", 2, b1 + b2 + "#### Its part\n\n**Specs:** ARCH-dAlpha-1\n", (1, 2)),
+                (False, "a blocker section with no item holds every unit", 1, "**Specs:** ARCH-dAlpha-1\n", (1, 2)),
+                (False, "a tally above the ids its headings list holds every unit", 2, b1.replace("low one", "low one (id 1)"), (1, 2)),
+                (False, "a tally below its items holds every unit", 1, b1 + b2 + "**Specs:** ARCH-dAlpha-1\n", (1, 2))):
+            pair = [f"ARCH-dAlpha-{n}" for n in (1, 2)]
+            arm(f"TOOL-dIndexedDesign-16 round 2 — {what}", str(held), lambda count=count, items=items: str(tuple(
+                n for n, unit in enumerate(pair, 1)
+                if (got := read_blocked_units(render_audit(count, items), count, pair, pair)) is None or unit in got)))
+            if joint:
+                arm(f"TOOL-dIndexedDesign-16 round 2 M2 — both readers answer it: {what}", render_both(*held),
+                    lambda count=count, items=items: write_audit(count, items=items) or read_both())
+        write_audit(None)
+        arm("TOOL-dIndexedDesign-16 round 2 M2 — an audit with no shape line holds every unit it pins, and is no coverage reading",
+            "rc=0 ARCH-dAlpha-1\t1\tblocked\nARCH-dAlpha-2\t1\tblocked\nEND",
+            lambda: "rc=%s %sEND" % _read_mode(cmd_audit_pins, t, conf_on, "dAlpha"))
         write_text(s1, read_text(s1).replace("rev-1", "rev-2"))
         write_audit(1)
         arm("TOOL-dIndexedDesign-46 M5 — the unit it names, folded, owes a reading of its new revision",

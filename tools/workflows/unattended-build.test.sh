@@ -4757,6 +4757,23 @@ has    "CV16 M5 a built unit's spec is frozen, so a blocker about it orders no b
 build_review_fa3 0 1 1 '[{"id":7}]' "$FA3_A7"; build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]" "[${CV16_B3/'"id":3,"severity":"BLOCKER"'/'"id":7,"severity":"HIGH"'}]"; rec CONVERGED >/dev/null
 o=$(run_strict_fa3 "$CV16_NAT" "$_rec")
 has    "CV16 M5 a promoted HIGH holds no unit, so none is bumped" "$o" "${CV16_PAST}A-tBFix-4 stands past this audit's pin"
+hasnt_ "CV16 R2 ...and with no blocker the Design exit is not ordered read" "$o" 'READ THE DESIGN EXIT'
+# ---- The review's round 2, M1's backstop - where the blocked units cannot be told apart, the Design exit holds each unit the
+# ---- audit pins, so the hand-out names them all where the return shows it, and orders that exit read for what it cannot show.
+# ---- RED staged at the close by `untold` read as false.
+CV16_EXIT='Then: READ THE DESIGN EXIT before the first --dispatch, once the disposal'"'"'s edits and records are committed: run `python '"${PFX}${MT_KIT}"'/gen_build_index.py --design-exit tBFix`'
+CV16_UNTOLD=", held because the audit's blockers cannot be told apart by unit"
+rec BOUNDED >/dev/null
+while IFS='|' read -r cv16 cv16_a cv16_p cv16_h; do   # case|the review's addresses|the disposition|the units held
+  build_review_fa3 1 1 0 '[{"id":3}]' "$cv16_a"; build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]" "[$cv16_p]"
+  o=$(run_strict_fa3 "$CV16_NAT" "$FA3_HELD" "$_rec")
+  has    "CV16 R2 $cv16" "$o" "${CV16_BUMP}${cv16_h//@/$CV16_UNTOLD}. Each bump adds"
+  has    "CV16 R2 ...and the Design exit is ordered read before the dispatch" "$o" "$CV16_EXIT"
+done <<CV16_ROWS2
+an item naming its unit holds that one|$FA3_A3|$CV16_B3|A-tBFix-1, whose blocker went to A-tBFix-4
+a blocker under a HIGH item holds every unit the audit pins|${FA3_A3/BLOCKER/HIGH}|$CV16_B3|A-tBFix-1, whose blocker went to A-tBFix-4; A-tBFix-2@
+a blocker about no unit the audit read holds every one of them|${FA3_A3/A-tBFix-1/A-tBFix-4}|${CV16_B3/A-tBFix-1/A-tBFix-4}|A-tBFix-1@; A-tBFix-2@
+CV16_ROWS2
 
 # ================================ TOOL-dIndexedDesign-5 — THE EXPERIMENT FACTORY, `experiment.js`, through the same runner
 # RED staged at the close by dropping the refusal of a case key other than `id` and `input`, so a run over a case
@@ -5041,7 +5058,8 @@ same   "XP5 AC5 ...the returned key fixing no arm to one label" \
 # RAISED 1326 -> 1345 by the fix pass of the closing review of TOOL-dIndexedDesign-16: 19 rows, its `CV16 H1` and `CV16 M5` ones,
 # measured by running the `CV16` group alone.
 # RAISED 1345 -> 1354 by the same review's second fix pass: the 9 `CV16 M5` rows of a promoted blocker, measured the same way.
-FLOOR_ASSERTIONS=1354
+# RAISED 1354 -> 1361 by the fix pass of that review's round 2: the 7 `CV16 R2` rows, measured the same way.
+FLOOR_ASSERTIONS=1361
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

@@ -393,12 +393,13 @@ ATTR_BASE=fb07ca25
 # closing-fix ledger carries both counts.
 # MERGED with TOOL-dDerivedDocket-1/-23's floor: base 43, +26 from that build (69), +69 from
 # TOOL-aBatchedArm (112), so 43 + 26 + 69.
-SELFTEST_FLOOR=148
+SELFTEST_FLOOR=150
 # RAISED 138 -> 139 by the dDerivedDocket closing diff review's F5: the signalled --attribute arm.
 # RAISED 139 -> 141 by TOOL-aGraftedHelix-7: the sweep's memory pause at 95 % and at 10 % used.
 # RAISED 141 -> 144 by TOOL-aOrientedCast-12: the three row-shape arms, a hand count, not a run.
 # RAISED 144 -> 145 by TOOL-dQuietDisk-37 S11: the serial row under the runner's owned root, a hand count.
 # RAISED 145 -> 148 by TOOL-aWarnedSuite-2 S13: the three WS2 AC9 opt-in arms, a hand count, not a run.
+# RAISED 148 -> 150 by TOOL-dIndexedDesign-16: the two arms of a floor against its budget row, a hand count, not a run.
 
 # The fixture is a MINIMAL repo the runner can root itself in: two suites it can execute, a manifest
 # with one held leg, and a declaration that covers it. Every arm below starts from this green state
@@ -812,6 +813,19 @@ arm "TOOL-dPlacedRequest-99 S5 a loop-kit module that fails to import reds, nami
     "row 'zq fixtures' runs $PT_LOOP/zq_plants.py, which did not import" \
     "$PT_MOD && printf 'raise RuntimeError(\"zq import refused\")\n' >> $PT_LOOP/zq_plants.py && printf 'zq fixtures\t60\tbash ${PFX}suite-ok.sh $PT_LOOP/zq_plants.py\tplants=3 a fixture row\n' >> $B && git add -A" \
     "$R --check"
+
+# ---------------------------------------------------------------- the floor against its row, TOOL-dIndexedDesign-16
+# A unit that adds arms raises its suite's assertion floor and leaves the budget row, which then prices the smaller suite.
+# --check prints each such row and stays green, and a row re-declared beside the raise is not printed. Staged against a
+# runner with no such read, neither phrase prints. The commit between is what makes the row older than the floor.
+FD_ROW="printf 'zq floor\t60\tbash ${PFX}suite-floor.sh\tmeasured 2s on node t 2026-09-07, x1.5\n' >> $B"
+FD_RAISE="printf 'FLOOR_ASSERTIONS=3\n' > ${PFX}suite-floor.sh && $FD_ROW && git add -A && git commit -q -m priced && printf 'FLOOR_ASSERTIONS=5\n' >> ${PFX}suite-floor.sh"
+arm "TOOL-dIndexedDesign-16 a suite whose floor rose since its budget row moved is printed by --check, and no red" 0 \
+    "where ${PFX}suite-floor.sh had the floor 3, and it has 5 now" \
+    "$FD_RAISE" "$R --check"
+arm "TOOL-dIndexedDesign-16 control · a row re-declared beside the raise is not" 0 \
+    "floors compared with 1 row(s), 0 rose since the row moved" \
+    "$FD_RAISE && sed 's/measured 2s on node t/measured 4s on node t/' $B > tmp.b && mv tmp.b $B" "$R --check"
 
 # ---------------------------------------------------------------- the shard token, TOOL-aBatchedArm-4 S1
 # `--shard 1/8` carries a slash and is not a path. The predicate that admits it is a REGEX over the

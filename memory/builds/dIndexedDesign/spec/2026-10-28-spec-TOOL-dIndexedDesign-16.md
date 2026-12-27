@@ -28,8 +28,11 @@
 | [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-664.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-664.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-670.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-670.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-680.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-680.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-701.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-701.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-702.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-702.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-16-fix-round1-2.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-fix-round1-2.md) | log | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-16-fix-round1.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-fix-round1.md) | log | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-16-fix-round2.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-fix-round2.md) | log | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-16-widen-38.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-widen-38.md) | widen | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-fix-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-20 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 |

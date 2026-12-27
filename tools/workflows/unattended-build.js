@@ -3973,8 +3973,18 @@ if (coverageReading) {
     return !!e && e.severity === 'BLOCKER' && e.nature === 'new-mechanism' && confirmed.indexOf(e.id) !== -1
   })
   const waiting = auditedIds.filter(function (id) { return buildUnits.some(function (u) { return u.id === id }) })
+  // WHERE THE READER CANNOT TELL THE BLOCKED UNITS APART IT HOLDS EVERY UNIT THE AUDIT PINS (the review's round 2, M1), and so
+  // does the hand-out where the return shows it: fewer blocker ids inside the BLOCKER items than the audit counts, one of
+  // them under another item, or a BLOCKER item about no unit the audit read. What the report's own lines say this return
+  // does not carry, so a blocked audit's hand-out also orders the Design exit read before the first dispatch.
+  const blockerItems = Array.isArray(auRaw.addresses) ? auRaw.addresses.filter(function (it) {
+    return !!it && it.severity === 'BLOCKER' && Array.isArray(it.ids) && Array.isArray(it.specs)
+  }) : []
+  const untold = disposalDeclared && au.blockers > 0 && (
+    blockerItems.reduce(function (n, it) { return n + it.ids.length }, 0) < au.blockers ||
+    blockerItems.some(function (it) { return !it.specs.some(function (id) { return auditedIds.indexOf(id) !== -1 }) }))
   const held = waiting.filter(function (id) {
-    return pastPin.indexOf(id) === -1 && taken.some(function (e) { return e.specs.indexOf(id) !== -1 })
+    return pastPin.indexOf(id) === -1 && (untold || taken.some(function (e) { return e.specs.indexOf(id) !== -1 }))
   })
   const unjoined = !disposalDeclared && au.blockers > 0 && promotedIds.length > 0 && waiting.length > 0
   const bumpOrder = !held.length && !unjoined ? ''
@@ -3984,11 +3994,17 @@ if (coverageReading) {
           waiting.join(', ') + ')'
         : held.map(function (id) {
           const by = taken.filter(function (e) { return e.specs.indexOf(id) !== -1 }).map(function (e) { return e.unit })
-          return id + ', whose blocker went to ' + by.filter(function (u, i) { return by.indexOf(u) === i }).join(' and ')
+          return id + (by.length ? ', whose blocker went to ' + by.filter(function (u, i) { return by.indexOf(u) === i }).join(' and ')
+            : ', held because the audit\'s blockers cannot be told apart by unit')
         }).join('; ')) +
-      '. Each bump adds a revision-log line that names the promoted unit which took the blocker and cites the audit\'s record, ' + lastReport + ', by its file stem. ' +
+      '. Each bump adds a revision-log line that names the promoted unit which took the blocker, where one did, and cites the audit\'s record, ' + lastReport + ', by its file stem. ' +
       (unjoined ? 'Add each unit so bumped to the coverage reading ordered next. ' : '')
   pastPin.push(...held)
+  if (au.blockers > 0 && waiting.length) {
+    handOut.nextAction = 'READ THE DESIGN EXIT before the first --dispatch, once the disposal\'s edits and records are committed: run `python tools/memory-tree/gen_build_index.py ' +
+      '--design-exit ' + slug + '`, which reads the blocked units from the report\'s own lines, and give each unit it prints as `blocked` a revision ' +
+      'bump citing that report and a coverage reading of its own. Then: ' + handOut.nextAction
+  }
   if (pastPin.length) {
     handOut.nextAction = bumpOrder + 'READ COVERAGE before the first --dispatch, once the disposal\'s folds and specs are committed: ' + pastPin.join(', ') +
       ' stand' + (pastPin.length === 1 ? 's' : '') + ' past this audit\'s pin, and the Design exit refuses a revision no reading pins. Run ' +
