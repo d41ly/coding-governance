@@ -17123,6 +17123,11 @@
       "file": "tools/workflows/unattended-unit.js"
     },
     {
+      "id": "deriveFoldedName",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "deriveGrammarKey",
       "kind": "function",
       "file": "tools/hooks/annotations-read.js"
@@ -24653,11 +24658,6 @@
       "file": "tools/govkit/govkit.py"
     },
     {
-      "id": "fold",
-      "kind": "function",
-      "file": "tools/hooks/annotations-read.js"
-    },
-    {
       "id": "foreign_kit_present",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -25476,11 +25476,6 @@
       "id": "lineno",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
-    },
-    {
-      "id": "listNames",
-      "kind": "function",
-      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "live",
@@ -31881,6 +31876,11 @@
       "id": "readMode",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "readNames",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "readOnce",

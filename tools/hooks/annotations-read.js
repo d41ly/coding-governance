@@ -192,16 +192,16 @@ function checkAbsent(e) {
 function readLandedRefs(common, local) {
   const branch = process.env.GOV_DEFAULT_BRANCH || 'main'
   /** A ref name with its letter case folded. */
-  const fold = (name) => name.toLowerCase()
+  const deriveFoldedName = (name) => name.toLowerCase()
   /** True where `name` is a `HEAD`, whose symbolic value is expected. */
-  const checkHead = (name) => fold(name).endsWith('/head')
+  const checkHead = (name) => deriveFoldedName(name).endsWith('/head')
   /** One file of the common dir as text, or null where it is absent. */
   const readText = (name) => { try { return fs.readFileSync(path.join(common, name), 'utf8').trim() } catch (e) { return checkAbsent(e) && null } }
   /** The names below one folder of refs, its own folders among them, which read as absent. */
-  const listNames = (dir) => {
+  const readNames = (dir) => {
     try { return fs.readdirSync(path.join(common, dir), { recursive: true }).map((n) => `${dir}/${n.split(path.sep).join('/')}`) } catch (e) { return checkAbsent(e) && [] }
   }
-  const loose = [...listNames('refs/remotes'), ...listNames('refs/replace')]
+  const loose = [...readNames('refs/remotes'), ...readNames('refs/replace')]
   if (local) loose.push(`refs/heads/${branch}`)
   const refs = new Map(), targets = new Set()
   for (const name of loose.filter((n) => n.startsWith('refs/remotes/') && checkHead(n))) {
@@ -209,13 +209,13 @@ function readLandedRefs(common, local) {
     if (value === null) continue
     refs.set(name, value)
     const target = process.env.GOV_DEFAULT_BRANCH ? null : /^ref:\s*(refs\/remotes\/.+)$/.exec(value)
-    if (target) targets.add(fold(target[1]))
+    if (target) targets.add(deriveFoldedName(target[1]))
   }
   /** True where `name` can name the landed revision. */
   const checkHeld = (name) => {
-    const f = fold(name)
-    return f.startsWith('refs/replace/') || targets.has(f) || (f.startsWith('refs/remotes/') && f.endsWith(fold(`/${branch}`))) ||
-      (local && f === fold(`refs/heads/${branch}`))
+    const f = deriveFoldedName(name)
+    return f.startsWith('refs/replace/') || targets.has(f) || (f.startsWith('refs/remotes/') && f.endsWith(deriveFoldedName(`/${branch}`))) ||
+      (local && f === deriveFoldedName(`refs/heads/${branch}`))
   }
   for (const name of loose.filter((n) => checkHeld(n) && !refs.has(n))) {
     const value = readText(name)
