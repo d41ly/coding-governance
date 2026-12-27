@@ -86,7 +86,7 @@ tools/policy/adopt-policy.test.sh	69	d4f64934ca1b987434214ea8412f2f1950416afa	wi
 tools/policy/policy-shim.sh	205	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/process-monitor/adopt-process-monitor.sh	292	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
 tools/process-monitor/adopt-process-monitor.test.sh	433	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/push-main.sh	2231	46a4df0eeb60eb73cc4ad99bdb55da8cdc64808b	widened:2026-12-27-build-DEPL-dShippedRelease-68-widen-26
+tools/push-main.sh	2233	fbaf98840de9c90a37bce6dc73e0618fa1d89a85	widened:2026-12-27-build-DEPL-dShippedRelease-94-widen-32
 tools/push-main.test.sh	2649	46a4df0eeb60eb73cc4ad99bdb55da8cdc64808b	widened:2026-12-27-build-DEPL-dShippedRelease-68-widen-26
 tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/roles/adopt-roles.sh	297	b3e896d79fd1964956961000d8bb0169b65623a5	widened:2026-11-30-build-TOOL-dBoundRoles-17-widen-34

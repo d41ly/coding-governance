@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-94 — The late records route admits a released lease, and one another run holds, on a carry-forward landing
 
-**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 12 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 12 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,9 +17,12 @@
 | [2026-12-27-build-DEPL-dShippedRelease-94-deviation-931.md](../build/2026-12-27-build-DEPL-dShippedRelease-94-deviation-931.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-94-deviation-932.md](../build/2026-12-27-build-DEPL-dShippedRelease-94-deviation-932.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-94-deviation-933.md](../build/2026-12-27-build-DEPL-dShippedRelease-94-deviation-933.md) | deviation | — |
+| [2026-12-27-build-DEPL-dShippedRelease-94-widen-32.md](../build/2026-12-27-build-DEPL-dShippedRelease-94-widen-32.md) | widen | — |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-78 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-125 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
 | [2026-12-27-prompt-DEPL-dShippedRelease-94-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-94-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-94-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-94-2-spec-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-94-3-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-94-3-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-94-4-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-94-4-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-94-build-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-94-build-brief.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-94-fold.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-94-fold.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief.md) | journal | — |
@@ -39,17 +42,24 @@ No spec joins `test_carry_forward_landing` and `--records-after-close`.
 ## 2. Scope (IN)
 
 - **S1** — The lease test. `test_late_records_lease(slug, root)` in `tools/loop/deploy_items.py` is
-  true when `--claims` reads the build lease terminal, or when `test_carry_forward_landing` holds and
-  the fence read, `--lease fence build <slug>`, answers no lease this session holds: a `lease refused —`
-  line of any cause but `offline`, or `fence — none` over a remote with no lease. An `offline` answer, an exit 2
-  and an unparsed line admit nothing. Observed by AC1, AC2.
+  true when `--claims` reads the build lease terminal, or when the build's newest landing carries units
+  forward and the fence read, `--lease fence build <slug>`, answers no lease this session holds: a
+  `lease refused —` line whose cause is `live-holder`, `tombstone` or `offered`, the ones the landed fence
+  prints of such a lease without `--after`, or `fence — none` over a remote with no lease. The newest landing
+  is read by `test_newest_carried`, which asks `test_carry_forward_landing` at the commit of the newest
+  landing record that reads and names the build, the one no other recorded landing contains; where two are
+  newest each has to carry, and no record is no. Every other cause, `offline` among them, `fence — none` with
+  leases off, an exit 2, an unparsed line and a build lease `--claims` reads `unknown` admit nothing.
+  Observed by AC1, AC2.
 - **S2** — The verb. `python deploy_items.py late-records --slug <slug>` exits 0 on S1 and 1 otherwise,
   so the lander can ask. Observed by AC2.
 - **S3** — The mode. `--records-after-close` admits on S2 and `test_records_landing`, and still prints
   its `none · terminal build` line, its tail naming `carry-forward` where the lease is not terminal.
   Observed by AC1, AC3.
-- **S4** — The route. `run_deploy_close` calls `run_late_records_landing` when its copy is not on the
-  default branch and S1 holds. Observed by AC1.
+- **S4** — The route. Where its copy is not on the default branch, `run_deploy_close` asks S1 as its last
+  term and prints S1's line. Where S1 holds it exits 0, on which the landed driver runs
+  `run_late_records_landing`, as before; where it does not, it exits 3, `held · test_late_records_lease`.
+  Observed by AC1.
 
 ## 3. Non-goals (OUT)
 
@@ -82,10 +92,11 @@ No spec joins `test_carry_forward_landing` and `--records-after-close`.
 |---|---|---|
 | terminal | either | yes |
 | `released` | true | yes |
-| held by another run | true | yes |
+| held by another run, or offered to one | true | yes |
+| no lease on the remote | true | yes |
 | held by this session | either | no, the plain landing is its route |
-| not terminal | false | no |
-| not read: `offline`, or exit 2 | either | no |
+| not terminal, or no lease on the remote | false | no |
+| not read: `unknown` by `--claims`, `offline`, a cause S1 does not name, leases off, or exit 2 | either | no |
 
 ### Supersedes
 
@@ -101,10 +112,14 @@ No spec joins `test_carry_forward_landing` and `--records-after-close`.
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`: S1, S2, S4
+- `tools/loop/deploy_items.py`: S1, S2, S4, and AC3's row in the plant `records-after-close`
 - `tools/push-main.sh`: S3
-- `tools/push-main.test.sh`: the mode's arm
-- `tools/loop/deploy_fixture.py`: the cases of §6
+- `tools/push-main.test.sh`: arm 104, which runs that plant
+- `tools/loop/deploy_fixture.py`: the cases of AC1 and AC2, in the world of `engine-two-runs-queue`
+- `tools/loop/README.md`: whose lease lets a landing of records by
+- `tools/unattended/VERBS.template.md` and its render `memory/guides/UNATTENDED-VERBS.md`: the lease the mode passes, and the term that holds the close
+- `help/deploy.md`: the close that comes after a hand-over, and the term that holds it
+- `help/landing.md`: the leases the lander's flag passes
 
 ## 5. Production-readiness checklist
 
@@ -115,7 +130,9 @@ No spec joins `test_carry_forward_landing` and `--records-after-close`.
 - risks — a run another node holds lands one records commit under this mode; the range test confines it to the build's own folder.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `help/deploy.md` says that a close which comes after its lease was handed over lands too, and
+  lists `test_late_records_lease` among the terms that hold one; `help/landing.md` states the leases the flag
+  passes. `tools/loop/README.md` and the verbs guide, rendered from its template, state the same rule.
 
 ## 6. Acceptance criteria
 
@@ -124,7 +141,7 @@ No spec joins `test_carry_forward_landing` and `--records-after-close`.
   branch and `deploy.close` records row T3.
   Red when: a released lease falls to unit 4 S7's clean-tree exit, the failure unit 68 fixes.
 - **AC2** — When `python deploy_items.py late-records --slug fixture` runs under each row of §4's table, it
-  exits 0 on the three admitted rows and 1 on every other.
+  exits 0 on each admitted row, no lease on the remote among them, and 1 on every other.
   Red when: a held lease of this session, a live foreign lease on a finished build or a lease nobody could
   read is admitted.
 - **AC3** — When `bash tools/push-main.sh --land --slug fixture --records-after-close` runs with a product
@@ -133,11 +150,11 @@ No spec joins `test_carry_forward_landing` and `--records-after-close`.
 
 ## 7. Gates
 
-`push-main self-test` · `govkit selftest` · `record door fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
+`push-main self-test` · `govkit selftest` · `record door fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release` · `recall floor` · `recall floor arms`
 
-New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · `engine-late-close-released`, its failing case the terminal-only read · none
+New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · `engine-late-close-released`, another name of the case `engine-two-runs-queue`, its failing case the terminal-only read · none
 
-New arm: tools/push-main.test.sh · covers AC3 · a product file in the range on a released lease, its failing case the range test cut out · none
+New arm: tools/push-main.test.sh · covers AC3 · arm 104, which runs the plant `records-after-close` of `tools/loop/deploy_items.py`, a product file in the range on a released lease, its failing case the range test cut out · none
 
 ## 8. Open questions
 
@@ -149,6 +166,7 @@ none
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 S1, §4, §6 AC1 and AC2, §7, §10 · re-grounded on HEAD `04fefcde5c`: the landed fence read names its causes, so S1 admits by cause and an unread lease admits nothing, the close's move is the landed row T3, the leg line gains the legs `tools/push-main.sh` trips, and the reuse audit cites the landed fence, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §6 AC2 and AC3: the fixture build is `fixture`, since the slug grammar refuses the two-letter `fx`.
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-27 · §2 S1 and S4, §4 the lease table and Files touched, §5 user docs, §6 AC2, §7 · the built unit's deviation records folded, each checked against the pass commit `6ff18fbcb9`: 2026-12-27-build-DEPL-dShippedRelease-94-deviation-929 (a refusal admits on the causes S1 names and no other, and a lease that reads `unknown` admits nothing), 2026-12-27-build-DEPL-dShippedRelease-94-deviation-930 (the lease is judged by the build's newest recorded landing), 2026-12-27-build-DEPL-dShippedRelease-94-deviation-931 (the close asks S1 as its last term, and the driver makes the landing), 2026-12-27-build-DEPL-dShippedRelease-94-deviation-932 (no lease on the remote is a row of its own), 2026-12-27-build-DEPL-dShippedRelease-94-deviation-933 (the cases by the world and the plant they stand in, and the pages more the change is told on, whose verbs guide trips the two recall legs the leg line gains). No status, and no criterion's label, moved.
 
 ## 10. Reuse audit
 

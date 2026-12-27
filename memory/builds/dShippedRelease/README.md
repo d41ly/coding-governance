@@ -92,7 +92,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** DEFERRED · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
+**Build status:** INPROGRESS · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
 ids DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12
 ids DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24
 ids DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-32 DEPL-dShippedRelease-33 DEPL-dShippedRelease-34 DEPL-dShippedRelease-35 DEPL-dShippedRelease-36
@@ -143,10 +143,10 @@ ids DEPL-dShippedRelease-153 DEPL-dShippedRelease-154 DEPL-dShippedRelease-155 D
 | [DEPL-dShippedRelease-15 — promotion through environments: the `integrations` kit, the seven `release.*` items and a compare-and-swap on every promote](spec/2026-10-30-spec-DEPL-dShippedRelease-15.md) | 12 | 2 | CLOSED | rev-9 | 2026-12-27 |
 | [DEPL-dShippedRelease-51 — the landing review's base is the recorded tip before the push](spec/2026-10-30-spec-DEPL-dShippedRelease-51.md) | 12 | 2 | CLOSED | rev-5 | 2026-12-27 |
 | [DEPL-dShippedRelease-52 — a landing with no outcome record derives its prior tip from the nearest first-parent merge](spec/2026-10-30-spec-DEPL-dShippedRelease-52.md) | 12 | 2 | DEFERRED | rev-5 | 2026-12-27 |
-| [DEPL-dShippedRelease-60 — `--deploy review` reads its own field first, so a re-walk neither re-fires nor overwrites a disposal](spec/2026-10-30-spec-DEPL-dShippedRelease-60.md) | 12 | 2 | DEFERRED | rev-4 | 2026-12-27 |
+| [DEPL-dShippedRelease-60 — `--deploy review` reads its own field first, so a re-walk neither re-fires nor overwrites a disposal](spec/2026-10-30-spec-DEPL-dShippedRelease-60.md) | 12 | 2 | INPROGRESS | rev-4 | 2026-12-27 |
 | [DEPL-dShippedRelease-73 — `check_landing_review` re-derives its pass from sources the field does not control](spec/2026-10-30-spec-DEPL-dShippedRelease-73.md) | 12 | 2 | DEFERRED | rev-5 | 2026-12-27 |
 | [DEPL-dShippedRelease-92 — `test_records_landing` reads the range, so the card snapshot rides the records landing](spec/2026-10-30-spec-DEPL-dShippedRelease-92.md) | 12 | 2 | CLOSED | rev-4 | 2026-12-27 |
-| [DEPL-dShippedRelease-94 — The late records route admits a released lease, and one another run holds, on a carry-forward landing](spec/2026-10-30-spec-DEPL-dShippedRelease-94.md) | 12 | 2 | CLOSED | rev-4 | 2026-12-27 |
+| [DEPL-dShippedRelease-94 — The late records route admits a released lease, and one another run holds, on a carry-forward landing](spec/2026-10-30-spec-DEPL-dShippedRelease-94.md) | 12 | 2 | CLOSED | rev-5 | 2026-12-27 |
 | [DEPL-dShippedRelease-95 — `check_unleased` reads the hand-over's epoch, so a spec run's close survives its build run](spec/2026-10-30-spec-DEPL-dShippedRelease-95.md) | 12 | 2 | DEFERRED | rev-6 | 2026-12-27 |
 | [DEPL-dShippedRelease-123 — `handover-epoch` is no settable field, and the term asks the lease chain for it](spec/2026-11-01-spec-DEPL-dShippedRelease-123.md) | 13 | 2 | DEFERRED | rev-5 | 2026-12-27 |
 | [DEPL-dShippedRelease-55 — `release.pick` stops at what an environment already runs, so a re-tick promotes nothing older](spec/2026-10-30-spec-DEPL-dShippedRelease-55.md) | 13 | 2 | DEFERRED | rev-6 | 2026-12-27 |
@@ -239,7 +239,7 @@ ids DEPL-dShippedRelease-153 DEPL-dShippedRelease-154 DEPL-dShippedRelease-155 D
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-3 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 467 bound to this build, across 4 record folder(s).
+Records: 471 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -356,11 +356,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief.md`, `2026-12-27-prompt-DEPL-dShippedRelease-94-fold.md` and 189 more under prompts/ |
+| briefs | `2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief.md`, `2026-12-27-prompt-DEPL-dShippedRelease-94-fold.md` and 192 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-27-build-DEPL-dShippedRelease-94-deviation-933.md`, `2026-12-27-build-DEPL-dShippedRelease-94-deviation-932.md` and 177 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
-| widen | `2026-12-27-build-DEPL-dShippedRelease-69-widen-29.md`, `2026-12-27-build-DEPL-dShippedRelease-68-widen-28.md` and 29 more under build/ |
+| widen | `2026-12-27-build-DEPL-dShippedRelease-94-widen-32.md`, `2026-12-27-build-DEPL-dShippedRelease-69-widen-29.md` and 30 more under build/ |
 | research | `2026-12-04-build-DEPL-dShippedRelease-1-askfold.md`, `2026-11-03-build-DEPL-dShippedRelease-78-lease-epoch-returns.md` and 20 more under build/ |
 | logs | `2026-12-27-build-DEPL-dShippedRelease-94-1-acceptance-ledger.md`, `2026-12-27-build-DEPL-dShippedRelease-92-1-acceptance-ledger.md` and 36 more under build/ |
 | open asks | `BACKLOG.md`, 15 open |

@@ -244,3 +244,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-27T18:25:32Z dispatch · item 67ada4db DEPL-dShippedRelease-94 · reason tools/loop/deploy_items.py tools/push-main.sh tools/push-main.test.sh tools/loop/deploy_fixture.py help/landing.md help/deploy.md
 
 2026-12-27T18:25:34Z brief · item DEPL-dShippedRelease-94 · reason 4fd918be5a93 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-94-build-brief.md
+
+2026-12-27T19:33:22Z dispatch · item fbaf9884 DEPL-dShippedRelease-60 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py help/deploy.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/loop/README.md
+
+2026-12-27T19:33:24Z brief · item DEPL-dShippedRelease-60 · reason b884b7286662 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-60-build-brief.md
