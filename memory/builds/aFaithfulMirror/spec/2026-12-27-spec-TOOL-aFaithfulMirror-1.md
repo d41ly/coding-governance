@@ -12,6 +12,7 @@
 | [2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-3.md](../build/2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-3.md) | deviation | — |
 | [2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-4.md](../build/2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-4.md) | deviation | — |
 | [2026-12-27-build-TOOL-aFaithfulMirror-1-live-worktrees-instruments.md](../build/2026-12-27-build-TOOL-aFaithfulMirror-1-live-worktrees-instruments.md) | research | — |
+| [2026-12-27-build-TOOL-aFaithfulMirror-1-red-fix-1.md](../build/2026-12-27-build-TOOL-aFaithfulMirror-1-red-fix-1.md) | red-fix | — |
 | [2026-12-27-build-TOOL-aFaithfulMirror-1-research-live-worktrees.md](../build/2026-12-27-build-TOOL-aFaithfulMirror-1-research-live-worktrees.md) | research | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-10-builder.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-10-builder.md) | log | — |

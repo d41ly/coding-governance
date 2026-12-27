@@ -1,6 +1,7 @@
 # Brief — aFaithfulMirror: a worktree reads another's extractor versions exactly
 
 **Serves:** research TOOL-aFaithfulMirror-1
+**Caused-by:** TOOL-aSharedRows-1
 
 ## The prompt
 
