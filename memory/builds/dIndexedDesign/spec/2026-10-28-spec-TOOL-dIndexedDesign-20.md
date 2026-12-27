@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-20 — two-level re-entry: `design.input`'s pin, `design.reentry`'s additive-versus-breaking diff record, and the re-design inventory
 
-**Status:** DEFERRED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 9 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-7 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 9 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0390@a096f77c part 2/2
 **Carries:** node:item.design.input
@@ -23,12 +23,29 @@
 | [2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-build-TOOL-dIndexedDesign-20-deviation-203.md](../build/2026-11-05-build-TOOL-dIndexedDesign-20-deviation-203.md) | deviation | — |
 | [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
+| [2026-12-27-build-TOOL-dIndexedDesign-20-1-acceptance-ledger.md](../build/2026-12-27-build-TOOL-dIndexedDesign-20-1-acceptance-ledger.md) | log | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-20-deviation-610.md](../build/2026-12-27-build-TOOL-dIndexedDesign-20-deviation-610.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-20-deviation-611.md](../build/2026-12-27-build-TOOL-dIndexedDesign-20-deviation-611.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-20-deviation-612.md](../build/2026-12-27-build-TOOL-dIndexedDesign-20-deviation-612.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-20-deviation-613.md](../build/2026-12-27-build-TOOL-dIndexedDesign-20-deviation-613.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-20-deviation-614.md](../build/2026-12-27-build-TOOL-dIndexedDesign-20-deviation-614.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-20-deviation-615.md](../build/2026-12-27-build-TOOL-dIndexedDesign-20-deviation-615.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-20-deviation-616.md](../build/2026-12-27-build-TOOL-dIndexedDesign-20-deviation-616.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-20-deviation-617.md](../build/2026-12-27-build-TOOL-dIndexedDesign-20-deviation-617.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-20-deviation-618.md](../build/2026-12-27-build-TOOL-dIndexedDesign-20-deviation-618.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-20-deviation-619.md](../build/2026-12-27-build-TOOL-dIndexedDesign-20-deviation-619.md) | deviation | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-fix-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-20-1-spec-writer.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-20-1-spec-writer.md) | journal | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-20-1-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-20-1-spec-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-20-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-20-build-brief.md) | research | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-20-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-20-fold.md) | research | — |
+| [2026-12-27-prompt-TOOL-dIndexedDesign-20-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-20-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-dIndexedDesign-20-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-20-2-spec-writer.md) | log | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
+| [2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md) | diff-review | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
+| [2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round2.md](../reviews/2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round2.md) | diff-review | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 
 <!-- /gen:spec-records -->
 
@@ -72,21 +89,26 @@ whose feature reader S1 widens after TOOL-dIndexedDesign-8 lands it;
 `tools/memory-tree/BUILD-METHOD.template.md` M2, where TOOL-dIndexedDesign-8 S12 and S12 below each add a
 clause.
 
-- **S1** — The feature reader at a revision. `read_feature_designs(root, slug, rev=None)` gains its
-  `rev` argument: absent, it reads the working tree as TOOL-dIndexedDesign-8 S2 states; set, it lists
-  the build's `build/` folder at `rev` by `git ls-tree -r --name-only` through
-  `tools/memory-tree/tree_lib.py#read_git_output`, reads each file at its home name `-feature-<seg>.md` through
+- **S1** — The feature reader at a revision. `read_feature_designs(root, slug, rev=None, held=None)` gains
+  `rev` as its third argument, ahead of TOOL-dIndexedDesign-8's `held`, the records already read, which every
+  caller passes by keyword. With `rev` absent it reads the working tree as TOOL-dIndexedDesign-8 S2 states; set,
+  it reads through `read_kind_records_at(root, kind, slug, rev)`, which lists the build at that commit by
+  `git ls-tree -r --name-only` through `tools/memory-tree/tree_lib.py#read_git_output`, reads every record
+  `tree_lib.record_paths` selects there, not the home names alone, through
   `tools/memory-tree/tree_lib.py#read_blobs_at`, and keeps one whose first `**Serves:**` line, by
   `tree_lib.BIND_RE` over the first `BIND_HEAD_LINES` unfenced lines, names kind `feature-design`. Both
   bindings parse a record through one function, `parse_feature_design(text, path)`, split out of the S2
   reader the way `tools/memory-tree/gen_build_index.py#parse_spec_text` was split from `parse_spec`.
-  A `feature-design` record not at its home name is a
-  refusal at either binding, so the two hold one population. Observed by AC1 and AC2.
+  A `feature-design` record not at its home name `build/<date>-build-<unit id>-feature-<seg>.md` is a
+  refusal at either binding, so the two hold one population: a reader of home names alone would never see the
+  misnamed record, and its feature would read as added. Observed by AC1 and AC2.
 - **S2** — The interface diff, `derive_interface_changes(base, head)` in `design_lib.py`, over two values
   of S1: per feature, one change per declared `Interface` element that differs, keyed by the
   interface's name, each classified `additive` or `breaking` from §4's direction table alone, each with
   the units it touches by that table and, for a `breaking` change, the units the base declaration names
-  on that interface. `Units` and `Boundary` are read and never classified. Observed by AC1 and AC2.
+  on that interface. `Units` and `Boundary` are read and never classified. The name being the key,
+  `parse_feature_design` refuses a second interface of one name in a design, at both bindings, since the diff
+  would drop one of the two in silence. Observed by AC1 and AC2.
 - **S3** — The re-entry level, `derive_reentry_level(changes, values, flags)`: a feature re-enters at
   `feature` when any value of `values` holds by §4's trigger table, and at `unit` otherwise; the route is
   `item.design.decompose` for `feature` and `item.design.unit-spec` for `unit` (flow-steps `[design]`).
@@ -108,25 +130,28 @@ clause.
   Home `memory/builds/<slug>/build/<date>-build-<unit id>-diff-<n>.md`, `<unit id>`
   the feature's first unit in its `Units` order at head, or at base for a feature head no longer
   declares, and `<n>` the next number free for that unit; bound `**Serves:** diff <every unit the
-  feature declares at base or head>`; fields as §4's example spells them, one `Change` line per change. A
-  `**Serves:** ` literal this unit spells in `design_lib.py`, S11's plants included, carries the
-  `# census: kept cause-writer <reason>` marker, or `record_causes.py --check` reds the line. Observed by AC5
+  feature declares at base or head>`; fields as §4's example spells them, one `Change` line per change. The
+  writer spells a `**Caused-by:**` line, naming that first unit, under the record's `**Serves:**` line, and S11's
+  plants spell one under each of theirs, so `record_causes.py --check` is owed no census marker. Observed by AC5
   and AC9.
 - **S5** — The re-entry CLI, `python design_lib.py --reentry <slug> --base <rev> [--head <rev>] [--flag
   <value>]... [--write]`, `--head` defaulting to `HEAD`: one line per change, `design-lib: reentry
-  <feature> · <element> · <field> <op> · <class>`, one per feature, `design-lib: reentry <feature> ·
-  level <unit|feature> · triggers <values or none> · route <item>`, and one population line naming the
+  <feature> · <element> · <field> <op> · <class>`, two per feature, `design-lib: reentry <feature> ·
+  affected <unit ids or none>`, the value of the diff record's `Affected` field, and then `design-lib: reentry
+  <feature> · level <unit|feature> · triggers <values or none> · route <item>`, and one population line naming the
   features read at each side and what the diff does not check. `--write` writes S4's record per changed
-  feature. Exit 0 when every feature is classified; 1 on a usage error or a `--flag` S3 does not admit;
-  2 on a record S1 refuses, a revision naming no commit, or a key S3 cannot resolve. Observed by AC1 to
+  feature. Exit 0 when every feature is classified; 1 on a usage error, a `--flag` S3 does not admit, or a
+  slug neither commit holds a build for, which would else read as a build that classified nothing;
+  2 on a record S1 or S2 refuses, a revision naming no commit, or a key S3 cannot resolve. Observed by AC1 to
   AC5.
 - **S6** — The input pin, `python design_lib.py --input <slug> --kind <kind> <path> [--at <rev>]`,
   `--at` defaulting to `HEAD`. The kinds and their routes are `item.design.input`'s `outcomes` and
   `routes` in `tools/loop/loop.toml`, six today, `plan-record`, `amendment`, `plan-revision`, `patch`,
   `finding` and `playbook-run`, read with `tomllib` by `read_input_kinds(root)` through
-  `resolve_kit_dir("loop", "loop.toml", here)`, the kit's inline copy
+  `resolve_kit_dir("loop", "loop.toml", <start>)`, the kit's inline copy
   `tools/memory-tree/backlog.py#resolve_kit_dir`, imported at the call as `build_records.py` imports it, so no
-  second list of kinds exists. It prints
+  second list of kinds exists. `<start>` is this kit's place under `root`, `tree_lib.kit_rel()` joined to it:
+  the running kit's own directory in an install, and the fixture's own loop row in AC6's plant. It prints
   `design-lib: input <slug> · <kind> · <path>@<sha8> · route <item>`, `<sha8>` the commit `--at`
   names. Exit 0; 1 on a kind the row's outcomes do not hold, naming them, or a path the revision does
   not hold; 2 on no loop kit or no `item.design.input` row. Observed by AC6.
@@ -148,8 +173,7 @@ clause.
   AC7 and AC9.
 - **S8** — The inventory join, `check_inventory(root, conf, slug)` in `gen_build_index.py` and its mode
   `python gen_build_index.py --inventory <slug>`: for each `inventory` record of the build, selected by its
-  `tree_lib.read_bindings` binding, which reads `malformed` until TOOL-dIndexedDesign-34 types the kind, and
-  each `Of` line, the units whose spec reads `CLOSED` at `<rev>`, read by
+  `tree_lib.read_bindings` binding, and each `Of` line, the units whose spec reads `CLOSED` at `<rev>`, read by
   `tools/memory-tree/gen_build_index.py#read_tree_paths`,
   `tools/memory-tree/gen_build_index.py#read_blobs_at_rev` and `parse_spec_text`. Findings, each naming the
   record, the unit
@@ -158,8 +182,11 @@ clause.
   of `<slug>` or is the built unit itself, or whose spec's `section.goal` and `section.scope` bodies,
   read through `design_lib.read_spec_section`, name the built unit's id in backticks in neither; a
   record with no `Of` or no `Input`. One population line names the records, builds and units graded and
-  what the join does not check. Exit 1 on a finding, 0 on none, 2 on an `Of` revision naming no commit
-  or a record it cannot read. Observed by AC7 and AC8.
+  what the join does not check. Exit 1 on a finding, 0 on none, and 2, naming the record, on what it
+  could not grade: a record bound `inventory` that the bindings reader does not admit, which is each one until
+  TOOL-dIndexedDesign-34 types the kind; an `Of` line of another shape; an `Of` revision naming no commit; an
+  `Of` build with no spec at its revision; or a record it cannot read. Each would else print a clean verdict over
+  nothing graded. Observed by AC7 and AC8.
 - **S9** — The key. The `design.reentry` row of `tools/policy/catalogue.toml`, owner dIndexedDesign,
   gains `summary` and the `usage` line `design.reentry = ["interface-change", "planner-or-owner-flag"]`,
   its allowed set, `empty = "never"` and default unchanged; the name leaves
@@ -179,7 +206,9 @@ clause.
   `[[record-version]]` rows in `tools/loop/loop.toml` hash the per-kind table rows
   `TOOL-dIndexedDesign-34` S1 adds, so they land in that unit's pass (its S3), not here:
   `tools/loop/loop_items.py#check_record_versions` refuses a row naming no typed kind, and asks for one only of
-  a `returns` whose kind is typed, so the `@1` stands unpinned between the two passes. Their needs stay as
+  a `returns` whose kind is typed, so the `@1` stands unpinned between the two passes. This pass adds one row TOOL-dIndexedDesign-15 left missing,
+  for the typed kind `record-kind.stream-plan` its `item.design.streams` returns, which that check refused
+  without. `tools/loop/README.md` names the armed items. The three items' needs stay as
   transcribed, and so do the outcomes and routes of every row but `item.design.reentry`'s, which are S13's.
   Observed by AC9.
 - **S11** — The plants. TOOL-dIndexedDesign-8's `--decompose-fixture <dir> --plant <case>` gains the
@@ -204,8 +233,8 @@ clause.
   F6's `outcome` becomes `feature`, its witness the diff record naming the level;
   `tools/loop/loop_table.py#check_transition_tables` holds F6's outcome inside the item's set. S5's
   level line names the outcome the mover records. S11 gains the plant `reentry-held`.
-  `KIT_LOOP_VERSION` moves. The build run closes ask TOOL-dIndexedDesign-29 in
-  `memory/builds/dIndexedDesign/BACKLOG.md` when this unit lands. Observed by AC12.
+  `KIT_LOOP_VERSION` stays as it is, since a version line is the lander's to mint. The build run
+  closes ask TOOL-dIndexedDesign-29 in `memory/builds/dIndexedDesign/BACKLOG.md` when this unit lands. Observed by AC12.
 
 ## 3. Non-goals (OUT)
 
@@ -287,6 +316,7 @@ FL-B4's settlement; a set without `interface-change` lets the owner keep a break
 # TOOL-tFix-1 diff 1 — feature.record-door
 
 **Serves:** diff TOOL-tFix-1 TOOL-tFix-2
+**Caused-by:** TOOL-tFix-1
 
 - **Feature:** feature.record-door
 - **Base:** 1a2b3c4d
@@ -319,15 +349,19 @@ the right ones; an `Of` line the architect left out; and a hand-edited diff reco
 
 | Minted | Kind | Lexicon cell |
 |---|---|---|
-| `parse_feature_design`, `derive_interface_changes`, `derive_reentry_level`, `read_input_kinds` | functions in `design_lib.py` | `py.function`, asked at the pass |
-| `check_inventory` | function in `gen_build_index.py` | `py.function`, asked at the pass |
-| `--reentry`, `--base`, `--head`, `--flag`, `--write`, `--input`, `--kind`, `--at` | flags of `design_lib.py` | `cli.flag`, asked at the pass |
-| `--inventory` | flag of `gen_build_index.py` | `cli.flag`, asked at the pass |
-| the `item.design.reentry` reader | function in `tools/loop/witness_readers.py`, S10 | `py.function`, asked at the pass |
+| `parse_feature_design`, `read_kind_records_at`, `derive_interface_changes`, `derive_reentry_level`, `read_input_kinds` | functions in `design_lib.py` | `py.function`, satisfied |
+| `InterfaceChange` | the one type, in `design_lib.py` | `py.type`, satisfied |
+| `check_inventory` | function in `gen_build_index.py` | `py.function`, satisfied |
+| `--reentry`, `--base`, `--head`, `--flag`, `--write`, `--input`, `--kind`, `--at` | flags of `design_lib.py` | none |
+| `--inventory` | flag of `gen_build_index.py` | none |
+| the `item.design.reentry` reader | function in `tools/loop/witness_readers.py`, S10 | `py.function`, satisfied |
 | `unit`, `feature` | outcomes of `item.design.reentry`, S13 | none |
 | `reentry-held` | `--decompose-fixture` plant, S13 | none |
 | `diff`, `inventory` | record kinds, rows of `record-kinds.toml` | none |
 | `Feature`, `Base`, `Head`, `Change`, `Affected`, `Triggers`, `Level`, `Route`, `Input`, `Of`, `Verdict` | record fields | none |
+
+Every other function the pass mints was asked under `py.function` too, and satisfies it. The flags have no cell to
+ask: the lexicon declares no command-line surface.
 
 ### Migration
 
@@ -343,14 +377,19 @@ Live at landing; `item.design.reentry`'s stand-in leaves in the commit its reade
 - `tools/memory-tree/gen_build_index.py`: S8 and the arms of §7
 - `tools/memory-tree/record-kinds.toml`: S4, S7, written by the factory, each `unarmed` key by hand
 - `tools/memory-tree/HYGIENE.template.md`, render `memory/HYGIENE.md`: the kind region
-- `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`: S9; the mirror
-  `.governance/policy.json` holds values and not summaries, so it does not move
+- `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`: S9
+- `.governance/policy.json`: the policy mirror, which names the blob of the catalogue it renders and so follows S9
 - `help/reference/policy.md`, `memory/project/docs-undocumented.txt`: S9's render and the drained row
-- `tools/loop/loop.toml`: S10, and S13's outcomes and row F6
+- `help/policy.md`: what each value of `design.reentry` sends back to the feature design
+- `tools/loop/loop.toml`: S10, its `record-kind.stream-plan` version row included, and S13's outcomes and row F6
+- `tools/loop/README.md`: S10's armed items
 - `tools/loop/witness_readers.py`: S10's entry
-- `tools/loop/loop_lib.py`: `KIT_LOOP_VERSION` only
 - `tools/memory-tree/BUILD-METHOD.template.md`, render `memory/guides/BUILD-METHOD.md`: S12
 - `tools/memory-tree/README.md`: S12
+- `.claude/agents/gov-architect.md`, `.claude/agents/gov-spec-writer.md`: re-rendered, for S12's clause and the
+  architect's S10 return
+- `memory/map/generated/symbols.json`, `memory/guides/SESSION-KICKOFF.md`: the symbol map and the kickoff
+  manifest's audit stamp, which follow
 
 ### Alternatives rejected
 
@@ -377,9 +416,10 @@ Live at landing; `item.design.reentry`'s stand-in leaves in the commit its reade
   line names what it does not check.
 - risks — a re-spelled contract token reads `breaking`, which errs toward re-designing the feature.
 - testing — each plant's red case and its clean twin, each `design.reentry` value planted, `[]`
-  refused.
+  refused where no valid revision precedes it.
 - migration — none.
-- user docs — M2's clause and the kit README's rule; `help/reference/policy.md` renders keys from the
+- user docs — M2's clause, the kit README's rule, the loop README's armed items and the key's entry in
+  `help/policy.md`; `help/reference/policy.md` renders keys from the
   catalogue, whose row gains its summary.
 
 ## 6. Acceptance criteria
@@ -404,7 +444,9 @@ Live at landing; `item.design.reentry`'s stand-in leaves in the commit its reade
 - **AC4** — When the committed set is `["review-cross-unit-flaw"]`, `--reentry` over `reentry-breaking`
   prints level `unit`, over `reentry-consumer` with `--flag review-cross-unit-flaw` prints `feature`, and
   with `--flag planner-or-owner-flag` prints `unit`; with `["planner-or-owner-flag"]` the latter prints
-  `feature`; with `[]` it exits 2 naming `design.reentry`; and `--flag interface-change` exits 1.
+  `feature`; with `[]`, committed where no valid revision of the policy file precedes it, it exits 2 naming
+  `design.reentry`, while over an earlier valid value the run reads that value, the policy kit's
+  `policy-file.on-invalid` default, so the arm plants the empty set first; and `--flag interface-change` exits 1.
   Red when: a flag outside the set raises the level, or the empty set is read as a value.
 - **AC5** — When `--reentry tFix --base HEAD~1 --write` runs twice over `reentry-breaking`, it writes
   `…-TOOL-tFix-1-diff-1.md` and then `…-diff-2.md`, each bound `**Serves:** diff TOOL-tFix-1
@@ -459,7 +501,7 @@ Live at landing; `item.design.reentry`'s stand-in leaves in the commit its reade
 
 ## 7. Gates
 
-`memory hygiene` · `memory-hygiene self-test` · `build-index selftest` · `kit/dogfood doc parity` · `policy check` · `policy fixtures` · `tier2-review self-test` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `loop transition tables` · `loop definition` · `kit version markers` · `branch-guard self-test` · `govkit selftest` · `record-kinds` · `record causes (causes and orphans over the legacy population)` · `loop item kind` · `loop position fixtures` · `docs`
+`memory hygiene` · `memory-hygiene self-test` · `build-index selftest` · `kit/dogfood doc parity` · `policy check` · `policy fixtures` · `tier2-review self-test` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `loop transition tables` · `loop definition` · `kit version markers` · `branch-guard self-test` · `govkit selftest` · `record-kinds` · `record causes (causes and orphans over the legacy population)` · `loop item kind` · `loop position fixtures` · `docs` · `check-wiring self-test`
 
 New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · each re-entry, input and inventory plant red and its clean twin green, the four `design.reentry` values and `[]` planted, staged by classifying a removal `additive` · none
 
@@ -503,6 +545,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC12 · the `reentry-hel
   missing column, by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-5 · 2026-12-04 · §2 preamble, S10, S13 · §3 Edges · §4 Evidence, Inventory, Files touched · §6 AC9, AC12 · §7 · §8 F1, F3 · the landed preconditions re-cite `tools/memory-tree/record_kinds.py#add_record_kind` and `tools/loop/loop_items.py`, S10's version rows read in `tools/loop/loop.toml`, and drop the wait, F3 re-cites `tools/playbook/row_checks.py#derive_patch_class` and withdraws its ask, and F1's ask is withdrawn as S13 makes row F6 of `tools/loop/loop.toml` fire on the feature level, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 29, 30, 31.
 - rev-6 · 2026-12-26 · §1 · §2 preamble, S1, S3, S4, S6 to S10, S12, S13 · §3, its Edges · §4 Evidence, A diff record, Inventory, Rollout, Files touched, Alternatives rejected · §5 · AC6 to AC9, AC11, AC12 · §7 · §8 F5, F6, F7 · §10 · the factory takes its columns as flags and writes no `unarmed` key, which TOOL-dIndexedDesign-8 S14 admits on an untyped row; the inventory home names a digit, since a bare glob matches a landed record; of the three items only `item.design.reentry` holds a stand-in, which leaves with its `WITNESS_READERS` entry; the input row's outcomes read `plan-revision`; an inventory binds from TOOL-dIndexedDesign-34's pass on; M2's clause is funded inside the render; line citations became symbols; the leg line gains `branch-guard self-test`, `govkit selftest`, `record-kinds`, `record causes (causes and orphans over the legacy population)`, `loop item kind`, `loop position fixtures` and `docs`; an edge to unit 1, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-7 · 2026-12-27 · §2 S1, S2, S4, S5, S6, S8, S10, S13 · §4 A diff record, Inventory, Files touched · §5 testing, user docs · AC4 · §7 · folds `2026-12-27-build-TOOL-dIndexedDesign-20-deviation-610`, `2026-12-27-build-TOOL-dIndexedDesign-20-deviation-611`, `2026-12-27-build-TOOL-dIndexedDesign-20-deviation-612`, `2026-12-27-build-TOOL-dIndexedDesign-20-deviation-613`, `2026-12-27-build-TOOL-dIndexedDesign-20-deviation-614`, `2026-12-27-build-TOOL-dIndexedDesign-20-deviation-615`, `2026-12-27-build-TOOL-dIndexedDesign-20-deviation-616`, `2026-12-27-build-TOOL-dIndexedDesign-20-deviation-617`, `2026-12-27-build-TOOL-dIndexedDesign-20-deviation-618`, `2026-12-27-build-TOOL-dIndexedDesign-20-deviation-619` against the pass commits 3335d080c2 and b565090490: `rev` stands ahead of `held`; the revision binding reads every record of the build; a doubled interface name and a slug naming no build are refused; the affected units print on their own line; the diff record carries its cause; the input kinds are read from the loop kit under the root graded; the empty set is refused only where no valid revision precedes it; the inventory join refuses what it could not grade; no lexicon surface grades a flag; Files touched gains the pages and the renders that follow, the policy mirror among them, and no kit version moves; §7's leg line gains `check-wiring self-test`, which the agent files trip, by `2026-12-26-prompt-TOOL-dIndexedDesign-20-fold`.
 
 ## 10. Reuse audit
 

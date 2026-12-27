@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-15 — the planner's `design.streams` item: the planning workflow, its run decision under `design.streams-when`, and the stream plan checked against order, write sets and the overlap record
 
-**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 15 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-8 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 15 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0397@155d665e whole
 **Carries:** node:item.design.streams
@@ -15,10 +15,25 @@
 | [2026-10-28-build-TOOL-dIndexedDesign-1-reuse-scout-d.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-reuse-scout-d.md) | research | TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-1 |
 | [2026-10-28-build-TOOL-dIndexedDesign-1-spec-stage-returns.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-spec-stage-returns.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-16 |
 | [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
+| [2026-12-26-build-TOOL-dIndexedDesign-15-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-dIndexedDesign-15-1-acceptance-ledger.md) | log | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-15-deviation-594.md](../build/2026-12-26-build-TOOL-dIndexedDesign-15-deviation-594.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-15-deviation-595.md](../build/2026-12-26-build-TOOL-dIndexedDesign-15-deviation-595.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-15-deviation-596.md](../build/2026-12-26-build-TOOL-dIndexedDesign-15-deviation-596.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-15-widen-27.md](../build/2026-12-26-build-TOOL-dIndexedDesign-15-widen-27.md) | widen | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-15-deviation-657.md](../build/2026-12-27-build-TOOL-dIndexedDesign-15-deviation-657.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-15-deviation-661.md](../build/2026-12-27-build-TOOL-dIndexedDesign-15-deviation-661.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-15-deviation-712.md](../build/2026-12-27-build-TOOL-dIndexedDesign-15-deviation-712.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-46-reuse-scout.md](../build/2026-12-27-build-TOOL-dIndexedDesign-46-reuse-scout.md) | research | TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-37 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-fix-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-16 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-15-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-15-1-prompt-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-15-2-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-15-2-spec-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-15-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-15-build-brief.md) | research | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-15-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-15-fold.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-3 |
+| [2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md) | diff-review | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
+| [2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round2.md](../reviews/2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round2.md) | diff-review | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 
 <!-- /gen:spec-records -->
 
@@ -47,7 +62,8 @@ each value of the key is seen on its planted case (the owner's CL-3 and FK-3-3).
   under `memory/builds/<slug>/spec/` read by `tools/memory-tree/gen_build_index.py#parse_spec`, handed
   the family alternation as its second argument, without which a header's backlog verbs refuse to
   parse, those whose status
-  is not in `TERMINAL` of `tools/memory-tree/tree_lib.py`, each with its `id`, declared `order`,
+  is not in `TERMINAL` of `tools/memory-tree/tree_lib.py` and, for `check`, the terminal ones too, each with
+  its `id`, `status`, declared `order`,
   `writes`, which is the Files touched words and each `New arm:` line's suite path, None where the spec
   has no Files touched sub-head, and `consumes`. Its overlap rows are the overlap record's (`record.overlap`, shared
   interface I7), taken from the join that writes that record, TOOL-dIndexedDesign-2 S1's
@@ -61,18 +77,21 @@ each value of the key is seen on its planted case (the owner's CL-3 and FK-3-3).
   - `python plan_streams.py context <slug>` prints the newest overlap record's path, or `overlap
     record: none yet`, then one line per unit, `unit <id> · order <n|none> · writes <word> …`, one
     line per pair of this build's units whose write sets meet, `meets <id> · <id> · <path>`, and one
-    line per overlap row, `foreign <id> · <other build's id> · <path> · acknowledged|unacknowledged`,
+    line per other build its overlap rows name, `foreign <build> · <n> overlap(s) · <m> unacknowledged`,
     the planning workflow's input.
   - `python plan_streams.py write <slug> --from <file>` reads a `[[stream]]` TOML file in
     TOOL-dTotalRecall-25 S2's schema, runs `check_stream_plan` (TOOL-dTotalRecall-25 S3) and S3's
     arms, and on no finding writes the record (S5) and prints its path; any finding exits 1 naming it,
     and nothing is written.
-  - `python plan_streams.py check <slug>` re-derives the build's newest stream-plan record against the
-    specs and the overlap rows as they stand, the item's witness: exit 0, or 1 naming each finding.
+  - `python plan_streams.py check <slug>` re-derives the build's newest stream-plan record against every
+    spec of the build, a terminal unit read as done, and the overlap rows as they stand, the item's witness:
+    exit 0, or 1 naming each finding.
   Observed by AC1 to AC5 and AC7.
 - **S3** — The plan's arms, `check_stream_pairing(plan, units, pairs)` in `plan_streams.py`, each a
   finding naming the units, their streams and the cause:
-  - (a) coverage: every planned unit is a unit of the build exactly once, and every unit is planned;
+  - (a) coverage: every planned unit is a unit of the build exactly once, and every unit is planned. A unit
+    `check` reads as done may be planned or not and runs at once with nothing, so its closing reds no plan and
+    (b) to (d) pass it by, while a planned unit the build does not hold is still refused;
   - (b) order: within one stream, a unit declared earlier is planned earlier, so the plan keeps the
     declared order and may split one declared step into several;
   - (c) pairing: two units that can run at once, the same stream at the same planned `order` or any
@@ -134,15 +153,19 @@ each value of the key is seen on its planted case (the owner's CL-3 and FK-3-3).
 - **S8** — The key's catalogue row. `design.streams-when` in `tools/policy/catalogue.toml`
   gains `summary = "Whether Design's planner runs the planning workflow to group a build's units into
   streams: only where the build asks, on every build, or never."` and `usage = 'design.streams-when =
-  "always"'`, its allowed values and default unchanged, and `python tools/policy/policy.py lists
-  --write` drains it from `tools/policy/unsummarised-keys.txt`. `help/reference/policy.md`, the
+  "always"'`, its allowed values and default unchanged. The key's one row is deleted by hand from
+  `tools/policy/unsummarised-keys.txt`, to the bytes `python tools/policy/policy.py lists --write` would
+  leave, and the list is not rendered in this pass: that writer writes nothing while
+  `memory/project/legacy-homes.txt` lacks the `TIER2_PATHS` site of `.memory-tree.conf`, as it did at the
+  pass, a row an earlier unit left owed and no write adds. `help/reference/policy.md`, the
   catalogue's render, then documents the key, and its row leaves the shrink-only
   `memory/project/docs-undocumented.txt`. S2's `when` is its literal reader, the
   call `tools/policy/check_policy.py#scan_reader_keys` counts. Observed by AC9.
 - **S9** — The docs. `tools/memory-tree/README.md` gains a section naming `plan_streams.py`, its four
-  verbs, the opt-in key and the record; `KIT_MEMORY_TREE_VERSION` in
-  `tools/memory-tree/check-memory-hygiene.sh` moves. NOT OBSERVED by a criterion: prose and a version,
-  graded by the `memory hygiene` and `kit/dogfood doc parity` legs at the close.
+  verbs, the opt-in key and the record. No kit version line moves in this pass, neither
+  `KIT_MEMORY_TREE_VERSION` nor `KIT_LOOP_VERSION`, and neither file that carries one is written: the
+  version mint is the lander's, and a bump here would mint one version twice. NOT OBSERVED by a
+  criterion: prose, graded by the `memory hygiene` and `kit/dogfood doc parity` legs at the close.
 - **S10** — The `plan` entry runs the planning workflow. Today the `plan` entry of
   `tools/roles/workflows.toml` reads `driver = "agent"` and `harness = "none"`. It becomes `driver =
   "workflow"` and `harness = "{prefix}/workflows/plan-streams.js"`, with one `[[workflow.stages]]` row,
@@ -267,12 +290,19 @@ effort and prompt. No plant is green. `gen_build_index.py --selftest` runs every
 - `memory/map/features/unattended.md`: the `workflow-scripts` claim of S6's render
 - `tools/workflows/plan-streams.js`: the render of S6, never the edit
 - `tools/workflows/check-protocol-parity.test.sh`, `tools/workflows/kit.toml`, `tools/workflows/README.md`: S6's render row
-- `tools/loop/loop.toml`: S7's `returns` and witness; `tools/loop/loop_lib.py`: `KIT_LOOP_VERSION` only
+- `tools/loop/loop.toml`: S7's `returns` and witness
 - `tools/policy/catalogue.toml`: S8
 - `help/reference/policy.md`, `memory/project/docs-undocumented.txt`: the renders of S8
-- `tools/policy/unsummarised-keys.txt`: the render of `policy.py lists --write`, never the edit
-- `tools/memory-tree/README.md`, `tools/memory-tree/check-memory-hygiene.sh`: S9
+- `tools/policy/unsummarised-keys.txt`: S8's one row, deleted by hand
+- `tools/memory-tree/README.md`: S9
 - `tools/roles/workflows.toml`: S10's `plan` entry; `.claude/roles.json` and the catalogue region of `tools/roles/README.md` its renders, never the edit
+- `tools/runtime/points.toml`, `tools/runtime/shape.py`: the `point.role-harnesses` row a declared harness owes, without which `shape.py --check-rows` reds, and that check's own fixture
+- `tools/memory-tree/check-verdict-epoch.sh`: `plan_streams.py` among its `DELEGATES`, whose closure refuses an import it does not list
+- `tools/memory-tree/kit.toml`, `tools/govkit/registry.toml`, `tools/gate-legs.json`: the guards of the legs that run the harness cases and grade the template, so each trips on the harness
+- `tools/govkit/selftest.py`, `tools/workflows/unattended-build.test.sh`: the template in each suite's planted layout, since the renderer refuses a layout missing one
+- `.gitattributes`: the `linguist-generated` mark of S6's render
+- `help/policy.md`, `help/roles.md`, `help/runtime.md`: the key, the planner's harness and its role-harness row
+- `memory/guides/SESSION-KICKOFF.md`: the kickoff manifest's audit stamp, which `tools/gate-legs.json` moves
 
 ### Alternatives rejected
 
@@ -300,8 +330,8 @@ effort and prompt. No plant is green. `gen_build_index.py --selftest` runs every
 - risks — a stale plan once a spec's write set changes; `check` re-derives it, the item's witness.
 - testing — the fixture cases, run by the pass and by `gen_build_index.py --selftest` at the close.
 - migration — none: no stream plan exists, and the key's default is unchanged.
-- user docs — the catalogue row's `summary` and `usage`, which `help/policy.md` points readers at, and
-  the memory-tree README (S9).
+- user docs — the catalogue row's `summary` and `usage`, the pages `help/policy.md`, `help/roles.md` and
+  `help/runtime.md`, and the memory-tree README (S9).
 
 ## 6. Acceptance criteria
 
@@ -314,8 +344,8 @@ effort and prompt. No plant is green. `gen_build_index.py --selftest` runs every
   `pairing —` and both stream names.
   Red when: a stream pairing two units whose write sets overlap passes because their orders differ.
 - **AC3** — When `--plant foreign-row` runs, where a second live build's spec meets one fixture unit
-  on a path, `context` prints a `foreign` line naming both units and the path, and `write` and
-  `check` print `foreign overlap —` with that unit's stream and exit 0.
+  on a path, `context` prints one `foreign` line for that build, with its overlaps and the unacknowledged
+  ones counted, and `write` and `check` print `foreign overlap —` with that unit's stream and exit 0.
   Red when: the overlap rows are not read, or a row naming another build's unit reds a plan that
   cannot sequence it.
   fixture: `derive_design_overlaps` is TOOL-dIndexedDesign-2's, built earlier in this build run.
@@ -359,7 +389,7 @@ effort and prompt. No plant is green. `gen_build_index.py --selftest` runs every
 
 ## 7. Gates
 
-`build-index selftest` · `memory hygiene` · `policy check` · `policy fixtures` · `review-join self-test` · `tier2-review self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `workflow script syntax` · `review-protocol parity (kit vs dogfood)` · `kit/dogfood doc parity` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test` · `spawn-guard self-test` · `roles catalogue` · `roles adopter self-test` · `check-wiring self-test` · `hook destinations self-test` · `govkit selftest` · `answered-calls self-test` · `record-kinds` · `instruction render (one renderer of record)` · `recall floor` · `recall floor arms`
+`build-index selftest` · `memory hygiene` · `policy check` · `policy fixtures` · `review-join self-test` · `tier2-review self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `workflow script syntax` · `review-protocol parity (kit vs dogfood)` · `kit/dogfood doc parity` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `branch-guard self-test` · `spawn-guard self-test` · `roles catalogue` · `roles adopter self-test` · `check-wiring self-test` · `hook destinations self-test` · `govkit selftest` · `answered-calls self-test` · `record-kinds` · `instruction render (one renderer of record)` · `recall floor` · `recall floor arms` · `adopt instructions selftest` · `commit-keys selftest` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `govkit refusal join` · `govkit acceptance matrix` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary`
 
 New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · the `--selftest` arm running `plan_streams.py --fixture` per case, its failing case staged by arm (c) testing only same-order units · none
 
@@ -399,6 +429,9 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 AC3 AC4 AC5 AC6 
 - rev-3 · 2026-12-03 · §7 · the leg line gains `branch-guard self-test`, `spawn-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-04 · §2 S4, S5, S7, S10 · §3 non-goal, Edges · §4 Inventory, Files touched · §6 AC10, AC11 · §7 · §8 F3 · the landed preconditions re-cite `tools/memory-tree/gen_build_index.py`, `tools/memory-tree/record_kinds.py#check_stream_plan` and `tools/loop/loop.toml` and drop the wait, and F3's ask is withdrawn as S10 changes the `plan` entry of `tools/roles/workflows.toml`, moved from TOOL-dIndexedDesign-38 S18, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 26, 27.
 - rev-5 · 2026-12-26 · §1 · §2 S1, S2, S4 to S8, S10 · §3 Edges · §4 Evidence, Files touched · §5 perf · §6 AC7, AC10, AC11 · §7 · §10 · code re-cited by symbol; the record goes through `tools/memory-tree/build_records.py#write_record`, H1 first; the `build-readme` row's `fields` follow `FRONT_MATTER_KEYS`; the harness prompt is rendered from instruction units, and S6 now requires `roles`, as S10 and AC11 already said; the landed item row has no `returns`, so the pass adds it; a stage row owes an `effort`; the leg line gains `hook destinations self-test`, `govkit selftest`, `answered-calls self-test`, `record-kinds`, `instruction render (one renderer of record)`, `recall floor` and `recall floor arms`, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
+- rev-6 · 2026-12-26 · §2 S8, S9 · §4 Files touched · §5 user docs · §7 · folds `2026-12-26-build-TOOL-dIndexedDesign-15-deviation-594`, `2026-12-26-build-TOOL-dIndexedDesign-15-deviation-595`, `2026-12-26-build-TOOL-dIndexedDesign-15-deviation-596` against the pass commit 6e6bdf3e31: Files touched gains the files that register the harness and the module; no kit version line moves; the unsummarised row is deleted by hand; §7's leg line gains the legs the added files trip, as the spec-token checker names them, by `2026-12-26-prompt-TOOL-dIndexedDesign-15-fold`
+- rev-7 · 2026-12-27 · §2 S2, S3 · folds `2026-12-27-build-TOOL-dIndexedDesign-15-deviation-657` against the pass commit 10dfe6bade: `check` reads every unit and takes a terminal one as done, and `context` counts the overlaps of each other build, by `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
+- rev-8 · 2026-12-27 · §6 AC3 · folds `2026-12-27-build-TOOL-dIndexedDesign-15-deviation-661` against the pass commit 10dfe6bade: the criterion reads the counted line S2 states, by the main loop's follow-up to the fold `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
 
 ## 10. Reuse audit
 

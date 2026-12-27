@@ -92,7 +92,7 @@ ids DEPL-aScoutedSeam-1 KICK-aScoutedSeam-1 TOOL-aScoutedSeam-1 TOOL-aScoutedSea
 | [DEPL-aScoutedSeam-1 — adopters get the scout and a resolved host tree, and the adopter-side gaps the research found are handed over](spec/2026-10-11-spec-DEPL-aScoutedSeam-1.md) | 5 | 2 | WONTDO | rev-7 | 2026-12-24 |
 <!-- /gen:build-units -->
 
-Records: 233 bound to this build, across 3 record folder(s).
+Records: 234 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -126,7 +126,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-24-prompt-TOOL-aScoutedSeam-1-brief-3.md`, `2026-12-24-prompt-KICK-aScoutedSeam-1-brief.md` and 198 more under prompts/ |
 | widen | `2026-12-24-build-KICK-aScoutedSeam-1-widen-1.md` |
-| research | `2026-10-19-build-TOOL-aScoutedSeam-3-3-agent-prompt-principles.md`, `2026-10-18-build-TOOL-aScoutedSeam-3-2-workflow-design-set.md` and 30 more under build/ |
+| research | `2026-10-19-build-TOOL-aScoutedSeam-3-3-agent-prompt-principles.md`, `2026-10-18-build-TOOL-aScoutedSeam-3-2-workflow-design-set.md` and 31 more under build/ |
 | open asks | `BACKLOG.md`, 0 open |
 | card ref | `refs/gov/builds/aScoutedSeam/card` |
 <!-- /gen:build-routes -->

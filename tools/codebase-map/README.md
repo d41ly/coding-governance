@@ -108,7 +108,7 @@ project specifics live in exactly two files the adopting repo owns.
   `absent — <why>`, and the whole stays under `HOUSE_INDEX_MAX_BYTES`. `--slot <slug> <unit> --role
   <role>` prints a unit's `task:reuse` block from its newest scout record, as `reuse.delivery`
   routes it, which `handoff.py render` hands each work order; `--bench` builds aScoutedSeam's case
-  trees and their indexes for the workflows kit's `reuse-bench.js`; `--fixture --plant <case>` runs the
+  trees and their indexes for the repository's `reuse-bench` experiment entry; `--fixture --plant <case>` runs the
   cases `selftest.py` runs. The user page is `help/reuse.md`.
 - `dossier_move.py` — where a dossier's prose goes (TOOL-dLinkedLibrary-19, TOOL-dLinkedLibrary-50).
   `plan --build <slug> --unit <id>` prints each part still to move and each seam with no proposal

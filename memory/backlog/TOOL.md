@@ -488,6 +488,7 @@ Cite ids, never line numbers.
 | [TOOL-dClosedLoop-2](../builds/dClosedLoop/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | NO CADENCE ITEM RUNS UNDER kits.host = os-scheduler.… |
 | [TOOL-dClosedLoop-3](../builds/dClosedLoop/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE REUSE BENCH REFUSES BOTH TRACKED CASE FILES.… |
 | [TOOL-dClosedLoop-4](../builds/dClosedLoop/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | NO LEG RUNS THE HOOK DISPATCHER'S SUITE. tools/runtime/dispatch.js runs… |
+| [TOOL-dClosedLoop-5](../builds/dClosedLoop/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THE DEPARTURES REPORT STILL RUNS carries.py, WHICH dIndexedDesign… |
 | [TOOL-dDeclaredLoop-35](../builds/dDeclaredLoop/BACKLOG.md) | DEFERRED | MED | TOOL-dDeclaredLoop-34 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dDeclaredLoop-101](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | MED | — | 2026-10-26 | THE ABSENT-EXPANSION REFUSAL ADMITS A VALUE ON A CORE POINT.… |
 | [TOOL-dDeclaredLoop-102](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A NEW POLICY KEY LANDS WITHOUT ITS PRESET VALUES. v2:1421 lets no key… |
@@ -638,18 +639,20 @@ Cite ids, never line numbers.
 | [TOOL-dHonouredPark-8](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | --review keys its convergence loop on --subject alone, so a build's… |
 | [TOOL-dHonouredPark-9](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | The verdict-epoch bump is only ever discovered AFTER a red bar.… |
 | [TOOL-dHonouredPark-10](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | check 29 has no terminal-run exemption, so an ABORTED run that used the… |
-| [TOOL-dIndexedDesign-17](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | MED | TOOL-dIndexedDesign-1 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
-| [TOOL-dIndexedDesign-18](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-16 | 2026-10-23 | THE CARRIES INSTRUMENT READS NO AMENDMENT. carries.py (the bootstrap… |
-| [TOOL-dIndexedDesign-19](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-10 | 2026-10-26 | THE repeat ROUTE READS A PLAYBOOK BY PATH. dKeptSession carries… |
-| [TOOL-dIndexedDesign-21](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-3 | 2026-10-28 | THE DESIGN AUDIT'S POLICY KEY IS READ AT THE LANDED REVISION.… |
-| [TOOL-dIndexedDesign-22](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-3 | 2026-10-28 | AN UNSET DERIVED-DEFAULT KEY IS A ROLES ERROR. TOOL-dBoundRoles-21 S1… |
-| [TOOL-dIndexedDesign-23](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-1 | 2026-10-28 | AN OWNING BUILD HAS NO WITNESS-READER CONTRACT TO ARM ITS STAND-IN… |
-| [TOOL-dIndexedDesign-25](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-9 | 2026-10-28 | THE SECTION TABLE KEYS ON THE ORDINAL. TOOL-dTotalRecall-9's sections… |
-| [TOOL-dIndexedDesign-26](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | MED | TOOL-dIndexedDesign-12 | 2026-10-28 | implements ADMITS NO PINNED CLAUSE. PLAY-dOrderedCharter-28 S3 allows a… |
-| [TOOL-dIndexedDesign-27](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-15 | 2026-10-28 | THE plan WORKFLOW HAS NO HARNESS. TOOL-dBoundRoles-1 S4 gives the plan… |
-| [TOOL-dIndexedDesign-28](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-14 | 2026-10-28 | THE ### Bug classes FIELD DOES NOT READ THE SCOUT.… |
-| [TOOL-dIndexedDesign-29](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-20 | 2026-10-28 | ROW F6 READS NO FEATURE-LEVEL RE-ENTRY. TOOL-dDeclaredLoop-13's row F6… |
-| [TOOL-dIndexedDesign-30](../builds/dIndexedDesign/BACKLOG.md) | DEFERRED | LOW | TOOL-dIndexedDesign-20 | 2026-10-28 | TWO DECLARED-DIRECTION CLASSIFIERS. PLAY-dOrderedCharter-36 S5 specs a… |
+| [TOOL-dIndexedDesign-30](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-10-28 | TWO DECLARED-DIRECTION CLASSIFIERS. PLAY-dOrderedCharter-36 S5 specs a… |
+| [TOOL-dIndexedDesign-55](../builds/dIndexedDesign/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE BUILD OWES ITSELF ITS COVERAGE READING. Under… |
+| [TOOL-dIndexedDesign-56](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE SCOPE SECTION READS structure. By… |
+| [TOOL-dIndexedDesign-57](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE ACCEPTANCE CRITERIA SECTION READS structure. By… |
+| [TOOL-dIndexedDesign-58](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE GATES SECTION READS structure. By… |
+| [TOOL-dIndexedDesign-59](../builds/dIndexedDesign/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE REUSE BENCH HAS NOT RUN ON ITS NEW HARNESS. TOOL-dIndexedDesign-5… |
+| [TOOL-dIndexedDesign-60](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE EXPERIMENT HARNESS CANNOT RUN AS A SUPERVISED ACT. The runtime… |
+| [TOOL-dIndexedDesign-61](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE FAN-OUT CHECKER DOES NOT GRADE THE EXPERIMENT HARNESS'S AGENT… |
+| [TOOL-dIndexedDesign-62](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | EVERY EXPERIMENT ENTRY IS HELD TO ONE FAN. tools/runtime/shape.py… |
+| [TOOL-dIndexedDesign-63](../builds/dIndexedDesign/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE SCOUT'S BUG CLASSES WAIT ON THEIR REPLAY. TOOL-dIndexedDesign-14… |
+| [TOOL-dIndexedDesign-64](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THE PLACEMENT TABLE STILL HOLDS THE DESIGN ROUTE FOR THE OWNER.… |
+| [TOOL-dIndexedDesign-65](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THREE SPEC CUTOFFS LANDED BLANK. TOOL-dIndexedDesign-38 §8 F3 leaves… |
+| [TOOL-dIndexedDesign-66](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | TWO READERS END A SPEC'S ACCEPTANCE SECTION AT A HEADING INSIDE A… |
+| [TOOL-dIndexedDesign-67](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THREE BEHAVIOURS STAND BESIDE THE SHARED FORM THEY REPEAT.… |
 | [TOOL-dLandedOwners-5](../builds/dLandedOwners/BACKLOG.md) | OPEN | MED | — | 2026-11-19 | DDECLAREDLOOP'S PENDING REVIEW CYCLE ROW READS STALE NOW THAT ITS BUILD… |
 | [TOOL-dLightToll-7](../builds/dLightToll/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | THE CLOSING REVIEW'S FOUR MEDIUMS, BATCHED. Round 1 of the closing diff… |
 | [TOOL-dLinkedLibrary-27](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A REUSE ENTRY BESIDE ITS DOSSIER IS NO OVERLAY PART.… |
