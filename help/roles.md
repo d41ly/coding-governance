@@ -283,8 +283,10 @@ reference; this page is the short version.
    opens with that, and adds `### closing the pass`, which holds the form of each section and the return, and
    `### your budget`, the number of calls a pass takes. The writer runs no checker, and its `summary` names the one that is owed.
    You, the dispatcher, run it: `python <prefix>/check-spec-tokens.py --run-checks <spec path>`. When it exits other than 0, send
-   the red lines to the same agent, which still holds its context, and run the command again after the fix. An order for a written spec, for an item or for any other role has none of
-   this, and neither has one in a repository without `check-spec-tokens.py`.
+   the red lines to the same agent, which still holds its context, and run the command again after the fix.
+   When it returns the unit in `refused` as blocked, read what is missing, supply it and send the same agent on.
+   A fork it left open, which `summary` names, is the owner's to settle, so do not pick for them.
+   An order for a written spec, for an item or for any other role has none of this, and neither has one in a repository without `check-spec-tokens.py`.
 6. **The agent runs as a native type.** Each role is rendered into `.claude/agents/gov-<role>.md`,
    which starts without the full charter and at the reasoning effort the policy file sets, held to
    the floor `medium` that only your own policy key goes below (see "The effort floor" below). It

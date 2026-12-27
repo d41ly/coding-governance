@@ -506,7 +506,9 @@ adds them on both routes and in the prompt writer's copy, where no `--item` is g
 this kit and an unfenced line of the one spec holds `handoff.SCAFFOLD_MARKER`; any other order is what it was without them.
 The writer then runs no checker. The return's `summary` names the command that is owed, and
 THE DISPATCHER RUNS IT, `python <prefix>/check-spec-tokens.py --run-checks <spec path>`: where it exits other than 0, the
-dispatcher sends the red lines back to the same agent and runs it again after the fix. NOT CHECKED: that the dispatcher runs it, nor that the agent obeys the
+dispatcher sends the red lines back to the same agent and runs it again after the fix.
+Where the return holds the unit in `refused` as blocked, the dispatcher reads what is missing, supplies it and sends the same agent on.
+A fork the writer left open, which `summary` names, is the owner's to settle and never the dispatcher's. NOT CHECKED: that the dispatcher runs it, nor that the agent obeys the
 texts; the commit hook's hygiene check refuses a spec whose form is broken, and the bar runs the rest.
 THE ENTRY POINTS (TOOL-aCountedHours-27): the framing's `open` lists what the destination opens first, `- <path>` or
 `- <path>#<symbol>` a line, placed as `### framing:open` after the handed inputs. `handoff.check_entry_points`, at the

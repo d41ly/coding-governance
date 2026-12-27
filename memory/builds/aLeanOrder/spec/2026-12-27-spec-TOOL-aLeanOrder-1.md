@@ -13,6 +13,7 @@
 | [2026-12-27-build-TOOL-aLeanOrder-1-trial-instruments.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-trial-instruments.md) | research | — |
 | [2026-12-27-build-TOOL-aLeanOrder-1-trial-results.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-trial-results.md) | research | — |
 | [2026-12-27-build-TOOL-aLeanOrder-1-widen-1.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-widen-1.md) | widen | — |
+| [2026-12-27-build-TOOL-aLeanOrder-1-widen-2.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-widen-2.md) | widen | — |
 | [2026-12-26-prompt-TOOL-aLeanOrder-1-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aLeanOrder-1-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aLeanOrder-1-2-orienter.md](../prompts/2026-12-26-prompt-TOOL-aLeanOrder-1-2-orienter.md) | log | — |
 | [2026-12-26-prompt-TOOL-aLeanOrder-1-3-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aLeanOrder-1-3-prompt-writer.md) | log | — |

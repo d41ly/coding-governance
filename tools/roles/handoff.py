@@ -596,23 +596,28 @@ The spec file is scaffolded with every heading it needs. Replace each `%(marker)
 drop no `##` heading. You run no checker and write no other file. The harness runs every check on the spec after you return, and comes back
 to you only with a fault. Read no guide, no template and no older spec to learn the form. These lines are all of it:
 
-- **Header**: the status OPEN becomes SPECCED, and nothing else on that line changes.
+- **Header**: the status OPEN becomes SPECCED and the date becomes today's. Nothing else on that line changes.
 - **Scope**: `- **S1** — <what is built>. Observed by AC1.`, or `NOT OBSERVED: <why>` in place of the criterion.
+  An item that retires, removes or replaces a backticked name adds `**Readers:** by name: <what spells it, or READER NOT IN TREE and why> by value: <what derives from its value, or NO VALUE READERS and why>`.
 - **Files touched**: one backticked path a bullet, all of them, tests and help pages too.
 - **Acceptance**: `- **AC1** — When `<command>` runs, <what it shows>.` and under it `  Red when: <the break that turns it red>.` No criterion runs
   a whole suite. No other line of the file starts with `AC1` or another criterion's label.
-- **Gates**: one line of backticked leg names and `·`, holding every leg that `python %(checker)s --legs-for <each file touched>` prints without the word `broad`. A new test arm adds a line
+- **Gates**: one line of backticked leg names and `·`, holding every leg that `python %(checker)s --legs-for <each file touched>` prints without the word `broad`. Where it prints none, or refuses because every path is new, name one leg of `%(legs)s` that grades the change. A leg with no guard will do, and the line is never empty. A new test arm adds a line
   `New arm: <suite path> · covers <AC ids> · <what stages its failing case> · <floor to move, or none>`.
-- **Open questions**: `none`, or the one shape below, with the options ranked most feature-rich first and the pick the first of them.
+- **Open questions**: `none`, or one bullet a fork, its options ranked most feature-rich first. Before you settle one, run `python %(handoff)s owner-question --kind fork --build %(slug)s`.
+  Where it prints `resolve`, the first option is the pick:
   `- **F1** — <question> (a) <option>. (b) <option>. RESOLVED (agent, <date>, delegated): (a) — <why>. options: (a) > (b) · pick: (a) · admitted-by: principle.p18`
+  On any other answer, a refusal too, the fork is not yours: leave it open, and name it in `summary`:
+  `- **F1** — <question> (a) <option>. (b) <option>. Recommended: (a) — <why>.`
 - A claim about code cites `path#symbol`. Every number with a unit, a second or a count of files, has PINNED and its date on its own line.
 
 Return one JSON object, and nothing after it:
-`{"outcome": "done", "authored": ["%(unit)s"], "alreadyPresent": [], "refused": [], "summary": "<two sentences> Owed by the dispatcher: python %(checker)s --run-checks %(spec)s. Send red lines back to this same agent.", "establishes": []}`"""
+`{"outcome": "done", "authored": ["%(unit)s"], "alreadyPresent": [], "refused": [], "summary": "<two sentences> Owed by the dispatcher: python %(checker)s --run-checks %(spec)s. Send red lines back to this same agent.", "establishes": [<rows by the schema below, or none>]}`
+A handed fact you found false and worked past is a `repair` row there."""
 BUDGET_HEAD = "### your budget"
 BUDGET_TEXT = BUDGET_HEAD + """
 
-A pass like this takes 15 to 25 calls. At call 30 stop: return what stands, with `summary` opening `blocked:` and naming what is missing and what it needs.
+A pass like this takes 15 to 25 calls. At call 30 stop, leave what stands in the file, and return with `authored` empty and the unit in `refused` as `<unit> · blocked: <what is missing and what it needs>`. `summary` still ends with the owed command.
 Read what the order names and what the design changes. Probe a claim where the design falls if it is wrong, and take the rest from the
 code you read. A fixture that runs for minutes is the builder's: name it in the criterion and do not run it whole."""
 FRAME_BLOCK_SLOTS = {**dict(zip(lib.WORK_ORDER_BLOCKS, ("role", "material", "boundaries", "return", "return"))),
@@ -1500,11 +1505,11 @@ def resolve_unit_spec(root, memory_root, slug, unit):
 def render_scaffold_texts(root, memory_root, slug, role, unit, item):
     """`(opening, blocks)`, what a spec writer's order over an unfilled scaffold adds (TOOL-aLeanOrder-1): the paragraph
     its opening leads with, `COMPLETE_TEXT`, and `CLOSING_TEXT` and `BUDGET_TEXT` as `render_handoff`'s authored blocks.
-    `("", [])`, which leaves the order as it was, unless `role` is the spec writer, `unit` names one unit, `item` is
-    None, `SPEC_CHECKER` stands beside this kit and `resolve_unit_spec` finds one spec holding `SCAFFOLD_MARKER` on a line
-    outside every fence. Two specs of the unit are no refusal here, since such an order renders."""
+    `("", [])`, which leaves the order as it was, unless `role` is the spec writer, `item` is None, `SPEC_CHECKER` stands
+    beside this kit and `resolve_unit_spec` finds one spec holding `SCAFFOLD_MARKER` on a line outside every fence; it finds
+    none for a `unit` of None. Two specs of the unit are no refusal here, since such an order renders."""
     checker = KIT_DIR.parent / SPEC_CHECKER
-    if role != "gov-spec-writer" or not unit or item is not None or not checker.is_file():
+    if role != "gov-spec-writer" or item is not None or not checker.is_file():
         return "", []
     try:
         spec = resolve_unit_spec(root, memory_root, slug, unit)
@@ -1513,8 +1518,9 @@ def render_scaffold_texts(root, memory_root, slug, role, unit, item):
     if spec is None or not any(SCAFFOLD_MARKER in (line or "")
                                for _n, line in lib.read_unfenced_lines(lib.load_text(root / spec))):
         return "", []
-    closing = CLOSING_TEXT % {"marker": SCAFFOLD_MARKER, "unit": unit, "checker": lib.render_script_path(root, checker),
-                              "spec": lib.render_script_path(root, root / spec)}
+    paths = {"checker": checker, "spec": root / spec, "handoff": KIT_DIR / "handoff.py", "legs": KIT_DIR.parent / lib.GATE_MANIFEST}
+    closing = CLOSING_TEXT % {"marker": SCAFFOLD_MARKER, "unit": unit, "slug": slug,
+                              **{name: lib.render_script_path(root, path) for name, path in paths.items()}}
     return COMPLETE_TEXT, [(FRAME_BLOCK_SLOTS[CLOSING_HEAD], closing, None), (FRAME_BLOCK_SLOTS[BUDGET_HEAD], BUDGET_TEXT, None)]
 
 
