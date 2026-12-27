@@ -1,4 +1,4 @@
-<!-- gov:kit roles@1.42 -->
+<!-- gov:kit roles@1.43 -->
 # roles — the role catalogue: one agent definition per role, the workflow table, and the checker
 
 A governed session runs its LLM work through twelve declared WORKFLOWS — `orient`, `research`, `reuse`,

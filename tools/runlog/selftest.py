@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""selftest.py — the runlog kit's arms. gov:kit runlog@1.28
+"""selftest.py — the runlog kit's arms. gov:kit runlog@1.29
 
     python <this kit>/selftest.py
 
