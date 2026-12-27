@@ -69,6 +69,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
+| run state | `RUN.md` |
 | briefs | `2026-12-27-prompt-TOOL-aSparedStart-1-brief.md` |
 | card ref | `refs/gov/builds/aSparedStart/card` |
 <!-- /gen:build-routes -->
