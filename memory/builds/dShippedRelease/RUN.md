@@ -264,3 +264,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-27T21:44:49Z dispatch · item 840a7f60 DEPL-dShippedRelease-55 · reason tools/integrations/release.py tools/integrations/release_fixture.py
 
 2026-12-27T21:44:51Z brief · item DEPL-dShippedRelease-55 · reason f04202fe0925 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-55-build-brief.md
+
+2026-12-27T22:19:29Z dispatch · item 91cfc923 DEPL-dShippedRelease-6 · reason tools/integrations/engines/compose_systemd.py tools/integrations/engines/compose-systemd-host.sh tools/integrations/adapters.py tools/integrations/release.py tools/integrations/kit.toml tools/runtime/points.toml tools/policy/catalogue.toml memory/project/unnamed-keys.txt tools/policy/presets.toml help/reference/policy.md tools/gate-legs.json help/release.md
+
+2026-12-27T22:19:31Z brief · item DEPL-dShippedRelease-6 · reason bd6eadfca276 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-6-build-brief.md
