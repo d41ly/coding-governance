@@ -1701,8 +1701,9 @@ registered at `point.cadence-items` files yet.
 
 **A red landing files its own patch.** When the full bar on a landed commit is red, the step
 `--deploy core` ([The landing record](deploy.md)) files `python intake.py file --origin landing --build
-<slug> --sha <landed sha>`, with the text `default-branch-red <landed sha>`. One build and commit file once: a second
-filing exits 2. The patch needs no new approval from you, because it repairs a build that you approved. So its
+<slug> --sha <landed sha>`, with the text `default-branch-red <landed sha>`. [A finding of a landing's
+review](deploy.md#review-a-landing) is filed the same way, by `dispose-landing`. One build and commit file one text once: a
+second filing exits 2. The patch needs no new approval from you, because it repairs a build that you approved. So its
 receipt ratifies only while both of these hold: the build's README is on the default branch, and the landing
 record of that commit names the build. A receipt for a commit that no record names does not ratify.
 

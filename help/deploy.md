@@ -54,7 +54,8 @@ python tools/loop/deploy_items.py read-landing <sha>
 | `core` | what the full bar on the landed commit said, `green`, `red` or `refused`, and `pending` until something reads it |
 | `patch-key` | the key of the red that a patch should fix, else `-` |
 | `closes` | when the build closes, the policy key `build.closes` at the landing |
-| `distill`, `review` | what the later deploy steps said, `pending` until they run |
+| `distill` | what that deploy step said, `pending` until it runs |
+| `review` | `not-placed` and the policy value that asked for no review, `pending` until a review is finished, or `disposed` with its count of findings and its report: see [Review a landing](#review-a-landing) |
 | `carries` | what the landing brought in, `-` until it is worked out |
 
 Three answers are not a record:
@@ -189,10 +190,11 @@ prints it for you as its last line, with the commit filled in.
 | `core` | the full bar on the landed commit, described above | the bar still runs, exit 3. The `record` step runs first, so the landing has its record, `core` reading `pending`, for as long as the bar takes |
 | `record`, `distill` | the record, and its line on the decision rows | the write failed |
 | `recommend` | records whether this landing should be reviewed, one record per landing, committed on your branch. No signal is read at this stage yet, so it says `unarmed` | another change is staged, or the commit was refused. Exit 2 |
+| `review` | asks whether your policy wants this landing reviewed, and [starts that review](#review-a-landing) | a review is wanted and not finished. Exit 3 |
 | `notify` | makes sure that each build that depends on this one was told of the landing, once | a message could not be posted. Exit 1 |
 | `snapshot` | saves the build's card in the build folder, one commit on your branch | the card was not saved. Exit 2 |
 | `unlease` | copies the build's mail into its folder, lands that copy, deletes the mail from the remote, and ends the build's leases, or [hands them over](#when-units-are-left-for-another-run) | the copy could not land. Exit 3, and nothing was deleted |
-| `close` | records that the build is over, and lands that record | one of its three conditions does not hold. Exit 3 |
+| `close` | records that the build is over, and lands that record | one of its four conditions does not hold. Exit 3 |
 
 You can also run one step alone, with its name in place of `run`: `--deploy current <slug>`.
 
@@ -236,6 +238,49 @@ after that, `check_unleased` holds until the next run ends it.
 If the bar on the landed commit was red when `unlease` ran, `close` comes later, and here it cannot land yet. It prints
 `records — held · the lander's --land exited 1`, exit 3, because the lander still wants a lease that has ended for good.
 
+### Review a landing
+
+A landing can be reviewed after the push. The review never blocks the push: it blocks the end of the build. By default
+no landing is reviewed. One of these asks for a review:
+
+- the policy key `review.deploy` is `owed`, or it is `owed-above-tier` and the build has a Tier-2 unit;
+- the policy key `review.breakpoints` names `item.deploy.notify`;
+- you placed a `landing review` with your request.
+
+The step `review` of the walk decides, just before `notify`. You can also run it alone, with `--deploy review <slug> <sha>`.
+
+| It prints | Exit | What it means |
+|---|---|---|
+| `review — <sha> · not-placed · review.deploy=<value>` | 0 | nobody asked for a review, so nobody reviewed this landing. The walk goes on |
+| `review — <sha> · pending · <cause>` | 3 | a review was started. The walk stops here |
+| `UNATTENDED check 26 FAILED` or `check 37 FAILED` | 1 | the review could not be started, and the line says why. `review` keeps its value |
+| `landing — <sha> · absent` | 1 | there is no landing record yet. Run `--deploy record` first |
+| `deploy.review — refused · <why>` | 2 | the policy or the range did not read, or the landing is another build's. Nothing was started |
+
+**`not-placed` is not a clean review.** `close` then prints `landing review — <sha> · not placed · <value>`, so you can see that
+nobody looked, and it lets the build close.
+
+On exit 3 the last line holds what the review needs, as JSON: the range from `base` to `head`, the folder for the report,
+and `lenses`, the questions it asks. Pass `base`, `head`, `kind` and `reviewDir` to the review harness, with the values
+the line above it prints. The report goes to `memory/builds/<slug>/reviews/`.
+
+When the report is there, file what it found:
+
+<!-- run: no — writes a ref on the remote and requests on this machine, and carries placeholders the shell reads as redirects -->
+```bash
+python tools/loop/deploy_items.py dispose-landing <sha> <report>
+```
+
+Each confirmed finding becomes one patch request. Then `review` reads `disposed`, and the build can close. Running it
+again files nothing. <!-- usage: script:tools/loop/deploy_items.py#dispose-landing 7feb745d -->
+A report with no `## Verdict:` line is refused, exit 2, and `review` stays as it was. So is a report whose verdict is
+not `CLEAN` and that lists no findings.
+
+You do not commit the report. `unlease` commits it and lands it with the other records of the build.
+
+A walk that you run again from the top starts a wanted review again. So after `dispose-landing`, run the steps that are
+left one by one: `notify`, `snapshot`, `unlease`, `close`.
+
 ### When the close waits
 
 `close` prints `close — <slug> · held · <condition> · <why>` and names the first condition that does not hold:
@@ -245,6 +290,7 @@ If the bar on the landed commit was red when `unlease` ran, `close` comes later,
 | `check_unleased` | the build's leases have ended, or `unlease` handed them over, and its mail is copied and deleted. Run `--deploy unlease` |
 | `check_released` | the policy key `build.closes` lets a landing close the build. A value that waits for a release holds it here |
 | `check_core_settled` | the full bar on the landed commit was green, or [its red is settled](#when-a-red-is-settled) |
+| `check_landing_review` | the landing's review is finished, or your policy asked for none. See [Review a landing](#review-a-landing) |
 
 On a red with a filed patch, the build waits by itself. Each new answer of a bar on any landed commit asks `close` again,
 so the patch's green closes the build. After `flow.wait-ceiling` hours, counted from the landing record, you get one owner
@@ -291,7 +337,8 @@ commit on the ref, and `git log refs/gov/remote/landing/<sha>` shows them after 
 
 ## What it does not check
 
-- `core` and `review` can be written by anyone who may push. Before you act on one, check it at its source. The source
+- `core` and `review` can be written by anyone who may push. Before you act on one, check it at its source. `close` reads
+  `review` as it stands: it does not open the report. The source
   of `core`, `refs/gov/core-verdict/<sha>`, can be written by them too.
 - With `GATE_POST_MERGE=ci`, a CI run that never answers reads `running` for as long as you ask.
 - `close` does not read whether a release worked: no step reads a release yet.

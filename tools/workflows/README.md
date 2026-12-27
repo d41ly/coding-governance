@@ -579,10 +579,20 @@ python <kit>/review_pin.py --subject <path> [--subject <path> ...]
                            [--design-audit-runs 1|2|3] [--design-audit-seed reverted-escapes|synthetic|none]
                            [--twin never|design-records|design-and-landing|always]
                            [--unclassed refuse|reason|owner-rules]
+python <kit>/review_pin.py --landing <sha>
 # defaults: runs 2, seed reverted-escapes
 # whole-design: one line per run   {"preset": "whole-design", "walk": {"runs": 3, "run": 1, "seed": "synthetic"}}
 # otherwise: one line, a key only for each flag given
+# --landing: {"kind": "diff-review", "base": "<sha>", "head": "<sha>", "reviewDir": "<dir>", "lenses": "<which>"}
 ```
+
+`--landing <sha>` pins the review of one landing instead (DEPL-dShippedRelease-14), in the repository it is run from:
+`read_landing_pin(sha, root)`. The review is a diff review of the landed commit against its first parent, and
+`reviewDir` is the `reviews/` folder beside the run record that the range's newest commit on one wrote, the close of the
+build that landed. It prints no `preset`, which a diff review refuses, so the diff kind's default lenses read it, and
+`lenses` says `diff defaults · no Deploy lens` until a row of `lenses.toml` names `landing` in its `presets`, then `Deploy`.
+It exits 2 naming `--landing` on a SHA with no first parent here and on a range that writes no run record. The unattended
+kit's `--deploy review` runs it. What it does not check: that the commit landed.
 
 `--design-audit-runs` and `--design-audit-seed` are `review.design-audit.runs` and
 `review.design-audit.seed` (TOOL-dFairHearing-23), checked for shape only. When the printed preset is

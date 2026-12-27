@@ -42,8 +42,8 @@ refused by its id, exit 2. The loop kit's position engine files each open `intak
 asks `check_intake_ratifies` of each receipt: a `hook` receipt ratifies; a `mailbox` one only where its `proof`
 is its own record's key, never another request's (TOOL-dWellOiledMachine-76), and names a request ref the
 unattended driver's `--request-check` proves; a `cadence` one never. `origin=landing build=<slug> sha=<sha>`
-(DEPL-dShippedRelease-13 S12) is the patch of a landing's red, filed by the loop kit's `deploy.core`, one per build and
-sha: it ratifies through the mandate of the build that landed, where that build's README is on the default branch and
+(DEPL-dShippedRelease-13 S12) is a patch a landing asks for, of its red, filed by the loop kit's `deploy.core`, or of one
+finding of its review, filed by `dispose-landing` (DEPL-dShippedRelease-14), one per build, sha and text: it ratifies through the mandate of the build that landed, where that build's README is on the default branch and
 the landing record of the sha names the build. The placement check
 admits only a `breakpoint` or an `ask` for a request whose intake holds no ratifying receipt.
 
@@ -161,10 +161,10 @@ def check_receipt_cells(origin, fields) -> dict:
     return out
 
 
-def read_filed_receipt(cells, root=None):
-    """The key of a record holding a receipt with every one of `cells`, `{cell: value}`, or None."""
+def read_filed_receipt(cells, root=None, key="*"):
+    """The key of a record, of any or of `key` alone, holding a receipt with every one of `cells`, `{cell: value}`, or None."""
     home = resolve_requests_dir(root)
-    for path in sorted(home.glob("*.intake")) if home.is_dir() else []:
+    for path in sorted(home.glob(f"{key}.intake")) if home.is_dir() else []:
         for line in path.read_bytes().decode("utf-8").splitlines():
             if cells.items() <= parse_receipt(line).items():
                 return path.stem
@@ -179,7 +179,7 @@ def read_filed_message(message, root=None):
 def write_intake(text, origin, fields, root=None):
     """S2: the record of `text` arriving from `origin`, `fields` holding that origin's `ORIGIN_CELLS` -> its key,
     or None for an empty text, which writes nothing. A mailbox message already filed is refused by its id
-    (TOOL-dWellOiledMachine-27 S1), and a landing by its build and sha. Any error raises, having appended no receipt."""
+    (TOOL-dWellOiledMachine-27 S1), and a landing's by its build, sha and text. Any error raises, having appended no receipt."""
     if not isinstance(text, str):
         raise ValueError(f"the prompt is {type(text).__name__}, not text")
     if not text.strip():
@@ -189,11 +189,9 @@ def write_intake(text, origin, fields, root=None):
         filed = read_filed_message(receipt["message"], root)
         if filed:
             raise ValueError(f"message {receipt['message']} is already filed as {filed}")
-    if origin == "landing":
-        filed = read_filed_receipt(receipt, root)
-        if filed:
-            raise ValueError(f"the landing {receipt['sha'][:8]} of {receipt['build']} is already filed as {filed}")
     key = derive_intake_key(text)
+    if origin == "landing" and read_filed_receipt(receipt, root, key):
+        raise ValueError(f"the landing {receipt['sha'][:8]} of {receipt['build']} is already filed as {key}")
     stored, redacted, capped = render_intake_text(text)
     home = resolve_requests_dir(root)
     home.mkdir(parents=True, exist_ok=True)

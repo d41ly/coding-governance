@@ -6,10 +6,12 @@
                              [--design-audit-runs 1|2|3] [--design-audit-seed reverted-escapes|synthetic|none]
                              [--twin never|design-records|design-and-landing|always]
                              [--unclassed refuse|reason|owner-rules]
+  python <kit>/review_pin.py --landing <sha>
   # stdout: {"preset": "<literal>"} or {"preset": "<literal>", "optIn": {"<opt-in>": "<default>"}},
   #         plus "twin": "<value>" when --twin is given and "unclassed": "<value>" when --unclassed is;
   #         under whole-design ONE LINE PER RUN, each carrying
   #         "walk": {"runs": <runs>, "run": <1..runs>, "seed": "<seed>"}
+  #         under --landing: {"kind": "diff-review", "base": "<sha>", "head": "<sha>", "reviewDir": "<dir>", "lenses": "<which>"}
 
 It prints the arguments of ONE `tier2-review.js` spec-audit call and runs nothing. A subject is a SPEC
 subject when the harness's own `SPEC_SUBJECT_PATH` matches its path, read from the `tier2-review.js`
@@ -28,15 +30,22 @@ is `whole-design` it prints one line per run, run 1 to `runs`, each with its `wa
 carries `walk`. A `--subject` carrying a backslash is refused first, as the harness's `specsRule` refuses
 it, so a backslashed spec path is never classed a design record.
 
+`--landing` pins the review of one landing instead (DEPL-dShippedRelease-14), a diff review of the repository
+it runs in: `read_landing_pin` gives the range, from the landed commit's first parent, and where the report
+goes, beside the run record the landing's newest close wrote. A diff review takes no `preset`, so its lenses
+are the diff kind's defaults until a row of `lenses.toml` names `landing`, and `lenses` says which it is.
+
 Exit 0 = printed · 2 = refused, one stderr line naming the flag, the backslash or `SPEC_SUBJECT_PATH`.
 
 WHAT IT DOES NOT CHECK: whether an `optIn` key is a shipped opt-in lens of the preset, or its value a
-default of it. That membership is the harness's argument boundary, checked once there.
+default of it. That membership is the harness's argument boundary, checked once there. And whether the commit
+of `--landing` landed, or stands on the merge it was prepared as: its first parent is the base either way.
 """
 import argparse
 import json
 import os
 import re
+import subprocess
 import sys
 
 PRESETS = ("unit-spec", "design-audit", "whole-design")
@@ -45,6 +54,7 @@ SEEDS = ("reverted-escapes", "synthetic", "none")  # review.design-audit.seed, t
 TWINS = ("never", "design-records", "design-and-landing", "always")  # the harness's TWINS, by shape only
 UNCLASSED = ("refuse", "reason", "owner-rules")  # the harness's UNCLASSED, by shape only
 DESIGN_RECORD_PRESET = "unit-spec"  # the replay's verdict edits this one value (shared interface S9)
+LANDING_LENS, DEPLOY_LENSES, NO_DEPLOY_LENS = "landing", "Deploy", "diff defaults · no Deploy lens"
 SPEC_LINE = re.compile(r"^const SPEC_SUBJECT_PATH = /(.+)/\s*$")
 
 
@@ -94,9 +104,43 @@ def derive_pin(subjects, spec_path, opt_in, design_preset):
     return out
 
 
+def read_git(root, *args):
+    """The output of one git read in `root`, stripped; Refused naming the read git did not answer."""
+    p = subprocess.run(["git", *args], cwd=root, stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace")
+    if p.returncode != 0:
+        raise Refused("--landing: git %s did not answer: %s" % (args[0], (p.stderr.strip().splitlines() or ["no reason"])[0]))
+    return p.stdout.strip()
+
+
+def read_landing_lenses(catalogue):
+    """What reviews a landing by the lens rows of `catalogue`: `Deploy` once one names `LANDING_LENS` among its presets, the
+    diff kind's defaults until then."""
+    import tomllib
+    try:
+        with open(catalogue, "rb") as fh:
+            rows = tomllib.load(fh).get("lens", [])
+    except (OSError, tomllib.TOMLDecodeError) as e:
+        raise Refused("--landing: %s could not be read: %s" % (catalogue, e))
+    return DEPLOY_LENSES if any(LANDING_LENS in r.get("presets", ()) for r in rows) else NO_DEPLOY_LENS
+
+
+def read_landing_pin(sha, root):
+    """The arguments of one diff review of the landing of `sha` in the repository at `root`, and which lenses read it."""
+    head, base = (read_git(root, "rev-parse", "--verify", "--end-of-options", sha + tail) for tail in ("^{commit}", "^1"))
+    closed = set(read_git(root, "log", "-1", "--format=", "--name-only", "%s..%s" % (base, head), "--",
+                          ":(top,glob)**/builds/*/RUN.md").splitlines())
+    if len(closed) != 1:
+        raise Refused("--landing: the newest commit of %s..%s on a run record writes %d of them, so whose review this is "
+                      "stays unsaid" % (base[:8], head[:8], len(closed)))
+    return {"kind": "diff-review", "base": base, "head": head, "reviewDir": os.path.dirname(closed.pop()) + "/reviews",
+            "lenses": read_landing_lenses(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lenses.toml"))}
+
+
 def main(argv):
     p = argparse.ArgumentParser(prog="review_pin.py", description="the preset and optIn of one review call")
-    p.add_argument("--subject", action="append", required=True, help="a pinned subject's path; repeat per subject")
+    what = p.add_mutually_exclusive_group(required=True)
+    what.add_argument("--subject", action="append", help="a pinned subject's path; repeat per subject")
+    what.add_argument("--landing", metavar="SHA", help="a landed commit: the arguments of its diff review, no other flag read")
     p.add_argument("--opt-in", default="none", help="none, or the review.opt-in JSON object")
     p.add_argument("--design-record-preset", choices=PRESETS, default=DESIGN_RECORD_PRESET)
     p.add_argument("--twin", choices=TWINS, help="the review.twin value, passed through as the `twin` argument")
@@ -108,6 +152,9 @@ def main(argv):
                    help="the review.design-audit.seed value, each whole-design line's walk.seed")
     a = p.parse_args(argv[1:])
     try:
+        if a.landing is not None:
+            sys.stdout.buffer.write((json.dumps(read_landing_pin(a.landing, "."), ensure_ascii=False) + "\n").encode("utf-8"))
+            return 0
         bad = next((s for s in a.subject if "\\" in s), None)
         if bad is not None:
             raise Refused("--subject %r carries a backslash, which the harness's specsRule refuses; "

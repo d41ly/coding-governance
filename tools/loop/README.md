@@ -656,6 +656,10 @@ record, `core` reading `pending`, for the length of its bar, and a killed walk l
 own exit is printed and changes nothing. The re-run meets the core item again, which sets the verdict on that record, and the
 record item then prints `already recorded`. No other item is passed on a hold, and no other exit of the core item is.
 
+One step is no item. The `landing review` is a breakpoint (DEPL-dShippedRelease-14), so the walk takes its verb and its place
+from `STAGE_REVIEWS` in `breakpoints.py` and runs `--deploy review` ahead of `item.deploy.notify`, whatever the policy says,
+because the verb is what writes `not-placed`. `check-wired` joins items alone, so it does not see that verb.
+
 `check_deploy_items_wired(root)` (DEPL-dShippedRelease-58), the verb `check-wired`, joins every item of `step.deploy` that no
 `[[stand-in]]` row holds to a verb of the driver, for the walk, and to one row at the runtime kit's
 `point.command-adapters` whose `run` is that verb, for the supervisor. It exits 1 naming each item that lacks one. A row's
@@ -668,7 +672,26 @@ holds the verb the field is refused. It does not check that a verb does its item
 | `mandate` | `run_deploy_mandate` | `autonomy`, then the driver's `--authorization`, a placed patch's ratification or its held gates |
 | `notify` | `run_deploy_notify` | the build's sent mail, for the `landed` message each dependent is owed |
 | `snapshot` | `run_deploy_snapshot` | nothing: the kickoff engine's terminal card follow |
-| `close` | `run_deploy_close` | `check_unleased`, `check_released`, `check_core_settled`, in that order |
+| `close` | `run_deploy_close` | `check_unleased`, `check_released`, `check_core_settled`, `check_landing_review`, in that order |
+
+`run_deploy_review(slug, sha, root)` (DEPL-dShippedRelease-14), the verb `review`, asks `read_review_cause` for the reviewer's
+breakpoint before `item.deploy.notify`. With none it sets the landing record's `review` to `not-placed · review.deploy=<value>`,
+exit 0. With one it reads the pin of the review harness's `review_pin.py --landing <sha>`, fires the driver's `--trigger` with
+that breakpoint's cause, sets `pending` and prints the pin, exit 3. `run_review_disposal(sha, report, root)`, the verb
+`dispose-landing <sha> <report>`, files each confirmed finding of the report through `write_review_patches`, one patch request
+per text `landing-review <sha> <finding id>`, and then sets `disposed`. `check_landing_review` lets the close pass on two
+readings alone:
+
+| `review` | the close |
+|---|---|
+| `not-placed · <value>` | passes, printing `landing review — <sha8> · not placed · <value>` |
+| `disposed · <n> finding(s) · <report>` | passes |
+| `pending` | held, `pending` |
+| any other value, an empty or absent field | held, `unreadable field` |
+| a record that does not read | held, its state |
+
+What this does not check: the field against its source, since any push grant can write it; that the report reviewed this
+landing; and what the field held before, so a walk run again fires a placed review again (DEPL-dShippedRelease-60).
 
 `check_unleased` takes a lease as ended by `test_lease_ended` (DEPL-dShippedRelease-69): terminal, or `released` where
 `test_carry_forward_landing` finds a `DEFERRED` row in the build's units table at the landed commit. Such a landing owes the
@@ -685,9 +708,9 @@ build's status word at a commit, exit 0 where that is closed, for the driver's `
 driver then has `landing-records --closing` record that row through `loop_transition.py record`, `release-outcome` a field
 of it where one is given, in a worktree of its own, and lands it by the lander's `--records-after-close`, since the lease
 that `check_unleased` finds over can fence nothing (DEPL-dShippedRelease-68). The records landing before it asks
-`check_close_due`, the last two terms, while the lease is still live, so the transition rides the landing that carries
-the mailbox's copies: `run_landing_records`, the verb `landing-records`, commits those copies and that transition, and
-refuses a tree holding any other work. Exit 5 of either verb, `NOTHING_OWED`, is its word for nothing left to land, so no
+`check_close_due`, the last three terms, while the lease is still live, so the transition rides the landing that carries
+the mailbox's copies: `run_landing_records`, the verb `landing-records`, commits those copies, the review records of the
+build's `reviews/` and that transition, and refuses a tree holding any other work. Exit 5 of either verb, `NOTHING_OWED`, is its word for nothing left to land, so no
 crash reads as one. A filed red declares the runtime kit's wait `core-settled`, its clock the landing record's first
 commit.
 
@@ -705,6 +728,7 @@ python <prefix>/loop/deploy_items.py check-distill <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py read-core-verdict <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py core-settled <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py derive-red-key <sha> [--root <path>]
+python <prefix>/loop/deploy_items.py dispose-landing <sha> <report> [--root <path>]
 python <prefix>/loop/deploy_items.py check-wired [--root <path>]
 python <prefix>/loop/deploy_fixture.py --all
 python <prefix>/loop/deploy_fixture.py --case distill-empty-join

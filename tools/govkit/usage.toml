@@ -631,6 +631,13 @@ verb = "core-settled"
 flags = ["--root="]
 
 [[usage]]
+id = "script:{prefix}/loop/deploy_items.py#dispose-landing"
+shape = "verb"
+entry = "{prefix}/loop/deploy_items.py"
+verb = "dispose-landing"
+flags = ["--root="]
+
+[[usage]]
 id = "script:{prefix}/loop/loop_transition.py"
 shape = "verb"
 entry = "{prefix}/loop/loop_transition.py"

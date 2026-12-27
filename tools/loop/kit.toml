@@ -33,7 +33,7 @@ policies = [
   "review.unverified", "run.owner-deadline", "runtime.act-ceiling", "runtime.agents-in-flight", "transitions.record",
   "verdict.peer.signers", "verdict.remote.pin", "verdict.tree",
 ]
-resolves = ["agent-cap", "playbook-render", "policy", "roles", "runtime", "unattended"]
+resolves = ["agent-cap", "playbook-render", "policy", "review-harness", "roles", "runtime", "unattended"]
 # The definition names no other kit's file. Its reader is stdlib only but for `read_actor_base`, which
 # imports the memory-tree kit's compare base to read the actor-witness list at it (TOOL-dDeclaredLoop-5),
 # and `read_builds_dir`, which imports that kit's conf reader to find the builds folder of a tree whose

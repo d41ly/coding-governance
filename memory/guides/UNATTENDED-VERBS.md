@@ -472,7 +472,9 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   review's call, it prints one line of `unclassed`, `twin`, `trigger` and `reviewPolicy`. `reviewPolicy` is
   `{findings, unverified, leftShift, blocks}`, `blocks` `yes` under `review.blocks every-review`, under
   `owed-only` when the cause is `owed`, else `no`. It writes no row: a non-round `review` row would hide the
-  subject's terminal token. The build harness takes the `trigger` and `reviewPolicy` it prints.
+  subject's terminal token. The build harness takes the `trigger` and `reviewPolicy` it prints. A finished run is
+  refused, check 26, but for the subject `landing:<full sha>` where the landing record of that SHA names the build
+  (DEPL-dShippedRelease-14): a landing is reviewed after it, when its run is over.
 - `--recommend` — `--recommend <slug> --stage <s> [--reason <text> --verdict review|no-review]` scores ONE
   stage exit's review recommendation (TOOL-dDeclaredLoop-22), `item.<stage>.recommend`, and records Design's
   reason, `item.design.reason`. The SCORE form reads `review.recommendation` and
@@ -742,11 +744,21 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     record that `<sha>`'s tree lacks, it prints `already recorded` and that record, and writes none. A build with no
     unit in its generated region has none to write. Exit 1 is `--recommend`'s refusal; 2 is an index holding
     staged changes, or a commit refused, the record left staged for the same command.
+  - `--deploy review <slug> [<sha>]` (DEPL-dShippedRelease-14): the `landing review` breakpoint, which the walk runs ahead
+    of `item.deploy.notify` and which is no item of it. Where the policy places none it sets the landing record's `review` to
+    `not-placed · review.deploy=<value>`, exit 0. Where one is placed, by `review.deploy`, `review.breakpoints` or the owner's
+    request, it fires `--trigger <slug> --subject landing:<sha>`, sets `review` to `pending` and prints the arguments
+    `review_pin.py --landing <sha>` pins, exit 3: the review never holds the push, and holds the close. A refused trigger is
+    its own exit, 1, the field as it was; 2 is a read or a write that did not complete. Run the review into the build's
+    `reviews/`, then the loop kit's `deploy_items.py dispose-landing <sha> <report>`: it files each confirmed finding as a patch
+    request, by the text `landing-review <sha> <finding id>`, and sets `disposed · <n> finding(s) · <report>`; a report with
+    no `## Verdict` line is exit 2. The report rides the records landing of `--deploy unlease`. The walk run again fires a
+    placed review again (DEPL-dShippedRelease-60), so after the disposal run the items left by name.
   - `--deploy notify <slug> [<sha>]`: each dependent's `landed` notice found, as the landing's push carried it,
     `already posted`, or posted once. A build whose lease is over is sent nothing: its mailbox is closed.
   - `--deploy snapshot <slug>`: the card's terminal snapshot, one commit in this tree.
   - `--deploy unlease <slug> [<sha>]`, under `GOV_DOOR_VERB=deploy.unlease`: the build's mail is copied into its
-    folder and, with the snapshot and, where the close is due, its transition, landed as one records-only
+    folder and, with the snapshot, the review records and, where the close is due, its transition, landed as one records-only
     landing through `LANDER --prepare` and `--land`, gated as any landing. No mail ref is pruned until each copy
     is on the default branch. Then the unit leases and the build lease read `landed`, for good, unless the
     landing left a unit DEFERRED, a spec run's among them: then the build lease and each deferred unit's read
@@ -755,7 +767,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     or `records — held`, exit 3, leaves the refs and the lease as they were. It runs from a clean run branch that
     holds `<sha>`.
   - `--deploy close <slug> [<sha>]`: the build's transition into `landed`, recorded once every lease and the
-    mailbox are over, a lease that landing handed over among them, `build.closes` lets it, and the full bar on the landed commit is settled. `close — <slug> ·
+    mailbox are over, a lease that landing handed over among them, `build.closes` lets it, the full bar on the landed commit is settled, and the
+    landing's review is disposed or was not placed, which it prints as `landing review — <sha8> · not placed · <value>`. `close — <slug> ·
     held · <term> · <why>` exit 3 names the first that does not hold. A filed red declares one wait, `core-settled`,
     to `flow.wait-ceiling` hours after the landing was recorded: a core verdict of any landing asks the close again,
     and past it the owner gets one item. The transition is recorded and landed from a worktree of the advertised tip at
@@ -767,7 +780,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     its own.
   **`--close` and `--deploy close` are two acts, and neither runs the other.** `--close` is before the push: it
   grades the Definition of Done on the graded merge and commits `LANDING`. `--deploy close` is after the push and
-  after `--deploy unlease`: it records that the build is over. Dark behind `RUN_CLAIMS`: `recommend`, `notify`,
+  after `--deploy unlease`: it records that the build is over. Dark behind `RUN_CLAIMS`: `recommend`, `review`, `notify`,
   `snapshot`, `unlease`, `close` and the walk after the landing print `deploy — dark: RUN_CLAIMS is off` and exit 0;
   the items before the landing answer either way, and `land` lands with no queue.
 - `--deploy` — the landing record, `refs/gov/landing/<sha>`, one ref per landed SHA over the empty tree
