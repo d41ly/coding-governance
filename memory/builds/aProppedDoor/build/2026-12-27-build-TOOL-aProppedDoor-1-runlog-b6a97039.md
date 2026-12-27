@@ -12,27 +12,27 @@ Rendered from the run model by the runlog kit's `record` command. Every value be
 - start: b6a97039cd09579d42b0699f604fd164c63b30fe
 - phase: LANDING
 - terminal: no
-- window: 2026-12-26T10:21:48Z to 2026-12-27T13:49:28Z
+- window: 2026-12-26T10:21:48Z to 2026-12-27T19:28:29Z
 - window opened by: git
 - window closed by: last-activity
-- duration: 98860s · DERIVED from the window
+- duration: 119201s · DERIVED from the window
 - own commits: 0
 - last own commit: -
 - merged: -
 - units served: 8
 - sources present: 7 of 7
 - owner turns: launch 1 · pre-run 1 · in-window 2 · post-close 0
-- usage main: requests 604 · in 1522 · out 398842 · cache-read 329926153 · cache-write 1649127
+- usage main: requests 663 · in 1710 · out 420563 · cache-read 340999924 · cache-write 1950160
 - usage agent: requests 380 · in 776 · out 241778 · cache-read 128791103 · cache-write 5562775
 - usage workflow: requests 1015 · in 2030 · out 1771983 · cache-read 267502209 · cache-write 17678257
-- attributed calls: 1015 of 3002
+- attributed calls: 1019 of 3033
 - values withheld: 0
-- commitment: sha256 45606b51b8b3199e1a06b7706119dfbc7d3a064d8c7e23fd9193e03ef1613e70 · lines 791
+- commitment: sha256 2f1d1365502eb6e35cbb61ecf04c6b0aa7539428b560dc64e7f60caa44f20d1e · lines 855
 
 ## Timeline
 
 - events: 31 · shown 31 · elided 0
-- withheld rows: verb 347 · push 47 · push-refused 0 · gate 4 · compact 4 · limit 0 · idle 0 · workflow 21
+- withheld rows: verb 379 · push 47 · push-refused 0 · gate 4 · compact 4 · limit 0 · idle 0 · workflow 21
 
 | UTC | source | event | value | phase | rc | more |
 |---|---|---|---|---|---|---|
@@ -86,7 +86,7 @@ Rendered from the run model by the runlog kit's `record` command. Every value be
 
 ## Decisions
 
-- entries: 9 · shown 9 · aggregated no
+- entries: 10 · shown 10 · aggregated no
 - trailer near-misses: 0
 - decision-log rows the owner's: 0
 - spec marks: owner-before 0 · owner-inside 0 · agent-before 0 · agent-inside 8
@@ -97,7 +97,7 @@ Rendered from the run model by the runlog kit's `record` command. Every value be
 |---|---|---|
 | 1 | decision | 0 |
 | 2 | abort | 0 |
-| 3 | override | 1 |
+| 3 | override | 2 |
 | 4 | waiver | 0 |
 | 5 | handoff | 0 |
 | 6 | rescope-retire | 0 |
@@ -112,14 +112,15 @@ Rendered from the run model by the runlog kit's `record` command. Every value be
 | # | source | ref | verdict |
 |---|---|---|---|
 | 1 | override | memory/builds/aProppedDoor/RUN.md:114 | - |
-| 2 | spec-mark | memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-2.md | - |
+| 2 | override | memory/builds/aProppedDoor/RUN.md:116 | - |
 | 3 | spec-mark | memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-2.md | - |
-| 4 | spec-mark | memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-3.md | - |
+| 4 | spec-mark | memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-2.md | - |
 | 5 | spec-mark | memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-3.md | - |
-| 6 | spec-mark | memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-4.md | - |
+| 6 | spec-mark | memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-3.md | - |
 | 7 | spec-mark | memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-4.md | - |
-| 8 | spec-mark | memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-5.md | - |
+| 8 | spec-mark | memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-4.md | - |
 | 9 | spec-mark | memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-5.md | - |
+| 10 | spec-mark | memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-5.md | - |
 
 | # | UTC | verdict | blockers | exit |
 |---|---|---|---|---|
@@ -141,15 +142,15 @@ Rendered from the run model by the runlog kit's `record` command. Every value be
 
 ## Anomalies
 
-- anomalies: 75 · shown 0 · aggregated yes
+- anomalies: 83 · shown 0 · aggregated yes
 
 | # | kind | subclass | count |
 |---|---|---|---|
 | 1 | no-progress | - | 1 |
-| 2 | out-of-band-edit | - | 2 |
+| 2 | out-of-band-edit | - | 3 |
 | 3 | refusal-loop | - | 2 |
-| 4 | killed-verb | - | 34 |
-| 5 | destructive-git | - | 32 |
+| 4 | killed-verb | - | 40 |
+| 5 | destructive-git | - | 33 |
 | 6 | multi-run-session | - | 4 |
 
 ## Coverage
@@ -163,7 +164,7 @@ Rendered from the run model by the runlog kit's `record` command. Every value be
 | # | source | state | lines | bad |
 |---|---|---|---|---|
 | 1 | run-state | present | - | - |
-| 2 | driver | present | 693 | 1 |
+| 2 | driver | present | 757 | 1 |
 | 3 | gates | present | 4 | 0 |
 | 4 | pushes | present | 47 | 0 |
 | 5 | git | present | - | - |
@@ -174,8 +175,8 @@ Rendered from the run model by the runlog kit's `record` command. Every value be
 
 ```json
 {"schema":1,"sections":{
-"Summary":{"facts":{"run-state":"memory/builds/aProppedDoor/RUN.md","run":"1 of 1","start":"b6a97039cd09579d42b0699f604fd164c63b30fe","phase":"LANDING","terminal":"no","window":"2026-12-26T10:21:48Z to 2026-12-27T13:49:28Z","window opened by":"git","window closed by":"last-activity","duration":"98860s · DERIVED from the window","own commits":"0","last own commit":"-","merged":"-","units served":"8","sources present":"7 of 7","owner turns":"launch 1 · pre-run 1 · in-window 2 · post-close 0","usage main":"requests 604 · in 1522 · out 398842 · cache-read 329926153 · cache-write 1649127","usage agent":"requests 380 · in 776 · out 241778 · cache-read 128791103 · cache-write 5562775","usage workflow":"requests 1015 · in 2030 · out 1771983 · cache-read 267502209 · cache-write 17678257","attributed calls":"1015 of 3002","values withheld":"0","commitment":"sha256 45606b51b8b3199e1a06b7706119dfbc7d3a064d8c7e23fd9193e03ef1613e70 · lines 791"},"tables":[]},
-"Timeline":{"facts":{"events":"31 · shown 31 · elided 0","withheld rows":"verb 347 · push 47 · push-refused 0 · gate 4 · compact 4 · limit 0 · idle 0 · workflow 21"},"tables":[{"name":"events","header":["UTC","source","event","value","phase","rc","more"],"rows":[
+"Summary":{"facts":{"run-state":"memory/builds/aProppedDoor/RUN.md","run":"1 of 1","start":"b6a97039cd09579d42b0699f604fd164c63b30fe","phase":"LANDING","terminal":"no","window":"2026-12-26T10:21:48Z to 2026-12-27T19:28:29Z","window opened by":"git","window closed by":"last-activity","duration":"119201s · DERIVED from the window","own commits":"0","last own commit":"-","merged":"-","units served":"8","sources present":"7 of 7","owner turns":"launch 1 · pre-run 1 · in-window 2 · post-close 0","usage main":"requests 663 · in 1710 · out 420563 · cache-read 340999924 · cache-write 1950160","usage agent":"requests 380 · in 776 · out 241778 · cache-read 128791103 · cache-write 5562775","usage workflow":"requests 1015 · in 2030 · out 1771983 · cache-read 267502209 · cache-write 17678257","attributed calls":"1019 of 3033","values withheld":"0","commitment":"sha256 2f1d1365502eb6e35cbb61ecf04c6b0aa7539428b560dc64e7f60caa44f20d1e · lines 855"},"tables":[]},
+"Timeline":{"facts":{"events":"31 · shown 31 · elided 0","withheld rows":"verb 379 · push 47 · push-refused 0 · gate 4 · compact 4 · limit 0 · idle 0 · workflow 21"},"tables":[{"name":"events","header":["UTC","source","event","value","phase","rc","more"],"rows":[
 ["2026-12-26T10:21:48Z","run-state","phase","b6ce1ea539aa","RUNNING","-","-"],
 ["2026-12-26T10:49:33Z","run-state","dispatch","TOOL-aProppedDoor-1","-","-","-"],
 ["2026-12-26T10:50:23Z","run-state","dispatch","TOOL-aProppedDoor-6","-","-","-"],
@@ -216,10 +217,10 @@ Rendered from the run model by the runlog kit's `record` command. Every value be
 ["3","TOOL-aProppedDoor-5","CLOSED","0","1","1","-"],
 ["4","TOOL-aProppedDoor-4","CLOSED","0","2","3","-"],
 ["5","TOOL-aProppedDoor-8","CLOSED","0","1","1","-"]]}]},
-"Decisions":{"facts":{"entries":"9 · shown 9 · aggregated no","trailer near-misses":"0","decision-log rows the owner's":"0","spec marks":"owner-before 0 · owner-inside 0 · agent-before 0 · agent-inside 8","excluded rows":"proposal 0 · rescope 0 · dispatch 13 · review 3 · brief 14 · hold 0 · resume 0 · refusal 0 · fix-pass 4 · fix-of 0","review rounds":"3 · shown 3 · aggregated no"},"tables":[{"name":"by-source","header":["#","source","entries"],"rows":[
+"Decisions":{"facts":{"entries":"10 · shown 10 · aggregated no","trailer near-misses":"0","decision-log rows the owner's":"0","spec marks":"owner-before 0 · owner-inside 0 · agent-before 0 · agent-inside 8","excluded rows":"proposal 0 · rescope 0 · dispatch 13 · review 3 · brief 14 · hold 0 · resume 0 · refusal 0 · fix-pass 4 · fix-of 0","review rounds":"3 · shown 3 · aggregated no"},"tables":[{"name":"by-source","header":["#","source","entries"],"rows":[
 ["1","decision","0"],
 ["2","abort","0"],
-["3","override","1"],
+["3","override","2"],
 ["4","waiver","0"],
 ["5","handoff","0"],
 ["6","rescope-retire","0"],
@@ -232,14 +233,15 @@ Rendered from the run model by the runlog kit's `record` command. Every value be
 ["13","ledger","0"]]},
 {"name":"entries","header":["#","source","ref","verdict"],"rows":[
 ["1","override","memory/builds/aProppedDoor/RUN.md:114","-"],
-["2","spec-mark","memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-2.md","-"],
+["2","override","memory/builds/aProppedDoor/RUN.md:116","-"],
 ["3","spec-mark","memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-2.md","-"],
-["4","spec-mark","memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-3.md","-"],
+["4","spec-mark","memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-2.md","-"],
 ["5","spec-mark","memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-3.md","-"],
-["6","spec-mark","memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-4.md","-"],
+["6","spec-mark","memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-3.md","-"],
 ["7","spec-mark","memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-4.md","-"],
-["8","spec-mark","memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-5.md","-"],
-["9","spec-mark","memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-5.md","-"]]},
+["8","spec-mark","memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-4.md","-"],
+["9","spec-mark","memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-5.md","-"],
+["10","spec-mark","memory/builds/aProppedDoor/spec/2026-12-26-spec-TOOL-aProppedDoor-5.md","-"]]},
 {"name":"rounds","header":["#","UTC","verdict","blockers","exit"],"rows":[
 ["1","2026-12-26T17:30:31Z","CLEAN WITH FIXES","0","-"],
 ["2","2026-12-26T17:59:48Z","CLEAN WITH FIXES","0","-"],
@@ -250,16 +252,16 @@ Rendered from the run model by the runlog kit's `record` command. Every value be
 ["3","green-at-close","-","MET"],
 ["4","keepalive-reaped","-","MET"],
 ["5","review-exited","-","MET"]]}]},
-"Anomalies":{"facts":{"anomalies":"75 · shown 0 · aggregated yes"},"tables":[{"name":"by-kind","header":["#","kind","subclass","count"],"rows":[
+"Anomalies":{"facts":{"anomalies":"83 · shown 0 · aggregated yes"},"tables":[{"name":"by-kind","header":["#","kind","subclass","count"],"rows":[
 ["1","no-progress","-","1"],
-["2","out-of-band-edit","-","2"],
+["2","out-of-band-edit","-","3"],
 ["3","refusal-loop","-","2"],
-["4","killed-verb","-","34"],
-["5","destructive-git","-","32"],
+["4","killed-verb","-","40"],
+["5","destructive-git","-","33"],
 ["6","multi-run-session","-","4"]]}]},
 "Coverage":{"facts":{"journal starts":"1 joined of 1 record-creating","unjoined starts":"0","sessions":"1 named · 1 extracted","idle gaps":"judged yes · near an owner turn 0","anomaly kinds":"judged 12 of 12"},"tables":[{"name":"sources","header":["#","source","state","lines","bad"],"rows":[
 ["1","run-state","present","-","-"],
-["2","driver","present","693","1"],
+["2","driver","present","757","1"],
 ["3","gates","present","4","0"],
 ["4","pushes","present","47","0"],
 ["5","git","present","-","-"],
