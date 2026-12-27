@@ -1,6 +1,8 @@
 **Serves:** research TOOL-aFaithfulMirror-1
 **Caused-by:** TOOL-aSharedRows-1
 
+kind: research-return
+
 # The two rules measured over the node's live worktrees
 
 Read-only, on node `a`, 2026-12-27, from the worktree of this build at 7a43f14791. The right answer for a worktree came from

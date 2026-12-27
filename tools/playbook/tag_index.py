@@ -162,7 +162,10 @@ CREATE INDEX IF NOT EXISTS path_named_key ON path_named(path, blob);
 #: the index file's `PRAGMA user_version` and the number in its name; a file stamped otherwise is rebuilt in place.
 #: It moves with the tables, and also with how a version (memory-tree's `derive_closure_version` included), a conf
 #: key or a versions digest is derived: `read_live_versions` derives all three for a neighbour by this worktree's
-#: rule, so two rules in one file collect each other's rows (TOOL-aFaithfulMirror-1 S4). No check holds this.
+#: rule, so two rules in one file collect each other's rows (TOOL-aFaithfulMirror-1 S4). `KNOWN_ANSWER`, read by
+#: `gov_tag.py`'s `neighbour-version` plant, pins the three over fixed inputs beside this number. It does not see a
+#: rule those inputs never reach (an install receipt, the fallback, a tie of file names, what a caller hands
+#: `derive_conf_key`), nor new values pinned with this number left alone.
 INDEX_SCHEMA = 5
 #: SQLite's busy timeout, seconds: a second writer waits this long for the first, which outlasts a full tree
 #: build, then the verb exits 2 (TOOL-aQueuedIndex-1 S4).

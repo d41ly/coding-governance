@@ -946,6 +946,20 @@ print(json.dumps([versions, parsed]))
 '''
 
 
+#: the known answer of `neighbour-version`: a playbook kit and a memory-tree of fixed bytes, no path of this install in
+#: them, then the `INDEX_SCHEMA` number and the versions, conf key and versions digest that number's rules derive
+KNOWN_KITS = {
+    "playbook/tag_index.py": "import tree_lib\n",
+    "playbook/known_extractor.py": "import known_helper\n",
+    "playbook/namespaces.toml": derive_fixture_row("known", "known_extractor:extract_known"),
+    "memory-tree/tree_lib.py": "ANCHOR = 1\n",
+    "memory-tree/known_helper.py": "HELPER = 1\n",
+}
+KNOWN_CONF = ("records", "CHARTER.md", "kits/known")
+KNOWN_ANSWER = (5, {"tag_index:extract_citations": "8c251e32a645", "known_extractor:extract_known": "496c5c9b3840"},
+                "feacda7860b5", "2a83a33362a6")
+
+
 def run_kit_child(where, tops) -> tuple:
     """`KIT_CHILD` run in the worktree `where` by that worktree's own copy of the kit, over the worktrees `tops`.
     -> ([its versions map for each], blobs parsed, its stderr). `-B`, so a module edited between two runs is
@@ -2115,10 +2129,16 @@ def run_plant(root, top, plant, sets) -> int:
                         con.execute(f"SELECT * FROM {t} WHERE extractor=? AND version=?", (ex, version))}
             finally:
                 con.close()
-        found = [import_walk.derive_closure_version([str(kit / FIXTURE_KIT / "tag_index.py")],
-                                                    [str(kit / FIXTURE_KIT), str(lib_of / mt)])
+        pairs = [(str(kit / FIXTURE_KIT / "tag_index.py"), [str(kit / FIXTURE_KIT), str(lib_of / mt)])
                  for kit in tops for lib_of in tops]
-        check_step(1, len(set(found)) == 1, f"the four pairings of the two kits give {', '.join(sorted(set(found)))};")
+        import_walk.scan_static_names.cache_clear()
+        found = {import_walk.derive_closure_version([src], dirs) for src, dirs in pairs}
+        parses = import_walk.scan_static_names.cache_info().misses  # read before the closures below are walked again
+        texts = {pathlib.Path(p).read_text(encoding="utf-8")
+                 for src, dirs in pairs for p in import_walk.derive_module_closure(src, dirs)}
+        check_step(1, len(found) == 1 and parses == len(texts) > 0,
+                   f"the four pairings of the two kits give {', '.join(sorted(found))};",
+                   f"{parses} parses of {len(texts)} distinct texts;")
         for where in tops:
             write_files(where, {lib: base + f"# {where.name}\n"})
         (a_own, a_for_z), a_parsed, _err = run_kit_child(one, tops)
@@ -2148,6 +2168,14 @@ def run_plant(root, top, plant, sets) -> int:
         except ti.TagError as exc:
             told = str(exc)
         check_step(4, "tree_lib.py" in told, f"{told};")
+        write_files(top / "known", {".git": "", **KNOWN_KITS})  # `.git` ends the search for a receipt here
+        registry = top / "known" / "playbook" / "namespaces.toml"
+        versions = ti.derive_extractor_versions(ti.read_namespaces(registry), registry.parent)
+        conf = ti.derive_conf_key(*KNOWN_CONF)
+        answer = (ti.INDEX_SCHEMA, versions, conf, ti.derive_versions_digest(versions, conf))
+        held = answer == KNOWN_ANSWER
+        check_step(5, held, f"the known answer of schema {ti.INDEX_SCHEMA} derived;" if held else
+                   f"derived {answer}, pinned {KNOWN_ANSWER}: move INDEX_SCHEMA and pin the new values;")
         if bad:
             return 1
         say("each worktree read as it reads itself")
