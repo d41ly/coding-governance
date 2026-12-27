@@ -3,10 +3,10 @@
 
 <!-- kickoff-manifest: v1.5 · instantiated from skills/session-kickoff/MANIFEST-TEMPLATE.md -->
 <!-- manifest-audit
-last-audit: 2026-12-27T22:56:04+02:00 @ a39120a1d8e180461429b938c718818959e59df0
+last-audit: 2026-12-27T22:58:16+02:00 @ 1ff5eb2d7871604725cb227ea8087913e1fbd033
 watch: tools/memory-tree/check-memory-hygiene.sh; tools/check-template-size.sh; tools/run-gates/run-gates.sh; tools/run-gates/run-selftests.sh; tools/gate-legs.json; skills/session-kickoff/manifest-check.sh; .memory-tree.conf; coding-governance-agents.template.md; skills/session-kickoff/SKILL.md; .unattended.conf; memory/guides/BUILD-METHOD.md
 verify-paths: AGENTS.md; coding-governance-agents.template.md; README.md; memory/guides/BUILD-METHOD.md
-last-body-change: b582462e515128ba0779e5551d6f76cb029e687b
+last-body-change: 1ff5eb2d7871604725cb227ea8087913e1fbd033
 check-script: skills/session-kickoff/manifest-check.sh
 registry: AGENTS.md
 -->
@@ -190,6 +190,9 @@ probe under a hook's `GIT_DIR`; a leg bans it now). The 2026-09-14 eviction is `
   across repos. `both expired ... unproven either way` means contention, and now SKIPS that arm
   loudly rather than redding — re-run quiet before believing a latency claim.
   `TOOL-aPacedTurnstile-2`.
+- From the date `RUN_RECORD_CUTOFF` holds in `.unattended.conf`, a commit that does a build's work is refused while
+  that build has no live run, and the push asks again: open the build with `unattended.sh --open-build` first
+  (`help/open-build.md`). `TOOL-aProppedDoor-5`.
 - Landings take turns: `push-main.sh` holds one ticket on the remote (`--release --slug <slug>` drops yours).
   Never wait for it inside `run-gates.sh --hold`: that holds the machine's one bar slot, which the
   ticket's holder needs, so neither finishes (seen 2026-12-25). `TOOL-aQueuedLanding-1`.
