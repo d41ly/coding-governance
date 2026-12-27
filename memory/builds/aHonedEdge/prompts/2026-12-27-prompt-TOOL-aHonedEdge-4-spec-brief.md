@@ -43,3 +43,9 @@ closing look? aKeenWhetstone measured the two halves apart and never together.
 The rule and the losing condition are in a commit older than the first session; one table holds both looks over the
 same three builds, each figure with its source file; the grading run a second time over one look gives the same
 verdicts for what does not rest on time.
+
+## What unit 3 settled, added 2026-12-27
+
+- `tools/improve/improve.py` stands at `74e3c5cb5d`. `render_task(clone, result)`, `build_clone`, `build_planted_commit`
+  and `LIMITS` are the names the trial imports; the builder reads their signatures from the module.
+- The rehearsal on a planted repository comes before the pass commit, and it never runs `subjects` on this repository.

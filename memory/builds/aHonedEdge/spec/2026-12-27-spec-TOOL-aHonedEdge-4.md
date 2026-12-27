@@ -1,6 +1,6 @@
 # TOOL-aHonedEdge-4 — the trial: the aimed look against the plain closing look on the same three builds
 
-**Status:** SPECCED · rev-1 · 2026-12-27 · node a · Tier-2 · base a030d58b · streams tooling · order 4
+**Status:** INPROGRESS · rev-1 · 2026-12-27 · node a · Tier-2 · base a030d58b · streams tooling · order 4
 
 <!-- gen:spec-records -->
 

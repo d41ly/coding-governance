@@ -1,6 +1,6 @@
 # TOOL-aHonedEdge-3 — the improvement unit: one look at the end of a build, and only what is proved lands with it
 
-**Status:** INPROGRESS · rev-2 · 2026-12-27 · node a · Tier-2 · base a030d58b · streams tooling · order 3
+**Status:** CLOSED · rev-2 · 2026-12-27 · node a · Tier-2 · base a030d58b · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
@@ -15,6 +15,7 @@
 | [2026-12-27-build-TOOL-aHonedEdge-3-deviation-11.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-deviation-11.md) | deviation | — |
 | [2026-12-27-build-TOOL-aHonedEdge-3-deviation-8.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-deviation-8.md) | deviation | — |
 | [2026-12-27-build-TOOL-aHonedEdge-3-deviation-9.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-deviation-9.md) | deviation | — |
+| [2026-12-27-build-TOOL-aHonedEdge-3-red-fix-1.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-red-fix-1.md) | red-fix | — |
 | [2026-12-27-build-TOOL-aHonedEdge-3-widen-1.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-widen-1.md) | widen | — |
 | [2026-12-27-build-TOOL-aHonedEdge-3-widen-2.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-widen-2.md) | widen | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-4 |
