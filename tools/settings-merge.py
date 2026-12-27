@@ -54,7 +54,9 @@ THE FRAGMENT SCHEMA, and which fields vary. Five keys are REQUIRED — `name` (m
 default `node`), `args` (a list of tokens, default empty) and `purpose`, what the hook is for: a string
 of one line and at most 120 bytes, or `{"pending": "<ask id>"}` while an owner ask holds it
 (TOOL-dWellOiledMachine-22 S1). `purpose` is read by the runtime kit's `purposes.py` and NEVER
-rendered into the settings entry. The entry's shape is otherwise FIXED:
+rendered into the settings entry. A pack may also carry `needs-env`, one environment variable name: it is
+rendered into the pack row, and the dispatcher does not start the pack where that variable is unset or empty
+(TOOL-aSparedStart-1). The entry's shape is otherwise FIXED:
 `type: command` and the `${CLAUDE_PROJECT_DIR}` spelling vary for nobody. The two optional keys
 exist because the kickoff engine is a bash script that takes a verb (`--card --write`), and the
 three fragments shipped before them carry neither, so they render byte-identically to before. Args
@@ -302,11 +304,14 @@ def load_fragment(path: Path, pack: bool = True) -> dict:
 
 
 # THE PACK CONTRACT (TOOL-dWellOiledMachine-10 S1): six fields every fragment carries beside its five, read
-# into the pack table and by the dispatcher. `witness` is the one that may be absent.
+# into the pack table and by the dispatcher. `witness` is the one that may be absent. `needs-env`, beside
+# them, is optional too: the environment variable without which the dispatcher does not start the pack
+# (TOOL-aSparedStart-1 S2).
 _PACK_FIELDS = ("owner", "class", "failure", "budget-ms", "key")
 _PACK_CLASSES = ("refuse", "warn", "record")
 _PACK_FAILURES = ("closed", "open")
 _POLICY_KEY = re.compile(r"\A(?:none|[a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+)\Z")
+_ENV_NAME = re.compile(r"\A[A-Z][A-Z0-9_]*\Z")
 
 
 def check_pack_fields(frag: dict, path) -> dict:
@@ -335,6 +340,12 @@ def check_pack_fields(frag: dict, path) -> dict:
                 and all(isinstance(v, str) and v.strip() and "\n" not in v for v in w.values())):
             raise_field_refusal("witness", "must be {record, reader}, each a one-line string, or absent")
         out["witness"] = w
+    n = frag.get("needs-env")
+    if n is not None:
+        if not isinstance(n, str) or not _ENV_NAME.match(n):
+            raise_field_refusal("needs-env", f"{n!r} is no variable name of upper-case letters, digits and "
+                                             f"underscores opening with a letter")
+        out["needs-env"] = n
     r = check_refusal_fields(frag, path)
     if r is not None:
         out["refusal"] = r
@@ -451,6 +462,8 @@ def render_pack_fields(frag: dict) -> str:
     lines += [f"refusal.{d['rule']}={d['actor']} · {d['remedy']}" for d in frag.get("refusal") or ()]
     if frag.get("witness"):
         lines += [f"witness.record={frag['witness']['record']}", f"witness.reader={frag['witness']['reader']}"]
+    if frag.get("needs-env"):
+        lines.append(f"needs-env={frag['needs-env']}")
     return "\n".join(lines)
 
 
@@ -631,7 +644,7 @@ BASELINE = "baseline.settings.json"
 # `fragment` LAST (TOOL-dWellOiledMachine-71 S2): two adopters read the table as text and split a row only
 # where `"matcher"` directly follows its dropped `"name"`.
 _PACK_ORDER = ("name", "matcher", "command", "owner", "class", "failure", "budget-ms", "key", "refusal", "witness",
-               "fragment")
+               "needs-env", "fragment")
 
 
 def resolve_dispatcher() -> Path:
@@ -652,7 +665,7 @@ def build_pack_row(frag: dict, hook_path: str, frag_file: str | None = None) -> 
     row = {"name": frag["name"], "matcher": frag["matcher"],
            "command": render_command(hook_path, frag.get("interpreter", _DEFAULT_INTERPRETER), frag.get("args", ())),
            **{k: frag[k] for k in _PACK_FIELDS}}
-    for k in ("refusal", "witness"):
+    for k in ("refusal", "witness", "needs-env"):
         if frag.get(k):
             row[k] = frag[k]
     if frag_file:
@@ -1393,6 +1406,24 @@ def check_fragment_arms(root, cap, capf, recall, resolve_sibling) -> None:
         "refusal.scratch-root=self · write under the scratchpad", "refusal.run-lease=build:dX · park the question"]
     row9 = list(build_pack_row(got9, "k/h.js"))
     assert row9[row9.index("key") + 1] == "refusal", row9
+
+    # 9b2) TOOL-aSparedStart-1 S2, S3: a malformed `needs-env` is refused naming the file and the field; a sound
+    #      one loads, prints one line, and its row carries it between `witness` and `fragment`. Absent, no key.
+    for bad_env in ("gov_act", "1ACT", "", 7, "GOV ACT", "GOV_ACT\n"):
+        bf.write_text(json.dumps(dict(whole, **{"needs-env": bad_env})), encoding="utf-8")
+        try:
+            load_fragment(bf)
+        except ValueError as e:
+            assert str(bf) in str(e) and "field needs-env" in str(e), e
+        else:
+            raise AssertionError(f"accepted a bad needs-env: {bad_env!r}")
+    bf.write_text(json.dumps(dict(whole, witness={"record": "r", "reader": "x.py"}, **{"needs-env": "GOV_ACT"})),
+                  encoding="utf-8")
+    env9 = load_fragment(bf)
+    assert "needs-env=GOV_ACT" in render_pack_fields(env9).splitlines(), render_pack_fields(env9)
+    row_env = build_pack_row(env9, "k/h.js", str(bf))
+    assert list(row_env)[-3:] == ["witness", "needs-env", "fragment"] and row_env["needs-env"] == "GOV_ACT", row_env
+    assert "needs-env" not in row9 and "needs-env=" not in render_pack_fields(got9), row9
 
     # 9c) §8 F5: REFUSAL_ACTORS is the roles kit's `[return.refusal]` actors, both ways; a planted schema one
     #     actor longer differs, so the parity is a comparison that can fail.
