@@ -28,11 +28,11 @@ Take the smallest change that ends each defect at its cause. Each cause was read
 
 **Unit 1, what was found**
 
-- `render_dispatch_entries` writes `timeout` only where the event's packs' budgets plus 10 pass 60 s, a default marked
-  UNVERIFIED. The hooks page of the Claude Code docs, section Timeouts, read on 2026-12-27, gives a command hook 600 s, and
-  its own default to six events: 30 s for `UserPromptSubmit`, `Interrupt`, `PreModelSwitch` and `PostModelSwitch`, 10 s for
-  `MessageDisplay`, and a 1.5 s budget the hooks of `SessionEnd` share. A per-hook `timeout` raises that last budget, up to 60 s.
-- SDR's `UserPromptSubmit` packs sum to 35 s, so its entry needs 45 and gets 30.
+- `render_dispatch_entries` writes `timeout` only where the event's packs' budgets plus 10 pass 60 s, a default marked (PINNED 2026-12-27)
+  UNVERIFIED. The hooks page of the Claude Code docs, section Timeouts, read on 2026-12-27, gives a command hook 600 s, and (PINNED 2026-12-27)
+  its own default to six events: 30 s for `UserPromptSubmit`, `Interrupt`, `PreModelSwitch` and `PostModelSwitch`, 10 s for (PINNED 2026-12-27)
+  `MessageDisplay`, and a 1.5 s budget the hooks of `SessionEnd` share. A per-hook `timeout` raises that last budget, up to 60 s. (PINNED 2026-12-27)
+- SDR's `UserPromptSubmit` packs sum to 35 s, so its entry needs 45 and gets 30. (PINNED 2026-12-27)
 - The design: one module table of the event defaults beside the 600, and `timeout` written where the budget passes the
   event's own. An entry under 600 on every other event loses its `timeout` and runs under the default, which is longer.
 - `run_fragment_merges` in `govkit.py` renders `.claude/settings.json` again only where a hook fragment landed in this run.
@@ -72,7 +72,7 @@ Take the smallest change that ends each defect at its cause. Each cause was read
 
 ### Acceptance
 
-- Unit 1: an event of 35 s of packs renders 45 on `UserPromptSubmit` and nothing on `PreToolUse`; 1 s of packs renders 11 on
+- Unit 1: an event of 35 s of packs renders 45 on `UserPromptSubmit` and nothing on `PreToolUse`; 1 s of packs renders 11 on (PINNED 2026-12-27)
   `SessionEnd`; the arms for 610 and 710 still hold. An update that lands only `settings-merge.py` moves a wired target's
   entry and does not wire a fragment that has no pack row.
 - Unit 2: over a scratch target whose receipt puts the harness kit in another directory, the drive lines and the template
@@ -84,7 +84,7 @@ Take the smallest change that ends each defect at its cause. Each cause was read
 
 ### Non-goals
 
-- No change to a pack's budget, to the 10 s the dispatcher gets, or to which packs any repository wires.
+- No change to a pack's budget, to the 10 s the dispatcher gets, or to which packs any repository wires. (PINNED 2026-12-27)
 - No rename of an install directory, and no change to a `kit.toml` drive row or to the template.
 - No change to `eol_population`, to the dirty-path precondition, or to what a rollback restores.
 - No change to the default kit selection, which is the owner's question.

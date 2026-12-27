@@ -1157,7 +1157,7 @@ def check_render_arms(root, rel, kit, capf, cmd, recall, policy, render_fixture,
                             ("PreToolUse", (600000,), 610), ("PreToolUse", (300000, 400000), 710),
                             ("PreToolUse", (590000,), None)):
         rows7f = [{"matcher": "*", "budget-ms": b} for b in packs]
-        got = render_dispatch_entries({}, {"events": {ev: rows7f}}, "k/runtime/dispatch.js", True, "")
+        got = render_dispatch_entries({}, {"events": {ev: rows7f}}, f"k/{DISPATCHER}", True, "")
         assert got["hooks"][ev][0]["hooks"][0].get("timeout") == want, (ev, packs, want, got)
 
     # 7c) TOOL-dWellOiledMachine-71 AC2: stop-guard's fragment then format-guard's, one call each, write the
