@@ -183,7 +183,7 @@ those after the landing. `--landed` prints it for you as its last line, with the
 | `current` | checks that a green bar still stands for the tree you are about to land, and keeps the answer at `refs/gov/comparison/<sha>` | the tree has no green bar, or the default branch moved since. Exit 1: prepare and test again |
 | `mandate` | checks that the owner let this build land, by the policy key `autonomy` | nobody did. Exit 1 |
 | `parents` | checks that every parent build has landed | one has not, exit 3, or one ended without landing, exit 4 |
-| `core` | the full bar on the landed commit, described above | the bar still runs, exit 3 |
+| `core` | the full bar on the landed commit, described above | the bar still runs, exit 3. The `record` step runs first, so the landing has its record, `core` reading `pending`, for as long as the bar takes |
 | `record`, `distill` | the record, and its line on the decision rows | the write failed |
 | `notify` | makes sure that each build that depends on this one was told of the landing, once | a message could not be posted. Exit 1 |
 | `snapshot` | saves the build's card in the build folder, one commit on your branch | the card was not saved. Exit 2 |

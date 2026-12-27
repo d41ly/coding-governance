@@ -645,7 +645,7 @@ run_post_merge() {  # [sha, HEAD by default · `undeclared`] -> 0 always; one st
     echo "push-main: post-merge bar NOT started — the git common dir could not be resolved. The landing stands." >&2
     return 0
   fi
-  log="$gcd/gate-post-merge-${tip:0:8}.log"
+  log="$gcd/gate-post-merge-${tip:0:8}.log"; { : >"$log"; } 2>/dev/null   # made here, not by the job below: `--post-merge` looks for it at once
   [ -z "$owner_kit" ] || own=(--owner "$(type -P "$owner_py")" "$owner_kit")
   PROCMON_OWNERS=$outer_owners nohup "${BASH:-bash}" "$top/$dir/post-merge.sh" "$tip" --remote "$remote" ${own[@]+"${own[@]}"} </dev/null >"$log" 2>&1 &
   pid=$!

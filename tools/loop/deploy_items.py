@@ -50,7 +50,6 @@ import subprocess
 import sys
 import tempfile
 import time
-from unittest import mock
 
 sys.dont_write_bytecode = True
 KIT = pathlib.Path(__file__).absolute().parent
@@ -65,6 +64,8 @@ from loop_table import read_stand_ins  # noqa: E402
 from loop_witness import (FIXTURE_REMOTE, read_clean_env, read_git, remove_tree, resolve_bash, resolve_commit,  # noqa: E402
                           run_fixture_git, write_fixture_files)
 
+# `unittest.mock` is imported inside each fixture function that patches with it and never here: it loads asyncio, and that
+# alone was more than half of what every verb of this file took to start (DEPL-dShippedRelease-153).
 SAY, SAY_LAND = "deploy.parents", "deploy.land"
 #: The item `land` runs, whose row holds its routes.
 LAND_ITEM = "item.deploy.land"
@@ -210,6 +211,9 @@ rm -rf "$GN_DIR"
 #: The walk (DEPL-dShippedRelease-4): the step whose items it runs, the tag of its landing, and the items it judges here.
 DEPLOY_STEP, MANDATE_ITEM, CLOSE_ITEM = "step.deploy", "item.deploy.mandate", "item.deploy.close"
 SAY_WALK, SAY_CLOSE = "deploy", "close"
+#: The one hold the walk writes past before it stops: the item that exits held, and the item run beside its wait
+#: (DEPL-dShippedRelease-56). The full bar runs for the length of a landing's wait, and the landing is on record for it.
+WALK_RECORD_ON_HOLD = {"item.deploy.core": "item.deploy.record"}
 #: The exit that says there is nothing left to land. No other exit and no crash reads as it.
 NOTHING_OWED = 5
 #: The comparison record's fields in the order written, a pure literal: the `comparison` row of the record kinds holds the
@@ -1602,7 +1606,9 @@ def run_deploy_items(slug, sha, root, before=None, after=None):
     the walk. The order is `derive_needs_order`'s over the rows of the loop definition, a `needs` entry that is a list read
     as each of its tags. An item a `[[stand-in]]` row holds prints `stand-in` and its owner, one the driver has no verb for
     prints `unarmed` and its owner, and the walk goes on past both, neither read as done. The first exit that is not 0 stops
-    it and is its own, 3 being held and no failure; every item is idempotent, so a re-run resumes -> that exit, or 0.
+    it and is its own, 3 being held and no failure; every item is idempotent, so a re-run resumes -> that exit, or 0. A
+    held item of `WALK_RECORD_ON_HOLD` has the item it names run first, whose own exit is printed and changes nothing: the
+    walk stops held either way, and the re-run meets that item again.
     ValueError on needs that hold a cycle or name neither end; LookupError where the driver does not resolve."""
     rows = {row["tag"]: row for row in read_items(KIT) if row["step"] == DEPLOY_STEP}
     order = derive_needs_order(list(rows), {tag: [need for entry in row.get("needs", ()) for need in (
@@ -1612,16 +1618,23 @@ def run_deploy_items(slug, sha, root, before=None, after=None):
             raise ValueError("%s is no item of %s, so the walk has no end there" % (end, DEPLOY_STEP))
     owners = {row.get("item"): row.get("owner") for row in read_stand_ins(*read_definition(KIT))}
     verbs = read_deploy_verbs(root)
-    for tag in order[order.index(after) + 1 if after else 0:order.index(before) if before else len(order)]:
+
+    def run_walk_item(tag):
         name = tag.rpartition(".")[2]
         if tag in owners or name not in verbs:
             print("%s — %s · %s" % (SAY_WALK, tag, "stand-in %s" % owners[tag] if tag in owners else
                                     "unarmed · no --deploy %s · %s" % (name, rows[tag].get("owner"))), flush=True)
-            continue
+            return 0
         print("%s — %s" % (SAY_WALK, tag), flush=True)
         rc = run_deploy_item(name, slug, sha if verbs[name] else None, root)
+        if rc == EXITS["awaiting"] and tag in WALK_RECORD_ON_HOLD:
+            run_walk_item(WALK_RECORD_ON_HOLD[tag])
         if rc != 0:
-            print("%s — %s · %s · exit %d" % (SAY_WALK, tag, "held" if rc == EXITS["awaiting"] else "stopped", rc))
+            print("%s — %s · %s · exit %d" % (SAY_WALK, tag, "held" if rc == EXITS["awaiting"] else "stopped", rc), flush=True)
+        return rc
+    for tag in order[order.index(after) + 1 if after else 0:order.index(before) if before else len(order)]:
+        rc = run_walk_item(tag)
+        if rc != 0:
             return rc
     print("%s — %s · walked%s" % (SAY_WALK, slug, " to the landing" if before else ""))
     return 0
@@ -2120,6 +2133,7 @@ def check_parents_rule(case, value, owed):
     """One row of `RULE_ROWS`: the plant `case` built and asked twice, `test_parents_admit` then the verb, a line printed
     -> whether the verb exits `owed`, the test is true on exit 0 alone, and the test printed nothing, declared no wait
     and wrote no file, where the verb declares one on a hold."""
+    from unittest import mock
     top, waits, said = pathlib.Path(tempfile.mkdtemp(prefix="dp-")), [], io.StringIO()
     try:
         root, build = write_deploy_plant(top, case, value)
@@ -2340,6 +2354,7 @@ class LandingWorld:
 def check_two_enqueue(w):
     """AC1: b's write is preceded by a's whole append, stamped far ahead of it, so b loses the compare-and-swap
     once and appends behind it."""
+    from unittest import mock
     real, lost = run_queue_driver, []
 
     ahead = {name: "2090-01-01T00:00:00Z" for name in ("GIT_COMMITTER_DATE", "GIT_AUTHOR_DATE")}
@@ -2698,6 +2713,7 @@ def check_admission_refused(w):
 def check_admission_unanswered(w):
     """DEPL-dShippedRelease-72 AC2: the remote gone before the queue's read, before the leases' and before the tip's is
     the exit 4 each time, over a build the queue admits while the remote answers."""
+    from unittest import mock
     w.write_queue(FX_BUILD)
     rc, said = w.run_verb(w.a, "admit", "--slug", FX_BUILD)
     w.check("the remote answering, the build is admitted", rc == EXITS["land"], (rc, said.strip()))
@@ -2945,6 +2961,7 @@ PLANTS.update({case: row[0] for case, row in LANDING_PLANTS.items()})
 def run_landing_plant(top, case, text, check, world):
     """The plant `case`, its `check` run over a world of the keywords `world` at `top` -> 0 where every check of it holds,
     else 1. The fixture is one session on fleet tag `a`, whatever node and session run it, and waits for no ticket."""
+    from unittest import mock
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "GOV_"))}
     env.update(CLAUDE_CODE_SESSION_ID=FX_SID, GOV_NODE="a", GOV_RUNLOG="0", GOV_LANDING_TICKET_WAIT="0",
                GOV_NODE_HOME=str(top / "node-home"), PYTHONIOENCODING="utf-8")
@@ -2970,6 +2987,7 @@ def run_fixture(case, value):
     """The plant `case` built, `read_parent_state`'s answer printed, then the verb run over it -> its exit, and
     the build's parent line as the verb left it. A plant of `HEAD_PLANTS` runs `check_parents_at_head` alone, and one
     of `LANDING_PLANTS` its own check, and `ONE_RULE` runs `check_parents_rule` over every row of `RULE_ROWS`."""
+    from unittest import mock
     if case in LANDING_PLANTS:
         return run_landing_fixture(case)
     if case == ONE_RULE:
