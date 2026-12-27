@@ -748,7 +748,9 @@ carry it too:
   counted as no audit) · `diff-review` (a pass over built
   code) · `log` (evidence of what was built; `journal`, its name until TOOL-dTotalRecall-18, is a
   read-only alias still bound and graded as `log`, and no writer emits it) · `seams` (a reuse
-  scout's return, in the grammar check 32 grades) · `research` (a report that precedes the specs) ·
+  scout's return, in the grammar check 32 grades) ·
+  `feature-design` (a feature's units, the interfaces between them and its write bounds, written by hand) ·
+  `research` (a report that precedes the specs) ·
   `deviation` (a departure from the design or from a spec, in the grammar under "Deviation records") ·
   `exception` (a principle excused for one part, minted by `PLAY-dOrderedCharter-7`'s record factory) ·
   `override` (minted by `PLAY-dOrderedCharter-2`) · `change` (minted by `PLAY-dOrderedCharter-15`) ·
@@ -777,7 +779,9 @@ carry it too:
   and read by the record door's tombstone rule, TOOL-dWellOiledMachine-58) · `census` (one practice an adoption's census found, written by `core.py adopt
   census`, TOOL-dLinkedLibrary-8) · `ruling` (the owner's ruling on one practice, decision or legacy
   paragraph, written by `core.py adopt practices --rule` and `adopt decisions --ratify`,
-  TOOL-dLinkedLibrary-8, and `adopt instructions --rule`, TOOL-dLinkedLibrary-23). The typed kinds, `TYPED_RECORD_KINDS` in `tools/memory-tree/tree_lib.py`, are
+  TOOL-dLinkedLibrary-8, and `adopt instructions --rule`, TOOL-dLinkedLibrary-23) ·
+  `fork` (one resolved fork of a spec's open questions, its class, its resolver, its ranked options and its pick, written by
+  hand). The typed kinds, `TYPED_RECORD_KINDS` in `tools/memory-tree/tree_lib.py`, are
   those after `research`: each record is named `<date>-build-<unit id>-<kind>-<n>.md` in a build's
   `build/` folder, and the kind and that name are joined both ways. An open kind field stops being
   groupable the first time two authors spell one relation differently. Every record the door writes
