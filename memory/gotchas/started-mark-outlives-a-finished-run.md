@@ -30,7 +30,9 @@ the policy had answered and the item stayed. Every call of that worktree was the
 
 - List the exits of the step, and say for each one whether the mark stays. It stays only where a repeat would cost the
   same again: the step was cut off, or it was refused.
-- Have the function that stores the result say whether it did, and clear the mark where it did not.
+- Have the function that stores the result say whether it did, and clear the mark where it did not. Clear only the mark this
+  run wrote: another run may have put its own mark, or its result, in the same place since
+  ([[destructive-step-before-its-precondition]]).
 
 ## Related
 
@@ -39,5 +41,5 @@ it speaks of has already ended.
 
 ## Gated by
 
-The M1 arms of `tools/hooks/annotations-read.test.sh`, where the config listing fails and the policy answers. A failed
-rename takes the same branch and has no arm. Another kit's mark is not covered.
+The M1 arms of `tools/hooks/annotations-read.test.sh`, where the config listing fails or the landed ref moves and the policy
+answers. A failed rename takes the same branch and has no arm. Another kit's mark is not covered.
