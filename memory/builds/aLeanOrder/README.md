@@ -55,7 +55,7 @@ ids TOOL-aLeanOrder-1
 | [TOOL-aLeanOrder-1 — the spec writer's order says it is complete, what a spec's form is, and its call budget](spec/2026-12-27-spec-TOOL-aLeanOrder-1.md) | — | 2 | CLOSED | rev-5 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 40 bound to this build, across 4 record folder(s).
+Records: 41 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -86,6 +86,6 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | red-fix | `2026-12-27-build-TOOL-aLeanOrder-1-red-fix-2.md`, `2026-12-27-build-TOOL-aLeanOrder-1-red-fix-1.md` |
 | widen | `2026-12-27-build-TOOL-aLeanOrder-1-widen-6.md`, `2026-12-27-build-TOOL-aLeanOrder-1-widen-5.md` and 4 more under build/ |
 | research | `2026-12-27-build-TOOL-aLeanOrder-1-trial-results.md`, `2026-12-27-build-TOOL-aLeanOrder-1-trial-instruments.md` and 3 more under build/ |
-| logs | `2026-12-27-build-TOOL-aLeanOrder-1-1-acceptance-ledger.md` |
+| logs | `2026-12-27-build-TOOL-aLeanOrder-1-runlog-d1e0eb5d.md`, `2026-12-27-build-TOOL-aLeanOrder-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aLeanOrder/card` |
 <!-- /gen:build-routes -->

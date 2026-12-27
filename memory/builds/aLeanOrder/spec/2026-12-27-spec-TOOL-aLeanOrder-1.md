@@ -16,6 +16,7 @@
 | [2026-12-27-build-TOOL-aLeanOrder-1-red-fix-1.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-red-fix-1.md) | red-fix | — |
 | [2026-12-27-build-TOOL-aLeanOrder-1-red-fix-2.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-red-fix-2.md) | red-fix | — |
 | [2026-12-27-build-TOOL-aLeanOrder-1-reuse-scout.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-reuse-scout.md) | research | — |
+| [2026-12-27-build-TOOL-aLeanOrder-1-runlog-d1e0eb5d.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-runlog-d1e0eb5d.md) | log | — |
 | [2026-12-27-build-TOOL-aLeanOrder-1-trial-instruments.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-trial-instruments.md) | research | — |
 | [2026-12-27-build-TOOL-aLeanOrder-1-trial-results.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-trial-results.md) | research | — |
 | [2026-12-27-build-TOOL-aLeanOrder-1-widen-1.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-widen-1.md) | widen | — |
