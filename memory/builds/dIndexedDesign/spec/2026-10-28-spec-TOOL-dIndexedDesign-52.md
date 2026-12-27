@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-52 — the standalone `--design-exit` opt-in reader refuses a present undated value and a conf it cannot evaluate, as the driver does
 
-**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 20 · advances TOOL-dIndexedDesign-17
+**Status:** INPROGRESS · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 20 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -18,6 +18,7 @@
 | [2026-10-28-prompt-TOOL-dIndexedDesign-47-promoted-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-47-promoted-fix-brief.md) | research | TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-53 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-52-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-52-1-spec-writer.md) | journal | — |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-52-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-52-build-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
 
