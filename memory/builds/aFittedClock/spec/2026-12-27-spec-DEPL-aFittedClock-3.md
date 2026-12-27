@@ -26,6 +26,7 @@
 | [2026-12-27-prompt-DEPL-aFittedClock-3-7-reviewer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-7-reviewer.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-8-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-8-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-9-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-9-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-fix-2.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-fix-2.md) | research | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-fix.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-fix.md) | research | TOOL-aFittedClock-1 |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-fold.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-fold.md) | research | TOOL-aFittedClock-1 PLAY-aFittedClock-2 |
 | [2026-12-27-prompt-TOOL-aFittedClock-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aFittedClock-1-brief.md) | research | TOOL-aFittedClock-1 PLAY-aFittedClock-2 |
