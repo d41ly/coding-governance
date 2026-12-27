@@ -3,6 +3,8 @@
 
 # What version each live worktree is given today, and with its own memory-tree directory
 
+kind: research-return
+
 Run on 2026-12-27 on node a, read-only: it opens no index. For each worktree `git worktree list` names that holds a
 registry, it derives the version of all 30 extractors three ways: as the kit of `recursing-cerf-107ffb` derives them for
 it today, the same with the memory-tree directory `resolve_kit_dir` finds from that worktree's own playbook directory, and
