@@ -209,12 +209,129 @@ check_silent "dLightToll-6 AC9: one call under voluntary pushes nothing"
 check_true "dLightToll-6 AC9: ...keeps its answer in the common dir's gov folder" [ -n "$(read_kept_path "$V")" ]
 check_true "dLightToll-6 AC9: ...and creates no annotations entry in the common dir" [ ! -e "$V/.git/annotations" ]
 
+# ---- TOOL-aSparedStart-2: which refs the key holds, and the item a started read leaves. Labels name that unit's
+# criteria. NOT CHECKED HERE: a run killed during the config listing, two calls at once, a reftable clone, and the
+# time a kept call takes.
+# Rewrites the kept value of the repository $1 in place to the grammar's other value, so the next call's output
+# shows whether the file or the policy answered.
+set_other_value() {
+  local f s
+  f=$(read_kept_path "$1"); s=$(<"$f")
+  case "$s" in *pushed-at-read*) s=${s/pushed-at-read/voluntary} ;; *) s=${s/voluntary/pushed-at-read} ;; esac
+  printf '%s\n' "$s" > "$f"
+}
+R="$TMP/refs"; build_fixture "$R" pushed-at-read
+RW=$(read_native_dir "$R")
+PUSHED_AT=$(git -C "$R" rev-parse HEAD)
+set_grammar "$R" voluntary
+QUIET_AT=$(git -C "$R" rev-parse HEAD)
+git -C "$R" remote add origin "$RW"
+git -C "$R" update-ref refs/remotes/origin/main "$PUSHED_AT"
+git -C "$R" update-ref refs/remotes/origin/topic "$PUSHED_AT"
+read_noted r-cold "$RW"
+check_pushed "aSparedStart-2 AC1 liveness: with nothing kept the policy at the remote's main answers"
+set_other_value "$R"
+git -C "$R" update-ref refs/remotes/origin/topic "$QUIET_AT"
+read_noted r-topic "$RW"
+check_silent "aSparedStart-2 AC1: a move of another remote branch leaves the kept answer"
+git -C "$R" update-ref refs/remotes/origin/other "$QUIET_AT"
+read_noted r-other "$RW"
+check_silent "aSparedStart-2 AC1: a new remote branch leaves the kept answer"
+git -C "$R" update-ref refs/heads/main "$PUSHED_AT"
+read_noted r-local "$RW"
+check_silent "aSparedStart-2 AC1: a move of the local main beside a remote leaves the kept answer"
+git -C "$R" pack-refs --all
+read_noted r-pack "$RW"
+check_silent "aSparedStart-2 AC1: packing the refs moves no value, so it leaves the kept answer"
+
+rm -f "$R"/.git/gov/annotations-grammar-*.json
+read_noted r-again "$RW"
+check_pushed "aSparedStart-2 AC2 liveness: the remote's main answers again once the rewritten item is gone"
+git -C "$R" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/topic
+read_noted r-head "$RW"
+check_silent "aSparedStart-2 AC2: the remote's HEAD pointed at a branch of another value is seen on the next call"
+git -C "$R" update-ref refs/remotes/origin/topic "$PUSHED_AT"
+read_noted r-target "$RW"
+check_pushed "aSparedStart-2 AC2: a move of the branch the remote's HEAD names is seen on the next call"
+# Every ref packed but one loose branch of a second remote, whose value never moves: a key that left the packed refs
+# out would still hold that one, and would match after the packed landed ref moved.
+for W in PUSHED_AT QUIET_AT; do
+  git -C "$R" update-ref refs/remotes/origin/topic "${!W}"
+  git -C "$R" update-ref refs/remotes/spare/main "$QUIET_AT"
+  git -C "$R" pack-refs --all
+  git -C "$R" update-ref -d refs/remotes/spare/main
+  git -C "$R" update-ref refs/remotes/spare/main "$QUIET_AT"
+  read_noted "r-packed-$W" "$RW"
+  case "$W" in
+    PUSHED_AT) check_pushed "aSparedStart-2 AC2 liveness: the landed ref, packed, answers" ;;
+    *) check_silent "aSparedStart-2 AC2: a landed ref moved and packed before the call is seen on the next call" ;;
+  esac
+done
+
+# The policy kit of this stage counts each read outside itself and then kills its own process, as the dispatcher
+# kills a run at its budget, so every started item below is one a killed run left; only its age is altered.
+C="$TMP/cut"; CHOOK="$C/${HERE##*/}/${HOOK##*/}"; C_POLICY="$C/${POLICY_DIR##*/}"
+mkdir -p "${CHOOK%/*}" "$C_POLICY"
+cp "$HOOK" "$HERE/scratch-guard.js" "${CHOOK%/*}/"
+cat > "$C_POLICY/policy-mirror.js" <<'JS'
+exports.readPolicy = () => { require('fs').appendFileSync(process.env.CUT_READS, 'read\n'); process.kill(process.pid, 'SIGKILL') }
+JS
+D="$TMP/held"; build_fixture "$D" pushed-at-read
+DW=$(read_native_dir "$D")
+# Runs the stage's hook over a Read of the noted file, under the session id $1.
+read_cut() { CUT_READS="$TMP/cut-reads" run_hook "$CHOOK" "$(build_payload Read file_path "$DW/src/a.py" "$DW" "$1")"; }
+# Asserts, under the name $1, that the stage's policy was read $2 times in all.
+check_reads() {
+  local lines=()
+  [ -f "$TMP/cut-reads" ] && mapfile -t lines < "$TMP/cut-reads"
+  if [ "${#lines[@]}" = "$2" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL $1: ${#lines[@]} policy reads, expected $2"; fi
+}
+# Adds $1 milliseconds to the start time in the item the killed run left.
+set_started() {
+  local f s
+  f=$(read_kept_path "$D"); s=$(<"$f")
+  [[ $s =~ \"started\":([0-9]+) ]] && printf '%s\n' "${s/${BASH_REMATCH[1]}/$((BASH_REMATCH[1] + $1))}" > "$f"
+}
+read_cut c-killed
+check_reads "aSparedStart-2 AC3 liveness: the first call reaches the policy, which kills it" 1
+read_cut c-held
+check_silent "aSparedStart-2 AC3: a call inside the hold is silent"
+check_reads "aSparedStart-2 AC3: ...and reads no policy" 1
+set_started -200000
+read_cut c-young
+check_reads "aSparedStart-2 AC4: an item 200 s old still holds" 1
+set_started -100001
+read_cut c-expired
+check_reads "aSparedStart-2 AC4: an item 300001 ms old is a miss" 2
+set_started 3600000
+read_cut c-ahead
+check_reads "aSparedStart-2 AC4: an item started an hour ahead is a miss" 3
+set_grammar "$D" voluntary
+read_cut c-landed
+check_reads "aSparedStart-2 AC4: a landed commit ends the hold" 4
+
+# Two states git can resolve and the key cannot name: the policy answers, and neither item is kept.
+Y="$TMP/symbolic"; build_fixture "$Y" pushed-at-read
+git -C "$Y" branch -m trunk
+git -C "$Y" symbolic-ref refs/heads/main refs/heads/trunk
+read_noted y-symbolic "$(read_native_dir "$Y")"
+check_pushed "aSparedStart-2 AC5: a landed branch that is a symbolic ref is read through the policy"
+check_true "aSparedStart-2 AC5: ...and nothing is kept from it" [ -z "$(read_kept_path "$Y")" ]
+Z="$TMP/revision"; build_fixture "$Z" pushed-at-read
+set_grammar "$Z" voluntary
+export GOV_DEFAULT_BRANCH=main~1
+read_noted z-revision "$(read_native_dir "$Z")"
+unset GOV_DEFAULT_BRANCH
+check_pushed "aSparedStart-2 AC5: a GOV_DEFAULT_BRANCH naming a revision and no ref is read through the policy"
+check_true "aSparedStart-2 AC5: ...and nothing is kept from it" [ -z "$(read_kept_path "$Z")" ]
+
 n=$((pass+fail))
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count. 17 = the suite as TOOL-dLinkedLibrary-7 landed
 # it: 9 AC4 assertions and 8 AC5 assertions; 18 with TOOL-dLinkedLibrary-52's AC23 arm; 40 with the 22 of
 # TOOL-dLightToll-6's kept-answer arms; 43 with its 3 AC9 assertions, the answer kept under `gov/`.
+# 64 with the 21 of TOOL-aSparedStart-2: 5 AC1, 5 AC2, 7 AC3 and AC4, and 4 AC5.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=43
+FLOOR_ASSERTIONS=64
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

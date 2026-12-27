@@ -197,8 +197,15 @@ after each Read, Grep, Bash and PowerShell call: <!-- usage: hook:annotations-re
 - **What it keeps.** The landed value of `annotations.grammar` is kept per worktree under the git common
   dir, in `gov/annotations-grammar-<id>.json`, so a call under another value ends without starting a process.
   The hook reads the policy again on the next call after any input of that answer moves: git's config
-  files, the worktree's `HEAD`, the refs the landed revision can be, the `GOV_*` and `GIT_*` variables, or
-  a file of the policy kit. A refused read is not kept. Deleting the file is safe and forces a read.
+  files, the worktree's `HEAD`, the refs that can name the landed revision, the `GOV_*` and `GIT_*`
+  variables, or a file of the policy kit. Those refs are each remote's `HEAD`, the branch it names, and
+  the branch `GOV_DEFAULT_BRANCH` or else `main` names under each remote, or locally in a clone with no
+  remote; the replaced objects under `refs/replace` count too. A move of any other branch forces no read.
+  Before a read starts, the hook leaves a started item in the same file, so a read that is cut off or
+  refused is asked again after five minutes, or sooner where one of those refs moves, and not on every
+  call. Until then each call of that worktree prints nothing, which under `pushed-at-read` leaves out the
+  notes of the files it read; a later read of the same file pushes them. Deleting the file is safe and
+  forces a read.
 
 It is wired by merging its fragment, `tools/hooks/annotations-read.fragment.json`, into
 `.claude/settings.json` with `settings-merge.py --fragment`.
