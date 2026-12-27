@@ -318,7 +318,7 @@ How you design:
 
 - One mechanism per spec: a separate document, gate, adopter or generated artifact is its own
   unit (M2).
-- Make each unit functional, concise and flexible, and seam it into the code that exists, never
+- Make each unit functional, concise and flexible, and seam it into existing code rather than
   beside it. Run the reuse probes M5 names, and record the seam you extend, or "no existing seam
   fits" with the evidence and the recall terms.
 - Each criterion names an observation a pass can make without a gate, and its command:
