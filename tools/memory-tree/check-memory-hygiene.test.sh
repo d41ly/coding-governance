@@ -5850,6 +5850,11 @@ fork-classes-park|1|TOOL-tFix-1 F1 is a preference fork under an agent mark, whi
 fork-classes-held|1|TOOL-tFix-1 F2 is a fact fork under an agent mark, which design.forks owner-decides-all|2
 fork-classes-owner|0|design.forks owner-decides-all|0
 DCP
+# ---- TOOL-dIndexedDesign-53 S5 S13: beside an untracked `-fork-2.md` the three findings of one run take the next three numbers,
+# ---- one each. RED at the close by numbering each finding from the folder alone, and by counting the tracked files alone.
+cp "$TMP/dcp-fork-unrecorded/${_dc_rec%1}3-fork-1.md" "$TMP/dcp-fork-unrecorded/${_dc_rec%1}3-fork-2.md"
+out_dc=$(run_dcp fork-unrecorded); check_dcp "three forks nobody recorded, beside an untracked record" 1 "$?" "${_dc_rec}-fork-3.md" "${_dc_rec}-fork-4.md" "${_dc_rec%1}2-fork-5.md"
+rm "$TMP/dcp-fork-unrecorded/${_dc_rec%1}3-fork-2.md"
 out_dc=$(cd "$TMP/dcp-fork-unrecorded" && bash "$SCRIPT" --staged 2>/dev/null)
 n=$((n+1)); [[ $out_dc == *"the decompose joins, feature designs and fork records, are HELD on this run"* && $out_dc != *"decompose fork "* ]] \
   || { echo "FAIL [decompose] --staged did not hold the joins with its one line"; st=1; }
@@ -6651,7 +6656,10 @@ done
 
 # RAISED 1145 -> 1186 by TOOL-dIndexedDesign-38: the fork class's twenty-four, the MUST's eight, the evidence's five and
 # the refused payload's four, top-level and never skipped. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=1198
+
+# RAISED 1198 -> 1202 by TOOL-dIndexedDesign-53: the numbered findings' four, top-level and never skipped. COUNTED by a
+# probe that ran the lines alone; OWED: observed at the close.
+FLOOR_ASSERTIONS=1202
 [ "$((n + ${n_skip:-0}))" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 
 [ "$st" = 0 ] && echo "PASS ($n assertions)"

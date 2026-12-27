@@ -22,6 +22,8 @@ gate leg ran. S1 to S3 had landed in the passes the spec's Rollout names, so thi
   Note, TOOL-dIndexedDesign-47 S2: for the composed THIN site, "read armed" gives way to a staged break `check-arms.py` reads both ways:
   unarmed with the THIN arms deleted, ARMED with them restored. The clause for the folded `fail 9` site stands.
   Note, TOOL-dIndexedDesign-51 S4: the plant reads "one literal `fail 49 "` site inside `check_design_exit`", which holds none.
+  Note, TOOL-dIndexedDesign-53 S17: the fixture is a scratch clone, `check-arms.py --emit-floors` run with it as the working directory
+  and that one site staged inside its `check_design_exit`.
 - AC3 — `grep -n "TOOL-dIndexedDesign-41 S4"` — over the ledger of unit 38 it prints the note, a continuation line under AC5's
   answer that names `check-arms.py`; that unit's pass wrote it.
 
