@@ -43,7 +43,7 @@ Cite ids, never line numbers.
 | [DEPL-dSealedTally-6](../builds/dSealedTally/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-09-04 | THE _decided LOOP EXISTS TWICE and only an arm keeps the copies honest:… |
 | [DEPL-dSettledRoster-1](../builds/dSettledRoster/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | govkit apply appends its eol=lf pins LAST to a target's .gitattributes… |
 | [DEPL-dSettledRoster-2](../builds/dSettledRoster/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-20 | a govkit apply against a kind = "manifest" target runs that target's… |
-| [DEPL-dShippedRelease-32](../builds/dShippedRelease/BACKLOG.md) | INPROGRESS | MED | DEPL-dShippedRelease-56 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
+| [DEPL-dShippedRelease-32](../builds/dShippedRelease/BACKLOG.md) | DEFERRED | MED | DEPL-dShippedRelease-101 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [DEPL-dShippedRelease-33](../builds/dShippedRelease/BACKLOG.md) | DEFERRED | LOW | DEPL-dShippedRelease-3 | 2026-10-30 | A CADENCE ROW CANNOT WAKE ON AN EVENT OR PER SESSION.… |
 | [DEPL-dShippedRelease-34](../builds/dShippedRelease/BACKLOG.md) | OPEN | HIGH | — | 2026-10-30 | THE LANDED WRITE ENDS THE LEASE TOO SOON. TOOL-dPlacedRequest-16 S2… |
 | [DEPL-dShippedRelease-35](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-10-30 | THE WITHDRAW PATH HAS A SECOND CLOSER. TOOL-dWellOiledMachine-58 S9… |
@@ -62,6 +62,7 @@ Cite ids, never line numbers.
 | [DEPL-dShippedRelease-148](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE POSITION ENGINE NEVER COUNTS A PASS BUILT IN A WORKTREE OF ITS OWN.… |
 | [DEPL-dShippedRelease-149](../builds/dShippedRelease/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | A LANDING BURIED WHILE ITS OWN LANDER RETURNS READS REFUSED.… |
 | [DEPL-dShippedRelease-152](../builds/dShippedRelease/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | A QUEUE HEAD THAT DECLARED NO WAIT CANNOT BE MOVED BY ITS OWNER. The… |
-| [DEPL-dShippedRelease-153](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE LANDING FIXTURE LEG RUNS ITS CASES ONE AFTER ANOTHER IN EVERY FULL… |
 | [DEPL-dShippedRelease-154](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | THE AUDIT CALLS A LIVE PASS IN A WORKTREE STALLED.… |
 | [DEPL-dShippedRelease-155](../builds/dShippedRelease/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | NO SUITE ROW REACHES A POST-MERGE BAR THAT DID NOT START.… |
+| [DEPL-dShippedRelease-156](../builds/dShippedRelease/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | A LOST PUSH RACE IS READ AS A REFUSAL. tools/lib/gov-ref.sh takes… |
+| [DEPL-dShippedRelease-157](../builds/dShippedRelease/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | THE DRIVER SPENDS MOST OF ITS PROCESSES FINDING ITSELF. Each start of… |
