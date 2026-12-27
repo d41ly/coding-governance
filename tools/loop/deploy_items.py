@@ -921,21 +921,44 @@ def check_owner_order(build, root):
     return admitted
 
 
+def read_records_commits(slug, root, *revs):
+    """The non-merge commits `git log <revs>` names, newest first, by one git process: the memory-tree kit's `read_commits`
+    rows with their `Pass:` values, each with `own`, whether every path it changes is in the build folder of `slug`, a rename
+    read as both its paths. ValueError where git does not read them, which is no empty list."""
+    read_memory_tree("commit_trailers.py")
+    from commit_trailers import read_commits
+    folder = "%s/builds/%s/" % (resolve_memory_root(root), slug)
+    try:
+        commits = read_commits(str(root), ["--no-merges", *revs], ["Pass"], files=True)
+    except OSError as e:
+        raise ValueError("the commits of %s do not read: %s" % (" ".join(revs), e)) from None
+    return [{**c, "own": all(p.startswith(folder) for p in c["paths"])} for c in commits]
+
+
+def test_records_commit(sha, slug, root, commit=None):
+    """Whether a records landing of `slug` may hold the commit `sha` (DEPL-dShippedRelease-92 S1): no merge, it changes
+    nothing outside the build's own folder, and it carries `Pass: none`, or no `Pass:` at all under the subject of the build's
+    move or of the card saved after it. `commit` is its row of a range `read_records_commits` has read, so that a range costs
+    one read; with none the commit is read here. What it does not check: who wrote that subject, which any commit can carry."""
+    if commit is None:
+        commit = next(iter(read_records_commits(slug, root, "--no-walk", sha)), None)
+    if commit is None or not commit["own"]:
+        return False
+    passed = commit["trailers"]["Pass"]
+    return passed == ["none"] or not passed and commit["subject"].startswith((MOVE_SUBJECT % slug, CARD_SUBJECT % slug))
+
+
 def test_records_landing(slug, root):
-    """Whether what `root`'s HEAD would land is `slug`'s records and nothing else, for a build that has landed: every
-    non-merge commit the default branch lacks, one at least, changes the build's own folder alone and carries
-    `Pass: none` or is the commit of the build's move or of the card saved after it, and a landing record that reads names
-    the build (DEPL-dShippedRelease-59 S1). `RemoteUnanswered` where the remote did not answer, which is neither answer. What
-    it does not check: what a merge commit itself changed, since the lander folds the version mint and the regenerated files
-    into the merge it prepares; the bar at the push judges that tree."""
+    """Whether what `root`'s HEAD would land is `slug`'s records and nothing else, for a build that has landed: the range of
+    the commits the default branch lacks holds one at least and `test_records_commit` is true of each, and a landing record
+    that reads names the build (DEPL-dShippedRelease-59 S1, DEPL-dShippedRelease-92 S2). `RemoteUnanswered` where the remote
+    did not answer, which is neither answer. What it does not check: what a merge commit itself changed, since the lander
+    folds the version mint and the regenerated files into the merge it prepares; the bar at the push judges that tree."""
     tip, why = read_advertised_tip(root)
     if not tip:
         raise RemoteUnanswered("the advertised tip is unread: %s" % why)
-    rows = read_git(root, "log", "--no-merges", "--format=Pass:%(trailers:key=Pass,valueonly,unfold,separator=%x2C)|%s",
-                    "%s..HEAD" % tip)[1].splitlines()
-    ours = ("Pass:none|", "Pass:|" + MOVE_SUBJECT % slug, "Pass:|" + CARD_SUBJECT % slug)
-    odd = [row for row in rows if not row.startswith(ours)]
-    if not rows or odd or read_foreign_commit(slug, tip, root):
+    commits = read_records_commits(slug, root, "%s..HEAD" % tip)
+    if not commits or not all(test_records_commit(c["sha"], slug, root, c) for c in commits):
         return False
     rc, said = run_queue_driver(root, READ_QUEUE_SH, LANDING_NS)
     if rc != 0:
@@ -2162,11 +2185,7 @@ def read_close_commit(slug, sha, rev, root):
 def read_foreign_commit(slug, tip, root):
     """The newest non-merge commit HEAD holds past `tip` that changes a path outside the build folder of `slug`, a rename
     out of another folder among them, else ''. ValueError where the range does not read, which is no ''."""
-    folder = "%s/builds/%s" % (resolve_memory_root(root), slug)
-    rc, out = read_git(root, "log", "--no-merges", "--format=%h", "%s..HEAD" % tip, "--", ":(top)", ":(top,exclude)%s/" % folder)
-    if rc != 0:
-        raise ValueError("the commits past %s do not read" % tip[:8])
-    return out.partition("\n")[0]
+    return next((c["sha"][:8] for c in read_records_commits(slug, root, "%s..HEAD" % tip) if not c["own"]), "")
 
 
 def check_records_tree(slug, sha, root):
