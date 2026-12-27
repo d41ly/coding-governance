@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-68 — the late records landing passes the lander after the tombstone, from a tree of its own
 
-**Status:** CLOSED · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-7 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -22,6 +22,8 @@
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-69 DEPL-dShippedRelease-78 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-125 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
 | [2026-12-27-prompt-DEPL-dShippedRelease-68-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-68-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-68-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-68-2-spec-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-68-3-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-68-3-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-68-4-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-68-4-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-68-build-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-68-build-brief.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-68-fix-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-68-fix-brief.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-68-fold-2.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-68-fold-2.md) | research | — |
@@ -46,15 +48,25 @@ build never finishes closing on its safety paths.
   fence, printing `none · terminal build`, asks for no notice, which follows a fence line alone, and takes
   the turn, the landing ticket. The lander refuses it, exit 1 pushing
   nothing, unless `--claims` reads the build lease terminal and `test_records_landing` holds.
-  That test also admits a commit with the subject `card snapshot(<slug>): ` and no `Pass:` trailer, inside
-  the build folder as every other, since `loop_transition.py record` saves the build card in a commit of its
+  `check_records_after_close` asks both before the turn is taken, where any other landing asks the queue, and
+  again before each push, since the wait for the turn may be long. A read of its own that does not answer is that
+  exit 1 too. A remote that does not answer the lander's own read of the tip, the first one or the one after the
+  turn is taken, is its exit 3, as for every flag. The queue itself is not asked, so the lander's own exit 5 does
+  not arise under the flag, and S3's reading of a 5 is the driver's for whatever lander it runs.
+  `test_records_landing` also admits a commit with the subject `card snapshot(<slug>): ` and no `Pass:`
+  trailer, inside the build folder as every other, since `loop_transition.py record` saves the build card in a commit of its
   own after a terminal move. This is the second arm of DEPL-dShippedRelease-92 S1, whose split into
   `test_records_commit` and whose cases stay with that unit. Observed by AC1, AC2.
 - **S2** — The tree. `run_late_records_landing <slug> <sha>` in `tools/unattended/unattended.sh`
-  makes a detached worktree of the advertised tip under `<git common dir>/gov/close-wake/<slug>`,
-  commits the transition's copy on a branch `records/<slug>`, runs `--prepare --slug` and that
-  landing, and takes the worktree away. A landing that fails with neither 5 nor 6 is followed by
-  `push-main.sh --release --slug <slug>`, as unit 59 S3's is. The session's own tree is not read, so a
+  adds a worktree of the advertised tip at `<git common dir>/gov/close-wake/<slug>`, on a branch
+  `records/<slug>` in one step, commits the transition's copy there, runs `--prepare --slug` and that
+  landing, and takes the worktree and its branch away. A lock beside it holds a second close of the build on
+  this node, exit 3. A path found there is taken away only where it is a worktree of this clone on that branch, or
+  one of this clone whose git dir is gone, so its branch cannot be read (`check_wake_leftover`). Any other path, and
+  a branch of that name with no worktree, is left as it is and the close refused, exit 2. The lander starts no
+  post-merge bar under the flag, since the bar runs detached from the directory that is about to go: the driver
+  asks for it with `--post-merge` from the session's tree where the landed tip declares `local`. A landing
+  that fails with neither 5 nor 6 is followed by `push-main.sh --release --slug <slug>`, as unit 59 S3's is. The session's own tree is not read, so a
   wake's clean-tree exit 2 cannot arise. Observed by AC1.
 - **S3** — The route. `run_deploy_close` judges the terms, a terminal build lease the first of them: it exits 0
   where the default branch is owed the transition and 5 where it holds it, and on either it writes nothing.
@@ -86,7 +98,7 @@ build never finishes closing on its safety paths.
 - TOOL-dPlacedRequest-15 S2 and S3: a terminal lease answers the refusal line, and `--land --slug` on `refused` exits 1 and pushes nothing (report id 73).
 - Landed so: `tools/unattended/unattended.sh#write_fence_beat` answers `lease refused — tombstone`, exit 1, on a tombstoned
   build lease, and `tools/push-main.sh#read_fence_line` refuses the landing on it.
-- `tools/push-main.sh#check_run_branch` refuses a detached HEAD, so S2's worktree takes its branch before `--prepare`. A
+- `tools/push-main.sh#check_run_branch` refuses a detached HEAD, so S2's worktree is added on its branch. A
   worktree under a clone's own common directory resolves and takes one, probed in a scratch repository.
 
 ### Inventory
@@ -111,10 +123,10 @@ build never finishes closing on its safety paths.
 ## 5. Production-readiness checklist
 
 - security — the mode is admitted only by the lease's terminal state and a records-only range, both
-  read at the moment of the landing.
+  read before the turn is taken and again before each push.
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
-- error / empty / loading states — a dead worktree add exits 2 naming the path, and the wake
-  re-declares.
+- error / empty / loading states — a dead worktree add, and a path or a branch there that is not a late landing's
+  own, exits 2 naming it, a second close of the build exits 3 naming the lock, and the wake re-declares.
 - observability — each state prints the line §2 names, on green and red.
 - risks — the stated repair is the unit's only change; a wrong reading reds at its own fixture.
 - testing — the criteria of §6 and the arm of §7.
@@ -160,6 +172,7 @@ New arm: tools/push-main.test.sh · covers AC2 · row 104, which runs the plant 
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-26 · §2, §4, §6 AC1 and AC3, §7, §10 · re-grounded on HEAD `04fefcde5c`: the turn is the landed landing ticket, held past the wait on exit 6 beside the queue's exit 5, S2 gives it back on a failure and takes its branch before `--prepare`, the fence's refusal is cited from the landed driver, the close's move is the landed row T3, the leg line gains the legs `tools/push-main.sh` trips and the suite its arm sits in, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §6 AC2: the fixture build is `fixture`, since the slug grammar refuses the two-letter `fx`.
 - rev-6 · 2026-12-27 · §2 S1 and S3, §3 Edges, §4 Files touched, §5 user docs, §6 AC1 to AC3, §7 · the built unit's deviation records folded, each checked against the pass commit `f1f5924860`: 2026-12-27-build-DEPL-dShippedRelease-68-deviation-902 (the close judges the terms, and the driver records and lands the transition), 2026-12-27-build-DEPL-dShippedRelease-68-deviation-903 (the records test admits the commit of the card saved after the move), 2026-12-27-build-DEPL-dShippedRelease-68-deviation-906 (the criteria's cases and plant by the names they stand under, and the four files more the change is told on). Not folded, since that commit's code disagrees with a clause of each: 2026-12-27-build-DEPL-dShippedRelease-68-deviation-904 (`tools/push-main.sh#cmd_land` exits 3, not 1, on a tip read that fails after the turn) and 2026-12-27-build-DEPL-dShippedRelease-68-deviation-905 (`tools/unattended/unattended.sh#check_wake_leftover` also lets go a path whose git dir is gone). No status and no criterion's label moved.
+- rev-7 · 2026-12-27 · §2 S1 and S2, §4 Evidence, §5 security and error states · the two records rev-6 left are folded, each checked against the fix pass `dd6600f529`, whose code and theirs now agree: 2026-12-27-build-DEPL-dShippedRelease-68-deviation-904 (the mode asks its own two tests in place of the queue, and again before each push, and an unread tip is exit 3) and 2026-12-27-build-DEPL-dShippedRelease-68-deviation-905 (the worktree is added on its branch, under a lock, what stands there is taken away only where it is this clone's own leftover, and the post-merge bar is asked for from the session's tree). No status and no criterion moved.
 
 ## 10. Reuse audit
 
