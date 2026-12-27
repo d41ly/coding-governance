@@ -769,8 +769,15 @@ the git common directory, one small file for each commit it tried. Nothing delet
 | `unlanded` | the default branch does not contain the commit, and no file here names it | nothing: only `outcome` prints it |
 
 On another machine there is no such file. `outcome` then asks the remote: a commit that the default branch
-contains reads `landed-ungated`, with its first parent as the prior tip, however many landings came after it. Any
+contains reads `landed-ungated`, however many landings came after it. Any
 other commit reads `unlanded`. That is no landing, so no [landing record](deploy.md) is written for it.
+
+For a landed commit it also reads the tip before the landing from the history, and a `prior-source` line says how that went:
+
+- `prior-derived`: `landing_prior_tip` is the tip that the newest merge the lander prepared, at or under the commit, was made
+  on. For a landing that was not prepared with `--prepare`, that tip can be older than the real one, never newer.
+- `prior-underived`, with the reason: there is no such merge, or no landing ended on this commit. `landing_prior_tip` is then
+  `-`, and a review of the landing cannot be pinned on this machine.
 
 ## Recording a build's move
 

@@ -583,23 +583,27 @@ python <kit>/review_pin.py --landing <sha>
 # defaults: runs 2, seed reverted-escapes
 # whole-design: one line per run   {"preset": "whole-design", "walk": {"runs": 3, "run": 1, "seed": "synthetic"}}
 # otherwise: one line, a key only for each flag given
-# --landing: {"kind": "diff-review", "base": "<sha>", "base-source": "recorded", "head": "<sha>",
-#             "reviewDir": "<dir>", "lenses": "<which>"}
+# --landing: {"kind": "diff-review", "base": "<sha>", "base-source": "recorded|prior-derived",
+#             "head": "<sha>", "reviewDir": "<dir>", "lenses": "<which>"}
 ```
 
 `--landing <sha>` pins the review of one landing instead (DEPL-dShippedRelease-14), in the repository it is run from:
 `read_landing_pin(sha, root)`. The review is a diff review of the landed commit against the tip of the default branch
 before the landing, and `base-source: recorded` says that the tip is the `landing_prior_tip` of the lander's outcome record
-(DEPL-dShippedRelease-51). `read_landing_prior` reads it through the loop kit's `deploy_items.py outcome <sha>`. The landed
+(DEPL-dShippedRelease-51). `read_landing_prior` reads it through the loop kit's `deploy_items.py outcome <sha>`. On a node
+that holds no such record the pin says `base-source: prior-derived` (DEPL-dShippedRelease-52): the base is then what that
+verb derives from the graph, the first parent of the nearest merge the lander prepared at or under the landed commit. A
+landing that brought no such merge derives an older tip, so its range reads wider than the landing and never narrower. The landed
 commit's own parent is no base: a close commits its records on the prepared merge, so the range from that parent holds the
 close's records and none of the build's work.
 `reviewDir` is the `reviews/` folder beside the run record that the range's newest commit on one wrote, the close of the
 build that landed. It prints no `preset`, which a diff review refuses, so the diff kind's default lenses read it, and
 `lenses` says `diff defaults · no Deploy lens` until a row of `lenses.toml` names `landing` in its `presets`, then `Deploy`.
 It exits 2 naming `--landing` on a SHA that names no commit here, on a range that writes no run record, where the loop kit
-does not resolve, on a landing this node holds no outcome record of, and on a recorded tip that is `-` or no commit here.
-None of them falls back to the first parent. The unattended kit's `--deploy review` runs it. What it does not check: that
-the commit landed.
+does not resolve, and on a recorded tip that is `-` or no commit here. With no outcome record on this node it exits 2 too on
+a commit the default branch lacks, on one no landing ended on, and on one with no merge the lander prepared under it, naming
+which. None of them falls back to the first parent. The unattended kit's `--deploy review` runs it. What it does not check:
+that a commit with an outcome record landed.
 
 `--design-audit-runs` and `--design-audit-seed` are `review.design-audit.runs` and
 `review.design-audit.seed` (TOOL-dFairHearing-23), checked for shape only. When the printed preset is

@@ -10,7 +10,8 @@ which takes the turn and skips the queue's order (DEPL-dShippedRelease-59) with 
 (DEPL-dShippedRelease-92), or comes after its build's lease is over (DEPL-dShippedRelease-68), and a landing that carries
 units forward, which hands its lease to the next run, with a draw on a closed build's (DEPL-dShippedRelease-69), its late close
 landed past the lease it handed over (DEPL-dShippedRelease-94), and the review of a landing, placed, fired, disposed and holding the close (DEPL-dShippedRelease-14), its range from the tip the lander
-recorded (DEPL-dShippedRelease-51), its walk run again after the disposal (DEPL-dShippedRelease-60) and its field forged
+recorded (DEPL-dShippedRelease-51) or from the one the graph answers where no record is (DEPL-dShippedRelease-52), its walk
+run again after the disposal (DEPL-dShippedRelease-60) and its field forged
 (DEPL-dShippedRelease-73), each over a scratch world of its own.
 
     python deploy_fixture.py --all
@@ -819,6 +820,87 @@ def check_review_range(w, sha, pin):
     whole, close = (read_git(w.a, "diff", "--name-only", base, sha)[1].splitlines() for base in (pin["base"], parent))
     w.check("DEPL-dShippedRelease-51 AC2: that range holds the merge's work and the close's record, the close's own parent the "
             "record alone", {"memory/builds/%s/own.txt" % di.FX_BUILD, FX_RUN} <= set(whole) and close == [FX_RUN], (whole, close))
+    check_review_derived(w, sha, pin, parent)
+
+
+def run_landing_pin(w, sha, home=None):
+    """The process `review_pin.py --landing <sha>` run in the clone `a`, the module at `home` or the shipped one."""
+    home = home or di.resolve_kit_dir("workflows", "review_pin.py", KIT)
+    return subprocess.run([sys.executable, str(home / "review_pin.py"), "--landing", sha], cwd=str(w.a), stdin=subprocess.DEVNULL,
+                          capture_output=True, encoding="utf-8", errors="replace", timeout=di.WAIT_BOUND_S)
+
+
+def check_review_derived(w, sha, pin, merge):
+    """DEPL-dShippedRelease-52 AC1 and AC2 over that landing, a close on `merge`, once its outcome record is deleted, and from
+    the clone `b`, which never held one: the verb derives the tip the record named and says so, and the pin is `pin`, its
+    source apart. Then a commit the default branch contains and no landing ended on, the merge's second parent."""
+    record = di.resolve_outcome_path(sha, w.a)
+    kept = record.read_bytes()
+    record.unlink()
+    for name, clone in (("where the record was deleted", w.a), ("on a second node", w.b)):
+        rc, said = w.run_verb(clone, "outcome", sha)
+        got = dict(ln.split(": ", 1) for ln in said.splitlines() if ": " in ln)
+        w.check("DEPL-dShippedRelease-52 AC1: %s the outcome holds the merge's first parent, derived, and not the commit under the "
+                "close" % name, (rc, got.get("from"), got.get("landing_prior_tip"), got.get("prior-source")) ==
+                (0, "remote", pin["base"], "prior-derived") and pin["base"] != merge, (rc, got, merge))
+    p = run_landing_pin(w, sha)
+    got = json.loads(p.stdout) if p.returncode == 0 else p.stderr
+    w.check("DEPL-dShippedRelease-52 AC2: and the review is pinned from that base, which reads prior-derived",
+            got == {**pin, "base-source": "prior-derived"}, (got, pin))
+    record.write_bytes(kept)
+    inner = read_git(w.a, "rev-parse", merge + "^2")[1]
+    rc, said = w.run_verb(w.a, "outcome", inner)
+    w.check("DEPL-dShippedRelease-52 S1: a commit of the build that no landing ended on has its class and no tip, and says why", rc == 0
+            and "class: landed-ungated\nlanding_prior_tip: -\nprior-source: prior-underived · %s is not on the first-parent line" % inner
+            in said, (rc, said))
+
+
+def check_derived_tips(w):
+    """DEPL-dShippedRelease-52 S1 over histories planted in the clone `a` alone, each a landing the graph is asked about: what
+    `derive_landing_prior_tip` answers for it, or what it is refused with, and never the first parent of a merge that the
+    lander did not prepare. The last two are read in one shallow clone, cut at the prepared merge and then below it."""
+    base, tree = read_git(w.a, "rev-parse", "HEAD", "HEAD^{tree}")[1].split()
+
+    def write_planted(subject, *parents):
+        argv = [word for parent in parents for word in ("-p", parent)]
+        return run_fixture_git(w.a, "commit-tree", tree, *argv, "-m", subject)
+
+    def read_tip(sha, clone=w.a):
+        try:
+            return di.derive_landing_prior_tip(sha, clone)
+        except ValueError as e:
+            return str(e)
+    lander = "merge: fx — land onto %s/main at %s"
+    work, more = write_planted("work", base), write_planted("more", base)
+    merge = write_planted(lander % (FIXTURE_REMOTE, base[:8]), base, work)
+    close = write_planted("the close", merge)
+    onto = write_planted("a build's work over it", close)
+    next_close = write_planted("the next close", write_planted(lander % (FIXTURE_REMOTE, close[:8]), close, more))
+    wrong = write_planted(lander % (FIXTURE_REMOTE, more[:8]), base, more)
+    for what, sha, want in (
+            ("a close on a prepared merge", close, base), ("the next landing, over it", next_close, close),
+            ("an octopus merge the lander's subject names", write_planted(
+                "its close", write_planted(lander % (FIXTURE_REMOTE, base[:8]), base, work, more)), base),
+            ("a close that is itself a merge", write_planted("Merge branch 'records'", close, more), base),
+            ("an attended landing with no merge of its own", onto, base),
+            ("an attended landing's reconcile, a build's commit its first parent", write_planted(
+                "Merge %s/main into main (push-main reconcile)" % FIXTURE_REMOTE, onto, next_close), base),
+            ("a merge that names another tip than its first parent", wrong, "under %s the merge %s does not name its own first parent "
+             "as the tip it was made on" % (wrong, wrong[:8]))):
+        got = read_tip(sha)
+        w.check("DEPL-dShippedRelease-52 S1: %s" % what, got == want != read_git(w.a, "rev-parse", sha + "^1")[1], (got, want))
+    alone = write_planted("a merge the lander did not prepare", write_planted("a root"), more)
+    none = "no merge the lander prepared is on the first-parent line of %s"
+    w.check("DEPL-dShippedRelease-52 S1: a merge of any other subject alone is refused", read_tip(alone) == none % alone, read_tip(alone))
+    run_fixture_git(w.a, "update-ref", "refs/heads/fx-cut", close)
+    cut = w.top / "cut"
+    run_fixture_git(w.top, "clone", "-q", "--no-checkout", "--depth", "2", "--branch", "fx-cut", w.a.as_uri(), cut.as_posix())
+    got = [read_tip(close, cut)]
+    run_fixture_git(cut, "fetch", "-q", "--depth", "3", "origin", "fx-cut")
+    got += [read_tip(close, cut)]
+    run_fixture_git(w.a, "update-ref", "-d", "refs/heads/fx-cut")
+    w.check("DEPL-dShippedRelease-52 S1: a shallow clone cut at the prepared merge is refused, and one that holds its parents answers",
+            got == [none % close + ", as far as this shallow clone holds it", base], got)
 
 
 def check_review_owed(w, sha):
@@ -994,8 +1076,9 @@ def check_review_disposed(w, sha):
 def check_review_pin(w, sha, bare):
     """DEPL-dShippedRelease-14 AC4 over the landing of `sha` in the clone `a`: the pin of a tree whose catalogue holds no Deploy
     lens, of one whose catalogue does, and of `bare`, a commit that wrote no run record, and of no commit. Then the landings
-    DEPL-dShippedRelease-51 pins nothing for: one with no outcome record here, one whose record names no tip or a commit
-    this clone lacks, and one read where no loop kit resolves."""
+    DEPL-dShippedRelease-51 pins nothing for: one whose record names no tip or a commit this clone lacks, and one read where
+    no loop kit resolves. And with no record here the one the graph answers nothing for, a history the lander prepared no
+    merge in (DEPL-dShippedRelease-52 AC3), and a commit the default branch lacks."""
     shipped = di.resolve_kit_dir("workflows", "review_pin.py", KIT)
     armed, alone = w.top / "armed/workflows", w.top / "alone"
     files = {name: (shipped / name).read_text(encoding="utf-8") for name in ("review_pin.py", "replay_scorer.py")}
@@ -1005,32 +1088,34 @@ def check_review_pin(w, sha, bare):
         write_fixture_files(home, files)
     write_fixture_files(armed.parent, {"loop/" + program: next(
         text for path, text in w.render_launchers().items() if path.endswith("/" + program))})
-
-    def run_pin(home, named):
-        return subprocess.run([sys.executable, str(home / "review_pin.py"), "--landing", named], cwd=str(w.a),
-                              stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace", timeout=di.WAIT_BOUND_S)
     record = di.resolve_outcome_path(sha, w.a)
     kept = record.read_text(encoding="utf-8")
     prior = di.read_landing_outcome(sha, w.a)["landing_prior_tip"]
     for home, lenses in ((shipped, "diff defaults · no Deploy lens"), (armed, "Deploy")):
-        p = run_pin(home, sha)
+        p = run_landing_pin(w, sha, home)
         got = json.loads(p.stdout) if p.returncode == 0 else p.stderr
         w.check("DEPL-dShippedRelease-14 AC4: the landing pins as a diff review by %s, no preset" % lenses, got == {
             "kind": "diff-review", "base": prior, "base-source": "recorded", "head": sha,
             "reviewDir": "memory/builds/%s/reviews" % di.FX_BUILD, "lenses": lenses}, got)
 
     def check_unpinned(label, home, named, why):
-        p = run_pin(home, named)
+        p = run_landing_pin(w, named, home)
         w.check("%s pins nothing" % label, p.returncode == 2 and not p.stdout and "REFUSED, --landing: " in p.stderr and
                 why in p.stderr, p.stderr)
     check_unpinned("DEPL-dShippedRelease-14 S3: a sha that names no commit", shipped, "nosuch", "git rev-parse")
     check_unpinned("DEPL-dShippedRelease-14 S3: a commit that wrote no run record", shipped, bare, "on a run record writes 0 of them")
     for what, text, why in (("a record that names no tip", kept.replace(prior, "-"), "names the tip before it as -, which is no commit here"),
                             ("a record whose tip this clone lacks", kept.replace(prior, "4" * 40), "as %s, which is no commit here" % ("4" * 40)),
-                            ("a record with no such key", "class: landed-gated\n", "outcome exited 2: "),
-                            ("a landing with no record here", None, "this node holds no outcome record of %s" % sha[:8])):
-        record.unlink() if text is None else record.write_text(text, encoding="utf-8", newline="\n")
+                            ("a record with no such key", "class: landed-gated\n", "outcome exited 2: ")):
+        record.write_text(text, encoding="utf-8", newline="\n")
         check_unpinned("DEPL-dShippedRelease-51: %s" % what, shipped, sha, why)
+    record.unlink()
+    none = "holds no outcome record of %s, and the tip before it is not derived: %s"
+    check_unpinned("DEPL-dShippedRelease-52 AC3: a landing with no record here and no prepared merge under it", shipped, sha, none % (
+        sha[:8], "prior-underived · no merge the lander prepared is on the first-parent line of " + sha))
+    loose = run_fixture_git(w.a, "commit-tree", sha + "^{tree}", "-p", sha, "-m", "never pushed")
+    check_unpinned("DEPL-dShippedRelease-52: a commit the default branch lacks", shipped, loose, none % (loose[:8], "it is unlanded"))
+    check_derived_tips(w)
     record.write_text(kept, encoding="utf-8", newline="\n")
     check_unpinned("DEPL-dShippedRelease-51: a tree with no loop kit", alone, sha, "no loop kit holding %s in this install" % program)
 
@@ -2337,7 +2422,8 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "distill-idempotent": "distill-unarmed", "engine-to-land": "engine-spec-run-land",
               "engine-two-runs": "engine-two-runs-queue", "engine-unlease": "engine-landed", "draw-absent-ref": "lease-draw",
               "review-not-placed": "engine-landed", "review-owed": "engine-two-runs-queue", "review-clean": "engine-two-runs-queue",
-              "review-range": "engine-two-runs-queue", "review-rewalk": "engine-two-runs-queue",
+              "review-range": "engine-two-runs-queue", "review-range-second-node": "engine-two-runs-queue",
+              "review-range-no-merge": "core-routes", "review-rewalk": "engine-two-runs-queue",
               "review-forged-not-placed": "engine-two-runs-queue", "review-forged-disposed": "engine-two-runs-queue",
               "review-values": "engine-walk", "review-disposed": "core-routes", "review-trigger-landed": "core-routes",
               "engine-land-order": "landing-written", "engine-recommend-rewalk": "engine-records", "engine-wired": "engine-walk"}
