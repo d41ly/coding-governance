@@ -192,3 +192,9 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-27T06:43:23Z dispatch · item 8c412ffc DEPL-dShippedRelease-56 · reason tools/lib/resolve-python.test.sh
 
 2026-12-27T06:43:25Z brief · item DEPL-dShippedRelease-56 · reason 982bfc9d3156 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-fix-brief-2.md
+
+2026-12-27T07:08:27Z fix-pass · item DEPL-dShippedRelease-56 · reason reds 0 · CONVERGED
+
+2026-12-27T07:08:56Z dispatch · item 0650b833 DEPL-dShippedRelease-58 · reason tools/unattended/unattended.sh tools/runtime/points.toml tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md
+
+2026-12-27T07:08:57Z brief · item DEPL-dShippedRelease-58 · reason fdcc6607e35c memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-58-build-brief.md
