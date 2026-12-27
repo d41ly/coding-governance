@@ -2,7 +2,6 @@
 slug: aFittedClock
 opened: 2026-12-27
 ids: DEPL-aFittedClock-3 PLAY-aFittedClock-2 TOOL-aFittedClock-1
-status: OPEN
 ---
 
 # aFittedClock — a hook gets the time its packs need, a charter names installed paths, and an update knows its own writes
@@ -41,25 +40,35 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-27 · streams deployer+playbook+tooling
+**Build status:** SPECCED · 3 unit(s) · node a · opened 2026-12-27 · streams deployer+playbook+tooling
 ids DEPL-aFittedClock-3 PLAY-aFittedClock-2 TOOL-aFittedClock-1
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-aFittedClock-1 — a dispatcher entry gets the time its own event needs, and an update applies it](spec/2026-12-27-spec-TOOL-aFittedClock-1.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-27 |
+| [PLAY-aFittedClock-2 — the charter names a kit file at the directory this install holds it in](spec/2026-12-27-spec-PLAY-aFittedClock-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-27 |
+| [DEPL-aFittedClock-3 — the renormalize guard refuses only what was dirty before the run](spec/2026-12-27-spec-DEPL-aFittedClock-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 1 record folder(s).
+Records: 7 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: DEPL-aFittedClock-3 PLAY-aFittedClock-2 TOOL-aFittedClock-1.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-aFittedClock-1` | no |
+| 2 | `PLAY-aFittedClock-2` | no |
+| 3 | `DEPL-aFittedClock-3` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -71,6 +80,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
-| briefs | `2026-12-27-prompt-TOOL-aFittedClock-1-brief.md` |
+| the units | the units table above |
+| briefs | `2026-12-27-prompt-TOOL-aFittedClock-1-brief.md`, `2026-12-27-prompt-TOOL-aFittedClock-1-2-spec-writer.md` and 5 more under prompts/ |
 | card ref | `refs/gov/builds/aFittedClock/card` |
 <!-- /gen:build-routes -->
