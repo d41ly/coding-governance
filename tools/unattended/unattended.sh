@@ -5597,14 +5597,25 @@ run_records_acts() { # slug · what a held landing leaves · [--land's own flag]
 # path, and a branch of that name with no worktree, is somebody's, so the add is refused, exit 2, naming it.
 # WHAT THIS DOES NOT CHECK: a close of the same build on another node, which the landing ticket orders and whose
 # transition the second one then finds on the default branch.
-check_wake_leftover() { # path · branch -> 0 where a killed late landing left it: a worktree of this clone on that branch, or one git no longer lists
+# WHOSE A PATH IS (`check_wake_leftover`) is read off the git dir its `.git` file names, a relative one, as git writes it
+# under `worktree.useRelativePaths`, taken from the directory that holds the file. That git dir has to be one entry of
+# THIS clone's `worktrees/`: git is asked for the repository two levels above it, and its answer compared with the common
+# directory the path was built on. Both are `rev-parse --path-format=absolute` output, one resolved form, so neither a
+# drive letter's case nor a `..` in the file tells them apart. The entry may be gone, as a prune leaves it, since its
+# place alone shows the clone; one that stands has to be on the branch too. Another clone's is refused, gone or not.
+check_wake_leftover() { # path · branch -> 0 where a killed late landing left it: this clone's worktree on that branch, or one whose git dir is gone from this clone's `worktrees/`
   local g="" h=""
   { IFS= read -r g <"$1/.git"; } 2>/dev/null || :
   g=${g%$'\r'}
-  [[ $g == "gitdir: "*/worktrees/?* ]] || return 1
+  [[ $g == "gitdir: "?* ]] || return 1
   g=${g#gitdir: }
-  [ -d "$g" ] || return 0
-  { IFS= read -r h <"$g/HEAD"; } 2>/dev/null || :
+  [[ $g == /* || $g == [A-Za-z]:/* ]] || g="$1/$g"
+  [[ $g == */worktrees/* ]] || return 1
+  case "${g##*/worktrees/}" in ""|.|..|*/*) return 1 ;; esac
+  h=$(GIT --git-dir="${g%/worktrees/*}" rev-parse --path-format=absolute --git-dir 2>/dev/null) || return 1
+  [ "${h%$'\r'}" = "${1%/gov/close-wake/*}" ] || return 1
+  [ -e "$g" ] || return 0
+  h=""; { IFS= read -r h <"$g/HEAD"; } 2>/dev/null || :
   [ "${h%$'\r'}" = "ref: refs/heads/$2" ]
 }
 remove_wake_tree() { # path · branch -> 0 always; one line where the path stays

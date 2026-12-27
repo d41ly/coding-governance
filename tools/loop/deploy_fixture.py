@@ -181,12 +181,21 @@ LANDER=run_planted
 run_deploy_verb close "$5" "$6"
 '''
 #: What a late close meets at the path it would make, `$2` the build, `$3` the landed sha and `$4` the tip of main: a
-#: directory that is nobody's leftover, then a branch of its name with no worktree, then another close of the build in progress.
+#: directory that is nobody's leftover, one whose git dir `$5` is another clone's and gone, then a branch of its name with no
+#: worktree, then another close of the build in progress. Between them the function alone, over a relative git dir that is a
+#: live worktree's and one of this clone's that is gone.
 FX_LATE_REFUSED = r'''load_driver_conf || exit 2
 LANDER=run_planted; run_planted() { echo "the lander ran"; }
 d=$(git rev-parse --path-format=absolute --git-common-dir)/gov/close-wake
 mkdir -p "$d/$2"; echo kept > "$d/$2/file"
-run_late_records_landing "$2" "$3"; echo "exit $? · $(<"$d/$2/file")"; rm -rf "$d/$2"
+run_late_records_landing "$2" "$3"; echo "exit $? · $(<"$d/$2/file")"
+mkdir -p "$d/$2"; echo kept > "$d/$2/file"; printf 'gitdir: %s\n' "$5" > "$d/$2/.git"
+run_late_records_landing "$2" "$3"; echo "exit $? · $(cat "$d/$2/file" "$d/$2/.git" 2>&1 | tr '\n' ' ')"
+mkdir -p "$d/$2"; said=""
+for g in ../../../worktrees/other "${d%/gov/close-wake}/worktrees/gone"; do
+  printf 'gitdir: %s\n' "$g" > "$d/$2/.git"; check_wake_leftover "$d/$2" "records/$2"; said="$said $?"
+done
+echo "exit of the function alone$said"; rm -rf "$d/$2"
 git branch -q "records/$2" "$4"
 run_late_records_landing "$2" "$3"; echo "exit $? · $(git rev-parse "records/$2")"; git branch -q -D "records/$2"
 write_dir_lock "$d/$2.lock" fx 600 fx; write_dir_lock_pid "$d/$2.lock" close "$BASHPID"
@@ -1428,15 +1437,17 @@ def check_late_held(w, sha):
     write_core_plant(w, sha, "GREEN")
     alone, tree = write_wake_state(w)
     at, name, tip = (w.a / ".git/gov/close-wake" / di.FX_BUILD).as_posix(), di.FX_BUILD, w.read_ref(di.FX_MAIN)
-    _rc, said = di.run_queue_driver(w.a, FX_LATE_REFUSED, name, sha, tip)
+    alien = (w.b / ".git/worktrees/gone").as_posix()
+    _rc, said = di.run_queue_driver(w.a, FX_LATE_REFUSED, name, sha, tip, alien)
     lines = [ln for ln in said if ln.startswith(("records — ", "exit ", "the lander"))]
-    want = [("records — not landed · ", "/close-wake/%s stands and is no late landing's of %s, so it is left as it is: move it, "
-             "then ask again" % (name, name)), ("exit 2 · kept", ""),
+    left = ("records — not landed · ", "/close-wake/%s stands and is no late landing's of %s, so it is left as it is: move it, "
+            "then ask again" % (name, name))
+    want = [left, ("exit 2 · kept", ""), left, ("exit 2 · kept gitdir: " + alien, ""), ("exit of the function alone 1 0", ""),
             ("records — not landed · the branch records/%s stands with no worktree at " % name,
              "/close-wake/%s, so it is left as it is: rename or delete it, then ask again" % name), ("exit 2 · " + tip, ""),
             ("records — held · another close of %s on this node holds " % name, "/close-wake/%s.lock" % name), ("exit 3 · fx", "")]
-    w.check("DEPL-dShippedRelease-68 S2: a path, a branch and a close of its name that are not its own are each left, no lander "
-            "run", len(lines) == len(want) and all(ln.startswith(a) and ln.endswith(b) for ln, (a, b) in zip(lines, want)) and
+    w.check("DEPL-dShippedRelease-68 S2: a path, another clone's worktree, a branch and a close of its name that are not its "
+            "own are each left, no lander run", len(lines) == len(want) and all(ln.startswith(a) and ln.endswith(b) for ln, (a, b) in zip(lines, want)) and
             read_wake_state(w) == alone, (lines, read_wake_state(w)))
     log = w.top / "late.log"
     for act, code, line, calls in (
@@ -1457,7 +1468,8 @@ def check_late_held(w, sha):
 
 def check_late_close(w, sha):
     """DEPL-dShippedRelease-68 AC1 after the records landing of `sha`, under `owner-orders`: the build unleased with its close
-    not due, then the verdict green and the close landed past the fence, from a session's tree that is dirty and ahead."""
+    not due, then the verdict green and the close landed past the fence, from a session's tree that is dirty and ahead, over what
+    a killed one left whose git dir is gone from this clone."""
     name, lease, main = di.FX_BUILD, "refs/gov/leases/%s/build" % di.FX_BUILD, FIXTURE_REMOTE + "/main"
     rc, said = run_deploy(w, w.a, "unlease", name, sha)
     early = w.run_verb(w.a, "close", name, sha)
@@ -1466,6 +1478,7 @@ def check_late_close(w, sha):
     write_core_plant(w, sha, "GREEN")
     write_main_commit(w, {".githooks/gate-env.sh": "GATE_POST_MERGE=local\n"})
     (alone, tree), tip, stood = write_wake_state(w), w.read_ref(di.FX_MAIN), w.read_ref(lease)
+    write_fixture_files(w.a, {".git/gov/close-wake/%s/.git" % name: "gitdir: %s\n" % (w.a / ".git/worktrees/gone").as_posix()})
     rc, said = run_deploy(w, w.a, "close", name, sha, "--release-outcome", "verified")
     made = di.read_close_commit(name, sha, main, w.a)
     paths = read_git(w.hub, "diff", "--name-only", tip, "main")[1].splitlines()
@@ -1475,8 +1488,8 @@ def check_late_close(w, sha):
             "notice —" not in said and made and "release-outcome=verified" in read_git(
                 w.a, "log", "-1", "--format=%(trailers:key=Gov-Transition,valueonly)", made)[1] and
             paths and all(p.startswith("memory/builds/%s/" % name) for p in paths), (rc, said[-1500:], made, paths))
-    w.check("DEPL-dShippedRelease-68 S2: the turn is given back, the lease unmoved, its worktree gone, the other one and the "
-            "session's tree as they were, and the post-merge bar asked for from there", (w.read_ref(di.FX_TICKET),
+    w.check("DEPL-dShippedRelease-68 S2: the turn is given back, the lease unmoved, its worktree gone, a killed one's too, the other "
+            "one and the session's tree as they were, and the post-merge bar asked for from there", (w.read_ref(di.FX_TICKET),
             w.read_ref(lease), read_wake_state(w), read_session_tree(w)) == ("", stood, alone, tree) and
             said.count("post-merge bar — not started from this tree, which goes with its landing") == 1 and
             said.count("post-merge bar NOT started — no run-gates kit") == 1, (read_wake_state(w), read_session_tree(w), said[-900:]))

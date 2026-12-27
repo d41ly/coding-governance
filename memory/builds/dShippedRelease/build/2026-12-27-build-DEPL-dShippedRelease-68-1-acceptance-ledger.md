@@ -22,6 +22,16 @@ criterion was seen over a bare remote and its clones, `RUN_CLAIMS` on, by one ca
 After each of these closes the worktree and the branch it made are gone, a worktree of somebody else's beside it stands, and
 the session's tree reads as it did. The second held one began beside the worktree of a killed run and took it away. A
 directory, a branch and a live lock of the build's name that are not a late close's own are each left, with no lander run.
+
+The fix pass of 2026-12-27 holds that for a directory whose `.git` names another clone's git dir. `engine-late-close-held`
+plants one that is gone: the close exits 2 with both files there. Asked alone, `check_wake_leftover` refuses a relative
+`gitdir:` line of a live worktree and takes one of this clone's that is gone, and `engine-late-close` lands over a leftover of
+that last kind. On `6754a041db`'s driver the case read MISSED, the lander run and the directory deleted, and both answers of
+the function were yes. A scratch probe ran the whole late landing, its lander stubbed, over twelve such paths: another clone's,
+gone or live, absolute or relative, and this clone's live one on another branch each exit 2 untouched, and this clone's own,
+gone or standing, absolute or relative, are taken away. A git dir that is gone shows its clone and not its branch, which is
+the one leftover deviation 905's `on that branch` does not reach.
+
 `check_unqueued_ask` reads `test_queue_entry_owed` over a build that left the queue and whose HEAD no landing holds: it is
 owed an entry, as DEPL-dShippedRelease-59 S2 states and nothing drove before.
 
