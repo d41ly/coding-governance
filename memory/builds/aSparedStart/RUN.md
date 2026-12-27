@@ -33,3 +33,7 @@ base: bced244de1c34ece619f06510ec8897d8049677d
 2026-12-27T19:03:16Z dispatch · item 7efd9280 TOOL-aSparedStart-1 · reason tools/runtime/dispatch.js tools/runtime/dispatch.test.sh tools/settings-merge.py tools/runtime/breaker-gate.fragment.json tools/runtime/points.toml .claude/hook-packs.json help/runtime.md
 
 2026-12-27T19:03:47Z brief · item TOOL-aSparedStart-1 · reason b8c26c13f18e memory/builds/aSparedStart/prompts/2026-12-27-prompt-TOOL-aSparedStart-1-brief.md
+
+2026-12-27T19:18:35Z dispatch · item 98a866fd TOOL-aSparedStart-2 · reason tools/hooks/annotations-read.js tools/hooks/annotations-read.test.sh help/annotations.md memory/map/generated/symbols.json
+
+2026-12-27T19:18:39Z brief · item TOOL-aSparedStart-2 · reason 6b8a6aee48d8 memory/builds/aSparedStart/prompts/2026-12-27-prompt-TOOL-aSparedStart-1-brief.md

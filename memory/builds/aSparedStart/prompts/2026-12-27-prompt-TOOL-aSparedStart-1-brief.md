@@ -8,7 +8,7 @@
 > Fix the hooks
 
 — the owner, 2026-12-27, answering "Should I fix the hooks that time out next?" after a report that named three hooks: two that
-hit their 10 s limit about 3,300 times since 2026-12-22, and one that does nothing in ordinary sessions but blocks the call
+hit their 10 s limit (PINNED 2026-12-27) about 3,300 times since 2026-12-22, and one that does nothing in ordinary sessions but blocks the call
 when it times out.
 
 ## The brief
@@ -74,7 +74,7 @@ End each of the three wastes at its cause, with the smallest change that does it
   fragment beside the hook that serves the event. Each child gets the smaller of its own bound and what is left. With too
   little left, the child is not started and the line says so. The stamp is written on every one of these paths.
 - The stamp stays after the work. Written first, a hook that crashes would throttle itself and read as a clean tree.
-- The budgets stay: a call every five minutes may wait 10 s, and no longer.
+- The budgets stay: a call every five minutes may wait 10 s (PINNED 2026-12-27), and no longer.
 
 ### Acceptance
 

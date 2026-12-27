@@ -1,6 +1,6 @@
 # TOOL-aSparedStart-2 — the annotations hook keeps its answer across refs that cannot change it, and a cut-off read is not retried at once
 
-**Status:** SPECCED · rev-1 · 2026-12-27 · node a · Tier-2 · base 7bc5c93d · streams tooling · order 2 · ratified 2026-12-27
+**Status:** INPROGRESS · rev-1 · 2026-12-27 · node a · Tier-2 · base 7bc5c93d · streams tooling · order 2 · ratified 2026-12-27
 
 <!-- gen:spec-records -->
 

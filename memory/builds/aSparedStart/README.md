@@ -8,10 +8,10 @@ ids: TOOL-aSparedStart-1 TOOL-aSparedStart-2 TOOL-aSparedStart-3
 
 ## The problem this build exists to solve
 
-Two hook packs ran out of their 10 s budget about 3,300 times between 2026-12-22 and 2026-12-27 on node a, some nine hours of
-waiting, and neither had anything to say. A third pack does nothing outside an act, yet it fails closed, so when a busy
-machine cannot start it within 5 s the owner's call is refused. In two of the three a killed run records nothing, so the
-next call pays again.
+Two hook packs ran out of their 10 s budget (PINNED 2026-12-27) about 3,300 times between 2026-12-22 and 2026-12-27 on
+node a, some nine hours of waiting, and neither had anything to say. A third pack does nothing outside an act, yet it fails
+closed, so when a busy machine cannot start it within 5 s (PINNED 2026-12-27) the owner's call is refused. In two of the
+three a killed run records nothing, so the next call pays again.
 
 ## Expected improvements
 
@@ -45,11 +45,11 @@ ids TOOL-aSparedStart-1 TOOL-aSparedStart-2 TOOL-aSparedStart-3
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aSparedStart-1 — a pack names the environment variable it needs, and the dispatcher does not start it without one](spec/2026-12-27-spec-TOOL-aSparedStart-1.md) | 1 | 1 | INPROGRESS | rev-1 | 2026-12-27 |
-| [TOOL-aSparedStart-2 — the annotations hook keeps its answer across refs that cannot change it, and a cut-off read is not retried at once](spec/2026-12-27-spec-TOOL-aSparedStart-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-27 |
+| [TOOL-aSparedStart-2 — the annotations hook keeps its answer across refs that cannot change it, and a cut-off read is not retried at once](spec/2026-12-27-spec-TOOL-aSparedStart-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-27 |
 | [TOOL-aSparedStart-3 — the process monitor's hook ends inside its pack's budget and always leaves its stamp](spec/2026-12-27-spec-TOOL-aSparedStart-3.md) | 3 | 1 | SPECCED | rev-1 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 2 bound to this build, across 3 record folder(s).
+Records: 3 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,5 +82,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-27-prompt-TOOL-aSparedStart-1-brief.md` |
 | deviation | `2026-12-27-build-TOOL-aSparedStart-1-deviation-1.md` |
+| widen | `2026-12-27-build-TOOL-aSparedStart-1-widen-1.md` |
 | card ref | `refs/gov/builds/aSparedStart/card` |
 <!-- /gen:build-routes -->
