@@ -1,4 +1,4 @@
-<!-- gov:kit loop@1.27 -->
+<!-- gov:kit loop@1.28 -->
 # loop — the loop's definition: the gov steps, and where each workflow sits in them
 
 A governed build runs one loop: Plan, Design, Build, Test, Deploy. This kit is where that loop is
@@ -92,13 +92,16 @@ after the probe lines. `read_attendance` returns `{value: adds}` once the rows h
 `breakpoints.py` reads the key beside `autonomy` and hands the rows and the role items' tags to
 `derive_breakpoints`: `confirm-step-exit` places an owner gate at each step's `exit` item and
 `confirm-before-act` one before each item whose actor is a role, cause `attendance`, a position
-`autonomy` already gates keeping its gate, and a value no row declares refuses the list. Each gate is
-held until the owner's disposition record of its tag, as every owner gate is. Under an attended value
+`autonomy` already gates keeping its gate, and a value no row declares refuses the list. Each gate so
+placed, one `autonomy` placed there first included, is held until the owner's confirmation of its tag in this
+run, which `read_confirmation` reads from the runtime kit's `lifecycle.py attendance --confirms`; a disposition
+record, which any session can write, releases it no longer (TOOL-aProppedDoor-3). `list` names those still held
+on one `breakpoints: confirm · <tags>` line. Under an attended value
 `list` ends with `breakpoints: attendance · <value> · adds <members>`, a member whose mechanism is unbuilt named a
 stand-in for the build that owes it; none is one now. `ask-live` answers the unattended driver's `write_owner_hold`,
 which holds an owner question raised while the owner attends and asks it live (TOOL-dFurnishedOrders-16); `announce` answers `step.py`, the runtime kit's `step —` announcement (TOOL-dWellOiledMachine-26). The plants `attendance-actor`,
 `attendance-member` and `attendance-twice` of `loop_lib.py`, and `attendance-values`,
-`attendance-missing` and `attendance-plan` of `breakpoints.py`, hold both halves.
+`attendance-missing`, `attendance-plan` and `attendance-confirm` of `breakpoints.py`, hold both halves.
 
 ## The item programs
 

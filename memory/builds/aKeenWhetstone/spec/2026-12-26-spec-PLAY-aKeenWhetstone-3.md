@@ -1,6 +1,6 @@
 # PLAY-aKeenWhetstone-3 — the trial run and the comparison the owner decides from
 
-**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams playbook · order 3
+**Status:** CLOSED · rev-2 · 2026-12-27 · node a · Tier-2 · base 04dc1950 · streams playbook · records-only · order 3
 
 <!-- gen:spec-records -->
 
@@ -43,6 +43,9 @@
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-fix-brief-2.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-fix-brief-2.md) | research | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-fix-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-fix-brief.md) | research | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-3-spec-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-3-spec-brief.md) | research | — |
+| [2026-12-27-prompt-PLAY-aKeenWhetstone-3-1-prompt-writer.md](../prompts/2026-12-27-prompt-PLAY-aKeenWhetstone-3-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-PLAY-aKeenWhetstone-3-2-spec-writer.md](../prompts/2026-12-27-prompt-PLAY-aKeenWhetstone-3-2-spec-writer.md) | log | — |
+| [2026-12-27-prompt-PLAY-aKeenWhetstone-3-fold.md](../prompts/2026-12-27-prompt-PLAY-aKeenWhetstone-3-fold.md) | research | PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2 |
 | [2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round1.md](../reviews/2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round1.md) | diff-review | PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2 |
 | [2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round2.md](../reviews/2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round2.md) | diff-review | PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2 |
 
@@ -80,7 +83,10 @@ raw file.
 - No change to a losing condition, a threshold, an arm's instruction, the subject rule or the scoring.
   No edit to unit 2's instruments either: a fault in one is a fix pass on unit 2, committed before any
   affected output is made again.
-- No fifth file, no second run of an arm that returned, and no sixth plan.
+- No fifth file, no second run of an arm that returned, and no sixth plan. The sensitivity script and its
+  output, which stand beside the twelve files of the run, are no exception: the arms were shown four files.
+  The script works out what the conclusions become under other inputs. The ten raw files, the score, the
+  verdicts, the losing conditions and the recommendation rule stay as they are.
 - No held suite is run for a proven improvement. F2 says what the word proven then means.
 - No kit, hook, gate leg, role, policy key or cadence row. The checker is an instrument kept beside its
   record, and no leg runs it.
@@ -117,7 +123,8 @@ its checker, and changes no raw file.
 5. `JUDGE --grade` for T, W and M, one after another and only once all three arms have returned. The
    run starts no other work meanwhile, because a speed reading is taken here.
 6. `REPLAY --score` over the replay and the three verdict files.
-7. The files below are written into the build folder and committed in one records commit.
+7. The ten raw files below, `3-` to `12-`, are written into the build folder and committed in one records
+   commit.
 
 Three rules are fixed here, before any result. Where `DESIGN` already states one, `DESIGN` holds.
 
@@ -140,8 +147,13 @@ All stand in `memory/builds/aKeenWhetstone/build/` with the prefix
 | `4-pick.json` | `pick` | the output of step 2, with what was passed over and why |
 | `5-trial-T.json`, `6-trial-W.json`, `7-trial-M.json` | `trial-T`, `trial-W`, `trial-M` | the output of step 5 |
 | `8-arm-T.patch`, `9-arm-W.patch`, `10-arm-M.patch` | none | `git format-patch --stdout --binary` of each arm's commits over the base |
-| `11-arms.tsv` | `arms` | one row a start: arm, agent run id, started, minutes, input tokens, output tokens, commits, ended by |
+| `11-arms.tsv` | `arms` | one row a start: arm, agent run id, started, minutes, input tokens, output tokens, commits, ended by, `cache_read_tokens` |
 | `12-score.txt` | `score` | the output of step 6 |
+| `14-sensitivity.py` | none | the script that works out the sensitivity figures |
+| `15-sensitivity.json` | `sensitivity` | the output of that script |
+
+The last two were added by the fix passes of the closing review, which asked for figures that no raw file
+holds. They are derived from the ten raw files and are not among them.
 
 A record has to name what it serves, so each raw file opens with two binding lines behind a comment
 marker, `//` in the JSON files and `#` in the others: `**Serves:** log PLAY-aKeenWhetstone-3` and
@@ -150,7 +162,22 @@ the output back, from the blob so that no line end is changed on checkout:
 `git show HEAD:<file> | tail -n +3`.
 
 In `11-arms.tsv` time and tokens are copied from what the harness reports for the agent. A value it does
-not report is `not-reported` and is never estimated.
+not report is `not-reported` and is never estimated. The ninth column, `cache_read_tokens`, holds the tokens
+read back from the cache, which the harness reports apart from those read fresh or written to it.
+
+### The sensitivity script
+
+`14-sensitivity.py` takes no argument, reads the committed raw files beside it, and reads git at the
+replay's revision for `late_fix` alone. It prints one JSON object, writes nothing and reads no clock. It
+exits 2 with `REFUSING` where its own base reading is not the one in `12-score.txt`, or where its flights
+and looks are not the replay's. Its object holds:
+
+- both scores of plans B and D under each of the seven readings of the ranking table;
+- `agent_time`, the added share of L3 at the arm's session time, and the turn time at which L3 is met;
+- `reach`, for each plan the touches whose file is looked at in the end, with no limit of one day;
+- `late_fix`, the flights that hold a pass naming the closing review, and plan B's looks in them. It reads
+  commit subjects, so it is a minimum;
+- `proof`, the counts of proven commits: all, edits to a gate, less work, never timed, a timing still owed.
 
 ### The comparison
 
@@ -160,7 +187,7 @@ Headings are `## <n>. <title>`, in this order.
 |---|---|---|
 | 1 | The answer | at most ten lines: the recommended plan, why, what it costs, what it does not do |
 | 2 | The five plans scored | the one table |
-| 3 | Which plans lose | the verdict lines of `score` verbatim in a fence; then, for each condition a plan met, what that means; where a condition proved badly drawn, that is said beside the verdict it gave and the verdict stays |
+| 3 | Which plans lose | the verdict lines of `score` verbatim in a fence; then, for each condition a plan met, what that means; where a condition proved badly drawn, that is said beside the verdict it gave and the verdict stays; then the ranking table |
 | 4 | What the trial found in real code | the table of graded commits, then how to apply one |
 | 5 | The owner's two questions | one sub-head for each question |
 | 6 | The recommended plan as a build sequence | a table: Step, Builds, Useful alone because, Leans on, Stop rule |
@@ -171,13 +198,34 @@ Headings are `## <n>. <title>`, in this order.
 files read, bytes read, input tokens, agent seconds, output tokens, repeat share, coverage, gross
 collision, added collision, added agent time per build, delay from touch to look, landings added, held
 suite share, own turn share, yield, improvements, improvements counting each path once, owner decisions
-and score. These are unit 2's measures and scoring figures under one name each. Below the table one
-sentence says which arm stands for which plan. One more gives what the arms really cost, from `arms`,
-beside what the replay priced.
+and score. These are unit 2's measures and scoring figures under one name each. The four after
+yield, which are improvements, improvements counting each path once, owner decisions and score, read
+`none` for plans A, C and E, because `score` prints them only for the plans that stand. The record says so
+beside the table. Below the table one sentence says which arm stands for which plan. The record also gives
+what the arms really cost, from `arms`, beside what the replay priced. It quotes the tokens read back from
+the cache beside the others, says what each count is, and gives none of them to the score.
+
+**Section 3** ends in the ranking table: both scores of the two plans that stand, under seven readings. Its
+columns are Reading, then `Plan B, by version`, `Plan D, by version`, `Plan B, by path` and `Plan D, by
+path`. Its rows are, in order, the readings below. Each of the last two changes two inputs together. Each
+cell is a figure and its source, `sensitivity#<part>.<plan>.<version or path>`.
+
+| Reading | Part |
+|---|---|
+| as `score` prints it | `priced` |
+| the arm's real tokens for each agent turn | `turn_tokens` |
+| the arm's real tokens for each file read | `file_tokens` |
+| without the commits that edit a gate | `no_gate` |
+| the arm's yield for each session, not for each file | `session_yield` |
+| real tokens for each agent turn, and no gate edits | `no_gate_turn_tokens` |
+| real tokens for each file read, and no gate edits | `no_gate_file_tokens` |
 
 **Section 4** has the columns Arm, Commit, File, Class, Change, Before, After, Verdict and Why, with a
 row for each commit in the three verdict files, proven ones first. Two arms that made the same
-improvement are marked as the same in the Change cell. Below it stand the command that applies one
+improvement are marked as the same in the Change cell. A row whose file the judge's gate pattern matches
+opens its Change cell with the mark `gate edit:`, and no other row carries it. The Why cell of each proven
+commit names the parts of the proof that were read and ends in those owed. The section names each file of
+`pick#subjects`. Below the table stand the command that applies one
 commit from a patch file, and the sentence that none is landed.
 
 **Section 5** answers how the process runs beside gov's standard purpose and the dClosedLoop chain, and
@@ -219,8 +267,10 @@ and the score of the whole plan is not claimed for it.
 - For `score` and `arms`, which are text, the Source cell is the tag alone. The figure as printed must
   stand on a line of that file that also holds the plan's letter, or the arm's, as a word.
 - A cell is the raw value, rounded or not. Thousands separators and `%` are allowed. A null value is
-  `none`.
-- A figure in prose is followed at once by its source in the same form, in brackets and backticks.
+  `none`. For a text file, `none` is accepted only where the file holds no figure on that plan's lines.
+- A cell or a phrase of several figures, such as the yield, names one source for each figure, in order.
+- A figure in prose is followed by its source in the same form, in brackets and backticks. At most three
+  words of unit may stand between the two.
 - A digit that is not a measurement, such as a cap, a date or a commit, stands in backticks. A
   measurement never stands there without a source.
 
@@ -237,22 +287,22 @@ summary then says so.
 | Kind | Finding |
 |---|---|
 | section | a heading is missing, extra, renamed or out of order, its body is empty, or section 1 is over ten lines |
-| measure | a row or a column of section 2 is missing, extra or out of order |
-| figure | a cell or a cited prose figure is not the raw value, rounded to the places it shows |
-| source | a tag or a path resolves to nothing |
-| uncited | a digit in prose or in a table cell stands outside backticks and fences and has no source. Section 2's table, section 4's Before and After, list markers, links and names such as L1 are left out |
-| commit | a commit of a verdict file is absent from section 4, listed twice, given another verdict, or has a Before or After figure that its own entry does not hold; or a row names no graded commit |
+| measure | a row or a column of section 2 or of the ranking table is missing, extra or out of order |
+| figure | a cell or a cited prose figure is not the raw value, rounded to the places it shows; or `sensitivity#proof` is not what the verdict files give |
+| source | a tag or a path resolves to nothing, a figure among several has no source of its own, or a cell of the ranking table does not cite the place of its own row and column |
+| uncited | a count of proven, timed or owing commits is written in words; or a digit in prose or in a table cell stands outside backticks and fences and has no source. Section 2's table, section 4's Before and After, list markers, links and names such as L1 are left out |
+| commit | a commit of a verdict file is absent from section 4, listed twice, given another verdict, or has a Before or After figure that its own entry does not hold; or a row names no graded commit; or a row whose file the judge's gate pattern matches lacks the mark `gate edit:`, or another row carries it; or a file of `pick#subjects` is not named in section 4; or the Why cell of a proven commit does not end in the parts of the proof it owes |
 | verdict | a line of `score` that gives a plan's verdict on a condition is not in section 3 as it stands |
 
 Its docstring says what it does not see: a measurement put in backticks, a true figure used for a wrong
-argument, and tone. The closing review reads for those.
+argument, whether the rest of the sensitivity file is what its script prints, and tone. The closing review reads for those.
 
 ### Inventory
 
 | Name | Cell that grades it |
 |---|---|
 | `read_raw`, `read_tables`, `derive_value`, `check_record` | `py.function` |
-| the twelve file names | the recording-name grammar of hygiene check 5 |
+| the fourteen file names | the recording-name grammar of hygiene check 5 |
 
 The checker opens with its two binding lines as comments, the record carries them under its title, and
 text reads name `encoding="utf-8"`.
@@ -271,6 +321,13 @@ text reads name `encoding="utf-8"`.
 - `memory/builds/aKeenWhetstone/build/2026-12-26-build-PLAY-aKeenWhetstone-3-10-arm-M.patch`
 - `memory/builds/aKeenWhetstone/build/2026-12-26-build-PLAY-aKeenWhetstone-3-11-arms.tsv`
 - `memory/builds/aKeenWhetstone/build/2026-12-26-build-PLAY-aKeenWhetstone-3-12-score.txt`
+- `memory/builds/aKeenWhetstone/build/2026-12-26-build-PLAY-aKeenWhetstone-3-14-sensitivity.py`
+- `memory/builds/aKeenWhetstone/build/2026-12-26-build-PLAY-aKeenWhetstone-3-15-sensitivity.json`
+
+The unit's pass writes the first two, and its commit lists them, the unit's deviation records, and what the
+pre-commit hook renders and stages: the build README and this spec, each moved only inside its generated
+regions and the README's generated record count. The two fix passes write the last two and rewrite the first
+two. Their commits also hold deviation 9 of unit 2, deviation 10 of this unit and the same index render.
 
 ### Bug classes
 
@@ -321,9 +378,11 @@ stands for the record, and the raw files go by their tags. `REPLAY` and `JUDGE` 
   its output equals `score` without the two binding lines.
   Red when: the scoring was run over other files, or a verdict was edited.
 - **AC4** — When `CHECK` runs, it exits 0, and its summary reports no finding, eight sections, twenty
-  measures and more than zero prose figures.
-  Red when: a figure differs from its raw file, a measure or a graded commit is left out, or a verdict
-  line is reworded.
+  measures and more than zero prose figures. Improvements, improvements counting each path once, owner
+  decisions and score read `none` for plans A, C and E, and the checker accepts that only where `score`
+  holds no figure on that plan's lines.
+  Red when: a figure differs from its raw file, a measure or a graded commit is left out, a cell reads
+  `none` where its text file holds a figure for that plan, or a verdict line is reworded.
   figure: the sections and measures are PINNED by §4; the other counts are DERIVED at observation.
 - **AC5** — When a scratch folder holds the checker, the record and the raw files, and one break at a
   time is made in it, `CHECK` there exits 1 and prints the kind named. The breaks: one digit of a section
@@ -387,6 +446,12 @@ The close runs these. The unit adds and moves no gate arm; AC5 and AC6 observe t
 ## 9. Revision log
 
 - rev-1 · 2026-12-26 · initial draft.
+- rev-2 · 2026-12-27 · §3 · §4 · AC4 · folds 2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-6 (the
+  ninth column of the arms file), 2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-7 (the measures that read
+  `none`, and how several figures are cited), 2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-8 (the files of
+  the pass commit) and 2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-10 (the sensitivity script and its
+  output, the ranking table, and the checker's joins). The ten raw files, the verdicts, the losing conditions
+  and the recommendation rule do not move.
 
 ## 10. Reuse audit
 

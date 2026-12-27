@@ -676,7 +676,7 @@ wline() { grep -F ' waiver · item ' memory/builds/tWaive/RUN.md; }
 kick_engine() { # stage a conforming engine + declare it, so check 12 stays silent and only 18 speaks
   mkdir -p skills/session-kickoff
   cat > skills/session-kickoff/SKILL.md <<'ENG'
-## Step 5 — READY card, then stop
+## Step 5 — READY card, then open the run with --open-build, or stop
 control back: *"Ready — say go and I'll start, or adjust any field."* Do not start building.
 ## Step 5b — the unattended hand-back
 ENG
@@ -2331,7 +2331,7 @@ reset_tree
 reset_tree
 mkdir -p skills/session-kickoff
 cat > skills/session-kickoff/SKILL.md <<'ENG'
-## Step 5 — READY card, then stop
+## Step 5 — READY card, then open the run with --open-build, or stop
 control back: *"Ready — say go and I'll start, or adjust any field."* Do not start building.
 ## Step 5b — the unattended hand-back
 1. **Step 0 · one** → abort.
@@ -2349,12 +2349,18 @@ same "a conforming kickoff engine is green" "$(remove_announcements "$(run)")" "
 sed -i '/^## Step 5b/d' skills/session-kickoff/SKILL.md
 hit "$(run)" "the kickoff engine declares no unattended hand-back, so a mandated run still halts at the READY card with nobody to answer it"
 
-# ...the STOP deleted, which is the other direction and the more dangerous one: every ATTENDED
-# kickoff would then run on without asking. Asserted on the literal prompt string, because a section
-# heading survives a gutted body.
+# ...the OPENING deleted (TOOL-aProppedDoor-4): the kickoff ends with no run, so no guard holds the build. The
+# path of the engine carries no verb, so an arm that read the path and not the text would stay green.
+git checkout -q -- skills/session-kickoff/SKILL.md
+sed -i '/--open-build/d' skills/session-kickoff/SKILL.md
+hit "$(run)" "the kickoff engine never names --open-build, so a kickoff ends with no run and nothing holds the build it starts: skills/session-kickoff/SKILL.md"
+
+# ...the STOP deleted, which is the other direction: where no run can open, a kickoff would start work
+# with no word and no record. Asserted on the literal prompt string, because a section heading survives
+# a gutted body.
 git checkout -q -- skills/session-kickoff/SKILL.md
 sed -i "/Ready — say go/d" skills/session-kickoff/SKILL.md
-hit "$(run)" "the kickoff engine no longer carries the READY prompt string, so the DEFAULT stop is gone and every attended kickoff would run on unasked"
+hit "$(run)" "the kickoff engine no longer carries the READY prompt string, so where no run can open a kickoff would start work with no word from the owner and no record"
 
 # ...an exit dropped from the enumeration: the count is the only thing that notices a run silently
 # regaining a place to stop. TOOL-aHonedRuleset-3 MOVED that enumeration out of the engine and into
@@ -2927,10 +2933,10 @@ git checkout -q main; git reset -q --hard "$ANCHOR0"; git push -q -f origin main
 reset_tree; kick_engine
 same "the shipped Skill template orders kickoff after preflight" "$(remove_announcements "$(run)")" ""
 
-# ...TRANSPOSED. The deadlock: kickoff invoked first halts at its READY card with nobody under a
-# mandate to answer it. Judged on the FIRST occurrence of each, which is the one the agent reads.
+# ...TRANSPOSED. A kickoff invoked first opens the build itself, or, where no run can open, halts at its
+# READY card with nobody to answer it. Judged on the FIRST occurrence of each, which is the one the agent reads.
 mutate $KIT_REL/SKILL.template.md '2i Invoke /session-kickoff before anything else.'
-hit "$(run)" "the Skill template puts the kickoff step BEFORE --preflight, and kickoff invoked first halts at its READY card with nobody under a mandate to answer it: /session-kickoff at line"
+hit "$(run)" "the Skill template puts the kickoff step BEFORE --preflight, and a kickoff invoked first opens the build itself, or, where no run can open, halts at its READY card with nobody to answer it: /session-kickoff at line"
 
 # ...kickoff never named at all. ABSENCE IS A REFUSAL rather than the safe side, because a template
 # that never names kickoff and one that names it too early read identically on any count.

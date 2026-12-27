@@ -430,7 +430,8 @@ fail=0
 # diff and one `check_attr_line` call. Not gated. Counted by reading; this pass runs no suite.
 # 686 -> 691, TOOL-aLapsedWaiver-1: arms 1t-f to 1t-j, one each. None gated. The block, cut from here, ran alone.
 # 691 -> 693, TOOL-aLapsedWaiver-1's closing review, M10: arms 1t-k and 1t-l. None gated. The block ran alone.
-FLOOR_ASSERTIONS=693
+# 693 -> 697, TOOL-aProppedDoor-1: arms 1t-m to 1t-p, one each. None gated. Counted by reading; this pass runs no suite.
+FLOOR_ASSERTIONS=697
 # MERGED 309 / 293 -> 324 at the reconcile with origin/main 290d0d2d5: base 278, plus this branch's 31, plus main's 15.
 # NOT RAISED by TOOL-aGraftedHelix-8: its two retry-passed assertions sit inside section 9's
 # `HAVE_TIMEOUT` branch, which a host with no runnable `timeout -k` skips, and this is that host's count.
@@ -1019,6 +1020,63 @@ case "$_rk_out" in
   *) echo "canary: 1t-l of two rows for one path the second one's failing check did not count it: $_rk_out"; fail=1 ;;
 esac
 rm -rf "$_rq" "$_rqt" 2>/dev/null || true
+
+# ---- 1t-m to 1t-p. THE EXPECTED QUESTION. TOOL-aProppedDoor-1 ---------------------------------------
+#     A scratch repo with one fixture kit at THIS kit's tool root, whose one row writes memory/LIVE.md and,
+#     beside it, the README of the build tOld, and a stand-in `settings-merge.py` that renders the command of
+#     each fragment it is handed. The first commit holds no hook row. The second opens the build tNew with
+#     every render honest. The third edits the index by hand and alters the hook's command, and alters the
+#     generator and the fragment so that ITS OWN programs would render both.
+#     1t-m: over the first commit the second one's four files are expected, the hook files among them, and so is
+#     the README of tOld asked alone, where no other path selects the write that renders it. 1t-n: the third one's three edited files differ, and the file no edit touched does not.
+#     1t-o: a base that is no commit, a folder holding `..` and a folder above the builds are each refused
+#     with exit 2. 1t-p: under an exported GIT_DIR the answer is 1t-m's and the caller's repository is as it was.
+#     Staged red by the build READMEs selecting no item (1t-m), the rows or the fragments read from the tree
+#     (1t-n), the folder unread (1t-o) and git's variables kept (1t-p).
+_rv=$(mktemp -d)
+mkdir -p "$_rv/${PFX}toy" "$_rv/memory/builds/tOld" "$_rv/.claude"
+printf '%s\n' 'id = "toy"' '[[generated]]' 'path = "{memory_root}/LIVE.md"' 'write = ["bash", "{kit}/gen.sh"]' \
+  'check = ["bash", "-c", "exit 1"]' 'stage = 1' > "$_rv/${PFX}toy/kit.toml"
+printf '%s\n' 'ls memory/builds > memory/LIVE.md' 'cp memory/LIVE.md memory/builds/tOld/README.md' > "$_rv/${PFX}toy/gen.sh"
+printf '%s\n' '{"command": "node a.js"}' > "$_rv/${PFX}toy/a.fragment.json"
+printf '%s\n' 'import json, sys' 'rows = [{"fragment": f, **json.load(open(f))} for f in sys.argv[3::2]]' \
+  'for name, value in ((".claude/hook-packs.json", {"events": {"E": rows}}), (".claude/settings.json", {})):' \
+  '    with open(name, "w", newline="\n") as fh:' '        fh.write(json.dumps(value) + "\n")' > "$_rv/${PFX}settings-merge.py"
+write_rv_commit() { bash "${PFX}toy/gen.sh" && "$PYBIN" "${PFX}settings-merge.py" .claude/settings.json "${@:2}" && git add -A && git commit -q -m "$1"; }
+( cd "$_rv" && git init -q . && : > memory/builds/tOld/README.md && write_rv_commit base \
+  && mkdir memory/builds/tNew && echo new > memory/builds/tNew/README.md && write_rv_commit open --fragment "${PFX}toy/a.fragment.json" \
+  && echo 'echo hand >> memory/LIVE.md; echo hand >> memory/builds/tOld/README.md' >> "${PFX}toy/gen.sh" \
+  && echo '{"command": "node b.js"}' > "${PFX}toy/a.fragment.json" && write_rv_commit hand --fragment "${PFX}toy/a.fragment.json" ) >/dev/null 2>&1
+_rv_all=$'memory/LIVE.md\nmemory/builds/tOld/README.md\n.claude/hook-packs.json\n.claude/settings.json'
+_rm_out=$(cd "$_rv" && "$PYBIN" "$KITDIR/regen.py" --expected HEAD~2 HEAD~1 memory/builds/tNew <<< "$_rv_all" 2>&1); _rm_rc=$?
+_rm_one=$(cd "$_rv" && "$PYBIN" "$KITDIR/regen.py" --expected HEAD~2 HEAD~1 memory/builds/tNew <<< memory/builds/tOld/README.md 2>&1)
+n=$((n+1))
+case "$_rm_rc:$_rm_out:$_rm_one" in
+  0:*"regen: expected · .claude/hook-packs.json"*" · 4 asked · 4 expected · 2 item(s) written:"*" · 1 asked · 1 expected · 1 item(s) written") ;;
+  *) echo "canary: 1t-m an honest opening's files were not the render over its base (rc $_rm_rc): $_rm_out / $_rm_one"; fail=1 ;;
+esac
+_rn_out=$(cd "$_rv" && "$PYBIN" "$KITDIR/regen.py" --expected HEAD~2 HEAD memory/builds/tNew <<< "$_rv_all" 2>&1); _rn_rc=$?
+n=$((n+1))
+case "$_rn_rc:$_rn_out" in
+  0:*"regen: differs · memory/LIVE.md · the render gives "*"regen: differs · memory/builds/tOld/README.md · "*"regen: differs · .claude/hook-packs.json · "*"regen: expected · .claude/settings.json"*" · 4 asked · 1 expected"*) ;;
+  *) echo "canary: 1t-n a hand edit whose own commit's programs render it read as the render of its base (rc $_rn_rc): $_rn_out"; fail=1 ;;
+esac
+_ro_all=""
+for _ro_args in "nope HEAD memory/builds/tNew" "HEAD~2 HEAD memory/builds/../builds/tNew" "HEAD~2 HEAD memory"; do
+  # shellcheck disable=SC2086 # the three words are the verb's three arguments
+  _ro_out=$(cd "$_rv" && "$PYBIN" "$KITDIR/regen.py" --expected $_ro_args <<< memory/LIVE.md 2>&1); _ro_rc=$?
+  case "$_ro_rc:$_ro_out" in "2:regen: REFUSED — "*) _ro_all="${_ro_all}r" ;; *) _ro_all="$_ro_all[$_ro_rc:$_ro_out]" ;; esac
+done
+n=$((n+1))
+[ "$_ro_all" = rrr ] || { echo "canary: 1t-o a base that is no commit, a folder holding .. or a folder above the builds was not refused with exit 2: $_ro_all"; fail=1; }
+_rp_was=$(cd "$_rv" && git for-each-ref && git config core.bare && git status --porcelain && git worktree list)
+_rp_out=$(cd "$_rv" && GIT_DIR="$_rv/.git" "$PYBIN" "$KITDIR/regen.py" --expected HEAD~2 HEAD~1 memory/builds/tNew <<< "$_rv_all" 2>&1)
+_rp_now=$(cd "$_rv" && git for-each-ref && git config core.bare && git status --porcelain && git worktree list)
+n=$((n+1))
+if [ "$_rp_out" != "$_rm_out" ] || [ "$_rp_now" != "$_rp_was" ]; then
+  echo "canary: 1t-p under an exported GIT_DIR the expected question answered otherwise or moved the caller's repository: $_rp_out / $_rp_now"; fail=1
+fi
+rm -rf "$_rv" 2>/dev/null || true
 
 # 1a-control: the same predicate over a manifest with NO `impure` key must PASS, and over one with
 #     a near-miss spelling must FAIL. Both halves, because the arm above is a negative search and a

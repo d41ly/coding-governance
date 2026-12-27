@@ -1,0 +1,8 @@
+# **Serves:** journal TOOL-aProppedDoor-4
+# **Caused-by:** TOOL-aProppedDoor-4
+# stop.ps1 <copy> : ends the python and node processes that run a script of that copy, or watch it, and no other
+param([string]$Copy)
+$at = $Copy.Replace('/', '\').TrimEnd('\') + '\'
+Get-CimInstance Win32_Process -Filter "Name like 'python%' or Name='node.exe'" |
+  Where-Object { $_.CommandLine -and $_.CommandLine.Replace('/', '\').ToLower().Contains($at.ToLower()) } |
+  ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
