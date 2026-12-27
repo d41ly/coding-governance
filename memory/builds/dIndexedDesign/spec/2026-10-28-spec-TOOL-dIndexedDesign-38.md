@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-38 — the round-1 spec audit's 42 minors batched: shared budgets priced, one resolver and one path rule, readers that refuse what they cannot read, and every unbuildable criterion restated
 
-**Status:** CLOSED · rev-10 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 17 · advances TOOL-dIndexedDesign-17 · ratified 2026-10-28
+**Status:** CLOSED · rev-12 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 17 · advances TOOL-dIndexedDesign-17 · ratified 2026-10-28
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -30,6 +30,7 @@
 | [2026-12-27-build-TOOL-dIndexedDesign-38-deviation-633.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-deviation-633.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-38-deviation-658.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-deviation-658.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-38-deviation-700.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-deviation-700.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-38-deviation-703.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-deviation-703.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-38-widen-35.md](../build/2026-12-27-build-TOOL-dIndexedDesign-38-widen-35.md) | widen | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-31-promoted-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-31-promoted-fix-brief.md) | research | TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-37 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-38-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-38-1-spec-writer.md) | journal | — |
@@ -233,8 +234,10 @@ with the acts units 40, 41 and 53 place in those passes. A "ledger note" is §4'
   `DesignRefusal` naming the tag, the exit code and the stderr line, and bounds the call at
   `PROBE_TIMEOUT_SECONDS`, 30, a kill being a refusal. Observed by AC19.
 - **S26** — id 44. `--audit-pins` gains the verdict `blocked`, when the highest pin at or above the header
-  revision belongs to a record whose `## Verdict:` is `BLOCKED`; unit 1's hand-off refuses it under
-  `ready-plus-audit` with the remedy "revise and re-audit". Observed by AC20.
+  revision belongs to a record whose `## Verdict:` is `BLOCKED` and whose blockers name the unit, or name units
+  that cannot be told apart, an audit with no review-shape line that reads included. The one function the Design
+  exit asks, `tools/memory-tree/gen_build_index.py#read_blocked_units`, answers it, so both readers agree; unit 1's
+  hand-off refuses it under `ready-plus-audit` with the remedy "revise and re-audit". Observed by AC20.
 - **S27** — id 45. Unit 13's MUST test matches `<symbol>` as a whole token,
   `(?<![\w.-])<symbol>(?![\w-])`, on unfenced lines at the `**Index:**` sha; for a `.py`, `.sh` or `.js`
   path it also requires a definition shape on a non-comment line, and for any other file a key or
@@ -484,8 +487,8 @@ passes under the owner's `warn` of §8 F1. The close reads the ledgers.
 - **AC19** — When `design_lib.py --bundle feature.nope-not-a-tag` runs with `gov_tag.py` stubbed to exit 1
   with a traceback, it exits non-zero naming the tag and exit 1. Red when: empty output reads clean.
 - **AC20** — When `gen_build_index.py --audit-pins tFix` reads a unit pinned at its revision by a record
-  whose `## Verdict:` is `BLOCKED`, it prints `blocked`, and `--dispatch` under `ready-plus-audit`
-  refuses it. Red when: it reads `current`.
+  whose `## Verdict:` is `BLOCKED` and whose blockers name the unit, or name units that cannot be told apart, it
+  prints `blocked`, and `--dispatch` under `ready-plus-audit` refuses it. Red when: it reads `current`.
 - **AC21** — When unit 13's grader reads MUSTs whose symbol is only in a comment and only inside a longer
   identifier, each exits 1, a MUST on a TOML key exits 0; and unit 4's grammar admits
   `BUILD-METHOD.md:34-37` and refuses `the table above` naming the form. Red when: presence passes, or
@@ -583,6 +586,8 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC8 · an `**o
 - rev-8 · 2026-12-26 · §2 S1 to S4, S7 to S10, S12, S14, S15, S19, S20, S24, S35, S40, S42 · §3, its Edges · §4 · §5 · AC2, AC4 to AC6, AC11 to AC15, AC18 · §7 · §8 F5 · §10 · the spawn guard admits only a landed harness, so S2 runs after the landing; S7 and S8 are served; one of S4's items holds a stand-in row; the census, the cutoff pin, the shape grammar, the scorer and the prompts have new homes; the leg line gains `govkit selftest`; units 2 and 15 write the witness of the overlaps and streams items, so S4 writes two, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
 - rev-9 · 2026-12-27 · §2 preamble, S10, S12, S13, S19, S22, S24, S29 · §3 Edges · §4 Inventory, Rollout, Files touched · §5 user docs · AC9, AC14, AC16 · §7 New arm · folds `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-627`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-628`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-629`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-630`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-631`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-632`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-633` against the pass commit fdeaf90599: `print_score` keeps the bracketed tag TOOL-dIndexedDesign-9 landed; the policy resolver serves the reads of units 1, 2 and 16; with the loop kit the move is refused first by check 82; the fork join reds either mismatch of `FACT-QUESTION`; the overlap record requires `Policy` and `Read at`; Files touched gains the paths the repairs needed, `help/policy.md` among them as that commit holds it, and drops those the pass left alone; and the items earlier passes landed are named, by `2026-12-26-prompt-TOOL-dIndexedDesign-53-fold`.
 - rev-10 · 2026-12-27 · §4 Files touched · §7 New arm · folds `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-658` against the pass commit fdeaf90599: S14 wrote the workflows README alone, so the review suite leaves Files touched and its arm line leaves §7, TOOL-dIndexedDesign-16's pass having written both, by `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
+- rev-11 · 2026-12-27 · §2 S26 · folds `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-700` against TOOL-dIndexedDesign-16's pass commit 3c71f4f323: `--audit-pins` reads `blocked` for the units the record's blockers name, or for every unit it pins where those cannot be told apart, as the Design exit does, by `2026-12-27-prompt-TOOL-dIndexedDesign-16-fold`.
+- rev-12 · 2026-12-27 · §6 AC20 · folds `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-703` against TOOL-dIndexedDesign-16's pass commit 3c71f4f323: the criterion carries the condition S26 gained at rev-11, by `2026-12-27-prompt-TOOL-dIndexedDesign-16-fold`.
 
 ## 10. Reuse audit
 

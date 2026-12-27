@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-16 — design coverage by policy: the carries join read at each Design exit and each spec revision, `UNCARRIED`, and the coverage lens
 
-**Status:** CLOSED · rev-10 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 3 · advances TOOL-dIndexedDesign-17 · closes TOOL-dIndexedDesign-18
+**Status:** CLOSED · rev-11 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 3 · advances TOOL-dIndexedDesign-17 · closes TOOL-dIndexedDesign-18
 
 **Carries:** cl-dClosedLoop-0398@f6f6546a whole
 **Carries:** node:policy-key.design.coverage
@@ -40,6 +40,8 @@
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-16-1-spec-reviewer.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-16-1-spec-reviewer.md) | journal | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-16-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-16-build-brief.md) | research | — |
+| [2026-12-27-prompt-TOOL-dIndexedDesign-16-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-16-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-dIndexedDesign-16-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-16-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-dIndexedDesign-16-fix-round1-2.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-16-fix-round1-2.md) | research | — |
 | [2026-12-27-prompt-TOOL-dIndexedDesign-16-fix-round1.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-16-fix-round1.md) | research | — |
 | [2026-12-27-prompt-TOOL-dIndexedDesign-16-fix-round2.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-16-fix-round2.md) | research | — |
@@ -151,7 +153,13 @@ today; set, `design.coverage` decides.
   blocker, and no fold or sibling edit moved the spec that blocker is about, the hand-out orders that spec's
   revision bumped, its revision-log line naming the promoted unit and citing the audit's record by its file stem,
   and lists it in the `only` review it orders before the first `--dispatch`, since a promotion edits no spec but
-  the new one; a built unit is left out, its spec being frozen. The driver's preflight line naming `spec-audit` also prints
+  the new one; a built unit is left out, its spec being frozen. Where the return, its `disposal` declared, shows a
+  blocker outside the BLOCKER items, or a BLOCKER item about no audited unit, the blocked units cannot be told
+  apart, so the hand-out orders that bump and reading for every unbuilt audited unit no fold or sibling edit moved,
+  the revision-log line naming a promoted unit only where one took the blocker. After any audit that read coverage,
+  confirmed a blocker and left an audited unit unbuilt, it also orders `--design-exit` read before the first
+  `--dispatch`, once the disposal is committed, since the return does not carry the report's own lines, with a
+  revision bump and a coverage reading for each unit printed as `blocked`. The driver's preflight line naming `spec-audit` also prints
   `design.coverage.semantic <value>`, read by the literal `policy.py get design.coverage.semantic`.
   Renders `tier2-review.js` and `unattended-build.js`. Observed by AC9 and AC10.
 - **S9** — The lens reading at the exit: `coverage-lens` joins `RECORD_KIND_TOKENS`
@@ -162,7 +170,12 @@ today; set, `design.coverage` decides.
   header revision. A reading missing (`none`), below the revision (`past <M>`), or blocked (`blocked`) is a
   lens line. A `coverage-lens` record whose verdict is `BLOCKED` blocks every unit it pins; a `BLOCKED`
   `spec-audit` record blocks the units its blockers name on their `**Specs:**` lines, and every unit it pins
-  where that cannot be told (`tools/memory-tree/gen_build_index.py#read_blocked_units`). Under `off` nothing is owed. No audit counter reads a
+  where those cannot be told apart (`tools/memory-tree/gen_build_index.py#read_blocked_units`). They are told apart
+  only where each blocker item has a `**Specs:**` line of its own, read whole where it wraps; every such line under a
+  blocker holds known unit ids alone, at least one of them pinned by the record; and the review-shape line's
+  blocker tally reads, is not below the number of items and, where an item's heading lists raw finding ids, is not
+  above their total, an item listing none counted as one. A revision pin or a trailing mark on an id leaves it unread,
+  which holds every pinned unit. Under `off` nothing is owed. No audit counter reads a
   `coverage-lens` record. Observed by AC11.
 - **S10** — The index renders coverage under the policy: `tools/memory-tree/gen_build_index.py#render_coverage`
   heads its region with `design.coverage <value>` and adds the bullet `uncarried units: <ids or none>`,
@@ -512,6 +525,7 @@ New arm: tools/workflows/tier2-review.js · covers AC10 · a live `coverage: 'on
   from the view file; an empty reading is the caller's to record; and one waits on the caller's commit.
 - rev-9 · 2026-12-27 · §2 S8 · folds `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-670` against the pass commit 5995f738bb and `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-680` against the pass commit c778f83c5a: the coverage brief names no build for its design read, and the audited hand-out orders the bump a promoted blocker leaves unmade, by `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
 - rev-10 · 2026-12-27 · §2 S9 · folds `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-664` against TOOL-dIndexedDesign-46's pass commit 10dfe6bade: a blocked spec audit holds the units its blockers name, not each unit it read, by the main loop's follow-up to the fold `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
+- rev-11 · 2026-12-27 · §2 S8, S9 · folds `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-701` and `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-702` against the pass commit 3c71f4f323: S9 states when the units a blocked audit names can be told apart, and S8's hand-out orders the bump for every unit held where they cannot, and the Design exit read before the first dispatch, by `2026-12-27-prompt-TOOL-dIndexedDesign-16-fold`.
 
 ## 10. Reuse audit
 
