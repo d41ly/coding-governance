@@ -656,9 +656,10 @@ record, `core` reading `pending`, for the length of its bar, and a killed walk l
 own exit is printed and changes nothing. The re-run meets the core item again, which sets the verdict on that record, and the
 record item then prints `already recorded`. No other item is passed on a hold, and no other exit of the core item is.
 
-One step is no item. The `landing review` is a breakpoint (DEPL-dShippedRelease-14), so the walk takes its verb and its place
-from `STAGE_REVIEWS` in `breakpoints.py` and runs `--deploy review` ahead of `item.deploy.notify`, whatever the policy says,
-because the verb is what writes `not-placed`. `check-wired` joins items alone, so it does not see that verb.
+One step is no item. The `landing review` is a breakpoint (DEPL-dShippedRelease-14), so the walk takes that review's name and
+place from `STAGE_REVIEWS` in `breakpoints.py` and its verb from the constant `REVIEW_VERB` in `deploy_items.py`, and runs
+`--deploy review` ahead of `item.deploy.notify`, whatever the policy says, because the verb is what writes `not-placed`.
+`check-wired` joins items alone, so it does not see that verb.
 
 `check_deploy_items_wired(root)` (DEPL-dShippedRelease-58), the verb `check-wired`, joins every item of `step.deploy` that no
 `[[stand-in]]` row holds to a verb of the driver, for the walk, and to one row at the runtime kit's

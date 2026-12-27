@@ -19553,13 +19553,13 @@ verb_review() { # slug · subject · verdict · blockers · disposition · highs
 # and its `builds` names the build. Any other subject there, and a record that does not read, takes check 26 as every verb
 # does. No row is written, so nothing in the finished record moves.
 check_landing_subject() { # slug · subject -> 0 the landing of the full sha it names is on record as the build's; 1 any other subject, or a record that did not read
-  local sha=${2#landing:} key value
+  local sha=${2#landing:} rows
   [ "$2" = "landing:$sha" ] && [[ $sha =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] || return 1
   run_loop_verb deploy_items.py read-landing "$sha" --root . </dev/null && [ "$_bd_rc" = 0 ] || return 1
-  while IFS=$'\t' read -r key value; do
-    [ "$key" != builds ] || [[ " ${value%$'\r'} " != *" $1 "* ]] || return 0
-  done <<<"$_bd_out"
-  return 1
+  rows=$'\n'${_bd_out//$'\r'/}$'\n'
+  [[ $rows == *$'\nbuilds\t'* ]] || return 1
+  rows=${rows#*$'\nbuilds\t'}
+  [[ " ${rows%%$'\n'*} " == *" $1 "* ]]
 }
 run_trigger() { # slug · subject · cause · pin path...
   local slug="$1" subj="$2" cause="$3" rel _tr_why="" _tr_ok="" _tr_flags="" _tr_out="" _tr_d _tr_r _tr_unc="" _tr_twin="" _tr_bl _tr_pol _tr_p
