@@ -9113,6 +9113,42 @@ a conf cut short||2026-09-21|return 0|refused
 a placed audit||||owed
 DX_ROWS
 same "opt-in parity: the table held its eight cases" "$dx_n" 8
+# ---- THE TAIL OF THE PREFLIGHT LINE (the closing review's M10 and M12, over TOOL-dIndexedDesign-16), which the main loop hands
+# ---- the build harness as `coverageSemantic`: each of the line's six branches ends in the bare value, `off` with its
+# ---- reason earlier on the line where no reading is owed. RED staged at the close by the read answering nothing, by `$cov`
+# ---- gone from one branch, and by the read asking neither the cutoff nor the design view.
+git -C "$dx_d" reset -q --hard "$dx_p"; git -C "$dx_d" push -q -f origin HEAD:main
+printf '## Run facts\nspec-audit: 2026-09-20\n' > "$dx_d/.git/sa-owed"; printf '## Run facts\n' > "$dx_d/.git/sa-none"
+read_sa_tails() { # build · what the line holds from its coverage half on · [a command run first] -> the branches that do not end so, or `none`
+  local w from rec said o k=0 bad=""
+  while IFS='|' read -r w from rec said; do   # branch|where the audit was read from|run-state file|the line's opening
+    o=$( cd "$dx_d" && load_driver_conf >/dev/null 2>&1; eval "${3:-:}"; AUTH_SPEC_AUDIT_FROM=$from; AUTH_DESIGN_REVIEW=""; print_spec_audit_line "$1" ".git/sa-$rec" 2>/dev/null </dev/null )
+    k=$((k + 1))
+    case "$o" in "unattended: spec-audit — $said"*"$2") ;; *) bad="$bad $w" ;; esac
+  done <<'SA_ROWS'
+policy|policy|owed|opted in by policy review.design: owed · 2026-09-20
+project|project|owed|opted in by project default SPEC_AUDIT_DEFAULT: 2026-09-20
+placement|placement|owed|opted in by placement, the owner's placed spec audit at BASE, so it is owed: 2026-09-20
+readme|readme|owed|opted in by README spec-audit: 2026-09-20
+policy-off|policy|none|not owed by policy review.design: off
+opt-in||none|not owed (opt-in)
+SA_ROWS
+  [ "$k" = 6 ] || bad="$bad, over $k branches"
+  printf '%s\n' "${bad:-none}"
+}
+same "spec-audit line: a committed value ends each branch" "$(read_sa_tails dFix ' · design.coverage.semantic with-spec-audit')" none
+same "spec-audit line: no policy kit ends each branch unread" "$(read_sa_tails dFix ' · design.coverage.semantic unread (no policy kit resolves beside this kit)' 'resolve_policy_kit() { return 1; }')" none
+same "spec-audit line: a build the design view does not name owes none, and each branch ends in off" \
+  "$(read_sa_tails dNone ' · no coverage reading is owed, dNone is no chain build of the design view · design.coverage.semantic off')" none
+printf '\n' > "$dx_d/.governance/policy.toml"; git -C "$dx_d" commit -q -am "no value" --no-verify; git -C "$dx_d" push -q -f origin HEAD:main
+same "spec-audit line: an unset key ends each branch in its default" "$(read_sa_tails dFix ' · design.coverage.semantic every-exit')" none
+printf 'design.coverage.semantic = "off"\n' > "$dx_d/.governance/policy.toml"; git -C "$dx_d" commit -q -am "value off" --no-verify; git -C "$dx_d" push -q -f origin HEAD:main
+same "spec-audit line: a committed off ends each branch, with no reason" "$(read_sa_tails dFix ' · design.coverage.semantic off')" none
+same "spec-audit line: ...since the policy is its reason" "$( cd "$dx_d" && load_driver_conf >/dev/null 2>&1; read_coverage_semantic dFix; printf '%s' "$CS_WHY" )" ""
+git -C "$dx_d" reset -q --hard "$dx_p"; git -C "$dx_d" push -q -f origin HEAD:main
+sed -i 's|^SPEC_CARRIES_CUTOFF=.*|SPEC_CARRIES_CUTOFF=""|' "$dx_d/.memory-tree.conf"
+same "spec-audit line: a blank cutoff owes none whatever the key says, and each branch ends in off" \
+  "$(read_sa_tails dFix ' · no coverage reading is owed, SPEC_CARRIES_CUTOFF is blank · design.coverage.semantic off')" none
 rm -rf "$dx_d" "$dx_c" "$dx_o"
 # ---- TOOL-dIndexedDesign-1 AC1 to AC4 - THE HAND-OFF TABLE, `check_handoff_unit` sliced as `plan_state` is: value, state,
 # ---- audit, tier and what each owes, a refusal's own words or `admit`. RED staged at the close by READY admitted unaudited.
@@ -28541,7 +28577,9 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 
 # RAISED 5024 -> 5033 by TOOL-dIndexedDesign-53: the opt-in parity's 9 region-three assertions. COUNTED by a probe that ran the
 # block alone; no suite ran, and the arm's RED-first observation is the close's.
-FLOOR_ASSERTIONS=5033
+# RAISED 5033 -> 5040 by the fix pass of the closing review of TOOL-dIndexedDesign-16: the preflight line's tail, 7 region-three
+# assertions. COUNTED by a probe that ran the design exit's block alone.
+FLOOR_ASSERTIONS=5040
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28798,7 +28836,8 @@ FLOOR_SHARD_2=363
 # RAISED 593 -> 610 by TOOL-dIndexedDesign-38: the same 17 region-three assertions, see FLOOR_ASSERTIONS.
 
 # RAISED 610 -> 619 by TOOL-dIndexedDesign-53: the same 9 region-three assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=619
+# RAISED 619 -> 626 by the fix pass of the closing review of TOOL-dIndexedDesign-16: the same 7, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=626
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.

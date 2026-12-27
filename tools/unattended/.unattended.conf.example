@@ -429,10 +429,10 @@ LANDING_NODES=""
 # this leg existed cannot be rewritten, and a term that reds one is unlandable by any run.
 #
 # WHAT IT BUYS, because the two neighbouring mechanisms sound like they already do this and do not.
-# `--dispatch` refuses a MISSING or THIN unit at the moment of the act, and is bypassed by not
-# calling the verb. `--close`'s build-complete grades the spec at CLOSE time, by which point a run
-# that built first and specced afterwards has a spec that is neither missing nor thin. Only the
-# commit graph remembers the ORDER.
+# `--dispatch` refuses a MISSING or THIN unit at the moment of the act, and one in any further state
+# the verbs guide's `--dispatch` entry lists, and is bypassed by not calling the verb. `--close`'s
+# build-complete grades the spec at CLOSE time, by which point a run that built first and specced
+# afterwards has a spec that is neither missing nor thin. Only the commit graph remembers the ORDER.
 #
 # BLANK or absent turns the term OFF and the leg ANNOUNCES that rather than passing silently.
 # Set to the day this landed.

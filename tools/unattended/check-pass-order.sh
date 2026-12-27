@@ -10,7 +10,8 @@
 # BUILT that unit had a conforming, non-THIN spec for it at its first parent.
 #
 # WHY IT IS A HISTORY CHECK AND NOT A STATE CHECK. `--dispatch` refuses a build pass on a MISSING or
-# THIN unit at the moment of the act, and that refusal is bypassable by simply not calling the verb.
+# THIN unit at the moment of the act, and on one in any further state the verbs guide's `--dispatch` entry
+# lists, and that refusal is bypassable by simply not calling the verb.
 # `--close`'s `build-complete` term grades the spec at CLOSE time, by which point a run that built
 # first and specced afterwards has a spec that is neither missing nor thin. Only the commit graph
 # remembers the ORDER, so only a history check can tell the two apart.

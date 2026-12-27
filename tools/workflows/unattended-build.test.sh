@@ -4701,6 +4701,37 @@ o=$(run_cv16 "$CV16_AUD\"coverageSemantic\":\"every-exit\",\"preset\":\"design-a
 hasnt_ "CV16 an audit off the unit-spec preset sends none either, which the review would refuse" "$(grep '^wargs:' <<<"$o")" '"coverage"'
 write_args_cv16 '"coverageSemantic":"always",'
 check_refused_lu2 "$_cv16_a" 'a coverageSemantic outside the set' '`coverageSemantic` must be one of every-exit, with-spec-audit, off when present, got "always"' 'CV16'
+# ---- The closing review's H1 - ONE TABLE OF WHAT THE REVIEW CAN RETURN, each shape run through the audit and through the
+# ---- coverage-only review, so a shape added for one is graded on the other. RED staged at the close by the coverage branch
+# ---- reading an empty report as a reading that confirmed nothing. The audit admits the last shape as far as its recorder.
+while IFS='|' read -r cv16 cv16_r cv16_a cv16_c; do   # shape|the return's fields|the audit's answer|the coverage reading's
+  cv16_r="{\"exit\":\"complete\",$cv16_r,\"note\":\"n\",\"shape\":\"$CV16_SHAPE\"}"
+  o=$(run_cv16 "$CV16_AUD\"coverageSemantic\":\"every-exit\"," "$cv16_r")
+  has    "CV16 H1 $cv16: the audit" "$o" "$cv16_a"
+  o=$(run_cv16 '"coverageSemantic":"every-exit",' "$cv16_r")
+  has    "CV16 H1 $cv16: the coverage reading" "$o" "$cv16_c"
+  case "$cv16_c" in THROW*) hasnt_ "CV16 H1 $cv16: ...and no CLEAN record is ordered over it" "$o" '## Verdict: CLEAN' ;; esac
+done <<'CV16_ROWS'
+no finding raised|"confirmed":[],"report":null,"blockers":null,"highs":null,"lensesDead":0|HELD AT HAND-OUT|"nextAction":"WRITE the coverage reading, which confirmed nothing
+every finding refuted|"confirmed":[],"report":null,"blockers":null,"highs":null,"lensesDead":0,"unverified":0|HELD AT HAND-OUT|"nextAction":"WRITE the coverage reading, which confirmed nothing
+a confirmed finding and no path|"confirmed":1,"report":null,"blockers":1,"highs":0,"lensesDead":0,"unverified":0|THROW unattended-build: the AUDIT sub-workflow returned no report path|THROW unattended-build: the coverage-only review returned no report path beside confirmed 1
+an unverified finding and no path|"confirmed":0,"report":"","blockers":0,"highs":0,"lensesDead":0,"unverified":1|THROW unattended-build: the AUDIT sub-workflow returned no report path|THROW unattended-build: the coverage-only review returned no report path beside confirmed 0, unverified 1
+nothing found beside a dead finder|"confirmed":[],"report":null,"blockers":null,"highs":null,"lensesDead":1|THROW unattended-build: the AUDIT sub-workflow returned a non-integer blocker count|THROW unattended-build: the coverage-only review returned no report path
+a finding and its report|"confirmed":1,"report":"r.md","blockers":1,"highs":0,"lensesDead":0,"unverified":0|agent:record|"nextAction":"COMMIT the coverage reading r.md
+CV16_ROWS
+# ---- The closing review's M5 - an audit's disposal moves specs past its pins, so the hand-out names each and orders the
+# ---- coverage-only review ahead of the dispatch the Design exit would refuse. RED staged at the close by that branch gone.
+CV16_NAT=${FA3_NAT/'"slug":"tBFix",'/'"slug":"tBFix","coverageSemantic":"every-exit",'}
+CV16_PAST='"nextAction":"READ COVERAGE before the first --dispatch, once the disposal'"'"'s folds and specs are committed: '
+build_review_fa3 0 1 1 '[{"id":7}]' "$FA3_A7"; build_dispose_fa3 1 0 '[]' '[]' "[$FA3_L7]"; rec CONVERGED >/dev/null
+o=$(run_strict_fa3 "$CV16_NAT" "$_rec")
+has    "CV16 M5 a unit its audit folded is named past the pin" "$o" "${CV16_PAST}A-tBFix-1 stands past this audit's pin"
+has    "CV16 M5 ...ahead of the round's own route" "$o" 'round reads needs no such review. Then: RECORD this round'
+o=$(run_strict_fa3 "$FA3_NAT" "$_rec")
+hasnt_ "CV16 M5 ...and none is under an audit that owes no coverage" "$o" 'READ COVERAGE'
+build_review_fa3 0 1 1 '[{"id":7}]' "$FA3_A7N"; build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]" "[$FA3_N7]" '[{"unit":"A-tBFix-2","rev":2}]'
+o=$(run_strict_fa3 "$CV16_NAT" "$_rec")
+has    "CV16 M5 a promoted unit and a sibling its repair rewrote are both named, once each" "$o" "${CV16_PAST}A-tBFix-4, A-tBFix-2 stand past this audit's pin"
 
 # ================================ TOOL-dIndexedDesign-5 — THE EXPERIMENT FACTORY, `experiment.js`, through the same runner
 # RED staged at the close by dropping the refusal of a case key other than `id` and `input`, so a run over a case
@@ -4982,7 +5013,9 @@ same   "XP5 AC5 ...the returned key fixing no arm to one label" \
 # RAISED 1276 -> 1303 by TOOL-dIndexedDesign-16: its 27 `CV16` rows. Measured by running that group alone against
 # the render. The whole suite was not run: the pass that wrote it runs no suite.
 # RAISED 1303 -> 1326 by TOOL-dIndexedDesign-5: its 23 `XP5` rows, measured by running that group alone.
-FLOOR_ASSERTIONS=1326
+# RAISED 1326 -> 1345 by the fix pass of the closing review of TOOL-dIndexedDesign-16: 19 rows, its `CV16 H1` and `CV16 M5` ones,
+# measured by running the `CV16` group alone.
+FLOOR_ASSERTIONS=1345
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The

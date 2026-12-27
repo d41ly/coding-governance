@@ -933,6 +933,24 @@ check_sets 0 "the same record in the plain mode"
 check_sets_line "the same record in the plain mode" "set superseded — $SET_REL"
 remove_sets_edits
 
+# ---- THE ATTENDED WRITER'S OWN RECORD (the closing review's M7, over TOOL-dIndexedDesign-16): the fixture run's two pieces
+# ---- and then their set are recorded by the driver's records-root form, so the check is graded on what that writer
+# ---- produces. A caller's hashes come in any order, spaced or not at all, and another piece's hash still reds. RED staged
+# ---- at the close by the writer storing `--set` as it was given.
+AT_LIST=$(sed -n 's/^set: //p' "$SR")
+write_attended() { ( cd "$W" && bash "$HERE/unattended.sh" "$@" --records-root "${SET_REL%/*}" --run dScriptedRepeat --verdict PASS 2>&1 ); }   # a verb, a dash for its slug and its own flags -> what the driver said
+for _c in 'the other order|0|--set|'"${AT_LIST#*,},${AT_LIST%,*}" 'a space after the comma|0|--set|'"${AT_LIST%,*}, ${AT_LIST#*,}" 'no --set|0' \
+  'a hash no piece carries|1|--set|'"${AT_LIST%,*},$(printf 'f%.0s' {1..40})"; do
+  IFS='|' read -r -a _at <<< "$_c"
+  ( cd "$W" && git rm -q "$SET_REL" ) >/dev/null
+  for _p in one two; do write_attended --record-piece - --path "${PFX}${KIT_NAME}/fixture-pieces/$_p/piece.md" --leg fixture-shape >/dev/null; done
+  OUT=$(write_attended --record-set - --leg fixture-distinct ${_at[@]:2:1} ${_at[3]+"${_at[3]}"})
+  check_sets_line "an attended record with ${_at[0]}: the write" "set verdict recorded — fixture-distinct PASS for dScriptedRepeat"
+  check_sets "${_at[1]}" "an attended record with ${_at[0]}" --sets
+  check_sets_line "an attended record with ${_at[0]}" "sets 1 record(s) read · superseded ${_at[1]} · failed 0 · orphan 0"
+  remove_sets_edits
+done
+
 sed -i 's/^leg fixture-distinct · verdict PASS$/leg fixture-distinct · verdict FAIL/' "$SR"
 check_sets 1 "a FAIL verdict" --sets
 n=$((n+1)); grep -qF -- "a set record holds a failed set check - its verdict is over all of the run's pieces, which each piece passing alone does not answer; record and playbook follow: $SET_REL" <<<"$OUT" \
@@ -972,7 +990,8 @@ remove_sets_edits
 # same absolute headroom as the pin it replaces. RE-MEASURED again at the round-4 fold: 86 executed, and at the round-5 fold: 90.
 # RAISED 82 -> 101 by TOOL-dIndexedDesign-10: the resolver block's 19, COUNTED by a probe that ran it alone.
 # RAISED 101 -> 121 by TOOL-dIndexedDesign-11: the set check block's 20, COUNTED by a probe that ran it alone.
-FLOOR_ASSERTIONS=121
+# RAISED 121 -> 133 by the fix pass of the closing review of TOOL-dIndexedDesign-16: the attended writer's 12, COUNTED the same way.
+FLOOR_ASSERTIONS=133
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 # THE TRAILER IS UNCONDITIONAL: a red-but-complete run must still carry one, or the pooled runner
 # reads it as untrailed and writes no reading (aBatchedArm closing D4).

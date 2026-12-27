@@ -8808,18 +8808,28 @@ derive_ready_state() { # spec file · [file of --design-exit lines] -> the state
   done <<<"$_de_out"
   printf '%s\n' "$_rs_tok"
 }
-# THE COVERAGE READ AT A DESIGN EXIT, the memory kit's `--design-exit` run once (TOOL-dIndexedDesign-16 S5). With no
-# value on SPEC_CARRIES_CUTOFF, an adopter's state, nothing is spawned; a line this test takes for set and the kit
-# reads as blank is the kit's to answer, which prints that it is off.
+# WHETHER THE CARRIES JOIN IS ARMED, asked by the Design exit's read and by preflight's coverage value alike. With no value
+# on SPEC_CARRIES_CUTOFF, an adopter's state, neither spawns anything; a line this test takes for set and the kit reads
+# as blank is the kit's to answer.
+check_carries_armed() { # -> 0 where .memory-tree.conf puts a value on the key · 1 where it is blank or absent
+  grep -Eqs "^[^#]*SPEC_CARRIES_CUTOFF=[\"']?[^\"'[:space:]#]" "$ROOT/.memory-tree.conf"
+}
+# The memory-tree kit's generator as a path that opens from here and always holds a directory, whose siblings a caller names.
+load_index_generator() { # -> 0 with IG_PY and IG_GEN set · 1 where neither resolves beside this kit
+  IG_GEN=""
+  IG_PY=$(resolve_python 2>/dev/null) && [ -n "$IG_PY" ] && IG_GEN=$(resolve_index_generator) && [ -n "$IG_GEN" ] || return 1
+  [ -f "$IG_GEN" ] || IG_GEN="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$IG_GEN"
+  case "$IG_GEN" in */*) ;; *) IG_GEN=./$IG_GEN ;; esac
+}
+# THE COVERAGE READ AT A DESIGN EXIT, the memory kit's `--design-exit` run once (TOOL-dIndexedDesign-16 S5).
 read_design_exit() { # slug · [unit] -> _de_out, its lines or the reason; its exit 0 or 1, 2 where nothing was read
-  local py gen rc
+  local rc
   _de_out="design-exit: off — SPEC_CARRIES_CUTOFF is blank, so no coverage is read for $1"
-  grep -Eqs "^[^#]*SPEC_CARRIES_CUTOFF=[\"']?[^\"'[:space:]#]" "$ROOT/.memory-tree.conf" || return 0
-  if ! py=$(resolve_python 2>/dev/null) || [ -z "$py" ] || ! gen=$(resolve_index_generator) || [ -z "$gen" ]; then
+  check_carries_armed || return 0
+  if ! load_index_generator; then
     _de_out="no memory-tree generator resolves beside this kit"; return 2
   fi
-  [ -f "$gen" ] || gen="$(unset GIT_DIR GIT_WORK_TREE; GIT -C "$KIT_DIR" rev-parse --show-toplevel 2>/dev/null)/$gen"
-  run_bounded "$py" "$gen" --design-exit "$1" ${2:+--unit "$2"}; rc=$?
+  run_bounded "$IG_PY" "$IG_GEN" --design-exit "$1" ${2:+--unit "$2"}; rc=$?
   _de_out=${RB_OUT//$'\r'/}
   case $rc in 0|1) return $rc ;; esac
   _de_out="--design-exit exited $rc: ${_de_out//$'\n'/ }"; return 2
@@ -12869,10 +12879,20 @@ check_run_markers() { # run-state file -> 0 · 1 after its one fail 9
 }
 
 # TOOL-dIndexedDesign-16 S8 - WHETHER A DESIGN EXIT OWES A COVERAGE READING, `design.coverage.semantic`, which the main
-# loop passes the build harness as `coverageSemantic`. A read the policy kit refuses is printed as one, never a value.
-read_coverage_semantic() { # -> CS_VALUE: the key's value, or `unread (<why>)`
+# loop passes the build harness as `coverageSemantic`. The exit reads no coverage where SPEC_CARRIES_CUTOFF is blank or
+# the design view does not name the build, so there the value is `off` whatever the key says, and CS_WHY says which. A
+# view that does not read leaves the key's value standing: the exit reads that view too, and refuses. A read the policy
+# kit refuses is printed as one, never a value.
+read_coverage_semantic() { # slug -> CS_VALUE: `off`, the key's value, or `unread (<why>)` · CS_WHY: why this build owes no reading, or empty
   local d out
-  CS_VALUE="unread (no policy kit resolves beside this kit)"
+  CS_VALUE=off; CS_WHY="SPEC_CARRIES_CUTOFF is blank"
+  check_carries_armed || return 0
+  CS_WHY="$1 is no chain build of the design view"
+  if load_index_generator; then
+    run_bounded "$IG_PY" "${IG_GEN%/*}/design_lib.py" --design --build "$1" || :
+    case "$RB_OUT" in *" $1 is no chain build of the view "*) return 0 ;; esac
+  fi
+  CS_WHY=""; CS_VALUE="unread (no policy kit resolves beside this kit)"
   d=$(resolve_policy_kit) || return 0
   out=$("$(resolve_python 2>/dev/null)" "$d/policy.py" get design.coverage.semantic 2>&1) || out="unread (${out//$'\n'/ })"
   CS_VALUE=${out//$'\r'/}
@@ -12880,7 +12900,8 @@ read_coverage_semantic() { # -> CS_VALUE: the key's value, or `unread (<why>)`
 
 print_spec_audit_line() { # slug · run-state file
   local sa why="" cov
-  read_coverage_semantic; cov=" · design.coverage.semantic $CS_VALUE"
+  # The value ends the line bare, since the caller passes it on as it stands; a reason goes before the key's name.
+  read_coverage_semantic "$1"; cov="${CS_WHY:+ · no coverage reading is owed, $CS_WHY} · design.coverage.semantic $CS_VALUE"
   fact "$2" spec-audit >/dev/null; sa=$_fact
   if [ -n "$sa" ]; then
     if [ "${AUTH_SPEC_AUDIT_FROM:-}" = policy ]; then
@@ -20048,7 +20069,7 @@ record_set() { # records-root · run-id · leg · verdict · ordered-hash-list
   # shipped driver before this landed. Same three refusals, same reasons, same wording as the piece
   # writer's - the point is that a writer of this record has them, not that each argues them again.
   # `$hashes` joins the separator and bypass guards it was missing. It is DERIVED on the slug path
-  # and CALLER-SUPPLIED on the attended one, and a guard that covers only the derived callers is a
+  # and CALLER-SUPPLIED on the attended one that passes `--set`, and a guard that covers only the derived callers is a
   # guard against nothing.
   if [ "$(printf '%s' "$leg$verdict$runid$hashes" | wc -l)" -ne 0 ]; then
     fail 47 "a set record field contains a newline, and these records are parsed line-wise, so this would forge a verdict row nothing wrote"; return 1
@@ -20090,7 +20111,15 @@ verb_record_set() { # slug · leg · verdict
   check_verb_flag --record-set --leg "$leg" || return 1
   check_verb_flag --record-set --verdict "$verdict" || return 1
   if [ -n "${RP_ROOT:-}" ]; then
-    record_set "$RP_ROOT" "${RP_RUN:-$slug}" "$leg" "$verdict" "${RP_SET:-}"
+    # THE ATTENDED LIST TAKES THE SPELLING THE SET CHECK DERIVES (the closing review's M7), so only other hashes read as
+    # another set. Omitted, it is derived off the run's piece records there. A line end goes through as it came, for
+    # `record_set` to refuse, since the split below would hide it.
+    case "${RP_SET:-}" in
+      *$'\n'*) hashes=$RP_SET ;;
+      *) hashes=$(render_set_identity "${RP_SET:-}")
+         [ -n "$hashes" ] || hashes=$(derive_set_identity "${RP_ROOT%/}" "${RP_RUN:-$slug}") ;;
+    esac
+    record_set "$RP_ROOT" "${RP_RUN:-$slug}" "$leg" "$verdict" "$hashes"
     return $?
   fi
   check_slug "$slug" || return 1

@@ -175,7 +175,7 @@ const PROMPTS = {
     ]
   },
   "harness.tier2-review.coverage": {
-    "text": "Coverage: does each subject spec MEAN the design clauses it says it carries? The build's coverage join already finds a dropped, unbound or stale carrier, so report the one thing it cannot see: a carrier that keeps every token of its clause and contradicts it. A subject's clauses are the ids on its `**Carries:**` lines and the pinned ids of its `**Edges:** implements=` lines.\n- Read each clause's text from the design view, never from the spec. Find the parser with `git -C \"{repo}\" ls-files \"*design_lib.py\"`, and in {repo} run `python <parser> --design --build <slug>`, <slug> being the build the clause id names, `cl-<slug>-<n>`: its first line names the view file, whose row for the id holds the text.\n- Read the sections the clause rests on through `design_lib.py --section`: `python <parser> --section section.scope <spec>`, then `section.design` and `section.acceptance` the same way.\n- `Report` each statement of those sections that contradicts its clause as a finding of severity blocker, its claim holding the clause id, the clause's words and the spec's, and its evidence the two lines read. A spec that says less than its clause without denying it, or that carries no clause, is no finding of this lens.\n{repo}",
+    "text": "Coverage: does each subject spec MEAN the design clauses it says it carries? The build's coverage join already finds a dropped, unbound or stale carrier, so report the one thing it cannot see: a carrier that keeps every token of its clause and contradicts it. A subject's clauses are the ids on its `**Carries:**` lines and the pinned ids of its `**Edges:** implements=` lines.\n- Read each clause's text from the design view, never from the spec. Find the parser with `git -C \"{repo}\" ls-files \"*design_lib.py\"`, and in {repo} run `python <parser> --design`, with no build named: its first line names the view file, whose row for the id holds the text.\n- Read the sections the clause rests on through `design_lib.py --section`: `python <parser> --section section.scope <spec>`, then `section.design` and `section.acceptance` the same way.\n- `Report` each statement of those sections that contradicts its clause as a finding of severity blocker, its claim holding the clause id, the clause's words and the spec's, and its evidence the two lines read. A spec that says less than its clause without denying it, or that carries no clause, is no finding of this lens.\n{repo}",
     "slots": [
       "repo"
     ]
@@ -3177,8 +3177,8 @@ else if (checklistWhy === null) log(`WARNING: \`checklist\` was ${checklistAbsen
 // through the skeptics.
 //
 // THE KEY: kind, round, the pinned subject, and a fingerprint over `context`, `byDesign`,
-// `priorFindings`, `lensNotes`, `specs`, `checklist`, `intensity` and the REVIEW_SHAPE literal - every input a lens prompt interpolates,
-// and the prompts' own shape, except `repo`, which is left out on
+// `priorFindings`, `lensNotes`, `specs`, `checklist`, `intensity`, the prompt text of `deriveKeyedPrompts` below and the
+// REVIEW_SHAPE literal - every input a lens prompt interpolates, and the prompts' own shape, except `repo`, which is left out on
 // purpose: the common dir is shared by every worktree on the node, and a take-over from another
 // worktree of the same commits is exactly the re-run this exists for. The reuse holds only for a
 // `workerType: 'none'` run: under a named type no judge wrote a file, so the key directory is empty
@@ -3189,10 +3189,10 @@ else if (checklistWhy === null) log(`WARNING: \`checklist\` was ${checklistAbsen
 // commissioned against `origin/main` is pinned to the sha that ref named, and a moved ref is a
 // different key rather than a stale answer.
 // TOOL-aSightedSkeptic-5 S3/S5 - `lensNotes` is an input the finder prompts interpolate, and
-// REVIEW_SHAPE is a literal standing for the prompts and schemas themselves: a lens
-// file written by OLD prompts under the same inputs must not be reused by new ones. ONE bump for the
-// whole aSightedSkeptic build (its shared invariant 5); a later change to a prompt, a schema or the
-// lens set moves this literal again. It rides the print rather than the key's string, so the probe
+// REVIEW_SHAPE is a literal standing for what is written in this script beside the prompts, the schemas and how a
+// prompt is put together: a lens file written under OLD ones and the same inputs must not be reused by new ones.
+// ONE bump for the whole aSightedSkeptic build (its shared invariant 5); a later change to a schema or to that
+// order moves this literal again, and a reworded prompt moves the print by itself. It rides the print rather than the key's string, so the probe
 // prompt's hand-spelled directory follows without a second edit.
 // TOOL-aEvidencedLens-1 S3 - r2, ONE bump for the whole aEvidencedLens build (its shared invariant 5).
 // r3 at the reconcile of aMendedFleet with origin/main: the merged reuse lens and the workerType-aware
@@ -3201,16 +3201,36 @@ else if (checklistWhy === null) log(`WARNING: \`checklist\` was ${checklistAbsen
 // gains the `duplicate of id=<n>` form, so no verify file judged under the old prompt is reused.
 // TOOL-dFurnishedOrders-5 S5 - r5: the intent lens's brief defers to the INTENT block, so no lens file written under
 // the brief that ordered the commit messages read answers this one.
-const REVIEW_SHAPE = 'lenses5-r5'
+// TOOL-dIndexedDesign-16, closing review M6 - r6, ONE bump for the whole dIndexedDesign build: the prompt text itself
+// joins the print from here, so no later rewording waits on someone moving this literal.
+const REVIEW_SHAPE = 'lenses5-r6'
+// THE PROMPT TEXT A KEYED FILE IS WRITTEN UNDER, and nothing it is not: the brief of each lens this run dispatches, and
+// every section of PROMPTS but the ones named here as reaching no finder and no skeptic. A LIST OF WHAT IS LEFT OUT, so a
+// section added later moves the key by default, where a list of what is in would drop it in silence. Left out are the
+// synthesis's own, the probe's and the checklist agent's, which write no keyed file, the other kind's, the coverage
+// section where no coverage stage runs, and the walk's off a whole-design run. So `probe-policy` is in on a spec audit,
+// and `walk-brief` on a whole-design run alone, as each was when it joined by name (TOOL-dWellOiledMachine-968 S5).
+function deriveKeyedPrompts() {
+  const left = [/^(synth|integrity-|unclassed-|intent-whose-|none-listed$|checklist$|probe(?!-policy$))/,
+    isSpec ? /-diff(-role)?$/ : /^probe-policy$|(^|[^o])-spec(-role)?$/]
+  if (!coverageRuns) left.push(/^coverage$/)
+  if (!isWalk) left.push(/^(walk-|return-walk$|verify-cell)/)
+  const texts = {}
+  for (const key of Object.keys(PROMPTS)) {
+    const name = key.replace(/^harness\.tier2-review\./, '')
+    if (!left.some((re) => re.test(name))) texts[name] = PROMPTS[key].text
+  }
+  for (const L of LENSES) if (skippedLenses.indexOf(L.key) === -1) texts['lens ' + L.key] = L.brief
+  return texts
+}
 // TOOL-aSightedSkeptic-3 S5 - `specs` is interpolated by renderIntent(), so it joins the print too.
 // TOOL-aSightedSkeptic-4 S7 - so does the PARSED checklist: a CRLF string and its LF twin are one key,
 // and a lens swept under one checklist is never reused under another.
 // TOOL-aSightedSkeptic-7 S8 - and so does `intensity`: a light run and a full run never share a lens file.
 // TOOL-aMendedFleet-67 S2 - and so does `workerType`, only when it names a type, so a `none` key equals
 // every pre-type key and a run under a type is never answered from a `none` run's lens files.
-// TOOL-aEvidencedLens-2 S5 - and, on the spec kind only, the probe policy's rules, spread so the diff print object is
-// unchanged: since TOOL-dWellOiledMachine-968 S5, the text of the section `harness.tier2-review.probe-policy` read
-// from PROMPTS, so a reworded rule still moves the key. `scratch` is a location, not content, and stays out: a resumed run has a new scratchpad.
+// TOOL-aEvidencedLens-2 S5 - and, on the spec kind only, the probe policy's rules, among the prompt text above, so a
+// reworded rule moves the key. `scratch` is a location, not content, and stays out: a resumed run has a new scratchpad.
 // TOOL-aEvidencedLens-4 S7 - and `prevBlobs`, one per subject in order, null where absent, ONLY when some
 // subject carries one: a run carrying none, the diff kind included, keeps its print and so its key.
 // TOOL-aOrientedCast-5 S6 - and `roles` as `{ find, verify }`, the types this run's finders and skeptics
@@ -3229,14 +3249,13 @@ const REVIEW_SHAPE = 'lenses5-r5'
 // or verify files, and every untwinned key holds. The probe's type stays out: it writes no keyed file.
 // TOOL-dFairHearing-8 S2 - and `fixJudge` ONLY under `class`, so a class-judged verify file is never reused by an
 // `instance` run and every key a run without it derives holds. `unclassed` and `gateManifest` reach the synthesis alone, and stay out.
-const inputPrint = deriveFnv1a(renderCanonical(Object.assign({ shape: REVIEW_SHAPE, context: context, byDesign: byDesign, priorFindings: priorFindings, lensNotes: runNotes, specs: SPECS, checklist: checklist, intensity: intensity, ...(isSpec ? { probeRules: PROMPTS['harness.tier2-review.probe-policy'].text } : {}),
+const inputPrint = deriveFnv1a(renderCanonical(Object.assign({ shape: REVIEW_SHAPE, context: context, byDesign: byDesign, priorFindings: priorFindings, lensNotes: runNotes, specs: SPECS, checklist: checklist, intensity: intensity, prompts: deriveKeyedPrompts(),
   ...(prevBlobCount ? { prevBlobs: subjects.map((x) => (x && typeof x === 'object' && x.prevBlob !== undefined ? x.prevBlob : null)) } : {}) }, workerType ? { workerType: workerType } : {},
   roledJudges ? { roles: { find: roles[finderKey] || null, verify: roles.skeptic || null } } : {}, preset !== 'unit-spec' ? { preset: preset } : {},
   optInKeys.length ? { optIn: optIn } : {}, !isSpec && VERIFIER_CONTEXT === 'cold' ? { verifierContext: VERIFIER_CONTEXT } : {}, twinned ? { twin: true } : {}, fixJudge === 'class' ? { fixJudge: fixJudge } : {},
-  // TOOL-dFairHearing-18 S1 - and the checked `walk` with the walk rules on a whole-design run alone, since the walker
-  // prompts carry both, so every other run's key holds and each run of a walk keys apart; the rules are the text of
-  // the section `harness.tier2-review.walk-brief`, read from PROMPTS (TOOL-dWellOiledMachine-968 S5).
-  isWalk ? { walk: walk, walkRules: PROMPTS['harness.tier2-review.walk-brief'].text } : {})))
+  // TOOL-dFairHearing-18 S1 - and the checked `walk` on a whole-design run alone, since the walker prompts carry it, so
+  // every other run's key holds and each run of a walk keys apart; its rules are among the prompt text above.
+  isWalk ? { walk: walk } : {})))
 const specSubject = isSpec
   ? deriveFnv1a(subjects.map((x) => (x && typeof x === 'object' ? `${x.path}@${x.blob}` : String(x))).join('\n'))
   : ''

@@ -5255,6 +5255,7 @@ tools/unattended/check-playbook.test.sh::rc	none	1	a052fc6b1c3de8f630a8aa83d1662
 tools/unattended/check-playbook.test.sh::remove_sets_edits	none	1	3cc28d845d12ff5c529956880bf347ad6050c123	seeded
 tools/unattended/check-playbook.test.sh::run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-playbook.test.sh::seed	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/check-playbook.test.sh::write_attended	none	1	d129c1e4b459fa1c23ea243631414cd44943320e	seeded
 tools/unattended/check-unattended.sh::_load_adv_reach	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.sh::_load_head_reach	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/check-unattended.sh::_load_pub_reach	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5730,6 +5731,7 @@ tools/unattended/unattended.test.sh::read_rr_field	none	1	a052fc6b1c3de8f630a8aa
 tools/unattended/unattended.test.sh::read_run_fact	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::read_run_state	none	1	0b52a4d282738e802577820f192430b0dd9e58a2	seeded
 tools/unattended/unattended.test.sh::read_rx_fact	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.test.sh::read_sa_tails	none	1	d129c1e4b459fa1c23ea243631414cd44943320e	seeded
 tools/unattended/unattended.test.sh::read_sf4_picks	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
 tools/unattended/unattended.test.sh::read_sf5_reds	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded
 tools/unattended/unattended.test.sh::read_sf5_seen	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded

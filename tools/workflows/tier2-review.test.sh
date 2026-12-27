@@ -2429,6 +2429,7 @@ async function runLedgerArms() {
   await runRoundStateArms()
   await runWalkArms()
   await runCoverageArms()
+  await runPromptKeyArms()
 }
 
 // ==== TOOL-dFairHearing-17 AC5 — the round state on the returns and in the synthesis prompt ====
@@ -2457,8 +2458,10 @@ async function runCoverageArms() {
     { encoding: 'utf8', env: Object.assign({}, process.env, { PYTHONUTF8: '1' }) })
   ck(read.status === 0 && /^coverage=only\r?$/m.test(read.stdout), 'coverage: shape_run.py parses the only run\'s line' + (read.status === 0 ? '' : ' — ' + (read.stdout || read.stderr || read.error)))
   const ask = runs.only.trace.find((t) => t.label === 'find:coverage').prompt
-  ck(['LENS: Coverage:', '**Carries:**', 'implements=', '--design --build', '--section section.scope', 'severity blocker'].every((w) => ask.replace(/`LENS`/, 'LENS').indexOf(w) !== -1),
+  ck(['LENS: Coverage:', '**Carries:**', 'implements=', 'python <parser> --design`', '--section section.scope', 'severity blocker'].every((w) => ask.replace(/`LENS`/, 'LENS').indexOf(w) !== -1),
     'coverage: the agent is handed COVERAGE_BRIEF in the finder prompt')
+  // A clause id names the build that wrote the clause, which the design view need not hold as a build, and `--build` refuses one it does not.
+  ck(ask.indexOf('--design --build') === -1, 'coverage: the brief names no build for the design read, so the agent runs no command that refuses')
   const covered = runs.with.result.ledger.filter((e) => e.lens === 'coverage')
   ck(covered.length === 1 && covered[0].id === 6 && covered[0].verdict === 'confirmed' && runs.only.result.ledger.map((e) => e.lens).join(' ') === 'coverage',
     'coverage: its finding is tagged coverage, numbered after the lenses, and verified')
@@ -2509,6 +2512,52 @@ async function runCoverageArms() {
   }
   r = await runReview(COV(null), ALL_OK)
   ck(!r.threw && r.result.key === (await runReview(COV('skip'), ALL_OK)).result.key && r.result.shape.indexOf(' coverage=skip ') !== -1, 'coverage: absent reads as skip')
+}
+// ==== TOOL-dIndexedDesign-16, the closing review's M6 — A REWORDED PROMPT MOVES THE REVIEW KEY. A mark is put into every
+// ==== section of PROMPTS and every lens brief at once, to find which text reaches a finder or a skeptic of this run, and
+// ==== then into each of those alone, whose key must differ. So a section added later is in this arm without an edit here.
+// ==== RED staged at the close by the prompt text left out of the input print. WHAT IT DOES NOT CHECK: a sentence composed
+// ==== in the script itself, outside PROMPTS and the lens catalogue, which the REVIEW_SHAPE literal still stands for.
+const markPrompts = (only) => {
+  const names = []
+  const mark = (all, head, name) => {
+    names.push(name)
+    return only === undefined || only === name ? head + 'PKMARK<' + name + '> ' : all
+  }
+  const text = whole.replace(/(^  "(harness\.tier2-review\.[^"]+)": \{\n    "text": ")/gm, (all, head, name) => mark(all, head, name))
+    .replace(/(deriveSlotLens\('([^']+)', \{\n    key: '([^']+)',\n    brief:\n      ')/g, (all, head, literal, key) => mark(all, head, 'lens ' + literal + ' ' + key))
+  return { text: text, names: names }
+}
+async function checkPromptKeys(what, args, stubs) {
+  const scanMarks = (r) => {
+    const seen = new Set()
+    for (const t of r.trace.filter((x) => /^(find|verify):/.test(x.label)))
+      for (const m of t.prompt.matchAll(/PKMARK<([^>]+)>/g)) seen.add(m[1])
+    return [...seen]
+  }
+  const base = await runReview(args, stubs)
+  const all = await runReview(args, stubs, markPrompts().text)
+  if (!checkNoThrow(base, 'prompt key ' + what) || !checkNoThrow(all, 'prompt key, marked, ' + what)) return []
+  const reached = scanMarks(all)
+  const kept = []
+  for (const name of reached) {
+    const r = await runReview(args, stubs, markPrompts(name).text)
+    if (r.threw || r.result.key === base.result.key || scanMarks(r).join() !== name) kept.push(name + (r.threw ? ': ' + r.threw : ''))
+  }
+  ck(reached.length >= 20 && reached.some((n) => n.indexOf('lens ') === 0) && kept.length === 0,
+    'prompt key: ' + what + ', each of the ' + reached.length + ' texts a finder or a skeptic reads moves the key: ' + (kept.join(', ') || 'none left it'))
+  const unread = markPrompts().names.filter((n) => /\.(synth|unclassed|integrity)/.test(n))
+  const synth = await runReview(args, stubs, markPrompts('harness.tier2-review.synthesis').text)
+  ck(unread.length > 0 && !reached.some((n) => unread.indexOf(n) !== -1) && !synth.threw && synth.result.key === base.result.key,
+    'prompt key: ' + what + ', a synthesis text reaches neither and leaves the key')
+  return reached
+}
+async function runPromptKeyArms() {
+  await checkPromptKeys('a diff review', DIFF, ALL_OK)
+  const reached = await checkPromptKeys('a spec audit with coverage', Object.assign({}, SPEC, { coverage: 'with' }), ALL_OK)
+  ck(reached.indexOf('harness.tier2-review.coverage') !== -1 && reached.indexOf('harness.tier2-review.emit-spec') !== -1, 'prompt key: ...the coverage brief and the emit text among them')
+  const cov = markPrompts('harness.tier2-review.coverage').text
+  ck((await runReview(SPEC, ALL_OK, cov)).result.key === (await runReview(SPEC, ALL_OK)).result.key, 'prompt key: ...and a reworded coverage brief leaves the key of a run that reads no coverage')
 }
 async function runRoundStateArms() {
   // One finding confirmed at high, the rest refuted: the count is 1, round 3 sits at its limit of 3.
@@ -2572,6 +2621,7 @@ async function runWalkArms() {
     ck(r.result.exit === 'complete' && JSON.stringify(r.result.walkGaps) === '[]' && Array.isArray(r.result.walkTable) && r.result.walkTable.length === 20,
       'walk: a complete walk returns walkGaps [] beside its 20 walkTable rows: ' + JSON.stringify(r.result.walkGaps))
   }
+  await checkPromptKeys('a whole-design walk', WD, WALK_OK_STUBS)
   // The planted empty cell: walker slot 3's first witness is whitespace.
   r = await runReview(WD, buildStubs({ 'resume:probe': buildProbe(), 'find:': buildWalker({ findings: 1, blank: 'walk-3' }) }))
   if (checkNoThrow(r, 'walk: planted empty cell')) {
@@ -4347,7 +4397,9 @@ printf '%s\n' "$out"
 
 # RAISED 684 -> 686 by TOOL-dIndexedDesign-53: 2 assertions, the coverage stage's returned counts, counted by a probe of that
 # function alone, not by a run: the pass runs no suite.
-FLOOR_ASSERTIONS=686
+# RAISED 686 -> 695 by the fix pass of the closing review of TOOL-dIndexedDesign-16: 9 assertions, the `prompt key:` arms and the
+# coverage brief's read, counted by a probe of those functions alone, not by a run: the pass runs no suite.
+FLOOR_ASSERTIONS=695
 executed=$(printf '%s\n' "$out" | sed -n 's/^---- \([0-9][0-9]*\) passed.*/\1/p' | tail -1)
 if [ -z "$executed" ]; then
   echo "FAIL the runner printed no assertion count at all — it died before its summary line"
