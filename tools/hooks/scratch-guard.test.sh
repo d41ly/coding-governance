@@ -698,10 +698,9 @@ check_stderr() {
   mode=${expect%%;;*}; rest=${expect#*;;}
   case "$mode" in
     empty) [ -z "$err" ] || bad="stderr is not byte-empty" ;;
-    one)   [ "$(printf '%s' "$err" | grep -c .)" = 1 ] || bad="stderr is not exactly one line" ;;
-    end)   # one line, and the last needle ends it
+    one|end) # one line; under `end` the last needle also ends it
            if [ "$(printf '%s' "$err" | grep -c .)" != 1 ]; then bad="stderr is not exactly one line"
-           else case "$err" in *"${rest##*;;}") ;; *) bad="stderr does not end in '${rest##*;;}'" ;; esac; fi ;;
+           elif [ "$mode" = end ]; then case "$err" in *"${rest##*;;}") ;; *) bad="stderr does not end in '${rest##*;;}'" ;; esac; fi ;;
     any)   ;;
     *)     bad="unknown stderr expectation '$mode'" ;;
   esac
