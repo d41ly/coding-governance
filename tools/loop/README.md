@@ -699,20 +699,28 @@ that breakpoint's cause, sets `pending` and prints the pin, exit 3. It reads the
 
 `run_review_disposal(sha, report, root)`, the verb
 `dispose-landing <sha> <report>`, files each confirmed finding of the report through `write_review_patches`, one patch request
-per text `landing-review <sha> <finding id>`, and then sets `disposed`. `check_landing_review` lets the close pass on two
-readings alone:
+per text `landing-review <sha> <finding id>`, and then sets `disposed`. A path `test_report_path` refuses files nothing, exit 2.
+
+Any push grant can write that field, so `check_landing_review` lets the close pass on two readings alone, and each only where
+`check_review_field` finds it borne out by what no writer of the field controls (DEPL-dShippedRelease-73):
 
 | `review` | the close |
 |---|---|
-| `not-placed · <value>` | passes, printing `landing review — <sha8> · not placed · <value>` |
-| `disposed · <n> finding(s) · <report>` | passes |
+| `not-placed · <value>`, and `read_review_cause` places no review of the landing | passes, printing `landing review — <sha8> · not placed · <value>` |
+| `disposed · <n> finding(s) · <report>`, the report a file of the build's folder holding a `## Verdict:` line | passes |
 | `pending`, `unfired` | held, the word itself |
-| any other value, an empty or absent field | held, `unreadable field` |
+| any other value, an empty or absent field, or either of the first two not borne out | held, `forged` |
 | a record that does not read | held, its state |
+| a placement or a default branch that does not read | refused, exit 2 |
 
-What this does not check: the field against its source, since any push grant can write it; that the report reviewed this
-landing; and a trigger that fired where the field was then not written, or two walks at once, each of which fires a second
-review of the one landing.
+`read_review_cause` reads the policy and the build's folder as the landed commit holds them, through `read_breakpoints` with that
+commit as its `rev`, for the verb that writes `not-placed` and for the close alike, so nothing changed since turns an honest
+answer into a forged one. The two askers of the close's terms read the report in two places. `--deploy close` reads the tip the
+remote advertises. The records landing that brings the report reads its own HEAD, since no tip holds the report before that push.
+
+What this does not check: that the report reviewed this landing, what its verdict says or whether its count is right; and
+a trigger that fired where the field was then not written, or two walks at once, each of which fires a second review of the
+one landing.
 
 `check_unleased` takes a lease as ended by `test_lease_ended` (DEPL-dShippedRelease-69): terminal, or `released` where
 `test_carry_forward_landing` finds a `DEFERRED` row in the build's units table at the landed commit. Such a landing owes the

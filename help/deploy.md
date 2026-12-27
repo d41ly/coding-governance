@@ -249,6 +249,9 @@ no landing is reviewed. One of these asks for a review:
 - the policy key `review.breakpoints` names `item.deploy.notify`;
 - you placed a `landing review` with your request.
 
+The policy and the build's folder are read as they were in the landed commit. What you change later counts for the next
+landing.
+
 The step `review` of the walk decides, just before `notify`. You can also run it alone, with `--deploy review <slug> <sha>`.
 
 | It prints | Exit | What it means |
@@ -263,6 +266,18 @@ The step `review` of the walk decides, just before `notify`. You can also run it
 
 **`not-placed` is not a clean review.** `close` then prints `landing review — <sha> · not placed · <value>`, so you can see that
 nobody looked, and it lets the build close.
+
+**`close` checks what `review` says.** It asks again whether a review was placed on this landing, and it looks for the report on
+the default branch. If `review` does not match, `close` prints `held · check_landing_review · forged`:
+
+| `review` reads | It is `forged` when |
+|---|---|
+| `not-placed · …` | the policy, or your request, asked for a review of this landing |
+| `disposed · …` | the report is not on the default branch, is not a file in the build's own folder, or has no `## Verdict:` line |
+| anything else but `unfired` or `pending` | always: no step writes it |
+
+To repair it, set the field back with `--deploy field <sha> review unfired` and run the walk again. If a review is placed, that
+starts one.
 
 On exit 3 the last line holds what the review needs, as JSON: the range from `base` to `head`, the folder for the report,
 and `lenses`, the questions it asks. Pass `base`, `head`, `kind` and `reviewDir` to the review harness, with the values
@@ -279,7 +294,8 @@ python tools/loop/deploy_items.py dispose-landing <sha> <report>
 Each confirmed finding becomes one patch request. Then `review` reads `disposed`, and the build can close. Running it
 again files nothing. <!-- usage: script:tools/loop/deploy_items.py#dispose-landing 7feb745d -->
 A report with no `## Verdict:` line is refused, exit 2, and `review` stays as it was. So is a report whose verdict is
-not `CLEAN` and that lists no findings.
+not `CLEAN` and that lists no findings, and a report outside the build's folder. Give its path from the root of the
+repository, with `/`: `memory/builds/<slug>/reviews/<file>`.
 
 You do not commit the report. `unlease` commits it and lands it with the other records of the build.
 
@@ -295,7 +311,7 @@ After `dispose-landing`, run the walk again with `--deploy run <slug> <sha>`. It
 | `check_unleased` | the build's leases have ended, or `unlease` handed them over, and its mail is copied and deleted. Run `--deploy unlease` |
 | `check_released` | the policy key `build.closes` lets a landing close the build. A value that waits for a release holds it here |
 | `check_core_settled` | the full bar on the landed commit was green, or [its red is settled](#when-a-red-is-settled) |
-| `check_landing_review` | the landing's review is finished, or your policy asked for none. See [Review a landing](#review-a-landing) |
+| `check_landing_review` | the landing's review is finished, or your policy asked for none. `forged` means that `review` says so and nothing bears it out. See [Review a landing](#review-a-landing) |
 | `test_late_records_lease` | the lander would let the record by. The line above it, `late-records — <slug> · refused · <why>`, says why not. If the remote did not answer, run `close` again. See [Land the records of a landed build](landing.md#land-the-records-of-a-landed-build) |
 
 On a red with a filed patch, the build waits by itself. Each new answer of a bar on any landed commit asks `close` again,
@@ -343,9 +359,10 @@ commit on the ref, and `git log refs/gov/remote/landing/<sha>` shows them after 
 
 ## What it does not check
 
-- `core` and `review` can be written by anyone who may push. Before you act on one, check it at its source. `close` reads
-  `review` as it stands: it does not open the report. The source
+- `core` and `review` can be written by anyone who may push. Before you act on one, check it at its source. The source
   of `core`, `refs/gov/core-verdict/<sha>`, can be written by them too.
+- `close` checks that the report of a finished review is there and states a verdict. It does not check that the report is of
+  this landing, or that its count of findings is right.
 - With `GATE_POST_MERGE=ci`, a CI run that never answers reads `running` for as long as you ask.
 - `close` does not read whether a release worked: no step reads a release yet.
 - A message sent to the build's mail while `unlease` runs stops it, exit 2. Run it again.

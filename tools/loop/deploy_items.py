@@ -231,7 +231,9 @@ RED_TEXT, EXCUSED = "default-branch-red %s", "landing:%s"
 FINDING_TEXT, APPENDIX_HEADING = "landing-review %s %s", "## Appendix — every finding"
 #: The two values of a landing record's `review` field that let its build close: no review placed, by the policy it names, and
 #: one disposed, with its count and its report (DEPL-dShippedRelease-14).
-REVIEW_PASSES = re.compile(r"not-placed · (?P<policy>\S.*)|disposed · \d+ finding\(s\) · \S.*")
+REVIEW_PASSES = re.compile(r"not-placed · (?P<policy>\S.*)|disposed · \d+ finding\(s\) · (?P<report>\S.*)")
+#: The line a review report states its verdict on.
+VERDICT_LINE = re.compile(r"^## Verdict:[ \t]*(\S.*?)[ \t]*$", re.M)
 #: The backend `GATE_POST_MERGE=ci` reads, and the one line its `read` prints.
 REMOTE_BACKEND = "remote-ci"
 REMOTE_LINE = re.compile(r"verdict: remote-ci · (GREEN|RED|NONE|HELD|DEAD PROBE) · [0-9a-f]+ · (.*)")
@@ -2105,13 +2107,15 @@ def run_deploy_snapshot(slug, root):
 
 
 # ------------------------------------------------------------------------------------------ the landing review
-def read_review_cause(slug, root):
-    """The cause of the breakpoint that places a review of a landing of `slug`, None where none does: the reviewer's one
-    where `STAGE_REVIEWS` puts Deploy's, by position and not by name, since `review.breakpoints` names its own `breakpoint`.
+def read_review_cause(slug, sha, root):
+    """The cause of the breakpoint that places a review of the landing of the full `sha` by `slug`, None where none does: the
+    reviewer's one where `STAGE_REVIEWS` puts Deploy's, by position and not by name, since `review.breakpoints` names its own
+    `breakpoint`. The policy and the build's folder are read as the landed commit holds them, so the item that records the
+    answer and the close that derives it again read one thing, whatever changed since (DEPL-dShippedRelease-73).
     ValueError on a policy that does not read, which is no answer and never no review."""
     from breakpoints import STAGE_REVIEWS, read_breakpoints
     _name, relation, position = STAGE_REVIEWS["deploy"]
-    return next((b["cause"] for b in read_breakpoints(slug, root) if
+    return next((b["cause"] for b in read_breakpoints(slug, root, rev=sha) if
                  (b["disposer"], b["relation"], b["position"]) == ("reviewer", relation, position)), None)
 
 
@@ -2139,10 +2143,10 @@ def run_deploy_review(slug, sha, root):
         return EXITS["land"]
     if held not in (LANDING_UNSET["review"], REVIEW_FIRED):
         raise ValueError("the landing record of %s holds the review %r, which no item writes, so no review is fired" % (full[:8], held))
-    cause = "fired already" if held == REVIEW_FIRED else read_review_cause(slug, root)
+    cause = "fired already" if held == REVIEW_FIRED else read_review_cause(slug, full, root)
     if cause is None:
         from breakpoints import read_policy_values
-        value = "not-placed · review.deploy=%s" % read_policy_values(root)["review.deploy"]
+        value = "not-placed · review.deploy=%s" % read_policy_values(root, full)["review.deploy"]
         if write_core_fields(full, {"review": value}, got, root):
             return EXIT_REFUSED
         print("review — %s · %s" % (full[:8], value))
@@ -2166,7 +2170,7 @@ def parse_confirmed_findings(text):
     """The id of each confirmed finding of the review report `text`, by the rows of its `APPENDIX_HEADING` table, whose cells
     spell a bar `\\|`. ValueError where it has no `## Verdict` line, where a verdict other than CLEAN comes with no such table,
     since nothing found and nothing listed are two answers, and on a table whose rows do not name each finding once."""
-    verdict = re.search(r"^## Verdict:[ \t]*(\S.*?)[ \t]*$", text, re.M)
+    verdict = VERDICT_LINE.search(text)
     if not verdict:
         raise ValueError("it holds no ## Verdict line")
     table = []
@@ -2193,11 +2197,19 @@ def write_review_patches(slug, sha, findings, root):
         write_patch_filing(slug, sha, FINDING_TEXT % (sha, finding), root)
 
 
+def test_report_path(report, slug, root):
+    """Whether `report` spells a path under the build folder of `slug`, from the root with `/` between its parts: none of them
+    empty, `.` or `..`, and no colon, backslash or control character in it. What stands at that path is the caller's to read."""
+    folder = "%s/builds/%s/" % (resolve_memory_root(root), slug)
+    return (report.startswith(folder) and report.isprintable() and not {":", "\\"} & set(report)
+            and not {"", ".", ".."} & set(report.split("/")))
+
+
 def run_review_disposal(sha, report, root):
     """`dispose-landing`: each confirmed finding of the review record `report`, a path from `root`, filed as a patch request of
     the build that landed `sha`, and only then the landing record's `review` set to `disposed`, its count and that path -> 0; 2
     where the field was not written. A second run files nothing and writes nothing. ValueError on a report that does not read
-    or states no verdict, the field as it was.
+    or states no verdict, and on a path the close would call forged, by `test_report_path`, the field as it was.
     WHAT IT DOES NOT CHECK: that the report reviewed this landing, or lies where its record lands from
     (DEPL-dShippedRelease-83, DEPL-dShippedRelease-109)."""
     full = resolve_full_sha(sha, root)
@@ -2205,11 +2217,15 @@ def run_review_disposal(sha, report, root):
     if state != RECORDED:
         print_landing_state(full, state, got)
         return LANDING_EXITS[state]
+    slug = got["builds"].split()[0]
+    if not test_report_path(report, slug, root):
+        raise ValueError("the report %s disposes nothing: name a file under %s/builds/%s/ by its path from the root, with / between "
+                         "its parts" % (report, resolve_memory_root(root), slug))
     try:
         findings = parse_confirmed_findings((root / report).read_bytes().decode("utf-8").replace("\r\n", "\n"))
     except (OSError, ValueError) as e:
         raise ValueError("the report %s disposes nothing: %s" % (report, e)) from None
-    write_review_patches(got["builds"].split()[0], full, findings, root)
+    write_review_patches(slug, full, findings, root)
     value = "disposed · %d finding(s) · %s" % (len(findings), report)
     if write_core_fields(full, {"review": value}, got, root):
         return EXIT_REFUSED
@@ -2253,29 +2269,57 @@ def check_core_settled(slug, sha, root):
     return read_core_settlement(sha, root)
 
 
-def check_landing_review(slug, sha, root):
+def check_review_field(slug, sha, value, root, rev=None):
+    """'' where `value`, the `review` field of the landing of the full `sha` by `slug`, stands by what no writer of the field
+    controls, else `forged` (DEPL-dShippedRelease-73). `not-placed` stands where `read_review_cause` places no review of that
+    landing. `disposed` stands where its report, a `test_report_path`, is a file with a `VERDICT_LINE` in the commit `rev`,
+    which is the tip the remote advertises now where none is given. Any other value is forged. ValueError where the placement
+    or that tip does not read: no answer, so neither a pass nor a forgery.
+    WHAT IT DOES NOT CHECK: that the report reviewed this landing, what its verdict says, and its count
+    (DEPL-dShippedRelease-84, DEPL-dShippedRelease-85, DEPL-dShippedRelease-90)."""
+    passed = REVIEW_PASSES.fullmatch(value)
+    if passed and passed["policy"]:
+        stands = read_review_cause(slug, sha, root) is None
+    elif passed and test_report_path(passed["report"], slug, root):
+        why = ""
+        if rev is None:
+            rev, why = read_advertised_tip(root)
+        if not rev:
+            raise ValueError("the advertised tip is unread: %s" % why)
+        rc, text = read_git(root, "cat-file", "blob", "%s:%s" % (rev, passed["report"]))
+        stands = rc == 0 and bool(VERDICT_LINE.search(text))
+    else:
+        stands = False
+    return "" if stands else "forged"
+
+
+def check_landing_review(slug, sha, root, rev=None):
     """`(held, why)`: whether the `review` field of the landing record lets the build close (DEPL-dShippedRelease-14 S2): a review
     disposed does, and so does one the policy placed nowhere, on a line that says nobody reviewed the landing, so that this
-    pass never reads as a clean review. `pending` holds, and `unfired`, each named, and so does any value outside
-    `REVIEW_PASSES`, an absent field and a record that does not read. It does not check a field against its source, which any push grant can write
-    (DEPL-dShippedRelease-73)."""
+    pass never reads as a clean review. Each does only where `check_review_field` finds it stands, a report read in the commit
+    `rev`. `pending` holds, and `unfired`, each named, any other value as `forged`, and a record that does not read."""
     state, got = read_landing(sha, root)
     if state != RECORDED:
         return False, render_landing_unread(state, got)
     value = got.get("review", "")
     if value in (LANDING_UNSET["review"], REVIEW_FIRED):
         return False, value
-    passed = REVIEW_PASSES.fullmatch(value)
-    if passed and passed["policy"]:
-        print("landing review — %s · not placed · %s" % (sha[:8], passed["policy"]))
-    return bool(passed), value if passed else "unreadable field"
+    why = check_review_field(slug, sha, value, root, rev)
+    if why:
+        return False, why
+    policy = REVIEW_PASSES.fullmatch(value)["policy"]
+    if policy:
+        print("landing review — %s · not placed · %s" % (sha[:8], policy))
+    return True, value
 
 
-def check_close_due(slug, sha, root):
+def check_close_due(slug, sha, root, rev=None):
     """None where the build may close as far as its landing goes, else `(the term, why)`: the terms of `run_deploy_close`
-    after the leases, which the records landing asks while the lease is still live."""
+    after the leases, which the records landing asks while the lease is still live. `rev` is the commit the review's report is
+    read in, the advertised tip where none is given: the landing that brings the report names its own HEAD, since no tip holds
+    the report before that landing is pushed."""
     for name, check in (("check_released", check_released), ("check_core_settled", check_core_settled),
-                        ("check_landing_review", check_landing_review)):
+                        ("check_landing_review", lambda *landing: check_landing_review(*landing, rev))):
         held, why = check(slug, sha, root)
         if not held:
             return name, why
@@ -2416,7 +2460,7 @@ def run_landing_records(slug, sha, root, closing=False, release=None):
                             "-m", "Pass: none")
         if rc != 0:
             raise ValueError("git could not commit the mailbox copies and review records of %s, which stay staged" % slug)
-    term = check_close_due(slug, full, root)
+    term = check_close_due(slug, full, root, "HEAD")   # the report of its review is in what it lands, and on no tip yet
     if term is None:
         write_close_transition(slug, full, root)
     else:
