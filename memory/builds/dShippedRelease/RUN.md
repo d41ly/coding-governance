@@ -260,3 +260,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-27T21:41:47Z dispatch · item 9df82ebd DEPL-dShippedRelease-95 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/unattended/unattended.sh tools/memory-tree/record-kinds.toml tools/unattended/SKILL.template.md tools/loop/breakpoints.py tools/loop/composition.py tools/loop/README.md
 
 2026-12-27T21:41:49Z brief · item DEPL-dShippedRelease-95 · reason c9fc1250dfb1 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-95-build-brief.md
+
+2026-12-27T21:44:49Z dispatch · item 840a7f60 DEPL-dShippedRelease-55 · reason tools/integrations/release.py tools/integrations/release_fixture.py
+
+2026-12-27T21:44:51Z brief · item DEPL-dShippedRelease-55 · reason f04202fe0925 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-55-build-brief.md

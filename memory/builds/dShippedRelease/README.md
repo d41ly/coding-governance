@@ -150,7 +150,7 @@ ids DEPL-dShippedRelease-164
 | [DEPL-dShippedRelease-94 — The late records route admits a released lease, and one another run holds, on a carry-forward landing](spec/2026-10-30-spec-DEPL-dShippedRelease-94.md) | 12 | 2 | CLOSED | rev-5 | 2026-12-27 |
 | [DEPL-dShippedRelease-95 — `check_unleased` reads the hand-over's epoch, so a spec run's close survives its build run](spec/2026-10-30-spec-DEPL-dShippedRelease-95.md) | 12 | 2 | INPROGRESS | rev-6 | 2026-12-27 |
 | [DEPL-dShippedRelease-123 — `handover-epoch` is no settable field, and the term asks the lease chain for it](spec/2026-11-01-spec-DEPL-dShippedRelease-123.md) | 13 | 2 | DEFERRED | rev-5 | 2026-12-27 |
-| [DEPL-dShippedRelease-55 — `release.pick` stops at what an environment already runs, so a re-tick promotes nothing older](spec/2026-10-30-spec-DEPL-dShippedRelease-55.md) | 13 | 2 | DEFERRED | rev-6 | 2026-12-27 |
+| [DEPL-dShippedRelease-55 — `release.pick` stops at what an environment already runs, so a re-tick promotes nothing older](spec/2026-10-30-spec-DEPL-dShippedRelease-55.md) | 13 | 2 | INPROGRESS | rev-6 | 2026-12-27 |
 | [DEPL-dShippedRelease-6 — the first engine adapter, `compose-systemd`, for signed container images](spec/2026-10-30-spec-DEPL-dShippedRelease-6.md) | 13 | 2 | DEFERRED | rev-6 | 2026-12-27 |
 | [DEPL-dShippedRelease-79 — `review` starts `unfired`, so `pending` means fired and still open](spec/2026-10-30-spec-DEPL-dShippedRelease-79.md) | 13 | 2 | DEFERRED | rev-3 | 2026-12-27 |
 | [DEPL-dShippedRelease-80 — `run_deploy_review` branches on `unfired` before it reads a row, so a first walk fires or says not placed](spec/2026-10-30-spec-DEPL-dShippedRelease-80.md) | 13 | 2 | DEFERRED | rev-6 | 2026-12-27 |
@@ -240,7 +240,7 @@ ids DEPL-dShippedRelease-164
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-3 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 502 bound to this build, across 4 record folder(s).
+Records: 503 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -357,7 +357,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-DEPL-dShippedRelease-95-build-brief.md`, `2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief.md` and 204 more under prompts/ |
+| briefs | `2026-12-27-prompt-DEPL-dShippedRelease-95-build-brief.md`, `2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief.md` and 205 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-27-build-DEPL-dShippedRelease-94-deviation-933.md`, `2026-12-27-build-DEPL-dShippedRelease-94-deviation-932.md` and 193 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
