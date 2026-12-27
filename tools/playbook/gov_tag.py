@@ -950,9 +950,10 @@ print(json.dumps([versions, parsed]))
 #: them, then the `INDEX_SCHEMA` number and the versions, conf key and versions digest that number's rules derive.
 #: Each import reaches a module no other one does; `known_relative`, `known_dynamic` and memory-tree's `known_shared`
 #: stay out. So the answer moves with each kind of import, each field `scan_static_names` walks and the order of `dirs`
-KNOWN_KITS = {
-    "playbook/tag_index.py": "import tree_lib\n",
-    "playbook/known_extractor.py": '''import known_helper, known_shared, known_dotted.sub
+KNOWN_KITS = {f"{home}/{name}": text for home, files in {
+    "kit": {
+        "tag_index.py": "import tree_lib\n",
+        "known_extractor.py": '''import known_helper, known_shared, known_dotted.sub
 from known_from import a
 from known_from_dotted.sub import b
 from .known_relative import c
@@ -971,15 +972,18 @@ match a:
     case 1:
         import known_cases
 ''',
-    "playbook/known_relative.py": "RELATIVE = 1\n",
-    "playbook/known_shared.py": "SHARED = 1\n",
-    "playbook/namespaces.toml": derive_fixture_row("known", "known_extractor:extract_known"),
-    "memory-tree/tree_lib.py": "ANCHOR = 1\n",
-    "memory-tree/known_helper.py": "import known_deep\n",
-    "memory-tree/known_shared.py": "SHARED = 2\n",
-    **{f"memory-tree/known_{name}.py": f"{name.upper()} = 1\n" for name in (
-        "deep", "dotted", "from", "from_dotted", "dynamic", "body", "handlers", "orelse", "finalbody", "cases")},
-}
+        "known_relative.py": "RELATIVE = 1\n",
+        "known_shared.py": "SHARED = 1\n",
+        "namespaces.toml": derive_fixture_row("known", "known_extractor:extract_known"),
+    },
+    "memory-tree": {
+        "tree_lib.py": "ANCHOR = 1\n",
+        "known_helper.py": "import known_deep\n",
+        "known_shared.py": "SHARED = 2\n",
+        **{f"known_{name}.py": f"{name.upper()} = 1\n" for name in (
+            "deep", "dotted", "from", "from_dotted", "dynamic", "body", "handlers", "orelse", "finalbody", "cases")},
+    },
+}.items() for name, text in files.items()}
 KNOWN_CONF = ("records", "CHARTER.md", "kits/known")
 KNOWN_ANSWER = (5, {"tag_index:extract_citations": "8c251e32a645", "known_extractor:extract_known": "df12d0c01d9e"},
                 "feacda7860b5", "5ddcefc45530")
@@ -2194,7 +2198,7 @@ def run_plant(root, top, plant, sets) -> int:
             told = str(exc)
         check_step(4, "tree_lib.py" in told, f"{told};")
         write_files(top / "known", {".git": "", **KNOWN_KITS})  # `.git` ends the search for a receipt here
-        registry = top / "known" / "playbook" / "namespaces.toml"
+        registry = top / "known" / "kit" / "namespaces.toml"
         versions = ti.derive_extractor_versions(ti.read_namespaces(registry), registry.parent)
         conf = ti.derive_conf_key(*KNOWN_CONF)
         answer = (ti.INDEX_SCHEMA, versions, conf, ti.derive_versions_digest(versions, conf))
