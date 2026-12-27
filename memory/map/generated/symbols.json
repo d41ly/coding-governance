@@ -35273,6 +35273,11 @@
       "file": "tools/memory-tree/row_grammar.py"
     },
     {
+      "id": "read_dx_pair",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_dx_state",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"

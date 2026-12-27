@@ -9066,7 +9066,54 @@ sed -i 's|^SPEC_CARRIES_CUTOFF=.*|SPEC_CARRIES_CUTOFF=""|' "$dx_d/.memory-tree.c
 hit  "$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes e.sh)" "design-exit: off — SPEC_CARRIES_CUTOFF is blank, so no coverage is read for dFix"
 o=$(run_dx_bare --dispatch dFix --pass ARCH-dFix-1 --writes g.sh); same "hand-off: no policy kit beside the driver refuses" "$?" 1
 hit  "$o" "the hand-off is refused rather than passed: no usable python or no policy kit resolves beside this kit"
-rm -rf "$dx_d" "$dx_c"
+# ---- TOOL-dIndexedDesign-53 S7 - THE OPT-IN'S TWO READERS, over that chain build, since `--design-exit` reads no other: each
+# ---- declaration, landed on the origin's default branch, is read by `--preflight` and by `gen_build_index.py --design-exit`,
+# ---- and both refuse it, both owe the audit or both owe none. None sets `review.design`, where the two part. RED staged at
+# ---- the close by `check_spec_audit_declared` reading a README's `spec-audit: yes` as absent.
+read_dx_pair() { # -> `<the driver's reading> <the generator's>`, each refused, owed, none or unread
+  local o rc a=unread b=unread
+  o=$(run_dx --preflight dFix --keepalive-id k1)
+  case "$o" in
+    *"check 52 FAILED"*|*"check 54 FAILED"*|*"check 55 FAILED"*) a=refused ;;
+    *"unattended: spec-audit — opted in by "*) a=owed ;;
+    *"unattended: spec-audit — not owed (opt-in)"*) a=none ;;
+  esac
+  o=$(cd "$dx_d" && "$_rkd_py" "$HERE/../$MT_KIT/gen_build_index.py" --design-exit dFix 2>&1); rc=$?
+  case "$rc:$o" in
+    2:*"build-index: spec-audit, source readme, reads "*|2:*"build-index: SPEC_AUDIT_DEFAULT"*", source project"*) b=refused ;;
+    [01]:*"design-exit: lens ARCH-dFix-1@rev-1 · none"*) b=owed ;;
+    0:*" · 0 lens reading(s) missing"*) b=none ;;
+  esac
+  printf '%s %s\n' "$a" "$b"
+}
+sed -i -e 's|^DESIGN_VIEW=.*|DESIGN_VIEW="memory/design/view.md"|' -e 's|^SPEC_CARRIES_CUTOFF=.*|SPEC_CARRIES_CUTOFF="2026-10-21"|' "$dx_d/.memory-tree.conf"
+mkdir -p "$dx_d/.governance" "$dx_d/memory/guides" "$dx_d/memory/project" "$dx_d/memory/builds/dFix/build"
+printf 'design.coverage.semantic = "with-spec-audit"\n' > "$dx_d/.governance/policy.toml"
+printf '# build method (stub)\n' > "$dx_d/memory/guides/BUILD-METHOD.md"; printf '# empty\n' > "$dx_d/memory/project/stale-header-waiver.txt"
+git -C "$dx_d" rm -q -r -f memory/builds/dFix/RUN.md memory/builds/dFix/reviews
+( cd "$dx_d" && mkconf ); git -C "$dx_d" add -A; git -C "$dx_d" commit -q -m parity --no-verify; dx_p=$(git -C "$dx_d" rev-parse HEAD)
+dx_o=$(mktemp -d); git init -q --bare "$dx_o"; git --git-dir="$dx_o" symbolic-ref HEAD refs/heads/main
+git -C "$dx_d" remote add origin "$dx_o"; git -C "$dx_d" checkout -q -b unit; dx_n=0
+while IFS='|' read -r dx_w dx_k dx_c dx_l dx_v; do   # case|README line|project default|conf line after it|both readings
+  dx_n=$((dx_n + 1)); git -C "$dx_d" reset -q --hard "$dx_p"
+  [ -z "$dx_k" ] || sed -i "s/^slug: dFix\$/&\n$dx_k/" "$dx_d/memory/builds/dFix/README.md"
+  ( cd "$dx_d" && mkconf true true "" 3600 "" 1800 7 5400 "$dx_c" ); [ -z "$dx_l" ] || printf '%s\n' "$dx_l" >> "$dx_d/.unattended.conf"
+  [ "$dx_w" != 'a placed audit' ] || printf '# ARCH-dFix-1 disposition 1 — t\n\n**Serves:** disposition ARCH-dFix-1\n\n- **Item:** item.entry.place\n- **Disposition:** breakpoint\n- **Channel:** prompt\n- **Reason:** spec audit · request 3f9c2a7d01be\n- **Caused-by:** ARCH-dFix-1\n' \
+    > "$dx_d/memory/builds/dFix/build/2026-10-23-build-ARCH-dFix-1-disposition-1.md"
+  git -C "$dx_d" add -A; git -C "$dx_d" commit -q --allow-empty -m "$dx_w" --no-verify; git -C "$dx_d" push -q -f origin HEAD:main
+  same "opt-in parity: the driver and --design-exit over $dx_w" "$(read_dx_pair)" "$dx_v $dx_v"
+done <<'DX_ROWS'
+a dated README key|spec-audit: 2026-09-20|||owed
+a README key of no date|spec-audit: yes|||refused
+a bare README key|spec-audit:|||refused
+no key||||none
+a dated default||2026-09-21||owed
+an undated default||soon||refused
+a conf cut short||2026-09-21|return 0|refused
+a placed audit||||owed
+DX_ROWS
+same "opt-in parity: the table held its eight cases" "$dx_n" 8
+rm -rf "$dx_d" "$dx_c" "$dx_o"
 # ---- TOOL-dIndexedDesign-1 AC1 to AC4 - THE HAND-OFF TABLE, `check_handoff_unit` sliced as `plan_state` is: value, state,
 # ---- audit, tier and what each owes, a refusal's own words or `admit`. RED staged at the close by READY admitted unaudited.
 slice_fn check_handoff_unit
@@ -28491,7 +28538,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 
 # RAISED 5007 -> 5024 by TOOL-dIndexedDesign-38: the unread exit's 14 region-three assertions, the absent kit's 2 and the
 # blocked audit's 1, top-level and never skipped. Counted by reading; OWED: observed at the close.
-FLOOR_ASSERTIONS=5024
+
+# RAISED 5024 -> 5033 by TOOL-dIndexedDesign-53: the opt-in parity's 9 region-three assertions. COUNTED by a probe that ran the
+# block alone; no suite ran, and the arm's RED-first observation is the close's.
+FLOOR_ASSERTIONS=5033
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28746,7 +28796,9 @@ FLOOR_SHARD_2=363
 # RAISED 582 -> 593 by TOOL-dIndexedDesign-3: the same 11 region-three assertions, see FLOOR_ASSERTIONS.
 
 # RAISED 593 -> 610 by TOOL-dIndexedDesign-38: the same 17 region-three assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=610
+
+# RAISED 610 -> 619 by TOOL-dIndexedDesign-53: the same 9 region-three assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=619
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.

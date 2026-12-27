@@ -2468,6 +2468,12 @@ async function runCoverageArms() {
   ck(/, coverage 1$/.test(credit(runs.with)) && ['skip', 'with', 'only'].every((v) => summed(runs[v])) && credit(runs.skip).indexOf('coverage') === -1,
     'coverage: a with run holds a yield row crediting its finding, and the rows sum to the confirmed total: ' + credit(runs.with))
   ck(credit(runs.only) === 'coverage 1', 'coverage: an only run holds its one yield row: ' + credit(runs.only))
+  // TOOL-dIndexedDesign-53 AC13 - the stage's agent in the returned counts and on the shape line. RED staged at the close by
+  // counting `LENSES` alone in `findersRunning`.
+  const counts = (r) => [r.result.lensesRun, r.result.lensesDead, r.result.agents, (/ agents=(\d+) /.exec(r.result.shape) || [])[1]].join(' ')
+  const ran = (r) => ['find:', 'verify:', 'synth'].reduce((n, p) => n + r.scanSpawned(p).length, 0)
+  ck(counts(runs.only) === '1 0 3 3' && counts(runs.with) === '6 0 ' + ran(runs.with) + ' ' + ran(runs.with),
+    'coverage: the returned counts and the shape line hold the stage\'s agent, under only and under with: ' + counts(runs.only) + ' | ' + counts(runs.with))
   const share = (r) => r.logs.filter((l) => l.indexOf('checklist: ') === 0)
   const only = runs.only.trace.find((t) => t.label === 'synth').prompt
   ck(share(runs.with).length === 1 && share(runs.with)[0] === share(runs.skip)[0] && share(runs.with)[0].indexOf('coverage') === -1 &&
@@ -2477,6 +2483,7 @@ async function runCoverageArms() {
   // ---- a dead coverage agent is a dead finder under both values; an empty one under only is a clean read.
   let r = await runReview(COV('with'), buildStubs({ 'find:coverage': null }))
   ck(!r.threw && r.result.exit === 'deferred-platform' && r.result.pending.join(' ') === 'find:coverage', 'coverage: with, a dead coverage agent defers naming find:coverage')
+  ck(!r.threw && r.result.lensesRun === 5 && r.result.lensesDead === 1, 'coverage: with, a dead coverage agent is counted dead beside five live lenses')
   r = await runReview(COV('only'), buildStubs({ 'find:coverage': null }))
   ck(!r.threw && r.result.exit === 'deferred-platform' && r.result.pending.join(' ') === 'find:coverage' && r.result.note.indexOf('(1/1 died)') !== -1,
     'coverage: only, a dead coverage agent takes the all-dead return at 1 of 1')
@@ -4337,7 +4344,10 @@ printf '%s\n' "$out"
 # JOINED at 664 when the two builds met: each side's own increments over the shared base.
 # RAISED 664 -> 682 by TOOL-dIndexedDesign-16: 18 assertions, the `coverage:` arms, counted by a probe of that
 # function alone, not by a run: the pass runs no suite.
-FLOOR_ASSERTIONS=684
+
+# RAISED 684 -> 686 by TOOL-dIndexedDesign-53: 2 assertions, the coverage stage's returned counts, counted by a probe of that
+# function alone, not by a run: the pass runs no suite.
+FLOOR_ASSERTIONS=686
 executed=$(printf '%s\n' "$out" | sed -n 's/^---- \([0-9][0-9]*\) passed.*/\1/p' | tail -1)
 if [ -z "$executed" ]; then
   echo "FAIL the runner printed no assertion count at all — it died before its summary line"

@@ -7703,6 +7703,13 @@ def test_coverage_region(arm) -> None:
                 ("refuses a project conf cut short", "SPEC_AUDIT_DEFAULT is unknown, source project: the read of", None,
                  "return 0\n" + dated)):
             arm(f"TOOL-dIndexedDesign-46 AC9 — with-spec-audit {said}", want, lambda key=key, conf=conf: read_optin(key, conf))
+        read_optin(" yes")
+        _cli = subprocess.run([sys.executable, os.path.abspath(__file__), "--design-exit", "dAlpha"], cwd=t,
+                              capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              env=_build_git_env())
+        # RED staged at the close by `main()` returning 1 on a refusal of `--design-exit`, the code of a missing reading.
+        arm("TOOL-dIndexedDesign-52 AC1 — the command itself exits 2 on a refused opt-in, no code of a finding", "rc=2 True",
+            lambda: f"rc={_cli.returncode} {'spec-audit, source readme, reads yes in' in _cli.stdout}")
         write_text(os.path.join(t, *placed.split("/")), f"# ARCH-dAlpha-1 disposition 1 — t\n\n**Serves:** disposition ARCH-dAlpha-1\n\n"  # census: kept cause-writer fixture: a record head its fixture plants
                    "- **Item:** item.entry.place\n- **Disposition:** breakpoint\n- **Channel:** prompt\n"
                    "- **Reason:** spec audit · request 0a1b\n- **Caused-by:** ARCH-dAlpha-1\n")
