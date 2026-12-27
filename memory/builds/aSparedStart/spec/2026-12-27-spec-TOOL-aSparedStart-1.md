@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-27-build-TOOL-aSparedStart-1-deviation-1.md](../build/2026-12-27-build-TOOL-aSparedStart-1-deviation-1.md) | deviation | — |
+| [2026-12-27-build-TOOL-aSparedStart-1-deviation-4.md](../build/2026-12-27-build-TOOL-aSparedStart-1-deviation-4.md) | deviation | — |
 | [2026-12-27-build-TOOL-aSparedStart-1-widen-1.md](../build/2026-12-27-build-TOOL-aSparedStart-1-widen-1.md) | widen | — |
 | [2026-12-27-prompt-TOOL-aSparedStart-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aSparedStart-1-brief.md) | research | TOOL-aSparedStart-2 TOOL-aSparedStart-3 |
 | [2026-12-27-prompt-TOOL-aSparedStart-1-fix.md](../prompts/2026-12-27-prompt-TOOL-aSparedStart-1-fix.md) | research | — |
