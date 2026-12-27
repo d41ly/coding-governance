@@ -811,7 +811,8 @@ it reads at each launch, so `govkit` refuses a selection naming `runtime` withou
 <!-- govkit:entry improve -->
 ## 3l — Adopt the improve kit (optional)
 
-One command that grades one commit against its parent: is it a proven improvement, and which kind.
+Two commands: one grades one commit against its parent, is it a proven improvement and which kind, and
+one ranks the code files of a range by where to look for one.
 `help/improve.md` is its page. It needs git and Python 3.12 or newer, no conf and no wiring: it runs
 by path, works in copies outside the repository and writes nothing into it.
 
@@ -822,6 +823,9 @@ by path, works in copies outside the repository and writes nothing into it.
 2. `python <prefix>/improve/prove.py <commit>`. It finds the commands that exercise a changed Python
    file in `<prefix>/gate-legs.json` and in the file's own `--check`; with no manifest, in the second
    alone. A changed file with neither reads `unproven`.
+3. `python <prefix>/improve/measure.py <base>..<head>`. It ranks the code files the range changed and names
+   the four to look at first. It finds the commands in the same way, at the head, and `--budget 0` starts
+   none of them.
 
 <!-- govkit:entry branch-reconcile -->
 ## 3h — Adopt the branch-reconcile kit (optional)

@@ -114,7 +114,7 @@ govkit — a declared kit population, and the selfcheck that keeps it honest
 One command that runs a commit's old and new code over the same inputs and says whether it is proven smaller, faster or cheaper to run, with a planted red fo...
 
 - status `shipped` · streams `tooling` · dossier `memory/map/features/improve.md`
-- decisions 1: `TOOL-aHonedEdge-1`
+- decisions 2: `TOOL-aHonedEdge-1`, `TOOL-aHonedEdge-2`
 - gate-legs 1: `improve selftest`
 - kits 1: `improve`
 - globs 1: `tools/improve/**`

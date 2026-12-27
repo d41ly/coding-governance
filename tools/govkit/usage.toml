@@ -1139,6 +1139,12 @@ entry = "{prefix}/improve/prove.py"
 flags = ["--repo=", "--work=", "--limit=", "--time", "--json"]
 
 [[usage]]
+id = "script:{prefix}/improve/measure.py"
+shape = "verb"
+entry = "{prefix}/improve/measure.py"
+flags = ["--order=", "--repo=", "--work=", "--budget=", "--json"]
+
+[[usage]]
 id = "script:{prefix}/runtime/profile.py#show"
 shape = "verb"
 entry = "{prefix}/runtime/profile.py"
