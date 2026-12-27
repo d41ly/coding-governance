@@ -172,3 +172,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-27T01:35:00Z dispatch · item 29506b0b DEPL-dShippedRelease-53 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/unattended/unattended.sh
 
 2026-12-27T01:35:02Z brief · item DEPL-dShippedRelease-53 · reason a8d3963c522f memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-53-build-brief.md
+
+2026-12-27T02:09:46Z dispatch · item 8c50afb9 DEPL-dShippedRelease-4 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/loop/loop.toml tools/loop/loop_table.py tools/loop/loop_transition.py tools/loop/README.md tools/loop/kit.toml tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/memory-tree/gov_record.py tools/memory-tree/door_fixture.py tools/memory-tree/record-kinds.toml tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md tools/runtime/waits.py tools/runtime/waits_fixture.py tools/runtime/points.toml tools/runtime/supervise.py tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/unattended/STOPS.template.md memory/guides/UNATTENDED-STOPS.md help/deploy.md help/runtime.md tools/govkit/usage.toml tools/govkit/registry.toml tools/gate-legs.json
+
+2026-12-27T02:09:48Z brief · item DEPL-dShippedRelease-4 · reason 4f48183abcb9 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-4-build-brief.md

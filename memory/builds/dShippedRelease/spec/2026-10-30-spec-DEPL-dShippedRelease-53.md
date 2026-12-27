@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-53 — `deploy.record` copies the core verdict at its write, and `deploy.core` never writes to an absent ref
 
-**Status:** CLOSED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 10 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 10 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-27-build-DEPL-dShippedRelease-53-deviation-872.md](../build/2026-12-27-build-DEPL-dShippedRelease-53-deviation-872.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-53-deviation-873.md](../build/2026-12-27-build-DEPL-dShippedRelease-53-deviation-873.md) | deviation | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-53-1-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-53-1-spec-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-53-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-53-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-53-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-53-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-53-build-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-53-build-brief.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-53-fold.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-53-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-59 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
@@ -35,16 +37,24 @@ the record reads the verdict when it writes.
 
 - **S1** — The copy. `--deploy record` calls `derive_core_fields(sha, root)` in
   `tools/loop/deploy_items.py`, over `read_core_verdict`, for the two fields S2 of unit 1 wrote as
-  constants. `GREEN` gives `core: green`, `RED` gives `core: red` and `patch-key` from
-  `derive_red_key(sha)`, `REFUSED` gives `core: refused`, and any other answer keeps `core: pending`
-  and `patch-key: -`. Observed by AC1, AC2.
-- **S2** — The absent arm. `set_landing_field` reads the tip first, and an absent ref exits 1
-  printing `landing — <sha8> · absent` and writes nothing. It never creates a record. Observed by
-  AC3.
-- **S3** — `deploy.core` before the record. `run_deploy_core` reads that exit 1 as settled by S1: it
-  prints `core — <sha8> · <verdict> · record pending` and exits by its route, so a first verdict
-  reaches `deploy.record` and is not lost. Unit 13 S7's write stands for every read after the record
-  exists. Observed by AC1, AC2.
+  constants. `GREEN` gives `core: green`, `RED` gives `core: red`, `REFUSED` gives `core: refused`, and
+  any other answer keeps `core: pending`. `patch-key` is copied, from `derive_red_key(sha)`, only on a
+  `RED` whose receipt `read_patch_receipt` finds on this node. Otherwise it stays `-` until
+  `deploy.core` files the patch and sets it, since `read_core_settlement` reads that field as the proof
+  of a filing and an unfiled red must not settle (unit 13 S9). Observed by AC1, AC2.
+- **S2** — The absent arm, which DEPL-dShippedRelease-1 already built, so the setter's code does not
+  change. `set_landing_field` reads the tip first, and an absent ref exits 1 printing
+  `landing — <sha8> · absent` through `print_landing_change` and writes nothing. It never creates a
+  record. Its header comment states that and names `write_landing_record` as the one creator, and S5's
+  case asserts that the ref stays absent. Observed by AC3.
+- **S3** — `deploy.core` before the record. `write_core_fields` answers `record pending` only on that
+  exit 1 together with its `absent` line, since a loop kit that crashed under the setter exits 1 too.
+  Any other failed write is `not recorded`, exit 2. On `record pending`, `run_deploy_core` ends its line
+  on that tail and exits by its route, so a first verdict reaches `deploy.record` and is not lost:
+  `core — <sha8> · green · record pending`, and for a red
+  `core — <sha8> · red · patch <key> · record pending`. A `refused · twice` line takes the tail too and
+  keeps its own exit 4. Unit 13 S7's write stands for every read after the record exists. Observed by
+  AC1, AC2.
 - **S4** — The patch. Filing stays at `deploy.core` (unit 13 S8). A filed receipt ratifies once a
   landing record names its SHA, which S1's `patch-key` makes true on the same walk, so unit 13 §8
   F3's accept line holds on the first red. Observed by AC2.
@@ -87,8 +97,10 @@ the record reads the verdict when it writes.
 ### Files touched (estimate)
 
 - `tools/loop/deploy_items.py`: S1, S3
-- `tools/unattended/unattended.sh`: S2
+- `tools/unattended/unattended.sh`: S2, its comments alone
 - `tools/loop/deploy_fixture.py`: S5's case
+- `help/deploy.md`, `tools/loop/README.md`, `tools/unattended/VERBS.template.md` and its installed copy
+  `memory/guides/UNATTENDED-VERBS.md`: S3's `record pending` tail, stated beside the exits of `deploy.core`
 
 ### Alternatives rejected
 
@@ -105,7 +117,7 @@ the record reads the verdict when it writes.
   through unit 13 S7, so the window costs one beat.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — the field's meaning on `help/deploy.md` does not change.
+- user docs — `help/deploy.md` states the `record pending` tail and what exit 0 then means.
 
 ## 6. Acceptance criteria
 
@@ -123,7 +135,7 @@ the record reads the verdict when it writes.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `recall floor` · `recall floor arms`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `core-walk-unplanted`, its failing case the record writing `core: pending` as a constant · none
 
@@ -141,6 +153,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `core-walk-unplan
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 138); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-26 · §4, §10 · re-grounded on HEAD `04fefcde5c`: the landed `item.deploy.core` row already routes a green and a red to the record, which S1 relies on, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-6 · 2026-12-27 · §2 S1, S2 and S3, §4 Files touched, §5 user docs, §7 · the built unit's deviation records folded, each checked against the pass commit `52b086cdb2`: 2026-12-27-build-DEPL-dShippedRelease-53-deviation-870 (the record copies a red's patch key only where this node filed that patch), 2026-12-27-build-DEPL-dShippedRelease-53-deviation-871 (the setter's absent arm was already built), 2026-12-27-build-DEPL-dShippedRelease-53-deviation-872 (a pending record is read off the setter's exit and its line, and the line keeps the patch's key) and 2026-12-27-build-DEPL-dShippedRelease-53-deviation-873 (the pages that state the exit of `deploy.core` move with it), whose installed verbs guide trips the guards of the `recall floor` and `recall floor arms` legs, so §7 names both; no status, label or number moved.
 
 ## 10. Reuse audit
 
