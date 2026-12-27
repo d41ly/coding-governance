@@ -129,7 +129,7 @@ ids TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63 TOOL-dIndexedDesign-64 TOOL-dI
 | [TOOL-dIndexedDesign-53 — the round-1 audit of units 39 to 46: its 20 minors batched, one home for each record number, one reader per opt-in, and every criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-53.md) | 21 | 2 | CLOSED | rev-5 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 526 bound to this build, across 4 record folder(s).
+Records: 527 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -215,7 +215,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | leg-tail | `2026-12-27-build-TOOL-dIndexedDesign-1-leg-tail-7.md`, `2026-12-27-build-TOOL-dIndexedDesign-1-leg-tail-6.md` and 5 more under build/ |
 | flake | `2026-12-27-build-TOOL-dIndexedDesign-1-flake-1.md` |
 | research | `2026-12-27-build-TOOL-dIndexedDesign-46-reuse-scout.md`, `2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.py` and 19 more under build/ |
-| logs | `2026-12-27-build-TOOL-dIndexedDesign-8-1-acceptance-ledger.md`, `2026-12-27-build-TOOL-dIndexedDesign-53-1-acceptance-ledger.md` and 49 more under build/ |
+| logs | `2026-12-28-build-TOOL-dIndexedDesign-1-departures-build.md`, `2026-12-27-build-TOOL-dIndexedDesign-8-1-acceptance-ledger.md` and 50 more under build/ |
 | open asks | `BACKLOG.md`, 14 open |
 | card ref | `refs/gov/builds/dIndexedDesign/card` |
 <!-- /gen:build-routes -->
