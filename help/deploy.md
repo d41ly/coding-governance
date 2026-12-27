@@ -103,6 +103,7 @@ The answer also stops later pushes, if your project sets `GATE_POST_MERGE`: a re
 
 The question comes as an owner item named `core-verdict`. Nothing runs when you answer it. To answer `rerun`, run
 `bash tools/run-gates/post-merge.sh <sha>` and then the command above. `leave-open` leaves the landing as it is.
+<!-- usage: script:tools/run-gates/post-merge.sh f12adbc0 -->
 
 `python tools/loop/deploy_items.py read-core-verdict <sha>` prints the answer alone, on any machine that can read the
 remote: `verdict`, `published` and `run_id`, one per line, or `verdict none` when no bar has answered yet.

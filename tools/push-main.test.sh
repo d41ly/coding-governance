@@ -1489,7 +1489,7 @@ case "$o5" in *"is 'yes', outside 'local ci'"*) l5=1 ;; *) l5=0 ;; esac
   && ok "pm10 --post-merge starts the bar on an undeclared key, and a second ask is shown and starts none" \
   || bad "pm10 rc=$r10$r10b markers='$(read_pm_mark p10)' '$(read_pm_mark p10b)' $o10 $o10b"
 [ "$r11" = 0 ] && [ "$(read_pm_mark p11)" = "$h3 --remote origin" ] && [ "$r11b$r11c" = 22 ] \
-  && [[ $o11b == *"names no commit"* && $o11c == *"needs the landed sha"* ]] \
+  && [[ $o11b == *"names no commit in this repository."* && $o11c == *"needs the landed sha"* ]] \
   && ok "pm11 --post-merge starts under ci too, and a sha that is none is an argument refusal" \
   || bad "pm11 rc=$r11 $r11b $r11c marker='$(read_pm_mark p11)' $o11 $o11b $o11c"
 # DEPL-dShippedRelease-13 AC2 — `--publish` of the run-gates kit's own script: a remote that refuses the ref leaves
