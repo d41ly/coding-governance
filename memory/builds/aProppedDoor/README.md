@@ -2,7 +2,7 @@
 slug: aProppedDoor
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-26
-ids: TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 TOOL-aProppedDoor-9 TOOL-aProppedDoor-10 TOOL-aProppedDoor-11 TOOL-aProppedDoor-12 TOOL-aProppedDoor-13
+ids: TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 TOOL-aProppedDoor-9 TOOL-aProppedDoor-10 TOOL-aProppedDoor-11 TOOL-aProppedDoor-12 TOOL-aProppedDoor-13 TOOL-aProppedDoor-14
 authorized-by: prompt
 ---
 
@@ -54,7 +54,7 @@ none
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 8 unit(s) · node a · opened 2026-12-26 · streams tooling
-ids TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 TOOL-aProppedDoor-9 TOOL-aProppedDoor-10 TOOL-aProppedDoor-11 TOOL-aProppedDoor-12 TOOL-aProppedDoor-13
+ids TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 TOOL-aProppedDoor-9 TOOL-aProppedDoor-10 TOOL-aProppedDoor-11 TOOL-aProppedDoor-12 TOOL-aProppedDoor-13 TOOL-aProppedDoor-14
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -110,6 +110,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | leg-tail | `2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-8.md`, `2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-7.md` and 6 more under build/ |
 | flake | `2026-12-27-build-TOOL-aProppedDoor-1-flake-2.md`, `2026-12-27-build-TOOL-aProppedDoor-1-flake-1.md` |
 | logs | `2026-12-27-build-TOOL-aProppedDoor-4-4-stop-copy-script.txt`, `2026-12-27-build-TOOL-aProppedDoor-4-3-acceptance-script.txt` and 11 more under build/ |
-| open asks | `BACKLOG.md`, 5 open |
+| open asks | `BACKLOG.md`, 6 open |
 | card ref | `refs/gov/builds/aProppedDoor/card` |
 <!-- /gen:build-routes -->
