@@ -1,6 +1,6 @@
 # TOOL-aFaithfulMirror-1 — a worktree derives another's extractor versions exactly as that one derives its own
 
-**Status:** INPROGRESS · rev-2 · 2026-12-27 · node a · Tier-2 · base 7a43f147 · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-27 · node a · Tier-2 · base 7a43f147 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -14,6 +14,7 @@
 | [2026-12-27-build-TOOL-aFaithfulMirror-1-live-worktrees-instruments.md](../build/2026-12-27-build-TOOL-aFaithfulMirror-1-live-worktrees-instruments.md) | research | — |
 | [2026-12-27-build-TOOL-aFaithfulMirror-1-research-live-worktrees.md](../build/2026-12-27-build-TOOL-aFaithfulMirror-1-research-live-worktrees.md) | research | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aFaithfulMirror-1-10-builder.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-10-builder.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-3-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-3-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-4-builder.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-4-builder.md) | log | — |
@@ -21,12 +22,14 @@
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-6-builder.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-6-builder.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-7-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-7-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-8-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-8-spec-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aFaithfulMirror-1-9-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-9-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-brief.md) | research | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix-round2.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix-round2.md) | research | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix.md) | research | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-fold.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-fold.md) | research | — |
 | [2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round1.md) | diff-review | — |
 | [2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round2.md](../reviews/2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round2.md) | diff-review | — |
+| [2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round3.md](../reviews/2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round3.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 

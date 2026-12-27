@@ -18,6 +18,7 @@ directory on node a, with the change copied in. No command of this pass wrote to
 - AC7 — `wrong  0 of 30` — over the node, `cross.py` graded 24 worktrees and printed it for this one, the only one with this unit's bytes; the 23 on older code read as wrong, which is why schema 5 has a file of its own (PINNED, 2026-12-27). In the clone it printed it for all three worktrees from each of the three, `c4-z` holding one comment line more in `tree_lib.py`. OWED to the main loop: the first half again, once other worktrees have taken the code.
 - AC8 — `read_live_versions` — in alternation, 58.2 s and 40.4 s under the base's two kits, 36.7 s and 29.2 s under this unit's, the faster 29.2 s against a bound of 58.2 s (PINNED, 2026-12-27). Red with S3 taken out: 109.6 s, beside 24.8 s for this unit straight after (PINNED, 2026-12-27). One listed worktree was left out of every run, as deviation 1 says.
 - AC9 — `index-s5.db` — the printed path ends in it; the first grep prints 1, the second nothing, and the third 1 for each page.
+- seen-red — `tags bundle selftest` — red `e04be55261` — green `e04be55261` — the running kit's memory-tree read in place of the registry's in `derive_extractor_versions`; observed by the `neighbour-version` arm run alone in a scratch clone, the suite itself not run
 
 ## The fix pass after the closing review's round 1
 

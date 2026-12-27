@@ -985,6 +985,7 @@ tools/check-wiring.test.sh::seed_spawn_guard	none	1	a052fc6b1c3de8f630a8aa83d166
 tools/check-wiring.test.sh::seed_ssh_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-wiring.test.sh::skill_run	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/check-wiring.test.sh::write_json_edit	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/check-wiring.test.sh::write_source_edit	none	1	e04be55261e03ffd2fdcf4748105df20974f6ab8	seeded
 tools/codebase-map/adopt-codebase-map.sh::refuse_wrong_shell	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/adopt-codebase-map.test.sh::bad	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/codebase-map/adopt-codebase-map.test.sh::good	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -3102,6 +3103,7 @@ tools/playbook/gov_tag.py::run_plant.read_confs	none	1	65d1eb06e1e3453d4fd5a88b5
 tools/playbook/gov_tag.py::run_plant.read_edit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.read_git_spelled	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.read_intro	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/playbook/gov_tag.py::run_plant.read_ledgers	none	1	e04be55261e03ffd2fdcf4748105df20974f6ab8	seeded
 tools/playbook/gov_tag.py::run_plant.read_left	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.read_live	none	1	65d1eb06e1e3453d4fd5a88b53cfe6d9a7610c45	seeded
 tools/playbook/gov_tag.py::run_plant.read_members	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

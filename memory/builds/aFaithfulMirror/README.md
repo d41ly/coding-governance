@@ -38,16 +38,16 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 1 unit(s) · node a · opened 2026-12-27 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node a · opened 2026-12-27 · streams tooling
 ids TOOL-aFaithfulMirror-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aFaithfulMirror-1 — a worktree derives another's extractor versions exactly as that one derives its own](spec/2026-12-27-spec-TOOL-aFaithfulMirror-1.md) | — | 2 | INPROGRESS | rev-2 | 2026-12-27 |
+| [TOOL-aFaithfulMirror-1 — a worktree derives another's extractor versions exactly as that one derives its own](spec/2026-12-27-spec-TOOL-aFaithfulMirror-1.md) | — | 2 | CLOSED | rev-2 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 21 bound to this build, across 4 record folder(s).
+Records: 24 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -71,8 +71,8 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-TOOL-aFaithfulMirror-1-fold.md`, `2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix.md` and 10 more under prompts/ |
-| reviews | `2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round2.md`, `2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round1.md` |
+| briefs | `2026-12-27-prompt-TOOL-aFaithfulMirror-1-fold.md`, `2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix.md` and 12 more under prompts/ |
+| reviews | `2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round3.md`, `2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round2.md` and 1 more under reviews/ |
 | deviation | `2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-4.md`, `2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-3.md` and 2 more under build/ |
 | research | `2026-12-27-build-TOOL-aFaithfulMirror-1-research-live-worktrees.md`, `2026-12-27-build-TOOL-aFaithfulMirror-1-live-worktrees-instruments.md` |
 | logs | `2026-12-27-build-TOOL-aFaithfulMirror-1-1-acceptance-ledger.md` |
