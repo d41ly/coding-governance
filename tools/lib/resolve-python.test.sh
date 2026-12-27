@@ -2376,7 +2376,7 @@ for gl_src in "$HERE/gov-ref.sh" "$gl/copy.sh"; do
   . "$1"; . "$2"; ref=refs/gov/runs/tFix
   run_line() { printf "To x\n!\tdeadbeef:%s\t%s\nDone\n" "$ref" "$said" >"$1"; return 1; }
   GOVREF_RUNNER=run_line; GOVREF_REMOTE=origin; GOVREF_GITDIR=""; GOVREF_DOOR=(true)   # the stub door: this arm grades the writer
-  while IFS= read -r said; do write_gov_ref "$ref" cafe1234 deadbeef; printf "%s " "$?"; done <<LINES
+  cat >wordings <<LINES
 [rejected] (stale info)
 [rejected] (fetch first)
 [remote rejected] (incorrect old value provided)
@@ -2387,7 +2387,8 @@ for gl_src in "$HERE/gov-ref.sh" "$gl/copy.sh"; do
 [remote rejected] (reference already exists)
 [remote rejected] (pre-receive hook declined)
 [remote rejected] (protected branch hook declined)
-LINES' _ "$gl_src" "$HERE/gov-feed.sh" 2>&1 | tr -d '\r')
+LINES
+  while IFS= read -r said; do write_gov_ref "$ref" cafe1234 deadbeef; printf "%s " "$?"; done <wordings' _ "$gl_src" "$HERE/gov-feed.sh" 2>&1 | tr -d '\r')
   [ "$gl_got" = "1 1 1 1 1 1 2 2 2 2 " ] || bad "write_gov_ref in ${gl_src##*/} read a lost race as a refusal, or a refusal as lost: ${gl_got//$'\n'/ | }"; ok
 done
 
