@@ -1633,10 +1633,13 @@ def build_agreement_spec(uid, tier, writes, non_goal="Nothing else.", edges=("no
     return f"memory/builds/{uid.split('-')[1]}/spec/{day}-spec-{uid}.md", head + "".join(parts)
 
 
+FX_REMOTE = "fx"   # the agreement fixture's scratch remote: a name no real remote is likely to carry
+
+
 def write_agreement_fixture(top, plant):
     """`--agreement-fixture`: a scratch repository at `top` holding the build `tAgree` with one planted case of
     `AGREEMENT_PLANTS`, its conf setting the cutoffs check 12 needs, committed on `main`; the ref case's producer spec is
-    only on `refs/remotes/origin/other`, whose commit is returned, else HEAD. A `top` holding anything is refused."""
+    only on `FX_REMOTE`'s tracking ref `other`, whose commit is returned, else HEAD. A `top` holding anything is refused."""
     root = write_scratch_repo(top)
     used = "`fixtureToken`" if plant in ("interface", "ref") else "`fixture_token`"
     producer = dict([build_agreement_spec(
@@ -1661,9 +1664,9 @@ def write_agreement_fixture(top, plant):
     write_scratch_commit(root, files if plant == "ref" else {**files, **producer}, f"the {plant} plant")
     if plant == "ref":
         write_scratch_commit(root, producer, "the producer, on the ref alone")
-        run_scratch_git(root, "update-ref", "refs/remotes/origin/other", "HEAD")
+        run_scratch_git(root, "update-ref", f"refs/remotes/{FX_REMOTE}/other", "HEAD")
         run_scratch_git(root, "reset", "-q", "--hard", "HEAD~1")
-        return run_scratch_git(root, "rev-parse", "refs/remotes/origin/other")
+        return run_scratch_git(root, "rev-parse", f"refs/remotes/{FX_REMOTE}/other")
     return run_scratch_git(root, "rev-parse", "HEAD")
 
 

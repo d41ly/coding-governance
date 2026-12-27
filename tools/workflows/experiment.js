@@ -76,11 +76,11 @@ if (cfg.mode === 'research') {
   phase('Research')
   const said = await runSpawn(
     [
-      cfg.repo ? 'The repository is at ' + cfg.repo + '.' : '',
+      ...(cfg.repo ? ['The repository is at ' + cfg.repo + '.'] : []),
       '## Question\n\n' + cfg.question.trim(),
-      cfg.brief ? '## Brief\n\n' + String(cfg.brief).trim() : '',
+      ...(cfg.brief ? ['## Brief\n\n' + String(cfg.brief).trim()] : []),
       'Where a candidate\'s losing test is an experiment, name the workflow entry that runs it, or say that none does.',
-    ].filter(Boolean).join('\n\n'),
+    ].join('\n\n'),
     'researcher',
     roles.researcher || 'gov-researcher',
     efforts.researcher,
@@ -185,8 +185,10 @@ runs.forEach((r, i) => {
   results[r.arm.name] = results[r.arm.name] || {}
   results[r.arm.name][r.c.id] = parseAnswer(answers[i])
 })
-for (const arm of arms)
-  log('parsed ' + arm.name + ': ' + Object.values(results[arm.name]).filter(Boolean).length + ' of ' + arm.dispatched)
+for (const arm of arms) {
+  const unparsed = cases.length - Object.values(results[arm.name]).filter(Boolean).length
+  log('parsed ' + arm.name + ': ' + (arm.dispatched - unparsed) + ' of ' + arm.dispatched + ', ' + unparsed + ' unparsed')
+}
 
 if (table.scorer) {
   const manifest = { instance: table.scorer, cases: table.cases, arms: arms }

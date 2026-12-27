@@ -1410,13 +1410,13 @@ miss "$out" "TOOL-tB-1"
 same "design index: index-only prints one line ahead of the probe" "$(grep -n 'overlap probe' <<<"$out" | head -1 | cut -d: -f1)" "2"
 rm -rf "$di_d" "$di_o"
 # ---- TOOL-dIndexedDesign-6 AC7: the preflight walk cross-reads the build's specs with an unmerged ref's, over the
-# ---- memory kit's own `ref` plant, whose producer spec is on `origin/other` alone. The walk is called in process, as
-# ---- preflight calls it and as a lease acquisition does. Staged red at the close by dropping the `_co_ag+=` line.
+# ---- memory kit's own `ref` plant, whose producer spec is in the commit it prints alone, pushed here as the branch
+# ---- `other`. The walk is called in process, as preflight calls it and as a lease acquisition does. Staged red at
+# ---- the close by dropping the `_co_ag+=` line.
 ag_d=$(mktemp -d); ag_o=$(mktemp -d)
 ag_sha=$("$_rkd_py" "$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$MT_KIT_DIR/design_lib.py" --agreement-fixture "$ag_d" --plant ref); ag_sha=${ag_sha##* }; ag_sha=${ag_sha%$'\r'}
 git init -q --template= --bare "$ag_o"; git -C "$ag_d" remote add origin "$ag_o"
-git -C "$ag_d" push -q origin main refs/remotes/origin/other:refs/heads/other
-git -C "$ag_d" update-ref -d refs/remotes/origin/other; git -C "$ag_d" fetch -q origin
+git -C "$ag_d" push -q origin main "$ag_sha:refs/heads/other"; git -C "$ag_d" fetch -q origin
 run_ag() { ( cd "$ag_d" && M=memory && ASHA=$(git rev-parse main) && check_cross_run_overlap "$@" 2>&1 ); }
 out=$(run_ag tAgree); same "agreement: the preflight walk returns 0 over a finding" "$?" "0"
 hit "$out" "unattended: agreement — design-lib: agreement interface ${ag_sha:0:8}:memory/builds/tAgree/spec/"
