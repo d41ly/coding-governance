@@ -49,7 +49,7 @@ ids TOOL-aSparedStart-1 TOOL-aSparedStart-2 TOOL-aSparedStart-3
 | [TOOL-aSparedStart-3 — the process monitor's hook ends inside its pack's budget and always leaves its stamp](spec/2026-12-27-spec-TOOL-aSparedStart-3.md) | 3 | 1 | INPROGRESS | rev-1 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 9 bound to this build, across 3 record folder(s).
+Records: 10 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -83,6 +83,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-12-27-prompt-TOOL-aSparedStart-1-brief.md` |
 | deviation | `2026-12-27-build-TOOL-aSparedStart-3-deviation-3.md`, `2026-12-27-build-TOOL-aSparedStart-2-deviation-2.md` and 1 more under build/ |
 | red-fix | `2026-12-27-build-TOOL-aSparedStart-2-red-fix-2.md`, `2026-12-27-build-TOOL-aSparedStart-2-red-fix-1.md` |
-| widen | `2026-12-27-build-TOOL-aSparedStart-2-widen-3.md`, `2026-12-27-build-TOOL-aSparedStart-2-widen-2.md` and 1 more under build/ |
+| widen | `2026-12-27-build-TOOL-aSparedStart-3-widen-4.md`, `2026-12-27-build-TOOL-aSparedStart-2-widen-3.md` and 2 more under build/ |
 | card ref | `refs/gov/builds/aSparedStart/card` |
 <!-- /gen:build-routes -->

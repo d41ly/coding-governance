@@ -88,7 +88,7 @@ tools/policy/adopt-policy.sh	238	d4f64934ca1b987434214ea8412f2f1950416afa	widene
 tools/policy/adopt-policy.test.sh	69	d4f64934ca1b987434214ea8412f2f1950416afa	widened:2026-11-24-build-KICK-dKeptSession-80-widen-8
 tools/policy/policy-shim.sh	205	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/process-monitor/adopt-process-monitor.sh	292	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
-tools/process-monitor/adopt-process-monitor.test.sh	433	e5bbc4e3fa1814889739855e3a0a03d37ecc1740	widened:2026-12-20-build-TOOL-dWellOiledMachine-1009-widen-91
+tools/process-monitor/adopt-process-monitor.test.sh	436	af0b0f0b143b284f3dc8d6b94d26dc3604910cc5	widened:2026-12-27-build-TOOL-aSparedStart-3-widen-4
 tools/push-main.sh	2013	fd894650f0cd99062cc8f9dfff04fb216635672e	widened:2026-12-25-build-TOOL-aLapsedWaiver-2-widen-2
 tools/push-main.test.sh	2598	969db45c01393b0fc36879b1c8f5e31573a799ae	widened:2026-12-25-build-TOOL-aLapsedWaiver-2-widen-3
 tools/pytest-parallel-guardrails/pytest-parallel-guardrails.test.sh	203	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded

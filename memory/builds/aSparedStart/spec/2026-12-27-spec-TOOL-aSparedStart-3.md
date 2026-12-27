@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-27-build-TOOL-aSparedStart-3-deviation-3.md](../build/2026-12-27-build-TOOL-aSparedStart-3-deviation-3.md) | deviation | — |
+| [2026-12-27-build-TOOL-aSparedStart-3-widen-4.md](../build/2026-12-27-build-TOOL-aSparedStart-3-widen-4.md) | widen | — |
 | [2026-12-27-prompt-TOOL-aSparedStart-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aSparedStart-1-brief.md) | research | TOOL-aSparedStart-1 TOOL-aSparedStart-2 |
 
 <!-- /gen:spec-records -->
