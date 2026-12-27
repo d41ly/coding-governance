@@ -11,6 +11,8 @@
 | [2026-12-27-prompt-DEPL-aFittedClock-3-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-3-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-3-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-4-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-4-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-5-builder.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-5-builder.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFittedClock-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aFittedClock-1-brief.md) | research | TOOL-aFittedClock-1 PLAY-aFittedClock-2 |
 
 <!-- /gen:spec-records -->

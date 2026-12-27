@@ -9,6 +9,8 @@
 | [2026-12-27-prompt-PLAY-aFittedClock-2-1-prompt-writer.md](../prompts/2026-12-27-prompt-PLAY-aFittedClock-2-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-PLAY-aFittedClock-2-2-spec-writer.md](../prompts/2026-12-27-prompt-PLAY-aFittedClock-2-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-PLAY-aFittedClock-2-3-prompt-writer.md](../prompts/2026-12-27-prompt-PLAY-aFittedClock-2-3-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-PLAY-aFittedClock-2-4-builder.md](../prompts/2026-12-27-prompt-PLAY-aFittedClock-2-4-builder.md) | log | — |
+| [2026-12-27-prompt-PLAY-aFittedClock-2-5-builder.md](../prompts/2026-12-27-prompt-PLAY-aFittedClock-2-5-builder.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFittedClock-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aFittedClock-1-brief.md) | research | TOOL-aFittedClock-1 DEPL-aFittedClock-3 |
 
 <!-- /gen:spec-records -->
