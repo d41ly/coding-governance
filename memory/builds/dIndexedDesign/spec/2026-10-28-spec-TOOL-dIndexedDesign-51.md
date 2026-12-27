@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-51 — unit 38's one-site rule is restated at S22 and S35 before unit 38's pass, and the refusal census is read at every pass commit that changes `unattended.sh`
 
-**Status:** INPROGRESS · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 19 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 19 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
