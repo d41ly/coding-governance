@@ -2589,6 +2589,7 @@ tools/memory-tree/gen_build_index.py::test_asbuilt_view.write_without_live	none	
 tools/memory-tree/gen_build_index.py::test_bounded_reads.run_sleeping_conf	none	1	06e7b6a54868b6a00de6abee4735feea5cbe1fef	seeded
 tools/memory-tree/gen_build_index.py::test_bounded_reads.scan_piped_bounds	none	1	06e7b6a54868b6a00de6abee4735feea5cbe1fef	seeded
 tools/memory-tree/gen_build_index.py::test_coverage_region.check_raises	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/memory-tree/gen_build_index.py::test_coverage_region.read_both	none	1	ebfdaaad2a6bbddaeaadb1c32027fbb446757093	seeded
 tools/memory-tree/gen_build_index.py::test_coverage_region.read_exit	none	1	b43118b18830ee0a54759999e053b7fc75d21e3c	seeded
 tools/memory-tree/gen_build_index.py::test_coverage_region.write_alpha	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::test_coverage_region.write_conf	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

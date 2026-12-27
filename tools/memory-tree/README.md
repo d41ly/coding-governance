@@ -925,7 +925,10 @@ an uncarried clause or an unnamed node, and `design-exit: lens <id>@rev-<N> · <
 each unit whose coverage reading `design.coverage.semantic` owes and no tracked record gives. A reading is a
 `coverage-lens` record, or a `spec-audit` record whose review-shape line says `coverage=with`, pinning the
 spec's header revision with a verdict other than `BLOCKED`. A spec audit's `BLOCKED` is of the units its blockers name on
-their `**Specs:**` lines, and of every unit it pins where a blocker names none. Under `with-spec-audit` a reading is owed where
+their `**Specs:**` lines, one line per item heading of the report's blocker section, a wrapped line read to the next blank
+line. It is of every unit the audit pins where those lines cannot be told apart: an item with no line of its own, a line
+holding a word that is no unit id of the build, `@rev-<N>` included, or naming no pinned unit, no blocker item at all, or a
+`blocker=` tally that is unreadable, below the items, or above the finding ids their headings list. Under `with-spec-audit` a reading is owed where
 `check_spec_audit_declared` says the build declares an audit: the policy key `review.design` first, read by the loop
 kit, and only under `opt-in` a dated `spec-audit:` key of the README, else a dated `SPEC_AUDIT_DEFAULT` of the
 `.unattended.conf` at the landed revision, else the owner's placed `spec audit` there. A key of either that is present and
@@ -937,7 +940,8 @@ exits 1 when `design.coverage` is `refuse` and any line printed, 0 otherwise, an
 nothing: the unit id, its spec's header revision and a verdict, TAB-separated. `current` says a `spec-audit` record
 of the build pins that revision or a later one, or that only the audit's own fold moved the spec since; `past <N>`
 that the highest pin is revision `<N>` and the spec moved on; `blocked` that the highest pin, at the header revision or
-later, is a record's whose verdict is `BLOCKED`; `none` that no `spec-audit` record pins the unit. A
+later, is a record's whose verdict is `BLOCKED` and whose blockers name the unit, read as `--design-exit` reads them, an
+audit with no review-shape line that reads holding every unit it pins; `none` that no `spec-audit` record pins the unit. A
 `coverage-lens` record is no audit here. It exits 2, on stderr, for a slug no build holds.
 
 `--reuse-scouts <slug>` prints one `<record> TAB <ids> TAB <index sha or ->` line per reuse scout record of a

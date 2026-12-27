@@ -416,6 +416,7 @@
       "containment-tested-one-way.md",
       "content-key-omits-a-supplied-input.md",
       "core-depends-on-an-optional-part.md",
+      "counts-compared-across-two-units.md",
       "criterion-asserts-what-its-own-command-cannot-show.md",
       "decision-re-derived-by-a-second-process.md",
       "degradation-known-but-unreported.md",

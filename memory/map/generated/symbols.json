@@ -33253,6 +33253,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_audit_shape",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "read_authored_anchors",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -61936,6 +61941,11 @@
       "id": "scan_filed_days",
       "kind": "function",
       "file": "tools/memory-tree/migrate_backlog.py"
+    },
+    {
+      "id": "scan_floor_drift",
+      "kind": "function",
+      "file": "tools/run-gates/run-selftests.sh"
     },
     {
       "id": "scan_floor_statements",
