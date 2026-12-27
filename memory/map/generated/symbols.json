@@ -10603,6 +10603,11 @@
       "file": "tools/workflows/check-protocol-parity.test.sh"
     },
     {
+      "id": "check_kit_path_arms",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
       "id": "check_knob_classes",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -11151,6 +11156,11 @@
       "id": "check_merged",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "check_merger_rerender",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "check_message_attribution",
@@ -12941,6 +12951,11 @@
       "id": "check_renderers",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "check_renormalize_guard",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "check_repair_fields",
@@ -35803,6 +35818,11 @@
       "file": "tools/codebase-map/house_index.py"
     },
     {
+      "id": "read_head_diff",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "read_head_sha",
       "kind": "function",
       "file": "tools/gate-lint/legacy_ledger.py"
@@ -39316,6 +39336,11 @@
       "id": "read_prompt_logs",
       "kind": "function",
       "file": "tools/playbook/positional.py"
+    },
+    {
+      "id": "read_prompt_timeout",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "read_proof_tree",
@@ -49951,6 +49976,11 @@
       "id": "resolve_kit_path",
       "kind": "function",
       "file": "tools/govkit/fixtures/retired_edits.py"
+    },
+    {
+      "id": "resolve_kit_paths",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
     },
     {
       "id": "resolve_kit_rel",
@@ -62561,6 +62591,11 @@
       "id": "set_profile_field",
       "kind": "function",
       "file": "tools/runtime/profile.py"
+    },
+    {
+      "id": "set_prompt_pack",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "set_reads",

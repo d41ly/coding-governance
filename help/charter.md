@@ -203,6 +203,12 @@ gate is what refuses a definition that does not read, not the render. A kit you 
 nothing, and a selection with no rows renders no section. A subagent's handoff carries its own role's
 lines under `### Drive`, so it holds the line the main session does.
 
+A row and the template spell a kit's file as `<prefix>/<home>/<file>`, the home being the kit's directory in
+gov's tree. The render names the directory your install holds the kit in, as `.governance/install.json`
+records it: the review harness is `workflows` in gov, and your charter says `<prefix>/review-harness/`. A
+kit installed outside the tool root is named by its path from the repository root, and a home your install
+does not hold stays as written. Your own answers and rules are left as you wrote them.
+
 Read your own rows, each with its kit, then check them against the rendered charter: <!-- usage: script:tools/playbook/instruction_units.py#drive eff33d3e -->
 
 <!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
