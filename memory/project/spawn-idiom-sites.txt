@@ -148,7 +148,7 @@ tools/push-main.sh	date-fmt	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/push-main.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/push-main.sh	pure-fn-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/push-main.sh	var-pipe	10	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/push-main.test.sh	cat-file	11	ee37d2433ae0c6ebfa7617c9bf5cc251413fa310	widened:2026-12-23-build-TOOL-dMendedMail-15-widen-2
+tools/push-main.test.sh	cat-file	15	b0b2c8aca7e7ea2b8a8e04f1bc2a7b5f4f193497	widened:2026-12-27-build-DEPL-dShippedRelease-13-widen-16
 tools/push-main.test.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/push-main.test.sh	pure-fn-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/push-main.test.sh	var-pipe	15	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -161,7 +161,7 @@ tools/run-gates/adopt-run-gates.test.sh	var-pipe	14	ea0c6868d78283c542daa710e667
 tools/run-gates/foreign-prefix.gov.test.sh	path-subst	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/foreign-prefix.gov.test.sh	var-pipe	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/lib-attribute.sh	var-pipe	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-tools/run-gates/post-merge.sh	date-fmt	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/run-gates/post-merge.sh	date-fmt	2	b0b2c8aca7e7ea2b8a8e04f1bc2a7b5f4f193497	widened:2026-12-27-build-DEPL-dShippedRelease-13-widen-17
 tools/run-gates/post-merge.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/post-merge.sh	pure-fn-subst	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/run-gates/post-merge.sh	var-pipe	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
