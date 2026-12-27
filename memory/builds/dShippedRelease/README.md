@@ -92,7 +92,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
+**Build status:** DEFERRED · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
 ids DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12
 ids DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24
 ids DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-32 DEPL-dShippedRelease-33 DEPL-dShippedRelease-34 DEPL-dShippedRelease-35 DEPL-dShippedRelease-36
@@ -134,7 +134,7 @@ ids DEPL-dShippedRelease-153 DEPL-dShippedRelease-154 DEPL-dShippedRelease-155 D
 | [DEPL-dShippedRelease-13 — `deploy.core`: the core checks read on the landed tree, the per-SHA verdict and the patch a red files](spec/2026-10-30-spec-DEPL-dShippedRelease-13.md) | 9 | 2 | CLOSED | rev-8 | 2026-12-27 |
 | [DEPL-dShippedRelease-4 — the deploy engine: `deploy.current` to `deploy.close`, `deploy.unlease` and the mailbox it closes](spec/2026-10-30-spec-DEPL-dShippedRelease-4.md) | 10 | 2 | CLOSED | rev-9 | 2026-12-27 |
 | [DEPL-dShippedRelease-53 — `deploy.record` copies the core verdict at its write, and `deploy.core` never writes to an absent ref](spec/2026-10-30-spec-DEPL-dShippedRelease-53.md) | 10 | 2 | CLOSED | rev-6 | 2026-12-27 |
-| [DEPL-dShippedRelease-14 — the landing review, blocking the build's close and never the push](spec/2026-10-30-spec-DEPL-dShippedRelease-14.md) | 11 | 2 | INPROGRESS | rev-8 | 2026-12-26 |
+| [DEPL-dShippedRelease-14 — the landing review, blocking the build's close and never the push](spec/2026-10-30-spec-DEPL-dShippedRelease-14.md) | 11 | 2 | CLOSED | rev-8 | 2026-12-26 |
 | [DEPL-dShippedRelease-56 — a `running` core passes to `deploy.record`, so a landing record exists for the length of the bar](spec/2026-10-30-spec-DEPL-dShippedRelease-56.md) | 11 | 2 | CLOSED | rev-6 | 2026-12-27 |
 | [DEPL-dShippedRelease-58 — every `step.deploy` item has a verb and an adapter row, and the documented order reaches `run_deploy_land`](spec/2026-10-30-spec-DEPL-dShippedRelease-58.md) | 11 | 2 | CLOSED | rev-5 | 2026-12-27 |
 | [DEPL-dShippedRelease-59 — the records landing takes the turn and skips the queue's order, and a slug with no entry is enqueued at the call](spec/2026-10-30-spec-DEPL-dShippedRelease-59.md) | 11 | 2 | CLOSED | rev-6 | 2026-12-27 |
@@ -239,7 +239,7 @@ ids DEPL-dShippedRelease-153 DEPL-dShippedRelease-154 DEPL-dShippedRelease-155 D
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 421 bound to this build, across 4 record folder(s).
+Records: 424 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -356,13 +356,13 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-DEPL-dShippedRelease-69-fold.md`, `2026-12-27-prompt-DEPL-dShippedRelease-69-build-brief.md` and 168 more under prompts/ |
+| briefs | `2026-12-27-prompt-DEPL-dShippedRelease-69-fold.md`, `2026-12-27-prompt-DEPL-dShippedRelease-69-build-brief.md` and 169 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-27-build-DEPL-dShippedRelease-69-deviation-912.md`, `2026-12-27-build-DEPL-dShippedRelease-69-deviation-911.md` and 159 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
-| widen | `2026-12-27-build-DEPL-dShippedRelease-69-widen-29.md`, `2026-12-27-build-DEPL-dShippedRelease-68-widen-28.md` and 27 more under build/ |
+| widen | `2026-12-27-build-DEPL-dShippedRelease-69-widen-29.md`, `2026-12-27-build-DEPL-dShippedRelease-68-widen-28.md` and 28 more under build/ |
 | research | `2026-12-04-build-DEPL-dShippedRelease-1-askfold.md`, `2026-11-03-build-DEPL-dShippedRelease-78-lease-epoch-returns.md` and 20 more under build/ |
-| logs | `2026-12-27-build-DEPL-dShippedRelease-69-1-acceptance-ledger.md`, `2026-12-27-build-DEPL-dShippedRelease-68-1-acceptance-ledger.md` and 31 more under build/ |
+| logs | `2026-12-27-build-DEPL-dShippedRelease-69-1-acceptance-ledger.md`, `2026-12-27-build-DEPL-dShippedRelease-68-1-acceptance-ledger.md` and 32 more under build/ |
 | open asks | `BACKLOG.md`, 13 open |
 | card ref | `refs/gov/builds/dShippedRelease/card` |
 <!-- /gen:build-routes -->
