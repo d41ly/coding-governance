@@ -37,6 +37,21 @@ A **gate file** is a file whose name says so (`check-*`, a git hook, a file of t
 that a leg of the parent's manifest names. So a script with a leg of its own is a gate file. Each touched gate file owes
 a **planted red**: one altered tree on which the old gate exits non-zero and the new gate gives the same exit and output.
 
+## What is compared
+
+Two readings are equal where the exit code, the output, the error output and what the run left behind are.
+
+- **What a run left** is one entry for each file it made, rewrote or removed, a file altered before the run included. The
+  entries are compared by name in both directions, with repeats counted, and then by contents. In a name under `.git` the
+  digits and long hex are blanked, since git and many tools number such files.
+- **The files git keeps for itself**, its index, its logs and `FETCH_HEAD`, hold stat data or times, so their contents
+  are not compared. For the index of the copy, the entries the run changed are.
+- **`.git` is put back** before the next run, `.git/objects` apart: each file the run made goes, and each one it rewrote
+  or removed returns with its old bytes and time.
+- **A printed duration** counts, unless the three old runs on the unaltered tree printed different ones at that place. A
+  place is the line with its figures blanked and the number of the duration in it, so a limit beside a clock still counts.
+- **Line ends and bytes that are no UTF-8** count. The paths of the copy and of the temp directory do not.
+
 ## The output
 
 ```
@@ -128,7 +143,7 @@ These names are the contract, in `prove.py` where no module is named; a rename l
 | `build_bench(repo, work, old, new)` | the bench: two copies, `HEAD` at `old` in both, the second holding `new`'s tree |
 | `read_commands(bench, paths)` | `{path: [argv, ...]}`, the candidates, read at `old` |
 | `measure_command(bench, side, argv)` | `(readings, reason)`: three observed runs, and None or why it does not qualify |
-| `run_command(bench, side, argv)` | one reading: `exit`, `stdout`, `stderr`, `left`, `seconds`, `spawn`, `open`, `opens`, `lines`, `not_counted` |
+| `run_command(bench, side, argv)` | one reading: `exit`, `stdout`, `stderr`, `left`, `seconds`, `spawn`, `open`, `opens`, `lines`, `not_counted`; `left` holds sorted pairs of a name and its text |
 | `check_judging_file(path)` | whether the path judges the change |
 | `measure_work(old_runs, new_runs, counts)` | per count: the readings of each side, and `lower`, `higher` or `same` |
 | `measure_commit(repo, commit, work)` | the object `--json` prints |
@@ -141,8 +156,9 @@ a bench.
 
 ## What it does not see
 
-The head of each module lists it. Two more for `prove.py`: a command that commits in its copy moves that copy's `HEAD` for later runs,
-and a process that a finished run left behind is not ended.
+The head of each module lists it. For `prove.py` that includes `.git/objects`, a file left outside the copy, a file's
+time or mode, an empty folder, and the figure of a clock itself. One more: a process that a finished run left behind is
+not ended.
 
 ## Its self-test
 

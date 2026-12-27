@@ -4,9 +4,10 @@
     python <this kit>/prove.py <commit> [--repo <dir>] [--work <dir>] [--limit <seconds>] [--time] [--json]
 
 It runs the commands that exercise the changed files, once with the parent's code and once with the commit's, over the
-same trees: the tree as it is, and copies of it with one read file altered. Exit code, output, error output and files
-left behind have to be equal, and every changed line has to have run. Only then do the counts, the time and the size
-decide which verdict it gets. The kit's README holds the verdicts, the output and the names other tools import.
+same trees: the tree as it is, and copies of it with one read file altered. Exit code, output, error output and what a
+run left behind, by name and by contents, have to be equal, and every changed line has to have run. A printed duration
+is left out only where the old code's own runs printed different ones there. Only then do the counts, the time and the
+size decide which verdict it gets. The kit's README holds the verdicts, the output and the names other tools import.
 
 Exit 0 proven, 1 any other verdict, 2 nothing was graded, with a `prove: REFUSING` line.
 
@@ -20,10 +21,19 @@ What it does NOT see:
 - a time holds for this node only;
 - a lambda, a comprehension and a one-line compound statement count as reached when their statement is;
 - a changed line of a shell or JavaScript file is never reached, because only Python lines are recorded;
-- a file left outside the copy and outside the run's temp directory.
+- a file left outside the copy, the run's temp directory included, which is emptied and not compared;
+- `.git/objects`, and the contents of the files git keeps for itself under `.git`: its logs, `FETCH_HEAD`, the stat data
+  of the index;
+- a file's time or mode, an empty folder, and what stands inside a repository the command made;
+- a tracked file rewritten at the same size with its old time put back, which git does not list;
+- the figure of a clock itself, at a place where the old side's runs printed different ones.
+
+Two cases read as changed, or as not repeating, although behaviour may be the same: a clock whose line first appears on
+an altered tree, or that printed one figure in all three old runs; and a command that commits, whose ids hold the time.
 """
 import argparse
 import ast
+import collections
 import contextlib
 import io
 import json
@@ -65,11 +75,10 @@ PARAMS = {
     # <root> is the tool root with its slash
     "gate": r"^(<root>gate-legs\.json$|<root>run-gates/|\.githooks/|\.github/)|(^|/)check[-_][^/]*$",
 }
-# the one declared list of volatile text; <COPY> and <TEMP> are replaced by path before these apply
-NORMALISE = (
-    (r"\b(?:\d+h)?\d+m\d+s\b", "<TIME>"),
-    (r"\b\d+(?:\.\d+)? ?(?:ms|s|secs?|seconds?)\b", "<TIME>"),
-)
+# a printed duration; only one that `derive_clocks` finds to vary is taken out of a comparison
+DURATION = r"\b(?:(?:\d+h)?\d+m\d+s|\d+(?:\.\d+)? ?(?:ms|s|secs?|seconds?))\b"
+# the files git keeps for itself, with stat data or times in them: their contents are not compared
+GIT_OWN = r"^\.git/((worktrees/[^/]+|modules/.+)/)?(index|sharedindex\.\w+|FETCH_HEAD|logs/.*)$"
 OPERATIONS = ("deleted", "cut to half", "a line doubled", "two lines swapped", "a digit changed")
 COUNTS = ("spawn", "open")
 PROVEN = ("proven-faster", "proven-less-work", "proven-smaller")
@@ -277,9 +286,9 @@ def read_git(repo, *args):
     return run_git(repo, *args)[1].decode("utf-8", "replace").strip()
 
 
-def read_git_paths(repo, *args):
+def read_git_paths(repo, *args, errors="replace"):
     """The paths a git command prints under -z, which quotes no name."""
-    return [path for path in run_git(repo, *args)[1].decode("utf-8", "replace").split("\0") if path]
+    return [path for path in run_git(repo, *args)[1].decode("utf-8", errors).split("\0") if path]
 
 
 def read_commit(repo, name):
@@ -402,30 +411,68 @@ def remove_changes(bench, side):
     run_git(bench[side], "clean", "-ffdxq")
 
 
+def read_content(path):
+    """The bytes of a file, the target of a link, nothing for a folder, and None where nothing stands."""
+    if path.is_symlink() or path.is_junction():
+        return os.fsencode(os.readlink(path))
+    if path.is_dir():
+        return b""
+    try:
+        return path.read_bytes()
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+
+
 def scan_copy(copy):
-    """Return (status lines, files in .git, folders of .git), what a run can leave behind; .git/objects is not read."""
-    status = run_git(copy, "status", "--porcelain", "-uall", "--ignored")[1].decode("utf-8", "replace").splitlines()
-    inside, folders = set(), set()
+    """Return what a run can leave behind: {path git lists: bytes or None}, {file of .git: (bytes, time)}, folders of .git.
+
+    .git/objects is not read.
+    """
+    listed = {row[3:]: read_content(copy / row[3:]) for row in read_git_paths(
+        copy, "status", "--porcelain", "-z", "--no-renames", "-uall", "--ignored", errors="surrogateescape")}
+    inside, folders = {}, set()
     for folder, names, files in os.walk(copy / ".git"):
         folders.add(folder)
         if pathlib.Path(folder) == copy / ".git":
             names.remove("objects")
-        inside.update(os.path.join(folder, name) for name in files)
-    return set(status), inside, folders
+        # a link to a folder counts as a file; os.walk enters a junction, and what lies behind one is not the copy's
+        links = [name for name in names if (at := pathlib.Path(folder, name)).is_symlink() or at.is_junction()]
+        names[:] = [name for name in names if name not in links]
+        for path in (pathlib.Path(folder, name) for name in files + links):
+            inside[path.relative_to(copy).as_posix()] = read_content(path), path.lstat().st_mtime_ns
+    return listed, inside, folders
 
 
 def derive_text(raw, copy, temp):
-    """Decode one output stream and take the declared volatile text out of it."""
-    text = raw.decode("utf-8", "replace").replace("\r\n", "\n")
+    """Decode one stream or file with no byte lost, and name the copy and the temp directory by a mark."""
+    text = raw.decode("utf-8", "backslashreplace")
     for path, mark in ((temp, "<TEMP>"), (copy, "<COPY>")):
         plain = path.as_posix()
         drive = re.match(r"([A-Za-z]):(/.*)", plain)
         forms = {plain, str(path), str(path).replace("\\", "\\\\")} | ({f"/{drive[1]}{drive[2]}"} if drive else set())
         for form in sorted(forms, key=len, reverse=True):
             text = re.sub(re.escape(form), mark, text, flags=re.I)
-    for pattern, mark in NORMALISE:
-        text = re.sub(pattern, mark, text)
     return text
+
+
+def derive_left(copy, temp, before, after):
+    """Return what a run left behind, from the scans around it, as sorted pairs of a name and its text.
+
+    A path counts unless it was listed before the run and holds the same bytes now, so a rewrite and a repair of the
+    altered file count too. The caller adds the entries of the index.
+    """
+    found = []
+    for path in before[0].keys() | after[0].keys():
+        now = after[0][path] if path in after[0] else read_content(copy / path)
+        if path not in before[0] or before[0][path] != now:
+            found.append((path, now))
+    for path in before[1].keys() | after[1].keys():
+        was, now = (scan[1].get(path, (None,))[0] for scan in (before, after))
+        own = re.search(GIT_OWN, path)
+        if was != now and (not own or None in (was, now)):
+            found.append((re.sub(r"[0-9a-f]{8,}|\d+", "#", path), b"" if own and now is not None else now))
+    printed = ((name.encode("utf-8", "backslashreplace").decode("utf-8"), data) for name, data in found)
+    return sorted((f"{name}, removed", "") if data is None else (name, derive_text(data, copy, temp)) for name, data in printed)
 
 
 def run_command(bench, side, argv, observed=True, limit=None):
@@ -450,17 +497,29 @@ def run_command(bench, side, argv, observed=True, limit=None):
                                        env=env, text=False)
     seconds = time.perf_counter() - start
     after = scan_copy(copy)
-    fresh = after[1] - before[1]
-    left = sorted(after[0] - before[0]) + sorted(
-        re.sub(r"[0-9a-f]{8,}|\d+", "#", os.path.relpath(name, copy).replace(os.sep, "/"))  # gov:one-root — under the copy
-        for name in fresh)
-    for name in fresh:  # a file kept in .git would serve the next run
-        pathlib.Path(name).unlink(missing_ok=True)
-    for name in sorted(after[2] - before[2]):  # and a folder kept there would show in the next run's listing of .git
+    left, index = derive_left(copy, temp, before, after), ".git/index"
+    # stat data moves the bytes of the index with no entry changed, so its entries are read, before and after it goes back
+    staged = index in after[1] and before[1][index][0] != after[1][index][0]
+    entries = [set(read_git_paths(copy, "ls-files", "-s", "-z", errors="backslashreplace"))] if staged else []
+    # whatever stays in .git would serve the next run, or show in its listing of .git
+    for name in after[1].keys() - before[1].keys():
+        (copy / name).unlink(missing_ok=True)
+    for name in sorted(after[2] - before[2]):
         if not remove_tree(name):
             raise Refused(f"a folder the run made cannot be removed: {pathlib.Path(name).relative_to(copy).as_posix()}")
     for name in before[2] - after[2]:
         os.makedirs(name, exist_ok=True)
+    for name, (data, moment) in before[1].items():
+        if after[1].get(name, (None,))[0] != data:
+            (copy / name).unlink(missing_ok=True)  # first, so nothing is written through a link
+            (copy / name).write_bytes(data)
+            os.utime(copy / name, ns=(moment, moment))
+    if staged:
+        entries.append(set(read_git_paths(copy, "ls-files", "-s", "-z", errors="backslashreplace")))
+        now, was = entries
+        if was != now:
+            lines = [f"- {row}" for row in sorted(was - now)] + [f"+ {row}" for row in sorted(now - was)]
+            left = sorted([*left, (index, "\n".join(lines))])
     reading = {"exit": code, "stdout": derive_text(stdout, copy, temp), "stderr": derive_text(stderr, copy, temp),
                "left": left, "seconds": round(seconds, 3)}
     if observed:
@@ -484,18 +543,61 @@ def run_command(bench, side, argv, observed=True, limit=None):
     return reading
 
 
-def scan_difference(old, new):
-    """Return the first thing in which two readings differ, or None."""
+def scan_durations(line):
+    """Yield each printed duration of a line with its place: the line with every figure blanked, and its number in it."""
+    if hits := list(re.finditer(DURATION, line)):
+        shape = re.sub(r"\d+", "#", re.sub(DURATION, "<TIME>", line))
+        yield from ((hit, (shape, n)) for n, hit in enumerate(hits))
+
+
+def derive_clocks(runs):
+    """The places at which runs of one side on one tree printed different durations."""
+    seen = []
+    for run in runs:
+        found = {}
+        for text in (run["stdout"], run["stderr"], *(text for _, text in run["left"])):
+            for line in text.split("\n"):
+                for hit, place in scan_durations(line):
+                    found.setdefault(place, []).append(hit[0])
+        seen.append(found)
+    return frozenset(place for found in seen for place in found if any(other.get(place) != found[place] for other in seen))
+
+
+def remove_clocks(text, clocks):
+    """The text with each duration that stands at a place of `clocks` as a mark; every other one stays as printed."""
+    lines = text.split("\n")
+    for n, line in enumerate(lines if clocks else ()):
+        for hit, place in reversed(list(scan_durations(line))):
+            if place in clocks:
+                lines[n] = lines[n][:hit.start()] + "<TIME>" + lines[n][hit.end():]
+    return "\n".join(lines)
+
+
+def scan_difference(old, new, clocks=frozenset()):
+    """Return the first thing in which two readings differ, or None; the durations at the places in `clocks` do not count."""
     if old["exit"] != new["exit"]:
         return f"exit code: old {old['exit']}, new {new['exit']}"
-    for stream in ("stdout", "stderr"):
-        if old[stream] != new[stream]:
-            a, b = old[stream].split("\n"), new[stream].split("\n")
-            at = next((n for n, pair in enumerate(zip(a, b)) if pair[0] != pair[1]), min(len(a), len(b)))
-            old_line, new_line = (rows[at][:300] if at < len(rows) else "(no line)" for rows in (a, b))
-            return f"{stream} line {at + 1}: old `{old_line}`, new `{new_line}`"
-    extra = [name for name in new["left"] if name not in old["left"]]
-    return f"left behind: {extra[0]}" if extra else None
+
+    def scan_texts(was, now):
+        """The first difference of two lists of (name, text) whose names are equal, or None."""
+        for (name, a), (_, b) in zip(was, now):
+            if a != b:
+                a, b = a.split("\n"), b.split("\n")
+                at = next((n for n, pair in enumerate(zip(a, b)) if pair[0] != pair[1]), min(len(a), len(b)))
+                old_line, new_line = (rows[at][:300] if at < len(rows) else "(no line)" for rows in (a, b))
+                return f"{name} line {at + 1}: old `{old_line}`, new `{new_line}`"
+        return None
+    streams = ([(name, remove_clocks(side[name], clocks)) for name in ("stdout", "stderr")] for side in (old, new))
+    if found := scan_texts(*streams):
+        return found
+    # sorted without the clocks, since two files may share a name
+    was, now = (sorted((name, remove_clocks(text, clocks)) for name, text in side["left"]) for side in (old, new))
+    names = [collections.Counter(name for name, _ in side) for side in (was, now)]
+    if extra := sorted(names[1] - names[0]):
+        return f"left behind: {extra[0]}"
+    if extra := sorted(names[0] - names[1]):
+        return f"left behind by the old side alone: {extra[0]}"
+    return scan_texts(was, now)
 
 
 def measure_command(bench, side, argv):
@@ -506,14 +608,14 @@ def measure_command(bench, side, argv):
         print(f"prove: {side} · {' '.join(argv)} · run {len(runs) + 1}", file=sys.stderr, flush=True)
         run = run_command(bench, side, argv, limit=bench["limit"])
         runs.append(run)
-        status = [name for name in run["left"] if not name.startswith(".git/")]
+        status = [name for name, _ in run["left"] if not name.startswith(".git/")]
         if run["exit"] == "TIMEOUT":
             reason = f"it ran past {bench['limit']} s"
         elif run["exit"]:
             reason = f"exit code {run['exit']}"
         elif status:
             reason = f"it leaves the copy changed: {status[0]}"
-        elif difference := scan_difference(runs[0], run):
+        elif difference := scan_difference(runs[0], run, derive_clocks([runs[0], run])):
             reason = f"it does not repeat itself: {difference}"
     if reason:
         remove_changes(bench, side)
@@ -587,7 +689,7 @@ def read_old_side(bench, argv, gate):
     if tuple(argv) in bench["kept"]:
         return bench["kept"][tuple(argv)]
     runs, reason = measure_command(bench, "old", argv)
-    side = {"runs": runs, "reason": reason, "tried": 0, "unfit": 0, "moved": 0, "trees": []}
+    side = {"runs": runs, "clocks": derive_clocks(runs), "reason": reason, "tried": 0, "unfit": 0, "moved": 0, "trees": []}
     moved, still, red = [], [], None
     for path, operation, made in build_perturbations(bench["old"], runs[0]["opens"], argv) if not reason else ():
         run = run_altered(bench, "old", argv, path, made)
@@ -597,7 +699,7 @@ def read_old_side(bench, argv, gate):
             side["unfit"] += 1  # a traceback prints line numbers, so an unchanged behaviour would read as changed
             continue
         tree = {"path": path, "operation": operation, "made": made, "run": run}
-        (moved if scan_difference(runs[0], run) else still).append(tree)
+        (moved if scan_difference(runs[0], run, side["clocks"]) else still).append(tree)
         if red is None and check_planted_red([tree]):
             red = tree
         if len(moved) >= PARAMS["trees_moved"] and len(moved + still) >= PARAMS["trees"] and (red or not gate):
@@ -616,12 +718,12 @@ def run_new_side(bench, argv, old):
     for n in range(PARAMS["work_runs"]):
         print(f"prove: new · {name} · run {n + 1}", file=sys.stderr, flush=True)
         runs.append(run_command(bench, "new", argv))
-        if difference := scan_difference(old["runs"][0], runs[-1]):
+        if difference := scan_difference(old["runs"][0], runs[-1], old["clocks"]):
             return runs, f"{name} · the unaltered tree · {difference}"
     for tree in old["trees"]:
         print(f"prove: new · {name} · {tree['path']}, {tree['operation']}", file=sys.stderr, flush=True)
         runs.append(run_altered(bench, "new", argv, tree["path"], tree["made"]))
-        if difference := scan_difference(tree["run"], runs[-1]):
+        if difference := scan_difference(tree["run"], runs[-1], old["clocks"]):
             return runs, f"{name} · {tree['path']}, {tree['operation']} · {difference}"
     return runs, None
 
@@ -774,12 +876,13 @@ def measure_speed(bench, argv):
     """Time one command on both sides; each timed run has to do the work of the kept old one."""
     remove_changes(bench, "old")
     remove_changes(bench, "new")
+    kept = bench["kept"][tuple(argv)]
 
     def run_side(side):
         """One timed, unobserved run of a side."""
         print(f"prove: {side} · {' '.join(argv)} · timed", file=sys.stderr, flush=True)
         run = run_command(bench, side, argv, observed=False)
-        if difference := scan_difference(bench["kept"][tuple(argv)]["runs"][0], run):
+        if difference := scan_difference(kept["runs"][0], run, kept["clocks"]):
             raise Changed(f"{' '.join(argv)} · a timed run of the {side} side · {difference}")
         return bench["clock"](side) if "clock" in bench else run["seconds"]
     return {"command": " ".join(argv), **measure_pairs(run_side)}
