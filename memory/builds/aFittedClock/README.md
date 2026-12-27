@@ -51,7 +51,7 @@ ids DEPL-aFittedClock-3 PLAY-aFittedClock-2 TOOL-aFittedClock-1
 | [DEPL-aFittedClock-3 — the renormalize guard refuses only what was dirty before the run](spec/2026-12-27-spec-DEPL-aFittedClock-3.md) | 3 | 2 | CLOSED | rev-3 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 39 bound to this build, across 4 record folder(s).
+Records: 41 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -84,7 +84,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | briefs | `2026-12-27-prompt-TOOL-aFittedClock-1-brief.md`, `2026-12-27-prompt-TOOL-aFittedClock-1-5-builder.md` and 24 more under prompts/ |
 | reviews | `2026-12-27-review-DEPL-aFittedClock-3-diff-review-round1.md` |
 | deviation | `2026-12-27-build-TOOL-aFittedClock-1-deviation-2.md`, `2026-12-27-build-TOOL-aFittedClock-1-deviation-1.md` and 4 more under build/ |
-| red-fix | `2026-12-27-build-TOOL-aFittedClock-1-red-fix-3.md`, `2026-12-27-build-TOOL-aFittedClock-1-red-fix-1.md` and 1 more under build/ |
+| red-fix | `2026-12-27-build-TOOL-aFittedClock-1-red-fix-3.md`, `2026-12-27-build-TOOL-aFittedClock-1-red-fix-1.md` and 3 more under build/ |
 | logs | `2026-12-27-build-TOOL-aFittedClock-1-1-acceptance-ledger.md`, `2026-12-27-build-PLAY-aFittedClock-2-1-acceptance-ledger.md` and 1 more under build/ |
 | card ref | `refs/gov/builds/aFittedClock/card` |
 <!-- /gen:build-routes -->

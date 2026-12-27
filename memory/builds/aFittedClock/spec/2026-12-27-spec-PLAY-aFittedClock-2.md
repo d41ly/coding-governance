@@ -7,6 +7,7 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-27-build-PLAY-aFittedClock-2-1-acceptance-ledger.md](../build/2026-12-27-build-PLAY-aFittedClock-2-1-acceptance-ledger.md) | log | — |
+| [2026-12-27-build-PLAY-aFittedClock-2-red-fix-4.md](../build/2026-12-27-build-PLAY-aFittedClock-2-red-fix-4.md) | red-fix | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-fold.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-fold.md) | research | TOOL-aFittedClock-1 DEPL-aFittedClock-3 |
 | [2026-12-27-prompt-PLAY-aFittedClock-2-1-prompt-writer.md](../prompts/2026-12-27-prompt-PLAY-aFittedClock-2-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-PLAY-aFittedClock-2-2-spec-writer.md](../prompts/2026-12-27-prompt-PLAY-aFittedClock-2-2-spec-writer.md) | log | — |
