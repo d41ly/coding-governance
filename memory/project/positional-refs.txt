@@ -20821,6 +20821,7 @@ memory/builds/dHonouredPark/spec/2026-08-25-spec-dHonouredPark-4.md	unattended.s
 memory/builds/dHonouredPark/spec/2026-08-25-spec-dHonouredPark-4.md	unattended.sh:1578	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dHonouredPark/spec/2026-08-25-spec-dHonouredPark-4.md	unattended.test.sh:1601-1611	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/README.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dIndexedDesign/RUN.LANDED.e6bbd9cd.md	BUILD-METHOD M6	1	6d1a34c0d0a6db3c5aa4fa931ecc5234386e731d	widened:2026-12-26-build-TOOL-dIndexedDesign-9-widen-4
 memory/builds/dIndexedDesign/build/2026-10-28-build-TOOL-dIndexedDesign-1-departures-spec.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/build/2026-10-28-build-TOOL-dIndexedDesign-1-departures-spec.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/build/2026-10-28-build-TOOL-dIndexedDesign-1-departures-spec.md	BUILD-METHOD M6	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -21017,6 +21018,8 @@ memory/builds/dIndexedDesign/build/2026-10-28-build-TOOL-dIndexedDesign-52-devia
 memory/builds/dIndexedDesign/build/2026-10-28-build-TOOL-dIndexedDesign-53-deviation-531.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/build/2026-11-05-build-TOOL-dIndexedDesign-1-crosscheck-returns.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/build/2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
+memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-9-widen-4.md	BUILD-METHOD M6	1	713ba2e07079e3427de4b842060c6aef2a09f152	widened:2026-12-26-build-TOOL-dIndexedDesign-9-widen-6
+memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-9-widen-6.md	BUILD-METHOD M6	1	713ba2e07079e3427de4b842060c6aef2a09f152	widened:2026-12-26-build-TOOL-dIndexedDesign-9-widen-6
 memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md	check-playbook.sh:668	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md	gen_build_index.py:1621	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -21154,7 +21157,6 @@ memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-45.md	BUIL
 memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-46.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-53.md	BUILD-METHOD M4	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-6.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-8.md	BUILD-METHOD M2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-9.md	BUILD-METHOD M11	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/build/2026-10-26-build-KICK-dKeptSession-1-crosscheck-returns.md	agent-cap.js:465-469	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 memory/builds/dKeptSession/build/2026-10-26-build-KICK-dKeptSession-1-crosscheck-returns.md	manifest-check.sh:534	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
@@ -35494,6 +35496,3 @@ tools/workflows/tier2-review.test.sh	p.js:9	1	9e21ac760dc0a43d6ed007396922722cce
 tools/workflows/tier2-review.test.sh	security.js:1	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh32-pathless.js:3	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
 tools/workflows/unattended-build.test.sh	gh36-mid.js:2	1	9e21ac760dc0a43d6ed007396922722ccee98d57	seeded
-memory/builds/dIndexedDesign/RUN.LANDED.e6bbd9cd.md	BUILD-METHOD M6	1	6d1a34c0d0a6db3c5aa4fa931ecc5234386e731d	widened:2026-12-26-build-TOOL-dIndexedDesign-9-widen-4
-memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-9-widen-4.md	BUILD-METHOD M6	1	713ba2e07079e3427de4b842060c6aef2a09f152	widened:2026-12-26-build-TOOL-dIndexedDesign-9-widen-6
-memory/builds/dIndexedDesign/build/2026-12-26-build-TOOL-dIndexedDesign-9-widen-6.md	BUILD-METHOD M6	1	713ba2e07079e3427de4b842060c6aef2a09f152	widened:2026-12-26-build-TOOL-dIndexedDesign-9-widen-6
