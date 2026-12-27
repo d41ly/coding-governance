@@ -4910,6 +4910,14 @@ def check_upgrade_steps(tmp: pathlib.Path) -> None:
               p.returncode == want_rc and (not want_rc or f"{kit} 1 key reverted" in p.stderr),
               f"rc={p.returncode} " + p.stdout + p.stderr)
         git(g, "checkout", "-q", "--", ".")
+    # ---- TOOL-aSkippedRung-1 AC1: `needs-kit` is the id of an entry of that registry, or refused.
+    for value, want_rc in (('"nosuch"', 2), ("3", 2), ('"other"', 0)):
+        write_file(g, "demo/kit.toml", demo_head + render_row("demo/first", f"needs-kit = {value}\n"))
+        p = run_steps(g, "list")
+        check(f"[aSR-1 AC1] needs-kit = {value} exits {want_rc}" + (" naming its file, row and key" if want_rc else ""),
+              p.returncode == want_rc and (not want_rc or f"{kit} 1 key needs-kit" in p.stderr),
+              f"rc={p.returncode} " + p.stdout + p.stderr)
+        git(g, "checkout", "-q", "--", ".")
     p = subprocess.run([sys.executable, str(g / PFX / gkn / "upgrade_steps.py"), "list"], capture_output=True,
                        text=True, encoding="utf-8", env={**STEPS_ENV, "GOV_REMOTE": "nosuch"})
     check("[dSP-1 S3] a remote ladder that refuses refuses `list`, naming GOV_REMOTE, at exit 2",
@@ -5174,6 +5182,9 @@ def check_upgrade_steps(tmp: pathlib.Path) -> None:
     p = run_frozen_on("demo/kit.toml", landed + 'reverted = "down-exit"\n')
     check("[dSP-17 AC7] an edited landed `reverted` exits 1 naming the id and the field",
           p.returncode == 1 and "demo/first: its landed `reverted` was edited" in p.stdout, p.stdout + p.stderr)
+    p = run_frozen_on("demo/kit.toml", landed + 'needs-kit = "other"\n')
+    check("[aSR-1 AC2] a needs-kit added to a landed row exits 0, since it says where a step is owed",
+          p.returncode == 0 and "1 landed row(s)" in p.stdout and "0 problem(s)" in p.stdout, p.stdout + p.stderr)
     p = run_frozen_on("demo/kit.toml", demo_head)
     check("[dSP-1 AC4] a removed landed row exits 1 naming the id",
           p.returncode == 1 and "demo/first: the landed [[upgrade]] row is gone" in p.stdout, p.stdout + p.stderr)
@@ -7045,6 +7056,47 @@ def check_unattended_dissolve_steps(tmp: pathlib.Path) -> None:
           got == (124, "") and took < 15, f"{got} after {took:.1f} s")
 
 
+def check_needs_kit_rows(tmp: pathlib.Path) -> None:
+    """TOOL-aSkippedRung-1 S7 — over gov's REAL rows: no `needs-target` step a default install owes has a
+    witness that refuses there, since the walk reads a refusal as an attended step and stops for ever.
+    The target is gov's default selection laid out from `planned_writes`, never by `apply`, under a
+    receipt claiming those kits, and committed, because the node-salt witness reads the policy file at
+    the target's default branch. A witness refuses where it exits non-zero with stderr; an answer of not
+    applied exits 1 with none. The rows `test_step_owed` drops go through the same call and must read a
+    refusal, so the judge is seen to read one. WHAT IT DOES NOT SEE: a witness that prints its refusal on
+    stdout, or answers not applied for an absent kit; a selection other than the default; whether a
+    not-applied answer would hold on a wired install; a row with `needs-target = false`. A witness that
+    answers not applied and warns on stderr reds too."""
+    gk = govkit_module()
+    us = gk.upgrade_steps
+    reg = gk.load_registry(GOV_ROOT)
+    kits = list(gk.default_kits(reg))
+    t = build_target(tmp, f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = {json.dumps(kits)}\n')
+    descs = gk.read_descriptors(GOV_ROOT, reg, gk.Report())
+    for row in gk.planned_writes(GOV_ROOT, t, gk.load_deploy(t), descs, kits, gk.Report()):
+        if row["kind"] == "write" and not row["missing"]:
+            dest = us.check_contained(t, row["dest"])
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(GOV_ROOT / row["src"], dest)
+    receipt = {"schema": 4, "gov_commit": run_gov_git(GOV_ROOT, "rev-parse", "HEAD"), "kits": kits, "files": [],
+               "steps": []}
+    (t / ".governance" / "install.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8",
+                                                    newline="\n")
+    settle(t, "the default install")
+    rows = [r for r in us.read_steps(GOV_ROOT, None, None) if r.needs_target]
+    refused, owed = {}, [r.id for r in rows if us.test_step_owed(r, receipt)]
+    for r in rows:
+        got = us.run_step_isolated(r._replace(needs_target=False), "witness", t, GOV_ROOT)
+        if got["rc"] != 0 and got["tail"].strip():
+            refused[r.id] = got["tail"].strip().splitlines()[-1]
+    dropped = [r.id for r in rows if r.id not in owed]
+    check("[aSR-1 AC6] LIVENESS a default install owes some attended step and is spared another whose witness refuses",
+          bool(owed) and any(sid in refused for sid in dropped), f"owed {owed} · dropped {dropped} · refused {refused}")
+    bad = {sid: why for sid, why in refused.items() if sid in owed}
+    check("[aSR-1 AC6] no attended step a default install owes has a witness that refuses there",
+          not bad, "declare `needs-kit` on " + " | ".join(f"{sid}: {why}" for sid, why in bad.items()))
+
+
 def check_kickoff_facts_step() -> None:
     """TOOL-dPlacedRequest-9 AC1 AC3 AC4 AC5 AC6 AC7 AC9, and the step's and the verb's refusals — the step's `--fixture --plant <case>` for every
     case it declares, each under `-I` as the runner runs a step, each in its own throwaway repository: an
@@ -8513,7 +8565,9 @@ def check_step_walk() -> None:
     are TOOL-dSafePassage-15's AC1 to AC4: a schema-3 receipt walks through the schema step, recording
     nothing until its up lands schema 4. `lock-live-slow-census` is TOOL-dSafePassage-22's AC1: a live
     holder behind a census three seconds slow still reads live. `kill-after-up` is TOOL-dSafePassage-40's
-    AC1 and AC3: a row a record or an image says an up wrote is never marked `via` `witness`. Each plant's failing case is staged by the plant; the fixture
+    AC1 and AC3: a row a record or an image says an up wrote is never marked `via` `witness`. `needs-kit` is
+    TOOL-aSkippedRung-1's AC3 and AC4: a step whose kit the receipt does not claim is neither walked nor
+    rolled back. Each plant's failing case is staged by the plant; the fixture
     prints `<family>: FAILED` on any unmet expectation."""
     us_py = HERE / "upgrade_steps.py"
     for family, plant, want, needles in (
@@ -8532,6 +8586,15 @@ def check_step_walk() -> None:
                                    "walk: fx/s3 up spawned 1 time(s) · resume spawned")),
             ("walk", "attended", 1, ("step fx/s2 · failed · attended: the step needs the target's code",
                                      "up canary absent", "step fx/s2 · skipped (witness holds)")),
+            # TOOL-aSkippedRung-1 AC3, AC4: a step whose kit the receipt does not claim is not walked.
+            ("walk", "needs-kit", 0, ("step fx/s1 · applied\nstep fx/s3 · applied\nstep fx/s4 · applied\n"
+                                      "walk: 3 pending · 3 applied · 0 skipped · stopped at none",
+                                      "walk: 4 pending · 1 applied · 0 skipped · stopped at fx/s2",
+                                      "walk: pending · source mode, empty kits · fx/s1 fx/s2 fx/s3 fx/s4",
+                                      "walk: pending · no kits · fx/s1 fx/s2 fx/s3 fx/s4",
+                                      "walk: pending · the kit installed later · fx/s2",
+                                      "rollback: 3 reached · stopped at none",
+                                      "walk: reverse · fx/s2 recorded applied, not owed · fx/s4 fx/s3 fx/s2 fx/s1")),
             ("walk", "schema-3", 0, ("step govkit/receipt-schema-4 · applied\nstep fx/s1 · applied\n"
                                      "step fx/s2 · applied\nstep fx/s3 · applied\nstep fx/s4 · applied",
                                      "walk: the receipt reads schema 4 · first row govkit/receipt-schema-4 applied")),
@@ -8618,6 +8681,7 @@ def check_step_walk() -> None:
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
         out = p.stdout + p.stderr
         tag = ("dSP-15" if (plant or "").startswith("schema-3")
+               else "aSR-1" if plant == "needs-kit"
                else "dSP-40" if plant == "kill-after-up"
                else "dSP-76" if plant == "kill-before-stage"
                else "dSP-84" if plant == "scoped-read-only"
@@ -9956,6 +10020,7 @@ def main() -> int:
         check_receipt_home_parity(tmp / "dhp")
         check_memory_tree_steps(tmp / "dmt")
         check_unattended_dissolve_steps(tmp / "dud")
+        check_needs_kit_rows(tmp / "dnk")
         check_kickoff_facts_step()
         check_review_rounds_step(tmp / "drr")
         check_routed_waivers_step(tmp / "drw")

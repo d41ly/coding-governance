@@ -777,7 +777,13 @@ bytes, a rule declared twice, or when a `warn` or `record` pack carries one. To 
 declares, run `python <prefix>/settings-merge.py --resolve-pack <fragment>`: it prints one
 `refusal.<rule>=<actor> · <remedy>` line per rule, or the refusal naming the file and the field.
 `check-wiring.sh` checks both ways that every declared rule is spelled as a `rule —` line in the pack
-script's directory and that every such line is declared.
+script's directory and that every such line is declared. A source may also compose the line, joining the
+rule to it at run time: `"rule — " + rule`, `"rule — %s"`, or a `{rule}` or `${rule}` placeholder after
+the dash. In that source a declared rule counts as spelled where it stands whole between two equal
+quotes, such as `"no-binding"`, and only if the command of a pack that declares the rule names the
+source: `act-binding.js` as its script, or `inflight.py` as the argument of `pyrun.sh`. A quoted name in
+any other file of the directory does not count. The check cannot see an undeclared rule in a composing
+source, nor tell a rule's name quoted there for another purpose from its spelling.
 
 **How a hook or a harness adds a message.** A hook's message text, and a Workflow harness's prompt
 text, is never written in its code. It is a section of a template in the playbook kit's `templates/`
@@ -2975,6 +2981,9 @@ supervisor drives every pass, and the session watches with `unattended.sh --stat
 - `unattended/resume-schedule-retired` removes the five keys and their comments from `.unattended.conf`. It
   prints one line per held run naming the durable tasks an agent may have filed, which sit in your harness's
   scheduler and must be deleted by hand.
+
+The two `runtime/` steps carry `needs-kit = "unattended"`: `update` owes them only where your receipt
+claims the unattended kit, and leaves them out of the walk everywhere else.
 
 A fourth step, `runtime/node-salt-to-secret-ref` (`govkit/steps/node_salt.py`), carries a node salt stored
 under the old names to the secret reference `node_salt`, printing `upgrade — node_salt carried from the old
