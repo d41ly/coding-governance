@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: b27853ec2fa5e5c54cb26e0f3cd4caf44e3b23d4
-phase: RUNNING
+witness: 93702957c2c095aa97c7440e7750ab9ae41be2e3
+phase: BUILDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/aHonedEdge
@@ -29,3 +29,7 @@ anchor-ref: refs/heads/main
 base: b27853ec2fa5e5c54cb26e0f3cd4caf44e3b23d4
 
 ## Parked
+
+2026-12-27T02:32:33Z dispatch · item 93702957 TOOL-aHonedEdge-1 · reason tools/improve/prove.py tools/improve/selftest.py tools/improve/kit.toml tools/improve/README.md tools/govkit/registry.toml tools/govkit/usage.toml tools/govkit/subject-pins.tsv tools/gate-legs.json tools/run-gates/selftest-budgets.txt help/improve.md help/README.md WIRE-INTO-PROJECT.md memory/map/features/improve.md memory/guides/SESSION-KICKOFF.md
+
+2026-12-27T02:33:57Z brief · item TOOL-aHonedEdge-1 · reason 02a3d531554d memory/builds/aHonedEdge/prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-spec-brief.md
