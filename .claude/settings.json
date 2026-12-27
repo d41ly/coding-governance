@@ -31,8 +31,7 @@
           {
             "type": "command",
             "command": "node \"${CLAUDE_PROJECT_DIR}/tools/runtime/dispatch.js\" PostToolUse",
-            "onFailure": "block",
-            "timeout": 73
+            "onFailure": "block"
           }
         ]
       },
