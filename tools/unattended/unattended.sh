@@ -68,7 +68,7 @@
 #   unattended.sh --deploy record <slug> <sha>                     # deploy.record: one landing's record on the remote, refs/gov/landing/<sha>, created once; 0 recorded, already recorded or off, 1 no landing or a refused record, 2 not written
 #   unattended.sh --deploy field <sha> <key> <text>                # one settable field of that record, by compare-and-swap; 0 set, unchanged or off, 1 no record, 2 not settable or not written, 3 a refused record or a write lost three times
 #   unattended.sh --deploy distill <slug> <sha>                    # deploy.distill: that record's `distill` line, `unarmed` and never green while nothing joins the decision rows; 0 set, unchanged or off, 1 no record or a field that claims a join, 2 another build's landing or not written, 3 a refused record or a write lost three times
-#   unattended.sh --deploy core <slug> <sha>                       # deploy.core: the full bar on a landed commit, started unless one shows, its verdict copied to that record and a red filed as one patch request; 0 green or red, 2 no answer or not recorded, 3 still running, 4 an owner item raised
+#   unattended.sh --deploy core <slug> <sha>                       # deploy.core: the full bar on a landed commit, started unless one shows, its verdict copied to that record, or by --deploy record where none exists yet, and a red filed as one patch request; 0 green or red, 2 no answer or not recorded, 3 still running, 4 an owner item raised
 #   unattended.sh --request <file>                                 # an owner's request: its words kept on this node, refs/gov/requests/<content key> created on the remote, then --request-publish run; the exit is the record's
 #   unattended.sh --request-publish <content key>                  # the owner-bound session's redacted text, one `text ·` commit on the request ref bound by its proof; 0 published or already, 2 not published
 #   unattended.sh --request-draw <content key> --cause <cause> --item <item>   # one row on the request's pre-claim budget, by compare-and-swap; 0 drawn, 3 exhausted, 2 nothing drawn
@@ -5913,7 +5913,9 @@ print_card_ref() { # slug -> 0 read or off, 2 not read
 # naming an absent ref fails as a dead remote does and an absent record is an answer. `write_landing_record`
 # reads the ref first, so a record that stands is never written again whatever later fields have moved, and
 # expects it absent at the push. `set_landing_field` parents its commit on the tip read and re-reads on a lost
-# write, three attempts at most; a value equal to the one held writes nothing. `write_landing_distill`
+# write, three attempts at most; a value equal to the one held writes nothing, and an absent ref is exit 1 with
+# nothing written: `write_landing_record` alone creates one, and it copies a core verdict already there
+# (DEPL-dShippedRelease-53). `write_landing_distill`
 # (DEPL-dShippedRelease-2) sets the field `distill` to the line the loop kit derives and reads it back, a field
 # that claims a join nobody made a red. It has no green: while nothing joins the decision rows it says `unarmed`.
 # `run_landing_core` (DEPL-dShippedRelease-13) runs `item.deploy.core` whole in the loop kit, which comes back

@@ -8988,6 +8988,11 @@
       "file": "tools/loop/deploy_fixture.py"
     },
     {
+      "id": "check_core_unplanted",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_count",
       "kind": "function",
       "file": "tools/runtime/profile.py"
@@ -18691,6 +18696,11 @@
       "id": "derive_converted_text",
       "kind": "function",
       "file": "tools/memory-tree/convert_registry.py"
+    },
+    {
+      "id": "derive_core_fields",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "derive_count",

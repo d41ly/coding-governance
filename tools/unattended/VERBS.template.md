@@ -708,11 +708,11 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `unlease — not done · <why>` exit 2, re-runnable. A `landed` build lease ends at the lander.
 - `--deploy` — the landing record, `refs/gov/landing/<sha>`, one ref per landed SHA over the empty tree
   (DEPL-dShippedRelease-1). `--deploy record <slug> <sha>` creates it: what landed, how it was gated,
-  and each field a later item fills, still unset. The outcome is the lander's own record on this node, and on
-  a node holding none it is what the remote says, `landed-ungated` with `pre-push: ungated · no outcome
-  record on this node`; the units are the `units-at-landing` fact of the build's run-state file at
-  `<sha>`. It prints `landing — <sha8> · recorded · from <the tip before>`, or `· already recorded` where
-  a record stands, whatever fields have moved since (exit 0); `· refused · <why>` where the commit is no
+  the core verdict where the bar has already answered, and each field a later item fills, still unset. The
+  outcome is the lander's own record on this node, and on a node holding none it is what the remote says,
+  `landed-ungated` with `pre-push: ungated · no outcome record on this node`; the units are the
+  `units-at-landing` fact of the build's run-state file at `<sha>`. It prints
+  `landing — <sha8> · recorded · from <the tip before>`, or `· already recorded` where a record stands, whatever fields have moved since (exit 0); `· refused · <why>` where the commit is no
   landing or the record there fails the reader's check (exit 1); `· not written · <why>` (exit 2).
   `--deploy field <sha> <key> <text>` sets one of `core`, `patch-key`, `distill`, `review` and `carries`
   by a commit on the tip read, re-read and applied again on a lost write, three attempts at most:
@@ -741,8 +741,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   only claimed, or with no such backend under `policy-file.on-missing-expansion: fallback-reported`. It ends on one
   `core — <sha8> · …` line. `green` sets the record's `core`. `red` files one patch request, keyed by the
   content key of `default-branch-red <sha>`, then sets `patch-key` and `core`. Both exit 0: the exit says that the
-  answer is on the record, and the line says which. `running` exits 3 for the next beat. A refused bar is run
-  once more after a fetch; `refused · twice` sets `core` to `refused`, and `no verdict` is a run past
+  answer is on the record, and the line says which. A line ending `· record pending` found no record yet:
+  the exit is the same, and `--deploy record` copies the answer when it creates one
+  (DEPL-dShippedRelease-53). `running` exits 3 for the next beat. A refused bar is run once more
+  after a fetch; `refused · twice` sets `core` to `refused`, and `no verdict` is a run past
   `runtime.act-ceiling` hours: each raises the owner item `core-verdict` and exits 4. A failed publication is
   tried once more, then raises that item, and moves no exit. No answer, another build's landing, or a write
   that did not complete exits 2. What settles a red is the loop kit's `deploy_items.py core-settled <sha>`:

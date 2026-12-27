@@ -2002,6 +2002,7 @@ tools/loop/composition.py::run_composition_plant.read_tags	none	1	a052fc6b1c3de8
 tools/loop/composition.py::run_composition_plant.write_plant_move	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/deploy_fixture.py::check_core_ci.run_core	none	1	d99345f0c5bf5594bff827e2d79bedf83909ca25	seeded
 tools/loop/deploy_fixture.py::check_core_routes.run_file	none	1	d99345f0c5bf5594bff827e2d79bedf83909ca25	seeded
+tools/loop/deploy_fixture.py::check_core_unplanted.run_walk	none	1	fab08f8574d394d45ef48618eb4dd31997da225a	seeded
 tools/loop/deploy_fixture.py::check_two_runs.check_step	none	1	e5e19fd6756b9b360516b4a236c3a132958162a0	seeded
 tools/loop/deploy_fixture.py::remove_tree.set_writable	none	1	164c563f09916049ed80f82799b732c8b62169ef	seeded
 tools/loop/deploy_items.py::LandingWorld.__init__	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded

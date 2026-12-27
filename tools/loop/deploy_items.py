@@ -23,8 +23,8 @@ commit, whose verdict `read-core-verdict` and `core-settled` read (DEPL-dShipped
 remote that did not answer; `land` 0 for a landing the remote holds, 3 for one that waits, 4 for a route back; `outcome`
 0, 1 for `unlanded`; `queue-exit` 0 for a row written; `read-landing` 0 for a record, 1 for none or a refused one;
 `check-distill` as `read-landing`, and 1 for a field that claims a join nobody made; `core` 0 for a green or a red on the
-landing record, 3 while the bar runs, 4 with an owner item raised; `read-core-verdict` 0 for a verdict or `none`, 1 for a
-refused record; `core-settled` 0 for settled, 1 for open. Each exits 2 on a refused read.
+landing record or left for the record's own write to copy, 3 while the bar runs, 4 with an owner item raised;
+`read-core-verdict` 0 for a verdict or `none`, 1 for a refused record; `core-settled` 0 for settled, 1 for open. Each exits 2 on a refused read.
 `landing-body`, `landing-change` and `landing-distill` are the unattended driver's: they print the text its `--deploy
 record`, `field` and `distill` write, and write nothing. README.md, "The Deploy items", states the reads and what they do
 not check.
@@ -179,6 +179,8 @@ CORE_EXITS = {RECORDED: 0, ABSENT: 0, REFUSED: 1, DEAD: 2}
 CORE_START, CORE_LOG = "gate-post-merge.start", "gate-post-merge-%s.log"
 #: The owner item of a core verdict, and its two options, the first recommended.
 CORE_ITEM, CORE_OPTIONS = "core-verdict", ("rerun", "leave-open")
+#: What the `core —` line says of a verdict no landing record took: none exists yet, or the write failed.
+RECORD_PENDING, NOT_RECORDED = "record pending", "not recorded"
 #: The text of the one patch request a red files, Maintain's own, and what an exception that excuses the red names.
 RED_TEXT, EXCUSED = "default-branch-red %s", "landing:%s"
 #: The backend `GATE_POST_MERGE=ci` reads, and the one line its `read` prints.
@@ -1059,10 +1061,25 @@ def derive_landing_gate(got):
     return run if run != "none" else "gated · the outcome record names no gate run"
 
 
+def derive_core_fields(sha, root):
+    """The `core` and `patch-key` a landing record of the full `sha` starts with, by `read_core_verdict`: `item.deploy.core`
+    runs before the record exists, so the record copies the verdict that item had no field to set. No verdict, a refused
+    record and a dead probe leave both as `LANDING_UNSET` has them, for that item's next run to set. A red's key goes in
+    only where this node filed its patch, since `read_core_settlement` reads that field as the filing."""
+    fields = {key: LANDING_UNSET[key] for key in ("core", "patch-key")}
+    state, got = read_core_verdict(sha, root)
+    if state == RECORDED:
+        fields["core"] = got["verdict"].lower()
+        if got["verdict"] == "RED" and read_patch_receipt(derive_red_key(sha), sha, root):
+            fields["patch-key"] = derive_red_key(sha)
+    return fields
+
+
 def run_deploy_record(build, sha, root):
     """`item.deploy.record`'s text for the landing of `sha` by `build`: the tip before it on the first line, then the
     record's body, which the unattended driver writes -> 0; 1 naming why it is no landing, nothing written. The units
-    are the ones the run froze at its close, read at `sha`. ValueError where a source does not read."""
+    are the ones the run froze at its close, read at `sha`, and the core verdict the one `derive_core_fields` copies.
+    ValueError where a source does not read."""
     full = resolve_full_sha(sha, root)
     got = read_landing_outcome(full, root)
     why = ("its outcome is %s" % got["class"] if got["class"] not in LANDING_CLASSES else check_landing_held(full, root))
@@ -1076,7 +1093,8 @@ def run_deploy_record(build, sha, root):
     if not units:
         raise ValueError("%s at %s holds no units-at-landing fact, so what landed is unsaid" % (path, full[:8]))
     fields = {"sha": full, "builds": build, "units": " ".join(units.split()), "outcome": got["class"],
-              "pre-push": derive_landing_gate(got), "closes": read_policy_value("build.closes", root), **LANDING_UNSET}
+              "pre-push": derive_landing_gate(got), "closes": read_policy_value("build.closes", root), **LANDING_UNSET,
+              **derive_core_fields(full, root)}
     print("%s\n%s" % (got["landing_prior_tip"], render_landing_body(fields)), end="")
     return 0
 
@@ -1328,14 +1346,18 @@ def write_patch_filing(slug, sha, root):
 
 def write_core_fields(sha, fields, landing, root):
     """Each of `fields` set on the landing record of `sha` through the driver's `--deploy field`, one that `landing`, the
-    record's fields as just read, already holds passed over -> whether every one stands, the driver's line printed."""
+    record's fields as just read, already holds passed over, the driver's line printed -> the word for the `core —` line:
+    '' where every one stands, `RECORD_PENDING` where there is no record yet, so its writer copies the verdict by
+    `derive_core_fields`, else `NOT_RECORDED`. Pending is the setter's exit and its `absent` line both: a loop kit that
+    crashed under it exits 1 as well."""
     for key, value in fields.items():
         if landing.get(key) != value:
             rc, said = run_queue_driver(root, SET_FIELD_SH, sha, key, value)
             print(said[-1])
             if rc != 0:
-                return False
-    return True
+                absent = rc == CHANGE_EXITS[ABSENT] and said[-1].endswith(" · %s" % ABSENT)
+                return RECORD_PENDING if absent else NOT_RECORDED
+    return ""
 
 
 def resolve_core_mark(sha, act, root):
@@ -1367,9 +1389,9 @@ def run_core_refused(slug, sha, got, landing, root):
         print_core_line(sha, "refused", got["why"], "run once more after a fetch")
     if answered in (None, got["stamped"]):
         return run_core_bar(slug, sha, root)
-    print_core_line(sha, "refused", "twice", got["why"])
-    held = write_core_fields(sha, {"core": "refused"}, landing, root)
-    return EXITS["route"] if write_core_item(slug, sha, "refused", root) and held else EXIT_REFUSED
+    missed = write_core_fields(sha, {"core": "refused"}, landing, root)
+    print_core_line(sha, "refused", "twice", got["why"], missed)
+    return EXITS["route"] if write_core_item(slug, sha, "refused", root) and missed != NOT_RECORDED else EXIT_REFUSED
 
 
 def run_core_republish(slug, sha, got, root):
@@ -1388,9 +1410,9 @@ def run_core_republish(slug, sha, got, root):
 
 def run_deploy_core(slug, sha, root):
     """`item.deploy.core` for the landing of `sha` by `slug`: the verdict of the full bar on it read, or that bar started,
-    and the route it takes -> 0 for a green and a red, each on the landing record, the red with its patch filed first; 2 for
-    no answer or a write not made, run again; 3 while the bar runs; 4 with an owner item raised. ValueError on a refused
-    read and on another build's landing; LookupError where a kit is missing."""
+    and the route it takes -> 0 for a green and a red, each on the landing record or, where none exists yet, left for its
+    writer to copy, the red with its patch filed first; 2 for no answer or a write not made, run again; 3 while the bar
+    runs; 4 with an owner item raised. ValueError on a refused read and on another build's landing; LookupError where a kit is missing."""
     full = resolve_full_sha(sha, root)
     if resolve_commit(root, full) is None and not (read_advertised_tip(root) and resolve_commit(root, full)):
         raise ValueError("%s is not in this clone, and a fetch did not bring it" % full[:8])
@@ -1425,12 +1447,11 @@ def run_deploy_core(slug, sha, root):
     fields = {"core": got["verdict"].lower()}
     if got["verdict"] == "RED":
         fields = {"patch-key": write_patch_filing(slug, full, root), **fields}
-    held = write_core_fields(full, fields, landing, root)
-    print_core_line(full, fields["core"], fields.get("patch-key") and "patch %s" % fields["patch-key"],
-                    "" if held else "not recorded")
+    missed = write_core_fields(full, fields, landing, root)
+    print_core_line(full, fields["core"], fields.get("patch-key") and "patch %s" % fields["patch-key"], missed)
     if got["published"] == "failed":
         run_core_republish(slug, full, got, root)
-    return EXITS["land"] if held else EXIT_REFUSED
+    return EXIT_REFUSED if missed == NOT_RECORDED else EXITS["land"]
 
 
 def read_core_exception(sha, root):

@@ -2,8 +2,8 @@
 """deploy_fixture.py — the core Deploy cases: the landing record written, taken over, forged, raced and dark
 (DEPL-dShippedRelease-1), a spec run landed past an unbuilt parent (DEPL-dShippedRelease-82), a landed build out of the
 landing queue (DEPL-dShippedRelease-93), the distill check that measured nothing (DEPL-dShippedRelease-2), and the full
-bar's verdict on a landed commit, written, read, routed and settled (DEPL-dShippedRelease-13), each over a scratch world of
-its own.
+bar's verdict on a landed commit, written, read, routed and settled (DEPL-dShippedRelease-13) and read before its landing has
+a record (DEPL-dShippedRelease-53), each over a scratch world of its own.
 
     python deploy_fixture.py --all
     python deploy_fixture.py --case <name>
@@ -895,6 +895,49 @@ def check_core_settled_filed(w):
     w.check("and does not under core.exceptions none", got == still_open, got)
 
 
+def check_core_unplanted(w):
+    """DEPL-dShippedRelease-53: `deploy.core`, then `deploy.record`, then `read-landing`, over landings nobody recorded, so
+    the record's own write is what copies the verdict: a green, a red, and what neither files nor judges."""
+    write_item_holder(w)
+    green, red = (write_core_landing(w, word, record=False) for word in ("green", "red"))
+    ref = "%s/%s" % (di.LANDING_NS, green)
+    got = di.derive_core_fields(green, w.a)
+    w.check("S1: no verdict leaves both fields unset", got == {"core": "pending", "patch-key": "-"}, got)
+    rc, said = run_deploy(w, w.a, "field", green, "core", "green")
+    w.check("AC3: a field of no record is absent, exit 1, and the ref stays absent", (rc, w.read_ref(ref)) == (1, "") and
+            said.splitlines()[-1] == "landing — %s · absent" % green[:8], (rc, said))
+
+    def run_walk(sha):
+        ran = [run_deploy(w, w.a, *argv) for argv in (("core", di.FX_BUILD, sha), ("record", di.FX_BUILD, sha))]
+        return [rc for rc, _said in ran], ran[0][1].splitlines()[-1], read_core_fields(w, sha)
+    write_core_plant(w, green, "GREEN")
+    got = run_walk(green)
+    w.check("AC1: a green read before the record is on it once written", got == (
+        [0, 0], "core — %s · green · record pending" % green[:8], ("green", "-")), got)
+    write_core_plant(w, red, "RED", "pushed")
+    run_deploy(w, w.a, "record", di.FX_BUILD, red)
+    got = read_core_fields(w, red), w.run_verb(w.a, "core-settled", red)
+    w.check("a red nobody filed is recorded red with no key, and stays unfiled", got == (("red", "-"), (1, "open · unfiled\n")),
+            got)
+    run_fixture_git(w.hub, "update-ref", "-d", "%s/%s" % (di.LANDING_NS, red))
+    key, got = di.derive_red_key(red), run_walk(red)
+    w.check("AC2: a red read before the record is on it with the key of its patch", got == (
+        [0, 0], "core — %s · red · patch %s · record pending" % (red[:8], key), ("red", key)), got)
+    got = di.run_runtime_verb(w.a, "intake.py", "ratifies", key)
+    w.check("AC2: and that patch ratifies", got == (0, ["intake — %s · ratifies · landing" % key]), got)
+    run_fixture_git(w.hub, "update-ref", "-d", ref)
+    write_core_plant(w, green, "REFUSED")
+    di.resolve_core_mark(green, "rerun", w.a).write_text("an earlier refusal", encoding="utf-8")
+    rc, said = run_deploy(w, w.a, "core", di.FX_BUILD, green)
+    w.check("S3: a second refusal before the record takes its own route", rc == 4 and len(read_open_items(w)) == 1 and
+            "core — %s · refused · twice · planted · record pending" % green[:8] in said, (rc, said))
+    got = di.derive_core_fields(green, w.a)
+    w.check("S1: a refusal is copied as refused", got == {"core": "refused", "patch-key": "-"}, got)
+    with mock.patch.object(di, "run_queue_driver", lambda *_args: (1, ["Traceback: planted"])):
+        got = di.write_core_fields(green, {"core": "green"}, {}, w.a)
+    w.check("S3: a setter that crashed is no absent record", got == di.NOT_RECORDED, got)
+
+
 #: Each case: its text, its check and the world it takes.
 CASES = {
     "landing-written": ("a landing recorded in one clone, read in the other", check_landing_written, {}),
@@ -921,6 +964,7 @@ CASES = {
     "core-routes": ("a green, a red and a running bar planted", check_core_routes, {}),
     "core-ci": ("GATE_POST_MERGE=ci over a stub backend", check_core_ci, {}),
     "core-republish": ("a failed publication and a refused bar planted", check_core_republish, {}),
+    "core-walk-unplanted": ("the core item run before its landing has a record, then the record", check_core_unplanted, {}),
     "core-settled-filed": ("a filed red under later landings and an exception", check_core_settled_filed, {}),
 }
 
