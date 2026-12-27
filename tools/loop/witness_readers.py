@@ -12,21 +12,28 @@ import subprocess
 import sys
 
 
+def read_record_commits(repo, paths):
+    """The last commit that changed each of `paths`, newest first and each named once; a path no commit holds names none."""
+    from loop_witness import read_git
+    dated = {read_git(repo, "log", "-1", "--format=%ct %H", "--", path)[1] for path in paths} - {""}
+    return [sha for _when, sha in sorted(((int(when), sha) for when, sha in map(str.split, dated)), reverse=True)]
+
+
 def read_decompose_witness(repo, slug):
     """`item.design.decompose`'s reader (TOOL-dIndexedDesign-8 S11): held where the build holds a committed record bound
     `feature-design` and `design_lib.py --decompose <slug>`, run in `repo`, exits 0, its inputs the last commit that
     changed each such record, newest first. A record the memory-tree kit refuses to read, or a check that does not
     return in its bound, holds nothing."""
     from loop_lib import read_memory_tree
-    from loop_witness import read_clean_env, read_git
+    from loop_witness import read_clean_env
     home = read_memory_tree("design_lib.py")
     from design_lib import DesignRefusal, read_feature_designs
     try:
         paths = sorted({d["path"] for d in read_feature_designs(repo, slug).values()})
     except DesignRefusal:
         return False, []
-    dated = {read_git(repo, "log", "-1", "--format=%ct %H", "--", path)[1] for path in paths} - {""}
-    if not dated:
+    commits = read_record_commits(repo, paths)
+    if not commits:
         return False, []
     try:
         said = subprocess.run([sys.executable, str(home / "design_lib.py"), "--decompose", slug], cwd=str(repo),
@@ -36,11 +43,26 @@ def read_decompose_witness(repo, slug):
         return False, []
     if said.returncode != 0:
         return False, []
-    return True, [sha for _when, sha in sorted(((int(when), sha) for when, sha in map(str.split, dated)), reverse=True)]
+    return True, commits
+
+
+def read_reentry_witness(repo, slug):
+    """`item.design.reentry`'s reader (TOOL-dIndexedDesign-20 S10): held where the build holds a committed record bound
+    `diff`, its inputs the last commit that changed each, newest first. A record the memory-tree kit refuses to read
+    holds nothing, which is every `diff` record until TOOL-dIndexedDesign-34 types the kind."""
+    from loop_lib import read_memory_tree
+    read_memory_tree("design_lib.py")
+    from design_lib import DesignRefusal, read_kind_records
+    try:
+        held = read_kind_records(repo, ("diff",), slug).get(slug, {}).get("diff", [])
+    except DesignRefusal:
+        return False, []
+    commits = read_record_commits(repo, [path for path, _ids, _text in held])
+    return bool(commits), commits
 
 
 #: `{item tag: reader}`, one entry per item its owning build has armed outside the engine's three kinds.
-WITNESS_READERS = {"item.design.decompose": read_decompose_witness}
+WITNESS_READERS = {"item.design.decompose": read_decompose_witness, "item.design.reentry": read_reentry_witness}
 
 
 def read_item_witness(repo, slug, tag, readers):

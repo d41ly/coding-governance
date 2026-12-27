@@ -31,7 +31,6 @@ deps.coordination
 deps.early-build
 deps.landing
 deps.on-parent-withdrawn
-design.reentry
 deviation.approval
 deviation.gate
 driver.reads

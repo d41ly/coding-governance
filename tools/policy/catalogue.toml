@@ -66,6 +66,8 @@ name = "design.reentry"
 allowed = { type = "set", of = ["interface-change", "two-plus-units", "review-cross-unit-flaw", "planner-or-owner-flag"] }
 empty = "never"
 default = ["interface-change", "review-cross-unit-flaw", "planner-or-owner-flag"]
+summary = "What sends a changed feature back to its feature design instead of one unit's spec: a breaking interface change, changes that touch two or more units, a review that found a flaw across units, or a flag by the planner or the owner."
+usage = 'design.reentry = ["interface-change", "planner-or-owner-flag"]'
 owner = "dIndexedDesign"
 
 [[key]]

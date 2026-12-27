@@ -37,6 +37,14 @@ Who may resolve a spec's open fork: an agent, whatever the fork's class; an agen
 design.forks = "preference-forks-park"
 ```
 
+## `design.reentry`
+<!-- usage: policy:design.reentry cc2c80e9 -->
+What sends a changed feature back to its feature design instead of one unit's spec: a breaking interface change, changes that touch two or more units, a review that found a flaw across units, or a flag by the planner or the owner.
+
+```text
+design.reentry = ["interface-change", "planner-or-owner-flag"]
+```
+
 ## `attendance`
 Documented on [help/loop.md](../loop.md).
 
@@ -626,9 +634,8 @@ Whether a self-test that opts into the template cache builds each base repositor
 tests.fixture-templates = "per-case"
 ```
 
-## Not yet summarised (185)
+## Not yet summarised (184)
 - `preset`
-- `design.reentry`
 - `autonomy`
 - `attendance.scope`
 - `policy-file.guard`

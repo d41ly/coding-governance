@@ -61,6 +61,13 @@ consumers today, each family documented on its own page:
   lets an agent resolve a fact or a goal and leaves a preference to you; `owner-decides-all` admits your mark alone. A
   mark it does not admit is a finding of hygiene check 12, once `SPEC_FORK_RECORD_CUTOFF` in `.memory-tree.conf` holds a
   date: you mark the question yourself, or it is parked and stays open;
+- `design.reentry`, which the memory-tree kit's re-entry diff reads. When a design changes after its features were
+  decomposed, the diff compares each feature's declared interfaces between two commits, and this set says what sends the
+  whole feature back to its design instead of one unit back to its spec. `interface-change` holds when a change is
+  breaking: an interface or a consumer removed, a producer or a contract changed. `two-plus-units` holds when the
+  changes touch two or more units, breaking or not. `review-cross-unit-flaw` and `planner-or-owner-flag` hold only when
+  the caller says so. The default holds all but `two-plus-units`, so an added interface stays at the unit; a set without
+  `interface-change` keeps a breaking change there too. The set is never empty;
 - `design.streams-when`, which the stream planner's `plan_streams.py when <build>` reads. It says whether a planner
   groups a build's units into streams that several machines can take at once. `opt-in`, the default, runs one only
   where the build's README carries `stream-plan: <date>` in its front matter; `always` runs one for every build; `off`

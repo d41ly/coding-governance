@@ -101,6 +101,8 @@ Usage (from the repository root):
   python design_lib.py --design [--build <slug>]   the counts read; with --build, that build's rows
   python design_lib.py --chain-specs <cutoff>      the chain builds' tracked specs dated on or after it
   python design_lib.py --reuse <cutoff> <spec>...  each Tier-2 spec's reuse audit joined to its scout record
+  python design_lib.py --reentry <slug> --base <rev>  each feature's interface changes and re-entry level
+  python design_lib.py --input <slug> --kind <kind> <path>  the design input pinned at a commit, and its route
 Exit 0 clean · 1 on a malformed line or a refusal · 2 when a DESIGN_* key is blank, so nothing was read.
 
 What it does not read: whether a spec carries a clause it names, which is the carries join's; which
@@ -125,8 +127,9 @@ KIT =os.path.dirname(os.path.abspath(__file__))
 if KIT not in sys.path:
     sys.path.insert(0, KIT)
 from tree_lib import (  # noqa: E402
-    GIT_ENV_LEAKS, STATUS_TOKENS, TERMINAL, _id_alternation, build_git_env, build_spec_path_re, parse_conf, parse_spec_h1,
-    read_batch_objects, read_blobs_at, read_git_output, read_reuse_scouts, scan_scout_sections, unfenced, unfenced_lines)
+    BIND_HEAD_LINES, BIND_RE, GIT_ENV_LEAKS, STATUS_TOKENS, TERMINAL, _id_alternation, build_git_env, build_spec_path_re,
+    kit_rel, parse_conf, parse_spec_h1, read_batch_objects, read_blobs_at, read_git_output, read_reuse_scouts, record_paths,
+    scan_scout_sections, unfenced, unfenced_lines)
 
 _CL = r"cl-d[A-Z]\w+-\d{4}"
 _DECISION = r"[A-Z]+-d[A-Z]\w+-\d+"
@@ -1487,16 +1490,17 @@ def write_scratch_repo(top):
     return root
 
 
-def build_agreement_spec(uid, tier, writes, non_goal="Nothing else.", edges=("none",), design="", forks="none", head=""):
+def build_agreement_spec(uid, tier, writes, non_goal="Nothing else.", edges=("none",), design="", forks="none", head="",
+                         status="SPECCED", goal="Text."):
     """One spec of the agreement fixture or the decompose fixture, `(path, text)`, conforming to check 12's numbered
     canon: `design` opens its Design section, `forks` is its Open questions and `head` one line under its status header."""
     day = FIXTURE_DAY
-    body = {"Scope (IN)": "- **S1** — the unit. Observed by AC1.",
+    body = {"Goal": goal, "Scope (IN)": "- **S1** — the unit. Observed by AC1.",
             "Non-goals (OUT)": f"- {non_goal}\n\n### Edges\n\n" + "\n".join(edges),
             "Design": design + "### Files touched (estimate)\n\n" + "\n".join(f"- `{w}`: S1" for w in writes),
             "Acceptance criteria": "- **AC1** — When `true` runs, it exits 0.\n  Red when: it exits 1.",
             "Open questions": forks, "Revision log": f"- rev-1 · {day} · initial draft."}
-    head = (f"# {uid} — a unit of the fixture\n\n**Status:** SPECCED · rev-1 · {day} · node t · Tier-{tier} · "
+    head = (f"# {uid} — a unit of the fixture\n\n**Status:** {status} · rev-1 · {day} · node t · Tier-{tier} · "
             "base 0123abcd · streams tooling\n" + (f"\n{head}\n" if head else ""))
     parts = [f"\n## {n}. {title}\n\n{body.get(title, 'Text.')}\n" for n, title in enumerate(SPEC_SECTION_TAGS, 1)]
     return f"memory/builds/{uid.split('-')[1]}/spec/{day}-spec-{uid}.md", head + "".join(parts)
@@ -1553,10 +1557,22 @@ FORK_ADMITS = {"agents-feature-rich-expandable": {"agent": FORK_CLASSES, "owner"
                "owner-decides-all": {"agent": (), "owner": FORK_CLASSES}}
 
 
+def read_served_kind(text):
+    """The kind word of a record's first `**Serves:**` line in its head, by `tree_lib`'s own pattern and head, as
+    `read_bindings` picks that line; None where no line names a word."""
+    for line in itertools.islice(unfenced(text), BIND_HEAD_LINES):
+        m = BIND_RE.match(line)
+        words = m["rest"].split("<!--", 1)[0].split() if m and m["key"] == "Serves" else []
+        if words:
+            return words[0]
+    return None
+
+
 def read_kind_records(root, kinds, slug=None):
     """`{build: {kind: [(path, unit ids, text), ...]}}` of every tracked record, of one build with `slug`, that
     `tree_lib.read_bindings` binds to one of `kinds`. One `git grep` names the candidates, so the whole tree costs the
-    binding read of those alone. A candidate naming one of `kinds` and reading malformed is a DesignRefusal."""
+    binding read of those alone. A candidate naming one of `kinds` and reading malformed is a DesignRefusal, a kind the
+    reader does not admit yet included, so a record nobody can bind never reads as none (TOOL-dIndexedDesign-20 S8)."""
     from tree_lib import read_bindings   # noqa: E402  beside its one caller here
     conf = read_design_conf(root)
     memory_root = (conf.get("MEMORY_ROOT") or "memory").replace("\\", "/").strip("/")
@@ -1571,11 +1587,14 @@ def read_kind_records(root, kinds, slug=None):
     except (OSError, ValueError, KeyError) as e:
         raise DesignRefusal(f"the records' Serves lines cannot be read: {type(e).__name__}: {e}") from None
     for path, rec in sorted(bound.items()):
-        if rec["kind"] not in kinds:
+        if rec["kind"] not in kinds and rec["state"] != "malformed":
+            continue
+        text = pathlib.Path(root, path).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")
+        kind = rec["kind"] or read_served_kind(text)
+        if kind not in kinds:
             continue
         if rec["state"] != "bound":
-            raise DesignRefusal(f"{path} is bound to no unit as a {rec['kind']} record: {rec['why']}")
-        text = pathlib.Path(root, path).read_bytes().decode("utf-8", "replace").replace("\r\n", "\n")
+            raise DesignRefusal(f"{path} is bound to no unit as a record of kind {kind}: {rec['why']}")
         out.setdefault(path.split("/builds/", 1)[1].split("/")[0], {}).setdefault(rec["kind"], []).append(
             (path, rec["ids"], text))
     return out
@@ -1596,36 +1615,70 @@ def read_record_lines(path, text, required, many=()):
     return out
 
 
-def read_feature_designs(root, slug, held=None):
-    """THE ONE READER of a build's feature designs (S2): `{feature: {"path", "units", "interfaces": [(name, producer,
-    consumers, contract)], "boundaries"}}` over the records `read_bindings` binds `feature-design`, `held` those records
-    already read. The word `none` is an empty field. A record naming a feature twice, two records naming one, and a
-    field off its grammar are each a DesignRefusal naming the record and the token."""
+#: A feature design's home in its build's record folders, `build/<date>-build-<unit id>-feature-<seg>.md`
+FEATURE_HOME = re.compile(r"/build/[0-9]{4}-[0-9]{2}-[0-9]{2}-build-[^/]+-feature-[a-z0-9][a-z0-9-]*\.md$")
+
+
+def parse_feature_design(text, path):
+    """`(feature, {"path", "units", "interfaces": [(name, producer, consumers, contract)], "boundaries"})` of one feature
+    design's text, the parser both bindings of `read_feature_designs` share (TOOL-dIndexedDesign-20 S1). The word `none`
+    is an empty field. A field off its grammar, a field given twice and two interfaces of one name are each a
+    DesignRefusal naming the record and the token."""
+    fields = read_record_lines(path, text, ("Feature", "Units"))
+    feature, units = fields["Feature"][0].strip("`"), re.split(r"[\s,]+", fields["Units"][0].replace("`", ""))
+    if not FEATURE_TAG.fullmatch(feature):
+        raise DesignRefusal(f"{path} names the feature {feature}, which is no `feature.<seg>` tag")
+    strays, interfaces = [u for u in units if not UNIT_ID.fullmatch(u)], []
+    for said in fields.get("Interface", []):
+        if said == "none":
+            continue
+        m = INTERFACE_FIELD.fullmatch(said)
+        if not m:
+            raise DesignRefusal(f"{path}: the interface `{said}` is not `<name> · producer <unit id> · consumers "
+                                "<unit id>[, <unit id>] · contract <token>`")
+        consumers = [c.strip(" `") for c in m[3].split(",")]
+        if m[1].strip("`") in [name for name, *_rest in interfaces]:
+            raise DesignRefusal(f"{path} declares the interface `{m[1].strip('`')}` twice")
+        interfaces.append((m[1].strip("`"), m[2].strip("`"), consumers, m[4].strip("`")))
+        strays += [u for u in (m[2].strip("`"), *consumers) if not UNIT_ID.fullmatch(u)]
+    if strays:
+        raise DesignRefusal(f"{path} names {', '.join(strays)}, which is no unit id")
+    return feature, {"path": path, "units": units, "interfaces": interfaces,
+                     "boundaries": [b.strip("`") for b in fields.get("Boundary", []) if b != "none"]}
+
+
+def read_kind_records_at(root, kind, slug, rev):
+    """`[(path, None, text), ...]` of the records of build `slug` at `rev` whose first Serves line names `kind`: one
+    `git ls-tree` of the build and one batch of blobs, over every record `tree_lib.record_paths` selects, so a misnamed
+    one is among them. A failed git call is a DesignRefusal naming it."""
+    memory_root = (read_design_conf(root).get("MEMORY_ROOT") or "memory").replace("\\", "/").strip("/")
+    try:
+        listed = read_git_output(root, ("ls-tree", "-r", "-z", "--name-only", rev, "--", f"{memory_root}/builds/{slug}/"))
+        paths = record_paths([p for p in listed.decode("utf-8", "replace").split("\0") if p], memory_root)
+        blobs = read_blobs_at(root, [(rev, p) for p in paths])
+    except OSError as e:
+        raise DesignRefusal(f"the records of {slug} at {rev[:8]} cannot be read: {e}") from None
+    return [(path, None, text) for (_rev, path), text in sorted(blobs.items()) if text and read_served_kind(text) == kind]
+
+
+def read_feature_designs(root, slug, rev=None, held=None):
+    """THE ONE READER of a build's feature designs (S2): `{feature: parse_feature_design's dict}` over the records
+    `read_bindings` binds `feature-design` in the working tree, `held` those records already read, or, with `rev`, over
+    those `read_kind_records_at` selects at that commit (TOOL-dIndexedDesign-20 S1). A record off its home name and two
+    records naming one feature are each a DesignRefusal at either binding, so the two hold one population."""
     out = {}
-    if held is None:
+    if rev is not None:
+        held = read_kind_records_at(root, "feature-design", slug, rev)
+    elif held is None:
         held = read_kind_records(root, ("feature-design",), slug).get(slug, {}).get("feature-design", [])
     for path, _ids, text in held:
-        fields = read_record_lines(path, text, ("Feature", "Units"))
-        feature, units = fields["Feature"][0].strip("`"), re.split(r"[\s,]+", fields["Units"][0].replace("`", ""))
-        if not FEATURE_TAG.fullmatch(feature):
-            raise DesignRefusal(f"{path} names the feature {feature}, which is no `feature.<seg>` tag")
+        if not FEATURE_HOME.search(path):
+            raise DesignRefusal(f"{path}{f' at {rev[:8]}' if rev else ''} is a feature-design record not named "
+                                "build/<date>-build-<unit id>-feature-<seg>.md")
+        feature, design = parse_feature_design(text, path)
         if feature in out:
             raise DesignRefusal(f"{feature} is designed twice, by {out[feature]['path']} and by {path}")
-        strays, interfaces = [u for u in units if not UNIT_ID.fullmatch(u)], []
-        for said in fields.get("Interface", []):
-            if said == "none":
-                continue
-            m = INTERFACE_FIELD.fullmatch(said)
-            if not m:
-                raise DesignRefusal(f"{path}: the interface `{said}` is not `<name> · producer <unit id> · consumers "
-                                    "<unit id>[, <unit id>] · contract <token>`")
-            consumers = [c.strip(" `") for c in m[3].split(",")]
-            interfaces.append((m[1].strip("`"), m[2].strip("`"), consumers, m[4].strip("`")))
-            strays += [u for u in (m[2].strip("`"), *consumers) if not UNIT_ID.fullmatch(u)]
-        if strays:
-            raise DesignRefusal(f"{path} names {', '.join(strays)}, which is no unit id")
-        out[feature] = {"path": path, "units": units, "interfaces": interfaces,
-                        "boundaries": [b.strip("`") for b in fields.get("Boundary", []) if b != "none"]}
+        out[feature] = design
     return out
 
 
@@ -1685,7 +1738,7 @@ def check_feature_designs(root, slug, held=None):
     that backticks no name or contract their feature declares. `boundary`: a declared write path no boundary of the unit's
     features holds, where one declares any, a directory wider than the boundary included. `held` is
     `read_feature_designs`' own. What it does not check is the CLI's population line."""
-    designs = read_feature_designs(root, slug, held)
+    designs = read_feature_designs(root, slug, held=held)
     if not designs:
         return []
     memory_root = (read_design_conf(root).get("MEMORY_ROOT") or "memory").replace("\\", "/").strip("/")
@@ -1836,19 +1889,194 @@ def check_fork_records(root, slug, forks, held=None):
     return out
 
 
+# TOOL-dIndexedDesign-20 — RE-ENTRY: the interfaces of a build's feature designs compared between two commits, the level
+# each feature re-enters at under `design.reentry`, and a design input pinned at a commit with its route.
+#: A change's class by the interface field it touches and its operation, THE ONE DIRECTION TABLE (S2)
+INTERFACE_CLASSES = {("interface", "added"): "additive", ("interface", "removed"): "breaking",
+                     ("producer", "changed"): "breaking", ("contract", "changed"): "breaking",
+                     ("consumers", "added"): "additive", ("consumers", "removed"): "breaking"}
+#: The two values of `design.reentry` a caller judges and passes as `--flag`; the diff derives the other two (S3)
+REENTRY_FLAGS = ("review-cross-unit-flaw", "planner-or-owner-flag")
+#: Each re-entry level's route, the outcomes and routes of the loop's `item.design.reentry` row
+REENTRY_ROUTES = {"unit": "item.design.unit-spec", "feature": "item.design.decompose"}
+
+
+class InterfaceChange(NamedTuple):
+    """One change of a declared interface: its name, the field and the operation, the class `INTERFACE_CLASSES` gives,
+    the units it touches by that table, and those it affects, a breaking change's base units among them."""
+    element: str
+    field: str
+    op: str
+    kind: str
+    touches: tuple
+    affects: tuple
+
+
+def derive_interface_changes(base, head):
+    """THE INTERFACE DIFF (S2): `{feature: [InterfaceChange, ...]}` over two answers of `read_feature_designs`, a feature
+    of either side named once and an unchanged one holding []. Interfaces are joined by name, so a rename reads as one
+    removed and one added. `Units` and `Boundary` are never classified."""
+    out = {}
+    for feature in sorted({*base, *head}):
+        old, new = ({name: (producer, consumers, contract) for name, producer, consumers, contract in
+                     side.get(feature, {}).get("interfaces", ())} for side in (base, head))
+        changes = out[feature] = []
+        for name in sorted({*old, *new}):
+            was, now = old.get(name), new.get(name)
+            found = []
+            if was is None or now is None:
+                held = was or now
+                found.append(("interface", "added" if was is None else "removed", [held[0], *held[1]]))
+            else:
+                if was[0] != now[0]:
+                    found.append(("producer", "changed", [was[0], now[0]]))
+                if was[2] != now[2]:
+                    found.append(("contract", "changed", [*(was[0], *was[1]), *(now[0], *now[1])]))
+                found += [("consumers", op, units) for op, units in (("added", [u for u in now[1] if u not in was[1]]),
+                                                                    ("removed", [u for u in was[1] if u not in now[1]])) if units]
+            for field, op, units in found:
+                kind = INTERFACE_CLASSES[field, op]
+                named = [was[0], *was[1]] if kind == "breaking" else []
+                changes.append(InterfaceChange(name, field, op, kind, tuple(dict.fromkeys(units)),
+                                               tuple(dict.fromkeys([*units, *named]))))
+    return out
+
+
+def derive_reentry_level(changes, values, flags=()):
+    """THE TRIGGER TABLE (S3): `(level, triggers)` of one feature, `triggers` the members of `values`, `design.reentry`'s
+    set, that hold over its `changes` and the caller's `flags`, and `level` `feature` where any does, else `unit`. A value
+    the table lacks is a DesignRefusal, never one that does not hold."""
+    holds = {"interface-change": any(c.kind == "breaking" for c in changes),
+             "two-plus-units": len({u for c in changes for u in c.touches}) > 1, **{f: f in flags for f in REENTRY_FLAGS}}
+    if unknown := [v for v in values if v not in holds]:
+        raise DesignRefusal(f"design.reentry reads {', '.join(unknown)}, which is none of {', '.join(holds)}")
+    triggers = [v for v in values if holds[v]]
+    return "feature" if triggers else "unit", triggers
+
+
+def resolve_commit(root, rev):
+    """The 40-hex commit `rev` names in the repository at `root`; a DesignRefusal where it names none."""
+    r = run_git(root, "rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}") if not rev.startswith("-") else None
+    if r is None or r.returncode:
+        raise DesignRefusal(f"{rev or 'an empty revision'} names no commit of this repository")
+    return r.stdout.decode("ascii", "replace").strip()
+
+
+def write_reentry_record(root, slug, feature, sides, shas, changes, said, memory_root="memory", today=None):
+    """The diff record of one changed feature (S4), its repo-relative path returned: `<date>-build-<first unit
+    id>-diff-<n>.md` in the build's `build/` folder, `<n>` the next number free for that unit, bound to every unit the
+    feature declares in `sides`, its answers at base and at head. `said` is `(affected, level, triggers)` as printed."""
+    units = list(dict.fromkeys(u for side in reversed(sides) for u in side.get(feature, {}).get("units", ())))
+    folder, (affected, level, triggers) = pathlib.Path(root, memory_root, "builds", slug, "build"), said
+    taken = [int(m[1]) for p in folder.glob(f"*-build-{units[0]}-diff-*.md")
+             if (m := re.search(re.escape(f"-build-{units[0]}-diff-") + r"([0-9]+)\.md$", p.name))]
+    n = max(taken, default=0) + 1
+    rel = f"{memory_root}/builds/{slug}/build/{today or datetime.date.today().isoformat()}-build-{units[0]}-diff-{n}.md"
+    fields = [("Feature", feature), ("Base", shas[0][:8]), ("Head", shas[1][:8]),
+              *(("Change", f"{c.element} · {c.field} {c.op} · {c.kind}") for c in changes),
+              ("Affected", " ".join(affected)), ("Triggers", " ".join(triggers) or "none"), ("Level", level),
+              ("Route", REENTRY_ROUTES[level])]
+    text = "\n".join([f"# {units[0]} diff {n} — {feature}", "",
+                      f"**Serves:** diff {' '.join(units)}", f"**Caused-by:** {units[0]}", "",
+                      *(f"- **{key}:** {value}" for key, value in fields), ""])
+    folder.mkdir(parents=True, exist_ok=True)
+    with open(pathlib.Path(root, rel), "x", encoding="utf-8", newline="\n") as fh:
+        fh.write(text)
+    return rel
+
+
+#: The loop item whose row holds the design input's kinds and their routes, the one list of them (S6)
+INPUT_ITEM = "item.design.input"
+
+
+def read_input_kinds(root):
+    """`{kind: route}` of a design input (S6), the outcomes and routes of the `INPUT_ITEM` row of the loop kit's
+    definition as `root` holds it, found beside this kit's own place there. No loop kit, a definition that does not parse
+    and no such row are each a DesignRefusal."""
+    import tomllib   # noqa: E402  its one reader here
+    from backlog import resolve_kit_dir   # noqa: E402  the kit's inline copy of the sibling resolver
+    try:
+        path = resolve_kit_dir("loop", "loop.toml", pathlib.Path(root, kit_rel())) / "loop.toml"
+        rows = [r for r in tomllib.loads(path.read_text(encoding="utf-8")).get("item") or () if r.get("tag") == INPUT_ITEM]
+        return {kind: rows[0]["routes"][kind] for kind in rows[0]["outcomes"]}
+    except (LookupError, OSError, ValueError, AttributeError, TypeError) as e:
+        raise DesignRefusal(f"the loop kit's {INPUT_ITEM} row, which names the input kinds, was not read: "
+                            f"{type(e).__name__}: {e}") from None
+
+
 DECOMPOSE_PLANTS = ("feature", "unknown-unit", "undesigned", "unclaimed-unit", "foreign-party", "undeclared-interface",
                     "undeclared-interface-row", "boundary", "boundary-wide", "fork-unrecorded", "fork-recorded", "fork-resolver",
-                    "fork-pick", "fork-stray", "fork-classes", "fork-classes-park", "fork-classes-held", "fork-classes-owner")
+                    "fork-pick", "fork-stray", "fork-classes", "fork-classes-park", "fork-classes-held", "fork-classes-owner",
+                    "reentry-additive", "reentry-consumer", "reentry-breaking", "reentry-held", "input", "inventory",
+                    "inventory-missing", "inventory-unbuilt", "inventory-amender", "inventory-of")
 #: The `design.forks` value a plant's own policy file sets; every other plant holds none, so the catalogue default answers
 DECOMPOSE_FORKS = {"fork-classes-park": "preference-forks-park", "fork-classes-held": "owner-decides-all",
                    "fork-classes-owner": "owner-decides-all"}
+
+
+def build_feature_record(units, *interfaces, bound="tools/fix/"):
+    """`{path: text}` of the fixture build's `feature.record-door` design: its `units`, one string, its `interfaces`,
+    `(name, producer, consumers, contract)` each, and its `bound`."""
+    rows = "".join(f"- **Interface:** {name} · producer {producer} · consumers {consumers} · contract `{contract}`\n"
+                   for name, producer, consumers, contract in interfaces)
+    return {f"memory/builds/tFix/build/{FIXTURE_DAY}-build-TOOL-tFix-1-feature-record-door.md":
+            f"# Feature design — feature.record-door\n\n**Serves:** feature-design {units}\n**Caused-by:** TOOL-tFix-1\n\n"
+            f"- **Feature:** feature.record-door\n- **Units:** {units}\n{rows}- **Boundary:** {bound}\n"}
+
+
+def write_reentry_fixture(root, files, plant):
+    """The two commits of a re-entry, input or inventory plant (TOOL-dIndexedDesign-20 S11), HEAD's returned: `files`, the
+    clean decompose build, with the plant's base state, then its head state over it. `tFix`'s first three units read CLOSED
+    at the base of an inventory plant, save the third in `inventory-unbuilt`; the head adds a fourth, the amender, and the
+    record; `inventory-of` also holds the build `tOld`, whose one unit goes from CLOSED to WONTDO."""
+    one, two, three, four = (f"TOOL-tFix-{n}" for n in (1, 2, 3, 4))
+    head = {}
+    door, close = ("record door", one, two, "open_record"), ("close record", one, two, "close_record")
+    if plant in ("reentry-additive", "reentry-held"):
+        files, head = files | build_feature_record(f"{one} {two}", door), build_feature_record(f"{one} {two}", door, close)
+    elif plant == "reentry-consumer":
+        units = f"{one} {two} {three}"
+        files, head = files | build_feature_record(units, door), build_feature_record(units, (*door[:2], f"{two}, {three}", door[3]))
+    elif plant == "reentry-breaking":
+        files |= build_feature_record(f"{one} {two}", door, close, ("record list", one, f"{one}, {two}", "list_records"))
+        head = build_feature_record(f"{one} {two}", (*door[:3], "open_record_at"), ("record list", one, two, "list_records"))
+    if plant == "reentry-held":
+        files[".governance/policy.toml"] = '[design]\nreentry = ["two-plus-units"]\n'
+    if plant == "input":
+        home, anchor = "loop", "loop.toml"   # in parts: the install-prefix ban reads a kit path
+        files[f"{kit_rel().rpartition('/')[0]}/{home}/{anchor}".strip("/")] = (
+            f'[[item]]\ntag = "{INPUT_ITEM}"\noutcomes = ["amendment", "plan-revision"]\n'
+            'routes = { amendment = "item.design.reentry", plan-revision = "item.design.inventory" }\n')
+        head = {"memory/builds/tFix/prompts/amendment.md": "# An amendment\n\nThe door also closes a record.\n"}
+    old = "TOOL-tOld-1"
+    if plant.startswith("inventory"):
+        files.update(build_agreement_spec(uid, 2, [f"docs/{uid}.md"], status="OPEN" if uid == three and plant == "inventory-unbuilt"
+                                          else "CLOSED") for uid in (one, two, three))
+        head = dict([build_agreement_spec(four, 2, ["docs/four.md"], goal="Changes a built unit." if plant == "inventory-amender"
+                                          else f"Changes what `{two}` built.")])
+        if plant == "inventory-of":
+            files.update([build_agreement_spec(old, 2, ["docs/old.md"], status="CLOSED")])
+            head.update([build_agreement_spec(old, 2, ["docs/old.md"], status="WONTDO")])
+    write_scratch_commit(root, files, f"the {plant} plant, its base")
+    if plant.startswith("inventory"):
+        base = run_scratch_git(root, "rev-parse", "HEAD")[:8]
+        ruled = [(one, "kept", "its door stands"), (two, f"amended {four}", "its call takes the new door"),
+                 (three, "retired", "nothing reads it")][:2 if plant == "inventory-missing" else 3]
+        of = "".join(f"- **Of:** {slug} @ {base}\n" for slug in ("tFix", "tOld")[:2 if plant == "inventory-of" else 1])
+        head[f"memory/builds/tFix/build/{FIXTURE_DAY}-build-{one}-inventory-1.md"] = (
+            f"# {one} inventory 1 — the built units under the revised plan\n\n**Serves:** inventory {one} {two} {three}\n"
+            f"**Caused-by:** {one}\n\n- **Input:** memory/builds/tFix/README.md@{base}\n{of}"
+            + "".join(f"- **Verdict:** {uid} · {verdict} · {reason}\n" for uid, verdict, reason in ruled))
+    write_scratch_commit(root, head, f"the {plant} plant, its head")
+    return run_scratch_git(root, "rev-parse", "HEAD")
 
 
 def write_decompose_fixture(top, plant):
     """`--decompose-fixture`: a scratch repository at `top` holding the build `tFix`, its feature `feature.record-door`
     and one planted case of `DECOMPOSE_PLANTS`, committed on `main`, HEAD's commit returned. `feature` is the clean case,
     `fork-recorded` the clean twin of the three fork faults, and each `fork-classes` case one preference and one fact fork,
-    both recorded, under agent marks, or the owner's in `fork-classes-owner`, and the value `DECOMPOSE_FORKS` plants."""
+    both recorded, under agent marks, or the owner's in `fork-classes-owner`, and the value `DECOMPOSE_FORKS` plants. A
+    re-entry, input or inventory case takes its two commits from `write_reentry_fixture`."""
     root, resolver = write_scratch_repo(top), "owner" if plant == "fork-classes-owner" else "agent"
     one, two, three = (f"TOOL-tFix-{n}" for n in (1, 2, 3))
     mark = f"RESOLVED ({resolver}, {FIXTURE_DAY}" + (", delegated)" if resolver == "agent" else ")")
@@ -1869,24 +2097,23 @@ def write_decompose_fixture(top, plant):
     units = f"{one} {two}" + {"unknown-unit": " TOOL-tFix-9", "unclaimed-unit": f" {three}"}.get(plant, "")
     consumers = f"{two}, {three}" if plant == "foreign-party" else two
     bound = "tools/fix/door.py\n- **Boundary:** tools/fix/use.py" if plant == "boundary-wide" else "tools/fix/"
-    home, record = f"memory/builds/tFix/build/{FIXTURE_DAY}-build-{one}", f"\n**Caused-by:** {one}\n\n"
     files = {".memory-tree.conf": 'MEMORY_ROOT=memory\nDISCIPLINES="tooling"\nFAMILIES="tooling:TOOL"\n'
              'SPEC_FORMAT_CUTOFF="2026-11-01"\nSPEC_EDGES_CUTOFF="2026-11-01"\nFORK_ITEM_CUTOFF="2026-11-01"\n'
              'SPEC_FORK_RECORD_CUTOFF="2026-11-01"\n',
              "memory/HYGIENE.md": "# rules\n",
              "memory/builds/tFix/README.md": "---\nslug: tFix\n---\n\n# tFix\n\n<!-- roster:units -->\n\n| # | Unit |\n|---|---|\n"
              + "".join(f"| {n} | `{u}` |\n" for n, u in enumerate((one, two, three), 1)) + "\n<!-- /roster:units -->\n",
-             f"{home}-feature-record-door.md": "# Feature design — feature.record-door\n\n**Serves:** feature-design " + units
-             + record + f"- **Feature:** feature.record-door\n- **Units:** {units}\n- **Interface:** record door · producer "
-             f"{one} · consumers {consumers} · contract `open_record`\n- **Boundary:** {bound}\n", **dict(specs)}
+             **build_feature_record(units, ("record door", one, consumers, "open_record"), bound=bound), **dict(specs)}
     for fid, kind in classes.items() if plant.startswith("fork-") and plant != "fork-unrecorded" else ():
-        files[f"{home}-fork-{fid[1:]}.md"] = (
-            f"# {one} fork {fid[1:]} — which door {fid} opens\n\n**Serves:** fork {one}" + record
-            + f"- **Fork:** {'F7' if plant == 'fork-stray' else fid}\n"
+        files[f"memory/builds/tFix/build/{FIXTURE_DAY}-build-{one}-fork-{fid[1:]}.md"] = (
+            f"# {one} fork {fid[1:]} — which door {fid} opens\n\n**Serves:** fork {one}\n**Caused-by:** {one}\n\n"
+            f"- **Fork:** {'F7' if plant == 'fork-stray' else fid}\n"
             f"- **Level:** unit\n- **Class:** {kind}\n- **Resolver:** {'owner' if plant == 'fork-resolver' else resolver}\n"
             f"- **Options:** (a) > (b)\n- **Pick:** {'(b)' if plant == 'fork-pick' else '(a)'}\n")
     if plant in DECOMPOSE_FORKS:
         files[".governance/policy.toml"] = f'[design]\nforks = "{DECOMPOSE_FORKS[plant]}"\n'
+    if plant.startswith(("reentry-", "input", "inventory")):
+        return write_reentry_fixture(root, files, plant)
     write_scratch_commit(root, files, f"the {plant} plant")
     return run_scratch_git(root, "rev-parse", "HEAD")
 
@@ -2419,12 +2646,107 @@ def run_decompose_verb(argv):
     return 1 if findings else 0
 
 
+def read_verb_flags(argv, valued, bare=()):
+    """`(words, {flag: [values]})` of a verb's arguments, a `valued` flag taking the next word, a `bare` one none; None
+    for a flag of neither or one whose value is missing or a flag itself."""
+    words, flags, rest = [], {}, list(argv)
+    while rest:
+        word = rest.pop(0)
+        if word in bare:
+            flags.setdefault(word, []).append("")
+        elif word in valued and rest and not rest[0].startswith("-"):
+            flags.setdefault(word, []).append(rest.pop(0))
+        elif word.startswith("-"):
+            return None
+        else:
+            words.append(word)
+    return words, flags
+
+
+def run_reentry_verb(argv):
+    """`--reentry <slug> --base <rev> [--head <rev>] [--flag <value>]... [--write]` (TOOL-dIndexedDesign-20 S5): one line
+    per interface change, two per feature, its affected units and its level, triggers and route, then the population line,
+    last. `--write` writes each changed feature's diff record. 0 when every feature is classified, 1 on a usage error, a
+    slug naming no build at either commit or a flag the diff derives, 2 on what the readers refuse."""
+    said = read_verb_flags(argv, ("--base", "--head", "--flag"), ("--write",))
+    words, flags = said or ([], {})
+    raised = flags.get("--flag", [])
+    bad = "" if (len(words) == 1 and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]*", words[0]) and len(flags.get("--base", ())) == 1
+                 and len(flags.get("--head", ())) < 2) else "it takes one slug, one --base and at most one --head"
+    if strays := [f for f in raised if f not in REENTRY_FLAGS]:
+        bad = bad or f"--flag {strays[0]} is none of {', '.join(REENTRY_FLAGS)}, the two values a caller judges"
+    root = read_repo_root()
+    try:
+        if not bad:
+            slug, memory_root = words[0], (read_design_conf(root).get("MEMORY_ROOT") or "memory").replace("\\", "/").strip("/")
+            shas = [resolve_commit(root, rev) for rev in (flags["--base"][0], flags.get("--head", ["HEAD"])[0])]
+            if all(run_git(root, "cat-file", "-e", f"{sha}:{memory_root}/builds/{slug}").returncode for sha in shas):
+                bad = f"{slug} names no build at {shas[0][:8]} or at {shas[1][:8]}"
+        if bad:
+            print(f"design-lib: REFUSING — {bad}; usage: design_lib.py --reentry <slug> --base <rev> [--head <rev>] "
+                  "[--flag <value>]... [--write]")
+            return 1
+        values = read_design_policy("design.reentry", root)
+        sides, written = [read_feature_designs(root, slug, sha) for sha in shas], []
+        found = derive_interface_changes(*sides)
+        for feature, changes in found.items():
+            level, triggers = derive_reentry_level(changes, values, raised)
+            affected = list(dict.fromkeys(u for c in changes for u in c.affects))
+            for c in changes:
+                print(f"design-lib: reentry {feature} · {c.element} · {c.field} {c.op} · {c.kind}")
+            print(f"design-lib: reentry {feature} · affected {' '.join(affected) or 'none'}")
+            print(f"design-lib: reentry {feature} · level {level} · triggers {' '.join(triggers) or 'none'} · route "
+                  f"{REENTRY_ROUTES[level]}")
+            if changes and "--write" in flags:
+                written.append(write_reentry_record(root, slug, feature, sides, shas, changes, (affected, level, triggers),
+                                                    memory_root))
+                print(f"design-lib: reentry {feature} · wrote {written[-1]}")
+    except (DesignRefusal, OSError) as e:
+        print(f"design-lib: REFUSING — {e}")
+        return 2
+    print(f"design-lib: reentry {slug} · "
+          + " · ".join(f"{len(side)} feature(s) at {name} {sha[:8]}" + (f" ({render_overlap_names(sorted(side))})" if side else "")
+                       for name, side, sha in zip(("base", "head"), sides, shas))
+          + ("" if found else " · classified nothing, neither commit holding a feature-design record")
+          + f" · design.reentry {' '.join(values)} · {sum(map(len, found.values()))} change(s) · {len(written)} record(s) written · "
+          "does not check whether a contract change breaks its meaning, an interface nobody declared, a change of Units or "
+          "Boundary, whether a --flag was warranted, which holds for every feature read, or a diff record edited by hand")
+    return 0
+
+
+def run_input_verb(argv):
+    """`--input <slug> --kind <kind> <path> [--at <rev>]` (TOOL-dIndexedDesign-20 S6): the design input pinned as
+    `<path>@<sha8>` and the route of its kind. 1 on a usage error, a kind the loop's row does not declare or a path the
+    commit does not hold as a file, 2 on a revision naming no commit or a row that cannot be read."""
+    said = read_verb_flags(argv, ("--kind", "--at"))
+    words, flags = said or ([], {})
+    if len(words) != 2 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]*", words[0]) or len(flags.get("--kind", ())) != 1 \
+            or len(flags.get("--at", ())) > 1:
+        print("design-lib: REFUSING — usage: design_lib.py --input <slug> --kind <kind> <path> [--at <rev>]")
+        return 1
+    root, path, kind = read_repo_root(), words[1].replace("\\", "/").removeprefix("./"), flags["--kind"][0]
+    try:
+        kinds, sha = read_input_kinds(root), resolve_commit(root, flags.get("--at", ["HEAD"])[0])
+    except DesignRefusal as e:
+        print(f"design-lib: REFUSING — {e}")
+        return 2
+    held = run_git(root, "cat-file", "-t", f"{sha}:{path}")
+    if kind not in kinds or held.stdout.strip() != b"blob":
+        print("design-lib: REFUSING — " + (f"{kind} is no design input kind; the kinds are {', '.join(kinds)}" if kind not in kinds
+                                           else f"{path} is no file of {sha[:8]}"))
+        return 1
+    print(f"design-lib: input {words[0]} · {kind} · {path}@{sha[:8]} · route {kinds[kind]}")
+    return 0
+
+
 def main(argv):
     usage = ("usage: design_lib.py --parse <path>... | --design [--build <slug>] | --chain-specs <cutoff> | "
              "--section <tag> <path>... | --section-table | --edges <path>... | --bundle <tag>... | "
              "--overlaps [<spec>...] | --overlaps --record <slug> | --agreement [<slug>] [--ref <sha>]... | "
              "--agreement-fixture <dir> --plant " + "|".join(AGREEMENT_PLANTS) + " | --decompose [<slug>] | "
-             "--decompose-fixture <dir> --plant " + "|".join(DECOMPOSE_PLANTS) + " | --reuse <cutoff> (<spec>... | -)")
+             "--decompose-fixture <dir> --plant " + "|".join(DECOMPOSE_PLANTS) + " | --reuse <cutoff> (<spec>... | -) | "
+             "--reentry <slug> --base <rev> [--head <rev>] [--flag <value>]... [--write] | "
+             "--input <slug> --kind <kind> <path> [--at <rev>]")
     if argv[:1] == ["--reuse"]:
         return run_reuse_verb(argv[1:])
     if argv[:1] == ["--overlaps"]:
@@ -2433,6 +2755,10 @@ def main(argv):
         return run_agreement_verb(argv[1:])
     if argv[:1] == ["--decompose"]:
         return run_decompose_verb(argv[1:])
+    if argv[:1] == ["--reentry"]:
+        return run_reentry_verb(argv[1:])
+    if argv[:1] == ["--input"]:
+        return run_input_verb(argv[1:])
     if argv and argv[0] in FIXTURE_WRITERS:
         return run_plant_fixture(argv[0], argv[1:])
     if not argv or argv[0] not in ("--parse", "--design", "--chain-specs", "--section", "--section-table",

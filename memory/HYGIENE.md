@@ -939,7 +939,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-82 kinds · 28 purposes pending
+84 kinds · 28 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -1025,6 +1025,8 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `feature-design` | `record.feature-design` | `memory/builds/*/build/*-feature-*.md` | `hand` | — | `gov-architect`, `gov-planner`, `item.design.decompose` | `memory hygiene` | a feature's design: its units, the interfaces between them by producer, consumers and contract, and its write bounds |
 | `fork` | `record.fork` | `memory/builds/*/build/*-fork-[0-9]*.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one resolved fork of a spec's open questions: its level, class, resolver, its ranked options and the pick |
 | `roster` | `record.roster` | `memory/builds/*/README.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a build's planned units: the README's authored Units table, the roster the build method detects |
+| `diff` | `record.diff` | `memory/builds/*/build/*-diff-[0-9]*.md` | `design_lib.py --reentry --write` | — | `gov-architect`, `gov-planner`, `item.design.reentry` | `memory hygiene` | a feature's interface changes between two revisions, each additive or breaking, and the re-entry level they derive |
+| `inventory` | `record.inventory` | `memory/builds/*/build/*-inventory-[0-9]*.md` | `hand` | — | `gov-architect`, `gov-planner`, `item.design.inventory` | `memory hygiene` | a revised plan's verdict on each built unit, pinned to the input that revised it |
 
 <!-- /gen:record-kinds -->
 
