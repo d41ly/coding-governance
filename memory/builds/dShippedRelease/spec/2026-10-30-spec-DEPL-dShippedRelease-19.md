@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-19 — the integrations `import` of an adopter's CI jobs as legs: only a job ruled `import`, test jobs only, each through an adapter row
 
-**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0429@78bd7623 whole
 
@@ -271,7 +271,7 @@ TOOL-dWitnessedBar-28's schema lands.
 
 ## 7. Gates
 
-`measure-legs selftest` · `govkit selftest` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `govkit acceptance matrix` · `playbook render selftest` · `integrations adapters` · `integrations release`
+`measure-legs selftest` · `govkit selftest` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `govkit acceptance matrix` · `playbook render selftest` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures`
 
 New arm: tools/integrations/ci_import.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC9 AC12 · planted census and ruling records, a workflow with each kind of job, a deleted row, saved conclusions of each state · none
 
@@ -311,6 +311,7 @@ anything, that a job's verdict covers the SHA being landed, or any host but GitH
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 and S1 to S6, §3, §4, §5, §6 AC1, AC5, AC7, AC10 and new AC12, §7, §8 F1, F4 and F5, §10 · re-grounded on HEAD `04fefcde5c`: the census, the rulings, the remote reader and the grant check are landed, the census now refuses a job for more than its patterns, so `plan` asks its reader and not the table alone, `fetch_api` is `read_api` with a saved-responses directory, a grant with scopes owes its own scope probe, the overlay row goes through unit 28's door, `kind.gate-leg` registers no schema, so `import` holds until TOOL-dWitnessedBar-28 lands (F5), and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-28 · §7 · the leg line gains compose-systemd engine fixtures, whose guard Files touched trips since DEPL-dShippedRelease-6's engine, as the spec-token checker named it at 738ecd3097, by the brief 2026-12-28-prompt-DEPL-dShippedRelease-77-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 
