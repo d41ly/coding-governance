@@ -234,6 +234,10 @@ Cite ids, never line numbers.
 | [TOOL-aPromptedMandate-7](../builds/aPromptedMandate/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | the leg's SOURCE-level no-write arm (check-unattended.test.sh) greps… |
 | [TOOL-aPromptedMandate-9](../builds/aPromptedMandate/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-18 | nothing in the driver's precondition chain has a timeout and the… |
 | [TOOL-aPromptedMandate-14](../builds/aPromptedMandate/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-19 | marker-contract.test.sh gates the four readers of the generated… |
+| [TOOL-aProppedDoor-9](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | AN AUDIT CALLS A UNIT BUILT IN ITS OWN WORKTREE STALLED. --audit reads… |
+| [TOOL-aProppedDoor-10](../builds/aProppedDoor/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE CARD STILL SAYS A BUILD WAITS FOR KICKOFF'S GO. The kickoff fact… |
+| [TOOL-aProppedDoor-11](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | THE LANDER LANDS A RUN WHOSE CLOSE REFUSED. push-main.sh --land --slug… |
+| [TOOL-aProppedDoor-12](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | MOST PAUSES OF AN ATTENDED BUILD ARE ASKED ONLY AT THE CLOSE. Under… |
 | [TOOL-aProvenReuse-6](../builds/aProvenReuse/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-31 | THE BOUNDED-OBSERVATION ARMS ARE WALL-CLOCK ASSERTIONS AND FLAKE UNDER… |
 | [TOOL-aPrunedIndex-5](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS rule-stated-with-no-check-that-fails EARNED A GATE AT ITS… |
 | [TOOL-aPrunedIndex-6](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS two-answers-to-one-question EARNED A GATE AT ITS SECOND… |
@@ -553,7 +557,6 @@ Cite ids, never line numbers.
 | [TOOL-dFurnishedOrders-69](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-23 | SPECS OF aScoutedSeam OMIT LEGS THEIR FILES TRIP. Since… |
 | [TOOL-dFurnishedOrders-70](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | a deploy prefix of "." is accepted: apply lands every kit at the… |
 | [TOOL-dFurnishedOrders-71](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | ROOT of tools/govkit/matrix.py climbs one directory too high where the… |
-| [TOOL-dFurnishedOrders-74](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | MED | — | 2026-12-24 | ATTENDANCE READS AN APP NOTICE AS AN OWNER TURN. The transcript line of… |
 | [TOOL-dFurnishedOrders-76](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | LOW | — | 2026-12-24 | THE ORIENTATION SCOUT RUNS INLINE WHERE NO BUILD FOLDER EXISTS.… |
 | [TOOL-dFurnishedOrders-77](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite spawn-guard self-test red at 1142b3cb on the daily held… |
 | [TOOL-dFurnishedOrders-78](../builds/dFurnishedOrders/BACKLOG.md) | OPEN | HIGH | — | 2026-12-24 | held red: suite build-index selftest red at 1142b3cb on the daily held… |

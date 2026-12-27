@@ -91,6 +91,6 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 | flake | `2026-12-26-build-PLAY-aStandingOrder-1-flake-2.md`, `2026-12-26-build-PLAY-aStandingOrder-1-flake-1.md` |
 | research | `2026-12-26-build-PLAY-aStandingOrder-1-6-report.md`, `2026-12-26-build-PLAY-aStandingOrder-1-1-designs.md` |
 | logs | `2026-12-26-build-PLAY-aStandingOrder-1-runlog-1305c508.md`, `2026-12-26-build-PLAY-aStandingOrder-1-role-metrics.tsv` and 16 more under build/ |
-| open asks | `BACKLOG.md`, 13 open |
+| open asks | `BACKLOG.md`, 12 open |
 | card ref | `refs/gov/builds/aStandingOrder/card` |
 <!-- /gen:build-routes -->

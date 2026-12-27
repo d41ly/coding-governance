@@ -969,7 +969,8 @@ machine only, as `<utc> <line> · attendance <value>`.
 
 ## Starting a build: `run.py`, its client, and the hosted path
 
-The supervisor drives a build whether you attend it or not; your session is its client. Start a build,
+The supervisor drives a build whether you attend it or not, wherever this node can start one; your session is
+then its client. Start a build,
 from the runtime kit's directory or by its path: <!-- usage: script:tools/runtime/run.py f87d01c9 -->
 
 ```text
@@ -979,23 +980,35 @@ python run.py <slug>
 **The verb.** It decides who drives, takes the build lease (`unattended.sh --lease acquire build
 <slug>`; a refusal prints the lease's own line and exits 1), and hands the build over. When the
 supervisor drives, it runs the node tick for that build alone, `resume-tick.sh --build <slug>`, which
-starts the build's supervisor or finds it live, and prints `run — <slug> · supervisor · epoch <n>`. No
+starts the build's supervisor or finds it live, and then prints one `run —` line that names the driver. No
 other build's supervisor is started, and the tick's other steps wait for the scheduled tick. Its last line
 is always the `next —` line `next.py --tail` prints. Running it again is safe: the lease is yours already
 and the tick finds the supervisor live, so a second one never starts.
 
-The line `run — <slug> · supervisor · epoch <n>` says who drives the build, not that its supervisor
-started. Read all the lines above it together. If any reads `· started` or `· live`, the supervisor runs,
-whatever else is printed. If none does, `· starting elsewhere` means another tick is starting it,
-`· liveness unknown` means the tick could not tell whether it runs and started none, and `resume-tick:
-timed out` means the tick outlasted its bound and may have started it all the same, so run the verb again
-and look for `· live`. Otherwise the remaining `supervisor —` and `resume-tick:` lines say why none was
-started; `resume-tick: exited <n>` carries the tick's own reason.
+**The `run —` line** says who drives, as the tick answered. It takes one of three forms:
+
+```text
+run — aFoo · supervisor · epoch 1
+run — aFoo · this session drives · not started: run.host requesting-node not registered · next: python <path>/next.py aFoo
+run — aFoo · driver not known · resume-tick: timed out after 600 s · next: python <path>/run.py aFoo
+```
+
+- **`supervisor`**: the build's supervisor started, was live already, or is being started by another tick. Your
+  session is its client.
+- **`this session drives`**: no supervisor started, for the reason the line gives. Your session drives the build
+  itself, from the command after `next:`. `run.py` writes the marker described under "The hosted path" with the
+  one line `driver session`, so a tick registered later starts no second driver.
+- **`driver not known`**: the tick could not tell whether a supervisor runs, or it outlasted its bound and may
+  have started one. Run the verb again, as the line says.
+
+Once you have repaired what the reason names, `run.py <slug>` removes the marker, asks the tick again and hands
+the build to the supervisor. The lines above the `run —` line are the tick's own;
+`resume-tick: exited <n>` carries its reason when it refused.
 
 **Who drives.** `run.py` reads `runtime.act-harness` through the policy kit and then two rows of that
 harness's capability table, `subagent-start` and `schema-return`: the spike's proof that a role-typed
 Workflow agent runs inside a headless act session and that its return reaches the session. Both `yes`,
-the supervisor drives. Any other value, `unmeasured` included, or a `runtime.act-harness` the policy kit
+the build is handed to the supervisor, and the `run —` line above says whether one drives. Any other value, `unmeasured` included, or a `runtime.act-harness` the policy kit
 refuses, and your session hosts the driver instead, printing which row decided it:
 
 ```text
@@ -1018,13 +1031,15 @@ prints the `step —` line while you attend with `announce`, and prints the harn
 its last line; the Skill passes them unchanged. The act-binding pack then judges that `Workflow` call in
 your session against the act's binding, named call and the marker's epoch: a call after the lease's
 epoch moved is denied `stale-epoch`, and a call carrying no `act` is your own and keeps
-`runtime.attended-judge`'s answer. The hosted path still runs the build harness's attended mode, with
-the checks that mode loses, until the spike's rows read `yes`.
+`runtime.attended-judge`'s answer. A marker reading `driver session` names no epoch, so no act is hosted
+there: `--host-act` refuses, exit 2, `run — refused · <slug> · this session drives the build, so no hosted act
+is minted · next: python <path>/next.py <slug>`. A hosted build with a run passes `mode: 'unattended'` in each
+harness call. Only a build with no run uses the harness's attended mode, and loses the checks that mode leaves out.
 
 **One driver per build.** The node tick skips a slug whose hosted marker exists, printing `supervisor —
 <slug> · hosted in session`; `run.py --host-act` refuses, exit 2, `run — refused · <slug> · supervisor
 <pid> drives it`, while the slug's supervisor is alive; and `run.py <slug>` under the supervisor clears
-a marker an earlier hosted run left. So a model session never drives a build a supervisor can drive.
+a marker an earlier run left. So a model session never drives a build a supervisor can drive.
 
 **The actor kinds.** Every item names an actor of one of five kinds, registered as `point.actor-kinds`:
 the supervisor launches a role act for `role`, runs a command item through its adapter row for `command`
@@ -2199,8 +2214,12 @@ python lifecycle.py resume <slug>
 python lifecycle.py withdraw <slug>
 python lifecycle.py supersede <slug> --by <successor slug>
 python lifecycle.py attend <slug> [--value announce|confirm-steps|confirm-acts]
+python lifecycle.py attend <slug> --confirm <item tag> [--confirm <item tag> ...]
 python lifecycle.py unattend <slug>
 ```
+
+Add `--repo <path>`, the folder of the worktree the build is in, and the command runs from any folder. The lines a
+held run prints for you carry it already.
 
 **The terminal proof.** Every verb first checks that standard error is your interactive terminal. Without that
 proof it prints `life — proposal · …` with the record it would have written, and exits 2 having written nothing.
@@ -2253,7 +2272,39 @@ build's mail, and the holder's ack wakes it.
 - `repository`: in force for every build.
 
 `python lifecycle.py attendance --build <slug>` prints the newest override in force, or the policy value of
-`attendance` when none is. The breakpoints read their `attendance` value through it.
+`attendance` when none is. The breakpoints read their `attendance` value through it. A terminal belongs to no
+session, so while `attendance.scope` reads `session`, `attend` and `unattend` typed there are refused, naming the
+key: the record could never be in force.
+
+**A run that waits for you.** Ask in chat to attend a build, and the session opens it held
+([opening a build](open-build.md)). The hold prints one line for you. Copy it into any terminal, from any folder:
+
+```text
+python "C:/repo/.claude/worktrees/aFoo/tools/runtime/lifecycle.py" attend aFoo --value confirm-steps --repo "C:/repo/.claude/worktrees/aFoo"
+```
+
+The run goes on once your record is there, and only then. `unattend` in place of `attend`, with no `--value`, lets
+it go on without you. The session learns of it from a command it leaves running in the background, the
+`attendance --build <slug> --since <commit> --wait` line the hold prints beside yours. That command reads this
+clone's copy every 15 seconds and asks the remote every 5 minutes (both PINNED). It says once what does not answer
+and goes on, and gives up after `flow.wait-ceiling` hours. If somebody rewrote the ref of your records since the hold, no
+later record can end it, so it stops with exit 2 and prints the way out. If the session was closed meanwhile, ask any session to resume the build.
+
+**Confirming a pause.** Under `confirm-steps` and `confirm-acts` the build stops at each gate the value adds, and
+the refusal prints your line, with one `--confirm <item tag>` for each gate. It writes the value in force again with
+the tags you confirm and the commit the build stands at. A tag that no gate is held at is refused, naming the ones
+that are. Only this record releases such a gate, and only in the run it was given in.
+Some pauses come late. A run that goes straight from its opening into building asks you to confirm the design at the
+close, and under `confirm-acts` the acts before the close go on and are confirmed there together. Nothing lands before
+your confirmation where the session heeds the close (TOOL-aProppedDoor-12).
+
+- `attendance --build <slug> --confirms` lists the confirmations, newest first: `confirm · <tag> · <commit> · <record>`.
+- `attendance --build <slug> --adds ask-live` exits 0 while you attend under a value that lets a session ask you.
+- `--cached` on any of these reads fetches nothing.
+
+**Questions while you attend.** A session with a run in progress may not ask you a question. The guard that refuses it
+allows one while you attend the build under a value that adds `ask-live`, and once this node saw the run land. It
+answers both without starting the driver.
 
 **Witnesses.** `python lifecycle.py witness <slug> item.life.request` answers whether the build holds a request.
 `python lifecycle.py witness <slug> item.life.close` answers whether its close is recorded with no lease of it
@@ -2920,6 +2971,8 @@ a skill over the unattended kit's driver, `unattended.sh`, until the build that 
 `run-lease.js` module they share, live in the runtime kit's folder. Each fragment names `{kit}/runtime/` and the
 owner `runtime`, and `settings-merge.py` renders all four into `.claude/hook-packs.json`, behind the one
 `dispatch.js` entry of `PreToolUse`, `PostToolUse`, `Stop` and `StopFailure`. `check-wiring.sh` grades them.
+The stop guard refuses a run's turn end at most `STOP_GUARD_BLOCKS` times between two commits, six by default, so
+each new commit starts the count again and a session that commits nothing is let out.
 
 **`driver.sh`.** A pack reaches the unattended kit's driver only through `driver.sh` beside it.
 `bash driver.sh --dir` prints the unattended kit's folder, read from the install receipt first, then found
@@ -2963,7 +3016,9 @@ restart, do not register `gov-resume-tick`. A conf that still sets one of the ke
 
 **`/unattended` is a client of `run`.** After preflight and kickoff, the skill's slug path ends with
 `run <slug>` (`python <prefix>/runtime/run.py <slug>`), which hands the build to the node's supervisor. The
-supervisor drives every pass, and the session watches with `unattended.sh --status <slug>`.
+supervisor drives every pass, and the session watches with `unattended.sh --status <slug>`. Where the `run —`
+line reads `this session drives`, no supervisor started and the session goes on itself, from the `next.py`
+command the line ends with.
 
 **The upgrade steps.** Three steps carry an existing install across. All three run
 `govkit/steps/unattended_dissolve.py`, and each has a `down` that restores its files byte-identical:

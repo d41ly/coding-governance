@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.165 -->
+<!-- gov:kit unattended@1.166 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -31,6 +31,36 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   by compare-and-swap after every precondition and BEFORE the rotation and the scaffold, so a race it
   loses (check 108) or a write that does not complete (check 109) leaves the tree untouched.
   `UNATTENDED-STOPS.md` §7 is the contract; undeclared, the switch is `off` and one NOTE says so.
+- `--open-build` — `--open-build <slug> --keepalive-id <id>` opens a build whose folder you have written,
+  or reopens one whose run has finished, whatever `attendance` reads (`TOOL-aProppedDoor-2`). In order: it
+  refuses what needs no write to refuse; cuts `branch/<slug>` where `HEAD` is the default branch or
+  detached, from the advertised tip under `in-place` and from `HEAD` otherwise; asks check 114 of what
+  `HEAD` carries and what lies uncommitted together, an earlier render's views only once they are made
+  anew; adds the README's row to
+  `<memory root>/project/readme-contract.txt` and renders the generated index; commits the folder with
+  both; pushes the branch, never forced, where `ANCHOR_SCOPE` is `published` and the default branch does
+  not hold the folder; and runs `--preflight`, whose refusals and lines are its own. It commits everything
+  uncommitted, so a stray file is refused by name before anything is staged. What another process saves in the tree
+  while the verb runs is not the verb's: it is named, left as it is and in no commit, and a path such a process
+  staged stops the commit, whatever its name. So does one it saves in the registry, or in a README that is to get the
+  `spec-audit:` line, before the verb writes there; a registry then keeps both rows. Its own refusal is check 122:
+  no README, a run that is not finished (go on with `--resume`), no index generator, an anchor that cannot
+  authorize a folder the default branch does not hold, an unfinished merge, a git or hook refusal. A stop
+  before the commit gives back what the verb wrote, each file only while it still holds those bytes, then the
+  index and the branch, and touches no other file. A view comes back with the line endings git gives it.
+  Where another process changed one of the verb's own files, moved the branch or held git's index lock, the
+  last line opens `could not put back`, says which, and names the tree and the index as found. A stop after it undoes nothing: the last line names the commit
+  and whether it was pushed, and the same command goes on from there. Where the build is opened for the
+  first time under `authorized-by: prompt` and `## The prompt` of its record quotes the owner asking for the
+  spec audit, it writes the dated `spec-audit:` line; any other such ask prints `spec-audit — not taken` with
+  the reason, one in words another session wrote among them. It takes no `--waive`: a run with a directive to waive commits its folder by hand and calls
+  `--preflight`.
+  `--open-build <slug> --attended` is the same opening for an owner who asked to attend
+  (`TOOL-aProppedDoor-3`). It takes no `--keepalive-id`, and after the preflight it goes on in the same call:
+  it commits the run record, pushes the branch where `ANCHOR_SCOPE` is `published`, holds the run
+  `--until attend`, commits the held record and prints the owner's command. A stop between the preflight and
+  the hold leaves a live run, and the last line says so with the `--hold` call that finishes the work. With
+  no runtime kit installed the flag is refused, since nobody could write the owner's record.
 - `--phase` — writes a phase and its witness. Without it the vocabulary is decorative: only
   `--preflight` and `--close` ever wrote one, so every member between them entered the file only by
   hand-editing an artifact this kit calls generated. A move past a step exit is held, before anything is
@@ -40,8 +70,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   While the owner attends, by `handoff.py owner-question` asked with the run's session and lease start, each held
   gate is also written as a `decision` row
   ending ` · asked live · withheld policy`, and `owner question — asked live · <item tag> · owner-gate` prints
-  before the refusal: put the question to the owner now. Their disposition record naming the tag releases the
-  gate, never an answer the run writes.
+  before the refusal: put the question to the owner now. The owner's record releases the gate, never an answer
+  the run writes: a confirmation where `attendance` places it, else a disposition record naming the tag.
 - `--park` — records a decision: the question, the reason, and either the run's own pick, `--pick
   "<resolution>"`, or the class that withholds it, `--withheld <class>`. Refused on a terminal
   record, and with no run-state file: a park minted for a run that never started records nothing
@@ -79,12 +109,15 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   the reviews `review.<stage>` places, the owner gates `autonomy` and `attendance` place, each `review.breakpoints`
   member, and under `decisions.major = "author-owner-ratifies"` the owner item at `item.build.ratify`
   where a tracked spec carries a fork resolved `(agent, <date>, delegated)`. An owner line's release is
-  `authorization`, `held` or `released <record> <word>`, and `passed before placement` on each owner gate
+  `authorization`, `held`, `released <record> <word>` or, for a gate `attendance` places, `confirmed <record>`,
+  and `passed before placement` on each owner gate
   of a build whose README's first commit does not contain the loop kit's placement of the module
   (`TOOL-dDeclaredLoop-53`), which no hold reads as `held`. Under an `attendance` value that adds an
   interaction, a `breakpoints: attendance · <value> · adds <members>` line follows the breakpoint lines, before
   any `breakpoints: held` line, naming each interaction still a stand-in (`KICK-dKeptSession-17`); no hold
-  reads it. Beside an owner gate reading `held` where no
+  reads it. Before that line `breakpoints: confirm · <tags>` names the gates that wait for the owner's
+  confirmation: `lifecycle.py attend <slug> --confirm <tag>` alone releases them, never a disposition record,
+  and check 82 prints that line and the one that waits for it (`TOOL-aProppedDoor-3`). Beside an owner gate reading `held` where no
   commit adds the build's README under the memory root, a last `breakpoints: held · no commit adds <path> ·
   root from <conf>` line names the path looked for and the conf its root came from, `.unattended.conf`,
   `.memory-tree.conf` or `default` (`TOOL-dDeclaredLoop-64`, `TOOL-dDeclaredLoop-75`); no hold reads it. Fire a review line through `--trigger` with its
@@ -597,6 +630,26 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   nothing; a `--no-verify` commit skips it, and check 23 still grades that pass at the close. An
   AMEND of a pass commit is graded too, and every undeclared path in it is refused, held or not:
   a `--dispatch` would anchor at the commit the amend replaces, which check 23 never grades.
+  **WORK WITH NO RUN IS ASKED FIRST, run or no run on this branch** (`TOOL-aProppedDoor-5`). A commit belongs
+  to each build whose folder it touches and each whose unit id stands in its subject or a `Pass:` trailer. For
+  one opened on or after `RUN_RECORD_CUTOFF` with no live run, check 123 refuses a new file under its `spec/`,
+  `build/` or `reviews/`, and a path outside every build folder that opening it may not write, an index passing
+  by its name, and a path that reads again as it does where the branch left the default one, the registry with this
+  build's row added included. Except under an in-place `LANDER_MODE`, a commit being made must read so where it left the
+  local default branch too, since undoing what landed there alone is work. The run is read in the commit's own tree: none with no `RUN.md`; finished at `LANDED` or
+  `ABORTED`, with `abandoned` set, or at `LANDING` or a hand-off's `HELD` once the last fetched default branch
+  holds that record; else live, as is the run a commit itself ends. A merge of the default branch is judged by
+  what the merge wrote, a path that reads neither as a parent holds it nor as git's own merge of the two gives
+  it; any other merge and a `Red-fix:` commit not at all. A blank key asks nothing. A
+  question git does not answer is said and passes, since the push asks again. So is one that needs the landed
+  tip in a clone that knows no default branch: the note names the repair, and a run waiting to land reads live.
+- `--check-pushed` — `--check-pushed`, commits on stdin, one per line, run by the `pre-push` hook over what a
+  push publishes where `RUN_RECORD_CUTOFF` is declared. It asks check 123 of each, by its own tree and its first
+  parent, so a commit whose hook was skipped is refused here, and work done while a run was live stays good
+  after it. It prints one refusal per commit and the way out: a branch from what has landed, the run opened there,
+  the commits picked onto it. Exit 1 refuses, and the hook then refuses the push as `work-unrecorded`; exit 2
+  is a list that did not read, no commit on stdin among them, or a run whose landing this clone cannot tell,
+  said and never taken for a pass.
 - `--claims` — every run claim and lease on the remote, one TAB-separated row each: name, node or
   fleet tag, status, beat age in seconds and verdict, `live`, `stale`, `held`, `terminal` or
   `unknown`, sorted by name. The name is the slug of a build lease or a legacy claim and the tail
@@ -1062,7 +1115,9 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   is the one verb safe to call before a run exists.
 
 - `--hold` — the non-terminal stop. `--hold <slug> --code <c> --until <cond> --reason <text>`
-  plus exactly one of `--reaped <id>` and `--keepalive-unreachable <node>`. It writes `HELD`, the
+  plus exactly one of `--reaped <id>` and `--keepalive-unreachable <node>`. Held `--until attend`, the run waits
+  for the owner's attendance record, and the verb prints the owner's command and the line this session leaves
+  running in the background to be woken by it. It writes `HELD`, the
   code, the release condition, the phase it was held from and the moment, and RELEASES the slug's
   lease; `--resume` is the only way out. The code comes from a SECOND closed vocabulary beside the
   halt codes, never an extension of them — a halt code ends a run and a hold code pauses one, and
@@ -1152,7 +1207,8 @@ under its Close heading.
    research, choose, write a build folder and push BEFORE their first verb, which is the longest
    unattended stretch a run has; a step written inside one path is a step the others do not run.
    `Resume` is the one path it does not bind: a resumed session inherits a job it did not schedule,
-   so that path reaps before it schedules.
+   so that path reaps before it schedules. A run that a kickoff's Step 5 starts has oriented already, and
+   schedules it before the prompt path's step 2.
 2. **What the tick runs, in order**, and only once this session's `--preflight` has written
    the run's record; before that it does nothing. A tick issued earlier meets a refusal that is
    expected and is never a signal to reap the keepalive `--preflight` is about to need: `--resume`
@@ -1194,7 +1250,8 @@ under its Close heading.
 
 **What wakes a stalled run** is protocol §5's three actors, and all three read one predicate,
 `unattended.sh --liveness <slug>`, the one to run by hand to see what they will see. The stop-guard
-refuses a turn end while the run is non-terminal and not HELD, up to `STOP_GUARD_BLOCKS` times; the
+refuses a turn end while the run is non-terminal and not HELD, up to `STOP_GUARD_BLOCKS` times between two
+commits of the run; the
 stall-recorder writes an API-error end to the `stall` sidecar; the resume-tick resumes a run from
 another process on the verdicts §5 names as acting, not `STALE` alone. The tick's registration line
 is in the kit README.
@@ -1237,7 +1294,8 @@ one are two acts with two authorizations.
      counts, and the build has to be landed first.
    - **A build already run once is not closed to you.** A `RUN.md` in a terminal phase is RETIRED by
      preflight to `RUN.<phase>.<blob8>.md` beside it, and a fresh one starts; stdout names both paths.
-     Never move, edit or delete a finished record yourself.
+     Never move, edit or delete a finished record yourself. Where you add to the folder first, a new prompt
+     record say, `--open-build` commits that with its render and then preflights.
    - **READ the README — it is also the ROSTER.** Its authored Units table is the build's roster
      (M2), and its Start-here section carries the state, the classification and the next action.
 2. **Only if the invocation named a directive to waive: THIS IS THE LAST OWNER TURN.** Otherwise skip
@@ -1252,9 +1310,15 @@ one are two acts with two authorizations.
    `unattended.sh --preflight <slug> --keepalive-id <id> [--waive <handle> --reason "<why>"]`. Its
    refusals are its verb entry's, each names itself, and it writes nothing until all pass. It does
    NOT refuse because another build is live: it announces the concurrent runs and continues. A
-   FIRST preflight, with no run-state file yet, refuses a branch carrying a commit the default branch
-   does not hold that touches anything outside this build's folder and the declared generated
-   indexes (check 114), and prints the fresh-worktree recovery. One line
+   FIRST preflight, with no run-state file yet, refuses a branch that carries what opening a build does
+   not write (check 114, `TOOL-aProppedDoor-1`), and prints the recovery: a fresh worktree off the tip
+   that was measured. Outside the build's folder an opening writes this build's one registry row in
+   `<memory root>/project/readme-contract.txt`, and the bytes that the renderers of the default branch give
+   for a generated index, a parent build's README and the two hook files. Under `in-place` the measure is
+   the advertised tip alone, and the local default branch where the remote gave none; under `primary` it is
+   both, and an index passes by its path. The bytes come from the run-gates kit's `regen.py --expected`,
+   which can take minutes; without that kit an index passes by its path and a `NOTE` says so. One line
+   names the tip that was measured. One line
    before `preflight OK` states the spec-audit posture —
    `unattended: spec-audit — opted in by README spec-audit: <date>`;
    `unattended: spec-audit — opted in by project default SPEC_AUDIT_DEFAULT: <date>` when the README
@@ -1289,9 +1353,10 @@ one are two acts with two authorizations.
    (`TOOL-aPunctualDriver-4`).
 4. **`/session-kickoff`, if the project ships it — after preflight, never before.** Its unattended
    hand-back fires only when a non-terminal run-state file exists, which only `--preflight` creates;
-   invoked first it halts at its READY card for a confirmation nobody is present to give. It buys the
-   manifest audit, the pointer map, the tier rule and the front-loaded traps. Skip it silently where
-   the project has no such skill.
+   a kickoff that runs first opens the build itself, by its Step 5, before this path has asked its waivers,
+   or, where no run can open, stops for a go nobody is present to give. Run here, it buys the manifest
+   audit, the pointer map, the tier rule and the front-loaded traps. Skip it silently where the project has
+   no such skill.
 5. **If the README carries `asks:`, read `UNATTENDED-ASKS.md` whole before the first roster row.**
    Orient per mandated ask, ending each in one state (§3); hold an ask graded not ready on an owner
    call, never a guess (§4); file a discovery in this build's own `BACKLOG.md` with its `SEV` row in
@@ -1318,9 +1383,13 @@ README the OWNER lands (`UNATTENDED-ASKS.md` §1).
 
 ### Start a run from a PROMPT — `prompt`
 
-**Only when the invocation carries `AUTH_PARAM`.** The token IS the authorization gesture; inferring
-it from wording would let a description of a build start one. No token, no prompt path. The fence
-binds a playbook-authoring start exactly as it binds a code one.
+**Only when the invocation carries `AUTH_PARAM`, or when the kickoff's Step 5 sends a request on.** Each
+IS an authorization gesture; inferring one from wording would let a description of a build start one, and
+Step 5 sends on only a task that needs a build. With neither, no prompt path. The fence binds a
+playbook-authoring start exactly as it binds a code one.
+
+**A request from Step 5 is the prompt itself**, the opening whole. Whether it is the owner's or another
+session's, and what the record then says of it, is Step 5's rule "Whose words count".
 
 **The value is everything after the token to the end of the line**, one layer of surrounding quotes
 stripped, and it is a path to a prompt file or the prompt itself. Test for the FILE FIRST; a
@@ -1346,8 +1415,9 @@ whitespace in it; reading that as a prompt would silently make a file the whole 
 The steps are ORDERED: everything before the push is provably older than the commit that authorizes
 the run, which makes "the owner was asked at the start" a property of the commit graph.
 
-1. **Orient from the prose**, in the kickoff engine's manner, its steps 0 to 4: derive every field you
-   can from the prose, the memory tree and the code, and do not ask yet. **RUN the orientation
+1. **Orient from the prose**, in the kickoff engine's manner, its steps 0 to 4; where a kickoff's Step 5
+   led here, that kickoff was this step: decide each brief item's disposition, as below, and start at
+   step 2. Derive every field you can from the prose, the memory tree and the code, and do not ask yet. **RUN the orientation
    probes here, before step 3 writes the roster** — the engine's step 4 names which; a seam or prior
    record found after the roster is pushed costs a commit and a push to re-decide. **Decide every
    brief item's disposition here too**, from those probes, for step 3 to write; it is part of the
@@ -1362,19 +1432,24 @@ the run, which makes "the owner was asked at the start" a property of the commit
    run, beside any gap question. A cancel writes nothing; an edit is folded into the brief before
    the commit, with no second confirmation. A brief quoting nothing keeps the rule above: ask only
    for gaps.
-   **Then, before step 3, start clean.** When the session's tree is dirty, or its branch carries a
-   commit the default branch does not, create a worktree on a new branch cut from the default
-   branch, fast-forwarded first, and do step 3 onward from it, by absolute path or `git -C`:
-   `git worktree add -b <new-branch> <worktree-root>/<slug> <default>`, where `<worktree-root>` is
+   **Then, before step 3, start clean**, against the tip check 114 measures an opening by: `<tip>` is
+   `<remote>/<default>` under an in-place `LANDER_MODE`, after a `git fetch <remote>`, since a commit the local
+   default branch alone holds is a stranger there, and the local default branch, fast-forwarded first, under
+   any other value. When the session's tree is dirty, or its branch carries a commit `<tip>` does not, create a
+   worktree on a new branch cut from `<tip>`, and do step 3 onward from it, by absolute path or `git -C`:
+   `git worktree add --no-track -b <new-branch> <worktree-root>/<slug> <tip>`, where `<worktree-root>` is
    this node's root in the charter's node registry, or the charter's worktree bootstrap script where
    it names one. The session's own tree, and any edit in it, is never touched; the resume tick and
    the lander find the run in its new tree. A clean tree whose branch carries nothing starts in place.
-3. **Write the build folder**, `builds/<slug>/README.md` under the memory root, with ALL SIX required
-   front-matter keys — `slug`, `node`, `opened`, `streams`, `roster`, `ids` — plus
-   `authorized-by: prompt`, and the generated-region marker pair `gen:build-index` with its close, or
-   preflight refuses at step 5 that *the build README's generated markers are malformed*. **No
-   `spec-audit:` key**: under this mode check 89 refuses it, because a run may not opt itself into
-   the audit.
+3. **Write the build folder**, `builds/<slug>/README.md` under the memory root, with the front-matter
+   keys `slug`, `opened`, `ids`, `authorized-by: prompt` and `status: OPEN`, and the generated-region
+   marker pair `gen:build-index` with its close, or preflight refuses at step 5 that *the build
+   README's generated markers are malformed*. **Type no `node`, `roster` or `streams`**: the index
+   generator derives them and refuses them typed. It wants `status: OPEN` only while no spec carries a
+   status header; from the first one on, `gen_build_index.py --write` takes that line out and refuses
+   any other value. **Write no `spec-audit:` key yourself**: a run may not opt itself into the audit,
+   and check 89 refuses the key. Where the owner's prompt asks for the audit, step 4's verb writes it
+   from the record.
    **The prompt goes to a RECORD, never into the README**: under `builds/<slug>/prompts/`, carrying
    its `**Serves:**` line and, where the value was a path, the path it came from — the bytes travel,
    because the authorization may not point at a file editable after the run starts. Not the README:
@@ -1404,11 +1479,18 @@ the run, which makes "the owner was asked at the start" a property of the commit
    first. From `PROMPT_BRIEF_CUTOFF` the first preflight refuses at check 119 a record with no such
    section, a disposition that opens no build (anything but `new`, `patch` and `repeat`) and a block
    `check` refuses, so a prompt that continues or amends a live build is routed there instead.
-4. **Commit, then PUSH THE BRANCH**, in that order, under `published`. Skip the push and preflight
-   refuses with `the remote advertises no tip for the branch this run is on, so nothing published
-   authorizes it`. Under `local` the commit is enough and no push is owed.
-5. **Preflight**, as on the slug path; it records the mode from the file you pushed.
-6. **The kickoff hand-back**, at the slug path's step 4 and for its reason.
+4. **Commit, then PUSH THE BRANCH**: `unattended.sh --open-build <slug> --keepalive-id <id>` does both, in
+   that order, over the folder you wrote. Where the owner's own words ask to attend, `/build` opens it held,
+   with `--open-build <slug> --attended`. It adds the README's registry row, renders the index and commits
+   all three; under `published` it pushes the branch, without which `the remote advertises no tip for the
+   branch this run is on, so nothing published authorizes it`, and under `local` no push is owed.
+5. **Preflight** is that verb's last act, as on the slug path; it records the mode from the commit. A
+   refusal here leaves the commit standing and names it: repair what the check names, then run the same
+   command again. Only a run with a directive to waive takes steps 4 and 5 by hand, since `--waive` is
+   `--preflight`'s alone.
+6. **The kickoff hand-back**, at the slug path's step 4 and for its reason. A kickoff that led here in this
+   same tree is not run again: make and commit the manifest repair its Step 2b noted. In a worktree that
+   step 2 cut, the kickoff runs there now, inside the live run, and makes that repair itself.
 
 **After any later roster change, commit AND, under `published`, PUSH before the next authorization read**: a roster
 grown and committed but not pushed blocks `--close` on `authorization-reachable`, which has no
@@ -1431,11 +1513,13 @@ was to enforce this was withdrawn unbuilt, so it is prose you keep, on both entr
    globs admit more than one.
 2. **Decide whether to ask, ONCE**, as on the prompt path; from step 4 on nobody can answer. The field
    set is narrower, so the ordinary case is no question at all.
-3. **Write the build folder** with the six required keys and the marker pair, plus
-   `authorized-by: recipe`; `playbook: <repo-relative path>`, resolved at the pinned BASE and not at
-   HEAD, since a playbook this run wrote is not one anything older can vouch for; and `pieces: <n>`,
+3. **Write the build folder** with the keys and the marker pair of the prompt path's step 3, but
+   `authorized-by: recipe` in place of `prompt`; plus `playbook: <repo-relative path>`, resolved at the
+   pinned BASE and not at HEAD, since a playbook this run wrote is not one anything older can vouch
+   for; and `pieces: <n>`,
    the count the close is measured against, where absent, non-numeric or zero is a refusal.
-4. **Commit, then PUSH THE BRANCH**, in that order, where you authored the folder.
+4. **Commit, then PUSH THE BRANCH**, in that order, where you authored the folder: `--open-build` does both
+   and goes on into step 5.
 5. **Preflight.** It resolves the playbook at BASE and refuses one declaring no output globs, no piece
    grain or no declaration block — fix those in the playbook and land it, never in the working tree.
 6. **The kickoff hand-back**, at the slug path's step 4.
