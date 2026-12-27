@@ -46,10 +46,10 @@ ids TOOL-aSparedStart-1 TOOL-aSparedStart-2 TOOL-aSparedStart-3
 |---|---|---|---|---|---|
 | [TOOL-aSparedStart-1 — a pack names the environment variable it needs, and the dispatcher does not start it without one](spec/2026-12-27-spec-TOOL-aSparedStart-1.md) | 1 | 1 | INPROGRESS | rev-1 | 2026-12-27 |
 | [TOOL-aSparedStart-2 — the annotations hook keeps its answer across refs that cannot change it, and a cut-off read is not retried at once](spec/2026-12-27-spec-TOOL-aSparedStart-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-27 |
-| [TOOL-aSparedStart-3 — the process monitor's hook ends inside its pack's budget and always leaves its stamp](spec/2026-12-27-spec-TOOL-aSparedStart-3.md) | 3 | 1 | SPECCED | rev-1 | 2026-12-27 |
+| [TOOL-aSparedStart-3 — the process monitor's hook ends inside its pack's budget and always leaves its stamp](spec/2026-12-27-spec-TOOL-aSparedStart-3.md) | 3 | 1 | INPROGRESS | rev-1 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 4 bound to this build, across 3 record folder(s).
+Records: 6 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,6 +82,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-27-prompt-TOOL-aSparedStart-1-brief.md` |
 | deviation | `2026-12-27-build-TOOL-aSparedStart-2-deviation-2.md`, `2026-12-27-build-TOOL-aSparedStart-1-deviation-1.md` |
-| widen | `2026-12-27-build-TOOL-aSparedStart-1-widen-1.md` |
+| widen | `2026-12-27-build-TOOL-aSparedStart-2-widen-3.md`, `2026-12-27-build-TOOL-aSparedStart-2-widen-2.md` and 1 more under build/ |
 | card ref | `refs/gov/builds/aSparedStart/card` |
 <!-- /gen:build-routes -->

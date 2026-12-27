@@ -37,3 +37,7 @@ base: bced244de1c34ece619f06510ec8897d8049677d
 2026-12-27T19:18:35Z dispatch · item 98a866fd TOOL-aSparedStart-2 · reason tools/hooks/annotations-read.js tools/hooks/annotations-read.test.sh help/annotations.md memory/map/generated/symbols.json
 
 2026-12-27T19:18:39Z brief · item TOOL-aSparedStart-2 · reason 6b8a6aee48d8 memory/builds/aSparedStart/prompts/2026-12-27-prompt-TOOL-aSparedStart-1-brief.md
+
+2026-12-27T19:53:21Z dispatch · item f7c9f9df TOOL-aSparedStart-3 · reason tools/process-monitor/procmon-hook.js tools/process-monitor/selftest.py tools/process-monitor/adopt-process-monitor.test.sh tools/process-monitor/README.md help/process-cleanup.md memory/map/generated/symbols.json
+
+2026-12-27T19:53:25Z brief · item TOOL-aSparedStart-3 · reason 6b8a6aee48d8 memory/builds/aSparedStart/prompts/2026-12-27-prompt-TOOL-aSparedStart-1-brief.md

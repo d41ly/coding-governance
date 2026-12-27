@@ -1,6 +1,6 @@
 # TOOL-aSparedStart-3 — the process monitor's hook ends inside its pack's budget and always leaves its stamp
 
-**Status:** SPECCED · rev-1 · 2026-12-27 · node a · Tier-1 · base 7bc5c93d · streams tooling · order 3
+**Status:** INPROGRESS · rev-1 · 2026-12-27 · node a · Tier-1 · base 7bc5c93d · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
