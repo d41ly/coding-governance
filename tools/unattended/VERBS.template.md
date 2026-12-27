@@ -126,8 +126,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   no run at all, which is what makes it a second CALLER rather than a second implementation. Without
   that flag the verb resolves a slug and requires a run-state file. An earlier revision of this line
   called the verb "unattended-only", which contradicted its own first half and the code.
-- `--record-set` — writes one leg's verdict for the WHOLE set of pieces, over an ordered hash list
-  naming which pieces it covers. That population is the one a per-piece review structurally cannot
+- `--record-set` — writes one leg's verdict for the WHOLE set of pieces, over a hash list, sorted in the C
+  locale, naming which pieces it covers. That population is the one a per-piece review structurally cannot
   see, and a verdict not naming its members cannot be re-checked.
 - `--plan` — takes its unit SET and its ORDER from the GENERATED units region, which is why its
   "next" and `--status`'s are the same unit by construction rather than by coincidence. It prints
@@ -1302,7 +1302,9 @@ one are two acts with two authorizations.
    disposition record of `item.entry.place` disposed `breakpoint` that `placement.py breakpoint`
    writes (`TOOL-dPlacedRequest-5`), the line reads `unattended: spec-audit — opted in by placement,
    the owner's placed spec audit at BASE, so it is owed: <date>`, the date BASE's; it only adds.
-   Each ends ` · design.coverage.semantic <value>`, which says when a Design exit owes a coverage reading.
+   Each ends ` · design.coverage.semantic <value>`, which says when a Design exit owes a coverage reading: `every-exit`,
+   `with-spec-audit` or `off`. Where `SPEC_CARRIES_CUTOFF` is blank or the design view does not name the build, it is
+   `off` whatever the policy says, and ` · no coverage reading is owed, <why>` comes before it.
    The audit is OPT-IN per build (owner ruling of
    2026-09-20, `TOOL-aBlindedTrial-6`); the README key is read at BASE and the project default at
    the default-branch side of it, so a working-copy edit opts nothing in or out, and a value that is
@@ -1511,9 +1513,11 @@ BLOCKS on its counts is `--close`, which this path never calls. The set record i
 `playbook set check` leg reds one that is superseded, failed or an orphan, so record the set again
 after any piece is recorded again. Both writers take a records ROOT instead
 of a slug — `--record-piece - --records-root <root> ... --run <label>` and `--record-set -
---records-root <root> ... --run <label> --set <hash,hash>` — the root being the playbook's own
-`records` declaration. `--set` is a CLAIM here rather than a derivation: take the hashes from the
-piece records just written, not from memory. The code-build CHECK binds here with no machine half at
+--records-root <root> ... --run <label>` — the root being the playbook's own `records` declaration.
+Leave `--set` out and the driver derives the set, that run's piece hashes sorted in the C locale and
+comma-joined. `--set <hash,hash>` is a CLAIM instead: take the hashes from the piece records just
+written, not from memory; they are trimmed and sorted the same way before the write, so their order
+is free, and the set check reds a list naming other hashes. The code-build CHECK binds here with no machine half at
 all, and the kickoff engine's exit list has no entry for this path, deliberately.
 
 ### While it runs

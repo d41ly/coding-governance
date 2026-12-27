@@ -3332,6 +3332,13 @@ read_id_list_refusals() { # IDLIST value -> every refused token and why, on ONE 
 ask_home_of() { # ask id -> the slug segment, printed and left in `_ask_home` (TOOL-aSparedSpawn-8)
   local _t="${1#*-}"; _ask_home=${_t%-*}; printf '%s' "$_ask_home"  # census: kept slug-grammar the first and the last segment stripped
 }
+# One spelling of a set's identity, whoever brings its hashes: the piece records below, or an attended caller's `--set`,
+# so an order or a space the caller chose is never read as another set.
+render_set_identity() { # hashes, split at commas and line ends -> each trimmed, sorted in the C locale and comma-joined, or nothing where none is left
+  local _all=${1//,/$'\n'}
+  _all=$(printf '%s\n' "$_all" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//; /^$/d' | LC_ALL=C sort)
+  [ -z "$_all" ] || printf '%s\n' "${_all//$'\n'/,}"
+}
 # A playbook run's set identity (TOOL-dIndexedDesign-11), which the set writer, the close and the set check each ask.
 derive_set_identity() { # records root · run -> the run's piece hashes, sorted in the C locale and comma-joined, or nothing where it has no piece record
   local _r _t _v _all=""
@@ -3344,9 +3351,7 @@ derive_set_identity() { # records root · run -> the run's piece hashes, sorted 
     _v=${_t#*$'\nhash: '}
     _all+=${_v%%$'\n'*}$'\n'
   done < <(GIT -c core.quotePath=false ls-files -z -- ":(glob)$1/*.md")
-  [ -n "$_all" ] || return 0
-  _all=$(LC_ALL=C sort <<< "${_all%$'\n'}")
-  printf '%s\n' "${_all//$'\n'/,}"
+  [ -z "$_all" ] || render_set_identity "$_all"
 }
 # The history store's bash face and its one `cat-file --batch` coprocess (TOOL-dQuietDisk-1 S8, S10),
 # inline because `<prefix>/lib/` travels to nobody: the store's items and tip through this kit's own

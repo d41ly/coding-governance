@@ -2601,6 +2601,13 @@ function buildDeferredReturn(raw, what) {
   }
 }
 if (specAudit && auRaw.exit === 'deferred-platform') return buildDeferredReturn(auRaw, 'audit round ' + roundNo)
+// TOOL-dIndexedDesign-16, closing review H1 - ONE READING OF A CLEAN RETURN, for both reviews this stage can run: the
+// callee confirmed nothing, no finder died and nothing is unverified. A missing report never reads as one, since a
+// synthesis that returns an empty path leaves none beside real findings.
+function checkCleanReturn(raw) {
+  return Array.isArray(raw.confirmed) && raw.confirmed.length === 0 && raw.blockers === null && raw.lensesDead === 0 &&
+    (raw.unverified === 0 || raw.unverified === undefined)
+}
 // TOOL-dIndexedDesign-16 S8 - THE COVERAGE-ONLY REVIEW, `every-exit` with no audit declared: one agent and its
 // skeptics over the pinned specs, whose record serves `coverage-lens` and so is no audit. It gates nothing here:
 // what refuses a unit with no current reading is the driver's Design exit, which reads the record.
@@ -2625,7 +2632,14 @@ if (coverageReads) {
       'whose reading is missing is refused at its Design exit, so this stops rather than hand out a roster over it.')
   }
   if (cov.exit === 'deferred-platform') return buildDeferredReturn(cov, 'coverage reading')
-  coverageReading = { report: cov.report || '', shape: cov.shape || '', blockers: Number.isInteger(cov.blockers) ? cov.blockers : null,
+  const coverageClean = checkCleanReturn(cov)
+  if (!coverageClean && !cov.report) {
+    throw new Error('unattended-build: the coverage-only review returned no report path beside confirmed ' +
+      JSON.stringify(cov.confirmed) + ', unverified ' + JSON.stringify(cov.unverified) + ' and lensesDead ' +
+      JSON.stringify(cov.lensesDead) + '. Only a review that confirmed nothing, with no finder dead and nothing ' +
+      'unverified, leaves none, so this is no clean reading, and the hand-out would order a CLEAN record over it.')
+  }
+  coverageReading = { clean: coverageClean, report: cov.report || '', shape: cov.shape || '', blockers: Number.isInteger(cov.blockers) ? cov.blockers : null,
     confirmed: Array.isArray(cov.confirmed) ? cov.confirmed.length : cov.confirmed, note: cov.note || '' }
   log('coverage reading: ' + (coverageReading.report || 'no report written') + ' · confirmed ' + coverageReading.confirmed + ' · ' + coverageReading.note)
 }
@@ -2657,9 +2671,7 @@ if (walkGaps.length > 0) {
 // AND A CLEAN ROUND NEEDS AN AUDIT TO HAVE RUN. With the audit off there is no callee return to read,
 // and `false` here is what keeps the OFF path off the clean-round log, the record-at-0 and the
 // withheld hand-out below: an audit that did not run is not a clean one.
-const cleanRound = specAudit && Array.isArray(auRaw.confirmed) && auRaw.confirmed.length === 0 &&
-  auRaw.blockers === null && auRaw.lensesDead === 0 &&
-  (auRaw.unverified === 0 || auRaw.unverified === undefined)
+const cleanRound = specAudit && checkCleanReturn(auRaw)
 if (cleanRound) {
   log('audit round ' + roundNo + ': the callee confirmed nothing and no lens died — a clean round at 0' +
     ', with no report written (' + (typeof auRaw.note === 'string' ? auRaw.note : 'no note') + ')')
@@ -3931,7 +3943,7 @@ if (!specAudit && specCommit) handOut.specCommit = specCommit
 // audit round is below; one with findings wrote its own.
 if (coverageReading) {
   const pins = subjects.map(function (s) { return s.id + '@rev-' + s.rev }).join(' ')
-  handOut.nextAction = (coverageReading.report
+  handOut.nextAction = (!coverageReading.clean
     ? 'COMMIT the coverage reading ' + coverageReading.report + ' under the recording filename grammar. ' + (coverageReading.confirmed
       ? 'Fold each contradiction it confirms into the spec it names, with a revision bump, and read that spec again with ' +
         '`coverage: only` before its unit is dispatched: a reading below the header revision, or one whose verdict is BLOCKED, clears no unit. ' : '')
@@ -3942,6 +3954,20 @@ if (coverageReading) {
 } else if (coverageHeld) {
   handOut.nextAction = 'READ COVERAGE once the authored specs are committed: `tools/workflows/tier2-review.js` with kind spec-audit and ' +
     '`coverage: only` over them, its record committed, before the first of their units is dispatched. Then: ' + handOut.nextAction
+} else if (auditCoverage) {
+  // TOOL-dIndexedDesign-16, closing review M5 - AN AUDIT'S OWN DISPOSAL MOVES SPECS PAST ITS PINS. `--audit-pins` exempts
+  // that fold and the Design exit's coverage read does not, so a fold, a sibling edit or a promotion the audit never
+  // pinned at its present revision owes a reading of its own, or the driver refuses the dispatch ordered here.
+  const pastPin = dispositions.concat(siblingEdits).filter(function (e) {
+    return !!e && !subjects.some(function (s) { return s.id === e.unit && Number(s.rev) >= Number(e.rev) })
+  }).map(function (e) { return e.unit }).concat(promotedIds)
+    .filter(function (id, i, all) { return !!id && all.indexOf(id) === i })
+  if (pastPin.length) {
+    handOut.nextAction = 'READ COVERAGE before the first --dispatch, once the disposal\'s folds and specs are committed: ' + pastPin.join(', ') +
+      ' stand' + (pastPin.length === 1 ? 's' : '') + ' past this audit\'s pin, and the Design exit refuses a revision no reading pins. Run ' +
+      '`tools/workflows/tier2-review.js` with kind spec-audit and `coverage: only` over those specs and commit its record; one that a further audit ' +
+      'round reads needs no such review. Then: ' + handOut.nextAction
+  }
 }
 // A CLEAN ROUND LEAVES NO RECORD, AND THE ROSTER IS WITHHELD UNTIL ONE EXISTS (closing review round
 // 2, cluster D). `tier2-review.js` returns `report: null` on both clean paths — zero findings, every

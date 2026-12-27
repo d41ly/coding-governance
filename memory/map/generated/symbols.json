@@ -6958,6 +6958,16 @@
       "file": "tools/workflows/tier2-review.template.js"
     },
     {
+      "id": "checkCleanReturn",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.js"
+    },
+    {
+      "id": "checkCleanReturn",
+      "kind": "function",
+      "file": "tools/workflows/unattended-build.template.js"
+    },
+    {
       "id": "checkCommand",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -8491,6 +8501,11 @@
       "id": "check_carriers",
       "kind": "function",
       "file": "tools/check-slow-suites.py"
+    },
+    {
+      "id": "check_carries_armed",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "check_carries_restored",
@@ -17513,6 +17528,16 @@
       "file": "tools/workflows/unattended-unit.js"
     },
     {
+      "id": "deriveKeyedPrompts",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.js"
+    },
+    {
+      "id": "deriveKeyedPrompts",
+      "kind": "function",
+      "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
       "id": "deriveLaterUnits",
       "kind": "function",
       "file": "tools/workflows/unattended-build.js"
@@ -26326,6 +26351,11 @@
       "id": "load_index_file",
       "kind": "function",
       "file": "tools/memory-recall/check-recall.py"
+    },
+    {
+      "id": "load_index_generator",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "load_kit_conf",
@@ -41393,6 +41423,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "read_sa_tails",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_saved_result",
       "kind": "function",
       "file": "tools/runtime/inflight.py"
@@ -48506,6 +48541,11 @@
       "id": "render_sessions_line",
       "kind": "function",
       "file": "tools/runtime/session_node.py"
+    },
+    {
+      "id": "render_set_identity",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "render_settings",
@@ -67621,6 +67661,11 @@
       "id": "write_attendance",
       "kind": "function",
       "file": "tools/runtime/lifecycle.py"
+    },
+    {
+      "id": "write_attended",
+      "kind": "function",
+      "file": "tools/unattended/check-playbook.test.sh"
     },
     {
       "id": "write_attended_order",

@@ -257,9 +257,9 @@ the same notes derive one review key. After an `optIn` swap (below) the legal ke
 defaults plus the opt-ins swapped in: a note keyed to a default the swap displaced is accepted and
 reported unread, in the log and in RUN INTEGRITY, as a skipped light lens's note is, and a note keyed
 to the swapped-in opt-in reaches that slot's prompt. Absent, it is
-announced: a `WARNING:` log line, and a clause in the report's RUN INTEGRITY block. The notes and a
-review-shape literal both join the review key, so a lens file written by older prompts or under
-other notes is never reused. An adopter test that counted four diff lenses sees five from 1.17.
+announced: a `WARNING:` log line, and a clause in the report's RUN INTEGRITY block. The notes, the
+text of every prompt a finder or a skeptic reads and a review-shape literal all join the review key, so a
+lens file written by older prompts or under other notes is never reused. An adopter test that counted four diff lenses sees five from 1.17.
 
 `specs` names the documents that say what the change was for, so the lenses review against intent
 rather than against the code alone:
