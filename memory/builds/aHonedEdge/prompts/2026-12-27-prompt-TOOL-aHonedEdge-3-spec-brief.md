@@ -30,7 +30,7 @@ force, and the closed record stays as it is.
    record. The driver asks it in `verb_review`, only where the subject is the build's slug and before the round draws on
    any budget. It finds the kit through `resolve_kit_dir`, as `run_loop_verb` finds the loop kit, and passes its own
    derived base. No kit there means nothing is said and nothing changes. While the answer is `owed`, the closing review
-   is refused, and the refusal names the next command. No new conf key: `policy.py#check_legacy_homes` refuses one.
+   is refused, and the refusal names the next command. No new conf key: `tools/policy/policy.py#check_legacy_homes` refuses one.
 3. **Opening.** Another command runs `measure.py` over the build's range, writes the pick into the record, and prints
    what the main loop needs: the `--rescope --act add` line, the new unit's micro-spec and the improver's task. A build
    that touched no provable code gets a record that says so, and no agent.
@@ -49,7 +49,7 @@ force, and the closed record stays as it is.
 ## Limits
 
 - No edit to `tools/loop/loop.toml`, to a chain build's spec, or to a role definition.
-- The unit's commits follow the pass rules of `memory/guides/BUILD-METHOD.md` M6 as they stand.
+- The unit's commits follow the pass rules of `doc.build-method#m6-passes-commits-parallelism` as they stand.
 - One ask, filed in this build's `BACKLOG.md`, names what each unbuilt part of dClosedLoop will take over: the
   executor of dScopedBuild running the proof as the unit's acceptance, the readings and the ask filing of
   dTendedCadence, the ledger and the lens of dCalibratedLens.
@@ -60,3 +60,14 @@ On a fixture build: a build with no key closes as before, byte for byte in the d
 closing review is refused until the record exists; a proven ordinary change and a proven gate change land as two
 commits; under `owner` the gate change is absent from the branch and named in an ask; an improver that returns
 nothing leaves a record and no refusal.
+
+## What unit 1 settled, added 2026-12-27
+
+- `measure_commit(repo, commit, work, limit, timed, bench)` of `tools/improve/prove.py` returns the object `--json`
+  prints. Commits that share a parent can share one bench, so an improver's commits, each cut from the clone's one
+  starting commit, are graded over one bench and one set of old readings.
+- Grading is the long part. Arm T's one commit took 46 minutes here (PINNED, in unit 1's acceptance ledger). The
+  settling command keeps each verdict as it is made, so a stopped run goes on, and it runs in the background.
+- By unit 1's rule each file a leg names is a gate file. In this repository nearly every picked file is one, so the
+  gate batch is the common case here and not the exception.
+- `check_judging_file(path)` says which files an improver may never touch. The improver's task names that rule.

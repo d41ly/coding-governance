@@ -50,7 +50,7 @@ picked; the plain order ignores the readings; two runs print the same bytes; a c
   each path, and `not_counted`.
 - One bench serves the whole range: the old side at the base, the new side at the head. Making and removing it takes
   minutes on this repository, so it is made once and only when a file with a command needs a run.
-- The runs are the cost. One command of `gen_build_index.py` took 182 s here. So the run-time readings have a total
+- The runs are the cost. One command of `gen_build_index.py` took 182 s here (PINNED, in its spec). So the run-time readings have a total
   time budget, PINNED in the module's one table with its source; files are read in the order of the plain pick, and a
   file the budget did not reach says `not read`, with the reason.
 - A budget in time can cut two runs of one range at different files. The same bytes twice therefore holds where the

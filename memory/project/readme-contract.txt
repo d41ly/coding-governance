@@ -293,3 +293,4 @@ memory/builds/dPlumbTally/README.md	bound	1	1142b3cb2645352decd1a9bf27e5d00dfee6
 memory/builds/aKeenWhetstone/README.md	bound	1	04fefcde5c7c891fe1cff6781731507e20a77a59	seeded
 memory/builds/aSharedRows/README.md	bound	1	ad3434953fc3575d2cfcca286ad18f6a331d43bd	seeded
 memory/builds/aStandingOrder/README.md	bound	1	ccbb7bf1e83239cf8225a97f2be3ebe1c4787199	seeded
+memory/builds/aHonedEdge/README.md	bound	1	b27853ec2fa5e5c54cb26e0f3cd4caf44e3b23d4	seeded

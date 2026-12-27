@@ -1,21 +1,26 @@
 # TOOL-aHonedEdge-1 — the proof command: one commit graded against its parent
 
-**Status:** INPROGRESS · rev-1 · 2026-12-27 · node a · Tier-2 · base a030d58b · streams tooling · order 1
+**Status:** CLOSED · rev-2 · 2026-12-27 · node a · Tier-2 · base a030d58b · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-27-build-TOOL-aHonedEdge-1-acceptance-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-acceptance-ledger.md) | log | — |
+| [2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md) | log | TOOL-aHonedEdge-2 |
 | [2026-12-27-build-TOOL-aHonedEdge-1-deviation-1.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-deviation-1.md) | deviation | — |
 | [2026-12-27-build-TOOL-aHonedEdge-1-deviation-2.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-deviation-2.md) | deviation | — |
 | [2026-12-27-build-TOOL-aHonedEdge-1-deviation-3.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-deviation-3.md) | deviation | — |
 | [2026-12-27-build-TOOL-aHonedEdge-1-deviation-4.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-deviation-4.md) | deviation | — |
 | [2026-12-27-build-TOOL-aHonedEdge-1-dossier-improve.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-dossier-improve.md) | research | — |
 | [2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md) | research | TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 |
+| [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-2 |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-2-orienter.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-2-orienter.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-3-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-3-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-4-reuse-scout.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-4-reuse-scout.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-1-5-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-5-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-1-6-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-6-spec-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md) | research | TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-fold.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-fold.md) | research | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-spec-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-spec-brief.md) | research | — |
@@ -185,9 +190,9 @@ one other subprocess is the tree kill inside `run_tree_kill_py`, which carries i
 The observer's file rows become `file<TAB><opens><TAB><path>`, one per path in the tree, so a reading holds `opens`, a
 count per path, and its set of files is that mapping's keys. The environment names start with `IMPROVE_`.
 
-A child that is not Python loads no observer. For each run the command takes the starts counted, less the Python
-processes that reported beyond the first. The largest such figure over the new runs is `not_counted`, a lower bound, and
-the line prints it.
+A child that is not Python loads no observer. An observed reading carries `not_counted`: the starts counted, less the
+Python processes that reported beyond the first. `measure_commit` takes the largest over the new runs, a lower bound,
+and the line prints it.
 
 ### Speed
 
@@ -212,12 +217,12 @@ Progress goes to stderr. Under `--json` stdout is one object and nothing else:
 |---|---|
 | `commit`, `parent`, `class`, `claims` | the two shas and the two trailers, empty where absent |
 | `verdicts`, `proven`, `reason` | the list, whether it is a proven one, and the sentence behind it |
-| `files`, `gate` | the touched paths, and those of them that are gate files |
-| `manifest` | the manifest's path, or null where the parent has none |
+| `files`, `gate` | the touched paths, and those of them that are gate files, empty where the verdict is `does-not-apply` |
+| `manifest` | the manifest's path, or null where the parent has none or the verdict is `does-not-apply` |
 | `commands` | per command: `path`, `argv`, `seconds`, `trees`, `red`, `work` |
 | `passed_over` | per command that did not qualify: `path`, `argv`, `reason` |
 | `reach`, `size`, `speed` | JUDGE's shapes, or null where the step was not reached |
-| `owed`, `not_counted` | the list, and the lower bound of children not counted |
+| `owed`, `not_counted` | the list, empty where the verdict is `does-not-apply`, and the lower bound of children not counted |
 | `node`, `python`, `params` | where and with what constants the run was made |
 
 `trees` holds `tried`, `unfit`, `moved` and `used`, each used tree with `path`, `operation` and the old `exit`. `red` is
@@ -231,7 +236,7 @@ and `new` counts and a `reading` of `lower`, `same` or `higher`.
 | `build_bench(repo, work, old, new)` | the bench: two copies, HEAD at `old` in both, the second holding `new`'s tree |
 | `read_commands(bench, paths)` | `{path: [argv, ...]}`, the candidates, read at `old` |
 | `measure_command(bench, side, argv)` | `(readings, reason)`: three observed runs, and None or why it does not qualify |
-| `run_command(bench, side, argv)` | one reading: `exit`, `stdout`, `stderr`, `left`, `seconds`, `spawn`, `open`, `opens`, `lines` |
+| `run_command(bench, side, argv)` | one observed reading: `exit`, `stdout`, `stderr`, `left`, `seconds`, `spawn`, `open`, `opens`, `lines`, `not_counted` |
 | `check_judging_file(path)` | whether the path judges the change |
 | `measure_commit(repo, commit, work, ...)` | the object `--json` prints |
 
@@ -261,9 +266,10 @@ see. It anchors the one `[[usage]]` row, `script:{prefix}/improve/prove.py`. The
 
 ### The self-test
 
-`selftest.py` builds one fixture repository in an owned temp directory, with a manifest, two gates and three ordinary
-scripts, and one planted commit per row of its table. All plants share a parent, so they share one bench and its old
-readings. `run_plant(name)` grades one plant and returns the object, which is the direct check a builder uses.
+`selftest.py` builds one fixture repository in an owned temp directory, with a manifest, two gates and four ordinary
+scripts, and one planted commit per row of its table. The fourth script, `deaf.py`, is run by a leg, and no altered tree
+moves its output. All plants share a parent, so they share one bench and its old readings. `run_plant(name)` grades one
+plant and returns the object, which is the direct check a builder uses.
 
 Each verdict's plant also names one function of `prove.py` and a stand-in that breaks its rule. The self-test grades the
 plant again under the stand-in and fails unless the verdict moves. The timed plants run for real and are read by JUDGE's
@@ -375,7 +381,7 @@ generated files and the dossier's prose record in this build's `build/` folder
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `writing practice (records and units)` · `recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `adopt instructions selftest` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `writing practice (records and units)` · `recall floor` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `adopt instructions selftest` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `improve selftest`
 
 The close runs these. The unit adds one leg, `improve selftest`, held as its siblings are. A held suite runs only on
 the owner's typed opt-in, so each arm is observed RED and then GREEN by a direct call of `run_plant`.
@@ -407,15 +413,22 @@ New arm: tools/improve/selftest.py · covers AC8 AC9 AC10 · a progress line sen
 ## 9. Revision log
 
 - rev-1 · 2026-12-27 · initial draft.
+- rev-2 · 2026-12-27 · §4 §7 §10 · folds `2026-12-27-build-TOOL-aHonedEdge-1-deviation-1`,
+  `2026-12-27-build-TOOL-aHonedEdge-1-deviation-2`, `2026-12-27-build-TOOL-aHonedEdge-1-deviation-3` and
+  `2026-12-27-build-TOOL-aHonedEdge-1-deviation-4`. An observed reading carries `not_counted`, which AC10 already reads.
+  A `does-not-apply` object has a null `manifest` and empty `gate` and `owed`. The self-test fixture has a fourth
+  ordinary script, and a fifth inline block, `resolve_prefix_token`, resolves `{prefix}`. The leg line of §7 also names
+  `improve selftest`, the leg this unit's own commit added.
 
 ## 10. Reuse audit
 
 The seam is JUDGE, `measure_commit` and its helpers, ported, cited by the scout record
 `memory/builds/aHonedEdge/build/2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md`. The commands come from
-`read_manifest` and `build_replay` of the replay script beside it. Four canonical blocks are carried inline and held by
+`read_manifest` and `build_replay` of the replay script beside it. Five canonical blocks are carried inline and held by
 the parity table of `tools/lib/resolve-python.test.sh`, which finds each copy by its marker and needs no new row:
-`run_bounded_py`, `run_tree_kill_py` and `remove_tree_py` from `tools/lib/`, and `hold_predicate` from
-`tools/run-gates/held_halves.py`.
+`run_bounded_py`, `run_tree_kill_py`, `remove_tree_py` and `resolve_prefix_token` from `tools/lib/`, and
+`hold_predicate` from `tools/run-gates/held_halves.py`. `resolve_prefix_token` turns `{prefix}` in a leg into the tool
+root.
 
 Where this spec and the scout disagree: the scout sends the manifest read through `leg_factory.py`. §4's rejected
 alternatives say why it stays a local read. The scout also says the parity table needs rows for the new copies. Its loop

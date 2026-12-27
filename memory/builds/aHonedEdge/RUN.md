@@ -33,3 +33,7 @@ base: b27853ec2fa5e5c54cb26e0f3cd4caf44e3b23d4
 2026-12-27T02:32:33Z dispatch · item 93702957 TOOL-aHonedEdge-1 · reason tools/improve/prove.py tools/improve/selftest.py tools/improve/kit.toml tools/improve/README.md tools/govkit/registry.toml tools/govkit/usage.toml tools/govkit/subject-pins.tsv tools/gate-legs.json tools/run-gates/selftest-budgets.txt help/improve.md help/README.md WIRE-INTO-PROJECT.md memory/map/features/improve.md memory/guides/SESSION-KICKOFF.md
 
 2026-12-27T02:33:57Z brief · item TOOL-aHonedEdge-1 · reason 02a3d531554d memory/builds/aHonedEdge/prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-spec-brief.md
+
+2026-12-27T04:49:45Z dispatch · item 888ae53f TOOL-aHonedEdge-2 · reason tools/improve/measure.py tools/improve/prove.py tools/improve/selftest.py tools/improve/README.md tools/govkit/usage.toml tools/run-gates/selftest-budgets.txt help/improve.md help/README.md WIRE-INTO-PROJECT.md memory/map/features/improve.md
+
+2026-12-27T04:52:20Z brief · item TOOL-aHonedEdge-2 · reason 551ca29b54f1 memory/builds/aHonedEdge/prompts/2026-12-27-prompt-TOOL-aHonedEdge-2-spec-brief.md
