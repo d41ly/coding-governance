@@ -4732,6 +4732,31 @@ hasnt_ "CV16 M5 ...and none is under an audit that owes no coverage" "$o" 'READ 
 build_review_fa3 0 1 1 '[{"id":7}]' "$FA3_A7N"; build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]" "[$FA3_N7]" '[{"unit":"A-tBFix-2","rev":2}]'
 o=$(run_strict_fa3 "$CV16_NAT" "$_rec")
 has    "CV16 M5 a promoted unit and a sibling its repair rewrote are both named, once each" "$o" "${CV16_PAST}A-tBFix-4, A-tBFix-2 stand past this audit's pin"
+# ---- The gap in M5's fix - a promoted blocker leaves the spec it is about at the revision the audit blocked, and only a move
+# ---- of that revision clears it. So the hand-out orders the bump, names who took the blocker, and has the reading take the
+# ---- unit. RED staged at the close by `bumpOrder` read as empty and `held` as none.
+CV16_BUMP="BUMP the revision of the spec of each unit a promoted blocker is about, since this audit's BLOCKED verdict holds that unit until its revision moves: "
+CV16_B3='{"id":3,"severity":"BLOCKER","nature":"new-mechanism","specs":["A-tBFix-1"],"unit":"A-tBFix-4","rev":1}'
+build_review_fa3 1 1 0 '[{"id":3}]' "$FA3_A3"; rec BOUNDED >/dev/null
+for cv16 in "$CV16_NAT" "${CV16_NAT/by-nature/promote-all}"; do   # either declared rule joins the blocker to its unit
+  build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]" "[$CV16_B3]"
+  o=$(run_strict_fa3 "$cv16" "$FA3_HELD" "$_rec")
+  has    "CV16 M5 a promoted blocker's own unit is ordered bumped, beside who took it" "$o" "\"nextAction\":\"${CV16_BUMP}A-tBFix-1, whose blocker went to A-tBFix-4. Each bump adds a revision-log line that names the promoted unit"
+  has    "CV16 M5 ...and the reading takes it beside the promotion" "$o" "are committed: A-tBFix-4, A-tBFix-1 stand past this audit's pin"
+done
+build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]" "[$CV16_B3]" '[{"unit":"A-tBFix-1","rev":2}]'
+o=$(run_strict_fa3 "$CV16_NAT" "$FA3_HELD" "$_rec")
+has    "CV16 M5 a unit its repair already moved is owed no second bump" "$o" "${CV16_PAST}A-tBFix-4, A-tBFix-1 stand past this audit's pin"
+build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]"
+o=$(run_strict_fa3 "${UNITS/'"slug":"tBFix",'/'"slug":"tBFix","coverageSemantic":"every-exit",'}" "$_rec")
+has    "CV16 M5 with no disposal declared, the units are read from the report" "$o" "\"nextAction\":\"${CV16_BUMP}this return joins no blocker to a unit, so read them from "
+has    "CV16 M5 ...and join the reading the hand-out orders" "$o" 'Add each unit so bumped to the coverage reading ordered next. READ COVERAGE before the first --dispatch'
+build_review_fa3 1 1 0 '[{"id":3}]' "${FA3_A3/A-tBFix-1/A-tBFix-2}"; build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]" "[${CV16_B3/A-tBFix-1/A-tBFix-2}]"
+o=$(run_strict_fa3 "${CV16_NAT/'"specPath":"s2","planState":"READY"'/'"specPath":"s2","planState":"DONE"'}" "$FA3_HELD" "$_rec")
+has    "CV16 M5 a built unit's spec is frozen, so a blocker about it orders no bump" "$o" "${CV16_PAST}A-tBFix-4 stands past this audit's pin"
+build_review_fa3 0 1 1 '[{"id":7}]' "$FA3_A7"; build_dispose_fa3 0 1 '["A-tBFix-4"]' "[$FA3_P4]" "[${CV16_B3/'"id":3,"severity":"BLOCKER"'/'"id":7,"severity":"HIGH"'}]"; rec CONVERGED >/dev/null
+o=$(run_strict_fa3 "$CV16_NAT" "$_rec")
+has    "CV16 M5 a promoted HIGH holds no unit, so none is bumped" "$o" "${CV16_PAST}A-tBFix-4 stands past this audit's pin"
 
 # ================================ TOOL-dIndexedDesign-5 — THE EXPERIMENT FACTORY, `experiment.js`, through the same runner
 # RED staged at the close by dropping the refusal of a case key other than `id` and `input`, so a run over a case
@@ -5015,7 +5040,8 @@ same   "XP5 AC5 ...the returned key fixing no arm to one label" \
 # RAISED 1303 -> 1326 by TOOL-dIndexedDesign-5: its 23 `XP5` rows, measured by running that group alone.
 # RAISED 1326 -> 1345 by the fix pass of the closing review of TOOL-dIndexedDesign-16: 19 rows, its `CV16 H1` and `CV16 M5` ones,
 # measured by running the `CV16` group alone.
-FLOOR_ASSERTIONS=1345
+# RAISED 1345 -> 1354 by the same review's second fix pass: the 9 `CV16 M5` rows of a promoted blocker, measured the same way.
+FLOOR_ASSERTIONS=1354
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; st=1; }
 # NOTHING RUNS AFTER THE TERMINAL EXIT (TOOL-dUnstalledConvoy-19): the floor cannot see an arm
 # appended past `exit $st`, and neither can check-arms.py or the summary line. One grep can. The
