@@ -37,6 +37,7 @@
 | [2026-11-05-prompt-TOOL-dIndexedDesign-38-owner-forks.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-38-owner-forks.md) | research | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-38-1-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-38-1-spec-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-38-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-38-build-brief.md) | research | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-38-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-38-fold.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-37 |
 
 <!-- /gen:spec-records -->
