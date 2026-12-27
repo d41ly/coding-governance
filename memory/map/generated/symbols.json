@@ -9308,11 +9308,6 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
-      "id": "check_distill_idempotent",
-      "kind": "function",
-      "file": "tools/loop/deploy_fixture.py"
-    },
-    {
       "id": "check_distill_no_reader",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
@@ -10871,11 +10866,6 @@
       "id": "check_lacks",
       "kind": "function",
       "file": "tools/unattended/pass-tree.test.sh"
-    },
-    {
-      "id": "check_land_direct",
-      "kind": "function",
-      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_landed_exit",
@@ -12821,6 +12811,11 @@
       "id": "check_queue_answer",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_queue_held",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_queue_order",
@@ -56848,6 +56843,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "run_killed_walk",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "run_kind_gate",
       "kind": "function",
       "file": "tools/loop/factories.py"
@@ -67783,6 +67783,11 @@
       "file": "tools/loop/deploy_fixture.py"
     },
     {
+      "id": "write_bar_start",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "write_bare_pass",
       "kind": "function",
       "file": "tools/unattended/pass-tree.test.sh"
@@ -69806,6 +69811,11 @@
       "id": "write_landing_outcome",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "write_landing_plant",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "write_landing_record",

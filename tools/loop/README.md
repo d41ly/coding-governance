@@ -640,6 +640,12 @@ the items before `item.deploy.land`, else those after it. Each runs through the 
 `[[stand-in]]` row holds prints `stand-in`, one with no verb `unarmed`, and neither stops the walk. The first exit that is
 not 0 does, and is its own.
 
+One hold is passed first. `WALK_RECORD_ON_HOLD` (DEPL-dShippedRelease-56) names `item.deploy.record` beside `item.deploy.core`:
+where the core item exits 3, the walk runs the record item and then stops, still held on the core, exit 3. So a landing is on
+record, `core` reading `pending`, for the length of its bar, and a killed walk leaves it for another node. The record item's
+own exit is printed and changes nothing. The re-run meets the core item again, which sets the verdict on that record, and the
+record item then prints `already recorded`. No other item is passed on a hold, and no other exit of the core item is.
+
 | the item | its function | what it reads |
 |---|---|---|
 | `current` | `run_deploy_current` | HEAD's place on the advertised tip under `verdict.tree`, and the run-gates kit's `verdict_backends.py read`; it writes the `comparison` record |
