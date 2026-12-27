@@ -2000,6 +2000,7 @@ tools/loop/composition.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	
 tools/loop/composition.py::run_composition_plant.check_owed	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/composition.py::run_composition_plant.read_tags	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/loop/composition.py::run_composition_plant.write_plant_move	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/loop/deploy_fixture.py::check_carried_close.read_leases	none	1	a599c532e4d3ac1de6e41121127cc78ec8127569	seeded
 tools/loop/deploy_fixture.py::check_core_ci.run_core	none	1	d99345f0c5bf5594bff827e2d79bedf83909ca25	seeded
 tools/loop/deploy_fixture.py::check_core_routes.run_file	none	1	d99345f0c5bf5594bff827e2d79bedf83909ca25	seeded
 tools/loop/deploy_fixture.py::check_core_unplanted.run_walk	none	1	fab08f8574d394d45ef48618eb4dd31997da225a	seeded
@@ -5450,6 +5451,7 @@ tools/unattended/unattended.sh::check_backlog_mode_shift	none	1	a052fc6b1c3de8f6
 tools/unattended/unattended.sh::check_branch	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::check_carry_forward	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::check_cross_run_overlap	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.sh::check_draw_root	none	1	a599c532e4d3ac1de6e41121127cc78ec8127569	seeded
 tools/unattended/unattended.sh::check_edge_shape	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::check_exhausted_close	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::check_fix_keeps	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5556,6 +5558,7 @@ tools/unattended/unattended.sh::run_exhausted	none	1	a052fc6b1c3de8f630a8aa83d16
 tools/unattended/unattended.sh::run_fix_pass	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::run_handoff	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::run_late_records_landing	none	1	13032aba71c5e59264812d9422780f339c434a6c	seeded
+tools/unattended/unattended.sh::run_lease_verb	none	1	a599c532e4d3ac1de6e41121127cc78ec8127569	seeded
 tools/unattended/unattended.sh::run_node_facts	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/unattended/unattended.sh::run_reaper	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::run_recommend	none	1	4979df695ad98fd204a0026db3f04bbe8ad68bfe	seeded

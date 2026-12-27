@@ -71,7 +71,9 @@ writes its verdict into that block's `check:` line: `continue` and `amend` a bui
 terminal by the memory-tree kit's `derive_status`, and whose build lease the unattended driver's `--lease
 status` prints free, released, stale or held under this node's fleet tag and this session
 (TOOL-dPlacedRequest-34 S22), never `--claims`, which names no session; `new` the request's words held, its local
-text or a prompt record of the named build whose `## The prompt` keys alike; `patch` a terminal build;
+text or a prompt record of the named build whose `## The prompt` keys alike; `patch` a terminal build, or any build
+where the request is a landing's own, `intake.py ratifies` answering `ratifies · landing` for it
+(DEPL-dShippedRelease-69 S9): the red it repairs is filed while the build that landed is not yet closed;
 `repeat` a playbook path present at HEAD; `unit` refused while `build.unit-holders` is unlanded; `breakpoint`
 by `check_breakpoint` (TOOL-dPlacedRequest-5): a `breakpoint:` name `breakpoints.py`'s
 `derive_placed_position` reads, `spec audit`, `gate review`, `closing review`, `landing review` or `item
@@ -220,6 +222,8 @@ VERB_BOUND = 300
 #: owner's breakpoint, or an ask; and the bound on the runtime kit's `intake.py ratifies`, one proof check inside it.
 UNRATIFIED_DISPOSITIONS = ("breakpoint", "ask")
 INTAKE_BOUND = 180
+#: The one line `intake.py ratifies <key>` prints where the receipt that ratifies the request is a landing's.
+LANDING_INTAKE = "intake — %s · ratifies · landing"
 #: The claim lines `record` reads through the runtime kit's `ratify.py disposition` (TOOL-dWellOiledMachine-5 S5).
 RATIFY_LINES = ("disposition", "build", "playbook", "reason")
 #: The dispositions that open or reopen a build, the ones a claim carries.
@@ -243,6 +247,9 @@ PLANTS = {"each-disposition": "one request placed per member of the set, each wi
           "declared-checked": "placement=declared-checked: the declaration is the placement, placer declared",
           "owner-places": "placement=owner-places: no record prints the owner item and writes nothing; one is placer owner",
           "secret-reason": "a planted token redacted in the reason, and a 1 KB reason cut to 240 bytes",
+          "patch-landing-origin": "a patch of a live build refused as not terminal, then checked over a stand-in intake kit: "
+                                  "passed where it answers ratifies landing for the request, refused where it answers "
+                                  "another origin, another request or more words, fails, prints nothing or is absent",
           "continue-closed": "continue onto a CLOSED build: refused under refuse, recorded under record",
           "amend-leased": "amend onto a build another node's lease holds: refused under refuse, recorded under record",
           "observation": "a claimed observation refused unverified until its probe record carries a verdict",
@@ -953,7 +960,8 @@ def check_disposition_fact(root, common, store, key, block):
             return "the build %s does not exist" % build
         terminal = status in read_terminal_statuses()
         if word == "patch":
-            return None if terminal else "the build %s is %s, not terminal, so there is nothing to patch" % (build, status)
+            return None if terminal or test_landing_intake(root, key) else (
+                "the build %s is %s, not terminal, so there is nothing to patch" % (build, status))
         if terminal:
             return "the build %s is %s, not live" % (build, status)
         return read_build_lease(root, build)
@@ -978,26 +986,43 @@ def check_disposition_fact(root, common, store, key, block):
     return "%s is no disposition this check reads" % word
 
 
+def read_intake_answer(root, key):
+    """`(exit, its last line, the tail of its stderr)` of the runtime kit's `intake.py ratifies <key>`, found by
+    `resolve_kit_dir` and run in `root`. LookupError where the runtime kit does not resolve; subprocess.TimeoutExpired
+    past `INTAKE_BOUND`."""
+    script = resolve_kit_dir("runtime", "intake.py", KIT) / "intake.py"
+    p = subprocess.run([sys.executable, str(script), "ratifies", key], cwd=str(root), stdin=subprocess.DEVNULL,
+                       capture_output=True, encoding="utf-8", errors="replace", timeout=INTAKE_BOUND)
+    return p.returncode, (p.stdout.replace("\r", "").strip().splitlines() or [""])[-1], p.stderr.strip()[-200:]
+
+
+def test_landing_intake(root, key):
+    """Whether request `key` is a landing's own: the runtime kit answers `ratifies · landing` for it, that whole line and
+    exit 0 (DEPL-dShippedRelease-69 S9). A kit that is absent, fails or says anything else is no, so the caller's own
+    requirement stands."""
+    try:
+        return read_intake_answer(root, key)[:2] == (0, LANDING_INTAKE % key)
+    except (LookupError, OSError, subprocess.TimeoutExpired):
+        return False
+
+
 def check_intake_fact(root, key, word):
     """None where request `key`'s intake ratifies it, holds no receipt, or `word` is one of
     `UNRATIFIED_DISPOSITIONS`, else the fact `intake <origins> does not ratify` (TOOL-dWellOiledMachine-27 S4), read
-    from the runtime kit's `intake.py ratifies <key>`, found by `resolve_kit_dir` and run in `root`; an unread answer
-    is a fact, never a pass. LookupError where the runtime kit does not resolve."""
+    by `read_intake_answer`; an unread answer is a fact, never a pass. LookupError where the runtime kit does not
+    resolve."""
     if word in UNRATIFIED_DISPOSITIONS:
         return None
-    script = resolve_kit_dir("runtime", "intake.py", KIT) / "intake.py"
     try:
-        p = subprocess.run([sys.executable, str(script), "ratifies", key], cwd=str(root), stdin=subprocess.DEVNULL,
-                           capture_output=True, encoding="utf-8", errors="replace", timeout=INTAKE_BOUND)
+        rc, line, err = read_intake_answer(root, key)
     except subprocess.TimeoutExpired:
         return "the intake of %s was not read within %d s" % (key, INTAKE_BOUND)
-    line = (p.stdout.replace("\r", "").strip().splitlines() or [""])[-1]
     said = line.rpartition(" · does not ratify · ")
-    if p.returncode == 0 or (p.returncode == 1 and line.endswith("%s · none" % key)):
+    if rc == 0 or (rc == 1 and line.endswith("%s · none" % key)):
         return None
-    if p.returncode == 1 and said[1]:
+    if rc == 1 and said[1]:
         return "intake %s does not ratify" % said[2]
-    return "the intake of %s was not read: %s" % (key, line or p.stderr.strip()[-200:] or "exit %d" % p.returncode)
+    return "the intake of %s was not read: %s" % (key, line or err or "exit %d" % rc)
 
 
 def check_breakpoint(root, key, block):
@@ -1619,6 +1644,41 @@ def check_placement_plant(case, top, seen, bad):
         seen.append("a 1024-byte reason written as %d bytes" % size)
         if size != VALUE_CAP:
             bad.append("a 1 KB reason was written as %d bytes, not %d" % (size, VALUE_CAP))
+    elif case == "patch-landing-origin":   # DEPL-dShippedRelease-69 AC8
+        from unittest import mock
+        run_placed_return(disposition="patch", build=FX_LIVE, reason="the landing's bar is red")
+        refused = ("placement: refused — patch", "%s is INPROGRESS, not terminal" % FX_LIVE)
+        check_case("no intake", run_placement_command(root, "check", "--request", FX_KEY), 1, *refused)
+        kit, real = top / "stand-in", resolve_kit_dir
+
+        def resolve_stand_in(home, anchor, *rest):
+            """The stand-in for the runtime kit, LookupError where the plant took it out, every other kit this tree's."""
+            if home == "runtime" and not (kit / anchor).is_file():
+                raise LookupError("no runtime kit")
+            return kit if home == "runtime" else real(home, anchor, *rest)
+
+        def run_check(line, code=0):
+            """`(exit, output)` of the check over an intake kit that prints `line` and exits `code`."""
+            write_fixture_files(kit, {"intake.py": "import sys\nsys.stdout.reconfigure(encoding='utf-8')\nprint(%r)\n"
+                                                   "sys.exit(%d)\n" % (line, code)})
+            rc, lines = check_placement(root, store.parent, store, FX_KEY)
+            return rc, "\n".join(lines)
+        landing, block = LANDING_INTAKE % FX_KEY, read_newest_block()
+        with mock.patch.dict(globals(), resolve_kit_dir=resolve_stand_in):
+            check_case("landing", run_check(landing), 0, "placement: held-owner — patch %s" % FX_LIVE)
+            if read_newest_block().get("check") != "pass":
+                bad.append("the landing's patch reads check: %s" % read_newest_block().get("check"))
+            for what, line in (("cadence", landing.replace("landing", "cadence")), ("more words", landing + " · none"),
+                               ("another request", LANDING_INTAKE % ("0" * 12)), ("nothing", "")):
+                check_case(what, run_check(line), 1, *refused)
+            check_case("a failure", run_check(landing, 3), 1, "placement: refused — patch · the intake of %s was not read" % FX_KEY)
+            for what in ("failing", "absent"):   # the check above stops at the intake's own fact, so the patch rule is asked alone
+                if what == "absent":
+                    (kit / "intake.py").unlink()
+                fact = check_disposition_fact(root, store.parent, store, FX_KEY, block)
+                seen.append("%s · %s" % (what, fact))
+                if not fact or refused[1] not in fact:
+                    bad.append("over an intake kit %s the patch rule answered %r" % (what, fact))
     elif case in ("continue-closed", "amend-leased"):   # AC6
         word, build = ("continue", FX_DONE) if case == "continue-closed" else ("amend", FX_LIVE)
         if case == "amend-leased":

@@ -23,6 +23,7 @@ commit, whose verdict `read-core-verdict` and `core-settled` read (DEPL-dShipped
     python deploy_items.py current | mandate | snapshot <slug> [--root <path>]
     python deploy_items.py notify <slug> <sha> [--root <path>]
     python deploy_items.py close <slug> <sha> [--root <path>]
+    python deploy_items.py carry-forward | build-status --slug <slug> [--sha <sha>] [--root <path>]
     python deploy_items.py check-wired [--root <path>]
     python deploy_items.py --fixture --plant <case> [--value <v>]
     python deploy_items.py --selftest
@@ -36,7 +37,9 @@ landing record or left for the record's own write to copy, 3 while the bar runs,
 `read-core-verdict` 0 for a verdict or `none`, 1 for a refused record; `core-settled` 0 for settled, 1 for open; `run` 0
 for a walk to its end, else the exit of the item that stopped it; `current` 1 for stale; `mandate` 1 for a missing
 authorization; `notify` 1 for a notice not posted; `close` 0 for a transition the default branch is owed, 5 for one it
-holds, 3 for a term that does not hold; `check-wired` 1 for an item not wired. Each exits 2 on a refused read.
+holds, 3 for a term that does not hold; `check-wired` 1 for an item not wired; `carry-forward` 0 for a landing that
+deferred a unit, 1 for none; `build-status` 0 for a build closed at the commit, 1 for any other and for `absent`, no
+README there. Each exits 2 on a refused read.
 `landing-body`, `landing-change` and `landing-distill` are the unattended driver's: they print the text its `--deploy
 record`, `field` and `distill` write, and write nothing. So is `landing-records`, which commits what a records landing
 carries, 0 with a commit to land and 5 with none; `--closing` records there the transition `close` found owed, 3 for one the
@@ -80,9 +83,9 @@ EXIT_REFUSED = 2
 #: The exit of `admit`, and of the driver's two reads it makes, where the remote did not answer: neither admitted nor held.
 EXIT_UNANSWERED = 4
 #: The status word of a README's generated region, and one row of its units table, its Status cell third from the
-#: right, since a title may hold a `|`.
+#: right, since a title may hold a `|`, and its unit's id the first word of its link.
 STATUS_LINE = re.compile(r"^\*\*Build status:\*\* ([A-Z]+)\b", re.M)
-UNIT_ROW = re.compile(r"^\| \[.*\]\(spec/.*\| ([^|]+?) \|[^|\n]*\|[^|\n]*\|[ \t\r]*$", re.M)
+UNIT_ROW = re.compile(r"^\| \[(\S*).*\]\(spec/.*\| ([^|]+?) \|[^|\n]*\|[^|\n]*\|[ \t\r]*$", re.M)
 #: The terminal states a recorded move ends a parent in at Plan, each reading `withdrawn` here, and the one a
 #: replacement absorbs. The build status DEFERRED is none of them: it says units wait for a build run.
 PLAN_ENDS = ("deferred", "retired", "refused", "answered")
@@ -119,8 +122,9 @@ ADMIT_HANDOVER = "GOV_ADMIT_MARK"
 #: The owner item a wait past its deadline raises, and the option of a `landing-turn` wait's that takes its build out of
 #: the queue; the runtime kit's `waits.py` offers it on that wait alone.
 WAIT_ITEM, LEAVE_OPTION = "wait-deadline", "leave-queue"
-#: The one build lease verdict of `--claims` that lets an entry hold the others back, and the one a finished build reads.
-LEASE_LIVE, LEASE_OVER = "live", "terminal"
+#: The one build lease verdict of `--claims` that lets an entry hold the others back, the one a finished build reads, and
+#: the one a hand-over leaves.
+LEASE_LIVE, LEASE_OVER, LEASE_HANDED = "live", "terminal", "released"
 #: The parent states that take a build out of the queue.
 QUEUE_ENDS = ("landed", "withdrawn", "superseded")
 #: The default of `landing.order` and the line every run under it prints, no plan priority existing yet
@@ -351,13 +355,65 @@ def read_replacing_builds(slug, root, tip, keys):
     return sorted(found)
 
 
-def read_build_rows(text):
-    """The Status word of each unit row, in table order, of the generated units region of the README `text`; `[]`
+def read_unit_rows(text):
+    """`[(id, Status word)]` of each unit row, in table order, of the generated units region of the README `text`; `[]`
     where the region holds no row or is not there."""
     read_memory_tree("gen_build_index.py")
     from gen_build_index import UNITS_CLOSE, UNITS_OPEN
     units = re.search("^%s$(.*?)^%s$" % (re.escape(UNITS_OPEN), re.escape(UNITS_CLOSE)), text, re.M | re.S)
     return UNIT_ROW.findall(units[1]) if units else []
+
+
+def read_build_rows(text):
+    """The Status words of `read_unit_rows`."""
+    return [word for _uid, word in read_unit_rows(text)]
+
+
+def read_commit_readme(slug, sha, root):
+    """The README of `slug` at the commit `sha`, None where that commit holds none. ValueError where the commit does not
+    read here, which is neither."""
+    path = "%s/builds/%s/README.md" % (resolve_memory_root(root), slug)
+    rc, held = read_git(root, "ls-tree", "--full-tree", "--name-only", sha, "--", path)
+    if rc != 0:
+        raise ValueError("the tree of %s does not read here, git ls-tree exited %d" % (sha[:8], rc))
+    return read_git(root, "show", "%s:%s" % (sha, path))[1] if held else None
+
+
+def read_deferred_units(slug, sha, root):
+    """The units of `slug` whose rows read `DEFERRED` in its README at the landed `sha`: what that landing carries forward.
+    ValueError where the commit does not read here or holds no README of it, so an unread landing is never one that
+    finished."""
+    text = read_commit_readme(slug, sha, root)
+    if text is None:
+        raise ValueError("%s holds no README of %s" % (sha[:8], slug))
+    return [uid for uid, word in read_unit_rows(text) if word == "DEFERRED"]
+
+
+def test_carry_forward_landing(slug, sha, root):
+    """Whether the landing of `sha` closed `slug` by carry-forward, at least one unit row at that commit `DEFERRED`: another
+    run of the slug owes those units, so its lease is handed over and never ended (DEPL-dShippedRelease-69 S1). It is not
+    `test_spec_run_landing`, which wants every row so: a build run that shipped a unit and deferred one carries too."""
+    return bool(read_deferred_units(slug, sha, root))
+
+
+def print_carry_forward(slug, sha, root):
+    """The verb `carry-forward`, for the driver's closer: the units `read_deferred_units` finds, printed -> 0, 1 for none.
+    The line and the exit say the same, so a crash, whose exit is 1 too, is not read as none."""
+    units = read_deferred_units(slug, resolve_full_sha(sha, root), root)
+    print("carry-forward — %s · %s" % (slug, "deferred %s" % " ".join(units) if units else "no unit deferred"))
+    return 0 if units else 1
+
+
+def print_build_status(slug, sha, root):
+    """The verb `build-status`, for the driver's draw: the build status word of `slug` at the commit `sha`, `none` where its
+    README holds no such line, `absent` where there is no README -> 0 for a word of the memory-tree kit's `TERMINAL`, else
+    1. ValueError where the commit does not read here."""
+    full = resolve_full_sha(sha, root)
+    read_memory_tree("tree_lib.py")
+    from tree_lib import TERMINAL
+    word = "absent" if read_commit_readme(slug, full, root) is None else read_build_status(slug, full, root)[0] or "none"
+    print("build-status — %s · %s" % (slug, word))
+    return 0 if word in TERMINAL else 1
 
 
 def read_build_status(slug, tip, root):
@@ -1841,15 +1897,21 @@ def read_unposted(slug, sha, root):
     return owed, [d for d in owed if "build:%s" % d not in told]
 
 
+def test_lease_ended(word, slug, sha, root):
+    """Whether a lease of `slug` whose verdict is `word` is ended as far as the landing of `sha` goes: terminal, or handed
+    over by a landing that carries units forward (DEPL-dShippedRelease-69 S3). The landing is read only for the second."""
+    return word == LEASE_OVER or word == LEASE_HANDED and test_carry_forward_landing(slug, sha, root)
+
+
 def run_deploy_notify(slug, sha, root):
     """`item.deploy.notify`: every dependent of `slug` holds the notice of the landing of `sha` -> 0; 1 where one could not
     be posted. The notice rides the landing's own push, so this finds each and posts what is missing: an attended landing,
     or a push that carried none. A message is known by its commit's sha, so none is posted twice. A build whose lease is
-    over has closed its mailbox, its messages now records: a post there would open it again, with no lease left to close
-    it under, so nothing is posted."""
+    over, or handed over by this landing, has closed its mailbox, its messages now records: a post there would open it
+    again, with no lease left to close it under, so nothing is posted."""
     full = resolve_full_sha(sha, root)
     owed, missing = read_unposted(slug, full, root)
-    if missing and read_build_leases(root).get(slug) == LEASE_OVER:
+    if missing and test_lease_ended(read_build_leases(root).get(slug), slug, full, root):
         missing, done = [], "the mailbox is closed"
     elif missing:
         rc, said = run_queue_driver(root, POST_NOTICE_SH, slug, full)
@@ -1875,11 +1937,12 @@ def run_deploy_snapshot(slug, root):
 
 # ------------------------------------------------------------------------------------------ the close
 def check_unleased(slug, sha, root):
-    """`(held, why)`: whether the build is over on the remote: its build lease and each unit lease terminal, and its mailbox
-    closed. A build with no lease at all is not. An owner item keeps no mailbox open: the sweep raises one about a build
+    """`(held, why)`: whether the build is over on the remote: its build lease and each unit lease ended, by
+    `test_lease_ended`, and its mailbox closed. A build with no lease at all is not. An owner item keeps no mailbox open: the sweep raises one about a build
     whose leases are gone, and no lease is left to prune it under."""
     rows = {name: word for name, word in read_build_leases(root).items() if name == slug or name.startswith(slug + "/unit/")}
-    live = ["%s %s" % row for row in sorted(rows.items()) if row[1] != LEASE_OVER] or ([] if slug in rows else ["no build lease"])
+    live = ["%s %s" % (name, word) for name, word in sorted(rows.items()) if not test_lease_ended(word, slug, sha, root)] or (
+        [] if slug in rows else ["no build lease"])
     if live:
         return False, ", ".join(live)
     rc, out = run_remote_git(root, READ_BOUND_S, "ls-remote", "--", resolve_remote(root)[0], "refs/gov/mail/%s/*" % slug)
@@ -3322,6 +3385,12 @@ def main(argv):
         pv = sub.add_parser(name, help=text)
         pv.add_argument("sha")
         pv.add_argument("--root", default=".")
+    for name, text in (("carry-forward", "say whether a landing deferred a unit, so its build is handed over and not closed"),
+                       ("build-status", "print a build's status word at a commit, and say whether it is closed there")):
+        pv = sub.add_parser(name, help=text)
+        pv.add_argument("--slug", required=True)
+        pv.add_argument("--sha", default="HEAD")
+        pv.add_argument("--root", default=".")
     px = sub.add_parser("check-wired", help="check that every deploy item has a verb of the driver and an adapter row")
     px.add_argument("--root", default=".")
     pw = sub.add_parser("run", help="walk Deploy's items in their needs order through the unattended driver")
@@ -3401,6 +3470,10 @@ def main(argv):
             return run_deploy_items(args.build, args.sha and resolve_full_sha(args.sha, root), root, **ends)
         if args.verb == "check-wired":
             return check_deploy_items_wired(root)
+        if args.verb == "carry-forward":
+            return print_carry_forward(args.slug, args.sha, root)
+        if args.verb == "build-status":
+            return print_build_status(args.slug, args.sha, root)
         if args.verb == "current":
             return run_deploy_current(args.build, root)
         if args.verb == "mandate":

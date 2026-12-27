@@ -57,8 +57,10 @@ at its first draw made while it defines a spec, counting its units then.
 THE DRAW. `record_draw(build, cause, item)` writes one draw row, the freeze row first where one is owed,
 and answers `drawn`; once spent equals total it writes nothing and answers `exhausted`, and the build
 ends as `flow.on-exhausted` names. The cause is one of `CAUSES`, and `patch:<slug>` is
-derived, never given: a build whose newest recorded move carries `scenario.patch` draws on the first
-build its README's `parents:` or `depends-on:` names, as `patch:<its slug>`. `draw` appends the rows to the build's
+derived, never given: a build whose newest recorded move carries `scenario.patch` draws on the root
+`resolve_budget_root` walks to from the first build its README's `parents:` or `depends-on:` names, as
+`patch:<its slug>`, so a patch of a patch draws on the build both came from. `release-retry` is a release's retry, the
+release's own word. `draw` appends the rows to the build's
 newest log record and commits that record alone, its subject `loop budget(<slug>): <cause> <spent>/<total>`,
 or, with no log record, appends them to the run-state file (`write_budget_rows`), under any
 `transitions.record` set; a build with neither refuses the draw. Where the originating build of a patch
@@ -119,7 +121,7 @@ otherwise, the ids the units whose status is neither `CLOSED` nor `WONTDO`; the 
 `loop: budget · read <path>` line per entry of `read_budget_rows`' `read`, or `loop: budget · read none`,
 then one `loop: budget · no draw id · <row>` line per draw row read with no draw id, which counts as its
 own draw (TOOL-dDeclaredLoop-75 S2, S7). `origin` prints `loop: budget · origin · <slug|none>`, exit 0, the build
-`derive_patch_origin` answers, the one whose budget a patch build draws on; the unattended driver asks
+`derive_patch_origin` answers, the root whose budget a patch build draws on; the unattended driver asks
 it of each live claim before a patch build draws, and refuses the draw where another live run is a
 patch of the same origin (TOOL-dDeclaredLoop-67 S35). `state` prints `budget_state`'s one line, `open
 <spent>/<total>`, `spent` or `unfrozen <spent>/<total>`, bare, exit 0, and refuses as `origin` does; the
@@ -142,7 +144,7 @@ host temp directory, runs the case and prints `held` or `MISSED`; `--selftest` r
 WHAT THIS DOES NOT CHECK: two racing draws, which are two rows; a row typed by hand with a right
 ordinal; two distinct draws minting one id, in one second with the same 24 random bits, which count
 as one; two byte-identical rows written before the id, which a union merge of the record keeps once;
-the `research` cause's site on a build, which no writer reaches yet; a period's `released` record written
+a claim this node never fetched, whose build is walked by its README instead; the `research` cause's site on a build, which no writer reaches yet; a period's `released` record written
 with no lap run, a hand-over after an unread parent or an offer, which counts as a lap; and that a request's draw names
 the lap its caller made, the cause and item being the caller's word.
 """
@@ -166,6 +168,7 @@ KIT = pathlib.Path(__file__).absolute().parent
 if str(KIT) not in sys.path:
     sys.path.insert(0, str(KIT))
 from adapt import read_disposition_release, read_newest_dispositions, read_run_file  # noqa: E402
+from claim import CACHE_NS, NO_VALUE, read_claim_body  # noqa: E402
 from loop_lib import (LoopError, check_conf_name, derive_conf_constants, derive_conf_reads,  # noqa: E402
                       derive_fixture_boundary, load_tree_lib, read_memory_tree, resolve_kit_dir, resolve_memory_root, resolve_memory_root_source, run_selftest_cases)
 from loop_parents import read_policy_kit  # noqa: E402
@@ -186,9 +189,11 @@ ENDING_KEY = "flow.on-exhausted"
 EXHAUSTED_ITEM = "item.flow.on-exhausted"
 #: The statuses `derive_ending` reads: a unit witnessed green, and one that counts for nothing.
 CLOSED, WONTDO = "CLOSED", "WONTDO"
-CAUSES = ("route-back", "fix-pass", "review-round", "re-dispatch", "research")
+CAUSES = ("route-back", "fix-pass", "review-round", "re-dispatch", "research", "release-retry")
 PATCH = "patch:"
 PATCH_SCENARIO = "scenario.patch"
+#: How many builds `resolve_budget_root` walks past before it refuses the chain.
+ROOT_STEPS = 32
 #: The repetitions another build or the remote caused: each re-verifies in its turn and draws nothing.
 CONTENTION = ("stale-verdict", "conflicted-merge", "lease-wait", "remote-unreachable")
 FREEZE_ROW = "budget · frozen · %d unit(s) · %d"
@@ -222,6 +227,10 @@ PLANTS = {"mint-each-lap": "frozen at two units, a unit minted and fix-pass draw
           "route-backs": "one item drawn four times under flow.route-backs = 3, another once, then spent",
           "value": "flow.rework-budget set to 4+2, 6 and 4+, each the policy file's one revision",
           "unknown-cause": "a draw given the cause retry",
+          "patch-of-patch": "a root, a patch of it and a patch of that patch, by their claims, then by their READMEs "
+                            "alone, then two claims naming each other, a chain past the walk's length and a claim "
+                            "that names no origin",
+          "release-retry-cause": "a draw given the cause release-retry, then one given no-such",
           "driver-draws": "the driver's two review rounds of one subject, a second generation, two dispatches",
           "spent-spec-round": "flow.rework-budget = 0, a spec subject's and the build slug's second rounds",
           "re-entry": "designing to building at three units, back, then building again at four",
@@ -432,11 +441,11 @@ def read_trailer_rows(build, root):
     return out
 
 
-def derive_patch_origin(build, root, moves=None):
-    """The build whose budget `build`'s draws land on where `build` is a patch build, its newest recorded
-    move carrying `scenario.patch`: the first slug its README's `parents:` or `depends-on:` names, the
-    `after` targets of the memory-tree kit's `parse_relations` (TOOL-dTotalRecall-6 S9). None for any
-    other build; ValueError where a patch build's README names no parent."""
+def read_patch_parent(build, root, moves=None):
+    """The build a patch build patches, by its own records: where the newest recorded move of `build` carries
+    `scenario.patch`, the first slug its README's `parents:` or `depends-on:` names, the `after` targets of the
+    memory-tree kit's `parse_relations` (TOOL-dTotalRecall-6 S9). None for any other build; ValueError where a
+    patch build's README names no parent."""
     moves = read_transitions(build, root) if moves is None else moves
     if not moves or PATCH_SCENARIO not in moves[0].get("scenario", "").split("+"):
         return None
@@ -452,6 +461,33 @@ def derive_patch_origin(build, root, moves=None):
         raise ValueError("%s is a patch build and its README names no parents: or depends-on:, so its draw has no "
                          "originating budget" % build)
     return parents[0]
+
+
+def resolve_budget_root(slug, root):
+    """The build whose budget a patch chain ending at `slug` draws on, `slug` itself where it patches nothing
+    (DEPL-dShippedRelease-69 S5): each build's origin the `origin-slug` of its claim, as this node's cache holds it, or
+    `read_patch_parent`'s where no claim is here, walked until a build has none. ValueError naming the chain on a cycle
+    and on one longer than `ROOT_STEPS`."""
+    chain = [slug]
+    while True:
+        if read_git(root, "rev-parse", "--verify", "--quiet", "%s/%s" % (CACHE_NS, chain[-1]))[0] == 0:
+            origin = read_claim_body(root, chain[-1]).get("origin-slug", NO_VALUE)
+        else:
+            origin = read_patch_parent(chain[-1], root) or NO_VALUE
+        if origin == NO_VALUE:
+            return chain[-1]
+        chain.append(origin)
+        if origin in chain[:-1] or len(chain) > ROOT_STEPS + 1:
+            raise ValueError("the origins of %s %s, so no budget is its root: %s" % (
+                slug, "run in a cycle" if origin in chain[:-1] else "pass %d builds" % ROOT_STEPS, " -> ".join(chain)))
+
+
+def derive_patch_origin(build, root, moves=None):
+    """The build whose budget `build`'s draws land on where `build` is a patch build: the root `resolve_budget_root`
+    walks to from the build `read_patch_parent` names, never a patch between the two. None for any other build;
+    ValueError as those two refuse."""
+    parent = read_patch_parent(build, root, moves)
+    return resolve_budget_root(parent, root) if parent else None
 
 
 def read_lease_cache_ref(tail):
@@ -1598,6 +1634,60 @@ def run_budget_plant(case):
             check(looped == (4, "non-converging"), "the item returned four times reads %s" % (looped,))
             check(other == (1, "converging"), "the other item reads %s" % (other,))
             check(targets == ["unit", "ask", "on-exhausted"], "the targets read %s" % " ".join(targets))
+        elif case == "patch-of-patch":   # DEPL-dShippedRelease-69 AC4
+            root_build, mid, last = "tRoot", "tMid", "tLast"
+            head = run_fixture_git(top, "rev-parse", "HEAD")[:8]
+            readme = "---\nslug: %s\nnode: a\nopened: 2026-01-01\nstreams: tooling\nroster: TOOL\nids: TOOL-%s-1\n%s---\n# %s\n"
+            write_fixture_files(top, {"memory/builds/%s/README.md" % b: readme % (b, b, "parents: %s\n" % p if p else "", b)
+                                      for b, p in ((root_build, ""), (mid, root_build), (last, mid))})
+            run_fixture_git(top, "add", "-A")
+            run_fixture_git(top, "commit", "-q", "-m", "three builds")
+            for b in (mid, last):
+                patch = {"build": b, "from": "planning", "to": "designing", "item": "item.plan.exit", "sha": head,
+                         "scenario": PATCH_SCENARIO}
+                run_fixture_git(top, "commit", "-q", "--allow-empty", "-m", "patch\n\n%s" % render_transition_trailer(patch))
+            tree = run_fixture_git(top, "rev-parse", "HEAD^{tree}")
+
+            def write_claims(origins):
+                """Each build's claim in this clone's cache, `origin-slug` its origin, a None origin a claim naming none."""
+                for b, origin in origins.items():
+                    body = "gov-claim claims/%s\n\nsession: s\n%s" % (b, "origin-slug: %s\n" % origin if origin else "")
+                    run_fixture_git(top, "update-ref", "%s/%s" % (CACHE_NS, b), run_fixture_git(
+                        top, "commit-tree", tree, "-m", body))
+
+            def read_roots(*builds):
+                """What `resolve_budget_root` answers for each of `builds`, a refusal its text, printed."""
+                got = []
+                for b in builds:
+                    try:
+                        got.append(resolve_budget_root(b, top))
+                    except ValueError as e:
+                        got.append(str(e))
+                print("%s: fixture · roots %s · %s" % (SAY, " ".join(builds), " | ".join(got)))
+                return got
+            check(read_roots(root_build, mid, last) == [root_build] * 3, "with no claim here the READMEs do not lead to the root")
+            write_claims({root_build: None, mid: root_build, last: mid})
+            check(read_roots(root_build, mid, last) == [root_build] * 3, "the claims do not lead to the root")
+            rc, out = run_verb(["origin", "--build", last])
+            check(rc == 0 and out.strip().endswith(" · origin · %s" % root_build), "origin of a patch of a patch printed %r" % out)
+            write_claims({root_build: last})
+            rc, out = run_verb(["origin", "--build", last])
+            check(rc == 2 and "run in a cycle" in out and mid in out and root_build in out, "a cycle was not refused naming it: %r" % out)
+            write_claims({mid: root_build, root_build: mid})
+            got = read_roots(mid)
+            check(got[0].endswith("%s -> %s -> %s" % (mid, root_build, mid)), "two claims naming each other read %r" % got)
+            chained = ["tStep%s" % chr(65 + n // 26) + chr(97 + n % 26) for n in range(ROOT_STEPS + 2)]
+            write_claims({b: p for b, p in zip(chained, chained[1:] + [None])})
+            got = read_roots(chained[1], chained[0])
+            check(got[0] == chained[-1] and "pass %d builds" % ROOT_STEPS in got[1], "a chain past the walk's length read %r" % got)
+        elif case == "release-retry-cause":   # DEPL-dShippedRelease-69 AC5
+            run_move("planning", "item.plan.exit", "recorded")
+            rc, out = run_verb(["draw", "--build", FX_BUILD, "--cause", "release-retry", "--item", "item.release.promote"])
+            rows = read_rows()
+            check(rc == 0 and rows == ["draw · release-retry · item.release.promote · 1/4"], "the draw exited %d and left %r" % (rc, rows))
+            rc, out = run_verb(["draw", "--build", FX_BUILD, "--cause", "no-such", "--item", "item.release.promote"])
+            check(rc == 2 and "no-such" in out and " release-retry " in out and read_rows() == rows,
+                  "the cause no-such was not refused listing the closed set: %r" % out)
         elif case == "unknown-cause":
             run_move("planning", "item.plan.exit", "recorded")
             rc, out = run_verb(["draw", "--build", FX_BUILD, "--cause", "retry", "--item", FX_UNIT])

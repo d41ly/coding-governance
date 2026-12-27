@@ -670,6 +670,17 @@ holds the verb the field is refused. It does not check that a verb does its item
 | `snapshot` | `run_deploy_snapshot` | nothing: the kickoff engine's terminal card follow |
 | `close` | `run_deploy_close` | `check_unleased`, `check_released`, `check_core_settled`, in that order |
 
+`check_unleased` takes a lease as ended by `test_lease_ended` (DEPL-dShippedRelease-69): terminal, or `released` where
+`test_carry_forward_landing` finds a `DEFERRED` row in the build's units table at the landed commit. Such a landing owes the
+slug another run, so the driver's closer, which asks the verb `carry-forward --slug <slug> --sha <sha>`, hands the build
+lease over and with it the lease of each unit that verb names, where any other landing leaves a tombstone. The verb exits 0
+and prints the units, 1 and `no unit deferred`, or 2 on a commit it cannot read, and the closer takes neither exit without its
+line. `test_spec_run_landing` asks something else: whether every unit is deferred, so that the landing carries no product.
+What this does not check: a lease the next run has acquired already, which holds a close asked again after it; and a close
+that comes due after the hand-over with its transition not yet landed, which the lander refuses, since
+`--records-after-close` still wants a terminal lease (DEPL-dShippedRelease-94). `build-status --slug <slug> --sha <sha>` prints a
+build's status word at a commit, exit 0 where that is closed, for the driver's `--lease acquire --for draw`.
+
 `close` judges the terms and writes nothing: exit 0 says the default branch is owed row T3, exit 5 that it holds it. The
 driver then has `landing-records --closing` record that row through `loop_transition.py record`, `release-outcome` a field
 of it where one is given, in a worktree of its own, and lands it by the lander's `--records-after-close`, since the lease
@@ -925,7 +936,10 @@ where it answers anything but `union` it prints one `loop: budget · notice · <
 <answer>, not union: add <MEMORY_ROOT>/builds/*/build/*-transition-*.md merge=union to .gitattributes`
 line after the verdict, the root the module resolves. The draw stands either way; the notice is the
 route. `origin --build <slug>` prints `loop: budget · origin · <slug|none>`, the build a patch build's
-draws land on, and the unattended driver's draw asks it of each live claim before a patch build draws,
+draws land on: `resolve_budget_root` (DEPL-dShippedRelease-69) walks from the build it patches through each claim's
+`origin-slug`, or a patch's README where this node holds no claim of it, to the build that patches nothing, so a patch of a
+patch draws on the root and never on the patch between, and a cycle or a chain past `ROOT_STEPS` is refused by name. The
+unattended driver's draw asks it of each live claim before a patch build draws,
 refusing the draw where another live run is a patch of the same origin. The plants `attr-missing` and
 `patch-concurrent` observe both. `count --build <slug> --item <item>` prints `count_returns`' answer for
 one item, `<n> converging|non-converging`, its draws against `flow.route-backs`: the adopt program's

@@ -241,7 +241,7 @@ when its `fleet-tag` is this node's and its `session` and this harness's are bot
 with either absent it is `mine` only through a keepalive present on both and equal, which a run claim
 carries and a `--lease` write, recording `keepalive: absent`, does not, so two id-less sessions of one
 node never share a lease. It is `same session` when its `session` alone is this harness's present
-session. With no session the holder acts, `acquire`, `take-over`, `renew`, `release` and `offer`,
+session. With no session the holder acts, `acquire`, `take-over`, `renew`, `release`, `offer` and `draw`,
 each writing a record that names its holder, print
 `lease not written — no session: CLAUDE_CODE_SESSION_ID is unset and no keepalive identifies this holder`
 and exit 2, reading and writing nothing, and so does an act on no list until it is named exempt; the
@@ -252,8 +252,8 @@ foreign holder (naming `--lease take-over` when stale); `tombstone`, a build or 
 foreign terminal lease;
 `epoch-fence`, a compare-and-swap lost to a write between the read and the push, which is also how
 one of two nodes creating one build lease learns the slug is taken; `overlap`; `offline`;
-`no-record`, a request lease whose record the remote does not hold; and an offer's `offered` and
-`terminal` (below). A node no `fleet.toml` row names writes nothing. Seven policy keys and `leases` shape it, each read once per
+`no-record`, a request lease whose record the remote does not hold; a draw's `live-root` and `no-hold`,
+and an offer's `offered` and `terminal` (below). A node no `fleet.toml` row names writes nothing. Seven policy keys and `leases` shape it, each read once per
 process through the policy kit, a refused read writing nothing:
 
 | key | values (default first) | what it decides |
@@ -275,15 +275,28 @@ refused `--preflight` write `released`, the run's own outcome staying in its run
 IS NOT THAT END: `--landed` writes no lease, under either lander mode, so the build lease stays `live`
 while Deploy's items run on the landed commit. A holder that dies there leaves it to age to `stale`,
 another node takes it over, and `--deploy run <slug>` finishes the same walk. The walk's `--deploy
-unlease` is what ends it (`--unlease` for a build that never landed). Only a release
+unlease` is what ends it (`--unlease` for a build that never landed). A landing that leaves a unit DEFERRED,
+a spec run's among them, is no end either: there `--deploy unlease` hands the build lease over, and the
+lease of each unit it deferred, so the slug's next run acquires them, and `--deploy close` takes the
+released leases as ended (DEPL-dShippedRelease-69). Only a release
 `--as landed` or `--as withdrawn`, theirs or `--lease release`'s own, writes a build or unit lease terminal, a TOMBSTONE,
 at Deploy's release or a withdrawal; a cadence `run` lease takes `--as landed` or `--as aborted`, and
 every other pair prints `lease not written — --as <status> on a <kind> lease`, exit 2. A tombstone
 refuses every mode, its writer included, but `--lease acquire build <slug> --for draw`, a patch
 build's draw on its closed root: the draw writes `held` at the epoch plus one, parented on the
 tombstone, and `--lease release build <slug> --as landed` writes the tombstone back at that epoch,
-the one release such a hold admits. A `held` lease whose first-parent chain reaches a tombstone
-through `held` records only is a DRAW'S HOLD: its holder reads it `mine` and keeps it `held`, and
+the one release such a hold admits. Where the remote holds no lease ref of the build, `--for draw`
+mints the hold: `held` at epoch 1 on no parent, on the terminal legacy claim where there is one, or on
+the tombstone this node's feed holds, one epoch on. It does so only for a build whose README reads
+closed at the tip the default branch advertises: a live one is refused `live-root`, exit 1, a slug with
+no README `no-root`, exit 2, and a tip that does not read, exit 2. The minted record ends in the line
+`hold: draw`, which stands for the tombstone it has none of. `--lease draw build <slug> --row '<row>'`
+is the draw and the release in one commit and one push: `landed` at the hold's epoch, on the hold, its
+record ending in `draw: <row>`, the row `draw · <cause> · <item> · <spent>/<total>`. Only the session
+with the hold writes it. A lease of its own that is no draw's hold is refused `no-hold`, exit 1; a hold
+that moved before the push, `epoch-fence`; and no draw is queued, so an unanswering remote refuses it
+`offline` under every `leases.offline`. A `held` lease whose first-parent chain reaches a tombstone,
+or a record with that line, through `held` records only is a DRAW'S HOLD: its holder reads it `mine` and keeps it `held`, and
 everyone else reads a tombstone, a later draw taking it only once this node first saw its renewing
 beat more than `leases.expiry-hours` ago (`live-holder` before, and while that beat carries `renews:
 -` or is unsighted). The driver wraps a patch draw in that acquire and release on the root
@@ -370,7 +383,7 @@ Every take of the run columns bumps the epoch. The `lease` column, by act:
 
 | claim read | `lease` acquire | `lease` take-over | `lease` renew | `lease` release |
 |---|---|---|---|---|
-| none | create, epoch 1 | create, epoch 1 | not written, exit 2 | not written, exit 2 |
+| none | create, epoch 1; `--for draw` mints a hold on a closed build alone | create, epoch 1 | not written, exit 2 | not written, exit 2 |
 | `released` | take, epoch +1 | take, epoch +1 | not written, exit 2 | not written, exit 2 |
 | build or unit tombstone | refused `tombstone`; `--for draw` takes it, epoch +1 | refused `tombstone` | refused `tombstone` | refused `tombstone` |
 | mine | renew | renew | renew | write the status |
