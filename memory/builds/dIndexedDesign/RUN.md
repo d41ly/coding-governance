@@ -206,3 +206,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-27T05:15:07Z dispatch · item 72245169 TOOL-dIndexedDesign-47 · reason memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-47-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-47.md
 
 2026-12-27T05:15:10Z brief · item TOOL-dIndexedDesign-47 · reason b70adda44160 memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-47-build-brief.md
+
+2026-12-27T05:32:12Z dispatch · item f3d50c81 TOOL-dIndexedDesign-51 · reason memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-51-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-51.md tools/unattended/unattended.sh
+
+2026-12-27T05:32:22Z brief · item TOOL-dIndexedDesign-51 · reason eeae47cda447 memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-51-build-brief.md
