@@ -2675,10 +2675,12 @@ check_arm "arm 40 AC2 the orienter's typed question planting an anchor the order
 # ----             `roles_lib.py`, under which window prints 0
 # ----   leased    TOOL-aLeanOrder-1: with `--build` and no `--since`, the start is `lease-utc` of the build's `RUN.md` while
 # ----             its phase is live and its session is the one that asks: the prompt that launched the run reads away, a later
-# ----             owner turn attends, and an explicit `--since` wins. Its failing case: `read_run_start` not asked
+# ----             owner turn attends, an explicit `--since` wins, and `--session` names the run's session from another
+# ----             one. Its failing cases: `read_run_start` not asked, and `a.session` dropped from its call
 # ----   idle      ...and a run held, landing, landed, aborted or with no phase, one of another session, a start of another
-# ----             shape or none, and no file each answer as with no run. Its failing cases: each of those tests dropped from
-# ----             `read_run_start`. NOT CHECKED: that a run whose record reads live is running
+# ----             shape or none, no file, and a question about another session than the run's each answer as with no run.
+# ----             Its failing cases: each of those tests dropped from `read_run_start`, and `a.session` dropped from its
+# ----             call. NOT CHECKED: that a run whose record reads live is running
 # ----   blind     TOOL-dFurnishedOrders-28 AC1 AC2: a transcript, or a run-log kit, that is not there, and a stub of
 # ----             its verb that hangs, exits 2 or prints a line outside its grammar, each read away with `--since` and
 # ----             attended without it, the source naming the cause and no path; a posture that adds `ask-live` attends
@@ -2818,10 +2820,17 @@ def ask_run(*more, phase="BUILDING", who=sid, start=T1):   # the door over the b
 turns("go")
 got = [(ask_run(), gone), (ask_run("--since", "2026-01-01T00:00:30Z"), typed + " at 2026-01-01T00:01:00Z")]
 turns("go", "hold on")
-say("leased", *got, (ask_run(), typed + " at 2026-01-01T00:02:00Z"))
+got.append((ask_run(), typed + " at 2026-01-01T00:02:00Z"))
+turns("go")
+other = "41414141-4141-4141-8141-424242424242"   # a second session: the run asked about from it, then it asked about
+say("leased", *got, (door(*fork, "--build", "tFix", "--session", sid, CLAUDE_CODE_SESSION_ID=other), gone))
 turns("go")
 got = [(ask_run(phase=p), typed) for p in ("HELD", "LANDING", "LANDED", "ABORTED", "")]
 got += [(ask_run(who="another"), typed), (ask_run(start="2026-1-1T00:01:30Z"), typed), (ask_run(start=""), typed)]
+twin = path.with_name(other + ".jsonl")
+twin.write_bytes(path.read_bytes())
+got.append((ask_run("--session", other), typed))
+twin.unlink()
 record.unlink()
 say("idle", *got, (door(*fork, "--build", "tFix"), typed))
 def blind(why, *more):   # the door inside the window, then outside it, over one unread cause
@@ -6608,11 +6617,12 @@ _v=0; [[ $A77 == *$'\nplaceholder 1\n'* ]] && _v=1; _a77+=$_v; check_arm "arm 77
 # ---- passes an item that retires a name with the Scope line's clause, each half a reader spelled only as well as the clause asks, or
 # ---- the value half its escape, and refuses it without. `cut-red-when` and `cut-record`: the same fill from the
 # ---- text without its `Red when:` shape, and without the fork's record, is refused, so no pass is a check that read nothing.
-# ---- `asks`: the command of the Open questions line, run as printed, exits 0 with one `<answer> · <source>` line.
+# ---- `asks`: the command of the Open questions line asks for a fork of the order's own build and, run as printed, exits 0 with
+# ---- one `<answer> · <source>` line. `role` also holds each role source that spells that command to naming a build.
 # ---- `blocked`, `rows` and `role` read the budget, the return object and the role source. The failing cases: each form line
 # ---- cut from `CLOSING_TEXT`, the record cut from the settled fork, a mark that resolves put on the open one, the Readers
-# ---- clause cut, or its word on backticks or on a symbol, the date cut from the Header line, a wrong kind or a misspelled flag in the
-# ---- command, the open fork's or the budget's words cut, the return object's earlier words, a sentence cut from the
+# ---- clause cut, or its word on backticks or on a symbol, the date cut from the Header line, a wrong kind, a misspelled flag or the unit for the build in the
+# ---- command, `--build` cut from a role source, the open fork's or the budget's words cut, the return object's earlier words, a sentence cut from the
 # ---- role source, `SCAFFOLD_MARKER` changed, a spec found for no unit, and each condition dropped from the helper in turn.
 # ---- WHAT IT DOES NOT CHECK: that an agent obeys the texts, that it asks who settles a fork or heeds the answer, that a
 # ---- dispatcher runs the owed command, that what a filled line says is true, that a refused return passes the return check, or the
@@ -6780,11 +6790,13 @@ say("blocked", all(s in budget for s in ("with `authored` empty", "the unit in `
                                        "`summary` still ends with the owed command")), budget)
 asked = re.search(r"(?m)^- \*\*Open questions\*\*: .* run `python (\S+) ([^`]*)`", order)   # the command as the line prints it
 rc, said = run(sys.executable, "-B", asked[1], *asked[2].split()) if asked else (99, "the Open questions line prints no command")
-say("asks", rc == 0 and re.fullmatch(r"[a-z-]+ · \S.*", said.strip()), said)
+say("asks", asked and asked[2] == "owner-question --kind fork --build tFix" and rc == 0 and re.fullmatch(r"[a-z-]+ · \S.*", said.strip()), said)
 say("rows", "\"establishes\": [" in closing and "\"establishes\": []" not in closing and "`repair` row" in closing, closing[-600:])
 source = " ".join((kit / "agents/gov-spec-writer.agent.md").read_text(encoding="utf-8").split())
+doors = {p.name: re.findall(r"`[^`]*owner-question (--[^`]*)`", " ".join(p.read_text(encoding="utf-8").split())) for p in (kit / "agents").glob("*.agent.md")}
 say("role", all("Where the work order says it is complete, " + s in source for s in (
-    "it decides which steps, checks and reading are owed, and what you return.", "its dispatcher runs them after you return.")))
+    "it decides which steps, checks and reading are owed, and what you return.", "its dispatcher runs them after you return."))
+    and any(doors.values()) and all("--build <slug>" in c for found in doors.values() for c in found), doors)
 ' "$FX" "$FX/$FXK" "$MR" "$BASH" 2>&1)
 A79=$'\n'${A79//$'\r'/}$'\n'; [ "$_rc79" = 0 ] || A79=$'\n'"the fixture's scaffold exited $_rc79"$'\n'; _a79=""
 while IFS='|' read -r _c _what; do
@@ -6809,9 +6821,9 @@ no-readers|...and is refused without the clause
 cut-red-when|the filled spec is refused where the acceptance line lost its Red when half
 cut-record|...and is refused at CLOSED where the settled fork lost its record
 blocked|a writer at its call limit authors nothing, returns the unit in refused and still names the owed command
-asks|the command of the Open questions line runs as printed and answers in one line
+asks|the command of the Open questions line asks for a fork of its own build, runs as printed and answers in one line
 rows|the return object leaves establishes to the writer's rows
-role|the role source hands the steps, the return and the four gates over to a complete order
+role|the role source hands the steps, the return and the four gates over to a complete order, and each role's owner-question names its build
 CASES
 [[ $_a79 != *0* ]] || printf '    %s\n' "${A79//$'\n'/$'\n'    }"
 fi

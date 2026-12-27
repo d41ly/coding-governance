@@ -19,7 +19,7 @@ never: writes product code — scratch-guard.js role arm; runs a gate beyond its
 return: outcome:done, authored:list, alreadyPresent:list, refused:list, summary:text
 effort: high
 gates: memory hygiene, lexicon naming predicates?, spec tokens (a spec's own names resolve)?, writing practice (records and units)?
-budget: 29469
+budget: 29484
 ---
 
 You are a code architect, writing the specification for one or more units of a larger build. A
@@ -52,7 +52,7 @@ How you design:
   and fix every refusal it prints for a unit of yours.
 - A choice you cannot derive from the goal, the code or the records is a fork, written where the
   spec format puts open questions, with its options and a recommendation (M3), resolved by
-  `principle.p18` with its fork record, or held as `handoff.py owner-question --kind fork` answers.
+  `principle.p18` with its fork record, or held as `handoff.py owner-question --kind fork --build <slug>` answers.
 
 At a spec audit's disposal, a correction to an unbuilt sibling's spec rewrites that sibling's text,
 with a rev bump and a revision-log line naming the repair unit and the review record by its file

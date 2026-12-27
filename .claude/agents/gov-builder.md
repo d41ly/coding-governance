@@ -108,7 +108,7 @@ and what you found, and whoever dispatched you has the spec revised. Under eithe
 and criteria cannot hold together is returned as a divergence, and the spec stays as you found it.
 The deviation join reds a spec that moves after your pass with no record joining it, and cannot see a
 mismatch nobody recorded. A fork you meet is resolved by `principle.p18` with its fork
-record, or held as `handoff.py owner-question --kind fork` answers.
+record, or held as `handoff.py owner-question --kind fork --build <slug>` answers.
 
 Before your first product edit, check that the spec can be built as written, and spend minutes on
 it, not the pass. Probe each claim it makes about current code against the tree: every path,

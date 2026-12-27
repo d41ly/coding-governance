@@ -9,8 +9,11 @@ Each case builds a scratch world under %TEMP% with a short name: a bare remote a
 case's planted `.governance/policy.toml`, committed and pushed so `policy.py get` reads it at the landed revision;
 `run.owner-deadline` planted at 0.0003 hours unless the case says otherwise. It runs as the session `SID` on fleet
 tag `a` with a scratch `GOV_NODE_HOME`, its transcript planted under a scratch `CLAUDE_CONFIG_DIR` with a keepalive
-fire as its newest turn, so the `owner-question` door reads the owner away (TOOL-dFurnishedOrders-16); holds the build lease, and plants an owner's I17 binding whose transcript is
-fresh or stale. A recording channel row is planted at `point.notification-adapters` in a copy of the point registry,
+fire as its newest turn, so the `owner-question` door reads the owner away (TOOL-dFurnishedOrders-16). The planted run is
+live and `SID` holds it, so the door reads its lease as the run's start (TOOL-aLeanOrder-1): the planted turns come after
+it, an owner's typed one attending inside the run, and one older than it, as the prompt that launched the run is, attends
+nothing. A case that tests the answer outside a run puts the record at `HELD`. The world holds the build lease, and plants
+an owner's I17 binding whose transcript is fresh or stale. A recording channel row is planted at `point.notification-adapters` in a copy of the point registry,
 which `owner_items.py`'s POINTS_FILE names for the run, so every push lands in the world's `pushes.txt`. The verbs
 run in this process, `owner_items.main`, in the clone; the unattended driver, the policy kit and the roles kit are
 the ones `resolve_kit_dir` finds beside the runtime kit, run as subprocesses. Every verb's last line and exit is
@@ -236,18 +239,19 @@ class World:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(session_binding.render_binding(header, []), encoding="utf-8", newline="\n")
 
-    def write_turns(self, newest):
+    def write_turns(self, newest, day="2026-12-16"):
         """This session's transcript: a cron job whose prompt is `wake`, then the turn `newest` opened, a keepalive
-        fire where it is that prompt and an owner's typed turn otherwise; None leaves no transcript."""
+        fire where it is that prompt and an owner's typed turn otherwise; None leaves no transcript. Both stand on
+        `day`, by default one after the lease of `RUN_STATE`."""
         path = self.top / "claude" / "projects" / "fx" / f"{SID}.jsonl"
         if newest is None:
             path.unlink()
             return
         path.parent.mkdir(parents=True, exist_ok=True)
-        rows = ({"type": "assistant", "uuid": "a1", "timestamp": "2026-01-01T00:00:00.000Z", "message": {
+        rows = ({"type": "assistant", "uuid": "a1", "timestamp": f"{day}T00:00:00.000Z", "message": {
                     "id": "m1", "role": "assistant", "content": [{"type": "tool_use", "id": "t1", "name": "CronCreate",
                                                                  "input": {"cron": "*/5 * * * *", "prompt": "wake"}}]}},
-                {"type": "user", "uuid": "u1", "timestamp": "2026-01-01T00:05:00.000Z",
+                {"type": "user", "uuid": "u1", "timestamp": f"{day}T00:05:00.000Z",
                  "message": {"role": "user", "content": newest}})
         path.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8", newline="\n")
 
@@ -470,7 +474,8 @@ def run_case_push(value):
 
 def run_case_question(value):
     """AC4: ask a fork under one value of run.on-owner-question, away and attended by the newest turn; the attended item
-    stays open before its deadline. Under the default, an unread transcript raises too, and no flag types attendance
+    stays open before its deadline. Under the default, an owner turn older than the live run's lease raises nothing
+    (TOOL-aLeanOrder-1), outside a run an unread transcript raises too, and no flag types attendance
     (TOOL-dFurnishedOrders-16 AC3)."""
     name = f"question-{value}"
     with build_world(name, render_policy(**{"run.on-owner-question": value, "run.owner-deadline": LONG_HOURS})) as w:
@@ -484,13 +489,18 @@ def run_case_question(value):
         want = value != "best-effort-recorded"
         more = []
         if not want:
+            w.write_turns("go", day="2026-12-14")
+            launch_turn = w.run_items("ask", "fork", FX, "--option", "fix", "--recommend", "fix", "--key", "launch")
+            w.write_run_facts(FX, SID, "HELD")
             w.write_turns(None)
             unread = w.run_items("ask", "fork", FX, "--option", "fix", "--recommend", "fix", "--key", "unread")
             try:
                 typed = w.run_items("ask", "fork", FX, "--attended", "--option", "fix", "--recommend", "fix")[0]
             except SystemExit as exc:
                 typed = exc.code
-            more = [("AC3 no transcript raises one, the owner read as attending",
+            more = [("an owner turn older than the live run's lease raises none",
+                     launch_turn[0] == 0 and "owner item — not raised" in launch_turn[1], launch_turn),
+                    ("AC3 no transcript raises one outside a run, the owner read as attending",
                      unread[0] == 0 and "owner item — fork" in unread[1], unread),
                     ("AC3 ask --attended is a usage error", typed == 2, typed)]
         return more + [(f"AC4 {value}: away {'raises one item' if want else 'raises none'}", rc == 0 and raised == want,
@@ -500,10 +510,11 @@ def run_case_question(value):
 
 
 def run_case_question_no_policy():
-    """AC4: the policy kit hidden from the roles kit: the posture is unread, so ask raises the item though the newest
-    turn is a keepalive fire (TOOL-dFurnishedOrders-16 S3); a kind the door refuses exits 2 with its line, nothing
+    """AC4: the policy kit hidden from the roles kit, outside a run: the posture is unread, so ask raises the item though the
+    newest turn is a keepalive fire (TOOL-dFurnishedOrders-16 S3); a kind the door refuses exits 2 with its line, nothing
     posted."""
     with build_world("question-no-policy", render_policy()) as w:
+        w.write_run_facts(FX, SID, "HELD")
         # the roles kit and the memory-tree kit it reads, and no policy kit beside: each copy keeps its
         # resolved directory's own name, so no kit directory is spelled here
         homes = [launch.resolve_kit_dir(home, anchor, HERE)

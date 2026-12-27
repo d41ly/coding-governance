@@ -1513,14 +1513,14 @@ def check_utc_stamp(value):
 
 def read_run_start(root, build, session=None):
     """The start of the unattended run of `build` that `session` holds, or None (TOOL-aLeanOrder-1): `lease-utc` under
-    `## Run facts` of the build's `RUN.md`, `session` this process's own for None. None where `build` is no slug, the file
+    `## Run facts` of the build's `RUN.md`, `session` this process's own for None. None where `build` may name no folder, the file
     does not read, its `phase` is absent, held, landing or terminal, its `session` is another, or its stamp is of
     another shape, so the caller answers as with no run. The unattended driver passes the same two facts itself.
     WHAT THIS DOES NOT CHECK: that a run whose record still reads live is running."""
     conf = root / ".memory-tree.conf"
     memory_root = lib.read_conf_key(conf, "MEMORY_ROOT") if conf.is_file() else None
     session = session or os.environ.get("CLAUDE_CODE_SESSION_ID", "")
-    if not (build and session and memory_root and SLUG_RE.match(build)):
+    if not (build and session and memory_root and PATH_ID_RE.match(build)):
         return None
     try:
         text = lib.load_text(root / memory_root / "builds" / build / "RUN.md")
@@ -4429,9 +4429,12 @@ def main(argv):
     cf.add_argument("--object", action="store_true")
     oq = sub.add_parser("owner-question")
     oq.add_argument("--kind", required=True)
-    oq.add_argument("--build", help="the build whose attendance override is read; the policy value without it")
-    oq.add_argument("--session", help="the session whose turns are read, default this one")
-    oq.add_argument("--since", help="the run's start, YYYY-MM-DDTHH:MM:SSZ: only an owner turn after it attends")
+    oq.add_argument("--build", help="the build whose attendance override is read, and whose live run gives the default "
+                                    "of --since where the session asked about holds it; the policy value without it")
+    oq.add_argument("--session", help="the session whose turns are read, and that has to hold the run of --build, default "
+                                      "this one")
+    oq.add_argument("--since", help="the run's start, YYYY-MM-DDTHH:MM:SSZ: only an owner turn after it attends; default "
+                                    "the lease-utc of the live run of --build that the session holds")
     rr = sub.add_parser("route-refusal")
     rr.add_argument("--return", dest="return_file", required=True)
     rr.add_argument("--budget-spent", action="store_true")
