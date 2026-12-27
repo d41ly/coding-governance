@@ -1,6 +1,6 @@
 # TOOL-aFaithfulMirror-1 — a worktree derives another's extractor versions exactly as that one derives its own
 
-**Status:** INPROGRESS · rev-1 · 2026-12-27 · node a · Tier-2 · base 7a43f147 · streams tooling
+**Status:** INPROGRESS · rev-2 · 2026-12-27 · node a · Tier-2 · base 7a43f147 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -17,9 +17,16 @@
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-3-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-3-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-4-builder.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-4-builder.md) | log | — |
+| [2026-12-27-prompt-TOOL-aFaithfulMirror-1-5-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-5-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aFaithfulMirror-1-6-builder.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-6-builder.md) | log | — |
+| [2026-12-27-prompt-TOOL-aFaithfulMirror-1-7-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-7-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aFaithfulMirror-1-8-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-8-spec-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-brief.md) | research | — |
+| [2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix-round2.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix-round2.md) | research | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix.md) | research | — |
+| [2026-12-27-prompt-TOOL-aFaithfulMirror-1-fold.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-fold.md) | research | — |
 | [2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round1.md) | diff-review | — |
+| [2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round2.md](../reviews/2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round2.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
@@ -38,11 +45,12 @@ dead versions are collected.
 - **S2** — `derive_closure_version` in `tools/memory-tree/import_walk.py` hashes the closure in the order of section 4's
   The order, which holds nothing of where the checkout lies. Its signature stands. Observed by AC1 and AC6.
 - **S3** — `derive_module_closure` parses each distinct module text once per process, whatever number of worktrees holds
-  it, and a module that does not parse is still named in the refusal. Observed by AC4 and AC8.
+  it, and a module that does not parse is still named in the refusal. Observed by AC1, which counts the parses, AC4 and
+  AC8.
 - **S4** — `INDEX_SCHEMA` is 5, and the comment beside it says what else moves it: a change to how a version, a conf key
-  or a versions digest is derived. Observed by AC9.
+  or a versions digest is derived. Step 5 of the plant holds that rule over fixed inputs. Observed by AC9.
 - **S5** — A new plant, `neighbour-version`, in `tools/playbook/gov_tag.py`, with its row in `SELFTEST_ROWS` of
-  `tools/playbook/tag_bundle.py`. Observed by AC1, AC2, AC3 and AC4.
+  `tools/playbook/tag_bundle.py`. Observed by AC1, AC2, AC3, AC4 and AC9.
 - **S6** — The docstrings section 4 lists, the index paragraph of `tools/playbook/README.md` and `help/tags.md` state
   the rule as it now is. Observed by AC9.
 
@@ -146,7 +154,11 @@ this code's versions wrongly, whatever this code does, and would collect them fr
 The comment above the constant states the rule that follows: a change to how a version, a conf key or a versions digest
 is derived moves the number too, since each worktree reads its neighbours by its own rule. `read_live_versions` derives
 all three for a neighbour. The docstring of `derive_closure_version` points at the constant, because half of the
-rule lives in the other kit. No check holds this rule: nothing can tell a change of derivation from another edit.
+rule lives in the other kit.
+
+Step 5 of the plant holds the rule. The derivations are functions of their inputs, so over fixed inputs the answer moves
+only when a rule does. The comment names that check, `KNOWN_ANSWER` of `tools/playbook/gov_tag.py`, and says what it does
+not see.
 
 ### The plant
 
@@ -163,17 +175,20 @@ compares ASCII words of it only. A child that exits non-zero fails the plant and
 
 | Step | What moves | What must hold |
 |---|---|---|
-| 1 | nothing; both worktrees hold the base's bytes | in this process, `derive_closure_version` over `tag_index.py` gives one version for the four pairings of a playbook kit of either worktree with a memory-tree of either |
+| 1 | nothing; both worktrees hold the base's bytes. The cache of `scan_static_names` is cleared first | in this process, `derive_closure_version` over `tag_index.py` gives one version for the four pairings of a playbook kit of either worktree with a memory-tree of either. The cache's misses equal the count of distinct module texts in those closures, read from the files and above zero |
 | 2 | each `tree_lib.py` gets a comment line of its own; a child runs in `a-wt`, then one in `z-wt` | each child's answer for the other equals the other's own answer. The two own answers differ at `tag_index:extract_doc` and `tag_index:extract_citations`, and are equal at the fixture's extractor, which imports nothing. Both children parsed blobs |
 | 3 | `a-wt`'s `tree_lib.py` gets another line; a child runs in `a-wt`, then one in `z-wt` | every ledger row at `z-wt`'s versions, a set above zero, is still there. Those at the two versions `a-wt` left are gone, and `a-wt`'s child printed one line saying so. `z-wt`'s child parsed 0 blobs |
 | 4 | `z-wt`'s `tree_lib.py` gets a line that does not parse | `derive_extractor_versions` in this process, handed `z-wt`'s registry, raises a `TagError` that names `tree_lib.py` |
+| 5 | nothing of the worktrees; a playbook kit and a memory-tree of fixed bytes are written to a scratch directory | the versions map, a conf key and a versions digest derived over them in this process, with `INDEX_SCHEMA`, equal `KNOWN_ANSWER` |
 
 The right answer in steps 2 and 3 is always that of a child of the worktree in question. The dead version of step 3 is
 what shows that the collection ran, so rows that stand were judged and not skipped. The main worktree of the fixture never
 builds. Its versions are live and stored by nobody. The last line ends `each worktree read as it reads itself`.
 
 What the plant does not check: two kits whose files differ in more than one module, a receipt that renames
-memory-tree, and the node's own worktrees, which AC7 reads.
+memory-tree, and the node's own worktrees, which AC7 reads. Step 5 does not see a rule that its fixed inputs never reach,
+among them an install receipt, the fallback, a tie of file names and what a caller hands `derive_conf_key`. Nor does it
+see new values pinned with the number left alone.
 
 ### One kit at the prior version
 
@@ -227,6 +242,8 @@ the next build that adds one collects them. The lander mints the kit versions, s
 - `memory/map/generated/symbols.json`, regenerated by `gen_map.py --write` for the new function
 - `memory/builds/aFaithfulMirror/build/2026-12-27-build-TOOL-aFaithfulMirror-1-1-acceptance-ledger.md`, one line per
   criterion
+- `memory/builds/aFaithfulMirror/build/2026-12-27-build-TOOL-aFaithfulMirror-1-research-live-worktrees.md`, which gains the
+  line `kind: research-return` below its header and nothing else
 
 ### Bug classes
 
@@ -253,19 +270,19 @@ the next build that adds one collects them. The lander mints the kit versions, s
 - error / empty / loading states: no memory-tree beside the registry falls back. A module that cannot be read or parsed
   refuses with its name, and the build then collects nothing and answers.
 - observability: none added. The collection's two stderr lines stand.
-- risks: a later change of the derivation that leaves the schema's number alone, which only the two comments guard; the
-  mixed installs of section 4.
-- testing: the new plant, eight standing ones and the readings of AC6, AC7 and AC8. The plant runs under the
-  ceiling of `tags bundle selftest`, 300 s, which is not raised. (PINNED, 2026-12-27)
+- risks: a later change of the derivation that leaves the schema's number alone. Step 5 of the plant reds
+  where its fixed inputs reach that change, and only the two comments guard the rest. Then the mixed installs of section 4.
+- testing: the new plant with its count of parses and its known answer, eight standing ones and the readings of
+  AC6, AC7 and AC8. The plant runs under the ceiling of `tags bundle selftest`, 300 s, which is not raised. (PINNED, 2026-12-27)
 - migration: none, as section 4 says.
 - user docs: `help/tags.md` and the kit page, as S6 says.
 
 ## 6. Acceptance criteria
 
 - **AC1** — When `python tools/playbook/gov_tag.py --fixture --plant neighbour-version` runs, step 1 prints one version
-  for the four pairings.
+  for the four pairings, and as many parses as those closures hold distinct module texts.
   Red when: S2 alone is taken out, so the pairing of `a-wt`'s playbook kit with `z-wt`'s memory-tree is hashed in another
-  order.
+  order; or `derive_module_closure` passes the module's path in the place of the constant, so equal texts are parsed again.
 - **AC2** — When the same plant reaches step 2, each worktree's answer for the other equals the other's own answer, and
   the two own answers differ at the two extractors of `tag_index`.
   Red when: S1 alone is taken out, so each child reads the other with its own `tree_lib.py`.
@@ -292,9 +309,12 @@ the next build that adds one collects them. The lander mints the kit versions, s
   figure: the count of worktrees graded is DERIVED at observation time, and is printed with the result.
 - **AC8** — When `read_live_versions(<this worktree>, "tools/playbook")` is timed in a fresh process, twice under a scratch
   copy of the base's two kits and twice under this unit's, in alternation, the faster run of this unit is no slower than
-  the slower run of the base.
+  the slower run of the base. The timing harness drops from the answer of `read_worktree_heads` each entry whose directory
+  is gone, for the base and for this unit alike.
   Red when: S3 is taken out, so each worktree's equal modules are parsed again for each.
-  fixture: the call reads the node's worktrees and opens no index. The scratch copy holds the two kits side by side.
+  fixture: the call reads the node's worktrees and opens no index. The scratch copy holds the two kits side by side. An
+  entry whose directory is gone is refused by name under both kits, as designed, so with it in the listing there is no time
+  to read.
   figure: both times are DERIVED at observation time. The brief's 39.3 s was read on another load. (PINNED, 2026-12-27)
   cost: some minutes, and the reading tells little while other sessions rebuild the index.
 - **AC9** — When `python -B -c "import sys; sys.path.insert(0, 'tools/playbook'); import tag_index; print(tag_index.derive_index_path('.'))"`
@@ -302,7 +322,9 @@ the next build that adds one collects them. The lander mints the kit versions, s
   1 or more. When `grep -n "in path order\|through this worktree's memory-tree"` runs over
   `tools/playbook/tag_index.py`, `tools/memory-tree/import_walk.py` and `tools/memory-tree/tree_lib.py`, it prints nothing.
   When `grep -c "own copy of memory-tree"` runs over `tools/playbook/README.md` and `help/tags.md`, each prints 1 or more.
-  Red when: the number stays at 4, or a page or a docstring still states the old rule.
+  When the plant of AC1 reaches step 5, it prints that the known answer of schema 5 is derived.
+  Red when: the number stays at 4, or a page or a docstring still states the old rule; or a derivation that step 5 reaches
+  changes, or the number moves, while `KNOWN_ANSWER` stands.
 
 ## 7. Gates
 
@@ -310,7 +332,7 @@ the next build that adds one collects them. The lander mints the kit versions, s
 
 A suite of the line that the node holds as slow runs on the owner's typed opt-in alone.
 
-New arm: tools/playbook/tag_bundle.py · covers AC1 AC2 AC3 AC4 · the `neighbour-version` row; staged red with S1 alone taken out, with S2 alone taken out, and with the error's `filename` left alone · none
+New arm: tools/playbook/tag_bundle.py · covers AC1 AC2 AC3 AC4 AC9 · the `neighbour-version` row; staged red with S1 alone taken out, with S2 alone taken out, with the error's `filename` left alone, with the module's path in the place of the constant, with the sort of `derive_closure_version` reversed, and with `INDEX_SCHEMA` moved while the values stay · none
 
 ## 8. Open questions
 
@@ -319,6 +341,7 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-27 · initial draft.
+- rev-2 · 2026-12-27 · §2 · §4 · §5 · §6 AC1, AC8 and AC9 · §7 · folds `2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-1`, `2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-2`, `2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-3` and `2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-4`
 
 ## 10. Reuse audit
 

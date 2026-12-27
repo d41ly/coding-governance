@@ -12,7 +12,7 @@ Every worktree of a node shares one tag index. A build that adds an extractor ve
 no live worktree derives. It works out what another worktree derives with its own copy of memory-tree and with an order
 taken from absolute paths, so the answer is often wrong, and the rows it deletes are in use. On 2026-12-27 one worktree
 answered wrongly for every extractor of 18 of the node's 23 worktrees. Each of them then parses the repository
-again, for minutes, and hooks with a 30 s budget refuse the work they guard.
+again, for minutes, and hooks with a budget of seconds refuse the work they guard.
 
 ## Expected improvements
 
@@ -21,7 +21,7 @@ again, for minutes, and hooks with a 30 s budget refuse the work they guard.
 
 ## Detriments if this is not built
 
-- Worktrees go on deleting each other's rows. Renders take 6 to 20 minutes and agent spawns are refused.
+- Worktrees go on deleting each other's rows. Renders take many minutes and agent spawns are refused.
 
 ## Build-level rules
 
@@ -44,10 +44,10 @@ ids TOOL-aFaithfulMirror-1
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aFaithfulMirror-1 — a worktree derives another's extractor versions exactly as that one derives its own](spec/2026-12-27-spec-TOOL-aFaithfulMirror-1.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-27 |
+| [TOOL-aFaithfulMirror-1 — a worktree derives another's extractor versions exactly as that one derives its own](spec/2026-12-27-spec-TOOL-aFaithfulMirror-1.md) | — | 2 | INPROGRESS | rev-2 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 14 bound to this build, across 4 record folder(s).
+Records: 21 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -71,8 +71,8 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix.md`, `2026-12-27-prompt-TOOL-aFaithfulMirror-1-brief.md` and 4 more under prompts/ |
-| reviews | `2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round1.md` |
+| briefs | `2026-12-27-prompt-TOOL-aFaithfulMirror-1-fold.md`, `2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix.md` and 10 more under prompts/ |
+| reviews | `2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round2.md`, `2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round1.md` |
 | deviation | `2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-4.md`, `2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-3.md` and 2 more under build/ |
 | research | `2026-12-27-build-TOOL-aFaithfulMirror-1-research-live-worktrees.md`, `2026-12-27-build-TOOL-aFaithfulMirror-1-live-worktrees-instruments.md` |
 | logs | `2026-12-27-build-TOOL-aFaithfulMirror-1-1-acceptance-ledger.md` |
