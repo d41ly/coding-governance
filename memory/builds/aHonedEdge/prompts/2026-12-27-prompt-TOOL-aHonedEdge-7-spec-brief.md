@@ -26,7 +26,7 @@ after it, and that command lists the entries of the git folder. So commit `af2c9
 
 ## The rule for the trial, set before the plain look of that build was graded
 
-Written down at 2026-12-27 17:28, with 18 commits graded and no commit of look 2-plain among them. The trial's
+Written down at 2026-12-27 17:28, with 18 commits graded, PINNED at that minute, and no commit of look 2-plain among them. The trial's
 grading is stopped when the repair has landed. Every commit of either look whose reason is a difference between the
 old and the new output, exit or leftover files is graded again by the repaired command. Every other verdict stands:
 an extra empty folder can make two runs differ, and it cannot make two different runs agree. The grading then goes on

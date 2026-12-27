@@ -1,6 +1,6 @@
 # TOOL-aHonedEdge-7 — the grader leaves no folder behind in a copy's git folder
 
-**Status:** INPROGRESS · rev-1 · 2026-12-27 · node a · Tier-1 · base a030d58b · streams tooling · order 5
+**Status:** CLOSED · rev-1 · 2026-12-27 · node a · Tier-1 · base a030d58b · streams tooling · order 5
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 |
 | [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 |
+| [2026-12-27-build-TOOL-aHonedEdge-7-acceptance-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-7-acceptance-ledger.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-7-spec-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-7-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
