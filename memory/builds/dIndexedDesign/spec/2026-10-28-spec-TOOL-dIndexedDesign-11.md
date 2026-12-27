@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-11 — the playbook set record as a kind, its identity derived once, and a set check that reds at the bar, registered at Test's leg-pack point
 
-**Status:** CLOSED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 14 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-7 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 14 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0393@c8409a33 whole
 **Carries:** node:record-kind.playbook-set
@@ -182,6 +182,7 @@ that can go red at the merge bar, registered at Test's leg-pack point (night pas
 |---|---|---|
 | `derive_set_identity` | shell function, `lib-unattended.sh` | `sh.function`, asked at the pass |
 | `check_set_records` | shell function, `check-playbook.sh` | `sh.function`, asked at the pass |
+| `read_set_checks` | shell function, `check-playbook.sh`, the one reader of a playbook's set-scoped checks, which the validity run and `--sets` both call | `sh.function` |
 | `--sets` | flag of `check-playbook.sh` | none |
 | `playbook set check` | gate leg | none |
 | `playbook-set` | registry row, node `record-kind.playbook-set` | none |
@@ -318,6 +319,7 @@ New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 · the record-set
 - rev-4 · 2026-12-04 · §2 S4, S5 · §3 Edges · §6 AC7 · §8 F2 · the landed preconditions re-cite `tools/run-gates/leg_factory.py#run_write` and `tools/memory-tree/record_kinds.py#add_record_kind` and drop the wait, and F2's ask is withdrawn: S5's row declares TOOL-dIndexedDesign-10 S7's `member` predicate through a new consumes-from edge and AC7 observes the tag, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 17, 18.
 - rev-5 · 2026-12-26 · §1 · §2 S1, S2, S4, S5 · §3 Edges · §4 Evidence, Files touched, Alternatives rejected · §5 security, risks · §6 AC2, AC7 · §7 · §8 F2 · §10 · code re-cited by symbol; the leg's row is written by `tools/run-gates/leg_factory.py#run_new`, which requires a purpose and a rule it enforces; the record-kind factory refuses the `header` form, so S5's row is appended by hand, its layer the unattended kit's own, `layer.runtime`; `check-playbook.test.sh` copies the library its subject now sources, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
 - rev-6 · 2026-12-26 · §2 S2, S3, S4, S6 · §4 The states, Files touched · §7 · folds `2026-12-26-build-TOOL-dIndexedDesign-11-deviation-589`, `2026-12-26-build-TOOL-dIndexedDesign-11-deviation-590`, `2026-12-26-build-TOOL-dIndexedDesign-11-deviation-591`, `2026-12-26-build-TOOL-dIndexedDesign-11-deviation-592`, `2026-12-26-build-TOOL-dIndexedDesign-11-deviation-593`; §7's leg line gains `playbook set check`, in the manifest since the pass, and its arm lines name the floors the pass raised, by `2026-12-26-prompt-TOOL-dIndexedDesign-11-fold`
+- rev-7 · 2026-12-27 · §4 Inventory · folds `2026-12-27-build-TOOL-dIndexedDesign-11-deviation-656` against the pass commit b53d24c0aa: the Inventory names `read_set_checks`, which the pass minted since two callers need the one list, by `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
 
 ## 10. Reuse audit
 

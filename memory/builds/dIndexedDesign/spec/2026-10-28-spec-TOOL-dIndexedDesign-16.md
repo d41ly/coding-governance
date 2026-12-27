@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-16 — design coverage by policy: the carries join read at each Design exit and each spec revision, `UNCARRIED`, and the coverage lens
 
-**Status:** CLOSED · rev-8 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 3 · advances TOOL-dIndexedDesign-17 · closes TOOL-dIndexedDesign-18
+**Status:** CLOSED · rev-10 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 3 · advances TOOL-dIndexedDesign-17 · closes TOOL-dIndexedDesign-18
 
 **Carries:** cl-dClosedLoop-0398@f6f6546a whole
 **Carries:** node:policy-key.design.coverage
@@ -25,6 +25,7 @@
 | [2026-12-26-build-TOOL-dIndexedDesign-16-deviation-539.md](../build/2026-12-26-build-TOOL-dIndexedDesign-16-deviation-539.md) | deviation | — |
 | [2026-12-26-build-TOOL-dIndexedDesign-16-deviation-540.md](../build/2026-12-26-build-TOOL-dIndexedDesign-16-deviation-540.md) | deviation | — |
 | [2026-12-26-build-TOOL-dIndexedDesign-16-widen-7.md](../build/2026-12-26-build-TOOL-dIndexedDesign-16-widen-7.md) | widen | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-664.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-664.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-670.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-670.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-680.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-680.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-16-fix-round1-2.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-fix-round1-2.md) | log | — |
@@ -120,9 +121,10 @@ today; set, `design.coverage` decides.
   `tools/workflows/tier2-review.template.js`, its brief written straight into `COVERAGE_BRIEF` as
   TOOL-dIndexedDesign-39 S1 rules and never as a sixth `unit-spec` row of `tools/workflows/lenses.toml`,
   whose render `check-verifier-fanout.js` holds to exactly `LENS_SLOTS` elements. For each clause a subject spec carries,
-  by `**Carries:**` or `implements=`, the brief runs `design_lib.py --design --build <slug>`, the slug the
-  build the clause id names, takes the view file from its first line and reads the clause's text from its
-  row there, since the verb prints ids and hashes and no text; it reads the sections
+  by `**Carries:**` or `implements=`, the brief runs `design_lib.py --design` with no build named, since a clause
+  id names the build that wrote the clause, which the view need not hold as a chain build and the verb's build
+  flag would then refuse; it takes the view file from the first line printed and reads the clause's text from its
+  row there, since the verb prints no text; it reads the sections
   the clause rests on (Scope, Design, Acceptance criteria, by `design_lib.py --section`), and reports a carrier
   that keeps the clause's tokens and contradicts it as a blocker. A new argument `coverage`, `with`,
   `only` or `skip`, default `skip`, is checked like `intensity`, a closed set refused before any agent, and `with` and `only`
@@ -138,7 +140,11 @@ today; set, `design.coverage` decides.
   orders the reading after the caller's commit. The review harness writes a record only through its
   synthesis, which a run confirming nothing never reaches, so there `nextAction` hands the caller the
   `coverage-lens` record to write, its lines and the review-shape line spelled, and the record already
-  asked of the caller after a clean audit gains that shape line. The driver's preflight line naming `spec-audit` also prints
+  asked of the caller after a clean audit gains that shape line. Where an audit that read coverage promoted a
+  blocker, and no fold or sibling edit moved the spec that blocker is about, the hand-out orders that spec's
+  revision bumped, its revision-log line naming the promoted unit and citing the audit's record by its file stem,
+  and lists it in the `only` review it orders before the first `--dispatch`, since a promotion edits no spec but
+  the new one; a built unit is left out, its spec being frozen. The driver's preflight line naming `spec-audit` also prints
   `design.coverage.semantic <value>`, read by the literal `policy.py get design.coverage.semantic`.
   Renders `tier2-review.js` and `unattended-build.js`. Observed by AC9 and AC10.
 - **S9** — The lens reading at the exit: `coverage-lens` joins `RECORD_KIND_TOKENS`
@@ -146,8 +152,10 @@ today; set, `design.coverage` decides.
   `SPEC_AUDIT_PIN_CUTOFF` (`tools/memory-tree/gen_build_index.py#cmd_print_bindings`). S5 owes a reading under `every-exit` for every
   unit, and under `with-spec-audit` only where the build declares a spec audit: a `coverage-lens`
   record, or a `spec-audit` record whose review-shape line says `coverage=with`, pinning the unit's
-  header revision. A reading missing (`none`), below the revision (`past <M>`), or whose record's
-  verdict is `BLOCKED` (`blocked`) is a lens line. Under `off` nothing is owed. No audit counter reads a
+  header revision. A reading missing (`none`), below the revision (`past <M>`), or blocked (`blocked`) is a
+  lens line. A `coverage-lens` record whose verdict is `BLOCKED` blocks every unit it pins; a `BLOCKED`
+  `spec-audit` record blocks the units its blockers name on their `**Specs:**` lines, and every unit it pins
+  where that cannot be told (`tools/memory-tree/gen_build_index.py#read_blocked_units`). Under `off` nothing is owed. No audit counter reads a
   `coverage-lens` record. Observed by AC11.
 - **S10** — The index renders coverage under the policy: `tools/memory-tree/gen_build_index.py#render_coverage`
   heads its region with `design.coverage <value>` and adds the bullet `uncarried units: <ids or none>`,
@@ -495,6 +503,8 @@ New arm: tools/workflows/tier2-review.js · covers AC10 · a live `coverage: 'on
   `2026-12-26-build-TOOL-dIndexedDesign-16-deviation-538`, `2026-12-26-build-TOOL-dIndexedDesign-16-deviation-539`
   and `2026-12-26-build-TOOL-dIndexedDesign-16-deviation-540`: the files the pass wrote; the lens reads clause text
   from the view file; an empty reading is the caller's to record; and one waits on the caller's commit.
+- rev-9 · 2026-12-27 · §2 S8 · folds `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-670` against the pass commit 5995f738bb and `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-680` against the pass commit c778f83c5a: the coverage brief names no build for its design read, and the audited hand-out orders the bump a promoted blocker leaves unmade, by `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
+- rev-10 · 2026-12-27 · §2 S9 · folds `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-664` against TOOL-dIndexedDesign-46's pass commit 10dfe6bade: a blocked spec audit holds the units its blockers name, not each unit it read, by the main loop's follow-up to the fold `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
 
 ## 10. Reuse audit
 

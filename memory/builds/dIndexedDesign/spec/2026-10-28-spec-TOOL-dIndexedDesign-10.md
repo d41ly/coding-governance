@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-10 — the playbook record kind: its row, its one resolver, the `repeat` route resolving through it, and `check-playbook` as Design's pack
 
-**Status:** CLOSED · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 13 · closes TOOL-dIndexedDesign-19 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-8 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 13 · closes TOOL-dIndexedDesign-19 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0392@c9f3c2f0 whole
 **Carries:** node:record-kind.playbook
@@ -340,8 +340,8 @@ and `--counts` are mutually exclusive, refused with exit 2 when both are given.
 
 `playbook validity gate` · `unattended kit gate` · `unattended skill wiring` · `memory hygiene` · `kit/dogfood doc parity` · `recall floor` · `recall floor arms` · `measure-legs selftest` · `policy fixtures` · `run-gates canary` · `run-gates gov canary` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `record-kinds` · `tags (the resolver's checks)` · `kit version markers` · `branch-guard self-test` · `govkit selftest` · `loop placement fixtures`
 
-New arm: tools/unattended/check-playbook.test.sh · covers AC1 AC2 AC3 AC4 · the `--resolve` cases over the suite's scratch tree, its failing case staged by `check_is_playbook` admitting a `*.template.md` · none
-New arm: tools/unattended/unattended.test.sh · covers AC5 · the recipe preflight case with a README naming the canon template, staged by the preflight testing only for a `toml` fence · none
+New arm: tools/unattended/check-playbook.test.sh · covers AC1 AC2 AC3 AC4 · the `--resolve` cases over the suite's scratch tree, its failing case staged by `check_is_playbook` admitting a `*.template.md` · its `FLOOR_ASSERTIONS`
+New arm: tools/unattended/unattended.test.sh · covers AC5 · the recipe preflight case with a README naming the canon template, staged by the preflight testing only for a `toml` fence · its `FLOOR_ASSERTIONS` and `FLOOR_SHARD_3`
 New arm: tools/loop/placement.py · covers AC7 · the plants `repeat-playbook` and `repeat-not-playbook`, staged by the fact testing the path's existence alone · none
 New arm: tools/memory-tree/record_kinds.py · covers none · the plant `homeless-member-home`, a wide home told by its `member` alone beside a homeless record, staged by `check_homeless_records` counting that row's home by its glob alone · none
 New arm: tools/memory-tree/record_kinds.py · covers none · the selftest's table over what a `member` admits, each term alone turning the answer, and over its malformed shapes, staged by `derive_record_kind` answering None · none
@@ -391,6 +391,7 @@ New arm: tools/memory-tree/record_kinds.py · covers none · the selftest's tabl
 - rev-5 · 2026-12-04 · §2 S1, S4, S5, S7 · §3 Edges · §4 Inventory, Files touched · §6 AC6 to AC8, AC10 · §7 · §8 F1 · the landed preconditions re-cite `tools/memory-tree/record_kinds.py#add_record_kind`, `tools/loop/placement.py`, `help/loop.md` and `tools/run-gates/leg_factory.py#run_write` and drop the wait, and F1's ask is withdrawn as S7 adds the row-declared `member` predicate to `tools/memory-tree/record_kinds.py#derive_record_kind`, consumed by TOOL-dIndexedDesign-11, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 15, 16, 18.
 - rev-6 · 2026-12-26 · §1 · §2 S1 to S5, S7 · §3, its Edges · §4 Evidence, The resolver, The callers, Files touched, Alternatives rejected · §6 AC3 to AC8 · §7 · §8 F1 · §10 · code re-cited by symbol; the record-kind factory refuses the `header` form, so S1's row is appended by hand and the view re-rendered; S7's regexes are Python's, and its `**/*.md` home would disarm `check_homeless_records`, which now asks `member`; S3 keeps the BASE read's refusal and names the fixtures its predicate reaches; S4 runs through `tools/loop/placement.py#run_unattended_verb`; the README key is `authorized-by`; the leg line gains `govkit selftest` and `loop placement fixtures`, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
 - rev-7 · 2026-12-26 · §2 S2, S4, S6, S7 · §4 Evidence, The resolver, The callers, Files touched · §5 · §7 · folds `2026-12-26-build-TOOL-dIndexedDesign-10-deviation-582`, `2026-12-26-build-TOOL-dIndexedDesign-10-deviation-583`, `2026-12-26-build-TOOL-dIndexedDesign-10-deviation-584`, `2026-12-26-build-TOOL-dIndexedDesign-10-deviation-585`, `2026-12-26-build-TOOL-dIndexedDesign-10-deviation-586`, `2026-12-26-build-TOOL-dIndexedDesign-10-deviation-587`, `2026-12-26-build-TOOL-dIndexedDesign-10-deviation-588`
+- rev-8 · 2026-12-27 · §7 New arm · folds `2026-12-27-build-TOOL-dIndexedDesign-10-deviation-655` against the pass commit 192c9db481: the arms of the playbook suite and the driver suite moved the floors their lines now name, by `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
 
 ## 10. Reuse audit
 

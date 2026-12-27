@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-38 — the round-1 spec audit's 42 minors batched: shared budgets priced, one resolver and one path rule, readers that refuse what they cannot read, and every unbuildable criterion restated
 
-**Status:** CLOSED · rev-9 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 17 · advances TOOL-dIndexedDesign-17 · ratified 2026-10-28
+**Status:** CLOSED · rev-10 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 17 · advances TOOL-dIndexedDesign-17 · ratified 2026-10-28
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -376,9 +376,9 @@ passes under the owner's `warn` of §8 F1. The close reads the ledgers.
 - `tools/memory-tree/README.md`, and `tools/memory-tree/SPEC-TEMPLATE.template.md` with its render
   `memory/TEMPLATE-SPEC.md`: the documents an author reads, which state the rules S21, S23, S27 and S28 change
 - `help/reuse.md`, `help/experiments.md`, `help/policy.md`: the same rules, and S26's
-- `tools/workflows/README.md`: S14
+- `tools/workflows/README.md`: S14, which writes this file alone, the review suite's shape arm being written by
+  TOOL-dIndexedDesign-16's pass
 - `tools/workflows/tier2-review.template.js`, `tools/workflows/unattended-build.template.js`, renders `tools/workflows/tier2-review.js` and `tools/workflows/unattended-build.js`: S20, S38
-- `tools/workflows/tier2-review.test.sh`: S14
 - `tools/workflows/instructions.toml`: S20
 - `tools/workflows/replay_scorer.py`: S23
 - `tools/loop/loop.toml`: S4
@@ -509,9 +509,10 @@ passes under the owner's `warn` of §8 F1. The close reads the ledgers.
 
 `kit/dogfood doc parity` · `routed-commits selftest` · `pre-push run-log line` · `check-wiring self-test` · `verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `codebase-map kit selftest` · `codebase-map gate coverage` · `codebase-map adopter e2e` · `recall floor` · `recall floor arms` · `runlog selftest` · `run-gates run-log line` · `lexicon naming predicates` · `transition-audit arms` · `straggler-guard arms` · `policy fixtures` · `memory hygiene` · `memory-hygiene self-test` · `build-index selftest` · `unattended kit gate` · `harness arms (fail branches armed or pinned)` · `drift-audit records` · `marker contracts` · `python resolver (behaviour + inline parity + idiom ban)` · `roles render wiring` · `spawn-guard self-test` · `review-replay selftest` · `govkit selftest` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `drift-audit selftest` · `scratch-guard self-test`
 
+The shape arm that parses a line carrying `coverage=only`, which AC11 rests on, landed with TOOL-dIndexedDesign-16's coverage stage, so this unit declares none.
+
 New arm: tools/unattended/unattended.test.sh · covers AC9 AC16 · an absent policy kit and an invalid policy file under both verbs, by a driver copy with no loop kit beside it, staged by `check_design_exit` admitting on exit 2 · none
 New arm: tools/memory-tree/marker-contract.test.sh · covers AC18 · the fourth contract's CRLF row and fenced row over every twin, staged by removing one twin's fence tracking · none
-New arm: tools/workflows/tier2-review.test.sh · covers AC11 · the shape arm parsing a line carrying `coverage=only`, staged by dropping the `SHAPE_FIELDS` entry · none
 New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC8 · an `**overlaps**` bullet with a root payload, staged by admitting any non-empty payload · none
 
 ## 8. Open questions
@@ -579,6 +580,7 @@ New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC8 · an `**o
 - rev-7 · 2026-12-04 · §2 S15, S18 · §3 Edges · §4 Evidence, Files touched · §5 security · §6 AC12 · §8 F4 · the external edge re-cites `tools/memory-tree/record_kinds.py#add_record_kind` and `tools/loop/breakpoints.py#read_stage_review` and drops the wait, S18's `plan` entry change moves to TOOL-dIndexedDesign-15 S10, read through the existing consumes-from edge, and the `cutoff_keys_armed` pin is re-cited to `tools/drift-audit/drift_report.py#build_cutoff_keys_armed` in place of line numbers the checker refuses, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 27, 36.
 - rev-8 · 2026-12-26 · §2 S1 to S4, S7 to S10, S12, S14, S15, S19, S20, S24, S35, S40, S42 · §3, its Edges · §4 · §5 · AC2, AC4 to AC6, AC11 to AC15, AC18 · §7 · §8 F5 · §10 · the spawn guard admits only a landed harness, so S2 runs after the landing; S7 and S8 are served; one of S4's items holds a stand-in row; the census, the cutoff pin, the shape grammar, the scorer and the prompts have new homes; the leg line gains `govkit selftest`; units 2 and 15 write the witness of the overlaps and streams items, so S4 writes two, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
 - rev-9 · 2026-12-27 · §2 preamble, S10, S12, S13, S19, S22, S24, S29 · §3 Edges · §4 Inventory, Rollout, Files touched · §5 user docs · AC9, AC14, AC16 · §7 New arm · folds `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-627`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-628`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-629`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-630`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-631`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-632`, `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-633` against the pass commit fdeaf90599: `print_score` keeps the bracketed tag TOOL-dIndexedDesign-9 landed; the policy resolver serves the reads of units 1, 2 and 16; with the loop kit the move is refused first by check 82; the fork join reds either mismatch of `FACT-QUESTION`; the overlap record requires `Policy` and `Read at`; Files touched gains the paths the repairs needed, `help/policy.md` among them as that commit holds it, and drops those the pass left alone; and the items earlier passes landed are named, by `2026-12-26-prompt-TOOL-dIndexedDesign-53-fold`.
+- rev-10 · 2026-12-27 · §4 Files touched · §7 New arm · folds `2026-12-27-build-TOOL-dIndexedDesign-38-deviation-658` against the pass commit fdeaf90599: S14 wrote the workflows README alone, so the review suite leaves Files touched and its arm line leaves §7, TOOL-dIndexedDesign-16's pass having written both, by `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
 
 ## 10. Reuse audit
 

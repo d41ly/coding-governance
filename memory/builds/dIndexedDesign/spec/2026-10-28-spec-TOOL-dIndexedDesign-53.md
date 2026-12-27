@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-53 — the round-1 audit of units 39 to 46: its 20 minors batched, one home for each record number, one reader per opt-in, and every criterion made to observe
 
-**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 21 · closes TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 21 · closes TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -186,7 +186,7 @@ earlier act is named in that unit's Edges block, where its builder reads it. A "
 - **consumes-from** `TOOL-dIndexedDesign-41` — S3's site, which S11 names, AC2's census sentence, whose fixture S17 states, and S4's ledger note, beside which S1's sits (ids 2, 13 and 18)
 - **consumes-from** `TOOL-dIndexedDesign-42` — S1's count, S3's findings and AC1 to AC3's command form, which S4, S13 and S15 change at that unit's pass (ids 9, 15 and 28)
 - **consumes-from** `TOOL-dIndexedDesign-43` — S1 to S3, which S2 lands in unit 34's pass, and S1's list shape, which S14 states (ids 4 and 29)
-- **consumes-from** `TOOL-dIndexedDesign-44` — S1's counts, whose returned values S18 states, and its pass commit, which S12's list covers (ids 21 and 22)
+- **consumes-from** `TOOL-dIndexedDesign-44` — S1's counts, whose returned values S18 states; that unit closed on landed code and has no pass commit (id 22)
 - **consumes-from** `TOOL-dIndexedDesign-45` — §10 and §8 F1's ground, which S16 corrects (id 12)
 - **consumes-from** `TOOL-dIndexedDesign-46` — S4, S8, S10, S13, S15, S22, §8 F1 and its criteria, which S3 to S10, S19 and S20 restate, several at that unit's pass (ids 5, 6, 7, 8, 15, 16, 23, 24 and 25)
 - **consumes-from** `TOOL-dIndexedDesign-52` — the restated opt-in reader, which S7's parity arm runs beside the driver (ids 6 and 11)
@@ -349,7 +349,7 @@ own pass at order 21, the last of the build.
 
 `harness arms (fail branches armed or pinned)` · `unattended kit gate` · `build-index selftest` · `tier2-review self-test` · `unattended-build self-test` · `verifier fan-out self-test` · `verifier fan-out` · `review-join self-test` · `workflow script syntax` · `review-protocol parity (kit vs dogfood)` · `policy fixtures` · `memory-hygiene self-test` · `spec tokens (a spec's own names resolve)` · `roles catalogue` · `memory hygiene` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `branch-guard self-test` · `govkit selftest`
 
-New arm: tools/unattended/unattended.test.sh · covers AC4 · the driver and `--design-exit` over S7's opt-in fixtures, staged by the reader reading `spec-audit: yes` as absent · none
+New arm: tools/unattended/unattended.test.sh · covers AC4 · the driver and `--design-exit` over S7's opt-in fixtures, a refused opt-in told by `--design-exit`'s exit code 2, staged by the reader reading `spec-audit: yes` as absent · none
 New arm: tools/memory-tree/build_records.py · covers AC2 · a one-`Of`, one-`Verdict` inventory record, staged by listing a field only on a repeat · none
 New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC3 AC10 · three unrecorded F-items beside an untracked record, over the `fork-unrecorded` plant `tools/memory-tree/design_lib.py` writes, beside the suite's other decompose arms, staged by numbering each finding from the folder alone · none
 New arm: tools/workflows/tier2-review.test.sh · covers AC13 · the returned counts under `only` and `with`, staged by counting `LENSES` alone · none
@@ -377,6 +377,7 @@ New arm: tools/workflows/tier2-review.test.sh · covers AC13 · the returned cou
 - rev-2 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test`, `spawn-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-3 · 2026-12-26 · §2 S2 to S4, S6, S7, S9 to S11, S14 to S16, S18 to S20 · §3, its Edges · §4 Evidence, Inventory, Rollout, Files touched, Alternatives rejected · §5 · AC4, AC8, AC11 · §7 · §8 F2 · §10 · the allocator is the landed `write_record`, so S3 lifts its count; the unreadable `review.design` refusal is landed at its own armed site, so S11 is served and its driver line and arm go; unit 44's finder slot serves S18's counts; S7 gains the driver's fourth source; unit 45's reuse text was reworded, so S16 completes it; line citations became symbols; the leg line gains `branch-guard self-test` and `govkit selftest`, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
 - rev-4 · 2026-12-27 · §2 S7, S9, S19 · §4 Files touched · §5 user docs · AC6, AC14 · §7 New arm · §10 · folds `2026-12-27-build-TOOL-dIndexedDesign-53-deviation-643`, `2026-12-27-build-TOOL-dIndexedDesign-53-deviation-644`, `2026-12-27-build-TOOL-dIndexedDesign-53-deviation-645`, `2026-12-27-build-TOOL-dIndexedDesign-53-deviation-646` against the pass commit 26431457c4: the parity arm reads the chain build `dFix`; the numbered findings are asserted in the hygiene suite over the plant `design_lib.py` writes; TOOL-dIndexedDesign-46's pass declared the tree library and wrote nothing to it; and the deployer's guide, which still counted the harnesses in words the grep passes, names no count, the kit descriptor's words being TOOL-dIndexedDesign-5's, by `2026-12-26-prompt-TOOL-dIndexedDesign-53-fold`.
+- rev-5 · 2026-12-27 · §3 Edges · §7 New arm · folds `2026-12-27-build-TOOL-dIndexedDesign-53-deviation-660` against the pass commit 26431457c4: TOOL-dIndexedDesign-44 built nothing, so the edge takes its counts alone, and the parity arm holds the exit code of a refused opt-in, by `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
 
 ## 10. Reuse audit
 

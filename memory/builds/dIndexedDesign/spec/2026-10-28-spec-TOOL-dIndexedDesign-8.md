@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-8 — the feature level: `design.decompose`'s feature designs, roster and fork records, forks resolved as `design.forks` says
 
-**Status:** CLOSED · rev-8 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 8 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-9 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 8 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0390@a096f77c part 1/2
 **Carries:** node:item.design.decompose
@@ -132,7 +132,10 @@ TOOL-dIndexedDesign-20 S12 each add a sentence.
   two units of one feature that backticks neither the name nor the contract of an interface the feature
   declares; (f) a unit's declared write path, by `read_spec_writes`, outside every `Boundary` of a feature
   that declares one: a path is inside a boundary where it equals it or lies under it, so a directory wider
-  than the boundary is a finding. A build with no `feature-design` record is graded by nothing and says so.
+  than the boundary is a finding. A root file nobody has written yet is graded too, where its extension, one of
+  `ROOT_FILE_EXTENSIONS`, says it is a file, and every other dotted word that holds no slash and names no file is
+  printed as ungraded on S10's population line, since the word alone cannot be told from a policy key. A build
+  with no `feature-design` record is graded by nothing and says so.
   Observed by AC2 and AC3.
 - **S6** — The fork record, kind `fork`, tag `record.fork`, registered by `python record_kinds.py new
   fork --tag record.fork --writer hand --check "memory hygiene" --purpose "one resolved fork of a
@@ -563,6 +566,7 @@ New arm: tools/loop/loop_items.py · covers AC10 · the `untyped-version` and `u
 - rev-6 · 2026-12-04 · §2 preamble, S11, S13 · §3 Edges · §4 What it does not check, Inventory, Files touched · §6 AC8, AC10 · §7 · the landed preconditions re-cite `tools/memory-tree/record_kinds.py#add_record_kind` and `tools/loop/loop.toml` and drop the wait, and S13 admits an untyped kind's `[[record-version]]` row in `tools/loop/loop_items.py#check_record_versions` and adds `record-kind.feature-design`'s, so S11's `@1` pin is served inside this build, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 11, 12.
 - rev-7 · 2026-12-26 · §1 · §2 preamble, S1, S4, S6 to S14 · §3, its Edges · §4 Evidence, The registry rows, Inventory, Files touched, Alternatives rejected · AC4, AC5, AC8, AC9 · §7 · §8 F4, F5, F6 · §10 · a fork record now sits in the section 8 span, so S8 joins the file's ranking and pick to it; the factory takes its columns as flags and writes no `rows` row; the registry check refuses `unarmed` on an untyped row, which S14 lifts; the stand-in leaves only with a `WITNESS_READERS` entry; M2's clause is priced against the spent budget; the leg line gains `marker contracts`, `record-kinds`, `docs`, `govkit selftest`, `loop transition tables` and `loop position fixtures`; the Edges gain the consumes-from TOOL-dIndexedDesign-1 for `WITNESS_READERS`, and S12's blank key owes a ledger row and a widen record, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
 - rev-8 · 2026-12-27 · §2 S1, S2, S4, S5, S6, S8, S10, S12, S13 · §3 Edges · §4 Inventory, Migration, Rollout, Files touched · §5 user docs · AC4, AC6 · §7 · §10 · folds `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-600`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-601`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-602`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-603`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-604`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-605`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-606`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-607`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-608` against the pass commits e08cb772ce and a6b9a37be2: both tokens join the untyped head here; the cutoff ships blank; a write is held inside its boundary; the fork join refuses a doubled record, an open fork's record and an unlisted class; each state AC2, AC3, AC4 and AC6 read is a plant of its own; Files touched gains the pages and the renders that follow, the mirror among them, and no kit version moves; §7's leg line gains `check-wiring self-test`, which the agent files trip; no lexicon surface grades a flag; the roster's purpose cites no section, by `2026-12-26-prompt-TOOL-dIndexedDesign-32-fold`.
+- rev-9 · 2026-12-27 · §2 S5 · folds `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-654` against the pass commit 10dfe6bade: the boundary check grades a planned root file and names each word it cannot grade, by `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
 
 ## 10. Reuse audit
 

@@ -89,7 +89,7 @@ ids TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63 TOOL-dIndexedDesign-64 TOOL-dI
 |---|---|---|---|---|---|
 | [TOOL-dIndexedDesign-9 — spec sections named by tag across tiers: one heading rule, one reader and its twins, and the tagged canon behind a cutoff](spec/2026-10-28-spec-TOOL-dIndexedDesign-9.md) | 1 | 2 | CLOSED | rev-7 | 2026-12-26 |
 | [TOOL-dIndexedDesign-12 — the structured spec's typed edges: `implements=` and `decides=` read through one spec-site adapter, and `design.seams` reading a tag's bundle](spec/2026-10-28-spec-TOOL-dIndexedDesign-12.md) | 2 | 2 | CLOSED | rev-7 | 2026-12-26 |
-| [TOOL-dIndexedDesign-16 — design coverage by policy: the carries join read at each Design exit and each spec revision, `UNCARRIED`, and the coverage lens](spec/2026-10-28-spec-TOOL-dIndexedDesign-16.md) | 3 | 2 | CLOSED | rev-8 | 2026-12-26 |
+| [TOOL-dIndexedDesign-16 — design coverage by policy: the carries join read at each Design exit and each spec revision, `UNCARRIED`, and the coverage lens](spec/2026-10-28-spec-TOOL-dIndexedDesign-16.md) | 3 | 2 | CLOSED | rev-10 | 2026-12-27 |
 | [TOOL-dIndexedDesign-1 — the Design-to-Build hand-off as `design.handoff` says](spec/2026-10-28-spec-TOOL-dIndexedDesign-1.md) | 4 | 2 | CLOSED | rev-10 | 2026-12-26 |
 | [TOOL-dIndexedDesign-35 — the coverage lens runs as its own one-agent stage, so `SPEC_LENSES` stays at the agent-cap hook's five-lens bound and no checklist share reaches a lens that does not run](spec/2026-10-28-spec-TOOL-dIndexedDesign-35.md) | 4 | 2 | CLOSED | rev-6 | 2026-12-26 |
 | [TOOL-dIndexedDesign-36 — BUILD-METHOD M6 names the refusals `--dispatch` gained, and stops saying it refuses "on nothing else"](spec/2026-10-28-spec-TOOL-dIndexedDesign-36.md) | 5 | 2 | CLOSED | rev-4 | 2026-12-26 |
@@ -100,7 +100,7 @@ ids TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63 TOOL-dIndexedDesign-64 TOOL-dI
 | [TOOL-dIndexedDesign-45 — the unattended protocol stops saying `--dispatch` refuses only MISSING and THIN, with no byte added under its size row](spec/2026-10-28-spec-TOOL-dIndexedDesign-45.md) | 6 | 2 | CLOSED | rev-3 | 2026-12-26 |
 | [TOOL-dIndexedDesign-50 — unit 44's finder bookkeeping lands in unit 16's pass commit, so a `coverage: 'only'` run writes its record from that commit on](spec/2026-10-28-spec-TOOL-dIndexedDesign-50.md) | 6 | 2 | CLOSED | rev-4 | 2026-12-26 |
 | [TOOL-dIndexedDesign-6 — agreement and tier checks: the interface and scope axes, the tier rule as a predicate, and sibling specs read from unmerged refs](spec/2026-10-28-spec-TOOL-dIndexedDesign-6.md) | 7 | 2 | CLOSED | rev-6 | 2026-12-26 |
-| [TOOL-dIndexedDesign-8 — the feature level: `design.decompose`'s feature designs, roster and fork records, forks resolved as `design.forks` says](spec/2026-10-28-spec-TOOL-dIndexedDesign-8.md) | 8 | 2 | CLOSED | rev-8 | 2026-12-27 |
+| [TOOL-dIndexedDesign-8 — the feature level: `design.decompose`'s feature designs, roster and fork records, forks resolved as `design.forks` says](spec/2026-10-28-spec-TOOL-dIndexedDesign-8.md) | 8 | 2 | CLOSED | rev-9 | 2026-12-27 |
 | [TOOL-dIndexedDesign-13 — the reuse scout's return under M1c's contract: the `seams` record, its caps and MUST definition, read once and its seams handed on as rows](spec/2026-10-28-spec-TOOL-dIndexedDesign-13.md) | 9 | 2 | CLOSED | rev-7 | 2026-12-26 |
 | [TOOL-dIndexedDesign-20 — two-level re-entry: `design.input`'s pin, `design.reentry`'s additive-versus-breaking diff record, and the re-design inventory](spec/2026-10-28-spec-TOOL-dIndexedDesign-20.md) | 9 | 2 | CLOSED | rev-7 | 2026-12-27 |
 | [TOOL-dIndexedDesign-32 — the feature level's Serves kinds bind: `fork` a typed kind, `feature-design` an untyped one, and `roster` a region that binds nothing](spec/2026-10-28-spec-TOOL-dIndexedDesign-32.md) | 9 | 2 | CLOSED | rev-7 | 2026-12-27 |
@@ -112,24 +112,24 @@ ids TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63 TOOL-dIndexedDesign-64 TOOL-dI
 | [TOOL-dIndexedDesign-4 — reuse and alternatives backed by recorded probes: the §10 outcome joined to its scout record, each rejected candidate to its test](spec/2026-10-28-spec-TOOL-dIndexedDesign-4.md) | 11 | 2 | CLOSED | rev-6 | 2026-12-26 |
 | [TOOL-dIndexedDesign-43 — the typed record factory admits a field its kind declares repeatable, so an inventory with one `Of` and one `Verdict` line per row binds](spec/2026-10-28-spec-TOOL-dIndexedDesign-43.md) | 11 | 2 | CLOSED | rev-4 | 2026-12-27 |
 | [TOOL-dIndexedDesign-14 — the scout's bug classes by intent: at most five from the catalogue's index, armed only by a replay that beats the anchor ranking's top five](spec/2026-10-28-spec-TOOL-dIndexedDesign-14.md) | 12 | 2 | CLOSED | rev-8 | 2026-12-26 |
-| [TOOL-dIndexedDesign-10 — the playbook record kind: its row, its one resolver, the `repeat` route resolving through it, and `check-playbook` as Design's pack](spec/2026-10-28-spec-TOOL-dIndexedDesign-10.md) | 13 | 2 | CLOSED | rev-7 | 2026-12-26 |
-| [TOOL-dIndexedDesign-11 — the playbook set record as a kind, its identity derived once, and a set check that reds at the bar, registered at Test's leg-pack point](spec/2026-10-28-spec-TOOL-dIndexedDesign-11.md) | 14 | 2 | CLOSED | rev-6 | 2026-12-26 |
-| [TOOL-dIndexedDesign-15 — the planner's `design.streams` item: the planning workflow, its run decision under `design.streams-when`, and the stream plan checked against order, write sets and the overlap record](spec/2026-10-28-spec-TOOL-dIndexedDesign-15.md) | 15 | 2 | CLOSED | rev-6 | 2026-12-26 |
-| [TOOL-dIndexedDesign-3 — design review by policy: `review.design` read at the guarded revision, its effort, and the opt-in guard](spec/2026-10-28-spec-TOOL-dIndexedDesign-3.md) | 16 | 2 | CLOSED | rev-8 | 2026-12-26 |
+| [TOOL-dIndexedDesign-10 — the playbook record kind: its row, its one resolver, the `repeat` route resolving through it, and `check-playbook` as Design's pack](spec/2026-10-28-spec-TOOL-dIndexedDesign-10.md) | 13 | 2 | CLOSED | rev-8 | 2026-12-27 |
+| [TOOL-dIndexedDesign-11 — the playbook set record as a kind, its identity derived once, and a set check that reds at the bar, registered at Test's leg-pack point](spec/2026-10-28-spec-TOOL-dIndexedDesign-11.md) | 14 | 2 | CLOSED | rev-7 | 2026-12-27 |
+| [TOOL-dIndexedDesign-15 — the planner's `design.streams` item: the planning workflow, its run decision under `design.streams-when`, and the stream plan checked against order, write sets and the overlap record](spec/2026-10-28-spec-TOOL-dIndexedDesign-15.md) | 15 | 2 | CLOSED | rev-8 | 2026-12-27 |
+| [TOOL-dIndexedDesign-3 — design review by policy: `review.design` read at the guarded revision, its effort, and the opt-in guard](spec/2026-10-28-spec-TOOL-dIndexedDesign-3.md) | 16 | 2 | CLOSED | rev-9 | 2026-12-27 |
 | [TOOL-dIndexedDesign-37 — one write-set path predicate, `check_meet_path`, that keeps root files, so the stream plan and the build order refuse two writers of one root file](spec/2026-10-28-spec-TOOL-dIndexedDesign-37.md) | 16 | 2 | CLOSED | rev-4 | 2026-12-26 |
-| [TOOL-dIndexedDesign-38 — the round-1 spec audit's 42 minors batched: shared budgets priced, one resolver and one path rule, readers that refuse what they cannot read, and every unbuildable criterion restated](spec/2026-10-28-spec-TOOL-dIndexedDesign-38.md) | 17 | 2 | CLOSED | rev-9 | 2026-12-27 |
+| [TOOL-dIndexedDesign-38 — the round-1 spec audit's 42 minors batched: shared budgets priced, one resolver and one path rule, readers that refuse what they cannot read, and every unbuildable criterion restated](spec/2026-10-28-spec-TOOL-dIndexedDesign-38.md) | 17 | 2 | CLOSED | rev-10 | 2026-12-27 |
 | [TOOL-dIndexedDesign-40 — the three new cutoff keys ship blank in the passes that add them, so `cutoff_keys_armed` holds its pin at every pass tip](spec/2026-10-28-spec-TOOL-dIndexedDesign-40.md) | 18 | 2 | CLOSED | rev-2 | 2026-12-26 |
 | [TOOL-dIndexedDesign-41 — the design-exit refusals add no net `fail` site, so `unattended.sh` stays within its refusal ceiling at every pass tip](spec/2026-10-28-spec-TOOL-dIndexedDesign-41.md) | 18 | 2 | CLOSED | rev-5 | 2026-12-27 |
-| [TOOL-dIndexedDesign-46 — the round-1 audit of units 31 to 38: its 27 minors batched, one writer and one allocator per typed name, one predicate per question, and every vacuous criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-46.md) | 19 | 2 | CLOSED | rev-7 | 2026-12-27 |
+| [TOOL-dIndexedDesign-46 — the round-1 audit of units 31 to 38: its 27 minors batched, one writer and one allocator per typed name, one predicate per question, and every vacuous criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-46.md) | 19 | 2 | CLOSED | rev-9 | 2026-12-27 |
 | [TOOL-dIndexedDesign-47 — unit 41 AC2's armed half becomes a staged break: with the THIN arms deleted in a scratch clone, the composed THIN site reads UNARMED](spec/2026-10-28-spec-TOOL-dIndexedDesign-47.md) | 19 | 2 | CLOSED | rev-3 | 2026-12-27 |
 | [TOOL-dIndexedDesign-48 — the composed THIN site opens with a literal run no other `fail` message or arm line carries, and the THIN arms are re-pinned to it](spec/2026-10-28-spec-TOOL-dIndexedDesign-48.md) | 19 | 2 | CLOSED | rev-3 | 2026-12-26 |
 | [TOOL-dIndexedDesign-49 — every cause composed into the `--dispatch` refusal is armed by its own clause text, and the cause list is derived from the code](spec/2026-10-28-spec-TOOL-dIndexedDesign-49.md) | 19 | 2 | CLOSED | rev-4 | 2026-12-27 |
 | [TOOL-dIndexedDesign-51 — unit 38's one-site rule is restated at S22 and S35 before unit 38's pass, and the refusal census is read at every pass commit that changes `unattended.sh`](spec/2026-10-28-spec-TOOL-dIndexedDesign-51.md) | 19 | 2 | CLOSED | rev-3 | 2026-12-26 |
 | [TOOL-dIndexedDesign-52 — the standalone `--design-exit` opt-in reader refuses a present undated value and a conf it cannot evaluate, as the driver does](spec/2026-10-28-spec-TOOL-dIndexedDesign-52.md) | 20 | 2 | CLOSED | rev-5 | 2026-12-27 |
-| [TOOL-dIndexedDesign-53 — the round-1 audit of units 39 to 46: its 20 minors batched, one home for each record number, one reader per opt-in, and every criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-53.md) | 21 | 2 | CLOSED | rev-4 | 2026-12-27 |
+| [TOOL-dIndexedDesign-53 — the round-1 audit of units 39 to 46: its 20 minors batched, one home for each record number, one reader per opt-in, and every criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-53.md) | 21 | 2 | CLOSED | rev-5 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 463 bound to this build, across 4 record folder(s).
+Records: 469 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -205,9 +205,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-TOOL-dIndexedDesign-8-2-spec-writer.md`, `2026-12-27-prompt-TOOL-dIndexedDesign-8-1-prompt-writer.md` and 150 more under prompts/ |
+| briefs | `2026-12-27-prompt-TOOL-dIndexedDesign-8-2-spec-writer.md`, `2026-12-27-prompt-TOOL-dIndexedDesign-8-1-prompt-writer.md` and 152 more under prompts/ |
 | reviews | `2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md` (CLEAN WITH FIXES), `2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md` (BLOCKED) and 2 more under reviews/ |
-| deviation | `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-654.md`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-608.md` and 186 more under build/ |
+| deviation | `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-654.md`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-608.md` and 190 more under build/ |
 | change | `2026-12-26-build-TOOL-dIndexedDesign-38-change-1.md` |
 | red-fix | `2026-12-27-build-TOOL-dIndexedDesign-8-red-fix-6.md`, `2026-12-27-build-TOOL-dIndexedDesign-8-red-fix-5.md` and 5 more under build/ |
 | disposition | `2026-12-27-build-TOOL-dIndexedDesign-8-disposition-1.md` |

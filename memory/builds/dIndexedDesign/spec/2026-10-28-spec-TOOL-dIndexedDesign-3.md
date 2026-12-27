@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-3 — design review by policy: `review.design` read at the guarded revision, its effort, and the opt-in guard
 
-**Status:** CLOSED · rev-8 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 16 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-9 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 16 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0385@7bdb7329 whole
 
@@ -349,11 +349,11 @@ is the edit.
 
 `unattended kit gate` · `roles catalogue` · `roles adopter self-test` · `policy fixtures` · `recall floor` · `recall floor arms` · `lexicon naming predicates` · `spec tokens (a spec's own names resolve)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `spawn-guard self-test` · `tier2-review self-test` · `unattended-build self-test` · `loop breakpoint fixtures` · `kit version markers` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix`
 
-New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 · a run-branch policy commit, a landing past BASE, an unreadable policy file and a prompt-mode README key; AC1 staged by `read_design_review` handing `--rev=HEAD` and by `derive_conf_rev` printing BASE for a `run-branch`, AC2 by `read_design_review` dropping its `--rev`, AC3 by it dropping its refusal arm, since the landed driver already holds them, AC4 and S1's line by the driver as it stands · none
+New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 AC9 · a run-branch policy commit, a landing past BASE, an unreadable policy file, a prompt-mode README key and, for the `--plan` half of AC9, that verb's breakpoint lines before and after the landing; AC1 staged by `read_design_review` handing `--rev=HEAD` and by `derive_conf_rev` printing BASE for a `run-branch`, AC2 by `read_design_review` dropping its `--rev`, AC3 by it dropping its refusal arm, since the landed driver already holds them, AC4 and S1's line by the driver as it stands, AC9 by `print_breakpoint_lines` passing no `--rev` · none
 
 New arm: tools/roles/adopt-roles.test.sh · covers AC5 AC6 · a fixture policy file setting `review.design.effort`, a stage key beside it, no key, an unknown level and one below the floor, staged against the resolver as it stands, which reads no review key · none
 
-New arm: tools/loop/breakpoints.py · covers AC9 · the `list-pinned-rev` plant case `--selftest` runs, its failing case a list that reads a default-branch move past the pinned revision · none
+New arm: tools/loop/breakpoints.py · covers AC9 · the `breakpoints.py list` half, the `list-pinned-rev` plant case `--selftest` runs, its failing case a list that reads a default-branch move past the pinned revision · none
 
 ## 8. Open questions
 
@@ -385,6 +385,7 @@ New arm: tools/loop/breakpoints.py · covers AC9 · the `list-pinned-rev` plant 
 - rev-6 · 2026-12-04 · §2 S8, Parents · §3 non-goal, Edges · §4 Inventory, Files touched · §5 risks · §6 AC1, AC5, AC9 · §7 · §8 F2, F5, F8 · §10 · the precondition and F8 re-cite `tools/unattended/unattended.sh#read_design_review` and `tools/roles/roles_lib.py#read_policy_setting` and drop the wait with AC1's and AC5's permission lines, F5's ask is withdrawn against `read_policy_setting`, and F2's ask is withdrawn as S8 threads the pinned revision into `tools/loop/breakpoints.py#read_breakpoints`, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 4, 5, 6.
 - rev-7 · 2026-12-26 · §1 · §2 preamble, S1 to S6, S8, Parents · §3, its Edges · §4 The read and its refusal, The guard, The effort order, Inventory, Files touched, Alternatives rejected · §5 perf, risks, testing · §6 AC1, AC3, AC5 to AC7, AC9 · §7 · §8 F2, F3, F5, F8, F9, F10 · §10 · TOOL-dDeclaredLoop-19 landed S1's guarded read and S2's refusal as `tools/unattended/unattended.sh#read_design_review` and its fail 55, so S1 keeps the unread key's announcement, S2 nothing, and no fail code is minted; S8 derives the revision from the run-state file, `AUTH_CONF_AT` being blank at both list sites, and moves `review.design` alone (F10); a level below the effort floor is refused (F9); the usage row and page of `breakpoints.py list` join Files touched, and the leg line gains `govkit selftest`, `govkit refusal join` and `govkit acceptance matrix`, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
 - rev-8 · 2026-12-26 · §2 S8 · §4 Inventory, Files touched · §7 · folds `2026-12-26-build-TOOL-dIndexedDesign-3-deviation-597`, `2026-12-26-build-TOOL-dIndexedDesign-3-deviation-598`, `2026-12-26-build-TOOL-dIndexedDesign-3-deviation-599` against the pass commit a7454533e9: no kit version line moves, so `loop_lib.py` leaves Files touched; `read_list_rev` hands both list sites their revision, and a commit this clone does not resolve passes no flag; AC1, AC2 and AC3 are each staged by a break of their own, by `2026-12-26-prompt-TOOL-dIndexedDesign-3-fold`.
+- rev-9 · 2026-12-27 · §7 New arm · folds `2026-12-27-build-TOOL-dIndexedDesign-3-deviation-653` against the pass commit a7454533e9: the driver suite's arm reads the pinned revision through `--plan`, so it covers that half of AC9 and the breakpoint plant the other, by `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
 
 ## 10. Reuse audit
 
