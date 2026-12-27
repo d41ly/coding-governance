@@ -11,11 +11,24 @@
 | [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 |
 | [2026-12-27-build-TOOL-aHonedEdge-4-1-trial.py](../build/2026-12-27-build-TOOL-aHonedEdge-4-1-trial.py) | log | — |
 | [2026-12-27-build-TOOL-aHonedEdge-4-2-subjects.json](../build/2026-12-27-build-TOOL-aHonedEdge-4-2-subjects.json) | log | — |
+| [2026-12-27-build-TOOL-aHonedEdge-4-3-looks.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-4-3-looks.tsv) | log | — |
 | [2026-12-27-build-TOOL-aHonedEdge-4-deviation-12.md](../build/2026-12-27-build-TOOL-aHonedEdge-4-deviation-12.md) | deviation | — |
 | [2026-12-27-build-TOOL-aHonedEdge-4-deviation-13.md](../build/2026-12-27-build-TOOL-aHonedEdge-4-deviation-13.md) | deviation | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 |
 | [2026-12-27-prompt-TOOL-aHonedEdge-4-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-10-builder.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-10-builder.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-11-builder.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-11-builder.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-12-builder.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-12-builder.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-13-builder.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-13-builder.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-14-builder.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-14-builder.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-4-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-2-spec-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-3-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-3-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-4-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-4-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-5-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-5-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-6-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-6-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-7-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-7-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-8-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-8-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-9-builder.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-9-builder.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-4-fold.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-fold.md) | research | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-4-look-1-aimed.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-look-1-aimed.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-4-look-1-plain.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-look-1-plain.md) | log | — |

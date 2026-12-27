@@ -45,3 +45,5 @@ base: b27853ec2fa5e5c54cb26e0f3cd4caf44e3b23d4
 2026-12-27T08:12:16Z dispatch · item 74e3c5cb TOOL-aHonedEdge-4 · reason memory/builds/aHonedEdge/build/2026-12-27-build-TOOL-aHonedEdge-4-1-trial.py
 
 2026-12-27T08:12:21Z brief · item TOOL-aHonedEdge-4 · reason 79bb88741384 memory/builds/aHonedEdge/prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-spec-brief.md
+
+2026-12-27T15:28:49Z rescope · item add TOOL-aHonedEdge-7 · reason a defect of prove.py met by the trial: it leaves folders in a copy's git folder and so refuses a commit that changed nothing; the trial's verdicts need the repair
