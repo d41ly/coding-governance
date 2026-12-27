@@ -9,6 +9,7 @@
 | [2026-12-27-build-TOOL-aGoodNeighbour-1-1-acceptance-ledger.md](../build/2026-12-27-build-TOOL-aGoodNeighbour-1-1-acceptance-ledger.md) | journal | — |
 | [2026-12-27-build-TOOL-aGoodNeighbour-1-deviation-1.md](../build/2026-12-27-build-TOOL-aGoodNeighbour-1-deviation-1.md) | deviation | — |
 | [2026-12-27-build-TOOL-aGoodNeighbour-1-deviation-2.md](../build/2026-12-27-build-TOOL-aGoodNeighbour-1-deviation-2.md) | deviation | — |
+| [2026-12-27-build-TOOL-aGoodNeighbour-1-deviation-3.md](../build/2026-12-27-build-TOOL-aGoodNeighbour-1-deviation-3.md) | deviation | — |
 | [2026-12-27-build-TOOL-aGoodNeighbour-1-research-live-versions.md](../build/2026-12-27-build-TOOL-aGoodNeighbour-1-research-live-versions.md) | research | — |
 | [2026-12-27-build-TOOL-aGoodNeighbour-1-reuse-scout.md](../build/2026-12-27-build-TOOL-aGoodNeighbour-1-reuse-scout.md) | research | — |
 | [2026-12-27-build-TOOL-aGoodNeighbour-1-runlog-8bd4d729.md](../build/2026-12-27-build-TOOL-aGoodNeighbour-1-runlog-8bd4d729.md) | log | — |
