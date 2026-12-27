@@ -592,8 +592,12 @@ This kit renders, parses and judges the text; the unattended kit's driver owns t
 root)`, the verb `landing-body`, prints the record `--deploy record` creates, and `print_landing_change`, the verb
 `landing-change`, the record with one field set, its value on stdin, for `--deploy field`. Neither writes. The fields
 of `LANDING_UNSET` start unset and are the ones an item may set; the rest are the landing's identity. `handover-epoch`
-(DEPL-dShippedRelease-95) is `-` until `deploy.unlease` hands the build lease over. A record written before that field was one
-is refused, `it has the missing field(s) handover-epoch`, exit 1, as any record with a field missing is.
+(DEPL-dShippedRelease-95) is `-` until `deploy.unlease` hands the build lease over, and `CLOSER_FIELD` names it since that closer
+alone writes it: the driver refuses it at `--deploy field`, exit 2, as it does `record-epoch` (DEPL-dShippedRelease-123).
+`record-epoch`, by `derive_record_epoch`, is the epoch at which the landing held the build lease, `-` where the remote holds none. A
+landing that handed its lease over before it had a record gets the hand-over's epoch, since the next run may hold the lease by
+then. A lease that does not read is exit 2 and no record. A record written before either field was one is refused,
+`it has the missing field(s) record-epoch`, exit 1, as any record with a field missing is.
 
 `read_landing(sha, root)`, the verb `read-landing <sha>`, is the one reader. It answers `(state, got)`:
 
@@ -737,22 +741,26 @@ the landed commit, the landing owes the slug another run (DEPL-dShippedRelease-6
 `carry-forward --slug <slug> --sha <sha>`, hands the build lease over and with it the lease of each unit that verb names. The
 verb exits 0 and prints the units, 1 and `no unit deferred`, or 2 on a commit it cannot read, and the closer takes neither exit
 without its line. The term then reads no lease's state, which is the next run's by now, but whether the hand-over happened
-(DEPL-dShippedRelease-95): `check_handed_over` compares the record's `handover-epoch` with the epoch `read_lease_epoch` finds by
-the driver's `--lease status`.
+(DEPL-dShippedRelease-95). The record's `handover-epoch` is a claim, so `check_handed_over` takes it only where nothing it can
+read denies it (DEPL-dShippedRelease-123): it is no earlier than `record-epoch`, the epoch `read_lease_epoch` finds by the
+driver's `--lease status` is at or past it, and `read_handover_epoch` finds that landing handed over at that epoch.
 
 | the landing | what `check_unleased` answers |
 |---|---|
-| carried units, and the lease's epoch is at or above `handover-epoch` | passes, `carried · epoch <n> ≥ <the hand-over's>` |
-| carried units, and the record, the lease or its epoch does not read | held, `dead probe`, or the record's state |
-| carried units, and `handover-epoch` is no epoch | held, naming it |
-| carried units, and it is `-`, or above the lease's epoch, or there is no lease | as the next row, `--deploy unlease` named |
+| carried units, and each of the three holds | passes, `carried · epoch <n> ≥ <the hand-over's>` |
+| carried units, and the record, the lease, its epoch or its history does not read | held, `dead probe`, or the record's state |
+| carried units, and one of the three fails, or `handover-epoch` is no epoch | held, `forged · handover-epoch · <why>` |
+| carried units, and `handover-epoch` is `-` | as the next row, `--deploy unlease` named |
 | any other | passes with the build lease terminal, no unit lease held and the mailbox closed |
 
 A unit lease that reads `released` under a terminal build lease is nobody's and nothing would end it, so it holds no close
-(DEPL-dShippedRelease-161). `read_handover_epoch`, the verb `handover-epoch --slug <slug> --sha <sha>`, finds a hand-over in the
+(DEPL-dShippedRelease-161). `read_handovers` is the one reader of the hand-overs on a lease's history. Over it `read_handover_epoch`, the verb `handover-epoch --slug <slug> --sha <sha>`, finds a hand-over in the
 lease's own history, by the line `handover: <sha>` its record ends on, exit 1 for none. The closer asks it first and again after
 the release, so a walk killed between the two writes is finished with the epoch of its own hand-over, and `notify` asks it so
-that no notice goes into the next run's mailbox. What this does not check: who wrote `handover-epoch`, which any push grant can.
+that no notice goes into the next run's mailbox. The verb `handover-landing --slug <slug> --epoch <n>` asks the same history the other
+way, for the driver's `--lease released`: exit 0 and the landing, 1 for none, 2 where a record names a landing and is no release. A
+lease released by hand names no landing, so no epoch of one bears a hand-over out. What this does not check: who wrote the
+lease's history, which any push grant can.
 `test_spec_run_landing` asks something else: whether every unit is deferred, so that the landing carries no product.
 `build-status --slug <slug> --sha <sha>` prints a build's status word at a commit, exit 0 where
 that is closed, for the driver's `--lease acquire --for draw`.

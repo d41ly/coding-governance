@@ -51,6 +51,7 @@
 #   unattended.sh --lease flush                                    # push this node's queued offline lease writes, oldest first
 #   unattended.sh --lease status <kind> <name> [<sub>]             # one lease read, read-only: tail, fleet tag, session, status, verdict, epoch, TAB-separated; or `lease — none · <tail>`
 #   unattended.sh --lease show build <slug>                        # one build lease's witness alone, read-only, or `-` where it holds none or no lease exists
+#   unattended.sh --lease released build <slug> <epoch>            # which landing handed one build lease over at an epoch, off that lease's own history, read-only; 0 one line naming it, or off, 1 none did, 2 not read
 #   unattended.sh --lease fields <key>...                          # the named record keys of every lease, read-only, one TAB-separated line each, its name first; or `lease — none`
 #   unattended.sh --lease prune [<kind> <name> [<sub>]]            # delete each run lease and legacy run claim terminal past leases.queued-claim-days; never a build or unit lease
 #   unattended.sh --quiesce <slug> [--request <id>]                # life.quiesce: hold the run, ask each other holder of a unit lease of <slug> to stop, record the quiesce once each acked or passed runtime.act-ceiling; 0 done, 3 waiting, 2 refused or not done
@@ -5334,6 +5335,28 @@ print_lease_witness() { # slug -> 0 the witness or `-` on one line, 2 not read
   return 0
 }
 
+# --lease released, WHICH LANDING HANDED ONE BUILD LEASE OVER AT AN EPOCH (DEPL-dShippedRelease-123 S4): read-only, beside
+# `--lease show`. One `read_claims quiet` fetches the lease with its history, then the loop kit's `deploy_items.py
+# handover-landing`, the one reader of that history, says whether a release at <epoch> ends on `handover: <landed sha>`:
+# `lease — <slug>/build · handed over · epoch <n> · <sha>`, exit 0; `lease — <slug>/build · no hand-over · epoch <n>`, exit
+# 1; `lease — off · <slug>/build` with RUN_CLAIMS off, exit 0; `lease not written — <why>`, exit 2, for a read that does not
+# answer, a record that names a landing and is no release, and any shape but `build <slug> <epoch>`. A lease released by hand
+# names no landing, so it is no hand-over. A crash of the loop kit exits 1 as `none` does, so its line has to say the same.
+print_lease_released() { # slug · epoch -> 0 the landing named, or off, 1 no hand-over there, 2 not read
+  local said
+  [[ $2 =~ ^[1-9][0-9]{0,17}$ ]] || { echo "lease not written — --lease released takes an epoch, a positive number, not '$2'"; return 2; }
+  derive_lease_ref build "$1" >/dev/null || { echo "lease not written — $LEASE_WHY"; return 2; }
+  [ "$RUN_CLAIMS" = on ] || { echo "lease — off · $1/build"; return 0; }
+  read_claims quiet || { echo "lease not written — $CL_WHY"; return 2; }
+  run_loop_verb deploy_items.py handover-landing --slug "$1" --epoch "$2" --root . </dev/null || { echo "lease not written — $_bd_why"; return 2; }
+  said=${_bd_out##*$'\n'}; said=${said%$'\r'}
+  case "$_bd_rc:$said" in
+    1:"handover — $1 · epoch $2 · none") echo "lease — $1/build · no hand-over · epoch $2"; return 1 ;;
+    0:"handover — $1 · epoch $2 · "?*) echo "lease — $1/build · handed over · epoch $2 · ${said##* }" ;;
+    *) echo "lease not written — the history of the build lease of $1 did not read: ${said:-exit $_bd_rc}"; return 2 ;;
+  esac
+}
+
 # --lease fields, NAMED KEYS OF EVERY LEASE (TOOL-dWellOiledMachine-1007 S2): read-only, beside `--lease
 # show`. One `read_claims quiet`, then one TAB-separated line per row of CLAIM_ROWS: its name, `--claims`'s
 # first field, then each named key's column in the order named, `-` where the record holds none. The keys
@@ -6396,7 +6419,15 @@ run_deploy_program() { # deploy_items.py's verb and arguments -> its exit, its l
 }
 run_deploy_verb() { # run|field|<item> · its arguments -> the item's exit; 2 for no form of it
   local verb="${1:-}" slug="${2:-}" sha="" to="" out=""
-  if [ "$verb:$#" = field:4 ]; then set_landing_field "$2" "$3" "$4"; return; fi
+  if [ "$verb:$#" = field:4 ]; then
+    # THE DOOR (DEPL-dShippedRelease-123 S1): the two epochs `deploy.close` compares are no field of this verb. `run_unlease`
+    # and `write_landing_record` write them, each off the lease and neither through here.
+    case "$3" in
+      handover-epoch) echo "landing — not written: handover-epoch is not settable: --deploy unlease writes it, off the lease's own history"; return 2 ;;
+      record-epoch) echo "landing — not written: record-epoch is not settable: --deploy record writes it with the record"; return 2 ;;
+    esac
+    set_landing_field "$2" "$3" "$4"; return
+  fi
   case " run $DEPLOY_SLUG_VERBS $DEPLOY_SHA_VERBS " in
     *" ${verb:-?} "*) [ $# -ge 2 ] && shift 2 || verb="" ;;
     *) verb="" ;;
@@ -23024,6 +23055,11 @@ while [ $# -gt 0 ]; do
                       if [ -n "$LV_WIT$LV_AS$LV_FOR$LV_TO" ] || [ "${#LV_POS[@]}" != 2 ] || [ "${LV_POS[0]}" != build ]; then
                         echo "lease not written — --lease show takes build <slug> and nothing else"; _rl_rc=2
                       else print_lease_witness "${LV_POS[1]}"; _rl_rc=$?; fi
+                    elif [ "$LV_ACT" = released ]; then
+                      # DEPL-dShippedRelease-123 S4 - the landing that handed a build lease over at an epoch, read-only.
+                      if [ -n "$LV_WIT$LV_AS$LV_FOR$LV_TO" ] || [ "${#LV_POS[@]}" != 3 ] || [ "${LV_POS[0]}" != build ]; then
+                        echo "lease not written — --lease released takes build <slug> <epoch> and nothing else"; _rl_rc=2
+                      else print_lease_released "${LV_POS[1]}" "${LV_POS[2]}"; _rl_rc=$?; fi
                     elif [ "$LV_ACT" = fence ]; then
                       # TOOL-dPlacedRequest-15 S2 - the fence read of a build lease, one line; TOOL-dPlacedRequest-29
                       # S1 - `--after <tip>`, the re-fence after a fenced push failed on a moved tip.
