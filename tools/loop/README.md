@@ -515,6 +515,15 @@ admits it once the answer opens `owner land-next` or `decided land-next`. A refu
 read, and a remote that does not answer exits 4, `RemoteUnanswered`, which the driver's own offline flag decides. The
 lander lands on 0 alone: 3 is its `held`, 4 its `unreachable`, and every other exit its `refused`.
 
+NO ENTRY, AND RECORDS ALONE (DEPL-dShippedRelease-59). A build with no standing entry is queued by its own ask, with the
+HEAD of the tree that asked, and then answered as any other, so a lander typed by hand neither passes the queue nor waits
+on a row nobody wrote. One that left the queue joins again the same way, unless the default branch holds that HEAD, so a
+landed build is not put back. A landing of records alone is admitted whatever the order, `admit — <slug> · records-only ·
+no queue order`, and still takes the ticket. `test_records_landing(slug, root)`, the verb `records-landing --slug <slug>`,
+is true where every non-merge commit HEAD holds past the default branch changes that build's folder alone and carries
+`Pass: none`, or is the commit of its move, and a landing record that reads names the build. It does not read what a merge
+commit itself changed, since the lander folds minted versions and regenerated files into the merge it prepares.
+
 THE OWNER'S EXIT. A `landing-turn` wait past its deadline raises a `wait-deadline` item for its build, the runtime
 kit's `turn-ceiling` outcome, whose option `leave-queue` no other wait offers. When another build asks `admit` and
 that build is the head, `write_owner_exit` reads the answer, writes the exit rows with `why` `owner` and the queue is

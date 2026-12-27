@@ -11,6 +11,7 @@ commit, whose verdict `read-core-verdict` and `core-settled` read (DEPL-dShipped
     python deploy_items.py admit --slug <slug> [--root <path>]
     python deploy_items.py land --build <slug> [--root <path>]
     python deploy_items.py outcome <sha> [--root <path>]
+    python deploy_items.py records-landing --slug <slug> [--root <path>]
     python deploy_items.py queue-exit --slug <slug> --tree <tree> --why <why> [--root <path>]
     python deploy_items.py read-landing <sha> [--at <commit>] [--root <path>]
     python deploy_items.py check-distill <sha> [--at <commit>] [--root <path>]
@@ -27,7 +28,8 @@ commit, whose verdict `read-core-verdict` and `core-settled` read (DEPL-dShipped
     python deploy_items.py --selftest
 
 `parents` exits 0 for `land`, 3 for `awaiting`, 4 for `route`; `admit` 0 for admitted, 3 for not yet, 4 for a
-remote that did not answer; `land` 0 for a landing the remote holds, 3 for one that waits, 4 for a route back; `outcome`
+remote that did not answer; `records-landing` 0 for a landing of records alone, 1 for any other; `land` 0 for a landing the
+remote holds, 3 for one that waits, 4 for a route back; `outcome`
 0, 1 for `unlanded`; `queue-exit` 0 for a row written; `read-landing` 0 for a record, 1 for none or a refused one;
 `check-distill` as `read-landing`, and 1 for a field that claims a join nobody made; `core` 0 for a green or a red on the
 landing record or left for the record's own write to copy, 3 while the bar runs, 4 with an owner item raised;
@@ -88,6 +90,9 @@ MERGED = "merged"
 #: The relation keys whose holder replaces its target, and the two that replace a `merged` target alone.
 REPLACING_KEYS = ("supersedes",)
 MERGING_KEYS = ("patches", "amends")
+#: The subject `loop_transition.py` gives the commit of a build's move, which carries no `Pass:` trailer: the one commit
+#: beside a `Pass: none` one that a records landing holds (DEPL-dShippedRelease-59).
+MOVE_SUBJECT = "loop transition(%s): "
 #: The bounds, in seconds, on one read of the remote, one fetch of its heads and one call of the driver or of a
 #: runtime verb.
 READ_BOUND_S, FETCH_BOUND_S, WAIT_BOUND_S = 60, 300, 600
@@ -123,7 +128,7 @@ PLAN_ORDER = "plan-priority-then-first-verified"
 PLAN_REASON = "landing.order: %s reads first-verified — no plan priority in this tree" % PLAN_ORDER
 #: The value that leaves the order to the owner, the item's kind and its two options, the second recommended.
 OWNER_ORDER, ORDER_ITEM, ORDER_OPTIONS = "owner-orders", "landing-order", ("land-next", "hold")
-#: The driver's calls, each sourced by `run_queue_driver`: the queue's one bounded read into this node's cache, or
+#: The driver's calls, each sourced by `run_queue_driver`: one namespace's bounded read into this node's cache, or
 #: `queue off` where the repository takes no leases; the rows of `--claims`; and one entry written by compare-and-swap on
 #: the tip read. A read the remote did not answer exits `EXIT_UNANSWERED`, by the driver's own flag and never its text.
 READ_QUEUE_SH = r'''load_driver_conf || exit 2
@@ -842,15 +847,69 @@ def check_owner_order(build, root):
     return admitted
 
 
+def test_records_landing(slug, root):
+    """Whether what `root`'s HEAD would land is `slug`'s records and nothing else, for a build that has landed: every
+    non-merge commit the default branch lacks, one at least, changes the build's own folder alone and carries
+    `Pass: none` or is the commit of the build's move, and a landing record that reads names the build
+    (DEPL-dShippedRelease-59 S1). `RemoteUnanswered` where the remote did not answer, which is neither answer. What it
+    does not check: what a merge commit itself changed, since the lander folds the version mint and the regenerated files
+    into the merge it prepares; the bar at the push judges that tree."""
+    tip, why = read_advertised_tip(root)
+    if not tip:
+        raise RemoteUnanswered("the advertised tip is unread: %s" % why)
+    rows = read_git(root, "log", "--no-merges", "--format=Pass:%(trailers:key=Pass,valueonly,unfold,separator=%x2C)|%s",
+                    "%s..HEAD" % tip)[1].splitlines()
+    odd = [row for row in rows if not row.startswith(("Pass:none|", "Pass:|" + MOVE_SUBJECT % slug))]
+    if not rows or odd or read_foreign_commit(slug, tip, root):
+        return False
+    rc, said = run_queue_driver(root, READ_QUEUE_SH, LANDING_NS)
+    if rc != 0:
+        raise (RemoteUnanswered if rc == EXIT_UNANSWERED else ValueError)("the landing records do not read: %s" % said[-1])
+    for sha, at in read_build_landings({slug}, root):
+        state, got = read_landing(sha, root, at)
+        if state == DEAD:
+            raise RemoteUnanswered("the landing record of %s does not read: %s" % (sha[:8], got))
+        if state == RECORDED:
+            return True
+    return False
+
+
+def print_records_landing(slug, root):
+    """The verb `records-landing`, `test_records_landing`'s shell door: its answer, printed -> 0 for true, 1 for false."""
+    held = test_records_landing(slug, root)
+    print("records-landing — %s · %s" % (slug, "records alone" if held else "no landing of records alone"))
+    return 0 if held else 1
+
+
+def test_queue_entry_owed(build, entries, root):
+    """Whether `build`, asking to land, has no entry to be answered by: none in `entries` still stands. One passed over
+    for its parent, its lease or its end stands. A build that left owes one again as `write_queue_entry` gives it one,
+    unless the default branch holds its HEAD, so that a landed build is not put back by a later ask
+    (DEPL-dShippedRelease-59 S2)."""
+    mine = [e for e in entries if e["slug"] == build]
+    if any(not e["left"] for e in mine):
+        return False
+    return not mine or check_landing_held(resolve_full_sha("HEAD", root), root) is not None
+
+
 def check_landing_admitted(build, root):
     """Whether the landing queue admits `build` now -> 0 admitted, 3 not yet, the head and the value named, or
-    `EXIT_UNANSWERED` where the remote did not answer. A refused read raises, and no failure is ever a 0 or a 3. Under
+    `EXIT_UNANSWERED` where the remote did not answer. A refused read raises, and no failure is ever a 0 or a 3. A landing
+    `test_records_landing` calls true is admitted whatever the order. A build `test_queue_entry_owed` says has no entry is
+    queued here with `root`'s HEAD, then answered as any other. Under
     `owner-orders` its owner item alone decides. Otherwise the first entry not passed over is the head and admits its
-    build; a build with no entry, or one passed over for its lease or its end, is admitted where there is no head,
+    build; one passed over for its lease or its end is admitted where there is no head,
     since it would wait for nobody. A build whose parent holds it waits, the reason said. Another build at the
     head whose owner answered `leave-queue` is taken out by `write_owner_exit`, and the queue read again."""
     try:
         value, entries = derive_landing_queue(root)
+        if entries is not None and test_records_landing(build, root):
+            print("admit — %s · records-only · no queue order" % build)
+            return EXITS["land"]
+        if entries is not None and test_queue_entry_owed(build, entries, root):
+            head, tree = (read_git(root, "rev-parse", "--verify", name)[1] for name in ("HEAD", "HEAD^{tree}"))
+            print("admit — %s · %s" % (build, write_queue_entry(build, tree, head, root)))
+            value, entries = derive_landing_queue(root)
     except RemoteUnanswered as e:
         print("admit — %s · unreachable · %s" % (build, e))
         return EXIT_UNANSWERED
@@ -1003,7 +1062,7 @@ def run_deploy_land(build, root):
     head, tree = (read_git(root, "rev-parse", "--verify", name)[1] for name in ("HEAD", "HEAD^{tree}"))
     try:
         said = write_queue_entry(build, tree, head, root)
-    except (ValueError, LookupError) as e:   # the lander's own admission still holds a build with no entry back
+    except (ValueError, LookupError) as e:   # the lander's own admission queues a build with no entry, or refuses it
         said = "not queued: %s" % e
     print("%s — %s · %s · %s" % (SAY_LAND, build, head[:8], said))
     before = {head: read_outcome_stamp(head, root)}
@@ -1057,11 +1116,11 @@ def check_landing_body(text, sha):
 
 
 def check_landing_held(sha, root):
-    """None where the default branch, as the remote advertises it now, contains `sha`, else why not. ValueError where
-    the remote does not say."""
+    """None where the default branch, as the remote advertises it now, contains `sha`, else why not. `RemoteUnanswered`
+    where the remote does not say."""
     tip, why = read_advertised_tip(root)
     if not tip:
-        raise ValueError("the advertised tip is unread: %s" % why)
+        raise RemoteUnanswered("the advertised tip is unread: %s" % why)
     held = read_git(root, "merge-base", "--is-ancestor", sha, tip)[0] == 0
     return None if held else "the default branch does not contain it, its tip %s" % tip[:8]
 
@@ -1090,6 +1149,19 @@ def read_landing(sha, root, at=None):
     except (ValueError, LookupError) as e:
         return DEAD, str(e)
     return (REFUSED, why) if why else (RECORDED, fields)
+
+
+def read_build_landings(builds, root):
+    """`[(sha, the record's commit)]` of each landing record in this node's cache whose `builds` names one of `builds`. The
+    caller fetched the cache, and what a record says is a claim until `read_landing` reads it."""
+    found = []
+    for record in read_git(root, "for-each-ref", "--format=%(refname:lstrip=4) %(objectname)%0a%(contents)%00",
+                           LANDING_CACHE)[1].split("\0"):
+        head, _sep, text = record.strip().partition("\n")
+        named = re.search(r"^builds: (.*)$", text, re.M)
+        if named and set(builds) & set(named[1].split()):
+            found.append(tuple(head.split()))
+    return found
 
 
 def print_landing_state(sha, state, got):
@@ -1541,11 +1613,8 @@ def read_patch_green(sha, key, root):
     refs = read_git(root, "log", "--source", "--glob=%s/*" % CACHE_NS, "--format=%S", "--fixed-strings",
                     "--grep=content-key: %s" % key)[1].split()
     patches = {b for b in (ref.rpartition("/")[2] for ref in refs) if read_claim_body(root, b).get("content-key") == key}
-    for record in read_git(root, "for-each-ref", "--format=%(refname:lstrip=4)%0a%(contents)%00", LANDING_CACHE)[1].split("\0"):
-        later, _sep, text = record.strip().partition("\n")
-        builds = re.search(r"^builds: (.*)$", text, re.M)
-        if not (builds and patches & set(builds[1].split())) or later == sha or \
-                read_git(root, "merge-base", "--is-ancestor", sha, later)[0] != 0:
+    for later, _at in read_build_landings(patches, root):
+        if later == sha or read_git(root, "merge-base", "--is-ancestor", sha, later)[0] != 0:
             continue
         state, landing = read_landing(later, root)
         if state == RECORDED and patches & set(landing["builds"].split()):
@@ -1876,6 +1945,16 @@ def read_close_commit(slug, sha, rev, root):
     return read_git(root, "log", "-1", "--format=%H", rev, "--", paths[0].partition(":")[2])[1] if paths else None
 
 
+def read_foreign_commit(slug, tip, root):
+    """The newest non-merge commit HEAD holds past `tip` that changes a path outside the build folder of `slug`, a rename
+    out of another folder among them, else ''. ValueError where the range does not read, which is no ''."""
+    folder = "%s/builds/%s" % (resolve_memory_root(root), slug)
+    rc, out = read_git(root, "log", "--no-merges", "--format=%h", "%s..HEAD" % tip, "--", ":(top)", ":(top,exclude)%s/" % folder)
+    if rc != 0:
+        raise ValueError("the commits past %s do not read" % tip[:8])
+    return out.partition("\n")[0]
+
+
 def check_records_tree(slug, sha, root):
     """None where a commit of the records of `slug` can be made in `root` and landed, else why not: the branch checked out
     is a run branch holding the landed `sha`, the tree is clean save the mailbox copies about to be committed, and what the
@@ -1894,8 +1973,8 @@ def check_records_tree(slug, sha, root):
     tip, why = read_advertised_tip(root)
     if not tip:
         raise ValueError("the advertised tip is unread: %s" % why)
-    other = read_git(root, "log", "--no-merges", "--format=%h", "%s..HEAD" % tip, "--", ":(top)", ":(top,exclude)%s/" % folder)[1]
-    return "%s changes a path outside %s/, and a records landing carries no other work" % (other.split()[0], folder) if other else None
+    other = read_foreign_commit(slug, tip, root)
+    return "%s changes a path outside %s/, and a records landing carries no other work" % (other, folder) if other else None
 
 
 def write_close_transition(slug, sha, root, release=None):
@@ -3128,9 +3207,12 @@ def main(argv):
     pp = sub.add_parser("parents", help="hold, route or admit a build's landing by its parents' states")
     pp.add_argument("--build", required=True)
     pp.add_argument("--root", default=".")
-    pa = sub.add_parser("admit", help="ask whether the landing queue lets a build land now")
+    pa = sub.add_parser("admit", help="ask whether the landing queue lets a build land now, queueing one that has no entry")
     pa.add_argument("--slug", required=True)
     pa.add_argument("--root", default=".")
+    pn = sub.add_parser("records-landing", help="say whether HEAD would land a landed build's records and nothing else")
+    pn.add_argument("--slug", required=True)
+    pn.add_argument("--root", default=".")
     pl = sub.add_parser("land", help="queue a build, run the lander once and route its outcome")
     pl.add_argument("--build", required=True)
     pl.add_argument("--root", default=".")
@@ -3214,6 +3296,8 @@ def main(argv):
     try:
         if args.verb == "admit":
             return run_admit(args.slug, root)
+        if args.verb == "records-landing":
+            return print_records_landing(args.slug, root)
         if args.verb == "land":
             return run_deploy_land(args.build, root)
         if args.verb == "outcome":

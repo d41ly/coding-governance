@@ -13098,6 +13098,16 @@
       "file": "tools/runlog/record.py"
     },
     {
+      "id": "check_records_held",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_records_order",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_records_tree",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -15636,6 +15646,11 @@
       "id": "check_unpurposed_list",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "check_unqueued_ask",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_unread_params",
@@ -31658,6 +31673,11 @@
       "file": "tools/runtime/conformance.py"
     },
     {
+      "id": "print_records_landing",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "print_red_fixes_seen",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -33821,6 +33841,11 @@
       "id": "read_build_items",
       "kind": "function",
       "file": "tools/loop/position.py"
+    },
+    {
+      "id": "read_build_landings",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_build_lease",
@@ -36046,6 +36071,11 @@
       "id": "read_folded_err",
       "kind": "function",
       "file": "tools/roles/spawn-guard.test.sh"
+    },
+    {
+      "id": "read_foreign_commit",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_foreign_field",
@@ -66138,6 +66168,11 @@
       "file": "tools/memory-recall/selftest.py"
     },
     {
+      "id": "test_queue_entry_owed",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "test_queue_fence",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
@@ -66361,6 +66396,11 @@
       "id": "test_record_time_population",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "test_records_landing",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "test_recycled_parent_edge_is_dropped_and_counted",
