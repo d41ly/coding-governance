@@ -35,16 +35,16 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 1 unit(s) · node a · opened 2026-12-27 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node a · opened 2026-12-27 · streams tooling
 ids TOOL-aDistantLatch-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aDistantLatch-1 — row G1 grades a script by the index and manifest of the checkout that holds it](spec/2026-12-27-spec-TOOL-aDistantLatch-1.md) | — | 1 | INPROGRESS | rev-1 | 2026-12-27 |
+| [TOOL-aDistantLatch-1 — row G1 grades a script by the index and manifest of the checkout that holds it](spec/2026-12-27-spec-TOOL-aDistantLatch-1.md) | — | 1 | CLOSED | rev-1 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 3 bound to this build, across 2 record folder(s).
+Records: 12 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -68,6 +68,8 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-TOOL-aDistantLatch-1-brief.md`, `2026-12-27-prompt-TOOL-aDistantLatch-1-2-spec-writer.md` and 1 more under prompts/ |
+| briefs | `2026-12-27-prompt-TOOL-aDistantLatch-1-brief.md`, `2026-12-27-prompt-TOOL-aDistantLatch-1-7-builder.md` and 6 more under prompts/ |
+| widen | `2026-12-27-build-TOOL-aDistantLatch-1-widen-1.md` |
+| logs | `2026-12-27-build-TOOL-aDistantLatch-1-role-metrics.tsv`, `2026-12-27-build-TOOL-aDistantLatch-1-agent-ledger.md` and 1 more under build/ |
 | card ref | `refs/gov/builds/aDistantLatch/card` |
 <!-- /gen:build-routes -->

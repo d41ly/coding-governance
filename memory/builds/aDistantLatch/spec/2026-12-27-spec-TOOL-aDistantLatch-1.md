@@ -1,13 +1,22 @@
 # TOOL-aDistantLatch-1 — row G1 grades a script by the index and manifest of the checkout that holds it
 
-**Status:** INPROGRESS · rev-1 · 2026-12-27 · node a · Tier-1 · base ceaf112c · streams tooling
+**Status:** CLOSED · rev-1 · 2026-12-27 · node a · Tier-1 · base ceaf112c · streams tooling
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-27-build-TOOL-aDistantLatch-1-2-acceptance-ledger.md](../build/2026-12-27-build-TOOL-aDistantLatch-1-2-acceptance-ledger.md) | log | — |
+| [2026-12-27-build-TOOL-aDistantLatch-1-agent-ledger.md](../build/2026-12-27-build-TOOL-aDistantLatch-1-agent-ledger.md) | log | — |
+| [2026-12-27-build-TOOL-aDistantLatch-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aDistantLatch-1-role-metrics.tsv) | log | — |
+| [2026-12-27-build-TOOL-aDistantLatch-1-widen-1.md](../build/2026-12-27-build-TOOL-aDistantLatch-1-widen-1.md) | widen | — |
 | [2026-12-27-prompt-TOOL-aDistantLatch-1-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aDistantLatch-1-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aDistantLatch-1-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aDistantLatch-1-2-spec-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aDistantLatch-1-3-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aDistantLatch-1-3-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aDistantLatch-1-4-builder.md](../prompts/2026-12-27-prompt-TOOL-aDistantLatch-1-4-builder.md) | log | — |
+| [2026-12-27-prompt-TOOL-aDistantLatch-1-5-fix-brief.md](../prompts/2026-12-27-prompt-TOOL-aDistantLatch-1-5-fix-brief.md) | log | — |
+| [2026-12-27-prompt-TOOL-aDistantLatch-1-6-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aDistantLatch-1-6-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aDistantLatch-1-7-builder.md](../prompts/2026-12-27-prompt-TOOL-aDistantLatch-1-7-builder.md) | log | — |
 | [2026-12-27-prompt-TOOL-aDistantLatch-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aDistantLatch-1-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
