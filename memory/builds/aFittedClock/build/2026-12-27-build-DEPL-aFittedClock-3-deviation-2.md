@@ -11,7 +11,7 @@
 - **Evidence:** with the first answer taken out of both guards, a direct call of the arm as the spec lists it reported no failure.
 - **Risk:** additive
 - **Approver:** author, the gov-builder pass of DEPL-aFittedClock-3 under build.divergence proceed-recorded
-- **Follow-through:** none
+- **Follow-through:** usage spec-revised
 - **Caused-by:** DEPL-aFittedClock-3
 - **Made-by:** owner
 - **Origin:** written

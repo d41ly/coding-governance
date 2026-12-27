@@ -11,7 +11,7 @@
 - **Evidence:** the render changed that file and no other generated file, and deviation 1 of TOOL-aFittedClock-1 records the hook's refusal for the same cause.
 - **Risk:** additive
 - **Approver:** author, the gov-builder pass of DEPL-aFittedClock-3 under build.divergence proceed-recorded
-- **Follow-through:** none
+- **Follow-through:** usage spec-revised
 - **Caused-by:** DEPL-aFittedClock-3
 - **Made-by:** owner
 - **Origin:** written
