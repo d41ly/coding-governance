@@ -17,6 +17,7 @@ gate leg ran. S1 to S3 had landed in the passes the spec's Rollout names, so thi
   `--dispatch refuses a build pass for a unit not ready to build`, the literal TOOL-dIndexedDesign-48 gives it. In the form
   TOOL-dIndexedDesign-51 and TOOL-dIndexedDesign-53 restate, one `fail 49 "` site staged inside `check_design_exit`, which
   held none, moved the census by one, and the reset clone read as before.
+  Note, TOOL-dIndexedDesign-48 S3: `--dispatch refuses a build pass for a unit not ready to build` is the site's signature, and only the THIN arms carry it.
 - AC3 — `grep -n "TOOL-dIndexedDesign-41 S4"` — over the ledger of unit 38 it prints the note, a continuation line under AC5's
   answer that names `check-arms.py`; that unit's pass wrote it.
 
