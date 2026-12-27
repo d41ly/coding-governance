@@ -58,7 +58,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 7 unit(s) · node a · opened 2026-12-27 · streams tooling
+**Build status:** INPROGRESS · 8 unit(s) · node a · opened 2026-12-27 · streams tooling
 ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-5 TOOL-aHonedEdge-6 TOOL-aHonedEdge-7 TOOL-aHonedEdge-8 TOOL-aHonedEdge-9 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12
 
 <!-- gen:build-units -->
@@ -69,17 +69,18 @@ ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL
 | [TOOL-aHonedEdge-3 — the improvement unit: one look at the end of a build, and only what is proved lands with it](spec/2026-12-27-spec-TOOL-aHonedEdge-3.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-27 |
 | [TOOL-aHonedEdge-4 — the trial: the aimed look against the plain closing look on the same three builds](spec/2026-12-27-spec-TOOL-aHonedEdge-4.md) | 4 | 2 | CLOSED | rev-2 | 2026-12-27 |
 | [TOOL-aHonedEdge-7 — the grader leaves no folder behind in a copy's git folder](spec/2026-12-27-spec-TOOL-aHonedEdge-7.md) | 5 | 1 | CLOSED | rev-1 | 2026-12-27 |
-| [TOOL-aHonedEdge-10 — the proof sees each file a command leaves, and each figure it prints](spec/2026-12-28-spec-TOOL-aHonedEdge-10.md) | 6 | 2 | INPROGRESS | rev-1 | 2026-12-28 |
+| [TOOL-aHonedEdge-10 — the proof sees each file a command leaves, and each figure it prints](spec/2026-12-28-spec-TOOL-aHonedEdge-10.md) | 6 | 2 | CLOSED | rev-2 | 2026-12-28 |
 | [TOOL-aHonedEdge-11 — what judges a change is found by a rule and not by a list of names](spec/2026-12-28-spec-TOOL-aHonedEdge-11.md) | 7 | 2 | INPROGRESS | rev-1 | 2026-12-28 |
+| [TOOL-aHonedEdge-12 — what lands is what was graded, under the policy that stands when it lands](spec/2026-12-28-spec-TOOL-aHonedEdge-12.md) | 8 | 2 | INPROGRESS | rev-1 | 2026-12-28 |
 <!-- /gen:build-units -->
 
-Records: 86 bound to this build, across 4 record folder(s).
+Records: 88 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11.
+Ids no `spec-audit` record has ever named: TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12.
 
-Ids whose spec moved past its audited revision: none — 0 of 7 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 8 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -93,6 +94,7 @@ Ids whose spec moved past its audited revision: none — 0 of 7 unit id(s) carry
 | 5 | `TOOL-aHonedEdge-7` | no |
 | 6 | `TOOL-aHonedEdge-10` | no |
 | 7 | `TOOL-aHonedEdge-11` | no |
+| 8 | `TOOL-aHonedEdge-12` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
@@ -108,7 +110,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-28-prompt-TOOL-aHonedEdge-4-regrade-brief.md`, `2026-12-28-prompt-TOOL-aHonedEdge-12-spec-brief.md` and 43 more under prompts/ |
+| briefs | `2026-12-28-prompt-TOOL-aHonedEdge-4-regrade-brief.md`, `2026-12-28-prompt-TOOL-aHonedEdge-12-spec-brief.md` and 45 more under prompts/ |
 | reviews | `2026-12-28-review-TOOL-aHonedEdge-1-diff-review-round1.md` (BLOCKED) |
 | deviation | `2026-12-28-build-TOOL-aHonedEdge-10-deviation-15.md`, `2026-12-28-build-TOOL-aHonedEdge-10-deviation-14.md` and 13 more under build/ |
 | red-fix | `2026-12-27-build-TOOL-aHonedEdge-3-red-fix-1.md` |

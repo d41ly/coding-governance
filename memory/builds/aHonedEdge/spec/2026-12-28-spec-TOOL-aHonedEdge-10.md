@@ -1,16 +1,18 @@
 # TOOL-aHonedEdge-10 — the proof sees each file a command leaves, and each figure it prints
 
-**Status:** INPROGRESS · rev-1 · 2026-12-28 · node a · Tier-2 · base a030d58b · streams tooling · order 6
+**Status:** CLOSED · rev-2 · 2026-12-28 · node a · Tier-2 · base a030d58b · streams tooling · order 6
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-11 |
-| [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-11 |
+| [2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 |
+| [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-7 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12 |
 | [2026-12-28-build-TOOL-aHonedEdge-10-acceptance-ledger.md](../build/2026-12-28-build-TOOL-aHonedEdge-10-acceptance-ledger.md) | log | — |
 | [2026-12-28-build-TOOL-aHonedEdge-10-deviation-14.md](../build/2026-12-28-build-TOOL-aHonedEdge-10-deviation-14.md) | deviation | — |
 | [2026-12-28-build-TOOL-aHonedEdge-10-deviation-15.md](../build/2026-12-28-build-TOOL-aHonedEdge-10-deviation-15.md) | deviation | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-10-1-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-10-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-10-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-10-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-10-fold.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-10-fold.md) | research | — |
 | [2026-12-28-prompt-TOOL-aHonedEdge-10-spec-brief.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-10-spec-brief.md) | research | — |
 
@@ -93,7 +95,8 @@ that could not leave them out.
 
 ### Reading what a run left
 
-`scan_copy` keeps its walk of `.git` and its one status call, which becomes
+`scan_copy` keeps its walk of `.git`, but a link to a folder counts as one file of `.git` and the walk stops there. It
+keeps its one status call, which becomes
 `git status --porcelain -z --no-renames -uall --ignored`. Under `-z` no name is quoted and no line has two paths. It
 returns three things:
 
@@ -228,6 +231,8 @@ followed by `remove_changes`.
    `+ ` line, beside an entry for `data/rows.txt`, which the status now lists. The index's bytes are what they were.
 5. `derive_clocks` over three planted readings that print `took 0.1 s of 300 s`, `took 0.2 s of 300 s` and
    `took 0.1 s of 300 s` holds one place, and `scan_difference` under it reports `of 900 s` and passes `took 0.7 s`.
+6. A command that makes `.git/link`, a link to the folder `data`, leaves the one entry `.git/link`. After the run the link
+   is gone and `data/rows.txt` is still there.
 
 ### What the documents say
 
@@ -238,7 +243,7 @@ printed figure is a changed behaviour. The module head lists each blind spot bel
 
 - a file left outside the copy, the run's temp directory included, which is emptied and not compared;
 - `.git/objects`, and the contents of git's own files under `.git`;
-- a file's time or mode, an empty folder outside `.git`, and what stands inside a repository the command made;
+- a file's time or mode, an empty folder, and what stands inside a repository the command made;
 - a tracked file rewritten at the same size with its old time put back, which git does not list;
 - the figure of a clock itself, at a place the old side's runs showed to vary.
 
@@ -356,6 +361,9 @@ New arm: tools/improve/selftest.py · covers AC4 AC5 AC6 · the direct arms of `
 ## 9. Revision log
 
 - rev-1 · 2026-12-28 · initial draft, from B1 and H6 of 2026-12-28-review-TOOL-aHonedEdge-1-diff-review-round1.
+- rev-2 · 2026-12-28 · §4 · folds `2026-12-28-build-TOOL-aHonedEdge-10-deviation-14` and
+  `2026-12-28-build-TOOL-aHonedEdge-10-deviation-15`. The blind spot is an empty folder, with no limit of place. A link to a
+  folder counts as one file of `.git` and the walk stops there, with direct arm 6.
 
 ## 10. Reuse audit
 
