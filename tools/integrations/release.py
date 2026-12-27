@@ -416,8 +416,11 @@ def read_release_line(root):
     if rc != 0:
         raise ValueError("the line of %s does not read" % tip[:8])
     held = {"landing": {}, RELEASE_NS: {}, EXIT_NS: {}}
-    for row in read_git(root, "for-each-ref", "--format=%(refname) %(objectname)", *(
-            "refs/gov/remote/%s/" % space for space in held))[1].splitlines():
+    rc, rows = read_git(root, "for-each-ref", "--format=%(refname) %(objectname)", *(
+        "refs/gov/remote/%s/" % space for space in held))
+    if rc != 0:
+        raise ValueError("the landings and the releases fetched here do not read: git exited %d" % rc)
+    for row in rows.splitlines():
         name, at = row.split(" ")
         space, tail = name.split("/", 4)[3:]
         held[space][tail] = at
@@ -457,8 +460,10 @@ def check_line_green(sha, at, root):
 def read_pick_candidate(environment, before, root):
     """`(landing, newest)`: the landing record of the newest commit of the first-parent line that is green and that
     `environment` lacks, among those verified in the environment `before` it where there is one, else None; and `(sha,
-    fields)` of the newest commit that has a release record here, else None. The walk ends there: every commit under it was
-    passed over by that release, so it is superseded and no pick goes back to it."""
+    fields)` of the newest commit that has a release record here, else None. The walk ends there, whatever the record's
+    outcome, so it never goes under `derive_pick_floor`: every commit under it was passed over by that release and is
+    superseded here. One under a `rolled-forward` is older than what the environment runs. An environment with no record has
+    no such end, and takes the newest green commit alone. A record that does not read raises, as `read_line_release` says."""
     line, landings, releases, exits = read_release_line(root)
     landing = None
     for sha in line:
@@ -476,8 +481,9 @@ def read_pick_candidate(environment, before, root):
     return landing, None
 
 
-def read_last_verified(environment, root):
-    """The newest commit of the first-parent line whose release into `environment` reads `verified`, else None."""
+def derive_pick_floor(environment, root):
+    """The floor of `environment`: the newest commit of the first-parent line whose release there reads `verified`, else None.
+    No other outcome sets it. No pick goes to it or under it, and a rollback goes back to it."""
     line, _landings, releases, _exits = read_release_line(root)
     return next((sha for sha in line if (read_line_release(sha, environment, releases, root) or {}).get("outcome") ==
                  "verified"), None)
@@ -703,7 +709,7 @@ def run_release_rollback(environment, held, root):
     """`rollback-and-ask`: the environment put back on the last commit verified in it, over the deployment this pass made, and
     verified again -> `rolled-back`; `dropped` where the compare-and-swap was refused; `halted` where there is no such commit,
     where the engine or that verify did not answer green, and where the operator alone runs the engine."""
-    target = read_last_verified(environment, root)
+    target = derive_pick_floor(environment, root)
     if target is None:
         print_step(environment, "no verified commit to roll back to")
         return "halted"
