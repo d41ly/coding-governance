@@ -297,8 +297,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   stop-guard blocks a finished-and-unstamped stop and continues you). A post-close line without the
   id prints `keepalive-reaped: checked`; no sidecar, or no recorded id, prints `unchecked` with the
   reason and lands. It parses nothing beyond a substring test for the id, and it does not check that
-  the id was ever this run's job. Where `RUN_CLAIMS` is `on` it writes `landed` into the run's claim
-  once the record is staged; a claim it may not write is announced on one line and never fails it.
+  the id was ever this run's job. Under either mode it writes no lease: the build lease stays `live` until
+  `--deploy unlease`, so a node that finds the holder gone can take the build over and finish its walk
+  (DEPL-dShippedRelease-4), and where `RUN_CLAIMS` is `on` its last line, `next: --deploy run <slug>
+  <sha>`, names that walk, or, with no loop kit beside the driver, the lease release that ends the build by hand.
   On both success exits, with `RUN_CLAIMS` `on`, it posts one `landed` message, subject `landing
   <slug>` and the landed sha as its body, to each build the loop kit's `loop_transition.py dependents`
   lists as naming the slug in `parents:`, printing each post's line; a failed post, or a dependents
@@ -700,12 +702,51 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   <n> unit lease(s)` exit 3 while any waits, re-runnable; then one `quiesce` record, its `Unit-leases`
   line `<ref> ack <id>` or `<ref> ceiling <utc>` per lease, `; ` between, and `quiesce — done · <slug>`
   exit 0. Not the holder: `quiesce — refused · not-holder · <why>` exit 2.
-- `--unlease` — `--unlease <slug>`, the close, under `GOV_DOOR_VERB=life.unlease` (S9): the holder's
+- `--unlease` — `--unlease <slug>`, the close of a build that ends unlanded, under
+  `GOV_DOOR_VERB=life.unlease` (S9): the holder's
   binding names `<slug>` its closing build, each live unit lease is tombstoned `withdrawn`, which the
   door admits only where the newest quiesce record names it, the build's mail is copied to `mailbox-message` records, `State` undisposed,
   every `refs/gov/mail/<slug>/` ref is deleted, then the build lease is released `withdrawn`:
   `unlease — <slug> · <n> unit lease(s) · <m> mail ref(s) · build lease withdrawn` exit 0;
-  `unlease — not done · <why>` exit 2, re-runnable. A `landed` build lease ends at the lander.
+  `unlease — not done · <why>` exit 2, re-runnable. Over a tombstone it prints `unlease — <slug> · already
+  closed`, exit 0, and writes nothing. A build that landed is closed by `--deploy unlease` below, on the same body.
+- `--deploy run` — `--deploy run <slug> [<sha>] [--to-land]`, the walk (DEPL-dShippedRelease-4): Deploy's
+  items in the order the loop definition's `needs` give, each through its own `--deploy <item>`. With
+  `--to-land` it runs those before the landing, `current`, `mandate` and `parents`, after the last
+  `--prepare` and before `--close`; with no flag those after it, once `--landed` has observed the push.
+  `<sha>`, here and in each item that takes one, is the landed commit, read off the build's run-state file
+  where it is left out; under `primary` the file reads `LANDED` by then, so give it, as the `next:` line of
+  `--landed` does. An item a `[[stand-in]]` row holds prints `stand-in <owner>`, one this driver has no verb
+  for prints `unarmed · no --deploy <item> · <owner>`, and the walk goes on past both. The first exit that is
+  not 0 stops it and is its own, 3 meaning held and not failed. Every item is idempotent, so the same command
+  resumes, from this node or from one that took the build over. The items around the landing:
+  - `--deploy current <slug>`: whether a green verdict still stands for the tree about to land. Under
+    `verdict.tree` `prepared-merge` HEAD must be a merge onto the tip the remote advertises now; under
+    `build-tip` the build's own side is judged and the tip is not. `current` exit 0, `stale` exit 1, back to
+    Test; the answer is kept at `refs/gov/comparison/<compared sha>`.
+  - `--deploy mandate <slug>`: under `autonomy` `plan-only` the plan's authorization, as `--authorization`
+    reads it, or a placed patch's ratification; under `three-gates` and `every-stage` the owner's disposition
+    of the gate before `item.deploy.mandate`, never the plan's alone. Exit 1 names what is missing.
+  - `--deploy parents <slug>`: the loop kit's `deploy_items.py parents`, 3 for a parent not landed.
+  - `--deploy notify <slug> [<sha>]`: each dependent's `landed` notice found, as the landing's push carried it,
+    `already posted`, or posted once. A build whose lease is over is sent nothing: its mailbox is closed.
+  - `--deploy snapshot <slug>`: the card's terminal snapshot, one commit in this tree.
+  - `--deploy unlease <slug> [<sha>]`, under `GOV_DOOR_VERB=deploy.unlease`: the build's mail is copied into its
+    folder and, with the snapshot and, where the close is due, its transition, landed as one records-only
+    landing through `LANDER --prepare` and `--land`, gated as any landing. No mail ref is pruned until each copy
+    is on the default branch. Then the unit leases and the build lease read `landed`, for good. `unlease — held`
+    or `records — held`, exit 3, leaves the refs and the lease as they were. It runs from a clean run branch that
+    holds `<sha>`.
+  - `--deploy close <slug> [<sha>]`: the build's transition into `landed`, recorded once every lease and the
+    mailbox are over, `build.closes` lets it, and the full bar on the landed commit is settled. `close — <slug> ·
+    held · <term> · <why>` exit 3 names the first that does not hold. A filed red declares one wait, `core-settled`,
+    to `flow.wait-ceiling` hours after the landing was recorded: a core verdict of any landing asks the close again,
+    and past it the owner gets one item.
+  **`--close` and `--deploy close` are two acts, and neither runs the other.** `--close` is before the push: it
+  grades the Definition of Done on the graded merge and commits `LANDING`. `--deploy close` is after the push and
+  after `--deploy unlease`: it records that the build is over. Dark behind `RUN_CLAIMS`: `snapshot`, `notify`,
+  `unlease`, `close` and the walk after the landing print `deploy — dark: RUN_CLAIMS is off` and exit 0; the
+  items before the landing answer either way.
 - `--deploy` — the landing record, `refs/gov/landing/<sha>`, one ref per landed SHA over the empty tree
   (DEPL-dShippedRelease-1). `--deploy record <slug> <sha>` creates it: what landed, how it was gated,
   the core verdict where the bar has already answered, and each field a later item fills, still unset. The
@@ -756,7 +797,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
 copies, the lander's fence and notice, the commit queue's beat — first runs `gov_record.py door <ref>
 <expected> <src>`, the writer `CLAUDE_CODE_SESSION_ID` and its session binding, under the verb
 `GOV_DOOR_VERB` each caller exports (`lease.<act>`, `mail.<act>`, `request.record`, `request.draw`,
-`request.publish`, `entry.claim`, `life.quiesce`, `life.unlease`, `land`, `build.push`, and `lease.beat` for
+`request.publish`, `entry.claim`, `life.quiesce`, `life.unlease`, `deploy.<item>`, `land`, `build.push`, and `lease.beat` for
 `--beat`). A write names its writer's session and
 fleet tag; a `landed` or `withdrawn` lease is the tip's holder's, or a take-over's, or the closing build
 holder's under a closing verb; a delete is a closing verb's over its own build's copied mail, or
@@ -1957,12 +1998,12 @@ Read the run-state file before anything else (`UNATTENDED-STOPS.md` §8 and §9 
    `consumes-from` onto it: then build or retire the half it needs, or defer its consumer with it,
    recorded with `--park --pick`, never an override.
    **A spec run defers EVERY unit, before it asks whether its parents let it land.** Defer each as
-   above, render the build index and commit, ahead of the last `--prepare` under `in-place`. Then ask,
-   where the tool root holds the loop kit, `deploy_items.py parents --build <slug>`, and only then
-   close and land. That read takes the build README's units region at HEAD as it stands when asked,
-   and a region whose every row reads `DEFERRED` lands past a parent that is not built. Asked ahead of
+   above, render the build index and commit, ahead of the last `--prepare` under `in-place`. Then walk,
+   where the tool root holds the loop kit, `--deploy run <slug> --to-land`, and only then
+   close and land. Its `parents` item takes the build README's units region at HEAD as it stands when asked,
+   and a region whose every row reads `DEFERRED` lands past a parent that is not built. Walked ahead of
    that commit, with a parent unlanded, it answers `awaiting`, exit 3, and says how many rows are not
-   `DEFERRED` yet; a landing tried there is held with nothing pushed. Commit the flip and ask again.
+   `DEFERRED` yet; a landing tried there is held with nothing pushed. Commit the flip and walk again.
 
 ### Record the run
 
@@ -1979,6 +2020,11 @@ the LANDED record commit, yours, re-rendering the SAME file. **Never between the
 render that refuses blocks nothing; say so in the wrap-up.
 
 ### Land
+
+**The order, where the tool root holds the loop kit and `RUN_CLAIMS` is `on`:** the last `--prepare` and its bar,
+`--deploy run <slug> --to-land`, `--close <slug>`, `LANDER --land --slug <slug>`, `--landed <slug>`,
+`--deploy run <slug>`. Under `primary` there is no prepared merge to compare, so the first walk is left out and
+its `mandate` and `parents` are asked one by one. The lease stays live to the end of the last walk.
 
 Under `primary`, run `LANDER --slug <slug>` from the primary tree; under `in-place`, `LANDER --land
 --slug <slug>` from this worktree, then `--landed`, which there OBSERVES and writes nothing — commit
@@ -2007,7 +2053,8 @@ that code only when the red is the declared bound firing.
 Run `--landed <slug>` AFTER the lander returns (`UNATTENDED-STOPS.md` §12; its verb entry above). It
 takes the remote's tip whenever your work is on it, and otherwise falls back to the LOCAL default
 branch, asserting your BRANCH TIP is its ancestor; read `unpushed-at-landing` before you believe
-`landed-anchor`. Under `in-place` it only observes. **Under `primary` run it from the run worktree,
+`landed-anchor`. Under `in-place` it only observes. Its last line, `next: --deploy run <slug> <sha>`, is the walk that closes the
+build and its lease. **Under `primary` run it from the run worktree,
 after the lander, with NO commit between the push and this verb**: where a lander marker is declared
 it reads CONTAINMENT, so the `--no-ff` merge stamps from your own branch and a marker left by an
 earlier landing does not. Then commit the record it writes

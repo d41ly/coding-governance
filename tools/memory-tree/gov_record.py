@@ -491,9 +491,10 @@ def run_read_verb(root, verb, argv):
 
 
 #: The closing verbs (TOOL-dWellOiledMachine-58 S6): a `GOV_DOOR_VERB` named here may prune its own build's mail
-#: and tombstone a unit lease its quiesce record names; dShippedRelease's `deploy.unlease` and dTendedCadence's
-#: prune each join in their own unit. A name outside the tuple is no closing verb.
-DOOR_CLOSING_VERBS = ("life.unlease",)
+#: and tombstone a unit lease its quiesce record names: `deploy.unlease` closes a landed build
+#: (DEPL-dShippedRelease-4 S9), and dTendedCadence's prune joins in its own unit. A name outside the tuple is no
+#: closing verb.
+DOOR_CLOSING_VERBS = ("life.unlease", "deploy.unlease")
 #: The coordination namespaces the session rule judges (S2); TOOL-dWellOiledMachine-992 S3 adds the life requests and
 #: the one attendance ref, spelled exact because no ref sits under it.
 DOOR_NAMESPACES = ("refs/gov/leases/", "refs/gov/mail/", "refs/gov/requests/", "refs/gov/runs/", "refs/gov/life/",

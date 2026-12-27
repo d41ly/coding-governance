@@ -868,11 +868,19 @@ def check_case(case, verb, closing):
                      bool(texts) and all("**State:** undisposed" in t for t in texts))
                 check_fact("s2's mail ref is deleted", not w.read_remote_ref(mail_b))
                 check_fact("the build lease reads withdrawn", w.read_lease_status(f"{FX}/build") == "withdrawn")
+                # DEPL-dShippedRelease-4 AC14: over a `landed` tombstone the same verb closes nothing a second time
+                check_run("s1 acquires the second build's lease", *w.run_driver("s1", "--lease", "acquire", "build", FY), 0)
+                check_run("s1 releases it --as landed", *w.run_driver("s1", "--lease", "release", "build", FY, "--as",
+                                                                   "landed"), 0, "released landed")
+                lease = f"refs/gov/leases/{FY}/build"
+                stood = w.read_remote_ref(lease)
+                check_run("--unlease over a landed tombstone", *w.run_driver("s1", "--unlease", FY), 0, "already closed")
+                check_fact("it writes nothing", bool(stood) and w.read_remote_ref(lease) == stood)
             else:
                 w.write_binding("s1", "build", FX)
                 check_run("s1 copies the mail", *w.run_driver_loop("s1", "mail-records", f"--build={FX}"), 0, "record(s)")
                 rc, out = run_remove(w, "s1", mail_b, verb, closing)
-                if closing == verb:
+                if verb in (closing, *gov_record.DOOR_CLOSING_VERBS):
                     check_run(f"remove_gov_ref under {verb}, a closing verb here", rc, out, 0, "deleted")
                     check_fact("the ref is deleted", not w.read_remote_ref(mail_b))
                 else:

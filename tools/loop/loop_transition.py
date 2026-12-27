@@ -221,7 +221,8 @@ BUDGET_FIELDS = ("budget", "draw")
 #: `BUDGET_FIELDS` and `disposed`, the mail the move disposed (KICK-dKeptSession-5 S10), are derived by
 #: the writer, never given; the `mail-open` and `mail-disposed` plants hold the guard and the disposal,
 #: and `mail-expired` the disposal of a question past its deadline (KICK-dKeptSession-24 S5).
-TRANSITION_FIELDS = ("stand-in", "composition", "scenario", "scenario-settled") + BUDGET_FIELDS + ("tree", "disposed")
+TRANSITION_FIELDS = ("stand-in", "composition", "scenario", "scenario-settled") + BUDGET_FIELDS + (
+    "tree", "disposed", "release-outcome")
 #: The mail guard's bound in seconds on the unattended driver's `--mail read` (KICK-dKeptSession-5 S9),
 #: twice the kickoff engine's claims read, since the guard fetches every build's mail refs.
 MAIL_GUARD_SECONDS = 30
@@ -750,8 +751,10 @@ def write_undisposed_records(root, build):
     folder = pathlib.Path(root, resolve_memory_root(root), "builds", build, "build")
     held = set()
     for rec in sorted(folder.glob("*-%s-*.md" % MAIL_KIND)) if folder.is_dir() else []:
-        held.update(ln[len("**Id:**"):].strip() for ln in rec.read_bytes().decode("utf-8", "replace").splitlines()
-                    if ln.startswith("**Id:**"))
+        # the factory writes a field as a list item, so a line is read past its `- ` (DEPL-dShippedRelease-4): read by the
+        # bare field alone, no copy was ever found and each re-run of a close copied every message again
+        lines = (ln.removeprefix("- ") for ln in rec.read_bytes().decode("utf-8", "replace").splitlines())
+        held.update(ln[len("**Id:**"):].strip() for ln in lines if ln.startswith("**Id:**"))
     owed = [dict(r, state="undisposed") for r in rows if r["id"] not in held]
     if not owed:
         return []

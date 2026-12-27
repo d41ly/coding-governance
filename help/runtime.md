@@ -1901,7 +1901,7 @@ wait — owner-request · 7c1d02aa9b3e · dFoo · deadline 2026-12-18T09:30:00Z
 ```
 
 `--on` names the ref the awaited record arrives at, under `refs/gov/`. A ref ending in `/` means every ref under
-that prefix, and `-` means a timed wait that no record ends. Declaring a key whose wait is already `open` prints
+that prefix, a whole namespace such as `refs/gov/core-verdict/` included, and `-` means a timed wait that no record ends. Declaring a key whose wait is already `open` prints
 `wait — already open · <wait id>` and writes nothing. A kind or outcome gov does not know is refused, exit 2. A
 waiter that ends its own wait runs `python waits.py close <kind> <record id> <build>`. `python waits.py show
 <build>` prints one line per wait of the build with its state.
@@ -1911,7 +1911,8 @@ It reads every wait from the remote, then:
 - An `open` wait whose `on` ref has moved since the declaration is written `woken`, and the sweep prints `wait —
   woken · <kind> · <record id> · <build>`.
 - A woken wait whose build no lease holds (none, `released`, `landed` or `withdrawn`) runs its kind's wake once,
-  under the cadence lease `run/wake/<wait id>`. A build whose lease is live belongs to its holder.
+  under the cadence lease `run/wake/<wait id>`. A build whose lease is live belongs to its holder. A wait that is
+  declared again can wake again: its second wake runs under `run/wake/<wait id>-2`, and so on.
 - An `open` wait past its deadline is written `raised` once, and only the sweep that wins the write runs its
   outcome. It prints `wait — raised · <kind> · <record id> · <build> · <outcome>`.
 
@@ -1924,7 +1925,7 @@ and `default`, with `default` recommended (see Owner items above). `default` onl
 waiter reads as its declared default taken. An outcome marked holder-only is raised only by the sweep on the node
 whose fleet tag the wait names.
 
-**Kinds.** Five kinds ship. `owner-request`'s outcome is `owner-item`, and its wake applies a lifecycle request
+**Kinds.** Six kinds ship. `owner-request`'s outcome is `owner-item`, and its wake applies a lifecycle request
 on a build no lease holds. `pause`'s outcome is `pause-ceiling`, which raises an owner item of kind `owner-write`
 offering `resume`, `withdraw` and `stay-paused`, and it has no wake (see Lifecycle requests below). `limit-hold`
 is the supervisor's session-limit hold, and its outcome is the holder-only `hand-over` (see The supervisor's waits
@@ -1934,7 +1935,9 @@ and moves nothing (see [help/loop.md](loop.md), When a landing waits for a paren
 landing the landing queue or another landing's ticket holds, waiting on the ticket
 `refs/gov/landing-ticket/<branch>`; its outcome is `turn-ceiling`, which raises an owner item of kind `wait-deadline`
 offering `keep-waiting`, `leave-queue` and `default`, with `default` recommended, and it has no wake (see
-[help/loop.md](loop.md), When several builds are ready to land). Each later kind joins with the unit that needs it.
+[help/loop.md](loop.md), When several builds are ready to land). `core-settled` is a landed build whose full bar was
+red, waiting on every ref under `refs/gov/core-verdict/`; its outcome is `owner-item`, and its wake runs
+`--deploy close` again (see [help/deploy.md](deploy.md#when-the-close-waits)). Each later kind joins with the unit that needs it.
 
 **The release ceiling.** No wait for a release ships here. The release's wait kind, its deadline
 `build.release-ceiling` and its keep-waiting count are dShippedRelease's.
@@ -2565,8 +2568,10 @@ ceiling, and writes one `quiesce` record naming the unit leases it judged. It ex
 waiting, so re-run it. <!-- usage: verb:unattended.sh:--quiesce d2fedf56 -->
 `unattended.sh --unlease <slug>` is the close itself, under `GOV_DOOR_VERB=life.unlease`. It marks each live unit
 lease `withdrawn`, which the door admits only where the newest quiesce record names that lease. It copies the
-build's mail into records, deletes the build's mail refs, then releases the build lease. Run by anyone but the
-build-lease holder, either verb is refused. <!-- usage: verb:unattended.sh:--unlease 27389b90 -->
+build's mail into records, deletes the build's mail refs, then releases the build lease. It is for a build that ends
+without landing: one that landed is closed by [`--deploy unlease`](deploy.md#run-the-deploy-steps), which does the same
+and lands the copies first. On a build that is closed already it prints `already closed` and changes nothing. Run by anyone
+but the build-lease holder, either verb is refused. <!-- usage: verb:unattended.sh:--unlease 27389b90 -->
 
 **What a successor reads.** On another node, fetch `refs/heads/<branch>`: `next.py` and the card's
 `## pointers` are derived from that branch's commits, so the `next —` line names the first unit with no

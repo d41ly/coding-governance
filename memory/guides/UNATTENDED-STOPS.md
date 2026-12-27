@@ -270,9 +270,13 @@ process through the policy kit, a refused read writing nothing:
 **The hand-over and the tombstone.** A release with no `--as` hands the lease over: it writes
 `released`, read with the verdict `released`, and every mode takes it as free, parented on its tip at
 its epoch plus one, its releaser included; the holder column alone refuses it, as a terminal claim,
-and `--beat` declines it. A run's end hands its build over: `--landed`, `--abort`, `--settle` and a
-refused `--preflight` write `released`, the run's own outcome staying in its run-state file. Only
-`--lease release --as landed` or `--as withdrawn` writes a build or unit lease terminal, a TOMBSTONE,
+and `--beat` declines it. A run's end hands its build over: `--abort`, `--settle` and a
+refused `--preflight` write `released`, the run's own outcome staying in its run-state file. A LANDING
+IS NOT THAT END: `--landed` writes no lease, under either lander mode, so the build lease stays `live`
+while Deploy's items run on the landed commit. A holder that dies there leaves it to age to `stale`,
+another node takes it over, and `--deploy run <slug>` finishes the same walk. The walk's `--deploy
+unlease` is what ends it (`--unlease` for a build that never landed). Only a release
+`--as landed` or `--as withdrawn`, theirs or `--lease release`'s own, writes a build or unit lease terminal, a TOMBSTONE,
 at Deploy's release or a withdrawal; a cadence `run` lease takes `--as landed` or `--as aborted`, and
 every other pair prints `lease not written — --as <status> on a <kind> lease`, exit 2. A tombstone
 refuses every mode, its writer included, but `--lease acquire build <slug> --for draw`, a patch
@@ -408,7 +412,7 @@ call and the read claim's session, each once. That row is the set's one writer: 
 write of that row that lands empties it, writing the empty value only when the set is non-empty, and
 a landed `--beat`, `--dispatch` or status write leaves it as it is. A holder refused at check 108
 ends with `--abort <slug> --code claim-lost`. The status
-writes are `--hold` (`held`), `--landed` (`released`), `--abort` (`released`), `--settle` (`released`
+writes are `--hold` (`held`), `--abort` (`released`), `--settle` (`released`
 over a landed hand-off or an abandoned working record, and none over a legacy
 `ABORTED` one) and the landing re-bind (`live`, its new keepalive), each after its own staging
 and never failing its verb. A `--settle` re-run over a record it already settled rewrites no record

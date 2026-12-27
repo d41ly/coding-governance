@@ -2003,6 +2003,10 @@ tools/loop/composition.py::run_composition_plant.write_plant_move	none	1	a052fc6
 tools/loop/deploy_fixture.py::check_core_ci.run_core	none	1	d99345f0c5bf5594bff827e2d79bedf83909ca25	seeded
 tools/loop/deploy_fixture.py::check_core_routes.run_file	none	1	d99345f0c5bf5594bff827e2d79bedf83909ca25	seeded
 tools/loop/deploy_fixture.py::check_core_unplanted.run_walk	none	1	fab08f8574d394d45ef48618eb4dd31997da225a	seeded
+tools/loop/deploy_fixture.py::check_engine_close.run_close	none	1	e3f4a9f81b22f50fd29e0ecffa7ff8c6ed0166f4	seeded
+tools/loop/deploy_fixture.py::check_engine_close.run_sweep	none	1	e3f4a9f81b22f50fd29e0ecffa7ff8c6ed0166f4	seeded
+tools/loop/deploy_fixture.py::check_engine_walk.read_comparison	none	1	e3f4a9f81b22f50fd29e0ecffa7ff8c6ed0166f4	seeded
+tools/loop/deploy_fixture.py::check_engine_walk.run_walk	none	1	e3f4a9f81b22f50fd29e0ecffa7ff8c6ed0166f4	seeded
 tools/loop/deploy_fixture.py::check_two_runs.check_step	none	1	e5e19fd6756b9b360516b4a236c3a132958162a0	seeded
 tools/loop/deploy_fixture.py::remove_tree.set_writable	none	1	164c563f09916049ed80f82799b732c8b62169ef	seeded
 tools/loop/deploy_items.py::LandingWorld.__init__	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
@@ -5539,6 +5543,8 @@ tools/unattended/unattended.sh::review_counts	none	1	a052fc6b1c3de8f630a8aa83d16
 tools/unattended/unattended.sh::run_ask_witness	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::run_bounded	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::run_budget_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.sh::run_deploy_program	none	1	e3f4a9f81b22f50fd29e0ecffa7ff8c6ed0166f4	seeded
+tools/unattended/unattended.sh::run_deploy_verb	none	1	e3f4a9f81b22f50fd29e0ecffa7ff8c6ed0166f4	seeded
 tools/unattended/unattended.sh::run_entry_claim	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::run_exhausted	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::run_fix_pass	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -5585,6 +5591,7 @@ tools/unattended/unattended.sh::write_request_record	none	1	a052fc6b1c3de8f630a8
 tools/unattended/unattended.sh::write_runlog_start	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::write_task_register	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::write_task_release	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.sh::write_unit_tombstones	none	1	e3f4a9f81b22f50fd29e0ecffa7ff8c6ed0166f4	seeded
 tools/unattended/unattended.test.sh::_cv	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::add_feed_event	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.test.sh::add_health_event	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

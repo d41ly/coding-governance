@@ -13,7 +13,8 @@ written by `write_gov_ref`'s compare-and-swap, both reached by sourcing the unat
 header `gov-wait <build>/<wait id>`, a blank line and the keys `kind`, `record`, `build`, `on`, `after`,
 `deadline-seconds`, `outcome`, `state`, `fleet-tag` and `session`, and `by` on a `woken`, `raised` or `closed`
 commit. `on` is the ref the awaited record arrives at, every ref under a prefix when it ends in `/`, or `-` for a
-timed wait no record ends; it is a ref under `refs/gov/` with a namespace and a name. `after` is its tip at the
+timed wait no record ends; it is a ref under `refs/gov/` with a namespace and a name, or a whole namespace,
+`refs/gov/<namespace>/`. `after` is its tip at the
 declaration, or `-` where no ref is there; a prefix's tip is the first 12 hex of SHA-256 over its sorted `<ref>
 <tip>` lines. A declaration on a key whose wait is not `open` appends a fresh `open` commit; on an `open` one it
 prints `wait — already open · <wait id>`, exit 0. A kind outside WAIT_KINDS, an outcome outside WAIT_OUTCOMES or a
@@ -28,7 +29,9 @@ no feed has sighted is never raised; a lost compare-and-swap changes nothing; an
 `holder-only` is raised only on the node whose fleet tag the wait names: the `hand-over` of a `limit-hold` wait
 among them, which releases that node's leases of the build (TOOL-dWellOiledMachine-47 S2). A woken wait whose kind has a `wake`, on a
 build `--claims` lists with no lease or one `released`, `landed` or `withdrawn`, runs that wake once under the
-cadence lease `run/wake/<wait id>`, released `--as landed` after it; a live build lease is its holder's.
+cadence lease `run/wake/<wait id>`, released `--as landed` after it; a live build lease is its holder's. A wait declared
+again wakes again: its nth wake runs under `run/wake/<wait id>-<n>`, `<n>` the `woken` commits on its chain, since a
+landed lease admits no second run (DEPL-dShippedRelease-4 S18).
 `--dry-run` prints each line it would act on with ` (dry-run)` and writes nothing. The sweep ends by asking, in the
 same call, whether each `open` wait it neither woke nor raised is past half its deadline; where one is, it runs
 `wait_graph.run_wait_graph` once (TOOL-dWellOiledMachine-50 S1), and where none is, no graph is built.
@@ -86,6 +89,16 @@ def run_request_wake(wait):
     return lifecycle.wake_request(wait)
 
 
+def run_core_settled_wake(wait):
+    """`core-settled`'s wake (DEPL-dShippedRelease-4 S13): the driver's `--deploy close` of the build at the landed commit
+    the wait names, printed -> its exit. The close judges the verdict and, still held, declares this wait again."""
+    rc, out, err = owner_items.run_kit_verb("unattended", "unattended.sh", ["--deploy", "close", wait["build"],
+                                                                            wait["record"]], os.getcwd(), timeout=CLOSE_TIMEOUT_S)
+    for ln in (out + err).splitlines() or [f"no output, exit {rc}"]:
+        print(f"core-settled — {wait['build']} · {ln}")
+    return rc
+
+
 def run_hand_over(wait):
     """The `hand-over` outcome (TOOL-dWellOiledMachine-47 S2): `supervise.hand_over` of the build and the act the
     limit-hold wait names, imported here because supervise.py imports this module."""
@@ -104,6 +117,8 @@ def run_parent_route(wait):
 
 
 SAY = "wait"
+#: The bound on a close run by a wake, which may land its record through the merge bar: the driver's own bar ceiling.
+CLOSE_TIMEOUT_S = 21600
 #: One row per outcome: whether only the node whose fleet tag the wait names may raise it, and what runs once the
 #: raise is won; `default` writes the `raised` state only, which the waiter reads as its declared default taken.
 WAIT_OUTCOMES = {"owner-item": {"holder-only": False, "run": run_owner_item},
@@ -116,12 +131,15 @@ WAIT_OUTCOMES = {"owner-item": {"holder-only": False, "run": run_owner_item},
 #: `limit-hold` is the supervisor's session-limit hold (TOOL-dWellOiledMachine-47 S1), timed, `on` `-`;
 #: `parent-landing` a landing held for a parent, `on` the parent's mailbox prefix, where its `landed` notice is posted;
 #: `landing-turn` a landing the queue or the landing ticket holds, `on` the ticket (DEPL-dShippedRelease-12 S9),
-#: whose deadline asks the owner whether its build leaves the queue (DEPL-dShippedRelease-71 S4).
+#: whose deadline asks the owner whether its build leaves the queue (DEPL-dShippedRelease-71 S4);
+#: `core-settled` a build whose landed commit's bar was red, `on` every core verdict, since its patch lands at a commit
+#: nobody can name yet (DEPL-dShippedRelease-4 S13).
 WAIT_KINDS = {"owner-request": {"outcome": "owner-item", "wake": run_request_wake},
               "pause": {"outcome": "pause-ceiling", "wake": None},
               "limit-hold": {"outcome": "hand-over", "wake": None},
               "parent-landing": {"outcome": "parent-route", "wake": None},
-              "landing-turn": {"outcome": "turn-ceiling", "wake": None}}
+              "landing-turn": {"outcome": "turn-ceiling", "wake": None},
+              "core-settled": {"outcome": "owner-item", "wake": run_core_settled_wake}}
 WAIT_NS = "refs/gov/waits"
 CACHE_NS = "refs/gov/remote/"
 RECORD_KEYS = ("kind", "record", "build", "on", "after", "deadline-seconds", "outcome", "state", "fleet-tag",
@@ -209,13 +227,14 @@ def derive_utc(epoch):
 
 
 def check_on_ref(on):
-    """None where `on` is `-` or a ref under `refs/gov/` with a namespace and a name, a prefix ending in `/`; else
-    why not. The cache namespace is refused, since a wait on it would read this node's own copy."""
+    """None where `on` is `-`, a ref under `refs/gov/` with a namespace and a name, a prefix ending in `/`, or a whole
+    namespace, `refs/gov/<namespace>/` (DEPL-dShippedRelease-4 S18); else why not. The cache namespace is refused, since a
+    wait on it would read this node's own copy."""
     if on == "-":
         return None
     parts = on[:-1].split("/") if on.endswith("/") else on.split("/")
-    if parts[:2] != ["refs", "gov"] or len(parts) < 4 or parts[2] == "remote":
-        return f"--on {on!r} is no ref under refs/gov/<namespace>/<name>, nor -"
+    if parts[:2] != ["refs", "gov"] or len(parts) < (3 if on.endswith("/") else 4) or parts[2] == "remote":
+        return f"--on {on!r} is no ref under refs/gov/<namespace>/<name>, no whole refs/gov/<namespace>/, nor -"
     if not all(SEGMENT_RE.fullmatch(p) and ".." not in p and not p.endswith(".lock") for p in parts[2:]):
         return f"--on {on!r} holds a segment that is no plain ref name"
     return None
@@ -391,15 +410,23 @@ def check_half_passed(passed, wait):
     return passed.get((wait["tip"], derive_half_seconds(wait))) == "0"
 
 
-def check_wake_due(wait, claims):
-    """S4: a woken wait whose kind has a wake, on a build no lease holds, whose wake lease has not landed."""
+def derive_wake_name(repo, wait):
+    """The name of the lease this wake of `wait` runs under: its id for the first, `<id>-<n>` for the nth, `<n>` the
+    `woken` commits on its chain."""
+    chain = run_git(repo, "log", "--first-parent", "--format=%B%x1e", wait["tip"])
+    n = sum("\nstate: woken\n" in f"\n{body}\n" for body in chain.split("\x1e"))
+    return f"{wait['id']}-{n}" if n > 1 else wait["id"]
+
+
+def check_wake_due(wait, claims, name):
+    """S4: a woken wait whose kind has a wake, on a build no lease holds, whose wake lease, `name`, has not landed."""
     return (wait["state"] == "woken" and bool((WAIT_KINDS.get(wait["kind"]) or {}).get("wake"))
-            and claims.get(wait["build"], "absent") in UNHELD and claims.get(f"run/wake/{wait['id']}") != "landed")
+            and claims.get(wait["build"], "absent") in UNHELD and claims.get(f"run/wake/{name}") != "landed")
 
 
-def write_wake_lease(repo, wid, act):
-    """`--lease acquire|release run wake <wait id>`, the release `--as landed` -> (exit, its last line)."""
-    argv = ["--lease", act, "run", "wake", wid] + (["--as", "landed"] if act == "release" else [])
+def write_wake_lease(repo, name, act):
+    """`--lease acquire|release run wake <name>`, the release `--as landed` -> (exit, its last line)."""
+    argv = ["--lease", act, "run", "wake", name] + (["--as", "landed"] if act == "release" else [])
     rc, out = owner_items.run_driver(repo, *argv)
     return rc, owner_items.read_last_line(out)
 
@@ -414,22 +441,23 @@ def run_wait_wakes(repo, waits, dry_run):
         return
     claims = {c[0]: c[2] for c in (ln.split("\t") for ln in out.split("\n")) if len(c) >= 3}
     for w in waits:
-        if not check_wake_due(w, claims):
+        name = derive_wake_name(repo, w)
+        if not check_wake_due(w, claims, name):
             continue
         line = f"{SAY} — wake · {w['kind']} · {w['record']} · {w['build']}"
         if dry_run:
             print(line + " (dry-run)")
             continue
-        rc, said = write_wake_lease(repo, w["id"], "acquire")
+        rc, said = write_wake_lease(repo, name, "acquire")
         if rc != 0:
-            print(f"{SAY} — wake skipped · {w['id']} · {said}")
+            print(f"{SAY} — wake skipped · {name} · {said}")
             continue
         with contextlib.chdir(repo):
             WAIT_KINDS[w["kind"]]["wake"](w)
         print(line)
-        rc, said = write_wake_lease(repo, w["id"], "release")
+        rc, said = write_wake_lease(repo, name, "release")
         if rc != 0:
-            print(f"{SAY} — wake lease not released · {w['id']} · {said}")
+            print(f"{SAY} — wake lease not released · {name} · {said}")
 
 
 def sweep_waits(repo, dry_run=False):
@@ -450,11 +478,11 @@ def sweep_waits(repo, dry_run=False):
         tip = read_on_tip(repo, w["on"])
         if w["state"] == "open" and check_wait_arrived(w, tip):
             if not dry_run:
-                rc, _commit, why = write_wait_state(repo, w, "woken", tip)
+                rc, commit, why = write_wait_state(repo, w, "woken", tip)
                 if rc != 0:
                     print(f"{SAY} — {'lost' if rc == 1 else 'not written'} · {w['id']} · {why}")
                     continue
-                w.update(state="woken")
+                w.update(state="woken", tip=commit)   # the chain this wake is counted on
             woken += 1
             acted.add(w["id"])
             print(f"{SAY} — woken · {w['kind']} · {w['record']} · {w['build']}{say}")
