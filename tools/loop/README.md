@@ -812,9 +812,10 @@ item a recorded move names. For every other it asks `WITNESS_READERS` in `witnes
 item tag, a reader `reader(repo, slug) -> (held, inputs)`, `held` a bool and `inputs` the witnessing commits, newest
 first; an item no entry names reads `unread` (TOOL-dIndexedDesign-1). The build that owns an item arms it in one
 landing: it adds the entry and deletes the item's `[[stand-in]]` row. An entry beside a kept row, or naming no
-declared item, answers `invalid-input`. One item is armed: `item.design.decompose`, held where the build holds a
+declared item, answers `invalid-input`. Two items are armed: `item.design.decompose`, held where the build holds a
 committed `feature-design` record and the memory-tree kit's `design_lib.py --decompose <slug>` exits 0
-(TOOL-dIndexedDesign-8).
+(TOOL-dIndexedDesign-8), and `item.design.reentry`, held where it holds a committed `diff` record, which no build does
+until TOOL-dIndexedDesign-34 types that kind (TOOL-dIndexedDesign-20).
 
 `<slug> --mail-interrupts [--local]` (KICK-dKeptSession-10) prints the build's open mail as `interrupt —
 mailbox` lines, `read_mail_interrupts` reading `mailbox.reads` through the policy kit's `resolve` and the

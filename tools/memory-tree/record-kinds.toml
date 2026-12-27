@@ -1235,3 +1235,33 @@ readers-none = "no work-order read key hands the roster; read_roster_at and the 
 lifecycle = "current-state"
 check = "memory hygiene"
 purpose = { text = "a build's planned units: the README's authored Units table, the roster the build method detects", source = "owner" }
+
+[[record-kind]]
+name = "diff"
+tag = "record.diff"
+layer = "layer.memory"
+home = "memory/builds/*/build/*-diff-[0-9]*.md"
+id-rule = ""
+schema = { form = "fields", fields = ["Feature", "Base", "Head", "Change", "Affected", "Triggers", "Level", "Route"] }
+writer = "design_lib.py --reentry --write"
+readers = []
+readers-none = "no work-order read key hands a diff record; the loop reads its printed route"
+lifecycle = "append-only"
+check = "memory hygiene"
+purpose = { text = "a feature's interface changes between two revisions, each additive or breaking, and the re-entry level they derive", source = "owner" }
+unarmed = "no diff record yet; design_lib.py --reentry --write arms it"
+
+[[record-kind]]
+name = "inventory"
+tag = "record.inventory"
+layer = "layer.memory"
+home = "memory/builds/*/build/*-inventory-[0-9]*.md"
+id-rule = ""
+schema = { form = "fields", fields = ["Input", "Of", "Verdict"] }
+writer = "hand"
+readers = []
+readers-none = "no work-order read key hands an inventory; gen_build_index.py --inventory joins it"
+lifecycle = "append-only"
+check = "memory hygiene"
+purpose = { text = "a revised plan's verdict on each built unit, pinned to the input that revised it", source = "owner" }
+unarmed = "no inventory record yet; the architect's first one arms it"

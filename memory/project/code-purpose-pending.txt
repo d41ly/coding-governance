@@ -2459,6 +2459,7 @@ tools/memory-tree/design_lib.py::DesignRefusal.__init__	none	1	a052fc6b1c3de8f63
 tools/memory-tree/design_lib.py::main	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/design_lib.py::print_binding	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/design_lib.py::read_agreement_specs.add_spec	none	1	24f1023b51a33a05b4e7c6b46e78719399163ec6	seeded
+tools/memory-tree/design_lib.py::run_reentry_verb	none	1	b80e3e9bd3a2e65f676dee396060491847fa66c2	seeded
 tools/memory-tree/design_lib.py::run_reuse_verb	none	1	79561c11bb27c7ea241eea5e8e390d53b538de50	seeded
 tools/memory-tree/deviation_join.py::Fixture.__init__	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/deviation_join.py::Fixture.add_run_row	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -2603,6 +2604,10 @@ tools/memory-tree/gen_build_index.py::test_leg_rows.scan_direct	none	1	33bb69145
 tools/memory-tree/gen_build_index.py::test_leg_rows.write_leg_commit	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::test_leg_rows.write_roster_row	none	1	33bb69145e057743b52a03dbc244a6e0af8b5e42	seeded
 tools/memory-tree/gen_build_index.py::test_process_answers.read_refused	none	1	33bb69145e057743b52a03dbc244a6e0af8b5e42	seeded
+tools/memory-tree/gen_build_index.py::test_reentry_joins.read_routes	none	1	b80e3e9bd3a2e65f676dee396060491847fa66c2	seeded
+tools/memory-tree/gen_build_index.py::test_reentry_joins.run_inventory.run_at	none	1	b80e3e9bd3a2e65f676dee396060491847fa66c2	seeded
+tools/memory-tree/gen_build_index.py::test_reentry_joins.run_move	none	1	b80e3e9bd3a2e65f676dee396060491847fa66c2	seeded
+tools/memory-tree/gen_build_index.py::test_reentry_joins.run_reentry.run_at	none	1	b80e3e9bd3a2e65f676dee396060491847fa66c2	seeded
 tools/memory-tree/gen_build_index.py::test_relations.write_lease	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::test_relations.write_relation_tree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/memory-tree/gen_build_index.py::test_render_stamp.check_staged	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

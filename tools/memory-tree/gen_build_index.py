@@ -13,6 +13,7 @@
     python <prefix>/memory-tree/gen_build_index.py --latest-records <slug>  # the newest bound record of each base kind
     python <prefix>/memory-tree/gen_build_index.py --units         # every build's units, status and order, read-only
     python <prefix>/memory-tree/gen_build_index.py --reuse-scouts [<slug>] --check [--staged]  # the scouts' returns, graded
+    python <prefix>/memory-tree/gen_build_index.py --inventory <slug>  # a revised plan's verdicts joined to its built units
     python <prefix>/memory-tree/gen_build_index.py --new-spec <ID> --tier <1|2>  # forwarded to `gov_record.py new spec`
     python <prefix>/memory-tree/gen_build_index.py --print-relations  # every README relation edge and its state
     python <prefix>/memory-tree/gen_build_index.py --print-front-matter-findings  # each README key the schema refuses
@@ -4390,6 +4391,89 @@ def cmd_audit_pins(root: str, conf: dict, slug: str) -> int:
     return 0
 
 
+#: A re-design inventory's verdict on a built unit and its `Of` line (TOOL-dIndexedDesign-20 S7)
+INVENTORY_VERDICT_RE = re.compile(r"kept|retired|amended (?P<unit>\S+)")
+INVENTORY_OF_RE = re.compile(r"(?P<slug>[A-Za-z0-9]+) @ (?P<rev>\S+)")
+
+
+def check_inventory(root: str, conf: dict, slug: str) -> tuple:
+    """TOOL-dIndexedDesign-20 S8 — THE INVENTORY JOIN: `(findings, counts)` over each `inventory` record of the build,
+    `counts` the records, the `<slug> @ <sha8>` pins and the built units graded. Each `Of` line names a build at a commit,
+    whose specs are read there and never at HEAD, and every unit CLOSED in them owes one `Verdict`.
+
+    A finding names the record, the unit and the token: a CLOSED unit with no verdict, a unit with two, a verdict for a
+    unit CLOSED in none of the pins, a verdict of no form or with no reason, an amending unit that is no unit of `slug`,
+    is the built unit itself, or backticks its id in neither its Goal nor its Scope, and a record with no `Of` or no
+    `Input`. A record that does not bind, an `Of` line of another shape, one whose revision names no commit and one that
+    finds no spec there are each a `Problem`, since nothing was graded. What it does not check is `cmd_inventory`'s last
+    line."""
+    m, findings, counts = conf["MEMORY_ROOT"], [], {"records": 0, "pins": [], "units": 0}
+    alt, place = _id_alternation(conf), build_spec_path_re(m)
+    try:
+        held = design_lib.read_kind_records(root, ("inventory",), slug).get(slug, {}).get("inventory", [])
+        specs = {uid: text for _path, uid, text in design_lib.read_unit_specs(root, slug, m)} if held else {}
+        for path, _ids, text in held:
+            fields, status = design_lib.read_record_lines(path, text, ()), {}
+            findings += [f"{path} — it has no `{f}` line" for f in ("Input", "Of") if not fields.get(f)]
+            for line in fields.get("Of", ()):
+                of = INVENTORY_OF_RE.fullmatch(line)
+                if of is None:
+                    raise Problem(f"{path}: the Of line `{line}` is not `<slug> @ <rev>`")
+                sha, pin = design_lib.resolve_commit(root, of["rev"]), line
+                paths = [p for p in read_tree_paths(root, sha) if place.match(p) and p.startswith(f"{m}/builds/{of['slug']}/")]
+                units = [parse_spec_text(body, p, alt) for p, body in read_blobs_at_rev(root, sha, paths).items() if body]
+                if not any(units):
+                    raise Problem(f"{path}: {pin} holds no spec, so no built unit was read")
+                for unit in filter(None, units):   # CLOSED at one of two pins of a build is CLOSED
+                    if status.get(unit["id"]) != "CLOSED":
+                        status[unit["id"]] = unit["status"]
+                counts["pins"].append(f"{of['slug']} @ {sha[:8]}")
+            built, ruled = [uid for uid, token in status.items() if token == "CLOSED"], []
+            counts["records"], counts["units"] = counts["records"] + 1, counts["units"] + len(built)
+            for line in fields.get("Verdict", ()):
+                uid, verdict, reason = ([*(part.strip(" `") for part in re.split(r"\s·(?:\s|$)", line, maxsplit=2)), "", ""])[:3]
+                ruled.append(uid)
+                form = INVENTORY_VERDICT_RE.fullmatch(verdict)
+                if form is None:
+                    findings.append(f"{path} — {uid} · `{verdict}` is no verdict: kept, retired or amended <unit id>")
+                if not reason:
+                    findings.append(f"{path} — {uid} · `{verdict}` gives no reason")
+                if fields.get("Of") and uid not in built:
+                    findings.append(f"{path} — {uid} · `{verdict}` rules on a unit that reads "
+                                    f"{status.get(uid, 'no status')} at its Of revision, not CLOSED")
+                by = form["unit"].strip("`") if form and form["unit"] else None
+                if by is None:
+                    continue
+                named = [tok for tag in ("section.goal", "section.scope")
+                         for tok in design_lib.TICKED.findall(design_lib.read_spec_section(specs.get(by, ""), tag) or "")]
+                why = ("the unit it amends" if by == uid else f"no unit of {slug}" if by not in specs
+                       else None if any(re.search(design_lib.WHOLE_TOKEN % re.escape(uid), tok) for tok in named)
+                       else f"a unit whose Goal and Scope backtick {uid} in neither")
+                if why:
+                    findings.append(f"{path} — {uid} · `{verdict}` names {why}")
+            findings += [f"{path} — {uid} · has {ruled.count(uid)} verdicts" for uid in dict.fromkeys(ruled) if ruled.count(uid) > 1]
+            findings += [f"{path} — {uid} · reads CLOSED at its Of revision and has no `Verdict`" for uid in built if uid not in ruled]
+    except (design_lib.DesignRefusal, OSError) as exc:
+        raise Problem(str(exc)) from None
+    return findings, counts
+
+
+def cmd_inventory(root: str, conf: dict, slug: str) -> int:
+    """TOOL-dIndexedDesign-20 S8 — READ-ONLY: one line per finding of `check_inventory`, then the population line, last.
+    Exit 1 on a finding, 0 on none; a slug no build holds and a record that cannot be graded are `main()`'s 2."""
+    if not os.path.isdir(os.path.join(root, conf["MEMORY_ROOT"], "builds", slug)):
+        raise Problem(f"--inventory names no build folder of this tree: {slug}")
+    findings, counts = check_inventory(root, conf, slug)
+    for line in findings:
+        print(f"build-index: inventory — {line}")
+    print(f"build-index: inventory — {slug} holds " + (
+        f"{counts['records']} inventory record(s), over {', '.join(dict.fromkeys(counts['pins'])) or 'no build'}: "
+        f"{counts['units']} built unit(s) graded, {len(findings)} finding(s)" if counts["records"]
+        else "no inventory record, so nothing was joined")
+        + " · does not check whether a verdict is the right one, an Of line the architect left out, or what the Input pin holds")
+    return 1 if findings else 0
+
+
 def cmd_check_asbuilt(root: str, conf: dict, staged: bool = False, here: str | None = None) -> int:
     """TOOL-dTrueNorth-16 S17 — the as-built view's verdicts, the findings `--write` cannot cure.
 
@@ -7879,6 +7963,175 @@ def test_seams_records(arm) -> None:
             "research one without", str([("-b.md", "0123abcd", None), (".md", "0123abcd", ("one need", "read_a"))]),
             lambda: str(sorted((rel[len(stem):], sha, got and (got["needs"][0]["need"], got["matches"][0]["symbol"]))
                                for rel, _ids, sha, got in read_reuse_scouts(tmp, "tFix"))))
+
+
+def test_reentry_joins(arm) -> None:
+    """TOOL-dIndexedDesign-20 AC1 to AC8 and AC12 — each re-entry, input and inventory plant of
+    `design_lib.write_decompose_fixture`, graded by the verb an operator runs, red cases and clean twins alike. RED,
+    observed at the close, by `INTERFACE_CLASSES` giving a removed interface `additive`, and by the loop's F6 row firing on
+    `breaking`. Until TOOL-dIndexedDesign-34 types `inventory`, the bindings reader is lent the token for the inventory
+    arms alone, after one arm that reads the refusal without it. The loop kit's own arms are `unarmed` where it is absent."""
+    import tree_lib   # by attribute: the token tuple is lent to the reader itself
+    with tempfile.TemporaryDirectory() as tmp:
+        def run_verb(plant, verb, *args):
+            """`<exit> <stdout>` of one verb in the plant's repository, written on first use."""
+            where = os.path.join(tmp, plant)
+            if not os.path.isdir(where):
+                design_lib.write_decompose_fixture(where, plant)
+            out = io.StringIO()
+            with contextlib.chdir(where), contextlib.redirect_stdout(out):
+                try:
+                    code = verb(where, *args)
+                except Problem as exc:
+                    code, _said = 2, print(f"build-index: {exc}")
+            return f"{code} {out.getvalue()}"
+
+        def run_reentry(plant, *args, values=None):
+            """`--reentry` over the plant's own two commits, the policy file `values` spells committed over them first."""
+            def run_at(where):
+                top = design_lib.resolve_commit(where, "HEAD")
+                head = run("git", "log", "-1", "--format=%H", "--grep=^the .* plant, its head$", cwd=where).strip()
+                if values is not None:
+                    spelled = ", ".join(json.dumps(v) for v in values)
+                    said = read_text_or_none(os.path.join(where, ".governance", "policy.toml"))[0]
+                    text = f"[design]\nreentry = [{spelled}]\n"
+                    if said != text:
+                        design_lib.write_scratch_commit(pathlib.Path(where), {".governance/policy.toml": text}, "the policy")
+                elif top != head:
+                    raise Problem("the arms of the catalogue default run before a policy file is planted")
+                return design_lib.run_reentry_verb(["tFix", "--base", f"{head}~1", "--head", head, *args])
+            return run_verb(plant, run_at)
+
+        def derive_levels(out):
+            """The exit, each change's tail, the affected units and the level of one run, on one line."""
+            said = [ln.split("feature.record-door · ", 1)[1] for ln in out.splitlines() if "feature.record-door · " in ln]
+            return f"{out.split(' ', 1)[0]} " + " | ".join(ln.replace("TOOL-tFix-", "#") for ln in said)
+
+        for ac, plant, want in (
+                ("AC1", "reentry-additive", "0 close record · interface added · additive | affected #1 #2 | level unit · triggers "
+                                            "none · route item.design.unit-spec"),
+                ("AC2", "reentry-consumer", "0 record door · consumers added · additive | affected #3 | level unit · "),
+                ("AC2", "reentry-breaking", "0 close record · interface removed · breaking | record door · contract changed · "
+                                            "breaking | record list · consumers removed · breaking | affected #1 #2 | level "
+                                            "feature · triggers interface-change · route item.design.decompose"),
+                ("AC12", "reentry-held", "0 close record · interface added · additive | affected #1 #2 | level feature · triggers "
+                                         "two-plus-units · route item.design.decompose")):
+            arm(f"TOOL-dIndexedDesign-20 {ac} — --reentry over {plant}", want,
+                lambda plant=plant: derive_levels(run_reentry(plant)))
+        arm("TOOL-dIndexedDesign-20 S1 — a feature design off its home name is refused at the base revision",
+            "2 design-lib: REFUSING — memory/builds/tFix/build/misnamed.md at ", lambda: run_verb("feature", lambda where: (
+                design_lib.write_scratch_commit(pathlib.Path(where), {"memory/builds/tFix/build/misnamed.md": read_text(os.path.join(
+                    where, "memory/builds/tFix/build", f"{design_lib.FIXTURE_DAY}-build-TOOL-tFix-1-feature-record-door.md"))}, "x"),
+                design_lib.run_reentry_verb(["tFix", "--base", "HEAD"]))[1]))
+
+        def run_written():
+            """AC5: the two records two writing runs leave, each held to what its run printed."""
+            seen = [run_reentry("reentry-breaking", "--write") for _ in range(2)]
+            day, where = datetime.date.today().isoformat(), os.path.join(tmp, "reentry-breaking")
+            held = []
+            for n, out in enumerate(seen, 1):
+                text = read_text(os.path.join(where, f"memory/builds/tFix/build/{day}-build-TOOL-tFix-1-diff-{n}.md"))
+                field = {k: re.findall(rf"^- \*\*{k}:\*\* (.*)$", text, re.M) for k in ("Change", "Triggers", "Level", "Route")}
+                printed = [ln.split("feature.record-door · ", 1)[1] for ln in out.splitlines() if "feature.record-door · " in ln]
+                level = f"level {field['Level'][0]} · triggers {field['Triggers'][0]} · route {field['Route'][0]}"
+                held.append("**Serves:** diff TOOL-tFix-1 TOOL-tFix-2\n**Caused-by:** " in text
+                            and printed[:3] == field["Change"] and printed[4] == level)
+            return str(held)
+
+        arm("TOOL-dIndexedDesign-20 AC5 — two runs write two diff records, each as printed", "[True, True]", run_written)
+        # the empty set is planted first: over a valid value the policy kit reads the last valid one, its own default
+        judged, breaking = ("review-cross-unit-flaw", "planner-or-owner-flag"), "interface-change"
+        for ac, plant, values, flag, want in (
+                ("AC4", "reentry-consumer", [], None, "2 design-lib: REFUSING — the policy key design.reentry was not read"),
+                ("AC3", "reentry-breaking", [breaking], None, "level feature"),
+                ("AC3", "reentry-additive", [breaking], None, "level unit"),
+                ("AC3", "reentry-additive", ["two-plus-units"], None, "level feature"),
+                ("AC3", "reentry-consumer", ["two-plus-units"], None, "level unit"),
+                ("AC4", "reentry-breaking", [judged[0]], None, "level unit"),
+                ("AC4", "reentry-consumer", [judged[0]], judged[0], "level feature"),
+                ("AC4", "reentry-consumer", [judged[0]], judged[1], "level unit"),
+                ("AC4", "reentry-consumer", [judged[1]], judged[1], "level feature"),
+                ("AC4", "reentry-consumer", None, breaking, "1 design-lib: REFUSING — --flag interface-change is none of")):
+            arm(f"TOOL-dIndexedDesign-20 {ac} — {plant} under {values} with the flag {flag}", want,
+                lambda plant=plant, values=values, flag=flag: run_reentry(plant, *(("--flag", flag) if flag else ()), values=values)
+                if values is not None else run_verb(plant, lambda _where: design_lib.run_reentry_verb(
+                    ["tFix", "--base", "HEAD~1", "--flag", flag])))
+
+        pinned = "memory/builds/tFix/prompts/amendment.md"
+        for plant, kind, path, want in (
+                ("input", "amendment", pinned, f"· amendment · {pinned}@<head> · route item.design.reentry"),
+                ("input", "plan-revision", pinned, f"· plan-revision · {pinned}@<head> · route item.design.inventory"),
+                ("input", "patch", pinned, "1 design-lib: REFUSING — patch is no design input kind; the kinds are amendment, "
+                                           "plan-revision"),
+                ("input", "amendment", "absent.md", "1 design-lib: REFUSING — absent.md is no file of <head>"),
+                ("reentry-held", "amendment", pinned, "2 design-lib: REFUSING — the loop kit's item.design.input row")):
+            arm(f"TOOL-dIndexedDesign-20 AC6 — --input --kind {kind} {path} over {plant}", want,
+                lambda plant=plant, kind=kind, path=path: run_verb(plant, lambda where: design_lib.run_input_verb(
+                    ["tFix", "--kind", kind, path])).replace(
+                        design_lib.resolve_commit(os.path.join(tmp, plant), "HEAD")[:8], "<head>"))
+
+        def run_inventory(plant, edit=None):
+            """`--inventory tFix` over the plant, its record rewritten by `edit`, a `(old, new)` pair, for this one run."""
+            def run_at(where):
+                path = os.path.join(where, "memory/builds/tFix/build", f"{design_lib.FIXTURE_DAY}-build-TOOL-tFix-1-inventory-1.md")
+                text = read_text(path)
+                write_text(path, text.replace(*edit) if edit else text)
+                try:
+                    return cmd_inventory(where, load_conf(where), "tFix")
+                finally:
+                    write_text(path, text)
+            return run_verb(plant, run_at)
+
+        tokens = tree_lib.RECORD_KIND_TOKENS
+        if "inventory" not in tokens:
+            arm("TOOL-dIndexedDesign-20 S8 — an inventory the bindings reader does not admit is refused, never none",
+                "2 build-index: memory/builds/tFix/build/", lambda: run_inventory("inventory"))
+            tree_lib.RECORD_KIND_TOKENS = (*tokens, "inventory")
+        try:
+            retired = "- **Verdict:** TOOL-tFix-3 · retired · nothing reads it\n"
+            for ac, plant, edit, want in (
+                    ("AC7", "inventory", None, "0 build-index: inventory — tFix holds 1 inventory record(s), over tFix @ "),
+                    ("AC7", "inventory-missing", None, "TOOL-tFix-3 · reads CLOSED at its Of revision and has no `Verdict`"),
+                    ("AC7", "inventory-unbuilt", None, "TOOL-tFix-3 · `retired` rules on a unit that reads OPEN at its Of"),
+                    ("AC7", "inventory-amender", None, "TOOL-tFix-2 · `amended TOOL-tFix-4` names a unit whose Goal and Scope"),
+                    ("S8", "inventory", (" · its door stands", ""), "TOOL-tFix-1 · `kept` gives no reason"),
+                    ("S8", "inventory", ("· kept ·", "· keep ·"), "TOOL-tFix-1 · `keep` is no verdict"),
+                    ("S8", "inventory", ("amended TOOL-tFix-4", "amended TOOL-tFix-2"), "names the unit it amends"),
+                    ("S8", "inventory", ("amended TOOL-tFix-4", "amended TOOL-tFix-9"), "names no unit of tFix"),
+                    ("S8", "inventory", (retired, retired * 2), "TOOL-tFix-3 · has 2 verdicts"),
+                    ("S8", "inventory", ("- **Input:** ", "Input: "), "it has no `Input` line"),
+                    ("S8", "inventory", ("- **Of:** ", "Of: "), "it has no `Of` line"),
+                    ("AC8", "inventory-of", None, "1 build-index: inventory — memory/builds/tFix/build/2026-11-02-build-TOOL-tFix-1-"
+                                                  "inventory-1.md — TOOL-tOld-1 · reads CLOSED at its Of revision and has no"),
+                    ("AC8", "inventory-of", (retired, retired + "- **Verdict:** TOOL-tOld-1 · kept · it stands\n"), "0 build-index"),
+                    ("AC8", "inventory-of", ("tOld @ ", "tOld @ f00"), "names no commit of this repository")):
+                arm(f"TOOL-dIndexedDesign-20 {ac} — --inventory over {plant}{f' with {edit[1].strip()!r}' if edit else ''}", want,
+                    lambda plant=plant, edit=edit: run_inventory(plant, edit))
+        finally:
+            tree_lib.RECORD_KIND_TOKENS = tokens
+
+    try:
+        loop = backlog.resolve_kit_dir("loop", "loop_table.py", os.path.dirname(os.path.abspath(__file__)))
+    except LookupError as exc:
+        print(f"arm unarmed TOOL-dIndexedDesign-20 AC12 — {exc}")
+        return
+
+    def run_move(outcome):
+        done = subprocess.run([sys.executable, "-B", str(loop / "loop_table.py"), "move", "--level", "feature", "--from", "designed",
+                               "--item", "item.design.reentry", "--outcome", outcome], capture_output=True, text=True,
+                              encoding="utf-8", env=dict(os.environ, PYTHONIOENCODING="utf-8"))
+        return f"{done.returncode} {done.stdout.strip()} END"
+
+    arm("TOOL-dIndexedDesign-20 AC12 — the feature level moves the feature, its witness armed",
+        "0 move — feature · designed → decomposed · item.design.reentry END", lambda: run_move("feature"))
+    arm("TOOL-dIndexedDesign-20 AC12 — the unit level moves no feature", "1 refused — ", lambda: run_move("unit"))
+
+    def read_routes():
+        import tomllib
+        rows = tomllib.loads((loop / "loop.toml").read_text(encoding="utf-8"))["item"]
+        return str(next(r["routes"] for r in rows if r["tag"] == "item.design.reentry") == design_lib.REENTRY_ROUTES)
+
+    arm("TOOL-dIndexedDesign-20 S13 — the levels --reentry prints are the loop row's outcomes and routes", "True", read_routes)
 
 
 def check_expand_contract() -> str:
@@ -11788,6 +12041,7 @@ def cmd_selftest() -> int:
     test_asbuilt_view(arm)
     test_front_matter_schema(arm)
     test_seams_records(arm)
+    test_reentry_joins(arm)
     test_forwarded_new_spec(arm)
     # TOOL-dLinkedLibrary-13 S8 — the research-return kind's fixture, one arm per case, each reading the case's
     # PASS line; the `design-unmarked` case fails where its planted design record passes the check.
@@ -12411,7 +12665,7 @@ def main(argv: list) -> int:
                     "--report", "--bump", "--asks", "--new-build", "--placed-build", "--new-spec", "--doctor",
                     "--check-coverage", "--design-exit", "--audit-pins", "--print-front-matter", "--print-typed-derived",
                     "--print-relations",
-                    "--print-front-matter-findings", "--latest-records", "--units", "--reuse-scouts"):
+                    "--print-front-matter-findings", "--latest-records", "--units", "--reuse-scouts", "--inventory"):
         print("usage: gen_build_index.py "
               "[--check [--staged|--with-verdicts]|--write|--write-staged|--check-coverage [--staged]|"
               "--check-asbuilt [--staged]|--design-exit <slug> [--unit <id>]|--audit-pins <slug>|"
@@ -12420,7 +12674,7 @@ def main(argv: list) -> int:
               "--print-front-matter-findings|"
               "--asks|--new-build|--placed-build|--new-spec|--doctor|--latest-records <slug>|--units|"
               "--reuse-scouts <slug> [--bug-classes <id>]|--reuse-scouts [<slug>] --check [--staged]|"
-              "--selftest]")
+              "--inventory <slug>|--selftest]")
         return 2
     # TOOL-dTrueNorth-27 S4: `--with-verdicts` is `--check`'s alone, and never beside `--staged`, whose
     # skip would print no verdict while a full run's checks 29 and 30 read them from these lines.
@@ -12570,6 +12824,17 @@ def main(argv: list) -> int:
             return cmd_audit_pins(root, conf, argv[2])
         except Problem as exc:
             print(f"build-index: {exc}", file=sys.stderr)
+            return 2
+    # `--inventory` (TOOL-dIndexedDesign-20 S8): 1 is its verdict, so a join it could not make exits 2.
+    if mode == "--inventory":
+        if len(argv) != 3 or not re.fullmatch(r"[A-Za-z0-9]+", argv[2]):
+            print("usage: gen_build_index.py --inventory <slug>")
+            return 2
+        sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+        try:
+            return cmd_inventory(root, conf, argv[2])
+        except Problem as exc:
+            print(f"build-index: {exc}")
             return 2
     # `--check-asbuilt` likewise (TOOL-dTrueNorth-16 S17): 1 is its verdict, so an unreadable pin or a
     # partial key set, a view nobody could render, exits 2.

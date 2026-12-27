@@ -378,6 +378,11 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "InterfaceChange",
+      "kind": "class",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "Invocation",
       "kind": "class",
       "file": "tools/runlog/runlog_lib.py"
@@ -4226,6 +4231,11 @@
       "id": "build_feat",
       "kind": "function",
       "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "build_feature_record",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "build_filtered",
@@ -10608,6 +10618,11 @@
       "file": "tools/memory-tree/gotchas.py"
     },
     {
+      "id": "check_inventory",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "check_is_ancestor",
       "kind": "function",
       "file": "tools/loop/position.py"
@@ -16278,6 +16293,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "cmd_inventory",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "cmd_journal",
       "kind": "function",
       "file": "tools/runlog/runlog.py"
@@ -19933,6 +19953,11 @@
       "file": "tools/runtime/intake.py"
     },
     {
+      "id": "derive_interface_changes",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "derive_interface_listing",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
@@ -21711,6 +21736,11 @@
       "id": "derive_redacted",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "derive_reentry_level",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "derive_ref_parts",
@@ -30013,6 +30043,11 @@
       "file": "tools/playbook/code_record.py"
     },
     {
+      "id": "parse_feature_design",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "parse_file",
       "kind": "function",
       "file": "tools/memory-tree/backlog.py"
@@ -36828,6 +36863,11 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
+      "id": "read_input_kinds",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "read_installable_members",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
@@ -37114,6 +37154,11 @@
     },
     {
       "id": "read_kind_records",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "read_kind_records_at",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
     },
@@ -40093,6 +40138,11 @@
       "file": "tools/playbook/pins.py"
     },
     {
+      "id": "read_record_commits",
+      "kind": "function",
+      "file": "tools/loop/witness_readers.py"
+    },
+    {
       "id": "read_record_copies",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -40261,6 +40311,11 @@
       "id": "read_red_route",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "read_reentry_witness",
+      "kind": "function",
+      "file": "tools/loop/witness_readers.py"
     },
     {
       "id": "read_ref_card",
@@ -41516,6 +41571,11 @@
       "id": "read_served_counts",
       "kind": "function",
       "file": "tools/memory-recall/query.py"
+    },
+    {
+      "id": "read_served_kind",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "read_served_text",
@@ -43666,6 +43726,11 @@
       "id": "read_variant_blocks",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "read_verb_flags",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "read_verb_members",
@@ -49606,6 +49671,11 @@
       "id": "resolve_commit",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
+    },
+    {
+      "id": "resolve_commit",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "resolve_commit",
@@ -56478,6 +56548,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "run_input_verb",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
       "id": "run_instrument",
       "kind": "function",
       "file": "tools/chain-packet.py"
@@ -58916,6 +58991,11 @@
       "id": "run_redraw",
       "kind": "function",
       "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
+      "id": "run_reentry_verb",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "run_refusal_plant",
@@ -66068,6 +66148,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "test_reentry_joins",
+      "kind": "function",
+      "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
       "id": "test_refusals_named",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -70531,6 +70616,16 @@
       "id": "write_redacted",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "write_reentry_fixture",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "write_reentry_record",
+      "kind": "function",
+      "file": "tools/memory-tree/design_lib.py"
     },
     {
       "id": "write_refold_fixture",

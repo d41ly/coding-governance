@@ -865,6 +865,27 @@ of these. It also joins each resolved F-item of a spec dated on or after `SPEC_F
 `design.forks` admits. Exit 1 is a finding, 2 a record that cannot be read or a key that does not resolve.
 `--decompose-fixture <dir> --plant <case>` writes a scratch build for each case.
 
+**Re-entry** (TOOL-dIndexedDesign-20). When a design changes, an additive interface change stays at the unit, and a
+breaking change or a held trigger re-designs the feature. Three verbs carry it.
+`python <kit>/design_lib.py --input <slug> --kind <kind> <path> [--at <rev>]` pins the design's input as `<path>@<sha8>`
+and prints the route of its kind; the kinds are the outcomes of the loop kit's `item.design.input` row, and no other list
+of them exists.
+`python <kit>/design_lib.py --reentry <slug> --base <rev> [--head <rev>] [--flag <value>]... [--write]` reads the feature
+designs at both commits and compares their interfaces by name. An interface or a consumer added is `additive`; an
+interface or a consumer removed, and a producer or a contract changed, are `breaking`. It prints each change, each
+feature's affected units, and its level, `unit` or `feature`, with the triggers of `design.reentry` that hold and the
+item it routes to. `interface-change` holds on a breaking change, `two-plus-units` where the changes touch two units, and
+the other two values only when passed as `--flag`, for every feature read. `--write` writes one `diff` record per changed
+feature, `<date>-build-<unit id>-diff-<n>.md`. Exit 1 is a usage error, 2 a record, a revision or a key it cannot read.
+`python <kit>/gen_build_index.py --inventory <slug>` joins a revised plan's re-design inventory to the units already
+built. The architect writes the record by hand, `<date>-build-<unit id>-inventory-<n>.md` in the build's `build/` folder,
+bound `inventory`, with the `Input` pin `--input` printed, one `- **Of:** <slug> @ <rev>` line per build whose units it
+rules on, and one `- **Verdict:** <unit id> · <verdict> · <reason>` line per unit that reads `CLOSED` there. A verdict is
+`kept`, `amended <unit id>`, naming a unit of the revised build whose Goal or Scope backticks the built one, or
+`retired`. Exit 1 is a finding, 2 a record that cannot be graded. The bindings reader admits neither kind until
+TOOL-dIndexedDesign-34 types them, so until then `--inventory` refuses such a record by name, and a committed `diff` or
+`inventory` record reds check 21.
+
 `--doctor <slug>` prints every failing rule one build folder owes, in one run, and writes nothing.
 `--doctor` runs two graders past their first failure: `hygiene`, the gate's full `--offenders` run
 filtered to keys naming the folder or an id of its slug, and `slot-contract`, the registry row,
