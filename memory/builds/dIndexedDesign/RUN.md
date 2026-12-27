@@ -9,6 +9,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
+gates-run: unattended-17983812595974444880-294053 6fcd3feb
 parked-surfaced: yes, 8 surfaced
 keepalive-reaped: yes
 asks-at-landing: TOOL-dIndexedDesign-17=DEFERRED TOOL-dIndexedDesign-18=CLOSED TOOL-dIndexedDesign-19=CLOSED TOOL-dIndexedDesign-21=CLOSED TOOL-dIndexedDesign-22=CLOSED TOOL-dIndexedDesign-23=CLOSED TOOL-dIndexedDesign-24=CLOSED TOOL-dIndexedDesign-25=CLOSED TOOL-dIndexedDesign-26=CLOSED TOOL-dIndexedDesign-27=CLOSED TOOL-dIndexedDesign-28=CLOSED TOOL-dIndexedDesign-29=DEFERRED TOOL-dIndexedDesign-30=DEFERRED TOOL-dIndexedDesign-54=CLOSED TOOL-dIndexedDesign-55=OPEN TOOL-dIndexedDesign-56=OPEN TOOL-dIndexedDesign-57=OPEN TOOL-dIndexedDesign-58=OPEN TOOL-dIndexedDesign-59=OPEN TOOL-dIndexedDesign-60=OPEN TOOL-dIndexedDesign-61=OPEN TOOL-dIndexedDesign-62=OPEN TOOL-dIndexedDesign-63=OPEN
