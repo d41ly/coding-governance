@@ -9,7 +9,8 @@ through the queue, with the recommendation a walk records once (DEPL-dShippedRel
 which takes the turn and skips the queue's order (DEPL-dShippedRelease-59) with the card's snapshot in it
 (DEPL-dShippedRelease-92), or comes after its build's lease is over (DEPL-dShippedRelease-68), and a landing that carries
 units forward, which hands its lease to the next run, with a draw on a closed build's (DEPL-dShippedRelease-69), and the review
-of a landing, placed, fired, disposed and holding the close (DEPL-dShippedRelease-14), each over a scratch world of its own.
+of a landing, placed, fired, disposed and holding the close (DEPL-dShippedRelease-14), its range from the tip the lander
+recorded (DEPL-dShippedRelease-51), each over a scratch world of its own.
 
     python deploy_fixture.py --all
     python deploy_fixture.py --case <name>
@@ -675,6 +676,22 @@ def run_reviewed_close(w, sha):
         return w.run_verb(w.a, "close", di.FX_BUILD, sha)
 
 
+def check_review_range(w, sha, pin):
+    """DEPL-dShippedRelease-51 AC1 and AC2 over the arguments `pin` printed for the landing of `sha` from the clone `a`, a close
+    commit on the merge the lander prepared, landed by the lander: the base is the tip its outcome record names, and the
+    range from there holds the merge's content beside the close's record, where the range from the close's own parent holds
+    the record alone. That is the rule for every range derived from a landed commit."""
+    held = dict(ln.split(": ", 1) for ln in di.resolve_outcome_path(sha, w.a).read_text(encoding="utf-8").splitlines())
+    parent, merges = read_git(w.a, "rev-parse", sha + "^1")[1], read_git(w.a, "rev-list", "--merges", sha + "^@", "--not", held[
+        "landing_prior_tip"])[1].split()
+    w.check("DEPL-dShippedRelease-51 AC1: over a close on a prepared merge the base is the recorded tip before the push",
+            merges == [parent] and pin.get("base-source") == "recorded" and pin["base"] == held["landing_prior_tip"] != parent,
+            (pin, held, merges))
+    whole, close = (read_git(w.a, "diff", "--name-only", base, sha)[1].splitlines() for base in (pin["base"], parent))
+    w.check("DEPL-dShippedRelease-51 AC2: that range holds the merge's work and the close's record, the close's own parent the "
+            "record alone", {"memory/builds/%s/own.txt" % di.FX_BUILD, FX_RUN} <= set(whole) and close == [FX_RUN], (whole, close))
+
+
 def check_review_owed(w, sha):
     """DEPL-dShippedRelease-14 AC2 and AC6 over the landing of `sha` from the clone `a`, `review.deploy` being `owed`: the review
     is fired after the push and holds the close, no word outside the field's two passes lets it by, and a clean report
@@ -684,8 +701,9 @@ def check_review_owed(w, sha):
     for ln in said.splitlines():
         pin = json.loads(ln) if ln.startswith('{"kind"') else pin
     w.check("DEPL-dShippedRelease-14 AC2: with the landing on the remote its review is fired by the driver's trigger, pinned, and "
-            "held", rc == 3 and w.read_ref(di.FX_MAIN) == sha and '"trigger": "owed"' in said and (pin["base"], pin["head"]) ==
-            (read_git(w.a, "rev-parse", sha + "^1")[1], sha) and dict(read_record(w, w.a, sha)[2])["review"] == "pending", (rc, said))
+            "held", rc == 3 and w.read_ref(di.FX_MAIN) == sha and '"trigger": "owed"' in said and pin["head"] == sha and
+            dict(read_record(w, w.a, sha)[2])["review"] == "pending", (rc, said))
+    check_review_range(w, sha, pin)
     rc, said = run_reviewed_close(w, sha)
     w.check("DEPL-dShippedRelease-14 AC2: and it holds the close, named", rc == 3 and "close — %s · held · check_landing_review · pending\n" %
             di.FX_BUILD in said, (rc, said))
@@ -796,24 +814,46 @@ def check_review_disposed(w, sha):
 
 def check_review_pin(w, sha, bare):
     """DEPL-dShippedRelease-14 AC4 over the landing of `sha` in the clone `a`: the pin of a tree whose catalogue holds no Deploy
-    lens, of one whose catalogue does, and of `bare`, a commit that wrote no run record, and of no commit."""
+    lens, of one whose catalogue does, and of `bare`, a commit that wrote no run record, and of no commit. Then the landings
+    DEPL-dShippedRelease-51 pins nothing for: one with no outcome record here, one whose record names no tip or a commit
+    this clone lacks, and one read where no loop kit resolves."""
     shipped = di.resolve_kit_dir("workflows", "review_pin.py", KIT)
-    armed = w.top / "armed"
-    write_fixture_files(armed, {"review_pin.py": (shipped / "review_pin.py").read_text(encoding="utf-8"),
-                                "lenses.toml": '[[lens]]\nkey = "deploy"\npresets = ["landing"]\n'})
-    base = read_git(w.a, "rev-parse", sha + "^1")[1]
+    armed, alone = w.top / "armed/workflows", w.top / "alone"
+    files = {name: (shipped / name).read_text(encoding="utf-8") for name in ("review_pin.py", "replay_scorer.py")}
+    files["lenses.toml"] = '[[lens]]\nkey = "deploy"\npresets = ["landing"]\n'
+    program = pathlib.Path(di.__file__).name
+    for home in (armed, alone):
+        write_fixture_files(home, files)
+    write_fixture_files(armed.parent, {"loop/" + program: next(
+        text for path, text in w.render_launchers().items() if path.endswith("/" + program))})
+
+    def run_pin(home, named):
+        return subprocess.run([sys.executable, str(home / "review_pin.py"), "--landing", named], cwd=str(w.a),
+                              stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace", timeout=di.WAIT_BOUND_S)
+    record = di.resolve_outcome_path(sha, w.a)
+    kept = record.read_text(encoding="utf-8")
+    prior = di.read_landing_outcome(sha, w.a)["landing_prior_tip"]
     for home, lenses in ((shipped, "diff defaults · no Deploy lens"), (armed, "Deploy")):
-        p = subprocess.run([sys.executable, str(home / "review_pin.py"), "--landing", sha], cwd=str(w.a), stdin=subprocess.DEVNULL,
-                           capture_output=True, encoding="utf-8", errors="replace", timeout=di.WAIT_BOUND_S)
+        p = run_pin(home, sha)
         got = json.loads(p.stdout) if p.returncode == 0 else p.stderr
         w.check("DEPL-dShippedRelease-14 AC4: the landing pins as a diff review by %s, no preset" % lenses, got == {
-            "kind": "diff-review", "base": base, "head": sha, "reviewDir": "memory/builds/%s/reviews" % di.FX_BUILD, "lenses": lenses}, got)
-    for what, named, why in (("a sha that names no commit", "nosuch", "git rev-parse"), ("a commit that wrote no run record", bare,
-                                                                                        "on a run record writes 0 of them")):
-        p = subprocess.run([sys.executable, str(shipped / "review_pin.py"), "--landing", named], cwd=str(w.a),
-                           stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace", timeout=di.WAIT_BOUND_S)
-        w.check("DEPL-dShippedRelease-14 S3: %s pins nothing" % what, p.returncode == 2 and not p.stdout and
-                "REFUSED, --landing: " in p.stderr and why in p.stderr, p.stderr)
+            "kind": "diff-review", "base": prior, "base-source": "recorded", "head": sha,
+            "reviewDir": "memory/builds/%s/reviews" % di.FX_BUILD, "lenses": lenses}, got)
+
+    def check_unpinned(label, home, named, why):
+        p = run_pin(home, named)
+        w.check("%s pins nothing" % label, p.returncode == 2 and not p.stdout and "REFUSED, --landing: " in p.stderr and
+                why in p.stderr, p.stderr)
+    check_unpinned("DEPL-dShippedRelease-14 S3: a sha that names no commit", shipped, "nosuch", "git rev-parse")
+    check_unpinned("DEPL-dShippedRelease-14 S3: a commit that wrote no run record", shipped, bare, "on a run record writes 0 of them")
+    for what, text, why in (("a record that names no tip", kept.replace(prior, "-"), "names the tip before it as -, which is no commit here"),
+                            ("a record whose tip this clone lacks", kept.replace(prior, "4" * 40), "as %s, which is no commit here" % ("4" * 40)),
+                            ("a record with no such key", "class: landed-gated\n", "outcome exited 2: "),
+                            ("a landing with no record here", None, "this node holds no outcome record of %s" % sha[:8])):
+        record.unlink() if text is None else record.write_text(text, encoding="utf-8", newline="\n")
+        check_unpinned("DEPL-dShippedRelease-51: %s" % what, shipped, sha, why)
+    record.write_text(kept, encoding="utf-8", newline="\n")
+    check_unpinned("DEPL-dShippedRelease-51: a tree with no loop kit", alone, sha, "no loop kit holding %s in this install" % program)
 
 
 def check_lease_draw(w):
@@ -2112,6 +2152,7 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "distill-idempotent": "distill-unarmed", "engine-to-land": "engine-spec-run-land",
               "engine-two-runs": "engine-two-runs-queue", "engine-unlease": "engine-landed", "draw-absent-ref": "lease-draw",
               "review-not-placed": "engine-landed", "review-owed": "engine-two-runs-queue", "review-clean": "engine-two-runs-queue",
+              "review-range": "engine-two-runs-queue",
               "review-values": "engine-walk", "review-disposed": "core-routes", "review-trigger-landed": "core-routes",
               "engine-land-order": "landing-written", "engine-recommend-rewalk": "engine-records", "engine-wired": "engine-walk"}
 

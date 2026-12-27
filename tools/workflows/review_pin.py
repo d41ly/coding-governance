@@ -11,7 +11,8 @@
   #         plus "twin": "<value>" when --twin is given and "unclassed": "<value>" when --unclassed is;
   #         under whole-design ONE LINE PER RUN, each carrying
   #         "walk": {"runs": <runs>, "run": <1..runs>, "seed": "<seed>"}
-  #         under --landing: {"kind": "diff-review", "base": "<sha>", "head": "<sha>", "reviewDir": "<dir>", "lenses": "<which>"}
+  #         under --landing: {"kind": "diff-review", "base": "<sha>", "base-source": "recorded", "head": "<sha>",
+  #         "reviewDir": "<dir>", "lenses": "<which>"}
 
 It prints the arguments of ONE `tier2-review.js` spec-audit call and runs nothing. A subject is a SPEC
 subject when the harness's own `SPEC_SUBJECT_PATH` matches its path, read from the `tier2-review.js`
@@ -31,15 +32,19 @@ carries `walk`. A `--subject` carrying a backslash is refused first, as the harn
 it, so a backslashed spec path is never classed a design record.
 
 `--landing` pins the review of one landing instead (DEPL-dShippedRelease-14), a diff review of the repository
-it runs in: `read_landing_pin` gives the range, from the landed commit's first parent, and where the report
-goes, beside the run record the landing's newest close wrote. A diff review takes no `preset`, so its lenses
-are the diff kind's defaults until a row of `lenses.toml` names `landing`, and `lenses` says which it is.
+it runs in: `read_landing_pin` gives the range, from the tip of the default branch before the landing, and where the
+report goes, beside the run record the landing's newest close wrote. That tip is the one the lander recorded, read by
+`read_landing_prior` through the loop kit's `deploy_items.py outcome` (DEPL-dShippedRelease-51), and `base-source` says
+so. The commit's own parent is no base: a close commits its records on the prepared merge, so the range from that parent
+is the close's records alone. A landing whose tip this node holds no record of is refused. A diff review
+takes no `preset`, so its lenses are the diff kind's defaults until a row of `lenses.toml` names `landing`, and `lenses`
+says which it is.
 
 Exit 0 = printed · 2 = refused, one stderr line naming the flag, the backslash or `SPEC_SUBJECT_PATH`.
 
 WHAT IT DOES NOT CHECK: whether an `optIn` key is a shipped opt-in lens of the preset, or its value a
 default of it. That membership is the harness's argument boundary, checked once there. And whether the commit
-of `--landing` landed, or stands on the merge it was prepared as: its first parent is the base either way.
+of `--landing` landed: the base is the tip its outcome record names, whatever class that record holds.
 """
 import argparse
 import json
@@ -48,6 +53,8 @@ import re
 import subprocess
 import sys
 
+sys.dont_write_bytecode = True   # `read_landing_prior` imports a module beside this file
+
 PRESETS = ("unit-spec", "design-audit", "whole-design")
 RUNS = (1, 2, 3)  # review.design-audit.runs, the harness's walk.runs, by shape only
 SEEDS = ("reverted-escapes", "synthetic", "none")  # review.design-audit.seed, the harness's WALK_SEEDS, by shape only
@@ -55,6 +62,7 @@ TWINS = ("never", "design-records", "design-and-landing", "always")  # the harne
 UNCLASSED = ("refuse", "reason", "owner-rules")  # the harness's UNCLASSED, by shape only
 DESIGN_RECORD_PRESET = "unit-spec"  # the replay's verdict edits this one value (shared interface S9)
 LANDING_LENS, DEPLOY_LENSES, NO_DEPLOY_LENS = "landing", "Deploy", "diff defaults · no Deploy lens"
+OUTCOME_BOUND_S = 300  # one read of an outcome record, which asks the remote where this node holds none
 SPEC_LINE = re.compile(r"^const SPEC_SUBJECT_PATH = /(.+)/\s*$")
 
 
@@ -124,15 +132,45 @@ def read_landing_lenses(catalogue):
     return DEPLOY_LENSES if any(LANDING_LENS in r.get("presets", ()) for r in rows) else NO_DEPLOY_LENS
 
 
+def read_landing_prior(sha, root):
+    """The tip of the default branch before the landing of the full `sha`, a commit the repository at `root` holds: the
+    `landing_prior_tip` of the lander's outcome record, as the loop kit's `deploy_items.py outcome` prints it. Refused
+    where that kit does not resolve or answer, where this node holds no record, and where the tip names no commit here:
+    what the remote alone says is the commit's first parent, which is the wrong range over a close on a prepared merge."""
+    from replay_scorer import resolve_kit_dir
+    anchor = "deploy_items.py"
+    try:
+        script = resolve_kit_dir("loop", anchor, os.path.dirname(os.path.abspath(__file__))) / anchor
+        p = subprocess.run([sys.executable, str(script), "outcome", sha], cwd=root, stdin=subprocess.DEVNULL,
+                           capture_output=True, encoding="utf-8", errors="replace", timeout=OUTCOME_BOUND_S)
+    except LookupError as e:
+        raise Refused("--landing: %s" % e)
+    except subprocess.TimeoutExpired:
+        raise Refused("--landing: %s outcome did not answer within %d s" % (anchor, OUTCOME_BOUND_S))
+    said = dict(ln.split(": ", 1) for ln in p.stdout.splitlines() if ": " in ln)
+    if said.get("from") == "remote":
+        raise Refused("--landing: this node holds no outcome record of %s, so the tip before it is not known here" % sha[:8])
+    if p.returncode != 0 or said.get("from") != "record":
+        raise Refused("--landing: %s outcome exited %d: %s" % (
+            anchor, p.returncode, ((p.stdout + p.stderr).strip().splitlines() or ["no reason"])[-1]))
+    tip = said.get("landing_prior_tip", "-")
+    try:
+        return read_git(root, "rev-parse", "--verify", "--end-of-options", tip + "^{commit}")
+    except Refused:
+        raise Refused("--landing: the outcome record of %s names the tip before it as %s, which is no commit here" % (sha[:8], tip))
+
+
 def read_landing_pin(sha, root):
     """The arguments of one diff review of the landing of `sha` in the repository at `root`, and which lenses read it."""
-    head, base = (read_git(root, "rev-parse", "--verify", "--end-of-options", sha + tail) for tail in ("^{commit}", "^1"))
+    head = read_git(root, "rev-parse", "--verify", "--end-of-options", sha + "^{commit}")
+    base = read_landing_prior(head, root)
     closed = set(read_git(root, "log", "-1", "--format=", "--name-only", "%s..%s" % (base, head), "--",
                           ":(top,glob)**/builds/*/RUN.md").splitlines())
     if len(closed) != 1:
         raise Refused("--landing: the newest commit of %s..%s on a run record writes %d of them, so whose review this is "
                       "stays unsaid" % (base[:8], head[:8], len(closed)))
-    return {"kind": "diff-review", "base": base, "head": head, "reviewDir": os.path.dirname(closed.pop()) + "/reviews",
+    return {"kind": "diff-review", "base": base, "base-source": "recorded", "head": head,
+            "reviewDir": os.path.dirname(closed.pop()) + "/reviews",
             "lenses": read_landing_lenses(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lenses.toml"))}
 
 
