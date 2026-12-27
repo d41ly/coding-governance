@@ -8,9 +8,9 @@ ids: TOOL-aRoomierLatch-1
 
 ## The problem this build exists to solve
 
-The `intake` hook saves each owner prompt and has 5 s to do it. On a loaded machine it runs past that, and under
+The `intake` hook saves each owner prompt under a budget it runs past on a loaded machine, and under
 `runtime.hook-failure` `closed` a pack that overruns is a refusal, so the owner's prompt is thrown away. `annotations-read`
-overruns its 10 s after ordinary tool calls the same way. Both were seen on 2026-12-27 in the SDR repository on node a.
+overruns its own budget after ordinary tool calls the same way. Both were seen on 2026-12-27 in the SDR repository on node a.
 
 ## Expected improvements
 

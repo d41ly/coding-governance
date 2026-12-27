@@ -24,17 +24,21 @@ Give the two record packs the time their sibling `scratch-guard-prompt` already 
    the first budget, 4 now: it rises to 25, and its comment names no figure of the budget. The packs' rendered copies in
    gov's own `.claude/` follow by their renderer, never by hand.
 
-What was measured on 2026-12-27, node a, at 100 % CPU, PINNED: the `intake` hook took 3739 ms, 3860 ms and 4991 ms in a scratch
-repository on its shortest path, which finds no binding and writes nothing. A real prompt also spawns `request.py key -`.
-SDR's journal holds 26 overruns of `annotations-read`. The dispatcher entry's own `timeout` is the sum of its packs' budgets
-plus 10 s, rendered by `tools/settings-merge.py`, so it needs no edit.
+What was measured, node a, the processor fully loaded:
+
+- The `intake` hook took 3739 ms, 3860 ms and 4991 ms in a scratch repository (PINNED 2026-12-27) on its shortest path, which
+  finds no binding and writes nothing. A real prompt also spawns `request.py key -`.
+- SDR's journal holds 26 overruns of `annotations-read` (PINNED 2026-12-27).
+
+The dispatcher entry's own `timeout` is the sum of its packs' budgets and a margin, rendered by `tools/settings-merge.py`, so
+it needs no edit.
 
 ### Acceptance
 
 - Both fragments read 30000, and `KEY_TIMEOUT_S` in seconds is under the `intake` budget.
 - One case of `intake.py fixture` reads the shipped fragment and fails where `KEY_TIMEOUT_S` does not fit under its
   `budget-ms`. It is RED with the budget put back to 5000 and the bound at 25.
-- A render of the `intake` fragment beside `scratch-guard-prompt` gives the `UserPromptSubmit` entry a timeout of 70 s.
+- A render of the `intake` fragment beside `scratch-guard-prompt` gives the `UserPromptSubmit` entry a timeout of 70 s (DERIVED).
 - Gov's own pack table and settings agree with the fragments.
 
 ### Gates
