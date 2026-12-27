@@ -10603,6 +10603,11 @@
       "file": "tools/workflows/check-protocol-parity.test.sh"
     },
     {
+      "id": "check_kit_path_arms",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
+    },
+    {
       "id": "check_knob_classes",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -49956,6 +49961,11 @@
       "id": "resolve_kit_path",
       "kind": "function",
       "file": "tools/govkit/fixtures/retired_edits.py"
+    },
+    {
+      "id": "resolve_kit_paths",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
     },
     {
       "id": "resolve_kit_rel",
