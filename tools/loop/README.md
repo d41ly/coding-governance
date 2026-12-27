@@ -685,7 +685,19 @@ holds the verb the field is refused. It does not check that a verb does its item
 `run_deploy_review(slug, sha, root)` (DEPL-dShippedRelease-14), the verb `review`, asks `read_review_cause` for the reviewer's
 breakpoint before `item.deploy.notify`. With none it sets the landing record's `review` to `not-placed · review.deploy=<value>`,
 exit 0. With one it reads the pin of the review harness's `review_pin.py --landing <sha>`, fires the driver's `--trigger` with
-that breakpoint's cause, sets `pending` and prints the pin, exit 3. `run_review_disposal(sha, report, root)`, the verb
+that breakpoint's cause, sets `pending` and prints the pin, exit 3. It reads the field before any of that
+(DEPL-dShippedRelease-60), so a walk run again neither fires a second review nor writes over a disposal:
+
+| `review` | what the verb does | exit |
+|---|---|---|
+| `disposed · …`, `not-placed · …`, as `REVIEW_PASSES` reads them | prints it | 0 |
+| `pending`, which only this verb writes, once the trigger exited 0 | prints `fired already` and the pin, or why this node cannot pin | 3 |
+| `unfired`, its value from `LANDING_UNSET` | asks for the breakpoint, as above | 0 or 3 |
+| any other value | names it, fires and writes nothing | 2 |
+| no record, or one that is refused | prints that state | 1 |
+| a dead probe | prints that state | 2 |
+
+`run_review_disposal(sha, report, root)`, the verb
 `dispose-landing <sha> <report>`, files each confirmed finding of the report through `write_review_patches`, one patch request
 per text `landing-review <sha> <finding id>`, and then sets `disposed`. `check_landing_review` lets the close pass on two
 readings alone:
@@ -694,12 +706,13 @@ readings alone:
 |---|---|
 | `not-placed · <value>` | passes, printing `landing review — <sha8> · not placed · <value>` |
 | `disposed · <n> finding(s) · <report>` | passes |
-| `pending` | held, `pending` |
+| `pending`, `unfired` | held, the word itself |
 | any other value, an empty or absent field | held, `unreadable field` |
 | a record that does not read | held, its state |
 
 What this does not check: the field against its source, since any push grant can write it; that the report reviewed this
-landing; and what the field held before, so a walk run again fires a placed review again (DEPL-dShippedRelease-60).
+landing; and a trigger that fired where the field was then not written, or two walks at once, each of which fires a second
+review of the one landing.
 
 `check_unleased` takes a lease as ended by `test_lease_ended` (DEPL-dShippedRelease-69): terminal, or `released` where
 `test_carry_forward_landing` finds a `DEFERRED` row in the build's units table at the landed commit. Such a landing owes the

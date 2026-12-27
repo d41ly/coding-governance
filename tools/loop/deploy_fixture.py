@@ -10,7 +10,8 @@ which takes the turn and skips the queue's order (DEPL-dShippedRelease-59) with 
 (DEPL-dShippedRelease-92), or comes after its build's lease is over (DEPL-dShippedRelease-68), and a landing that carries
 units forward, which hands its lease to the next run, with a draw on a closed build's (DEPL-dShippedRelease-69), its late close
 landed past the lease it handed over (DEPL-dShippedRelease-94), and the review of a landing, placed, fired, disposed and holding the close (DEPL-dShippedRelease-14), its range from the tip the lander
-recorded (DEPL-dShippedRelease-51), each over a scratch world of its own.
+recorded (DEPL-dShippedRelease-51) and its walk run again after the disposal (DEPL-dShippedRelease-60), each over a scratch
+world of its own.
 
     python deploy_fixture.py --all
     python deploy_fixture.py --case <name>
@@ -326,7 +327,7 @@ def check_landing_written(w):
             "landing — %s · recorded · from %s" % (sha[:8], prior[:8]) in said, said.strip()[-200:])
     rc, _said, rows = read_record(w, w.b, sha)
     want = dict(zip(di.LANDING_FIELDS, (sha, di.FX_BUILD, FX_UNITS, "landed-gated", "plant", "pending", "-", "at-landing",
-                                        "pending", "pending", "-")))
+                                        "pending", "unfired", "-")))
     w.check("the other clone prints every field in order", rc == 0 and rows == list(want.items()), (rc, rows))
     wrote = read_git(w.hub, "log", "-1", "--format=%B", "%s/%s" % (di.LANDING_NS, sha))[1]
     planted = read_git(w.hub, "log", "-1", "--format=%B", write_landing_plant(w, sha))[1]
@@ -630,17 +631,23 @@ def check_carried_close(w, sha):
     """DEPL-dShippedRelease-69 S1 to S3 over the landing of `sha`, every unit of it deferred, from the clone `a`:
     `deploy.unlease` closes the mailbox and hands the build lease and a deferred unit's over, a unit it did not defer
     ending `landed`, and `deploy.close` passes on the released lease. Both are asked twice, as a walk run again asks. The
-    landing's review is owed, so it is fired and disposed first."""
+    landing's review is owed, so it is fired and disposed first, and both are reached by the walk run again after it
+    (DEPL-dShippedRelease-60 AC1)."""
     write_core_plant(w, sha, "GREEN")
     write_landing_plant(w, sha, core="green")
-    report = check_review_owed(w, sha)
+    report, fired = check_review_owed(w, sha)
     leases = "refs/gov/leases/%s/" % di.FX_BUILD
 
     def read_leases():
         return [dict(ln.split(": ", 1) for ln in read_git(w.hub, "log", "-1", "--format=%b", leases + tail)[1].splitlines())[
             "status"] for tail in ("build", "unit/TOOL-fixture-1", "unit/TOOL-fixture-9")]
     early = di.check_unleased(di.FX_BUILD, sha, w.a)[0]
-    rc, said = run_deploy(w, w.a, "unlease", di.FX_BUILD, sha)
+    rc, said = run_deploy(w, w.a, "run", di.FX_BUILD, sha)
+    held = dict(read_record(w, w.a, sha)[2])["review"]
+    w.check("DEPL-dShippedRelease-60 AC1: disposed, the walk run again passes the review, reaches deploy.close and ends, the field as "
+            "it was and one review fired in all", rc == 0 and "review — %s · %s\n" % (sha[:8], held) in said and held ==
+            "disposed · 0 finding(s) · " + report and "deploy — %s\n" % di.CLOSE_ITEM in said and
+            "deploy — %s · walked\n" % di.FX_BUILD in said and fired + said.count('"trigger": ') == 1, (rc, held, fired, said[-1500:]))
     w.check("DEPL-dShippedRelease-69 AC1: deploy.unlease hands the build and its deferred unit over, and ends the other unit",
             (early, rc, read_leases()) == (False, 0, ["released", "released", "landed"]) and
             "unlease — %s · 2 unit lease(s) · 1 mail ref(s) · build lease released" % di.FX_BUILD in said, (rc, read_leases(), said[-600:]))
@@ -804,8 +811,9 @@ def check_review_range(w, sha, pin):
 
 def check_review_owed(w, sha):
     """DEPL-dShippedRelease-14 AC2 and AC6 over the landing of `sha` from the clone `a`, `review.deploy` being `owed`: the review
-    is fired after the push and holds the close, no word outside the field's two passes lets it by, and a clean report
-    disposes it -> the report's path, which the records landing after this has to carry."""
+    is fired after the push and holds the close, asked again it is held on and not fired (DEPL-dShippedRelease-60 AC2), no word
+    outside the field's two passes lets it by, and a clean report disposes it -> the report's path, which the records landing
+    after this has to carry, and how many reviews were fired."""
     rc, said = run_deploy(w, w.a, "review", di.FX_BUILD, sha)
     pin = {key: "" for key in ("base", "head")}
     for ln in said.splitlines():
@@ -814,13 +822,19 @@ def check_review_owed(w, sha):
             "held", rc == 3 and w.read_ref(di.FX_MAIN) == sha and '"trigger": "owed"' in said and pin["head"] == sha and
             dict(read_record(w, w.a, sha)[2])["review"] == "pending", (rc, said))
     check_review_range(w, sha, pin)
+    first = said
+    rc, said = w.run_verb(w.a, "review", di.FX_BUILD, sha)
+    fired = (first + said).count('"trigger": ')
+    w.check("DEPL-dShippedRelease-60 AC2: asked again with no disposal it exits 3 on the same arguments, and one review was fired",
+            (rc, fired, said.splitlines()) == (3, 1, ["review — %s · pending · fired already" % sha[:8], first.splitlines()[-1]]),
+            (rc, fired, said))
     rc, said = run_reviewed_close(w, sha)
     w.check("DEPL-dShippedRelease-14 AC2: and it holds the close, named", rc == 3 and "close — %s · held · check_landing_review · pending\n" %
             di.FX_BUILD in said, (rc, said))
     fields = {key: "x" for key in di.LANDING_FIELDS}
     for value, want in (("lgtm", "unreadable field"), ("disposed", "unreadable field"), ("disposed · x finding(s) · r.md", "unreadable field"),
                         ("disposed · 0 finding(s) · ", "unreadable field"), ("not-placed", "unreadable field"), ("", "unreadable field"),
-                        (None, "unreadable field"), ("pending", "pending")):
+                        (None, "unreadable field"), ("pending", "pending"), ("unfired", "unfired")):
         kept = {k: v for k, v in fields.items() if k != "review"} if value is None else {**fields, "review": value}
         with mock.patch.object(di, "read_landing", lambda *_args, kept=kept: (di.RECORDED, kept)):
             got = di.check_landing_review(di.FX_BUILD, sha, w.a)
@@ -832,7 +846,7 @@ def check_review_owed(w, sha):
     write_landing_plant(w, sha, core="green", review="lgtm")
     rc, said = run_reviewed_close(w, sha)
     w.check("DEPL-dShippedRelease-14 AC2: a planted lgtm holds it", rc == 3 and "held · check_landing_review · unreadable field" in said, (rc, said))
-    write_landing_plant(w, sha, core="green")
+    write_landing_plant(w, sha, core="green", review="pending")
     report = write_review_report(w, "## Verdict: CLEAN")
     rc, said = w.run_verb(w.a, "dispose-landing", sha, report)
     held = dict(read_record(w, w.a, sha)[2])["review"]
@@ -840,27 +854,28 @@ def check_review_owed(w, sha):
         0, "disposed · 0 finding(s) · " + report), (rc, held, said))
     rc, said = run_reviewed_close(w, sha)
     w.check("DEPL-dShippedRelease-14 AC2: and a disposed field lets the close pass, saying nothing of its own", (rc, said) == (0, ""), (rc, said))
-    return report
+    return report, fired
 
 
 def check_review_values(w):
     """DEPL-dShippedRelease-14 AC3: which value of `review.deploy` fires a landing's review, over a build with a Tier-2 unit and
-    one with none, and with what cause; and a breakpoint placed before the notice under `off`. The policy, the tiers and the
-    record are planted, the breakpoints derived by the loop kit's own rule."""
+    one with none, and with what cause; and a breakpoint placed before the notice under `off`. Then what the verb does with each
+    value the field can hold, and where the trigger or the write of the field fails (DEPL-dShippedRelease-60 S1). The policy, the
+    tiers and the record are planted, the breakpoints derived by the loop kit's own rule."""
     import breakpoints
     sha, values = "1" * 40, breakpoints.read_policy_values(w.a)
-    record = {**dict.fromkeys(di.LANDING_FIELDS, "x"), "builds": di.FX_BUILD, "review": "pending"}
+    record = {**dict.fromkeys(di.LANDING_FIELDS, "x"), "builds": di.FX_BUILD, "review": "unfired"}
 
-    def run_review(value, tier, members=()):
+    def run_review(value, tier, members=(), held="unfired", pin=(0, ["the pin"]), trigger=(0, ["fired"]), wrote=""):
         fired, set_to = [], []
         with mock.patch.multiple(breakpoints, read_policy_values=lambda *_args: {**values, "review.deploy": value},
                                  read_build_headers=lambda *_args: [("TOOL-fixture-1", "CLOSED", tier)],
                                  read_attendance_override=lambda _build, _root, value, _known: value,
                                  read_tag_policy=lambda *_args: list(members)), \
-                mock.patch.multiple(di, read_landing=lambda *_args: (di.RECORDED, record),
-                                    run_kit_verb=lambda *_args: (0, ["the pin"]),
-                                    run_queue_driver=lambda _root, script, *args: fired.append(args) or (0, ["fired"]),
-                                    write_core_fields=lambda _sha, fields, *_args: set_to.append(fields["review"]) or ""):
+                mock.patch.multiple(di, read_landing=lambda *_args: (di.RECORDED, {**record, "review": held}),
+                                    run_kit_verb=lambda *_args: pin,
+                                    run_queue_driver=lambda _root, script, *args: fired.append(args) or trigger,
+                                    write_core_fields=lambda _sha, fields, *_args: set_to.append(fields["review"]) or wrote):
             rc, said = w.run_verb(w.a, "review", di.FX_BUILD, sha)
         return rc, fired, set_to, said
     for value in breakpoints.REVIEW_VALUES:
@@ -876,6 +891,26 @@ def check_review_values(w):
             (rc, fired, set_to) == (3, [(di.FX_BUILD, sha, "placement")], ["pending"]), (rc, fired, set_to, said))
     rc, fired, set_to, said = run_review("off", "1", ["item.deploy.record"])
     w.check("DEPL-dShippedRelease-14 S1: one placed before another item is no review of the landing", (rc, fired) == (0, []), (rc, fired, said))
+    head, call = "review — %s · " % sha[:8], (di.FX_BUILD, sha, "owed")
+    for held, want, line in (("disposed · 2 finding(s) · r.md", 0, "disposed · 2 finding(s) · r.md\n"),
+                             (FX_REVIEWED, 0, FX_REVIEWED + "\n"), ("pending", 3, "pending · fired already\nthe pin\n")):
+        got = run_review("owed", "2", held=held)
+        w.check("DEPL-dShippedRelease-60 S1: under owed a field that holds %s fires nothing and is not written" % held.split(" ")[0],
+                got == (want, [], [], head + line), got)
+    got = run_review("owed", "2", held="pending", pin=(2, ["REFUSED, planted"]))
+    w.check("DEPL-dShippedRelease-60 S1: one fired already is held on where this node cannot pin it, and says why",
+            got == (3, [], [], head + "pending · fired already\nREFUSED, planted\n"), got)
+    for held in ("lgtm", "disposed", "not-placed", ""):
+        got = run_review("owed", "2", held=held)
+        w.check("DEPL-dShippedRelease-60 S1: a value no item writes, %r, is refused and fires nothing" % held, got[:3] == (2, [], []) and
+                "holds the review %r, which no item writes" % held in got[3], got)
+    got = run_review("owed", "2", trigger=(1, ["refused"]))
+    w.check("DEPL-dShippedRelease-60 S1: a trigger that refuses is its own exit, the field not written", got[:3] == (1, [call], []), got)
+    got = run_review("owed", "2", wrote=di.NOT_RECORDED)
+    w.check("DEPL-dShippedRelease-60 S1: a field not written after the trigger is exit 2, and no review is said to be open", got[:3] ==
+            (2, [call], ["pending"]) and head not in got[3], got)
+    got = run_review("owed", "2", pin=(2, ["REFUSED, planted"]))
+    w.check("DEPL-dShippedRelease-60 S1: a landing nobody can pin fires no review", got[:3] == (2, [], []) and "planted" in got[3], got)
 
 
 def check_review_trigger(w, sha, loose):
@@ -908,7 +943,7 @@ def check_review_disposed(w, sha):
                                ("findings said and none listed", "## Verdict: BLOCKED", "its verdict is BLOCKED and it holds no readable table")):
         rc, said = w.run_verb(w.a, "dispose-landing", sha, write_review_report(w, verdict))
         w.check("DEPL-dShippedRelease-14 AC5: a report with %s is refused, the field as it was" % what, rc == 2 and why in said and
-                read_filed() == before and dict(read_record(w, w.a, sha)[2])["review"] == "pending", (rc, said))
+                read_filed() == before and dict(read_record(w, w.a, sha)[2])["review"] == "unfired", (rc, said))
     report = write_review_report(w, "## Verdict: CLEAN WITH FIXES", (1, "confirmed"), (2, "refuted"), (3, "confirmed"))
     first = w.run_verb(w.a, "dispose-landing", sha, report)
     filed = {key: text for key, text in read_filed().items() if key not in before}
@@ -2265,7 +2300,7 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "distill-idempotent": "distill-unarmed", "engine-to-land": "engine-spec-run-land",
               "engine-two-runs": "engine-two-runs-queue", "engine-unlease": "engine-landed", "draw-absent-ref": "lease-draw",
               "review-not-placed": "engine-landed", "review-owed": "engine-two-runs-queue", "review-clean": "engine-two-runs-queue",
-              "review-range": "engine-two-runs-queue",
+              "review-range": "engine-two-runs-queue", "review-rewalk": "engine-two-runs-queue",
               "review-values": "engine-walk", "review-disposed": "core-routes", "review-trigger-landed": "core-routes",
               "engine-land-order": "landing-written", "engine-recommend-rewalk": "engine-records", "engine-wired": "engine-walk"}
 

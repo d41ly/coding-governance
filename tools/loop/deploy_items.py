@@ -41,7 +41,7 @@ remote holds, 3 for one that waits, 4 for a route back; `outcome`
 landing record or left for the record's own write to copy, 3 while the bar runs, 4 with an owner item raised;
 `read-core-verdict` 0 for a verdict or `none`, 1 for a refused record; `core-settled` 0 for settled, 1 for open; `run` 0
 for a walk to its end, else the exit of the item that stopped it; `current` 1 for stale; `mandate` 1 for a missing
-authorization; `notify` 1 for a notice not posted; `review` 0 where no review is placed, 3 for one fired and not yet
+authorization; `notify` 1 for a notice not posted; `review` 0 where no review is placed or one is disposed, 3 for one fired and not yet
 disposed, else the exit of the trigger that refused it; `dispose-landing` 0 for each finding filed and the record set; `close` 0 for a transition the default branch is owed, 5 for one it
 holds, 3 for a term that does not hold; `check-wired` 1 for an item not wired; `carry-forward` 0 for a landing that
 deferred a unit, 1 for none; `build-status` 0 for a build closed at the commit, 1 for any other and for `absent`, no
@@ -189,7 +189,10 @@ LANDING_FIELDS = ("sha", "builds", "units", "outcome", "pre-push", "core", "patc
 LANDING_HEAD = "gov-landing %(sha)s"
 #: The lander's classes that are a landing, and the fields a later item sets, with what each holds until then.
 LANDING_CLASSES = ("landed-gated", "landed-ungated", "nothing-pushed")
-LANDING_UNSET = {"core": "pending", "patch-key": "-", "distill": "pending", "review": "pending", "carries": "-"}
+LANDING_UNSET = {"core": "pending", "patch-key": "-", "distill": "pending", "review": "unfired", "carries": "-"}
+#: What `--deploy review` writes on `review` once its trigger fired: no other item writes it, so it reads as a review still open
+#: and never as one nobody placed (DEPL-dShippedRelease-60).
+REVIEW_FIRED = "pending"
 #: The class of a commit the default branch does not contain, read from the remote alone: the lander writes it nowhere.
 UNLANDED = "unlanded"
 #: The states `read_landing` answers and the exit of `read-landing` for each. A dead probe is no answer, never `absent`.
@@ -2118,8 +2121,11 @@ def run_deploy_review(slug, sha, root):
     `pending`, and the arguments of its run printed, for the walk to hold on until `dispose-landing` answers it. A trigger that
     refuses is its own exit and leaves the field as it was; the pin is read ahead of it, so no review is fired that nobody could
     run. ValueError on another build's landing and on a refused read.
-    WHAT IT DOES NOT CHECK: what the field holds already, so a walk run again fires a placed review again
-    (DEPL-dShippedRelease-60)."""
+    The field is read first (DEPL-dShippedRelease-60), so a walk run again fires nothing: a review disposed or not placed is
+    printed as it stands -> 0, and one fired already is held on again -> 3, its arguments printed, or why this node cannot pin
+    them. Only the value the record starts with goes on to fire, and ValueError on any this item does not write.
+    WHAT IT DOES NOT CHECK: a trigger that fired where the field was then not written, or two walks at once. Either fires a
+    second review of the one landing, and the last write of the field stands."""
     full = resolve_full_sha(sha, root)
     state, got = read_landing(full, root)
     if state != RECORDED:
@@ -2127,23 +2133,31 @@ def run_deploy_review(slug, sha, root):
         return LANDING_EXITS[state]
     if slug not in got["builds"].split():
         raise ValueError("the landing of %s is the build %s's, not %s's" % (full[:8], got["builds"], slug))
-    cause, pin, value = read_review_cause(slug, root), None, LANDING_UNSET["review"]
+    held = got["review"]
+    if REVIEW_PASSES.fullmatch(held):
+        print("review — %s · %s" % (full[:8], held))
+        return EXITS["land"]
+    if held not in (LANDING_UNSET["review"], REVIEW_FIRED):
+        raise ValueError("the landing record of %s holds the review %r, which no item writes, so no review is fired" % (full[:8], held))
+    cause = "fired already" if held == REVIEW_FIRED else read_review_cause(slug, root)
     if cause is None:
         from breakpoints import read_policy_values
         value = "not-placed · review.deploy=%s" % read_policy_values(root)["review.deploy"]
-    else:
-        rc, pin = run_kit_verb(root, "workflows", "review_pin.py", "--landing", full)
+        if write_core_fields(full, {"review": value}, got, root):
+            return EXIT_REFUSED
+        print("review — %s · %s" % (full[:8], value))
+        return EXITS["land"]
+    rc, pin = run_kit_verb(root, "workflows", "review_pin.py", "--landing", full)
+    if held != REVIEW_FIRED:
         if rc != 0:
             raise ValueError("the landing %s is not pinned, so no review of it is fired: %s" % (full[:8], pin[-1]))
         rc, said = run_queue_driver(root, TRIGGER_REVIEW_SH, slug, full, cause)
         print("\n".join(said))
         if rc != 0:
             return rc
-    if write_core_fields(full, {"review": value}, got, root):
-        return EXIT_REFUSED
-    print("review — %s · %s" % (full[:8], value if pin is None else "%s · %s" % (value, cause)))
-    if pin is None:
-        return EXITS["land"]
+        if write_core_fields(full, {"review": REVIEW_FIRED}, got, root):
+            return EXIT_REFUSED
+    print("review — %s · %s · %s" % (full[:8], REVIEW_FIRED, cause))
     print(pin[-1])
     return EXITS["awaiting"]
 
@@ -2242,14 +2256,14 @@ def check_core_settled(slug, sha, root):
 def check_landing_review(slug, sha, root):
     """`(held, why)`: whether the `review` field of the landing record lets the build close (DEPL-dShippedRelease-14 S2): a review
     disposed does, and so does one the policy placed nowhere, on a line that says nobody reviewed the landing, so that this
-    pass never reads as a clean review. `pending` holds, and so does any value outside `REVIEW_PASSES`, an absent field and a
-    record that does not read. It does not check a field against its source, which any push grant can write
+    pass never reads as a clean review. `pending` holds, and `unfired`, each named, and so does any value outside
+    `REVIEW_PASSES`, an absent field and a record that does not read. It does not check a field against its source, which any push grant can write
     (DEPL-dShippedRelease-73)."""
     state, got = read_landing(sha, root)
     if state != RECORDED:
         return False, render_landing_unread(state, got)
     value = got.get("review", "")
-    if value == LANDING_UNSET["review"]:
+    if value in (LANDING_UNSET["review"], REVIEW_FIRED):
         return False, value
     passed = REVIEW_PASSES.fullmatch(value)
     if passed and passed["policy"]:
