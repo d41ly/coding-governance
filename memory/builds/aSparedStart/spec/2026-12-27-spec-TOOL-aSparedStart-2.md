@@ -12,6 +12,8 @@
 | [2026-12-27-build-TOOL-aSparedStart-2-widen-2.md](../build/2026-12-27-build-TOOL-aSparedStart-2-widen-2.md) | widen | — |
 | [2026-12-27-build-TOOL-aSparedStart-2-widen-3.md](../build/2026-12-27-build-TOOL-aSparedStart-2-widen-3.md) | widen | — |
 | [2026-12-27-prompt-TOOL-aSparedStart-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aSparedStart-1-brief.md) | research | TOOL-aSparedStart-1 TOOL-aSparedStart-3 |
+| [2026-12-27-prompt-TOOL-aSparedStart-2-fix.md](../prompts/2026-12-27-prompt-TOOL-aSparedStart-2-fix.md) | research | — |
+| [2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1.md) | diff-review | TOOL-aSparedStart-1 TOOL-aSparedStart-3 |
 
 <!-- /gen:spec-records -->
 
