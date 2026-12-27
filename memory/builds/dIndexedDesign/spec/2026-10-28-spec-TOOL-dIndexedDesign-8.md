@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-8 — the feature level: `design.decompose`'s feature designs, roster and fork records, forks resolved as `design.forks` says
 
-**Status:** CLOSED · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 8 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-8 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 8 · advances TOOL-dIndexedDesign-17
 
 **Carries:** cl-dClosedLoop-0390@a096f77c part 1/2
 **Carries:** node:item.design.decompose
@@ -102,17 +102,20 @@ TOOL-dIndexedDesign-20 S12 each add a sentence.
   feature-design <unit ids>`, its fields one per line: `- **Feature:** feature.<seg>`; `- **Units:**`
   the feature's unit ids; one `- **Interface:** <name> · producer <unit id> · consumers <unit id>[,
   <unit id>] · contract <token>` per interface; one `- **Boundary:** <path>` per path the feature may
-  write, or none. Observed by AC1.
+  write, or none. In the same commit `feature-design` joins the untyped head of `RECORD_KIND_TOKENS`
+  (`tools/memory-tree/tree_lib.py`), since `read_bindings` reads a record of an unlisted kind as malformed.
+  Observed by AC1.
 - **S2** — The one reader, `read_feature_designs(root, slug)` in `tools/memory-tree/design_lib.py`:
   `{feature: {"path", "units", "interfaces": [(name, producer, consumers, contract)], "boundaries"}}`
-  over the build's records bound `feature-design`, read through `tree_lib.read_bindings`. A record
-  naming one feature twice, or two records naming one feature, is a refusal naming both.
+  over the build's records bound `feature-design`, read through `tree_lib.read_bindings`, which admits
+  the kind by S1's token. A record naming one feature twice, or two records naming one feature, is a
+  refusal naming both.
   TOOL-dIndexedDesign-20's structural diff reads these fields and no other. Observed by AC1 and AC2.
 - **S3** — Membership. A unit joins its feature by `**Edges:** implements=feature.<seg>` in its spec,
   read only through `read_spec_edge_lines(text)` (I2, I9). Observed by AC2.
 - **S4** — The roster kind: a row `roster`, tag `record.roster`, writer `hand`, check `memory hygiene`,
-  its purpose "a build's planned units: the README's authored Units table, the roster BUILD-METHOD M2
-  detects", its other columns as §4 "The registry rows" states. It is appended by hand and the kind region
+  its purpose "a build's planned units: the README's authored Units table, the roster the build
+  method detects", its other columns as §4 "The registry rows" states. It is appended by hand and the kind region
   re-rendered by `python record_kinds.py --write`, because its form is `rows`, which `new` refuses. Its
   home is the build README's `<!-- roster:units -->` region, which M2 already names as the roster
   (`memory/guides/BUILD-METHOD.md`, "Detect"), in the file the `build-readme` row also homes. No column of
@@ -124,9 +127,9 @@ TOOL-dIndexedDesign-20 S12 each add a sentence.
   one of the feature's units; (e) a §3 `**hands-off**` bullet, or a `### Interfaces` row of the Design
   section (TOOL-dIndexedDesign-7 S4, read through `read_spec_section(text, "section.design")`), between
   two units of one feature that backticks neither the name nor the contract of an interface the feature
-  declares; (f) a unit's
-  declared write path, by `read_spec_writes` and `check_writes_intersect`, outside every `Boundary` of a
-  feature that declares one. A build with no `feature-design` record is graded by nothing and says so.
+  declares; (f) a unit's declared write path, by `read_spec_writes`, outside every `Boundary` of a feature
+  that declares one: a path is inside a boundary where it equals it or lies under it, so a directory wider
+  than the boundary is a finding. A build with no `feature-design` record is graded by nothing and says so.
   Observed by AC2 and AC3.
 - **S6** — The fork record, kind `fork`, tag `record.fork`, registered by `python record_kinds.py new
   fork --tag record.fork --writer hand --check "memory hygiene" --purpose "one resolved fork of a
@@ -137,7 +140,9 @@ TOOL-dIndexedDesign-20 S12 each add a sentence.
   `memory/builds/<slug>/build/<date>-build-<unit id>-fork-<n>.md`, `<n>` the F-item's number, bound
   `**Serves:** fork <unit id>`; fields `- **Fork:** F<n>`; `- **Level:** unit|feature`; `- **Class:**
   fact|preference|goal`; `- **Resolver:** agent|owner`; `- **Options:**` the admitted options in
-  rank order, joined by ` > `; `- **Pick:**` one of them. Its id is `<unit id>#F<n>`. Observed by AC4.
+  rank order, joined by ` > `; `- **Pick:**` one of them. Its id is `<unit id>#F<n>`. The
+  token `fork` joins the untyped head beside S1's, and TOOL-dIndexedDesign-32 S1 moves it to the typed
+  kinds. Observed by AC4.
 - **S7** — The F-item reader, `read_fork_items(text)` in `design_lib.py`: the body of
   `section.open-questions` through `read_spec_section`, split by the F-item opener the template's
   FORK_ITEM_CUTOFF section states, each item's `F<n>`, its `FACT-QUESTION` flag, its mark's resolver and
@@ -150,8 +155,9 @@ TOOL-dIndexedDesign-20 S12 each add a sentence.
   or after `SPEC_FORK_RECORD_CUTOFF`: each resolved F-item has a fork record for that unit and `F<n>`
   whose `Resolver` equals the mark's; each fork record has its F-item; where the span carries its own
   record, the file's `Options` and `Pick` equal the span's `options:` and `pick:`; and the mark's resolver
-  is one the `forks` value admits for the record's `Class`, as §4 "The forks rule" states. Observed by AC4
-  and AC6.
+  is one the `forks` value admits for the record's `Class`, as §4 "The forks rule" states, a `Class` outside
+  `fact`, `preference` and `goal` admitted by no value. Two records of one unit and `F<n>`, and a record
+  whose F-item carries no mark, are each a finding naming the record. Observed by AC4 and AC6.
 - **S9** — The key. The CLI reads `design.forks` once, by the literal call
   `read_design_policy("design.forks", root)` (I3), and hands its value to `check_fork_records`. The
   row in `tools/policy/catalogue.toml`, owner dIndexedDesign, gains its `summary` and a
@@ -166,7 +172,11 @@ TOOL-dIndexedDesign-20 S12 each add a sentence.
   joins when `SPEC_FORK_RECORD_CUTOFF` is set, a non-zero exit failing 12, held with one announce line
   under `--staged` and `--spec`, as TOOL-dIndexedDesign-6 S7 holds its call: it grades whole builds and
   takes no staged population, where the edge joins now do. `--decompose-fixture <dir> --plant <case>` writes a scratch
-  repository for each case of §6. Observed by AC2 to AC6.
+  repository per case: each state AC2, AC3, AC4 and AC6 read is a plant of its own, none edited by hand, and a
+  plant that sets `design.forks` writes its own `.governance/policy.toml`. Four more plants stage faults no
+  criterion names: `unclaimed-unit`, a design's unit whose spec does not implement the feature;
+  `foreign-party`, a consumer that is none of the feature's units; `boundary-wide`, a write directory wider
+  than the boundary; and `fork-stray`, a record whose F-item the spec does not hold. Observed by AC2 to AC6.
 - **S11** — The item goes live. `item.design.decompose`'s `[[stand-in]]` row leaves
   `tools/loop/loop.toml` in the landing that adds the item's entry to `WITNESS_READERS`, as
   TOOL-dIndexedDesign-1 S7 requires (§8 F6): a reader answering `held` where the build holds a record bound
@@ -178,8 +188,9 @@ TOOL-dIndexedDesign-20 S12 each add a sentence.
   S2). Observed by AC8.
 - **S12** — The keys and the prose. `SPEC_FORK_RECORD_CUTOFF`, the file record's key and never the landed
   `FORK_RECORD_CUTOFF`, which grades the span's, joins the defaults block of
-  `check-memory-hygiene.sh`, `tools/memory-tree/.memory-tree.conf.example`, blank, and
-  `.memory-tree.conf`, set strictly ahead of the corpus. `tools/memory-tree/SPEC-TEMPLATE.template.md`'s
+  `check-memory-hygiene.sh`, `tools/memory-tree/.memory-tree.conf.example` and
+  `.memory-tree.conf`, blank in each, with its blank ledger row and widen record; only the fixture confs arm
+  it. `tools/memory-tree/SPEC-TEMPLATE.template.md`'s
   §8 skeleton paragraph and FORK_ITEM_CUTOFF section gain one paragraph each: a resolved F-item owes a
   fork record from the cutoff, and `design.forks` decides which resolver is admitted;
   `tools/memory-tree/BUILD-METHOD.template.md` M2 names the feature design record as the overview's
@@ -196,7 +207,7 @@ TOOL-dIndexedDesign-20 S12 each add a sentence.
   of `tools/loop/loop.toml`, which says today that an untyped kind "reads version 1 and has no row". This
   unit then adds the row `kind = "record-kind.feature-design"`,
   `version = 1`, `fields` the hash the check prints, to `tools/loop/loop.toml`; `KIT_LOOP_VERSION`
-  moves. Observed by AC10.
+  stays, the lander's to mint. Observed by AC10.
 - **S14** — An untyped kind's empty home. `tools/memory-tree/record_kinds.py#check_record_kinds` reds an
   untyped `fields` row whose home matches no tracked record, and reds the `unarmed` key on any untyped
   row, so neither `feature-design` nor `fork`, which TOOL-dIndexedDesign-32 types one order later, can be
@@ -235,7 +246,7 @@ TOOL-dIndexedDesign-20 S12 each add a sentence.
 - **consumes-from** `TOOL-dIndexedDesign-1` — S7's `WITNESS_READERS` table, to which S11 adds the entry of `item.design.decompose`; without it that item's `[[stand-in]]` row cannot leave
 - **consumes-from** external — the factory `tools/memory-tree/record_kinds.py#add_record_kind` and its registry, with its column flags, and the `unarmed` key S14 widens; the span's fork record, TOOL-dBoundRoles-11's, which S7 reads and S8 joins; `tools/loop/loop.toml`'s `[[item]]` and `[[stand-in]]` rows for `item.design.decompose`, which S11 arms, and the versioned `returns` `tools/loop/loop_items.py#check_record_versions` reads, which S11 writes and S13 widens; each landed
 - **hands-off** `TOOL-dIndexedDesign-20` — `read_feature_designs` and the `Interface` fields its structural diff classifies `additive` or `breaking`, part 2/2 of cl-dClosedLoop-0390
-- **hands-off** `TOOL-dIndexedDesign-32` — the `feature-design` and `fork` kinds of S1 and S6, which that unit makes bind, `fork` typed and `feature-design` untyped (report id 19, HIGH)
+- **hands-off** `TOOL-dIndexedDesign-32` — the `feature-design` and `fork` kinds of S1 and S6, both bound here as untyped kinds, of which that unit types `fork` (report id 19, HIGH)
 - **hands-off** `TOOL-dIndexedDesign-38` — the round-1 spec audit's minors that land on this spec, report ids 6, 31 and 47, each a scope item of that batch unit
 - **hands-off** `TOOL-dIndexedDesign-40` — S12's `SPEC_FORK_RECORD_CUTOFF`, which that unit's S2 writes blank in this unit's pass commit, with the blank ledger row its S5 widens there, armed only in this unit's fixture confs (id 2)
 - **hands-off** `TOOL-dIndexedDesign-42` — S6's fork home and `Fork` field, S8's `check_fork_records` and the fork plants, which that unit numbers within the build and keys by the `Fork` field (id 12)
@@ -324,29 +335,31 @@ record grades.
 
 | Minted | Kind | Lexicon cell |
 |---|---|---|
-| `read_feature_designs`, `check_feature_designs`, `read_fork_items`, `check_fork_records` | functions in `design_lib.py` | `py.function`, asked at the pass |
-| `--decompose`, `--decompose-fixture` | flags of `design_lib.py` | `cli.flag`, asked at the pass |
-| `feature-design`, `fork`, `roster` | record kinds, rows of `record-kinds.toml` | none |
+| `read_feature_designs`, `check_feature_designs`, `read_fork_items`, `check_fork_records` | functions in `design_lib.py` | `py.function`, satisfied |
+| `--decompose`, `--decompose-fixture` | flags of `design_lib.py` | none: the lexicon, asked, has no flag surface |
+| `feature-design`, `fork`, `roster` | record kinds, rows of `record-kinds.toml`, the first two also tokens of `RECORD_KIND_TOKENS` | none |
 | `Feature`, `Units`, `Interface`, `Boundary`, `Fork`, `Level`, `Class`, `Resolver`, `Options`, `Pick` | record fields | none |
 | `SPEC_FORK_RECORD_CUTOFF` | conf key | none |
 | `feature.<seg>` | id namespace, dTotalRecall's | none |
 | `record-kind.feature-design` version 1 | `[[record-version]]` row of `loop.toml`, S13 | none |
 | `untyped-version`, `untyped-unregistered` | `loop_items.py check --selftest` cases, S13 | none |
 | `unarmed-untyped-empty` | `record_kinds.py` fixture plant, S14 | none |
-| the `item.design.decompose` reader | function in `tools/loop/witness_readers.py`, S11 | `py.function`, asked at the pass |
+| the `item.design.decompose` reader | function in `tools/loop/witness_readers.py`, S11 | `py.function`, satisfied |
 
 ### Migration
 
-None: no feature design record exists, and the fork join starts at a cutoff ahead of the corpus.
+None: no feature design record exists, and the fork join is off while its cutoff is blank.
 
 ### Rollout
 
-Live at landing. The decompose item's stand-in leaves in the same commit as its witness lands.
+The verb and the decompose item's witness are live at landing, and the item's stand-in leaves in the same
+commit as its witness lands. Check 12's call waits for `SPEC_FORK_RECORD_CUTOFF` to hold a date.
 
 ### Files touched (estimate)
 
 - `tools/memory-tree/design_lib.py`: S2, S5, S7, S8, S9, S10
 - `tools/memory-tree/record-kinds.toml`: S1, S4, S6, written by the factory and by hand; S14's header
+- `tools/memory-tree/tree_lib.py`: the tokens of S1 and S6
 - `tools/memory-tree/record_kinds.py`, `tools/memory-tree/README.md`: S14
 - `tools/memory-tree/HYGIENE.template.md`, render `memory/HYGIENE.md`: the kind region
 - `tools/memory-tree/marker-contract.test.sh`: S7's third reader of the section 8 table
@@ -356,13 +369,19 @@ Live at landing. The decompose item's stand-in leaves in the same commit as its 
   of S12's key (TOOL-dIndexedDesign-40 S5)
 - `tools/memory-tree/SPEC-TEMPLATE.template.md`, render `memory/TEMPLATE-SPEC.md`: S12
 - `tools/memory-tree/BUILD-METHOD.template.md`, render `memory/guides/BUILD-METHOD.md`: S12
-- `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`: S9; the mirror
-  `.governance/policy.json` holds values and not summaries, so it does not move
+- `tools/policy/catalogue.toml`, `tools/policy/unsummarised-keys.txt`: S9
+- `.governance/policy.json`: the mirror rendered again, its keys unchanged and its catalogue blob id moved,
+  in a second commit of the pass, since it reads the committed catalogue
 - `help/reference/policy.md`, `memory/project/docs-undocumented.txt`: S9's render and the drained row
+- `help/policy.md`, `help/loop.md`, `tools/loop/README.md`: the key, the untyped kind's version and the armed
+  item, stated for their readers
 - `tools/loop/loop.toml`: S11, and S13's `[[record-version]]` row and comment
 - `tools/loop/witness_readers.py`: S11's entry
 - `tools/loop/loop_items.py`: S13's admission, its docstring and its two selftest cases
-- `tools/loop/loop_lib.py`: `KIT_LOOP_VERSION` only
+- `.claude/agents/gov-architect.md`, `.claude/agents/gov-planner.md`, `.claude/agents/gov-spec-writer.md`:
+  rendered again in that second commit, since the agent render also reads a committed revision
+- `memory/map/generated/symbols.json`, `memory/guides/SESSION-KICKOFF.md`, `memory/project/shell-role.txt`:
+  the map, the kickoff stamp and the shell-line rows with their widen record, which follow the files above
 
 ### Alternatives rejected
 
@@ -393,8 +412,8 @@ Live at landing. The decompose item's stand-in leaves in the same commit as its 
 - testing — each check's plant red and its clean twin green, each `design.forks` value planted, the
   F-item case table.
 - migration — none.
-- user docs — the spec template's §8 paragraphs and M2's sentence; `help/policy.md` lists keys from
-  the catalogue, whose row gains its summary.
+- user docs — the spec template's §8 paragraphs and M2's sentence; `help/policy.md` states
+  `design.forks` and `help/loop.md` an untyped kind's version; `help/reference/policy.md` renders the summary.
 
 ## 6. Acceptance criteria
 
@@ -414,9 +433,9 @@ Live at landing. The decompose item's stand-in leaves in the same commit as its 
   Red when: an edge between two units of one feature names no declared interface and passes.
 - **AC4** — When `design_lib.py --decompose tFix` runs over `--plant fork-unrecorded`, a spec dated at
   the cutoff whose `F1` carries an agent mark and no fork record, it exits 1 naming the unit and `F1`;
-  with the fork record written, it exits 0; with the record's `Resolver` reading `owner`, it exits 1
-  naming the disagreement; with its `Pick` naming another option than the span's `pick:`, it exits 1 naming
-  both.
+  over `--plant fork-recorded`, which holds that record, it exits 0; over `--plant fork-resolver`, whose
+  record's `Resolver` reads `owner`, it exits 1 naming the disagreement; over `--plant fork-pick`, whose
+  record's `Pick` names another option than the span's `pick:`, it exits 1 naming both.
   Red when: a resolved F-item with no record passes, or a resolver or pick mismatch passes.
 - **AC5** — When `python -c` runs `read_fork_items` over each row of the marker-contract harness's section 8
   table dated at or after that table's `FORK_ITEM_CUTOFF`, every row returns the verdict the two awk readers give: the opener spellings, an option bullet inside a span, a quoted
@@ -424,10 +443,11 @@ Live at landing. The decompose item's stand-in leaves in the same commit as its 
   absent and with a pick off its options.
   Red when: a row's Python verdict and awk verdict differ.
 - **AC6** — When `design_lib.py --decompose tFix` runs over `--plant fork-classes`, a `preference` and a
-  `fact` fork each resolved by an agent mark with its record, it exits 0 with no policy file; with a
-  planted `.governance/policy.toml` setting `design.forks = "preference-forks-park"` it exits 1 naming
-  only the `preference` fork; with `design.forks = "owner-decides-all"` it exits 1 naming both, and the
-  same plant with both marks `owner` exits 0.
+  `fact` fork each resolved by an agent mark with its record, it exits 0 with no policy file; over
+  `--plant fork-classes-park`, whose own `.governance/policy.toml` sets
+  `design.forks = "preference-forks-park"`, it exits 1 naming only the `preference` fork; over `--plant
+  fork-classes-held`, which sets `design.forks = "owner-decides-all"`, it exits 1 naming both; and over
+  `--plant fork-classes-owner`, that value with both marks `owner`, it exits 0.
   Red when: a value admits a mark the forks rule refuses, or refuses one it admits.
 - **AC7** — When `python policy.py get design.forks` runs with no policy file it prints
   `agents-feature-rich-expandable`, after `python policy.py lists --write` the unsummarised list no
@@ -460,7 +480,7 @@ Live at landing. The decompose item's stand-in leaves in the same commit as its 
 
 ## 7. Gates
 
-`memory hygiene` · `memory-hygiene self-test` · `kit/dogfood doc parity` · `policy check` · `policy fixtures` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `branch-guard self-test` · `loop item kind` · `loop definition` · `loop transition tables` · `loop position fixtures` · `kit version markers` · `marker contracts` · `record-kinds` · `docs` · `govkit selftest`
+`memory hygiene` · `memory-hygiene self-test` · `kit/dogfood doc parity` · `policy check` · `policy fixtures` · `recall floor` · `recall floor arms` · `transition-audit arms` · `straggler-guard arms` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `branch-guard self-test` · `loop item kind` · `loop definition` · `loop transition tables` · `loop position fixtures` · `kit version markers` · `marker contracts` · `record-kinds` · `docs` · `govkit selftest` · `check-wiring self-test`
 
 New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC2 AC3 AC4 AC6 · each decompose plant red under check 12 and its clean twin green, and the three `design.forks` values planted, staged by dropping the fork record · none
 
@@ -539,18 +559,19 @@ New arm: tools/loop/loop_items.py · covers AC10 · the `untyped-version` and `u
 - rev-5 · 2026-12-03 · §7 · the leg line gains `branch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-6 · 2026-12-04 · §2 preamble, S11, S13 · §3 Edges · §4 What it does not check, Inventory, Files touched · §6 AC8, AC10 · §7 · the landed preconditions re-cite `tools/memory-tree/record_kinds.py#add_record_kind` and `tools/loop/loop.toml` and drop the wait, and S13 admits an untyped kind's `[[record-version]]` row in `tools/loop/loop_items.py#check_record_versions` and adds `record-kind.feature-design`'s, so S11's `@1` pin is served inside this build, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 11, 12.
 - rev-7 · 2026-12-26 · §1 · §2 preamble, S1, S4, S6 to S14 · §3, its Edges · §4 Evidence, The registry rows, Inventory, Files touched, Alternatives rejected · AC4, AC5, AC8, AC9 · §7 · §8 F4, F5, F6 · §10 · a fork record now sits in the section 8 span, so S8 joins the file's ranking and pick to it; the factory takes its columns as flags and writes no `rows` row; the registry check refuses `unarmed` on an untyped row, which S14 lifts; the stand-in leaves only with a `WITNESS_READERS` entry; M2's clause is priced against the spent budget; the leg line gains `marker contracts`, `record-kinds`, `docs`, `govkit selftest`, `loop transition tables` and `loop position fixtures`; the Edges gain the consumes-from TOOL-dIndexedDesign-1 for `WITNESS_READERS`, and S12's blank key owes a ledger row and a widen record, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-8 · 2026-12-27 · §2 S1, S2, S4, S5, S6, S8, S10, S12, S13 · §3 Edges · §4 Inventory, Migration, Rollout, Files touched · §5 user docs · AC4, AC6 · §7 · §10 · folds `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-600`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-601`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-602`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-603`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-604`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-605`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-606`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-607`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-608` against the pass commits e08cb772ce and a6b9a37be2: both tokens join the untyped head here; the cutoff ships blank; a write is held inside its boundary; the fork join refuses a doubled record, an open fork's record and an unlisted class; each state AC2, AC3, AC4 and AC6 read is a plant of its own; Files touched gains the pages and the renders that follow, the mirror among them, and no kit version moves; §7's leg line gains `check-wiring self-test`, which the agent files trip; no lexicon surface grades a flag; the roster's purpose cites no section, by `2026-12-26-prompt-TOOL-dIndexedDesign-32-fold`.
 
 ## 10. Reuse audit
 
-The seams extended are `read_spec_edges`, `read_spec_writes` and `check_writes_intersect` of
-`tools/memory-tree/design_lib.py`, `tree_lib.read_bindings` for the records, the record-kind factory
-(TOOL-dTotalRecall-1 S9), the item rows and stand-ins (TOOL-dDeclaredLoop-12 S2, -13 S8), and check 12's
-F-item grammar, twinned through the marker-contract table rather than imported; each verified at
-`04fefcde5c`. Scout C's citations held at `4bf0f400d`. `python tools/codebase-map/reuse_lookup.py "declare a feature's interfaces
-between its units and join each resolved fork to a record"` (retired since by TOOL-dLinkedLibrary-3) ranked name stems (`resolve`, `records`,
-`units`, `resolve_kit_dir`, `declares`); none declares an interface or joins a fork, and scout C's
-second probe found only `govkit` `classify_row` and `census.classify`, which classify unrelated rows,
-so no existing seam fits the feature record or the fork join and S2, S5, S7 and S8 add them beside the
-readers they call. PLAY-dOrderedCharter-36 S5's widening classifier is part 2's seam, not this unit's.
+The seams extended are `read_spec_edges` and `read_spec_writes` of `tools/memory-tree/design_lib.py`,
+`tree_lib.read_bindings` for the records, the record-kind factory (TOOL-dTotalRecall-1 S9), the item rows
+and stand-ins (TOOL-dDeclaredLoop-12 S2, -13 S8), and check 12's F-item grammar, twinned through the
+marker-contract table rather than imported; each verified at `04fefcde5c`. Scout C's citations held at
+`4bf0f400d`. `python tools/codebase-map/reuse_lookup.py "declare a feature's interfaces between its units
+and join each resolved fork to a record"` (retired since by TOOL-dLinkedLibrary-3) ranked name stems
+(`resolve`, `records`, `units`, `resolve_kit_dir`, `declares`); none declares an interface or joins a fork,
+and scout C's second probe found only `govkit` `classify_row` and `census.classify`, which classify
+unrelated rows, so no existing seam fits the feature record or the fork join and S2, S5, S7 and S8 add them
+beside the readers they call. PLAY-dOrderedCharter-36 S5's widening classifier is part 2's seam, not this unit's.
 
 Recall terms used: `python tools/memory-recall/query.py "how does design decompose a build into features with declared interfaces and resolve forks by policy" --terms "feature level feature design interfaces producer consumers contract decompose fork record design.forks roster"`
