@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-95 — `check_unleased` reads the hand-over's epoch, so a spec run's close survives its build run
 
-**Status:** CLOSED · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 12 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-159 DEPL-dShippedRelease-161
+**Status:** CLOSED · rev-7 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 12 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-159 DEPL-dShippedRelease-161
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -24,6 +24,8 @@
 | [2026-11-03-prompt-DEPL-dShippedRelease-95-1-spec-reviewer.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-95-1-spec-reviewer.md) | journal | — |
 | [2026-12-26-prompt-DEPL-dShippedRelease-95-1-spec-writer.md](../prompts/2026-12-26-prompt-DEPL-dShippedRelease-95-1-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-95-build-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-95-build-brief.md) | research | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-95-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-95-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-95-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-95-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-95-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-95-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
 
@@ -42,7 +44,14 @@ hand-over, so the term asks whether it happened and not what the lease reads now
 - **S1** — The field. `LANDING_FIELDS` gains `handover-epoch`, written `-` by `--deploy record`, settable
   by `set_landing_field`, and the `landing` row of `tools/memory-tree/record-kinds.toml` gains it in the same
   pass, since `tools/memory-tree/record_kinds.py#check_row` reds a row whose `fields` and `source` differ. `run_unlease --as landed` on a true `test_carry_forward_landing` writes the
-  hand-over's epoch to it as its last step, after unit 4 S8's mailbox and unit leases. Observed by AC2.
+  hand-over's epoch to it as its last step, after unit 4 S8's mailbox and unit leases. The release that hands
+  the build lease over ends its record on the line `handover: <landed sha>`, and `read_handover_epoch`, the
+  verb `deploy_items.py handover-epoch --slug <slug> --sha <sha>`, finds the epoch of that hand-over in the
+  lease's own history by that line, whoever holds the lease since. `run_unlease` asks it before any write and
+  again after the release, then writes the field, so a walk killed between the release and the write is
+  finished by the next one with the epoch of its own hand-over. It prints `already handed over`, exit 0, only
+  where that history names this landing. A lease released any other way names no landing, so it is refused,
+  exit 2, on a line that says to take it first with `--lease acquire build <slug>`. Observed by AC2.
 - **S2** — The read, narrowed to a caller. `read_lease_epoch(slug, root)` in `tools/loop/deploy_items.py` runs
   the landed `unattended.sh --lease status build <slug>`
   (`tools/unattended/unattended.sh#print_lease_status`), one bounded read of the remote, and answers the sixth
@@ -51,13 +60,28 @@ hand-over, so the term asks whether it happened and not what the lease reads now
   stands and exits 0. Observed by AC1, AC3.
 - **S3** — The term. `check_unleased` on a true test passes when the field is not `-` and S2 is at or
   above it, reading no unit lease and no mail ref, which are the next run's. S2's dead read holds,
-  printing `dead probe`. Every other case stands as unit 4 S11 says. Observed by AC1, AC3.
+  printing `dead probe`. Every other case stands as unit 4 S11 says, except that a unit lease which reads
+  `released` under a terminal build lease holds nothing: nobody holds it, and no act would ever end it
+  (DEPL-dShippedRelease-161). One that is live, held or stale still holds the close. The notice asks the
+  lease's history as S1 does: `test_lease_ended`, which `run_deploy_notify` alone still calls, reads the
+  mailbox as closed where the build lease is terminal or its history names this landing's hand-over, whoever
+  holds the lease now, so a walk run again beside the next run posts nothing into that run's mailbox.
+  Observed by AC1, AC3.
+- **S4** — The landing a close names (DEPL-dShippedRelease-159). The closing line of `--close` and the Land
+  section of the unattended Skill name `--deploy land <slug>`, which takes the build's turn in the landing
+  queue, where `RUN_CLAIMS` is on and the loop kit resolves, and the plain lander elsewhere.
+  NOT OBSERVED by a criterion of §6: a check in the case `engine-two-runs-late-close` and a row of
+  `tools/unattended/unattended.test.sh` observe the closing line.
+- **S5** — The parameter's name (DEPL-dShippedRelease-164). `tools/loop/breakpoints.py#read_breakpoints` takes
+  its commit as `at`, the name `read_tag_policy` has, at the function and its caller, so `rev` is free there.
+  NOT OBSERVED by a criterion of §6: it is a rename that changes no behaviour.
 
 ## 3. Non-goals (OUT)
 
 - The late route: DEPL-dShippedRelease-94, the other half of item H6.
 - The closing landing's tombstone: unit 69 S4 stands.
-- A second reader of a lease's history: §4's alternative.
+- A reading of a lease's history for a bare `released` record: §4's alternative. S1 reads it for the line that
+  names this landing and for nothing else.
 
 ### Edges
 
@@ -81,8 +105,13 @@ hand-over, so the term asks whether it happened and not what the lease reads now
 ### Supersedes
 
 - Unit 69 S3's "accepts a released build lease".
+- Unit 69 S2's `already handed over`, which the closer printed over any released lease of a carry-forward
+  landing with no mail left: S1 says it only where the lease's history names this landing.
+- Unit 69 S2's rule for the notice, which read the mailbox as closed where the build lease reads terminal or
+  released: S3's reading of the lease's history.
 - Unit 1 §4 "Data model": one line, `handover-epoch: - | <n>`, after `carries`; S6's settable list gains the key.
-- Unit 4 S11's term for a true test only.
+- Unit 4 S11's term for a true test, and on any landing its hold on a unit lease that reads `released` under a
+  terminal build lease.
 
 ### Inventory
 
@@ -90,6 +119,10 @@ hand-over, so the term asks whether it happened and not what the lease reads now
 |---|---|---|
 | `read_lease_epoch` | function, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at writing |
 | `handover-epoch` | landing record field | none |
+| `read_handover_epoch`, `print_handover_epoch` | functions, `tools/loop/deploy_items.py` | `py.function`, each OK by `--suggest` at `f7a09af21d` |
+| `handover-epoch` | a verb of `tools/loop/deploy_items.py`, which the driver asks | none |
+| `handover: <landed sha>` | the line that ends a hand-over's lease record | none |
+| `read_handover_epoch`, `write_handover_epoch`, `render_land_command` | shell functions, `tools/unattended/unattended.sh` | `sh.function`, each OK by `--suggest` at `f7a09af21d` |
 
 ### Migration
 
@@ -98,25 +131,32 @@ None. The record is new in this build, so no landed record lacks the field.
 ### Files touched (estimate)
 
 - `tools/loop/deploy_items.py`: S1, S2, S3
-- `tools/unattended/unattended.sh`: S1, `run_unlease`
+- `tools/unattended/unattended.sh`: S1, `run_unlease`; S4, `render_land_command`
+- `tools/unattended/unattended.test.sh`: a row for each new exit of the driver
 - `tools/memory-tree/record-kinds.toml`: S1's field on the `landing` row
 - `tools/loop/deploy_fixture.py`: the case of §6
+- `tools/loop/breakpoints.py`: S5
+- `tools/loop/README.md`: the field, the term and the hand-over's line
+- `tools/unattended/SKILL.template.md`, rendered to `.claude/skills/unattended/SKILL.md`: S4's Land section
+- `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`: what `--deploy unlease` and `--deploy close` do and print
+- `tools/unattended/STOPS.template.md`, rendered to `memory/guides/UNATTENDED-STOPS.md`: what ends a build lease
+- `help/deploy.md`: the field, the hand-over and the close that comes after it
 
 ### Alternatives rejected
 
 - **Reading `--claims` for a holder other than this run.** A stale take-over of this same landing reads the same, so the term would pass while a second node is mid-walk.
-- **Walking the lease ref's chain for a `released` record.** It finds an earlier landing's hand-over on a slug that landed twice, and the field is this landing's own.
+- **Walking the lease ref's chain for a bare `released` record.** It finds an earlier landing's hand-over on a slug that landed twice. S1's record names its landing, so the chain is read for that line alone, and the close asks the field.
 
 ## 5. Production-readiness checklist
 
 - security — N/A — no new write path, stored-content class, outbound call or automation surface.
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
-- error / empty / loading states — S3 names the dead probe, and AC3 plants it.
+- error / empty / loading states — S3 names the dead probe, and AC3 plants it. S1 refuses a lease released by hand, naming the act that takes it back.
 - observability — the term prints `check_unleased — carried · epoch <n> ≥ <hand-over>` on a pass.
-- risks — the stated repair is the unit's only change; a wrong reading reds at its own fixture.
-- testing — the criteria of §6 and the arm of §7.
+- risks — a wrong reading of the stated repair reds at its own fixture. S4 and S5 ride with it: S4 has a check of its own, and S5 is a rename that changes no behaviour.
+- testing — the criteria of §6 and the arms of §7.
 - migration — N/A — the record is new in this build, so no landed record lacks the field.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `help/deploy.md` states the field, what `unlease` writes and prints, a lease released by hand among it, and that `close` passes whether or not the next run holds the lease. `tools/loop/README.md`, the verbs and stops guides and the Skill, which render from their templates, state the same rules.
 
 ## 6. Acceptance criteria
 
@@ -134,16 +174,20 @@ None. The record is new in this build, so no landed record lacks the field.
 
 ## 7. Gates
 
-`unattended kit gate` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `integrations release`
+`unattended kit gate` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `integrations release` · `check-wiring self-test` · `lexicon naming predicates` · `recall floor` · `recall floor arms`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `engine-two-runs-late-close`, its failing case a released lease read alone · none
+
+New arm: tools/unattended/unattended.test.sh · covers none · a row for each new exit of the driver and one for the landing a close names, its failing case a crash of the `handover-epoch` reader taken for a landing that handed nothing over · none
 
 ## 8. Open questions
 
 - **F1 — What proves the hand-over happened?** Options: (a) a landing-record field, the epoch; (b) the
-  holder in `--claims`; (c) the lease chain. (b) cannot tell a take-over from the next run, and (c)
-  reads an earlier landing's hand-over. RESOLVED (agent, 2026-11-01, delegated): (a), rung 3, a witness
+  holder in `--claims`; (c) the lease chain, read for a bare `released` record. (b) cannot tell a take-over from the
+  next run, and (c) reads an earlier landing's hand-over. RESOLVED (agent, 2026-11-01, delegated): (a), rung 3, a witness
   of this landing alone. widens: none · relaxes: none
+  As built, (a) stands as what the close asks, and S1's line `handover: <landed sha>` in the lease's own record,
+  which (c) as put here did not have, is how a later walk finds the epoch to write.
 
 ## 9. Revision log
 
@@ -153,13 +197,15 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `engine-two-runs-
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-26 · §2, §3, §4, §6 AC1, §10 · re-grounded on HEAD `04fefcde5c`: the landed `--lease status` prints a lease's epoch, so S2 narrows to calling it, S1's field joins the record-kind row its gate compares, the hand-over rule is cited as landed, and the close move is row T3, the table holding no T10, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §2 S2 and S3, §4, §6 AC3: the landed verb exits 0 over a malformed record and prints its epoch as it stands, so S2 reads a sixth field that is no positive integer as dead, as DEPL-dShippedRelease-125 S26 states.
 - rev-6 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-7 · 2026-12-28 · §2 S1, S3, S4 and S5, §3, §4 Supersedes, Inventory, Files touched and the rejected alternative, §5, §7, §8 F1, §10 · the built unit's deviation records folded, each checked against the pass commit `f7a09af21d`: 2026-12-28-build-DEPL-dShippedRelease-95-deviation-950 (the release's own record names the landing it handed over, and the epoch is found by that line), 2026-12-28-build-DEPL-dShippedRelease-95-deviation-951 (a lease released by hand is no hand-over and is refused), 2026-12-28-build-DEPL-dShippedRelease-95-deviation-952 (a unit lease that reads `released` under a terminal build lease holds no close), 2026-12-28-build-DEPL-dShippedRelease-95-deviation-953 (the notice asks the lease's history whether the mailbox is closed) and 2026-12-28-build-DEPL-dShippedRelease-95-deviation-954 (DEPL-dShippedRelease-159 and DEPL-dShippedRelease-164 join the scope as S4 and S5, with the suite rows, the guides, the README and the help page, whose paths trip the legs the leg line gains). No status, and no criterion's label or text, moved.
 
 ## 10. Reuse audit
 
 The seam extended is `check_unleased` and `run_unlease` (unit 4 S8, S11, unit 69 S3), the record's field set (unit 1
 S1), and for the epoch the landed `tools/unattended/unattended.sh#print_lease_status`, which S2 calls. The scout's
 record, `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names the closer and no reader of a hand-over's
-epoch, and no existing seam holds a witness of one landing's hand-over, which S1 adds. The
+epoch, and no existing seam holds a witness of one landing's hand-over, which S1 adds on the lease's own
+record and on the landing record. The
 recall probe surfaced unit 69 and report item H6, which agree with this reading.
 
 Recall terms used:

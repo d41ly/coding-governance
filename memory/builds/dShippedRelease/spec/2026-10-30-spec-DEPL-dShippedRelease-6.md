@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-6 — the first engine adapter, `compose-systemd`, for signed container images
 
-**Status:** CLOSED · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-7 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0416@7154a42c whole
 
@@ -21,6 +21,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-6-widen-34.md](../build/2026-12-28-build-DEPL-dShippedRelease-6-widen-34.md) | widen | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
 | [2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md](../prompts/2026-11-03-prompt-DEPL-dShippedRelease-1-parents-crosscheck.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-15 DEPL-dShippedRelease-30 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-78 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-123 DEPL-dShippedRelease-125 DEPL-dShippedRelease-129 DEPL-dShippedRelease-138 DEPL-dShippedRelease-144 |
+| [2026-12-28-prompt-DEPL-dShippedRelease-6-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-6-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-6-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-6-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-6-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-6-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-6-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-6-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-13 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
@@ -54,15 +56,21 @@ This unit owns no node. It reads `item.release.promote`, `policy-key.deploy.runs
 - **S2** — The compare-and-swap, built because the hosts offer none (§8 F1). One POSIX `sh` script,
   `tools/integrations/engines/compose-systemd-host.sh`, reaches the host on stdin through the environment's
   `transport`, with its values as quoted positional arguments. It takes the lock `<state-dir>/<E>.lock` with
-  `mkdir`, reads the live digest, compares it with `--expect` inside the lock, swaps, and clears the lock in
-  an `EXIT` trap. A lock already held exits as `locked` and is never broken. Observed by AC2, AC4.
+  `mkdir`, reads the live digest, compares it with `--expect` inside the lock, swaps, reads the digest again
+  (S3), and clears the lock in an `EXIT` trap. A lock already held exits as `locked` and is never broken. Observed by AC2, AC4.
 - **S3** — The two host kinds. Under `host-kind = "compose"` the swap writes `<state-dir>/<E>.env` holding
-  `GOV_IMAGE=<image>@<digest>`, and runs `docker compose -p <unit> --env-file <that file> up -d`; the live
-  digest is `docker inspect` of the project's containers. Under `host-kind = "systemd"` the swap writes the
+  `GOV_IMAGE=<image>@<digest>`, and brings the project up from the files it was made from: `docker compose -p
+  <unit> … up -d`, with the project directory, the compose files and the env files that compose itself wrote on
+  the running containers, or the project directory's `.env` where they name no env file. Each of those env
+  files goes before the engine's own `--env-file`, since an `--env-file` takes the place of the project's
+  `.env`, and `GOV_IMAGE` stands in the command's environment too, since one exported on the host outranks the
+  file. The live digest is `docker inspect` of the project's containers. Under `host-kind = "systemd"` the swap writes the
   override file `<unit>.service.d/gov-image.conf` holding `Environment=GOV_IMAGE=<image>@<digest>`, then
   runs `systemctl daemon-reload` and `systemctl restart <unit>`; the live digest is
   `systemctl show <unit> -p Environment` read with `ActiveState=active`. An adopter's compose file or unit
-  names `GOV_IMAGE`; a host naming nothing else keeps working by hand. Observed by AC3, AC5.
+  names `GOV_IMAGE`; a host naming nothing else keeps working by hand. After either swap the digest is read
+  again inside the lock, and a swap that changed nothing, as where the file does not name `GOV_IMAGE`, is
+  refused with its reason. Observed by AC3, AC5.
 - **S4** — Signed images only. Before the lock, `check_signature` resolves `<image>:<tag>` to its digest and
   runs the environment's `verify-signature` command with `{image}` filled in as `<image>@<digest>`. A
   non-zero exit, a missing command and an empty value each refuse, nothing swapped. The adapter names no
@@ -90,7 +98,10 @@ This unit owns no node. It reads `item.release.promote`, `policy-key.deploy.runs
   `fallback = "no release; the build closes at landing"`, and `cas = "built"`, beside the three fields
   `tools/runtime/points.py#check_points` refuses a row without, `tenancy = "project"`, `retention = "none"` and
   `region = "remote"`. `probe` is `read-current`,
-  whose failed read is a dead probe and never green. Observed by AC8.
+  whose failed read is a dead probe and never green. It takes an environment, so
+  `check_adapter_probe(row, root, words)` takes the words that follow the probe and `run_release_pick` hands
+  the environment to a deploy engine's; a verify's probe takes none, as before. The kit's README and the
+  header's text in `adapters.py` say so. Observed by AC8.
 - **S7** — The static cross-key rule, `check_engine_runs(row, runs)` in `tools/integrations/adapters.py`: a
   `deploy-engine` row whose `cas` is `none` is refused unless `deploy.runs` reads `operator`, and a `cas`
   outside `native`, `built` and `none` is refused. `python adapters.py --check` runs it over every engine
@@ -154,7 +165,7 @@ This unit owns no node. It reads `item.release.promote`, `policy-key.deploy.runs
 |---|---|---|
 | 0 | done, or `already there` | `release.verify` |
 | 3 | `--expect` differs from the live digest | nothing promoted and nothing recorded |
-| 2 | refused: a value unset, the signature refused, or an argument | refused → retry, then an owner item |
+| 2 | refused: a value unset, the signature refused, an argument, or a swap that changed nothing | refused → retry, then an owner item |
 | 4 | unreachable, or `locked` | retry, then an owner item |
 
 `rollback` is `promote` with the rolled-back SHA's image: one code path, `run_host_script`, so the
@@ -171,11 +182,12 @@ the live digest has moved, and the script exits 3 with nothing swapped.
 | `state-dir` | `pattern`, an absolute POSIX path | `/var/lib/gov-release` | the lock and env file |
 | `tag` | `pattern`, holding `{sha}` or `{sha12}` | `{sha}` | how a SHA names its image |
 | `transport` | `pattern`, words of `[A-Za-z0-9_./:@=+-]`, or empty | empty, run locally | the argv prefix reaching the host, split once by `shlex.split` |
-| `verify-signature` | `pattern`, the same words plus `{}`, or empty | empty, refused at use | the command checking `{image}` |
+| `verify-signature` | `pattern`, the same words plus `{}`, holding `{image}` somewhere, or empty | empty, refused at use | the command checking `{image}` |
 
 A value reaches the host script only as a quoted positional argument after `sh -s --`, and each row's
 pattern admits no shell metacharacter, so `check_value` at the file is the one validation. "Or empty" is the
-row's `or = [""]`, never a pattern matching nothing.
+row's `or = [""]`, never a pattern matching nothing. `verify-signature` must hold `{image}`, since a command that
+never names the image checks nothing about what is promoted, and its zero exit would promote an unsigned one.
 
 ### Inventory
 
@@ -196,7 +208,8 @@ Dark: no environment is listed by default, so nothing calls the adapter until an
 
 - `tools/integrations/engines/compose_systemd.py` (new)
 - `tools/integrations/engines/compose-systemd-host.sh` (new)
-- `tools/integrations/adapters.py`: `check_engine_runs`
+- `tools/integrations/adapters.py`: `check_engine_runs`, and the words `check_adapter_probe` takes
+- `tools/integrations/release.py`: the pick's words to the probe (S6), and `check_engine_runs` called (S7)
 - `tools/integrations/kit.toml`: the files and the leg `compose-systemd engine fixtures`
 - `tools/runtime/points.toml`: the `[[adapter]]` row
 - `tools/policy/catalogue.toml`: the seven rows
@@ -205,6 +218,13 @@ Dark: no environment is listed by default, so nothing calls the adapter until an
 - `help/reference/policy.md`: rendered from the catalogue by `render_playbook.py --reference`
 - `tools/gate-legs.json`: rendered by `leg_factory.py --write` from the kit's `[[gate_leg]]`
 - `help/release.md`: the section of S9
+- `tools/integrations/README.md`: the engine's two files, and the probe row of S6
+- `tools/govkit/subject-pins.tsv`: the new leg's pin
+- `tools/run-gates/selftest-budgets.txt`: the new leg's budget row
+- `memory/project/shell-role.txt`: the host script's row, widened by its own record in this build's `build/` folder
+- `memory/map/features/integrations.md`: the dossier's claim of the new leg, and its seam
+- `memory/map/generated/`: the map, rendered again
+- `memory/guides/SESSION-KICKOFF.md`: the stamp alone, since `tools/gate-legs.json` moved
 
 ### Alternatives rejected
 
@@ -224,11 +244,12 @@ Dark: no environment is listed by default, so nothing calls the adapter until an
 
 - security: a value reaches the host only as a quoted argument, under a pattern admitting no shell
   metacharacter. The adapter reads no secret, so `grant` is `anonymous`, and the adopter's `transport`
-  program holds its own key. `verify-signature` is required: an empty value refuses, deny by default.
+  program holds its own key. `verify-signature` is required: an empty value refuses, deny by default,
+  and one without `{image}` is refused at the policy file.
 - perf / scale: one transport round trip per verb, plus a registry resolve on a promote.
 - error / empty / loading states: unreachable and `locked` exit 4; a stale `--expect` exits 3; a value unset
-  refuses naming the key.
-- observability: each verb prints one line; `read-current` is the header's probe.
+  refuses naming the key, and a swap that changed nothing refuses with its reason.
+- observability: each verb prints one line; `read-current` is the header's probe, handed the environment.
 - risks: the lock binds only this adapter. A person running `docker compose up` between the compare and the
   swap is not stopped, though the next compare reads what they did. A killed script leaves `<E>.lock`, which
   stops every later promote until the owner removes it: the item's owner-item route carries that.
@@ -279,7 +300,7 @@ Dark: no environment is listed by default, so nothing calls the adapter until an
 
 ## 7. Gates
 
-`policy fixtures` · `policy check` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `integrations adapters` · `integrations release`
+`policy fixtures` · `policy check` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix`
 
 New arm: tools/integrations/engines/compose_systemd.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC10 · the fixture's `stale-rollback`, its failing case a compare that reads the env file · none
 New arm: tools/integrations/adapters.py · covers AC8 AC9 · a planted `cas = "none"` row under `landing-node` · none
@@ -317,6 +338,7 @@ New arm: tools/integrations/adapters.py · covers AC8 AC9 · a planted `cas = "n
 - rev-4 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-5 · 2026-12-26 · §2, §3, §4, §6 AC7, §7, §10 · re-grounded on HEAD `04fefcde5c`: the parents read as landed, the adapter row gains the three fields the registry's check demands, the seven catalogue rows owe an `unnamed-keys` widening, a reader literal the coverage arm matches and a re-rendered reference page, a planted policy file is a committed one because the reader takes the landed revision, AC7 states the exit `policy.py check` gives, the leg line gains the legs `memory/project/` trips, and line citations become symbols and rows, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §2 S5, §4: the seven rows also owe the presets' `never` list and, where empty, `or = [""]`.
 - rev-6 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-7 · 2026-12-28 · §2 S2, S3 and S6, §4 the exit table, The values and Files touched, §5 security, error states and observability, §7 · the built unit's deviation records folded, each checked against the pass commit `44bca6d045`: 2026-12-28-build-DEPL-dShippedRelease-6-deviation-952 (a deploy engine's probe is handed the environment, so `release.py` joins Files touched), 2026-12-28-build-DEPL-dShippedRelease-6-deviation-953 (the compose swap brings the project up from the files it was made from, and either swap reads the digest again), 2026-12-28-build-DEPL-dShippedRelease-6-deviation-954 (a `verify-signature` value holds `{image}`) and 2026-12-28-build-DEPL-dShippedRelease-6-deviation-955 (the paths a new leg and a new shell file owe, whose subject pins trip the three govkit legs the leg line gains beside the engine's own); no status, label or number moved.
 
 ## 10. Reuse audit
 
