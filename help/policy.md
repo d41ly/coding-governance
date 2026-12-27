@@ -16,6 +16,15 @@ consumers today, each family documented on its own page:
 - `review.spec-audit.disposal`, `review.spec-audit.chain-stop` and
   `review.spec-audit.chain-ceiling`, which the unattended driver reads
   ([spec-audit chains](spec-audit.md));
+- `review.design`, which the unattended driver reads to decide whether a build owes the spec audit before its
+  code ([when a chain runs](spec-audit.md#when-a-chain-runs)). It is read at the default-branch side of the
+  run's pinned base: the newest commit of your default branch the run started from. So a value a run commits
+  on its own branch opts nothing in, and one you land while a run is going reaches the next run, never that one;
+- `review.design.effort`, which `handoff.py stage-efforts` reads. It is the effort the spec audit's three
+  stages run at, its finders, its skeptics and its synthesis, and it reaches no other review. A
+  `roles.effort.<workflow>.<stage>` key for one of those stages wins over it. A level other than `low`,
+  `medium`, `high`, `xhigh` or `max` is refused, and so is `low`, which only a `roles.effort.*` key may set.
+  Unset, each stage runs at the level it had;
 - `install.on-shim-call` and `install.deprecation-window`, which a forwarder and gov's forwarder
   hold read ([forwarders for a moved path](shims.md));
 - `install.retired-edits`, which `update` reads
@@ -24,6 +33,46 @@ consumers today, each family documented on its own page:
 - `pass.fast-legs`, which the pass-leg runner reads ([the pass legs](pass-legs.md));
 - `bar.inline-red-fixes`, which the write gate and the commit grader read
   ([the red-fix lane](red-fix-lane.md));
+- `design.coverage`, which the spec-token check, hygiene check 29, the build index's coverage region and
+  the unattended driver read. It says what a design clause no spec carries, or a stale or dropped one,
+  does. `refuse`, the default, fails the check and refuses the move into `BUILDING` and each
+  `--dispatch`; `warn` prints each finding and goes on; `off` reads nothing and says so. It applies only
+  where `SPEC_CARRIES_CUTOFF` is set in `.memory-tree.conf`. `python tools/memory-tree/gen_build_index.py
+  --design-exit <build>` prints what an exit would find;
+- `design.coverage.semantic`, which that same command and the driver's preflight line read. It says when
+  a one-lens review must have read each spec against the clauses it carries: `every-exit`, the default,
+  for every unit; `with-spec-audit`, only in a build that declares a spec audit; `off`, never. The review
+  harness's `coverage` argument runs that lens;
+- `design.handoff`, which the unattended driver reads at the move into `BUILDING` and at each `--dispatch`. It says
+  what a unit owes before its build starts. `derived-ready`, the default, wants its spec READY, with every fork
+  resolved and every carried clause current; `ready-plus-audit` also wants a spec audit of the current revision, one that did
+  not end `BLOCKED`, for a Tier-2 unit; `status-and-tier` refuses only a spec with no scope, acceptance or gates. A dispatch still holds a
+  unit with an open fork under every value, by `run.on-owner-question`;
+- `design.overlap`, which the spec-token check and the unattended driver's `--overlaps` read. It says what happens
+  while two live specs of different builds declare the same path and neither acknowledges it. `warn`, the default,
+  prints one line for each such spec, at spec-write and in the kickoff card; `refuse` also fails the check, so
+  each `--dispatch` of the build is refused; `index-only` names none at either point. `memory/LIVE.md` lists the
+  overlaps by build under every value. A spec acknowledges one with an `**overlaps**` bullet under its `### Edges`,
+  naming the other unit or the path; a whole tool root such as `tools/`, or a glob, acknowledges nothing. `python tools/memory-tree/design_lib.py --overlaps` prints every pair, and <!-- usage: script:tools/memory-tree/design_lib.py fc515209 -->
+  `--overlaps --record <build>` writes a build's own as a record;
+- `design.forks`, which the memory-tree kit's fork join reads. It says whose mark may resolve an open question of a
+  spec, by the class the question's `fork` record states. `agents-feature-rich-expandable`, the default, lets an agent
+  resolve a fact, a preference or a goal, picking the most feature-rich and expandable option; `preference-forks-park`
+  lets an agent resolve a fact or a goal and leaves a preference to you; `owner-decides-all` admits your mark alone. A
+  mark it does not admit is a finding of hygiene check 12, once `SPEC_FORK_RECORD_CUTOFF` in `.memory-tree.conf` holds a
+  date: you mark the question yourself, or it is parked and stays open;
+- `design.reentry`, which the memory-tree kit's re-entry diff reads. When a design changes after its features were
+  decomposed, the diff compares each feature's declared interfaces between two commits, and this set says what sends the
+  whole feature back to its design instead of one unit back to its spec. `interface-change` holds when a change is
+  breaking: an interface or a consumer removed, a producer or a contract changed. `two-plus-units` holds when the
+  changes touch two or more units, breaking or not. `review-cross-unit-flaw` and `planner-or-owner-flag` hold only when
+  the caller says so. The default holds all but `two-plus-units`, so an added interface stays at the unit; a set without
+  `interface-change` keeps a breaking change there too. The set is never empty;
+- `design.streams-when`, which the stream planner's `plan_streams.py when <build>` reads. It says whether a planner
+  groups a build's units into streams that several machines can take at once. `opt-in`, the default, runs one only
+  where the build's README carries `stream-plan: <date>` in its front matter; `always` runs one for every build; `off`
+  runs none, whatever the README says. `plan_streams.py write` refuses a plan that lets two units touching one file
+  run at once, and `plan_streams.py check <build>` grades the written plan again as the specs change;
 - `memory.staged-render`, which the pre-commit hook and the build-index generator's `--write-staged` read
   ([the commit render](commit-render.md));
 - `build.divergence`, which the main loop reads before it dispatches a typed builder, deciding

@@ -1,4 +1,4 @@
-<!-- gov:kit memory-tree@2.215 -->
+<!-- gov:kit memory-tree@2.216 -->
 [{{MEMORY_ROOT}}/HYGIENE.md · Level 3 · Read before writing any record, index or id under the memory root; yields to levels 0 to 2]
 # {{MEMORY_ROOT}}/ retention & hygiene
 
@@ -356,9 +356,18 @@ Carried from the charter's v3.5 node section when v4.0 cut it to one `[ids]` pra
     commit outside the fetch depth answers `missing`.
     A Tier-2 spec must carry a `### Edges` block in §3 once the filename date reaches
     `SPEC_EDGES_CUTOFF`: one bullet per edge, `**consumes-from**` or `**hands-off**` plus a
-    backticked sibling id or the bare word `external`, or the single word `none`. The SHAPE arm
+    backticked sibling id or the bare word `external`, or the single word `none`. A third bullet,
+    `**overlaps**` plus a backticked unit id of another build or a path, acknowledges a shared write
+    set; it owes a payload and is joined to nothing, and a payload holding `/` or `.` is a path, red where
+    it is a root such as `tools/`, `.`, a glob or holds `..`. The SHAPE arm
     runs under `--staged`; there the reciprocity, order and payload JOINS read each staged spec's
     whole build from the worktree and report an edge either of whose ends is staged.
+    The live specs of one build dated on or after `SPEC_AGREEMENT_CUTOFF` are cross-read on three axes
+    by `design_lib.py --agreement`. Interface: a sibling backticks at least one of the names a
+    `**hands-off**` bullet hands it. Scope: a non-goal naming one sibling and a path leaves that path to a
+    sibling that writes it, where some sibling does. Tier: a Tier-1 spec's write set falls in no class of
+    `TEMPLATE-SPEC.md`'s Tiers section. Held under `--staged`, `--spec` and `--build`, since it grades
+    whole builds; an empty population is announced likewise.
     Every §2 scope item must name the acceptance criterion that observes it, or carry `NOT OBSERVED`
     and a reason, once the filename date reaches `SCOPE_JOIN_CUTOFF`, on either tier — and only for a
     spec carrying BOTH headings, matched by heading TEXT rather than by ordinal. SHAPE only.
@@ -377,6 +386,11 @@ Carried from the charter's v3.5 node section when v4.0 cut it to one `[ids]` pra
     `admitted-by` that is not a `principle.<seg>` tag or not one the playbook kit's principle registry
     holds; an `owner` mark is not graded. With no registry the tag's shape alone is graded, and one
     note line says so. A zero population is announced likewise.
+    From `SPEC_FORK_RECORD_CUTOFF` each F-item a mark resolves, `agent` or `owner`, also has a `fork`
+    record file, joined by `design_lib.py --decompose`: its `Resolver` is the mark's, its `Options` and
+    `Pick` repeat the span's record, and `design.forks` admits the mark for its `Class`. The same call
+    joins each `feature-design` record to the roster and to its units' specs. Held under `--staged`,
+    `--spec` and `--build`, since it grades whole builds; an empty population is announced likewise.
     A Tier-1 spec takes the micro-spec profile once the filename date reaches `SPEC_TIER1_CUTOFF`:
     every `##` heading is a canonical title, the eight required titles are present, the titles run
     in canonical order, and no section body is empty. Sections are found by heading TEXT, so the
@@ -527,8 +541,8 @@ NAMED, not a traceback.
     never refuse the render. A record `legacy-files.txt` lists is not graded for a missing Serves
     line. `RECORD_UNDATED_ARTIFACTS` set to `exempt` drops an undated non-markdown file (a JSON result, an
     HTML report) from that branch and prints how many it dropped on every run; blank or `grade`
-    grades them. From `SPEC_AUDIT_PIN_CUTOFF` its audit-pin branch fails each `spec-audit` record,
-    dated on or after the key or undated, that leaves an id without an `@rev-N` pin or pins it
+    grades them. From `SPEC_AUDIT_PIN_CUTOFF` its audit-pin branch fails each `spec-audit` and
+    `coverage-lens` record, dated on or after the key or undated, that leaves an id without an `@rev-N` pin or pins it
     above its spec's header revision, refuses a parse printing no `Q` row, and names on every run
     how many records it graded, or that the arm is off.
 
@@ -647,7 +661,9 @@ NAMED, not a traceback.
     spec names, a stale pin, or any other arm. Each refused spec is named with every finding's arm and
     reference. Delegated to `{{KIT_DIR}}/gen_build_index.py --check-coverage`, which reads the one
     value the `build-coverage` region renders (check 9), and a coverage it cannot read fails as well.
-    With the key blank it prints one line and passes. Under `--staged` the check passes `--staged`
+    With the key blank it prints one line and passes. The policy key `design.coverage` decides what a
+    finding does: `refuse`, the default, fails as above, `warn` prints each finding as a `coverage WARN`
+    line and passes, and `off` reads nothing and says so. Under `--staged` the check passes `--staged`
     through, and the verb's trigger is the render's: it runs when a staged path is a build-index input,
     a staged view row and a staged spec alike, or the carries checker beside the kit, and otherwise
     prints its held line (`TOOL-dTrueNorth-16`). A full run, `--staged` off and no `--only`, reads
@@ -698,6 +714,22 @@ NAMED, not a traceback.
     NOT GRADED: that the record is the fix's direct child on a full run, a clone with no pre-commit
     hook having no promptness check at all; that `Rerun` or `Red line` is true; that the leg was red;
     whether a merge's resolution changed a file, or whether a path-less commit should carry the trailer.
+32. **a seams record conforms to the scout's return** — a reuse scout's record bound `seams` holds eight
+    sections in order, `## Needs`, `## Sketch`, `## Anchors`, `## Census`, `## Matches`, `## Unmet`,
+    `## Bug classes` and `## Establishes`, one line per item, a section with nothing to say holding the
+    line `none`. Failing, each named by record and line: a section missing, repeated, empty or out of
+    order; a line outside its section's grammar; needs or sketch lines outside their range; an anchor
+    whose path is absent at the record's `**Index:**` sha; more matches than `MATCH_CAP`, more MUSTs than
+    `MUST_CAP`, or a SHOULD before a MUST; a MUST that duplicates nothing, its `duplicates c<n>` naming no
+    sketch line, or its path or its symbol in it absent at that sha; more bug classes than
+    `BUG_CLASS_CAP`, 0 while no scout is asked for them, or one with no `kind: class` record at that sha
+    (`TOOL-dIndexedDesign-14`); and a match with no `seam-<n>` row
+    under `## Establishes`, or a row that answers no match. Delegated to `{{KIT_DIR}}/gen_build_index.py
+    --reuse-scouts --check`, whose last line, the records graded and the `research` ones passed over, is
+    printed on every green run; a record whose sha names no commit here fails as well. Under `--staged`
+    it grades the staged records alone (`TOOL-dIndexedDesign-13`).
+    NOT GRADED: a scout record bound `research`, a `seams` record not named `-reuse-scout`, a seam the
+    scout missed, whether a sketched component is what its implementation does, or whether a named bug class fits the unit.
 
 ## Record bindings — how a record names its spec
 
@@ -707,14 +739,19 @@ carry it too:
 ```
 **Serves:** <kind> <id> [<id> …]
 **Serves:** spec-audit <id>@rev-<N> [<id>@rev-<N> …]   (a spec audit, from SPEC_AUDIT_PIN_CUTOFF)
+**Serves:** coverage-lens <id>@rev-<N> [<id>@rev-<N> …]   (a coverage reading, pinned as an audit is)
 **Serves:** none — <why this record serves no spec>
 **Commissions:** <id> [<id> …]          (optional, for a record that PRODUCED specs)
 ```
 
-- `<kind>` is closed: `spec-audit` (a pre-code pass over a spec) · `diff-review` (a pass over built
+- `<kind>` is closed: `spec-audit` (a pre-code pass over a spec) · `coverage-lens` (one lens's
+  reading of each clause a spec carries against that spec's sections, read at a Design exit and
+  counted as no audit) · `diff-review` (a pass over built
   code) · `log` (evidence of what was built; `journal`, its name until TOOL-dTotalRecall-18, is a
-  read-only alias still bound and graded as `log`, and no writer emits it) · `research` (a report
-  that precedes the specs) ·
+  read-only alias still bound and graded as `log`, and no writer emits it) · `seams` (a reuse
+  scout's return, in the grammar check 32 grades) ·
+  `feature-design` (a feature's units, the interfaces between them and its write bounds, written by hand) ·
+  `research` (a report that precedes the specs) ·
   `deviation` (a departure from the design or from a spec, in the grammar under "Deviation records") ·
   `exception` (a principle excused for one part, minted by `PLAY-dOrderedCharter-7`'s record factory) ·
   `override` (minted by `PLAY-dOrderedCharter-2`) · `change` (minted by `PLAY-dOrderedCharter-15`) ·
@@ -743,7 +780,12 @@ carry it too:
   and read by the record door's tombstone rule, TOOL-dWellOiledMachine-58) · `census` (one practice an adoption's census found, written by `core.py adopt
   census`, TOOL-dLinkedLibrary-8) · `ruling` (the owner's ruling on one practice, decision or legacy
   paragraph, written by `core.py adopt practices --rule` and `adopt decisions --ratify`,
-  TOOL-dLinkedLibrary-8, and `adopt instructions --rule`, TOOL-dLinkedLibrary-23). The typed kinds, `TYPED_RECORD_KINDS` in `{{KIT_DIR}}/tree_lib.py`, are
+  TOOL-dLinkedLibrary-8, and `adopt instructions --rule`, TOOL-dLinkedLibrary-23) ·
+  `fork` (one resolved fork of a spec's open questions, its class, its resolver, its ranked options and its pick, written by
+  hand) · `diff` (a feature's interface changes between two commits, one `Change` line each, and the level it re-enters at,
+  written by `design_lib.py --reentry --write`) · `inventory` (a revised plan's verdict on each built unit, one `Verdict`
+  line each, written by hand) · `overlap` (a build's cross-build overlaps, one row per unit pair, written by
+  `design_lib.py --overlaps --record <slug>`). The typed kinds, `TYPED_RECORD_KINDS` in `{{KIT_DIR}}/tree_lib.py`, are
   those after `research`: each record is named `<date>-build-<unit id>-<kind>-<n>.md` in a build's
   `build/` folder, and the kind and that name are joined both ways. An open kind field stops being
   groupable the first time two authors spell one relation differently. Every record the door writes
@@ -901,7 +943,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-75 kinds · 28 purposes pending
+85 kinds · 28 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -955,7 +997,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `handoff-calls` | `record.handoff-calls` | `<git-common-dir>/handoff-calls/*` | `handoff.py` | — | — | `record-kinds` | — |
 | `index-render-stamp` | `record.index-render-stamp` | `<git-common-dir>/gen-build-index-render-stamp` | `gen_build_index.py` | — | — | `record-kinds` | — |
 | `git-client-state` | `record.git-client-state` | `<git-common-dir>/sourcetreeconfig.json` | `hand` | — | — | `record-kinds` | — |
-| `stream-plan` | `record.stream-plan` | `memory/builds/*/build/*-stream-plan-*.md` | `hand` | — | `gov-architect`, `gov-planner` | `record-kinds` | a build's units grouped into ordered streams, written by dIndexedDesign's planner, read by dWellOiledMachine's pick |
+| `stream-plan` | `record.stream-plan` | `memory/builds/*/build/*-stream-plan-*.md` | `plan_streams.py write <slug> --from <file>` | — | `gov-architect`, `gov-planner`, `item.design.streams` | `record-kinds` | a build's units grouped into ordered streams, written by dIndexedDesign's planner, read by dWellOiledMachine's pick |
 | `ask` | `record.ask` | `memory/builds/*/BACKLOG.md` | `gov_record.py new ask` | — | `gov-architect`, `gov-planner` | `memory hygiene` | the ask kind's acceptance at filing; its writers are the items that file asks, each filing stating its acceptance |
 | `shape-run` | `record.shape-run` | `memory/builds/*/build/*-build-*-shape-run-*.md` | `gov_record.py new shape-run` | — | `gov-architect`, `gov-planner` | `shape-run records (each record equals its review line)` | one review exit's review-shape line as typed fields, compared back to that line by shape_run.py |
 | `code` | `record.code` | `<git-common-dir>/gov/index-s*.db` | `generator:{prefix}/playbook/code_record.py` | — | — | `code record` | what a tree's code defines, calls, invokes and registers, derived per blob and cached by tree hash |
@@ -980,6 +1022,16 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `baseline` | `record.baseline` | `ledger` | `legacy_ledger.py seed` | — | — | `ledger` | a ledger's population file, one row per kept key, written by legacy_ledger.py seed |
 | `recall-index` | `record.recall-index` | `<git-common-dir>/gov/index-s*.db` | `generator:{prefix}/memory-recall/query.py` | — | — | `recall floor` | the FTS tables record find ranks for recall's why-search |
 | `answered-calls` | `record.answered-calls` | `<git-common-dir>/gov/answered-calls/*` | `answered-calls.js` | — | — | `answered-calls self-test` | one line per role agent's call its work order already answered, with what the hook did, and per hook failure |
+| `overlap` | `record.overlap` | `memory/builds/*/build/*-overlap-[0-9]*.md` | `design_lib.py --overlaps --record <slug>` | — | `gov-architect`, `gov-planner`, `item.design.overlaps` | `memory hygiene` | a build's cross-build overlaps: one row per unit pair whose declared write sets meet, and whether it is acknowledged |
+| `seams` | `record.seams` | `memory/builds/*/build/*-reuse-scout*.md` | `hand` | `gov-architect`, `gov-spec-writer` | `gov-architect`, `gov-planner`, `item.design.seams` | `memory hygiene` | a reuse scout's return: needs, sketch, anchors, census, up to twelve seams and five MUSTs, unmet needs, seams as rows |
+| `playbook` | `record.playbook` | `**/*.md` | `hand` | — | — | `playbook validity gate` | a playbook: dScriptedRepeat's twelve-section canon and declaration block, followed by recipe-mode runs and repeats |
+| `playbook-set` | `record.playbook-set` | `**/set-*.md` | `unattended.sh --record-set` | — | — | `playbook set check` | a playbook run's set record: its pieces joined by hash, the set identity derived from them, a verdict per set check |
+| `feature-design` | `record.feature-design` | `memory/builds/*/build/*-feature-*.md` | `hand` | — | `gov-architect`, `gov-planner`, `item.design.decompose` | `memory hygiene` | a feature's design: its units, the interfaces between them by producer, consumers and contract, and its write bounds |
+| `fork` | `record.fork` | `memory/builds/*/build/*-fork-[0-9]*.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | one resolved fork of a spec's open questions: its level, class, resolver, its ranked options and the pick |
+| `roster` | `record.roster` | `memory/builds/*/README.md` | `hand` | — | `gov-architect`, `gov-planner` | `memory hygiene` | a build's planned units: the README's authored Units table, the roster the build method detects |
+| `diff` | `record.diff` | `memory/builds/*/build/*-diff-[0-9]*.md` | `design_lib.py --reentry --write` | — | `gov-architect`, `gov-planner`, `item.design.reentry` | `memory hygiene` | a feature's interface changes between two revisions, each additive or breaking, and the re-entry level they derive |
+| `inventory` | `record.inventory` | `memory/builds/*/build/*-inventory-[0-9]*.md` | `hand` | — | `gov-architect`, `gov-planner`, `item.design.inventory` | `memory hygiene` | a revised plan's verdict on each built unit, pinned to the input that revised it |
+| `coverage-lens` | `record.coverage-lens` | `memory/builds/*/reviews/*.md` | `tier2-review.js coverage=only` | — | `gov-architect`, `gov-planner`, `gov-synthesizer` | `memory hygiene` | a coverage-only review's reading of each spec's clauses against the design view, pinned by revision |
 
 <!-- /gen:record-kinds -->
 

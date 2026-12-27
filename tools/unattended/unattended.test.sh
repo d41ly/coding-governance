@@ -608,6 +608,7 @@ cat > content/pb-nograin.md <<'PBEOF'
 # a playbook
 
 ```toml
+step_selector = "^\\*\\*[A-Z][0-9]+\\."
 outputs = ["content/pieces/**"]
 ```
 PBEOF
@@ -639,6 +640,7 @@ cat > content/pb-outempty.md <<'PBEOF'
 # a playbook
 
 ```toml
+step_selector = "^\\*\\*[A-Z][0-9]+\\."
 outputs      = []    # globs. Where pieces land. A `recipe`-mode run's diff may touch
 grain        = "content/pieces/*/index.md"
 ```
@@ -649,6 +651,7 @@ cat > content/pb-outmulti.md <<'PBEOF'
 # a playbook
 
 ```toml
+step_selector = "^\\*\\*[A-Z][0-9]+\\."
 outputs      = [
   "content/pieces/**",
 ]
@@ -661,6 +664,7 @@ cat > content/pb-noout.md <<'PBEOF'
 # a playbook
 
 ```toml
+step_selector = "^\\*\\*[A-Z][0-9]+\\."
 grain = "content/pieces/*/index.md"
 ```
 PBEOF
@@ -678,6 +682,9 @@ readme tRecipeGonePb
 mutate memory/builds/tRecipeGonePb/README.md '/^slug: tRecipeGonePb$/a authorized-by: recipe\nplaybook: content/nope.md\npieces: 3'
 readme tRecipeNoBlock
 mutate memory/builds/tRecipeNoBlock/README.md '/^slug: tRecipeNoBlock$/a authorized-by: recipe\nplaybook: content/pb-noblock.md\npieces: 3'
+cp content/pb.md content/PLAYBOOK-TEMPLATE.md; git add content/PLAYBOOK-TEMPLATE.md >/dev/null
+readme tRecipeCanon
+mutate memory/builds/tRecipeCanon/README.md '/^slug: tRecipeCanon$/a authorized-by: recipe\nplaybook: content/PLAYBOOK-TEMPLATE.md\npieces: 3'
 readme tRecipeNoOut
 mutate memory/builds/tRecipeNoOut/README.md '/^slug: tRecipeNoOut$/a authorized-by: recipe\nplaybook: content/pb-noout.md\npieces: 3'
 readme tSetMulti
@@ -1364,6 +1371,59 @@ out=$(bash "$SCRIPT" --overlaps 2>&1); ov_rc=$?
 same "--overlaps exits 0 with no remote HEAD" "$ov_rc" "0"
 hit "$out" "unattended: overlap probe UNAVAILABLE — refs/remotes/origin/HEAD is unset"
 miss "$out" "no shared path"
+# ---- TOOL-dIndexedDesign-2 AC4: the design-index block, before the probe's line, under each `design.overlap` value. A
+# ---- repository of its own with one bare remote and a set HEAD symref, since the policy is read at the landed
+# ---- revision. Staged red at the close by `print_design_overlaps` returning before its join.
+di_d=$(mktemp -d); di_o=$(mktemp -d)
+write_di_spec() { # unit id · status · path...
+  local _di_b=${1#TOOL-}; _di_b="$di_d/memory/builds/${_di_b%-*}/spec"; mkdir -p "$_di_b"
+  { printf '# %s — a unit\n\n**Status:** %s · rev-1 · 2026-09-02 · node t · Tier-2 · base 0123abcd\n\n### Files touched (estimate)\n\n' "$1" "$2"
+    shift 2; printf -- '- `%s`\n' "$@"; } > "$_di_b/2026-09-02-spec-$1.md"
+}
+write_di_landed() { # design.overlap's value, landed on main and merged into the work branch
+  git -C "$di_d" checkout -q main; mkdir -p "$di_d/.governance"; printf 'design.overlap = "%s"\n' "$1" > "$di_d/.governance/policy.toml"
+  git -C "$di_d" add -A; git -C "$di_d" commit -q --allow-empty -m "$1" --no-verify; git -C "$di_d" push -q origin main
+  git -C "$di_d" checkout -q work; git -C "$di_d" merge -q main -m land
+}
+run_di() { printf . >>"$DRV_PROC_TALLY"; ( cd "$di_d" && bash "$SCRIPT" --overlaps 2>/dev/null ); }
+git init -q --template= --bare "$di_o"; git init -q --template= "$di_d"; git -C "$di_d" symbolic-ref HEAD refs/heads/main
+git -C "$di_d" config user.email t@t.test; git -C "$di_d" config user.name t; git -C "$di_d" config core.autocrlf false
+printf 'MEMORY_ROOT=memory\n' > "$di_d/.unattended.conf"; printf 'MEMORY_ROOT=memory\n' > "$di_d/.memory-tree.conf"
+write_di_spec TOOL-tA-1 OPEN src/a.sh src/pkg/b.sh; write_di_spec TOOL-tB-1 DEFERRED src/a.sh; write_di_spec TOOL-tB-3 DEFERRED src/pkg/
+git -C "$di_d" add -A; git -C "$di_d" commit -q -m base --no-verify
+git -C "$di_d" remote add origin "$di_o"; git -C "$di_d" push -q origin main; git -C "$di_d" fetch -q origin; git -C "$di_d" remote set-head origin main
+git -C "$di_d" checkout -q -b work
+out=$(run_di); same "design index: --overlaps exits 0 with no spec in the diff" "$?" "0"
+hit "$out" "unattended: design index — 2 unacknowledged unit pair(s) with a LIVE side, design.overlap warn; "
+hit "$out" "memory/LIVE.md lists the pairs by build"
+printf '\nmoved\n' >> "$di_d/memory/builds/tA/spec/2026-09-02-spec-TOOL-tA-1.md"; git -C "$di_d" commit -q -am own --no-verify
+for di_v in warn refuse; do
+  write_di_landed "$di_v"; out=$(run_di)
+  same "design index: $di_v exits 0" "$?" "0"
+  hit "$out" "unattended: design index — 2 unacknowledged unit pair(s) over 1 live spec(s) this branch changed, design.overlap $di_v; "
+  hit "$out" "  TOOL-tA-1 · TOOL-tB-1 · src/a.sh"
+  same "design index: $di_v prints three lines ahead of the probe" "$(grep -n 'overlap probe' <<<"$out" | head -1 | cut -d: -f1)" "4"
+done
+write_di_landed index-only; out=$(run_di)
+hit "$out" "unattended: design index — design.overlap index-only, so kickoff names no overlap"
+miss "$out" "TOOL-tB-1"
+same "design index: index-only prints one line ahead of the probe" "$(grep -n 'overlap probe' <<<"$out" | head -1 | cut -d: -f1)" "2"
+rm -rf "$di_d" "$di_o"
+# ---- TOOL-dIndexedDesign-6 AC7: the preflight walk cross-reads the build's specs with an unmerged ref's, over the
+# ---- memory kit's own `ref` plant, whose producer spec is on `origin/other` alone. The walk is called in process, as
+# ---- preflight calls it and as a lease acquisition does. Staged red at the close by dropping the `_co_ag+=` line.
+ag_d=$(mktemp -d); ag_o=$(mktemp -d)
+ag_sha=$("$_rkd_py" "$(unset GIT_DIR GIT_WORK_TREE; git -C "$HERE" rev-parse --show-toplevel)/$MT_KIT_DIR/design_lib.py" --agreement-fixture "$ag_d" --plant ref); ag_sha=${ag_sha##* }; ag_sha=${ag_sha%$'\r'}
+git init -q --template= --bare "$ag_o"; git -C "$ag_d" remote add origin "$ag_o"
+git -C "$ag_d" push -q origin main refs/remotes/origin/other:refs/heads/other
+git -C "$ag_d" update-ref -d refs/remotes/origin/other; git -C "$ag_d" fetch -q origin
+run_ag() { ( cd "$ag_d" && M=memory && ASHA=$(git rev-parse main) && check_cross_run_overlap "$@" 2>&1 ); }
+out=$(run_ag tAgree); same "agreement: the preflight walk returns 0 over a finding" "$?" "0"
+hit "$out" "unattended: agreement — design-lib: agreement interface ${ag_sha:0:8}:memory/builds/tAgree/spec/"
+hit "$out" "unattended: agreement — - TOOL-tAgree-1 · TOOL-tOther-1 · kits/kit-a/shared.py · unacknowledged"
+out=$(run_ag tAgree acquire); hit "$out" "unattended: overlap probe — 1 unmerged remote ref(s) read"
+miss "$out" "unattended: agreement — "
+rm -rf "$ag_d" "$ag_o"
 git push -q origin --delete side 2>/dev/null; git update-ref -d refs/remotes/origin/side 2>/dev/null
 reset_tree
 # ---- TOOL-dPlacedRequest-8 AC7: `--path-tokens`, THE ONE PATH-TOKEN RULE as a read-only verb. A fixture
@@ -5920,7 +5980,7 @@ reset_tree; readme tBr; mutate memory/builds/tBr/README.md '/^slug: tBr$/a autho
 scope published; git add -A >/dev/null && git commit -q -m br --no-verify
 git push -q -f origin unit 2>/dev/null
 out=$(run --preflight tBr --keepalive-id k1)
-hit "$out" "the build README declares spec-audit: under an authorization mode that resolves at the second anchor, so the run could have written its own opt-in - only the owner opts a build into the pre-code spec audit, by a spec-audit: line in a slug-mode README landed on the default branch or a SPEC_AUDIT_DEFAULT there: mode prompt"
+hit "$out" "the build README declares spec-audit: under an authorization mode that resolves at the second anchor, so the run could have written its own opt-in - only the owner opts a build into the pre-code spec audit, by a spec-audit: line in a slug-mode README landed on the default branch, a SPEC_AUDIT_DEFAULT there, or \`review.design\` in \`.governance/policy.toml\` there: mode prompt"
 miss "$out" "opted in by README"
 same "check 89 created no run-state file" "$([ -f memory/builds/tBr/RUN.md ] && echo yes || echo no)" "no"
 # ---- AC2: `recipe` is refused by the same check, BEFORE the missing-playbook refusal it also earns.
@@ -5928,7 +5988,7 @@ reset_tree; readme tBr; mutate memory/builds/tBr/README.md '/^slug: tBr$/a autho
 scope published; git add -A >/dev/null && git commit -q -m br --no-verify
 git push -q -f origin unit 2>/dev/null
 out=$(run --preflight tBr --keepalive-id k1)
-hit "$out" "so the run could have written its own opt-in - only the owner opts a build into the pre-code spec audit, by a spec-audit: line in a slug-mode README landed on the default branch or a SPEC_AUDIT_DEFAULT there: mode recipe"
+hit "$out" "so the run could have written its own opt-in - only the owner opts a build into the pre-code spec audit, by a spec-audit: line in a slug-mode README landed on the default branch, a SPEC_AUDIT_DEFAULT there, or \`review.design\` in \`.governance/policy.toml\` there: mode recipe"
 miss "$out" "a recipe-mode build README declares no playbook"
 # ---- AC3: a project default committed only on the run's PUSHED branch opts nothing in.
 reset_tree; readme tBr; mutate memory/builds/tBr/README.md '/^slug: tBr$/a authorized-by: prompt'
@@ -5955,6 +6015,40 @@ hit "$(cat memory/builds/tBr/RUN.md)" "anchor-kind: run-branch"
 same "the owner's default pins its date" "$(sed -n 's/^spec-audit: //p' memory/builds/tBr/RUN.md)" "2026-09-21"
 git checkout -qf main; git reset -q --hard "$_aw_main0"; git push -q -f origin main
 git checkout -qf unit
+# ---- TOOL-dIndexedDesign-3 AC1: THE POLICY KEY IS READ ON THE OWNER'S SIDE TOO. `review.design = "owed"` committed
+# ---- only on the run's PUSHED branch opts nothing in, and `--plan` lists no spec audit; landed on the default branch
+# ---- it does both, by the `policy` source. Staged red at the close by `read_design_review` handing `--rev=HEAD`, and
+# ---- by `derive_conf_rev` printing BASE for a `run-branch`. An empty revision reads `opt-in` and says so.
+_d3_pol='[review]\nmax-rounds = 7\ndesign = "owed"\n'
+reset_tree; readme tBr; mutate memory/builds/tBr/README.md '/^slug: tBr$/a authorized-by: prompt'
+printf "$_d3_pol" > .governance/policy.toml; mkdir -p memory/builds/tBr/spec
+write_ready_spec memory/builds/tBr/spec/u1.md ARCH-tBr-1
+scope published; git add -A >/dev/null && git commit -q -m br --no-verify
+git push -q -f origin unit 2>/dev/null
+out=$(run --preflight tBr --keepalive-id k1)
+hit "$out" "unattended: spec-audit — not owed (opt-in)"
+miss "$out" "opted in by policy"
+out=$(run --plan tBr)
+hit "$out" "breakpoint: closing review · after item.build.recommend · reviewer · owed"
+miss "$out" "breakpoint: spec audit"
+_aw_main0=$(git rev-parse main)
+reset_tree; git checkout -qf main
+printf "$_d3_pol" > .governance/policy.toml
+git add -A >/dev/null && git commit -q -m d3-owner-policy --no-verify && git push -q -f origin main
+git checkout -qf unit && git merge -q --no-edit main >/dev/null 2>&1
+readme tBr; mutate memory/builds/tBr/README.md '/^slug: tBr$/a authorized-by: prompt'
+mkdir -p memory/builds/tBr/spec; write_ready_spec memory/builds/tBr/spec/u1.md ARCH-tBr-1
+scope published; git add -A >/dev/null && git commit -q -m br --no-verify
+git push -q -f origin unit 2>/dev/null
+out=$(run --preflight tBr --keepalive-id k1)
+hit "$out" "unattended: spec-audit — opted in by policy review.design: owed · "
+hit "$(<memory/builds/tBr/RUN.md)" "anchor-kind: run-branch"
+hit "$(run --plan tBr)" "breakpoint: spec audit · after item.design.reason · reviewer · owed"
+git checkout -qf main; git reset -q --hard "$_aw_main0"; git push -q -f origin main
+git checkout -qf unit
+out=$( load_driver_conf && read_design_review tBr "" && printf '%s\n' "answer $_dr_answer" )
+hit "$out" "unattended: spec-audit — review.design unread: no default-branch side of BASE was observed"
+hit "$out" "answer opt-in"
 # ---- TOOL-dPlacedRequest-5 S7 — THE OWNER'S PLACED SPEC AUDIT IS A FOURTH SOURCE, `placement`. A
 # ---- disposition record of item.entry.place disposed breakpoint, its Reason `spec audit · request <key>`,
 # ---- committed only on the run's PUSHED branch opts nothing in; the same record landed on the default
@@ -6717,7 +6811,7 @@ hit  "$(run --preflight tBr --keepalive-id k1)" "the build README carries a may:
 reset_tree; readme tBr; mutate memory/builds/tBr/README.md '/^slug: tBr$/a spec-audit: 2026-10-05'
 scope local; git add -A >/dev/null && git commit -q -m br --no-verify
 git push -q origin --delete unit 2>/dev/null
-hit  "$(run --preflight tBr --keepalive-id k1)" "the build README declares spec-audit: and the BASE came from the local anchor, a commit on this node the run could have written, so the opt-in may be the run's own - only the owner opts a build into the pre-code spec audit, by a spec-audit: line in a slug-mode README landed on the default branch or a SPEC_AUDIT_DEFAULT there; delete the line, and leave the opt-in to the owner"
+hit  "$(run --preflight tBr --keepalive-id k1)" "the build README declares spec-audit: and the BASE came from the local anchor, a commit on this node the run could have written, so the opt-in may be the run's own - only the owner opts a build into the pre-code spec audit, by a spec-audit: line in a slug-mode README landed on the default branch, a SPEC_AUDIT_DEFAULT there, or \`review.design\` in \`.governance/policy.toml\` there; delete the line, and leave the opt-in to the owner"
 reset_tree; readme tBr; mutate memory/builds/tBr/README.md '/^slug: tBr$/a authorized-by: recipe'
 scope local; git add -A >/dev/null && git commit -q -m br --no-verify
 git push -q origin --delete unit 2>/dev/null
@@ -7319,7 +7413,15 @@ reset_tree
 hit "$(run --preflight tRecipeGonePb --keepalive-id k1)" "a recipe-mode build README names a playbook that does not resolve at the pinned BASE, so the instructions this run would follow are not ones anything committed before it can vouch for - path and base follow:"
 
 reset_tree
-hit "$(run --preflight tRecipeNoBlock --keepalive-id k1)" "the playbook at the pinned BASE carries no declaration block, so its output globs, its piece grain and its gate legs are all unreadable and every check keyed on them would pass over nothing:"
+out=$(run --preflight tRecipeNoBlock --keepalive-id k1)
+hit "$out" "a recipe-mode build README names a file that is no playbook at the pinned BASE, so its output globs, its piece grain and its gate legs are all unreadable and every check keyed on them would pass over nothing - the resolver's own answer follows:"
+hit "$out" "not a playbook: content/pb-noblock.md — no step_selector line"
+# ...and the CANON TEMPLATE, whose block carries both lines a playbook does (TOOL-dIndexedDesign-10). A
+# preflight testing only for a `toml` fence authorizes a run over a specimen of empty values.
+reset_tree
+out=$(run --preflight tRecipeCanon --keepalive-id k1)
+hit "$out" "not a playbook: content/PLAYBOOK-TEMPLATE.md — a template is the canon, never a playbook"
+same "a recipe over the canon template: created no run-state file" "$([ -f memory/builds/tRecipeCanon/RUN.md ] && echo yes || echo no)" "no"
 
 reset_tree
 hit "$(run --preflight tRecipeNoOut --keepalive-id k1)" "the playbook at the pinned BASE declares no output globs, so a recipe-mode run has nowhere its pieces may legally land and the scope refusal would have nothing to compare against:"
@@ -7480,6 +7582,27 @@ run --record-piece tDoD --path content/pieces/p2/index.md --leg shape --verdict 
 hit "$(run --close tDoD)" "the set verdict describes a SUPERSEDED set - its recorded member list is not this run's pieces as they now stand, so a passing set check was taken over a population that has since changed:"
 reset_tree
 
+# THE IDENTITY, by the one function the writer and the close both call (TOOL-dIndexedDesign-11): through the two of
+# them over a piece whose path holds a space, then alone, each term staged. Staged red at the close by
+# `derive_set_identity` sorting without `LC_ALL=C`, which a host holding the locale named below shows.
+run --preflight tDoD --keepalive-id k1 >/dev/null
+dod_pieces 2
+mkdir -p "content/pieces/p 3"; printf 'spaced\n' > "content/pieces/p 3/index.md"; git add -A >/dev/null
+run --record-piece tDoD --path "content/pieces/p 3/index.md" --leg shape --verdict PASS >/dev/null
+run --record-set tDoD --leg distinct --verdict PASS >/dev/null
+same "a set record holds the hash of every piece of its run, a spaced one included" \
+  "$(sed -n 's/^set: //p' content/recs/set-tDoD.md)" "$(git hash-object content/pieces/*/index.md | LC_ALL=C sort | paste -sd, -)"
+miss "$(run --close tDoD)" "the set verdict describes a SUPERSEDED set"
+mkdir -p content/ident/deep
+printf 'run: mine\nhash: b\n' > content/ident/a.md; printf 'run: mine\nhash: B\n' > "content/ident/b c.md"
+printf 'run: mine\nhash: 1\n' > content/ident/é.md; printf 'run: other\nhash: 0\n' > content/ident/d.md
+printf 'run: mine\nset: 9\n' > content/ident/set-mine.md; printf 'run: mine\nhash: 2\n' > content/ident/deep/e.md
+git add -A >/dev/null
+same "the identity is the run's own hashes directly under the root, in the C locale's order" \
+  "$(LC_ALL=en_US.UTF-8 derive_set_identity content/ident mine)" "1,B,b"
+same "a run with no piece record has no identity" "$(derive_set_identity content/ident nobody)" ""
+reset_tree
+
 # ---- the playbook-authoring unit: THE ORDERING PROPERTY. A run that authors its own instructions and
 # ---- then follows them has no external check on either half, and every gate downstream would be
 # ---- grading a document that run wrote for itself. Both anchors, because the property has a machine
@@ -7491,6 +7614,7 @@ own_pb() { # write the playbook the RUN authors, on the unit branch only
 # a playbook this run wrote for itself
 
 ```toml
+step_selector = "^\\*\\*[A-Z][0-9]+\\."
 outputs = ["content/own/**"]
 grain   = "content/own/*/piece.md"
 ```
@@ -8033,7 +8157,7 @@ none
 ' > memory/builds/tRun/spec/one.md
 git add memory/builds/tRun/spec/one.md >/dev/null 2>&1
 o=$(run --dispatch tRun --pass ARCH-tRun-1 --writes ${PFX}a.sh)
-n=$((n+1)); case "$o" in *"--dispatch declares a build pass for a unit whose spec grades THIN — its scope, its acceptance criteria or its gates section is empty or names nothing observable, so nothing states what done MEANS for it"*) echo "ok   dispatch: a THIN unit is refused" ;; *) echo "FAIL dispatch: a THIN unit is refused -- $o"; st=1 ;; esac
+n=$((n+1)); case "$o" in *"--dispatch refuses a build pass for a unit not ready to build: whose spec grades THIN — its scope, its acceptance criteria or its gates section is empty or names nothing observable, so nothing states what done MEANS for it"*) echo "ok   dispatch: a THIN unit is refused" ;; *) echo "FAIL dispatch: a THIN unit is refused -- $o"; st=1 ;; esac
 printf '# ARCH-tRun-1 — u
 
 **Status:** SPECCED · rev-1 · 2026-09-01 · node d · Tier-2 · base 0123abcd · order 2x
@@ -8818,7 +8942,7 @@ o=$(run --check-specs tCsA ARCH-tCsA-1); same "check-specs: a clean untracked bu
 hit "$o" "unattended: --check-specs tCsA — ARCH-tCsA-1: none carries a refusal --dispatch makes from its spec files"
 miss "$o" "UNATTENDED check"
 o=$(run --check-specs tCsB ARCH-tCsB-1); same "check-specs: a THIN spec exits 1" "$?" 1
-hit "$o" "--dispatch declares a build pass for a unit whose spec grades THIN — its scope, its acceptance criteria or its gates section is empty or names nothing observable, so nothing states what done MEANS for it: ARCH-tCsB-1"
+hit "$o" "--dispatch refuses a build pass for a unit not ready to build: whose spec grades THIN — its scope, its acceptance criteria or its gates section is empty or names nothing observable, so nothing states what done MEANS for it: ARCH-tCsB-1"
 o=$(run --check-specs tCsC ARCH-tCsC-1); same "check-specs: a malformed order verb exits 1" "$?" 1
 hit "$o" "and a reader taking its numeric prefix would sequence the build on a value nobody wrote: memory/builds/tCsC/spec/2026-11-14-spec-ARCH-tCsC-1.md spells [· order 2x]"
 o=$(run --check-specs tCsD ARCH-tCsD-1); same "check-specs: an unreadable Edges line exits 1" "$?" 1
@@ -8855,6 +8979,261 @@ hit "$o" "which is M2's MISSING"
 hit "$o" "ARCH-tCsH-3 $cs_f"
 hit "$o" "ARCH-tCsH-3 $cs_d"
 rm -rf memory/builds/tCsA memory/builds/tCsB memory/builds/tCsC memory/builds/tCsD memory/builds/tCsE memory/builds/tCsG memory/builds/tCsH
+# ---- TOOL-dIndexedDesign-16 AC6 AC7 - THE DESIGN EXIT, over a chain build of its own repository: dFix's view holds two
+# ---- clauses and its one spec is carried as each arm writes it. The policy is read at the fixture's `main`, so
+# ---- each value is committed. RED staged at the close by `check_design_exit` admitting under `refuse`.
+dx_d=$(mktemp -d); dx_s=memory/builds/dFix/spec/2026-10-22-spec-ARCH-dFix-1.md
+dx_a='The run holds `dx-one`.'; dx_b='The run holds `dx-two`.'
+dx_ha=$(printf '%s' "$dx_a" | sha256sum); dx_ha=${dx_ha:0:8}; dx_hb=$(printf '%s' "$dx_b" | sha256sum); dx_hb=${dx_hb:0:8}
+write_dx_spec() { # the second clause's hash, or - for uncarried · [section 8, none by default]
+  write_ready_spec "$dx_d/$dx_s" ARCH-dFix-1
+  { printf '\n**Carries:** cl-dFix-0001@%s whole\n' "$dx_ha"; [ "$1" = - ] || printf '**Carries:** cl-dFix-0002@%s whole\n' "$1"
+    printf '\n%s %s\n' "$dx_a" "$dx_b"; } > "$dx_d/.git/dx-lines"
+  sed -i -e "/^\*\*Status:/r $dx_d/.git/dx-lines" -e "s/^none\$/${2:-none}/" "$dx_d/$dx_s"
+  git -C "$dx_d" add -A; git -C "$dx_d" commit -q --allow-empty -m "spec $1" --no-verify
+}
+write_dx_policy() { # design.coverage's value
+  mkdir -p "$dx_d/.governance"; printf 'design.coverage = "%s"\n' "$1" > "$dx_d/.governance/policy.toml"
+  git -C "$dx_d" add -A; git -C "$dx_d" commit -q --allow-empty -m "policy $1" --no-verify
+}
+run_dx() { printf . >>"$DRV_PROC_TALLY"; ( cd "$dx_d" && bash "$SCRIPT" "$@" 2>&1 ); }   # argv... -> the driver over that repository
+git init -q --template= "$dx_d"; git -C "$dx_d" symbolic-ref HEAD refs/heads/main
+git -C "$dx_d" config user.email t@t.test; git -C "$dx_d" config user.name t; git -C "$dx_d" config core.autocrlf false
+mkdir -p "$dx_d/memory/design" "$dx_d/memory/builds/dFix/spec" "$dx_d/memory/builds/dFix/reviews"
+printf '# r\n\n## [clause-ids]\n\nNo baseline.\n' > "$dx_d/memory/design/record.md"
+printf '| Build | Clause | Text | Since |\n|---|---|---|---|\n| dFix | `cl-dFix-0001` | %s | baseline |\n| dFix | `cl-dFix-0002` | %s | baseline |\n' "$dx_a" "$dx_b" > "$dx_d/memory/design/view.md"
+printf 'OWNED = ("item",)\n\n\ndef derive():\n    return None, {"item": []}\n' > "$dx_d/memory/design/nodes.py"
+printf -- '---\nslug: dFix\nopened: 2026-10-22\nids: ARCH-dFix-1\n---\n\n# dFix\n\n<!-- gen:build-index -->\n%s\n| ARCH-dFix-1 |\n%s\n<!-- /gen:build-index -->\n' "$UNITS_OPEN" "$UNITS_CLOSE" > "$dx_d/memory/builds/dFix/README.md"
+printf '## Verdict: CLEAN\n\n**Serves:** coverage-lens ARCH-dFix-1@rev-1\n' > "$dx_d/memory/builds/dFix/reviews/2026-10-23-review-ARCH-dFix-1-lens.md"
+printf 'MEMORY_ROOT=memory\n' > "$dx_d/.unattended.conf"
+git -C "$dx_d" add -A; git -C "$dx_d" commit -q -m design --no-verify; dx_base=$(git -C "$dx_d" rev-parse HEAD)
+printf 'MEMORY_ROOT=memory\nDISCIPLINES="arch"\nFAMILIES="arch:ARCH"\nSPEC_CARRIES_CUTOFF="2026-10-21"\nDESIGN_RECORD="memory/design/record.md"\nDESIGN_BASELINE="%s"\nDESIGN_VIEW="memory/design/view.md"\nDESIGN_NODES="memory/design/nodes.py"\n' "$dx_base" > "$dx_d/.memory-tree.conf"
+printf '# dFix - run state\n\n<!-- run:generated -->\n<!-- /run:generated -->\n\n## Run facts\nphase: RESEARCHING\nwitness: %s\nbase: %s\nmode: slug\n\n## Parked decisions\n' "$dx_base" "$dx_base" > "$dx_d/memory/builds/dFix/RUN.md"
+write_dx_spec -
+o=$(run_dx --phase dFix BUILDING --witness "$dx_base"); same "design exit: an uncarried clause refuses the move into BUILDING" "$?" 1
+hit  "$o" "the move into BUILDING is refused by the Design exit: design.coverage refuse holds the Design exit, whose first finding is: build · uncarried cl-dFix-0002"
+same "design exit: ...and the phase is as it was" "$(grep -c '^phase: RESEARCHING$' "$dx_d/memory/builds/dFix/RUN.md")" 1
+write_dx_spec deadbeef
+o=$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes a.sh); same "design exit: a stale pin refuses the unit's dispatch" "$?" 1
+hit  "$o" "UNATTENDED check 49 FAILED"
+hit  "$o" "design.coverage refuse holds the Design exit, whose first finding is: spec $dx_s · stale cl-dFix-0002"
+hit  "$o" "design-exit: UNCARRIED — ARCH-dFix-1"
+write_dx_policy warn
+o=$(run_dx --phase dFix BUILDING --witness "$dx_base"); same "design exit: warn admits the move" "$?" 0
+hit  "$o" "WARN design-exit: spec $dx_s · stale cl-dFix-0002 · admitted under design.coverage warn, file an ask for it in memory/builds/dFix/BACKLOG.md"
+o=$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes a.sh); same "design exit: warn admits the dispatch" "$?" 0
+hit  "$o" "WARN design-exit: spec $dx_s · stale cl-dFix-0002"
+# AC6 - the state alone, over a file of the lines a caller already read, and reading its own where it is given none.
+read_dx_state() { ( cd "$dx_d" && load_driver_conf >/dev/null 2>&1; load_fork_cutoff; derive_ready_state "$dx_s" "$@" 2>/dev/null ); }
+for dx_v in 'refuse UNCARRIED' 'warn READY' 'off READY'; do
+  printf 'design-exit: dFix · design.coverage %s · x\ndesign-exit: spec %s · stale cl-dFix-0002\n' "${dx_v% *}" "$dx_s" > "$dx_d/.git/dx-exit"
+  same "design.ready: a READY spec the exit names, under ${dx_v% *}" "$(read_dx_state "$dx_d/.git/dx-exit")" "${dx_v#* }"
+done
+write_dx_policy refuse
+same "design.ready: with no lines given it reads its own unit" "$(read_dx_state)" UNCARRIED
+write_dx_spec deadbeef '- **F1 — a question?** options, and no mark.'
+printf 'design-exit: dFix · design.coverage refuse · x\ndesign-exit: spec %s · stale cl-dFix-0002\n' "$dx_s" > "$dx_d/.git/dx-exit"
+same "design.ready: FORKED outranks UNCARRIED" "$(read_dx_state "$dx_d/.git/dx-exit")" FORKED
+write_dx_spec "$dx_hb"
+o=$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes b.sh); same "design exit: a carried unit with a current reading dispatches under refuse" "$?" 0
+write_dx_policy off
+hit  "$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes c.sh)" "design-exit: coverage off"
+# ---- TOOL-dIndexedDesign-38 AC9 AC16 - AN EXIT OF THE COVERAGE READ OTHER THAN 0 OR 1, by a driver copy with no policy kit
+# ---- beside it and then over a committed policy file that is invalid: both verbs refuse naming the exit. The copy has no
+# ---- loop kit, whose step-exit read would refuse the move first, on `autonomy`. RED staged at the close by
+# ---- `check_design_exit` returning 0 where `read_design_exit` returns 2.
+dx_c=$(mktemp -d); mkdir -p "$dx_c/u"; cp "$HERE/unattended.sh" "$HERE/lib-unattended.sh" "$dx_c/u/"
+seed_fixture_kits "$dx_c/u" --whole memory-tree || exit 2; cp "$HERE/../check-spec-tokens.py" "$dx_c/"
+run_dx_bare() { printf . >>"$DRV_PROC_TALLY"; ( cd "$dx_d" && bash "$dx_c/u/unattended.sh" "$@" 2>&1 ); }   # argv... -> the copy
+sed -i 's/^phase: .*/phase: RESEARCHING/' "$dx_d/memory/builds/dFix/RUN.md"
+for dx_v in 'no policy kit' 'design.coverage: "nonsense" is not one of'; do
+  if [ "$dx_v" != 'no policy kit' ]; then
+    seed_fixture_kits "$dx_c/u" --whole policy || exit 2
+    printf '[policy-file]\non-invalid = "refuse"\n' > "$dx_d/.governance/policy.toml"; git -C "$dx_d" commit -q -am refuse --no-verify
+    write_dx_policy nonsense
+  fi
+  o=$(run_dx_bare --phase dFix BUILDING --witness "$dx_base"); same "design exit: an unread coverage refuses the move, $dx_v" "$?" 1
+  hit  "$o" "so the Design exit is refused rather than passed: --design-exit exited 2: "; hit "$o" "$dx_v"
+  same "design exit: ...and the phase is as it was, $dx_v" "$(grep -c '^phase: RESEARCHING$' "$dx_d/memory/builds/dFix/RUN.md")" 1
+  o=$(run_dx_bare --dispatch dFix --pass ARCH-dFix-1 --writes f.sh); same "design exit: an unread coverage refuses the dispatch, $dx_v" "$?" 1
+  hit  "$o" "so the Design exit is refused rather than passed: --design-exit exited 2: "; hit "$o" "$dx_v"
+done
+write_dx_policy off; rm -rf "$dx_c/policy"
+sed -i 's|^DESIGN_VIEW=.*|DESIGN_VIEW="memory/design/gone.md"|' "$dx_d/.memory-tree.conf"
+o=$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes d.sh); same "design exit: a coverage nobody could read refuses" "$?" 1
+hit  "$o" "design.coverage could not be read, so the Design exit is refused rather than passed: "
+sed -i 's|^SPEC_CARRIES_CUTOFF=.*|SPEC_CARRIES_CUTOFF=""|' "$dx_d/.memory-tree.conf"
+hit  "$(run_dx --dispatch dFix --pass ARCH-dFix-1 --writes e.sh)" "design-exit: off — SPEC_CARRIES_CUTOFF is blank, so no coverage is read for dFix"
+o=$(run_dx_bare --dispatch dFix --pass ARCH-dFix-1 --writes g.sh); same "hand-off: no policy kit beside the driver refuses" "$?" 1
+hit  "$o" "the hand-off is refused rather than passed: no usable python or no policy kit resolves beside this kit"
+# ---- TOOL-dIndexedDesign-53 S7 - THE OPT-IN'S TWO READERS, over that chain build, since `--design-exit` reads no other: each
+# ---- declaration, landed on the origin's default branch, is read by `--preflight` and by `gen_build_index.py --design-exit`,
+# ---- and both refuse it, both owe the audit or both owe none. None sets `review.design`, where the two part. RED staged at
+# ---- the close by `check_spec_audit_declared` reading a README's `spec-audit: yes` as absent.
+read_dx_pair() { # -> `<the driver's reading> <the generator's>`, each refused, owed, none or unread
+  local o rc a=unread b=unread
+  o=$(run_dx --preflight dFix --keepalive-id k1)
+  case "$o" in
+    *"check 52 FAILED"*|*"check 54 FAILED"*|*"check 55 FAILED"*) a=refused ;;
+    *"unattended: spec-audit — opted in by "*) a=owed ;;
+    *"unattended: spec-audit — not owed (opt-in)"*) a=none ;;
+  esac
+  o=$(cd "$dx_d" && "$_rkd_py" "$HERE/../$MT_KIT/gen_build_index.py" --design-exit dFix 2>&1); rc=$?
+  case "$rc:$o" in
+    2:*"build-index: spec-audit, source readme, reads "*|2:*"build-index: SPEC_AUDIT_DEFAULT"*", source project"*) b=refused ;;
+    [01]:*"design-exit: lens ARCH-dFix-1@rev-1 · none"*) b=owed ;;
+    0:*" · 0 lens reading(s) missing"*) b=none ;;
+  esac
+  printf '%s %s\n' "$a" "$b"
+}
+sed -i -e 's|^DESIGN_VIEW=.*|DESIGN_VIEW="memory/design/view.md"|' -e 's|^SPEC_CARRIES_CUTOFF=.*|SPEC_CARRIES_CUTOFF="2026-10-21"|' "$dx_d/.memory-tree.conf"
+mkdir -p "$dx_d/.governance" "$dx_d/memory/guides" "$dx_d/memory/project" "$dx_d/memory/builds/dFix/build"
+printf 'design.coverage.semantic = "with-spec-audit"\n' > "$dx_d/.governance/policy.toml"
+printf '# build method (stub)\n' > "$dx_d/memory/guides/BUILD-METHOD.md"; printf '# empty\n' > "$dx_d/memory/project/stale-header-waiver.txt"
+git -C "$dx_d" rm -q -r -f memory/builds/dFix/RUN.md memory/builds/dFix/reviews
+( cd "$dx_d" && mkconf ); git -C "$dx_d" add -A; git -C "$dx_d" commit -q -m parity --no-verify; dx_p=$(git -C "$dx_d" rev-parse HEAD)
+dx_o=$(mktemp -d); git init -q --bare "$dx_o"; git --git-dir="$dx_o" symbolic-ref HEAD refs/heads/main
+git -C "$dx_d" remote add origin "$dx_o"; git -C "$dx_d" checkout -q -b unit; dx_n=0
+while IFS='|' read -r dx_w dx_k dx_c dx_l dx_v; do   # case|README line|project default|conf line after it|both readings
+  dx_n=$((dx_n + 1)); git -C "$dx_d" reset -q --hard "$dx_p"
+  [ -z "$dx_k" ] || sed -i "s/^slug: dFix\$/&\n$dx_k/" "$dx_d/memory/builds/dFix/README.md"
+  ( cd "$dx_d" && mkconf true true "" 3600 "" 1800 7 5400 "$dx_c" ); [ -z "$dx_l" ] || printf '%s\n' "$dx_l" >> "$dx_d/.unattended.conf"
+  [ "$dx_w" != 'a placed audit' ] || printf '# ARCH-dFix-1 disposition 1 — t\n\n**Serves:** disposition ARCH-dFix-1\n\n- **Item:** item.entry.place\n- **Disposition:** breakpoint\n- **Channel:** prompt\n- **Reason:** spec audit · request 3f9c2a7d01be\n- **Caused-by:** ARCH-dFix-1\n' \
+    > "$dx_d/memory/builds/dFix/build/2026-10-23-build-ARCH-dFix-1-disposition-1.md"
+  git -C "$dx_d" add -A; git -C "$dx_d" commit -q --allow-empty -m "$dx_w" --no-verify; git -C "$dx_d" push -q -f origin HEAD:main
+  same "opt-in parity: the driver and --design-exit over $dx_w" "$(read_dx_pair)" "$dx_v $dx_v"
+done <<'DX_ROWS'
+a dated README key|spec-audit: 2026-09-20|||owed
+a README key of no date|spec-audit: yes|||refused
+a bare README key|spec-audit:|||refused
+no key||||none
+a dated default||2026-09-21||owed
+an undated default||soon||refused
+a conf cut short||2026-09-21|return 0|refused
+a placed audit||||owed
+DX_ROWS
+same "opt-in parity: the table held its eight cases" "$dx_n" 8
+# ---- THE TAIL OF THE PREFLIGHT LINE (the closing review's M10 and M12, over TOOL-dIndexedDesign-16), which the main loop hands
+# ---- the build harness as `coverageSemantic`: each of the line's six branches ends in the bare value, `off` with its
+# ---- reason earlier on the line where no reading is owed. RED staged at the close by the read answering nothing, by `$cov`
+# ---- gone from one branch, and by the read asking neither the cutoff nor the design view.
+git -C "$dx_d" reset -q --hard "$dx_p"; git -C "$dx_d" push -q -f origin HEAD:main
+printf '## Run facts\nspec-audit: 2026-09-20\n' > "$dx_d/.git/sa-owed"; printf '## Run facts\n' > "$dx_d/.git/sa-none"
+read_sa_tails() { # build · what the line holds from its coverage half on · [a command run first] -> the branches that do not end so, or `none`
+  local w from rec said o k=0 bad=""
+  while IFS='|' read -r w from rec said; do   # branch|where the audit was read from|run-state file|the line's opening
+    o=$( cd "$dx_d" && load_driver_conf >/dev/null 2>&1; eval "${3:-:}"; AUTH_SPEC_AUDIT_FROM=$from; AUTH_DESIGN_REVIEW=""; print_spec_audit_line "$1" ".git/sa-$rec" 2>/dev/null </dev/null )
+    k=$((k + 1))
+    case "$o" in "unattended: spec-audit — $said"*"$2") ;; *) bad="$bad $w" ;; esac
+  done <<'SA_ROWS'
+policy|policy|owed|opted in by policy review.design: owed · 2026-09-20
+project|project|owed|opted in by project default SPEC_AUDIT_DEFAULT: 2026-09-20
+placement|placement|owed|opted in by placement, the owner's placed spec audit at BASE, so it is owed: 2026-09-20
+readme|readme|owed|opted in by README spec-audit: 2026-09-20
+policy-off|policy|none|not owed by policy review.design: off
+opt-in||none|not owed (opt-in)
+SA_ROWS
+  [ "$k" = 6 ] || bad="$bad, over $k branches"
+  printf '%s\n' "${bad:-none}"
+}
+same "spec-audit line: a committed value ends each branch" "$(read_sa_tails dFix ' · design.coverage.semantic with-spec-audit')" none
+same "spec-audit line: no policy kit ends each branch unread" "$(read_sa_tails dFix ' · design.coverage.semantic unread (no policy kit resolves beside this kit)' 'resolve_policy_kit() { return 1; }')" none
+same "spec-audit line: a build the design view does not name owes none, and each branch ends in off" \
+  "$(read_sa_tails dNone ' · no coverage reading is owed, dNone is no chain build of the design view · design.coverage.semantic off')" none
+printf '\n' > "$dx_d/.governance/policy.toml"; git -C "$dx_d" commit -q -am "no value" --no-verify; git -C "$dx_d" push -q -f origin HEAD:main
+same "spec-audit line: an unset key ends each branch in its default" "$(read_sa_tails dFix ' · design.coverage.semantic every-exit')" none
+printf 'design.coverage.semantic = "off"\n' > "$dx_d/.governance/policy.toml"; git -C "$dx_d" commit -q -am "value off" --no-verify; git -C "$dx_d" push -q -f origin HEAD:main
+same "spec-audit line: a committed off ends each branch, with no reason" "$(read_sa_tails dFix ' · design.coverage.semantic off')" none
+same "spec-audit line: ...since the policy is its reason" "$( cd "$dx_d" && load_driver_conf >/dev/null 2>&1; read_coverage_semantic dFix; printf '%s' "$CS_WHY" )" ""
+git -C "$dx_d" reset -q --hard "$dx_p"; git -C "$dx_d" push -q -f origin HEAD:main
+sed -i 's|^SPEC_CARRIES_CUTOFF=.*|SPEC_CARRIES_CUTOFF=""|' "$dx_d/.memory-tree.conf"
+same "spec-audit line: a blank cutoff owes none whatever the key says, and each branch ends in off" \
+  "$(read_sa_tails dFix ' · no coverage reading is owed, SPEC_CARRIES_CUTOFF is blank · design.coverage.semantic off')" none
+rm -rf "$dx_d" "$dx_c" "$dx_o"
+# ---- TOOL-dIndexedDesign-1 AC1 to AC4 - THE HAND-OFF TABLE, `check_handoff_unit` sliced as `plan_state` is: value, state,
+# ---- audit, tier and what each owes, a refusal's own words or `admit`. RED staged at the close by READY admitted unaudited.
+slice_fn check_handoff_unit
+ho_d=$(mktemp -d); ho_n=0
+for ho_v in 1 2; do printf '# TOOL-tHand-1 — u\n\n**Status:** SPECCED · rev-2 · 2026-10-28 · node a · Tier-%s · base 0123abcd\n' "$ho_v" > "$ho_d/t$ho_v"; done
+while IFS='|' read -r ho_v ho_s ho_a ho_t ho_w; do
+  ho_n=$((ho_n + 1)); o=$(check_handoff_unit "$ho_v" TOOL-tHand-1 "$ho_d/t$ho_t" "$ho_s" "$ho_a"); o="$? ${o%%: *}"
+  [ "$ho_w" = admit ] && ho_w="0 " || ho_w="1 hand-off refused — TOOL-tHand-1 · $ho_w"
+  same "hand-off: $ho_v, $ho_s, audit $ho_a, Tier-$ho_t" "$o" "$ho_w"
+done <<'HO_ROWS'
+derived-ready|FORKED|-|2|FORKED · design.handoff derived-ready
+derived-ready|READY|-|2|admit
+derived-ready|UNCARRIED|-|2|UNCARRIED · design.handoff derived-ready
+status-and-tier|FORKED|-|2|admit
+status-and-tier|UNCARRIED|-|2|admit
+status-and-tier|READY|-|2|admit
+status-and-tier|THIN|-|2|THIN · design.handoff status-and-tier
+derived-ready|THIN|-|2|THIN · design.handoff derived-ready
+ready-plus-audit|THIN|current|2|THIN · design.handoff ready-plus-audit
+ready-plus-audit|MISSING|current|2|MISSING · design.handoff ready-plus-audit
+ready-plus-audit|FORKED|current|2|FORKED · design.handoff ready-plus-audit
+ready-plus-audit|READY|none|2|READY · design.handoff ready-plus-audit · audit none
+ready-plus-audit|READY|past 1|2|READY · design.handoff ready-plus-audit · audit past 1
+ready-plus-audit|READY|unread|2|READY · design.handoff ready-plus-audit · audit unread
+ready-plus-audit|READY|current|2|admit
+ready-plus-audit|READY|none|1|admit
+ready|READY|current|2|READY · design.handoff ready
+HO_ROWS
+same "hand-off: the table graded a row" "$((ho_n > 0))" 1
+rm -rf "$ho_d"
+# ---- TOOL-dIndexedDesign-1 AC6 to AC9 - THE HAND-OFF AT ITS TWO CALLS, over a build of its own repository no design view
+# ---- names: unit 1 FORKED, unit 2 READY, both Tier-2. Each policy value is committed, since `get` reads the landed
+# ---- revision. RED staged at the close by `check_handoff_units` returning 0.
+ho_d=$(mktemp -d); ho_b=memory/builds/tHand; ho_ho="hand-off refused — TOOL-tHand"
+write_ho_spec() { # unit number · [section 8, none by default]
+  write_ready_spec "$ho_d/$ho_b/spec/2026-08-20-spec-TOOL-tHand-$1.md" "TOOL-tHand-$1"
+  [ -z "${2:-}" ] || sed -i "s/^none\$/$2/" "$ho_d/$ho_b/spec/2026-08-20-spec-TOOL-tHand-$1.md"
+}
+write_ho_commit() { git -C "$ho_d" add -A; git -C "$ho_d" commit -q --allow-empty -m "$1" --no-verify; }   # message
+write_ho_policy() { # design.handoff's value
+  mkdir -p "$ho_d/.governance"; printf 'design.handoff = "%s"\n' "$1" > "$ho_d/.governance/policy.toml"; write_ho_commit "policy $1"
+}
+run_ho() { printf . >>"$DRV_PROC_TALLY"; ( cd "$ho_d" && bash "$SCRIPT" "$@" 2>&1 ); }   # argv... -> the driver over that repository
+git init -q --template= "$ho_d"; git -C "$ho_d" symbolic-ref HEAD refs/heads/main
+git -C "$ho_d" config user.email t@t.test; git -C "$ho_d" config user.name t; git -C "$ho_d" config core.autocrlf false
+mkdir -p "$ho_d/$ho_b/spec" "$ho_d/$ho_b/reviews" "$ho_d/memory/project"
+printf 'MEMORY_ROOT=memory\n' > "$ho_d/.unattended.conf"
+printf 'MEMORY_ROOT=memory\nDISCIPLINES="tooling"\nFAMILIES="tooling:TOOL"\n' > "$ho_d/.memory-tree.conf"
+printf '# empty\n' > "$ho_d/memory/project/stale-header-waiver.txt"
+printf -- '---\nslug: tHand\nopened: 2026-08-20\nids: TOOL-tHand-1 TOOL-tHand-2\n---\n\n# tHand\n\n<!-- gen:build-index -->\n%s\n| TOOL-tHand-1 |\n| TOOL-tHand-2 |\n%s\n<!-- /gen:build-index -->\n' "$UNITS_OPEN" "$UNITS_CLOSE" > "$ho_d/$ho_b/README.md"
+write_ho_spec 1 '- **F1 — a question?** options, and no mark.'; write_ho_spec 2; write_ho_commit base
+ho_h=$(git -C "$ho_d" rev-parse HEAD)
+printf '# tHand - run state\n\n<!-- run:generated -->\n<!-- /run:generated -->\n\n## Run facts\nphase: SPECCING\nwitness: %s\nbase: %s\nmode: slug\n\n## Parked decisions\n' "$ho_h" "$ho_h" > "$ho_d/$ho_b/RUN.md"
+write_ho_commit run
+o=$(run_ho --phase tHand BUILDING --witness "$ho_h"); same "hand-off: a FORKED unit of the roster refuses the move into BUILDING" "$?" 1
+hit  "$o" "the hand-off from Design to Build admits no such unit: $ho_ho-1 · FORKED · design.handoff derived-ready: resolve the open forks of section 8"
+same "hand-off: ...and the phase is as it was" "$(grep -c '^phase: SPECCING$' "$ho_d/$ho_b/RUN.md")" 1
+o=$(run_ho --dispatch tHand --pass TOOL-tHand-1 --writes a.txt); same "hand-off: the FORKED hold refuses first" "$?" 1
+hit  "$o" "whose spec grades FORKED"
+miss "$o" "hand-off refused"
+git -C "$ho_d" checkout -q -f HEAD -- .; write_ho_policy status-and-tier
+o=$(run_ho --dispatch tHand --pass TOOL-tHand-1 --writes a.txt); same "hand-off: status-and-tier leaves the FORKED hold standing" "$?" 1
+miss "$o" "hand-off refused"
+git -C "$ho_d" checkout -q -f HEAD -- .
+o=$(run_ho --phase tHand BUILDING --witness "$ho_h"); same "hand-off: status-and-tier admits the move with a FORKED unit" "$?" 0
+write_ho_spec 1; sed -i 's/^- AC1 observable\.$//' "$ho_d/$ho_b/spec/2026-08-20-spec-TOOL-tHand-1.md"; write_ho_commit thin
+hit  "$(run_ho --dispatch tHand --pass TOOL-tHand-1 --writes a.txt)" "whose spec grades THIN"
+write_ho_spec 1; write_ho_policy derived-ready
+hit  "$(run_ho --dispatch tHand --pass TOOL-tHand-1 --writes a.txt)" "dispatch declared"
+sed -i 's/^phase: .*/phase: SPECCING/' "$ho_d/$ho_b/RUN.md"
+o=$(run_ho --phase tHand BUILDING --witness "$ho_h"); same "hand-off: with every unit READY the run moves" "$?" 0
+write_ho_policy ready-plus-audit
+o=$(run_ho --dispatch tHand --pass TOOL-tHand-2 --writes b.txt); same "hand-off: a Tier-2 unit no audit pins is refused under ready-plus-audit" "$?" 1
+hit  "$o" "$ho_ho-2 · READY · design.handoff ready-plus-audit · audit none: run a spec audit pinning TOOL-tHand-2@rev-<N>"
+printf '## Verdict: CLEAN\n\n**Serves:** spec-audit TOOL-tHand-2@rev-1\n' > "$ho_d/$ho_b/reviews/2026-08-21-review-TOOL-tHand-2-audit.md"; write_ho_commit audit
+hit  "$(run_ho --dispatch tHand --pass TOOL-tHand-2 --writes b.txt)" "dispatch declared"
+printf '## Verdict: BLOCKED\n\n**Serves:** spec-audit TOOL-tHand-2@rev-1\n' > "$ho_d/$ho_b/reviews/2026-08-22-review-TOOL-tHand-2-audit.md"; write_ho_commit blocked
+hit  "$(run_ho --dispatch tHand --pass TOOL-tHand-2 --writes b.txt)" "$ho_ho-2 · READY · design.handoff ready-plus-audit · audit blocked: revise and re-audit"
+rm "$ho_d/memory/project/stale-header-waiver.txt"; write_ho_commit registry   # without it the generator refuses, exit 2
+hit  "$(run_ho --dispatch tHand --pass TOOL-tHand-2 --writes b.txt)" "$ho_ho-2 · READY · design.handoff ready-plus-audit · audit unread: "
+printf '[policy-file]\non-invalid = "refuse"\n' > "$ho_d/.governance/policy.toml"; write_ho_commit refuse
+write_ho_policy ready
+hit  "$(run_ho --dispatch tHand --pass TOOL-tHand-2 --writes b.txt)" "design.handoff could not be read, so the hand-off is refused rather than passed: "
+rm -rf "$ho_d"
 # ---- region 3 ends HERE rather than at the old seam above the spec-token arm group: that group runs
 # ---- over the dispatch fixture the arms before it left, so it cannot open a region (TOOL-aGraftedHelix-41).
 fi   # ---- end REGION 3 ------------------------------------------------------------------------
@@ -10301,6 +10680,33 @@ _dr_orphan=$(git commit-tree "$_dr_tree" -m "a policy file with no valid revisio
 out=$( load_driver_conf && ANCHOR_KIND="" && check_authorization tRun "$_dr_orphan" 2>&1 ); rc=$?
 same "AC5 a policy file that does not read refuses the opt-in's derivation" "$rc" "1"
 hit "$out" "UNATTENDED check 55 FAILED — the policy file's review.design does not read at the default-branch side of the pinned BASE, so whether this build owes the pre-code spec audit is unknown and is not read as opt-in"
+# ---- TOOL-dIndexedDesign-3 AC3: the refusal carries the loop kit's own line, and an unset key and an absent file each
+# ---- read the key's default. Staged red at the close by `read_design_review`'s refusal arm dropped.
+hit "$out" "and is not read as opt-in: breakpoints: refused · "
+write_tracking_policy '[review]\nmax-rounds = 7\n'
+_d3_bare=$(git commit-tree "$(git ls-tree "$BASE" | grep -v "	.governance$" | git mktree)" -m "no policy file")
+for _d3_at in refs/remotes/origin/main "$_d3_bare"; do
+  out=$( load_driver_conf && read_design_review tRun "$(git rev-parse "$_d3_at")" 2>&1 && printf '%s\n' "answer $_dr_answer · value $AUTH_DESIGN_REVIEW" )
+  same "TOOL-dIndexedDesign-3 AC3 an unset review.design reads its default at $_d3_at" "$out" "answer opt-in · value opt-in"
+done
+git update-ref refs/remotes/origin/main "$BASE"
+# ---- ...AC2 and AC9: `owed` landed past the pinned BASE moves neither the close's re-derivation nor `--plan`'s list,
+# ---- while an owner gate landed there is listed. Staged red at the close by `read_design_review` dropping its `--rev`
+# ---- and by `print_breakpoint_lines` passing none, each of which reads the landed revision.
+bcopen
+_d3_plan=$(run --plan tRun | grep '^breakpoint')
+hit "$_d3_plan" "breakpoint: closing review · after item.build.recommend · reviewer · owed"
+miss "$_d3_plan" "breakpoint: spec audit"
+write_tracking_policy '[review]\nmax-rounds = 7\ndesign = "owed"\n'
+same "TOOL-dIndexedDesign-3 AC9 a landing past BASE leaves the breakpoint lines" "$(run --plan tRun | grep '^breakpoint')" "$_d3_plan"
+out=$(run --close tRun $BAR_OVR)
+hit "$out" "specs-audited — not owed: the spec audit is opt-in"
+miss "$out" "UNATTENDED check 53 FAILED"
+write_tracking_policy 'autonomy = "three-gates"\n\n[review]\nmax-rounds = 7\ndesign = "owed"\n'
+out=$(run --plan tRun)
+hit "$out" "breakpoint: owner gate · at item.design.exit · owner · autonomy · held"
+miss "$out" "breakpoint: spec audit"
+git update-ref refs/remotes/origin/main "$BASE"
 # ---- TOOL-dWellOiledMachine-51: spend the build cannot account for holds `--close` in check_spend_close's one
 # ---- `fail 121`, the runtime kit's spend check's lines under it. A cap set under `trace.cost = "none"` is the
 # ---- trigger, since it reads no act record. Against the base driver no spend check runs and the close goes on.
@@ -28147,7 +28553,33 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # from another repository (h9c). COUNTED by a probe that ran the block alone; no suite ran.
 # RAISED 4902 -> 4903 by TOOL-dFullSatchel-3: its 1 region-one check of the policy kit's copy, counted either way by
 # the skip branch above it. Counted by reading; no suite ran, and the arm's RED-first observation is the close's.
-FLOOR_ASSERTIONS=4903
+# RAISED 4903 -> 4924 by TOOL-dIndexedDesign-16: 21 region-three assertions, the design exit's. COUNTED by a probe
+# that ran the block alone; no suite ran, and the arm's RED-first observation is the close's.
+
+# RAISED 4924 -> 4959 by TOOL-dIndexedDesign-1: 35 region-three assertions, the hand-off's. COUNTED by a probe that ran
+# the block alone; no suite ran, and the arm's RED-first observation is the close's.
+
+# RAISED 4959 -> 4973 by TOOL-dIndexedDesign-2: 14 region-one assertions, the design-index block's. COUNTED by a probe
+# that ran the block alone; no suite ran, and the arm's RED-first observation is the close's.
+
+# RAISED 4973 -> 4978 by TOOL-dIndexedDesign-6: 5 region-one assertions, the agreement walk's. COUNTED by a probe that
+# ran the block alone; no suite ran, and the arm's RED-first observation is the close's.
+
+# RAISED 4978 -> 4982 by TOOL-dIndexedDesign-10: the recipe preflight's 3 region-three assertions and the prologue's 1
+# fixture `mutate`. Counted off the diff's own lines; no suite ran, and the arm's RED-first observation is the close's.
+# RAISED 4982 -> 4986 by TOOL-dIndexedDesign-11: the set identity's 4 region-three assertions. Counted off the diff's
+# own lines; no suite ran, and the arm's RED-first observation is the close's.
+# RAISED 4986 -> 5007 by TOOL-dIndexedDesign-3: the policy opt-in's 11 region-three assertions and 10 region-four. COUNTED
+# by a probe that ran the two blocks over a fixture of its own; no suite ran, and the RED-first observation is the close's.
+
+# RAISED 5007 -> 5024 by TOOL-dIndexedDesign-38: the unread exit's 14 region-three assertions, the absent kit's 2 and the
+# blocked audit's 1, top-level and never skipped. Counted by reading; OWED: observed at the close.
+
+# RAISED 5024 -> 5033 by TOOL-dIndexedDesign-53: the opt-in parity's 9 region-three assertions. COUNTED by a probe that ran the
+# block alone; no suite ran, and the arm's RED-first observation is the close's.
+# RAISED 5033 -> 5040 by the fix pass of the closing review of TOOL-dIndexedDesign-16: the preflight line's tail, 7 region-three
+# assertions. COUNTED by a probe that ran the design exit's block alone.
+FLOOR_ASSERTIONS=5040
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -28308,7 +28740,9 @@ PROLOGUE_ARMS=20
 
 # RAISED 757 -> 765 by TOOL-dRedeemedHarness-7: the same 7 region-one assertions and the tail's 1, see FLOOR_ASSERTIONS.
 # RAISED 765 -> 766 by TOOL-dFullSatchel-3: the same 1 region-one policy-kit copy assertion, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_1=766
+# RAISED 766 -> 780 by TOOL-dIndexedDesign-2: the same 14 region-one assertions, see FLOOR_ASSERTIONS.
+# RAISED 780 -> 785 by TOOL-dIndexedDesign-6: the same 5 region-one assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_1=785
 # RAISED 738 -> 739 by TOOL-dEarlyRed-12: the same 1 region-one grant-authority `same`, see FLOOR_ASSERTIONS.
 # +6 for the run_bounded and verb arms, which sit above the REGION TWO terminator and are therefore
 # paid by shard 2 as well as by an unsharded run.
@@ -28393,7 +28827,17 @@ FLOOR_SHARD_2=363
 # RAISED 505 -> 517 by TOOL-aPunctualDriver-6: the same 9 and 3 region-three assertions, see FLOOR_ASSERTIONS.
 
 # RAISED 517 -> 518 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_3=518
+# RAISED 518 -> 539 by TOOL-dIndexedDesign-16: the same 21 region-three assertions, see FLOOR_ASSERTIONS.
+# RAISED 539 -> 574 by TOOL-dIndexedDesign-1: the same 35 region-three assertions, see FLOOR_ASSERTIONS.
+# RAISED 574 -> 578 by TOOL-dIndexedDesign-10: the same 3 region-three assertions and the prologue's 1.
+# RAISED 578 -> 582 by TOOL-dIndexedDesign-11: the same 4 region-three assertions.
+# RAISED 582 -> 593 by TOOL-dIndexedDesign-3: the same 11 region-three assertions, see FLOOR_ASSERTIONS.
+
+# RAISED 593 -> 610 by TOOL-dIndexedDesign-38: the same 17 region-three assertions, see FLOOR_ASSERTIONS.
+
+# RAISED 610 -> 619 by TOOL-dIndexedDesign-53: the same 9 region-three assertions, see FLOOR_ASSERTIONS.
+# RAISED 619 -> 626 by the fix pass of the closing review of TOOL-dIndexedDesign-16: the same 7, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_3=626
 # RAISED 373 -> 382 by TOOL-dGroundRules-66: the same 9 region-four terminal-unit assertions, see FLOOR_ASSERTIONS.
 # RAISED 382 -> 383 by TOOL-dGroundRules-70: the same 1 region-four reader assertion, see FLOOR_ASSERTIONS.
 # RAISED 383 -> 386 by TOOL-aSmoothedDispatch-1 on 2026-11-10: the same net 3 region-four --writes split assertions, see FLOOR_ASSERTIONS.
@@ -28432,7 +28876,8 @@ FLOOR_SHARD_3=518
 # RAISED 503 -> 508 by TOOL-dFurnishedOrders-72: the same 5 region-four one-question assertions, see FLOOR_ASSERTIONS.
 
 # RAISED 614 -> 615 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=615
+# RAISED 615 -> 625 by TOOL-dIndexedDesign-3: the same 10 region-four assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=625
 # RAISED 331 -> 332 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 FLOOR_SHARD_5=332
 # RAISED 127 -> 130 by TOOL-dPlacedRequest-16: the same 3 region-six settle-over-a-tombstone assertions, see FLOOR_ASSERTIONS.

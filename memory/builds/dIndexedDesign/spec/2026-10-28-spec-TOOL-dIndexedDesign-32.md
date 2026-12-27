@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-32 — the feature level's Serves kinds bind: `fork` a typed kind, `feature-design` an untyped one, and `roster` a region that binds nothing
 
-**Status:** DEFERRED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 9 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-7 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 9 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -15,9 +15,17 @@
 | [2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-11-05-build-TOOL-dIndexedDesign-32-deviation-322.md](../build/2026-11-05-build-TOOL-dIndexedDesign-32-deviation-322.md) | deviation | — |
 | [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
+| [2026-12-27-build-TOOL-dIndexedDesign-32-1-acceptance-ledger.md](../build/2026-12-27-build-TOOL-dIndexedDesign-32-1-acceptance-ledger.md) | log | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-32-deviation-609.md](../build/2026-12-27-build-TOOL-dIndexedDesign-32-deviation-609.md) | deviation | — |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-32-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-32-build-brief.md) | research | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-32-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-32-fold.md) | research | — |
+| [2026-12-27-prompt-TOOL-dIndexedDesign-32-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-32-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-dIndexedDesign-32-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-32-2-spec-writer.md) | log | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 |
+| [2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md) | diff-review | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
+| [2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round2.md](../reviews/2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round2.md) | diff-review | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 
 <!-- /gen:spec-records -->
 
@@ -26,48 +34,49 @@
 The round-1 spec audit of this build
 (`memory/builds/dIndexedDesign/reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md`)
 confirmed finding **id 19 at HIGH**, one of three ids merged into report item **H1** with ids 20 and
-21. `TOOL-dIndexedDesign-8` S1 and S6 bind `**Serves:** feature-design` and `**Serves:** fork`, and
-register both only through `record_kinds.py new`, which TOOL-dTotalRecall-1 S9 says only "appends a
-conforming row". Neither token joins `RECORD_KIND_TOKENS` (`tools/memory-tree/tree_lib.py`), and
-`tools/memory-tree/tree_lib.py#read_bindings` marks any other first token `malformed`. Built as written,
-every feature design and fork record reads malformed, `read_feature_designs` sees no feature,
-`check_fork_records` sees no fork, and the hygiene binding check reds each record.
+21. As that audit read them, `TOOL-dIndexedDesign-8` S1 and S6 registered `feature-design` and `fork`
+only through `record_kinds.py new`, and `tools/memory-tree/tree_lib.py#read_bindings` marks a first token
+outside `RECORD_KIND_TOKENS` `malformed`, so no such record would have bound. Unit 8's own pass closed
+that half: it put both tokens in the untyped head of `RECORD_KIND_TOKENS`, and named this unit as the one
+that types `fork`.
 
-This unit makes both kinds bind by the seam the parents use for a new kind, choosing per kind by its
-home name: `fork` joins `TYPED_RECORD_KINDS`, whose file-name join its `-fork-<n>.md` home fits, and
-`feature-design` joins the untyped head, because its `-feature-<seg>.md` home does not. It repairs
+This unit settles each kind by its home name, on the seam the parents use for a new kind: `fork` moves
+into `TYPED_RECORD_KINDS`, whose file-name join its `-fork-<n>.md` home fits, and `feature-design` stays
+in the untyped head, because its `-feature-<seg>.md` home does not. It repairs
 `TOOL-dIndexedDesign-8` and builds one step after it, at order 9. Ids 20 and 21, the other two ids of
 H1, are `TOOL-dIndexedDesign-33` and `TOOL-dIndexedDesign-34`.
 
 ## 2. Scope (IN)
 
-Landed, and called here, not built: `TYPED_RECORD_KINDS` and the untyped head of
-`RECORD_KIND_TOKENS` in `tools/memory-tree/tree_lib.py`, the head `spec-audit`, `diff-review`, `log` and
-`research`, with `journal` a read-only alias of `log` in `KIND_ALIASES`, and the file-name join both ways
-through `tools/memory-tree/tree_lib.py#read_bindings`; the typed record factory
-`tools/memory-tree/build_records.py` with its per-kind table `KINDS`, refused at import when its keys
-differ from `TYPED_RECORD_KINDS`, its name grammar `tools/memory-tree/build_records.py#derive_record_name`
-and its `typed-kinds` plant; and `tools/memory-tree/record_kinds.py#check_record_kinds`, the registry check.
-From this build: the `feature-design`, `roster` and `fork` registry rows unit 8 S1, S4 and S6 write, and the
-`unarmed` key its S14 admits on an untyped row.
+Landed, and called here, not built: `TYPED_RECORD_KINDS` and the untyped head of `RECORD_KIND_TOKENS` in
+`tools/memory-tree/tree_lib.py`, the head `spec-audit`, `coverage-lens`, `diff-review`, `log`, `seams`,
+`feature-design`, `fork` and `research`, with `journal` a read-only alias of `log` in `KIND_ALIASES`, and
+the file-name join both ways through `tools/memory-tree/tree_lib.py#read_bindings`; the typed record factory
+`tools/memory-tree/build_records.py` with its per-kind table `KINDS`, refused at import when its keys differ
+from `TYPED_RECORD_KINDS`, its name grammar `tools/memory-tree/build_records.py#derive_record_name` and its
+`typed-kinds` plant; and `tools/memory-tree/record_kinds.py#check_record_kinds`, the registry check. From
+this build, unit 8's: the `feature-design`, `roster` and `fork` registry rows its S1, S4 and S6 write, the
+tokens `feature-design` and `fork` its pass put in that head, and the `unarmed` key its S14 admits on an
+untyped row.
 
-- **S1** — `fork`, a typed kind. `fork` joins `TYPED_RECORD_KINDS` in
-  `tools/memory-tree/tree_lib.py`, and `build_records.py`'s `KINDS` gains its entry: `required`
-  `Fork`, `Level`, `Class`, `Resolver`, `Options` and `Pick`, and `closed`, one `(field, values)` pair per
-  closed set unit 8 S6 states, `Level` over `unit` and `feature`, `Class` over `fact`, `preference` and
-  `goal`, and `Resolver` over `agent` and `owner`. Its home, `<date>-build-<unit id>-fork-<n>.md` in a build's
-  `build/` folder, is the typed grammar, so the file-name join polices it both ways. In the same commit the
-  `fork` row of `tools/memory-tree/record-kinds.toml` gains the `schema.source`
+- **S1** — `fork`, a typed kind. `fork` moves out of the untyped head of `RECORD_KIND_TOKENS` into
+  `TYPED_RECORD_KINDS` in `tools/memory-tree/tree_lib.py`, so the token stands once, and
+  `build_records.py`'s `KINDS` gains its entry: `required` `Fork`, `Level`, `Class`, `Resolver`, `Options`
+  and `Pick`, and `closed`, one `(field, values)` pair per closed set unit 8 S6 states, `Level` over `unit`
+  and `feature`, `Class` over `fact`, `preference` and `goal`, and `Resolver` over `agent` and `owner`. Its
+  home, `<date>-build-<unit id>-fork-<n>.md` in a build's `build/` folder, is the typed grammar, so the
+  file-name join polices it both ways. In the same commit the `fork` row of
+  `tools/memory-tree/record-kinds.toml` gains the `schema.source`
   `{prefix}/memory-tree/build_records.py:KINDS.fork.required` and the id-rule
-  `<date>-build-<unit id>-fork-<n>.md`, which the registry check requires of a typed kind's row, and keeps its
-  `unarmed` key. Observed by AC1, AC2 and AC3.
-- **S2** — `feature-design`, an untyped kind. `feature-design` joins the untyped head of
-  `RECORD_KIND_TOKENS` beside `spec-audit`, `diff-review`, `log` and `research`, and never
+  `<date>-build-<unit id>-fork-<n>.md`, which the registry check requires of a typed kind's row, and keeps
+  its `unarmed` key. Observed by AC1, AC2 and AC3.
+- **S2** — `feature-design`, an untyped kind. `feature-design` stays in the untyped head of
+  `RECORD_KIND_TOKENS`, where unit 8's pass put it beside `coverage-lens` and `seams`, and never joins
   `TYPED_RECORD_KINDS`: its home `<date>-build-<first unit id>-feature-<seg>.md` names a segment, not a
-  number, so the typed join would mark every such record malformed. A `feature-design` record is
-  selected by its binding, as unit 8 S2's `read_feature_designs` already selects it. As a base kind it also
-  joins the kinds `gen_build_index.py --latest-records` prints for the build card's `records —` line.
-  Observed by AC1 and AC4.
+  number, so the typed join would mark every such record malformed. A `feature-design` record is selected by
+  its binding, as unit 8 S2's `read_feature_designs` already selects it. As a base kind it is also among the
+  kinds `gen_build_index.py --latest-records` prints for the build card's `records —` line. Observed by AC1
+  and AC4.
 - **S3** — `roster` binds nothing. Unit 8 S4's `roster` kind lives in the build README's
   `<!-- roster:units -->` region, which carries no `**Serves:**` line, so no token is added for it and
   its registry row stays as unit 8 S4 writes it. Observed by AC4.
@@ -80,7 +89,7 @@ From this build: the `feature-design`, `roster` and `fork` registry rows unit 8 
 ## 3. Non-goals (OUT)
 
 - The registry rows themselves and their factory: unit 8 S1, S4 and S6 write them, TOOL-dTotalRecall-1
-  owns the factory. This unit adds token membership, one per-kind table entry and the `fork` row's typed cells.
+  owns the factory. This unit moves one token and adds one per-kind table entry and the `fork` row's typed cells.
 - `seams`, `diff` and `inventory`, H1's other kinds: `TOOL-dIndexedDesign-33` and
   `TOOL-dIndexedDesign-34`.
 - `coverage-lens` and `overlap`, the same class at MEDIUM: report ids 18 and 22, batched into
@@ -91,7 +100,7 @@ From this build: the `feature-design`, `roster` and `fork` registry rows unit 8 
 
 ### Edges
 
-- **consumes-from** `TOOL-dIndexedDesign-8` — the `feature-design` and `fork` kinds of its S1 and S6, their `-feature-<seg>.md` and `-fork-<n>.md` homes, and `read_feature_designs` and `check_fork_records`, which read through `read_bindings` and see nothing until S1 and S2 bind (id 19)
+- **consumes-from** `TOOL-dIndexedDesign-8` — the `feature-design` and `fork` kinds of its S1 and S6, both bound by its pass as untyped kinds, their `-feature-<seg>.md` and `-fork-<n>.md` homes, and `read_feature_designs` and `check_fork_records`, which read them through `read_bindings` (id 19)
 - **consumes-from** external — `TYPED_RECORD_KINDS`, the untyped head of `RECORD_KIND_TOKENS` (`log`, with `journal` its read-only alias) and the file-name join of `tools/memory-tree/tree_lib.py`, and `tools/memory-tree/build_records.py` with its `typed-kinds` plant, each landed
 - **hands-off** `TOOL-dIndexedDesign-42` — S1's typed `fork` kind, under whose per-build collision that unit numbers fork files within the build (id 12)
 - **hands-off** `TOOL-dIndexedDesign-46` — S1's closed sets in the per-kind table, which that unit makes the fork join's one source (id 8)
@@ -100,9 +109,10 @@ From this build: the `feature-design`, `roster` and `fork` registry rows unit 8 
 
 ### Evidence
 
-Read at `04fefcde5c`.
+Read at `04fefcde5c`, and the tuple at unit 8's pass commit `e08cb772ce`.
 
-- `RECORD_KIND_TOKENS` is `("spec-audit", "diff-review", "log", "research") + TYPED_RECORD_KINDS`.
+- `RECORD_KIND_TOKENS` is `("spec-audit", "coverage-lens", "diff-review", "log", "seams", "feature-design",
+  "fork", "research") + TYPED_RECORD_KINDS`, so both tokens stand in the untyped head before this unit.
   `tools/memory-tree/tree_lib.py#read_bindings` sets `malformed` with "first token … is not one of" any other
   kind.
 - The same function holds the both-ways file-name rule PLAY-dOrderedCharter-42 S3 generalised to every member
@@ -118,8 +128,8 @@ Read at `04fefcde5c`.
 
 ### Inventory
 
-Minted: two tuple members and one per-kind table entry. No function, flag, file or constant. Naming
-cells: none apply.
+Minted: one per-kind table entry; the member `fork` moves between two tuples. No function,
+flag, file or constant. Naming cells: none apply.
 
 ### Migration
 
@@ -135,7 +145,7 @@ the two write sets meet and `--dispatch` sequences them; `TOOL-dIndexedDesign-33
 
 ### Files touched (estimate)
 
-- `tools/memory-tree/tree_lib.py`: S1, S2
+- `tools/memory-tree/tree_lib.py`: S1's move; S2's token already stands there
 - `tools/memory-tree/build_records.py`: S1's per-kind table entry and the plant §7 declares
 - `tools/memory-tree/record-kinds.toml`: S1's `fork` row
 - `tools/memory-tree/HYGIENE.template.md`, render `memory/HYGIENE.md`: S4
@@ -151,7 +161,7 @@ the two write sets meet and `--dispatch` sequences them; `TOOL-dIndexedDesign-33
 
 ## 5. Production-readiness checklist
 
-- security — N/A: no write path, no input surface; two tuple members, a table entry and a registry row.
+- security — N/A: no write path, no input surface; a moved tuple member, a table entry and a registry row.
 - perf / scale — none: a tuple membership test.
 - error / empty / loading states — a misnamed record reads `malformed` naming the kind; a build with
   no such record is graded by nothing, as unit 8 S5 says.
@@ -211,6 +221,7 @@ none
 - rev-4 · 2026-12-03 · §7 · the leg line gains `codebase-map gate coverage`, `codebase-map kit selftest`, `drift-audit selftest`, `scratch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-04 · §2 preamble · §3 Edges · §4 Evidence · the landed preconditions re-cite `tools/memory-tree/tree_lib.py` and `tools/memory-tree/build_records.py#derive_record_name` and drop the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 33.
 - rev-6 · 2026-12-26 · §1 · §2 preamble, S1, S2, S4 · §3, its Edges · §4 Evidence, Inventory, Files touched · §5 · AC3 · §7 · §10 · the registry check asks a typed kind's row for its factory source and id-rule, so S1 re-points `fork`'s row and keeps its `unarmed` key; `KINDS` holds closed sets as pairs; the prose kind list of the hygiene guide is hand-written, so S4 adds both kinds to it; line citations became symbols; the leg line gains `record-kinds`, `kit/dogfood doc parity`, `branch-guard self-test`, `recall floor` and `recall floor arms`, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-7 · 2026-12-27 · §1 · §2 preamble, S1, S2 · §3, its Edges · §4 Evidence, Inventory, Files touched · §5 security · folds `2026-12-27-build-TOOL-dIndexedDesign-32-deviation-609` against the pass commit 83035ac29d: unit 8's pass had put both tokens in the untyped head, so `feature-design` stays there and `fork` moves out of it into `TYPED_RECORD_KINDS`, by `2026-12-26-prompt-TOOL-dIndexedDesign-32-fold`.
 
 ## 10. Reuse audit
 

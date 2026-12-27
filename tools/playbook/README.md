@@ -470,7 +470,7 @@ register the native-id classes, `family-id` (pattern `id_grammar:grammar_for`, r
 `read_native_classes`; `gov_tag.py check` prints each with its owner and population
 (`check_native_classes`). A pinned tag is legal only where a row's `pin` is `tag` and resolves when some
 committed revision of its unit's text hashes to it (`read_text_history` over `tree_lib.read_blobs_at`);
-a pinned clause id only where `pin` is `clause` (`carries-clause`, `caused-by`), resolving against every committed revision of the
+a pinned clause id only where `pin` is `clause` (`carries-clause`, `caused-by`, `implements`), resolving against every committed revision of the
 design view, the baseline's included. One adapter per site reads edges: `check_header_edges`
 (memory-tree's one header reader, `tree_lib.read_header_edges`: `**Serves:**` through
 `tree_lib.read_bindings`, an untyped record's column-0 `**Caused-by:**` and `**Made-by:**`, a typed

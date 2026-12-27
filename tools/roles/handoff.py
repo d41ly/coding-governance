@@ -181,9 +181,10 @@ THE FRAME (TOOL-dBoundRoles-23): every block of the `reads` fill carries a slot 
 (`### row contract`, with a population, then `### return-schema`), `added`, `no-stop`, then `return` (`### return`, `### witness`)
 last; a slot with no block renders nothing. Every order rendered for a unit carries `### bug-classes`
 (TOOL-dFurnishedOrders-4), `roles_lib.render_slot`'s block over the classes the handed spec names under its
-`### Bug classes`: `filled` with the memory-tree kit's `gotchas.py --for-names` checklist, `searched-empty`
-where no spec is handed or it names none, `not-installed: <fallback>` with no such kit; a name that kit
-refuses is exit 1, writing nothing. An item's order closes the slot with `### instructions`
+`### Bug classes`, or, in a `gov-spec-writer` order handed no spec, over those the unit's newest scout record names
+(TOOL-dIndexedDesign-14): `filled` with the memory-tree kit's `gotchas.py --for-names` checklist, `searched-empty`
+where neither names one, `not-installed: <fallback>` with no such kit; a name that kit refuses is exit 1, writing
+nothing. An item's order closes the slot with `### instructions`
 (TOOL-dFurnishedOrders-18), the instruction units the order's feature tags add to the role's load set, as
 `instructions.slices` says. THE MATERIAL SLOTS (TOOL-dFurnishedOrders-11): every order closes its material
 with `### memory`, the `--read` list, and `### code-notes`, the bundles of the order's feature tags as
@@ -1922,30 +1923,37 @@ def render_repair_part(root, head, repair):
     return "### %s\n\n%s\n\n%s" % (head, line, fence), fence
 
 
-def read_bug_class_slot(root, inputs):
+def read_bug_class_slot(root, inputs, role=None, slug=None, unit=None):
     """The `### bug-classes` block of a unit's work order (TOOL-dFurnishedOrders-4 S4): `lib.render_slot` over the
-    classes the spec that `inputs` hands names, `searched-empty` where it hands none or the spec names none. The
-    memory-tree kit's `gotchas.py --for-names`, found by `resolve_kit_dir` and run by `lib.run_slot_reader` under
-    CHECKER_BOUND_S, fills it; no such kit is `not-installed`. A name the lookup refuses, or a lookup that does not answer, raises
-    RolesError naming the spec and why, so an unknown class is never an empty slot."""
-    if not inputs.get("spec"):
-        return lib.render_slot("bug-classes", "searched-empty")
-    rel, _raw, text = read_repo_file(root, "input:spec", inputs["spec"])
+    classes the spec that `inputs` hands names, `searched-empty` where it hands none or the spec names none. A
+    `gov-spec-writer` order handed no spec carries the classes the unit's newest scout record names instead
+    (`lib.read_scout_bug_class_names`, TOOL-dIndexedDesign-14 S11). The memory-tree kit's `gotchas.py --for-names`,
+    found by `resolve_kit_dir` and run by `lib.run_slot_reader` under CHECKER_BOUND_S, fills it; no such kit is
+    `not-installed`. A name the lookup refuses, or a lookup that does not answer, raises RolesError naming the spec or
+    the scout record and why, so an unknown class is never an empty slot."""
+    head = lib.BUG_CLASS_HEAD
     try:
-        names = lib.read_bug_class_names(text)
-    except lib.RolesError as exc:
-        raise lib.RolesError("%s: %s" % (rel, exc))
-    if not names:
-        return lib.render_slot("bug-classes", "searched-empty")
-    try:
+        if inputs.get("spec"):
+            rel, _raw, text = read_repo_file(root, "input:spec", inputs["spec"])
+            try:
+                names = lib.read_bug_class_names(text)
+            except lib.RolesError as exc:
+                raise lib.RolesError("%s: %s" % (rel, exc))
+        elif role == "gov-spec-writer":
+            head = "## Bug classes"
+            rel, names = lib.read_scout_bug_class_names(root, slug, unit)
+        else:
+            names = []
+        if not names:
+            return lib.render_slot("bug-classes", "searched-empty")
         script = lib.resolve_kit_dir("memory-tree", "gotchas.py", KIT_DIR) / "gotchas.py"
     except LookupError:
-        return lib.render_slot("bug-classes", "not-installed", "no memory-tree kit; read the spec's ### Bug classes")
+        return lib.render_slot("bug-classes", "not-installed", "no memory-tree kit; read the %s's %s"
+                               % ("spec" if inputs.get("spec") else "newest scout record", head))
     said, why = lib.run_slot_reader([script, "--for-names", *names], root, CHECKER_BOUND_S,
-                                    "%s: the lookup of its %s refused" % (rel, lib.BUG_CLASS_HEAD))
+                                    "%s: the lookup of its %s refused" % (rel, head))
     if why or not said.strip():
-        raise lib.RolesError("%s: its %s could not be looked up — %s"
-                             % (rel, lib.BUG_CLASS_HEAD, why or "gotchas.py printed nothing"))
+        raise lib.RolesError("%s: its %s could not be looked up — %s" % (rel, head, why or "gotchas.py printed nothing"))
     return lib.render_slot("bug-classes", "filled", said.strip())
 
 
@@ -2458,7 +2466,7 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                    for text in render_work_order_blocks(item, declaration, prefixes, subs, contract)
                    for head in [text.split("\n", 1)[0]]]
     if unit:   # TOOL-dFurnishedOrders-4 S4: a core field, so every order for a unit carries it, whatever its state
-        blocks.append((FRAME_BLOCK_SLOTS["### bug-classes"], read_bug_class_slot(root, inputs), None))
+        blocks.append((FRAME_BLOCK_SLOTS["### bug-classes"], read_bug_class_slot(root, inputs, role, slug, unit), None))
     if declaration is not None:   # TOOL-dFurnishedOrders-18 S2: the units the order's features add, closing `boundaries`
         blocks.append((FRAME_BLOCK_SLOTS["### instructions"], render_order_instructions(root, role, item, features), None))
     # TOOL-dBoundRoles-4 S3 F5: the prompt writer's framing, authored text inside the bytes the task-sha covers,
@@ -2826,6 +2834,56 @@ def derive_shape_digest(harness, workflow, root=".", model=None):
         parts["experiment"] = {"cases": text.strip(), "fan": table.get("fan"), "reruns": table.get("reruns"),
                                "variants": table.get("variants")}
     return lib.derive_section_sha(json.dumps(parts, sort_keys=True, separators=(",", ":"), ensure_ascii=False)), parts
+
+
+#: The two sections every variants file holds beside its variants' (TOOL-dIndexedDesign-5 S5): the one schema
+#: every variant answers on, and the outcome that loses, stated before the run.
+VARIANTS_SECTIONS = ("Returns", "Losing")
+
+
+def read_variant_blocks(root, table, workflow):
+    """`{heading: body}` of the variants file beside the `cases` file of an experiment's `table`, its bytes HEAD's:
+    one `## ` section per listed variant and each of VARIANTS_SECTIONS, a heading inside a fence read as text.
+    RolesError naming the file and what is wrong with it, an uncommitted edit among them, since the file is the
+    experiment's pre-registration."""
+    cases = pathlib.PurePosixPath(str(table.get("cases")))
+    rel = cases.with_name(cases.stem + "-variants.md").as_posix()
+    where = "the experiment %s's variants file %s" % (workflow, rel)
+    if not (pathlib.Path(root) / rel).is_file():
+        raise lib.RolesError("%s is absent" % where)
+    held, _why = lib.run_slot_reader(["rev-parse", "--verify", "-q", "HEAD:" + rel], root, lib.CODE_BOUND_S, program="git")
+    if not held.strip():
+        raise lib.RolesError("%s is untracked at HEAD: commit it before the run" % where)
+    if read_git_stdout(root, "hash-object", "--", rel).strip() != held.strip():
+        raise lib.RolesError("%s is modified since HEAD: commit it before the run" % where)
+    text = lib.load_text(pathlib.Path(root) / rel).replace("\r\n", "\n")
+    lines, heads = text.split("\n"), [(n, ln[3:].strip()) for n, ln in lib.read_unfenced_lines(text) if ln and ln.startswith("## ")]
+    blocks = {}
+    for (n, head), (end, _next) in zip(heads, heads[1:] + [(len(lines) + 1, None)]):
+        if head in blocks:
+            raise lib.RolesError("%s repeats the section ## %s" % (where, head))
+        blocks[head] = "\n".join(lines[n:end - 1]).strip()
+    want = [*map(str, table.get("variants") or ()), *VARIANTS_SECTIONS]
+    bad = (["holds no ## %s section, or an empty one" % head for head in want if not blocks.get(head)]
+           + ["holds the section ## %s, which names no listed variant" % head for head in blocks if head not in want])
+    if bad:
+        raise lib.RolesError("\n".join("%s %s" % (where, what) for what in bad))
+    return blocks
+
+
+def print_experiment_args(workflow, root="."):
+    """Print the experiment harness's `table` argument for the composed entry `workflow` as one line of sorted JSON,
+    `{"blocks", "stages", "table"}` (TOOL-dIndexedDesign-5 S5). The table is printed as the composition holds it and
+    never graded, which R9 does; RolesError on an unknown name, an entry of another kind, one holding no table, or
+    what `read_variant_blocks` refuses."""
+    entry = next((w for w in load_composition(root)[1] if w.get("name") == workflow), None)
+    if entry is None:
+        raise lib.RolesError("no workflow named %s in the composition" % workflow)
+    if entry.get("kind") != "experiment" or not isinstance(entry.get("experiment"), dict):
+        raise lib.RolesError("the workflow %s is of kind %s and holds %s [workflow.experiment] table; experiment-args reads "
+                             "an experiment entry" % (workflow, entry.get("kind"), "a" if "experiment" in entry else "no"))
+    write_json_line({"blocks": read_variant_blocks(root, entry["experiment"], workflow),
+                     "stages": lib.derive_stage_map(entry), "table": entry["experiment"]})
 
 
 def print_role_efforts(model, root):
@@ -4302,6 +4360,7 @@ def main(argv):
     sd.add_argument("workflow")
     sd.add_argument("--model")
     sd.add_argument("--json", action="store_true")
+    sub.add_parser("experiment-args").add_argument("workflow")
     sub.add_parser("role-efforts").add_argument("--model")
     sub.add_parser("check").add_argument("file")
     sub.add_parser("frame").add_argument("file", help="the prompt writer's own handoff; the framing is read from stdin")
@@ -4430,7 +4489,7 @@ def main(argv):
         ap.error("--json writes nothing: --write adds the text form's lines to the agent ledger, so drop one")
     if getattr(a, "model", None) is not None and not a.model.strip():
         ap.error("--model is empty: name the model id in use, or leave the flag off for the default levels")
-    if a.verb in ("harness-args", "stage-rows", "stage-efforts", "shape-digest", "role-efforts"):
+    if a.verb in ("harness-args", "stage-rows", "stage-efforts", "shape-digest", "experiment-args", "role-efforts"):
         try:
             # the repository whose policy keys the levels read first (TOOL-dBoundRoles-21 S7) and whose
             # composition every verb reads (TOOL-dBoundRoles-20): the working directory's toplevel, else the
@@ -4449,6 +4508,9 @@ def main(argv):
                     write_json_line({"shape": shape, "shape-parts": parts})
                 else:
                     print(shape)
+                return 0
+            if a.verb == "experiment-args":
+                print_experiment_args(a.workflow, root)
                 return 0
             if a.verb == "stage-efforts":
                 print_stage_efforts(a.workflow, a.model, root)

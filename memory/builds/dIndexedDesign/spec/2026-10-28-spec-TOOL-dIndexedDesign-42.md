@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-42 — fork records are numbered within their build and joined by their `Fork` field, so two units' F1 forks never collide under the factory's per-build key
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -11,7 +11,17 @@
 | [2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md](../build/2026-10-28-build-TOOL-dIndexedDesign-1-agent-ledger.md) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-build-TOOL-dIndexedDesign-42-deviation-421.md](../build/2026-10-28-build-TOOL-dIndexedDesign-42-deviation-421.md) | deviation | — |
 | [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
+| [2026-12-27-build-TOOL-dIndexedDesign-42-1-acceptance-ledger.md](../build/2026-12-27-build-TOOL-dIndexedDesign-42-1-acceptance-ledger.md) | log | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-42-deviation-623.md](../build/2026-12-27-build-TOOL-dIndexedDesign-42-deviation-623.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-42-deviation-624.md](../build/2026-12-27-build-TOOL-dIndexedDesign-42-deviation-624.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-42-deviation-625.md](../build/2026-12-27-build-TOOL-dIndexedDesign-42-deviation-625.md) | deviation | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-42-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-42-build-brief.md) | research | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-42-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-42-fold.md) | research | — |
+| [2026-12-27-prompt-TOOL-dIndexedDesign-42-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-42-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-dIndexedDesign-42-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-42-2-spec-writer.md) | log | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-46 |
+| [2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md) | diff-review | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
+| [2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round2.md](../reviews/2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round2.md) | diff-review | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 
 <!-- /gen:spec-records -->
 
@@ -43,13 +53,17 @@ unit 32's 9.
 - **S2** — The join. `check_fork_records` (unit 8 S8, `tools/memory-tree/design_lib.py`) keys each fork
   record by the unit id of its `**Serves:**` line and its `Fork` value, and never reads the F-item from
   the file name. Its comparison of the file's `Options` and `Pick` with the section 8 span's own record runs on
-  that key. Two records keyed alike are a finding naming both. Observed by AC1 and AC2.
+  that key. Two records keyed alike are a finding naming both. `TOOL-dIndexedDesign-8` landed the join so keyed,
+  so this pass changes no line of it and states the key in the function's docstring. Observed by AC1 and AC2.
 - **S3** — The writer's guide. When `design_lib.py --decompose` reports a resolved F-item with no fork
-  record, the finding names the file to write: the build's next free `-fork-<n>.md` and the `Fork`
-  value. A hand writer copies one line, and the number is derived, never chosen. Observed by AC3.
+  record, the finding names the file to write, `-fork-<n>.md`, and the `Fork` value. The first finding of a run
+  takes the build's next number free on disk, tracked or not, and each later one counts on from it in print order,
+  so no two findings name one file; none is written. A hand writer copies one line, and the number is derived,
+  never chosen. Observed by AC3.
 - **S4** — The plants. Unit 8's `--plant fork-unrecorded` and `--plant fork-classes` write fork records
   numbered within the build. A new `--plant fork-two-units` writes an F1 fork for each of two units of
-  one scratch build, each record's `Options` and `Pick` the ones its span states. Observed by AC1.
+  one scratch build, each record's `Options` and `Pick` the ones its span states. `fork-unrecorded` records a third
+  unit's F1 alone and leaves F1 and F2 of one unit and F1 of a second without a record. Observed by AC1 and AC3.
 
 ## 3. Non-goals (OUT)
 
@@ -64,8 +78,8 @@ unit 32's 9.
 ### Edges
 
 - **consumes-from** `TOOL-dIndexedDesign-32` — S1's typed `fork` kind and the factory's per-build collision it binds, under which S1 numbers fork files (id 12)
-- **consumes-from** `TOOL-dIndexedDesign-8` — S6's fork home and `Fork` field, S8's `check_fork_records`, its join to the span's own record included, and the fork plants, which S1 to S4 re-number and re-key (id 12)
-- **hands-off** `TOOL-dIndexedDesign-53` — S1's count, S3's findings and AC1 to AC3's command form, which that unit's S4, S13 and S15 change at this unit's pass: tracked and on-disk files, consecutive numbers, and `--decompose-fixture` (ids 9, 15 and 28)
+- **consumes-from** `TOOL-dIndexedDesign-8` — S6's fork home and `Fork` field, S8's `check_fork_records`, its join to the span's own record included, already keyed as S2 states, and the fork plants, which S4 re-numbers (id 12)
+- **hands-off** `TOOL-dIndexedDesign-53` — S1's count, S3's findings and AC1 to AC3's command form, which that unit's S4, S13 and S15 set at this unit's pass: tracked and on-disk files, consecutive numbers, and `--decompose-fixture` (ids 9, 15 and 28)
 
 ## 4. Design
 
@@ -112,7 +126,9 @@ Live at its pass, order 10, beside `TOOL-dIndexedDesign-33`, `TOOL-dIndexedDesig
 
 ### Files touched (estimate)
 
-- `tools/memory-tree/design_lib.py`: S2 to S4
+- `tools/memory-tree/design_lib.py`: S2's docstring, S3 and S4
+- `tools/memory-tree/check-memory-hygiene.test.sh`: in the plant loop that grades S4's plants, the `fork-unrecorded`
+  row takes S3's finding text and its count, and `fork-two-units` gains its row
 
 ### Alternatives rejected
 
@@ -131,7 +147,7 @@ Live at its pass, order 10, beside `TOOL-dIndexedDesign-33`, `TOOL-dIndexedDesig
 - observability — S3's finding names the exact file to write.
 - risks — a hand writer could still pick a used number. The factory's collision marks both malformed,
   so the slip is loud.
-- testing — AC1 to AC3 by the CLI and `python -c` over scratch plants.
+- testing — AC1 to AC3 by the CLI and `python -c` over scratch plants; the arms §7 declares.
 - migration — none.
 - user docs — none under `help/`.
 
@@ -157,6 +173,7 @@ Live at its pass, order 10, beside `TOOL-dIndexedDesign-33`, `TOOL-dIndexedDesig
 `policy fixtures` · `memory hygiene` · `memory-hygiene self-test` · `build-index selftest`
 
 New arm: tools/memory-tree/design_lib.py · covers AC1 AC2 · the `fork-two-units` plant, staged by numbering a fork file by its F-item so two units collide · none
+New arm: tools/memory-tree/check-memory-hygiene.test.sh · covers AC1 AC3 · the plant loop's `fork-two-units` row, and its `fork-unrecorded` row at S3's finding text and count, staged by naming a finding's file by its F-item · none
 
 ## 8. Open questions
 
@@ -175,6 +192,7 @@ New arm: tools/memory-tree/design_lib.py · covers AC1 AC2 · the `fork-two-unit
   edge of TOOL-dIndexedDesign-53, promoted by the round-1 spec audit of units 39 to 46; nothing else
   moved.
 - rev-3 · 2026-12-26 · §1 · §2 S1, S2, S4 · §3 Edges · §4 Evidence · AC1, AC2, AC3 · §10 · the collision lives in the factory's `read_records`, extracted from `deviation_join.py`, and `write_record` counts over the same scope; the shared number is `read_records`' finding and never `read_bindings`', so AC2 reads it there; unit 8 S8 now joins the record's `Options` and `Pick` to the section 8 span's, which S2 keys and S4's plant satisfies; AC1 and AC3 take unit 8 S10's two-command form; line citations became symbols, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-4 · 2026-12-27 · §2 S2, S3, S4 · §3 Edges · §4 Files touched · §5 testing · §7 · folds `2026-12-27-build-TOOL-dIndexedDesign-42-deviation-623`, `2026-12-27-build-TOOL-dIndexedDesign-42-deviation-624`, `2026-12-27-build-TOOL-dIndexedDesign-42-deviation-625` against the pass commit a56ed0ec6f: the join landed with TOOL-dIndexedDesign-8 and this pass states its key alone; the findings of one run count on from the next number free on disk; the `fork-unrecorded` plant holds recorded and unrecorded forks together; the memory-hygiene suite that grades the plants moves with them, by `2026-12-26-prompt-TOOL-dIndexedDesign-42-fold`.
 
 ## 10. Reuse audit
 

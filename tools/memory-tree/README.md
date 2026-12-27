@@ -15,7 +15,7 @@ ARCH-bOrderlyAtlas-1.)
 | File | Role |
 |---|---|
 | `.memory-tree.conf.example` | the per-repo config — `MEMORY_ROOT`, `DISCIPLINES`, discipline→`FAMILIES`, optional `TOMBSTONE_ROOTS`. Copy to your repo root as `.memory-tree.conf`. |
-| `check-memory-hygiene.sh` | the gate — 31 checks (1-12, 21, 22, 23 and 25 in the shell, 13-16 delegated to `corpus_ids.py`, 17-19 to `gotchas.py`, 20, 24, 27 and 28 to `row_grammar.py`, 26 to `transition_audit.py`, 29 and 30 to `gen_build_index.py`, its `--check-coverage` and `--check-asbuilt`, 31 to `build_records.py`, its `join red-fix`; 21 owns its fail branches in the shell and delegates only the PARSE to `gen_build_index.py`, because `check-arms.py` discovers its population from tracked shell and cannot see a Python raise), grandfather-aware, with a `--staged` pre-commit fast leg. THE single source; CI/hook/gate-runner all call it. |
+| `check-memory-hygiene.sh` | the gate — 32 checks (1-12, 21, 22, 23 and 25 in the shell, 13-16 delegated to `corpus_ids.py`, 17-19 to `gotchas.py`, 20, 24, 27 and 28 to `row_grammar.py`, 26 to `transition_audit.py`, 29 and 30 to `gen_build_index.py`, its `--check-coverage` and `--check-asbuilt`, 31 to `build_records.py`, its `join red-fix`, 32 to `gen_build_index.py`, its `--reuse-scouts --check`; 21 owns its fail branches in the shell and delegates only the PARSE to `gen_build_index.py`, because `check-arms.py` discovers its population from tracked shell and cannot see a Python raise), grandfather-aware, with a `--staged` pre-commit fast leg. THE single source; CI/hook/gate-runner all call it. |
 | `row_grammar.py` | check 20 — one id, one row per row document. The tolerated duplicates are KEYED, one row per `(shard, id)` of `project/row-duplicates.txt`, both ways: a duplicate with no row reds and so does a row no duplicate matches; an absent home is the empty population, the strictest one (TOOL-dWitnessedBar-17 S1). Arms live in its own `--selftest`, which is a gate leg, because the shell arm-scanner cannot reach a Python module. Also the backlog-row grammar other engines import (`parse_row`, `census`), each shard's live and unranked counts (the `live-rows` and `severity-unlabelled` populations, registered unseeded, announced as NOT MEASURED), `--list-duplicates`, the `row-duplicates` seed, and `--ages`, row age DERIVED from git. Check 27 is its `--check-relations [<base>]`: a decision row or gotcha added since the mainline merge-base whose top hit in the index `id_grammar.py` builds clears `NEAR_MATCH_GATE`'s floor must name it or carry a relation token (blank = NOT ARMED, announced); `--measure-relations [<floor> [<base>]]` replays the history to measure a floor before arming it. Check 28 is its `--check-content [<base>]`, always on: a decision row's or gotcha body's normalized text held by two identities reds when one holder was added since the mainline merge-base; a duplicate whose every holder had landed is counted, never reported. |
 | `gen_build_index.py` | the generated build index (`--write` / `--check` / `--selftest`); check 9 calls it. Renders each build README's generated region, `LIVE.md`, and `ledger/<month>.md` shards from build front matter plus every spec's status header — a build's status is a pure function of its units', so nothing is authored and nothing rots. The front matter's `status:` key answers only until a spec carries a status header: the `status: OPEN` both scaffolds write then retires, `--check` naming the README as drift and `--write` removing that one line, and any other value beside a spec header is refused. `--write` writes only the artifacts whose bytes moved, compared as the UTF-8 bytes it would write, so a CRLF copy is rewritten and the tree it leaves is the one a full rewrite leaves; it prints `build-index: wrote <n> artifact(s), <k> unchanged`. With `LIVE_DORMANT_DAYS` set, `LIVE.md` gains a `Last record` column, the newest date the build's own records carry, and an `Activity` column reading `active` or `dormant` against the newest record date in the tree, active rows first; blank renders the file unchanged. With `LIVE_LANDED_UNCLOSED` set to `1`, `LIVE.md` also gains a trailing `Landed-unclosed` column, each live build's non-terminal units whose id tracked product source cites, read by calling the drift-audit kit's own `non_terminal_specs_cited_by_product_source` signal in-process, so it is a candidate to close and never a verdict; the kit is a declared slot, so where it does not resolve the column reads `not-installed: drift-audit` and the render proceeds (PLAY-dOrderedCharter-17), an empty evidence population refuses rather than rendering zeros, and blank never imports it. Under `BACKLOG_MODE=builds` it also renders the family views and owns the `--asks` print modes and the `--new-build` scaffold; its `--selftest` compares [Backlog modes](#backlog-modes--authored-shards-and-per-build-asks) against `backlog.py`'s declarations. With the policy key `memory.staged-render` reading `on` at the landed revision, through `tree_lib.read_policy_value` (TOOL-aTrimmedWait-10), `--write-staged` is the pre-commit hook's remedy for a `HYGIENE check <N> FAILED` refusal, N = 9: it writes only the artifacts whose bytes moved and stages them, with each removed orphan shard, into the index the hook was handed, and exits 0 only when it staged one, after which the hook grades the leg again; the key reading anything else, a refused read or no policy kit beside this one, an index other than the repository's own or its `.lock` (a partial commit, where the hook runs `--write` and stages the result itself), an unstaged render input, a data-loss guard or nothing moved each decline by name, write nothing and exit 1, and the hook refuses as before (TOOL-aTrimmedWait-3). |
 | `backlog.py` | the per-build ask model: the `BACKLOG.md` grammar, the spec-header verbs `closes` and `advances`, the order-free status fold, the verdicts as data (`VERDICT_CODES`), READY, and the family-view renderer with the one relocation recipe. A library that reads no tree; its arms run inside `gen_build_index.py --selftest`. Its one verb for another kit, `render --json`, reads a JSON list of `{shape, args}` on stdin, `shape` one of `ask`, `sev` and `status`, and prints each row through that row's renderer; anything else exits 2 naming it and prints no row (TOOL-dFurnishedOrders-7). |
@@ -35,6 +35,7 @@ ARCH-bOrderlyAtlas-1.)
 | `reuse_entries.py` | the reuse entries (TOOL-dLinkedLibrary-1): a part `<MEMORY_ROOT>/map/features/<feature>.reuse.toml` or `<feature>.<n>.reuse.toml` beside its dossier `<feature>.md`, a feature holding several parts keyed to it by the stem before the first dot, `<n>` a positive integer with no leading zero (TOOL-dLinkedLibrary-38), or `map/conventions/<name>.reuse.toml`, holds one level-3 `[[unit]]` row whose `text` opens `MUST` and its `[unit.reuse]` table of six facts (`tag`, `needs`, `anchors`, `date`, `build`, `decision`). `read_reuse_entries` returns every entry with its state: `accepted` for a part, `proposed` or `rejected` for a proposal record. `check` grades the parts, and `gen_build_index.py --check` prints its findings under `build-index VERDICT — reuse entry`. `propose` writes the proposal record under the build through the playbook kit's `instructions_edit.py propose`, nothing under the map; `accept <proposal>` runs its apply command, which writes only with the owner's proof, after refusing, exit 2 and the record unmarked, a proposal whose `gov:feature` anchor no scanned line carries, printing `anchor not in the tree` and the anchor, unless `--anchor-absent-ok` is given (TOOL-dLinkedLibrary-64 S2, `<prefix>/memory-tree/annotations.py#derive_unanchored`); `reject <proposal> --why` marks it rejected. While the instruction layer lists no reuse part, `propose` and `accept` refuse naming that ask, exit 2, and write nothing. `owed <slug>` prints the units owing a reuse line under `reuse.propose`. `--fixture [--plant <case>]` runs its cases, each run by `gen_build_index.py --selftest`. |
 | `adopt_program.py` | the adopt program `core.py adopt <verb>` runs (TOOL-dLinkedLibrary-8), each verb under `--build <slug> --unit <id>`: `census` takes `scan_practices`' read-only census of the tree at HEAD, one `census` record per practice ranked by `derive_practice_rank`, a CI job matching `CI_REFUSE_PATTERNS` `refused`; `practices` lists the unruled practices under `retrofit.practice-pending` and `--rule` writes the owner's `ruling`, refused under the build lease; `decisions` prints `--candidates`, rates two labels files with `decision_rubric.py`'s `derive_kappa`, drawing `re-dispatch` and reading `budget.py count` below `PASS_KAPPA` (exit 3), else writes the routing record through `decision_rubric.py`'s `derive_settled_rows` under `split_major=False`, a split never major, and `--ratify` lists and writes under `retrofit.decisions`, `read_decision_lifecycle` deriving `rejected`; `reconstruct` writes the reconstruct brief under `retrofit.reconstruct` and `--land` lands one dossier with its origin. `--fixture --plant <case>` runs one plant over a scratch adopter, `--selftest` every plant. |
 | `decision_rubric.py` | the decision log's routing (TOOL-dLinkedLibrary-1): `CLASSES` and `RUBRIC` are the six classes, their homes and a rater's questions; `rows` prints each live row of `DECISIONS.md` as `<id>\t<text>` by the one row regex; `agree <labels-a> <labels-b>` prints Cohen's kappa (`derive_kappa`) and `pass` at 0.8 or `revise` with each split row; `redraw` draws one `re-dispatch` row on the rework budget and, once it is spent, exits 3 naming `--exhausted`; `route <labels-a> <labels-b> [--rulings <file>]`, refused unless `agree` passes, settles each row under `decisions.major`, rotates each settled non-major row whose home both raters named into `archive/DECISIONS.<date>.md` byte-identical with the rotation note and one pointer row, and writes the routing record. `--fixture [--plant <case>]` runs its cases, each run by `gen_build_index.py --selftest`. |
+| `plan_streams.py` | the stream planner (TOOL-dIndexedDesign-15): `when`, `context`, `write` and `check` over a build's units, its declared orders, write sets and overlaps, and the one writer of the `stream-plan` record; `gen_build_index.py --selftest` runs its fixture. Its section is "The stream planner" below. |
 | `check-verdict-epoch.sh` | the kit version DATES the engine's verdicts: across a range, the newest bump of `KIT_MEMORY_TREE_VERSION` must come at or after the newest commit moving a behaviour-bearing line of the engine or a delegate it names. It refuses, exit 2 on and off the push boundary, a delegate list its delegates' imports outgrow (TOOL-dTrueNorth-25): one python run walks every `import` and `from … import` in the scanned `.py` files with `ast`, nested ones included, follows each that names a sibling `<name>.py` of this kit, and names each sibling outside `DELEGATES` with its importer, or a scanned module that does not parse; otherwise it prints the import closure's module count before the verdict. A module loaded by computed path, through `importlib` or by a shell invocation, is no edge, and with no python one note line says the closure was not checked. |
 | `check-verdict-epoch.test.sh` | its arms, over synthetic engines in throwaway repositories. |
 | `check-method-carriers.sh` | every file that points at the build method is declared, and points rather than copies. Structural: a fluent paraphrase under new headings passes. |
@@ -81,7 +82,9 @@ Copy `.memory-tree.conf.example` to your repo root as `.memory-tree.conf` and ed
 - `FAMILIES` — `discipline:FAMILY` pairs; FAMILY is the id-family prefix and the required build-folder FAMILY.
 - `TOMBSTONE_ROOTS` — set to the old tree you migrated FROM (e.g. `docs`) so it can't resurrect; blank otherwise.
 - `SPEC_FORMAT_CUTOFF` — the date you adopt the kit; specs dated ≥ it must follow `TEMPLATE-SPEC.md` (check 12). Blank disables the check; older specs are grandfathered by filename date either way.
-- `SPEC10_EVIDENCE_CUTOFF` — a Tier-2 spec dated ≥ it must RECORD its reuse audit in §10: the recall terms used, AND the probe result (a reuse scout record citation, `<date>-build-<id>-reuse-scout-<x>.md`, an explicit "no existing seam fits", or a named `reuse-first` waiver; the retired lookup's citation counts only on a spec dated before the commit that deleted it, a cutoff derived from history, and a shallow clone announces that it skipped the cutoff). Blank disables it. Without it check 12 grades §10 on presence and non-emptiness alone, so `N/A — none` is a passing reuse audit and BUILD-METHOD M7's regrounding step 5 has no terms to re-run — measured on this kit's own corpus, a majority of specs recorded none. **Set it strictly ahead of every dated spec on every LIVE BRANCH, not just your own**: a cutoff on today's date reds this leg on the default branch for every in-flight branch carrying a spec dated today. What it does NOT check is whether either fact is true; that needs something watching the probes actually run.
+- `SPEC10_EVIDENCE_CUTOFF` — a Tier-2 spec dated ≥ it must RECORD its reuse audit in §10: the recall terms used, AND the probe result (a reuse scout record citation, `<date>-build-<id>-reuse-scout-<x>.md`, an explicit "no existing seam fits", or a named `reuse-first` waiver; the retired lookup's citation counts only on a spec dated before the commit that deleted it, a cutoff derived from history, and a shallow clone announces that it skipped the cutoff). Blank disables it. Without it check 12 grades §10 on presence and non-emptiness alone, so `N/A — none` is a passing reuse audit and BUILD-METHOD M7's regrounding step 5 has no terms to re-run — measured on this kit's own corpus, a majority of specs recorded none. **Set it strictly ahead of every dated spec on every LIVE BRANCH, not just your own**: a cutoff on today's date reds this leg on the default branch for every in-flight branch carrying a spec dated today. What it does NOT check is whether either fact is true; `SPEC10_PROBE_CUTOFF` below joins the probe half to its record, and whether the recall ran needs something watching it.
+- `SPEC10_PROBE_CUTOFF` — inside the arm above, a Tier-2 spec dated ≥ it holds one `**Outcome:**` line in §10 naming `seam`, `no existing seam fits` or `reuse-first` and the record behind it, and check 12 runs `design_lib.py --reuse <cutoff> <spec>...` over it: the record is a `seams` scout record of the spec's build serving its unit, a `seam` has a match, `no existing seam fits` has no MUST and names each SHOULD as a rejected candidate, and each `### Alternatives rejected` bullet names the test it lost to and tracked evidence. Blank disables it; a set value that is no calendar date refuses the run. Set it strictly ahead of every dated spec, as above. What it does NOT check is that the scout searched well, that the evidence shows what the bullet says, or which unit a match of a shared record belongs to.
+- `SPEC_FORK_RECORD_CUTOFF` — each F-item of a spec dated ≥ it that a mark resolves has a `fork` record file, and check 12 runs `design_lib.py --decompose` over every build, "The feature level" below. It is not `FORK_RECORD_CUTOFF`, which grades the record in the span. Blank disables both joins; set it strictly ahead of every dated spec, and only where the policy kit is installed, since the join reads `design.forks` through it.
 - `READINESS_ROWS` — the §5 production-readiness row LABELS, in skeleton order, `|`-separated. This
   is the ONLY literal row set: the spec template renders it through `{{READINESS_ROWS}}` and no
   script carries a default copy. **IT IS YOURS TO CHANGE** — edit that one string and re-render, and
@@ -355,11 +358,14 @@ kind, or `[]` beside `readers-none`, the reason no role reads it; `lifecycle`, o
 `name`, `tag`, `schema`, `writer`, `check` and `purpose`; `root`, `sections`, `cardinality` and `claims` are
 admitted for their owners, `claims` on a `CLAIMS_KINDS` row alone, the `log` row, with its one value
 `own-slug`, which check 13 reads, and an absent `claims` meaning every anchor claims
-(TOOL-dUnclaimedCitation-1, -2); and `unarmed`, set by hand on a typed kind's `fields` or `fence` row whose home holds no
+(TOOL-dUnclaimedCitation-1, -2); and `unarmed`, set by hand on a `fields` row or a typed kind's `fence` row whose home holds no
 record yet, is the reason its unarmed line gives, naming the writer that will arm it (TOOL-dTotalRecall-42):
-red on an untyped row, on any other form, as an empty or non-string value, and once the row grades a
+red on an untyped `fence` row, on any other form, as an empty or non-string value, and once the row grades a
 record; and `root-until`, a quoted ISO date on a `root = true` row alone, is the date from which
-`record_causes.py` grades the kind's records (TOOL-dWellOiledMachine-27). A tracked-path home names its records' glob: one ending in `/`, or one with no `**` segment for
+`record_causes.py` grades the kind's records (TOOL-dWellOiledMachine-27); and `member`,
+`{ lines = [<regex>, ...], not = [<glob>, ...] }`, tells a kind whose records carry no Serves line, as a
+playbook does: a file is the row's where its `home` admits the path, no `not` glob does, and each regex of
+`lines`, read by Python's `re`, matches a line of the text (TOOL-dIndexedDesign-10). A tracked-path home names its records' glob: one ending in `/`, or one with no `**` segment for
 which `<glob>/**` lists a tracked file, names a directory, which `:(glob)` reads as no file, and is red.
 A `pending` is graded by the policy key `memory.map-purpose`: under `review`, its default, an open
 ask of a tracked `BACKLOG.md`; under `ledger` `purpose-pending`, the node a row of that ledger
@@ -387,7 +393,7 @@ kit's `SERVES_ALIASES` is held to it.
 | `--print-purpose-pending` | prints the `purpose-pending` population, `<node> TAB 1` per registry row pending on it and per chain row with no purpose, for `legacy_ledger.py seed` |
 | `--seed-legacy` | prints the `record-kinds-legacy` population keyed by path, section and check, `check` each row's third key field: its `kind-schema` slice, `<path> TAB <row name> TAB kind-schema TAB 1` per record a `fields` row grades, then its `causes` slice, `record_causes.py`'s rows, `<path> TAB <section> TAB causes TAB 1`, for `legacy_ledger.py seed` (TOOL-dTotalRecall-52) |
 | `--print-gap-keys` | the `gap-key` native class's members, the first cells of every tracked gap register; exit 3 where none is tracked |
-| `--fixture [--plant <case>]` | builds a throwaway repository and runs `--check` there, its registry holding a typed `stream-plan` `fence` row and one well-formed plan of two streams; the `stream-unordered`, `stream-empty`, `stream-order-text`, `stream-unit-twice`, `stream-fence-missing` and `stream-validator-missing` plants each red the plan or the row; `unarmed-reason` prints the stream-plan row's key on its unarmed line, `unarmed-with-record` and `unarmed-untyped` red the key beside a plan and on the `research` row, `home-slash` and `home-directory` red a directory home, and `shared-home` grades a `log` record under the research home by the `log` row alone; `--selftest` asserts every plant red and `new`'s two `fence` refusals |
+| `--fixture [--plant <case>]` | builds a throwaway repository and runs `--check` there, its registry holding a typed `stream-plan` `fence` row and one well-formed plan of two streams; the `stream-unordered`, `stream-empty`, `stream-order-text`, `stream-unit-twice`, `stream-fence-missing` and `stream-validator-missing` plants each red the plan or the row; `unarmed-reason` prints the stream-plan row's key on its unarmed line, `unarmed-with-record` and `unarmed-untyped` red the key beside a plan and beside the `research` row's records, `unarmed-untyped-empty` prints an untyped row's key on its unarmed line and reds that row's home once the key is taken out, `home-slash` and `home-directory` red a directory home, and `shared-home` grades a `log` record under the research home by the `log` row alone; `--selftest` asserts every plant red and `new`'s two `fence` refusals |
 
 A typed kind's row grades only the records its `build_records.py` name grammar matches, so a
 `…-probe-design.md` its glob also matches falls to the `research` row. An untyped `fields` row grades a
@@ -395,7 +401,8 @@ record its home admits unless the record's Serves kind names another row whose h
 (`derive_record_kind`), so `spec-audit` and `diff-review`, sharing one home, each grade their own; such a
 record is counted `<kind> <n> graded <m> legacy <k> other-kind`, and a home every record of which is
 another kind's reds nothing. A typed kind with no record yet prints `<kind>: unarmed — no record yet`,
-then `; <reason>` from its row's `unarmed` key, and passes; any other empty population reds. A `fence`
+then `; <reason>` from its row's `unarmed` key, and passes, as an untyped `fields` row does only where it
+carries the key; any other empty population reds. A `fence`
 row's records are graded by its validator, each red prefixed `row <kind>: <path>:` and the row counted
 `<kind> fence <n> graded`; the `stream-plan` kind's, `check_stream_plan`, reds a missing or unparseable
 fence, a stream with no units, a unit with no `order` or one that is no whole number the spec header's
@@ -606,6 +613,31 @@ default), one per untagged `##` or `###` heading, its anchor `derive_anchor`'s; 
 row and reads a legacy record as reached, `retag` reads authored `[section.<anchor>]` tags alone. No
 record is rewritten. An adopter's tree registers no population, so the check prints `unarmed` there.
 
+### The stream planner — `plan_streams.py` (TOOL-dIndexedDesign-15)
+
+A stream is a run of a build's units one machine takes in order, and a stream plan is the record that groups the units
+into streams several machines take at once. The review-harness kit's `plan-streams.js` runs one planner over the verbs
+here; the verbs work without it.
+
+| Verb | What it does |
+|---|---|
+| `when <slug>` | prints `run — <why>`, exit 0, or `skip — <why>`, exit 1, by `design.streams-when`: `always` runs, `off` skips, and `opt-in`, the default, runs where the build README's front matter carries `stream-plan: <date>` |
+| `context <slug>` | prints the newest overlap record's path, a `unit` line per unit with its declared order and write set, a `meets` line per pair whose write sets meet, and a `foreign` line per other build, counting its overlaps with this one and those nobody acknowledged |
+| `write <slug> --from <file>` | grades a TOML file of `[[stream]]` tables and, on no finding, writes the next `<date>-build-<first unit>-stream-plan-<n>.md`, its path the last line printed; on a finding it writes nothing and exits 1 |
+| `check <slug>` | grades the newest record again over the specs as they stand, a unit that closed since read as done, exit 1 naming each finding |
+| `--fixture [--plant <case>]` | runs one case over a scratch repository; `gen_build_index.py --selftest` runs every one |
+
+The units are the build's tracked specs whose status is neither `CLOSED` nor `WONTDO`. A finding opens with its arm:
+`shape`, the record kind's own check; `coverage`, a unit planned other than once, or no unit of the build; `order`, two
+units of one stream planned against their declared orders; `pairing`, two units that can run at once whose write sets
+meet; `unknown`, a unit with no Files touched sub-head that can run at once with another. Two units can run at once
+where they sit in two streams, whatever their orders, or in one stream at one order. A `foreign overlap` line is no
+finding: this build's plan cannot sequence another build's unit. Exit 2 is a refusal, never a skip.
+
+The write sets meet by `design_lib.py`'s `derive_write_meet`, which the build-order region's `Parallel` cell reads too.
+Its paths are the words `check_meet_path` admits, a file at the repository root such as `.memory-tree.conf` included;
+it reads no root file whose name holds no `.`, and no edge between two streams.
+
 ## Backlog modes — authored shards and per-build asks
 
 Where an ask lives, and who decides its status, is one conf key. This section is the author-facing
@@ -772,21 +804,93 @@ revision. `--new-build <slug> --asks <IDLIST>` scaffolds the build README an own
 the readiness table first, refuses when an id is filed nowhere or every id grades `no`, and
 otherwise writes and stages that README and its contract row, then renders.
 
-`--new-spec <ID> --tier <1|2> [--order <n>] [--base <sha>]` writes one spec skeleton,
+`--new-spec <ID> --tier <1|2> [--order <n>] [--base <sha>] [--fields]` writes one spec skeleton,
 `<MEMORY_ROOT>/builds/<slug>/spec/<today>-spec-<ID>.md`, and prints its path and its slot count. The
 header is filled: status `OPEN`, `rev-1`, today, the node from the slug, `--tier`, `base` from
 `--base` or `HEAD`, `streams` from the id's family, and `order` only when `--order` is given. The
-`##` headings are read from the skeleton fence of the installed `TEMPLATE-SPEC.md`, and the body
-already carries every shape a dated cutoff in the conf demands. Each part only an author can write
+`##` headings are read from the skeleton fence of the installed `TEMPLATE-SPEC.md`, each written
+`## [section.<seg>] <Title>` once today is on or after `SPEC_TAGS_CUTOFF`, the tag as `design_lib.py
+--section-table` prints it, and the body already carries every shape a dated cutoff in the conf demands. Each part only an author can write
 is a slot opening with the fill marker `<fill:`, which hygiene check 12 refuses as an unfilled
 skeleton placeholder on both tiers. It refuses before writing on a bad tier, id, family, slug,
-duplicate id, existing file, `--base` or `--order`, and it stages nothing and renders nothing. After
+duplicate id, existing file, `--base` or `--order`, and it stages nothing and renders nothing. `--fields`,
+or a date at or after a set `SPEC_TAGS_CUTOFF`, adds the three field sub-heads below. After
 filling every slot, run `git add <the printed path>` and then `python <kit>/gen_build_index.py --write`.
 In the filled spec's Gates section, the first path-shaped token of two or more segments in a `New arm:`
 line's first field, after one interpreter word (`python`, `python3`, `bash`, `sh` or `node`) and with
 one trailing comma stripped, joins the build-order write set beside the Files touched words, so an
 annotated arm such as `<kit>/gen_build_index.py --selftest` still serialises its step; a bare filename
 or `none` joins nothing (`design_lib.derive_arm_suite_path`).
+
+**The structured fields** (TOOL-dIndexedDesign-7). A spec may state its definitions, its invariants and its
+interfaces under `### Definitions`, `### Invariants` and `### Interfaces`; `TEMPLATE-SPEC.md` gives each one's
+section and grammar. The spec-token checker's `fields` join grades a live spec that carries any of the three on
+all three, and prints one `spec-tokens: fields ·` line on every run, with a second line when it graded nothing.
+A finding is a hit like any other join's: a waiver row reaches it by its token,
+`fields <- <spec path> <field>:<what>`. `SPEC_TAGS_CUTOFF` is the one switch: from that filename date a Tier-2
+spec owes the tagged headings and the fields together, and blank asks neither of any spec. It stays blank until
+a trial on real units says the fields win. The trial compares CLOSED Tier-2 specs that have an audit record, those
+with the fields against those without, on findings per spec, revisions after the first build commit and size; its
+rule and its instrument are the build record of TOOL-dIndexedDesign-7.
+
+**The design index** (TOOL-dIndexedDesign-2). Two live specs of different builds can declare one path, and nothing on
+either branch says so. `design_lib.derive_design_overlaps` is the one join: over every tracked spec that is neither
+CLOSED nor WONTDO, DEFERRED included, one row per pair of units in different builds and per path both declare
+under Files touched, by the containment rule `check_writes_intersect` that `--dispatch` holds, over the words
+`check_meet_path` admits, a root file among them. A one-segment root such as `tools/` or a glob declares nothing, and a `New arm:` suite path is not read. `python <kit>/design_lib.py --overlaps
+[<spec>...]` prints the rows and one counts line, over every live spec or for the named ones alone.
+
+A spec acknowledges a pair with an `**overlaps**` bullet under its `### Edges`, naming the other unit's id or the
+shared path; either side's bullet is enough, and hygiene check 12 asks it for a backticked payload and no mirror. A
+payload holding a `/` or a `.` is a path by `check_meet_path`: a root such as `tools/`, `.`, a glob or a `..` acknowledges
+nothing, `--overlaps` prints it as refused, and check 12 reds its bullet.
+The policy key `design.overlap` says what an unacknowledged pair does. Under `warn`, the default, the spec-token checker's
+overlap arm prints one line per live spec that holds one, and the unattended driver's `--overlaps` prints up to
+three for the specs the branch changed. Under `refuse` the arm makes each such spec a hit, so the check exits 1 and
+`--dispatch` refuses that build. Under `index-only` both print one line and name no pair. `LIVE.md`'s `## Design overlaps`
+section lists the unacknowledged pairs by build under every value.
+
+`--overlaps --record <slug>` writes the build's overlap record,
+`<date>-build-<first unit id>-overlap-<n>.md` in its `build/` folder, a typed record of the kind `overlap`: the value of
+`design.overlap` as `Policy`, the commit read as `Read at`, and one row per pair, acknowledged or not. Each run writes the
+next `<n>`. A slug that is no build slug, or names no build with a README, is refused with exit 2 and nothing written.
+
+**The feature level** (TOOL-dIndexedDesign-8). A build may group its units into features, each with one `feature-design`
+record, `<date>-build-<first unit id>-feature-<seg>.md` in its `build/` folder, naming the feature's units, one
+`- **Interface:** <name> · producer <unit id> · consumers <unit id>[, <unit id>] · contract <token>` line per interface
+between them, and the paths it may write. A unit joins its feature by `**Edges:** implements=feature.<seg>` in its spec.
+`python <kit>/design_lib.py --decompose [<slug>]` joins the records to the README's `roster:units` table and to the specs:
+a unit off the roster, a feature no record designs, a listed unit that declares no membership, an interface naming a unit
+of no such feature, a `**hands-off**` bullet or `### Interfaces` row between two units of one feature that backticks no
+interface it declares, and a declared write outside the feature's boundary, a root file nobody has written yet included
+where its extension says it is a file. The last line names each other write word with no `/`, a policy key or a dotfile,
+which the boundary did not grade. A build with no such record is graded by none of these. It also joins each resolved
+F-item of a spec dated on or after `SPEC_FORK_RECORD_CUTOFF` to its `fork` record as `design.forks` admits. A record's
+`Level`, `Class` and `Resolver` hold a value of the kind's closed set, its `Pick` is one of its `Options`, and its
+`Class` reads `fact` exactly where the F-item carries `FACT-QUESTION`. Exit 1 is a finding, 2 a record that cannot be
+read or a key that does not resolve.
+`--decompose-fixture <dir> --plant <case>` writes a scratch build for each case.
+
+**Re-entry** (TOOL-dIndexedDesign-20). When a design changes, an additive interface change stays at the unit, and a
+breaking change or a held trigger re-designs the feature. Three verbs carry it.
+`python <kit>/design_lib.py --input <slug> --kind <kind> <path> [--at <rev>]` pins the design's input as `<path>@<sha8>`
+and prints the route of its kind; the kinds are the outcomes of the loop kit's `item.design.input` row, and no other list
+of them exists.
+`python <kit>/design_lib.py --reentry <slug> --base <rev> [--head <rev>] [--flag <value>]... [--write]` reads the feature
+designs at both commits and compares their interfaces by name. An interface or a consumer added is `additive`; an
+interface or a consumer removed, and a producer or a contract changed, are `breaking`. It prints each change, each
+feature's affected units, and its level, `unit` or `feature`, with the triggers of `design.reentry` that hold and the
+item it routes to. `interface-change` holds on a breaking change, `two-plus-units` where the changes touch two units, and
+the other two values only when passed as `--flag`, for every feature read. `--write` writes one `diff` record per changed
+feature, `<date>-build-<unit id>-diff-<n>.md`, `<n>` the build's next `diff` number, given by the record factory. Exit 1
+is a usage error, 2 a record, a revision or a key it cannot read.
+`python <kit>/gen_build_index.py --inventory <slug>` joins a revised plan's re-design inventory to the units already
+built. The architect writes the record by hand, `<date>-build-<unit id>-inventory-<n>.md` in the build's `build/` folder,
+bound `inventory`, with the `Input` pin `--input` printed, one `- **Of:** <slug> @ <rev>` line per build whose units it
+rules on, and one `- **Verdict:** <unit id> · <verdict> · <reason>` line per unit that reads `CLOSED` there. A verdict is
+`kept`, `amended <unit id>`, naming a unit of the revised build whose Goal or Scope backticks the built one, or
+`retired`. Exit 1 is a finding, 2 a record that cannot be graded. Both are typed kinds, so check 21 reds a `diff` or
+`inventory` record its file name does not match.
 
 `--doctor <slug>` prints every failing rule one build folder owes, in one run, and writes nothing.
 `--doctor` runs two graders past their first failure: `hygiene`, the gate's full `--offenders` run
@@ -803,7 +907,9 @@ once, the value the `build-coverage` region renders, then prints one line per ch
 `INPROGRESS` whose build has any finding at the Design exit, naming the spec and each finding's arm
 and reference. It exits 1 on a refused spec, 0 otherwise, and 2 when the coverage cannot be read: a
 checker that is not there or a design key that does not resolve. With the key blank it prints the one
-line `build-index: coverage off — SPEC_CARRIES_CUTOFF is blank` and exits 0. `--check-coverage --staged`
+line `build-index: coverage off — SPEC_CARRIES_CUTOFF is blank` and exits 0. The policy key `design.coverage`
+decides what a finding does: `refuse`, the default, as above; `warn` prints one `coverage WARN` line per finding
+and exits 0; `off` reads no join and says so. `--check-coverage --staged`
 runs on the render's trigger, a staged path the build index reads or the carries checker, and
 otherwise prints one held line and exits 0. Once it runs, when no chain spec stands at INPROGRESS it
 reads the statuses only, no spec history and no join, and prints the same count line the full read
@@ -811,6 +917,45 @@ prints (TOOL-aLightenedLoop-1 S4). On a full hygiene run, `--staged` off and no 
 check 9's `--check --with-verdicts` runs this verb inside its own process and prints its lines under
 `build-index: verdict 29 exit <rc>`, the section check 29 reads in place of a process of its own
 (TOOL-dTrueNorth-27 S4).
+
+`--design-exit <slug> [--unit <id>]` reads that same value at a build's Design exit, for the unattended
+driver, and writes nothing. After a head line naming both policy values and the counts it prints
+`design-exit: spec <path> · <arm> <ref>` for each finding of one spec, `design-exit: build · <arm> <ref>` for
+an uncarried clause or an unnamed node, and `design-exit: lens <id>@rev-<N> · <none|past <M>|blocked>` for
+each unit whose coverage reading `design.coverage.semantic` owes and no tracked record gives. A reading is a
+`coverage-lens` record, or a `spec-audit` record whose review-shape line says `coverage=with`, pinning the
+spec's header revision with a verdict other than `BLOCKED`. A spec audit's `BLOCKED` is of the units its blockers name on
+their `**Specs:**` lines, one line per item heading of the report's blocker section, a wrapped line read to the next blank
+line. It is of every unit the audit pins where those lines cannot be told apart: an item with no line of its own, a line
+holding a word that is no unit id of the build, `@rev-<N>` included, or naming no pinned unit, no blocker item at all, or a
+`blocker=` tally that is unreadable, below the items, or above the finding ids their headings list. Under `with-spec-audit` a reading is owed where
+`check_spec_audit_declared` says the build declares an audit: the policy key `review.design` first, read by the loop
+kit, and only under `opt-in` a dated `spec-audit:` key of the README, else a dated `SPEC_AUDIT_DEFAULT` of the
+`.unattended.conf` at the landed revision, else the owner's placed `spec audit` there. A key of either that is present and
+holds no date, and a conf that cannot be evaluated to its end, is refused, never read as absent. With `--unit` it prints
+that unit's lines alone. It
+exits 1 when `design.coverage` is `refuse` and any line printed, 0 otherwise, and 2 where it could not read.
+
+`--audit-pins <slug>` prints one line per unit of a build, in unit order, for the same driver's hand-off, and writes
+nothing: the unit id, its spec's header revision and a verdict, TAB-separated. `current` says a `spec-audit` record
+of the build pins that revision or a later one, or that only the audit's own fold moved the spec since; `past <N>`
+that the highest pin is revision `<N>` and the spec moved on; `blocked` that the highest pin, at the header revision or
+later, is a record's whose verdict is `BLOCKED` and whose blockers name the unit, read as `--design-exit` reads them, an
+audit with no review-shape line that reads holding every unit it pins; `none` that no `spec-audit` record pins the unit. A
+`coverage-lens` record is no audit here. It exits 2, on stderr, for a slug no build holds.
+
+`--reuse-scouts <slug>` prints one `<record> TAB <ids> TAB <index sha or ->` line per reuse scout record of a
+build, newest first, and `--reuse-scouts [<slug>] --check [--staged]` is hygiene check 32's delegate; neither
+writes anything. Both read through `tree_lib.read_reuse_scouts`, the one reader, which hands a record bound
+`seams` back with its eight sections parsed and one bound `research` without them (TOOL-dIndexedDesign-13).
+`--reuse-scouts <slug> --bug-classes <id>` prints one `<class> TAB <record>` line per bug class the unit's newest
+`seams` record names, at most `BUG_CLASS_CAP`, for the roles kit's work order (TOOL-dIndexedDesign-14).
+`check_reuse_scout` holds the grammar and the caps, `MATCH_CAP`, `MUST_CAP` and `BUG_CLASS_CAP`, 0 until the
+`bug-class-intent` experiment is won, so `## Bug classes` reads `none`. It exits 1 on a finding, each
+naming its record and line, and 2 on a record whose `**Index:**` line names no commit here. A MUST's symbol stands in its
+file at that commit as a whole token, in a definition for a `.py`, `.sh` or `.js` file and as a key or a heading
+elsewhere, so a comment naming it is no implementation. The last line counts
+the records graded and the `research` ones passed over.
 
 `--check-asbuilt [--staged]` is hygiene check 30's delegate and writes nothing. It prints the as-built
 view's verdicts, the findings `--write` cannot cure, a view `git check-attr merge` does not answer
@@ -1175,7 +1320,7 @@ only mitigation; there is no detector.
 
 ### M4 — the spec-audit lens catalogue
 
-The one source of the catalogue is `<prefix>/workflows/lenses.toml`, and `SPEC_LENSES` in `<prefix>/workflows/tier2-review.js` is its render; each lens's brief is in both.
+The one source of the catalogue is `<prefix>/workflows/lenses.toml`, and `SPEC_LENSES` in `<prefix>/workflows/tier2-review.js` is its render; each lens's brief is in both. The coverage stage is no lens of it: its one brief is `COVERAGE_BRIEF` in that file.
 
 ## Running this engine verbatim — the four adopter routes
 

@@ -10,7 +10,8 @@
 # BUILT that unit had a conforming, non-THIN spec for it at its first parent.
 #
 # WHY IT IS A HISTORY CHECK AND NOT A STATE CHECK. `--dispatch` refuses a build pass on a MISSING or
-# THIN unit at the moment of the act, and that refusal is bypassable by simply not calling the verb.
+# THIN unit at the moment of the act, and on one in any further state the verbs guide's `--dispatch` entry
+# lists, and that refusal is bypassable by simply not calling the verb.
 # `--close`'s `build-complete` term grades the spec at CLOSE time, by which point a run that built
 # first and specced afterwards has a spec that is neither missing nor thin. Only the commit graph
 # remembers the ORDER, so only a history check can tell the two apart.
@@ -46,7 +47,7 @@
 # below. `--preview` grades the live tree and prints violations without setting exit status, which is
 # how a candidate predicate gets run over the real tree before it is wired.
 set -u
-KIT_UNATTENDED_VERSION=1.165 # gov:kit unattended@1.165 — must match unattended.sh; check-kit-versions.sh pairs them
+KIT_UNATTENDED_VERSION=1.166 # gov:kit unattended@1.166 — must match unattended.sh; check-kit-versions.sh pairs them
 
 # The dereference pin, identical to this kit's other two readers and for the identical reason: a graft
 # file rewrites the commit GRAPH, so every ancestry answer below could be honest about a sha and wrong

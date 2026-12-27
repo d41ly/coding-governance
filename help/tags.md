@@ -252,7 +252,7 @@ id pinned to a hash (`kit.y@1a2b3c4d`). The set, as `--list` prints it:
 | Type | Inverse | From | To | Pin |
 |---|---|---|---|---|
 | `part-of` | `has-part` | any | any | none |
-| `implements` | `implemented-by` | any | `feature`, `spec` | none |
+| `implements` | `implemented-by` | any | `feature`, `spec`, `family-id`, `clause-id` | clause |
 | `tests` | `tested-by` | any | any | none |
 | `decides` | `decided-by` | `decision` | any, `commit`, `item` | none |
 | `instructs` | `instructed-by` | `unit` | `selects` | none |
@@ -298,7 +298,7 @@ resolver, the same way the `purpose` arm prints such an owner unarmed, so its me
 **Pinned forms.** A pin is written `@` and eight hex digits. A pinned tag (`kit.y@1a2b3c4d`) is
 legal only on `amends` and `supersedes`, and resolves when some committed revision of the tag's unit
 text hashes to it. A pinned clause id (`cl-dTrueNorth-0001@1a2b3c4d`) is legal only on
-`carries-clause` and `caused-by`, and resolves when the clause's text at the design baseline or in some committed
+`carries-clause`, `caused-by` and `implements`, and resolves when the clause's text at the design baseline or in some committed
 revision of the design view hashes to it, so a pin written before a deviation moved the clause still
 resolves.
 

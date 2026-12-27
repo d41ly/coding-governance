@@ -1,4 +1,4 @@
-<!-- gov:kit loop@1.27 -->
+<!-- gov:kit loop@1.28 -->
 # loop — the loop's definition: the gov steps, and where each workflow sits in them
 
 A governed build runs one loop: Plan, Design, Build, Test, Deploy. This kit is where that loop is
@@ -334,8 +334,8 @@ every build row from `none` fires a first move. It prints `loop: entry rows · n
 designing · repeat → designing`, each `to` read from the rows, `?` where no single row fires a
 disposition, and each refusal opens `entry rows · `; `claim.py` is imported inside
 `check_transition_tables`, and an import that fails is one refusal, never a pass. The row's `to` is
-not judged: the table's source rows decide it. A `repeat` names its playbook by a repo-relative path
-until the playbook record kind lands. Both verbs exit 2 where the definition does not
+not judged: the table's source rows decide it. A `repeat` names a `record-kind.playbook` record by its
+repo-relative path, held by `placement.py check`. Both verbs exit 2 where the definition does not
 read or holds no transition row. `--fixture --plant <case>` runs `check` with one break of `PLANTS`
 made in memory by `write_table_plant`: `bad-state`, `two-rows`, `bad-exit`, `dropped-row`,
 `unrouted-row`, `owed-stale`, `stand-in`, `terminal-from` (a build row leaving landed),
@@ -806,6 +806,17 @@ next item the first of that step whose witness does not hold and whose needs are
 precedence, `render_next_line` maps it onto `--plan`'s five shapes in `NEXT_SHAPES`, and every claim
 prints with its key and verdict through `claims.py`. The driver's `--plan` prints that line as `next:`
 and `--status` prints the engine's lines after its own; both find the module by `resolve_kit_dir`.
+
+The engine reads the witness of three kinds of item itself: a step's exit, the unit table's forward items and an
+item a recorded move names. For every other it asks `WITNESS_READERS` in `witness_readers.py`, one entry per armed
+item tag, a reader `reader(repo, slug) -> (held, inputs)`, `held` a bool and `inputs` the witnessing commits, newest
+first; an item no entry names reads `unread` (TOOL-dIndexedDesign-1). The build that owns an item arms it in one
+landing: it adds the entry and deletes the item's `[[stand-in]]` row. An entry beside a kept row, or naming no
+declared item, answers `invalid-input`. Two items are armed: `item.design.decompose`, held where the build holds a
+committed `feature-design` record and the memory-tree kit's `design_lib.py --decompose <slug>` exits 0
+(TOOL-dIndexedDesign-8), and `item.design.reentry`, held where it holds a committed `diff` record
+(TOOL-dIndexedDesign-20).
+
 `<slug> --mail-interrupts [--local]` (KICK-dKeptSession-10) prints the build's open mail as `interrupt —
 mailbox` lines, `read_mail_interrupts` reading `mailbox.reads` through the policy kit's `resolve` and the
 mailbox through the transition guard's one launch, `read_mail_rows`, with `--local` appended under
@@ -885,7 +896,8 @@ a subprocess, so this kit imports no playbook module; it exits 2, `unarmed`, whe
 resolve, the schema is absent, or HEAD holds no definition. It then grades the definition holding the
 composed rows: `check_program`, `check_witness_classes` and `check_item_declarations` above; the
 `[[fixed-row]]` set joined with the step exits and the floor item, both ways; each `[[record-version]]`
-row of the definition, its `fields` the hash of its kind's row in the memory-tree kit's record table,
+row of the definition, its `fields` the hash of its kind's row in the memory-tree kit's record table, or, for
+a kind that table does not type, of its record-kind registry row's schema fields (TOOL-dIndexedDesign-8),
 refused when the hash moved while the `version` did not; and each record input of a composed item,
 `<layer tag>:record-kind.<name>` or `...@<n>`, joined to an item of its needs closure returning that
 kind at that version, an unversioned value reading the kind's current version. `new` appends one gov
@@ -936,7 +948,8 @@ python <prefix>/playbook/core.py new stage <name> --after <step> --before <step>
 An `[[item]]` row may carry `upstream` (TOOL-dDeclaredLoop-29), a list of one-line inline tables `{ item =
 "<tag>", gate = "record" | "measured" }`, a `measured` entry with `measured-by`, a path HEAD holds, and
 `measured-line`, a line that blob holds whole; `item-schema.toml` declares the field a set that widens by
-removal, with no `ref`, and no gov row carries it. `check_upstream_rows` holds every composed row to that
+removal, with no `ref`; gov's `item.design.decompose` carries it, handed the reuse scout's seams at `record`.
+`check_upstream_rows` holds every composed row to that
 shape, reads the measured entries' blobs in one `read_blobs_at` batch, and refuses an item with an
 `upstream` list whose outcome set lacks `finding`; `loop_items.py check` calls it after its own grades and
 prints `loop: upstream edges · <n> record · <m> measured`. `derive_upstream_rows` turns each upstream

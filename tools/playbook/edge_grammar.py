@@ -27,7 +27,8 @@ line per type, outside code fences. A target holds no space, comma or bracket an
 `tag` (`TAG_RE`), `pinned-tag` (`<tag>@<hash8>`), `section` (`<tag>#<seg>`), `id` (a native id),
 `id#tag` (`<id>#<seg>(.<seg>)*`) or `pinned-id` (`<id>@<hash8>`). A pinned tag is legal only on a row
 whose `pin` is `tag` (`amends`, `supersedes`), a pinned id only on one whose `pin` is `clause`
-(`carries-clause`, `caused-by`); a final eight-hex run behind `:`, `/` or `=` is red, since a pin is written `@<hash8>`.
+(`carries-clause`, `caused-by`, `implements`); a final eight-hex run behind `:`, `/` or `=` is red, since a pin is written
+`@<hash8>`.
 
 THE SITES, one adapter each: a record's header (`check_header_edges` over memory-tree's one header
 reader, `tree_lib.read_header_edges`: `**Serves:**` through `tree_lib.read_bindings`, and `Caused-by` and
@@ -1204,6 +1205,10 @@ PLANTS = {
     "bad-section": ("# Fixture\n\n## [x] A section\n\n**Edges:** implements=doc.build-method#\n", None),
     "bad-block": ("# Fixture\n\n## [x] A section\n\n**Edges:** tests=kit.y implements=kit.z\n", None),
     "bad-note-refs": ("# gov:note layer.memory — x → layer.memory refs=a b\n", None),
+    # TOOL-dIndexedDesign-12 S8: a spec header's `implements` takes a pinned clause, a feature and a unit id; `tests` no pin
+    "spec-implements-clause": ("# TOOL-dFix-3 — the fixture unit\n\n**Edges:** implements=cl-dFix-0001@1a2b3c4d\n"
+                               "**Edges:** implements=feature.record-door,TOOL-dFix-2\n"
+                               "**Edges:** tests=cl-dFix-0001@1a2b3c4d\n", None),
     # TOOL-dWitnessedBar-22 AC4: a leg row's `tests` target in a namespace the shipped registry does not hold
     "leg-unregistered": ('[{"name": "x y", "tag": "leg.x.y", "argv": ["true"], "tests": ["nowhere.x"]}]\n', None),
 }

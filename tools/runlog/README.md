@@ -1,6 +1,6 @@
 # runlog — one line grammar for run logs, and one reader for them
 
-<!-- gov:kit runlog@1.27 -->
+<!-- gov:kit runlog@1.28 -->
 
 Four producers append one line per act to a machine-local journal: the unattended driver, the gate
 runner, the pre-push hook and the runtime. Several consumers read those lines. All of them share ONE

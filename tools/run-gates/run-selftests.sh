@@ -327,8 +327,9 @@ print_usage() {
               under each `# pooled-kit:` the evidence header declares — that a
               row's script prints its trailer OUTSIDE a `[ "$<var>" = 0 ] &&` guard
               unless declared `# no-trailer:`, because a green-only trailer is
-              UNTRAILED under --pooled the moment the suite reds; run nothing;
-              takes no mode and no --kit
+              UNTRAILED under --pooled the moment the suite reds; print each row
+              whose suite raised its assertion floor since the row last moved, no
+              red; run nothing; takes no mode and no --kit
   --list      print the population and the derived total, run nothing; no mode
   --rank      rank the population by its RECORDED seconds and mark the set that
               carries the declared majority share; REFUSES if any row's reading
@@ -819,6 +820,72 @@ for x in findings:
     print(x)
 print("plant tokens graded %d row(s), %d finding(s)" % (graded, len(findings)))
 sys.exit(1 if findings else 0)
+PY
+}
+
+# THE FLOORS THAT ROSE SINCE A ROW WAS PRICED (TOOL-dIndexedDesign-16, the closing review's round 2, M3). A unit adds arms,
+# raises its suite's assertion floor and leaves the budget row, which then prices a smaller suite than the one that runs.
+# For every `ok` row whose first `.sh` or `.py` word sets `FLOOR_ASSERTIONS=<n>` or `SELFTEST_FLOOR=<n>`, or
+# `FLOOR_SHARD_<i>=<n>` for a `--shard <i>/<n>` row, the last such line of the working tree is compared with the one at the
+# commit that last moved the row, and each floor that rose is one line; a row edited and not committed has moved now. The commit is `git blame`'s along first
+# parents, so a merge that brought the row in counts as the move and one history walk is paid, not every branch's.
+# -> the lines, then one summary line, on stdout; always 0, since a floor that rose says a price is due and not that it is
+# wrong. WHAT THIS DOES NOT CHECK: a suite that keeps its floor under another name, or none; a floor raised before the merge
+# that moved its row; that the row's text prices the arms; or a history cut short, where the oldest commit held counts.
+scan_floor_drift() { # population file · budgets
+  "$PYBIN" -I - "$1" "$2" <<'PY'
+import re, subprocess, sys
+sys.stdout.reconfigure(newline="")
+
+def read_git(*argv, text=None):
+    done = subprocess.run(["git", *argv], input=text, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if done.returncode:
+        sys.exit(print("floors against their rows were not read: git %s said %s" % (
+            argv[0], (done.stderr.decode("utf-8", "replace").strip().splitlines() or ["nothing"])[0][:160])))
+    return done.stdout
+
+def read_floor(body, names):
+    found = re.findall(rb"^[ \t]*(?:" + names + rb")=(\d+)", body, re.M)
+    return int(found[-1]) if found else None
+
+moved, sha = {}, ""
+for line in read_git("blame", "--first-parent", "--porcelain", "--", sys.argv[2]).decode("utf-8", "replace").split("\n"):
+    if line.startswith("\t"):
+        moved[line[1:].split("\t")[0]] = sha
+    elif re.match(r"[0-9a-f]{40,64} ", line):
+        sha = line.split(" ")[0]
+rows = []
+for line in open(sys.argv[1], encoding="utf-8"):
+    f = line.rstrip("\r\n").split("\t")
+    if len(f) != 4 or f[0] != "ok":
+        continue
+    words = f[3].split()
+    script = next((w for w in words if w.endswith((".sh", ".py"))), "")
+    shard = words[words.index("--shard") + 1].split("/")[0] if "--shard" in words[:-1] else ""
+    names = b"FLOOR_SHARD_" + re.escape(shard.encode()) if shard else b"FLOOR_ASSERTIONS|SELFTEST_FLOOR"
+    try:
+        with open(script, "rb") as fh:
+            now = read_floor(fh.read(), names)
+    except OSError:
+        continue
+    at = moved.get(f[1], "")
+    if now is not None and at:
+        rows.append((f[1], script, names, now, at))
+asked = sorted({(at, script) for _row, script, _names, _now, at in rows if at.strip("0")})
+out, bodies = read_git("cat-file", "--batch", text="".join("%s:%s\n" % a for a in asked).encode()) if asked else b"", {}
+for a in asked:   # one answer per name, in order: `<sha> blob <size>`, the bytes and a newline, or `<name> missing`
+    head, _nl, out = out.partition(b"\n")
+    if head.endswith(b" missing"):
+        continue
+    size = int(head.split(b" ")[-1])
+    bodies[a], out = out[:size], out[size + 1:]
+rose = 0
+for row, script, names, now, at in rows:
+    was = read_floor(bodies.get((at, script), b""), names)
+    if was is not None and now > was:
+        rose += 1
+        print("row '%s' last moved at %s, where %s had the floor %d, and it has %d now" % (row, at[:8], script, was, now))
+print("floors compared with %d row(s), %d rose since the row moved" % (len(rows), rose))
 PY
 }
 
@@ -1368,6 +1435,13 @@ PY
     printf '  %s\n' "${pt_out//$'\n'/$'\n'  }" >&2
     fails=1
   fi
+  # THE FLOORS THAT ROSE SINCE THEIR ROW MOVED, printed and never a red: re-price each, or say why not.
+  fd_out=$(scan_floor_drift "$POP_FILE" "$BUDGETS")
+  case "$fd_out" in *$'\n'*)
+    echo "run-selftests: these suites raised their assertion floor since their budget row moved — re-price each row, or say why not; no red:"
+    fd_lines=${fd_out%$'\n'*}; printf '  %s\n' "${fd_lines//$'\n'/$'\n'  }" ;;
+  esac
+  ev_note="$ev_note, ${fd_out##*$'\n'}"
   [ "$NROWS" -gt 0 ] || { echo "run-selftests: the declaration is EMPTY, so both directions above passed by finding nothing" >&2; fails=1; }
   [ "$fails" = 0 ] && echo "run-selftests: declaration clean — $NROWS row(s), every held leg budgeted, every row resolvable$ev_note"
   exit "$fails"

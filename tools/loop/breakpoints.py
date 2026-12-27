@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """breakpoints.py — a build's breakpoints at any item boundary: reviews and owner gates one list (TOOL-dDeclaredLoop-19).
 
-    python breakpoints.py list --build <slug> [--spec-audit] [--delegated-fork]
+    python breakpoints.py list --build <slug> [--rev <rev>] [--spec-audit] [--delegated-fork]
     python breakpoints.py stage --stage <stage> --build <slug> [--rev <rev>]
     python breakpoints.py --fixture --plant <case>
     python breakpoints.py --selftest
@@ -50,7 +50,9 @@ root from <.unattended.conf|.memory-tree.conf|default>`, the conf the root came 
 TOOL-dDeclaredLoop-75 S8, S30).
 
 THE READS. `autonomy`, `attendance`, `decisions.major` and the five `review.<stage>` keys at the landed
-revision, or at `--rev`, through the policy kit's `resolve_read` over one `read_revision`, the kit found by
+revision, `stage` at its `--rev` where given and `list` taking `review.design` alone from its `--rev`
+(TOOL-dIndexedDesign-3 S8), so a default branch that moves under a running build changes no review of a base
+already pinned while an owner gate landed there still holds, through the policy kit's `resolve_read` over one `read_revision`, the kit found by
 `loop_parents.py`'s `read_policy_kit`; an unset `review.<stage>` reads the catalogue's derived default,
 `owed` for `build` and `opt-in` for the other four, and an unset `attendance` its default `unattended`;
 `read_breakpoints` then takes `attendance` from the runtime kit's `lifecycle.py attendance --build <slug>`, the
@@ -164,6 +166,8 @@ PLANTS = {"values": "no policy file, then autonomy three-gates and every-stage, 
           "no-own-conf-read": "this module's own file graded on its syntax tree for a reader call or a conf name, "
                               "no scratch repository",
           "readded": "the scratch kits' commit, then this module taken out of the scratch and committed back",
+          "list-pinned-rev": "review.design owed committed after a revision, then autonomy three-gates beside it, "
+                             "each listed at that revision and at the landed one",
           "attendance-values": "no policy file, then attendance confirm-steps, every-stage beside confirm-steps, "
                                "confirm-acts and announce",
           "attendance-missing": "attendance confirm-steps with the loop definition's attendance rows read less "
@@ -379,7 +383,7 @@ def read_plan_ratification(root, build):
     return "held", line or (p.stderr.strip().splitlines() or ["ratify.py check exited %d" % p.returncode])[-1]
 
 
-def read_breakpoints(build, root, spec_audit=False, delegated=False):
+def read_breakpoints(build, root, spec_audit=False, delegated=False, rev=None):
     """`derive_breakpoints` over `build`'s policy, steps, composed tags, tiers and placed breakpoints, each
     owner line's release
     read: `passed before placement` on each owner gate of a build opened before this module was placed,
@@ -387,10 +391,14 @@ def read_breakpoints(build, root, spec_audit=False, delegated=False):
     still `held` where the opening read found no commit adding the README carries `unopened`, that path,
     and `root_from`, the conf `resolve_memory_root_source` read the root from (TOOL-dDeclaredLoop-75 S8).
     Under an `attendance` value whose `[[attendance]]` row adds a member, the plan gate's entry carries
-    `attended`, the `(value, adds)` pair `list` prints its attendance line from (KICK-dKeptSession-17 S6)."""
+    `attended`, the `(value, adds)` pair `list` prints its attendance line from (KICK-dKeptSession-17 S6).
+    `rev`, where given, is the revision `review.design` is read at, every other value staying the landed
+    revision's (TOOL-dIndexedDesign-3 S8); a revision that does not resolve or read is a ValueError."""
     check_slug(build)
     root = pathlib.Path(root).absolute()
     values = read_policy_values(root)
+    if rev:
+        values["review.design"] = read_policy_values(root, rev)["review.design"]
     values["review.breakpoints"] = read_tag_policy("review.breakpoints", root, build)
     rows = read_build_item_rows(build, root)
     tags = [r.get("tag") for r in rows]
@@ -560,7 +568,8 @@ def run_breakpoint_plant(case):
         gate = "breakpoint: owner gate · %s %s · owner · autonomy · held"
         owner = "breakpoint: owner item · at item.build.ratify · owner · ratification · "
         listed = ["list", "--build", FX_BUILD]
-        if case in ("values", "ratification", "stage", "confs-disagree", "attendance-values", "attendance-missing"):
+        if case in ("values", "ratification", "stage", "confs-disagree", "attendance-values", "attendance-missing",
+                    "list-pinned-rev"):
             write_transition_plant(top, "default")
         attended = "breakpoint: owner gate · %s %s · owner · attendance · held"
         announced = "%s: attendance · %%s · adds %%s" % SAY
@@ -576,6 +585,19 @@ def run_breakpoint_plant(case):
                 rc, lines = run_verb(top, listed)
                 check(rc == 0 and lines == owed, "under %r the list read %s" % (policy, lines))
                 check_owner_lines(lines)
+        elif case == "list-pinned-rev":   # TOOL-dIndexedDesign-3 AC9: review.design alone moves with --rev
+            write_policy(top, None, "the pinned revision, no policy file")
+            at = run_fixture_git(top, "rev-parse", "HEAD")
+            audit = "breakpoint: spec audit · after item.design.reason · reviewer · owed"
+            gates = [gate % ("at", "item.design.exit"), gate % ("before", "item.deploy.mandate")]
+            for policy, owed in (('[review]\ndesign = "owed"\n', [plan, closing]),
+                                 ('autonomy = "three-gates"\n\n[review]\ndesign = "owed"\n',
+                                  [plan, gates[0], closing, gates[1]])):
+                write_policy(top, policy, "landed past the pinned revision: %r" % policy)
+                rc, lines = run_verb(top, listed + ["--rev", at])
+                check(rc == 0 and lines == owed, "under %r at the pinned revision the list read %s" % (policy, lines))
+                rc, lines = run_verb(top, listed)
+                check(rc == 0 and lines == [plan, audit] + owed[1:], "under %r at the landed one it read %s" % (policy, lines))
         elif case == "attendance-values":   # KICK-dKeptSession-17 AC1 to AC4
             every = [plan, gate % ("at", "item.design.exit"), closing, gate % ("at", "item.build.exit"),
                      gate % ("at", "item.test.exit"), gate % ("before", "item.deploy.mandate"),
@@ -924,10 +946,11 @@ def main(argv):
         if argv[:1] == ["list"]:
             ap = argparse.ArgumentParser(prog="breakpoints.py list", description="a build's breakpoints, one per line")
             ap.add_argument("--build", required=True)
+            ap.add_argument("--rev", help="the revision review.design is read at, every other key at the landed one")
             ap.add_argument("--spec-audit", action="store_true")
             ap.add_argument("--delegated-fork", action="store_true")
             args = ap.parse_args(argv[1:])
-            found = read_breakpoints(args.build, root, args.spec_audit, args.delegated_fork)
+            found = read_breakpoints(args.build, root, args.spec_audit, args.delegated_fork, args.rev)
             for b in found:
                 print(render_breakpoint_line(b))
             attended = next((b["attended"] for b in found if b.get("attended")), None)
@@ -958,7 +981,7 @@ def main(argv):
     except (ValueError, OSError) as e:
         print("%s: refused · %s" % (SAY, str(e).replace("\n", " ")))
         return 2
-    print("usage: python breakpoints.py list --build <slug> [--spec-audit] [--delegated-fork] | stage --stage <%s> "
+    print("usage: python breakpoints.py list --build <slug> [--rev <rev>] [--spec-audit] [--delegated-fork] | stage --stage <%s> "
           "--build <slug> [--rev <rev>] | --fixture --plant <%s> | --selftest" % ("|".join(STAGE_REVIEWS), "|".join(PLANTS)),
           file=sys.stderr)
     return 2
