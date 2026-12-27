@@ -6628,12 +6628,21 @@ _v=0; [[ $A77 == *$'\nplaceholder 1\n'* ]] && _v=1; _a77+=$_v; check_arm "arm 77
 # ---- dispatcher runs the owed command, that what a filled line says is true, that a refused return passes the return check, or the
 # ---- planning verb's grade of a fork, whose grammar check 12 shares.
 A79T="$HERE/.."
-if ! [ -f "$A79T/check-spec-tokens.py" ] || ! [ -f "$MT_SRC/gov_record.py" ] || ! [ -f "$A79T/lexicon/lexicon.py" ] || ! [ -f "$A79T/policy/policy.py" ] || ! [ -f "$REPO/$MR/TEMPLATE-SPEC.md" ]; then
+# the lexicon kit, printed only where a policy kit resolves too, which `write_fixture_policy` copies
+A79X=$("$PY" -B -c 'import sys
+sys.path.insert(0, sys.argv[1])
+import roles_lib
+try:
+    roles_lib.resolve_kit_dir("policy", "policy.py", sys.argv[1])
+    print(roles_lib.resolve_kit_dir("lexicon", "lexicon.py", sys.argv[1]).as_posix())
+except LookupError:
+    pass' "$HERE"); A79X=${A79X%$'\r'}
+if ! [ -f "$A79T/check-spec-tokens.py" ] || ! [ -f "$MT_SRC/gov_record.py" ] || [ -z "$A79X" ] || ! [ -f "$REPO/$MR/TEMPLATE-SPEC.md" ]; then
   echo "SKIP arm 79 — no spec-tokens checker with its memory-tree, lexicon and policy kits and a spec template were found from $KREL"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-22))
 else
 build_fixture; _rc79=$?
 A79R=$FX; [[ $FXK == */* ]] && A79R=$FX/${FXK%/*}
-cp -R "$MT_SRC"/. "$A79R/memory-tree"/ && cp -R "$LAYERS_SRC"/. "$FX/$FXP"/ && cp -R "$A79T/lexicon" "$A79R/" \
+cp -R "$MT_SRC"/. "$A79R/memory-tree"/ && cp -R "$LAYERS_SRC"/. "$FX/$FXP"/ && mkdir -p "$A79R/lexicon" && cp -R "$A79X"/. "$A79R/lexicon"/ \
   && cp "$A79T/check-spec-tokens.py" "$A79R/" && mkdir -p "$FX/$MR/builds/tFix" "$FX/$MR/project" \
   && cp "$REPO/$MR/TEMPLATE-SPEC.md" "$FX/$MR/" || _rc79=2
 # the legs each shipped role's `gates` names, which a manifest beside the kit has to hold, and two of the fixture's own, one
@@ -6662,7 +6671,7 @@ def say(case, ok, got=""):
     print("%s %d" % (case, bool(ok)))
     if not ok:
         print("  got: %s" % str(got)[-1500:])
-rc, said = run(sys.executable, "-B", kit.parent / "memory-tree/gov_record.py", "new", "spec", "TOOL-tFix-1", "--tier", "2")
+rc, said = run(sys.executable, "-B", lib.resolve_kit_dir("memory-tree", "gov_record.py", kit) / "gov_record.py", "new", "spec", "TOOL-tFix-1", "--tier", "2")
 folder = fx / mr / "builds/tFix/spec"
 spec = next(iter(sorted(folder.glob("*.md"))), None)
 if spec is None:
@@ -6759,7 +6768,7 @@ def grade(text, only=None, status=None, **how):   # the printed command over the
     spec.write_text(re.sub(r"(?m)^(\*\*Status:\*\* )[A-Z]+", r"\1" + status, body, count=1) if status else body, encoding="utf-8", newline="\n")
     run("git", "add", "-A")
     if only:
-        return run(bash, (kit.parent / "memory-tree/check-memory-hygiene.sh").relative_to(fx).as_posix(), "--only", only, "--spec", rel)
+        return run(bash, (lib.resolve_kit_dir("memory-tree", "check-memory-hygiene.sh", kit) / "check-memory-hygiene.sh").relative_to(fx).as_posix(), "--only", only, "--spec", rel)
     script, named = re.search(r"python (\S+) --run-checks (\S+)\. Send", text).groups()
     return run(sys.executable, "-B", script, "--run-checks", named)
 rc, said = grade(order)

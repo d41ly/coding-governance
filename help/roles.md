@@ -282,7 +282,7 @@ reference; this page is the short version.
    An order that hands `gov-spec-writer` one unit whose spec is still an unfilled scaffold says that it is complete. It
    opens with that, and adds `### closing the pass`, which holds the form of each section and the return, and
    `### your budget`, the number of calls a pass takes. The writer runs no checker, and its `summary` names the one that is owed.
-   You, the dispatcher, run it: `python <prefix>/check-spec-tokens.py --run-checks <spec path>`. When it exits other than 0, send
+   You, the dispatcher, run it: `python <prefix>/check-spec-tokens.py --run-checks <spec path>`. When it exits other than 0, send <!-- usage: script:tools/check-spec-tokens.py 27e8b25f -->
    the red lines to the same agent, which still holds its context, and run the command again after the fix.
    When it returns the unit in `refused` as blocked, read what is missing, supply it and send the same agent on.
    For a fork it left open, which `summary` names, ask `handoff.py owner-question --kind fork --build <slug>` again. On `resolve`, settle it by `principle.p18` with its record. On any other answer it is the owner's.
