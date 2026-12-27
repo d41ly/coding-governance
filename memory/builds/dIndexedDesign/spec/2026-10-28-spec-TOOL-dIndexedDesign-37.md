@@ -15,6 +15,7 @@
 | [2026-12-26-build-TOOL-dIndexedDesign-37-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-dIndexedDesign-37-1-acceptance-ledger.md) | log | — |
 | [2026-12-26-build-TOOL-dIndexedDesign-37-deviation-597.md](../build/2026-12-26-build-TOOL-dIndexedDesign-37-deviation-597.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-37-deviation-717.md](../build/2026-12-27-build-TOOL-dIndexedDesign-37-deviation-717.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-46-reuse-scout.md](../build/2026-12-27-build-TOOL-dIndexedDesign-46-reuse-scout.md) | research | TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-31-promoted-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-31-promoted-fix-brief.md) | research | TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-38 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-37-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-37-1-spec-writer.md) | journal | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-37-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-37-build-brief.md) | research | — |
