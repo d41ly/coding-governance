@@ -88,7 +88,8 @@ again; past that wait it exits 2 saying the index is locked.
   worktree carries any more, and the rows of old uncommitted edits a build leaves, printing `tag-index — collected: <n> rows of <m> versions`. It skips a
   worktree that predates the tag registry, one with no `namespaces.toml` on disk or in its last commit,
   printing `tag-index — skipped: worktree <path> predates <kit>/namespaces.toml`, and refuses when any
-  other worktree's registry or `.memory-tree.conf` cannot be read, or when no worktree holds a registry.
+  other worktree's registry or `.memory-tree.conf` cannot be read, when that worktree's
+  memory-tree kit cannot be found or a module its registry names is missing, or when no worktree holds a registry.
   `--gc` also refuses, exit 2 and nothing collected, when its own kit sits outside the repository, as one reached
   through a link to another drive does: that one kit would be read for every worktree, and the others' rows
   would be deleted. Every other command of such a kit answers from rows it builds for itself, which hold none of the

@@ -50103,6 +50103,11 @@
       "file": "tools/loop/loop_lib.py"
     },
     {
+      "id": "resolve_memory_tree",
+      "kind": "function",
+      "file": "tools/playbook/tag_index.py"
+    },
+    {
       "id": "resolve_memory_tree_kit",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
@@ -51036,6 +51041,11 @@
       "id": "resolve_registry",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
+    },
+    {
+      "id": "resolve_registry_kit",
+      "kind": "function",
+      "file": "tools/playbook/tag_index.py"
     },
     {
       "id": "resolve_relation_target",
@@ -56306,6 +56316,11 @@
       "id": "run_names",
       "kind": "function",
       "file": "tools/run-gates/py_reads.py"
+    },
+    {
+      "id": "run_neighbour_plant",
+      "kind": "function",
+      "file": "tools/playbook/gov_tag.py"
     },
     {
       "id": "run_nested",

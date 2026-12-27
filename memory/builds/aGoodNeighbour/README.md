@@ -56,7 +56,7 @@ ids TOOL-aGoodNeighbour-1
 | [TOOL-aGoodNeighbour-1 — an extractor's version is derived from the kit its registry sits in](spec/2026-12-27-spec-TOOL-aGoodNeighbour-1.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 8 bound to this build, across 3 record folder(s).
+Records: 11 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -82,7 +82,8 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-27-prompt-TOOL-aGoodNeighbour-1-build-brief.md`, `2026-12-27-prompt-TOOL-aGoodNeighbour-1-brief.md` and 4 more under prompts/ |
+| deviation | `2026-12-27-build-TOOL-aGoodNeighbour-1-deviation-2.md`, `2026-12-27-build-TOOL-aGoodNeighbour-1-deviation-1.md` |
 | research | `2026-12-27-build-TOOL-aGoodNeighbour-1-research-live-versions.md` |
-| logs | `2026-12-27-build-TOOL-aGoodNeighbour-1-runlog-8bd4d729.md` |
+| logs | `2026-12-27-build-TOOL-aGoodNeighbour-1-runlog-8bd4d729.md`, `2026-12-27-build-TOOL-aGoodNeighbour-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aGoodNeighbour/card` |
 <!-- /gen:build-routes -->
