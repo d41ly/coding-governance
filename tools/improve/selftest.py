@@ -685,8 +685,9 @@ def build_step_repository():
             (repo / path).parent.mkdir(parents=True, exist_ok=True)
             (repo / path).write_text(text, encoding="utf-8", newline="\n")
         kinds = improve.resolve_kit_dir("memory-tree", "record-kinds.toml", prove.KIT) / "record-kinds.toml"
-        (repo / ROOT / "memory-tree").mkdir()
-        shutil.copy(kinds, repo / ROOT / "memory-tree")  # the ask's door reads it in the tree it files into
+        home = repo / ROOT / kinds.parent.name  # the ask's door reads it in the tree it files into
+        home.mkdir()
+        shutil.copy(kinds, home)
         run_fixture_git(repo, "init", "-q", "-b", "main")
         run_fixture_git(repo, "config", "user.name", "t")
         run_fixture_git(repo, "config", "user.email", "t@example.invalid")

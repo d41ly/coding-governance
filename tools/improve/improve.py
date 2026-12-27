@@ -50,7 +50,6 @@ HEAD = ("State", "Units", "Range", "Outcome")
 KINDS = ("ordinary", "gate")
 KIT_PATH = f"{prove.ROOT_SLASH}{prove.KIT.name}"
 COMMAND = f"python {KIT_PATH}/improve.py"
-DRIVER = f"bash {prove.ROOT_SLASH}unattended/unattended.sh"
 TASK = """\
 Work in the clone at {clone}, on the branch that is checked out. It is a scratch copy. A command grades each commit, and
 only what it proves is carried to the real branch.
@@ -194,6 +193,17 @@ def resolve_kit_dir(home, anchor, here):
     raise LookupError("no %s kit holding %s in this install: looked in %s, %s and %s" % (
         home, anchor, receipt.as_posix(), probes[0].as_posix(), probes[1].as_posix()))
 # <<< resolve_kit_dir
+
+
+def resolve_driver():
+    """The words that start this install's unattended driver; its bare file name where no such kit resolves."""
+    name = "unattended.sh"
+    try:
+        home = resolve_kit_dir("unattended", name, prove.KIT)
+    except LookupError:
+        return f"bash {name}"
+    root = next((folder for folder in home.parents if (folder / ".git").exists()), home.parent)
+    return f"bash {(home / name).relative_to(root).as_posix()}"
 
 
 # --- what a build says of itself ----------------------------------------------------------------------------------
@@ -466,16 +476,17 @@ def render_steps(top, folder, record, work):
     place = "" if work == derive_work(slug) else f" --work {work.as_posix()}"
     specs, units = read_specs(top, folder), read_units(record)
     task = f"{folder}/prompts/{record['date']}-prompt-{units[0]}-improver.md" if units else ""
+    driver = resolve_driver()
 
     def render_added(unit, files):
         """The lines that make a unit one of the build's: its row, its place in the table, the commit and its brief."""
         if unit not in specs:
             raise prove.Refused(f"{record['path']} names {unit}, which has no spec")
-        return [f'{DRIVER} --rescope {slug} --act add --item {unit} --reason "the improvement step this build asked for"',
+        return [f'{driver} --rescope {slug} --act add --item {unit} --reason "the improvement step this build asked for"',
                 f"add to the units table of {folder}/README.md: | {specs[unit]['order']} | `{unit}` | "
                 f"{specs[unit]['text'].splitlines()[0].split(' — ', 1)[1]} |",
                 f"commit {files} and the table in a records commit, `Pass: none`",
-                f"{DRIVER} --brief {slug} --unit {unit} --path {task}"]
+                f"{driver} --brief {slug} --unit {unit} --path {task}"]
     steps = []
     if record["State"] == "open":
         steps = [*render_added(units[0], "the record, the spec, the task"),
@@ -487,11 +498,11 @@ def render_steps(top, folder, record, work):
             continue
         steps += [f"commit the record and the spec of {unit} in a records commit, `Pass: none`"] if unit == units[0] else \
             render_added(unit, "the record, the spec")
-        steps += [f"{DRIVER} --dispatch {slug} --pass {unit} --writes {' '.join(batch['files'])}",
+        steps += [f"{driver} --dispatch {slug} --pass {unit} --writes {' '.join(batch['files'])}",
                   "commit the run-state file in a records commit, `Pass: none`: the next line needs an empty index",
                   f"{COMMAND} settle {slug}{place} --apply {unit}, then commit with the subject and trailers it prints",
                   f"set the status of {specs[unit]['path']} to CLOSED in the next records commit"]
-    steps += [f'{DRIVER} --rescope {slug} --act retire --item {unit} --reason "the improvement step ended with nothing to land"'
+    steps += [f'{driver} --rescope {slug} --act retire --item {unit} --reason "the improvement step ended with nothing to land"'
               for unit in units if unit in specs and specs[unit]["status"] == "WONTDO"]
     return [f"improve: {slug} · {record['State']} · {record['path']} · {record['Outcome']}"] + [
         f"{n}. {step}" for n, step in enumerate(steps, 1)]
