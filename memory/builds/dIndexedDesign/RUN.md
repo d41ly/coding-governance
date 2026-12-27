@@ -158,3 +158,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T23:29:41Z dispatch · item 63edf3b8 TOOL-dIndexedDesign-32 · reason memory/HYGIENE.md memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-32-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-32.md tools/memory-tree/HYGIENE.template.md tools/memory-tree/build_records.py tools/memory-tree/record-kinds.toml tools/memory-tree/tree_lib.py
 
 2026-12-26T23:29:43Z brief · item TOOL-dIndexedDesign-32 · reason 547525002b1f memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-32-build-brief.md
+
+2026-12-27T00:06:22Z dispatch · item 2e22270f TOOL-dIndexedDesign-20 · reason .governance/policy.json help/reference/policy.md memory/HYGIENE.md memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-20-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-20.md memory/guides/BUILD-METHOD.md memory/project/docs-undocumented.txt tools/loop/loop.toml tools/loop/loop_lib.py tools/loop/witness_readers.py tools/memory-tree/BUILD-METHOD.template.md tools/memory-tree/HYGIENE.template.md tools/memory-tree/README.md tools/memory-tree/design_lib.py tools/memory-tree/gen_build_index.py tools/memory-tree/record-kinds.toml tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt
+
+2026-12-27T00:06:24Z brief · item TOOL-dIndexedDesign-20 · reason d16081b20213 memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-20-build-brief.md
