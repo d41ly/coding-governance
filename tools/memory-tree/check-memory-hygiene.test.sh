@@ -5807,7 +5807,8 @@ undeclared-interface|1|- **hands-off** TOOL-tFix-2 — close_record, the door it
 undeclared-interface-row|1|decompose edge ${_dc_one/tFix-1.md/tFix-2.md} — the Interfaces row|1
 boundary|1|tools/other/use.py|1
 boundary-wide|1|decompose boundary ${_dc_one/tFix-1.md/tFix-2.md} — TOOL-tFix-2 writes|1
-fork-unrecorded|1|decompose fork $_dc_one — TOOL-tFix-1 F1 carries an agent mark of 2026-11-02 and no fork record|1
+fork-unrecorded|1|decompose fork $_dc_one — TOOL-tFix-1 F1 carries an agent mark of 2026-11-02 and no fork record: write ${_dc_rec}-fork-2.md, bound \`fork TOOL-tFix-1\`, with \`Fork: F1\`|3
+fork-two-units|0|2 resolved fork(s) of 3 spec(s)|0
 fork-recorded|0|1 resolved fork(s) of 3 spec(s)|0
 fork-resolver|1|TOOL-tFix-1 F1 reads Resolver owner|1
 fork-pick|1|TOOL-tFix-1 F1 reads Pick (b), and its span in $_dc_one reads pick: (a)|1

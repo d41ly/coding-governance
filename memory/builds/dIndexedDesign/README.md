@@ -129,7 +129,7 @@ ids TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63 TOOL-dIndexedDesign-64
 | [TOOL-dIndexedDesign-53 — the round-1 audit of units 39 to 46: its 20 minors batched, one home for each record number, one reader per opt-in, and every criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-53.md) | 21 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 379 bound to this build, across 4 record folder(s).
+Records: 383 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -207,13 +207,13 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-27-prompt-TOOL-dIndexedDesign-8-2-spec-writer.md`, `2026-12-27-prompt-TOOL-dIndexedDesign-8-1-prompt-writer.md` and 125 more under prompts/ |
 | reviews | `2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md` (BLOCKED), `2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md` (CLEAN WITH FIXES) and 1 more under reviews/ |
-| deviation | `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-608.md`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-607.md` and 150 more under build/ |
+| deviation | `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-608.md`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-607.md` and 153 more under build/ |
 | change | `2026-12-26-build-TOOL-dIndexedDesign-38-change-1.md` |
 | red-fix | `2026-12-27-build-TOOL-dIndexedDesign-8-red-fix-6.md`, `2026-12-27-build-TOOL-dIndexedDesign-8-red-fix-5.md` and 4 more under build/ |
 | disposition | `2026-12-27-build-TOOL-dIndexedDesign-8-disposition-1.md` |
 | widen | `2026-12-27-build-TOOL-dIndexedDesign-8-widen-34.md`, `2026-12-27-build-TOOL-dIndexedDesign-8-widen-33.md` and 35 more under build/ |
 | research | `2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.py`, `2026-12-26-build-TOOL-dIndexedDesign-7-spec-measure.md` and 18 more under build/ |
-| logs | `2026-12-27-build-TOOL-dIndexedDesign-8-1-acceptance-ledger.md`, `2026-12-27-build-TOOL-dIndexedDesign-34-1-acceptance-ledger.md` and 30 more under build/ |
+| logs | `2026-12-27-build-TOOL-dIndexedDesign-8-1-acceptance-ledger.md`, `2026-12-27-build-TOOL-dIndexedDesign-42-1-acceptance-ledger.md` and 31 more under build/ |
 | open asks | `BACKLOG.md`, 11 open |
 | card ref | `refs/gov/builds/dIndexedDesign/card` |
 <!-- /gen:build-routes -->
