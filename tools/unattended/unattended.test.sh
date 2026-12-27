@@ -5026,11 +5026,11 @@ hit "$(run_hostile_verb lease 'yes\nphase: LANDED')" "lease — off"
 hit "$(run_hostile_verb deploy 'yes\nphase: LANDED')" "landing — not written: RUN_CLAIMS is off"
 # ---- DEPL-dShippedRelease-4: the walk after a landing, and each item that writes, is dark there too, exit 0; a form
 # ---- no item takes, a slug that is no folder name and an item with no landed commit to read are each exit 2.
-for _dv in "run tRun $BASE" "recommend tRun $BASE" "notify tRun $BASE" "snapshot tRun" "unlease tRun $BASE" "close tRun $BASE --release-outcome verified"; do
+for _dv in "run tRun $BASE" "recommend tRun $BASE" "review tRun $BASE" "notify tRun $BASE" "snapshot tRun" "unlease tRun $BASE" "close tRun $BASE --release-outcome verified"; do
   out=$(run --deploy $_dv); rc=$?
   same "DSR4 --deploy $_dv is dark, exit 0" "$rc · $out" "0 · deploy — dark: RUN_CLAIMS is off"
 done
-_dv="landing — not written: the form is --deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for current, mandate, parents, land, snapshot, --deploy <item> <slug> [<sha>] for record, distill, core, recommend, notify, unlease, close, close taking --release-outcome <kind> last, and --deploy field <sha> <key> <text>"
+_dv="landing — not written: the form is --deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for current, mandate, parents, land, snapshot, --deploy <item> <slug> [<sha>] for record, distill, core, recommend, review, notify, unlease, close, close taking --release-outcome <kind> last, and --deploy field <sha> <key> <text>"
 for _df in "nothing tRun" "current tRun $BASE" "close tRun $BASE --release-outcome" "run"; do
   out=$(run --deploy $_df); rc=$?
   same "DSR4 --deploy $_df is no form, exit 2" "$rc · $out" "2 · $_dv"
@@ -11975,6 +11975,13 @@ same "AC4 the terminal record's keepalive still reads the live value" "$(grep -c
 out=$(run --resume tRun); rc=$?
 same "AC4 the plain form on a terminal record exits 0" "$rc" "0"
 hit "$out" "nothing to resume — phase LANDED is terminal"
+# ---- DEPL-dShippedRelease-14 S8: a finished run fires no review trigger, for a landing nobody recorded as its own neither.
+# ---- The one it does fire is `deploy_fixture.py --case review-trigger-landed`.
+for _dv in closing "landing:$(git rev-parse HEAD)" "landing:$(git rev-parse --short HEAD)" landing:; do
+  out=$(run --trigger tRun --subject "$_dv" --cause owed); rc=$?
+  same "DSR14 --trigger over $_dv on a finished run exits 1" "$rc" "1"
+  hit "$out" "UNATTENDED check 26 FAILED — the run is already finished and a finished record is not something to move, re-open or re-pin; every later run is measured against the counter this record left, and the verb that would rewrite it names itself here: LANDED via --trigger"
+done
 # AC2 — neither exposed: both facts `absent`, ONE NOTE naming both.
 reset_tree
 out=$(env -u CLAUDE_CODE_SESSION_ID -u CLAUDE_PID bash "$SCRIPT" --preflight tRun --keepalive-id k1 2>&1); rc=$?

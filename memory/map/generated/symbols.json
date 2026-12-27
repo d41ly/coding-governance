@@ -10968,6 +10968,16 @@
       "file": "tools/runtime/intake.py"
     },
     {
+      "id": "check_landing_review",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_landing_subject",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "check_landing_takeover",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
@@ -13618,14 +13628,39 @@
       "file": "tools/loop/review_bounds.py"
     },
     {
+      "id": "check_review_disposed",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_review_ended",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_review_owed",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_review_pin",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_review_rounds_step",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "check_review_trigger",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_review_values",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_reviewed_file",
@@ -30113,6 +30148,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "parse_confirmed_findings",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "parse_contract",
       "kind": "function",
       "file": "tools/memory-tree/convert_registry.py"
@@ -36338,6 +36378,11 @@
       "file": "tools/runtime/ratify.py"
     },
     {
+      "id": "read_git",
+      "kind": "function",
+      "file": "tools/workflows/review_pin.py"
+    },
+    {
       "id": "read_git_blob",
       "kind": "function",
       "file": "tools/memory-tree/record_find.py"
@@ -37618,6 +37663,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "read_landing_lenses",
+      "kind": "function",
+      "file": "tools/workflows/review_pin.py"
+    },
+    {
       "id": "read_landing_outcome",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -37626,6 +37676,11 @@
       "id": "read_landing_parents",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "read_landing_pin",
+      "kind": "function",
+      "file": "tools/workflows/review_pin.py"
     },
     {
       "id": "read_landing_ref",
@@ -41231,6 +41286,11 @@
       "id": "read_review_bounds_line",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
+    },
+    {
+      "id": "read_review_cause",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_review_pin",
@@ -47684,6 +47744,11 @@
     },
     {
       "id": "render_landing_body",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "render_landing_unread",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
     },
@@ -55098,6 +55163,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "run_deploy_review",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "run_deploy_snapshot",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -59621,6 +59691,16 @@
       "id": "run_review",
       "kind": "function",
       "file": "tools/runtime/purposes.py"
+    },
+    {
+      "id": "run_review_disposal",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "run_reviewed_close",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "run_rf31_gate",
@@ -71356,6 +71436,16 @@
       "id": "write_rev_spec",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "write_review_patches",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "write_review_report",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "write_rewrite",

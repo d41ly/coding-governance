@@ -71,8 +71,9 @@
 #   unattended.sh --deploy land <slug>                             # deploy.land: the build put in the landing queue, then the lander's --land run once from this tree and its outcome routed; 0 the remote holds the landing, 2 nothing tried, 3 held or unreachable, 4 refused, back to Test
 #   unattended.sh --deploy recommend <slug> [<sha>]                # deploy.recommend: the deploy stage scored by --recommend, its one record per landing committed alone; 0 recorded, already recorded, no unit to anchor one, or off, 1 refused by --recommend, 2 not read or not committed
 #   unattended.sh --deploy notify <slug> [<sha>]                   # deploy.notify: each dependent's landed notice found, a missing one posted once; 0 each posted, or off, 1 one not posted, 2 not read
+#   unattended.sh --deploy review <slug> [<sha>]                   # the landing review, a breakpoint before deploy.notify: fired by --trigger where the policy places one, its run's arguments printed, else the landing record says not-placed; 0 none placed, or off, 1 no record or the trigger refused it, 2 not read or not written, 3 held on its disposal
 #   unattended.sh --deploy unlease <slug> [<sha>]                  # deploy.unlease: the build's mail copied and landed, its refs pruned, each unit lease and the build lease written landed, or, where the landing deferred a unit, that unit's lease and the build's handed over; 0 closed, handed over or off, 2 refused or not done, 3 held
-#   unattended.sh --deploy close <slug> [<sha>] [--release-outcome <kind>]   # deploy.close: the three terms graded, then the build's transition into landed recorded and landed; 0 closed or off, 2 not recorded, 3 held, the term named
+#   unattended.sh --deploy close <slug> [<sha>] [--release-outcome <kind>]   # deploy.close: the four terms graded, then the build's transition into landed recorded and landed; 0 closed or off, 2 not recorded, 3 held, the term named
 #   unattended.sh --deploy record <slug> <sha>                     # deploy.record: one landing's record on the remote, refs/gov/landing/<sha>, created once; 0 recorded, already recorded or off, 1 no landing or a refused record, 2 not written
 #   unattended.sh --deploy field <sha> <key> <text>                # one settable field of that record, by compare-and-swap; 0 set, unchanged or off, 1 no record, 2 not settable or not written, 3 a refused record or a write lost three times
 #   unattended.sh --deploy distill <slug> <sha>                    # deploy.distill: that record's `distill` line, `unarmed` and never green while nothing joins the decision rows; 0 set, unchanged or off, 1 no record or a field that claims a join, 2 another build's landing or not written, 3 a refused record or a write lost three times
@@ -5646,9 +5647,9 @@ write_unit_tombstones() { # slug · withdrawn|landed -> 0 each written, 2 the cl
 # THE RECORDS LANDING (DEPL-dShippedRelease-4 S7): what a landing leaves to say of itself, landed through the
 # declared lander as any landing is, gated and under the landing ticket; nothing here passes the lander by. The loop
 # kit's `deploy_items.py landing-records` decides what there is: it refuses a tree that is dirty, off a run branch
-# holding <sha>, or ahead of the default branch by anything but <slug>'s build folder; commits the mailbox copies as
-# one `Pass: none` commit; records the build's transition where its close is due; and says whether HEAD holds a commit
-# the default branch lacks. `run_records_acts` then lands them from the directory it is called in: `--prepare` and
+# holding <sha>, or ahead of the default branch by anything but <slug>'s build folder; commits the mailbox copies and
+# the review records of `reviews/` as one `Pass: none` commit; records the build's transition where its close is due;
+# and says whether HEAD holds a commit the default branch lacks. `run_records_acts` then lands them from the directory it is called in: `--prepare` and
 # `--land`, both `--slug <slug>`, GOV_LANDING_NOTICE `off`, since a records landing announces nothing: its own notice
 # would be a message no copy of this landing holds. Exit 5 is the landing queue's refusal, `held · landing queue`,
 # and exit 6 another landing's ticket kept past the wait, `held · landing turn`. Any other refusal runs the lander's
@@ -6338,11 +6339,13 @@ run_deploy_recommend() { # slug · landed sha -> 0 recorded, already recorded or
 # default branch. `--deploy land` is the landing itself, the item
 # the walk stops short of and starts after: the loop kit's `land`, which queues the build and runs the lander's `--land`,
 # so a landing takes its place in the queue, which a bare lander does not give it (DEPL-dShippedRelease-58 S1).
-# DARK: while RUN_CLAIMS is not `on` a verb that would write a lease, a message, a card, a transition or a
+# `--deploy review` is no item: it is the `landing review` breakpoint, which the walk runs ahead of `notify`
+# (DEPL-dShippedRelease-14), and the loop kit's `review` verb whole, which comes back through `--trigger` and `--deploy field`.
+# DARK: while RUN_CLAIMS is not `on` a verb that would write a lease, a message, a card, a transition, a review's word or a
 # recommendation prints `deploy — dark: RUN_CLAIMS is off`, exit 0. `current`, `mandate` and `parents` read, so they
 # answer either way, and `land` lands either way, no queue being kept then.
 DEPLOY_SLUG_VERBS="current mandate parents land snapshot"
-DEPLOY_SHA_VERBS="record distill core recommend notify unlease close"
+DEPLOY_SHA_VERBS="record distill core recommend review notify unlease close"
 DEPLOY_FORMS="--deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for ${DEPLOY_SLUG_VERBS// /, }, --deploy <item> <slug> [<sha>] for ${DEPLOY_SHA_VERBS// /, }, close taking --release-outcome <kind> last, and --deploy field <sha> <key> <text>"
 run_deploy_program() { # deploy_items.py's verb and arguments -> its exit, its lines printed as they come; 2 where the loop kit does not resolve
   resolve_position_engine deploy_items.py || { echo "deploy — not run: the loop kit's deploy_items.py or python does not resolve beside this kit"; return 2; }
@@ -6366,7 +6369,7 @@ run_deploy_verb() { # run|field|<item> · its arguments -> the item's exit; 2 fo
   check_slug_shape "$slug" || { echo "deploy — not run: the build is no build-folder name: $slug"; return 2; }
   if [ "$RUN_CLAIMS" != on ]; then
     case "$verb$to" in
-      snapshot|recommend|notify|unlease|close|run) echo "deploy — dark: RUN_CLAIMS is off"; return 0 ;;
+      snapshot|recommend|review|notify|unlease|close|run) echo "deploy — dark: RUN_CLAIMS is off"; return 0 ;;
       run--to-land) echo "deploy — dark: RUN_CLAIMS is off, so the items before the landing answer and write nothing" ;;
     esac
   fi
@@ -6395,7 +6398,7 @@ run_deploy_verb() { # run|field|<item> · its arguments -> the item's exit; 2 fo
         *) return 2 ;;
       esac
       echo "close — $slug · closed · ${sha:0:8}" ;;
-    notify) run_deploy_program notify "$slug" "$sha" ;;
+    review|notify) run_deploy_program "$verb" "$slug" "$sha" ;;
     run) run_deploy_program run "$slug" ${sha:+"$sha"} ${to:+"$to"} ;;
     parents|land) run_deploy_program "$verb" --build "$slug" ;;
     *) run_deploy_program "$verb" "$slug" ;;
@@ -19545,6 +19548,19 @@ verb_review() { # slug · subject · verdict · blockers · disposition · highs
 # `review.blocks` and the cause: `yes` under every-review, under owed-only when the cause is owed, else `no`.
 # The three reads that can refuse share one relay through `_tr_why`. It WRITES NO ROW: a non-round `review`
 # row would become the subject's last reason and hide its terminal token from `review_last_reason`.
+# A FINISHED RUN TAKES ONE SUBJECT, ITS OWN LANDING (DEPL-dShippedRelease-14 S8). A landing is reviewed after the push, when
+# the run reads finished, so `check_landing_subject` passes `landing:<full sha>` where the landing record of that sha reads
+# and its `builds` names the build. Any other subject there, and a record that does not read, takes check 26 as every verb
+# does. No row is written, so nothing in the finished record moves.
+check_landing_subject() { # slug · subject -> 0 the landing of the full sha it names is on record as the build's; 1 any other subject, or a record that did not read
+  local sha=${2#landing:} key value
+  [ "$2" = "landing:$sha" ] && [[ $sha =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]] || return 1
+  run_loop_verb deploy_items.py read-landing "$sha" --root . </dev/null && [ "$_bd_rc" = 0 ] || return 1
+  while IFS=$'\t' read -r key value; do
+    [ "$key" != builds ] || [[ " ${value%$'\r'} " != *" $1 "* ]] || return 0
+  done <<<"$_bd_out"
+  return 1
+}
 run_trigger() { # slug · subject · cause · pin path...
   local slug="$1" subj="$2" cause="$3" rel _tr_why="" _tr_ok="" _tr_flags="" _tr_out="" _tr_d _tr_r _tr_unc="" _tr_twin="" _tr_bl _tr_pol _tr_p
   local -a _tr_pins=() _tr_args=()
@@ -19553,7 +19569,7 @@ run_trigger() { # slug · subject · cause · pin path...
   check_slug "$slug" || return 1
   runmd_of "$slug" >/dev/null; rel=$_runmd
   check_run_state "$rel" "run to fire a review trigger against" || return 1
-  refuse_if_terminal "$rel" --trigger || return 1
+  check_landing_subject "$slug" "$subj" || refuse_if_terminal "$rel" --trigger || return 1
   check_verb_flag --trigger --subject "$subj" || return 1
   check_verb_flag --trigger --cause "$cause" || return 1
   case "$cause" in *[!a-z-]*) ;; *) case " $TRIGGER_CAUSES " in *" $cause "*) _tr_ok=1 ;; esac ;; esac
