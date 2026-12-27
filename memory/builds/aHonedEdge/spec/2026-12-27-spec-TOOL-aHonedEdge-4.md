@@ -1,6 +1,6 @@
 # TOOL-aHonedEdge-4 — the trial: the aimed look against the plain closing look on the same three builds
 
-**Status:** INPROGRESS · rev-1 · 2026-12-27 · node a · Tier-2 · base a030d58b · streams tooling · order 4
+**Status:** INPROGRESS · rev-2 · 2026-12-27 · node a · Tier-2 · base a030d58b · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -10,9 +10,13 @@
 | [2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 |
 | [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 |
 | [2026-12-27-build-TOOL-aHonedEdge-4-1-trial.py](../build/2026-12-27-build-TOOL-aHonedEdge-4-1-trial.py) | log | — |
+| [2026-12-27-build-TOOL-aHonedEdge-4-2-subjects.json](../build/2026-12-27-build-TOOL-aHonedEdge-4-2-subjects.json) | log | — |
 | [2026-12-27-build-TOOL-aHonedEdge-4-deviation-12.md](../build/2026-12-27-build-TOOL-aHonedEdge-4-deviation-12.md) | deviation | — |
 | [2026-12-27-build-TOOL-aHonedEdge-4-deviation-13.md](../build/2026-12-27-build-TOOL-aHonedEdge-4-deviation-13.md) | deviation | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-2-spec-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-fold.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-fold.md) | research | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-4-spec-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -104,7 +108,8 @@ and the trial decides nothing.
 asked of TRIAL where `--dir` is its own folder, so a rehearsal elsewhere can run before the pass commit. For each subject
 it makes two clones with `improve.build_clone`, at the landed tip. It renders two tasks with `improve.render_task`, one
 from the `aimed` result and one from the `plain` result, and writes them into the `prompts/` folder beside `--dir`. The
-text is the shipped one. The two differ in the files listed and in the insert, and in nothing else.
+text is the shipped one. The two differ in the files listed, in the insert, and in the path of the
+clone in their first line, since each look has a clone of its own, and in nothing else.
 
 Then it prints a start text for each of the six looks. Apart from the two paths they are the same:
 
@@ -140,7 +145,9 @@ The looks are graded one after another, and only when all six sessions are over,
 1. The commits are those between the clone's start and its `HEAD`, oldest first. One past the eighth is dropped, and so
    is one that has not exactly one parent.
 2. Each is planted on the start with `improve.build_planted_commit`, since `prove.py` grades against a parent. One that
-   conflicts does not stand alone and is dropped.
+   conflicts does not stand alone and is dropped. The commit that `build_planted_commit` returns is written once more
+   with the look as author and committer and the commit's own two times, those it had in the look's clone. So its sha
+   depends on the commit alone.
 3. One bench at the start serves a look, through `measure_commit(..., bench=...)`. Each result is written to `--work` as
    soon as it exists, with its seconds, so a stopped `grade` goes on where it was. A `Refused` drops the commit with its
    reason.
@@ -187,7 +194,7 @@ All stand in this build's `build/` folder, with the prefix `2026-12-27-build-TOO
 | `2-subjects.json` | `subjects` | the merges passed over with their step; for each subject its build, merge, base and head, both results of `measure_range` and the seconds each took |
 | `3-looks.tsv` | `looks` | for each look: agent id, model, effort, start, minutes, the four token figures, how it ended |
 | `4-verdicts.json` | `grade` | for each look: each commit with its planted sha, subject, trailers, `prove.py`'s object or the reason it was dropped, and its seconds |
-| `5-1-aimed.patch` to `5-3-plain.patch` | `grade` | `git format-patch --stdout --binary` of the look's planted commits |
+| `5-1-aimed.patch` to `5-3-plain.patch` | `grade` | `git format-patch --stdout --binary` of the look's planted commits, as step 2 of Grading writes them: the look as author, and each commit's own time |
 | `6-result.md` | `result` | the record |
 
 The tasks are `2026-12-27-prompt-TOOL-aHonedEdge-4-look-<look>.md` in `prompts/`. Each file opens with its two binding
@@ -310,8 +317,8 @@ folder under the system temp directory.
   Red when: an older landing is taken, the walk starts at a branch name, or a merge is passed over in silence.
 - **AC2** — When `python TRIAL prepare` runs in PLANTED with the subjects file not committed, it exits 2 and makes no
   clone. After the commit there are six clones at the landed tips, `git remote` prints nothing in each, and six tasks and
-  six start texts exist. The two tasks of one build are equal once the file list and the insert are cut, and the plain one
-  holds no reading.
+  six start texts exist. The two tasks of one build are equal once the file list, the insert and the path of the clone in
+  the first line are cut, and the plain one holds no reading.
   Red when: a clone stands at the default branch, or the start text of one look has a sentence the other lacks.
 - **AC3** — When `python TRIAL looks 1-aimed=a38a9bf1a353c4999@wf_b25a2a07-0cb --session <this run's session>` runs, the row
   holds the output and the sum that §4's probe pinned, and as minutes the `41m27s` of the agent ledger. An agent id with
@@ -390,6 +397,9 @@ rehearsal of AC1 to AC6, by the builder, and AC7 to AC10, by the main loop.
 ## 9. Revision log
 
 - rev-1 · 2026-12-27 · initial draft.
+- rev-2 · 2026-12-27 · §4 §6 · folds `2026-12-27-build-TOOL-aHonedEdge-4-deviation-12` and
+  `2026-12-27-build-TOOL-aHonedEdge-4-deviation-13`. A planted commit is written once more under the look's name and
+  with its own two times. The two tasks of a build also differ in the path of the clone, in §4 and in AC2.
 
 ## 10. Reuse audit
 
