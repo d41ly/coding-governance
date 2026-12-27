@@ -18,6 +18,8 @@ gate leg ran. S1 to S3 had landed in the passes the spec's Rollout names, so thi
   TOOL-dIndexedDesign-51 and TOOL-dIndexedDesign-53 restate, one `fail 49 "` site staged inside `check_design_exit`, which
   held none, moved the census by one, and the reset clone read as before.
   Note, TOOL-dIndexedDesign-48 S3: `--dispatch refuses a build pass for a unit not ready to build` is the site's signature, and only the THIN arms carry it.
+  Note, TOOL-dIndexedDesign-47 S2: for the composed THIN site, "read armed" gives way to a staged break `check-arms.py` reads both ways:
+  unarmed with the THIN arms deleted, ARMED with them restored. The clause for the folded `fail 9` site stands.
 - AC3 — `grep -n "TOOL-dIndexedDesign-41 S4"` — over the ledger of unit 38 it prints the note, a continuation line under AC5's
   answer that names `check-arms.py`; that unit's pass wrote it.
 
