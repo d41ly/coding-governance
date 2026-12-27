@@ -9,7 +9,7 @@ through the queue, with the recommendation a walk records once (DEPL-dShippedRel
 which takes the turn and skips the queue's order (DEPL-dShippedRelease-59) with the card's snapshot in it
 (DEPL-dShippedRelease-92), or comes after its build's lease is over (DEPL-dShippedRelease-68), and a landing that carries
 units forward, which hands its lease to the next run, with a draw on a closed build's (DEPL-dShippedRelease-69), its late close
-landed past the lease it handed over (DEPL-dShippedRelease-94), and the review of a landing, placed, fired, disposed and holding the close (DEPL-dShippedRelease-14), its range from the tip the lander
+landed past the lease it handed over (DEPL-dShippedRelease-94) and past the next run that holds it (DEPL-dShippedRelease-95), and the review of a landing, placed, fired, disposed and holding the close (DEPL-dShippedRelease-14), its range from the tip the lander
 recorded (DEPL-dShippedRelease-51) or from the one the graph answers where no record is (DEPL-dShippedRelease-52), its walk
 run again after the disposal (DEPL-dShippedRelease-60) and its field forged
 (DEPL-dShippedRelease-73), each over a scratch world of its own.
@@ -177,6 +177,12 @@ export GOV_DOOR_VERB=deploy.unlease
 LANDER="bash $2"
 run_unlease "$3" --as landed "$4"
 '''
+#: The same closer killed once the lease is handed over and before the epoch of that is written: `$2` the build, `$3` the sha.
+FX_UNLEASE_KILLED = r'''load_driver_conf || exit 2
+export GOV_DOOR_VERB=deploy.unlease
+write_handover_epoch() { echo killed; exit 9; }
+run_unlease "$2" --as landed "$3"
+'''
 #: A late close whose lander is a plant: `$2` the act that exits `$3`, any other exiting 0, each call and the directory it was
 #: made in a line of the file `$4`; `$5` the build and `$6` the landed sha.
 FX_LATE_HELD = r'''load_driver_conf || exit 2
@@ -251,9 +257,17 @@ for subject in "$@"; do ( main --trigger "$slug" --subject "$subject" --cause ow
 '''
 #: A landing record's `review` that lets a build close, for a case whose subject is another term, and the policy file under
 #: which every landing's review is owed.
+FX_HANDED = {"handover-epoch": "1"}   # and the hand-over a landing of the first holder of a lease leaves on it
 FX_REVIEWED, FX_OWED = "not-placed · review.deploy=opt-in", {".governance/policy.toml": '[review]\ndeploy = "owed"\n'}
 #: A review report: its verdict line, then the table the harness writes, one row per `(id, verdict)`.
 FX_REPORT = "**Serves:** diff-review TOOL-%s-1\n\n%%s\n\nthe fixture's own\n%%s" % di.FX_BUILD
+#: What a close says to land by, over the staged run record `$3` of the build `$2` and in one driver process: with the claims on,
+#: which commits it, then with them off, and with them on where no loop kit resolves.
+FX_CLOSE_LINES = r'''load_driver_conf || exit 2
+write_close_commit "$2" "$3"
+RUN_CLAIMS=off; write_close_commit "$2" "$3"
+RUN_CLAIMS=on; resolve_position_engine() { return 1; }; write_close_commit "$2" "$3"
+'''
 #: The records landing alone, `$2` the build and `$3` the landed sha.
 FX_RECORDS = '( load_driver_conf && run_records_landing "$2" "$3" )'
 
@@ -328,7 +342,7 @@ def check_landing_written(w):
             "landing — %s · recorded · from %s" % (sha[:8], prior[:8]) in said, said.strip()[-200:])
     rc, _said, rows = read_record(w, w.b, sha)
     want = dict(zip(di.LANDING_FIELDS, (sha, di.FX_BUILD, FX_UNITS, "landed-gated", "plant", "pending", "-", "at-landing",
-                                        "pending", "unfired", "-")))
+                                        "pending", "unfired", "-", "-")))
     w.check("the other clone prints every field in order", rc == 0 and rows == list(want.items()), (rc, rows))
     wrote = read_git(w.hub, "log", "-1", "--format=%B", "%s/%s" % (di.LANDING_NS, sha))[1]
     planted = read_git(w.hub, "log", "-1", "--format=%B", write_landing_plant(w, sha))[1]
@@ -392,6 +406,8 @@ def check_landing_forged(w):
               ("a header of another commit", true.replace(sha, other, 1), "of another sha"),
               ("an unknown field", true + "cleared-by: me\n", "unknown field(s) cleared-by"),
               ("a missing field", true.replace("carries: -\n", ""), "missing field(s) carries"),
+              ("a record written before handover-epoch was a field", true.replace("handover-epoch: -\n", ""),
+               "missing field(s) handover-epoch"),
               ("a repeated field", true.replace("core: pending\n", "core: green\ncore: pending\n"), "repeated"),
               ("an outcome that is no landing", true.replace("outcome: landed-gated", "outcome: held"), "outcome held")]
     for what, text, needle in plants:
@@ -591,6 +607,14 @@ def check_exit_fails(w):
     check_landed_exit(w, sha, w.run_push_main(w.a, "--land", "--slug", di.FX_BUILD)[0])
 
 
+def write_unit_lease(w, uid, status="live", sid=di.FX_SID):
+    """The lease of the unit `uid` of the fixture build on the hub, of the session `sid` -> its ref."""
+    ref = "refs/gov/leases/%s/unit/%s" % (di.FX_BUILD, uid)
+    w.write_hub_commit(ref, (di.FX_LEASE % (di.FX_BUILD, di.FX_BUILD, status)).replace("%s/build" % di.FX_BUILD, "%s/unit/%s" % (
+        di.FX_BUILD, uid)).replace("kind: build", "kind: unit").replace(di.FX_SID, sid))
+    return ref
+
+
 def check_two_runs(w):
     """DEPL-dShippedRelease-93 AC2 and DEPL-dShippedRelease-69 AC1 and AC2: a spec run lands, `deploy.unlease` hands its
     build lease over and `deploy.close` closes the run on it, and the build run takes the lease on another clone and
@@ -599,8 +623,7 @@ def check_two_runs(w):
     write_engine_world(w, "in-place", ("DEFERRED", "DEFERRED"), FX_OWED)
     w.write_queue(di.FX_BUILD, di.FX_TWO)
     for uid in ("TOOL-fixture-1", "TOOL-fixture-9"):
-        w.write_hub_commit("refs/gov/leases/%s/unit/%s" % (di.FX_BUILD, uid), (di.FX_LEASE % (di.FX_BUILD, di.FX_BUILD, "live")).replace(
-            "%s/build" % di.FX_BUILD, "%s/unit/%s" % (di.FX_BUILD, uid)).replace("kind: build", "kind: unit"))
+        write_unit_lease(w, uid)
     w.run_push_main(w.a, "--prepare", "--slug", di.FX_BUILD)
     sha = write_closed_run(w)
     rc = w.run_verb(w.a, "land", "--build", di.FX_BUILD)[0]
@@ -654,6 +677,11 @@ def check_carried_close(w, sha):
             "unlease — %s · 2 unit lease(s) · 1 mail ref(s) · build lease released" % di.FX_BUILD in said, (rc, read_leases(), said[-600:]))
     unleased = said
     term, main = di.check_unleased(di.FX_BUILD, sha, w.a), w.read_ref(di.FX_MAIN)
+    record = read_git(w.hub, "log", "-1", "--format=%B", leases + "build")[1].splitlines()
+    rows = read_record(w, w.b, sha)[2]
+    w.check("DEPL-dShippedRelease-95 AC2: the landing record holds the epoch of the hand-over, whose own record names the landing",
+            rows[-1] == ("handover-epoch", "1") and "landing — %s · handover-epoch set\n" % sha[:8] in said and
+            record[-1] == "handover: " + sha and "epoch: 1" in record, (rows, record))
     rc, said = run_deploy(w, w.a, "close", di.FX_BUILD, sha)
     made = di.read_close_commit(di.FX_BUILD, sha, main, w.a)
     line = read_git(w.a, "log", "-1", "--format=%(trailers:key=Gov-Transition,valueonly)", made or "HEAD")[1]
@@ -663,7 +691,7 @@ def check_carried_close(w, sha):
     w.check("DEPL-dShippedRelease-73 S2: the landing that brings the report is not held for want of it", "deploy — item.deploy.unlease"
             in unleased and "its close waits" not in unleased, unleased[-1500:])
     w.check("DEPL-dShippedRelease-69 AC2: check_unleased passes on the released lease, and the default branch holds row T3",
-            (term, rc) == ((True, "unleased"), 0) and "close — %s · closed · %s" % (di.FX_BUILD, sha[:8]) in said and
+            (term, rc) == ((True, "carried · epoch 1 ≥ 1"), 0) and "close — %s · closed · %s" % (di.FX_BUILD, sha[:8]) in said and
             line.startswith("deploying -> landed · build=%s · item=%s" % (di.FX_BUILD, di.CLOSE_ITEM)), (term, rc, said[-400:], line))
     tip = w.read_ref(leases + "build")
     rc, said = run_deploy(w, w.a, "unlease", di.FX_BUILD, sha)
@@ -681,17 +709,17 @@ def check_late_carried(w, report):
     (DEPL-dShippedRelease-73 AC1 and AC2): each forgery holds the close, and `report`, on the default branch, lets it by."""
     name, lease = di.FX_BUILD, "refs/gov/leases/%s/build" % di.FX_BUILD
     sha = write_main_commit(w, {"memory/builds/%s/more.txt" % name: "a later landing\n"}, "TOOL-%s-1: more" % name)
-    write_landing_plant(w, sha, review=FX_REVIEWED)
+    write_landing_plant(w, sha, review=FX_REVIEWED, **FX_HANDED)
     early = w.run_verb(w.a, "close", name, sha)
     write_core_plant(w, sha, "GREEN")
     disposed = "disposed · 0 finding(s) · "
     for ac, value in (("AC1", "not-placed · x"), ("AC1", FX_REVIEWED), ("AC2", disposed + report.replace("landing", "none")),
                       ("AC2", disposed + "memory/builds/%s/README.md" % name)):
-        write_landing_plant(w, sha, review=value)
+        write_landing_plant(w, sha, review=value, **FX_HANDED)
         rc, said = w.run_verb(w.a, "close", name, sha)
         w.check("DEPL-dShippedRelease-73 %s: %s under owed holds the close as forged" % (ac, value), rc == 3 and
                 "close — %s · held · check_landing_review · forged\n" % name in said and "not placed" not in said, (rc, said))
-    write_landing_plant(w, sha, review=disposed + report)
+    write_landing_plant(w, sha, review=disposed + report, **FX_HANDED)
     tip, stood = w.read_ref(di.FX_MAIN), w.read_ref(lease)
     rc, said = run_deploy(w, w.a, "close", name, sha)
     made = di.read_close_commit(name, sha, FIXTURE_REMOTE + "/main", w.a)
@@ -706,6 +734,119 @@ def check_late_carried(w, report):
     w.check("DEPL-dShippedRelease-94 AC1: the lease reads released where it was and the turn is given back", (w.read_ref(lease),
             w.read_ref(di.FX_TICKET), read_lease_word(w, w.a)) == (stood, "", di.LEASE_HANDED), (stood, w.read_holder()))
     return sha
+
+
+def check_late_beside(w):
+    """DEPL-dShippedRelease-95 AC1 and AC3 and S1 over one spec run, landed with its core red. Its closer is killed between the
+    hand-over of its lease and the write of that epoch, and the build run then takes the lease on the clone `b`, one epoch on, with a
+    unit lease and mail of its own. Asked again, `unlease` writes the epoch of that hand-over and the notice posts nothing. The close
+    holds on the red core and on no lease, holds as a dead probe over a malformed lease and a remote that is gone, and once the core
+    is green lands. Last, what a close says to land by (DEPL-dShippedRelease-159)."""
+    write_engine_world(w, "in-place", ("DEFERRED", "DEFERRED"))
+    name, sha = di.FX_BUILD, write_closed_run(w)
+    lease = "refs/gov/leases/%s/build" % name
+    run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+    write_landing_plant(w, sha, review=FX_REVIEWED)
+    write_core_plant(w, sha, "RED")
+    rc, lines = di.run_queue_driver(w.a, FX_UNLEASE_KILLED, name, sha)
+    di.run_runtime_verb(w.b, "session_binding.py", "set", FX_SID_NEXT, "node", "a")
+    took = w.run_script(w.b, DRIVER, "--lease", "acquire", "build", name, CLAUDE_CODE_SESSION_ID=FX_SID_NEXT)
+    theirs = [lease, write_unit_lease(w, "TOOL-fixture-1", sid=FX_SID_NEXT), "refs/gov/mail/%s/a/%s" % (name, FX_SID_NEXT)]
+    w.write_hub_commit(theirs[2], "mail of the build run\n")
+    stood = [w.read_ref(ref) for ref in theirs]
+    before = w.run_verb(w.a, "close", name, sha)
+    w.check("DEPL-dShippedRelease-95 S1: a closer killed ahead of its last write leaves the epoch unwritten, and the next run's leases "
+            "then hold the close, the command that repairs it named", (rc, lines[-2:]) == (
+                9, ["lease — %s/build · released · epoch 1" % name, "killed"]) and "take · epoch 2" in took[1] and before[0] == 3 and
+            "check_unleased · %s live, %s/unit/TOOL-fixture-1 live · its landing says no hand-over: run --deploy unlease %s %s\n" % (
+                name, name, name, sha[:8]) in before[1], (rc, lines, took, before))
+    told = w.run_verb(w.a, "notify", name, sha)
+    rc, said = run_deploy(w, w.a, "unlease", name, sha)
+    got = dict(read_record(w, w.a, sha)[2])["handover-epoch"]
+    w.check("DEPL-dShippedRelease-95 S1: asked again it writes the epoch of that hand-over, and the next run's lease and mail stay as "
+            "they were", (told, rc, got) == ((0, "notify — %s · the mailbox is closed\n" % sha[:8]), 0, "1") and
+            said.endswith("unlease — %s · already handed over\n" % name) and [w.read_ref(ref) for ref in theirs] == stood,
+            (told, rc, got, said[-400:]))
+    rc, said = w.run_verb(w.a, "close", name, sha)
+    w.check("DEPL-dShippedRelease-95 AC1: beside the live build run the close of a red landing is held on its core and on no lease", rc == 3
+            and "check_unleased — carried · epoch 2 ≥ 1\nclose — %s · held · check_core_settled · unfiled" % name in said, (rc, said))
+    write_core_plant(w, sha, "GREEN")
+    text = read_git(w.hub, "log", "-1", "--format=%B", lease)[1] + "\n"
+    w.write_hub_commit(lease, text.replace("epoch: 2\n", "epoch: 2x\n"))
+    rc, said = w.run_verb(w.a, "close", name, sha)
+    w.check("DEPL-dShippedRelease-95 AC3: a lease whose epoch is no number is a dead probe", rc == 3 and
+            "close — %s · held · check_unleased · dead probe · the build lease of %s does not read" % (name, name) in said, (rc, said))
+    run_fixture_git(w.hub, "update-ref", lease, stood[0])
+    whole = run_fixture_git(w.a, "remote", "get-url", FIXTURE_REMOTE).strip()
+    run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, (w.top / "gone.git").as_posix())
+    rc, said = run_deploy(w, w.a, "close", name, sha)
+    run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, whole)
+    w.check("DEPL-dShippedRelease-95 AC3: with the remote gone the close is held, a dead probe", rc == 3 and "close — %s · held · "
+            "check_unleased · " % name in said and "dead probe" in said, (rc, said))
+    tip = w.read_ref(di.FX_MAIN)
+    rc, said = run_deploy(w, w.a, "close", name, sha)
+    made = di.read_close_commit(name, sha, FIXTURE_REMOTE + "/main", w.a)
+    line = read_git(w.a, "log", "-1", "--format=%(trailers:key=Gov-Transition,valueonly)", made or "HEAD")[1]
+    paths = read_git(w.hub, "diff", "--name-only", tip, "main")[1].splitlines()
+    w.check("DEPL-dShippedRelease-95 AC1: green, its record reaches the default branch, row T3 is recorded, and nothing of the build "
+            "run's moved", rc == 0 and "close — %s · closed · %s" % (name, sha[:8]) in said and made and line.startswith(
+                "deploying -> landed · build=%s · item=%s · sha=%s" % (name, di.CLOSE_ITEM, sha[:8])) and
+            paths and all(p.startswith("memory/builds/%s/" % name) for p in paths) and [w.read_ref(ref) for ref in theirs] == stood,
+            (rc, said[-1200:], line, paths))
+    check_handover_term(w, sha)
+    check_handover_reads(w)
+    with open(w.a / FX_RUN, "a", encoding="utf-8", newline="\n") as run:
+        run.write("closed: again\n")
+    run_fixture_git(w.a, "add", "--", FX_RUN)
+    rc, lines = di.run_queue_driver(w.a, FX_CLOSE_LINES, di.FX_BUILD, FX_RUN)
+    ends = [ln.rpartition(" with: ")[2] for ln in lines if "unattended: close OK" in ln]
+    lander = "%s --land --slug %s" % (re.search('^LANDER="(.*)"$', (w.a / ".unattended.conf").read_text(encoding="utf-8"), re.M)[1],
+                                      di.FX_BUILD)
+    w.check("DEPL-dShippedRelease-159: a close names the landing that queues, and the lander alone with the claims off or no loop kit",
+            rc == 0 and len(ends) == 3 and re.fullmatch(r"bash \S*unattended\.sh --deploy land %s" % di.FX_BUILD, ends[0]) and
+            ends[1:] == [lander, lander], (rc, lines))
+
+
+def check_handover_term(w, sha):
+    """DEPL-dShippedRelease-95 S2 and S3 in this process: what the term makes of each epoch the landing record of `sha` can hold and
+    of each line the driver's `--lease status` can print, both planted: None where the leases are left to answer."""
+    row, dead = "%s/build\ta\tsid\tlive\tlive\t" % di.FX_BUILD, "dead probe · the build lease of %s does not read" % di.FX_BUILD
+    for handed, rc, line, want in (
+            ("1", 0, row + "1", (True, "carried · epoch 1 ≥ 1")), ("2", 0, row + "10", (True, "carried · epoch 10 ≥ 2")),
+            ("3", 0, row + "2", None), ("-", 0, row + "2", None), ("1", 0, "lease — none · %s/build" % di.FX_BUILD, None),
+            ("x", 0, row + "2", (False, "handover-epoch is no epoch: x")), ("0", 0, row + "2", (False, "handover-epoch is no epoch: 0")),
+            ("1", 0, row + "0", dead), ("1", 0, row + "-", dead), ("1", 0, row + "02", dead), ("1", 2, row + "2", dead),
+            ("1", 0, row[:-1], dead), ("1", 0, "lease — off · %s/build" % di.FX_BUILD, dead), ("1", 2, "lease not written — no answer", dead)):
+        with mock.patch.multiple(di, read_landing=lambda *_args, handed=handed: (di.RECORDED, {"handover-epoch": handed}),
+                                 run_queue_driver=lambda *_args, rc=rc, line=line: (rc, [line])):
+            got = di.check_handed_over(di.FX_BUILD, sha, w.a)
+        w.check("DEPL-dShippedRelease-95 S3: a hand-over at %s over exit %d and %r" % (handed, rc, line), got == want or want == dead and
+                got is not None and not got[0] and got[1].startswith(dead), got)
+    for state in (di.ABSENT, di.REFUSED, di.DEAD):
+        with mock.patch.object(di, "read_landing", lambda *_args, state=state: (state, None)):
+            got = di.check_handed_over(di.FX_BUILD, sha, w.a)
+        w.check("DEPL-dShippedRelease-95 S3: a landing record that reads %s holds" % state, got == (False, "the landing record is " + state), got)
+
+
+def check_handover_reads(w):
+    """DEPL-dShippedRelease-95 S1: `read_handover_epoch` over leases planted in the clone `a` alone: a slug that landed twice, each
+    landing answered by its own hand-over under a later run's record, another landing by none, a slug with no lease by none, and a
+    record that names a landing and is no release refused."""
+    first, second, other, tip = "1" * 40, "2" * 40, "3" * 40, ""
+    for epoch, status, line in ((1, "released", "handover: " + first), (2, "live", "node-hold: none"), (2, "released", "handover: " + second),
+                                (3, "live", "handover: " + other), (4, "released", "node-hold: none")):
+        tip = run_fixture_git(w.a, "commit-tree", *(["-p", tip] if tip else []), "-m", "gov-claim tPlant/build\n\nstatus: %s\nepoch: %d\n%s" % (
+            status, epoch, line), "HEAD^{tree}").strip()
+    run_fixture_git(w.a, "update-ref", di.LEASE_CACHE % "tPlant", tip)
+    got = [di.read_handover_epoch(slug, sha, w.a) for slug, sha in (("tPlant", first), ("tPlant", second), ("tPlant", "4" * 40), (
+        "tNone", first))]
+    try:
+        why = di.read_handover_epoch("tPlant", other, w.a)
+    except ValueError as e:
+        why = str(e)
+    run_fixture_git(w.a, "update-ref", "-d", di.LEASE_CACHE % "tPlant")
+    w.check("DEPL-dShippedRelease-95 S1: each landing of a slug reads its own hand-over, whatever its lease reads now", (got, why) == (
+        [1, 2, None, None], "the record of the build lease of tPlant that names %s is no hand-over" % other[:8]), (got, why))
 
 
 def check_late_lease(w, sha):
@@ -2265,8 +2406,14 @@ def check_engine_landed(w):
     rc, said = w.run_script(w.b, DRIVER, "--lease", "take-over", "build", di.FX_BUILD, **taker)
     w.check("AC9: once it has aged a second node takes the build over", (early, rc) == (di.LEASE_LIVE, 0), (early, rc, said))
     write_core_plant(w, sha, "GREEN")
+    given = write_unit_lease(w, "TOOL-fixture-1", di.LEASE_HANDED)
+    stood = w.read_ref(given)
     end = check_closed_walk(w, w.b, sha, w.read_ref(di.FX_MAIN), **taker)
     refs = run_fixture_git(w.hub, "for-each-ref", "--format=%(refname)", di.LANDING_NS).split()
+    w.check("DEPL-dShippedRelease-161: a unit lease given back before the landing, which nothing ends, held no close", w.read_ref(given) ==
+            stood and di.check_unleased(di.FX_BUILD, sha, w.b) == (True, "unleased"), given)
+    w.check("DEPL-dShippedRelease-95 AC2: a landing that tombstoned says no hand-over", read_record(w, w.b, sha)[2][-1] == (
+        "handover-epoch", "-"), sha[:8])
     w.check("AC5: and raises no landing record of its own", refs == ["%s/%s" % (di.LANDING_NS, sha)], refs)
     rc, said = w.run_script(w.b, DRIVER, "--deploy", "run", di.FX_BUILD, sha, **taker)
     mail = run_fixture_git(w.hub, "for-each-ref", "--format=%(refname)", "refs/gov/mail/%s/" % di.FX_BUILD)
@@ -2375,6 +2522,8 @@ def check_engine_close(w):
 #: Each case: its text, its check and the world it takes, the ones that take the longest first: one that started last would
 #: run alone.
 CASES = {
+    "engine-two-runs-queue": ("a spec run landed, reviewed and closed, a late close over the lease it handed over, then its build "
+                              "run, one build queued behind them", check_two_runs, {}),
     "engine-landed": ("one landing observed, its walk killed, then taken over, closed and walked again by another session",
                       check_engine_landed, {}),
     "engine-close": ("one red landing walked under its bar, its close held by each term, waited on, and recorded",
@@ -2382,8 +2531,8 @@ CASES = {
     "core-republish": ("a failed publication and a refused bar planted", check_core_republish, {}),
     "engine-records": ("one queued landing by the lander typed by hand, its notice, and its records held from landing",
                        check_engine_records, {}),
-    "engine-two-runs-queue": ("a spec run landed, reviewed and closed, a late close over the lease it handed over, then its build "
-                              "run, one build queued behind them", check_two_runs, {}),
+    "engine-two-runs-late-close": ("a spec run whose closer is killed, closed late beside the build run that took its lease",
+                                   check_late_beside, {}),
     "engine-walk": ("a build before its landing: the walk's order, its verdict and its owner's word", check_engine_walk, {}),
     "lease-draw": ("a closed build drawn on over no lease, a tombstone and a lost one", check_lease_draw,
                    {"parent": di.FX_PARENT}),
@@ -2415,7 +2564,7 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "engine-records-unqueued": "engine-records", "engine-records-held": "engine-records",
               "engine-records-snapshot": "engine-records", "engine-records-foreign": "engine-records",
               "engine-late-close": "engine-records", "engine-late-close-held": "engine-close",
-              "engine-late-close-released": "engine-two-runs-queue",
+              "engine-late-close-released": "engine-two-runs-queue", "engine-unleased-dead-probe": "engine-two-runs-late-close",
               "engine-mailbox": "engine-records", "engine-land-direct": "engine-records", "engine-order": "engine-landed",
               "engine-tombstone": "engine-landed", "engine-core-killed": "engine-landed", "engine-red-wait": "engine-close",
               "engine-landed-modes": "engine-close", "engine-core-running": "engine-close",

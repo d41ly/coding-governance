@@ -764,12 +764,15 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     landing through `LANDER --prepare` and `--land`, gated as any landing. No mail ref is pruned until each copy
     is on the default branch. Then the unit leases and the build lease read `landed`, for good, unless the
     landing left a unit DEFERRED, a spec run's among them: then the build lease and each deferred unit's read
-    `released`, so the next run of the slug acquires them, and asked again it prints `already handed over`
-    (DEPL-dShippedRelease-69). `unlease — held`
+    `released`, so the next run of the slug acquires them (DEPL-dShippedRelease-69). That release's record ends in
+    `handover: <sha>`, and the last step writes its epoch to the landing record's `handover-epoch`
+    (DEPL-dShippedRelease-95). Asked again it writes that epoch where a killed walk left it out, whoever holds the lease
+    since, and prints `already handed over`; with no landing record it is exit 2, naming `--deploy record`. `unlease — held`
     or `records — held`, exit 3, leaves the refs and the lease as they were. It runs from a clean run branch that
     holds `<sha>`.
   - `--deploy close <slug> [<sha>]`: the build's transition into `landed`, recorded once every lease and the
-    mailbox are over, a lease that landing handed over among them, `build.closes` lets it, the full bar on the landed commit is settled, and the
+    mailbox are over, or, for a landing that handed the lease over, once that lease is at or past the record's
+    `handover-epoch`, whatever run holds it, `build.closes` lets it, the full bar on the landed commit is settled, and the
     landing's review is disposed or was not placed, which it prints as `landing review — <sha8> · not placed · <value>`. `close — <slug> ·
     held · <term> · <why>` exit 3 names the first that does not hold. A filed red declares one wait, `core-settled`,
     to `flow.wait-ceiling` hours after the landing was recorded: a core verdict of any landing asks the close again,
@@ -795,7 +798,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   `units-at-landing` fact of the build's run-state file at `<sha>`. It prints
   `landing — <sha8> · recorded · from <the tip before>`, or `· already recorded` where a record stands, whatever fields have moved since (exit 0); `· refused · <why>` where the commit is no
   landing or the record there fails the reader's check (exit 1); `· not written · <why>` (exit 2).
-  `--deploy field <sha> <key> <text>` sets one of `core`, `patch-key`, `distill`, `review` and `carries`
+  `--deploy field <sha> <key> <text>` sets one of `core`, `patch-key`, `distill`, `review`, `carries` and `handover-epoch`
   by a commit on the tip read, re-read and applied again on a lost write, three attempts at most:
   `· <key> set` or `· <key> unchanged`, which writes nothing (exit 0); `· absent` (exit 1); a key no
   item sets, a value holding a line end, or a write that did not complete (exit 2); a refused record, or

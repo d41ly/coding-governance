@@ -72,7 +72,7 @@
 #   unattended.sh --deploy recommend <slug> [<sha>]                # deploy.recommend: the deploy stage scored by --recommend, its one record per landing committed alone; 0 recorded, already recorded, no unit to anchor one, or off, 1 refused by --recommend, 2 not read or not committed
 #   unattended.sh --deploy notify <slug> [<sha>]                   # deploy.notify: each dependent's landed notice found, a missing one posted once; 0 each posted, or off, 1 one not posted, 2 not read
 #   unattended.sh --deploy review <slug> [<sha>]                   # the landing review, a breakpoint before deploy.notify: fired by --trigger where the policy places one, its run's arguments printed, else the landing record says not-placed; 0 none placed, or off, 1 no record or the trigger refused it, 2 not read or not written, 3 held on its disposal
-#   unattended.sh --deploy unlease <slug> [<sha>]                  # deploy.unlease: the build's mail copied and landed, its refs pruned, each unit lease and the build lease written landed, or, where the landing deferred a unit, that unit's lease and the build's handed over; 0 closed, handed over or off, 2 refused or not done, 3 held
+#   unattended.sh --deploy unlease <slug> [<sha>]                  # deploy.unlease: the build's mail copied and landed, its refs pruned, each unit lease and the build lease written landed, or, where the landing deferred a unit, that unit's lease and the build's handed over, the epoch of it on the landing record; 0 closed, handed over or off, 2 refused or not done, 3 held
 #   unattended.sh --deploy close <slug> [<sha>] [--release-outcome <kind>]   # deploy.close: the four terms graded, then the build's transition into landed recorded and landed; 0 closed or off, 2 not recorded, 3 held, the term named
 #   unattended.sh --deploy record <slug> <sha>                     # deploy.record: one landing's record on the remote, refs/gov/landing/<sha>, created once; 0 recorded, already recorded or off, 1 no landing or a refused record, 2 not written
 #   unattended.sh --deploy field <sha> <key> <text>                # one settable field of that record, by compare-and-swap; 0 set, unchanged or off, 1 no record, 2 not settable or not written, 3 a refused record or a write lost three times
@@ -2499,7 +2499,7 @@ CLAIM_ROWS=""; CL_WHY=""; CL_OFFLINE=""; CL_QUEUED=""; GQ_HOLD=""; GQ_DIR=""
 CW_ACT=""; CW_SHA=""; CW_NODE=""; CW_WHO=""; CW_SESS=""; CW_FROM=""; CW_CLS=""; CW_STATUS=""
 CW_EPOCH=0; CW_KIND=""; CW_TAG=""; CW_WIT=""; CW_LEASE=""; CW_CAUSE=""; CW_HINT=""; CW_DRAW=""; CW_MODE=""
 WC_WHY=""; WC_BEAT=""; WC_EPOCH=""
-WL_REF=""; WL_KIND=""; WL_SLUG=""; WL_VERDICT=""; WL_WITNESS=""; WL_TAG=""; WL_QUEUE=""; WL_OFFER=""; WL_ODL=""; WL_LINE=""
+WL_REF=""; WL_KIND=""; WL_SLUG=""; WL_VERDICT=""; WL_WITNESS=""; WL_TAG=""; WL_QUEUE=""; WL_OFFER=""; WL_ODL=""; WL_LINE=""; WL_HANDOVER=""
 
 # THE ONE REMOTE, counted once. SETS rather than prints, because check 24 is a `fail` and a `fail`
 # inside a command substitution is captured as the URL with its status lost. `observe_anchor` calls
@@ -3317,6 +3317,8 @@ read_feed_lease_tip() { # lease ref -> nothing, `unreadable <commit>`, `tombston
 # DEPL-dShippedRelease-69 S7 and S8 - WL_LINE is one more line of the record, after every key: `draw: <row>` on the
 # write that records a draw and releases its hold, `hold: draw` on the hold a draw mints. That second one alone takes
 # a tombstone the feed holds as it would the remote's own: parented on it, at its epoch plus one.
+# DEPL-dShippedRelease-95 - and `handover: <landed sha>`, WL_HANDOVER, on the release by which `run_unlease` hands a build lease
+# over, so the epoch of that landing's hand-over is read off the lease's own history whoever writes it next.
 write_claim() { # slug · status · keepalive · strict|holder|soft|quiet · [run-state file] · [lease stamp] -> 0 written, 1 lost, 2 not completed, 3 a feed tombstone; WC_WHY
   local slug="$1" st="$2" ka="$3" pol="$4" rel="${5:-}" lease="${6:-}" c rc node host sid msg ref exp="" ep kd sl tag ren wit wv rv er lf pt pe ft="" wt co
   WC_WHY=""; WC_BEAT=$(read_utc_now); WC_EPOCH=""
@@ -5235,6 +5237,7 @@ run_lease_verb() { # act · kind · name · sub · witness · release status · 
       *) echo "lease not written — $DR_WHY"; remove_gov_queue_hold; return 2 ;;
     esac
   fi
+  [ -z "$WL_HANDOVER" ] || [ "$act:$st" != release:released ] || WL_LINE="handover: $WL_HANDOVER"
   # A DRAW'S HOLD, WRITTEN BY ITS OWN HOLDER, stays `held`, and its one release is `--as landed`.
   if [ -n "$CW_DRAW" ] && { [ "$CW_CLS" = mine ] || [ "$CW_CLS" = same ]; }; then
     if [ "$la" != release ]; then st=held
@@ -5548,27 +5551,38 @@ run_quiesce_verb() { # slug · request id or empty -> 0 done, 3 waiting, 2 refus
 # among them, leaves a build another run of the slug has to lease, and a tombstone keeps every run out for good. So under
 # `landed` `read_carry_forward` asks that landing first, and where it deferred a unit the build lease is released with no
 # `--as`, a hand-over any session takes, and so is the lease of each unit it deferred; a unit it finished takes `landed`
-# as before. `unlease — <slug> · already handed over`, exit 0, where that is done: the build lease `released` and no mail
-# ref left. One released with mail still there is not done, and the refusal below names who may do it, its holder. A
-# landing that does not read ends the verb, exit 2, before any write, since its tombstone could not be taken back.
+# as before. A landing that does not read ends the verb, exit 2, before any write, since its tombstone could not be taken back.
+# THE HAND-OVER IS WITNESSED TWICE (DEPL-dShippedRelease-95 S1). The release ends its record on `handover: <landed sha>`, and the
+# last step writes that record's epoch to the field `handover-epoch` of the landing record, which is what `deploy.close` asks,
+# so the next run may lease the build and post its own mail meanwhile. The verb reads the lease's history for that line first,
+# whoever asks and whoever holds the lease now: where this landing is there its hand-over is done, so the field is written, or
+# found written, and `unlease — <slug> · already handed over` is exit 0, nothing of the next run's read or touched. So a walk
+# killed between the two writes is finished by the next one, on any node, with the epoch of that hand-over. A lease released by
+# hand holds no such line and hands nothing over: the refusal below says to take it back first.
 # WHAT THIS DOES NOT CHECK: a message posted after the copies were read, which the record door refuses to prune as
 # `not-copied`, so the next run copies it.
-run_unlease() { # slug · --as · withdrawn|landed · [the landed sha, under landed] -> 0 closed or handed over, already or now, 2 refused or not done, 3 held
+run_unlease() { # slug · --as · withdrawn|landed · [the landed sha, under landed] -> 0 closed or handed over, already or now, 2 refused, not done or an epoch not written, 3 held
   local slug="${1:-}" as="${3:-}" sha="${4:-}" out rc=0 m=0 ref tip rec end=${3:-}
   UT_COUNT=0; UT_CARRIED=""
   check_slug_shape "$slug" || { echo "unlease — not done · the build is no build-folder name: $slug"; return 2; }
   [ "$RUN_CLAIMS" = on ] || { echo "unlease — not done · RUN_CLAIMS is not on, so no lease is read"; return 2; }
   check_closing_writer "$slug" || rc=$?
-  case "$CC_STATUS" in landed|withdrawn) echo "unlease — $slug · already closed"; return 0 ;; esac
-  if [ "$as" = landed ] && { [ "$rc" = 0 ] || [ "$CC_STATUS" = released ]; }; then
-    read_carry_forward "$slug" "$sha" || return 2
-    [ -z "$UT_CARRIED" ] || end=released
-    if [ "$CC_STATUS:$end" = released:released ]; then
-      read_unlease_mail "$slug" || return 2
-      [ "${#UT_MAILS[@]}" != 0 ] || { echo "unlease — $slug · already handed over"; return 0; }
+  if [ "$as" = landed ]; then
+    read_handover_epoch "$slug" "$sha" || return 2
+    if [ -n "$UT_EPOCH" ]; then
+      write_handover_epoch "$slug" "$sha" || return 2
+      echo "unlease — $slug · already handed over"; return 0
     fi
   fi
-  [ "$rc" = 0 ] || { echo "unlease — refused · not-holder · $CC_WHY"; return 2; }
+  case "$CC_STATUS" in landed|withdrawn) echo "unlease — $slug · already closed"; return 0 ;; esac
+  if [ "$rc" != 0 ]; then
+    out=""; [ "$CC_STATUS" != released ] || out=" · it was released by hand, so take it first: --lease acquire build $slug"
+    echo "unlease — refused · not-holder · $CC_WHY$out"; return 2
+  fi
+  if [ "$as" = landed ]; then
+    read_carry_forward "$slug" "$sha" || return 2
+    [ -z "$UT_CARRIED" ] || end=released
+  fi
   write_binding_build "$slug" || { echo "unlease — not done · this session's binding could not name $slug its closing build"; return 2; }
   [ "$as" = landed ] || write_unit_tombstones "$slug" "$as" || return 2
   run_loop_verb loop_transition.py mail-records "--build=$slug" || { echo "unlease — not done · $_bd_why"; return 2; }
@@ -5592,9 +5606,16 @@ run_unlease() { # slug · --as · withdrawn|landed · [the landed sha, under lan
     m=$((m + 1))
   done
   [ "$as" != landed ] || write_unit_tombstones "$slug" "$as" || return 2
+  [ "$end" != released ] || WL_HANDOVER=$sha
   out=$(run_lease_verb release build "$slug" "" "" "${end#released}" "" ""); rc=$?
+  WL_HANDOVER=""
   printf '%s\n' "$out"
   [ "$rc" = 0 ] || { echo "unlease — not done · the build lease of $slug was not written $end"; return 2; }
+  if [ "$end" = released ]; then
+    read_handover_epoch "$slug" "$sha" || return 2
+    [ -n "$UT_EPOCH" ] || { echo "unlease — not done · the hand-over of $slug waits in this node's queue, so its epoch is not written: run --lease flush, then ask again"; return 2; }
+    write_handover_epoch "$slug" "$sha" || return 2
+  fi
   echo "unlease — $slug · $UT_COUNT unit lease(s) · $m mail ref(s) · build lease $end"
 }
 
@@ -5613,6 +5634,28 @@ read_carry_forward() { # slug · landed sha -> 0 with UT_CARRIED, 2 not read, it
   esac
 }
 
+# The epoch at which the landing <sha> handed the build lease of <slug> over, in UT_EPOCH, or nothing where it did not, by the
+# loop kit's `deploy_items.py handover-epoch` over the copy of the lease the read before this one fetched. As above, its line
+# has to say what its exit does.
+read_handover_epoch() { # slug · landed sha -> 0 with UT_EPOCH, 2 not read, its line printed
+  local said
+  UT_EPOCH=""
+  run_loop_verb deploy_items.py handover-epoch --slug "$1" --sha "$2" --root . </dev/null || { echo "unlease — not done · $_bd_why"; return 2; }
+  said=${_bd_out##*$'\n'}; said=${said%$'\r'}
+  case "$_bd_rc:$said" in
+    0:"handover — $1 · epoch "[1-9]*) UT_EPOCH=${said##* } ;;
+    1:"handover — $1 · none") ;;
+    *) echo "unlease — not done · whether ${2:0:8} handed $1 over did not read: ${said:-exit $_bd_rc}"; return 2 ;;
+  esac
+}
+# UT_EPOCH put on the landing record of <sha>, whose own lines are printed. `--deploy record` alone creates that record.
+write_handover_epoch() { # slug · landed sha -> 0 set or unchanged, 2 not written, its line printed
+  local why="ask again"
+  set_landing_field "$2" handover-epoch "$UT_EPOCH" && return 0
+  [ $? != 1 ] || why="run --deploy record $1 ${2:0:8}, then ask again"
+  echo "unlease — not done · $1 is handed over at epoch $UT_EPOCH, which the landing record of ${2:0:8} does not say: $why"; return 2
+}
+
 # The mail refs of <slug> the remote holds, by one bounded, pruned fetch: UT_MAILS, `<cached ref> TAB <tip>` each.
 read_unlease_mail() { # slug -> 0 with UT_MAILS, 2 not read, its line printed
   local d rc
@@ -5629,7 +5672,7 @@ read_unlease_mail() { # slug -> 0 with UT_MAILS, 2 not read, its line printed
 # The unit leases of <slug> no tombstone ends, each written <status> by `write_lease_tombstone`, or `released` where
 # UT_CARRIED names its unit, its line printed and UT_COUNT raised by one; the first refusal ends the walk.
 # `run_unlease` is its one caller.
-UT_COUNT=0; UT_CARRIED=""; UT_MAILS=()
+UT_COUNT=0; UT_CARRIED=""; UT_EPOCH=""; UT_MAILS=()
 write_unit_tombstones() { # slug · withdrawn|landed -> 0 each written, 2 the claims unread or one refused, its line printed
   local slug="$1" as l_tail out rc
   local -a units=()
@@ -12179,11 +12222,12 @@ HO_ACTIVE=""; HO_UNITS=""; HO_ASKS=""; HO_RECIPE=""
 # writes what git then proves. Its path is this kit's own directory relative to the top of the
 # repository holding it, derived from KIT_DIR and never spelled, because the line is read on other
 # nodes; a kit outside any repository is named by the script alone.
-read_settle_command() { # slug -> the settle command an owner runs after the landing
+render_driver_command() { # verb · slug -> the command that runs this driver's verb over the slug
   local _sc_p
   _sc_p=$(derive_self_rel "$KIT_DIR") || _sc_p=""
-  printf 'bash %sunattended.sh --settle %s' "${_sc_p:+$_sc_p/}" "$1"
+  printf 'bash %sunattended.sh %s %s' "${_sc_p:+$_sc_p/}" "$1" "$2"
 }
+read_settle_command() { render_driver_command --settle "$1"; } # slug -> the settle command an owner runs after the landing
 render_handoff_recipe() { # slug · run-state file -> the recipe on stdout; 1 when no lander or no branch
   local slug=$1 rel=$2 br
   [ -n "$LANDER" ] || return 1
@@ -16917,6 +16961,14 @@ check_landing_carry() { # slug -> 0 when this landing publishes nothing foreign
   return 1
 }
 
+# THE LANDING A CLOSE NAMES IS THE ONE THAT TAKES ITS TURN (DEPL-dShippedRelease-159): `--deploy land`, which queues the build and
+# then runs the lander, where the loop kit holding that verb resolves and RUN_CLAIMS is on, else the lander alone, which
+# leaves no entry in the queue.
+render_land_command() { # slug -> the command that lands a build closed under `in-place`
+  if [ "$RUN_CLAIMS" = on ] && resolve_position_engine deploy_items.py; then render_driver_command "--deploy land" "$1"
+  else printf '%s --land --slug %s' "$LANDER" "$1"; fi
+}
+
 # S5 - THE CLOSE COMMITS ITS OWN RECORD, under `in-place` and only there. TOOL-dUnstalledConvoy-24
 # is the defect this closes: a LANDING evaluated in one tree has to TRAVEL, and a staged-but-
 # uncommitted phase carries the OLDER phase into any merge. Under `in-place` there is no other tree
@@ -16935,7 +16987,7 @@ write_close_commit() { # slug · run-state file
   local _c
   if GIT diff --cached --quiet -- "$2" 2>/dev/null; then
     _c=$(GIT log -1 --format=%h -- "$2" 2>/dev/null)
-    echo "unattended: close OK - every declared DoD item met; the record already reads LANDING and this close changed no byte of it, so nothing was committed. The close record is already committed at ${_c:-an earlier commit}. Land the prepared merge with: $LANDER --land --slug $1"
+    echo "unattended: close OK - every declared DoD item met; the record already reads LANDING and this close changed no byte of it, so nothing was committed. The close record is already committed at ${_c:-an earlier commit}. Land the prepared merge with: $(render_land_command "$1")"
     return 0
   fi
   # BOUNDED like every other command this driver runs that is not git plumbing: the pre-commit hook
@@ -16947,7 +16999,7 @@ write_close_commit() { # slug · run-state file
     print_env_failure 69 "the close evaluated the whole Definition of Done and then could not commit its own record, so the phase is written and staged but does not travel; the commit's own output follows$RB_OUT"
   fi
   _c=$(GIT rev-parse --short HEAD 2>/dev/null)
-  echo "unattended: close OK — every declared DoD item met; phase LANDING, committed at ${_c:-HEAD} on top of the graded merge. Land it with: $LANDER --land --slug $1"
+  echo "unattended: close OK — every declared DoD item met; phase LANDING, committed at ${_c:-HEAD} on top of the graded merge. Land it with: $(render_land_command "$1")"
   return 0
 }
 

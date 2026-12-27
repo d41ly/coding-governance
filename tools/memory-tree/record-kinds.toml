@@ -1180,7 +1180,7 @@ tag = "record.landing"
 layer = "layer.runtime"
 home = "refs/gov/landing/*"
 id-rule = "<landed sha>"
-schema = { form = "header", source = "{prefix}/loop/deploy_items.py:LANDING_FIELDS", fields = ["sha", "builds", "units", "outcome", "pre-push", "core", "patch-key", "closes", "distill", "review", "carries"] }
+schema = { form = "header", source = "{prefix}/loop/deploy_items.py:LANDING_FIELDS", fields = ["sha", "builds", "units", "outcome", "pre-push", "core", "patch-key", "closes", "distill", "review", "carries", "handover-epoch"] }
 writer = "unattended.sh --deploy record"
 readers = []
 readers-none = "read by deploy_items.py read-landing, its one reader, never filled into a work order"

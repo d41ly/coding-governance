@@ -187,8 +187,9 @@ Other items: `unattended.sh --close <slug> --override <item> --reason "<why>"`.
 
 ## Land
 
-Under `primary`, `{{LANDER}}`; under `in-place`, after the close's `--prepare`,
-`{{LANDER}} --land --slug <slug>`. Never with a hook-bypass flag.
+Under `primary`, `{{LANDER}}`. Under `in-place`, the command `--close` printed last: `unattended.sh --deploy land <slug>`,
+which takes the build's turn in the landing queue, or `{{LANDER}} --land --slug <slug>` where no loop kit resolves or
+`RUN_CLAIMS` is off. Never with a hook-bypass flag.
 
 ## Mark it landed
 

@@ -8798,6 +8798,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_closing_writer",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "check_code_plant",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -10293,6 +10298,11 @@
       "file": "tools/run-gates/held_halves.py"
     },
     {
+      "id": "check_handed_over",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_handoff",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -10321,6 +10331,16 @@
       "id": "check_handoffs",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
+    },
+    {
+      "id": "check_handover_reads",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_handover_term",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_harness_form",
@@ -11066,6 +11086,11 @@
       "id": "check_late_answer",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "check_late_beside",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_late_carried",
@@ -31588,6 +31613,11 @@
       "file": "tools/codebase-map/house_index.py"
     },
     {
+      "id": "print_handover_epoch",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "print_harness_args",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -33333,6 +33363,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_advertised_tip",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_affordance_paragraphs",
       "kind": "function",
       "file": "tools/codebase-map/map_lib.py"
@@ -34521,6 +34556,11 @@
       "id": "read_carry_forward",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_carry_forward",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_case_list",
@@ -36888,6 +36928,21 @@
       "file": "tools/loop/position.py"
     },
     {
+      "id": "read_handover_epoch",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "read_handover_epoch",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_handover_epoch",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_handpicked_copies",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -38086,6 +38141,11 @@
       "id": "read_lease_class",
       "kind": "function",
       "file": "tools/runtime/unit_holder.py"
+    },
+    {
+      "id": "read_lease_epoch",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_lease_field",
@@ -44328,6 +44388,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_unlease_mail",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "read_unnamed_count",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
@@ -47628,6 +47693,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "render_driver_command",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "render_driver_lines",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -48086,6 +48156,11 @@
       "id": "render_labels",
       "kind": "function",
       "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
+      "id": "render_land_command",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "render_landing_body",
@@ -57693,6 +57768,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "run_lease_verb",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "run_leg",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -59931,6 +60011,11 @@
       "id": "run_records_landing",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "run_records_landing",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "run_redraw",
@@ -64468,6 +64553,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "set_landing_field",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "set_lease_aged",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
@@ -68708,6 +68798,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_binding_build",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "write_binding_sh",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -70406,6 +70501,11 @@
       "id": "write_handoff_spec",
       "kind": "function",
       "file": "tools/check-spec-tokens.test.sh"
+    },
+    {
+      "id": "write_handover_epoch",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "write_heartbeat",
@@ -72863,6 +72963,11 @@
       "file": "tools/loop/deploy_fixture.py"
     },
     {
+      "id": "write_unit_lease",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "write_unit_plant",
       "kind": "function",
       "file": "tools/playbook/pins.py"
@@ -72886,6 +72991,11 @@
       "id": "write_unit_tombstones",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_unit_tombstones",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_unit_usage_plant",
