@@ -29,6 +29,8 @@ consumers today, each family documented on its own page:
 - `build.divergence`, which the main loop reads before it dispatches a typed builder, deciding
   whether that builder records a spec mismatch and keeps building or hands back
   ([help/roles.md, when a builder's spec and the code disagree](roles.md#when-a-builders-spec-and-the-code-disagree));
+- `improve.close` and `improve.gates`, which the improvement step reads
+  ([the improvement step](improve.md#let-a-build-improve-itself-before-its-closing-review));
 - `hooks.bypass`, `verdict.blocks` and `verdict.held`, which the pre-push hook reads at the
   remote tip it pushes over, through `policy.py get`, and never from the pushed tree. Each key reads
   no looser than that tip's committed policy file declares, even where no python or no policy kit

@@ -1145,6 +1145,27 @@ entry = "{prefix}/improve/measure.py"
 flags = ["--order=", "--repo=", "--work=", "--budget=", "--json"]
 
 [[usage]]
+id = "script:{prefix}/improve/improve.py#owed"
+shape = "verb"
+entry = "{prefix}/improve/improve.py"
+verb = "owed"
+flags = ["--base=", "--anchor=", "--repo="]
+
+[[usage]]
+id = "script:{prefix}/improve/improve.py#open"
+shape = "verb"
+entry = "{prefix}/improve/improve.py"
+verb = "open"
+flags = ["--base=", "--work=", "--budget=", "--repo="]
+
+[[usage]]
+id = "script:{prefix}/improve/improve.py#settle"
+shape = "verb"
+entry = "{prefix}/improve/improve.py"
+verb = "settle"
+flags = ["--work=", "--apply=", "--drop=", "--repo="]
+
+[[usage]]
 id = "script:{prefix}/runtime/profile.py#show"
 shape = "verb"
 entry = "{prefix}/runtime/profile.py"

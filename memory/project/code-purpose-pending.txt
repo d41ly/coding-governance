@@ -5463,6 +5463,7 @@ tools/unattended/unattended.sh::check_handoff_code	none	1	a052fc6b1c3de8f630a8aa
 tools/unattended/unattended.sh::check_hold_code	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::check_hold_condition_met	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::check_holder_worktree	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/unattended/unattended.sh::check_improvement	none	1	0b2f77350ebf6ebd90b81594c0f18597e5400104	seeded
 tools/unattended/unattended.sh::check_owner_disposition	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::check_owner_gates	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/unattended/unattended.sh::check_slug	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

@@ -7,8 +7,14 @@
 | Record | Kind | Also serves |
 |---|---|---|
 | [2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-4 |
+| [2026-12-27-build-TOOL-aHonedEdge-1-dossier-improve.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-dossier-improve.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 |
 | [2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-4 |
 | [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-4 |
+| [2026-12-27-build-TOOL-aHonedEdge-3-deviation-10.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-deviation-10.md) | deviation | — |
+| [2026-12-27-build-TOOL-aHonedEdge-3-deviation-11.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-deviation-11.md) | deviation | — |
+| [2026-12-27-build-TOOL-aHonedEdge-3-deviation-8.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-deviation-8.md) | deviation | — |
+| [2026-12-27-build-TOOL-aHonedEdge-3-deviation-9.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-deviation-9.md) | deviation | — |
+| [2026-12-27-build-TOOL-aHonedEdge-3-widen-1.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-widen-1.md) | widen | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-4 |
 | [2026-12-27-prompt-TOOL-aHonedEdge-3-spec-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-3-spec-brief.md) | research | — |
 

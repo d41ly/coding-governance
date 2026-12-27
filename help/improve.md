@@ -63,6 +63,55 @@ The first revision has to be an ancestor of the second. After a merge of `main` 
 - An unused definition is one whose name stands nowhere else outside `memory/`. A name composed at run time is listed
   wrongly, and `prove.py` can still read the removal as `unproven`, because it searches `memory/` too.
 
+## Let a build improve itself before its closing review
+
+A build can owe one **improvement step**. Before the closing review, one agent looks once at the files `measure.py`
+picked, in a scratch clone. `prove.py` grades each commit it made, and only proven ones reach the branch, with that build.
+
+Ask for it with a dated line in the front matter of the build's README, `improve: 2026-12-27`. It counts where you landed
+the README on the default branch. In a README a run wrote from your prompt it counts only where the prompt record quotes
+you: "opt in to the improvement step for this build". Any other key is ignored, with the reason at the closing review.
+<!-- usage: policy:improve.close 8ecb761b -->
+
+| `improve.close` | What it does |
+|---|---|
+| `opt-in` | the default: a build owes the step where its README asks |
+| `every` | each build owes it |
+| `off` | none does, whatever a README says |
+
+The unattended driver then refuses the closing review round until the step is done, and names the next command. That is
+the only thing it blocks. A step that finds nothing, runs out of time or is dropped ends with a record, and the build
+closes as it would have.
+
+<!-- run: no — runs a kit by its path in gov's checkout, absent from a scratch adopter -->
+
+```bash
+python tools/improve/improve.py owed myBuild --base 0a1b2c3d --anchor default-branch
+python tools/improve/improve.py open myBuild --base 0a1b2c3d
+python tools/improve/improve.py settle myBuild
+python tools/improve/improve.py settle myBuild --apply TOOL-myBuild-7
+python tools/improve/improve.py settle myBuild --drop "the release cannot wait"
+```
+
+- `owed` prints one line and exits 0 for `not owed` and `done`, 1 for `owed`, and 2 where it cannot read. `--base` is the <!-- usage: script:tools/improve/improve.py#owed 8934135a -->
+  commit the run started from, and `--anchor` how it was found: `default-branch`, `run-branch` or `local`.
+- `open` picks the files, makes the clone and writes the new unit's spec, the agent's task and the record. `--budget` is <!-- usage: script:tools/improve/improve.py#open 817a90d7 -->
+  that of `measure.py`. A second call prints the same steps and writes nothing.
+- `settle` grades the commits and writes the record. It can take hours, so run it in the background. A stopped run goes on <!-- usage: script:tools/improve/improve.py#settle 2cd5feae -->
+  where it was. `--apply <unit>` stages one proven batch for you to commit, and refuses where a file of it changed since.
+  `--drop <why>` ends the step at any time, with or without a clone or a record.
+- `--work <dir>` is where the clone and the grades are kept, `improve-<slug>` in the system temp directory by default, and
+  `--repo` is that of `prove.py`. `open` and `settle` exit 2 where they refuse.
+
+Each command prints the steps that follow. The record, `<date>-build-<unit>-improvement.md` in the build's `build/` folder,
+names each commit with its verdict and reason, kept or dropped.
+
+### Who approves a gate change
+
+A proven change to a gate file lands with no approval, in a commit of its own, so you can revert it alone. To decide each
+one yourself, set `improve.gates` to `owner`. The change then stays off the branch as a patch file in the build's folder,
+and one ask names it. <!-- usage: policy:improve.gates 8bcde6c4 -->
+
 ## The verdicts
 
 | Verdict | What it means | What to do |

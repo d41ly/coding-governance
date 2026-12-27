@@ -5,11 +5,14 @@
 `prove.py` takes one commit, runs the old and the new code over the same inputs and prints one verdict. It never asks
 who wrote the commit. `help/improve.md` is the page for a person who has a verdict in hand; this file is for a person or
 a tool that changes or calls the command. `measure.py`, below, ranks the code files of a range, so that a look for an
-improvement starts at the right ones.
+improvement starts at the right ones. `improve.py` runs both for one step of a build, before its closing review.
 
 ```bash
 python <this kit>/prove.py <commit> [--repo <dir>] [--work <dir>] [--limit <seconds>] [--time] [--json]
 python <this kit>/measure.py <base>..<head> [--order aimed|plain] [--repo <dir>] [--work <dir>] [--budget <seconds>] [--json]
+python <this kit>/improve.py owed <slug> [--base <sha>] [--anchor <kind>] [--repo <dir>]
+python <this kit>/improve.py open <slug> [--base <sha>] [--work <dir>] [--budget <seconds>] [--repo <dir>]
+python <this kit>/improve.py settle <slug> [--work <dir>] [--apply <unit> | --drop <why>] [--repo <dir>]
 ```
 
 Each needs Python 3.12 or newer, for `sys.monitoring`, and git. Both use the standard library alone.
@@ -91,6 +94,31 @@ A command holds `argv`, then `spawn`, `open` and `repeat`, each with `old`, `new
 taken is null and never 0, and `not_read` says why: per reading for a file, per `head` or `base` for a command. The same
 range prints the same bytes where the counts repeat and the budget is not reached.
 
+## How a build's improvement step runs
+
+1. **`owed`** answers from the policy key `improve.close`, the `improve:` key of the build's README at `--base`, and the
+   record. A README the run could have written counts only where a prompt record at that base quotes the owner asking. The
+   unattended driver asks it before it records a closing review round, and refuses the round on exit 1 alone.
+2. **`open`** measures the build's own commits, from the fork off the default branch or from `--base`. With a pick it makes
+   `<work>/clone`, with no remote, and writes the record, the unit's micro-spec and the improver's task. An empty pick
+   settles the record at once.
+3. The main loop starts one `gov-builder` on the task and stops it at the limit.
+4. **`settle`** plants each commit of the clone on the start by `git merge-tree`, grades it with `measure_commit` over one
+   bench, and keeps each verdict in `<work>/state.json`. The proven commits form an ordinary batch and a gate batch, which
+   stands on the first. Each batch is graded again as a whole and becomes one unit.
+5. **`settle --apply <unit>`** stages a batch where the index is empty and each of its files is what was graded, then
+   compares the patch id. The main loop commits it.
+
+Under `improve.gates` at `owner` the gate batch gets no unit: it becomes `<date>-build-<unit>-improvement-gate.patch` and
+one ask. `settle --drop <why>` ends the step from any state.
+
+The record is `<date>-build-<unit>-improvement.md`, one per build. Its head has four lines, `State`, `Units`, `Range` and
+`Outcome`, and its parts are the pick, the commits, the batches, the session and what is owed. `read_record` reads it back,
+so its table columns are a format. The limits of the session, the commits and the grading stand in `LIMITS`.
+
+`owed` prints `improve: not owed[ · <why>]`, `improve: done · <record>` or `improve: owed · <what is missing> · next:
+<command>`. Exit 0 is not owed or done, 1 owed. Each verb exits 2 with `improve: REFUSING · <why>`.
+
 ## What other tools may import
 
 These names are the contract, in `prove.py` where no module is named; a rename lands with its importers. A failure raises `Refused`.
@@ -105,6 +133,7 @@ These names are the contract, in `prove.py` where no module is named; a rename l
 | `measure_work(old_runs, new_runs, counts)` | per count: the readings of each side, and `lower`, `higher` or `same` |
 | `measure_commit(repo, commit, work)` | the object `--json` prints |
 | `measure.measure_range(repo, base, head, order, work, budget)` | the object `measure.py --json` prints |
+| `improve.render_task(clone, result)` | an improver's task for such an object, with its measurements where the order is `aimed` |
 
 `side` is `old` or `new`. `opens` counts the opens of each path of the tree, so a file read more than once shows. The
 caller of `build_bench` makes the work directory and removes it; `measure_commit` does both itself, unless it is handed
@@ -118,10 +147,12 @@ and a process that a finished run left behind is not ended.
 ## Its self-test
 
 `selftest.py` commits one plant for each verdict to a small repository, then breaks one rule at a time and fails where
-the verdict stays. The same repository holds the planted ranges of `measure.py`, with stand-ins of their own. It is
-withheld from adopters and runs as the held leg `improve selftest`. For one plant or one range alone:
+the verdict stays. The same repository holds the planted ranges of `measure.py`, with stand-ins of their own. A second one
+holds a planted build, and an improver played by a list of commits runs the step over it. The suite is withheld from
+adopters and runs as the held leg `improve selftest`. For one plant, one range or one step alone:
 
 ```bash
 python -c "import selftest; print(selftest.run_plant('smaller'))"
 python -c "import selftest; print(selftest.run_range('limits', budget=0))"
+python -c "import selftest; print(selftest.run_step('two')['record'])"
 ```

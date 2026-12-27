@@ -811,10 +811,10 @@ it reads at each launch, so `govkit` refuses a selection naming `runtime` withou
 <!-- govkit:entry improve -->
 ## 3l — Adopt the improve kit (optional)
 
-Two commands: one grades one commit against its parent, is it a proven improvement and which kind, and
-one ranks the code files of a range by where to look for one.
+Three commands: one grades one commit against its parent, is it a proven improvement and which kind, one ranks the
+code files of a range by where to look for one, and one runs the improvement step of a build.
 `help/improve.md` is its page. It needs git and Python 3.12 or newer, no conf and no wiring: it runs
-by path, works in copies outside the repository and writes nothing into it.
+by path and works in copies outside the repository. The third alone writes into it, in the build's own folder.
 
 1. `cp -r <gov>/<prefix>/improve <project>/<prefix>/improve`, then
    `rm -f <project>/<prefix>/improve/selftest.py`, gov's own suite, which `kit.toml` withholds from
@@ -826,6 +826,10 @@ by path, works in copies outside the repository and writes nothing into it.
 3. `python <prefix>/improve/measure.py <base>..<head>`. It ranks the code files the range changed and names
    the four to look at first. It finds the commands in the same way, at the head, and `--budget 0` starts
    none of them.
+4. **The improvement step of a build, optional.** Beside the unattended kit, a build whose README carries `improve: <date>`
+   owes one step before its closing review, and the driver finds `improve.py` by itself. The policy keys `improve.close`
+   and `improve.gates` say when it is owed and whether a proven gate change waits for you. With no policy kit their
+   defaults hold, `opt-in` and `auto`.
 
 <!-- govkit:entry branch-reconcile -->
 ## 3h — Adopt the branch-reconcile kit (optional)
