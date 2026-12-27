@@ -17,6 +17,7 @@
 | [2026-12-26-build-TOOL-aProppedDoor-1-widen-1.md](../build/2026-12-26-build-TOOL-aProppedDoor-1-widen-1.md) | widen | — |
 | [2026-12-27-build-TOOL-aProppedDoor-1-flake-1.md](../build/2026-12-27-build-TOOL-aProppedDoor-1-flake-1.md) | flake | — |
 | [2026-12-27-build-TOOL-aProppedDoor-1-flake-2.md](../build/2026-12-27-build-TOOL-aProppedDoor-1-flake-2.md) | flake | — |
+| [2026-12-27-build-TOOL-aProppedDoor-1-flake-3.md](../build/2026-12-27-build-TOOL-aProppedDoor-1-flake-3.md) | flake | — |
 | [2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-1.md](../build/2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-1.md) | leg-tail | — |
 | [2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-2.md](../build/2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-2.md) | leg-tail | — |
 | [2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-3.md](../build/2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-3.md) | leg-tail | — |
@@ -25,6 +26,7 @@
 | [2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-6.md](../build/2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-6.md) | leg-tail | — |
 | [2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-7.md](../build/2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-7.md) | leg-tail | — |
 | [2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-8.md](../build/2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-8.md) | leg-tail | — |
+| [2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-9.md](../build/2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-9.md) | leg-tail | — |
 | [2026-12-27-build-TOOL-aProppedDoor-1-seen-red.md](../build/2026-12-27-build-TOOL-aProppedDoor-1-seen-red.md) | journal | TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-1-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-2-orienter.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-2-orienter.md) | log | — |
