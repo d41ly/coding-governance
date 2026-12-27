@@ -1,0 +1,629 @@
+# **Serves:** log TOOL-aHonedEdge-4
+# **Caused-by:** TOOL-aHonedEdge-4
+From bafa90bd9a42503d154b7cc74636347acd2acb0f Mon Sep 17 00:00:00 2001
+From: 2-plain <2-plain@example.invalid>
+Date: Sun, 27 Dec 2026 13:26:52 +0200
+Subject: [PATCH] perf(build-index): --check compares each README and spec with
+ the text the render read
+
+plan() reads every build README and every spec carrying a records region, and
+check_artifact_drift read each of them again to compare it with the render. plan()
+now fills a dict with the texts it read and the compare takes them from there; an
+artifact plan() did not read is still read from disk.
+
+Class: repeated reads or parses
+Predicted: one file open fewer per build README and per spec in --check, about 3600 of them
+Claims: work, speed
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/memory-tree/gen_build_index.py | 28 +++++++++++++++++-----------
+ 1 file changed, 17 insertions(+), 11 deletions(-)
+
+diff --git a/tools/memory-tree/gen_build_index.py b/tools/memory-tree/gen_build_index.py
+index e4d9ed8ce0..684c68b3da 100644
+--- a/tools/memory-tree/gen_build_index.py
++++ b/tools/memory-tree/gen_build_index.py
+@@ -3772,7 +3772,7 @@ def remove_dead_regions(readme_text: str) -> str:
+     return readme_text
+ 
+ 
+-def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> tuple:
++def plan(root: str, conf: dict, create_missing: bool = False, resolve=None, texts: dict | None = None) -> tuple:
+     """Return (artifacts, orphans, unmanaged) — the whole render, computed without touching disk.
+ 
+     `create_missing` is the ONE asymmetry between the two verbs (S7). `--write` passes true and adds
+@@ -3780,7 +3780,11 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
+     call this function, so without the flag a create-if-missing step would fire under `--check` and
+     report every un-paired README stale — which would force a corpus-wide re-render into the commit
+     of every unit that registers a region, and is the outcome S1c exists to forbid.
++
++    `texts`, when passed, is FILLED with the text on disk of each README and spec rendered here, keyed as
++    its artifact is, so `check_artifact_drift` compares it without a second read.
+     """
++    texts = {} if texts is None else texts
+     m = conf["MEMORY_ROOT"]
+     reading: dict = {}
+     builds = collect(root, conf, backlog_out=reading)
+@@ -3853,8 +3857,8 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
+     unpaired, stray = [], []
+     artifacts = {}
+     for b in builds:
+-        path = os.path.join(root, b["readme"])
+-        text = remove_dead_regions(read_text(path))
++        texts[b["readme"]] = read_text(os.path.join(root, b["readme"]))
++        text = remove_dead_regions(texts[b["readme"]])
+         text = apply_front_matter_ids(text, b["roster"], b["readme"])
+         if create_missing:
+             for name, mo, mc in GEN_REGIONS:
+@@ -3916,7 +3920,7 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
+             marker = "/builds/" + b["slug"] + "/"
+             tail = u["path"].replace(os.sep, "/").split(marker, 1)[1]
+             rel = base + "/" + tail
+-            stext = read_text(os.path.join(root, rel))
++            stext = texts[rel] = read_text(os.path.join(root, rel))
+             lines = stext.split("\n")
+             has = _marker_index(lines, SPEC_RECORDS_OPEN) is not None
+             if not has and not create_missing:
+@@ -3987,14 +3991,15 @@ def check_archives_tracked(root: str, conf: dict) -> None:
+             f"then re-run. Nothing was written.")
+ 
+ 
+-def check_artifact_drift(root: str, artifacts: dict) -> list:
+-    """A DRIFT row for each `{rel: text}` whose file is missing or whose text differs from the render."""
++def check_artifact_drift(root: str, artifacts: dict, texts: dict) -> list:
++    """A DRIFT row for each `{rel: text}` whose file is missing or whose text differs from the render. `texts`
++    is `plan()`'s, the text of each file it has read already; any other file is read here."""
+     bad = []
+     for rel, want in sorted(artifacts.items()):
+         path = os.path.join(root, rel)
+-        if not os.path.isfile(path):
++        if rel not in texts and not os.path.isfile(path):
+             bad.append(f"{rel} (missing — never rendered)")
+-        elif read_text(path) != want:
++        elif (texts[rel] if rel in texts else read_text(path)) != want:
+             bad.append(f"{rel} (stale — differs from a fresh render)")
+     return bad
+ 
+@@ -4011,8 +4016,9 @@ def read_library_switch(root: str) -> None:
+ def cmd_check(root: str, conf: dict) -> int:
+     read_library_switch(root)
+     check_archives_tracked(root, conf)
+-    artifacts, orphans, unmanaged, verdicts, guarded = plan(root, conf)
+-    bad = check_artifact_drift(root, artifacts)
++    texts: dict = {}
++    artifacts, orphans, unmanaged, verdicts, guarded = plan(root, conf, texts=texts)
++    bad = check_artifact_drift(root, artifacts, texts)
+     for p in orphans:
+         bad.append(f"{p} (orphaned ledger shard — no build opened in that month; --write deletes it)")
+     for p in unmanaged:
+@@ -4042,7 +4048,7 @@ def cmd_check(root: str, conf: dict) -> int:
+     if library["state"] == "off":
+         print(library["line"])
+     elif library["state"] == "armed":
+-        bad += check_artifact_drift(root, library["views"])
++        bad += check_artifact_drift(root, library["views"], texts)
+     if not (conf.get(CARRIES_KEY) or "").strip():
+         print(f"build-index: coverage is not read — {CARRIES_KEY} is blank, so no README renders a coverage")
+     rc = 0
+-- 
+2.56.1.windows.1
+
+From 4de605849b4d1a967031ae4453536b418c0d8102 Mon Sep 17 00:00:00 2001
+From: 2-plain <2-plain@example.invalid>
+Date: Sun, 27 Dec 2026 13:28:47 +0200
+Subject: [PATCH] perf(build-index): --check-format reads the two slot files
+ once and each README once
+
+scan_slot_budget opened the ceiling file, the high-water file and the README again
+for every bound README, though cmd_check_format had just read the ceilings and the
+README. read_slot_tables() is now the one read of the two files and of the refusal
+the verb and the scan each spelled, and the verb hands the scan what it holds.
+
+Class: repeated reads or parses
+Predicted: three file opens fewer per bound README in --check-format, about 550 in this tree
+Claims: work
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/memory-tree/gen_build_index.py | 33 +++++++++++++++-------------
+ 1 file changed, 18 insertions(+), 15 deletions(-)
+
+diff --git a/tools/memory-tree/gen_build_index.py b/tools/memory-tree/gen_build_index.py
+index e4d9ed8ce0..97f1af89eb 100644
+--- a/tools/memory-tree/gen_build_index.py
++++ b/tools/memory-tree/gen_build_index.py
+@@ -3386,22 +3386,28 @@ def read_slot_mode(root: str) -> tuple:
+     return _SLOT_MODE
+ 
+ 
+-def scan_slot_budget(root: str, conf: dict, rel: str) -> tuple:
+-    """`(hard, advisory)` for one build README. Hard fails the bar; advisory never does. A slot over
+-    its declared ceiling is hard under the `readme-slot` cap's `refuse` and a `BUDGET WARN` advisory
+-    under `warn` (TOOL-dGroundRules-9), `read_slot_mode` deciding. Each advisory is `(line, marker)`,
+-    the marker the runner's `gate-warn` line its printer prints after it (TOOL-dWitnessedBar-29 S2),
+-    built by the policy kit's `render_warn_marker`, and empty where no policy kit loads."""
++def read_slot_tables() -> tuple:
++    """`(ceilings, high-water)`, the two slot declaration files, the ceilings asserted by `check_slot_table`."""
+     here = resolve_slot_data_dir()
+     limits_p, hw_p = str(here / SLOT_LIMITS), str(here / SLOT_HIGHWATER)
+     if not os.path.exists(limits_p):
+         raise Problem(f"{SLOT_LIMITS} is absent at {limits_p}; a slot budget with no declared "
+                       f"ceilings would grade nothing and report clean")
+     limits = read_slot_table(limits_p)
+-    highs = read_slot_table(hw_p) if os.path.exists(hw_p) else {}
+     check_slot_table(limits, SLOT_LIMITS)
++    return limits, read_slot_table(hw_p) if os.path.exists(hw_p) else {}
++
++
++def scan_slot_budget(root: str, conf: dict, rel: str, tables=None, text=None) -> tuple:
++    """`(hard, advisory)` for one build README. Hard fails the bar; advisory never does. A slot over
++    its declared ceiling is hard under the `readme-slot` cap's `refuse` and a `BUDGET WARN` advisory
++    under `warn` (TOOL-dGroundRules-9), `read_slot_mode` deciding. Each advisory is `(line, marker)`,
++    the marker the runner's `gate-warn` line its printer prints after it (TOOL-dWitnessedBar-29 S2),
++    built by the policy kit's `render_warn_marker`, and empty where no policy kit loads. `tables` and
++    `text` are `read_slot_tables`' answer and the README's text where the caller holds them."""
++    limits, highs = tables or read_slot_tables()
+     hard, adv = [], []
+-    for head, size in measure_slot_sizes(read_text(os.path.join(root, rel))):
++    for head, size in measure_slot_sizes(read_text(os.path.join(root, rel)) if text is None else text):
+         cap, hw = limits.get(head), highs.get(head)
+         if cap is not None and size > cap:
+             mode, rule = read_slot_mode(root)
+@@ -4261,17 +4267,14 @@ def cmd_check_format(root: str, conf: dict) -> int:
+     bound = read_contract_registry(root, conf)
+     # The declaration is asserted on EVERY run, bound population or not. Its integrity is not
+     # conditional on anything using it.
+-    _here = resolve_slot_data_dir()
+-    if not (_here / SLOT_LIMITS).exists():
+-        raise Problem(f"{SLOT_LIMITS} is absent at {_here / SLOT_LIMITS}; a slot budget with no "
+-                      f"declared ceilings would grade nothing and report clean")
+-    check_slot_table(read_slot_table(str(_here / SLOT_LIMITS)), SLOT_LIMITS)
++    tables = read_slot_tables()
+     bad, adv = [], []
+     for rel in sorted(tracked):
+-        for line, why in slot_violations(read_text(os.path.join(root, rel)), rel, canon=rel in bound):
++        text = read_text(os.path.join(root, rel))
++        for line, why in slot_violations(text, rel, canon=rel in bound):
+             bad.append(f"    {rel}:{line} — {why}")
+         if rel in bound:
+-            h, a = scan_slot_budget(root, conf, rel)
++            h, a = scan_slot_budget(root, conf, rel, tables, text)
+             bad += h
+             adv += a
+     # The advisory prints BEFORE the verdict and never changes it. It also reaches nobody through the
+-- 
+2.56.1.windows.1
+
+From 93846cce2fa61237697b8ee7f172651f13ea9305 Mon Sep 17 00:00:00 2001
+From: 2-plain <2-plain@example.invalid>
+Date: Sun, 27 Dec 2026 13:30:10 +0200
+Subject: [PATCH] perf(build-index): the marker search calls check_marker_line
+ on candidate lines alone
+
+_marker_index called a Python function for every line of a README, up to fourteen
+times per README in --check-format. A line that does not start with the marker is
+not the marker, so it is passed over by startswith; check_marker_line stays the one
+spelling of the rule and still decides every candidate.
+
+Class: algorithmic cost
+Predicted: check_marker_line called from _marker_index on marker lines alone, not on every line; two lines of code fewer
+Claims: speed, size
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/memory-tree/gen_build_index.py | 8 +++-----
+ 1 file changed, 3 insertions(+), 5 deletions(-)
+
+diff --git a/tools/memory-tree/gen_build_index.py b/tools/memory-tree/gen_build_index.py
+index e4d9ed8ce0..447b8e54e4 100644
+--- a/tools/memory-tree/gen_build_index.py
++++ b/tools/memory-tree/gen_build_index.py
+@@ -3255,11 +3255,9 @@ def render_shards(builds: list, m: str, grammar=None) -> dict:
+ 
+ 
+ def _marker_index(lines: list, mark: str):
+-    """The index of a marker line, or None. Same COLUMN-0, one-trailing-CR contract as apply_region."""
+-    for i, l in enumerate(lines):
+-        if check_marker_line(l, mark):
+-            return i
+-    return None
++    """The index of a marker line, or None. Same COLUMN-0, one-trailing-CR contract as apply_region: the
++    prefix test only spares the call on a line that cannot be the marker."""
++    return next((i for i, l in enumerate(lines) if l.startswith(mark) and check_marker_line(l, mark)), None)
+ 
+ 
+ SLOT_LIMITS = "build-readme-slot-limits.txt"
+-- 
+2.56.1.windows.1
+
+From 7dcfd23fbd26a09bd58b8b1057149ec5e0cf8f03 Mon Sep 17 00:00:00 2001
+From: 2-plain <2-plain@example.invalid>
+Date: Sun, 27 Dec 2026 13:31:29 +0200
+Subject: [PATCH] perf(build-index): a build's README and records are looked up
+ by folder, not scanned for
+
+collect() asked whether each build's README is in the list of every tracked memory
+path, and plan() walked every record of the tree once per build. The first now asks
+the per-folder grouping collect() has already made; the second groups the records by
+folder in one walk. Order and content of each build's records are unchanged.
+
+Class: algorithmic cost
+Predicted: one walk over the bound records in plan() in place of one per build, 254 in this tree, and no list search over the tracked paths per build
+Claims: speed
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/memory-tree/gen_build_index.py | 10 ++++++----
+ 1 file changed, 6 insertions(+), 4 deletions(-)
+
+diff --git a/tools/memory-tree/gen_build_index.py b/tools/memory-tree/gen_build_index.py
+index e4d9ed8ce0..51d5798459 100644
+--- a/tools/memory-tree/gen_build_index.py
++++ b/tools/memory-tree/gen_build_index.py
+@@ -1731,7 +1731,7 @@ def collect(root: str, conf: dict, backlog_out: dict | None = None) -> list:
+     add_leg_counts(LEG_COUNTS.setdefault("spec-head", {}), got)
+     for slug in slugs:
+         readme = f"{m}/builds/{slug}/README.md"
+-        if readme not in tracked:
++        if readme not in by_slug.get(slug, ()):
+             # A FILING HOME, under `builds` ONLY. A folder holding one tracked `BACKLOG.md` and
+             # nothing else is where a straggler's relocated asks land before any build claims them.
+             # It has no front matter because it is not a build, and it must reach neither LIVE.md
+@@ -3820,11 +3820,13 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
+         print(f"build-index: record scan declined ({exc}); READMEs render without record tables",
+               file=sys.stderr)
+         binds_all = {}
++    housed: dict = {}           # build slug -> its records, `record_paths` putting each under builds/<slug>/
++    for p, rec in binds_all.items():
++        if rec["state"] in ("bound", "unbound"):
++            housed.setdefault(p[len(f"{m}/builds/"):].split("/", 1)[0], []).append(dict(rec, path=p))
+     for b in builds:
+-        pre = f"{m}/builds/{b['slug']}/"
+         b["root"] = root        # what a record's repo-relative path joins to (TOOL-dFoldedAudit-6 S3)
+-        b["records"] = [dict(rec, path=p) for p, rec in binds_all.items()
+-                        if p.startswith(pre) and rec["state"] in ("bound", "unbound")]
++        b["records"] = housed.get(b["slug"], [])
+     # TOOL-dTotalRecall-4 S5 — beside the bindings, what the routing region names: whether the run
+     # state is tracked, and the count of the build's own asks the backlog fold reads OPEN, None where
+     # the build tracks no BACKLOG.md.
+-- 
+2.56.1.windows.1
+
+From 4fd06d1fadca035f8974cc5a6d3dc36f3dd62b23 Mon Sep 17 00:00:00 2001
+From: 2-plain <2-plain@example.invalid>
+Date: Sun, 27 Dec 2026 13:33:08 +0200
+Subject: [PATCH] perf(build-index): the ledger scan reads the listing the
+ render already holds
+
+plan() lists every tracked path for the record bindings, then ran git ls-files a
+second time for the paths under ledger/. It now selects them from the first listing,
+a name git C-quotes included. The second branch of tracked_set, a third listing used
+only when no record bound, asked the same listing's question and is gone.
+
+Class: needless process spawns
+Predicted: one git process fewer per --check and --write
+Claims: work
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/memory-tree/gen_build_index.py | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/tools/memory-tree/gen_build_index.py b/tools/memory-tree/gen_build_index.py
+index e4d9ed8ce0..c6eb0225da 100644
+--- a/tools/memory-tree/gen_build_index.py
++++ b/tools/memory-tree/gen_build_index.py
+@@ -3828,8 +3828,7 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
+     # TOOL-dTotalRecall-4 S5 — beside the bindings, what the routing region names: whether the run
+     # state is tracked, and the count of the build's own asks the backlog fold reads OPEN, None where
+     # the build tracks no BACKLOG.md.
+-    tracked_set = set(tracked_all) if binds_all else {p for p in run("git", "ls-files", "--", m + "/", cwd=root)
+-                                                          .split("\n") if p}
++    tracked_set = set(tracked_all)
+     fold = reading.get("fold")
+     asks_by_path = {f.path: f.asks for f in getattr(reading.get("corpus"), "files", ())}
+     for b in builds:
+@@ -3933,8 +3932,9 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
+         grammar)
+     artifacts.update(render_shards(builds, m, grammar))
+     # Orphans: a tracked file under ledger/ that this render does not produce. The DELETABLE set is
+-    # bounded to the month-shard NAME; anything else is reported and left alone.
+-    tracked = [p for p in run("git", "ls-files", "--", f"{m}/ledger/", cwd=root).split("\n") if p]
++    # bounded to the month-shard NAME; anything else is reported and left alone. Git prints a name it
++    # C-quotes with a leading `"`, which the prefix is read past.
++    tracked = [p for p in tracked_all if p.removeprefix('"').startswith(f"{m}/ledger/")]
+     orphans, unmanaged = [], []
+     for p in tracked:
+         if p in artifacts:
+-- 
+2.56.1.windows.1
+
+From b6b35a87171aaeb878f8244431e4511ff28b4d27 Mon Sep 17 00:00:00 2001
+From: 2-plain <2-plain@example.invalid>
+Date: Sun, 27 Dec 2026 13:35:55 +0200
+Subject: [PATCH] perf(policy): the arms share one read of the catalogue and of
+ the tracked code
+
+Eight arms each parsed the catalogue through load_rows, and three arms each listed
+and opened every tracked code file outside the kit. main() now holds both for its
+one run of ARMS and drops them after it. Outside main() nothing is held, so the
+fixture, which edits a repository between two arms, still reads the disk each time.
+
+Class: repeated reads or parses
+Predicted: four git processes, two opens per tracked code file (about 900) and seven parses of catalogue.toml fewer per run
+Claims: work, speed
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/policy/check_policy.py | 36 +++++++++++++++++++++++++++---------
+ 1 file changed, 27 insertions(+), 9 deletions(-)
+
+diff --git a/tools/policy/check_policy.py b/tools/policy/check_policy.py
+index 14bfeabb7d..7b9fce43a4 100644
+--- a/tools/policy/check_policy.py
++++ b/tools/policy/check_policy.py
+@@ -464,11 +464,23 @@ POLICY_REL = "/".join(POLICY_FILE)
+ FIXTURE_REMOTE = "upstream"
+ PLANTED = "zz.planted"
+ 
++# What several arms read alike, {key: value}, held for the one run of ARMS `main` makes. None outside
++# it, where the fixture edits a repository between two arms, so each arm there reads the disk.
++_RUN_READS = None
++
++
++def read_once(key, read):
++    """`read()`, called once per `key` while `main` runs ARMS and on every call otherwise."""
++    held = {} if _RUN_READS is None else _RUN_READS
++    if key not in held:
++        held[key] = read()
++    return held[key]
++
+ 
+ def load_rows(kit):
+     """-> (rows, None), or (None, the one finding a catalogue that does not parse is)."""
+     try:
+-        return policy.load_catalogue(kit), None
++        return read_once(("catalogue", kit), lambda: policy.load_catalogue(kit)), None
+     except (OSError, tomllib.TOMLDecodeError) as exc:
+         return None, (policy.CATALOGUE, f"does not parse: {exc}")
+ 
+@@ -1287,6 +1299,12 @@ def derive_code_files(repo, kit):
+             if f and not f.startswith(skip) and not READER_SKIPPED.search(f)]
+ 
+ 
++def read_code_texts(repo, kit):
++    """[(path, its text or None)] of `derive_code_files`, one read for the three arms that scan them."""
++    return read_once(("code", repo, kit), lambda: [(f, policy.read_text_or_none(Path(repo, f)))
++                                                   for f in derive_code_files(repo, kit)])
++
++
+ # A READ of a file, never a mention (TOOL-dGroundRules-21 S18): a call or command that opens it,
+ # followed on its line by the file's name.
+ READ_SHAPE = r"(?:readFileSync|\bopen\(|\bcat\b|git show)"
+@@ -1303,10 +1321,9 @@ def arm_single_reader(repo, path, reader_dir, const=""):
+     name = posixpath.basename(path)
+     rx = re.compile(READ_SHAPE + r".*" + re.escape(name) + (rf"|\b{re.escape(const)}\b" if const else ""))
+     prefix = (policy.run_git(reader_dir, "rev-parse", "--show-prefix") or "").strip()
+-    files = derive_code_files(repo, reader_dir)
++    files = read_code_texts(repo, reader_dir)
+     out = []
+-    for f in files:
+-        text = policy.read_text_or_none(Path(repo, f))
++    for f, text in files:
+         if text is None or (name not in text and not (const and const in text)):
+             continue
+         doc = derive_docstring_lines(text) if f.endswith(".py") else set()
+@@ -1389,9 +1406,9 @@ def arm_cap_census(repo, kit):
+         if cap.name not in CAP_CASES:
+             out.append((cap.name, f"has no budgets-cap-{cap.name} case in CAP_CASES"))
+     out += [(name, "is a CAP_CASES case for no census row") for name in CAP_CASES if name not in census]
+-    files, asked = derive_code_files(repo, kit), 0
+-    for f in files:
+-        for cap in scan_cap_requests(policy.read_text_or_none(Path(repo, f)) or ""):
++    files, asked = read_code_texts(repo, kit), 0
++    for f, text in files:
++        for cap in scan_cap_requests(text or ""):
+             asked += 1
+             if cap is not None and cap not in census:
+                 out.append((cap, f"is requested by {f} and names no census row"))
+@@ -8137,7 +8154,7 @@ USAGE = "usage: python check_policy.py [--repo <dir>] | --fixture [--strict-from
+ 
+ 
+ def main(argv):
+-    global STRICT_FROM
++    global STRICT_FROM, _RUN_READS
+     if argv == ["--live"]:
+         return run_live()
+     if argv[:1] == ["--fixture"]:
+@@ -8159,13 +8176,14 @@ def main(argv):
+     if not repo or not Path(repo).is_dir():
+         print(f"policy-check: no repository to grade ({repo or 'the working directory is in none'})", file=sys.stderr)
+         return 2
+-    red = 0
++    red, _RUN_READS = 0, {}
+     for arm in ARMS:
+         verdict, findings = run_arm(arm, repo, KIT)
+         print(f"policy-check: {arm.name} · {verdict}")
+         for key, why in findings:
+             print(f"  {key}: {why}")
+         red += len(findings)
++    _RUN_READS = None
+     return 1 if red else 0
+ 
+ 
+-- 
+2.56.1.windows.1
+
+From 6ca695d45d8894d7df36ecae2277f337dc824a8d Mon Sep 17 00:00:00 2001
+From: 2-plain <2-plain@example.invalid>
+Date: Sun, 27 Dec 2026 13:38:23 +0200
+Subject: [PATCH] perf(policy): arm_mirror_landed reads the landed revision
+ once for all its keys
+
+The arm called policy.resolve for each key the policy file sets, and every call ran
+the remote ladder, resolved the landed commit and read the overlay and the policy
+file from git again. It now makes the one read_revision read that render_mirror
+makes and answers every key from it. A read that refuses is still tried, and still
+refuses, per key.
+
+Class: needless process spawns
+Predicted: about eight git processes fewer per policy key after the first, some 60 in this tree, wherever a landed revision resolves
+Claims: work, speed
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/policy/check_policy.py | 11 ++++++-----
+ 1 file changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/tools/policy/check_policy.py b/tools/policy/check_policy.py
+index 14bfeabb7d..62c76109aa 100644
+--- a/tools/policy/check_policy.py
++++ b/tools/policy/check_policy.py
+@@ -605,9 +605,9 @@ def render_get(value):
+ 
+ def arm_mirror_landed(repo, kit):
+     """For each key the policy file at the landed revision L sets, the helper's CLI, `node
+-    policy-mirror.js get <key> --repo <repo>`, one call per key, against the reader's `resolve` at L
+-    as `get` prints it: a value the two answer differently, or one refusing where the other answers,
+-    is a finding. A landed revision that does not resolve is announced, and one whose policy file
++    policy-mirror.js get <key> --repo <repo>`, one call per key, against the reader's answer at L, one
++    `read_revision` read for every key, as `get` prints it: a value the two answer differently, or one
++    refusing where the other answers, is a finding. A landed revision that does not resolve is announced, and one whose policy file
+     sets no key is a population of 0, announced by its `empty` (TOOL-dGroundRules-25 S26)."""
+     try:
+         sha, _how = policy.derive_landed_revision(repo)
+@@ -620,10 +620,11 @@ def arm_mirror_landed(repo, kit):
+         return 0, f"no landed revision: {exc.why}", []
+     except tomllib.TOMLDecodeError:
+         return 0, f"{POLICY_REL} at {sha[:8]} is not TOML, so it sets no key to compare", []
+-    out = []
++    out, read = [], None
+     for key in keys:
+         try:
+-            want = (0, render_get(policy.resolve(key, repo).value))
++            path, read = policy.parse_key(key), read or policy.read_revision(repo)
++            want = (0, render_get(policy.resolve_read(path, policy.read_catalogue_row(path, read["rows"]), read).value))
+         except policy.Refusal as exc:
+             want = (2, str(exc))
+         try:
+-- 
+2.56.1.windows.1
+
+From 18a5cdf8f809c4748b983df51e34590588986fa8 Mon Sep 17 00:00:00 2001
+From: 2-plain <2-plain@example.invalid>
+Date: Sun, 27 Dec 2026 13:49:18 +0200
+Subject: [PATCH] perf(record-kinds): the row grader asks git once per
+ registry, not once per home and citation
+
+check_row ran one git ls-files per tracked home, to learn whether it names a
+directory, and one per cited purpose source. read_row_paths asks both for the whole
+registry in two calls. A home is still asked alone when some home holds a file as a
+directory or the call failed, and a cited path the listing lacks is still put to
+git, so every red and every refusal keeps its words.
+
+Class: needless process spawns
+Predicted: --check starts two git processes in place of one per tracked home and one per cited purpose, about 80 in this tree, wherever memory.map-purpose reads
+Claims: work, speed
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+---
+ tools/memory-tree/record_kinds.py | 35 +++++++++++++++++++++----------
+ 1 file changed, 24 insertions(+), 11 deletions(-)
+
+diff --git a/tools/memory-tree/record_kinds.py b/tools/memory-tree/record_kinds.py
+index 506ef3059f..16ae2c72dd 100644
+--- a/tools/memory-tree/record_kinds.py
++++ b/tools/memory-tree/record_kinds.py
+@@ -454,11 +454,21 @@ def check_column_docs(doc: str, readme: str) -> list[str]:
+     return reds
+ 
+ 
+-def check_home(home, at: str, form, root) -> list[str]:
++def read_row_paths(root, rows: list[dict]) -> tuple[set, bool]:
++    """`(tracked, no_dirs)`, asked of git once for every row `check_row` grades: every tracked path, and
++    whether no tracked file sits under any row's home read as a directory, so no home needs asking alone."""
++    under = [f":(glob){g}/**" for r in rows for g in derive_home_globs(r.get("home"))
++             if "**" not in g.split("/") and not g.startswith((COMMON_DIR_HOME, REF_HOME))]
++    p = run_git(root, "ls-files", "-z", "--", *under)
++    return set(run_git(root, "ls-files", "-z").stdout.split("\0")), p.returncode == 0 and not p.stdout
++
++
++def check_home(home, at: str, form, root, no_dirs: bool = False) -> list[str]:
+     """The reds of one row's `home`: one glob or a non-empty list, each a tracked-path glob, `refs/gov/<glob>`
+     or `<git-common-dir>/<glob>`; a `fields` row's one tracked glob. A tracked-path glob naming a directory
+     is red (TOOL-dTotalRecall-42 S4): one ending in `/`, or one with no `**` segment for which `<glob>/**`
+-    lists a tracked file at `root`, since `:(glob)` reads a directory as no file at all."""
++    lists a tracked file at `root`, since `:(glob)` reads a directory as no file at all; `no_dirs` is
++    `read_row_paths`' answer that none does."""
+     if not (isinstance(home, str) or (isinstance(home, list) and home and all(isinstance(h, str) for h in home))):
+         return [f"{at}: `home` is neither a glob nor a non-empty list of globs"]
+     globs = derive_home_globs(home)
+@@ -473,7 +483,8 @@ def check_home(home, at: str, form, root) -> list[str]:
+             reds.append(f"{at}: home {g!r} is none of a tracked-path glob, `{REF_HOME}<glob>` or `{COMMON_DIR_HOME}<glob>`")
+         elif form == "fields" and (lead or not isinstance(home, str)):
+             reds.append(f"{at}: a `fields` row's home {g!r} is not one tracked-path glob, the population it grades")
+-        elif not lead and (g.endswith("/") or ("**" not in g.split("/") and read_tracked(root, g + "/**"))):
++        elif not lead and (g.endswith("/") or (not no_dirs and "**" not in g.split("/")
++                                               and read_tracked(root, g + "/**"))):
+             reds.append(f"{at}: home {g!r} names a directory, which `:(glob)` reads as no file: name the glob of "
+                         f"its records")
+     return reds
+@@ -489,8 +500,9 @@ def check_iso_date(text: str) -> bool:
+     return True
+ 
+ 
+-def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
+-    """The reds one row earns on its own, each naming the row."""
++def check_row(row: dict, n: int, legs: set, root, tool_rel: str, paths=(frozenset(), False)) -> list[str]:
++    """The reds one row earns on its own, each naming the row. `paths` is `read_row_paths`' answer over every
++    row; without it git is asked per home and per citation."""
+     name = row.get("name") if isinstance(row.get("name"), str) and row.get("name") else f"#{n}"
+     at, reds = f"row {name}", []
+     for col in REQUIRED:
+@@ -538,7 +550,7 @@ def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
+     if isinstance(row.get("lifecycle"), str) and row["lifecycle"] not in LIFECYCLES:
+         reds.append(f"{at}: the column `lifecycle` {row['lifecycle']!r} is not one of {', '.join(LIFECYCLES)}")
+     if "home" in row and not sentinel:
+-        reds += check_home(row["home"], at, form, root)
++        reds += check_home(row["home"], at, form, root, paths[1])
+     readers, none_why = row.get("readers"), row.get("readers-none")
+     if "readers" in row and not (isinstance(readers, list) and all(isinstance(r, str) and r for r in readers)):
+         reds.append(f"{at}: `readers` is not a list of read keys")
+@@ -548,7 +560,7 @@ def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
+     elif readers and "readers-none" in row:
+         reds.append(f"{at}: `readers` names keys and `readers-none` says no role reads the kind: keep one")
+     if "purpose" in row:
+-        reds += check_purpose_cell(row["purpose"], at, root)
++        reds += check_purpose_cell(row["purpose"], at, root, paths[0])
+     try:
+         read_sections(row)
+     except RecordKindsError as e:
+@@ -591,10 +603,10 @@ def check_row(row: dict, n: int, legs: set, root, tool_rel: str) -> list[str]:
+     return reds
+ 
+ 
+-def check_purpose_cell(purpose, at: str, root) -> list[str]:
++def check_purpose_cell(purpose, at: str, root, known=frozenset()) -> list[str]:
+     """S1's grammar of one row's `purpose`: `{ text, source }` or `{ pending }`, no other key and never both
+     forms; `text` one line of at most `PURPOSE_BYTES`; `source` `owner` or `<path>:<line>`, a tracked path
+-    and a line inside it."""
++    and a line inside it. Git is asked only for a path `known`, the tracked paths in hand, lacks."""
+     if not isinstance(purpose, dict):
+         return [f"{at}: `purpose` is not a table: write {{ text, source }} or {{ pending }}"]
+     reds = [f"{at}: `purpose.{k}` is no purpose key ({', '.join(PURPOSE_KEYS)})" for k in purpose if k not in PURPOSE_KEYS]
+@@ -617,7 +629,7 @@ def check_purpose_cell(purpose, at: str, root) -> list[str]:
+     if m is None:
+         return reds + [f"{at}: `purpose.source` {source!r} is neither `owner` nor `<path>:<line>`"]
+     path = pathlib.Path(root, m["path"])
+-    tracked = run_git(root, "ls-files", "--", f":(literal){m['path']}").stdout.strip()
++    tracked = m["path"] in known or run_git(root, "ls-files", "--", f":(literal){m['path']}").stdout.strip()
+     if not tracked or not path.is_file():
+         return reds + [f"{at}: `purpose.source` {source!r} cites {m['path']}, which is no tracked file"]
+     if int(m["line"]) > len(path.read_bytes().decode("utf-8", "replace").rstrip("\n").split("\n")):
+@@ -1488,8 +1500,9 @@ def check_record_kinds(root, typed_kinds=None, kit_rel: str | None = None) -> tu
+     reds = [] if legs is not None else [f"{tool_rel}/{LEGS} is absent or unreadable, so no `check` resolves"]
+     legs = legs or set()
+     names = [r.get("name") for r in rows]
++    row_paths = read_row_paths(root, rows)
+     for n, row in enumerate(rows, 1):
+-        reds += check_row(row, n, legs, root, tool_rel)
++        reds += check_row(row, n, legs, root, tool_rel, row_paths)
+     reds += check_writer_programs(rows, root, tool_rel)
+     reds += [f"row {k}: declared twice" for k in sorted({x for x in names if isinstance(x, str) and names.count(x) > 1})]
+     ledger_lines, ledger_reds = check_ledger_homes(root, rows, legs)
+-- 
+2.56.1.windows.1
+

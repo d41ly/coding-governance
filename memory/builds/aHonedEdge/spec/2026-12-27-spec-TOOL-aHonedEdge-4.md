@@ -1,6 +1,6 @@
 # TOOL-aHonedEdge-4 — the trial: the aimed look against the plain closing look on the same three builds
 
-**Status:** INPROGRESS · rev-2 · 2026-12-27 · node a · Tier-2 · base a030d58b · streams tooling · order 4
+**Status:** CLOSED · rev-2 · 2026-12-27 · node a · Tier-2 · base a030d58b · streams tooling · order 4
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,16 @@
 | [2026-12-27-build-TOOL-aHonedEdge-4-1-trial.py](../build/2026-12-27-build-TOOL-aHonedEdge-4-1-trial.py) | log | — |
 | [2026-12-27-build-TOOL-aHonedEdge-4-2-subjects.json](../build/2026-12-27-build-TOOL-aHonedEdge-4-2-subjects.json) | log | — |
 | [2026-12-27-build-TOOL-aHonedEdge-4-3-looks.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-4-3-looks.tsv) | log | — |
+| [2026-12-27-build-TOOL-aHonedEdge-4-4-verdicts.json](../build/2026-12-27-build-TOOL-aHonedEdge-4-4-verdicts.json) | log | — |
+| [2026-12-27-build-TOOL-aHonedEdge-4-5-1-aimed.patch](../build/2026-12-27-build-TOOL-aHonedEdge-4-5-1-aimed.patch) | log | — |
+| [2026-12-27-build-TOOL-aHonedEdge-4-5-1-plain.patch](../build/2026-12-27-build-TOOL-aHonedEdge-4-5-1-plain.patch) | log | — |
+| [2026-12-27-build-TOOL-aHonedEdge-4-5-2-aimed.patch](../build/2026-12-27-build-TOOL-aHonedEdge-4-5-2-aimed.patch) | log | — |
+| [2026-12-27-build-TOOL-aHonedEdge-4-5-2-plain.patch](../build/2026-12-27-build-TOOL-aHonedEdge-4-5-2-plain.patch) | log | — |
+| [2026-12-27-build-TOOL-aHonedEdge-4-5-3-aimed.patch](../build/2026-12-27-build-TOOL-aHonedEdge-4-5-3-aimed.patch) | log | — |
+| [2026-12-27-build-TOOL-aHonedEdge-4-5-3-plain.patch](../build/2026-12-27-build-TOOL-aHonedEdge-4-5-3-plain.patch) | log | — |
+| [2026-12-27-build-TOOL-aHonedEdge-4-6-result.md](../build/2026-12-27-build-TOOL-aHonedEdge-4-6-result.md) | log | — |
+| [2026-12-27-build-TOOL-aHonedEdge-4-7-regrade.md](../build/2026-12-27-build-TOOL-aHonedEdge-4-7-regrade.md) | log | — |
+| [2026-12-27-build-TOOL-aHonedEdge-4-acceptance-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-4-acceptance-ledger.md) | log | — |
 | [2026-12-27-build-TOOL-aHonedEdge-4-deviation-12.md](../build/2026-12-27-build-TOOL-aHonedEdge-4-deviation-12.md) | deviation | — |
 | [2026-12-27-build-TOOL-aHonedEdge-4-deviation-13.md](../build/2026-12-27-build-TOOL-aHonedEdge-4-deviation-13.md) | deviation | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 |
