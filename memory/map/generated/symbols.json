@@ -13653,6 +13653,11 @@
       "file": "tools/loop/deploy_fixture.py"
     },
     {
+      "id": "check_review_range",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_review_rounds_step",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -37684,6 +37689,11 @@
     },
     {
       "id": "read_landing_pin",
+      "kind": "function",
+      "file": "tools/workflows/review_pin.py"
+    },
+    {
+      "id": "read_landing_prior",
       "kind": "function",
       "file": "tools/workflows/review_pin.py"
     },
