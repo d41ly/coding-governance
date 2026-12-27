@@ -2384,6 +2384,11 @@ def check_kit_path_arms(check_arm) -> None:
                   'the template line names the install\'s directory and the answer keeps its bytes', bodies[0])
         check_arm(bodies[0] == bodies[1], 'the render is the same before and after the cited file exists', bodies[1])
 
+    try:   # the drive fixture copies the real loop reader, which a smaller install does not hold
+        resolve_kit_dir('loop', 'loop_lib.py', Path(__file__).resolve().parent)
+    except LookupError as exc:
+        print(f'  unarmed: the drive half of the kit paths needs a loop kit, and {exc}')
+        return
     with tempfile.TemporaryDirectory() as td:
         c, home = iu.Case(Path(td), []), iu.DRIVE_KITS[0]
         read_git(c.top, 'init', '-q')

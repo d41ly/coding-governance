@@ -1,7 +1,7 @@
 # Fix pass — aFittedClock: an adopter's own pack, and a seed the first run staged
 
 **Serves:** research TOOL-aFittedClock-1 DEPL-aFittedClock-3
-**Caused-by:** TOOL-aFittedClock-1 DEPL-aFittedClock-3
+**Caused-by:** DEPL-aFittedClock-3
 
 ## The prompt
 
