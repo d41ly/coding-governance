@@ -36,16 +36,16 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 1 unit(s) · node a · opened 2026-12-27 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node a · opened 2026-12-27 · streams tooling
 ids TOOL-aRoomierLatch-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aRoomierLatch-1 — the `intake` and `annotations-read` packs get a budget of 30000 ms](spec/2026-12-27-spec-TOOL-aRoomierLatch-1.md) | 1 | 1 | SPECCED | rev-1 | 2026-12-27 |
+| [TOOL-aRoomierLatch-1 — the `intake` and `annotations-read` packs get a budget of 30000 ms](spec/2026-12-27-spec-TOOL-aRoomierLatch-1.md) | 1 | 1 | CLOSED | rev-1 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 3 bound to this build, across 2 record folder(s).
+Records: 6 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -73,6 +73,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-TOOL-aRoomierLatch-1-brief.md`, `2026-12-27-prompt-TOOL-aRoomierLatch-1-2-spec-writer.md` and 1 more under prompts/ |
+| briefs | `2026-12-27-prompt-TOOL-aRoomierLatch-1-brief.md`, `2026-12-27-prompt-TOOL-aRoomierLatch-1-4-builder.md` and 3 more under prompts/ |
+| logs | `2026-12-27-build-TOOL-aRoomierLatch-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aRoomierLatch/card` |
 <!-- /gen:build-routes -->

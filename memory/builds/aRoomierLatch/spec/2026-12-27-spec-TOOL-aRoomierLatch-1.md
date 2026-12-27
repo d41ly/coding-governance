@@ -1,13 +1,16 @@
 # TOOL-aRoomierLatch-1 — the `intake` and `annotations-read` packs get a budget of 30000 ms
 
-**Status:** SPECCED · rev-1 · 2026-12-27 · node a · Tier-1 · base 7a43f147 · streams tooling · order 1
+**Status:** CLOSED · rev-1 · 2026-12-27 · node a · Tier-1 · base 7a43f147 · streams tooling · order 1
 
 <!-- gen:spec-records -->
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-27-build-TOOL-aRoomierLatch-1-1-acceptance-ledger.md](../build/2026-12-27-build-TOOL-aRoomierLatch-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-27-prompt-TOOL-aRoomierLatch-1-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aRoomierLatch-1-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aRoomierLatch-1-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aRoomierLatch-1-2-spec-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aRoomierLatch-1-3-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aRoomierLatch-1-3-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aRoomierLatch-1-4-builder.md](../prompts/2026-12-27-prompt-TOOL-aRoomierLatch-1-4-builder.md) | log | — |
 | [2026-12-27-prompt-TOOL-aRoomierLatch-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aRoomierLatch-1-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
