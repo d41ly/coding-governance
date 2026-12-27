@@ -6,9 +6,9 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
-| [2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md) | log | TOOL-aHonedEdge-1 |
+| [2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-3 |
 | [2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 |
-| [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 |
+| [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-3 |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 |
 | [2026-12-27-prompt-TOOL-aHonedEdge-2-spec-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-2-spec-brief.md) | research | — |
 

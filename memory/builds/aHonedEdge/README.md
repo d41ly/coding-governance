@@ -54,7 +54,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 2 unit(s) · node a · opened 2026-12-27 · streams tooling
+**Build status:** INPROGRESS · 3 unit(s) · node a · opened 2026-12-27 · streams tooling
 ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4
 
 <!-- gen:build-units -->
@@ -62,15 +62,16 @@ ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4
 |---|---|---|---|---|---|
 | [TOOL-aHonedEdge-1 — the proof command: one commit graded against its parent](spec/2026-12-27-spec-TOOL-aHonedEdge-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-27 |
 | [TOOL-aHonedEdge-2 — the measurements: a build's touched files read by commands and ranked into one pick](spec/2026-12-27-spec-TOOL-aHonedEdge-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-27 |
+| [TOOL-aHonedEdge-3 — the improvement unit: one look at the end of a build, and only what is proved lands with it](spec/2026-12-27-spec-TOOL-aHonedEdge-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-27 |
 <!-- /gen:build-units -->
 
 Records: 21 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: TOOL-aHonedEdge-1 TOOL-aHonedEdge-2.
+Ids no `spec-audit` record has ever named: TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3.
 
-Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -79,6 +80,7 @@ Ids whose spec moved past its audited revision: none — 0 of 2 unit id(s) carry
 |---|---|---|
 | 1 | `TOOL-aHonedEdge-1` | no |
 | 2 | `TOOL-aHonedEdge-2` | no |
+| 3 | `TOOL-aHonedEdge-3` | no |
 
 A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
