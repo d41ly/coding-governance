@@ -238,3 +238,10 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-27T09:26:51Z dispatch · item f5f799a0 TOOL-dIndexedDesign-46 · reason memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-46-fix-round1-2.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-46.md tools/check-spec-tokens.test.sh
 
 2026-12-27T09:26:54Z brief · item TOOL-dIndexedDesign-46 · reason c3a0fdf154c6 memory/builds/dIndexedDesign/prompts/2026-12-27-prompt-TOOL-dIndexedDesign-46-fix-round1-2.md
+
+2026-12-27T10:12:20Z review · item dIndexedDesign · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 1 · round-minors 15
+2026-12-27T10:31:09Z draw · fix-pass · TOOL-dIndexedDesign-16 · 6/84 · 20261227T103109Z-b0b132
+
+2026-12-27T10:31:09Z dispatch · item dd2d4fd1 TOOL-dIndexedDesign-16 · reason memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-16-fix-round2.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-16.md tools/memory-tree/gen_build_index.py tools/memory-tree/README.md memory/gotchas/counts-compared-across-two-units.md memory/map/features/memory-tree.md tools/workflows/unattended-build.template.js tools/workflows/unattended-build.js tools/workflows/unattended-build.test.sh tools/run-gates/selftest-budgets.txt tools/run-gates/registry.toml tools/gate-legs.json
+
+2026-12-27T10:31:11Z brief · item TOOL-dIndexedDesign-16 · reason dc658fe5899b memory/builds/dIndexedDesign/prompts/2026-12-27-prompt-TOOL-dIndexedDesign-16-fix-round2.md
