@@ -21,8 +21,8 @@ hold-code: owner-decision
 held-from: BUILDING
 refreshed-at: a030d58b0df7daac535555a8e1aa62ffe3fa8f43 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: a669f635572aae19050806aea661467eddb0eec2
-phase: BUILDING
+witness: 88ac16c68ff55cf03c55e60dceb36c606692a89c
+phase: VERIFYING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/elastic-wozniak-8c02fd
