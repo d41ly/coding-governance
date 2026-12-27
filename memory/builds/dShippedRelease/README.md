@@ -141,7 +141,7 @@ ids DEPL-dShippedRelease-153 DEPL-dShippedRelease-154 DEPL-dShippedRelease-155 D
 | [DEPL-dShippedRelease-68 — the late records landing passes the lander after the tombstone, from a tree of its own](spec/2026-10-30-spec-DEPL-dShippedRelease-68.md) | 11 | 2 | CLOSED | rev-7 | 2026-12-27 |
 | [DEPL-dShippedRelease-69 — a landing that closes by carry-forward hands its lease back, so a second run of one slug can acquire it](spec/2026-10-30-spec-DEPL-dShippedRelease-69.md) | 11 | 2 | CLOSED | rev-7 | 2026-12-27 |
 | [DEPL-dShippedRelease-15 — promotion through environments: the `integrations` kit, the seven `release.*` items and a compare-and-swap on every promote](spec/2026-10-30-spec-DEPL-dShippedRelease-15.md) | 12 | 2 | INPROGRESS | rev-8 | 2026-12-26 |
-| [DEPL-dShippedRelease-51 — the landing review's base is the recorded tip before the push](spec/2026-10-30-spec-DEPL-dShippedRelease-51.md) | 12 | 2 | CLOSED | rev-4 | 2026-12-26 |
+| [DEPL-dShippedRelease-51 — the landing review's base is the recorded tip before the push](spec/2026-10-30-spec-DEPL-dShippedRelease-51.md) | 12 | 2 | CLOSED | rev-5 | 2026-12-27 |
 | [DEPL-dShippedRelease-52 — a landing with no outcome record derives its prior tip from the nearest first-parent merge](spec/2026-10-30-spec-DEPL-dShippedRelease-52.md) | 12 | 2 | DEFERRED | rev-4 | 2026-12-26 |
 | [DEPL-dShippedRelease-60 — `--deploy review` reads its own field first, so a re-walk neither re-fires nor overwrites a disposal](spec/2026-10-30-spec-DEPL-dShippedRelease-60.md) | 12 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 | [DEPL-dShippedRelease-73 — `check_landing_review` re-derives its pass from sources the field does not control](spec/2026-10-30-spec-DEPL-dShippedRelease-73.md) | 12 | 2 | DEFERRED | rev-4 | 2026-12-26 |
@@ -239,7 +239,7 @@ ids DEPL-dShippedRelease-153 DEPL-dShippedRelease-154 DEPL-dShippedRelease-155 D
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 440 bound to this build, across 4 record folder(s).
+Records: 442 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -356,7 +356,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-DEPL-dShippedRelease-92-fold.md`, `2026-12-27-prompt-DEPL-dShippedRelease-92-build-brief.md` and 179 more under prompts/ |
+| briefs | `2026-12-27-prompt-DEPL-dShippedRelease-92-fold.md`, `2026-12-27-prompt-DEPL-dShippedRelease-92-build-brief.md` and 181 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-27-build-DEPL-dShippedRelease-92-deviation-919.md`, `2026-12-27-build-DEPL-dShippedRelease-92-deviation-918.md` and 163 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
