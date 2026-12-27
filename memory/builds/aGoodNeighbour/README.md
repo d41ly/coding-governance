@@ -47,16 +47,16 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 1 unit(s) · node a · opened 2026-12-27 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node a · opened 2026-12-27 · streams tooling
 ids TOOL-aGoodNeighbour-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aGoodNeighbour-1 — an extractor's version is derived from the kit its registry sits in](spec/2026-12-27-spec-TOOL-aGoodNeighbour-1.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-27 |
+| [TOOL-aGoodNeighbour-1 — an extractor's version is derived from the kit its registry sits in](spec/2026-12-27-spec-TOOL-aGoodNeighbour-1.md) | — | 2 | CLOSED | rev-2 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 11 bound to this build, across 3 record folder(s).
+Records: 17 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -81,7 +81,8 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-TOOL-aGoodNeighbour-1-build-brief.md`, `2026-12-27-prompt-TOOL-aGoodNeighbour-1-brief.md` and 4 more under prompts/ |
+| briefs | `2026-12-27-prompt-TOOL-aGoodNeighbour-1-fold.md`, `2026-12-27-prompt-TOOL-aGoodNeighbour-1-build-brief.md` and 9 more under prompts/ |
+| reviews | `2026-12-27-review-TOOL-aGoodNeighbour-1-diff-review-round1.md` |
 | deviation | `2026-12-27-build-TOOL-aGoodNeighbour-1-deviation-2.md`, `2026-12-27-build-TOOL-aGoodNeighbour-1-deviation-1.md` |
 | research | `2026-12-27-build-TOOL-aGoodNeighbour-1-research-live-versions.md` |
 | logs | `2026-12-27-build-TOOL-aGoodNeighbour-1-runlog-8bd4d729.md`, `2026-12-27-build-TOOL-aGoodNeighbour-1-1-acceptance-ledger.md` |

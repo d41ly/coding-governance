@@ -1,6 +1,6 @@
 # TOOL-aGoodNeighbour-1 — an extractor's version is derived from the kit its registry sits in
 
-**Status:** INPROGRESS · rev-1 · 2026-12-27 · node a · Tier-2 · base 8bd4d729 · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-27 · node a · Tier-2 · base 8bd4d729 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -15,8 +15,14 @@
 | [2026-12-27-prompt-TOOL-aGoodNeighbour-1-2-orienter.md](../prompts/2026-12-27-prompt-TOOL-aGoodNeighbour-1-2-orienter.md) | log | — |
 | [2026-12-27-prompt-TOOL-aGoodNeighbour-1-3-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aGoodNeighbour-1-3-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aGoodNeighbour-1-4-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aGoodNeighbour-1-4-spec-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aGoodNeighbour-1-5-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aGoodNeighbour-1-5-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aGoodNeighbour-1-6-builder.md](../prompts/2026-12-27-prompt-TOOL-aGoodNeighbour-1-6-builder.md) | log | — |
+| [2026-12-27-prompt-TOOL-aGoodNeighbour-1-7-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aGoodNeighbour-1-7-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aGoodNeighbour-1-8-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aGoodNeighbour-1-8-spec-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aGoodNeighbour-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aGoodNeighbour-1-brief.md) | research | — |
 | [2026-12-27-prompt-TOOL-aGoodNeighbour-1-build-brief.md](../prompts/2026-12-27-prompt-TOOL-aGoodNeighbour-1-build-brief.md) | journal | — |
+| [2026-12-27-prompt-TOOL-aGoodNeighbour-1-fold.md](../prompts/2026-12-27-prompt-TOOL-aGoodNeighbour-1-fold.md) | research | — |
+| [2026-12-27-review-TOOL-aGoodNeighbour-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-aGoodNeighbour-1-diff-review-round1.md) | diff-review | — |
 
 <!-- /gen:spec-records -->
 
@@ -150,8 +156,10 @@ each it copies, untracked, the modules a build loads:
 - `tag_index.py` and `policy_value.py` of the installed playbook kit
 - `tree_lib.py`, `id_grammar.py` and `import_walk.py` of the installed memory-tree kit
 
-They are the shipped files, never stubs, found through `KIT_DIR` and `resolve_memory_tree`, and laid out at the
-fixture's own prefix by `derive_tool_rel`. The closure walk skips a module that is not there, as it does one of the
+They are the shipped files, never stubs, laid out at the fixture's own prefix by `derive_tool_rel`. The playbook files
+are found through `KIT_DIR`. The memory-tree files are found in the directory of the module `load_memory_tree` answers,
+which `resolve_memory_tree` finds. The plant does not call `resolve_memory_tree` itself: the BASE `tag_index.py` has no
+such function, so a staged red over it would stop before step 1. The closure walk skips a module that is not there, as it does one of the
 standard library. That keeps the plant quick: a copy of the whole closure made each build several times slower. If
 the kit comes to need another module at import, the child process fails and the plant with it.
 
@@ -173,7 +181,7 @@ asks after, so an earlier step's loss cannot stand in for its own. A failed step
 | 1 | `one` builds; `two`, its `tree_lib.py` edited, builds and adds versions | the two version maps differ; the next build of `one` parses nothing and `practice.land` answers one row | `one` parses again |
 | 2 | `two` is built; `one`, its `fixture_tags.py` edited, builds | the same for `two`. `one` sorts first, so the bytes alone are at fault | `two` parses again |
 | 3 | `two` gets the shipped `tree_lib.py` back, so all memory-tree bytes are equal; `one` gets an edited `tag_index.py` and builds; `two`, its `fixture_tags.py` edited, builds | the memory-tree files compare equal and the `tag_index` versions differ; the next build of `one` parses nothing and answers. `two` sorts last, so the order alone is at fault | `one` parses again |
-| 4 | `three`, its `tree_lib.py` edited, builds, then is removed and pruned; `two` is built; `one` is edited and builds | both ledgers held `three`'s citation version, and hold it no more; the next build of `two` parses nothing | `two` parses again |
+| 4 | `three`, its `tree_lib.py` edited, builds, then is removed and pruned; `two` is built; `one`, its `tree_lib.py` edited, builds | both ledgers held `three`'s citation version, and hold it no more; the next build of `two` parses nothing. `one` sorts first, so with equal memory-tree bytes the code as it stands would hold the step too | `two` parses again |
 | 5 | `two` is built and its memory-tree directory renamed; `one` is edited and builds | one `collected nothing` line names `two` and memory-tree; no ledger row is gone; `practice.land` answers | `two`'s rows go, no refusal |
 | 6 | the directory is renamed back, `two` is built and its `fixture_tags.py` removed; `one` is edited and builds | one `collected nothing` line names `two` and that module; no ledger row is gone | `two`'s rows go, no refusal |
 
@@ -214,6 +222,10 @@ revert is a checkout.
 - `tools/playbook/README.md`
 - `help/tags.md`
 - `memory/map/generated/symbols.json`, regenerated for the new functions
+
+The pass commit also holds the unit's acceptance ledger, its deviation records, and what the pre-commit hook renders
+from them and stages: the live index, the build README and this spec's records table. Only the index generator
+moves those three.
 
 ### Bug classes
 
@@ -301,6 +313,9 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-27 · initial draft.
+- rev-2 · 2026-12-27 · section 4 folded to what was built at 33033cbcbf: Files touched, by
+  `2026-12-27-build-TOOL-aGoodNeighbour-1-deviation-1`, and The plant, by
+  `2026-12-27-build-TOOL-aGoodNeighbour-1-deviation-2`.
 
 ## 10. Reuse audit
 

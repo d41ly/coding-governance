@@ -7,8 +7,10 @@
 Every observation is of 2026-12-27 on node a. Each plant ran alone, in its own scratch repository. No self-test suite, no gate
 and no bar ran: `tags bundle selftest`, which runs the new row beside the others, is owed, and so are the other legs of section 7.
 
-**AC9 is owed.** Its two commands are the legs `tags (the resolver's checks)` and `recall floor`, which the builder's role may
-not run, and the criterion reads the committed unit. The main loop runs them and adds the AC9 line below.
+The builder's role may not run AC9's two commands, so the main loop ran them over the committed unit.
+
+The observations below were made over 2e3a0ef7b3, the unit's commit on the first run's branch. That branch could not land, so
+the commit was replayed as 33033cbcbf onto the advertised tip. The two hold the same bytes in every product file they change.
 
 ## The plant, red and green
 
@@ -44,3 +46,8 @@ Over the BASE bytes steps 1 to 4 each printed `next build parsed 2 blobs`, step 
   differ from this one's among them. One more, with no registry, printed `no reg`. (PINNED, 2026-12-27)
 - AC8 — `grep -c "memory-tree kit cannot be found" tools/playbook/README.md help/tags.md` — 1 in each; the grep for the old
   sentence in `tools/playbook/tag_index.py` printed 0.
+- AC9 — `python tools/playbook/gov_tag.py check` — exit 0 at db77312b75, `0 red` and `0 blobs parsed`. The first run, at the unit's
+  commit, built the index at the new versions in 20m48s and was red on two bare citations of the build's own brief, since
+  pinned. `python tools/memory-recall/check-recall.py` exited 0, `RECALL_FLOOR ok`, 17m40s while it wrote its own rows at the
+  new versions and 2m57s on the next run, with other sessions' bars on the node. (PINNED, 2026-12-27)
+- seen-red — `tags bundle selftest` — red `33033cbcbf` — green `33033cbcbf` — the `neighbour-kit` arm, in a scratch copy: the BASE `tag_index.py`, red at every step, and every stored pair added to the live set, red at step 4 alone
