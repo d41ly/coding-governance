@@ -311,7 +311,8 @@ fail=0
 # 209 = 207 + the two rows of DEPL-dShippedRelease-72's fix pass, 99 and 100, counted off the block; no suite ran
 # in the pass.
 # 212 = 209 + DEPL-dShippedRelease-93's three rows, 101 to 103, counted off the block; no suite ran in the pass.
-FLOOR_ASSERTIONS=212
+# 215 = 212 + DEPL-dShippedRelease-13's three rows, pm10 to pm12, counted off the block; no suite ran in the pass.
+FLOOR_ASSERTIONS=215
 # An arm that meets another landing's ticket fails at once instead of waiting for it (TOOL-aQueuedLanding-1).
 # The life is the lander's default: one inherited from the machine would red arms 65 and 66.
 export GOV_LANDING_TICKET_WAIT=0; unset GOV_LANDING_TICKET_LIFE
@@ -1421,8 +1422,8 @@ run_pm_case() {  # case · gate-env GATE_POST_MERGE line or '' -> pm_out pm_rc p
   pm_secs=$(( $(date +%s) - s )); pm_sha=$(git rev-parse HEAD)
 }
 run_pm_case p1 $'GATE_POST_MERGE=local\n'; o1=$pm_out; r1=$pm_rc; s1=$pm_secs; h1=$pm_sha
-run_pm_case p3 $'GATE_POST_MERGE=ci\n'; o3=$pm_out
-run_pm_case p4 ''; o4=$pm_out
+run_pm_case p3 $'GATE_POST_MERGE=ci\n'; o3=$pm_out; h3=$pm_sha
+run_pm_case p4 ''; o4=$pm_out; h4=$pm_sha
 run_pm_case p5 $'GATE_POST_MERGE=yes\n'; o5=$pm_out
 run_pm_case p6r $'GATE_POST_MERGE=local\n'
 run_pm_case p6 ''; o6=$pm_out                       # R declares local, the landed commit deletes it
@@ -1437,6 +1438,18 @@ export MARK="$tmp/pm-mark-p8"
 o8=$(cd "$tmp/wt6" && echo u8 > src-u8.txt && git add src-u8.txt && git commit -q -m "TOOL-tBFix-1: unit" \
   && bash "$lander" --prepare --slug tBFix >/dev/null 2>&1 && bash "$lander" --land --slug tBFix 2>&1)
 h8=$(git -C "$tmp/wt6" rev-parse HEAD)
+rec8=$(cat "$gcd6/gate-post-merge.start" 2>/dev/null)
+# --post-merge, DEPL-dShippedRelease-13 S4: p4's commit declares no key and started nothing; asked by name it
+# starts, and asked again it is shown. p3's declares `ci`. Neither call lands or takes a ticket.
+export MARK="$tmp/pm-mark-p10"
+o10=$(bash "$lander" --post-merge "$h4" --slug tBFix 2>&1); r10=$?
+rec10=$(cat "$gcd6/gate-post-merge.start" 2>/dev/null)
+export MARK="$tmp/pm-mark-p10b"
+o10b=$(bash "$lander" --post-merge "$h4" --slug tBFix 2>&1); r10b=$?
+export MARK="$tmp/pm-mark-p11"
+o11=$(bash "$lander" --post-merge "$h3" --slug tBFix 2>&1); r11=$?
+o11b=$(bash "$lander" --post-merge 0123456789abcdef0123456789abcdef01234567 --slug tBFix 2>&1); r11b=$?
+o11c=$(bash "$lander" --post-merge 2>&1); r11c=$?
 sleep 12
 read_pm_mark() { [ -f "$tmp/pm-mark-$1" ] && cat "$tmp/pm-mark-$1" || echo absent; }
 # AC1 — local: the capture returns before the 8 s child finishes, and the child ran on the landed tip
@@ -1468,8 +1481,36 @@ case "$o5" in *"is 'yes', outside 'local ci'"*) l5=1 ;; *) l5=0 ;; esac
   && [ "$t7" = "$h7" ] \
   && ok "pm7 a missing post-merge script is one line and exit 0; the landing stands" || bad "pm7 rc=$r7 $o7"
 # AC8 — the in-place path starts it too, on the prepared merge
-[ "$(read_pm_mark p8)" = "$h8 --remote origin" ] && grep -q "^sha	$h8$" "$gcd6/gate-post-merge.start" \
+[ "$(read_pm_mark p8)" = "$h8 --remote origin" ] && grep -q "^sha	$h8$" <<<"$rec8" \
   && ok "pm8 --land starts the post-merge bar on the prepared merge" || bad "pm8 marker='$(read_pm_mark p8)' tip=$h8 $o8"
+# DEPL-dShippedRelease-13 AC3 — the start asked for by name, on an undeclared key and under `ci`, once per sha
+[ "$r10$r10b" = 00 ] && [ "$(read_pm_mark p10)" = "$h4 --remote origin" ] && grep -q "^sha	$h4$" <<<"$rec10" \
+  && [[ $o10b == *"post-merge bar already shows for ${h4:0:8}"* ]] && [ "$(read_pm_mark p10b)" = absent ] \
+  && ok "pm10 --post-merge starts the bar on an undeclared key, and a second ask is shown and starts none" \
+  || bad "pm10 rc=$r10$r10b markers='$(read_pm_mark p10)' '$(read_pm_mark p10b)' $o10 $o10b"
+[ "$r11" = 0 ] && [ "$(read_pm_mark p11)" = "$h3 --remote origin" ] && [ "$r11b$r11c" = 22 ] \
+  && [[ $o11b == *"names no commit"* && $o11c == *"needs the landed sha"* ]] \
+  && ok "pm11 --post-merge starts under ci too, and a sha that is none is an argument refusal" \
+  || bad "pm11 rc=$r11 $r11b $r11c marker='$(read_pm_mark p11)' $o11 $o11b $o11c"
+# DEPL-dShippedRelease-13 AC2 — `--publish` of the run-gates kit's own script: a remote that refuses the ref leaves
+# the verdict and its failed publication on two keys, and the second try reads pushed with no bar run.
+pm12=("$HERE"/*/post-merge.sh)
+if [ -f "${pm12[0]}" ]; then
+  printf '#!/usr/bin/env bash\n[ "$1" != refs/gov/bar-red ] || exit 1\n' > "$tmp/remote6.git/hooks/update"
+  chmod +x "$tmp/remote6.git/hooks/update"
+  o12=$(bash "${pm12[0]}" --publish "$h4" --verdict RED --run-id pm-12 2>&1); r12=$?
+  rec12=$(cat "$gcd6/gate-post-merge.d/$h4" 2>/dev/null)
+  rm -f "$tmp/remote6.git/hooks/update"
+  o12b=$(bash "${pm12[0]}" --publish "$h4" 2>&1); r12b=$?
+  rec12b=$(cat "$gcd6/gate-post-merge.d/$h4" 2>/dev/null)
+  [ "$r12$r12b" = 11 ] && [[ $o12 == *"publish FAILED"* ]] && [[ $o12$o12b != *"gate queue"* ]] \
+    && [[ $rec12 == *$'\nverdict: RED\npublished: failed\n'* && $rec12b == *$'\nverdict: RED\npublished: pushed\n'* ]] \
+    && [[ $rec12b == *$'\nrun_id: pm-12\n'* ]] && [ "$(git ls-remote "$tmp/remote6.git" refs/gov/bar-red | cut -f1)" = "$h4" ] \
+    && ok "pm12 --publish keeps the verdict and a failed publication apart, and a second try publishes it with no bar" \
+    || bad "pm12 rc=$r12$r12b $o12 $o12b | $rec12 | $rec12b"
+else
+  skipped=1; echo "  skip — pm12 no run-gates kit beside this lander, so --publish did not run"
+fi
 cd "$SRC" || exit 2
 # AC9 — the copied parser is byte-identical to the hook's; a one-byte break in a scratch copy shows
 read_parser_slice() { awk '/^read_policy_key\(\)/,/^}/' "$1"; }

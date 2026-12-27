@@ -7,6 +7,7 @@
     python intake.py log --session <id>            that session's receipts, one `<key> <receipt>` line each
     python intake.py file --origin mailbox --message <id> --sender <session> --tag <tag> [--proof <content key>]
     python intake.py file --origin cadence --filer <item tag>
+    python intake.py file --origin landing --build <slug> --sha <landed sha>
                                                    the text on stdin filed under its origin; exit 2 refused
     python intake.py ratifies <key>                `intake — <key> · ratifies · <origin>` exit 0, else exit 1
     python intake.py fixture [--case <name>] [--plant <break>]
@@ -40,7 +41,10 @@ THE OTHER ORIGINS (TOOL-dWellOiledMachine-27). A request that reaches no owner s
 refused by its id, exit 2. The loop kit's position engine files each open `intake` mail row this way. `ratifies`
 asks `check_intake_ratifies` of each receipt: a `hook` receipt ratifies; a `mailbox` one only where its `proof`
 is its own record's key, never another request's (TOOL-dWellOiledMachine-76), and names a request ref the
-unattended driver's `--request-check` proves; a `cadence` one never. The placement check
+unattended driver's `--request-check` proves; a `cadence` one never. `origin=landing build=<slug> sha=<sha>`
+(DEPL-dShippedRelease-13 S12) is the patch of a landing's red, filed by the loop kit's `deploy.core`, one per build and
+sha: it ratifies through the mandate of the build that landed, where that build's README is on the default branch and
+the landing record of the sha names the build. The placement check
 admits only a `breakpoint` or an `ask` for a request whose intake holds no ratifying receipt.
 
 WHAT IT DOES NOT CHECK: the dispatcher's refusal itself, which the dispatcher's fixture observes; and the
@@ -75,11 +79,16 @@ KEY_TIMEOUT_S = 4
 KEY_RE = re.compile(r"[0-9a-f]{12}")
 #: Each origin's receipt cells after `origin`, in order (TOOL-dWellOiledMachine-27 S1); every receipt then carries
 #: `received-utc`, `redacted`, `bytes` and `capped`.
-ORIGIN_CELLS = {"hook": ("session",), "mailbox": ("sender", "tag", "message", "proof"), "cadence": ("filer",)}
+ORIGIN_CELLS = {"hook": ("session",), "mailbox": ("sender", "tag", "message", "proof"), "cadence": ("filer",),
+                "landing": ("build", "sha")}
 #: One receipt cell's value: one token, so a receipt line splits back into its cells.
 CELL_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]*")
+#: A landing receipt's `sha`, a full commit id: the landing record is one ref per full sha.
+SHA_RE = re.compile(r"[0-9a-f]{40}([0-9a-f]{24})?")
 #: The bound on `unattended.sh --request-check`, one bounded fetch and a check inside the driver's own bound.
 REQUEST_CHECK_TIMEOUT_S = 120
+#: The bound on the loop kit's `read-landing`, two bounded fetches inside it.
+LANDING_READ_TIMEOUT_S = 120
 
 
 def resolve_requests_dir(root=None) -> pathlib.Path:
@@ -130,7 +139,8 @@ def parse_receipt(line) -> dict:
 
 def check_receipt_cells(origin, fields) -> dict:
     """`origin`'s cells from `fields`, in `ORIGIN_CELLS` order, each held to its shape: a hook's `session` the
-    binding store's session id, a mailbox `proof` a content key or `none`, every other cell one `CELL_RE` token.
+    binding store's session id, a mailbox `proof` a content key or `none`, a landing `sha` a full commit id, every other
+    cell one `CELL_RE` token.
     ValueError naming the first that is not."""
     cells = ORIGIN_CELLS.get(origin)
     if cells is None:
@@ -145,25 +155,31 @@ def check_receipt_cells(origin, fields) -> dict:
         elif not (isinstance(v, str) and CELL_RE.fullmatch(v)) or (k == "proof" and v != "none"
                                                                   and not KEY_RE.fullmatch(v)):
             raise ValueError(f"{k} {v!r} is not " + ("a content key or none" if k == "proof" else "one token"))
+        elif k == "sha" and not SHA_RE.fullmatch(v):
+            raise ValueError(f"sha {v!r} is no full commit id")
         out[k] = v
     return out
 
 
-def read_filed_message(message, root=None):
-    """The key whose receipts already file mailbox message `message`, or None."""
+def read_filed_receipt(cells, root=None):
+    """The key of a record holding a receipt with every one of `cells`, `{cell: value}`, or None."""
     home = resolve_requests_dir(root)
     for path in sorted(home.glob("*.intake")) if home.is_dir() else []:
         for line in path.read_bytes().decode("utf-8").splitlines():
-            r = parse_receipt(line)
-            if r.get("origin") == "mailbox" and r.get("message") == message:
+            if cells.items() <= parse_receipt(line).items():
                 return path.stem
     return None
+
+
+def read_filed_message(message, root=None):
+    """The key whose receipts already file mailbox message `message`, or None."""
+    return read_filed_receipt({"origin": "mailbox", "message": message}, root)
 
 
 def write_intake(text, origin, fields, root=None):
     """S2: the record of `text` arriving from `origin`, `fields` holding that origin's `ORIGIN_CELLS` -> its key,
     or None for an empty text, which writes nothing. A mailbox message already filed is refused by its id
-    (TOOL-dWellOiledMachine-27 S1). Any error raises, having appended no receipt."""
+    (TOOL-dWellOiledMachine-27 S1), and a landing by its build and sha. Any error raises, having appended no receipt."""
     if not isinstance(text, str):
         raise ValueError(f"the prompt is {type(text).__name__}, not text")
     if not text.strip():
@@ -173,6 +189,10 @@ def write_intake(text, origin, fields, root=None):
         filed = read_filed_message(receipt["message"], root)
         if filed:
             raise ValueError(f"message {receipt['message']} is already filed as {filed}")
+    if origin == "landing":
+        filed = read_filed_receipt(receipt, root)
+        if filed:
+            raise ValueError(f"the landing {receipt['sha'][:8]} of {receipt['build']} is already filed as {filed}")
     key = derive_intake_key(text)
     stored, redacted, capped = render_intake_text(text)
     home = resolve_requests_dir(root)
@@ -268,15 +288,61 @@ def run_request_check(key, repo):
                           f"{(p.stderr.strip().splitlines() or ['no output'])[-1][:200]}")
 
 
+def check_build_mandate(slug, repo):
+    """Why the build `slug` holds no mandate on the default branch of `repo`, or None where it does: its README is there,
+    at the branch's tip as this clone last fetched it, front matter from line 1 naming the build, the read
+    `unattended.sh#check_authorization` makes at a pinned base."""
+    import facts  # noqa: E402  the kit's inline remote ladder
+    import lifecycle  # noqa: E402  the memory root's one reader here
+    remote, branch, _observed, refusal = facts.resolve_remote(repo or ".")
+    if not remote or not branch:
+        return f"no default branch resolves here: {refusal or 'the remote or its HEAD is unset'}"
+    rel = f"{lifecycle.read_memory_root(repo or '.')}/builds/{slug}/README.md"
+    p = subprocess.run(["git", "show", f"refs/remotes/{remote}/{branch}:{rel}"], cwd=str(repo or os.getcwd()),
+                       stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace", timeout=60)
+    head = p.stdout.replace("\r", "").split("\n")
+    if p.returncode != 0 or head[0].rstrip() != "---":
+        return f"{slug} has no build README on {remote}/{branch}"
+    fields = head[1:next((n for n, ln in enumerate(head[1:], 1) if ln.rstrip() == "---"), 1)]
+    named = next((ln[len("slug:"):].strip() for ln in fields if ln.startswith("slug:")), "")
+    return None if named == slug else f"the README of {slug} on {remote}/{branch} names {named or 'no build'}"
+
+
+def check_landing_ratifies(receipt, repo):
+    """DEPL-dShippedRelease-13 S12: why a `landing` receipt does not ratify, or None: the landing record of its `sha`, read
+    by the loop kit's `deploy_items.py read-landing`, names its `build`, and that build has a mandate on the default
+    branch. No record, a refused one and a remote that did not answer are each a reason."""
+    slug, sha = receipt.get("build", ""), receipt.get("sha", "")
+    try:
+        script = launch.resolve_kit_dir("loop", "deploy_items.py", HERE) / "deploy_items.py"
+        p = subprocess.run([sys.executable, str(script), "read-landing", sha], cwd=str(repo or os.getcwd()),
+                           stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace",
+                           timeout=LANDING_READ_TIMEOUT_S)
+    except LookupError as exc:
+        return f"the landing {sha[:8]} was not read: {exc}"
+    except subprocess.TimeoutExpired:
+        return f"the landing {sha[:8]} was not read within {LANDING_READ_TIMEOUT_S} s"
+    said = p.stdout.replace("\r", "").strip().splitlines() or [p.stderr.strip()[-200:] or "no output"]
+    if p.returncode != 0:
+        return f"no landing record names {sha[:8]}: {said[-1]}"
+    builds = next((ln.partition("\t")[2] for ln in said if ln.startswith("builds\t")), "")
+    if slug not in builds.split():
+        return f"the landing {sha[:8]} is the build {builds}'s, not {slug}'s"
+    return check_build_mandate(slug, repo)   # after the read, which fetched the default branch
+
+
 def check_intake_ratifies(receipt, repo):
     """S3 (TOOL-dWellOiledMachine-27): why `receipt` does not ratify its request, or None where it does. A `hook`
     receipt ratifies, written only for a session whose binding reads `owner: yes`; a `mailbox` receipt only where
     its `proof` is the key of the intake record that files it, so the request ref proves this text and never a
     borrowed one (TOOL-dWellOiledMachine-76 S1), and `unattended.sh --request-check` proves that ref's
-    owner-binding proof; a `cadence` receipt, and any other, never."""
+    owner-binding proof; a `landing` receipt where `check_landing_ratifies` holds; a `cadence` receipt, and any other,
+    never."""
     origin = receipt.get("origin")
     if origin == "hook":
         return None
+    if origin == "landing":
+        return check_landing_ratifies(receipt, repo)
     if origin != "mailbox":
         return f"a {origin} receipt never ratifies"
     proof = receipt.get("proof", "none")
@@ -315,12 +381,14 @@ def run_ratifies(key, repo=None) -> int:
 
 
 def run_file(opts) -> int:
-    """`file --origin mailbox|cadence …`: the text on stdin filed through `write_intake` (S1)."""
+    """`file --origin mailbox|cadence|landing …`: the text on stdin filed through `write_intake` (S1)."""
     origin = opts.pop("--origin", None)
-    want = {"mailbox": {"--message", "--sender", "--tag"}, "cadence": {"--filer"}}.get(origin)
+    want = {"mailbox": {"--message", "--sender", "--tag"}, "cadence": {"--filer"},
+            "landing": {"--build", "--sha"}}.get(origin)
     if want is None or not want <= set(opts) or not set(opts) <= want | ({"--proof"} if origin == "mailbox" else set()):
         raise ValueError("the form is file --origin mailbox --message <id> --sender <session> --tag <tag> "
-                         "[--proof <content key>] or file --origin cadence --filer <item tag>, the text on stdin")
+                         "[--proof <content key>], file --origin cadence --filer <item tag>, or file --origin landing "
+                         "--build <slug> --sha <landed sha>, the text on stdin")
     fields = {k[2:]: v for k, v in opts.items()}
     if origin == "mailbox":
         fields.setdefault("proof", "none")

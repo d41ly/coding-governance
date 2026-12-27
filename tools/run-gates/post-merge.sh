@@ -3,6 +3,7 @@
 # (TOOL-aFrugalTurnstile-6, design D7).
 #
 #   bash <this kit>/post-merge.sh <sha> [--remote <name>] [--owner <python> <tether.py>]
+#   bash <this kit>/post-merge.sh --publish <sha> [--remote <name>] [--verdict GREEN|RED [--run-id <id>] [--source <s>]]
 #
 # Exit 0 is a green whose publication completed, 1 is a red or any verdict whose publication failed,
 # and 2 is a refusal before any bar ran, or a bar whose scratch worktree's HEAD moved under it.
@@ -19,6 +20,19 @@
 # runner's own record, `<common-dir>/gate-verdict/<tree hash>`, which the bar's runner writes from the
 # scratch worktree into the one common dir (TOOL-dWitnessedBar-4 S4); this script writes none.
 #
+# THE VERDICT PER SHA (DEPL-dShippedRelease-13 S1). `gate-post-merge` holds one verdict and a later landing
+# replaces it, so every exit that has resolved <sha> also writes the record `render_core_verdict` renders, to the
+# file `<common-dir>/gate-post-merge.d/<sha>` and then to `refs/gov/core-verdict/<sha>` on the remote, one more
+# commit on that ref per write. Its `verdict` and its `published` are two facts and two keys: a RED whose
+# publication failed reads as both. The record door scans the ref write and judges no writer of it, so the text is
+# a claim, as a landing record is. A refusal met before the bar's declaration is read, and a tree with no memory-tree
+# kit to wire the door from, leave the file alone, and one line says so.
+#
+# `--publish` runs that publication and that write with no bar (S2): the verdict from `--verdict`, else from the
+# file, and with neither it refuses. It is what a second try of a failed publication calls, and a verdict read from
+# a remote backend, so `refs/gov/bar-red` has one publisher. Its refusals write no record: they judged nothing, and
+# would replace the verdict they were asked to publish. Nor does it touch `gate-post-merge`.
+#
 # `--owner` names a python and the process-monitor kit's tether.py, both files, as the lander resolved
 # them: with it this script registers itself as a DETACHED owner, so its bar outlives the session that
 # landed and is ended if this shell dies first (TOOL-aTetheredBrood-5 S4). An argument and not a
@@ -27,7 +41,7 @@
 #
 # WHAT THIS DOES NOT CHECK: it grades the tree at `<sha>` alone, never the push that landed it; it
 # trusts this clone's remote-tracking ref for "landed"; it applies three keys of the gate-env file
-# and no other assignment in it, and `GATE_CMD` alone of `.unattended.conf`; it retries nothing; and two runs racing on the ref are serialised by
+# and no other assignment in it, and `GATE_CMD` alone of `.unattended.conf`; it retries no publication; and two runs racing on the ref are serialised by
 # the lease, never ordered by when their shas landed, so a red that finishes after a descendant's
 # green is still published and binds until the next green that descends from it.
 set -u
@@ -59,8 +73,8 @@ for _k in $PM_SCRUB $(compgen -e); do
 done
 [ -z "$PM_DROPPED" ] || echo "post-merge: not honoured from the environment:$PM_DROPPED"
 
-PM_USAGE="post-merge: usage: post-merge.sh <sha> [--remote <name>] [--owner <python> <tether.py>]"
-CDIR=""; SHA=""; RUN_ID=""; REMOTE=""; WT=""
+PM_USAGE="post-merge: usage: post-merge.sh <sha> [--remote <name>] [--owner <python> <tether.py>], or --publish <sha> [--remote <name>] [--verdict GREEN|RED [--run-id <id>] [--source post-merge|remote-ci]]"
+CDIR=""; SHA=""; RUN_ID=""; REMOTE=""; WT=""; PM_PUBLISH=""; PM_SOURCE=post-merge
 
 write_post_merge_record() { # verdict · published · why -> <common-dir>/gate-post-merge, tmp then rename
   [ -n "$CDIR" ] || return 0
@@ -74,15 +88,39 @@ write_post_merge_record() { # verdict · published · why -> <common-dir>/gate-p
     || { [ -z "$t" ] || rm -f "$t" 2>/dev/null; echo "post-merge: $CDIR/gate-post-merge could not be written"; }
 }
 
-write_refusal() { # why · [usage] -> the REFUSING line, the REFUSED record, exit 2
+# One text for the file and the ref, so one reader parses both. An empty value reads `-`; a control character in
+# one becomes a space, so no value writes a second line. The node is `GOV_NODE`, never the machine's name.
+render_core_verdict() { # verdict · published · why -> the record's text
+  local why=${3//[[:cntrl:]]/ }
+  printf 'gov-core-verdict %s\n\nsha: %s\nverdict: %s\npublished: %s\nwhy: %s\nrun_id: %s\nsource: %s\nnode: %s\nstamped: %s\n' \
+    "$SHA" "$SHA" "$1" "$2" "${why:--}" "${RUN_ID:--}" "$PM_SOURCE" "${GOV_NODE:--}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+}
+# The record written to both places. The file goes first, so a ref write that fails leaves it.
+write_core_verdict() { # verdict · published · why -> 0 always: the file, then the ref; one line for each not written
+  [ -n "$CDIR" ] && [ -n "$SHA" ] || return 0
+  local d="$CDIR/gate-post-merge.d" text t=""
+  text=$(render_core_verdict "$@")
+  { mkdir -p "$d" && t=$(mktemp -u "$d/$SHA.XXXXXXXX") && printf '%s\n' "$text" >"$t" && mv -f "$t" "$d/$SHA"; } 2>/dev/null \
+    || { [ -z "$t" ] || rm -f "$t" 2>/dev/null; echo "post-merge: $d/$SHA could not be written"; }
+  # A refusal above the ref's writer, further down, finds no writer to call.
+  PM_CORE_WHY="refused before the ref could be written"
+  if [ -z "$REMOTE" ] || ! declare -F write_core_ref >/dev/null || ! write_core_ref "$text"; then
+    echo "post-merge: core verdict of ${SHA:0:8} is in this clone alone — $PM_CORE_WHY"
+  fi
+  return 0
+}
+
+write_refusal() { # why · [usage] -> the REFUSING line, the REFUSED records but under --publish, exit 2
   echo "post-merge: REFUSING — $1"
   [ -z "${2:-}" ] || echo "$PM_USAGE"
+  [ -z "$PM_PUBLISH" ] || exit 2
   write_post_merge_record REFUSED none "$1"
+  write_core_verdict REFUSED none "$1"
   exit 2
 }
 
 # ---- 1. the arguments, the work tree, the common dir and this kit's own directory -----------------
-PM_ARG=""; PM_REMOTE_SET=""; PM_OWNER_PY=""; PM_OWNER_KIT=""
+PM_ARG=""; PM_REMOTE_SET=""; PM_OWNER_PY=""; PM_OWNER_KIT=""; PM_VERDICT=""; PM_PUB_FLAGS=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --remote)
@@ -91,12 +129,26 @@ while [ "$#" -gt 0 ]; do
     --owner)
       [ "$#" -ge 3 ] || { PM_BAD="--owner needs a python and a tether.py"; break; }
       PM_OWNER_PY=$2; PM_OWNER_KIT=$3; shift 3 ;;
+    --publish) PM_PUBLISH=1; shift ;;
+    --verdict)
+      case "${2:-}" in GREEN|RED) ;; *) PM_BAD="--verdict is GREEN or RED"; break ;; esac
+      PM_VERDICT=$2; PM_PUB_FLAGS=1; shift 2 ;;
+    --run-id)
+      case "${2:-}" in ''|*[!A-Za-z0-9._:-]*) PM_BAD="--run-id is one token of letters, digits and ._:-"; break ;; esac
+      RUN_ID=$2; PM_PUB_FLAGS=1; shift 2 ;;
+    --source)
+      case "${2:-}" in post-merge|remote-ci) ;; *) PM_BAD="--source is post-merge or remote-ci"; break ;; esac
+      PM_SOURCE=$2; PM_PUB_FLAGS=1; shift 2 ;;
     -*) PM_BAD="unknown option $1"; break ;;
     *) if [ -n "$PM_ARG" ]; then PM_BAD="one <sha> only, and $1 is a second"; break; fi
        PM_ARG=$1; shift ;;
   esac
 done
 [ -n "$PM_REMOTE_SET" ] && export GOV_REMOTE
+if [ -z "${PM_BAD:-}" ] && [ -n "$PM_PUB_FLAGS" ]; then
+  [ -n "$PM_PUBLISH" ] || PM_BAD="--verdict, --run-id and --source are --publish's"
+  [ -n "$PM_VERDICT" ] || PM_BAD="--run-id and --source go with --verdict"
+fi
 TOP=$(git rev-parse --show-toplevel 2>/dev/null) || TOP=""
 [ -n "$TOP" ] && CDIR=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || CDIR=""
 [ -z "${PM_BAD:-}" ] || write_refusal "$PM_BAD" usage
@@ -241,45 +293,48 @@ check_bar_value() { # bar command · sha -> rc 0, or rc 1 with PM_WHY; the execu
   return 0
 }
 
-# The blob goes to a FILE and the shape loop reads the file: a loop fed by a command substitution can
-# block forever under MSYS (the shell-hygiene leg's class).
-PM_ENV_FILE=$(mktemp) || write_refusal "cannot create a scratch file for the gate-env read"
-git show "$SHA:.githooks/gate-env.sh" >"$PM_ENV_FILE" 2>/dev/null || : >"$PM_ENV_FILE"
-PM_ENV=$(<"$PM_ENV_FILE")
-# A line naming the key in any other shape is one the hook would SOURCE and this reader would miss.
-while IFS= read -r _l || [ -n "$_l" ]; do
-  _l=${_l%$'\r'}
-  case "$_l" in ''|'#'*|GOV_GATE_CMD=*) continue ;; esac
-  [[ "$_l" =~ ^[[:space:]]*# ]] && continue
-  if [[ "$_l" =~ (^|[^A-Za-z0-9_])GOV_GATE_CMD([^A-Za-z0-9_]|$) ]]; then
-    rm -f "$PM_ENV_FILE"
-    write_refusal "a line of .githooks/gate-env.sh at ${SHA:0:8} names GOV_GATE_CMD in a shape this reader does not apply: $_l"
+# `--publish` runs no bar, so a declaration it cannot apply stops no publication.
+if [ -z "$PM_PUBLISH" ]; then
+  # The blob goes to a FILE and the shape loop reads the file: a loop fed by a command substitution can
+  # block forever under MSYS (the shell-hygiene leg's class).
+  PM_ENV_FILE=$(mktemp) || write_refusal "cannot create a scratch file for the gate-env read"
+  git show "$SHA:.githooks/gate-env.sh" >"$PM_ENV_FILE" 2>/dev/null || : >"$PM_ENV_FILE"
+  PM_ENV=$(<"$PM_ENV_FILE")
+  # A line naming the key in any other shape is one the hook would SOURCE and this reader would miss.
+  while IFS= read -r _l || [ -n "$_l" ]; do
+    _l=${_l%$'\r'}
+    case "$_l" in ''|'#'*|GOV_GATE_CMD=*) continue ;; esac
+    [[ "$_l" =~ ^[[:space:]]*# ]] && continue
+    if [[ "$_l" =~ (^|[^A-Za-z0-9_])GOV_GATE_CMD([^A-Za-z0-9_]|$) ]]; then
+      rm -f "$PM_ENV_FILE"
+      write_refusal "a line of .githooks/gate-env.sh at ${SHA:0:8} names GOV_GATE_CMD in a shape this reader does not apply: $_l"
+    fi
+  done <"$PM_ENV_FILE"
+  rm -f "$PM_ENV_FILE"
+  PM_DEFAULT_BAR="bash ${KIT_REL:+$KIT_REL/}run-gates.sh"
+  BAR=$(read_policy_key "$PM_ENV" GOV_GATE_CMD)
+  # THE DECLARED GATE_CMD IS THE DEFAULT, as at the pre-push hook (TOOL-cFencedWalk-2), read by the
+  # hook's own parser, carried above byte-identical (TOOL-cFencedWalk-7): one reader, so the two cannot
+  # choose different bars, and a shape it does not apply is a refusal on both sides.
+  if [ -z "$BAR" ]; then
+    read_declared_gate_cmd "$(git show "$SHA:.unattended.conf" 2>/dev/null)" || write_refusal "$DG_WHY (at ${SHA:0:8})"
+    _v=$DG_CMD
+    if [ -n "$_v" ] && [ "$_v" != "$PM_DEFAULT_BAR" ]; then
+      BAR=$_v
+      echo "post-merge: bar — no GOV_GATE_CMD at ${SHA:0:8}, so the bar is the GATE_CMD .unattended.conf declares there: '$BAR'"
+    fi
   fi
-done <"$PM_ENV_FILE"
-rm -f "$PM_ENV_FILE"
-PM_DEFAULT_BAR="bash ${KIT_REL:+$KIT_REL/}run-gates.sh"
-BAR=$(read_policy_key "$PM_ENV" GOV_GATE_CMD)
-# THE DECLARED GATE_CMD IS THE DEFAULT, as at the pre-push hook (TOOL-cFencedWalk-2), read by the
-# hook's own parser, carried above byte-identical (TOOL-cFencedWalk-7): one reader, so the two cannot
-# choose different bars, and a shape it does not apply is a refusal on both sides.
-if [ -z "$BAR" ]; then
-  read_declared_gate_cmd "$(git show "$SHA:.unattended.conf" 2>/dev/null)" || write_refusal "$DG_WHY (at ${SHA:0:8})"
-  _v=$DG_CMD
-  if [ -n "$_v" ] && [ "$_v" != "$PM_DEFAULT_BAR" ]; then
-    BAR=$_v
-    echo "post-merge: bar — no GOV_GATE_CMD at ${SHA:0:8}, so the bar is the GATE_CMD .unattended.conf declares there: '$BAR'"
+  if [ -n "$BAR" ]; then
+    check_bar_value "$BAR" "$SHA" || write_refusal "$PM_WHY"
+  else
+    BAR=$PM_DEFAULT_BAR
+    git cat-file -e "$SHA:${KIT_REL:+$KIT_REL/}run-gates.sh" 2>/dev/null \
+      || write_refusal "no bar is declared and the runner ${KIT_REL:+$KIT_REL/}run-gates.sh is absent at ${SHA:0:8}"
   fi
+  case "$BAR" in *$'\t'*|*$'\n'*) write_refusal "the bar's command holds a tab or a newline" ;; esac
+  _v=$(read_policy_key "$PM_ENV" GOV_PYTHON); [ -z "$_v" ] || export GOV_PYTHON="$_v"
+  _v=$(read_policy_key "$PM_ENV" GATE_SELFTESTS); [ -z "$_v" ] || export GATE_SELFTESTS="$_v"
 fi
-if [ -n "$BAR" ]; then
-  check_bar_value "$BAR" "$SHA" || write_refusal "$PM_WHY"
-else
-  BAR=$PM_DEFAULT_BAR
-  git cat-file -e "$SHA:${KIT_REL:+$KIT_REL/}run-gates.sh" 2>/dev/null \
-    || write_refusal "no bar is declared and the runner ${KIT_REL:+$KIT_REL/}run-gates.sh is absent at ${SHA:0:8}"
-fi
-case "$BAR" in *$'\t'*|*$'\n'*) write_refusal "the bar's command holds a tab or a newline" ;; esac
-_v=$(read_policy_key "$PM_ENV" GOV_PYTHON); [ -z "$_v" ] || export GOV_PYTHON="$_v"
-_v=$(read_policy_key "$PM_ENV" GATE_SELFTESTS); [ -z "$_v" ] || export GATE_SELFTESTS="$_v"
 
 # >>> launcher_owner_sh — canonical copy: launcher-owner.sh in gov's lib dir (byte-identical; gated)
 # A LAUNCHER DECLARES ITSELF AN OWNER (TOOL-aTetheredBrood-5 S1): `write_launcher_owner` calls the
@@ -1001,15 +1056,287 @@ add_health_event() {
   return 0
 }
 # <<< health_log_sh
+# The python and the sibling-kit resolvers, for the record door alone.
+# >>> resolve_python — canonical copy: resolve-python.sh in gov's lib dir (byte-identical; gated)
+resolve_python() {
+  # Candidates in order: the caller's own published override, then $GOV_PYTHON, then the three
+  # launcher names. Every candidate is ONE WORD — `py -3` cannot work here, because the probe quotes
+  # the candidate and every consumer uses "$PY" as a single word (measured: exit 127).
+  # THE FLOOR is declared once, in python-floor.txt in gov's lib dir. The literal below is its
+  # generated copy, held equal to it by the floor module's `check` and by these blocks' parity rows,
+  # because a copy-installed kit has no lib dir to read. A candidate that runs below it is passed
+  # over and named, exactly as a candidate that does not run.
+  _rp_floor="3.15"
+  _rp_fv=$(( ${_rp_floor%%.*} * 1000 + ${_rp_floor#*.} ))
+  # THE BAR'S OWN RESOLUTION, taken with no spawn (TOOL-aMeasuredDrag-11). The run-gates runner
+  # exports GATE_RESOLVED_PY as four lines: the version, the launcher it resolved, and GOV_PYTHON and
+  # PATH as it saw them. With no caller override the loop below is decided by GOV_PYTHON, PATH and the
+  # floor, so a memo matching both byte for byte, at or above THIS floor, is what the loop would print.
+  # Anything else, malformed or partial included, is ignored and the loop runs. Only an absolute
+  # launcher is admitted (TOOL-aMeasuredDrag-12): a relative one names another file once a leg
+  # changes directory, and a bare name does too under a PATH holding `.`.
+  _rp_re=$'^([0-9]+)\\.([0-9]+)\n(/[^\n]*|[A-Za-z]:/[^\n]*|[A-Za-z]:\\\\[^\n]*)\n([^\n]*)\n(.*)$'
+  if [ -z "${1:-}" ] && [[ ${GATE_RESOLVED_PY:-} =~ $_rp_re ]] \
+    && [ "${BASH_REMATCH[4]}" = "${GOV_PYTHON:-}" ] && [ "${BASH_REMATCH[5]}" = "$PATH" ] \
+    && [ $(( 10#${BASH_REMATCH[1]} * 1000 + 10#${BASH_REMATCH[2]} )) -ge "$_rp_fv" ]; then
+    printf '%s\n' "${BASH_REMATCH[3]}"
+    return 0
+  fi
+  _rp_tried=""; _rp_seen=""; _rp_best=""; _rp_bv=0; _rp_bver=""; _rp_o1=""; _rp_og=""; _rp_i=0
+  for _rp_c in "${1:-}" "${GOV_PYTHON:-}" python3 python py; do
+    _rp_i=$((_rp_i + 1))
+    [ -n "$_rp_c" ] || continue
+    _rp_tried="$_rp_tried $_rp_c"
+    # ONE spawn per candidate, isolated: its major.minor and its own executable, forward-slashed,
+    # because a backslashed C:\ path handed to MSYS bash loses its separators.
+    _rp_out=$("$_rp_c" -I -c 'import sys; print("%d.%d" % sys.version_info[:2], sys.executable.replace("\\", "/"))' 2>/dev/null) || _rp_out=""
+    _rp_out=${_rp_out%$'\r'}
+    if [[ ${_rp_out%% *} =~ ^([0-9]+)\.([0-9]+)$ ]]; then
+      _rp_cv=$(( 10#${BASH_REMATCH[1]} * 1000 + 10#${BASH_REMATCH[2]} ))
+      if [ "$_rp_cv" -ge "$_rp_fv" ]; then
+        # An override, the caller's or GOV_PYTHON, names the command a consumer spawns, a wrapper
+        # or a venv launcher included, and is echoed as given. Only the three launcher names give
+        # way to the direct executable where the probe named a file; the launcher's own name
+        # otherwise. The `[ -f ]` HOLDS on a Windows App Execution Alias, so a Store Python whose
+        # own sys.executable is an alias is echoed as printed: a gap the run-gates kit's
+        # check_app_alias closes for the legs it measures, and this block does not.
+        _rp_exe=${_rp_out#* }
+        if [ "$_rp_i" -gt 2 ] && [ "$_rp_exe" != "$_rp_out" ] && [ -f "$_rp_exe" ]; then printf '%s\n' "$_rp_exe"; else printf '%s\n' "$_rp_c"; fi
+        return 0
+      fi
+      _rp_why="ran ${_rp_out%% *}, below the floor $_rp_floor"
+      if [ "$_rp_cv" -gt "$_rp_bv" ]; then _rp_best=$_rp_c; _rp_bv=$_rp_cv; _rp_bver=${_rp_out%% *}; fi
+    else
+      _rp_why="did not run"
+    fi
+    _rp_seen="${_rp_seen}resolve_python:   $_rp_c: $_rp_why"$'\n'
+    [ "$_rp_i" != 1 ] || _rp_o1=$_rp_why
+    [ "$_rp_i" != 2 ] || _rp_og=$_rp_why
+  done
+  {
+    echo "resolve_python: no usable python launcher at the floor $_rp_floor (python-floor.txt in gov's lib dir)."
+    echo "resolve_python: Each candidate was RUN with -I -c — being on PATH is not evidence (the Microsoft Store"
+    echo "resolve_python: python3 stub answers \`command -v\` and exits 9009 without running anything)."
+    printf '%s' "$_rp_seen"
+    if [ -n "${1:-}" ]; then
+      echo "resolve_python: the caller's override '$1' was tried FIRST and $_rp_o1."
+    fi
+    if [ -n "${GOV_PYTHON:-}" ]; then
+      echo "resolve_python: GOV_PYTHON is set to '$GOV_PYTHON' and $_rp_og. An override that is"
+      echo "resolve_python: set and unusable is THIS failure, never a silent fall-through — the"
+      echo "resolve_python: operator believes they chose, and would not have."
+    fi
+    # THE INSTALL COMMAND, as platforms.provision says. The policy kit's own reader answers it at the
+    # landed revision, run by the newest candidate that ran, since its tomllib needs 3.11, and never
+    # through the policy shim, which resolves a launcher itself and would re-enter this refusal.
+    _rp_prov=name; _rp_pwhy=""
+    if [ -z "$_rp_best" ]; then
+      _rp_pwhy="no reader ran, because no candidate ran"
+    elif [ "$_rp_bv" -lt 3011 ]; then
+      _rp_pwhy="no reader ran, because the newest candidate that ran, $_rp_best, is $_rp_bver, below the 3.11 the reader needs"
+    else
+      IFS= read -r -d '' _rp_rkd <<'RKD' || :
+# >>> resolve_kit_dir — canonical copy: resolve_kit_dir.py in gov's lib dir (byte-identical; gated)
+def resolve_kit_dir(home, anchor, here):
+    """The directory holding <anchor> of the kit gov homes at <tool root>/<home>, in THIS install.
+
+    1. receipt — a `.governance/install.json` row whose `path` exists inside this tree and whose
+       `source` ends in <home>/<anchor>, or a `rendered` row whose `source`, its template, sits
+       directly under <home>/ and whose `path` names a file <anchor>. The only record of a RENAMED
+       kit dir: no probe finds a memory-recall kit an adopter homed at `scripts/recall/`.
+    2. probe — <here>/<home>/<anchor>, then <here>/../<home>/<anchor>.
+    3. refuse — LookupError naming the three places looked; never a guessed prefix.
+    A receipt row whose path escapes the tree or does not exist is skipped, never followed.
+    """
+    import json
+    import pathlib
+    here = pathlib.Path(here).absolute()  # never resolve(): a junction must not move it
+    root = next((d for d in (here, *here.parents) if (d / ".git").exists()), here)
+    receipt = root / ".governance" / "install.json"
+    try:
+        rows = json.loads(receipt.read_text(encoding="utf-8")).get("files") or []
+    except (OSError, ValueError, AttributeError):
+        rows = []
+    for row in rows:
+        if not isinstance(row, dict) or not row.get("path"):
+            continue
+        src = str(row.get("source") or "").split("/")
+        made = row.get("role") == "rendered" and str(row["path"]).split("/")[-1] == anchor
+        if src[-2:] != [home, anchor] and not (made and src[-2:-1] == [home]):
+            continue
+        hit = (root / str(row["path"])).absolute()
+        if hit.is_file() and root in hit.parents and ".." not in hit.parts:
+            return hit.parent
+    probes = (here / home, here.parent / home)
+    for cand in probes:
+        if (cand / anchor).is_file():
+            return cand
+    raise LookupError("no %s kit holding %s in this install: looked in %s, %s and %s" % (
+        home, anchor, receipt.as_posix(), probes[0].as_posix(), probes[1].as_posix()))
+# <<< resolve_kit_dir
+RKD
+      case "${BASH_SOURCE[0]:-}" in */*) _rp_here=${BASH_SOURCE[0]%/*} ;; *) _rp_here=. ;; esac
+      _rp_kit=$("$_rp_best" -I -c "${_rp_rkd%$'\n'}"'
+import sys
+try:
+    print(resolve_kit_dir("policy", "policy.py", sys.argv[1]).as_posix())
+except LookupError as e:
+    sys.exit(str(e))' "$_rp_here" 2>&1) || _rp_pwhy="no reader ran, because ${_rp_kit%$'\r'}"
+      if [ -z "$_rp_pwhy" ]; then
+        _rp_kit=${_rp_kit%$'\r'}
+        _rp_val=$("$_rp_best" "$_rp_kit/policy.py" get platforms.provision 2>/dev/null) || _rp_pwhy="the reader, policy.py get, exited $?"
+        _rp_val=${_rp_val%$'\r'}
+        case "$_rp_pwhy:$_rp_val" in
+          :name|:uv|:off) _rp_prov=$_rp_val ;;
+          :*) _rp_pwhy="the reader, policy.py get, printed '$_rp_val', which is no value of the key" ;;
+        esac
+      fi
+    fi
+    [ -z "$_rp_pwhy" ] || echo "resolve_python: platforms.provision reads its catalogue default, name: $_rp_pwhy."
+    if [ "$_rp_prov" = uv ]; then
+      if [ ! -t 2 ]; then _rp_no="not offered, because stderr is not a terminal"
+      elif ! uv --version >/dev/null 2>&1; then _rp_no="not offered, because uv does not run"
+      else
+        printf 'resolve_python: platforms.provision is uv. Run `uv python install %s` now? [y/N] ' "$_rp_floor"
+        _rp_a=""; read -r _rp_a </dev/tty || :
+        if [ "$_rp_a" = y ]; then
+          uv python install "$_rp_floor" || :
+          echo "resolve_python: re-run once the floor is on PATH, or name it in GOV_PYTHON."
+          _rp_prov=offered
+        else
+          _rp_no="declined at the prompt"
+        fi
+      fi
+      [ "$_rp_prov" = offered ] || echo "resolve_python: platforms.provision is uv, and the install was $_rp_no."
+    fi
+    case "$_rp_prov" in
+      off) echo "resolve_python: platforms.provision is off, so this refusal names no install command." ;;
+      name|uv)
+        echo "resolve_python: install the floor with: uv python install $_rp_floor"
+        case "${OSTYPE:-}" in msys*|cygwin*|win*) echo "resolve_python: or, on Windows: py install $_rp_floor" ;; esac ;;
+    esac
+    # LAST, verbatim: the first line names the refusal and this one the candidates, and the lines
+    # between them carry the outcomes, the overrides and the install (TOOL-dSafePassage-26 S20).
+    echo "resolve_python: tried:$_rp_tried"
+  } >&2
+  return 1
+}
+# <<< resolve_python
+# >>> refuse_wrong_shell — canonical copy: refuse-wrong-shell.sh in gov's lib dir (byte-identical; gated)
+wrong_shell_at() {   # <abs path> <wsl 0|1>; returns 0 when the path is a Windows checkout under WSL
+  [ "$2" = 1 ] || return 1
+  case "$1" in /mnt/[a-z]/*) return 0 ;; esac
+  return 1
+}
+refuse_wrong_shell() {
+  _rws_wsl=0
+  { [ -n "${WSL_DISTRO_NAME:-}" ] || [ -e /proc/sys/fs/binfmt_misc/WSLInterop ]; } && _rws_wsl=1
+  _rws_p=${BASH_SOURCE[0]:-$0}
+  case "$_rws_p" in /*) ;; *) _rws_p=$PWD/$_rws_p ;; esac
+  wrong_shell_at "$_rws_p" "$_rws_wsl" || return 0
+  echo "refuse_wrong_shell: WSL's bash is running $_rws_p from a Windows checkout under /mnt/;" >&2
+  echo "refuse_wrong_shell: run it with Git's bash (C:/Program Files/Git/bin/bash.exe)." >&2
+  return 1
+}
+# <<< refuse_wrong_shell
+refuse_wrong_shell || exit 2
+# The sibling-kit resolver (TOOL-aRepatriatedFork-2 S3), INLINED byte-identically from the
+# canonical copy named on its marker line and gated by the resolve-python self-test's parity
+# table. A shell consumer runs it with the python it already resolved, so the receipt rung is
+# read in Python and never parsed in bash. `resolve_kit_dir <python> <home> <anchor> <here>`
+# prints the kit directory REPO-RELATIVE, or the resolver's named refusal on stderr and exits 1.
+resolve_kit_dir() {
+  local _rkd
+  IFS= read -r -d '' _rkd <<'RKD' || :
+# >>> resolve_kit_dir — canonical copy: resolve_kit_dir.py in gov's lib dir (byte-identical; gated)
+def resolve_kit_dir(home, anchor, here):
+    """The directory holding <anchor> of the kit gov homes at <tool root>/<home>, in THIS install.
+
+    1. receipt — a `.governance/install.json` row whose `path` exists inside this tree and whose
+       `source` ends in <home>/<anchor>, or a `rendered` row whose `source`, its template, sits
+       directly under <home>/ and whose `path` names a file <anchor>. The only record of a RENAMED
+       kit dir: no probe finds a memory-recall kit an adopter homed at `scripts/recall/`.
+    2. probe — <here>/<home>/<anchor>, then <here>/../<home>/<anchor>.
+    3. refuse — LookupError naming the three places looked; never a guessed prefix.
+    A receipt row whose path escapes the tree or does not exist is skipped, never followed.
+    """
+    import json
+    import pathlib
+    here = pathlib.Path(here).absolute()  # never resolve(): a junction must not move it
+    root = next((d for d in (here, *here.parents) if (d / ".git").exists()), here)
+    receipt = root / ".governance" / "install.json"
+    try:
+        rows = json.loads(receipt.read_text(encoding="utf-8")).get("files") or []
+    except (OSError, ValueError, AttributeError):
+        rows = []
+    for row in rows:
+        if not isinstance(row, dict) or not row.get("path"):
+            continue
+        src = str(row.get("source") or "").split("/")
+        made = row.get("role") == "rendered" and str(row["path"]).split("/")[-1] == anchor
+        if src[-2:] != [home, anchor] and not (made and src[-2:-1] == [home]):
+            continue
+        hit = (root / str(row["path"])).absolute()
+        if hit.is_file() and root in hit.parents and ".." not in hit.parts:
+            return hit.parent
+    probes = (here / home, here.parent / home)
+    for cand in probes:
+        if (cand / anchor).is_file():
+            return cand
+    raise LookupError("no %s kit holding %s in this install: looked in %s, %s and %s" % (
+        home, anchor, receipt.as_posix(), probes[0].as_posix(), probes[1].as_posix()))
+# <<< resolve_kit_dir
+RKD
+  "$1" -c "${_rkd%$'\n'}"'
+import sys
+try:
+    d = resolve_kit_dir(*sys.argv[1:4])
+except LookupError as e:
+    sys.exit(str(e))
+r = next((p for p in (d, *d.parents) if (p / ".git").exists()), d.anchor)
+print(d.relative_to(r).as_posix())' "$2" "$3" "$4"
+}
+
+# THE CORE VERDICT'S REF (DEPL-dShippedRelease-13 S1): the tip is fetched into this clone's cache and the commit
+# parented on it, so the ref's history is every verdict given of <sha>; a write lost to another node's is read and
+# tried once more. The door is the memory-tree kit's `gov_record.py door`, which `write_gov_ref` runs before a
+# write under `refs/gov/`; `refs/gov/bar-red` alone needs none.
+set_core_door() { # -> 0 with GOVREF_DOOR set; 1 with PM_CORE_WHY
+  local py d
+  py=$(resolve_python 2>/dev/null) || { PM_CORE_WHY="no python resolves to run the record door"; return 1; }
+  d=$(resolve_kit_dir "$py" memory-tree gov_record.py "$KITDIR" 2>/dev/null) \
+    || { PM_CORE_WHY="no memory-tree kit resolves to wire the record door from"; return 1; }
+  GOVREF_DOOR=("$py" "${KITDIR%"${KIT_REL:+/$KIT_REL}"}/${d%$'\r'}/gov_record.py" door)
+}
+# One write of the ref on the tip it was read at, and a second where another node's write moved that tip.
+write_core_ref() { # the record's text -> 0 the remote holds it; 1 with PM_CORE_WHY
+  local ref="refs/gov/core-verdict/$SHA" cache="refs/gov/remote/core-verdict/$SHA" f tip c rc _try
+  set_core_door || return 1
+  f=$(mktemp) || { PM_CORE_WHY="cannot create a scratch file to bound the read"; return 1; }
+  for _try in 1 2; do
+    run_remote "$f" fetch --no-tags --no-write-fetch-head --no-auto-maintenance --prune "$REMOTE" "+$ref*:$cache*"; rc=$?
+    [ "$rc" = 0 ] || { PM_CORE_WHY="git fetch $REMOTE $ref exited $rc"; break; }
+    add_feed_sightings refs/gov/remote/
+    tip=$(git rev-parse -q --verify "$cache^{commit}" 2>/dev/null) || tip=""
+    c=$(build_gov_commit "$tip" "$1") || { rc=2; PM_CORE_WHY="the commit could not be built in this clone"; break; }
+    write_gov_ref "$ref" "$tip" "$c" && rc=0 || rc=$?
+    PM_CORE_WHY=$GOVREF_WHY
+    [ "$rc" = 1 ] || break
+  done
+  rm -f "$f"
+  [ "$rc" = 0 ]
+}
+# Where every governance push here runs until a scratch worktree exists: this work tree and its git dir.
+GOVREF_RUNNER=run_remote; GOVREF_REMOTE=$REMOTE; GOVREF_GITDIR=$(git rev-parse --absolute-git-dir 2>/dev/null) || GOVREF_GITDIR=""
 
 run_worktree_remote() { # <outfile> · <git args…> -> as run_remote, from the scratch worktree
   local out=$1; shift
   run_remote "$out" -C "$WT" "$@"
 }
 
-# The leased push, from the scratch worktree, by remote NAME, through the one writer above
+# The leased push, from the scratch worktree where a bar made one, by remote NAME, through the one writer above
 # (TOOL-dPlacedRequest-11). <src> is a sha to create or advance the ref; `remove_red_ref` deletes it.
-# GOVREF_RUNNER, GOVREF_REMOTE and GOVREF_GITDIR are set once the scratch worktree exists.
+# GOVREF_RUNNER and GOVREF_GITDIR move to the scratch worktree once it exists.
 PM_PUSH_SRC=""
 write_red_ref() { # lease (observed sha, empty when absent) -> rc 0, or rc 1 with PM_WHY
   PM_WHY=""
@@ -1056,22 +1383,37 @@ write_run_record() { # -> PM_RUN_COPY, the copy of the bar's run record under th
 }
 
 # ---- 4. the scratch worktree, and its cleanup ------------------------------------------------------
-if [ -n "${EPOCHREALTIME:-}" ]; then RUN_ID="post-merge-${EPOCHREALTIME//[!0-9]/}${RANDOM}-$$"
-else printf -v RUN_ID 'post-merge-%(%s)T%s-%s' -1 "$RANDOM" "$$"; fi
-. "$KITDIR/lib-attribute.sh" 2>/dev/null && declare -F add_scratch_worktree >/dev/null \
-  || write_refusal "lib-attribute.sh beside this script did not load"
-WT="$CDIR/gate-pm.$$"
-add_scratch_worktree "$WT" "$SHA" || write_refusal "a detached worktree of ${SHA:0:8} could not be made at $WT"
-trap 'remove_scratch_worktree "$WT" || echo "post-merge: the scratch worktree at $WT could not be removed — remove it by hand"' EXIT
-PM_WT_GD=$(git -C "$WT" rev-parse --path-format=absolute --git-dir 2>/dev/null) || PM_WT_GD=""
-[ -n "$PM_WT_GD" ] || write_refusal "the git dir of the scratch worktree at $WT does not resolve"
-GOVREF_RUNNER=run_worktree_remote; GOVREF_REMOTE=$REMOTE; GOVREF_GITDIR=$PM_WT_GD
+if [ -z "$PM_PUBLISH" ]; then
+  if [ -n "${EPOCHREALTIME:-}" ]; then RUN_ID="post-merge-${EPOCHREALTIME//[!0-9]/}${RANDOM}-$$"
+  else printf -v RUN_ID 'post-merge-%(%s)T%s-%s' -1 "$RANDOM" "$$"; fi
+  . "$KITDIR/lib-attribute.sh" 2>/dev/null && declare -F add_scratch_worktree >/dev/null \
+    || write_refusal "lib-attribute.sh beside this script did not load"
+  WT="$CDIR/gate-pm.$$"
+  add_scratch_worktree "$WT" "$SHA" || write_refusal "a detached worktree of ${SHA:0:8} could not be made at $WT"
+  trap 'remove_scratch_worktree "$WT" || echo "post-merge: the scratch worktree at $WT could not be removed — remove it by hand"' EXIT
+  PM_WT_GD=$(git -C "$WT" rev-parse --path-format=absolute --git-dir 2>/dev/null) || PM_WT_GD=""
+  [ -n "$PM_WT_GD" ] || write_refusal "the git dir of the scratch worktree at $WT does not resolve"
+  GOVREF_RUNNER=run_worktree_remote; GOVREF_REMOTE=$REMOTE; GOVREF_GITDIR=$PM_WT_GD
 
-# ---- 5. the bar ------------------------------------------------------------------------------------
-echo "post-merge: ${SHA:0:8} on $REMOTE/$RR_BRANCH — bar: $BAR — through the host turnstile, GATE_FULL=1"
-run_bar
-[ "$PM_VERDICT" != REFUSED ] || write_refusal "$PM_WHY"
-write_run_record
+  # ---- 5. the bar ------------------------------------------------------------------------------------
+  echo "post-merge: ${SHA:0:8} on $REMOTE/$RR_BRANCH — bar: $BAR — through the host turnstile, GATE_FULL=1"
+  run_bar
+  [ "$PM_VERDICT" != REFUSED ] || write_refusal "$PM_WHY"
+  write_run_record
+else
+  PM_FILE="$CDIR/gate-post-merge.d/$SHA"
+  if [ -z "$PM_VERDICT" ] && [ -f "$PM_FILE" ]; then
+    while IFS= read -r _l; do
+      _l=${_l%$'\r'}
+      case "$_l" in
+        "verdict: GREEN"|"verdict: RED") PM_VERDICT=${_l#*: } ;;
+        "run_id: "*) RUN_ID=${_l#*: } ;;
+        "source: "*) PM_SOURCE=${_l#*: } ;;
+      esac
+    done <"$PM_FILE"
+  fi
+  [ -n "$PM_VERDICT" ] || write_refusal "no verdict of ${SHA:0:8} to publish: name one with --verdict, or run its bar" usage
+fi
 
 # ---- 6. the publication ----------------------------------------------------------------------------
 PM_PUB=""; PM_PUB_WHY=""; PM_SAY=""
@@ -1107,6 +1449,7 @@ elif [ "$PM_VERDICT" = GREEN ]; then
 else
   echo "post-merge: RED at ${SHA:0:8} — $PM_RED_REF $PM_SAY — run record ${PM_RUN_COPY:-none}"
 fi
-write_post_merge_record "$PM_VERDICT" "$PM_PUB" "$PM_PUB_WHY"
+[ -n "$PM_PUBLISH" ] || write_post_merge_record "$PM_VERDICT" "$PM_PUB" "$PM_PUB_WHY"
+write_core_verdict "$PM_VERDICT" "$PM_PUB" "$PM_PUB_WHY"
 [ "$PM_VERDICT" = GREEN ] && [ "$PM_PUB" != failed ] && exit 0
 exit 1

@@ -18,7 +18,7 @@ You do nothing new. Each landing command takes the ticket by itself:
 | `push-main.sh --prepare --slug <slug>` | takes it, and keeps it once the merge is prepared; if it fails, it gives back what it took |
 | `push-main.sh --land --slug <slug>` | renews it, drops it once the push landed, and keeps it if the landing failed |
 | `push-main.sh`, the attended landing | takes it before it fetches, and drops it when it exits |
-| `push-main.sh --prepared` and `--carry` | nothing |
+| `push-main.sh --prepared`, `--carry` and `--post-merge <sha>`, which starts [the full bar on a landed commit](deploy.md) | nothing |
 
 After a red bar the ticket is still yours, so you can fix the red and run `--land` again. The ticket does
 not cover a fix that takes longer than its life. If you land with `python tools/loop/deploy_items.py land --build

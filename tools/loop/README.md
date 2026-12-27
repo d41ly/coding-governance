@@ -598,6 +598,34 @@ back and refuses any other value with `empty join read green`, exit 1. The build
 `[[stand-in]]` row and brings `read_distill_join` and the join in one landing. With the row gone and no reader here, the
 reason reads `no join reader` and a `NOTE` names that build.
 
+`item.deploy.core` (DEPL-dShippedRelease-13) is the full bar on the landed commit. `run_deploy_core(slug, sha, root)`, the
+verb `core <slug> <sha>`, is what `--deploy core` runs. `read_core_verdict(sha, root)`, the verb `read-core-verdict`, is
+the one reader of `refs/gov/core-verdict/<sha>`, which the run-gates kit's post-merge script writes. It answers as
+`read_landing` does, `absent` exiting 0 since no verdict yet is an answer. Where a clone holds its own copy too, a verdict
+answers before a refusal, which judged nothing, and the later `stamped` decides between two of one kind, because a ref
+write that failed leaves the newer one in the copy alone.
+
+| the verdict | the route | exit of `core` |
+|---|---|---|
+| `GREEN` | `core: green` on the landing record | 0 |
+| `RED` | the patch filed through the runtime kit's `intake.py file --origin landing`, then `patch-key` and `core: red` | 0 |
+| `REFUSED` | one re-run after a fetch, then `core: refused` and the owner item `core-verdict` | 3, then 4 |
+| none | the bar started, or found running; past `runtime.act-ceiling` hours the owner item | 3, then 4 |
+| a refused read, a dead probe, a field not written | nothing | 2 |
+
+A `published: failed` beside either verdict is published once more after the verdict took its route, then raises the
+item. What was spent, the re-run and the second publication, is marked in `<common-dir>/gate-post-merge.d/`, so each node
+spends its own. `derive_red_key(sha)` is the key of the text `default-branch-red <sha>`, so two filings of one red, from
+two nodes or from Maintain, are one request.
+
+`read_core_settlement(sha, root)`, the verb `core-settled <sha>`, answers whether the landing may close: `settled` for a
+green, an exception that excuses `landing:<sha>`, or a green landing on top of it of the build whose claim carries the
+patch's key; `open` for any other green, for a red nobody filed and for no verdict.
+
+What it does not check: that a bar ran, since any push grant can write the ref; a `ci` run that never answers, which reads
+`running` with no clock of its own; and, where a later landing replaced the start record, when a run began, its log's
+last write standing in.
+
 `deploy_fixture.py --all` runs `CASE_JOBS` cases at once, each in a process and a temp directory of its own, and prints
 each case's lines whole and in the declared order. A case past `CASE_BOUND_S`, or one that ends without its closing
 line, is a miss by name.
@@ -605,6 +633,9 @@ line, is a miss by name.
 ```bash
 python <prefix>/loop/deploy_items.py read-landing <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py check-distill <sha> [--root <path>]
+python <prefix>/loop/deploy_items.py read-core-verdict <sha> [--root <path>]
+python <prefix>/loop/deploy_items.py core-settled <sha> [--root <path>]
+python <prefix>/loop/deploy_items.py derive-red-key <sha> [--root <path>]
 python <prefix>/loop/deploy_fixture.py --all
 python <prefix>/loop/deploy_fixture.py --case distill-empty-join
 ```

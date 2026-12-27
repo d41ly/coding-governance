@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """deploy_items.py — the programs of Deploy's items: `parents` runs `item.deploy.parents` (DEPL-dShippedRelease-11),
 `land` runs `item.deploy.land` through the landing queue and the lander (DEPL-dShippedRelease-12), `read-landing`
-reads the landing record `item.deploy.record` writes (DEPL-dShippedRelease-1), and `check-distill` reads back what
-`item.deploy.distill` set on it (DEPL-dShippedRelease-2).
+reads the landing record `item.deploy.record` writes (DEPL-dShippedRelease-1), `check-distill` reads back what
+`item.deploy.distill` set on it (DEPL-dShippedRelease-2), and `core` runs `item.deploy.core`, the full bar on the landed
+commit, whose verdict `read-core-verdict` and `core-settled` read (DEPL-dShippedRelease-13).
 
     python deploy_items.py parents --build <slug> [--root <path>]
     python deploy_items.py admit --slug <slug> [--root <path>]
@@ -11,18 +12,25 @@ reads the landing record `item.deploy.record` writes (DEPL-dShippedRelease-1), a
     python deploy_items.py queue-exit --slug <slug> --tree <tree> --why <why> [--root <path>]
     python deploy_items.py read-landing <sha> [--at <commit>] [--root <path>]
     python deploy_items.py check-distill <sha> [--at <commit>] [--root <path>]
+    python deploy_items.py core <slug> <sha> [--root <path>]
+    python deploy_items.py read-core-verdict <sha> [--root <path>]
+    python deploy_items.py core-settled <sha> [--root <path>]
+    python deploy_items.py derive-red-key <sha> [--root <path>]
     python deploy_items.py --fixture --plant <case> [--value <v>]
     python deploy_items.py --selftest
 
 `parents` exits 0 for `land`, 3 for `awaiting`, 4 for `route`; `admit` 0 for admitted, 3 for not yet, 4 for a
 remote that did not answer; `land` 0 for a landing the remote holds, 3 for one that waits, 4 for a route back; `outcome`
 0, 1 for `unlanded`; `queue-exit` 0 for a row written; `read-landing` 0 for a record, 1 for none or a refused one;
-`check-distill` as `read-landing`, and 1 for a field that claims a join nobody made. Each exits 2 on a refused read.
+`check-distill` as `read-landing`, and 1 for a field that claims a join nobody made; `core` 0 for a green or a red on the
+landing record, 3 while the bar runs, 4 with an owner item raised; `read-core-verdict` 0 for a verdict or `none`, 1 for a
+refused record; `core-settled` 0 for settled, 1 for open. Each exits 2 on a refused read.
 `landing-body`, `landing-change` and `landing-distill` are the unattended driver's: they print the text its `--deploy
 record`, `field` and `distill` write, and write nothing. README.md, "The Deploy items", states the reads and what they do
 not check.
 """
 import argparse
+import calendar
 import contextlib
 import io
 import os
@@ -155,8 +163,37 @@ DISTILL_SOURCE, DISTILL_OWNER, DISTILL_READER = "item.build.distill", "dScopedBu
 UNARMED = "unarmed"
 #: The driver's one read of a record's ref, sourced as the queue's is.
 READ_LANDING_SH = r'''load_driver_conf || exit 2
-read_landing_ref "$2" || { echo "$LANDING_WHY"; exit 2; }
+read_landing_ref "$2" "${3:-landing}" || { echo "$LANDING_WHY"; exit 2; }
 echo "tip ${LANDING_TIP:--}"
+'''
+#: The core verdict the post-merge script writes per landed sha: its namespace under `refs/gov/`, the directory of its
+#: copies in the git common dir, its keys in the order written, the words two of them hold, and the keys printed.
+CORE_NS, CORE_DIR = "core-verdict", "gate-post-merge.d"
+CORE_FIELDS = ("sha", "verdict", "published", "why", "run_id", "source", "node", "stamped")
+CORE_VERDICTS = ("GREEN", "RED", "REFUSED")
+CORE_PUBLISHED = ("pushed", "cleared", "kept", "none", "failed")
+CORE_PRINTED = ("verdict", "published", "run_id")
+#: The exit of `read-core-verdict` for each state. No verdict yet is an answer; a dead probe is not.
+CORE_EXITS = {RECORDED: 0, ABSENT: 0, REFUSED: 1, DEAD: 2}
+#: The lander's start record and its log of one commit's bar, both in the git common dir.
+CORE_START, CORE_LOG = "gate-post-merge.start", "gate-post-merge-%s.log"
+#: The owner item of a core verdict, and its two options, the first recommended.
+CORE_ITEM, CORE_OPTIONS = "core-verdict", ("rerun", "leave-open")
+#: The text of the one patch request a red files, Maintain's own, and what an exception that excuses the red names.
+RED_TEXT, EXCUSED = "default-branch-red %s", "landing:%s"
+#: The backend `GATE_POST_MERGE=ci` reads, and the one line its `read` prints.
+REMOTE_BACKEND = "remote-ci"
+REMOTE_LINE = re.compile(r"verdict: remote-ci · (GREEN|RED|NONE|HELD|DEAD PROBE) · [0-9a-f]+ · (.*)")
+#: The driver's calls of the core item: one key of the gate-env file committed at a sha, by the driver's copy of the
+#: lander's parser; one field set on the landing record; and the claims and the landing records fetched into this node's
+#: caches.
+READ_POLICY_KEY_SH = r'''load_driver_conf || exit 2
+printf 'value %s\n' "$(read_policy_key "$(GIT show "$2:.githooks/gate-env.sh" 2>/dev/null)" "$3")"
+'''
+SET_FIELD_SH = '( load_driver_conf && main --deploy field "${@:2}" )'
+READ_PATCHES_SH = r'''load_driver_conf || exit 2
+read_gov_namespace quiet refs/gov/claims refs/gov/landing || { echo "$GN_WHY"; exit 2; }
+rm -rf "$GN_DIR"
 '''
 
 
@@ -386,12 +423,18 @@ def check_carries_unlanded(head, parent, tip, root):
         len(shared), parent, min(shared)[:8]) if shared else None
 
 
-def run_runtime_verb(root, anchor, *argv):
-    """`(exit, the lines said)` of the runtime kit's script `anchor` run in `root`; a kit that does not resolve and a
-    call past `WAIT_BOUND_S` each answer exit 2 with the reason."""
+def run_runtime_verb(root, anchor, *argv, text=None):
+    """`run_kit_verb` of the runtime kit."""
+    return run_kit_verb(root, "runtime", anchor, *argv, text=text)
+
+
+def run_kit_verb(root, home, anchor, *argv, text=None):
+    """`(exit, the lines said)` of the script `anchor` of the kit `home` run in `root`, `text` on its stdin or nothing; a
+    kit that does not resolve and a call past `WAIT_BOUND_S` each answer exit 2 with the reason."""
     try:
-        script = resolve_kit_dir("runtime", anchor, KIT) / anchor
-        p = subprocess.run([sys.executable, str(script), *argv], cwd=str(root), stdin=subprocess.DEVNULL,
+        script = resolve_kit_dir(home, anchor, KIT) / anchor
+        given = {"stdin": subprocess.DEVNULL} if text is None else {"input": text}
+        p = subprocess.run([sys.executable, str(script), *argv], cwd=str(root), **given,
                            capture_output=True, encoding="utf-8", errors="replace", timeout=WAIT_BOUND_S)
     except LookupError as e:
         return 2, [str(e)]
@@ -779,12 +822,17 @@ def run_admit(build, root):
     return rc
 
 
-def resolve_outcome_path(sha, root):
-    """The lander's outcome record of `sha`, in the git common dir every worktree of this clone shares."""
+def resolve_common_dir(root):
+    """The git common dir every worktree of this clone shares."""
     rc, common = read_git(root, "rev-parse", "--path-format=absolute", "--git-common-dir")
     if rc != 0:
         raise ValueError("%s is no git repository" % pathlib.Path(root).as_posix())
-    return pathlib.Path(common, OUTCOME_DIR, sha)
+    return pathlib.Path(common)
+
+
+def resolve_outcome_path(sha, root):
+    """The lander's outcome record of `sha`, in the git common dir."""
+    return resolve_common_dir(root) / OUTCOME_DIR / sha
 
 
 def read_outcome_stamp(sha, root):
@@ -1105,6 +1153,350 @@ def print_distill_check(sha, root, at=None):
     why = check_distill_field(got, read_stand_ins(*read_definition(KIT)))
     print("distill — %s · %s" % (full[:8], why or got["distill"]))
     return 1 if why else 0
+
+
+# ---------------------------------------------------------------------------------------- the core verdict
+def parse_core_verdict(text, sha):
+    """The fields of the core verdict `text` read for `sha`. ValueError naming what is wrong: another sha, a header,
+    key or order that is not the writer's, or a verdict or a publication that is none of its words."""
+    lines = text.strip().split("\n")
+    pairs = [ln.partition(": ") for ln in lines[2:]]
+    fields = {key: value for key, _sep, value in pairs}
+    if fields.get("sha") != sha:
+        raise ValueError("its sha field names %s" % (fields.get("sha") or "nothing")[:40])
+    if lines[0] != "gov-core-verdict %s" % sha or tuple(key for key, _sep, _value in pairs) != CORE_FIELDS:
+        raise ValueError("its header or its keys are not those the post-merge script writes")
+    for key, words in (("verdict", CORE_VERDICTS), ("published", CORE_PUBLISHED)):
+        if fields[key] not in words:
+            raise ValueError("its %s %s is none of %s" % (key, fields[key][:40], ", ".join(words)))
+    return fields
+
+
+def read_core_verdict(sha, root):
+    """`(state, got)` of the core verdict of the full `sha`, the one reader of `refs/gov/core-verdict/`: `recorded` with
+    its fields, `absent` with None, `refused` with why the record fails, or `dead probe` where the remote did not answer
+    and this clone holds no copy. One fetch of the ref, then the copy the post-merge script keeps here. Where both read, a
+    verdict answers before a refusal, which judged nothing, and the later `stamped` between two of one kind, since a ref
+    write that failed leaves the newer one in the copy alone. What it does not check: that a bar ran, since any push grant
+    can write the ref."""
+    found, unread = [], None
+    try:
+        rc, said = run_queue_driver(root, READ_LANDING_SH, sha, CORE_NS)
+        at = said[-1].removeprefix("tip ") if rc == 0 else "-"
+        unread = None if rc == 0 else said[-1]
+    except (ValueError, LookupError) as e:
+        at, unread = "-", str(e)
+    try:
+        if at != "-":
+            rc, text = read_git(root, "log", "-1", "--format=%B", at, "--")
+            if rc != 0:
+                return DEAD, "the verdict's commit %s is not here" % at[:8]
+            found.append(parse_core_verdict(text, sha))
+        copy = resolve_common_dir(root) / CORE_DIR / sha
+        if copy.is_file():
+            found.append(parse_core_verdict(copy.read_text(encoding="utf-8"), sha))
+    except ValueError as e:
+        return REFUSED, str(e)
+    if found:
+        return RECORDED, max(found, key=lambda fields: (fields["verdict"] != "REFUSED", fields["stamped"]))
+    return (DEAD, unread) if unread else (ABSENT, None)
+
+
+def print_core_line(sha, *parts):
+    """The one `core —` line of an answer: the commit, then `parts`."""
+    print("core — %s · %s" % (sha[:8], " · ".join(part for part in parts if part)), flush=True)
+
+
+def print_core_verdict(sha, root):
+    """`read_core_verdict` printed: a `<key><TAB><value>` line per key of `CORE_PRINTED`, `verdict<TAB>none` where there is
+    no record, else one `core —` line -> the state's exit in `CORE_EXITS`."""
+    full = resolve_full_sha(sha, root)
+    state, got = read_core_verdict(full, root)
+    if state in (RECORDED, ABSENT):
+        print("\n".join("%s\t%s" % (key, got[key]) for key in CORE_PRINTED) if got else "verdict\tnone")
+    else:
+        print_core_line(full, state, got)
+    return CORE_EXITS[state]
+
+
+def derive_red_key(sha):
+    """The content key of the one patch request the red of the landed `sha` files, the text both its readers key."""
+    from request import derive_request_content_key
+    return derive_request_content_key(RED_TEXT % sha)
+
+
+def read_core_start(sha, root):
+    """When the post-merge run that shows for `sha` began, in epoch seconds: the start record's stamp where it names this
+    commit, else the last write of its log, the record being one file a later landing's start replaces; None for neither."""
+    start, log = (resolve_common_dir(root) / name for name in (CORE_START, CORE_LOG % sha[:8]))
+    if start.is_file():
+        fields = dict(ln.split("\t", 1) for ln in start.read_text(encoding="utf-8").splitlines() if "\t" in ln)
+        if fields.get("sha") == sha:
+            return calendar.timegm(time.strptime(fields.get("started", ""), "%Y-%m-%dT%H:%M:%SZ"))
+    return log.stat().st_mtime if log.is_file() else None
+
+
+def write_core_item(slug, sha, cause, root):
+    """The owner item `core-verdict` of the landing of `sha` raised for `cause`, its lines printed -> whether it stands; one
+    already open does. `cause` and the commit are its key, so two causes of one landing are two questions."""
+    rc, said = run_runtime_verb(root, "owner_items.py", "raise", CORE_ITEM, slug, "--option", *CORE_OPTIONS,
+                                "--recommend", CORE_OPTIONS[0], "--key", "%s-%s" % (sha[:8], cause))
+    print("\n".join(said))
+    return rc == 0
+
+
+def run_core_bar(slug, sha, root):
+    """The bar on `sha` started by the lander unless a run for it shows, then its wait: 3 while it is inside
+    `runtime.act-ceiling`, 4 past it with the owner item raised, 2 where nothing could be started or raised."""
+    rc = run_lander(root, "--post-merge", sha, "--slug", slug)
+    if rc != 0:
+        print_core_line(sha, "not started", "lander exit %d" % rc)
+        return EXIT_REFUSED
+    since, hours = read_core_start(sha, root), read_policy_value("runtime.act-ceiling", root)
+    if since is None or time.time() - since <= float(hours) * 3600:
+        print_core_line(sha, "running")
+        return EXITS["awaiting"]
+    print_core_line(sha, "no verdict", "its run began over runtime.act-ceiling, %s h, ago" % hours)
+    return EXITS["route"] if write_core_item(slug, sha, "no-verdict", root) else EXIT_REFUSED
+
+
+def read_remote_core(sha, root):
+    """`(word, why)` of the landed `sha` under `GATE_POST_MERGE=ci`: `GREEN` or `RED` where the backend `remote-ci`
+    witnessed it, `running` where its run gave no verdict yet, `unread` where it held or did not answer, and `local` where a
+    local run must decide: a green that is only a claim, or no such backend under `policy-file.on-missing-expansion =
+    "fallback-reported"`. ValueError where the backends do not read, or under `refuse`."""
+    kit = resolve_kit_dir("run-gates", "verdict_backends.py", KIT)
+    if str(kit) not in sys.path:
+        sys.path.insert(0, str(kit))
+    import verdict_backends
+    try:
+        names = [row["name"] for row in verdict_backends.read_backends(verdict_backends.TOOL_ROOT)]
+    except verdict_backends.Refusal as e:
+        raise ValueError("the verdict backends do not read: %s" % e) from None
+    if REMOTE_BACKEND not in names:
+        missing = read_policy_value("policy-file.on-missing-expansion", root)
+        why = "GATE_POST_MERGE is ci and no %s backend is registered · policy-file.on-missing-expansion: %s" % (
+            REMOTE_BACKEND, missing)
+        if missing == "refuse":
+            raise ValueError(why)
+        return "local", why
+    _rc, said = run_kit_verb(root, "run-gates", "verdict_backends.py", "read", "--backend", REMOTE_BACKEND, "--sha", sha)
+    answer = REMOTE_LINE.fullmatch(said[-1])
+    if not answer:
+        raise ValueError("the backend %s did not answer: %s" % (REMOTE_BACKEND, said[-1]))
+    state, why = answer.groups()
+    if state == "GREEN" and not why.startswith("witness witnessed:"):
+        state = "local"
+    return {"NONE": "running", "HELD": "unread", "DEAD PROBE": "unread"}.get(state, state), "%s %s" % (REMOTE_BACKEND, why)
+
+
+def run_core_publish(sha, got, root):
+    """The post-merge script's `--publish` of the verdict `got` of `sha`, no bar run, its last line printed: the one
+    publisher of `refs/gov/bar-red` and the one writer of the record. What it made of it is on the record."""
+    script = resolve_kit_dir("run-gates", "post-merge.sh", KIT) / "post-merge.sh"
+    bash = resolve_bash(script)
+    if bash is None:
+        raise LookupError("no bash can run %s" % script.as_posix())
+    argv = [bash, script.as_posix(), "--publish", sha, "--remote", resolve_remote(root)[0], "--verdict", got["verdict"],
+            "--run-id", got["run_id"], "--source", got["source"]]
+    try:
+        p = subprocess.run(argv, cwd=str(root), stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8",
+                           errors="replace", env=read_clean_env(), timeout=WAIT_BOUND_S)
+    except subprocess.TimeoutExpired:
+        raise ValueError("the publication of %s did not end within %d s" % (sha[:8], WAIT_BOUND_S)) from None
+    print((p.stdout.replace("\r", "").strip() or p.stderr.strip() or "post-merge: exit %d" % p.returncode).splitlines()[-1])
+
+
+def read_patch_receipt(key, sha, root):
+    """Whether this node's intake record of `key` holds the receipt a red of `sha` files."""
+    rc, said = run_runtime_verb(root, "intake.py", "show", key)
+    return rc == 0 and any(ln.startswith("origin=landing ") and "sha=%s" % sha in ln.split() for ln in said)
+
+
+def write_patch_filing(slug, sha, root):
+    """The one patch request of the red of `sha`, filed as `slug`'s unless this node's intake holds it -> its key. A second
+    node files the same text and so the same key. ValueError where it is not filed."""
+    key = derive_red_key(sha)
+    if not read_patch_receipt(key, sha, root):
+        rc, said = run_runtime_verb(root, "intake.py", "file", "--origin", "landing", "--build", slug, "--sha", sha,
+                                    text=RED_TEXT % sha)
+        if rc != 0:
+            raise ValueError("the patch of the red %s is not filed: %s" % (sha[:8], said[-1]))
+        print(said[-1])
+    return key
+
+
+def write_core_fields(sha, fields, landing, root):
+    """Each of `fields` set on the landing record of `sha` through the driver's `--deploy field`, one that `landing`, the
+    record's fields as just read, already holds passed over -> whether every one stands, the driver's line printed."""
+    for key, value in fields.items():
+        if landing.get(key) != value:
+            rc, said = run_queue_driver(root, SET_FIELD_SH, sha, key, value)
+            print(said[-1])
+            if rc != 0:
+                return False
+    return True
+
+
+def resolve_core_mark(sha, act, root):
+    """The file that says `act`, the re-run of a refused bar or the second try of a publication, was spent on `sha` here."""
+    home = resolve_common_dir(root) / CORE_DIR
+    home.mkdir(parents=True, exist_ok=True)
+    return home / ("%s.%s" % (sha, act))
+
+
+def run_core_refused(slug, sha, got, landing, root):
+    """The route of a bar that REFUSED `sha`: one re-run after a fetch, its wait, and at the second refusal the record's
+    `core` set to `refused` and the owner item raised -> the exit. The mark names the refusal it answered by its stamp, so
+    the first one read again while the re-run is under way is a wait and no second refusal. The refused run's log is kept
+    under another name, since the lander starts nothing where one shows."""
+    mark = resolve_core_mark(sha, "rerun", root)
+    answered = mark.read_text(encoding="utf-8") if mark.is_file() else None
+    if answered is None:
+        read_advertised_tip(root)   # the fetch: a commit this clone had not seen land is a refusal's first cause
+        common = resolve_common_dir(root)
+        log, start = common / (CORE_LOG % sha[:8]), common / CORE_START
+        try:
+            if log.is_file():
+                os.replace(log, log.with_suffix(".refused.log"))
+            if start.is_file() and sha in start.read_text(encoding="utf-8"):
+                start.unlink()
+        except OSError as e:
+            raise ValueError("the refused run of %s is not over: %s" % (sha[:8], e)) from None
+        mark.write_text(got["stamped"], encoding="utf-8")
+        print_core_line(sha, "refused", got["why"], "run once more after a fetch")
+    if answered in (None, got["stamped"]):
+        return run_core_bar(slug, sha, root)
+    print_core_line(sha, "refused", "twice", got["why"])
+    held = write_core_fields(sha, {"core": "refused"}, landing, root)
+    return EXITS["route"] if write_core_item(slug, sha, "refused", root) and held else EXIT_REFUSED
+
+
+def run_core_republish(slug, sha, got, root):
+    """The publication of `sha` that failed beside its verdict tried once more, and the owner item raised where it failed
+    again. It decides no exit: the verdict already took its route."""
+    mark = resolve_core_mark(sha, "republished", root)
+    if not mark.is_file():
+        mark.write_text(got["stamped"], encoding="utf-8")
+        run_core_publish(sha, got, root)
+        state, got = read_core_verdict(sha, root)
+        if state != RECORDED:
+            return
+    if got["published"] == "failed":
+        write_core_item(slug, sha, "publication", root)
+
+
+def run_deploy_core(slug, sha, root):
+    """`item.deploy.core` for the landing of `sha` by `slug`: the verdict of the full bar on it read, or that bar started,
+    and the route it takes -> 0 for a green and a red, each on the landing record, the red with its patch filed first; 2 for
+    no answer or a write not made, run again; 3 while the bar runs; 4 with an owner item raised. ValueError on a refused
+    read and on another build's landing; LookupError where a kit is missing."""
+    full = resolve_full_sha(sha, root)
+    if resolve_commit(root, full) is None and not (read_advertised_tip(root) and resolve_commit(root, full)):
+        raise ValueError("%s is not in this clone, and a fetch did not bring it" % full[:8])
+    state, landing = read_landing(full, root)
+    landing = landing if state == RECORDED else {}
+    if landing and slug not in landing["builds"].split():
+        raise ValueError("the landing of %s is the build %s's, not %s's" % (full[:8], landing["builds"], slug))
+    state, got = read_core_verdict(full, root)
+    if state == ABSENT:
+        rc, said = run_queue_driver(root, READ_POLICY_KEY_SH, full, "GATE_POST_MERGE")
+        if rc != 0:
+            raise ValueError("GATE_POST_MERGE at %s does not read: %s" % (full[:8], said[-1]))
+        word, why = read_remote_core(full, root) if said[-1] == "value ci" else ("local", "")
+        if word in CORE_VERDICTS:
+            run = re.search(r"\brun (\d+)\b", why)   # the remote's own run id, where its line names one
+            run_core_publish(full, {"verdict": word, "run_id": run[1] if run else "-", "source": REMOTE_BACKEND}, root)
+            state, got = read_core_verdict(full, root)
+            if state == ABSENT:
+                raise ValueError("the %s of %s was not recorded" % (word, why))
+        elif word != "local":
+            print_core_line(full, "running" if word == "running" else "no answer", why)
+            return EXITS["awaiting"] if word == "running" else EXIT_REFUSED
+        else:
+            if why:
+                print_core_line(full, "a local run decides", why)
+            return run_core_bar(slug, full, root)
+    if state != RECORDED:
+        print_core_line(full, state, got)
+        return EXIT_REFUSED
+    if got["verdict"] == "REFUSED":
+        return run_core_refused(slug, full, got, landing, root)
+    fields = {"core": got["verdict"].lower()}
+    if got["verdict"] == "RED":
+        fields = {"patch-key": write_patch_filing(slug, full, root), **fields}
+    held = write_core_fields(full, fields, landing, root)
+    print_core_line(full, fields["core"], fields.get("patch-key") and "patch %s" % fields["patch-key"],
+                    "" if held else "not recorded")
+    if got["published"] == "failed":
+        run_core_republish(slug, full, got, root)
+    return EXITS["land"] if held else EXIT_REFUSED
+
+
+def read_core_exception(sha, root):
+    """The id of the exception record that excuses the red of `sha`, its `Excuses` reading `landing:<sha>`, admitted under
+    `core.exceptions` by the playbook kit's register, else None. ValueError where that register does not read."""
+    kit = resolve_kit_dir("playbook", "core.py", KIT)
+    if str(kit) not in sys.path:
+        sys.path.insert(0, str(kit))
+    import core
+    try:
+        _register, admitted = core.read_register(root, core.read_value(root, "core.exceptions"))
+    except (core.PolicyRefused, core.CoreRefused) as e:
+        raise ValueError("the exceptions do not read: %s" % e) from None
+    return next((record for (_principle, part), record in admitted.items() if part == EXCUSED % sha), None)
+
+
+def read_patch_green(sha, key, root):
+    """The landed commit that settles the red of `sha` by its patch, else None: it contains `sha`, its core verdict is
+    `GREEN`, and its landing record names a build whose claim carries `key`, the patch's. Both namespaces are fetched
+    once and read here; only a landing of such a build is then read by `read_landing`. ValueError on an unread remote."""
+    from claim import CACHE_NS, read_claim_body
+    rc, said = run_queue_driver(root, READ_PATCHES_SH)
+    if rc != 0:
+        raise ValueError("the claims and the landings do not read: %s" % said[-1])
+    refs = read_git(root, "log", "--source", "--glob=%s/*" % CACHE_NS, "--format=%S", "--fixed-strings",
+                    "--grep=content-key: %s" % key)[1].split()
+    patches = {b for b in (ref.rpartition("/")[2] for ref in refs) if read_claim_body(root, b).get("content-key") == key}
+    for record in read_git(root, "for-each-ref", "--format=%(refname:lstrip=4)%0a%(contents)%00", LANDING_CACHE)[1].split("\0"):
+        later, _sep, text = record.strip().partition("\n")
+        builds = re.search(r"^builds: (.*)$", text, re.M)
+        if not (builds and patches & set(builds[1].split())) or later == sha or \
+                read_git(root, "merge-base", "--is-ancestor", sha, later)[0] != 0:
+            continue
+        state, landing = read_landing(later, root)
+        if state == RECORDED and patches & set(landing["builds"].split()):
+            state, got = read_core_verdict(later, root)
+            if state == RECORDED and got["verdict"] == "GREEN":
+                return later
+    return None
+
+
+def read_core_settlement(sha, root):
+    """`(settled, words)`: whether the landing of the full `sha` may close on its core verdict, and why. A green settles it.
+    A red that filed no patch never does, whatever else exists; a filed one is settled by an exception on this landing or
+    by its own patch landed green on top of it. Filed is the record's `patch-key`, or this node's receipt where it took no
+    record. ValueError where a read is refused, which settles nothing."""
+    state, got = read_core_verdict(sha, root)
+    verdict = got["verdict"] if state == RECORDED else None
+    if verdict != "RED":
+        return (True, "green") if verdict == "GREEN" else (False, "no verdict")
+    key = derive_red_key(sha)
+    state, landing = read_landing(sha, root)
+    if not (state == RECORDED and landing["patch-key"] == key) and not read_patch_receipt(key, sha, root):
+        return False, "unfiled"
+    record = read_core_exception(sha, root)
+    if record:
+        return True, "excepted %s" % record
+    green = read_patch_green(sha, key, root)
+    return (True, "patch-green %s" % green) if green else (False, "filed %s" % key)
+
+
+def print_core_settlement(sha, root):
+    """`read_core_settlement` printed, `settled · <why>` -> 0, or `open · <why>` -> 1."""
+    settled, words = read_core_settlement(resolve_full_sha(sha, root), root)
+    print("%s · %s" % ("settled" if settled else "open", words))
+    return 0 if settled else 1
 
 
 # ------------------------------------------------------------------------------------------ the plants
@@ -2281,6 +2673,16 @@ def main(argv):
     pk.add_argument("sha")
     pk.add_argument("--at", help="the record's commit, as read-landing takes it")
     pk.add_argument("--root", default=".")
+    pr = sub.add_parser("core", help="read the full bar's verdict on a landed commit, or start that bar, and take its route")
+    pr.add_argument("build")
+    pr.add_argument("sha")
+    pr.add_argument("--root", default=".")
+    for name, text in (("read-core-verdict", "print the full bar's verdict on a landed commit"),
+                       ("core-settled", "say whether a landing may close on its core verdict"),
+                       ("derive-red-key", "print the key of the one patch request a red of a landed commit files")):
+        pv = sub.add_parser(name, help=text)
+        pv.add_argument("sha")
+        pv.add_argument("--root", default=".")
     pt = sub.add_parser("landing-distill", help="print the distill line the driver's --deploy distill sets, and write nothing")
     pt.add_argument("build")
     pt.add_argument("sha")
@@ -2305,7 +2707,7 @@ def main(argv):
     if args.fixture:
         return run_fixture(args.plant, args.value)
     if not args.verb:
-        ap.error("a verb, parents, admit, land, outcome, read-landing or check-distill, or --fixture --plant <case>, or --selftest")
+        ap.error("a verb, parents, admit, land, outcome, read-landing, check-distill, core, read-core-verdict, core-settled or derive-red-key, or --fixture --plant <case>, or --selftest")
     root = pathlib.Path(args.root)
     say = "landing" if "landing" in args.verb else "deploy.%s" % args.verb
     try:
@@ -2321,6 +2723,15 @@ def main(argv):
             return print_landing(args.sha, root, args.at)
         if args.verb == "check-distill":
             return print_distill_check(args.sha, root, args.at)
+        if args.verb == "core":
+            return run_deploy_core(args.build, args.sha, root)
+        if args.verb == "read-core-verdict":
+            return print_core_verdict(args.sha, root)
+        if args.verb == "core-settled":
+            return print_core_settlement(args.sha, root)
+        if args.verb == "derive-red-key":
+            print(derive_red_key(resolve_full_sha(args.sha, root)))
+            return 0
         if args.verb == "landing-distill":
             return run_deploy_distill(args.build, args.sha, root, args.at)
         if args.verb == "landing-body":

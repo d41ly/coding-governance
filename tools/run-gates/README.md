@@ -824,6 +824,22 @@ same common dir (see "The verdict per tree"). When the bar was the runner, its r
 the worktree goes, so a red's leg output survives, and an exit 0 counts green only when that record
 reads `verdict GREEN`.
 
+**One record per sha** (`DEPL-dShippedRelease-13`). `gate-post-merge` is overwritten by the next landing's run,
+so every exit that has resolved `<sha>` also writes its verdict under that sha: to the file
+`gate-post-merge.d/<sha>` under the git common dir, then to the ref `refs/gov/core-verdict/<sha>` on the remote, one
+more commit per write. Both hold the same text, one `key: value` line each: `sha`, `verdict`, `published`, `why`,
+`run_id`, `source` (`post-merge` or `remote-ci`), `node` (`GOV_NODE`, else `-`) and `stamped`. `verdict` and
+`published` are separate facts: a RED whose publication failed reads `RED` and `failed`. The ref goes through the memory-tree
+kit's record door. Where that kit does not resolve, the remote does not answer, or the run was refused before the bar's
+declaration was read, the file stands alone and one line says so. The loop kit's `read_core_verdict` is the one
+reader. It fetches the ref, then reads the file: a verdict answers before a refusal, and between two of one kind the later `stamped`.
+
+**`post-merge.sh --publish <sha> [--verdict GREEN|RED [--run-id <id>] [--source <s>]]`** runs the publication of
+`refs/gov/bar-red` and writes that record, with no bar. The verdict comes from the flag, else from the file; with
+neither it exits 2. It is the second try of a failed publication, and the way a verdict read from remote CI is
+published, so the ref has one publisher. A refusal under `--publish` writes no record, and `gate-post-merge` keeps the last bar's.
+Its exits are the table's above.
+
 **Remote CI** can run the same script on the landed sha instead of a local node, with credentials
 that may push a `refs/gov/` ref; which one runs it is the adopter's declaration.
 

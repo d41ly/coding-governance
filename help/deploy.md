@@ -51,7 +51,7 @@ python tools/loop/deploy_items.py read-landing <sha>
 | `sha`, `builds`, `units` | the landed commit, its build and the build's units |
 | `outcome` | `landed-gated`, `landed-ungated` or `nothing-pushed`: see [Read how a landing ended](loop.md) |
 | `pre-push` | the id of the bar that certified the push, or `ungated` and why |
-| `core` | what the bar on the landed commit said, `pending` until something reads it |
+| `core` | what the full bar on the landed commit said, `green`, `red` or `refused`, and `pending` until something reads it |
 | `patch-key` | the key of the red that a patch should fix, else `-` |
 | `closes` | when the build closes, the policy key `build.closes` at the landing |
 | `distill`, `review` | what the later deploy steps said, `pending` until they run |
@@ -64,6 +64,72 @@ Three answers are not a record:
   refused when it names another commit, when its fields are not exactly the ones above, or when the default branch does
   not contain the commit. These two exit 1.
 - `dead probe`: the remote did not answer, so nothing is known. This exits 2.
+
+## Check the landed commit
+
+The bar before a push may run only some of the checks. After the landing, this command makes sure that the full bar runs
+on the landed commit, and copies its answer to the landing record:
+
+<!-- run: no — starts a full bar and writes a ref on the remote, and carries placeholders the shell reads as redirects -->
+```bash
+bash tools/unattended/unattended.sh --deploy core <slug> <sha>
+```
+
+```text
+push-main: post-merge bar started on 1a2b3c4d — pid 4711, log .git/gate-post-merge-1a2b3c4d.log
+core — 1a2b3c4d · running
+```
+
+The bar takes as long as any full bar, and runs on its own. Run the command again later: it starts no second bar, and
+once the first one ends it prints the answer. If your project sets no `GATE_POST_MERGE`, this command is what starts the
+bar. With `GATE_POST_MERGE=ci`, it reads your remote CI instead. It starts the bar on this machine only when that answer
+does not count as proof, or when no CI reader is set up and `policy-file.on-missing-expansion` reads
+`fallback-reported`.
+
+| The line says | What happened | Exit |
+|---|---|---|
+| `green` | the record's `core` reads `green` | 0 |
+| `red · patch <key>` | `core` reads `red`, and one patch request is filed under that key, however often you run the command | 0 |
+| `running` | the bar has not finished | 3 |
+| `refused` | the bar could not judge the commit. It is run once more after a fetch | 3 |
+| `refused · twice` | `core` reads `refused`, and you get a question to answer | 4 |
+| `no verdict` | the bar has run longer than the policy key `runtime.act-ceiling` allows, and you get a question to answer | 4 |
+| `no answer`, `dead probe`, `not started`, `not recorded` | nothing is known or nothing was written. Run it again | 2 |
+
+Exit 0 means that the answer is on the record, not that the bar was green. Read the line.
+
+The answer also stops later pushes, if your project sets `GATE_POST_MERGE`: a red is published on the remote as
+`refs/gov/bar-red`. If that publication fails, the command tries it once more and then asks you.
+
+The question comes as an owner item named `core-verdict`. Nothing runs when you answer it. To answer `rerun`, run
+`bash tools/run-gates/post-merge.sh <sha>` and then the command above. `leave-open` leaves the landing as it is.
+
+`python tools/loop/deploy_items.py read-core-verdict <sha>` prints the answer alone, on any machine that can read the
+remote: `verdict`, `published` and `run_id`, one per line, or `verdict none` when no bar has answered yet.
+<!-- usage: script:tools/loop/deploy_items.py#read-core-verdict dd32d830 -->
+
+### When a red is settled
+
+A red on the landed commit stays open until something settles it.
+`python tools/loop/deploy_items.py core-settled <sha>` says whether anything has. It exits 0 for settled, 1 for open and 2
+when it could not find out. So far it only answers: no step refuses to close a build on an open red yet.
+<!-- usage: script:tools/loop/deploy_items.py#core-settled 39c250bb -->
+
+| It prints | Why |
+|---|---|
+| `settled · green` | the bar on the landed commit was green |
+| `settled · patch-green <sha>` | the patch build landed on top of it, and the bar on that landing was green |
+| `settled · excepted <record>` | an exception record excuses this landing, and the policy key `core.exceptions` allows it |
+| `open · filed <key>` | the patch is filed and has not landed green. Another build's green does not count |
+| `open · unfiled` | nobody filed a patch. Run `--deploy core` |
+| `open · no verdict` | no bar has answered |
+
+To excuse a red, write an exception record that names the landing:
+
+<!-- run: no — writes a record into a build folder, and carries placeholders the shell reads as redirects -->
+```bash
+python tools/memory-tree/build_records.py new exception --build <slug> --unit <unit id> --principle principle.p16 --excuses landing:<sha> --reason "<why>"
+```
 
 ## Check the decision rows
 
@@ -118,5 +184,7 @@ commit on the ref, and `git log refs/gov/remote/landing/<sha>` shows them after 
 
 ## What it does not check
 
-- `core` and `review` can be written by anyone who may push. Before you act on one, check it at its source.
+- `core` and `review` can be written by anyone who may push. Before you act on one, check it at its source. The source
+  of `core`, `refs/gov/core-verdict/<sha>`, can be written by them too.
+- With `GATE_POST_MERGE=ci`, a CI run that never answers reads `running` for as long as you ask.
 - A landing you push without a build name leaves no record.

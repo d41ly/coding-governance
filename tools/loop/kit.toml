@@ -30,7 +30,7 @@ policies = [
   "review.blocks", "review.breakpoints", "review.design-audit.runs", "review.design-audit.seed",
   "review.design.round-count", "review.design.rounds", "review.findings", "review.follow-up",
   "review.left-shift", "review.max-rounds", "review.opt-in", "review.twin", "review.unclassed",
-  "review.unverified", "run.owner-deadline", "runtime.agents-in-flight", "transitions.record",
+  "review.unverified", "run.owner-deadline", "runtime.act-ceiling", "runtime.agents-in-flight", "transitions.record",
   "verdict.peer.signers", "verdict.remote.pin",
 ]
 resolves = ["agent-cap", "playbook-render", "policy", "roles", "runtime", "unattended"]
