@@ -2768,32 +2768,49 @@ fi
 # ---- TOOL-aSkippedRung-2 AC1 AC4: the REAL packs whose sources compose the rule line, act-binding.js and
 # ---- inflight.py, merged as an adopter merges them. RED against the base check: each of their rules reads
 # ---- unspelled. The count is read from the fragments. Not seen here: a pack this list does not name.
+# ---- breaker.py and act_binding.py stand beside the scripts that refuse: each composes a line and quotes a
+# ---- sibling's rules, so the two loss cases are RED against the check of ff05716b37, which read any source.
 _missing=""
-for _f in dispatch.js witnesses.toml baseline.settings.json pyrun.sh act-binding.js inflight.py \
-          act-binding.fragment.json act-binding-early.fragment.json inflight-admit.fragment.json; do
+for _f in dispatch.js witnesses.toml baseline.settings.json pyrun.sh act-binding.js act_binding.py inflight.py \
+          breaker-gate.js breaker.py act-binding.fragment.json act-binding-early.fragment.json \
+          inflight-admit.fragment.json breaker-gate.fragment.json; do
   [ -f "$REPO/$RUNTIME_DIR/$_f" ] || _missing="$_missing $_f"
 done
 if [ -f "$SMERGE" ] && [ -z "$_missing" ]; then
   newrepo wired
   mkdir -p "./${KP}$RT_KIT" .claude; cp "$SCRIPT" "$SMERGE" "./${KP}"
-  for _f in dispatch.js witnesses.toml baseline.settings.json pyrun.sh act-binding.js inflight.py; do
+  for _f in dispatch.js witnesses.toml baseline.settings.json pyrun.sh act-binding.js act_binding.py inflight.py \
+            breaker-gate.js breaker.py; do
     cp "$REPO/$RUNTIME_DIR/$_f" "./${KP}$RT_KIT/"
   done
-  for _f in act-binding act-binding-early inflight-admit; do
+  for _f in act-binding act-binding-early inflight-admit breaker-gate; do
     cp "$REPO/$RUNTIME_DIR/$_f.fragment.json" "./${KP}$RT_KIT/"
     "$py" "./${KP}settings-merge.py" --fragment "./${KP}$RT_KIT/$_f.fragment.json" >/dev/null 2>&1
   done
   git add -A; git commit -q -m "the composing packs, rendered"
   _nr=$("$py" -c 'import json,sys; print(sum(len(json.load(open(p,encoding="utf-8"))["refusal"]) for p in sys.argv[1:]))' "./${KP}$RT_KIT/"*.fragment.json)
   out=$(bash "./${KP}check-wiring.sh" --check 2>/dev/null | grep '  packs  ')
-  ck "SR2 AC1 the real act-binding and inflight-admit packs read ok, each declared rule counted" \
+  ck "SR2 AC1 the real act-binding, inflight-admit and breaker packs read ok, each declared rule counted" \
      "$(! grep -q '^UNWIRED' <<<"$out" \
-        && grep -q "^ok       packs     — $_nr refusal rule(s) over 3 refusing pack(s)" <<<"$out" && echo 1 || echo 0)"
-  "$py" -c 'import sys
-p=sys.argv[1]; s=open(p,encoding="utf-8").read(); assert "\"held-past-hold\"" in s
-open(p,"w",encoding="utf-8",newline="\n").write(s.replace("\"held-past-hold\"","\"another-rule\""))' "./${KP}$RT_KIT/inflight.py"
+        && grep -q "^ok       packs     — $_nr refusal rule(s) over 4 refusing pack(s)" <<<"$out" && echo 1 || echo 0)"
+  write_source_edit() { # file, regex, replacement -> the file rewritten; no match writes nothing, so its case fails
+    "$py" -c 'import re,sys
+p=sys.argv[1]; s,n=re.subn(sys.argv[2],sys.argv[3],open(p,encoding="utf-8").read()); assert n
+open(p,"w",encoding="utf-8",newline="\n").write(s)' "./${KP}$RT_KIT/$1" "$2" "$3"
+  }
+  write_source_edit inflight.py '"held-past-hold"' '"another-rule"'
   ck "SR2 AC4 a rule the real inflight.py no longer holds is UNWIRED, naming it" \
      "$(bash "./${KP}check-wiring.sh" --check 2>/dev/null | grep '^UNWIRED  packs' | grep -q 'pack inflight-admit declares refusal rule held-past-hold, which no source' && echo 1 || echo 0)"
+  git checkout -q -- "./${KP}$RT_KIT"
+  write_source_edit breaker-gate.js '.nrule . breaker-open' ''
+  out=$(bash "./${KP}check-wiring.sh" --check 2>/dev/null | grep '^UNWIRED  packs')
+  ck "SR2 the rule line gone from the real breaker-gate.js is the one UNWIRED line, though breaker.py quotes the rule" \
+     "$([ "$(grep -c '' <<<"$out")" = 1 ] && [[ $out == *"pack breaker declares refusal rule breaker-open, which no source"* ]] && echo 1 || echo 0)"
+  git checkout -q -- "./${KP}$RT_KIT"
+  write_source_edit act-binding.js 'buildDeny\("agent-call"' 'buildDeny("renamed-call"'
+  out=$(bash "./${KP}check-wiring.sh" --check 2>/dev/null | grep '^UNWIRED  packs')
+  ck "SR2 a deny renamed in the real act-binding.js is UNWIRED for both packs, though act_binding.py quotes the rule" \
+     "$([ "$(grep -c 'declares refusal rule agent-call, which no source' <<<"$out")" = 2 ] && [ "$(grep -c '' <<<"$out")" = 2 ] && echo 1 || echo 0)"
   cleanup
 else
   echo "skip SR2 AC1 the real composing packs — settings-merge.py or, in the runtime kit,${_missing:- nothing} is not beside this suite; no pass counted"

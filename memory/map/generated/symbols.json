@@ -70173,6 +70173,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "write_source_edit",
+      "kind": "function",
+      "file": "tools/check-wiring.test.sh"
+    },
+    {
       "id": "write_sp_big",
       "kind": "function",
       "file": "tools/run-gates/run-gates.evidence.test.sh"

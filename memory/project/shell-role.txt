@@ -40,8 +40,8 @@ tools/check-template-size.sh	336	99c65d5e352d061e856a81d01d00f3454294071c	widene
 tools/check-template-size.test.sh	297	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/check-testsuite-counts.sh	85	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/check-testsuite-counts.test.sh	348	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
-tools/check-wiring.sh	1652	23d63ce84c3d98c035b410041e0fbcb16d8b105a	widened:2026-12-26-build-TOOL-aSkippedRung-2-widen-1
-tools/check-wiring.test.sh	2000	23d63ce84c3d98c035b410041e0fbcb16d8b105a	widened:2026-12-26-build-TOOL-aSkippedRung-2-widen-1
+tools/check-wiring.sh	1653	ff05716b37637fa9652a765dcead65f8c00220a4	widened:2026-12-27-build-TOOL-aSkippedRung-2-widen-2
+tools/check-wiring.test.sh	2015	ff05716b37637fa9652a765dcead65f8c00220a4	widened:2026-12-27-build-TOOL-aSkippedRung-2-widen-2
 tools/codebase-map/adopt-codebase-map.sh	277	85a1c45076fd9093f1b9a08a2d720c8146aa1acf	seeded
 tools/codebase-map/adopt-codebase-map.test.sh	394	b2f64d07b37ddad277fa13d3e43392536127cf67	widened:2026-12-02-build-KICK-aKeptRoute-1-widen-7
 tools/drift-audit/adopt-drift-audit.sh	279	7f2f11e52c71438bf2b770b1c97dd24faacf4336	widened:2026-12-25-build-TOOL-dBridgedDrive-1-widen-1

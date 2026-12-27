@@ -9,6 +9,8 @@
 | [2026-12-26-build-TOOL-aSkippedRung-2-deviation-1.md](../build/2026-12-26-build-TOOL-aSkippedRung-2-deviation-1.md) | deviation | — |
 | [2026-12-26-build-TOOL-aSkippedRung-2-deviation-2.md](../build/2026-12-26-build-TOOL-aSkippedRung-2-deviation-2.md) | deviation | — |
 | [2026-12-26-build-TOOL-aSkippedRung-2-widen-1.md](../build/2026-12-26-build-TOOL-aSkippedRung-2-widen-1.md) | widen | — |
+| [2026-12-27-build-TOOL-aSkippedRung-2-deviation-3.md](../build/2026-12-27-build-TOOL-aSkippedRung-2-deviation-3.md) | deviation | — |
+| [2026-12-27-build-TOOL-aSkippedRung-2-widen-2.md](../build/2026-12-27-build-TOOL-aSkippedRung-2-widen-2.md) | widen | — |
 | [2026-12-26-prompt-TOOL-aSkippedRung-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-1-brief.md) | research | TOOL-aSkippedRung-1 |
 | [2026-12-26-prompt-TOOL-aSkippedRung-2-2-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-2-2-prompt-writer.md) | log | — |
 | [2026-12-26-prompt-TOOL-aSkippedRung-2-3-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-aSkippedRung-2-3-spec-writer.md) | log | — |

@@ -780,8 +780,10 @@ declares, run `python <prefix>/settings-merge.py --resolve-pack <fragment>`: it 
 script's directory and that every such line is declared. A source may also compose the line, joining the
 rule to it at run time: `"rule — " + rule`, `"rule — %s"`, or a `{rule}` or `${rule}` placeholder after
 the dash. In that source a declared rule counts as spelled where it stands whole between two equal
-quotes, such as `"no-binding"`. The check cannot see an undeclared rule there, nor tell a rule's name
-quoted for another purpose from its spelling.
+quotes, such as `"no-binding"`, and only if the command of a pack that declares the rule names the
+source: `act-binding.js` as its script, or `inflight.py` as the argument of `pyrun.sh`. A quoted name in
+any other file of the directory does not count. The check cannot see an undeclared rule in a composing
+source, nor tell a rule's name quoted there for another purpose from its spelling.
 
 **How a hook or a harness adds a message.** A hook's message text, and a Workflow harness's prompt
 text, is never written in its code. It is a section of a template in the playbook kit's `templates/`

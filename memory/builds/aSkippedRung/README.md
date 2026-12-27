@@ -48,7 +48,7 @@ ids TOOL-aSkippedRung-1 TOOL-aSkippedRung-2
 | [TOOL-aSkippedRung-2 — the wiring check reads a rule a source composes into its rule line](spec/2026-12-26-spec-TOOL-aSkippedRung-2.md) | 1 | 2 | SPECCED | rev-1 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 10 bound to this build, across 3 record folder(s).
+Records: 12 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -77,7 +77,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-26-prompt-TOOL-aSkippedRung-2-3-spec-writer.md`, `2026-12-26-prompt-TOOL-aSkippedRung-2-2-prompt-writer.md` and 3 more under prompts/ |
-| deviation | `2026-12-26-build-TOOL-aSkippedRung-2-deviation-2.md`, `2026-12-26-build-TOOL-aSkippedRung-2-deviation-1.md` and 2 more under build/ |
-| widen | `2026-12-26-build-TOOL-aSkippedRung-2-widen-1.md` |
+| deviation | `2026-12-27-build-TOOL-aSkippedRung-2-deviation-3.md`, `2026-12-26-build-TOOL-aSkippedRung-2-deviation-2.md` and 3 more under build/ |
+| widen | `2026-12-27-build-TOOL-aSkippedRung-2-widen-2.md`, `2026-12-26-build-TOOL-aSkippedRung-2-widen-1.md` |
 | card ref | `refs/gov/builds/aSkippedRung/card` |
 <!-- /gen:build-routes -->
