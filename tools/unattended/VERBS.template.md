@@ -775,7 +775,9 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     `<git common dir>/gov/close-wake/<slug>`, on a branch `records/<slug>`, both removed again
     (DEPL-dShippedRelease-68), so this runs from any tree, a dirty one too: `LANDER --prepare`, then
     `LANDER --land --slug <slug> --records-after-close`, which passes the fence only where `--claims` reads the build
-    lease terminal and nothing but the build's records would land. `records — held`, exit 3, is asked again, and
+    lease terminal, or its newest landing defers a unit and the lease is another run's or nobody's
+    (DEPL-dShippedRelease-94), and nothing but the build's records would land. Where the lease lets nothing by, `close` is
+    held on `test_late_records_lease` before any worktree is made. `records — held`, exit 3, is asked again, and
     `records — not landed`, exit 2, names what stands in the way, such as a path or a branch of that name which is not
     its own.
   **`--close` and `--deploy close` are two acts, and neither runs the other.** `--close` is before the push: it

@@ -20,8 +20,8 @@
 #   push-main.sh --land     --slug <slug>    push that prepared merge, and nothing else, as the
 #                                            default branch.
 #   push-main.sh --land     --slug <slug> --records-after-close
-#                                            the same landing for a closed build's records alone, which
-#                                            no lease is left to fence.
+#                                            the same landing for a landed build's records alone, where
+#                                            this session holds no lease to fence it on.
 #   push-main.sh --carry    --slug <slug>    print what such a push would publish that rode in
 #                                            through the LOCAL default branch; exit 1 on a commit
 #                                            belonging to another build.
@@ -130,14 +130,17 @@
 # it adds the 5. A queue that could not be asked is no 5: a remote that did not answer it is the 3, and any
 # other failure of it the 1 (DEPL-dShippedRelease-72).
 #
-# A CLOSED BUILD'S RECORDS (DEPL-dShippedRelease-68). `--records-after-close`, under `--land` alone, lands what a build
-# still owes once its lease is over: the record of its close, made after the tombstone, which the fence refuses for good.
-# It passes the fence, and so asks for no notice, only while BOTH hold: the unattended driver's `--claims` reads the
-# build lease `terminal`, and the loop kit's `deploy_items.py records-landing` says HEAD would land that build's records
-# and nothing else. Both are read before the turn is taken, in place of the queue's order, which a records landing skips,
-# and again before each push. A live or missing lease, any other commit, a kit that is absent and a read that does not
-# answer each refuse, exit 1, nothing pushed. It takes the landing ticket and runs the bar as any `--land` does. It starts
-# no post-merge bar, since the tree it lands from is taken away after it, and names the command that does.
+# A LANDED BUILD'S RECORDS (DEPL-dShippedRelease-68, DEPL-dShippedRelease-94). `--records-after-close`, under `--land`
+# alone, lands what a build still owes once its run holds its lease no more: the record of its close, made after the lease
+# ended, which the fence refuses for good, or after a landing that defers units handed it to the next run. It passes the
+# fence, and so asks for no notice, only while the loop kit's `deploy_items.py` answers BOTH of its verbs with exit 0:
+# `late-records`, which reads the build lease `terminal`, or another run's or nobody's after a landing that carries units
+# forward, and `records-landing`, which says HEAD would land that build's records and nothing else. Both are read before the
+# turn is taken, in place of the queue's order, which a records landing skips, and again before each push. A lease this
+# session holds, a lease not ended whose build's landing deferred nothing, any other commit, a kit that is absent and a read
+# that does not answer each refuse, exit 1, nothing pushed. It takes the landing ticket and runs the bar as any `--land`
+# does. It starts no post-merge bar, since the tree it lands from is taken away after it, and names the command
+# that does.
 #
 # THE LANDING QUEUE AND THE FENCED TURN (DEPL-dShippedRelease-12). Under `--slug`, `--land` and the attended
 # landing ask the loop kit's `deploy_items.py admit --slug <slug>` once, before they take the ticket, and ONLY ITS
@@ -738,25 +741,29 @@ check_fence_beat() {  # tip · beat -> 0 when the beat is parented on the tip, i
   return 1
 }
 
-# `check_records_after_close` — may this landing go without a fence (DEPL-dShippedRelease-68 S1)? Both kits are found
-# before anything is read off the remote. WHAT THIS DOES NOT CHECK: a lease written after the read; a tombstone is for
-# good, so none follows it.
-check_records_after_close() {  # -> 0 the build lease of SLUG reads terminal and HEAD would land its records alone; 1 refused, its line printed
-  local driver loop out rc why
-  if ! driver=$(resolve_lander_kit unattended unattended.sh); then why=$driver
-  elif ! loop=$(resolve_lander_kit loop deploy_items.py); then why=$loop
+# `check_records_after_close` — may this landing go without a fence (DEPL-dShippedRelease-68 S1)? The loop kit's own
+# program answers both halves, the lease by `late-records` (DEPL-dShippedRelease-94 S3) and the range by `records-landing`,
+# and the first is taken only by its exit 0 and its whole line together. WHAT THIS DOES NOT CHECK: a lease written after the
+# read. A tombstone is for good, so none follows it; a lease handed over may be taken by the next run in between, and then one
+# landing of this build's records alone reaches the default branch beside that run.
+RECORDS_LEASE=""   # the tail of the fence line, naming `carry-forward` where the lease is not terminal
+check_records_after_close() {  # -> 0 the build lease of SLUG lets records by and HEAD would land its records alone, RECORDS_LEASE set; 1 refused, its line printed
+  local loop out rc why verb
+  RECORDS_LEASE=""
+  if ! loop=$(resolve_lander_kit loop deploy_items.py); then why=$loop
   else
-    out=$("${BASH:-bash}" "$top/${driver#*$'\t'}/unattended.sh" --claims 2>&1 </dev/null); rc=$?
-    out=${out//$'\r'/}
-    if [ "$rc" != 0 ]; then why="its lease was not read, --claims exit $rc: ${out##*$'\n'}"
-    else
-      rc=$(awk -F'\t' -v s="$SLUG" '$1 == s && NF >= 5 { print $5; exit }' <<<"$out")
-      if [ "$rc" != terminal ]; then why="its build lease reads '${rc:-none}', not terminal"
-      else
-        out=$("${loop%%$'\t'*}" "$top/${loop#*$'\t'}/deploy_items.py" records-landing --slug "$SLUG" 2>&1 </dev/null) && return 0 || rc=$?
-        out=${out//$'\r'/}; why="HEAD is not its records alone, records-landing exit $rc: ${out##*$'\n'}"
-      fi
-    fi
+    for verb in late-records records-landing; do
+      out=$("${loop%%$'\t'*}" "$top/${loop#*$'\t'}/deploy_items.py" "$verb" --slug "$SLUG" 2>&1 </dev/null); rc=$?
+      out=${out//$'\r'/}; out=${out##*$'\n'}
+      case "$verb $rc:$out" in
+        "late-records 0:late-records — $SLUG · terminal") continue ;;
+        "late-records 0:late-records — $SLUG · carry-forward · "?*) RECORDS_LEASE=" · carry-forward"; continue ;;
+        late-records\ *) why="its lease does not let them by, late-records exit $rc: $out" ;;
+        "records-landing 0:"*) return 0 ;;
+        *) why="HEAD is not its records alone, records-landing exit $rc: $out" ;;
+      esac
+      break
+    done
   fi
   echo "push-main: --records-after-close refused for '$SLUG', so nothing was pushed (exit 1): $why" >&2
   return 1
@@ -782,7 +789,7 @@ read_fence_line() {  # [tip a failed push fenced on] -> 0 with FENCE_REF, FENCE_
   [ -n "$SLUG" ] || return 0
   if [ -n "$RECORDS_AFTER_CLOSE" ]; then
     check_records_after_close || return 1
-    echo "push-main: fence — none · terminal build" >&2
+    echo "push-main: fence — none · terminal build$RECORDS_LEASE" >&2
     return 0
   fi
   got=$(resolve_lander_kit "$kit" "$anchor"); rc=$?

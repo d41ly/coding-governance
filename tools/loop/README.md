@@ -707,20 +707,38 @@ slug another run, so the driver's closer, which asks the verb `carry-forward --s
 lease over and with it the lease of each unit that verb names, where any other landing leaves a tombstone. The verb exits 0
 and prints the units, 1 and `no unit deferred`, or 2 on a commit it cannot read, and the closer takes neither exit without its
 line. `test_spec_run_landing` asks something else: whether every unit is deferred, so that the landing carries no product.
-What this does not check: a lease the next run has acquired already, which holds a close asked again after it; and a close
-that comes due after the hand-over with its transition not yet landed, which the lander refuses, since
-`--records-after-close` still wants a terminal lease (DEPL-dShippedRelease-94). `build-status --slug <slug> --sha <sha>` prints a
-build's status word at a commit, exit 0 where that is closed, for the driver's `--lease acquire --for draw`.
+What this does not check: a lease the next run has acquired already, which holds a close asked again after it
+(DEPL-dShippedRelease-95). `build-status --slug <slug> --sha <sha>` prints a build's status word at a commit, exit 0 where
+that is closed, for the driver's `--lease acquire --for draw`.
 
 `close` judges the terms and writes nothing: exit 0 says the default branch is owed row T3, exit 5 that it holds it. The
 driver then has `landing-records --closing` record that row through `loop_transition.py record`, `release-outcome` a field
 of it where one is given, in a worktree of its own, and lands it by the lander's `--records-after-close`, since the lease
-that `check_unleased` finds over can fence nothing (DEPL-dShippedRelease-68). The records landing before it asks
-`check_close_due`, the last three terms, while the lease is still live, so the transition rides the landing that carries
-the mailbox's copies: `run_landing_records`, the verb `landing-records`, commits those copies, the review records of the
-build's `reviews/` and that transition, and refuses a tree holding any other work. Exit 5 of either verb, `NOTHING_OWED`, is its word for nothing left to land, so no
-crash reads as one. A filed red declares the runtime kit's wait `core-settled`, its clock the landing record's first
-commit.
+that `check_unleased` finds over can fence nothing (DEPL-dShippedRelease-68).
+
+WHOSE LEASE LETS IT BY (DEPL-dShippedRelease-94). `test_late_records_lease(slug, root)`, the verb `late-records --slug
+<slug>`, is asked by `close` before it owes the driver a landing, and by the lander before its turn and again before each
+push. It exits 0 or 1 and prints one line, `late-records — <slug> · terminal`, `· carry-forward · <cause>` or
+`· refused · <why>`:
+
+| the lease, by `--claims` and the driver's `--lease fence` | the newest landing defers a unit | exit |
+|---|---|---|
+| `terminal` | either | 0 |
+| `released`, or no lease on the remote | yes | 0 |
+| another run's | yes | 0 |
+| this session's | either | 1, since the plain `--land` is fenced on it |
+| not terminal | no | 1 |
+| not read: `--claims`, `offline`, exit 2, a record that reads `unknown`, or a line or a cause it does not know | either | 1 |
+
+A slug names no commit, so `test_newest_carried` takes the landing off the landing records: the one no other recorded landing
+of the build contains. What this does not check: a lease the next run takes between the last read and the push, beside which
+one landing of records alone then reaches the default branch.
+
+The records landing before a close asks `check_close_due`, its last three terms, while the lease is still live, so the
+transition rides the landing that carries the mailbox's copies: `run_landing_records`, the verb `landing-records`, commits
+those copies, the review records of the build's `reviews/` and that transition, and refuses a tree holding any other work.
+Exit 5 of `close` or `landing-records`, `NOTHING_OWED`, is its word for nothing left to land, so no crash reads as one. A filed red
+declares the runtime kit's wait `core-settled`, its clock the landing record's first commit.
 
 What the walk does not check: that the lander was reached through it, since `--land` reads no comparison record; a mail ref
 holding only owner items, which the sweep may raise about a build that is over and which keeps no mailbox open; and a
