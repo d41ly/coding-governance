@@ -42,3 +42,17 @@ The seams are in the scout record
 On a fixture repository: a file over each limit is picked first and names it; a file with no command is listed and not
 picked; the plain order ignores the readings; two runs print the same bytes; a command that cannot run gives
 `not read`. On this repository: one landed build's range gives a pick, and its readings agree with `git diff --numstat`.
+
+## What unit 1 settled, added 2026-12-27
+
+- `tools/improve/prove.py` exists at `89e6825255`. Import `build_bench`, `read_commands`, `measure_command`,
+  `run_command` and `check_judging_file`; a failure raises `Refused`. An observed reading holds `opens`, a count for
+  each path, and `not_counted`.
+- One bench serves the whole range: the old side at the base, the new side at the head. Making and removing it takes
+  minutes on this repository, so it is made once and only when a file with a command needs a run.
+- The runs are the cost. One command of `gen_build_index.py` took 182 s here. So the run-time readings have a total
+  time budget, PINNED in the module's one table with its source; files are read in the order of the plain pick, and a
+  file the budget did not reach says `not read`, with the reason.
+- A budget in time can cut two runs of one range at different files. The same bytes twice therefore holds where the
+  budget is not reached, and the output says when it was.
+- By unit 1's rule each file a leg names is a gate file. The pick names which of its files are, and leaves none out for it.

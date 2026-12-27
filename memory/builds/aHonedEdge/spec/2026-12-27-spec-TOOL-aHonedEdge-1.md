@@ -17,6 +17,7 @@
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-3-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-3-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-4-reuse-scout.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-4-reuse-scout.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md) | research | TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 |
+| [2026-12-27-prompt-TOOL-aHonedEdge-1-fold.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-fold.md) | research | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-spec-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
