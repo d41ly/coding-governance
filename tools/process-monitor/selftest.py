@@ -3857,7 +3857,7 @@ def test_hook_ends_inside_its_budget():
             elif broken:
                 fixture.write_file(HOOK_FRAGMENTS[1], broken)
             told = subprocess.run([shutil.which("node"), "-e", asked, os.path.join(fixture.kit, "procmon-hook.js")],
-                                  capture_output=True, text=True, timeout=60).stdout
+                                  capture_output=True, text=True, encoding="utf-8", timeout=60).stdout
             read.append([int(n) for n in told.split()])
     check("test_hook_ends_inside_its_budget", (census, start, owner_half, read),
           ((0, True, [cut], [True], True, (0, ""), 1), (0, True, [cut], [True], 2),
