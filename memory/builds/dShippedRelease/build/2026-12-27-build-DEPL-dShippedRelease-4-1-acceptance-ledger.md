@@ -25,7 +25,7 @@ over a bare remote and its clones, `RUN_CLAIMS` on.
 - AC6 — `engine-records` — each copy on main reads `**State:** undisposed`, and main moved before a mail ref went. With the
   landing ticket another build's, `--deploy unlease` exits 3, the mail ref and the live lease as they were. So it does with
   a copy that git ignores: there is nothing to land, and the copy is looked for on main and is not there.
-- AC7 — `engine-records` and `engine-landed` — by the remote's own log of its ref writes, the lease's last write follows the
+- AC7 — `engine-records` and `engine-landed` (`engine-order` in the spec) — by the remote's own log of the ref writes of a passing `--deploy unlease`, the lease's last write follows the
   last mail ref's deletion. `--unlease` of a second build prints no `records —` line and main does not move.
 - AC8 — `engine-landed` — a renewal queued offline before the close prints `yield` at `--lease flush` and the lease does not
   move. `--lease acquire build` prints `refused — tombstone`, `--lease prune build` exits 1, and the ref still resolves.
