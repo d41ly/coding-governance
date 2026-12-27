@@ -46,3 +46,8 @@ base: ecb1e197e719c705c724a65dfb7630a1c95d0523
 2026-12-27T10:22:08Z draw · fix-pass · TOOL-aLeanOrder-1 · 4/6 · 20261227T102208Z-bb5cda
 
 2026-12-27T10:22:08Z dispatch · item 8cb466ff TOOL-aLeanOrder-1 · reason tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/agents/gov-builder.agent.md tools/roles/agents/gov-spec-writer.agent.md memory/project/shell-role.txt
+
+2026-12-27T10:45:10Z review · item aLeanOrder · reason verdict CLEAN WITH FIXES · blockers 0 · round-highs 1 · round-minors 10
+2026-12-27T10:46:41Z draw · fix-pass · TOOL-aLeanOrder-1 · 5/6 · 20261227T104641Z-283652
+
+2026-12-27T10:46:42Z dispatch · item 19dae8fd TOOL-aLeanOrder-1 · reason tools/roles/agents/gov-builder.agent.md tools/roles/agents/gov-spec-writer.agent.md
