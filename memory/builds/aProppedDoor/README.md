@@ -2,7 +2,7 @@
 slug: aProppedDoor
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-26
-ids: TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 TOOL-aProppedDoor-9 TOOL-aProppedDoor-10 TOOL-aProppedDoor-11
+ids: TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 TOOL-aProppedDoor-9 TOOL-aProppedDoor-10 TOOL-aProppedDoor-11 TOOL-aProppedDoor-12
 authorized-by: prompt
 ---
 
@@ -54,7 +54,7 @@ none
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 8 unit(s) · node a · opened 2026-12-26 · streams tooling
-ids TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 TOOL-aProppedDoor-9 TOOL-aProppedDoor-10 TOOL-aProppedDoor-11
+ids TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 TOOL-aProppedDoor-9 TOOL-aProppedDoor-10 TOOL-aProppedDoor-11 TOOL-aProppedDoor-12
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -108,6 +108,6 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-26-build-TOOL-aProppedDoor-7-red-fix-6.md`, `2026-12-26-build-TOOL-aProppedDoor-5-red-fix-4.md` and 4 more under build/ |
 | widen | `2026-12-26-build-TOOL-aProppedDoor-8-widen-7.md`, `2026-12-26-build-TOOL-aProppedDoor-5-widen-5.md` and 8 more under build/ |
 | logs | `2026-12-27-build-TOOL-aProppedDoor-1-seen-red.md`, `2026-12-26-build-TOOL-aProppedDoor-8-1-acceptance-ledger.md` and 8 more under build/ |
-| open asks | `BACKLOG.md`, 3 open |
+| open asks | `BACKLOG.md`, 4 open |
 | card ref | `refs/gov/builds/aProppedDoor/card` |
 <!-- /gen:build-routes -->

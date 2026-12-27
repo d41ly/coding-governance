@@ -237,6 +237,7 @@ Cite ids, never line numbers.
 | [TOOL-aProppedDoor-9](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | AN AUDIT CALLS A UNIT BUILT IN ITS OWN WORKTREE STALLED. --audit reads… |
 | [TOOL-aProppedDoor-10](../builds/aProppedDoor/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE CARD STILL SAYS A BUILD WAITS FOR KICKOFF'S GO. The kickoff fact… |
 | [TOOL-aProppedDoor-11](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | THE LANDER LANDS A RUN WHOSE CLOSE REFUSED. push-main.sh --land --slug… |
+| [TOOL-aProppedDoor-12](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | THE DESIGN'S PAUSE IS ASKED ONLY AT THE CLOSE. Under confirm-steps the… |
 | [TOOL-aProvenReuse-6](../builds/aProvenReuse/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-31 | THE BOUNDED-OBSERVATION ARMS ARE WALL-CLOCK ASSERTIONS AND FLAKE UNDER… |
 | [TOOL-aPrunedIndex-5](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS rule-stated-with-no-check-that-fails EARNED A GATE AT ITS… |
 | [TOOL-aPrunedIndex-6](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS two-answers-to-one-question EARNED A GATE AT ITS SECOND… |
