@@ -175,6 +175,8 @@ LANDING_NS, LANDING_CACHE = "refs/gov/landing", "refs/gov/remote/landing"
 #: The record's fields in the order written, a pure literal: the `landing` row of the record kinds holds the same list.
 LANDING_FIELDS = ("sha", "builds", "units", "outcome", "pre-push", "core", "patch-key", "closes", "distill", "review",
                   "carries")
+#: The record's first line.
+LANDING_HEAD = "gov-landing %(sha)s"
 #: The lander's classes that are a landing, and the fields a later item sets, with what each holds until then.
 LANDING_CLASSES = ("landed-gated", "landed-ungated", "nothing-pushed")
 LANDING_UNSET = {"core": "pending", "patch-key": "-", "distill": "pending", "review": "pending", "carries": "-"}
@@ -240,6 +242,9 @@ SAY_WALK, SAY_CLOSE, SAY_WIRED = "deploy", "close", "wired"
 REVIEW_VERB = "review"
 #: The runtime kit's point whose adapter rows run a command item for the supervisor (DEPL-dShippedRelease-58).
 ADAPTER_POINT = "point.command-adapters"
+#: The release slot (DEPL-dShippedRelease-15): the point a green core verdict opens, the kind of the rows run there, and where
+#: this node keeps what each run said, under the git common dir.
+RELEASE_POINT, RUNNER_KIND, RELEASE_DIR = "point.flow.release", "release-runner", "release"
 #: The one hold the walk writes past before it stops: the item that exits held, and the item run beside its wait
 #: (DEPL-dShippedRelease-56). The full bar runs for the length of a landing's wait, and the landing is on record for it.
 WALK_RECORD_ON_HOLD = {"item.deploy.core": "item.deploy.record"}
@@ -873,12 +878,13 @@ def read_mail_table(who, root, *flags):
     return [dict(zip(MAIL_COLUMNS, ln.split("\t"))) for ln in said if ln.count("\t") >= len(MAIL_COLUMNS) - 1]
 
 
-def read_build_items(kind, build, root):
-    """`(id, option)` of each owner item of `kind` that `build` raised, the option None while none is disposed. The
-    disposition is the first word pair of the answer, `owner <option>` from the owner or `decided <option>` from the
-    silence rule."""
+def read_build_items(kind, build, root, key=None):
+    """`(id, option)` of each owner item of `kind` that `build` raised, under the key `key` alone where one is given, the
+    option None while none is disposed. The disposition is the first word pair of the answer, `owner <option>` from the owner
+    or `decided <option>` from the silence rule."""
     items = [r for r in read_mail_table("project", root) if r["kind"] == "question" and r["from-build"] == build
-             and r["subject"].split()[:4] == ["owner", "item", kind, build]]
+             and r["subject"].split()[:4] == ["owner", "item", kind, build]
+             and (key is None or r["subject"].split()[4:] == key.split())]
     replies = {r["id"]: r["commit"] for r in (read_mail_table(build, root, "--local") if any(
         r["state"] == "answered" for r in items) else ())}
     found = []
@@ -1179,27 +1185,37 @@ def run_deploy_land(build, root):
 
 
 # --------------------------------------------------------------------------------------- the landing record
-def render_landing_body(fields):
-    """The record's text: the header, a blank line and one `<key>: <value>` line per field of `LANDING_FIELDS`, in that
-    order. ValueError on a missing, unknown or empty field, and on a value holding a control character, a line end
-    among them, so no value can write a second line."""
-    for what, odd in (("unknown", set(fields) - set(LANDING_FIELDS)), ("missing", set(LANDING_FIELDS) - set(fields))):
+def render_record_body(head, keys, fields):
+    """The text of a record kept as one ref: the header `head`, which names its own fields as `%(sha)s` does, a blank line and
+    one `<key>: <value>` line per field of `keys`, in that order. ValueError on a missing, unknown or empty field, and on a
+    value holding a control character, a line end among them, so no value can write a second line."""
+    for what, odd in (("unknown", set(fields) - set(keys)), ("missing", set(keys) - set(fields))):
         if odd:
             raise ValueError("it has the %s field(s) %s" % (what, ", ".join(sorted(odd))))
-    for key in LANDING_FIELDS:
+    for key in keys:
         if not fields[key].strip() or re.search(r"[\x00-\x1f\x7f\x85\u2028\u2029]", fields[key]):
             raise ValueError("the field %s is empty or holds a control character" % key)
-    return "gov-landing %s\n\n%s\n" % (fields["sha"], "\n".join("%s: %s" % (k, fields[k]) for k in LANDING_FIELDS))
+    return "%s\n\n%s\n" % (head % fields, "\n".join("%s: %s" % (k, fields[k]) for k in keys))
 
 
-def parse_landing_body(text):
-    """`render_landing_body`'s fields back from its text. ValueError naming what is wrong: a field unknown or missing,
+def parse_record_body(head, keys, text):
+    """`render_record_body`'s fields back from its text. ValueError naming what is wrong: a field unknown or missing,
     or any other text its own fields do not render, a repeated or misplaced line and a header of another sha among
     them."""
     fields = dict(ln.split(": ", 1) for ln in text.split("\n")[2:] if ": " in ln)
-    if render_landing_body(fields).strip() != text.strip():
+    if render_record_body(head, keys, fields).strip() != text.strip():
         raise ValueError("its text is not what its own fields render, a line repeated, out of order or of another sha")
     return fields
+
+
+def render_landing_body(fields):
+    """The landing record's text, by `render_record_body`."""
+    return render_record_body(LANDING_HEAD, LANDING_FIELDS, fields)
+
+
+def parse_landing_body(text):
+    """`render_landing_body`'s fields back from its text, by `parse_record_body`."""
+    return parse_record_body(LANDING_HEAD, LANDING_FIELDS, text)
 
 
 def check_landing_body(text, sha):
@@ -1685,6 +1701,8 @@ def run_deploy_core(slug, sha, root):
     if got["verdict"] == "RED":
         fields = {"patch-key": write_patch_filing(slug, full, RED_TEXT % full, root), **fields}
     missed = write_core_fields(full, fields, landing, root)
+    if got["verdict"] == "GREEN" and missed != NOT_RECORDED:
+        run_release_slot(full, root)
     print_core_line(full, fields["core"], fields.get("patch-key") and "patch %s" % fields["patch-key"], missed)
     if got["published"] == "failed":
         run_core_republish(slug, full, got, root)
@@ -1765,14 +1783,49 @@ def read_deploy_verbs(root):
     return {**dict.fromkeys(lists["slug"].split(), False), **dict.fromkeys(lists["sha"].split(), True)}
 
 
-def read_command_adapters():
-    """The adapter rows at `ADAPTER_POINT`, by the runtime kit's own reader of its registry. LookupError where that kit does
-    not resolve."""
+def read_point_adapters(point):
+    """The adapter rows at `point`, by the runtime kit's own reader of its registry. LookupError where that kit does not
+    resolve."""
     home = resolve_kit_dir("runtime", "points.py", KIT)
     if str(home) not in sys.path:
         sys.path.insert(0, str(home))
     import points
-    return [row for row in points.read_points()[1] if row.get("point") == ADAPTER_POINT]
+    return [row for row in points.read_points()[1] if row.get("point") == point]
+
+
+def read_command_adapters():
+    """The adapter rows at `ADAPTER_POINT`."""
+    return read_point_adapters(ADAPTER_POINT)
+
+
+def run_release_slot(sha, root):
+    """The release slot of the landing of `sha`, opened by its green core verdict: each `RUNNER_KIND` row at `RELEASE_POINT`
+    started in `root` in a process that outlives this one, what it says in a log named by the commit, and the count printed.
+    The core reads its own point here and names no kit, so with no row there it starts nothing. A runner whose kit is not
+    installed, or that cannot start, prints `unarmed` and why. It decides nothing: the verdict took its route already, and
+    the runner's daily row at the cadence point meets a landing this slot missed.
+    WHAT IT DOES NOT CHECK: how a runner ends, which its own records say."""
+    started = 0
+    try:
+        rows = [row for row in read_point_adapters(RELEASE_POINT) if row.get("kind") == RUNNER_KIND]
+        log = resolve_common_dir(root) / RELEASE_DIR / ("slot-%s.log" % sha[:8])
+        if rows:
+            log.parent.mkdir(parents=True, exist_ok=True)
+            import supervise   # the runtime kit's, on the path since the read above
+        for row in rows:
+            try:
+                argv = supervise.render_adapter_argv(row["run"], row, resolve_kit_dir("runtime", "points.py", KIT))
+                with open(log, "ab") as said:
+                    subprocess.Popen(argv, cwd=str(root), stdin=subprocess.DEVNULL, stdout=said, stderr=subprocess.STDOUT,
+                                     env=read_clean_env(), **({"creationflags": subprocess.CREATE_NO_WINDOW |
+                                                               subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else
+                                                              {"start_new_session": True}))
+                started += 1
+            except (LookupError, OSError) as e:
+                print("release slot — %s · unarmed · %s" % (row.get("name"), e))
+    except (LookupError, OSError, ValueError) as e:
+        print("release slot — unarmed · %s" % e)
+    print("release slot — %d runner(s)" % started, flush=True)
 
 
 def check_deploy_items_wired(root):

@@ -901,7 +901,7 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 
 <!-- gen:record-kinds -->
 
-79 kinds · 28 purposes pending
+82 kinds · 28 purposes pending
 
 | Kind | Tag | Home | Writer | Read by | Written by | Check | Purpose |
 |---|---|---|---|---|---|---|---|
@@ -984,6 +984,9 @@ The `Purpose` cell is the row's declared purpose, `—` while it is pending on a
 | `adopters` | `record.adopters` | `refs/gov/adopters/*` | `kits.adopters` | — | — | `record-kinds` | gov's reading of one adopter against one release: how far its kits are behind and which upgrade steps wait |
 | `comparison` | `record.comparison` | `refs/gov/comparison/*` | `unattended.sh --deploy current` | — | `item.deploy.current` | `deploy items` | whether a verdict still stands for the tree about to land, one per compared commit |
 | `landing` | `record.landing` | `refs/gov/landing/*` | `unattended.sh --deploy record` | — | `item.deploy.record` | `deploy items` | one landing on the default branch: what landed, how it was gated and what its checks said |
+| `release` | `record.release` | `refs/gov/release/*` | `release.py record` | — | `item.release.record` | `integrations release` | one promotion of a landed commit into one environment, and how it ended |
+| `release-exit` | `record.release-exit` | `refs/gov/release-exit/*` | `release.py record` | — | — | `integrations release` | the end of a landed commit's release: how it ended, in which environment, and the record that says so |
+| `release-passes` | `record.release-passes` | `<git-common-dir>/release/*` | `release.py` | — | — | `record-kinds` | one node's release passes under way: what each picked, what its verify said, and what each run printed |
 
 <!-- /gen:record-kinds -->
 

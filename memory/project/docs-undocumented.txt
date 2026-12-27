@@ -86,9 +86,6 @@ policy:commits.squash	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:currency.max-behind	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:currency.on-behind	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:deploy.currency	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:deploy.on-verify-fail	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:deploy.promotion	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:deploy.runs	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:deps.coordination	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:deps.early-build	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:deps.on-parent-withdrawn	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -182,7 +179,6 @@ policy:probe.points	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:probe.raise	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:prompts.author	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:prompts.batch	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:release.environments	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:resume.context	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:resume.partial	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:retrofit.cadence	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

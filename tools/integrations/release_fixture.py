@@ -1,0 +1,680 @@
+#!/usr/bin/env python3
+"""release_fixture.py — the release program's cases, over a stub engine and a bare remote (DEPL-dShippedRelease-15).
+
+    python release_fixture.py --all
+    python release_fixture.py --case <name> [--blind]
+
+A case builds the loop kit's `LandingWorld`, one bare remote and two clones, and runs this tree's own `release.py` in them, the
+leases, the mail and the records through the real driver. What it stubs is outside this repository: `engine.py` keeps each
+environment's deployment in a file, and `verify.py` exits as the case says for each commit. The registry they are rows of is
+the case's own, and so is the policy file, which is committed and pushed, since every value is read at the landed revision. A
+landing and its core verdict are planted on the remote as the writers of the loop kit's own cases leave them.
+
+`--blind` gives the case an engine that ignores `--expect`: `stale-rollback` must then miss, which shows that the case reads
+the compare-and-swap and not the lease alone.
+
+One line per check, exit 0 where every one held, else 1; a case that raises is a miss. `--all` runs `CASE_JOBS` cases at once,
+each in a process and a temp directory of its own, and one that passes `CASE_BOUND_S` is a miss by name.
+
+WHAT IT DOES NOT CHECK: a real engine, a remote other than a local bare repository, and two passes that overlap in time, which
+the engine's compare-and-swap and the lease's own suite decide.
+"""
+import argparse
+import concurrent.futures
+import contextlib
+import io
+import json
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import traceback
+from unittest import mock
+
+sys.dont_write_bytecode = True
+HERE = pathlib.Path(__file__).absolute().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import adapters  # noqa: E402  which puts the loop and the runtime kit on the import path
+import deploy_fixture as df  # noqa: E402
+import deploy_items as di  # noqa: E402
+import points  # noqa: E402
+import release as rel  # noqa: E402
+from loop_witness import FIXTURE_REMOTE, read_git, run_fixture_git, write_fixture_files  # noqa: E402
+
+CASE_JOBS, CASE_BOUND_S = 6, 1200
+#: The session of the second holder, another than the world's own.
+FX_OTHER = df.FX_SID_NEXT
+FX_POLICY = ".governance/policy.toml"
+#: The stub engine: a deployment an environment in `state.json`, each call a line of `calls`, and `mode.json` what goes wrong,
+#: the exits its next calls of a verb take, or `blind`.
+FX_ENGINE = '''import json, pathlib, sys
+here = pathlib.Path(__file__).parent
+def read(name):
+    path = here / name
+    return json.loads(path.read_text()) if path.is_file() else {}
+verb, env, *rest = sys.argv[1:] + [""]
+state, mode = read("state.json"), read("mode.json")
+now = state.get(env, {"id": "none", "sha": ""})
+code = 0
+if mode.get(verb):
+    code = mode[verb].pop(0)
+    (here / "mode.json").write_text(json.dumps(mode))
+elif verb == "read-back":
+    code = 0 if rest[0] == now["sha"] else 2
+elif verb in ("promote", "rollback"):
+    if rest[2] != now["id"] and not mode.get("blind"):
+        code = 3
+    else:
+        made = state["made"] = state.get("made", 0) + 1
+        now = state[env] = {"id": "dep-%d" % made, "sha": rest[0]}
+        (here / "state.json").write_text(json.dumps(state))
+if verb != "probe":
+    with open(here / "calls", "a") as said:
+        said.write(" ".join([verb, env, *rest]).strip() + " = %d\\n" % code)
+if code == 0:
+    print(now["id"])
+sys.exit(code)
+'''
+#: The stub verify: the exit the case says for the commit, else 0.
+FX_VERIFY = '''import json, pathlib, sys
+path = pathlib.Path(__file__).parent / "verify.json"
+said = json.loads(path.read_text()) if path.is_file() else {}
+code = said.get(sys.argv[2], 0) if len(sys.argv) > 2 else 0
+print("verify of %s exits %d" % (sys.argv[2:], code))
+sys.exit(code)
+'''
+#: A runner that says it ran.
+FX_RUNNER = 'import pathlib\n(pathlib.Path(__file__).parent / "ran").write_text("ran")\n'
+FX_POINT = '[[point]]\nname = "%s"\npurpose = "the fixture"\ncontract = "the fixture\'s"\n' % di.RELEASE_POINT
+
+
+def render_row(name, kind, script, *words, **more):
+    """One `[[adapter]]` row at the release point whose `run` is the stub `script`."""
+    run = [sys.executable, pathlib.Path(script).as_posix(), *words]
+    row = {"point": di.RELEASE_POINT, "name": name, "kind": kind, "run": run, "witness-source": "the fixture's own file",
+           "probe": [sys.executable, "-c", "pass"], "fallback": "none", "tenancy": "local", "retention": "none",
+           "region": "local", "grant": {"service": "local", "scopes": [], "secret": "anonymous"}, **more}
+    return "\n[[adapter]]\n" + "".join("%s = %s\n" % (k, adapters.render_toml_value(v)) for k, v in row.items())
+
+
+def write_registry(w, cas="native", runner=False):
+    """The case's registry: the stub engine and verify, and the stub runner where asked."""
+    write_fixture_files(w.top, {"points.toml": FX_POINT + render_row("stub", "deploy-engine", w.top / "engine.py", cas=cas) +
+                                render_row("stub-verify", "verify", w.top / "verify.py") +
+                                (render_row("stub-runner", "release-runner", w.top / "runner.py") if runner else "")})
+
+
+def set_policy(w, *lines, environments=("staging",)):
+    """The project's policy file holding `lines` and the stubs of `environments`, landed on main."""
+    text = "\n".join([*lines, "release.environments = %s" % json.dumps(list(environments)), *(
+        'release.env.%s.%s = "%s"' % (name, fact, value) for name in environments for fact, value in (
+            ("engine", "stub"), ("verify", "stub-verify")))]) + "\n"
+    set_policy_text(w, text)
+
+
+def set_policy_text(w, text):
+    """`text` as the policy file, landed on main and read back from both clones."""
+    di.write_fixture_commit(w.a, {FX_POLICY: text}, "policy")
+    run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+    run_fixture_git(w.b, "fetch", "-q", FIXTURE_REMOTE)
+
+
+def write_landing(w, verdict="GREEN"):
+    """One commit landed on main with its landing record, and its core verdict unless None -> its sha."""
+    n = w.landed = getattr(w, "landed", 0) + 1
+    sha = di.write_fixture_commit(w.a, {"work-%d.txt" % n: "%d\n" % n}, "TOOL-%s-1: work %d" % (di.FX_BUILD, n))
+    run_fixture_git(w.a, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
+    run_fixture_git(w.b, "fetch", "-q", FIXTURE_REMOTE)
+    df.write_landing_plant(w, sha)
+    if verdict:
+        df.write_core_plant(w, sha, verdict)
+    return sha
+
+
+def run_release(w, *argv, clone=None, session=None):
+    """`(exit, output)` of `release.py <argv>` in `clone`, the clone `a` by default, as `session` where one is given."""
+    said = io.StringIO()
+    with mock.patch.dict(os.environ, {"CLAUDE_CODE_SESSION_ID": session} if session else {}), contextlib.redirect_stdout(said):
+        rc = rel.main([*argv, "--root", str(clone or w.a)])
+    print(said.getvalue(), end="", flush=True)
+    return rc, said.getvalue()
+
+
+def run_pass(w, environment):
+    """`(exit, output)` of one pass of `environment` in the clone `a`, for a case whose subject is not the tick's walk."""
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        rc = rel.run_release_items(environment, w.a)
+    print(said.getvalue(), end="", flush=True)
+    return rc, said.getvalue()
+
+
+def write_release_plant(w, sha, environment, outcome="verified"):
+    """The release record of `sha` in `environment` on the hub, as an earlier pass left it."""
+    w.write_hub_commit(rel.derive_release_ref(sha, environment), di.render_record_body(rel.RELEASE_HEAD, rel.RELEASE_FIELDS, {
+        **dict.fromkeys(rel.RELEASE_FIELDS, "-"), "sha": sha, "environment": environment, "outcome": outcome}))
+
+
+def read_state(w, environment="staging"):
+    """`(id, sha)` of the deployment the stub engine holds in `environment`."""
+    path = w.top / "state.json"
+    now = (json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}).get(environment, {"id": "none", "sha": ""})
+    return now["id"], now["sha"]
+
+
+def read_calls(w, *verbs):
+    """The calls of `verbs` the stub engine took, in order."""
+    path = w.top / "calls"
+    return [ln for ln in (path.read_text(encoding="utf-8").splitlines() if path.is_file() else ()) if ln.split()[0] in verbs]
+
+
+def write_mode(w, **mode):
+    """What goes wrong with the stub engine from now on, as `FX_ENGINE` reads it."""
+    write_fixture_files(w.top, {"mode.json": json.dumps(mode)})
+
+
+def write_verify_exit(w, sha, code):
+    """The stub verify exits `code` for `sha` from now on."""
+    path = w.top / "verify.json"
+    said = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    write_fixture_files(w.top, {"verify.json": json.dumps({**said, sha: code})})
+
+
+def read_hub_record(w, ref):
+    """The fields of the record the hub holds at `ref`, {} for none."""
+    text = read_git(w.hub, "log", "-1", "--format=%B", ref, "--")[1] if w.read_ref(ref) else ""
+    return dict(ln.split(": ", 1) for ln in text.splitlines()[2:] if ": " in ln)
+
+
+def read_outcome(w, sha, environment="staging"):
+    """The outcome of the release record of `sha` in `environment` on the hub, None for none."""
+    return read_hub_record(w, rel.derive_release_ref(sha, environment)).get("outcome")
+
+
+def read_lease_state(w, environment="staging"):
+    """`(status, epoch)` of the promotion lease on the hub."""
+    got = read_hub_record(w, "refs/gov/leases/run/release/%s" % environment)
+    return got.get("status"), got.get("epoch")
+
+
+def read_items(w, kind):
+    """The owner items of `kind` the fixture build raised, each `(id, option)`."""
+    return di.read_build_items(kind, di.FX_BUILD, w.a)
+
+
+def write_answer(w, kind, option):
+    """The one open item of `kind` answered `option`, as the owner's own verb posts it once it has its proof."""
+    write_fixture_files(w.top, {"answer.txt": "owner %s\n" % option})
+    for item, answer in read_items(w, kind):
+        if answer is None:
+            di.run_queue_driver(w.a, '( load_driver_conf && main --mail answer project "$2" "$3" )', item,
+                                (w.top / "answer.txt").as_posix())
+
+
+def write_lease_age(clone, hours=48):
+    """Every sighting `clone` has kept moved `hours` back, so a lease it saw live is past its expiry."""
+    path = clone / ".git/gov-feed.log"
+
+    def render_older(m):
+        """One stamp, `hours` earlier."""
+        at = time.mktime(time.strptime(m[0], "%Y-%m-%dT%H:%M:%SZ")) - hours * 3600
+        return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.localtime(at))
+    path.write_bytes(re.sub(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", render_older, path.read_text(encoding="utf-8")).encode("utf-8"))
+
+
+# ------------------------------------------------------------------------------------------------- the cases
+def check_slot(w):
+    """AC3: the core's green road runs each runner of its own point, and none where there is no row."""
+    write_registry(w, runner=True)
+    write_fixture_files(w.top, {"runner.py": FX_RUNNER})
+    sha = write_landing(w)
+    rc, said = w.run_verb(w.a, "core", di.FX_BUILD, sha)
+    w.check("a green verdict starts the one runner and still ends on the core's own line", rc == 0 and
+            said.splitlines()[-2:] == ["release slot — 1 runner(s)", "core — %s · green" % sha[:8]], said.strip()[-90:])
+    for _try in range(100):
+        if (w.top / "ran").is_file():
+            break
+        time.sleep(0.2)
+    w.check("the runner ran, by itself", (w.top / "ran").is_file(), "ran")
+    write_registry(w)
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        di.run_release_slot(sha, w.a)
+    w.check("with no runner's row it starts none", said.getvalue() == "release slot — 0 runner(s)\n", said.getvalue().strip())
+    text = (w.top / "points.toml").read_text(encoding="utf-8") + render_row(
+        "gone", "release-runner", "x", kit="no-such-kit", anchor="gone.py").replace("/x", "/{tool}").replace('"x"', '"{tool}"')
+    write_fixture_files(w.top, {"points.toml": text})
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        di.run_release_slot(sha, w.a)
+    w.check("a runner whose kit is not installed is said, and decides nothing", "gone · unarmed" in said.getvalue() and
+            said.getvalue().endswith("0 runner(s)\n"), said.getvalue().splitlines()[-1])
+
+
+def check_environments(w):
+    """AC4: a name no ref can hold, a listed environment with no engine, and no environment."""
+    rc, said = run_release(w, "tick")
+    w.check("an empty list runs nothing", (rc, said) == (0, "release — no environments\n"), (rc, said.strip()))
+    set_policy_text(w, 'release.environments = ["a..b"]\n')
+    rc, said = run_release(w, "tick")
+    w.check("a name git refuses is refused by name before any lease", rc == 2 and "a..b" in said and
+            not read_lease_state(w, "a..b")[0], said.strip())
+    set_policy_text(w, 'release.environments = ["2026-12-27"]\n')
+    rc, said = run_release(w, "tick")
+    w.check("a name spelled as a day is refused, the daily run's own lease", rc == 2 and "2026-12-27" in said, said.strip())
+    set_policy_text(w, 'release.environments = ["staging"]\n')
+    write_landing(w)
+    rc, said = run_release(w, "tick")
+    w.check("a listed environment with no engine is refused by its key", rc == 2 and "release.env.staging.engine" in said and
+            read_lease_state(w) == (None, None), said.strip())
+    set_policy_text(w, 'release.environments = ["staging"]\nrelease.env.staging.engine = "stub"\n')
+    rc, said = run_release(w, "tick")
+    w.check("and one with no verify by that key", rc == 2 and "release.env.staging.verify" in said, said.strip())
+    set_policy_text(w, 'release.environments = ["staging"]\nrelease.env.staging.engine = "absent"\n'
+                       'release.env.staging.verify = "stub-verify"\n')
+    rc, said = run_release(w, "tick")
+    w.check("a name no row registers is refused by it", rc == 2 and "absent" in said and not read_calls(w, "read-current"),
+            said.strip())
+
+
+def check_stale_rollback(w):
+    """AC5: a holder taken over after its own promotion rolls nothing back, by the engine's compare-and-swap alone."""
+    set_policy(w, 'deploy.on-verify-fail = "rollback-and-ask"')
+    first = write_landing(w)
+    w.check("the first commit is verified", run_release(w, "tick")[0] == 0 and read_outcome(w, first) == "verified",
+            read_state(w))
+    second = write_landing(w)
+    write_verify_exit(w, second, 1)
+    for name in ("pick", "approve-auto", "promote", "verify"):
+        run_release(w, "item", name, "staging")
+    ours = read_state(w)
+    w.check("the holder promoted the second and its verify is red", ours[1] == second and
+            rel.read_pass("staging", w.a).get("verdict") == "red", ours)
+    third = write_landing(w)
+    rc, said = run_release(w, "item", "pick", "staging", clone=w.b, session=FX_OTHER)
+    w.check("while the lease is fresh another session is held off", rc == 0 and "skip · held elsewhere" in said, said.strip())
+    write_lease_age(w.b)
+    for name in ("pick", "approve-auto", "promote"):
+        rc, said = run_release(w, "item", name, "staging", clone=w.b, session=FX_OTHER)
+    theirs = read_state(w)
+    w.check("past its expiry it is taken over, and an id read at the new pick is expected and holds", rc == 0 and
+            theirs[1] == third and read_lease_state(w) == ("live", "3"), (theirs, read_lease_state(w)))
+    rc, said = run_release(w, "item", "route", "staging")
+    w.check("the stale holder's rollback says it was dropped", rc == 0 and "dropped · compare-and-swap refused" in said,
+            said.strip().splitlines()[-1:])
+    w.check("the engine was asked with the old id and refused it", read_calls(w, "rollback") == [
+        "rollback staging %s --expect %s = 3" % (first, ours[0])], read_calls(w, "rollback"))
+    w.check("and the environment runs what the new holder put there", read_state(w) == theirs, read_state(w))
+    w.check("no record names it, the lease stands, and nothing is under way here", read_outcome(w, second) is None and
+            read_lease_state(w) == ("live", "3") and rel.read_pass("staging", w.a) == {}, read_lease_state(w))
+    for name in ("verify", "record"):
+        run_release(w, "item", name, "staging", clone=w.b, session=FX_OTHER)
+    w.check("the new holder ends its own pass", read_outcome(w, third) == "verified" and read_lease_state(w)[0] == "released",
+            read_lease_state(w))
+
+
+def check_pick(w):
+    """AC6: the newest green commit an environment lacks, the second environment behind the first, and a lease held
+    elsewhere."""
+    set_policy(w, environments=("staging", "production"))
+    write_landing(w)
+    middle, newest = write_landing(w), write_landing(w, None)
+    run_release(w, "item", "pick", "staging")
+    got = rel.read_pass("staging", w.a)
+    w.check("the newest with no verdict is passed over for the one below it", (
+        got.get("sha"), got.get("id"), got.get("epoch")) == (middle, "none", "1"), got)
+    rc, said = run_release(w, "item", "pick", "production")
+    w.check("the second environment has nothing while the first has not verified it", rc == 0 and
+            "production · nothing" in said and read_lease_state(w, "production")[0] == "released", said.strip())
+    rc, said = run_release(w, "tick")
+    w.check("a tick goes on with the pass under way, then promotes the same commit in the second", rc == 0 and
+            "staging · resumed" in said and [read_outcome(w, middle, name) for name in ("staging", "production")] ==
+            ["verified"] * 2, rc)
+    rc, said = run_release(w, "tick")
+    w.check("then there is nothing, and no older commit is gone back to", rc == 0 and
+            said.splitlines() == ["release — staging · nothing", "release — production · nothing"], said.splitlines())
+    df.write_core_plant(w, newest, "RED")
+    rc, said = run_release(w, "item", "pick", "staging")
+    w.check("a red commit is never picked", rc == 0 and "staging · nothing" in said, said.strip())
+    df.write_core_plant(w, newest, "GREEN")
+    run_release(w, "item", "pick", "staging", clone=w.b, session=FX_OTHER)
+    rc, said = run_release(w, "tick")
+    w.check("a lease held live elsewhere is a skip", rc == 0 and "staging · skip · held elsewhere" in said and
+            rel.read_pass("staging", w.a) == {}, said.splitlines()[:1])
+    run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, (w.top / "gone.git").as_posix())
+    rc, said = run_release(w, "item", "pick", "staging")
+    w.check("a remote that does not answer is refused, never nothing", rc == 2 and "nothing" not in said.replace(
+        "nothing was", ""), said.strip()[-160:])
+
+
+def check_approvals(w):
+    """AC7: the three values of `deploy.promotion` over one environment marked production and one not."""
+    names, prod = ("staging", "production"), 'release.env.production.production = "true"'
+    set_policy(w, prod, environments=names)
+    first = write_landing(w)
+    write_release_plant(w, first, "staging")
+    ends = [run_pass(w, name)[0] for name in names]
+    w.check("auto-on-green asks nobody, for production either", ends == [0, 0] and not read_items(w, "release-approval") and
+            read_outcome(w, first, "production") == "verified", ends)
+    set_policy(w, prod, 'deploy.promotion = "owner-approves-prod"', environments=names)
+    second = write_landing(w)
+    before = read_state(w, "production")
+    ends = [run_pass(w, name)[0] for name in names]
+    items = read_items(w, "release-approval")
+    w.check("owner-approves-prod asks for production alone, which waits untouched", ends == [0, 3] and len(items) == 1 and
+            read_outcome(w, second) == "verified" and read_state(w, "production") == before, (ends, items))
+    rc, said = run_release(w, "item", "approve-auto", "production")
+    w.check("and no hand passes it by the other item", rc == 2 and "leaves production to the owner" in said, said.strip())
+    rc, said = run_release(w, "item", "promote", "production")
+    w.check("nor promotes it unapproved", rc == 2 and "not approved" in said and read_state(w, "production") == before,
+            said.strip())
+    write_answer(w, "release-approval", "refuse")
+    rc, _said = run_pass(w, "production")
+    w.check("a refusal is recorded held and promotes nothing", rc == 0 and read_outcome(w, second, "production") == "held" and
+            read_state(w, "production") == before and read_lease_state(w, "production")[0] == "released", rc)
+    set_policy(w, prod, 'deploy.promotion = "owner-approves-each"', environments=names)
+    third = write_landing(w)
+    ends = [run_pass(w, "staging")[0]]
+    write_answer(w, "release-approval", "approve")
+    ends += [run_pass(w, name)[0] for name in names]
+    items = read_items(w, "release-approval")
+    got = read_hub_record(w, rel.derive_release_ref(third, "staging"))
+    w.check("owner-approves-each asks for each, and an approval promotes, its policy on the record", ends == [3, 0, 3] and
+            len(items) == 3 and (got.get("outcome"), got.get("promotion")) == ("verified", "owner-approves-each") and
+            read_outcome(w, third, "production") is None, (ends, items, got))
+
+
+def check_no_cas(w):
+    """AC8: an engine that cannot compare and swap, under a node's tick and under the operator; and an engine that refuses."""
+    write_registry(w, cas="none")
+    set_policy(w)
+    sha = write_landing(w)
+    rc, said = run_release(w, "tick")
+    w.check("a node's tick refuses it by its gap, the engine untouched", rc == 2 and "cas = none" in said and
+            not read_calls(w, "read-current", "promote") and read_lease_state(w) == (None, None), said.strip())
+    set_policy(w, 'deploy.runs = "operator"')
+    rc, said = run_release(w, "tick")
+    items = read_items(w, "release-operator")
+    w.check("under the operator it asks him and runs no promotion", (rc, len(items)) == (3, 1) and
+            not read_calls(w, "promote"), (rc, items))
+    now = json.dumps({"staging": {"id": "by-hand", "sha": sha}})
+    write_answer(w, "release-operator", "promoted")
+    write_mode(w, **{"read-back": [4]})
+    rc, said = run_release(w, "tick")
+    w.check("an engine that does not answer confirms nothing", rc == 2 and read_outcome(w, sha) is None, said.strip()[-120:])
+    write_fixture_files(w.top, {"state.json": now})
+    rc, said = run_release(w, "tick")
+    got = read_hub_record(w, rel.derive_release_ref(sha, "staging"))
+    w.check("his word is read back from the engine, then the pass goes on", rc == 0 and (
+        got.get("outcome"), got.get("deployment-id")) == ("verified", "by-hand") and not read_calls(w, "promote"), got)
+    later = write_landing(w)
+    run_release(w, "tick")
+    write_answer(w, "release-operator", "promoted")
+    rc, said = run_release(w, "tick")
+    w.check("a commit the engine does not run is unverified, whatever he answered", rc == 0 and
+            read_outcome(w, later) == "unverified", said.strip()[-160:])
+    write_registry(w)
+    set_policy(w)
+    last = write_landing(w)
+    write_mode(w, promote=[4, 2])
+    rc, _said = run_release(w, "tick")
+    w.check("an engine that failed twice raises one item and holds", rc == 3 and len(read_items(w, "release-retry")) == 1 and
+            len(read_calls(w, "promote")) == 2 and read_outcome(w, last) is None, read_calls(w, "promote"))
+    write_answer(w, "release-retry", "retry")
+    rc, _said = run_release(w, "tick")
+    w.check("told to retry, it does", rc == 0 and read_outcome(w, last) == "verified", rc)
+
+
+def check_verify(w):
+    """AC9: a verify's four ends, and the judgment of one that needs it."""
+    set_policy(w)
+    green, red = write_landing(w), None
+    w.check("0 is green", run_release(w, "tick")[0] == 0 and read_outcome(w, green) == "verified", "green")
+    red = write_landing(w)
+    write_verify_exit(w, red, 1)
+    w.check("1 is red, and rolls forward by default", run_release(w, "tick")[0] == 0 and
+            read_outcome(w, red) == "rolled-forward", read_outcome(w, red))
+    held = write_landing(w)
+    write_verify_exit(w, held, 3)
+    rc, said = run_release(w, "tick")
+    kept = rel.resolve_pass_path("staging", w.a, "verify")
+    w.check("3 needs judgment, its output kept and nothing recorded", rc == 3 and "needs judgment" in said and
+            held in kept.read_text(encoding="utf-8") and read_outcome(w, held) is None, said.strip().splitlines()[-1])
+    rc, said = run_release(w, "judge", "staging", red, "real-failure")
+    w.check("a judgment of another commit is refused", rc == 2 and "is owed" in said, said.strip())
+    rc, said = run_release(w, "judge", "staging", held, "real-failure")
+    w.check("judged a real failure it routes as red", rc == 0 and read_outcome(w, held) == "rolled-forward", rc)
+    dead = write_landing(w)
+    write_verify_exit(w, dead, 127)
+    rc, said = run_release(w, "tick")
+    w.check("any other exit is a dead probe and never green", rc == 3 and "dead probe, exit 127" in said and
+            read_outcome(w, dead) is None and len(read_items(w, "release-retry")) == 1, said.strip().splitlines()[-1])
+    write_answer(w, "release-retry", "record-unverified")
+    w.check("which the owner may record unverified", run_release(w, "tick")[0] == 0 and
+            read_outcome(w, dead) == "unverified", read_outcome(w, dead))
+    unsure = write_landing(w)
+    write_verify_exit(w, unsure, 3)
+    run_release(w, "tick")
+    rc, said = run_release(w, "judge", "staging", unsure, "undecided")
+    w.check("an undecided judgment asks the owner", rc == 3 and len(read_items(w, "release-retry")) == 2 and
+            read_outcome(w, unsure) is None, rc)
+    write_answer(w, "release-retry", "verify-again")
+    write_verify_exit(w, unsure, 0)
+    w.check("who may have it verified again", run_release(w, "tick")[0] == 0 and read_outcome(w, unsure) == "verified",
+            read_outcome(w, unsure))
+    got = read_hub_record(w, rel.derive_release_ref(green, "staging"))
+    w.check("the record keeps the hash of what the verify said, not the text", re.fullmatch(r"[0-9a-f]{64}", got["witness"]),
+            got["witness"])
+
+
+def read_asks(w):
+    """The intakes the route filed on this node."""
+    return sorted(p.name for p in (w.a / ".git/requests").glob("*.intake")
+                  if "filer=item.release.route" in p.read_text(encoding="utf-8"))
+
+
+def check_on_fail(w):
+    """AC10: the three values of `deploy.on-verify-fail`, each on a commit whose verify is red."""
+    set_policy(w, 'deploy.on-verify-fail = "rollback-and-ask"')
+    never = write_landing(w)
+    write_verify_exit(w, never, 1)
+    w.check("a rollback with no verified commit under it halts", run_release(w, "tick")[0] == 0 and
+            read_outcome(w, never) == "halted" and not read_calls(w, "rollback"), read_outcome(w, never))
+    write_answer(w, "release-halted", "resume")
+    good = write_landing(w)
+    w.check("resumed by the owner, the environment is picked for again", run_release(w, "tick")[0] == 0 and
+            read_outcome(w, good) == "verified", read_outcome(w, good))
+    set_policy(w)
+    onward = write_landing(w)
+    write_verify_exit(w, onward, 1)
+    run_release(w, "tick")
+    w.check("roll-forward leaves the commit there and says so", read_outcome(w, onward) == "rolled-forward" and
+            read_state(w)[1] == onward, read_state(w))
+    set_policy(w, 'deploy.on-verify-fail = "rollback-and-ask"')
+    back = write_landing(w)
+    write_verify_exit(w, back, 1)
+    run_release(w, "tick")
+    got, now = read_hub_record(w, rel.derive_release_ref(back, "staging")), read_state(w)
+    w.check("rollback-and-ask puts back the last commit verified, over its own deployment", (
+        got.get("outcome"), got.get("route"), now[1]) == ("rolled-back", "rollback-and-ask", good) and
+        read_calls(w, "rollback") == ["rollback staging %s --expect %s = 0" % (good, got["deployment-id"])],
+        read_calls(w, "rollback"))
+    set_policy(w, 'deploy.on-verify-fail = "halt-and-alert"')
+    stop = write_landing(w)
+    write_verify_exit(w, stop, 1)
+    run_release(w, "tick")
+    items = read_items(w, "release-halted")
+    w.check("halt-and-alert halts with one item", read_outcome(w, stop) == "halted" and len(items) == 2, items)
+    asks = read_asks(w)
+    w.check("each filed one ask", len(asks) == 4, asks)
+    rel.write_failure_ask("staging", stop, w.a)
+    w.check("and filing it again files none", read_asks(w) == asks, len(read_asks(w)))
+    after = write_landing(w)
+    rc, said = run_release(w, "tick")
+    w.check("a halted environment is refused at the next tick", rc == 0 and "skip · halted at %s" % stop[:8] in said and
+            read_outcome(w, after) is None and read_lease_state(w)[0] == "released", said.strip())
+    write_answer(w, "release-halted", "keep-halted")
+    rc, said = run_release(w, "tick")
+    w.check("and stays so where the answer, or silence, keeps it", "skip · halted at %s" % stop[:8] in said, said.strip())
+
+
+def check_record(w):
+    """AC11: one record an environment, one exit, the lease handed over, and a second writer that writes nothing."""
+    set_policy(w, environments=("staging", "production"))
+    sha = write_landing(w)
+    rc = run_release(w, "tick")[0]
+    refs = read_git(w.hub, "for-each-ref", "--format=%(refname)", "refs/gov/release/", "refs/gov/release-exit/")[1].split()
+    exit_ref = "refs/gov/release-exit/%s" % sha
+    w.check("one release an environment and one exit", rc == 0 and refs == [exit_ref] + [
+        "refs/gov/release/%s/%s" % (sha, name) for name in ("production", "staging")], refs)
+    got = read_hub_record(w, exit_ref)
+    w.check("the exit is verified, names the last environment and that record's commit", got == {
+        "sha": sha, "outcome": "verified", "environment": "production",
+        "release-id": w.read_ref(rel.derive_release_ref(sha, "production"))}, got)
+    w.check("each lease is handed over and none is terminal", [read_lease_state(w, name)[0] for name in (
+        "staging", "production")] == ["released"] * 2, read_lease_state(w))
+    before = read_git(w.hub, "for-each-ref", "refs/gov/release/", "refs/gov/release-exit/")[1]
+    run_release(w, "tick")
+    ends = [run_release(w, "record", sha, "staging", "--outcome", word)[0] for word in ("verified", "halted")]
+    w.check("a second run writes nothing, and no other outcome replaces one", ends == [0, 2] and before == read_git(
+        w.hub, "for-each-ref", "refs/gov/release/", "refs/gov/release-exit/")[1], ends)
+    artifact = "artifact:https://example.invalid/a"
+    rc, _said = run_release(w, "record", sha, artifact, "--outcome", "verified")
+    ref = rel.derive_release_ref(sha, artifact)
+    w.check("an artifact's record has a segment of its own and keeps its name", rc == 0 and re.search(r"/env-[0-9a-f]{12}$", ref)
+            and read_hub_record(w, ref).get("environment") == artifact, ref)
+    rc, said = run_release(w, "read", sha, "staging", clone=w.b, session=FX_OTHER)
+    w.check("another node reads the record back by its commit", rc == 0 and "outcome\tverified" in said, rc)
+    run_fixture_git(w.hub, "update-ref", "-d", exit_ref)
+    run_release(w, "tick")
+    w.check("an exit a killed pass left unwritten is written by the next", read_hub_record(w, exit_ref) == got,
+            read_hub_record(w, exit_ref))
+    w.write_hub_commit(rel.derive_release_ref(sha, "production"), "gov-release forged\n\noutcome: verified\n")
+    rc, said = run_release(w, "item", "pick", "production")
+    w.check("a record that does not read stops the pick, and is never read as none", rc == 2 and "refused" in said and
+            read_lease_state(w, "production")[0] == "released", said.strip()[-160:])
+
+
+def check_runs(w):
+    """AC12: one place runs a pass, by `deploy.runs`."""
+    set_policy(w, 'deploy.runs = "adopter-ci"')
+    sha = write_landing(w)
+    rc, said = run_release(w, "tick")
+    w.check("a node's tick promotes nothing where the project's job runs it", rc == 0 and "adopter-ci" in said and
+            not read_calls(w, "promote") and read_lease_state(w) == (None, None), said.strip())
+    lock = rel.resolve_pass_path("staging", w.a, "lock")
+    write_fixture_files(lock.parent, {lock.name: "pid 1\n"})
+    rc, said = run_release(w, "tick", "--ci")
+    w.check("while another run of this node works on it a second one stands aside", rc == 0 and
+            "skip · another run of this node" in said and read_lease_state(w) == (None, None), said.strip())
+    lock.unlink()
+    rc, said = run_release(w, "tick", "--ci")
+    w.check("the job runs the pass", rc == 0 and read_outcome(w, sha) == "verified" and not lock.exists(), rc)
+    set_policy(w)
+    rc, said = run_release(w, "tick", "--ci")
+    w.check("and is refused where a node runs it", rc == 2 and "landing-node" in said, said.strip())
+
+
+def check_wake(w):
+    """AC13: a landed commit whose build is over, its lease a tombstone, is promoted and may still ask its owner."""
+    w.write_lease(di.FX_BUILD, "landed")
+    set_policy(w)
+    sha = write_landing(w)
+    rc, _said = run_release(w, "tick")
+    w.check("the pass completes with no build lease", rc == 0 and read_outcome(w, sha) == "verified", rc)
+    set_policy(w, 'deploy.promotion = "owner-approves-each"')
+    later = write_landing(w)
+    rc, said = run_release(w, "tick")
+    w.check("an approval is asked for in the name of that build", rc == 3 and len(read_items(w, "release-approval")) == 1,
+            said.strip().splitlines()[-1])
+    write_answer(w, "release-approval", "approve")
+    w.check("and its answer is taken", run_release(w, "tick")[0] == 0 and read_outcome(w, later) == "verified",
+            read_outcome(w, later))
+    w.check("the build's own lease is as it was", read_hub_record(w, "refs/gov/leases/%s/build" % di.FX_BUILD).get("status") ==
+            "landed", "landed")
+
+
+CASES = {
+    "slot": ("the core's green road over one runner and none", check_slot),
+    "environments": ("names and keys that are refused, and no environment", check_environments),
+    "stale-rollback": ("a holder taken over between its promotion and its rollback", check_stale_rollback),
+    "pick": ("three landings, two environments and a second holder", check_pick),
+    "approvals": ("the three values of deploy.promotion", check_approvals),
+    "no-cas": ("an engine with no compare-and-swap, the operator, and an engine that fails", check_no_cas),
+    "verify": ("a verify that exits 0, 1, 3 and 127, and its judgment", check_verify),
+    "on-fail": ("the three values of deploy.on-verify-fail", check_on_fail),
+    "record": ("two environments passed, then every second writer", check_record),
+    "runs": ("the project's own job and a node's tick", check_runs),
+    "wake": ("a build whose lease is a tombstone", check_wake),
+}
+
+
+def run_case(case, blind):
+    """The case over a scratch world whose registry is its own -> 0 held, 1 missed; an exception is a miss, its trace
+    printed."""
+    text, check = CASES[case]
+
+    def run_check(w):
+        """The case's check with its stubs, its registry and the two sessions the record door asks for."""
+        write_fixture_files(w.top, {"engine.py": FX_ENGINE, "verify.py": FX_VERIFY})
+        write_registry(w)
+        if blind:
+            write_mode(w, blind=True)
+        for clone, session in ((clone, session) for clone in (w.a, w.b) for session in (di.FX_SID, FX_OTHER)):
+            di.run_runtime_verb(clone, "session_binding.py", "set", session, "node", "a")   # the record door asks for one
+        with mock.patch.object(adapters, "POINTS_FILE", w.top / "points.toml"), mock.patch.object(points, "HERE", w.top):
+            check(w)
+    top = pathlib.Path(tempfile.mkdtemp(prefix="rl-"))
+    try:
+        return di.run_landing_plant(top, case, text, run_check, {})
+    except Exception:   # one broken case must not hide the ones after it
+        traceback.print_exc(file=sys.stdout)
+        print("deploy: fixture · %s · MISSED · it raised" % case)
+        return 1
+    finally:
+        df.remove_tree(top)
+
+
+def run_case_child(case):
+    """`(missed, its lines)` of the case in a process of its own; one cut off, or one with no closing line, is a miss."""
+    try:
+        status, said, _err = adapters.run_bounded([sys.executable, str(pathlib.Path(__file__).absolute()), "--case", case], None,
+                                                  CASE_BOUND_S, merge=True)
+    except OSError as e:
+        status, said = "did not start: %s" % e, ""
+    if status == 0 and "deploy: fixture · %s · held\n" % case in said:
+        return False, said
+    return True, "%s\ndeploy: fixture · %s · MISSED · exit %s\n" % (said.rstrip("\n"), case, status)
+
+
+def run_every_case():
+    """Every case, `CASE_JOBS` at once, each one's lines whole and in the order declared -> 1 where one missed, else 0."""
+    missed = []
+    with concurrent.futures.ThreadPoolExecutor(max_workers=CASE_JOBS) as pool:
+        for case, (miss, said) in zip(CASES, pool.map(run_case_child, CASES)):
+            print(said, end="", flush=True)
+            missed += [case] if miss else []
+    print("release-fixture: %d case(s) · %d missed%s" % (len(CASES), len(missed), (": " + " ".join(missed)) if missed else ""))
+    return 1 if missed else 0
+
+
+def main(argv):
+    """The command line: one case or every one -> the exit."""
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace", newline="\n")
+    ap = argparse.ArgumentParser(prog="release_fixture.py", description="Run the release program's cases.")
+    how = ap.add_mutually_exclusive_group(required=True)
+    how.add_argument("--all", action="store_true", help="run every case")
+    how.add_argument("--case", choices=list(CASES))
+    ap.add_argument("--blind", action="store_true", help="give the case an engine that ignores --expect")
+    args = ap.parse_args(argv)
+    if args.all and args.blind:
+        ap.error("--blind takes --case")
+    return run_every_case() if args.all else run_case(args.case, args.blind)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

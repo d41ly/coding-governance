@@ -109,8 +109,9 @@
 #   tag        the item's tag, `item.<step>.<name>`, a member of the `item` namespace
 #   step       the [[step]] tag its tag opens; "none" for a tag `item.review.<name>`, the breakpoint
 #              program's, `item.probe.<name>`, the probe program's, `item.entry.<name>`, the entry
-#              program's, or `item.adopt.<name>`, the adopt program's, each sitting in no step
-#              (TOOL-dDeclaredLoop-50, TOOL-dPlacedRequest-7, -3, TOOL-dLinkedLibrary-8); an
+#              program's, `item.adopt.<name>`, the adopt program's, or `item.release.<name>`, the release
+#              program's, each sitting in no step (TOOL-dDeclaredLoop-50, TOOL-dPlacedRequest-7, -3,
+#              TOOL-dLinkedLibrary-8, DEPL-dShippedRelease-15); an
 #              `item.kits.<name>` row names "none" or a gov step's tag (DEPL-dShippedRelease-10)
 #   actor      `<kind>:<name>`, one actor of one kind: role, command, executor, hook or owner, or the
 #              bare `executor` or `owner`; a role's name is its role file's stem, such as gov-builder
@@ -125,8 +126,8 @@
 #   owner      the build that owns it
 #   routes     an inline table, one `<outcome> = "<target>"` per outcome: a declared item tag,
 #              "transition" for a cross-step move, or "stand-in:{prefix}/<home>/<file>", today's tool
-#              where the route reaches a later build; "end", on an `item.adopt.` row or an `item.kits.`
-#              row at step "none", ends that program. Inline, never an [item.routes] table, so the
+#              where the route reaches a later build; "end", on an `item.adopt.` or `item.release.` row or an
+#              `item.kits.` row at step "none", ends that program. Inline, never an [item.routes] table, so the
 #              tag index reads each row as one span.
 #   upstream   optional, the items whose returns' `## Establishes` rows it is handed and answers in its
 #              own `## Upstream`: one-line inline tables { item = "<tag>", gate = "record" | "measured" },
@@ -2547,6 +2548,101 @@ routes = { captured = "item.adopt.instructions", ruled = "end", kept = "end", no
 waits = ["captured"]
 deadline = "policy.run.owner-deadline"
 on-deadline = "kept"
+
+# The release program (DEPL-dShippedRelease-15 S14), one pass for one environment, run by the integrations kit's release.py
+# from the release slot and from its daily row at the cadence point. It holds no step and outlives its build, so every way it
+# ends routes to `end`, and the next pass picks again. An item that waits for an owner or a judgment has no outcome yet: its
+# command exits 3 and the next tick asks again. `dropped` is a holder that was taken over, whose effect is void.
+[[item]]
+tag = "item.release.pick"
+step = "none"
+actor = "command:release.pick"
+needs = []
+inputs = ["layer.integrations:the environments and their adapters", "layer.flow:the landing records and their core verdicts"]
+allowance = "the environment's promotion lease"
+returns = "none"
+outcomes = ["skip", "nothing", "owed", "none-owed"]
+witness = { class = "history", by = "the landing record and the core verdict of the commit picked" }
+owner = "dShippedRelease"
+routes = { skip = "end", nothing = "end", owed = "item.release.approve-owner", none-owed = "item.release.approve-auto" }
+
+[[item]]
+tag = "item.release.approve-owner"
+step = "none"
+actor = "command:release.approve-owner"
+needs = ["item.release.pick"]
+inputs = ["layer.runtime:the answer to the owner item release-approval"]
+allowance = "the owner item"
+returns = "none"
+outcomes = ["approved", "refused"]
+witness = { class = "history", by = "the disposition of the owner item, on the commit and the environment" }
+owner = "dShippedRelease"
+routes = { approved = "item.release.promote", refused = "item.release.record" }
+
+[[item]]
+tag = "item.release.approve-auto"
+step = "none"
+actor = "command:release.approve-auto"
+needs = ["item.release.pick"]
+inputs = ["layer.instruction:deploy.promotion"]
+allowance = "none"
+returns = "none"
+outcomes = ["pass"]
+witness = { class = "history", by = "the pick's green core verdict, with the value of deploy.promotion on the release record" }
+owner = "dShippedRelease"
+routes = { pass = "item.release.promote" }
+
+[[item]]
+tag = "item.release.promote"
+step = "none"
+actor = "command:release.promote"
+needs = [["item.release.approve-owner", "item.release.approve-auto"]]
+inputs = ["layer.integrations:the environment's deploy engine and the deployment id read at the pick"]
+allowance = "the environment, through its engine"
+returns = "none"
+outcomes = ["promoted", "dropped", "unverified"]
+witness = { class = "history", by = "the engine's deployment id, read back by the commit and the environment" }
+owner = "dShippedRelease"
+routes = { promoted = "item.release.verify", dropped = "end", unverified = "item.release.record" }
+
+[[item]]
+tag = "item.release.verify"
+step = "none"
+actor = "command:release.verify"
+needs = ["item.release.promote"]
+inputs = ["layer.integrations:the environment's verify adapter"]
+allowance = "none"
+returns = "none"
+outcomes = ["green", "red", "unverified"]
+witness = { class = "history", by = "the hash of the verify's output, on the release record" }
+owner = "dShippedRelease"
+routes = { green = "item.release.record", red = "item.release.route", unverified = "item.release.record" }
+
+[[item]]
+tag = "item.release.route"
+step = "none"
+actor = "command:release.route"
+needs = ["item.release.verify"]
+inputs = ["layer.instruction:deploy.on-verify-fail", "layer.integrations:the last commit verified in the environment"]
+allowance = "the environment, through its engine, the intake and the owner item"
+returns = "record-kind.routing"
+outcomes = ["rolled-forward", "rolled-back", "halted", "dropped"]
+witness = { class = "history", by = "the route key of the release record, and the one ask filed under the commit and the environment" }
+owner = "dShippedRelease"
+routes = { rolled-forward = "item.release.record", rolled-back = "item.release.record", halted = "item.release.record", dropped = "end" }
+
+[[item]]
+tag = "item.release.record"
+step = "none"
+actor = "command:release.record"
+needs = [["item.release.approve-owner", "item.release.promote", "item.release.verify", "item.release.route"]]
+inputs = ["layer.integrations:how the pass ended"]
+allowance = "the release record, the exit record and the promotion lease"
+returns = "record-kind.release"
+outcomes = ["next", "exit", "dropped"]
+witness = { class = "history", by = "the release record, and the lease's release" }
+owner = "dShippedRelease"
+routes = { next = "end", exit = "end", dropped = "end" }
 
 # One [[selects]] row per policy value that selects a component a layer point stands for
 # (TOOL-dDeclaredLoop-2 S8): `key` the policy key, `value` its value, `point` the layer point the value

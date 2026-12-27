@@ -1187,3 +1187,45 @@ readers-none = "read by deploy_items.py read-landing, its one reader, never fill
 lifecycle = "append-only"
 check = "deploy items"
 purpose = { text = "one landing on the default branch: what landed, how it was gated and what its checks said", source = "owner" }
+
+[[record-kind]]
+name = "release"
+tag = "record.release"
+layer = "layer.integrations"
+home = "refs/gov/release/*"
+id-rule = "<sha>/<environment segment>"
+schema = { form = "header", source = "{prefix}/integrations/release.py:RELEASE_FIELDS", fields = ["sha", "environment", "outcome", "deployment-id", "prior-id", "engine", "epoch", "promotion", "route", "witness"] }
+writer = "release.py record"
+readers = []
+readers-none = "read by release.py read and the release items, never filled into a work order"
+lifecycle = "append-only"
+check = "integrations release"
+purpose = { text = "one promotion of a landed commit into one environment, and how it ended", source = "owner" }
+
+[[record-kind]]
+name = "release-exit"
+tag = "record.release-exit"
+layer = "layer.integrations"
+home = "refs/gov/release-exit/*"
+id-rule = "<sha>"
+schema = { form = "header", source = "{prefix}/integrations/release.py:RELEASE_EXIT_FIELDS", fields = ["sha", "outcome", "environment", "release-id"] }
+writer = "release.py record"
+readers = []
+readers-none = "read by the release items and by the wait of a build's close, never filled into a work order"
+lifecycle = "append-only"
+check = "integrations release"
+purpose = { text = "the end of a landed commit's release: how it ended, in which environment, and the record that says so", source = "owner" }
+
+[[record-kind]]
+name = "release-passes"
+tag = "record.release-passes"
+layer = "layer.integrations"
+home = ["<git-common-dir>/release/*"]
+id-rule = ""
+schema = { form = "rows", fields = [] }
+writer = "release.py"
+readers = []
+readers-none = "a cache or a mechanic is read by its own writer, never filled into a work order"
+lifecycle = "out"
+check = "record-kinds"
+purpose = { text = "one node's release passes under way: what each picked, what its verify said, and what each run printed", source = "owner" }

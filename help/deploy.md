@@ -98,6 +98,10 @@ does not count as proof, or when no CI reader is set up and `policy-file.on-miss
 | `no verdict` | the bar has run longer than the policy key `runtime.act-ceiling` allows, and you get a question to answer | 4 |
 | `no answer`, `dead probe`, `not started`, `not recorded` | nothing is known or nothing was written. Run it again | 2 |
 
+A `green` also opens the release slot, and prints `release slot — 1 runner(s)` above its own line. The runner is a
+[release](release.md) tick in a process of its own, and it does nothing until you list an environment. Whatever it does,
+the answer of this command is the same.
+
 Exit 0 means that the answer is on the record, or that `--deploy record` will put it there. It does not mean that the bar was
 green. Read the line.
 

@@ -119,6 +119,16 @@ dead paths in shipped text — the wrong-prefix half and the deleted-file half, 
 - gotcha-classes 2: `inline-marker-breaks-a-line-continuation.md`, `a-spelling-change-strands-its-readers.md`
 - globs 8: `tools/check-install-prefix.sh`, `tools/check-install-prefix.test.sh`, `tools/run-gates/foreign-prefix.gov.test.sh`, `tools/check-dead-paths.sh`, `tools/check-dead-paths.test.sh`, `memory/project/dead-path-waivers.txt`, `tools/check-remote-literals.sh`, `tools/check-remote-literals.test.sh`
 
+## integrations
+
+The header every adapter to an outside service carries, with its check and factory, and the release program, which promotes a landed green commit through a p...
+
+- status `shipped` · streams `deployer` · dossier `memory/map/features/integrations.md`
+- decisions 1: `DEPL-dShippedRelease-15`
+- gate-legs 2: `integrations adapters`, `integrations release`
+- kits 1: `integrations`
+- globs 2: `tools/integrations/**`, `help/release.md`
+
 ## kit-placeholders
 
 The join from a descriptor's declared placeholders to its adopter's substitutions

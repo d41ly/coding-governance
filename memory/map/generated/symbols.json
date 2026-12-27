@@ -1633,6 +1633,11 @@
       "file": "tools/check-playbook-parity.test.sh"
     },
     {
+      "id": "add_kit_path",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
+    },
+    {
       "id": "add_kit_to_path",
       "kind": "function",
       "file": "tools/memory-tree/transition_audit.py"
@@ -7723,6 +7728,16 @@
       "file": "tools/runtime/grants.py"
     },
     {
+      "id": "check_adapter_header",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
+    },
+    {
+      "id": "check_adapter_probe",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
+    },
+    {
       "id": "check_adapters",
       "kind": "function",
       "file": "tools/runtime/supervise.py"
@@ -7888,6 +7903,16 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_approval_owed",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "check_approvals",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "check_approver",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
@@ -7906,6 +7931,11 @@
       "id": "check_argv",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "check_argv",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
     },
     {
       "id": "check_argv",
@@ -9528,6 +9558,16 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "check_environment_name",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "check_environments",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "check_eol",
       "kind": "function",
       "file": "tools/check-wiring.sh"
@@ -9601,6 +9641,11 @@
       "id": "check_exit_key",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_exit_owed",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "check_exit_rows",
@@ -10218,6 +10263,11 @@
       "file": "tools/runtime/waits.py"
     },
     {
+      "id": "check_halt_over",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
       "id": "check_halved_install_arms",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -10316,6 +10366,11 @@
       "id": "check_header_edges",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "check_headers",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
     },
     {
       "id": "check_held",
@@ -11078,6 +11133,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_lease_held",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
       "id": "check_lease_only_diff",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -11221,6 +11281,11 @@
       "id": "check_line_definition",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
+    },
+    {
+      "id": "check_line_green",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "check_link_target",
@@ -11723,6 +11788,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "check_no_cas",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "check_no_runstate",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
@@ -11826,6 +11896,11 @@
       "id": "check_old_render",
       "kind": "function",
       "file": "tools/branch-reconcile/adopt-branch-reconcile.sh"
+    },
+    {
+      "id": "check_on_fail",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "check_on_ref",
@@ -12301,6 +12376,11 @@
       "id": "check_phase_rows",
       "kind": "function",
       "file": "tools/loop/loop_table.py"
+    },
+    {
+      "id": "check_pick",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "check_pickaxe_parity",
@@ -13076,6 +13156,11 @@
       "id": "check_reconstruct_plant",
       "kind": "function",
       "file": "tools/memory-tree/adopt_program.py"
+    },
+    {
+      "id": "check_record",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "check_record",
@@ -13933,6 +14018,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "check_runs",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "check_rv_commit",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -14325,6 +14415,11 @@
     {
       "id": "check_slot",
       "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "check_slot",
+      "kind": "function",
       "file": "tools/playbook/code_enrich.py"
     },
     {
@@ -14571,6 +14666,11 @@
       "id": "check_stale_holder",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "check_stale_rollback",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "check_stale_rows",
@@ -15813,6 +15913,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "check_verify",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "check_version_line",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -15881,6 +15986,11 @@
       "id": "check_waivers",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_wake",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "check_wake_due",
@@ -19228,6 +19338,11 @@
       "file": "tools/runtime/secret_scan.py"
     },
     {
+      "id": "derive_environment_segment",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
       "id": "derive_epoch_state",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -20266,6 +20381,11 @@
       "id": "derive_item_boundary",
       "kind": "function",
       "file": "tools/loop/position.py"
+    },
+    {
+      "id": "derive_item_key",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "derive_item_scope",
@@ -22186,6 +22306,11 @@
       "id": "derive_release_engine",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "derive_release_ref",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "derive_remedy",
@@ -27485,6 +27610,21 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/integrations/adapters.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/lexicon/lexicon.py"
     },
     {
@@ -30268,6 +30408,11 @@
       "file": "tools/memory-tree/backlog.py"
     },
     {
+      "id": "parse_flag_value",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
+    },
+    {
       "id": "parse_flags",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -30576,6 +30721,11 @@
       "id": "parse_record",
       "kind": "function",
       "file": "tools/runtime/lifecycle.py"
+    },
+    {
+      "id": "parse_record_body",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "parse_record_findings",
@@ -31823,6 +31973,11 @@
       "file": "skills/session-kickoff/manifest-check.sh"
     },
     {
+      "id": "print_release",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
       "id": "print_repair_routes",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -32006,6 +32161,11 @@
       "id": "print_status",
       "kind": "function",
       "file": "tools/runtime/slots.py"
+    },
+    {
+      "id": "print_step",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "print_step",
@@ -33335,6 +33495,11 @@
     {
       "id": "read_asks",
       "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "read_asks",
+      "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
     },
     {
@@ -34121,6 +34286,11 @@
       "id": "read_calls",
       "kind": "function",
       "file": "tools/codebase-map/dossier_move.py"
+    },
+    {
+      "id": "read_calls",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "read_candidate_ids",
@@ -35638,6 +35808,16 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "read_environment_value",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "read_environments",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
       "id": "read_eol_attributes",
       "kind": "function",
       "file": "tools/gate-lint/eol_class.py"
@@ -36755,6 +36935,11 @@
     {
       "id": "read_header_rows",
       "kind": "function",
+      "file": "tools/integrations/adapters.py"
+    },
+    {
+      "id": "read_header_rows",
+      "kind": "function",
       "file": "tools/playbook/record_extract.py"
     },
     {
@@ -37048,6 +37233,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "read_hub_record",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "read_hv_record",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -37251,6 +37441,11 @@
       "id": "read_item_tag",
       "kind": "function",
       "file": "tools/runtime/session_binding.py"
+    },
+    {
+      "id": "read_items",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "read_items",
@@ -37763,6 +37958,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "read_last_verified",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
       "id": "read_launch",
       "kind": "function",
       "file": "tools/runtime/conformance.py"
@@ -37876,6 +38076,11 @@
       "id": "read_lease_slug",
       "kind": "function",
       "file": "tools/memory-tree/gov_record.py"
+    },
+    {
+      "id": "read_lease_state",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "read_lease_verdict",
@@ -38176,6 +38381,11 @@
       "id": "read_line_mode",
       "kind": "function",
       "file": "tools/check-line-length.sh"
+    },
+    {
+      "id": "read_line_release",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "read_lines",
@@ -39178,6 +39388,11 @@
       "file": "tools/unattended/check-unattended.sh"
     },
     {
+      "id": "read_outcome",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "read_outcome_set",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
@@ -39271,6 +39486,11 @@
       "id": "read_owned_paths",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
+    },
+    {
+      "id": "read_owner_answer",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "read_owner_conf",
@@ -39413,6 +39633,11 @@
       "file": "tools/memory-tree/reuse_entries.py"
     },
     {
+      "id": "read_pass",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
       "id": "read_pass_declarations",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
@@ -39421,6 +39646,11 @@
       "id": "read_pass_evidence",
       "kind": "function",
       "file": "tools/run-gates/pass_legs.py"
+    },
+    {
+      "id": "read_pass_owed",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "read_pass_spec",
@@ -39571,6 +39801,11 @@
       "id": "read_phase_map",
       "kind": "function",
       "file": "tools/loop/loop_table.py"
+    },
+    {
+      "id": "read_pick_candidate",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "read_pid_alive",
@@ -39876,6 +40111,11 @@
       "id": "read_pm_sums",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "read_point_adapters",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_point_names",
@@ -40515,6 +40755,11 @@
     {
       "id": "read_record",
       "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "read_record",
+      "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
     },
     {
@@ -40923,9 +41168,19 @@
       "file": "tools/memory-tree/gen_build_index.py"
     },
     {
+      "id": "read_release",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
       "id": "read_release_count",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "read_release_line",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "read_release_pin",
@@ -41216,6 +41471,11 @@
       "id": "read_retro_cell",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
+      "id": "read_retry_answer",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "read_return_bounds",
@@ -42791,6 +43051,11 @@
       "id": "read_stash",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "read_state",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "read_state_listing",
@@ -45411,6 +45676,11 @@
       "id": "remove_new_untracked",
       "kind": "function",
       "file": "tools/push-main.sh"
+    },
+    {
+      "id": "remove_pass",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "remove_pass_tree",
@@ -48448,6 +48718,11 @@
       "file": "tools/runtime/lifecycle.py"
     },
     {
+      "id": "render_record_body",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "render_record_key",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
@@ -48646,6 +48921,11 @@
       "id": "render_routing_record",
       "kind": "function",
       "file": "tools/memory-tree/decision_rubric.py"
+    },
+    {
+      "id": "render_row",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "render_row",
@@ -49111,6 +49391,11 @@
       "id": "render_toml_scalar",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "render_toml_value",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
     },
     {
       "id": "render_toml_value",
@@ -49683,6 +49968,11 @@
       "file": "tools/runtime/act.py"
     },
     {
+      "id": "resolve_adapter",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
+    },
+    {
       "id": "resolve_address",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
@@ -50208,6 +50498,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "resolve_engine",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
       "id": "resolve_entry",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -50216,6 +50511,11 @@
       "id": "resolve_entry_version_at",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "resolve_environment_adapter",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "resolve_extractor",
@@ -50756,6 +51056,11 @@
       "id": "resolve_kit_dir",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "resolve_kit_dir",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
     },
     {
       "id": "resolve_kit_dir",
@@ -51586,6 +51891,11 @@
       "id": "resolve_parent_chain",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "resolve_pass_path",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "resolve_pattern_sets",
@@ -53515,6 +53825,11 @@
     {
       "id": "run_adapter_argv",
       "kind": "function",
+      "file": "tools/integrations/adapters.py"
+    },
+    {
+      "id": "run_adapter_argv",
+      "kind": "function",
       "file": "tools/runtime/session_node.py"
     },
     {
@@ -53786,6 +54101,11 @@
       "id": "run_bounded",
       "kind": "function",
       "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
+      "id": "run_bounded",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
     },
     {
       "id": "run_bounded",
@@ -54070,6 +54390,11 @@
     {
       "id": "run_case",
       "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "run_case",
+      "kind": "function",
       "file": "tools/lexicon/selftest.py"
     },
     {
@@ -54166,6 +54491,11 @@
       "id": "run_case_charge",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "run_case_child",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "run_case_child",
@@ -55073,6 +55403,11 @@
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
+      "id": "run_dead_verify",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
       "id": "run_deadline_arm",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -55403,6 +55738,16 @@
       "file": "tools/runtime/next.py"
     },
     {
+      "id": "run_engine_move",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "run_engine_verb",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
       "id": "run_entry_claim",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -55431,6 +55776,11 @@
       "id": "run_envelopes_list",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "run_every_case",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "run_every_case",
@@ -57263,9 +57613,19 @@
       "file": "tools/runtime/cadence.py"
     },
     {
+      "id": "run_lease_act",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
       "id": "run_lease_arm",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "run_lease_release",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "run_lease_verb",
@@ -57853,6 +58213,16 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "run_one_pass",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "run_operator_promote",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
       "id": "run_orphan_reap",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -57861,6 +58231,11 @@
       "id": "run_outstanding_reap",
       "kind": "function",
       "file": "tools/run-gates/run-gates.sh"
+    },
+    {
+      "id": "run_over_environments",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "run_owed",
@@ -57951,6 +58326,11 @@
       "id": "run_parse",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "run_pass",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "run_pass",
@@ -59538,6 +59918,71 @@
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
     },
     {
+      "id": "run_release",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "run_release_approval",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "run_release_auto",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "run_release_items",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "run_release_judge",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "run_release_pick",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "run_release_promote",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "run_release_record",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "run_release_rollback",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "run_release_route",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "run_release_slot",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "run_release_tick",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "run_release_verify",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
       "id": "run_remote",
       "kind": "function",
       "file": "tools/run-gates/post-merge.sh"
@@ -61071,6 +61516,11 @@
       "id": "run_verdict_route",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "run_verify_adapter",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "run_verify_peer",
@@ -64048,6 +64498,16 @@
       "file": "tools/runtime/waits_fixture.py"
     },
     {
+      "id": "set_policy",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "set_policy_text",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "set_preset_block",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -64181,6 +64641,11 @@
       "id": "set_trusted_hooks",
       "kind": "function",
       "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "set_verify_verdict",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "set_wait_closed",
@@ -67993,6 +68458,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "write_adapter_row",
+      "kind": "function",
+      "file": "tools/integrations/adapters.py"
+    },
+    {
       "id": "write_admitted_charge",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
@@ -68031,6 +68501,11 @@
       "id": "write_alias_fixture",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "write_answer",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "write_arm_label",
@@ -69031,6 +69506,11 @@
       "id": "write_failmode_spec",
       "kind": "function",
       "file": "tools/memory-tree/check-memory-hygiene.test.sh"
+    },
+    {
+      "id": "write_failure_ask",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "write_fake_launcher",
@@ -70128,6 +70608,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "write_landing",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "write_landing_distill",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -70201,6 +70686,11 @@
       "id": "write_lease",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_lease_age",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "write_lease_fixture",
@@ -70558,6 +71048,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "write_mode",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "write_model_copy",
       "kind": "function",
       "file": "tools/runlog/model.py"
@@ -70726,6 +71221,11 @@
       "id": "write_parent_wait",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "write_pass",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
     },
     {
       "id": "write_patch_filing",
@@ -71220,6 +71720,11 @@
     {
       "id": "write_record",
       "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "write_record",
+      "kind": "function",
       "file": "tools/memory-tree/build_records.py"
     },
     {
@@ -71313,9 +71818,29 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "write_registry",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
+    },
+    {
       "id": "write_relay_lock",
       "kind": "function",
       "file": "tools/runtime/mirror.py"
+    },
+    {
+      "id": "write_release",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "write_release_exit",
+      "kind": "function",
+      "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "write_release_plant",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "write_relocated",
@@ -72311,6 +72836,11 @@
       "id": "write_verb_plant",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
+    },
+    {
+      "id": "write_verify_exit",
+      "kind": "function",
+      "file": "tools/integrations/release_fixture.py"
     },
     {
       "id": "write_version_carriers",

@@ -823,6 +823,60 @@
     ]
   },
   {
+    "name": "integrations adapters",
+    "tag": "leg.integrations.integrations-adapters",
+    "tests": [
+      "feature.integrations"
+    ],
+    "purpose": "checks the header of every adapter to an outside service",
+    "argv": [
+      "python",
+      "{prefix}/integrations/adapters.py",
+      "--check"
+    ],
+    "guard": [
+      "{prefix}/integrations/",
+      "{prefix}/runtime/"
+    ],
+    "chunk": "declarations",
+    "subject": "repo",
+    "ceiling": 60,
+    "enforces": [
+      "principle.p16"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
+    "name": "integrations release",
+    "tag": "leg.integrations.integrations-release",
+    "tests": [
+      "feature.integrations"
+    ],
+    "purpose": "drives a landed commit through stub environments, past each way a pass ends",
+    "argv": [
+      "python",
+      "{prefix}/integrations/release_fixture.py",
+      "--all"
+    ],
+    "guard": [
+      "{prefix}/integrations/",
+      "{prefix}/loop/deploy_items.py",
+      "{prefix}/runtime/points.toml",
+      "{prefix}/runtime/owner_items.py"
+    ],
+    "chunk": "selftests",
+    "subject": "kit",
+    "ceiling": 1500,
+    "enforces": [
+      "practice.gate"
+    ],
+    "stage": [
+      "step.test"
+    ]
+  },
+  {
     "name": "lexicon naming predicates",
     "pass_leg": true,
     "tag": "leg.lexicon.lexicon-naming-predicates",

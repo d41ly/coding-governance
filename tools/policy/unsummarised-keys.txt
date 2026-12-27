@@ -24,9 +24,6 @@ commits.squash
 currency.max-behind
 currency.on-behind
 deploy.currency
-deploy.on-verify-fail
-deploy.promotion
-deploy.runs
 deps.coordination
 deps.early-build
 deps.on-parent-withdrawn
@@ -120,7 +117,6 @@ probe.points
 probe.raise
 prompts.author
 prompts.batch
-release.environments
 resume.context
 resume.partial
 retrofit.cadence

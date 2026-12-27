@@ -83,6 +83,8 @@ instruction ladder (level is the one term)	repo	product
 instruction render (one renderer of record)	repo	wiring
 instruction units (schema, one fact)	repo	declarations
 instruction units selftest	kit	selftests
+integrations adapters	repo	declarations
+integrations release	kit	selftests
 kickoff engine size <=18KiB	repo	product
 kickoff-manifest ratchet	repo	records
 kit conformance	repo	declarations

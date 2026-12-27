@@ -37,10 +37,11 @@ and `events` the record events it names. `check_cadence_row(row, catalogue)` ans
 `host-key` or a `period-key` the policy catalogue holds no row for, both of `period` and `period-key` or
 neither, a `period` outside PERIOD_KINDS, a `run` that is no non-empty argv list, or a `name` the unattended
 driver's `check_cadence_segment` refuses, asked through bash. `run_cadence_tick(now)` runs each row in file
-order: the host key's value through the policy kit's `policy.py get`, `hosts.ready` of it, the period's kind
-from the row or its `period-key`'s value, the period key, the lease read, which fetches the lease cache, then
-the period's budget through the loop kit's `budget.py state --key run/<cadence>/<period>`; while it is `open`,
-`run_cadence_period`. An `exhausted` period takes the ending `budget.py ending --key` derives from
+order: its `run` argv, the tokens filled as a command adapter's are, where a row whose `kit` is not installed
+prints `not installed` and takes nothing (DEPL-dShippedRelease-15), the host key's value through the policy kit's
+`policy.py get`, `hosts.ready` of it, the period's kind from the row or its `period-key`'s value, the period key,
+the lease read, which fetches the lease cache, then the period's budget through the loop kit's
+`budget.py state --key run/<cadence>/<period>`; while it is `open`, `run_cadence_period`. An `exhausted` period takes the ending `budget.py ending --key` derives from
 `flow.on-exhausted`: `close-incomplete` takes the lease and releases it `--as aborted`, a terminal record no
 later wake runs past; `park-for-owner` writes nothing and prints the park at every wake until the next
 period's key, or the owner's terminal release, ends it.
@@ -322,6 +323,12 @@ def run_cadence_row(row, catalogue, now, dry_run) -> None:
     if why:
         print(f"cadence — {name} · refused · {'; '.join(why)}{dry}")
         return
+    import supervise   # here, not at the top: this is its one use, and its imports are most of a tick with no row due
+    try:
+        argv = supervise.render_adapter_argv(row["run"], row, HERE)
+    except (KeyError, LookupError) as exc:
+        print(f"cadence — {name} · not installed · {exc}{dry}")
+        return
     key = row["host-key"]
     host = read_key_value(key)
     if not host:
@@ -368,7 +375,7 @@ def run_cadence_row(row, catalogue, now, dry_run) -> None:
         if dry_run:
             print(f"{say} · would run · budget {state}{dry}")
         else:
-            run_cadence_period(name, period, row["run"])
+            run_cadence_period(name, period, argv)
         return
     spent = state.split(" ", 1)[1]
     try:

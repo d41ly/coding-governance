@@ -95,10 +95,12 @@ SAY = "owner item"
 #: other, which the wait graph raises (TOOL-dWellOiledMachine-50 S4); and the order of one landing under
 #: `landing.order = "owner-orders"`, which the loop kit's landing queue raises (DEPL-dShippedRelease-12 S3); and the full
 #: bar on a landed commit that was refused twice, gave no verdict in its time or could not be published, which the loop
-#: kit's `deploy.core` raises (DEPL-dShippedRelease-13 S7).
+#: kit's `deploy.core` raises (DEPL-dShippedRelease-13 S7); and the four of a commit's promotion into an environment, which
+#: the integrations kit's release program raises (DEPL-dShippedRelease-15): its approval, an engine or a verify that gave no
+#: answer, a promotion the operator runs by hand, and an environment halted after a failed verify.
 OWNER_ITEM_KINDS = ("fork", "owner-gate", "ratification", "owner-write", "refusal", "approval", "wait-deadline",
                     "hold-ceiling", "restarts", "invalid-input", "cycle", "session-stopped", "landing-order",
-                    "core-verdict")
+                    "core-verdict", "release-approval", "release-retry", "release-operator", "release-halted")
 #: The kinds silence never decides (S5).
 OWNER_ONLY_KINDS = ("ratification", "owner-write")
 #: The kinds pushed while an owner session reads as open (TOOL-aNarrowedTick-2 S3): the stopped run has just written

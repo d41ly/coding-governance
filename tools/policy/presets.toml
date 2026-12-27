@@ -10,7 +10,8 @@
 # The keys presets never touch: loosening the guard or switching an invariant off stays an owner choice.
 never = ["floor", "preset", "policy-file.guard", "policy-file.proof", "policy-file.on-invalid",
          "charter.practices", "instructions.edit", "instructions.proof", "instructions.exclude",
-         "policy-file.on-missing-expansion", "release.environments", "verdict.remote.pin",
+         "policy-file.on-missing-expansion", "release.environments", "release.env.<environment>.engine",
+         "release.env.<environment>.verify", "release.env.<environment>.production", "verdict.remote.pin",
          "attendance", "attendance.scope", "install.guards", "trace.identity",
          "runtime.agents-in-flight", "budgets.pinned", "memory.mirror", "runtime.owner-harness",
          "runtime.act-harness", "runtime.act-auth", "roles.harness.<role>", "roles.auth.<role>",

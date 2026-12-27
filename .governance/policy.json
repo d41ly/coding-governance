@@ -1,5 +1,5 @@
 {
-  "catalogue_blob": "48e53e31c72a453a89e7539685dccfa36aab6cf8",
+  "catalogue_blob": "07e57ba744dcb4818820d9747568427b4a5aa447",
   "keys": {
     "actions.free": {
       "reason": "set in .governance/policy.toml at {rev}",
@@ -1386,7 +1386,7 @@
   "legacy_blobs": {
     ".agent-cap.conf": null,
     ".governance/instructions.toml": "fdaa9842408427fd8a85ac2e7dd51191973749eb",
-    "tools/policy/presets.toml": "88913881008c331a86cb603e8f238e41537ebe26"
+    "tools/policy/presets.toml": "169fc4d1eebebda59ab09ed99e7446082df1c8cb"
   },
   "policy_blob": "eba0b1b0faf34f67db4f83cfe65e977645a9d116"
 }

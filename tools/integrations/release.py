@@ -1,0 +1,909 @@
+#!/usr/bin/env python3
+"""release.py — a landed commit promoted through a project's environments, one pass each (DEPL-dShippedRelease-15).
+
+    python release.py tick [--ci]                    one pass for each listed environment, in their order
+    python release.py item <name> [<environment>]    one `item.release.<name>` alone, over every environment where none is named
+    python release.py judge <environment> <sha> real-failure|probe-failure|undecided
+    python release.py record <sha> <environment> --outcome <outcome>
+    python release.py read <sha> <environment>
+    python release.py environments
+    each with [--root <path>]
+
+THE PASS. `item.release.pick` takes the environment's promotion lease, the run lease `release/<environment>`, picks a landed
+commit and reads the deployment id the environment holds now. An approval, the promotion, its verify, the route of a failed
+verify and the record follow, each a function here of the item's own name; the loop definition's rows say which comes after
+which. A step that waits for an answer prints what it waits for and exits 3, the lease kept, and the next tick of this session
+takes it up again. Its working facts are the file `<git-common-dir>/release/<environment>.pick`, a convenience of this node and
+never an authority: another node has none, takes a stale lease over and picks again.
+
+THE FENCE is the engine's compare-and-swap. Each `promote` and `rollback` names the deployment id this pass itself read or
+made, so a holder that was taken over changes nothing: the engine refuses it, exit 3, and the pass records nothing and releases
+nothing. A record is written only while the lease still stands at the pass's epoch.
+
+WHAT IS READ is `release.environments`, each environment's `release.env.<environment>.engine`, `.verify` and `.production`,
+`deploy.runs`, `deploy.promotion` and `deploy.on-verify-fail`, all at the landed revision, and the adapters at
+`point.flow.release` of the runtime kit's registry, whose header `adapters.py` grades. An empty list runs nothing.
+
+THE RECORDS are refs, one commit each, written once: `refs/gov/release/<sha>/<environment>` says how one promotion ended, and
+`refs/gov/release-exit/<sha>` that the commit's release is over, on a `verified` at the last environment or on any other end.
+
+Exit 0 done, nothing to do or held elsewhere; 2 a refused read, a refused setting or a usage refusal; 3 a pass that waits.
+`read` exits 1 where there is no record.
+
+WHAT IT DOES NOT CHECK: that an engine whose header says `native` or `built` compares anything; that a record's writer was the
+lease's holder, since any push grant can write the ref; and an environment's state between two passes.
+"""
+import argparse
+import contextlib
+import functools
+import hashlib
+import os
+import pathlib
+import re
+import sys
+
+sys.dont_write_bytecode = True
+HERE = pathlib.Path(__file__).absolute().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+import adapters  # noqa: E402  which puts the loop and the runtime kit on the import path
+import deploy_items as di  # noqa: E402
+import locks  # noqa: E402
+import redaction  # noqa: E402
+from loop_lib import read_items  # noqa: E402
+from loop_witness import read_git  # noqa: E402
+
+SAY = "release"
+#: The cadence word of every promotion lease, and the opening of the loop definition's items this module runs.
+LEASE_WORD, ITEM_HEAD = "release", "item.release."
+#: The records' namespaces, their first lines and their keys in the order written, pure literals: the record kinds hold the
+#: same lists.
+RELEASE_NS, EXIT_NS = "release", "release-exit"
+RELEASE_HEAD, EXIT_HEAD = "gov-release %(sha)s/%(environment)s", "gov-release-exit %(sha)s"
+RELEASE_FIELDS = ("sha", "environment", "outcome", "deployment-id", "prior-id", "engine", "epoch", "promotion", "route",
+                  "witness")
+RELEASE_EXIT_FIELDS = ("sha", "outcome", "environment", "release-id")
+#: How a promotion ends.
+RELEASE_OUTCOMES = ("verified", "held", "rolled-forward", "rolled-back", "halted", "unverified")
+#: The exits of a deploy engine: done, refused, refused by its compare-and-swap, and unreachable, which any other exit is too.
+DONE, REFUSED, STALE, UNREACHABLE = 0, 2, 3, 4
+#: The verbs of an engine that answer a deployment id, and what such an answer is: one line of one word. An environment that
+#: holds nothing answers `none`.
+READ_VERBS, DEPLOYMENT_ID = ("read-current", "read-back"), re.compile(r"[!-~]{1,200}")
+#: The owner items, each with its options, the last recommended: the one that moves nothing in the environment, since silence
+#: takes it.
+OPTIONS = {"release-approval": ("approve", "refuse"), "release-operator": ("promoted", "refuse"),
+           "release-halted": ("resume", "keep-halted")}
+RETRY_ITEM, AGAIN, UNVERIFY = "release-retry", {"promote": "retry", "verify": "verify-again"}, "record-unverified"
+#: What `gov-deployer` answers about a verify that needs judgment.
+JUDGMENTS = ("real-failure", "probe-failure", "undecided")
+#: A daily period of the cadence point, whose run lease sits beside the environments' own.
+PERIOD_NAME = re.compile(r"\d{4}-\d{2}-\d{2}")
+#: The seconds after which another run's hold on a pass of this node is read as a killed one's: longer than two tries of a
+#: promotion, its verify and a rollback may take.
+PASS_LOCK_STALE_S = 5 * adapters.RUN_BOUND_S
+#: The driver's calls, each sourced by `run_queue_driver`: the landings and this module's records in one read; the lease taken,
+#: a stale one taken over, after a read of it, since an act the remote does not answer is queued here and would hold the
+#: environment later for a pass that never ran; one other act on it; and one record written where its ref does not exist, or
+#: the commit of the one that stands.
+READ_REFS_SH = r'''load_driver_conf || exit 2
+[ "$RUN_CLAIMS" = on ] || { echo "RUN_CLAIMS is off, so no landing and no lease is read"; exit 2; }
+read_gov_namespace quiet refs/gov/landing refs/gov/release refs/gov/release-exit || { echo "$GN_WHY"; exit 2; }
+rm -rf "$GN_DIR"
+'''
+TAKE_LEASE_SH = r'''load_driver_conf || exit 2
+run_promotion_lease() {
+  said=$( ( main --lease "$1" run "$2" "$3" ) 2>/dev/null ) || :
+  said=${said//$'\r'/}; said=${said##*$'\n'}
+}
+run_promotion_lease status "$2" "$3"
+case "$said" in "lease not written — "*|"") printf '%s\n' "${said:-the lease does not read}"; exit 0 ;; esac
+run_promotion_lease acquire "$2" "$3"
+case "$said" in "lease refused — live-holder · "*"$LEASE_STALE_HINT") run_promotion_lease take-over "$2" "$3" ;; esac
+printf '%s\n' "${said:-the lease verb printed nothing}"
+'''
+LEASE_ACT_SH = '( load_driver_conf && main --lease "$2" run "$3" "$4" ) 2>/dev/null'
+WRITE_RECORD_SH = r'''load_driver_conf || exit 2
+[ "$RUN_CLAIMS" = on ] || { echo "RUN_CLAIMS is off, so no record is written"; exit 2; }
+for try in 1 2; do
+  read_landing_ref "$2" "$3" || { echo "$LANDING_WHY"; exit 2; }
+  [ -z "$LANDING_TIP" ] || { echo "tip $LANDING_TIP"; exit 0; }
+  write_landing_ref "$2" "" "$4" "$3" && rc=0 || rc=$?
+  [ "$rc" != 0 ] || { echo "tip $(GIT rev-parse --verify -q "refs/gov/remote/$3/$2^{commit}")"; exit 0; }
+  [ "$rc" = 1 ] || break
+done
+echo "$GOVREF_WHY"; exit 2
+'''
+
+
+def print_step(environment, *parts):
+    """One `release —` line of an environment's pass."""
+    print("%s — %s" % (SAY, " · ".join((environment, *parts))), flush=True)
+
+
+# ------------------------------------------------------------------------------------------- the environments
+def check_environment_name(name, root):
+    """Why `name` is no environment, or None: git refuses it as the segment of a ref its lease and records need, or it is
+    spelled as a day, which is the lease of the release program's own daily run."""
+    if read_git(root, "check-ref-format", "refs/gov/%s/x/%s" % (RELEASE_NS, name))[0] != 0:
+        return "git refuses it as a ref segment"
+    return "it is spelled as a day, whose lease is the daily run's" if PERIOD_NAME.fullmatch(name) else None
+
+
+def read_environments(root):
+    """The environments of `release.environments` in their order, which is the order of promotion. ValueError on a name
+    `check_environment_name` refuses, and on a value that does not resolve."""
+    names = di.read_policy_value("release.environments", root)
+    for name in names:
+        why = check_environment_name(name, root)
+        if why:
+            raise ValueError("release.environments names %s, and %s" % (name, why))
+    return names
+
+
+def read_environment_value(environment, fact, root):
+    """The value of `release.env.<environment>.<fact>`, a name that is no bare TOML key quoted."""
+    segment = environment if re.fullmatch(r"[A-Za-z0-9_-]+", environment) else '"%s"' % environment
+    return di.read_policy_value("release.env.%s.%s" % (segment, fact), root)
+
+
+def resolve_environment_adapter(environment, fact, root):
+    """The adapter row `release.env.<environment>.<fact>` names, `fact` `engine` or `verify`. ValueError naming the key where
+    it is unset, and where the row is missing or its header is refused."""
+    key, name = "release.env.%s.%s" % (environment, fact), read_environment_value(environment, fact, root)
+    if not name:
+        raise ValueError("%s is not set, so %s has no adapter to %s with" % (
+            key, environment, "promote" if fact == "engine" else "verify"))
+    try:
+        return adapters.resolve_adapter(di.RELEASE_POINT, name, {"engine": "deploy-engine", "verify": "verify"}[fact])
+    except ValueError as e:
+        raise ValueError("%s names %s: %s" % (key, name, e)) from None
+
+
+def resolve_engine(environment, root):
+    """The environment's engine row. ValueError naming the gap where it cannot compare and swap and `deploy.runs` does not
+    name the operator: run by a tick, a stale holder's promotion would stand."""
+    row = resolve_environment_adapter(environment, "engine", root)
+    if row["cas"] == "none" and di.read_policy_value("deploy.runs", root) != "operator":
+        raise ValueError("the engine %s declares cas = none, so it cannot refuse a stale promotion and runs only under "
+                         "deploy.runs = operator" % row["name"])
+    return row
+
+
+# ------------------------------------------------------------------------------------- the pass's working file
+def resolve_pass_path(environment, root, kind="pick"):
+    """This node's file of the environment's pass, or with `kind` `verify` of what its verify said."""
+    return di.resolve_common_dir(root) / di.RELEASE_DIR / ("%s.%s" % (environment, kind))
+
+
+def read_pass(environment, root):
+    """The facts of the pass under way in `environment`, {} for none."""
+    path = resolve_pass_path(environment, root)
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    return dict(ln.split(": ", 1) for ln in text.splitlines() if ": " in ln)
+
+
+def write_pass(environment, held, root, **facts):
+    """The pass `held` with `facts` set, an underscore in a name read as a dash, on this node's disk whole or not at all."""
+    held.update({key.replace("_", "-"): value for key, value in facts.items()})
+    path = resolve_pass_path(environment, root)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_name("%s.%d.tmp" % (path.name, os.getpid()))
+    part.write_bytes("".join("%s: %s\n" % pair for pair in held.items()).encode("utf-8"))
+    os.replace(part, path)
+
+
+def remove_pass(environment, root):
+    """The pass's files gone: it ended, or it is no longer this holder's."""
+    for kind in ("pick", "verify"):
+        resolve_pass_path(environment, root, kind).unlink(missing_ok=True)
+
+
+def read_pass_owed(environment, root):
+    """`read_pass`, ValueError where no commit is picked."""
+    held = read_pass(environment, root)
+    if not held.get("sha"):
+        raise ValueError("%s has no pass under way: nothing is picked" % environment)
+    return held
+
+
+# ------------------------------------------------------------------------------------------------- the lease
+def run_lease_act(act, environment, root):
+    """The last line of `--lease <act> run release <environment>`. ValueError where the driver printed none."""
+    _rc, said = di.run_queue_driver(root, LEASE_ACT_SH, act, LEASE_WORD, environment)
+    return said[-1]
+
+
+def check_lease_held(environment, epoch, root):
+    """Whether the environment's lease still stands at `epoch`, live: a take-over moves the epoch, and so does a hand-over
+    taken up. ValueError where the lease does not read, which is no answer."""
+    said = run_lease_act("status", environment, root).split("\t")
+    if len(said) < 6:
+        if said[0].startswith("lease — none"):
+            return False
+        raise ValueError("the lease of %s does not read: %s" % (environment, said[0]))
+    return (said[3], said[5]) == ("live", epoch)
+
+
+def run_lease_release(environment, root):
+    """The environment's lease handed over, its status `released`, so the next pass of any node takes it. ValueError where it
+    was not."""
+    said = run_lease_act("release", environment, root)
+    if " · released · " not in said:
+        raise ValueError("the lease of %s is not released: %s" % (environment, said))
+
+
+# ----------------------------------------------------------------------------------------------- the records
+@functools.lru_cache(maxsize=None)   # a walk asks it of every commit of the line, and git answers once
+def derive_environment_segment(environment):
+    """The last segment of a release record's ref: a name that is a legal ref segment as itself, and any other, an artifact's
+    address among them, as `env-` and the first 12 hex digits of its SHA-256, its record's `environment` key carrying the
+    name."""
+    legal = "/" not in environment and re.fullmatch(r"[!-~]+", environment) and read_git(
+        HERE, "check-ref-format", "refs/gov/%s/x/%s" % (RELEASE_NS, environment))[0] == 0
+    return environment if legal else "env-" + hashlib.sha256(environment.encode("utf-8")).hexdigest()[:12]
+
+
+def derive_release_ref(sha, environment):
+    """The ref of the release record of (`sha`, `environment`)."""
+    return "refs/gov/%s/%s/%s" % (RELEASE_NS, sha, derive_environment_segment(environment))
+
+
+def read_record(space, tail, head, keys, root, at=None):
+    """`(state, got)` of the record at `refs/gov/<space>/<tail>`, in the states of `read_landing`: `recorded` with its fields,
+    `absent` with None, `refused` with why its text is no record, `dead probe` with why nothing was read. `at` names its commit
+    where the caller has just fetched it, `-` for none."""
+    try:
+        if at is None:
+            rc, said = di.run_queue_driver(root, di.READ_LANDING_SH, tail, space)
+            if rc != 0:
+                return di.DEAD, said[-1]
+            at = said[-1].removeprefix("tip ")
+        if at == "-":
+            return di.ABSENT, None
+        rc, text = read_git(root, "log", "-1", "--format=%B", at, "--")
+        if rc != 0:
+            return di.DEAD, "the record's commit %s is not here" % at[:8]
+        fields = di.parse_record_body(head, keys, text)
+    except LookupError as e:
+        return di.DEAD, str(e)
+    except ValueError as e:
+        return di.REFUSED, str(e)
+    if fields["outcome"] not in RELEASE_OUTCOMES:
+        return di.REFUSED, "its outcome %s is none of %s" % (fields["outcome"][:40], ", ".join(RELEASE_OUTCOMES))
+    return di.RECORDED, fields
+
+
+def read_release(sha, environment, root, at=None):
+    """`read_record` of the release of the full `sha` into `environment`, `refused` too where the text names another. It does
+    not check who wrote it."""
+    tail = derive_release_ref(sha, environment).split("/", 3)[3]
+    state, got = read_record(RELEASE_NS, tail, RELEASE_HEAD, RELEASE_FIELDS, root, at)
+    if state == di.RECORDED and (got["sha"], got["environment"]) != (sha, environment):
+        return di.REFUSED, "it names %s in %s" % (got["sha"][:8], got["environment"])
+    return state, got
+
+
+def write_record(space, tail, head, keys, fields, root):
+    """The record of `fields` at `refs/gov/<space>/<tail>`, through the driver's one writer and so the record door, unless one
+    stands there -> `(its commit, its fields)`, the ones that stand. ValueError where neither is so."""
+    rc, said = di.run_queue_driver(root, WRITE_RECORD_SH, tail, space, di.render_record_body(head, keys, fields))
+    if rc != 0:
+        raise ValueError("the record refs/gov/%s/%s is not written: %s" % (space, tail, said[-1]))
+    at = said[-1].removeprefix("tip ")
+    state, got = read_record(space, tail, head, keys, root, at)
+    if state != di.RECORDED:
+        raise ValueError("the record refs/gov/%s/%s stands and is %s: %s" % (space, tail, state, got))
+    return at, got
+
+
+def write_release(sha, environment, fields, root):
+    """The one release record of (`sha`, `environment`), `fields` its values and `-` for each it leaves out -> the record's
+    commit, the standing one where the same outcome is recorded already. ValueError on an outcome that is none of
+    `RELEASE_OUTCOMES`, on a sha that is no full commit id, and where another outcome stands, which nothing rewrites."""
+    if fields.get("outcome") not in RELEASE_OUTCOMES:
+        raise ValueError("the outcome %s is none of %s" % (fields.get("outcome"), ", ".join(RELEASE_OUTCOMES)))
+    if not environment.strip():
+        raise ValueError("a release names its environment")
+    full = di.resolve_full_sha(sha, root)
+    whole = {**dict.fromkeys(RELEASE_FIELDS, "-"), **fields, "sha": full, "environment": environment}
+    at, got = write_record(RELEASE_NS, derive_release_ref(full, environment).split("/", 3)[3], RELEASE_HEAD, RELEASE_FIELDS,
+                           whole, root)
+    if got["outcome"] != whole["outcome"] or got["environment"] != environment:
+        raise ValueError("the release of %s into %s is recorded %s already, and a record is written once" % (
+            full[:8], got["environment"], got["outcome"]))
+    print_step(environment, "recorded", full[:8], whole["outcome"])
+    return at
+
+
+def write_release_exit(sha, outcome, environment, release_id, root):
+    """The exit record of the release of `sha`: how it ended, where, and the commit of the release record that says so. The
+    first one stands, since a commit's release ends once -> its commit."""
+    at, got = write_record(EXIT_NS, sha, EXIT_HEAD, RELEASE_EXIT_FIELDS, {
+        "sha": sha, "outcome": outcome, "environment": environment, "release-id": release_id}, root)
+    print_step(got["environment"], "exit", sha[:8], got["outcome"])
+    return at
+
+
+def check_exit_owed(environment, outcome, root):
+    """Whether a release that ended `outcome` in `environment` is over: any end but `verified`, or that in the last one."""
+    return outcome != "verified" or environment == read_environments(root)[-1]
+
+
+# ---------------------------------------------------------------------------------------------- owner's answers
+def derive_item_key(held, environment, *more):
+    """The key of an owner item of a pass: the commit's first 8 digits, the environment and what tells two such items apart."""
+    return " ".join((held["sha"][:8], environment, *more))
+
+
+def read_owner_answer(kind, options, key, held, root):
+    """The option of `options` that the owner item `kind` under `key` was answered, None while it is open. Where there is none
+    it is raised, the last option recommended. ValueError where it is neither raised nor open."""
+    found = di.read_build_items(kind, held["build"], root, key)
+    if not found:
+        rc, said = di.run_runtime_verb(root, "owner_items.py", "raise", kind, held["build"], "--option", *options,
+                                       "--recommend", options[-1], "--key", key)
+        print("\n".join(said))
+        if rc != 0:
+            raise ValueError("the owner item %s of %s is not raised: %s" % (kind, key, said[-1]))
+        return None
+    return found[-1][1] if found[-1][1] in options else None
+
+
+def read_retry_answer(what, environment, held, root):
+    """What the owner says of a `what`, `promote` or `verify`, that failed twice or gave no answer: `AGAIN`'s word for it, or
+    `UNVERIFY`; None while the item is open, its line printed. The verify's item has a key of its own, since a commit whose
+    promotion was asked about may be asked about again."""
+    answer = read_owner_answer(RETRY_ITEM, (AGAIN[what], UNVERIFY), derive_item_key(
+        held, environment, *(["verify"] if what == "verify" else [])), held, root)
+    if answer is None:
+        write_pass(environment, held, root, asked=what)
+        print_step(environment, "held", "%s of %s waits for an owner" % (what, held["sha"][:8]))
+    return answer
+
+
+# ------------------------------------------------------------------------------------------------- the engine
+def run_engine_verb(row, verb, args, root):
+    """`(exit, the deployment id or None)` of the engine `row`'s `verb` with `args`, the one caller of an engine: `DONE`,
+    `REFUSED`, `STALE` or `UNREACHABLE`, as any other exit is, a run cut off and one that never started among them. A verb of
+    `READ_VERBS` whose answer is not one word is unreachable too: an id nobody can read is never an empty one."""
+    rc, out, err = adapters.run_adapter_argv(row, "run", (verb, *args), root)
+    said = [ln.strip() for ln in out.splitlines() if ln.strip()]
+    at = said[0] if len(said) == 1 and DEPLOYMENT_ID.fullmatch(said[0]) else None
+    if rc not in (DONE, REFUSED, STALE, UNREACHABLE) or (rc == DONE and verb in READ_VERBS and at is None):
+        why = "its answer is no deployment id" if rc == DONE else "exit %d" % rc
+        rc = UNREACHABLE
+    else:
+        why = ""
+    if rc not in (DONE, STALE) and not (verb == "read-back" and rc == REFUSED):
+        last = (err.strip().splitlines() or [why])[-1]
+        print("%s — engine %s · %s · %s%s" % (SAY, row["name"], verb, "refused" if rc == REFUSED else "unreachable",
+                                              " · %s" % redaction.render_redacted(last) if last else ""), flush=True)
+    return rc, at
+
+
+def run_engine_move(row, verb, environment, sha, expect, held, root):
+    """`verb`, `promote` or `rollback`, of `sha` into `environment` over the deployment `expect` -> `(word, the id it left)`:
+    `done`; `stale` where the engine refused the compare-and-swap; `failed` where two tries were refused or unreachable, or
+    what the engine then runs could not be read back. An environment that runs `sha` already is done, but only while the lease
+    stands, since a holder taken over reads another's work there."""
+    for _try in range(2):
+        rc, at = run_engine_verb(row, "read-back", (environment, sha), root)
+        if rc == DONE and check_lease_held(environment, held["epoch"], root):
+            return "done", at
+        rc, _at = run_engine_verb(row, verb, (environment, sha, "--expect", expect), root)
+        if rc == STALE:
+            return "stale", None
+        if rc == DONE:
+            rc, at = run_engine_verb(row, "read-back", (environment, sha), root)
+            return ("done", at) if rc == DONE else ("failed", None)
+    return "failed", None
+
+
+# -------------------------------------------------------------------------------------------------- the walk
+def read_release_line(root):
+    """`(commits, landings, releases, exits)`: the default branch's first-parent line as the remote advertises it now, newest
+    first, then the commit of each landing record by its sha, of each release record by its ref under the namespace, and of
+    each exit record by its sha, all read in one fetch. ValueError where the remote does not answer, which is never an empty
+    line."""
+    rc, said = di.run_queue_driver(root, READ_REFS_SH)
+    if rc != 0:
+        raise ValueError("the landings and the releases do not read: %s" % said[-1])
+    tip, why = di.read_advertised_tip(root)
+    if not tip:
+        raise ValueError("the default branch does not read: %s" % why)
+    rc, line = read_git(root, "rev-list", "--first-parent", tip)
+    if rc != 0:
+        raise ValueError("the line of %s does not read" % tip[:8])
+    held = {"landing": {}, RELEASE_NS: {}, EXIT_NS: {}}
+    for row in read_git(root, "for-each-ref", "--format=%(refname) %(objectname)", *(
+            "refs/gov/remote/%s/" % space for space in held))[1].splitlines():
+        name, at = row.split(" ")
+        space, tail = name.split("/", 4)[3:]
+        held[space][tail] = at
+    return line.split(), held["landing"], held[RELEASE_NS], held[EXIT_NS]
+
+
+def read_line_release(sha, environment, releases, root):
+    """The fields of the release record of `sha` in `environment` among `releases`, None where there is none. ValueError where
+    one stands and does not read: a commit nobody can say the end of is neither one the environment has nor one it lacks."""
+    at = releases.get(derive_release_ref(sha, environment).split("/", 3)[3])
+    if not at:
+        return None
+    state, got = read_release(sha, environment, root, at)
+    if state != di.RECORDED:
+        raise ValueError("the release of %s into %s is %s: %s" % (sha[:8], environment, state, got))
+    return got
+
+
+def check_line_green(sha, at, root):
+    """The landing record of `sha`, whose commit is `at`, where its full bar is green, else None, a record that no landing
+    bears out named. ValueError where the record or the verdict did not read, since neither no nor yes was said."""
+    for what, (state, got) in (("landing record", di.read_landing(sha, root, at)),
+                               ("core verdict", di.read_core_verdict(sha, root))):
+        if state == di.DEAD:
+            raise ValueError("the %s of %s does not read: %s" % (what, sha[:8], got))
+        if state == di.REFUSED:
+            print("%s — %s passed over · its %s is refused: %s" % (SAY, sha[:8], what, got))
+        if state != di.RECORDED:
+            return None
+        if what == "landing record":
+            landing = got
+        elif got["verdict"] != "GREEN":
+            return None
+    return landing
+
+
+def read_pick_candidate(environment, before, root):
+    """`(landing, newest)`: the landing record of the newest commit of the first-parent line that is green and that
+    `environment` lacks, among those verified in the environment `before` it where there is one, else None; and `(sha,
+    fields)` of the newest commit that has a release record here, else None. The walk ends there: every commit under it was
+    passed over by that release, so it is superseded and no pick goes back to it."""
+    line, landings, releases, exits = read_release_line(root)
+    landing = None
+    for sha in line:
+        got = read_line_release(sha, environment, releases, root)
+        if got:
+            if check_exit_owed(environment, got["outcome"], root) and sha not in exits:   # a pass killed before its last write
+                write_release_exit(sha, got["outcome"], environment,
+                                   releases[derive_release_ref(sha, environment).split("/", 3)[3]], root)
+            return landing, (sha, got)
+        if landing or sha not in landings:
+            continue
+        if before and (read_line_release(sha, before, releases, root) or {}).get("outcome") != "verified":
+            continue
+        landing = check_line_green(sha, landings[sha], root)
+    return landing, None
+
+
+def read_last_verified(environment, root):
+    """The newest commit of the first-parent line whose release into `environment` reads `verified`, else None."""
+    line, _landings, releases, _exits = read_release_line(root)
+    return next((sha for sha in line if (read_line_release(sha, environment, releases, root) or {}).get("outcome") ==
+                 "verified"), None)
+
+
+# ------------------------------------------------------------------------------------------------- the items
+def check_approval_owed(environment, root):
+    """Whether promoting into `environment` waits for the owner, by `deploy.promotion`."""
+    value = di.read_policy_value("deploy.promotion", root)
+    return value == "owner-approves-each" or (
+        value == "owner-approves-prod" and read_environment_value(environment, "production", root) == "true")
+
+
+def run_release_pick(environment, root):
+    """`item.release.pick`: the environment's lease taken, a stale one taken over, and under it the newest landed commit it
+    lacks with the deployment id it holds now -> `owed` or `none-owed`, as `deploy.promotion` says; `skip` where the lease is
+    held elsewhere or the environment is halted; `nothing`, the lease handed over. The pass this node had under way at the
+    same epoch goes on instead. Every setting and both adapters are read, and both probes run, before the lease is asked for.
+    ValueError on a refusal, the lease handed over where it was taken for nothing."""
+    names = read_environments(root)
+    if environment not in names:
+        raise ValueError("%s is no environment of release.environments" % environment)
+    engine, verify = resolve_engine(environment, root), resolve_environment_adapter(environment, "verify", root)
+    owed = "owed" if check_approval_owed(environment, root) else "none-owed"
+    for row in (engine, verify):
+        why = adapters.check_adapter_probe(row, root)
+        if why:
+            raise ValueError("the %s adapter %s cannot answer: %s" % (row["kind"], row["name"], why))
+    said = di.run_queue_driver(root, TAKE_LEASE_SH, LEASE_WORD, environment)[1][-1]
+    took = re.fullmatch(r"lease — run/%s/%s · (?!queued |follow-leases ).* · epoch (\d+)" % (
+        LEASE_WORD, re.escape(environment)), said)
+    if not took:
+        if said.startswith("lease refused — live-holder · "):
+            print_step(environment, "skip", "held elsewhere")
+            return "skip"
+        raise ValueError("the lease of %s is not taken: %s" % (environment, said))
+    held = read_pass(environment, root)
+    if held.get("epoch") == took[1]:
+        print_step(environment, "resumed", held["sha"][:8])
+        return owed
+    remove_pass(environment, root)
+    try:
+        before = names[names.index(environment) - 1] if names.index(environment) else None
+        landing, newest = read_pick_candidate(environment, before, root)
+        halted = newest and newest[1]["outcome"] == "halted" and not check_halt_over(environment, *newest, root)
+        rc, at = (DONE, None) if halted or not landing else run_engine_verb(engine, "read-current", (environment,), root)
+        if rc != DONE:
+            raise ValueError("the deployment %s holds now does not read, so nothing is picked" % environment)
+    except (ValueError, LookupError):
+        run_lease_release(environment, root)
+        raise
+    if at is None:
+        run_lease_release(environment, root)
+        print_step(environment, *(("skip", "halted at %s, and no owner answered resume" % newest[0][:8]) if halted else (
+            "nothing",)))
+        return "skip" if halted else "nothing"
+    write_pass(environment, {}, root, sha=landing["sha"], id=at, epoch=took[1], build=landing["builds"].split()[0],
+               engine=engine["name"])
+    print_step(environment, "picked", landing["sha"][:8], "over %s" % at)
+    return owed
+
+
+def check_halt_over(environment, sha, fields, root):
+    """Whether the owner answered `resume` to the halt of `environment` at `sha`. An item that is open, or answered to stay
+    halted, by the owner or by silence, keeps it."""
+    state, landing = di.read_landing(sha, root)
+    if state != di.RECORDED:
+        raise ValueError("the landing of %s, where %s is halted, is %s: %s" % (sha[:8], environment, state, landing))
+    found = di.read_build_items("release-halted", landing["builds"].split()[0], root,
+                                derive_item_key({"sha": sha}, environment))
+    return any(option == "resume" for _id, option in found)
+
+
+def run_release_auto(environment, root):
+    """`item.release.approve-auto`: the pick passes on its green verdict, `deploy.promotion`'s value kept -> `pass`. ValueError
+    where the owner's approval is owed, so the item run by hand passes nothing the policy holds."""
+    held = read_pass_owed(environment, root)
+    if not held.get("approval"):
+        if check_approval_owed(environment, root):
+            raise ValueError("deploy.promotion leaves %s to the owner" % environment)
+        write_pass(environment, held, root, approval="auto", promotion=di.read_policy_value("deploy.promotion", root))
+    return "pass"
+
+
+def run_release_approval(environment, root):
+    """`item.release.approve-owner`: the owner's answer on this commit and environment -> `approved`, or `refused` with the
+    outcome `held`; None while the item is open."""
+    held = read_pass_owed(environment, root)
+    if held.get("approval"):
+        return "refused" if held["approval"] == "refused" else "approved"
+    answer = read_owner_answer("release-approval", OPTIONS["release-approval"], derive_item_key(held, environment), held, root)
+    if answer is None:
+        print_step(environment, "held", "%s waits for an approval" % held["sha"][:8])
+        return None
+    word = {"approve": "approved", "refuse": "refused"}[answer]
+    write_pass(environment, held, root, approval=word, promotion=di.read_policy_value("deploy.promotion", root),
+               **({"outcome": "held"} if word == "refused" else {}))
+    print_step(environment, word, held["sha"][:8])
+    return word
+
+
+def run_operator_promote(environment, engine, held, root):
+    """The promotion the operator runs by hand: asked for by an owner item, and believed only once the engine reads the commit
+    back -> the word of `run_release_promote`. ValueError where the engine does not answer, which is asked again."""
+    answer = read_owner_answer("release-operator", OPTIONS["release-operator"], derive_item_key(held, environment), held, root)
+    if answer is None:
+        print_step(environment, "held", "the operator promotes %s over %s" % (held["sha"][:8], held["id"]))
+        return None
+    rc, at = run_engine_verb(engine, "read-back", (environment, held["sha"]), root) if answer == "promoted" else (REFUSED, None)
+    if rc == UNREACHABLE:
+        raise ValueError("whether %s runs in %s is not read back" % (held["sha"][:8], environment))
+    if rc == DONE:
+        write_pass(environment, held, root, deployment_id=at)
+        print_step(environment, "promoted", held["sha"][:8], "by the operator, as %s" % at)
+        return "promoted"
+    write_pass(environment, held, root, outcome="unverified")
+    print_step(environment, "unverified", "the operator answered %s and %s runs another commit" % (answer, environment))
+    return "unverified"
+
+
+def run_release_promote(environment, root):
+    """`item.release.promote`: the picked commit promoted over the deployment id read at the pick -> `promoted`; `dropped`
+    where the compare-and-swap was refused, nothing recorded and the lease left as it stands; `unverified` where the engine
+    refused or did not answer twice and the owner says to record it so, or said to try again and it failed again; None while
+    that is asked."""
+    held = read_pass_owed(environment, root)
+    if held.get("deployment-id"):
+        return "promoted"
+    if held.get("approval") not in ("auto", "approved"):
+        raise ValueError("%s is not approved into %s" % (held["sha"][:8], environment))
+    engine = resolve_engine(environment, root)
+    if di.read_policy_value("deploy.runs", root) == "operator":
+        return run_operator_promote(environment, engine, held, root)
+    answer = read_retry_answer("promote", environment, held, root) if held.get("asked") == "promote" else AGAIN["promote"]
+    if answer is None:
+        return None
+    if answer == AGAIN["promote"]:
+        word, at = run_engine_move(engine, "promote", environment, held["sha"], held["id"], held, root)
+        if word == "stale":
+            print_step(environment, "stale", "compare-and-swap refused")
+            remove_pass(environment, root)
+            return "dropped"
+        if word == "done":
+            write_pass(environment, held, root, deployment_id=at)
+            print_step(environment, "promoted", held["sha"][:8], "as %s" % at)
+            return "promoted"
+        if held.get("asked") != "promote" and read_retry_answer("promote", environment, held, root) is None:
+            return None
+    write_pass(environment, held, root, outcome="unverified")
+    print_step(environment, "unverified", "%s was not promoted" % held["sha"][:8])
+    return "unverified"
+
+
+def run_verify_adapter(environment, sha, root):
+    """`(exit, what it said)` of the environment's verify adapter on `sha`, the text redacted."""
+    row = resolve_environment_adapter(environment, "verify", root)
+    rc, out, err = adapters.run_adapter_argv(row, "run", (environment, sha), root)
+    return rc, redaction.render_redacted(out + err)
+
+
+def set_verify_verdict(environment, held, word, root):
+    """The verdict `word` of the pass's verify kept, with the outcome it settles -> `word`."""
+    write_pass(environment, held, root, verdict=word, judgment="-",
+               **({"outcome": {"green": "verified", "unverified": "unverified"}[word]} if word != "red" else {}))
+    print_step(environment, "verify", held["sha"][:8], word)
+    return word
+
+
+def run_dead_verify(environment, held, root):
+    """The route of a verify that gave no verdict: the owner's item, whose answer `verify-again` holds for one more run ->
+    None while it is open or a run is owed, or `unverified`."""
+    again = held.get("asked") == "verify-again"
+    answer = UNVERIFY if again else read_retry_answer("verify", environment, held, root)
+    if answer == AGAIN["verify"]:
+        write_pass(environment, held, root, asked=answer, judgment="-")
+        return answer
+    return None if answer is None else set_verify_verdict(environment, held, "unverified", root)
+
+
+def run_release_verify(environment, root):
+    """`item.release.verify`: the environment's verify adapter on the promoted commit -> `green`, `red` or `unverified`; None
+    while a judgment or an owner's answer is owed. Exit 0 is green, 1 red and 3 needs judgment, its output kept for
+    `gov-deployer`; any other exit is a dead probe, which is neither."""
+    held = read_pass_owed(environment, root)
+    if held.get("verdict"):
+        return held["verdict"]
+    if not held.get("deployment-id"):
+        raise ValueError("%s is not promoted into %s" % (held["sha"][:8], environment))
+    if held.get("asked") == "verify" and run_dead_verify(environment, held, root) != AGAIN["verify"]:
+        return held.get("verdict")
+    while held.get("judgment") != "owed":
+        rc, said = run_verify_adapter(environment, held["sha"], root)
+        write_pass(environment, held, root, witness=hashlib.sha256(said.encode("utf-8")).hexdigest())
+        if rc in (0, 1):
+            return set_verify_verdict(environment, held, "red" if rc else "green", root)
+        if rc == 3:
+            resolve_pass_path(environment, root, "verify").write_bytes(said.encode("utf-8"))
+            write_pass(environment, held, root, judgment="owed")
+            break
+        print_step(environment, "verify", held["sha"][:8], "dead probe, exit %d" % rc)
+        if run_dead_verify(environment, held, root) != AGAIN["verify"]:
+            return held.get("verdict")
+    print_step(environment, "verify", held["sha"][:8], "needs judgment",
+               resolve_pass_path(environment, root, "verify").as_posix())
+    return None
+
+
+def write_failure_ask(environment, sha, root):
+    """The one ask of a verify that failed, filed in this node's intake under the text its reading and offender key it by; one
+    filed already files nothing. ValueError where it is not filed."""
+    from request import derive_request_content_key
+    text = "release-verify-failed %s %s" % (sha, environment)
+    rc, said = di.run_runtime_verb(root, "intake.py", "show", derive_request_content_key(text))
+    if rc == 0 and any(ln.startswith("origin=cadence filer=%sroute " % ITEM_HEAD) for ln in said):
+        return
+    rc, said = di.run_runtime_verb(root, "intake.py", "file", "--origin", "cadence", "--filer", ITEM_HEAD + "route", text=text)
+    if rc != 0:
+        raise ValueError("the ask %s is not filed: %s" % (text, said[-1]))
+    print(said[-1])
+
+
+def run_release_rollback(environment, held, root):
+    """`rollback-and-ask`: the environment put back on the last commit verified in it, over the deployment this pass made, and
+    verified again -> `rolled-back`; `dropped` where the compare-and-swap was refused; `halted` where there is no such commit,
+    where the engine or that verify did not answer green, and where the operator alone runs the engine."""
+    target = read_last_verified(environment, root)
+    if target is None:
+        print_step(environment, "no verified commit to roll back to")
+        return "halted"
+    if di.read_policy_value("deploy.runs", root) == "operator":
+        print_step(environment, "the operator rolls back to %s" % target[:8])
+        return "halted"
+    word, at = run_engine_move(resolve_engine(environment, root), "rollback", environment, target, held["deployment-id"], held,
+                               root)
+    if word == "stale":
+        print_step(environment, "dropped", "compare-and-swap refused")
+        return "dropped"
+    rc = run_verify_adapter(environment, target, root)[0] if word == "done" else None
+    print_step(environment, "rollback to %s" % target[:8], word if rc is None else "as %s, verify exit %d" % (at, rc))
+    return "rolled-back" if rc == 0 else "halted"
+
+
+def run_release_route(environment, root):
+    """`item.release.route`: a failed verify acted on as `deploy.on-verify-fail` says, that value and the outcome kept for the
+    release record -> `rolled-forward`, `rolled-back` or `halted`, each with its one ask filed, a halt with an owner item too;
+    `dropped` where a rollback met another holder's deployment, which records nothing."""
+    held = read_pass_owed(environment, root)
+    if held.get("route"):
+        return held["outcome"]
+    if held.get("verdict") != "red":
+        raise ValueError("no verify of %s failed in %s" % (held["sha"][:8], environment))
+    value = di.read_policy_value("deploy.on-verify-fail", root)
+    word = {"roll-forward": "rolled-forward", "halt-and-alert": "halted"}.get(value) or run_release_rollback(
+        environment, held, root)
+    if word == "dropped":
+        remove_pass(environment, root)
+        return word
+    write_failure_ask(environment, held["sha"], root)
+    if word == "halted":
+        read_owner_answer("release-halted", OPTIONS["release-halted"], derive_item_key(held, environment), held, root)
+    write_pass(environment, held, root, route=value, outcome=word)
+    print_step(environment, "route", value, word)
+    return word
+
+
+def run_release_record(environment, root):
+    """`item.release.record`: the pass's end written as the release record, then the exit record where the commit's release is
+    over, then the lease handed over -> `next` for a commit that goes on to the next environment, else `exit`. A pass whose
+    lease no longer stands at its epoch records nothing and releases nothing, `dropped`."""
+    held = read_pass_owed(environment, root)
+    if held.get("outcome") not in RELEASE_OUTCOMES:
+        raise ValueError("the pass of %s in %s has not ended" % (held["sha"][:8], environment))
+    if not check_lease_held(environment, held["epoch"], root):
+        print_step(environment, "dropped", "the lease moved past epoch %s, and nothing is recorded" % held["epoch"])
+        remove_pass(environment, root)
+        return "dropped"
+    fields = {"prior-id": held["id"], **{k: held[k] for k in RELEASE_FIELDS if k in held}}
+    at = write_release(held["sha"], environment, fields, root)
+    over = check_exit_owed(environment, held["outcome"], root)
+    if over:
+        write_release_exit(held["sha"], held["outcome"], environment, at, root)
+    run_lease_release(environment, root)
+    remove_pass(environment, root)
+    return "exit" if over else "next"
+
+
+# -------------------------------------------------------------------------------------------------- the pass
+#: Each item of the program by its name in the loop definition.
+ITEMS = {"pick": run_release_pick, "approve-owner": run_release_approval, "approve-auto": run_release_auto,
+         "promote": run_release_promote, "verify": run_release_verify, "route": run_release_route, "record": run_release_record}
+
+
+def run_one_pass(environment, root, run):
+    """`run()` while no other process of this node works on `environment`, else 0 with a line that says so: two ticks of one
+    session hold one lease, so the lease alone does not keep them apart."""
+    with contextlib.ExitStack() as held:
+        try:
+            held.enter_context(locks.hold_lock(resolve_pass_path(environment, root, "lock"), wait_s=0.5,
+                                               stale_s=PASS_LOCK_STALE_S))
+        except TimeoutError:
+            print_step(environment, "skip", "another run of this node works on it")
+            return 0
+        return run()
+
+
+def run_release_items(environment, root, start="pick"):
+    """The items from `start` on, each followed by the one the loop definition routes its outcome to -> 0 at the program's end,
+    3 where one waits."""
+    routes = {row["tag"]: row["routes"] for row in read_items(di.KIT) if row["tag"].startswith(ITEM_HEAD)}
+    tag = ITEM_HEAD + start
+    while tag in routes:
+        word = ITEMS[tag.removeprefix(ITEM_HEAD)](environment, root)
+        if word is None:
+            return di.EXITS["awaiting"]
+        tag = routes[tag][word]
+    return 0
+
+
+def run_over_environments(run, names):
+    """`run` over each environment of `names` in order, one that refuses named and the next one still run -> the first exit
+    that is not 0, a refusal before a wait."""
+    ends = []
+    for name in names:
+        try:
+            ends.append(run(name))
+        except (ValueError, LookupError) as e:
+            print_step(name, "refused", str(e))
+            ends.append(di.EXIT_REFUSED)
+    return di.EXIT_REFUSED if di.EXIT_REFUSED in ends else max(ends, default=0)
+
+
+def run_release_tick(root, ci=False):
+    """`tick`: one pass for each listed environment, each under its own lease, where `deploy.runs` lets this place run it: the
+    adopter's own job says `ci` and runs under `adopter-ci` alone, and a node's tick runs under every other value. The commit's
+    build needs no lease, since a release outlives it."""
+    names = read_environments(root)
+    if not names:
+        print("%s — no environments" % SAY)
+        return 0
+    runs = di.read_policy_value("deploy.runs", root)
+    if ci and runs != "adopter-ci":
+        raise ValueError("--ci runs under deploy.runs = adopter-ci alone, and it reads %s" % runs)
+    if runs == "adopter-ci" and not ci:
+        print("%s — adopter-ci · the project's own job runs the pass, and release.py read answers for it" % SAY)
+        return 0
+    return run_over_environments(lambda name: run_one_pass(name, root, lambda: run_release_items(name, root)), names)
+
+
+def run_release_judge(environment, sha, answer, root):
+    """`judge`: what `gov-deployer` said of the verify that needed it. `real-failure` goes on as a red and `probe-failure` as a
+    dead probe, and `undecided` asks the owner. ValueError where no judgment of that commit is owed."""
+    held = read_pass(environment, root)
+    if held.get("judgment") != "owed" or held.get("sha") != di.resolve_full_sha(sha, root):
+        raise ValueError("no judgment of %s in %s is owed" % (sha[:8], environment))
+    if answer == "real-failure":
+        set_verify_verdict(environment, held, "red", root)
+    else:
+        print_step(environment, "verify", held["sha"][:8], "judged %s" % answer)
+        if run_dead_verify(environment, held, root) is None:
+            return di.EXITS["awaiting"]
+    return run_release_items(environment, root, "verify")
+
+
+def print_release(sha, environment, root):
+    """`read_release` printed, a `<key><TAB><value>` line per field, or one line with its state -> the exit of `read-landing`
+    for that state."""
+    full = di.resolve_full_sha(sha, root)
+    state, got = read_release(full, environment, root)
+    if state == di.RECORDED:
+        print("\n".join("%s\t%s" % (key, got[key]) for key in RELEASE_FIELDS))
+    else:
+        print_step(environment, full[:8], *(part for part in (state, got) if part))
+    return di.LANDING_EXITS[state]
+
+
+def main(argv):
+    """The command line -> the exit."""
+    if hasattr(sys.stdout, "reconfigure"):   # a fixture runs a verb under a captured stream
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace", newline="\n")
+    ap = argparse.ArgumentParser(prog="release.py", description="Promote landed commits through the project's environments.")
+    sub = ap.add_subparsers(dest="verb", required=True)
+    pt = sub.add_parser("tick", help="run one pass for each listed environment")
+    pt.add_argument("--ci", action="store_true", help="this is the project's own job, under deploy.runs = adopter-ci")
+    pi = sub.add_parser("item", help="run one item of the release program alone")
+    pi.add_argument("name", choices=list(ITEMS))
+    pi.add_argument("environment", nargs="?")
+    pj = sub.add_parser("judge", help="answer a verify that needs judgment")
+    pj.add_argument("environment")
+    pj.add_argument("sha")
+    pj.add_argument("answer", choices=JUDGMENTS)
+    pr = sub.add_parser("record", help="write the one release record of a commit and an environment or an artifact")
+    pr.add_argument("sha")
+    pr.add_argument("environment")
+    pr.add_argument("--outcome", required=True, choices=RELEASE_OUTCOMES)
+    pd = sub.add_parser("read", help="print the release record of a commit in an environment")
+    pd.add_argument("sha")
+    pd.add_argument("environment")
+    pe = sub.add_parser("environments", help="print the environments in their order of promotion")
+    for parser in (pt, pi, pj, pr, pd, pe):
+        parser.add_argument("--root", default=".")
+    args = ap.parse_args(argv)
+    root = pathlib.Path(args.root)
+    try:
+        if args.verb == "tick":
+            return run_release_tick(root, args.ci)
+        if args.verb in ("item", "judge"):
+            names = read_environments(root)
+            if args.environment and args.environment not in names:
+                raise ValueError("%s is no environment of release.environments" % args.environment)
+        if args.verb == "item":
+            return run_over_environments(lambda name: run_one_pass(name, root, lambda: di.EXITS["awaiting"] if ITEMS[args.name](
+                name, root) is None else 0), [args.environment] if args.environment else names)
+        if args.verb == "judge":
+            return run_one_pass(args.environment, root, lambda: run_release_judge(
+                args.environment, args.sha, args.answer, root))
+        if args.verb == "record":
+            write_release(args.sha, args.environment, {"outcome": args.outcome}, root)
+            return 0
+        if args.verb == "read":
+            return print_release(args.sha, args.environment, root)
+        print("\n".join(read_environments(root)) or "%s — no environments" % SAY)
+        return 0
+    except (ValueError, LookupError) as e:
+        print("%s — refused · %s" % (SAY, e))
+        return di.EXIT_REFUSED
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
