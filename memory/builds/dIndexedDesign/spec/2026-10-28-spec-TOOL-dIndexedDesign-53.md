@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-53 — the round-1 audit of units 39 to 46: its 20 minors batched, one home for each record number, one reader per opt-in, and every criterion made to observe
 
-**Status:** INPROGRESS · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 21 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 21 · closes TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -21,6 +21,7 @@
 | [2026-10-28-prompt-TOOL-dIndexedDesign-47-promoted-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-47-promoted-fix-brief.md) | research | TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-52 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-53-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-53-1-spec-writer.md) | journal | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-53-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-53-build-brief.md) | research | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-53-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-53-fold.md) | research | — |
 
 <!-- /gen:spec-records -->
 

@@ -29,7 +29,7 @@ still missing, the arms, and the last count of the harnesses in the deployer's g
   verdicts AC8 of TOOL-dIndexedDesign-46 lists, with the tracked set and without it.
 - AC8 — `python check-arms.py --emit-floors` — in a clone at `a7454533e9`, the pass commit of TOOL-dIndexedDesign-3, the driver reads
   at its token of `REFUSAL_CEILINGS` there, and the suite of that commit holds each of the two causes on a line that is no comment.
-- AC9 — `bash check-verifier-fanout.sh <file>` — exit 0 over the blobs of `aed521bae6`, `13ad8a5c35`, `fdeaf90599` and `a24caeb505`,
+- AC9 — `bash tools/workflows/check-verifier-fanout.sh <file>` — exit 0 over the blobs of `aed521bae6`, `13ad8a5c35`, `fdeaf90599` and `a24caeb505`,
   every commit the list holds, unit 16's the second, and over the working render, which this pass does not change.
 - AC10 — `--decompose-fixture <dir> --plant fork-unrecorded`, then `--decompose tFix` — the findings named `-1-fork-2.md`,
   `-1-fork-3.md` and `-2-fork-4.md`, and no file was written. The S13 and S15 notes stand under AC3 and AC1 in the ledger of

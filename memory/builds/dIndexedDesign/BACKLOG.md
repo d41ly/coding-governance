@@ -56,7 +56,7 @@
 - SEV · TOOL-dIndexedDesign-64 · LOW · an amended or patched build is placed by the owner's word where the armed item could place it
 - SEV · TOOL-dIndexedDesign-65 · LOW · three landed checks grade nothing here until their dates are set
 - CLOSED · TOOL-dIndexedDesign-54 · by 146e0747d2 · TOOL-dIndexedDesign-16 rev-6 withdrew its wait on TOOL-dTotalRecall-8 and reads through the landed `tools/memory-tree/tree_lib.py#read_policy_value`; the 2026-12-26 re-ground re-read it at 04fefcde
-- DEFERRED · TOOL-dIndexedDesign-17 · until TOOL-dIndexedDesign-53 · the spec run carries every unit forward DEFERRED against this ask, each spec header advancing it; the build run builds them, and its last unit in build order, TOOL-dIndexedDesign-53 at order 21 today, closes it (README rule 1)
+- CLOSED · TOOL-dIndexedDesign-17 · by 26431457c4 · every roster unit is built from its spec and CLOSED; TOOL-dIndexedDesign-53, the last in build order, carries `closes` for this ask
 - CLOSED · TOOL-dIndexedDesign-18 · by 13ad8a5c35c36780cc867fca52c2a55fa329303b · TOOL-dIndexedDesign-16 S5 and S7 read `derive_carries_coverage` at each Design exit through `gen_build_index.py --design-exit`, and `design.coverage` decides the refusal
 - CLOSED · TOOL-dIndexedDesign-19 · by 192c9db48174b6f7c54c02f72e2d97a8cd869de4 · TOOL-dIndexedDesign-10 lands `record-kind.playbook` and the `repeat` route resolves through its one resolver
 - CLOSED · TOOL-dIndexedDesign-21 · by a7454533e96e3d05a4c6f1407beac2a441a96547 · the opt-in and the design breakpoint row read `review.design` at the default-branch side of the pinned BASE, through `derive_conf_rev` and `list --rev`; a move landed past BASE trips no fail 53 (TOOL-dIndexedDesign-3 AC2 AC9)
@@ -68,4 +68,15 @@
 - CLOSED · TOOL-dIndexedDesign-27 · by 6e6bdf3e3110833c7fee3b500f7ee367a2b3b627 · TOOL-dIndexedDesign-15 lands `plan-streams.js` and `handoff.py stage-efforts plan` prints a `planner` key
 - CLOSED · TOOL-dIndexedDesign-28 · by 2f4aed7bd5356890679ec97d671e276b0e5849bc · TOOL-dIndexedDesign-14 S11 carries the scout's classes to the spec writer's `bug-classes` slot through `gen_build_index.py --bug-classes`, dark while the cap is 0
 - CLOSED · TOOL-dIndexedDesign-29 · by 3335d080c2 · TOOL-dIndexedDesign-20: row F6 fires on the outcome `feature` of `item.design.reentry`, whose routes are now its two levels; `loop_table.py move` reads `decomposed` for it (AC12)
-- DEFERRED · TOOL-dIndexedDesign-30 · until TOOL-dIndexedDesign-20 · TOOL-dIndexedDesign-20's build run lands its direction table, so PLAY-dOrderedCharter-36 S5's classifier shares one function with it there at the latest (the spec run carries it forward with the unit it waits on)
+- KEEP · TOOL-dIndexedDesign-30 · both classifiers have landed, each with its own direction table; one shared function is a change of its own over two kits
+- KEEP · TOOL-dIndexedDesign-55 · the coverage reading runs after the landing, and the owner then restores `design.coverage`
+- KEEP · TOOL-dIndexedDesign-56 · a build of its own
+- KEEP · TOOL-dIndexedDesign-57 · a build of its own
+- KEEP · TOOL-dIndexedDesign-58 · a build of its own
+- KEEP · TOOL-dIndexedDesign-59 · the measurement runs after the landing
+- KEEP · TOOL-dIndexedDesign-60 · a build of its own
+- KEEP · TOOL-dIndexedDesign-61 · a build of its own
+- KEEP · TOOL-dIndexedDesign-62 · a build of its own
+- KEEP · TOOL-dIndexedDesign-63 · the replay runs after the landing, once its size is settled
+- KEEP · TOOL-dIndexedDesign-64 · lifting an owner hold is a change of its own
+- KEEP · TOOL-dIndexedDesign-65 · awaiting the owner, who arms the three dates
