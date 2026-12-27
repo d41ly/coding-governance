@@ -15,6 +15,7 @@
 | [2026-12-27-build-TOOL-dIndexedDesign-42-deviation-623.md](../build/2026-12-27-build-TOOL-dIndexedDesign-42-deviation-623.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-42-deviation-624.md](../build/2026-12-27-build-TOOL-dIndexedDesign-42-deviation-624.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-42-deviation-625.md](../build/2026-12-27-build-TOOL-dIndexedDesign-42-deviation-625.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-42-deviation-720.md](../build/2026-12-27-build-TOOL-dIndexedDesign-42-deviation-720.md) | deviation | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-42-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-42-build-brief.md) | research | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-42-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-42-fold.md) | research | — |
 | [2026-12-27-prompt-TOOL-dIndexedDesign-42-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-42-1-prompt-writer.md) | log | — |

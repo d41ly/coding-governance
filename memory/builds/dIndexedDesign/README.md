@@ -89,7 +89,7 @@ ids TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63 TOOL-dIndexedDesign-64 TOOL-dI
 |---|---|---|---|---|---|
 | [TOOL-dIndexedDesign-9 — spec sections named by tag across tiers: one heading rule, one reader and its twins, and the tagged canon behind a cutoff](spec/2026-10-28-spec-TOOL-dIndexedDesign-9.md) | 1 | 2 | CLOSED | rev-7 | 2026-12-26 |
 | [TOOL-dIndexedDesign-12 — the structured spec's typed edges: `implements=` and `decides=` read through one spec-site adapter, and `design.seams` reading a tag's bundle](spec/2026-10-28-spec-TOOL-dIndexedDesign-12.md) | 2 | 2 | CLOSED | rev-7 | 2026-12-26 |
-| [TOOL-dIndexedDesign-16 — design coverage by policy: the carries join read at each Design exit and each spec revision, `UNCARRIED`, and the coverage lens](spec/2026-10-28-spec-TOOL-dIndexedDesign-16.md) | 3 | 2 | CLOSED | rev-11 | 2026-12-27 |
+| [TOOL-dIndexedDesign-16 — design coverage by policy: the carries join read at each Design exit and each spec revision, `UNCARRIED`, and the coverage lens](spec/2026-10-28-spec-TOOL-dIndexedDesign-16.md) | 3 | 2 | CLOSED | rev-12 | 2026-12-27 |
 | [TOOL-dIndexedDesign-1 — the Design-to-Build hand-off as `design.handoff` says](spec/2026-10-28-spec-TOOL-dIndexedDesign-1.md) | 4 | 2 | CLOSED | rev-10 | 2026-12-26 |
 | [TOOL-dIndexedDesign-35 — the coverage lens runs as its own one-agent stage, so `SPEC_LENSES` stays at the agent-cap hook's five-lens bound and no checklist share reaches a lens that does not run](spec/2026-10-28-spec-TOOL-dIndexedDesign-35.md) | 4 | 2 | CLOSED | rev-6 | 2026-12-26 |
 | [TOOL-dIndexedDesign-36 — BUILD-METHOD M6 names the refusals `--dispatch` gained, and stops saying it refuses "on nothing else"](spec/2026-10-28-spec-TOOL-dIndexedDesign-36.md) | 5 | 2 | CLOSED | rev-4 | 2026-12-26 |
@@ -129,7 +129,7 @@ ids TOOL-dIndexedDesign-62 TOOL-dIndexedDesign-63 TOOL-dIndexedDesign-64 TOOL-dI
 | [TOOL-dIndexedDesign-53 — the round-1 audit of units 39 to 46: its 20 minors batched, one home for each record number, one reader per opt-in, and every criterion made to observe](spec/2026-10-28-spec-TOOL-dIndexedDesign-53.md) | 21 | 2 | CLOSED | rev-5 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 481 bound to this build, across 4 record folder(s).
+Records: 503 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -207,7 +207,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | the units | the units table above |
 | briefs | `2026-12-27-prompt-TOOL-dIndexedDesign-8-2-spec-writer.md`, `2026-12-27-prompt-TOOL-dIndexedDesign-8-1-prompt-writer.md` and 156 more under prompts/ |
 | reviews | `2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
-| deviation | `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-654.md`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-608.md` and 194 more under build/ |
+| deviation | `2026-12-27-build-TOOL-dIndexedDesign-9-deviation-707.md`, `2026-12-27-build-TOOL-dIndexedDesign-8-deviation-654.md` and 216 more under build/ |
 | change | `2026-12-26-build-TOOL-dIndexedDesign-38-change-1.md` |
 | red-fix | `2026-12-27-build-TOOL-dIndexedDesign-8-red-fix-6.md`, `2026-12-27-build-TOOL-dIndexedDesign-8-red-fix-5.md` and 5 more under build/ |
 | disposition | `2026-12-27-build-TOOL-dIndexedDesign-8-disposition-1.md` |

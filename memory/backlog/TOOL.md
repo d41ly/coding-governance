@@ -481,6 +481,7 @@ Cite ids, never line numbers.
 | [TOOL-dClosedLoop-2](../builds/dClosedLoop/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | NO CADENCE ITEM RUNS UNDER kits.host = os-scheduler.… |
 | [TOOL-dClosedLoop-3](../builds/dClosedLoop/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE REUSE BENCH REFUSES BOTH TRACKED CASE FILES.… |
 | [TOOL-dClosedLoop-4](../builds/dClosedLoop/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | NO LEG RUNS THE HOOK DISPATCHER'S SUITE. tools/runtime/dispatch.js runs… |
+| [TOOL-dClosedLoop-5](../builds/dClosedLoop/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THE DEPARTURES REPORT STILL RUNS carries.py, WHICH dIndexedDesign… |
 | [TOOL-dDeclaredLoop-35](../builds/dDeclaredLoop/BACKLOG.md) | DEFERRED | MED | TOOL-dDeclaredLoop-34 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dDeclaredLoop-101](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | MED | — | 2026-10-26 | THE ABSENT-EXPANSION REFUSAL ADMITS A VALUE ON A CORE POINT.… |
 | [TOOL-dDeclaredLoop-102](../builds/dDeclaredLoop/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A NEW POLICY KEY LANDS WITHOUT ITS PRESET VALUES. v2:1421 lets no key… |

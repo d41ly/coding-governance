@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-16 — design coverage by policy: the carries join read at each Design exit and each spec revision, `UNCARRIED`, and the coverage lens
 
-**Status:** CLOSED · rev-11 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 3 · advances TOOL-dIndexedDesign-17 · closes TOOL-dIndexedDesign-18
+**Status:** CLOSED · rev-12 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 3 · advances TOOL-dIndexedDesign-17 · closes TOOL-dIndexedDesign-18
 
 **Carries:** cl-dClosedLoop-0398@f6f6546a whole
 **Carries:** node:policy-key.design.coverage
@@ -30,6 +30,7 @@
 | [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-680.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-680.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-701.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-701.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-702.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-702.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-725.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-725.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-16-fix-round1-2.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-fix-round1-2.md) | log | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-16-fix-round1.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-fix-round1.md) | log | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-16-fix-round2.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-fix-round2.md) | log | — |
@@ -495,8 +496,8 @@ New arm: tools/workflows/tier2-review.js · covers AC10 · a live `coverage: 'on
   unit before the hold can park or ask, and so leaves the owner's question unasked; (c) retires another
   build's landed refusal. Under (a) the exit reads READY units alone at a dispatch, where `UNCARRIED` and
   the hand-off's audit arm still bind, and grades FORKED at the move into `BUILDING`. options: a > b > c ·
-  pick: a · admitted-by: principle.p18 · RESOLVED (agent, 2026-12-26, delegated): (a). widens: none ·
-  relaxes: none
+  pick: a · admitted-by: principle.p18 ·
+  RESOLVED (agent, 2026-12-26, delegated): (a). widens: none · relaxes: none
 - **F6 — What does `coverage` do beside a `preset`, whose other lens literals read no unit spec?**
   Options: (a) `with` and `only` are refused on a diff review and under any preset but `unit-spec`;
   (b) the argument is ignored there, with a warning. The lens reads a spec's `**Carries:**` lines, which
@@ -526,6 +527,7 @@ New arm: tools/workflows/tier2-review.js · covers AC10 · a live `coverage: 'on
 - rev-9 · 2026-12-27 · §2 S8 · folds `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-670` against the pass commit 5995f738bb and `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-680` against the pass commit c778f83c5a: the coverage brief names no build for its design read, and the audited hand-out orders the bump a promoted blocker leaves unmade, by `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
 - rev-10 · 2026-12-27 · §2 S9 · folds `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-664` against TOOL-dIndexedDesign-46's pass commit 10dfe6bade: a blocked spec audit holds the units its blockers name, not each unit it read, by the main loop's follow-up to the fold `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
 - rev-11 · 2026-12-27 · §2 S8, S9 · folds `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-701` and `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-702` against the pass commit 3c71f4f323: S9 states when the units a blocked audit names can be told apart, and S8's hand-out orders the bump for every unit held where they cannot, and the Design exit read before the first dispatch, by `2026-12-27-prompt-TOOL-dIndexedDesign-16-fold`.
+- rev-12 · 2026-12-27 · §8 F5 · folds `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-725`: the mark's `widens:` and `relaxes:` values stand on its RESOLVED line, so the departures instrument reads both, and no word of the fork changed.
 
 ## 10. Reuse audit
 
