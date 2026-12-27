@@ -9,10 +9,19 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-refreshed-at: a030d58b0df7daac535555a8e1aa62ffe3fa8f43 · park · 0 touching
+units-at-landing: TOOL-aLeanOrder-1
+hold-run: 
+hold-streak: 1 · at 8cb1098f
+resume-owed: none · owner
+held-at: 2026-12-27T14:28:48Z
+hold-reason: the build is complete and closed; its branch carries the commits of aNumberedPlace and aKeenWhetstone, which the owner has not approved publishing, and the bar's four reds are in those builds' records
+hold-until: owner
+hold-code: owner-decision
+held-from: VERIFYING
+refreshed-at: a030d58b0df7daac535555a8e1aa62ffe3fa8f43 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 73686a6c30bf2db85c3a9ccabc0c489c6f1191dc
-phase: VERIFYING
+witness: 8cb1098f2de09968e821c84c2ffc96b3f66bca6a
+phase: HELD
 may: none
 mode: prompt
 run-branch: refs/heads/branch/straight-to-task-efa03a
@@ -57,3 +66,7 @@ base: ecb1e197e719c705c724a65dfb7630a1c95d0523
 2026-12-27T11:06:00Z review · item aLeanOrder · reason verdict CLEAN WITH FIXES · blockers 0 · round-minors 4 · CONVERGED · highs 0 · minors 0
 
 2026-12-27T11:07:16Z decision · item Publish the commits of aNumberedPlace and aKeenWhetstone that this branch carries from local main, so that this build can land — options: push those builds first from local main; keep them local and let this build wait · reason the task says the owner has not approved publishing them, and the lander refuses a landing that carries another build's commits · withheld others-work
+
+2026-12-27T14:28:54Z handoff · item owner-decision · reason in the run worktree: bash tools/push-main.sh --prepare --slug aLeanOrder && bash tools/push-main.sh --land --slug aLeanOrder && bash tools/unattended/unattended.sh --settle aLeanOrder
+
+2026-12-27T14:28:55Z hold · item owner-decision · reason until owner · reaped 8b03d794 · resume none(owner)
