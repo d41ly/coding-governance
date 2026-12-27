@@ -1,7 +1,6 @@
 ---
 slug: aDistantLatch
 opened: 2026-12-27
-status: OPEN
 ids: TOOL-aDistantLatch-1
 ---
 
@@ -36,20 +35,22 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-27 · streams tooling
+**Build status:** INPROGRESS · 1 unit(s) · node a · opened 2026-12-27 · streams tooling
 ids TOOL-aDistantLatch-1
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-aDistantLatch-1 — row G1 grades a script by the index and manifest of the checkout that holds it](spec/2026-12-27-spec-TOOL-aDistantLatch-1.md) | — | 1 | INPROGRESS | rev-1 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 1 record folder(s).
+Records: 3 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-aDistantLatch-1.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
@@ -66,6 +67,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
-| briefs | `2026-12-27-prompt-TOOL-aDistantLatch-1-brief.md` |
+| the units | the units table above |
+| briefs | `2026-12-27-prompt-TOOL-aDistantLatch-1-brief.md`, `2026-12-27-prompt-TOOL-aDistantLatch-1-2-spec-writer.md` and 1 more under prompts/ |
 | card ref | `refs/gov/builds/aDistantLatch/card` |
 <!-- /gen:build-routes -->
