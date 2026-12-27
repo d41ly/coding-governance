@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-13 — `deploy.core`: the core checks read on the landed tree, the per-SHA verdict and the patch a red files
 
-**Status:** CLOSED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 9 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-41
+**Status:** INPROGRESS · rev-7 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 9 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-41
 
 **Carries:** cl-dClosedLoop-0423@a0a019f7 whole
 **Carries:** node:item.deploy.core
@@ -24,7 +24,10 @@
 | [2026-12-27-build-DEPL-dShippedRelease-13-deviation-868.md](../build/2026-12-27-build-DEPL-dShippedRelease-13-deviation-868.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-13-widen-15.md](../build/2026-12-27-build-DEPL-dShippedRelease-13-widen-15.md) | widen | — |
 | [2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md](../prompts/2026-10-30-prompt-DEPL-dShippedRelease-1-spec-brief.md) | research | DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24 DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 |
+| [2026-12-27-prompt-DEPL-dShippedRelease-13-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-13-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-13-build-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-build-brief.md) | research | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-13-fix-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-fix-brief.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-13-fold.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 
@@ -42,9 +45,9 @@ post-close row, and answers whether that build may close. The build stays leased
 
 ## 2. Scope (IN)
 
-- **S1** — The per-SHA verdict record (pin C6, `gap-deploy-02`). Every exit of `post-merge.sh` that has
-  resolved `<sha>` writes, beside the last-verdict file, the record `write_core_verdict`: a
-  node-local file `<common-dir>/gate-post-merge.d/<sha>` first, then the ref
+- **S1** — The per-SHA verdict record (pin C6, `gap-deploy-02`). Every exit of a bar in `post-merge.sh` that
+  has resolved `<sha>`, a refusal among them, writes, beside the last-verdict file, the record
+  `write_core_verdict`: a node-local file `<common-dir>/gate-post-merge.d/<sha>` first, then the ref
   `refs/gov/core-verdict/<sha>`, one commit by `build_gov_commit`, written through the kit's inline
   `write_gov_ref` (TOOL-dPlacedRequest-11 S1). Its keys are `sha`, `verdict` (`GREEN`, `RED` or
   `REFUSED`), `published` (`pushed`, `cleared`, `kept`, `none` or `failed`), `why`, `run_id`, `source`
@@ -56,19 +59,26 @@ post-close row, and answers whether that build may close. The build stays leased
   alone. Observed by AC1, AC2.
 - **S2** — `post-merge.sh --publish <sha> [--verdict GREEN|RED --run-id <id> --source <s>]` runs the
   existing publication, the script's step 6, and S1's write with no bar: the verdict
-  comes from the flags, else from the file S1 wrote. A missing verdict is a refusal, exit 2. It is what
-  a re-try of a failed publication and a remote read call, so `refs/gov/bar-red` has one publisher.
+  comes from the flags, else from the file S1 wrote. A missing verdict is a refusal, exit 2. A refusal under
+  `--publish` writes neither of S1's two files nor the ref: it judged nothing, and would replace the verdict
+  it was asked to publish. `--publish` leaves the last-verdict file to the last bar. It is what a re-try of
+  a failed publication and a remote read call, so `refs/gov/bar-red` has one publisher.
   Observed by AC2, AC6.
 - **S3** — The reader, `read_core_verdict(sha, root)` in `tools/loop/deploy_items.py` and `python
-  deploy_items.py read-core-verdict <sha>`, shared interface I9. One bounded fetch of the ref, then the
-  file; it prints `verdict`, `published` and `run_id` as `<key><TAB><value>` lines. No record prints
+  deploy_items.py read-core-verdict <sha>`, shared interface I9. It reads both the ref, by one bounded
+  fetch, and the file: a verdict answers before a `REFUSED`, which judged nothing, and the later `stamped`
+  decides between two of one kind, since a ref write that failed leaves the newer one in the file alone. The
+  file alone still answers a failed fetch. It prints `verdict`, `published` and `run_id` as
+  `<key><TAB><value>` lines. No record prints
   `verdict<TAB>none`, exit 0. A failed fetch with no file is a dead probe, exit 2, never `none`. A
   record whose `sha` differs from the ref's name is refused, exit 1. Observed by AC1, AC3.
 - **S4** — The start, `push-main.sh --post-merge <sha> --slug <slug>`, a sixth lander flag, the slug demanded
   as every flag demands it: `tools/push-main.sh#run_post_merge`, which reads HEAD today,
   takes the SHA and an `undeclared` argument, so one start writes the
-  detached run, the per-SHA log and `gate-post-merge.start`. It takes no landing ticket. A start record or a per-SHA
-  log naming `<sha>` starts nothing and prints `post-merge bar already shows for <sha8>`. Observed by AC3.
+  detached run, the per-SHA log and `gate-post-merge.start`. With `undeclared` given it starts under no
+  value, under `ci`, which S6 needs, and under `local`; any other value starts nothing and the call exits 1.
+  It takes no landing ticket and, as the read-only flags, installs no exit trap and needs no trusted hooks
+  path. A start record or a per-SHA log naming `<sha>` starts nothing and prints `post-merge bar already shows for <sha8>`. Observed by AC3.
 - **S5** — The verb, `unattended.sh --deploy core <slug> <sha>`, over `run_deploy_core(slug, sha, root)`
   in `deploy_items.py`. It reads `GATE_POST_MERGE` as committed at `<sha>` by the lander's own
   `read_policy_key` rule. Under `local` or undeclared, `read_core_verdict` answers; on `none` it runs
@@ -89,11 +99,14 @@ post-close row, and answers whether that build may close. The build stays leased
   report line. Observed by AC5.
 - **S7** — The routes, each read from `read_core_verdict`, the verb's one exit per answer (§4 "The
   routes"). `green` and `red` set the landing record's `core` and, on a red, `patch-key`, through
-  `set_landing_field` (DEPL-dShippedRelease-1 S6). `REFUSED` re-runs once after a fetch, then raises an
-  owner item. `published: failed` routes as its verdict does and runs S2 once, then raises an owner
-  item. `running` prints `core — <sha8> · running` and exits 3 for the next beat, and past
-  `runtime.act-ceiling` hours, counted from the start record, raises an owner item, the row's outcome
-  `no-verdict`. Owner items are
+  `set_landing_field` (DEPL-dShippedRelease-1 S6), and both exit 0: a walk stops at the first exit that is
+  not 0, and a red must reach `item.deploy.record` too. `REFUSED` re-runs once after a fetch; the second
+  raises an owner item and exits 4. `published: failed` routes and exits as its verdict does and runs S2
+  once, then raises an owner item. `running` prints `core — <sha8> · running` and exits 3 for the next
+  beat, and past `runtime.act-ceiling` hours raises an owner item and exits 4, the row's outcome
+  `no-verdict`. The hours count from the start record or, where that one file names a later landing's
+  commit, from the log's last write. A `ci` run with no verdict prints `running` with no clock, since a remote run has no
+  start record. Owner items are
   `raise_owner_item("core-verdict", build, …)`, a kind this unit adds to `OWNER_ITEM_KINDS`. Observed
   by AC4, AC6.
 - **S8** — The patch filing (pin C9). On a red, `run_deploy_core` derives `derive_red_key(sha)`, shared
@@ -108,7 +121,8 @@ post-close row, and answers whether that build may close. The build stays leased
   unfiled`, `open · filed <key>` or `open · no verdict`, exit 0 for settled and 1 for open. A red with
   no filing is `open · unfiled` whatever else exists. A filed red is settled only by a `GREEN` record
   at a SHA that contains the landed one whose landing record's build carries the patch's key (§8 F6),
-  or by an exception under `core.exceptions` naming the landing (§8 F4). `check_core_settled`
+  or by an exception under `core.exceptions` naming the landing (§8 F4), which `read_core_exception` reads
+  by the playbook kit's `read_value` and `read_register`. `check_core_settled`
   (DEPL-dShippedRelease-4) calls this and adds no rule. Observed by AC8, AC9.
 - **S10** — The item armed, narrowed to its deadline: the landed `item.deploy.core` row of
   `tools/loop/loop.toml` already carries the witness "the bar's verdict for the
@@ -136,8 +150,9 @@ post-close row, and answers whether that build may close. The build stays leased
 
 **Build-run preconditions**, each landed at `04fefcde5c` but the last: `write_gov_ref` (TOOL-dPlacedRequest-11), `read_backends` and the
 `remote-ci` reader (TOOL-dWitnessedBar-6), `intake.py` (TOOL-dWellOiledMachine-4, -27), to which S12
-adds the `landing` origin, `raise_owner_item` (TOOL-dWellOiledMachine-48), `core.py exceptions`
-(PLAY-dOrderedCharter-7), `read_claim_body` (TOOL-dPlacedRequest-21), `read_landing` and
+adds the `landing` origin, `raise_owner_item` (TOOL-dWellOiledMachine-48), `read_value` and
+`read_register` of the playbook kit's `core.py` (PLAY-dOrderedCharter-7), `read_claim_body`
+(TOOL-dPlacedRequest-21), `read_landing` and
 `set_landing_field` (DEPL-dShippedRelease-1, ordered before this unit).
 
 ## 3. Non-goals (OUT)
@@ -161,7 +176,7 @@ adds the `landing` origin, `raise_owner_item` (TOOL-dWellOiledMachine-48), `core
 - **hands-off** `DEPL-dShippedRelease-30` — `read_core_verdict` and `derive_red_key`, the key one red files one patch under, and S12's `landing` origin
 - **hands-off** `DEPL-dShippedRelease-69` — S12's `landing` origin, which that unit's S9 placement admits
 - **hands-off** `DEPL-dShippedRelease-15` — `read_core_verdict`, the green `release.pick` requires
-- **consumes-from** external — TOOL-dWitnessedBar-6's `verdict_backends.py` and `remote_verdict.py`, TOOL-dWellOiledMachine-27's `intake.py`, to which S12 adds the `landing` origin, TOOL-dWellOiledMachine-48's `raise_owner_item`, PLAY-dOrderedCharter-7's `core.py exceptions`, TOOL-dPlacedRequest-11's `write_gov_ref` and -21's `read_claim_body`
+- **consumes-from** external — TOOL-dWitnessedBar-6's `verdict_backends.py` and `remote_verdict.py`, TOOL-dWellOiledMachine-27's `intake.py`, to which S12 adds the `landing` origin, TOOL-dWellOiledMachine-48's `raise_owner_item`, PLAY-dOrderedCharter-7's `read_value` and `read_register` in `core.py`, TOOL-dPlacedRequest-11's `write_gov_ref` and -21's `read_claim_body`
 - **hands-off** external — dTendedCadence's `maintain.patch` reads the same key by the same text; it has no spec to cite
 - **hands-off** `DEPL-dShippedRelease-53` — `read_core_verdict` and `derive_red_key`, which `deploy.record` copies at its write (review id 1)
 - **hands-off** `DEPL-dShippedRelease-56` — `--deploy core`'s exit 3 on `running`, which that unit passes to the record (review id 74)
@@ -194,14 +209,15 @@ Read at `04fefcde5c`.
 
 ### The routes
 
-| `read_core_verdict` answer | Record | Then |
-|---|---|---|
-| `GREEN` | `core: green` | `deploy.record` |
-| `RED` | `core: red`, `patch-key`, patch filed | `deploy.record`; the close waits on S9 |
-| `REFUSED` | none on the first | fetch, one re-run; the second `REFUSED` sets `core: refused` and raises the owner item |
-| `published: failed` beside either | as that verdict | `post-merge.sh --publish <sha>` once, then the owner item |
-| `none`, a run showing | none | `core — <sha8> · running`, exit 3; past the ceiling, the owner item |
-| dead probe | none | exit 2; the next beat re-reads |
+| `read_core_verdict` answer | Record | Then | Exit |
+|---|---|---|---|
+| `GREEN` | `core: green` | `deploy.record` | 0 |
+| `RED` | `core: red`, `patch-key`, patch filed | `deploy.record`; the close waits on S9 | 0 |
+| `REFUSED` | none on the first | fetch, one re-run; the second `REFUSED` sets `core: refused` and raises the owner item | 3 on the re-run, 4 on the second |
+| `published: failed` beside either | as that verdict | `post-merge.sh --publish <sha>` once, then the owner item | as that verdict |
+| `none`, a local run showing | none | `core — <sha8> · running`; past the ceiling, the owner item | 3, then 4 past the ceiling |
+| `none`, a `ci` run with no verdict | none | `running`, with no clock | 3 |
+| dead probe | none | the next beat re-reads | 2 |
 
 `deploy.record` follows `deploy.core` in flow-steps:438-439. A `running` first answer does not hold it:
 DEPL-dShippedRelease-1 §8 F2 writes `core: pending`, and this verb sets the field when it reads.
@@ -252,6 +268,9 @@ pay before: about the bar's own time, on the turnstile.
 - `tools/run-gates/README.md`: S11
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`: S11
 - `help/deploy.md`: S11
+- `tools/loop/README.md`: the item, its reader and its settlement
+- `tools/loop/kit.toml`: `runtime.act-ceiling` among the policy keys that kit reads
+- `tools/govkit/usage.toml`: the verbs `read-core-verdict` and `core-settled`, which `help/deploy.md` anchors
 
 ### Alternatives rejected
 
@@ -285,14 +304,18 @@ pay before: about the bar's own time, on the turnstile.
 
 ## 6. Acceptance criteria
 
+Criteria that one world answers share its case, since a full bar pays for the building of each world:
+`core-record` holds AC1 and AC2, and `core-routes` holds AC4, AC7, AC8 and AC11. A criterion's check in a
+shared case opens on its label.
+
 - **AC1** — When `python deploy_fixture.py --case core-record` runs a stub bar through `post-merge.sh` on
   one clone and `python deploy_items.py read-core-verdict <sha>` on the other, the second prints
   `verdict`, `published` and `run_id`; a later landing's run leaves the first SHA's record unchanged.
   Red when: the verdict is overwritten by a later landing, the defect of `gap-deploy-02`.
-- **AC2** — When `python deploy_fixture.py --case core-publish-failed` breaks the push of `refs/gov/bar-red`
+- **AC2** — When `python deploy_fixture.py --case core-record` breaks the push of `refs/gov/bar-red`
   beside a RED, the record reads `verdict RED` and `published failed`; a `REFUSED` run writes a record
   too; and `post-merge.sh --publish <sha>` with the push restored reads `published pushed` with no bar run.
-  Red when: any exit path with a resolved SHA leaves no record, or the two facts share one key.
+  Red when: any exit of a bar with a resolved SHA leaves no record, or the two facts share one key.
 - **AC3** — When `python deploy_fixture.py --case core-undeclared` runs `--deploy core` on a tree that
   declares no `GATE_POST_MERGE`, a run starts and `gate-post-merge.start` names the SHA; a second run
   prints `already shows` and starts none; with the fetch broken and no file `read-core-verdict` exits 2.
@@ -311,11 +334,11 @@ pay before: about the bar's own time, on the turnstile.
   routes on the verdict, runs `--publish` once, and on a second failure raises one owner item; a
   planted `REFUSED` re-runs once after a fetch and then raises one.
   Red when: a failed publication blocks the verdict's route, or the retry repeats.
-- **AC7** — When `python deploy_fixture.py --case core-patch-filed` runs the verb twice on a planted red,
+- **AC7** — When `python deploy_fixture.py --case core-routes` runs the verb twice on a planted red,
   `python intake.py ratifies <key>` prints `ratifies · landing`, and the fixture's one request is
   named by the key `python deploy_items.py derive-red-key <sha>` prints.
   Red when: a landing red files nothing, or two filings make two keys.
-- **AC8** — When `python deploy_fixture.py --case core-settled-unfiled` plants a red landed tree with no
+- **AC8** — When `python deploy_fixture.py --case core-routes` plants a red landed tree with no
   filing, `python deploy_items.py core-settled <sha>` exits 1 printing `open · unfiled`; a green prints
   `settled · green`.
   Red when: a build could close on a red with no filing, the clause's first seen-red case.
@@ -329,7 +352,7 @@ pay before: about the bar's own time, on the turnstile.
   the first printing no `loop: stand-in item.deploy.core` line, and `grep -A16 'tag = "item.deploy.core"'
   loop.toml` prints `deadline = "policy.runtime.act-ceiling"`.
   Red when: a stand-in row names the armed item, or the row declares a bound the verb does not keep.
-- **AC11** — When `python deploy_fixture.py --case core-landing-intake` files `python intake.py file
+- **AC11** — When `python deploy_fixture.py --case core-routes` files `python intake.py file
   --origin landing --build <slug> --sha <sha>` on a fixture landing's red, `python intake.py ratifies
   <key>` prints `ratifies · landing`; a `landing` receipt naming a SHA no landing record names prints
   `does not ratify`, and a second filing for one (build, SHA) is refused.
@@ -337,7 +360,7 @@ pay before: about the bar's own time, on the turnstile.
 
 ## 7. Gates
 
-`memory hygiene` · `unattended kit gate` · `push-main self-test` · `run-gates canary` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit version markers` · `python resolver (behaviour + inline parity + idiom ban)` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `govkit selftest` · `record door fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `loop termination` · `docs`
+`memory hygiene` · `unattended kit gate` · `push-main self-test` · `run-gates canary` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `kit version markers` · `python resolver (behaviour + inline parity + idiom ban)` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `govkit selftest` · `record door fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `loop termination` · `docs` · `govkit refusal join` · `govkit acceptance matrix`
 
 New arm: tools/push-main.test.sh · covers AC2 AC3 · `--post-merge` on an undeclared key and a shown run, and `--publish` with a broken push, staged against the base lander, which refuses the flag · none
 
@@ -368,8 +391,9 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC4 AC5 AC6 AC7 AC8 AC9 AC11
   this unit lands. widens: none · relaxes: none
 - **F4 — How does an exception join its landing?** `core.exceptions`' record carries `Principle`,
   `Excuses`, `Reason`, `Expires` and `Caused-by`, none a SHA (scout A disagreement 11). Options: (a)
-  `--excuses landing:<sha>`, the `<part>` the door already takes, read through `core.py exceptions` so
-  the key's value is honoured; (b) a new `Landed` field, a change to PLAY-dOrderedCharter-7 S8. (a)
+  `--excuses landing:<sha>`, the `<part>` the door already takes, read through the register's functions
+  `read_value` and `read_register`, which take the root and honour the key's value; (b) a new
+  `Landed` field, a change to PLAY-dOrderedCharter-7 S8. (a)
   needs no parent change. RESOLVED (agent, 2026-10-30, delegated): (a), rung 3, reuse of a seam, the
   tie-break. widens: none · relaxes: none
 - **F5 — Is an exception the owner's alone?** flow-steps:446 says "the owner's alone"; the clause says
@@ -414,6 +438,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC4 AC5 AC6 AC7 AC8 AC9 AC11
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-04 · §2 S12, the preconditions · §3 Edges · §4 Inventory, Files touched · §6 AC11 · §7 · §8 F3 · the ask for the `landing` intake origin is withdrawn and S12 builds it on TOOL-dWellOiledMachine-27's `intake.py`, observed by AC11, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 10, and a hands-off to DEPL-dShippedRelease-69.
 - rev-6 · 2026-12-26 · §1, §2 S1, S2, S4 to S8, S10 to S12, §3, §4, §5, §6 AC10, §7, §8 F1, F9 and F10, §10 · re-grounded on HEAD `04fefcde5c`: the lander has five flags, each needing `--slug`, so S4 is the sixth, the post-merge script's new ref write must wire the record door (F9), the landed `item.deploy.core` row has its witness, its outcomes and no stand-in row, so S10 narrows to its deadline (F10), S6 states the backend's printed line, S12 extends the landed `intake.py`, whose help page joins Files touched, the parents read as landed, and line citations become symbols, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-7 · 2026-12-27 · §2 S1 to S4, S7, S9, the preconditions · §3 Edges · §4 The routes, Files touched · §6 the lead, AC2, AC7, AC8 and AC11 · §7 · §8 F4 · the built unit's deviations folded: a refused `--publish` writes no record (2026-12-27-build-DEPL-dShippedRelease-13-deviation-862), the later stamp decides between the ref and the file (2026-12-27-build-DEPL-dShippedRelease-13-deviation-863), the start asked for by name runs under `ci` too (2026-12-27-build-DEPL-dShippedRelease-13-deviation-864), criteria share cases (2026-12-27-build-DEPL-dShippedRelease-13-deviation-865), the verb's exits and clocks (2026-12-27-build-DEPL-dShippedRelease-13-deviation-866), an exception read by the register's functions (2026-12-27-build-DEPL-dShippedRelease-13-deviation-867) and three more files (2026-12-27-build-DEPL-dShippedRelease-13-deviation-868), whose `tools/govkit/usage.toml` trips the two legs §7 gains; 2026-10-30-build-DEPL-dShippedRelease-13-deviation-131 was already carried by §2 S5 and §8 F2.
 
 ## 10. Reuse audit
 

@@ -161,3 +161,8 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-26T23:20:11Z dispatch · item 1d417e70 DEPL-dShippedRelease-13 · reason tools/run-gates/post-merge.sh tools/push-main.sh tools/push-main.test.sh tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/loop/loop.toml tools/runtime/owner_items.py tools/runtime/intake.py help/runtime.md tools/unattended/unattended.sh tools/run-gates/README.md tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md help/deploy.md tools/govkit/registry.toml tools/gate-legs.json
 
 2026-12-26T23:20:13Z brief · item DEPL-dShippedRelease-13 · reason 78ff174caaa0 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-build-brief.md
+2026-12-27T00:39:16Z draw · fix-pass · DEPL-dShippedRelease-13 · 8/256 · 20261227T003916Z-266cb2
+
+2026-12-27T00:39:16Z dispatch · item 68a25007 DEPL-dShippedRelease-13 · reason .lexicon.conf tools/push-main.test.sh tools/govkit/usage.toml help/deploy.md tools/run-gates/selftest-budgets.txt
+
+2026-12-27T00:39:18Z brief · item DEPL-dShippedRelease-13 · reason 953db8e380e7 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-fix-brief.md
