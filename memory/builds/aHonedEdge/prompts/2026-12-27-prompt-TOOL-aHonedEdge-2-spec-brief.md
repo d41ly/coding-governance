@@ -8,6 +8,9 @@
 `python tools/improve/measure.py <base>..<head>` reads the code files a range touched, with commands only, and prints
 one ranked pick: the files the improver is to read, and why each is on the list.
 
+The seams are in the scout record
+`memory/builds/aHonedEdge/build/2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md`: read it whole before the design.
+
 ## What it has to do
 
 1. **Population.** The code files the range changed that still exist at its head, by the trial replay's code pattern,

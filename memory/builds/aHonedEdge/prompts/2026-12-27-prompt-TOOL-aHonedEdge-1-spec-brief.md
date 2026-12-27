@@ -13,6 +13,9 @@ Port what is needed and leave the trial's own parts behind: the pick from a repl
 judge stays as it is; it belongs to a closed build. Read the methodology's proof standard first,
 `memory/builds/aKeenWhetstone/build/2026-12-26-build-PLAY-aKeenWhetstone-1-2-methodology.md`, section 5.
 
+The seams are in the scout record
+`memory/builds/aHonedEdge/build/2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md`: read it whole before the design.
+
 ## What it has to do
 
 1. **Verdicts.** `does-not-apply`, `behaviour-changed`, `unproven`, `no-gain`, `proven-faster`, `proven-less-work`,
@@ -37,16 +40,20 @@ judge stays as it is; it belongs to a closed build. Read the methodology's proof
 ## The kit
 
 A `kit.toml` that govkit's selfcheck accepts, registered in `tools/govkit/registry.toml`; a README; a self-test in a
-file of its own, withheld from adopters as the sibling kits do; its leg through `tools/run-gates/leg_factory.py`; a
-help page `help/improve.md` with its index line. Layer: an expansion. No core kit imports or requires it.
+file of its own, withheld from adopters and run by a held `selftests` leg, as the sibling kits do; a help page
+`help/improve.md` with its usage rows and index line; the runbook section. `tools/branch-reconcile/kit.toml` is the
+model, `layer.observability` the layer. No core kit imports or requires it.
 
 ## Limits
 
 - Python standard library only, Windows and POSIX, the repository's interpreter floor.
-- Every subprocess bounded. The self-test stays short enough to be a normal leg: its plants use a small fixture
-  repository, never this one.
+- Every subprocess bounded, git and the tree kill included, which the judge leaves open. The blocks of `tools/lib` are
+  carried inline and held by the parity table.
+- The self-test is short: its plants use a small fixture repository, never this one. The builder observes each arm
+  with a direct check, since no held suite runs in a pass.
 - Each verdict above has a planted commit in the self-test, seen to give another verdict when its rule is broken.
 - A child that is not Python is not counted. The command says so and claims nothing about it.
+- The observer also counts the opens of each path, which unit 2 needs for files opened more than once.
 
 ## Acceptance to spec
 

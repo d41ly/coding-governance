@@ -5,6 +5,9 @@
 
 ## The question
 
+The seams are in the scout record
+`memory/builds/aHonedEdge/build/2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md`: read it whole before the design.
+
 Does showing the improver measurements, and letting them choose its files, make a kept change cheaper than the plain
 closing look? aKeenWhetstone measured the two halves apart and never together.
 

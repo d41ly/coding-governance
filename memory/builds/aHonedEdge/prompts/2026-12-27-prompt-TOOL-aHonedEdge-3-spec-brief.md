@@ -8,6 +8,9 @@
 The step that puts units 1 and 2 to work: at the end of a build that asks for it, one improver looks once at the
 picked files, and only what `prove.py` proves reaches the branch, landing with that build.
 
+The seams are in the scout record
+`memory/builds/aHonedEdge/build/2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md`: read it whole before the design.
+
 ## The owner's rule for gates
 
 2026-12-27, verbatim: "batch gate changes but my approval is only required when explicitly opted-in 0 - gov builds are
@@ -19,13 +22,15 @@ force, and the closed record stays as it is.
 
 1. **Two policy keys**, in the catalogue with their readers and defaults, each with its summary and usage:
    - `improve.close`: `off`, `opt-in`, `every`. Default `opt-in`: a build asks by a dated `improve:` key in its README,
-     read at the run's base, as `spec-audit:` is.
+     read at the run's base, as `spec-audit:` is. A run that writes its own README may carry the key only where the
+     prompt record quotes the owner asking for it, the rule check 89 holds `spec-audit:` to.
    - `improve.gates`: `auto`, `owner`. Default `auto`. The shape is `patch.ratify`'s.
    No run writes a value into `.governance/policy.toml`.
 2. **Owed or not.** A command answers, for a slug, `not owed`, `owed` or `done`, from the policy, the README and the
-   record. The driver asks it before it takes a closing review of the build, through an optional conf key in the way
-   `SPEC_TOKENS_CLI` is one: blank means the kit is not adopted and nothing changes. While it answers `owed`, the
-   closing review is refused, and the refusal names the next command.
+   record. The driver asks it in `verb_review`, only where the subject is the build's slug and before the round draws on
+   any budget. It finds the kit through `resolve_kit_dir`, as `run_loop_verb` finds the loop kit, and passes its own
+   derived base. No kit there means nothing is said and nothing changes. While the answer is `owed`, the closing review
+   is refused, and the refusal names the next command. No new conf key: `policy.py#check_legacy_homes` refuses one.
 3. **Opening.** Another command runs `measure.py` over the build's range, writes the pick into the record, and prints
    what the main loop needs: the `--rescope --act add` line, the new unit's micro-spec and the improver's task. A build
    that touched no provable code gets a record that says so, and no agent.

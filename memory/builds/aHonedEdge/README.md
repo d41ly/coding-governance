@@ -62,7 +62,7 @@ ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4
 *No spec under this build carries a status header; the status above is declared in the front matter.*
 <!-- /gen:build-units -->
 
-Records: 7 bound to this build, across 1 record folder(s).
+Records: 10 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -86,6 +86,7 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | run state | `RUN.md` |
-| briefs | `2026-12-27-prompt-TOOL-aHonedEdge-4-spec-brief.md`, `2026-12-27-prompt-TOOL-aHonedEdge-3-spec-brief.md` and 5 more under prompts/ |
+| briefs | `2026-12-27-prompt-TOOL-aHonedEdge-4-spec-brief.md`, `2026-12-27-prompt-TOOL-aHonedEdge-3-spec-brief.md` and 7 more under prompts/ |
+| research | `2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md` |
 | card ref | `refs/gov/builds/aHonedEdge/card` |
 <!-- /gen:build-routes -->
