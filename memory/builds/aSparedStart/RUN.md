@@ -29,3 +29,7 @@ anchor-ref: refs/heads/main
 base: bced244de1c34ece619f06510ec8897d8049677d
 
 ## Parked
+
+2026-12-27T19:03:16Z dispatch · item 7efd9280 TOOL-aSparedStart-1 · reason tools/runtime/dispatch.js tools/runtime/dispatch.test.sh tools/settings-merge.py tools/runtime/breaker-gate.fragment.json tools/runtime/points.toml .claude/hook-packs.json help/runtime.md
+
+2026-12-27T19:03:47Z brief · item TOOL-aSparedStart-1 · reason b8c26c13f18e memory/builds/aSparedStart/prompts/2026-12-27-prompt-TOOL-aSparedStart-1-brief.md
