@@ -76,7 +76,7 @@ nothing leaves a record and no refusal.
 
 - `measure_range(repo, base, head, order, work, budget)` and `render_table(found)` of `tools/improve/measure.py` stand
   at `20de7da222`. A refusal raises `prove.Refused`.
-- The self-test's leg has a ceiling of 600 s, which this build set in `tools/govkit/registry.toml` before the suite had
+- The self-test's leg has a ceiling of 600 s (PINNED), which this build set in `tools/govkit/registry.toml` before the suite had
   its later parts. Unit 2 read about 1107 s for the parts by direct calls on the loaded node (PINNED, its budget row).
   This unit adds parts again, so it sets the ceiling once more, from what the parts take, in the registry row and in the
   leg manifest its generator writes. The figure is this build's own and has not landed, so no owner ceiling moves.

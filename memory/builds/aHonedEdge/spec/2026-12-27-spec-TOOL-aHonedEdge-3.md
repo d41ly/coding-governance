@@ -1,6 +1,6 @@
 # TOOL-aHonedEdge-3 — the improvement unit: one look at the end of a build, and only what is proved lands with it
 
-**Status:** INPROGRESS · rev-1 · 2026-12-27 · node a · Tier-2 · base a030d58b · streams tooling · order 3
+**Status:** INPROGRESS · rev-2 · 2026-12-27 · node a · Tier-2 · base a030d58b · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
@@ -10,12 +10,17 @@
 | [2026-12-27-build-TOOL-aHonedEdge-1-dossier-improve.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-dossier-improve.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 |
 | [2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-4 |
 | [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-4 |
+| [2026-12-27-build-TOOL-aHonedEdge-3-acceptance-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-acceptance-ledger.md) | log | — |
 | [2026-12-27-build-TOOL-aHonedEdge-3-deviation-10.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-deviation-10.md) | deviation | — |
 | [2026-12-27-build-TOOL-aHonedEdge-3-deviation-11.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-deviation-11.md) | deviation | — |
 | [2026-12-27-build-TOOL-aHonedEdge-3-deviation-8.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-deviation-8.md) | deviation | — |
 | [2026-12-27-build-TOOL-aHonedEdge-3-deviation-9.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-deviation-9.md) | deviation | — |
 | [2026-12-27-build-TOOL-aHonedEdge-3-widen-1.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-widen-1.md) | widen | — |
+| [2026-12-27-build-TOOL-aHonedEdge-3-widen-2.md](../build/2026-12-27-build-TOOL-aHonedEdge-3-widen-2.md) | widen | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-4 |
+| [2026-12-27-prompt-TOOL-aHonedEdge-3-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-3-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-3-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-3-2-spec-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-3-fold.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-3-fold.md) | research | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-3-spec-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-3-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -67,8 +72,9 @@ ordinary ones in one commit, the gate changes in another. A build that does not 
 - **consumes-from** `TOOL-aHonedEdge-1` — `measure_commit`, `build_bench`, `check_judging_file` and the object they
   return; without them nothing can be kept
 - **consumes-from** `TOOL-aHonedEdge-2` — `measure_range` and `render_table`; without them there is no pick
-- **hands-off** `TOOL-aHonedEdge-4` — `render_task(clone, result)`, one text for both looks, the measurements in it only
-  where the result's order is `aimed`
+- **hands-off** `TOOL-aHonedEdge-4` — `render_task`, `build_clone`, `build_planted_commit` and `LIMITS`, so that both of
+  its looks run as the shipped step runs; the task is one text for both, and the measurements stand in it only for an
+  aimed pick
 - **hands-off** external — the parts of dScopedBuild, dTendedCadence and dCalibratedLens that S13's ask names
 
 ## 4. Design
@@ -143,15 +149,18 @@ counts. No key there reads `not owed`.
    crash and a fired bound included, prints one `unattended:` line and lets the round go on.
 
 `verb_review` calls it only where the subject is the slug, after `check_review_ended` and before `load_review_bounds`. So
-a refused round draws on no budget and writes no row. The refusal is one new `fail 37`, with this literal text before
-the relayed line:
+a refused round draws on no budget and writes no row. The refusal and the one for unread review bounds share one
+`fail 37`. It opens with the first line below, and the sentence of the refusal that applies follows in full. The second
+line is this step's sentence, before the relayed line:
 
 ```
+--review records no round here:
 the improvement step this build asked for is still owed, so its closing review waits and nothing is recorded:
 ```
 
-`check-arms.py --report` listed 351 sites of the driver on 2026-12-27, PINNED, and `REFUSAL_CEILINGS` allows 352, PINNED.
-The new site takes the last place, so no ceiling moves. A second one would need the owner's review, and there is none.
+`check-arms.py --report` listed 352 sites of the driver on 2026-12-27, PINNED, and `REFUSAL_CEILINGS` allows 352, PINNED.
+A new site would pass that ceiling, which is the owner's to raise, so the refusal joins a standing site and no refusal
+ceiling moves.
 
 The driver's edge to the kit gets its own `optional` row in `tools/unattended/kit.toml`, at `point.runtime.cadence`,
 whose fallback is that no step is owed.
@@ -170,7 +179,8 @@ whose fallback is that no step is owed.
 The unit's id takes the family of the build's highest unit and the next free number in the build's folder, `RUN.md` and
 `BACKLOG.md` included. Its `order` is one past the highest order in use. The printed steps are the `--rescope --act add`
 line, the roster row, the records commit, the `--brief` line with the task as its file, and the start of one `gov-builder`
-on that task. The kit paths in them are derived from the tool root.
+on that task. The improve kit's own path in them is derived from the tool root, and the driver's comes from
+`resolve_driver`.
 
 ### The micro-spec
 
@@ -220,7 +230,10 @@ The commits are those between the clone's start and its `HEAD`, oldest first.
    that stands on the start is that commit, already graded, and is not run again. A batch that is not proven is dropped
    whole, and the gate batch then stands on the start.
 6. **The result.** The record and the micro-specs are written and the next steps printed: for each unit its `--dispatch`
-   line with the batch's files, its `settle --apply` line and the subject and trailers its commit needs.
+   line with the batch's files, a records commit of the run-state file, its `settle --apply` line and the subject and
+   trailers its commit needs. The records commit stands between the two because `--dispatch` stages its row and `--apply`
+   refuses an index that holds anything. For the second unit a `--brief` line that names the improver's task is printed
+   too, since the brief-recorded leg refuses a CLOSED unit with no brief row.
 
 The unit of `open` carries the first batch that is kept. The second batch, always the gate one, gets the next id, its
 own micro-spec, `--rescope` line and next `order`. Where no batch lands, the unit's spec turns WONTDO with a `retired:`
@@ -291,8 +304,13 @@ is CLOSED. So a lost clone, another machine or a refused measurement never keeps
 The module `tools/improve/improve.py`. Its functions `resolve_policy_value`, `check_opt_in`, `derive_answer`,
 `read_record`, `write_record`, `derive_range`, `derive_unit_id`, `build_clone`, `render_task`, `render_unit_spec`,
 `build_planted_commit`, `build_batch`, `read_session`, `run_open`, `run_settle`, `run_apply`, `run_drop` and `main`, led
-by verbs of `.lexicon.conf`'s `VERBS` and graded by its `py.function` cell. In the self-test, `run_step`. In the driver,
-`check_improvement`. The policy keys `improve.close` and `improve.gates`, the namespace `improve` and the README key
+by verbs of `.lexicon.conf`'s `VERBS` and graded by its `py.function` cell. Beside them stand `resolve_build`,
+`read_header`, `read_specs`, `derive_number`, `read_units`, `write_text`, `derive_mark`, `render_steps`, `derive_work`,
+`build_merge`, `build_commit`, `derive_patch_id`, `measure_commits`, `measure_batches`, `render_row`, `render_parts`,
+`write_retired` and `write_waiting_batch`. Each holds one step that two of the first list share, or one part of
+`run_settle`. `resolve_driver` finds this install's driver through the inline `resolve_kit_dir` block. In the self-test,
+`run_step`, with `build_folder` and `build_step_repository`. In the driver, `check_improvement`. The
+policy keys `improve.close` and `improve.gates`, the namespace `improve` and the README key
 `improve`. The usage rows `script:{prefix}/improve/improve.py#owed`, `#open` and `#settle`. The kit's descriptor
 declares its `policy` and `memory-tree` edges as `requires_if` rows, which select no kit. No leg, kit or conf key is
 added, and the lander mints the versions.
@@ -310,17 +328,22 @@ uses. By default a stand-in for `measure_commit` gives each planted commit the v
 `tools/improve/improve.py` · `tools/improve/selftest.py` · `tools/improve/README.md` · `tools/improve/kit.toml`
 
 `tools/unattended/unattended.sh` · `tools/unattended/unattended.test.sh` · `tools/unattended/kit.toml` ·
-`tools/unattended/VERBS.template.md` · `memory/guides/UNATTENDED-VERBS.md`
+`tools/unattended/VERBS.template.md` · `memory/guides/UNATTENDED-VERBS.md` · `memory/project/shell-role.txt`, with its
+widen record in this build's `build/` folder, since the driver and its suite grew
 
 `tools/policy/catalogue.toml` · `tools/policy/presets.toml` · `help/reference/policy.md` ·
 `memory/project/unnamed-keys.txt`, with its widen record in this build's `build/` folder
 
 `tools/memory-tree/gen_build_index.py` · `tools/memory-tree/record-kinds.toml`
 
-`tools/govkit/usage.toml` · `tools/run-gates/selftest-budgets.txt`
+`tools/govkit/usage.toml` · `tools/run-gates/selftest-budgets.txt` · `tools/govkit/registry.toml` and
+`tools/gate-legs.json`, for the ceiling of the leg `improve selftest`
 
-`help/improve.md` · `help/README.md` · `WIRE-INTO-PROJECT.md` · `memory/map/features/improve.md`, with the map's
-generated files · `memory/builds/aHonedEdge/BACKLOG.md`
+`help/improve.md` · `help/README.md` · `help/policy.md`, for its list of keys with a consumer · `WIRE-INTO-PROJECT.md` ·
+`memory/map/features/improve.md`, with the map's generated files · `memory/builds/aHonedEdge/BACKLOG.md`
+
+`memory/builds/aHonedEdge/build/2026-12-27-build-TOOL-aHonedEdge-1-dossier-improve.md`, the dossier's prose record ·
+`memory/guides/SESSION-KICKOFF.md`, for its last-audit stamp, since the leg manifest is a path it watches
 
 ### Bug classes
 
@@ -433,7 +456,7 @@ generated files · `memory/builds/aHonedEdge/BACKLOG.md`
 
 ## 7. Gates
 
-`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `writing practice (records and units)` · `recall floor` · `recall floor arms` · `improve selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `scratch-guard self-test` · `tier2-review self-test` · `policy fixtures`
+`memory hygiene` · `spec tokens (a spec's own names resolve)` · `lexicon naming predicates` · `writing practice (records and units)` · `recall floor` · `recall floor arms` · `improve selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `branch-guard self-test` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `scratch-guard self-test` · `tier2-review self-test` · `policy fixtures` · `adopt instructions selftest` · `run-gates gov canary` · `measure-legs selftest` · `run-gates canary`
 
 The close runs these. A held suite runs only on the owner's typed opt-in, so each arm is observed RED and then GREEN by a
 direct call of `run_step`, and the driver's by the commands of AC2 and AC3. The budget row of `improve selftest` is
@@ -477,6 +500,12 @@ New arm: tools/unattended/unattended.test.sh · covers AC2 AC3 · the refusal ta
 ## 9. Revision log
 
 - rev-1 · 2026-12-27 · initial draft.
+- rev-2 · 2026-12-27 · §3 §4 §7 · folds `2026-12-27-build-TOOL-aHonedEdge-3-deviation-8`,
+  `2026-12-27-build-TOOL-aHonedEdge-3-deviation-9`, `2026-12-27-build-TOOL-aHonedEdge-3-deviation-10` and
+  `2026-12-27-build-TOOL-aHonedEdge-3-deviation-11`; the §3 edge to `TOOL-aHonedEdge-4` names all
+  that unit consumes. The leg line of §7 also names the four legs whose guards the added files trip.
+  `resolve_driver` came with the red fix for the leg `install-prefix (shipped surface)`, and §4 names
+  `memory/project/shell-role.txt`.
 
 ## 10. Reuse audit
 
