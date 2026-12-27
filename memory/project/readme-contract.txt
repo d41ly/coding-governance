@@ -296,3 +296,4 @@ memory/builds/aStandingOrder/README.md	bound	1	ccbb7bf1e83239cf8225a97f2be3ebe1c
 memory/builds/aSkippedRung/README.md	bound	1	444ea8d9556784215fe8154f3136508d3a82a23f	seeded
 memory/builds/aFittedClock/README.md	bound	1	444ea8d9556784215fe8154f3136508d3a82a23f	seeded
 memory/builds/aRoomierLatch/README.md	bound	1	7a43f14791bff407b431e5b94272416488d4b413	seeded
+memory/builds/aDistantLatch/README.md	bound	1	ceaf112cfab3e0ee85cfbf2ac3012effa121b2c4	seeded
