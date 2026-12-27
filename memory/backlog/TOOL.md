@@ -632,7 +632,7 @@ Cite ids, never line numbers.
 | [TOOL-dHonouredPark-8](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | --review keys its convergence loop on --subject alone, so a build's… |
 | [TOOL-dHonouredPark-9](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | The verdict-epoch bump is only ever discovered AFTER a red bar.… |
 | [TOOL-dHonouredPark-10](../builds/dHonouredPark/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-25 | check 29 has no terminal-run exemption, so an ABORTED run that used the… |
-| [TOOL-dIndexedDesign-17](../builds/dIndexedDesign/BACKLOG.md) | INPROGRESS | MED | TOOL-dIndexedDesign-38 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
+| [TOOL-dIndexedDesign-17](../builds/dIndexedDesign/BACKLOG.md) | INPROGRESS | MED | TOOL-dIndexedDesign-40 | 2026-10-21 | build every roster unit of this build from its spec, filed by the… |
 | [TOOL-dIndexedDesign-30](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-10-28 | TWO DECLARED-DIRECTION CLASSIFIERS. PLAY-dOrderedCharter-36 S5 specs a… |
 | [TOOL-dIndexedDesign-55](../builds/dIndexedDesign/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE BUILD OWES ITSELF ITS COVERAGE READING. Under… |
 | [TOOL-dIndexedDesign-56](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | THE SCOPE SECTION READS structure. By… |
@@ -644,6 +644,7 @@ Cite ids, never line numbers.
 | [TOOL-dIndexedDesign-62](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-26 | EVERY EXPERIMENT ENTRY IS HELD TO ONE FAN. tools/runtime/shape.py… |
 | [TOOL-dIndexedDesign-63](../builds/dIndexedDesign/BACKLOG.md) | OPEN | MED | — | 2026-12-26 | THE SCOUT'S BUG CLASSES WAIT ON THEIR REPLAY. TOOL-dIndexedDesign-14… |
 | [TOOL-dIndexedDesign-64](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THE PLACEMENT TABLE STILL HOLDS THE DESIGN ROUTE FOR THE OWNER.… |
+| [TOOL-dIndexedDesign-65](../builds/dIndexedDesign/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THREE SPEC CUTOFFS LANDED BLANK. TOOL-dIndexedDesign-38 §8 F3 leaves… |
 | [TOOL-dLandedOwners-5](../builds/dLandedOwners/BACKLOG.md) | OPEN | MED | — | 2026-11-19 | DDECLAREDLOOP'S PENDING REVIEW CYCLE ROW READS STALE NOW THAT ITS BUILD… |
 | [TOOL-dLightToll-7](../builds/dLightToll/BACKLOG.md) | OPEN | MED | — | 2026-12-20 | THE CLOSING REVIEW'S FOUR MEDIUMS, BATCHED. Round 1 of the closing diff… |
 | [TOOL-dLinkedLibrary-27](../builds/dLinkedLibrary/BACKLOG.md) | OPEN | LOW | — | 2026-10-26 | A REUSE ENTRY BESIDE ITS DOSSIER IS NO OVERLAY PART.… |
