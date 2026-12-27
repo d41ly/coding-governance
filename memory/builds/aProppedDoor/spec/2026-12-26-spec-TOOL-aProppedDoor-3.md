@@ -19,6 +19,7 @@
 | [2026-12-26-build-TOOL-aProppedDoor-3-widen-10.md](../build/2026-12-26-build-TOOL-aProppedDoor-3-widen-10.md) | widen | — |
 | [2026-12-26-build-TOOL-aProppedDoor-3-widen-3.md](../build/2026-12-26-build-TOOL-aProppedDoor-3-widen-3.md) | widen | — |
 | [2026-12-26-build-TOOL-aProppedDoor-3-widen-9.md](../build/2026-12-26-build-TOOL-aProppedDoor-3-widen-9.md) | widen | — |
+| [2026-12-27-build-TOOL-aProppedDoor-1-runlog-b6a97039.md](../build/2026-12-27-build-TOOL-aProppedDoor-1-runlog-b6a97039.md) | log | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-27-build-TOOL-aProppedDoor-1-seen-red.md](../build/2026-12-27-build-TOOL-aProppedDoor-1-seen-red.md) | journal | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 |
 | [2026-12-27-build-TOOL-aProppedDoor-3-red-fix-7.md](../build/2026-12-27-build-TOOL-aProppedDoor-3-red-fix-7.md) | red-fix | — |
 | [2026-12-27-build-TOOL-aProppedDoor-3-red-fix-8.md](../build/2026-12-27-build-TOOL-aProppedDoor-3-red-fix-8.md) | red-fix | — |

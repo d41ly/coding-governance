@@ -70,7 +70,7 @@ ids TOOL-aProppedDoor-15 TOOL-aProppedDoor-16
 | [TOOL-aProppedDoor-8 — the stop guard's refusals start again when the run makes a commit](spec/2026-12-26-spec-TOOL-aProppedDoor-8.md) | 5 | 1 | CLOSED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 131 bound to this build, across 4 record folder(s).
+Records: 132 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -110,7 +110,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | widen | `2026-12-26-build-TOOL-aProppedDoor-8-widen-7.md`, `2026-12-26-build-TOOL-aProppedDoor-5-widen-5.md` and 8 more under build/ |
 | leg-tail | `2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-9.md`, `2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-8.md` and 7 more under build/ |
 | flake | `2026-12-27-build-TOOL-aProppedDoor-1-flake-4.md`, `2026-12-27-build-TOOL-aProppedDoor-1-flake-3.md` and 2 more under build/ |
-| logs | `2026-12-27-build-TOOL-aProppedDoor-4-4-stop-copy-script.txt`, `2026-12-27-build-TOOL-aProppedDoor-4-3-acceptance-script.txt` and 11 more under build/ |
+| logs | `2026-12-27-build-TOOL-aProppedDoor-4-4-stop-copy-script.txt`, `2026-12-27-build-TOOL-aProppedDoor-4-3-acceptance-script.txt` and 12 more under build/ |
 | open asks | `BACKLOG.md`, 8 open |
 | card ref | `refs/gov/builds/aProppedDoor/card` |
 <!-- /gen:build-routes -->
