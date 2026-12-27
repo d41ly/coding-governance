@@ -18,6 +18,7 @@
 | [2026-10-28-prompt-TOOL-dIndexedDesign-41-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-41-1-spec-writer.md) | journal | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-41-promoted-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-41-promoted-fix-brief.md) | research | TOOL-dIndexedDesign-46 |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-41-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-41-build-brief.md) | research | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-41-fold.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-41-fold.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-39-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-46 |
 
 <!-- /gen:spec-records -->
