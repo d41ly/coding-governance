@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-13 — `deploy.core`: the core checks read on the landed tree, the per-SHA verdict and the patch a red files
 
-**Status:** INPROGRESS · rev-7 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 9 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-41
+**Status:** CLOSED · rev-7 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 9 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-41
 
 **Carries:** cl-dClosedLoop-0423@a0a019f7 whole
 **Carries:** node:item.deploy.core
@@ -29,6 +29,7 @@
 | [2026-12-27-prompt-DEPL-dShippedRelease-13-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-13-build-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-build-brief.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-13-fix-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-fix-brief.md) | research | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-13-fold-2.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-fold-2.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-13-fold.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-13-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-1-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-10 DEPL-dShippedRelease-21 DEPL-dShippedRelease-23 DEPL-dShippedRelease-31 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12 DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-4 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-6 DEPL-dShippedRelease-27 DEPL-dShippedRelease-5 DEPL-dShippedRelease-30 DEPL-dShippedRelease-3 DEPL-dShippedRelease-25 DEPL-dShippedRelease-7 DEPL-dShippedRelease-16 DEPL-dShippedRelease-20 DEPL-dShippedRelease-17 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-18 DEPL-dShippedRelease-24 DEPL-dShippedRelease-8 DEPL-dShippedRelease-26 DEPL-dShippedRelease-19 DEPL-dShippedRelease-22 DEPL-dShippedRelease-9 |
 

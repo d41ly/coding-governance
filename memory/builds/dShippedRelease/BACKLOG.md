@@ -30,6 +30,7 @@
 - DEPL-dShippedRelease-152 · filed 2026-12-26 · A QUEUE HEAD THAT DECLARED NO WAIT CANNOT BE MOVED BY ITS OWNER. The `leave-queue` answer DEPL-dShippedRelease-71 built rides the owner item its `landing-turn` wait raises, so a live head whose landing read `unreachable`, and which never declared that wait, has no item to answer and holds every later build until its lease ends (that unit's builder, by reading) · accept such a head gets an owner item that offers `leave-queue`, seen on a plant with an unreachable head
 - DEPL-dShippedRelease-153 · filed 2026-12-26 · THE LANDING FIXTURE LEG RUNS ITS CASES ONE AFTER ANOTHER IN EVERY FULL BAR. The leg `deploy items` runs `tools/loop/deploy_fixture.py --all` with no guard, each case over clones of its own, and DEPL-dShippedRelease-93 had to raise its ceiling after three more cases; later units of this build add more · accept the cases run beside each other under a declared bound, or the leg carries a guard, and the ceiling falls with the measured time
 - DEPL-dShippedRelease-154 · filed 2026-12-27 · THE AUDIT CALLS A LIVE PASS IN A WORKTREE STALLED. `tools/unattended/unattended.sh --audit` and the `tree idle` half of `--wake` read the run's own tree for the last write and the last commit, so DEPL-dShippedRelease-2, building in the worktree the unit harness gave it, read `STALLED` with the remedy to stop its task while its builder had written there seconds before · accept a dispatched pass whose own worktree was written inside the bound reads live, seen on a planted pass tree
+- DEPL-dShippedRelease-155 · filed 2026-12-27 · NO SUITE ROW REACHES A POST-MERGE BAR THAT DID NOT START. `tools/push-main.sh#cmd_post_merge` exits 1 where `run_post_merge` leaves no log, and the arms checker signs that exit with the message of the exit above it, which row pm11 asserts, so the leg is green over an exit no row runs (DEPL-dShippedRelease-13's fix builder, by reading; the first pass saw it by hand) · accept a row of `tools/push-main.test.sh` runs `--post-merge` over a bar that cannot start and owes exit 1 with its own line
 
 ## Dispositions
 
@@ -89,3 +90,5 @@
 - KEEP · DEPL-dShippedRelease-153 · filed by an unattended run; worth settling before this build's own landing
 - SEV · DEPL-dShippedRelease-154 · MED · a driver that takes the remedy at its word stops a working builder and loses its pass
 - KEEP · DEPL-dShippedRelease-154 · filed by an unattended run; kin of DEPL-dShippedRelease-148, the same blind spot in the position engine
+- SEV · DEPL-dShippedRelease-155 · LOW · the exit was seen to work by hand, and only its regression would go unseen
+- KEEP · DEPL-dShippedRelease-155 · filed by an unattended run; the next unit that writes the lander's suite may take it
