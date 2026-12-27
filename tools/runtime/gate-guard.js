@@ -1238,7 +1238,7 @@ function checkAttended(root, slug, session) {
     if (!bash) return false
     const r = require('child_process').spawnSync(bash,
       [...argv, 'lifecycle.py', 'attendance', '--build', slug, '--cached', '--adds', 'ask-live'],
-      { cwd: root, stdio: 'ignore', timeout: ATTENDED_BOUND_MS, windowsHide: true,
+      { cwd: root, stdio: 'ignore', encoding: 'utf8', timeout: ATTENDED_BOUND_MS, windowsHide: true,
         env: Object.assign({}, process.env, { CLAUDE_CODE_SESSION_ID: session }) })
     return r.status === 0
   } catch {
