@@ -43,3 +43,6 @@ base: ecb1e197e719c705c724a65dfb7630a1c95d0523
 2026-12-27T09:36:46Z draw · fix-pass · TOOL-aLeanOrder-1 · 3/6 · 20261227T093646Z-3d6df9
 
 2026-12-27T09:36:46Z dispatch · item 785b7bdf TOOL-aLeanOrder-1 · reason tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/agents/gov-builder.agent.md tools/roles/agents/gov-spec-writer.agent.md tools/runtime/owner_fixture.py memory/project/shell-role.txt
+2026-12-27T10:22:08Z draw · fix-pass · TOOL-aLeanOrder-1 · 4/6 · 20261227T102208Z-bb5cda
+
+2026-12-27T10:22:08Z dispatch · item 8cb466ff TOOL-aLeanOrder-1 · reason tools/roles/handoff.py tools/roles/adopt-roles.test.sh tools/roles/agents/gov-builder.agent.md tools/roles/agents/gov-spec-writer.agent.md memory/project/shell-role.txt
