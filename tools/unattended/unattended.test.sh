@@ -5026,11 +5026,11 @@ hit "$(run_hostile_verb lease 'yes\nphase: LANDED')" "lease — off"
 hit "$(run_hostile_verb deploy 'yes\nphase: LANDED')" "landing — not written: RUN_CLAIMS is off"
 # ---- DEPL-dShippedRelease-4: the walk after a landing, and each item that writes, is dark there too, exit 0; a form
 # ---- no item takes, a slug that is no folder name and an item with no landed commit to read are each exit 2.
-for _dv in "run tRun $BASE" "notify tRun $BASE" "snapshot tRun" "unlease tRun $BASE" "close tRun $BASE --release-outcome verified"; do
+for _dv in "run tRun $BASE" "recommend tRun $BASE" "notify tRun $BASE" "snapshot tRun" "unlease tRun $BASE" "close tRun $BASE --release-outcome verified"; do
   out=$(run --deploy $_dv); rc=$?
   same "DSR4 --deploy $_dv is dark, exit 0" "$rc · $out" "0 · deploy — dark: RUN_CLAIMS is off"
 done
-_dv="landing — not written: the form is --deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for current, mandate, parents, snapshot, --deploy <item> <slug> [<sha>] for record, distill, core, notify, unlease, close, close taking --release-outcome <kind> last, and --deploy field <sha> <key> <text>"
+_dv="landing — not written: the form is --deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for current, mandate, parents, land, snapshot, --deploy <item> <slug> [<sha>] for record, distill, core, recommend, notify, unlease, close, close taking --release-outcome <kind> last, and --deploy field <sha> <key> <text>"
 for _df in "nothing tRun" "current tRun $BASE" "close tRun $BASE --release-outcome" "run"; do
   out=$(run --deploy $_df); rc=$?
   same "DSR4 --deploy $_df is no form, exit 2" "$rc · $out" "2 · $_dv"
@@ -21834,6 +21834,15 @@ cl_out=$(cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s2 GOV_RUNLO
 same "DSR4 --deploy unlease as a session holding no build lease exits 2" "$cl_rc" "2"; hit "$cl_out" "unlease — refused · not-holder"
 cl_out=$(cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "$SCRIPT" --deploy unlease tFix nosuch 2>&1); cl_rc=$?
 same "DSR4 --deploy unlease of no commit exits 2" "$cl_rc · $cl_out" "2 · unlease — not done · nosuch names no commit here and is no full sha"
+# ---- DEPL-dShippedRelease-58: the recommendation of a landing is refused before the scoring where the commit is not
+# ---- here, and where the index holds anything else, which its own commit would carry.
+cl_out=$(cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "$SCRIPT" --deploy recommend tFix nosuch 2>&1); cl_rc=$?
+same "DSR58 --deploy recommend over no commit exits 2" "$cl_rc · $cl_out" "2 · recommend — not recorded · nosuch names no commit here"
+: > "$LF/c1/held.txt"; git -C "$LF/c1" add held.txt
+cl_out=$(cd "$LF/c1" && USERNAME=daily-agent CLAUDE_CODE_SESSION_ID=s1 GOV_RUNLOG=0 bash "$SCRIPT" --deploy recommend tFix HEAD 2>&1); cl_rc=$?
+same "DSR58 --deploy recommend over a staged change exits 2" "$cl_rc · $cl_out" \
+  "2 · recommend — $(git -C "$LF/c1" rev-parse HEAD | cut -c1-8) · not recorded · the index holds staged changes, and this commits its record alone"
+git -C "$LF/c1" rm -q -f --cached held.txt; rm -f "$LF/c1/held.txt"
 same "WOM58 S7/S9 ...and the build lease s1 holds is unmoved" "$(git --git-dir="$LF/origin.git" rev-parse -q --verify refs/gov/leases/tFix/build)" "$cl_tip"
 # ---- AC19: CLAIM_MODES names `lease`; the GH19 arm above holds its eight cells typed.
 hit  "$gc_modes" "lease"

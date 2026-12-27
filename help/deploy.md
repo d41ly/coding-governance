@@ -172,19 +172,23 @@ A landing is not the end of a build. The steps around it run in one order, and o
 <!-- run: no — writes refs on the remote and commits, and carries placeholders the shell reads as redirects -->
 ```bash
 bash tools/unattended/unattended.sh --deploy run <slug> --to-land
+bash tools/unattended/unattended.sh --deploy land <slug>
 bash tools/unattended/unattended.sh --deploy run <slug> <sha>
 ```
 
-The first form runs the steps before the landing: run it after the last `--prepare` and before `--close`. The second runs
-those after the landing. `--landed` prints it for you as its last line, with the commit filled in.
+The first form runs the steps before the landing: run it after the last `--prepare` and before `--close`. `--deploy land`
+is the landing: run it after `--close`, and then `--landed`. The last form runs the steps after the landing. `--landed`
+prints it for you as its last line, with the commit filled in.
 
 | Step | What it does | It stops the run when |
 |---|---|---|
 | `current` | checks that a green bar still stands for the tree you are about to land, and keeps the answer at `refs/gov/comparison/<sha>` | the tree has no green bar, or the default branch moved since. Exit 1: prepare and test again |
 | `mandate` | checks that the owner let this build land, by the policy key `autonomy` | nobody did. Exit 1 |
 | `parents` | checks that every parent build has landed | one has not, exit 3, or one ended without landing, exit 4 |
+| `land` | puts the build in the landing queue, then runs your lander once. No `run` form includes it | another build or a parent is ahead, or the remote did not answer: exit 3, run it again. The merge bar refused: exit 4, prepare and test again |
 | `core` | the full bar on the landed commit, described above | the bar still runs, exit 3. The `record` step runs first, so the landing has its record, `core` reading `pending`, for as long as the bar takes |
 | `record`, `distill` | the record, and its line on the decision rows | the write failed |
+| `recommend` | records whether this landing should be reviewed, one record per landing, committed on your branch. No signal is read at this stage yet, so it says `unarmed` | another change is staged, or the commit was refused. Exit 2 |
 | `notify` | makes sure that each build that depends on this one was told of the landing, once | a message could not be posted. Exit 1 |
 | `snapshot` | saves the build's card in the build folder, one commit on your branch | the card was not saved. Exit 2 |
 | `unlease` | copies the build's mail into its folder, lands that copy, deletes the mail from the remote, and ends the build's leases | the copy could not land. Exit 3, and nothing was deleted |
@@ -195,17 +199,21 @@ You can also run one step alone, with its name in place of `run`: `--deploy curr
 A step that has no command yet prints `unarmed`, and one that another build will bring prints `stand-in`. Neither is a pass.
 The run goes on past both.
 
+The lander also works without `--deploy land`: `push-main.sh --land --slug <slug>` lands the build and gives it no place in
+the queue. A build landed by `LANDER_MODE="primary"` has no prepared merge, so it always lands that way, by
+`push-main.sh --slug <slug>`.
+
 **Exit 3 means wait, not failure.** Run the same command again later, on this machine or on another. Each step finds what
 it did before and does it once, so nothing is posted, landed or deleted twice.
 
-Run the second form from a clean run branch that holds the landed commit, not from the default branch. `unlease` and
+Run the last form from a clean run branch that holds the landed commit, not from the default branch. `unlease` and
 `close` each make a commit there and land it with your lander, so the merge bar checks it like any landing. One landing is
 enough when nothing holds the close.
 
 ### If the machine stops in the middle
 
 The build's lease stays live after `--landed`, until `unlease` ends it. If the session that landed the build dies, another
-one can take the build over once the lease is stale, and run the second form:
+one can take the build over once the lease is stale, and run the last form:
 
 <!-- run: no — writes a lease on the remote, and carries placeholders the shell reads as redirects -->
 ```bash
@@ -231,7 +239,7 @@ item. To end the wait, write the exception above or raise that key, then run `--
 `--close` is another command. It runs before the push and checks that the build is finished. `--deploy close` runs after the
 push and records that the build is over.
 
-With `RUN_CLAIMS` off there is no lease to end: the second form prints `deploy — dark: RUN_CLAIMS is off` and does nothing.
+With `RUN_CLAIMS` off there is no lease to end: the last form prints `deploy — dark: RUN_CLAIMS is off` and does nothing.
 
 ## Fill in a field
 

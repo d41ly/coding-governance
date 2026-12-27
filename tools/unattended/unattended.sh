@@ -67,6 +67,8 @@
 #   unattended.sh --card-ref lookup <slug>                         # that ref read into this node's cache, read-only: its commit and message, `card-ref — none` or `— off`; 0 read, 2 not read
 #   unattended.sh --deploy run <slug> [<sha>] [--to-land]          # Deploy's items walked in their needs order, each through its own verb: with --to-land those before the landing, else those after it; the first non-zero exit stops the walk and is its own, 3 held; 0 walked, or off, 2 refused
 #   unattended.sh --deploy current|mandate|parents|snapshot <slug>   # one item on the build alone: the graded tree against the tip about to land, the owner's gate, each parent landed, the card's terminal snapshot; 0 goes on, 1 stale or not authorized, 2 not read or not written, 3 a parent awaited, 4 a parent withdrawn
+#   unattended.sh --deploy land <slug>                             # deploy.land: the build put in the landing queue, then the lander's --land run once from this tree and its outcome routed; 0 the remote holds the landing, 2 nothing tried, 3 held or unreachable, 4 refused, back to Test
+#   unattended.sh --deploy recommend <slug> [<sha>]                # deploy.recommend: the deploy stage scored by --recommend, its one record per landing committed alone; 0 recorded, already recorded, no unit to anchor one, or off, 1 refused by --recommend, 2 not read or not committed
 #   unattended.sh --deploy notify <slug> [<sha>]                   # deploy.notify: each dependent's landed notice found, a missing one posted once; 0 each posted, or off, 1 one not posted, 2 not read
 #   unattended.sh --deploy unlease <slug> [<sha>]                  # deploy.unlease: the build's mail copied and landed, its refs pruned, each unit lease and the build lease written landed; 0 closed or off, 2 refused or not done, 3 held
 #   unattended.sh --deploy close <slug> [<sha>] [--release-outcome <kind>]   # deploy.close: the three terms graded, then the build's transition into landed recorded and landed; 0 closed or off, 2 not recorded, 3 held, the term named
@@ -6093,6 +6095,45 @@ run_landing_core() { # slug · sha -> 0 green or red, each on the record; 2 no a
   return "$_bd_rc" # passes the loop kit's exit through: 0 2 3 4
 }
 
+# `--deploy recommend`, item.deploy.recommend (DEPL-dShippedRelease-58 S1): `run_recommend` at the deploy stage. That verb
+# writes a record at each call and leaves it staged, and the card snapshot and the records landing that follow each refuse
+# a tree so left, so the record is committed here, alone. ONE RECORD PER LANDING: a deploy-stage record of the build folder
+# that the landed commit's tree lacks was made after that landing, so it is named and none is written; one that a killed
+# run left staged is committed. An index holding anything else is refused before the scoring, which would stage beside it.
+# WHAT THIS DOES NOT CHECK: a record another session made for the same landing and has not landed, which no tree here holds.
+read_landed_recommendation() { # slug · full landed sha -> the path of the first such record on stdout, nothing where there is none
+  local f rel n top="" got=""
+  for f in "$ROOT/$M/builds/$1/build/"*-recommendation-*.md; do
+    [ -f "$f" ] && grep -q '^- \*\*Stage:\*\* deploy[[:space:]]*$' "$f" || continue
+    rel="$M/builds/$1/build/${f##*/}"; n=${f##*-recommendation-}; n=${n%.md}
+    case "$n" in ''|*[!0-9]*) continue ;; esac
+    GIT cat-file -e "$2:$rel" 2>/dev/null && continue
+    if [ -z "$top" ] || [ "$((10#$n))" -lt "$top" ]; then top=$((10#$n)); got=$rel; fi
+  done
+  [ -z "$got" ] || printf '%s\n' "$got"
+}
+run_deploy_recommend() { # slug · landed sha -> 0 recorded, already recorded or no unit to anchor one; 1 refused by --recommend; 2 not read or not committed
+  local slug="$1" sha rec
+  if ! sha=$(resolve_landing_sha "$2") || ! GIT cat-file -e "$sha^{commit}" 2>/dev/null; then
+    echo "recommend — not recorded · $2 names no commit here"; return 2
+  fi
+  rec=$(read_landed_recommendation "$slug" "$sha")
+  if [ -n "$rec" ] && GIT cat-file -e "HEAD:$rec" 2>/dev/null; then echo "recommend — ${sha:0:8} · already recorded · $rec"; return 0; fi
+  GIT diff --cached --quiet -- ":(top)" ${rec:+":(top,exclude)$rec"} \
+    || { echo "recommend — ${sha:0:8} · not recorded · the index holds staged changes, and this commits its record alone"; return 2; }
+  if [ -z "$rec" ]; then
+    run_recommend "$slug" deploy "" "" || return # passes run_recommend's exit through: 1
+    rec=$(read_landed_recommendation "$slug" "$sha")
+    [ -n "$rec" ] || return 0   # no unit anchors a record, as the line above it said
+  fi
+  RB_OUT=""
+  if ! stage_runmd "$rec" || ! run_bounded git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" commit -q -m "records($slug): the deploy recommendation on ${sha:0:8}" -m "Pass: none"; then
+    [ -z "$RB_OUT" ] || printf '%s\n' "$RB_OUT" | sed 's/^/    /'
+    echo "recommend — ${sha:0:8} · not committed · $rec is left as it is, and the same command commits it"; return 2
+  fi
+  echo "recommend — ${sha:0:8} · recorded · $rec"
+}
+
 # THE ITEMS AROUND THE LANDING (DEPL-dShippedRelease-4 S1 to S11). `--deploy <item> <slug> [<sha>]` runs one item of
 # Deploy's program; DEPLOY_SLUG_VERBS names the items that take the build alone and DEPLOY_SHA_VERBS those that take
 # the landed commit too, `read_landing_commit`'s over the build's run-state file where none is given. The walk,
@@ -6100,11 +6141,14 @@ run_landing_core() { # slug · sha -> 0 green or red, each on the record; 2 no a
 # The loop kit's `deploy_items.py` holds the walk and every item's judgement; the two below that land a commit do it
 # here, by `run_records_landing`. `--deploy unlease` is `run_unlease <slug> --as landed`, every write under
 # GOV_DOOR_VERB `deploy.unlease`, a closing verb of the record door. `--deploy close` prints `close — <slug> ·
-# closed · <sha8>` once the transition's commit is on the default branch.
-# DARK: while RUN_CLAIMS is not `on` a verb that would write a lease, a message, a card or a transition prints
-# `deploy — dark: RUN_CLAIMS is off`, exit 0. `current`, `mandate` and `parents` read, so they answer either way.
-DEPLOY_SLUG_VERBS="current mandate parents snapshot"
-DEPLOY_SHA_VERBS="record distill core notify unlease close"
+# closed · <sha8>` once the transition's commit is on the default branch. `--deploy land` is the landing itself, the item
+# the walk stops short of and starts after: the loop kit's `land`, which queues the build and runs the lander's `--land`,
+# so a landing takes its place in the queue, which a bare lander does not give it (DEPL-dShippedRelease-58 S1).
+# DARK: while RUN_CLAIMS is not `on` a verb that would write a lease, a message, a card, a transition or a
+# recommendation prints `deploy — dark: RUN_CLAIMS is off`, exit 0. `current`, `mandate` and `parents` read, so they
+# answer either way, and `land` lands either way, no queue being kept then.
+DEPLOY_SLUG_VERBS="current mandate parents land snapshot"
+DEPLOY_SHA_VERBS="record distill core recommend notify unlease close"
 DEPLOY_FORMS="--deploy run <slug> [<sha>] [--to-land], --deploy <item> <slug> for ${DEPLOY_SLUG_VERBS// /, }, --deploy <item> <slug> [<sha>] for ${DEPLOY_SHA_VERBS// /, }, close taking --release-outcome <kind> last, and --deploy field <sha> <key> <text>"
 run_deploy_program() { # deploy_items.py's verb and arguments -> its exit, its lines printed as they come; 2 where the loop kit does not resolve
   resolve_position_engine deploy_items.py || { echo "deploy — not run: the loop kit's deploy_items.py or python does not resolve beside this kit"; return 2; }
@@ -6128,7 +6172,7 @@ run_deploy_verb() { # run|field|<item> · its arguments -> the item's exit; 2 fo
   check_slug_shape "$slug" || { echo "deploy — not run: the build is no build-folder name: $slug"; return 2; }
   if [ "$RUN_CLAIMS" != on ]; then
     case "$verb$to" in
-      snapshot|notify|unlease|close|run) echo "deploy — dark: RUN_CLAIMS is off"; return 0 ;;
+      snapshot|recommend|notify|unlease|close|run) echo "deploy — dark: RUN_CLAIMS is off"; return 0 ;;
       run--to-land) echo "deploy — dark: RUN_CLAIMS is off, so the items before the landing answer and write nothing" ;;
     esac
   fi
@@ -6144,6 +6188,7 @@ run_deploy_verb() { # run|field|<item> · its arguments -> the item's exit; 2 fo
     record) write_landing_record "$slug" "$sha" ;;
     distill) write_landing_distill "$slug" "$sha" ;;
     core) run_landing_core "$slug" "$sha" ;;
+    recommend) run_deploy_recommend "$slug" "$sha" ;;
     unlease)
       out=$(resolve_landing_sha "$sha") || { echo "unlease — not done · $sha names no commit here and is no full sha"; return 2; }
       run_unlease "$slug" --as landed "$out" ;;
@@ -6158,7 +6203,7 @@ run_deploy_verb() { # run|field|<item> · its arguments -> the item's exit; 2 fo
       echo "close — $slug · closed · ${sha:0:8}" ;;
     notify) run_deploy_program notify "$slug" "$sha" ;;
     run) run_deploy_program run "$slug" ${sha:+"$sha"} ${to:+"$to"} ;;
-    parents) run_deploy_program parents --build "$slug" ;;
+    parents|land) run_deploy_program "$verb" --build "$slug" ;;
     *) run_deploy_program "$verb" "$slug" ;;
   esac
 }

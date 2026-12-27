@@ -9163,6 +9163,11 @@
       "file": "tools/runtime/act_binding.py"
     },
     {
+      "id": "check_deploy_items_wired",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_deploy_shapes",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -10731,6 +10736,11 @@
       "id": "check_item_seeds",
       "kind": "function",
       "file": "tools/loop/loop_lib.py"
+    },
+    {
+      "id": "check_items_wired",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_join",
@@ -12991,6 +13001,11 @@
       "id": "check_recipient_bound",
       "kind": "function",
       "file": "tools/runtime/session_node.py"
+    },
+    {
+      "id": "check_recommend_once",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_recommendation_fields",
@@ -34583,6 +34598,11 @@
       "file": "tools/process-monitor/owner.py"
     },
     {
+      "id": "read_command_adapters",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_command_members",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
@@ -35286,6 +35306,11 @@
       "id": "read_document_registry",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "read_documented_order",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "read_door_record",
@@ -37446,6 +37471,11 @@
       "id": "read_landed_range",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
+    },
+    {
+      "id": "read_landed_recommendation",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "read_landed_revision",
@@ -54909,6 +54939,11 @@
     },
     {
       "id": "run_deploy_program",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "run_deploy_recommend",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },

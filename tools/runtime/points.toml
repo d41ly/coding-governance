@@ -205,7 +205,9 @@ point = "point.command-adapters"
 name = "lander"
 commands = ["deploy.land"]
 class = "reconcile"
-run = ["bash", "{prefix}/push-main.sh"]
+kit = "unattended"
+anchor = "unattended.sh"
+run = ["bash", "{tool}", "--deploy", "land", "{slug}"]   # the landing queue, then the lander (DEPL-dShippedRelease-58 S2)
 probe = ["git", "merge-base", "--is-ancestor", "HEAD", "refs/remotes/origin/HEAD"]   # origin already holds the expected sha
 tenancy = "project"
 retention = "forever"
@@ -213,7 +215,10 @@ region = "remote"
 grant = { service = "local", scopes = [], secret = "anonymous" }
 
 # The core Deploy items (DEPL-dShippedRelease-4 S14): each is the unattended driver's `--deploy <item> <slug>`, which
-# takes the landed commit off the build's run-state file, and each is idempotent, so a second run finds its effect.
+# takes the landed commit off the build's run-state file, and each is idempotent, so a second run finds its effect. The
+# `lander` row above is the same call of the landing item. The loop kit's `deploy_items.py check-wired` joins these rows
+# to the items and to the driver's verbs (DEPL-dShippedRelease-58 S4): `owed`, on a row whose verb the driver lacks,
+# names the unit that builds it, which deletes the field in the same landing.
 [[adapter]]
 point = "point.command-adapters"
 name = "deploy-current"
@@ -235,6 +240,19 @@ class = "idempotent"
 kit = "unattended"
 anchor = "unattended.sh"
 run = ["bash", "{tool}", "--deploy", "mandate", "{slug}"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "deploy-parents"
+commands = ["deploy.parents"]
+class = "idempotent"
+kit = "unattended"
+anchor = "unattended.sh"
+run = ["bash", "{tool}", "--deploy", "parents", "{slug}"]
 tenancy = "project"
 retention = "forever"
 region = "remote"
@@ -281,12 +299,39 @@ grant = { service = "local", scopes = [], secret = "anonymous" }
 
 [[adapter]]
 point = "point.command-adapters"
+name = "deploy-recommend"
+commands = ["deploy.recommend"]
+class = "idempotent"
+kit = "unattended"
+anchor = "unattended.sh"
+run = ["bash", "{tool}", "--deploy", "recommend", "{slug}"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
 name = "deploy-notify"
 commands = ["deploy.notify"]
 class = "idempotent"
 kit = "unattended"
 anchor = "unattended.sh"
 run = ["bash", "{tool}", "--deploy", "notify", "{slug}"]
+tenancy = "project"
+retention = "forever"
+region = "remote"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.command-adapters"
+name = "deploy-released"
+commands = ["deploy.released"]
+class = "idempotent"
+owed = "DEPL-dShippedRelease-5"
+kit = "unattended"
+anchor = "unattended.sh"
+run = ["bash", "{tool}", "--deploy", "released", "{slug}"]
 tenancy = "project"
 retention = "forever"
 region = "remote"
