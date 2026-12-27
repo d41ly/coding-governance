@@ -10973,6 +10973,21 @@
       "file": "tools/loop/placement.py"
     },
     {
+      "id": "check_late_close",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_late_held",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_late_refusals",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_launch_preflight",
       "kind": "function",
       "file": "tools/runtime/preflight.py"
@@ -13096,6 +13111,11 @@
       "id": "check_records",
       "kind": "function",
       "file": "tools/runlog/record.py"
+    },
+    {
+      "id": "check_records_after_close",
+      "kind": "function",
+      "file": "tools/push-main.sh"
     },
     {
       "id": "check_records_held",
@@ -15806,6 +15826,11 @@
       "id": "check_wake_full",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "check_wake_leftover",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "check_walk_exit",
@@ -31878,6 +31903,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "print_standing_close",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "print_start_line",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -41938,6 +41968,11 @@
       "file": "tools/runtime/owner_items.py"
     },
     {
+      "id": "read_session_tree",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "read_set",
       "kind": "function",
       "file": "tools/memory-tree/corpus_ids.py"
@@ -44063,6 +44098,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "read_wake_state",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "read_where",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
@@ -45696,6 +45736,11 @@
       "id": "remove_waiting_row",
       "kind": "function",
       "file": "tools/runtime/ledgers.py"
+    },
+    {
+      "id": "remove_wake_tree",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "remove_wall_watcher",
@@ -57033,6 +57078,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "run_late_records_landing",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "run_launch_fixture",
       "kind": "function",
       "file": "tools/runtime/launch.py"
@@ -59273,6 +59323,11 @@
       "file": "tools/playbook/gov_tag.py"
     },
     {
+      "id": "run_records_acts",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
+    },
+    {
       "id": "run_records_landing",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -60891,6 +60946,11 @@
       "id": "run_waits",
       "kind": "function",
       "file": "tools/runtime/resume-tick.sh"
+    },
+    {
+      "id": "run_wake_landing",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "run_walk_case",
@@ -72086,6 +72146,11 @@
       "id": "write_wake_lease",
       "kind": "function",
       "file": "tools/runtime/waits.py"
+    },
+    {
+      "id": "write_wake_state",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "write_wall_record",

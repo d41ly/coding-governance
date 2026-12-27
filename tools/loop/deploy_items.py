@@ -22,7 +22,7 @@ commit, whose verdict `read-core-verdict` and `core-settled` read (DEPL-dShipped
     python deploy_items.py run <slug> [<sha>] [--to-land] [--root <path>]
     python deploy_items.py current | mandate | snapshot <slug> [--root <path>]
     python deploy_items.py notify <slug> <sha> [--root <path>]
-    python deploy_items.py close <slug> <sha> [--release-outcome <outcome>] [--root <path>]
+    python deploy_items.py close <slug> <sha> [--root <path>]
     python deploy_items.py check-wired [--root <path>]
     python deploy_items.py --fixture --plant <case> [--value <v>]
     python deploy_items.py --selftest
@@ -35,13 +35,13 @@ remote holds, 3 for one that waits, 4 for a route back; `outcome`
 landing record or left for the record's own write to copy, 3 while the bar runs, 4 with an owner item raised;
 `read-core-verdict` 0 for a verdict or `none`, 1 for a refused record; `core-settled` 0 for settled, 1 for open; `run` 0
 for a walk to its end, else the exit of the item that stopped it; `current` 1 for stale; `mandate` 1 for a missing
-authorization; `notify` 1 for a notice not posted; `close` 0 for a transition this tree owes the default branch, 5 for one it
+authorization; `notify` 1 for a notice not posted; `close` 0 for a transition the default branch is owed, 5 for one it
 holds, 3 for a term that does not hold; `check-wired` 1 for an item not wired. Each exits 2 on a refused read.
 `landing-body`, `landing-change` and `landing-distill` are the unattended driver's: they print the text its `--deploy
 record`, `field` and `distill` write, and write nothing. So is `landing-records`, which commits what a records landing
-carries, 0 with a commit to land and 5 with none. Run an item through the driver, `--deploy <item>`: it names the verb the
-record door reads, and lands what `close` records. README.md, "The Deploy items", states the reads and what they do
-not check.
+carries, 0 with a commit to land and 5 with none; `--closing` records there the transition `close` found owed, 3 for one the
+writer refuses. Run an item through the driver, `--deploy <item>`: it names the verb the record door reads, and lands what
+`close` owes. README.md, "The Deploy items", states the reads and what they do not check.
 """
 import argparse
 import calendar
@@ -90,9 +90,10 @@ MERGED = "merged"
 #: The relation keys whose holder replaces its target, and the two that replace a `merged` target alone.
 REPLACING_KEYS = ("supersedes",)
 MERGING_KEYS = ("patches", "amends")
-#: The subject `loop_transition.py` gives the commit of a build's move, which carries no `Pass:` trailer: the one commit
-#: beside a `Pass: none` one that a records landing holds (DEPL-dShippedRelease-59).
-MOVE_SUBJECT = "loop transition(%s): "
+#: The subject `loop_transition.py` gives the commit of a build's move, and the one the kickoff engine gives the card it saves
+#: after that move. Neither carries a `Pass:` trailer, and they are the two commits beside a `Pass: none` one that a records
+#: landing holds (DEPL-dShippedRelease-59, DEPL-dShippedRelease-68).
+MOVE_SUBJECT, CARD_SUBJECT = "loop transition(%s): ", "card snapshot(%s): "
 #: The bounds, in seconds, on one read of the remote, one fetch of its heads and one call of the driver or of a
 #: runtime verb.
 READ_BOUND_S, FETCH_BOUND_S, WAIT_BOUND_S = 60, 300, 600
@@ -850,16 +851,17 @@ def check_owner_order(build, root):
 def test_records_landing(slug, root):
     """Whether what `root`'s HEAD would land is `slug`'s records and nothing else, for a build that has landed: every
     non-merge commit the default branch lacks, one at least, changes the build's own folder alone and carries
-    `Pass: none` or is the commit of the build's move, and a landing record that reads names the build
-    (DEPL-dShippedRelease-59 S1). `RemoteUnanswered` where the remote did not answer, which is neither answer. What it
-    does not check: what a merge commit itself changed, since the lander folds the version mint and the regenerated files
+    `Pass: none` or is the commit of the build's move or of the card saved after it, and a landing record that reads names
+    the build (DEPL-dShippedRelease-59 S1). `RemoteUnanswered` where the remote did not answer, which is neither answer. What
+    it does not check: what a merge commit itself changed, since the lander folds the version mint and the regenerated files
     into the merge it prepares; the bar at the push judges that tree."""
     tip, why = read_advertised_tip(root)
     if not tip:
         raise RemoteUnanswered("the advertised tip is unread: %s" % why)
     rows = read_git(root, "log", "--no-merges", "--format=Pass:%(trailers:key=Pass,valueonly,unfold,separator=%x2C)|%s",
                     "%s..HEAD" % tip)[1].splitlines()
-    odd = [row for row in rows if not row.startswith(("Pass:none|", "Pass:|" + MOVE_SUBJECT % slug))]
+    ours = ("Pass:none|", "Pass:|" + MOVE_SUBJECT % slug, "Pass:|" + CARD_SUBJECT % slug)
+    odd = [row for row in rows if not row.startswith(ours)]
     if not rows or odd or read_foreign_commit(slug, tip, root):
         return False
     rc, said = run_queue_driver(root, READ_QUEUE_SH, LANDING_NS)
@@ -1977,6 +1979,14 @@ def check_records_tree(slug, sha, root):
     return "%s changes a path outside %s/, and a records landing carries no other work" % (other, folder) if other else None
 
 
+def print_standing_close(slug, sha, rev, root):
+    """Whether `rev` holds the transition that closed `slug` over the landing of `sha`, one line naming it where it does."""
+    at = read_close_commit(slug, sha, rev, root)
+    if at:
+        print("%s — %s · its transition stands at %s" % (SAY_CLOSE, slug, at[:8]))
+    return bool(at)
+
+
 def write_close_transition(slug, sha, root, release=None):
     """The build's transition into its landed state, row T3 of the loop table, recorded by `loop_transition.py record` in
     this tree unless it stands already -> 0 it is here and owes its landing, `NOTHING_OWED` the default branch holds it, 3
@@ -1986,9 +1996,7 @@ def write_close_transition(slug, sha, root, release=None):
     if not tip:
         raise ValueError("the advertised tip is unread: %s" % why)
     for rev, rc in ((tip, NOTHING_OWED), ("HEAD", 0)):
-        at = read_close_commit(slug, sha, rev, root)
-        if at:
-            print("%s — %s · its transition stands at %s" % (SAY_CLOSE, slug, at[:8]))
+        if print_standing_close(slug, sha, rev, root):
             return rc
     why = check_records_tree(slug, sha, root)
     if why:
@@ -2004,27 +2012,34 @@ def write_close_transition(slug, sha, root, release=None):
     return EXITS["awaiting"] if held else EXIT_REFUSED
 
 
-def run_deploy_close(slug, sha, root, release=None):
+def run_deploy_close(slug, sha, root):
     """`item.deploy.close`: the build closes where its leases are over, its release lets it and its landed commit's bar is
-    settled -> `write_close_transition`'s exit; 3 naming the first term that does not hold, nothing recorded, and on a filed
-    red the wait that asks again. The driver lands what this records."""
+    settled -> 0 its transition is owed, `NOTHING_OWED` the default branch holds it; 3 naming the first term that does not
+    hold, and on a filed red the wait that asks again. It writes nothing in `root`: no lease is left to land by from here, so
+    the driver records and lands the transition in a tree of its own (DEPL-dShippedRelease-68 S3)."""
     full = resolve_full_sha(sha, root)
     held, why = check_unleased(slug, full, root)
     term = check_close_due(slug, full, root) if held else ("check_unleased", why)
     if term is None:
-        return write_close_transition(slug, full, root, release)
+        tip, why = read_advertised_tip(root)
+        if not tip:
+            raise ValueError("the advertised tip is unread: %s" % why)
+        return NOTHING_OWED if print_standing_close(slug, full, tip, root) else 0
     print("%s — %s · held · %s · %s" % (SAY_CLOSE, slug, *term))
     if term[0] == "check_core_settled" and term[1].startswith("filed "):
         print("%s — %s · %s" % (SAY_CLOSE, slug, write_core_wait(slug, full, root)))
     return EXITS["awaiting"]
 
 
-def run_landing_records(slug, sha, root, closing=False):
+def run_landing_records(slug, sha, root, closing=False, release=None):
     """What the driver's records landing carries, made ready: the mailbox copies of `slug` committed, and the transition
-    where its close is due, so one landing holds both; under `closing` the caller has just written it. A close that is not
-    due, or a move the writer refuses, holds nothing back: `deploy.close` lands it later -> 0 with commits to land,
-    `NOTHING_OWED` with none, the lines printed. ValueError on a tree they cannot land from."""
+    where its close is due, so one landing holds both. A close that is not due, or a move the writer refuses, holds nothing
+    back: `deploy.close` lands it later -> 0 with commits to land, `NOTHING_OWED` with none, the lines printed. ValueError on
+    a tree they cannot land from. Under `closing` it is that later landing: the caller has judged the close, so the
+    transition alone is recorded, `release` a field of it -> `write_close_transition`'s exit."""
     full = resolve_full_sha(sha, root)
+    if closing:
+        return write_close_transition(slug, full, root, release)
     why = check_records_tree(slug, full, root)
     if why:
         raise ValueError(why)
@@ -2035,12 +2050,11 @@ def run_landing_records(slug, sha, root, closing=False):
                             "-m", "Pass: none")
         if rc != 0:
             raise ValueError("git could not commit the mailbox copies of %s, which stay staged" % slug)
-    if not closing:
-        term = check_close_due(slug, full, root)
-        if term is None:
-            write_close_transition(slug, full, root)
-        else:
-            print("records — %s · its close waits · %s · %s" % (slug, *term))
+    term = check_close_due(slug, full, root)
+    if term is None:
+        write_close_transition(slug, full, root)
+    else:
+        print("records — %s · its close waits · %s · %s" % (slug, *term))
     tip, why = read_advertised_tip(root)
     if not tip:
         raise ValueError("the advertised tip is unread: %s" % why)
@@ -2424,10 +2438,8 @@ class LandingWorld:
         write_fixture_commit(self.b, {"memory/builds/%s/README.md" % slug: render_fixture_readme(slug, "", "CLOSED")}, "landed")
         run_fixture_git(self.b, "push", "-q", FIXTURE_REMOTE, "HEAD:main")
 
-    def write_lander_clone(self, clone, slug, loop_kit=True):
-        """`clone` made ready to land `slug` with this tree's own lander: the kits it calls stand at this tree's
-        prefix as launchers of the real ones, unseen by git, the stub hook at the trusted hooks path, the session
-        bound to the node `a`, and a run branch holding one commit."""
+    def render_launchers(self, loop_kit=True):
+        """`{path: text}` of the kits a lander calls, each at this tree's prefix as a launcher of the real one."""
         prefix = derive_rel_path(KIT.parent, next(d for d in KIT.parents if (d / ".git").exists()))
         launch = "import runpy, sys\nsys.path.insert(0, %r)\nsys.argv[0] = %r\nrunpy.run_path(%r, run_name='__main__')\n"
         files = {}
@@ -2438,6 +2450,14 @@ class LandingWorld:
         home, anchor = "unattended", "unattended.sh"
         driver = resolve_kit_dir(home, anchor, KIT) / anchor
         files["%s/%s/%s" % (prefix, home, anchor)] = '#!/usr/bin/env bash\nexec bash "%s" "$@"\n' % driver.as_posix()
+        return files
+
+    def write_lander_clone(self, clone, slug, loop_kit=True):
+        """`clone` made ready to land `slug` with this tree's own lander: the kits it calls as `render_launchers` gives
+        them, unseen by git, the stub hook at the trusted hooks path, the session bound to the node `a`, and a run branch
+        holding one commit."""
+        files = self.render_launchers(loop_kit)
+        prefix = derive_rel_path(KIT.parent, next(d for d in KIT.parents if (d / ".git").exists()))
         files[".git/gov/hooks/pre-push"] = FX_HOOK % {"once": (self.top / ("once-" + clone.name)).as_posix(),
                                                       "bar": self.bar.as_posix()}
         files[".git/info/exclude"] = "/%s/\n" % prefix
@@ -2974,6 +2994,64 @@ def check_landing_class(w):
                 (other["class"], other["from"], other["landing_prior_tip"]) == ("landed-ungated", "remote", prior), other)
 
 
+#: The invocations of the lander's `--records-after-close` that are no call of it, and the whole line each is refused with.
+LATE_USAGE = ((("--land", "--slug", FX_BUILD, "--records-after-close", "--records-after-close"),
+               "push-main: --records-after-close is given twice."),
+              (("--slug", FX_BUILD, "--records-after-close"), "push-main: --records-after-close is --land's alone: push-main.sh "
+               "--land --slug <slug> --records-after-close"),
+              (("--prepare", "--slug", FX_BUILD, "--records-after-close"), "push-main: --records-after-close is --land's alone: "
+               "push-main.sh --land --slug <slug> --records-after-close"),
+              (("--land", "--records-after-close"), "push-main: --land needs --slug <slug>, a build-folder name: a letter, then "
+               "letters, digits or dashes: ''"))
+
+
+def check_late_refusals(w):
+    """DEPL-dShippedRelease-68 AC2: `--land --records-after-close` over a prepared merge of records alone, a landing record
+    naming the build. A call of another shape is an argument refusal. No lease on the remote, a live one, one read terminal
+    before the turn and live again before the push, one that does not read, a product file in the range and no loop kit
+    beside the lander are each refused with exit 1, one line saying why and the remote's tip where it was. All but the third
+    leave the turn that `--prepare` took untouched."""
+    w.write_lander_clone(w.a, FX_BUILD)
+    prior = w.read_ref(FX_MAIN)
+    for argv, line in LATE_USAGE:
+        rc, said = w.run_push_main(w.a, *argv)
+        w.check("%s exits 2" % " ".join(argv), rc == 2 and said.splitlines() == [line], (rc, said))
+    w.write_hub_commit("%s/%s" % (LANDING_NS, prior), render_landing_body({
+        "sha": prior, "builds": FX_BUILD, "units": "TOOL-%s-1" % FX_BUILD, "outcome": "landed-gated", "pre-push": "plant",
+        "closes": "at-landing", **LANDING_UNSET}))
+    run_fixture_git(w.a, "reset", "-q", "--hard", FIXTURE_REMOTE + "/main")
+    write_fixture_commit(w.a, {"memory/builds/%s/note.md" % FX_BUILD: "late\n"}, "records(%s): late\n\nPass: none" % FX_BUILD)
+    w.run_push_main(w.a, "--prepare", "--slug", FX_BUILD)
+    turn = w.read_ref(FX_TICKET)
+    kits = w.render_launchers()
+    loop, driver = (next(p for p in kits if p.endswith("/" + name)) for name in (pathlib.Path(__file__).name, "unattended.sh"))
+
+    def run_late(label, why, moved=False):
+        """One landing under the flag, refused with `why` in its line, the turn renewed first where `moved`."""
+        rc, said, cls = w.run_recorded_lander(w.a, "--land", "--slug", FX_BUILD, "--records-after-close")
+        lines = [ln for ln in said.splitlines() if ln.startswith("push-main: --records-after-close refused for ")]
+        w.check("%s is refused, exit 1, nothing pushed" % label, (rc, cls, w.read_ref(FX_MAIN), lines) == (1, "refused", prior, [
+            "push-main: --records-after-close refused for '%s', so nothing was pushed (exit 1): %s" % (FX_BUILD, why)]) and
+            moved == (w.read_ref(FX_TICKET) != turn), (rc, cls, lines or said[-300:]))
+    run_late("a build with no lease", "its build lease reads 'none', not terminal")
+    w.write_lease(FX_BUILD)
+    run_late("a live lease", "its build lease reads 'live', not terminal")
+    w.write_lease(FX_BUILD, "landed")
+    asked, row = (w.top / "asked").as_posix(), "%s\\ta\\t-\\t-\\t" % FX_BUILD
+    write_fixture_files(w.a, {driver: "#!/usr/bin/env bash\necho 'the remote did not answer'\nexit 2\n"})
+    run_late("a lease that does not read", "its lease was not read, --claims exit 2: the remote did not answer")
+    write_fixture_files(w.a, {driver: '#!/usr/bin/env bash\nword=terminal; [ ! -f "%s" ] || word=live\n'
+                              ': > "%s"; printf "%s$word\\n"\n' % (asked, asked, row)})
+    run_late("a lease live again before the push", "its build lease reads 'live', not terminal", moved=True)
+    turn = w.read_ref(FX_TICKET)
+    write_fixture_files(w.a, {driver: kits[driver]})
+    write_fixture_commit(w.a, {"product.txt": "x\n"}, "records(%s): x\n\nPass: none" % FX_BUILD)
+    run_late("a product file in the range", "HEAD is not its records alone, records-landing exit 1: records-landing — %s · no "
+             "landing of records alone" % FX_BUILD)
+    (w.a / loop).unlink()
+    run_late("a lander with no loop kit beside it", "no loop kit holding deploy_items.py beside this lander")
+
+
 def check_attended_landing(w):
     """DEPL-dShippedRelease-150: the attended landing, which takes no `--land`, over a default green bar records
     `landed-gated` with the run id its push's hook wrote, under the commit it pushed: once with the branch left alone,
@@ -3078,6 +3156,8 @@ LANDING_PLANTS = {
     "admission-unanswered": ("the remote gone before each read `admit` makes of it", check_admission_unanswered, {}),
     "admission-exits": ("`admit` stubbed to each exit beside the lander", check_admission_exits, {}),
     "admission-no-python": ("no python launcher the lander can run", check_admission_no_python, {}),
+    "records-after-close": ("the lander's `--records-after-close` where the build is not closed or more than its records "
+                            "would land", check_late_refusals, {}),
     "class-attended": ("an attended landing over a default green bar", check_attended_landing, {}),
     "class-attended-lost": ("the remote gone inside a landing's push", check_attended_lost, {}),
     "outcome-buried": ("a landed commit with no outcome record, one later landing on top", check_outcome_remote, {}),
@@ -3256,15 +3336,14 @@ def main(argv):
         pi.add_argument("build")
         pi.add_argument("--root", default=".")
     for name, text in (("notify", "find each dependent's notice of a landing and post what is missing"),
-                       ("close", "grade the close's terms and record the build's transition"),
+                       ("close", "grade the close's terms and say whether its transition is owed, for the driver"),
                        ("landing-records", "commit what a records landing carries and say whether any is owed, for the driver")):
         pi = sub.add_parser(name, help=text)
         pi.add_argument("build")
         pi.add_argument("sha")
-        if name == "close":
-            pi.add_argument("--release-outcome", help="the release's outcome, a field of the transition record")
         if name == "landing-records":
-            pi.add_argument("--closing", action="store_true", help="the caller has just recorded the transition")
+            pi.add_argument("--closing", action="store_true", help="record the transition of a close already judged, alone")
+            pi.add_argument("--release-outcome", help="under --closing, the release's outcome, a field of that record")
         pi.add_argument("--root", default=".")
     pt = sub.add_parser("landing-distill", help="print the distill line the driver's --deploy distill sets, and write nothing")
     pt.add_argument("build")
@@ -3331,9 +3410,9 @@ def main(argv):
         if args.verb == "snapshot":
             return run_deploy_snapshot(args.build, root)
         if args.verb == "close":
-            return run_deploy_close(args.build, args.sha, root, args.release_outcome)
+            return run_deploy_close(args.build, args.sha, root)
         if args.verb == "landing-records":
-            return run_landing_records(args.build, args.sha, root, args.closing)
+            return run_landing_records(args.build, args.sha, root, args.closing, args.release_outcome)
         if args.verb == "landing-distill":
             return run_deploy_distill(args.build, args.sha, root, args.at)
         if args.verb == "landing-body":

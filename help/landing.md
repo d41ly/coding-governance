@@ -17,6 +17,7 @@ You do nothing new. Each landing command takes the ticket by itself:
 |---|---|
 | `push-main.sh --prepare --slug <slug>` | takes it, and keeps it once the merge is prepared; if it fails, it gives back what it took |
 | `push-main.sh --land --slug <slug>` | renews it, drops it once the push landed, and keeps it if the landing failed |
+| `push-main.sh --land --slug <slug> --records-after-close` | the same as `--land`; see [below](#land-the-records-of-a-closed-build) |
 | `push-main.sh`, the attended landing | takes it before it fetches, and drops it when it exits |
 | `push-main.sh --prepared`, `--carry` and `--post-merge <sha>`, which starts [the full bar on a landed commit](deploy.md) | nothing |
 
@@ -146,6 +147,25 @@ push-main.sh --release --slug <slug>
 It prints the ticket it dropped and exits 0. It exits 1, and changes nothing, when the remote holds no
 ticket, when another build holds it, or when the ticket is off here. It exits 3 when the remote did not
 answer. An attended landing's ticket has no release verb: it is dropped at exit, or it expires.
+
+## Land the records of a closed build
+
+Once a build is closed, its lease has ended for good, and `--land --slug <slug>` refuses it: there is no lease left to
+check the landing against. The record of the close itself can still be owed. [`--deploy close`](deploy.md#when-the-close-waits)
+lands it for you, with this command:
+
+```text
+push-main.sh --land --slug <slug> --records-after-close
+```
+
+It lands only when both of these are true. It checks them before it takes the ticket and again before it pushes:
+
+1. The build's lease reads `terminal` in `unattended.sh --claims`.
+2. Every commit it would land is a record of that build, in the build's own folder, and the build has a landing record.
+
+Otherwise it prints `--records-after-close refused for '<slug>'` with the reason, exits 1 and pushes nothing. The same goes
+when it cannot read one of the two. With any other command, or given twice, the flag is an argument error, exit 2. It does
+not ask the landing queue, because records wait for no order, but it takes the ticket and runs the merge bar.
 
 ## Settings
 

@@ -750,7 +750,13 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     mailbox are over, `build.closes` lets it, and the full bar on the landed commit is settled. `close — <slug> ·
     held · <term> · <why>` exit 3 names the first that does not hold. A filed red declares one wait, `core-settled`,
     to `flow.wait-ceiling` hours after the landing was recorded: a core verdict of any landing asks the close again,
-    and past it the owner gets one item.
+    and past it the owner gets one item. The transition is recorded and landed from a worktree of the advertised tip at
+    `<git common dir>/gov/close-wake/<slug>`, on a branch `records/<slug>`, both removed again
+    (DEPL-dShippedRelease-68), so this runs from any tree, a dirty one too: `LANDER --prepare`, then
+    `LANDER --land --slug <slug> --records-after-close`, which passes the fence only where `--claims` reads the build
+    lease terminal and nothing but the build's records would land. `records — held`, exit 3, is asked again, and
+    `records — not landed`, exit 2, names what stands in the way, such as a path or a branch of that name which is not
+    its own.
   **`--close` and `--deploy close` are two acts, and neither runs the other.** `--close` is before the push: it
   grades the Definition of Done on the graded merge and commits `LANDING`. `--deploy close` is after the push and
   after `--deploy unlease`: it records that the build is over. Dark behind `RUN_CLAIMS`: `recommend`, `notify`,
