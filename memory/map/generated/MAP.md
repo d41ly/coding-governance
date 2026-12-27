@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 261 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 229 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 261 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 17 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 234 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -418,6 +418,7 @@ Inventories: gate-legs: 261 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `assertion-between-two-derived-values.md` | unattended |
 | `async-job-starts-with-sigint-ignored.md` | run-gates |
 | `bash-c-multiline-flattens-under-msys.md` | agent-cap |
+| `batch-staged-without-its-graded-base.md` | improve |
 | `beacon-published-before-it-is-complete.md` | run-gates-turnstile |
 | `borrowed-seed-inherits-its-head-state.md` | unattended |
 | `boundary-arm-sits-past-its-margin.md` | unattended-stops |
@@ -435,6 +436,7 @@ Inventories: gate-legs: 261 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `comment-claims-a-complete-list.md` | build-method |
 | `commit-time-diff-blind-to-amend.md` | memory-tree-hygiene |
 | `compare-sides-read-a-moving-ref.md` | spec-tokens |
+| `composed-name-escapes-a-name-search.md` | improve |
 | `concurrency-is-not-a-budget.md` | baseline |
 | `concurrent-runs-are-announced-not-refused.md` | unattended-mandate |
 | `conf-value-interpolated-into-a-regex.md` | agent-cap |
@@ -510,6 +512,7 @@ Inventories: gate-legs: 261 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `naming-leg-grades-what-python-named.md` | lexicon |
 | `new-record-overwrites-the-one-of-its-name.md` | unattended |
 | `node-check-is-not-a-syntax-gate.md` | review-harnesses |
+| `normaliser-hides-a-changed-figure.md` | improve |
 | `nt-against-a-missing-file-is-true.md` | runlog |
 | `observation-before-the-last-fold-of-the-same-commit.md` | build-method |
 | `observed-by-claim-no-arm-discharges.md` | review-harnesses |
@@ -533,6 +536,7 @@ Inventories: gate-legs: 261 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `pin-copied-from-another-corpus.md` | baseline |
 | `pin-gated-checks-arm-nothing-without-a-pin.md` | memory-tree-hygiene |
 | `pipe-in-a-code-span-splits-a-table-cell.md` | memory-tree-hygiene |
+| `policy-answer-frozen-at-an-earlier-step.md` | improve |
 | `policy-value-with-no-route.md` | build-method |
 | `porcelain-diff-names-a-rename-by-its-destination.md` | unattended |
 | `portability-sweep.md` | review-harnesses |
@@ -553,6 +557,7 @@ Inventories: gate-legs: 261 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `refinement-replaces-the-rule-it-refines.md` | codebase-map |
 | `reflowed-prompt-string-reads-as-a-deleted-stop.md` | unattended |
 | `refusal-branch-with-no-arm.md` | unattended |
+| `refusal-counted-as-a-finding.md` | improve |
 | `refusal-message-prints-a-figure-its-check-does-not-compare.md` | process-monitor |
 | `remedy-offered-before-the-check-that-refuses-it.md` | session-kickoff |
 | `remedy-probe-opens-an-unchecked-path.md` | session-kickoff |

@@ -117,6 +117,7 @@ A command that runs a commit's old and new code over the same inputs and says wh
 - decisions 3: `TOOL-aHonedEdge-1`, `TOOL-aHonedEdge-2`, `TOOL-aHonedEdge-3`
 - gate-legs 1: `improve selftest`
 - kits 1: `improve`
+- gotcha-classes 5: `batch-staged-without-its-graded-base.md`, `composed-name-escapes-a-name-search.md`, `normaliser-hides-a-changed-figure.md`, `policy-answer-frozen-at-an-earlier-step.md`, `refusal-counted-as-a-finding.md`
 - globs 1: `tools/improve/**`
 
 ## install-prefix

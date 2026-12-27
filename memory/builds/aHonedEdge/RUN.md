@@ -10,7 +10,7 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: 93702957c2c095aa97c7440e7750ab9ae41be2e3
+witness: 8f3fbd1e3690323aba9c30ff0f607fcdd3d92ea3
 phase: BUILDING
 may: none
 mode: prompt
@@ -55,3 +55,11 @@ base: b27853ec2fa5e5c54cb26e0f3cd4caf44e3b23d4
 2026-12-27T16:29:57Z brief · item TOOL-aHonedEdge-3 · reason 4fe1917d72f2 memory/builds/aHonedEdge/prompts/2026-12-27-prompt-TOOL-aHonedEdge-3-spec-brief.md
 
 2026-12-27T16:30:01Z brief · item TOOL-aHonedEdge-7 · reason 69a4d13554bf memory/builds/aHonedEdge/prompts/2026-12-27-prompt-TOOL-aHonedEdge-7-spec-brief.md
+
+2026-12-27T22:14:29Z review · item aHonedEdge · reason verdict BLOCKED · blockers 1
+
+2026-12-27T22:15:15Z rescope · item add TOOL-aHonedEdge-10 · reason a repair of the closing review's round 1, which was BLOCKED: its items are named in the unit's brief
+
+2026-12-27T22:15:18Z rescope · item add TOOL-aHonedEdge-11 · reason a repair of the closing review's round 1, which was BLOCKED: its items are named in the unit's brief
+
+2026-12-27T22:15:21Z rescope · item add TOOL-aHonedEdge-12 · reason a repair of the closing review's round 1, which was BLOCKED: its items are named in the unit's brief

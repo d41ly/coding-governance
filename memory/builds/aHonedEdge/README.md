@@ -2,7 +2,7 @@
 slug: aHonedEdge
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-27
-ids: TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-5 TOOL-aHonedEdge-6 TOOL-aHonedEdge-7 TOOL-aHonedEdge-8 TOOL-aHonedEdge-9
+ids: TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-5 TOOL-aHonedEdge-6 TOOL-aHonedEdge-7 TOOL-aHonedEdge-8 TOOL-aHonedEdge-9 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12
 authorized-by: prompt
 ---
 
@@ -52,11 +52,14 @@ none
 | 3 | `TOOL-aHonedEdge-3` | the improvement unit: the policy keys, the close's step that opens it, the gate batch and the record |
 | 4 | `TOOL-aHonedEdge-4` | the trial: the aimed look against the plain closing look on the same builds |
 | 5 | `TOOL-aHonedEdge-7` | the grader leaves no folder behind in a copy's git folder, met by the trial |
+| 6 | `TOOL-aHonedEdge-10` | the proof sees each file a command leaves and each figure it prints: the closing review's blocker |
+| 7 | `TOOL-aHonedEdge-11` | what judges a change is found by a rule: planted reds, judging files, limits and gate modules |
+| 8 | `TOOL-aHonedEdge-12` | what lands is what was graded, under the policy that stands when it lands; the driver asks before a review is fired |
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
 **Build status:** CLOSED · 5 unit(s) · node a · opened 2026-12-27 · streams tooling
-ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-5 TOOL-aHonedEdge-6 TOOL-aHonedEdge-7 TOOL-aHonedEdge-8 TOOL-aHonedEdge-9
+ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL-aHonedEdge-5 TOOL-aHonedEdge-6 TOOL-aHonedEdge-7 TOOL-aHonedEdge-8 TOOL-aHonedEdge-9 TOOL-aHonedEdge-10 TOOL-aHonedEdge-11 TOOL-aHonedEdge-12
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -68,7 +71,7 @@ ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 TOOL
 | [TOOL-aHonedEdge-7 — the grader leaves no folder behind in a copy's git folder](spec/2026-12-27-spec-TOOL-aHonedEdge-7.md) | 5 | 1 | CLOSED | rev-1 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 77 bound to this build, across 3 record folder(s).
+Records: 82 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -101,7 +104,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-TOOL-aHonedEdge-7-spec-brief.md`, `2026-12-27-prompt-TOOL-aHonedEdge-4-spec-brief.md` and 38 more under prompts/ |
+| briefs | `2026-12-28-prompt-TOOL-aHonedEdge-4-regrade-brief.md`, `2026-12-28-prompt-TOOL-aHonedEdge-12-spec-brief.md` and 42 more under prompts/ |
+| reviews | `2026-12-28-review-TOOL-aHonedEdge-1-diff-review-round1.md` (BLOCKED) |
 | deviation | `2026-12-27-build-TOOL-aHonedEdge-4-deviation-13.md`, `2026-12-27-build-TOOL-aHonedEdge-4-deviation-12.md` and 11 more under build/ |
 | red-fix | `2026-12-27-build-TOOL-aHonedEdge-3-red-fix-1.md` |
 | widen | `2026-12-27-build-TOOL-aHonedEdge-3-widen-2.md`, `2026-12-27-build-TOOL-aHonedEdge-3-widen-1.md` |

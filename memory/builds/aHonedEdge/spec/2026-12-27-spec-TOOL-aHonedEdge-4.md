@@ -47,6 +47,8 @@
 | [2026-12-27-prompt-TOOL-aHonedEdge-4-look-3-aimed.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-look-3-aimed.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-4-look-3-plain.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-look-3-plain.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-4-spec-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-spec-brief.md) | research | — |
+| [2026-12-28-prompt-TOOL-aHonedEdge-4-regrade-brief.md](../prompts/2026-12-28-prompt-TOOL-aHonedEdge-4-regrade-brief.md) | research | — |
+| [2026-12-28-review-TOOL-aHonedEdge-1-diff-review-round1.md](../reviews/2026-12-28-review-TOOL-aHonedEdge-1-diff-review-round1.md) | diff-review | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-7 |
 
 <!-- /gen:spec-records -->
 
