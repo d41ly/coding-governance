@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-47 — unit 41 AC2's armed half becomes a staged break: with the THIN arms deleted in a scratch clone, the composed THIN site reads UNARMED
 
-**Status:** DEFERRED · rev-2 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 19 · advances TOOL-dIndexedDesign-17
+**Status:** INPROGRESS · rev-2 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 19 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 

@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-49 — every cause composed into the `--dispatch` refusal is armed by its own clause text, and the cause list is derived from the code
 
-**Status:** INPROGRESS · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 19 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 19 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
