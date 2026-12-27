@@ -11,6 +11,7 @@
 | [2026-12-27-build-DEPL-aFittedClock-3-deviation-2.md](../build/2026-12-27-build-DEPL-aFittedClock-3-deviation-2.md) | deviation | — |
 | [2026-12-27-build-DEPL-aFittedClock-3-deviation-3.md](../build/2026-12-27-build-DEPL-aFittedClock-3-deviation-3.md) | deviation | — |
 | [2026-12-27-build-DEPL-aFittedClock-3-deviation-4.md](../build/2026-12-27-build-DEPL-aFittedClock-3-deviation-4.md) | deviation | — |
+| [2026-12-27-build-DEPL-aFittedClock-3-red-fix-2.md](../build/2026-12-27-build-DEPL-aFittedClock-3-red-fix-2.md) | red-fix | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-10-skeptic.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-10-skeptic.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-11-builder.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-11-builder.md) | log | — |
