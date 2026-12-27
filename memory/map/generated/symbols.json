@@ -11343,6 +11343,11 @@
       "file": "tools/playbook/edge_grammar.py"
     },
     {
+      "id": "check_needs_kit_rows",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_needs_target",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -65638,6 +65643,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "test_step_owed",
+      "kind": "function",
+      "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
       "id": "test_step_row",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -67066,6 +67076,11 @@
       "id": "write_committed_unit",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
+    },
+    {
+      "id": "write_composing_stub",
+      "kind": "function",
+      "file": "tools/check-wiring.test.sh"
     },
     {
       "id": "write_conf",
@@ -70191,6 +70206,11 @@
       "id": "write_so_commit",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "write_source_edit",
+      "kind": "function",
+      "file": "tools/check-wiring.test.sh"
     },
     {
       "id": "write_sp_big",

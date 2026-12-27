@@ -1401,6 +1401,14 @@ def main(argv: list[str]) -> int:
         ctx.update(ordered={r['path'] for r in plants if r['expect'] == 'ordered'}, plants=plants, conds=conds, arms=read_arm_rows(), cache={}, forced={}, attended=0, shims=None,
                    arm_verdicts=[])
         ctx["rows"] = us.read_steps(ctx["clone"], ctx["tip"], us.resolve_landed_ref(ctx["clone"]) or "")
+        if not listing:
+            # TOOL-aSkippedRung-1 S8: the adopter leaves kits out on purpose, so a step it does not owe
+            # is never walked there and no case grades it.
+            r0_receipt = json.loads((ctx["r0"] / RECEIPT).read_text(encoding="utf-8"))
+            for r in ctx["rows"]:
+                if not us.test_step_owed(r, r0_receipt):
+                    print_line(f"not owed · {r.id} · release-0 claims no {r.needs_kit}")
+            ctx["rows"] = [r for r in ctx["rows"] if us.test_step_owed(r, r0_receipt)]
         ctx["arm_rows"] = resolve_arm_rows(ctx, us)
         print_line(f"pin {pin} · landed ref {ctx['landed']} · tip {ctx['tip']} · {len(ctx['rows'])} step(s)")
         if listing:
