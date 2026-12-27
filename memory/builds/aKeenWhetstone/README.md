@@ -59,12 +59,12 @@ ids PLAY-aKeenWhetstone-1 PLAY-aKeenWhetstone-2 PLAY-aKeenWhetstone-3 PLAY-aKeen
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [PLAY-aKeenWhetstone-1 — the methodology record for continuous improvement of touched code](spec/2026-12-26-spec-PLAY-aKeenWhetstone-1.md) | 1 | 2 | CLOSED | rev-1 | 2026-12-26 |
-| [PLAY-aKeenWhetstone-2 — the five plans, their losing conditions and the two instruments](spec/2026-12-26-spec-PLAY-aKeenWhetstone-2.md) | 2 | 2 | CLOSED | rev-1 | 2026-12-26 |
-| [PLAY-aKeenWhetstone-3 — the trial run and the comparison the owner decides from](spec/2026-12-26-spec-PLAY-aKeenWhetstone-3.md) | 3 | 2 | CLOSED | rev-1 | 2026-12-26 |
+| [PLAY-aKeenWhetstone-1 — the methodology record for continuous improvement of touched code](spec/2026-12-26-spec-PLAY-aKeenWhetstone-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-27 |
+| [PLAY-aKeenWhetstone-2 — the five plans, their losing conditions and the two instruments](spec/2026-12-26-spec-PLAY-aKeenWhetstone-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-27 |
+| [PLAY-aKeenWhetstone-3 — the trial run and the comparison the owner decides from](spec/2026-12-26-spec-PLAY-aKeenWhetstone-3.md) | 3 | 2 | CLOSED | rev-2 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 67 bound to this build, across 4 record folder(s).
+Records: 70 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -95,7 +95,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-26-prompt-PLAY-aKeenWhetstone-3-spec-brief.md`, `2026-12-26-prompt-PLAY-aKeenWhetstone-3-fix-brief.md` and 27 more under prompts/ |
+| briefs | `2026-12-27-prompt-PLAY-aKeenWhetstone-3-fold.md`, `2026-12-27-prompt-PLAY-aKeenWhetstone-3-2-spec-writer.md` and 30 more under prompts/ |
 | reviews | `2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round2.md` (CLEAN WITH FIXES), `2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round1.md` (CLEAN WITH FIXES) |
 | deviation | `2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-8.md`, `2026-12-26-build-PLAY-aKeenWhetstone-3-deviation-7.md` and 8 more under build/ |
 | research | `2026-12-26-build-PLAY-aKeenWhetstone-1-1-research.md` |

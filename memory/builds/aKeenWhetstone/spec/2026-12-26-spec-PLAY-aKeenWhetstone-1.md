@@ -1,6 +1,6 @@
 # PLAY-aKeenWhetstone-1 — the methodology record for continuous improvement of touched code
 
-**Status:** CLOSED · rev-1 · 2026-12-26 · node a · Tier-2 · base 04dc1950 · streams playbook · order 1
+**Status:** CLOSED · rev-2 · 2026-12-27 · node a · Tier-2 · base 04dc1950 · streams playbook · records-only · order 1
 
 <!-- gen:spec-records -->
 
@@ -22,6 +22,7 @@
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-7-builder.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-7-builder.md) | log | — |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-brief.md) | research | PLAY-aKeenWhetstone-2 |
 | [2026-12-26-prompt-PLAY-aKeenWhetstone-1-spec-brief.md](../prompts/2026-12-26-prompt-PLAY-aKeenWhetstone-1-spec-brief.md) | research | — |
+| [2026-12-27-prompt-PLAY-aKeenWhetstone-3-fold.md](../prompts/2026-12-27-prompt-PLAY-aKeenWhetstone-3-fold.md) | research | PLAY-aKeenWhetstone-2 PLAY-aKeenWhetstone-3 |
 | [2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round1.md](../reviews/2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round1.md) | diff-review | PLAY-aKeenWhetstone-2 PLAY-aKeenWhetstone-3 |
 | [2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round2.md](../reviews/2026-12-26-review-PLAY-aKeenWhetstone-1-diff-review-round2.md) | diff-review | PLAY-aKeenWhetstone-2 PLAY-aKeenWhetstone-3 |
 
@@ -295,7 +296,9 @@ run from the repository root.
   Red when: the record picks a plan, or fixes the moment the cycle starts. The first command sees
   those words only; a pick in other words is the closing review's to find.
 - **AC6** — When `git show --stat --format=%s <pass commit>` runs on the unit's pass commit, it lists
-  the two files of §4 Files touched and no other path.
+  the two files of §4 Files touched, the unit's deviation record, and two files the pre-commit hook
+  renders and stages: the build README and this spec, each moved only inside its generated regions and
+  the README's generated record count. The unit authors no other path.
   Red when: the pass writes a rule, a kit, a gate or another unit's file.
 
 ## 7. Gates
@@ -312,6 +315,8 @@ none
 ## 9. Revision log
 
 - rev-1 · 2026-12-26 · initial draft.
+- rev-2 · 2026-12-27 · AC6 · folds 2026-12-26-build-PLAY-aKeenWhetstone-1-deviation-1: the pass
+  commit also lists that record and the two files the pre-commit hook renders. No mechanism changes.
 
 ## 10. Reuse audit
 
