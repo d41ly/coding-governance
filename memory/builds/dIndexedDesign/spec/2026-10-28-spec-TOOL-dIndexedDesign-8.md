@@ -33,6 +33,7 @@
 | [2026-12-27-build-TOOL-dIndexedDesign-8-deviation-606.md](../build/2026-12-27-build-TOOL-dIndexedDesign-8-deviation-606.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-8-deviation-607.md](../build/2026-12-27-build-TOOL-dIndexedDesign-8-deviation-607.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-8-deviation-608.md](../build/2026-12-27-build-TOOL-dIndexedDesign-8-deviation-608.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-8-deviation-654.md](../build/2026-12-27-build-TOOL-dIndexedDesign-8-deviation-654.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-8-disposition-1.md](../build/2026-12-27-build-TOOL-dIndexedDesign-8-disposition-1.md) | disposition | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-8-red-fix-5.md](../build/2026-12-27-build-TOOL-dIndexedDesign-8-red-fix-5.md) | red-fix | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-8-red-fix-6.md](../build/2026-12-27-build-TOOL-dIndexedDesign-8-red-fix-6.md) | red-fix | — |

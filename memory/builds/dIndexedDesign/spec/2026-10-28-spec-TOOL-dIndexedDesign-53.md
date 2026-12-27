@@ -17,6 +17,7 @@
 | [2026-12-27-build-TOOL-dIndexedDesign-53-deviation-644.md](../build/2026-12-27-build-TOOL-dIndexedDesign-53-deviation-644.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-53-deviation-645.md](../build/2026-12-27-build-TOOL-dIndexedDesign-53-deviation-645.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-53-deviation-646.md](../build/2026-12-27-build-TOOL-dIndexedDesign-53-deviation-646.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-53-deviation-660.md](../build/2026-12-27-build-TOOL-dIndexedDesign-53-deviation-660.md) | deviation | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-53-widen-37.md](../build/2026-12-27-build-TOOL-dIndexedDesign-53-widen-37.md) | widen | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-47-promoted-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-47-promoted-fix-brief.md) | research | TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-52 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-53-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-53-1-spec-writer.md) | journal | — |
