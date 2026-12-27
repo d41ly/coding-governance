@@ -64,8 +64,9 @@ Two confs that give one path the same names share its `path_row` set; `blob_row`
 AN EXTRACTOR'S VERSION is derived, never typed: the first 12 hex of the SHA-256 over the bytes of the
 module file defining it and of every module of its import closure, in path order, the closure from
 memory-tree's `import_walk.derive_module_closure` over the module's own directory, then memory-tree's
-(PLAY-dOrderedCharter-55 S15), so a helper's edit re-runs every extractor importing it. `--gc` reads
-another worktree's modules through this worktree's memory-tree directory.
+(PLAY-dOrderedCharter-55 S15), so a helper's edit re-runs every extractor importing it. The memory-tree
+directory is the one the registry's own kit finds, so a collection reads another worktree's modules, memory-tree's
+among them, from that worktree, in the order its own kit hashes them (TOOL-aGoodNeighbour-1).
 
 AN EXTRACTOR is `<module>:<function>`, called `fn(ctx, path, None)` to ask whether it reads `path` (the
 path's name, `""` for none, or None when it does not read it) and `fn(ctx, path, text)` for the rows,
@@ -219,12 +220,27 @@ def read_namespaces(path) -> list[dict]:
 CITATIONS = "tag_index:extract_citations"
 
 
+def resolve_registry_kit(registry_dir) -> pathlib.Path:
+    """The kit directory a registry is run by: its own where it holds `tag_index.py`, else this file's (a fixture's)."""
+    own = pathlib.Path(registry_dir)
+    return own if (own / "tag_index.py").is_file() else KIT_DIR
+
+
+def resolve_memory_tree(kit_dir) -> pathlib.Path:
+    """The memory-tree directory of the kit at `kit_dir`, through the inline `resolve_kit_dir`, or a TagError."""
+    from policy_value import resolve_kit_dir
+    try:
+        return resolve_kit_dir("memory-tree", "tree_lib.py", kit_dir)
+    except LookupError as exc:
+        raise TagError(f"the tag index reads blobs through memory-tree's tree_lib.py: {exc}") from None
+
+
 def resolve_extractor_module(mod_name, registry_dir) -> pathlib.Path:
-    """The file defining `<module>`: `<module>.py` beside the registry, or the one of this file's own kit
-    directory, `tag_index` and `instruction_units` among them, for a module the registry's directory does
-    not hold (a fixture's). `--gc` reads another worktree's map, so its modules are that worktree's copies."""
+    """The file defining `<module>`: `<module>.py` beside the registry, or, for a module the registry's directory
+    does not hold, the one of `resolve_registry_kit`'s: this file's own kit for a fixture's registry. A worktree
+    that holds a kit has no other copy, so a module it lacks is refused by its reader (TOOL-aGoodNeighbour-1)."""
     own = pathlib.Path(registry_dir) / f"{mod_name}.py"
-    kit = pathlib.Path(os.path.abspath(__file__)).parent / f"{mod_name}.py"
+    kit = resolve_registry_kit(registry_dir) / f"{mod_name}.py"
     if not own.is_file() and kit.is_file():
         return kit
     return own
@@ -232,11 +248,12 @@ def resolve_extractor_module(mod_name, registry_dir) -> pathlib.Path:
 
 def derive_extractor_versions(namespaces, registry_dir) -> dict:
     """{'<module>:<function>': version} for every row's extractor and extract_citations, each module file
-    hashed once (PLAY-dOrderedCharter-44 S3) with its import closure (PLAY-dOrderedCharter-55 S15). An
-    unreadable or unparsable module of a closure refuses, naming the row."""
-    tree_lib, _ = load_memory_tree()
+    hashed once (PLAY-dOrderedCharter-44 S3) with its import closure (PLAY-dOrderedCharter-55 S15), memory-tree's
+    modules read where the registry's own kit finds them (TOOL-aGoodNeighbour-1). An unreadable or unparsable
+    module of a closure refuses, naming the row."""
+    load_memory_tree()
     import import_walk  # memory-tree's, on the path load_memory_tree put it on
-    mt = str(pathlib.Path(tree_lib.__file__).parent)
+    mt = str(resolve_memory_tree(resolve_registry_kit(registry_dir)))
     by_file: dict = {}
     out = {}
     for name, ns in [(CITATIONS, "")] + [(r["extractor"], r["ns"]) for r in namespaces]:
@@ -890,13 +907,9 @@ def read_git(root, *args) -> str:
 @functools.cache
 def load_memory_tree():
     """memory-tree's `tree_lib` (the one `<rev>:<path>` reader) and `id_grammar` (its conf reader); this
-    kit reaches them through its inline `resolve_kit_dir`, never a spelled sibling path. Cached: the fence
+    kit reaches them through `resolve_memory_tree`, never a spelled sibling path. Cached: the fence
     walker calls it once per Markdown blob, and each call reads the install receipt."""
-    from policy_value import resolve_kit_dir
-    try:
-        mt = resolve_kit_dir("memory-tree", "tree_lib.py", KIT_DIR)
-    except LookupError as exc:
-        raise TagError(f"the tag index reads blobs through memory-tree's tree_lib.py: {exc}") from None
+    mt = resolve_memory_tree(KIT_DIR)
     if str(mt) not in sys.path:
         sys.path.append(str(mt))
     import id_grammar

@@ -5,8 +5,9 @@ hook, at the commit that would break them. Each runs only when the staged set se
 what the commit stages, and refuses the commit with a line naming what to fix. A fix made there is
 one edit; the same fix found at the push can need a history rewrite or an owner grant.
 
-One more rule is asked by the `commit-msg` hook, and again at a merge and at the push:
-[a product commit names a specced unit](#a-product-commit-names-a-specced-unit).
+Two more rules are asked by the `commit-msg` hook, and again at a merge and at the push:
+[a product commit names a specced unit](#a-product-commit-names-a-specced-unit), and
+[a build's work is committed under a live run](#work-with-no-run).
 
 ## How a refusal reads
 
@@ -219,6 +220,116 @@ python tools/memory-tree/routed_commits.py --debt-write
   and filed.
 
 A row can name a later landing than the true one, where several pushes went by without the lander.
+
+## What the opening of a build may write
+
+The first `--preflight` of a build looks at what its branch changed. Everything in the build's own folder is yours to
+write. Outside it, an opening writes only what follows from that folder:
+
+| Path | What may change |
+|---|---|
+| `memory/project/readme-contract.txt` | one new row, this build's own, as the index generator writes it |
+| a generated index, such as `memory/LIVE.md`, the ledger and the backlog shards | the bytes that the generator of the default branch gives |
+| the README of a build that exists already, such as a parent | the same |
+| `.claude/hook-packs.json` and `.claude/settings.json` | the bytes that `settings-merge.py` of the default branch gives |
+
+Anything else is refused, and nothing is written. The lines before the refusal say how much the branch carries and
+what it was measured against:
+
+```text
+unattended: preflight — the branch carries 14 changed path(s), 6 of them outside memory/builds/aFoo/
+unattended: preflight — the opening is measured against the tip the remote advertises, bafb40d4
+UNATTENDED check 114 FAILED — a first preflight found this branch carrying a change that opening a build does not write, … 1a2b3c4d memory/LIVE.md: its bytes are not the ones the renderers of the default branch give: …
+```
+
+**How to answer it.** The refusal ends with the newest commit that touches the first such path, the path and the
+reason. For a generated file, undo the hand edit and render again. For anything else, take the build to a fresh
+worktree with the commands it prints. Their base is the commit that was measured, so they leave a stranger's commit
+behind.
+
+**What it is measured against.** Where `LANDER_MODE` in `.unattended.conf` is `in-place`, the tip that the remote
+advertises. A commit that only your local default branch holds is a stranger there, since the run's own branch is what
+lands. Where the remote gives no tip, the local default branch stands in, and the line says so. Where the mode is
+`primary` or not declared, a run lands through the local default branch. What that branch holds is no stranger then,
+and a generated index passes by its path and not by its bytes.
+
+**What it costs.** The bytes come from a render over the default branch, in a scratch copy of the repository. That
+takes a minute or two, and more on a busy machine. A later preflight of the same run does not ask again.
+
+**What it does not check.**
+
+- An index that the opening should have moved and did not. The bar's own check refuses that one.
+- The bytes of an index where the run-gates kit or python is missing. It passes by its path, and a `NOTE` names it.
+- Work that a session with a shell hides by rewriting its branch. This is a guard against accident.
+
+## Work with no run
+
+A build is worked on under a run, whose record is `RUN.md` in the build's folder. A commit that does a build's work
+while the build has no live run is refused, because nothing would hold that work to being finished. The rule covers
+builds opened on or after `RUN_RECORD_CUTOFF` in `.unattended.conf`. Where the key is blank or absent, nothing is asked.
+
+A commit belongs to each build whose folder it touches, and to each build whose unit id stands in its subject or in
+a `Pass:` trailer. For such a build with no live run, two things are refused:
+
+- a new file under `spec/`, `build/` or `reviews/` of its folder;
+- a path outside every build folder that [opening the build may not write](#what-the-opening-of-a-build-may-write),
+  such as a product file. A generated index passes here by its name, and preflight reads its bytes.
+
+```text
+UNATTENDED check 123 FAILED — this commit does the work of a build that has no live run, so nothing holds that work to being finished; open the run first with --open-build <slug> --keepalive-id <id>, then commit again - the build, its run, the first path and why: aFoo, none, memory/builds/aFoo/spec/2027-01-04-spec-TOOL-aFoo-1.md: a new file under spec/
+```
+
+**How to answer it.** [Open the run](open-build.md), then commit again. The word after the slug says what was found:
+
+| The run | It means |
+|---|---|
+| `none` | the build has no `RUN.md` |
+| `finished` | the record reads `LANDED` or `ABORTED`, or carries `abandoned`; or it reads `LANDING`, or `HELD` for an owner to land, and the default branch holds it as it stands |
+
+The same command opens a build for the first time and reopens a landed one. So a revert of a landed build, or a fix to
+it, needs a run too. An opening that already holds a file under those three folders is refused as well: open the build
+first, then add it. A `Red-fix:` commit is not asked, and keeps [its own limits](red-fix-lane.md).
+
+**What still commits with no run.** The opening of a build and its repair, a change to a record that exists already,
+an ask filed in a `BACKLOG.md`, the taking back of a stray change, so that its file reads again as it does where the
+branch left the default branch, or the README registry as it does there with this build's row added, a commit that touches no build and names no unit, and the commit that ends a run together
+with that run's own record.
+
+Undoing what has landed is no taking back. Under a `LANDER_MODE` other than `in-place` that holds for what landed on your
+local default branch and is not pushed yet, so a commit must read as it does where the branch left both. A stray change to a
+file that such unpushed work changed too is therefore refused: take it back first, in a commit that names no unit and touches no build.
+
+**At a merge.** Only a merge of the default branch into another branch is asked, and only about what the merge itself
+wrote: a path that neither side holds as it is, and that git's own merge of the two would not give. What the default
+branch gained is never taken for your work, nor is a file that both sides changed in different places.
+
+**At the push.** The `pre-push` hook hands every commit that the push publishes for the first time to
+`unattended.sh --check-pushed`, which asks the same of each by its own tree, so one made with `--no-verify` is found
+there. <!-- usage: verb:unattended.sh:--check-pushed 9592ff2e --> Work done while a run was live stays good once the
+run has ended:
+
+```text
+UNATTENDED check 123 FAILED — … 1a2b3c4d: aFoo, none, memory/builds/aFoo/spec/2027-01-04-spec-TOOL-aFoo-1.md: a new file under spec/
+unattended: --check-pushed — a commit already made is not repaired in place: cut a branch from what has landed, 9c0d1e2f, open the run there with --open-build, then git cherry-pick the commits onto it
+pre-push: REFUSING — this push would publish a commit that does the work of a build while no run of it was live. …
+```
+
+**What it costs.** A commit that touches no build lists the staged paths and starts nothing else. One of a build past the
+date starts the driver, a few seconds, and more on a busy machine.
+
+**When it cannot run.** A missing kit or python, or an answer git does not give, is one line, and the commit or the push
+goes on. A cutoff that is no date is named, and the driver then refuses every call until it is repaired.
+
+A clone that does not know the remote's default branch cannot tell whether a closed run has landed, or whose work a
+merge brings in. It says so, takes the run for a live one, and names the repair:
+
+```text
+unattended: NOTE - whether the run of aFoo has landed was not asked, and it was taken for a live one, because this clone does not know the remote's default branch: git remote set-head origin --auto, or export GOV_DEFAULT_BRANCH=<branch>
+```
+
+**What it does not check.** Whether the live run covers the work, or whose session holds it. What the default branch holds
+is read as last fetched. A session that blanks the key, writes a `RUN.md` by hand or skips both hooks passes: this
+is a guard against accident.
 
 ## A date-cutoffs row's value
 
