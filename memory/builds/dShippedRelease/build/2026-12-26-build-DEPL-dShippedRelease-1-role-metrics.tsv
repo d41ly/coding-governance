@@ -401,3 +401,11 @@ gov-builder	-	-	a4c81e980964d10d2	state	4
 gov-builder	-	-	a4c81e980964d10d2	locate	0
 gov-builder	-	-	a4c81e980964d10d2	method	2
 gov-builder	-	-	a4c81e980964d10d2	content	21
+gov-prompt-writer	-	66ac042a03b5	aae331dfb8211ab65	state	2
+gov-prompt-writer	-	66ac042a03b5	aae331dfb8211ab65	locate	0
+gov-prompt-writer	-	66ac042a03b5	aae331dfb8211ab65	method	0
+gov-prompt-writer	-	66ac042a03b5	aae331dfb8211ab65	content	4
+gov-spec-writer	-	264a8f82eacf	a9ffa7d1fa0ab207d	state	3
+gov-spec-writer	-	264a8f82eacf	a9ffa7d1fa0ab207d	locate	0
+gov-spec-writer	-	264a8f82eacf	a9ffa7d1fa0ab207d	method	0
+gov-spec-writer	-	264a8f82eacf	a9ffa7d1fa0ab207d	content	4

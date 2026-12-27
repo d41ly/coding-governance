@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-56 — a `running` core passes to `deploy.record`, so a landing record exists for the length of the bar
 
-**Status:** CLOSED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-153 DEPL-dShippedRelease-156
+**Status:** INPROGRESS · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-153 DEPL-dShippedRelease-156
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,9 +17,13 @@
 | [2026-12-27-build-DEPL-dShippedRelease-56-deviation-890.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-deviation-890.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-56-deviation-891.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-deviation-891.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-56-widen-19.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-widen-19.md) | widen | — |
+| [2026-12-27-build-DEPL-dShippedRelease-56-widen-20.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-widen-20.md) | widen | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-2-spec-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-56-3-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-3-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-56-4-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-4-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-build-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-build-brief.md) | research | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-56-fix-brief-2.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-fix-brief-2.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-fix-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-fix-brief.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-fold-2.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-fold-2.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-fold.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-fold.md) | research | — |
@@ -88,6 +92,10 @@ killed supervisor leaves none, the state unit 1 §8 F2 refused.
   the new reading
 - `tools/loop/README.md`: `WALK_RECORD_ON_HOLD`, and what it does not pass
 - `help/deploy.md`: the record step runs first while the bar runs
+- `tools/lib/gov-ref.sh`: `write_gov_ref` answers lost for a status line that names a moved or deleted ref
+- `tools/memory-tree/gov-claim.sh`, `tools/run-gates/post-merge.sh`, `tools/runtime/bindings.sh` and
+  `tools/unattended/unattended.sh`: the inlined copies of that block, written by its inliner
+- `tools/lib/resolve-python.test.sh`: the lost-race arm of §7
 
 DEPL-dShippedRelease-153 rides this unit: the deploy fixture starts fewer processes and overlaps more
 cases. The calls of the driver, the lander and the kits take nearly all of a case's time and its world
@@ -103,15 +111,29 @@ hardly any, so the cut is made in the calls:
 No world is copied from a template, which would share the small part and add a world that one case
 could spoil for the next.
 
+DEPL-dShippedRelease-156 rides this unit too: a push that lost its compare-and-swap reads as a lost
+race and not as a refusal, so the caller's retry runs. `write_gov_ref` decides it by the wording of the
+ref's `!` status line:
+
+- It answers 1, lost, for this git's own `(stale info)` and `(fetch first)`, and for a remote's
+  wordings when the ref moved or went between its check and its write: `(incorrect old value provided)`,
+  `is at <sha> but expected <sha>`, `(reference does not exist)` and
+  `reference is missing but expected <sha>`.
+- It answers 2, refused, for every other `!` line: a lock file that another process holds, a hook's
+  refusal and a remote's policy refusal.
+- `(reference already exists)` answers 2 as well, although a create can lose with it. The same git gives
+  those words to a lock file on an update, so the text does not tell a lost create from a lock.
+
 ## 5. Production-readiness checklist
 
 - security — N/A — no new write path, stored-content class, outbound call or automation surface.
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
-- error / empty / loading states — the criteria of §6 name each refused and empty state.
+- error / empty / loading states — the criteria of §6 name each refused and empty state of the walk; §4
+  names which push answers are lost and which are refused.
 - observability — the record itself reads `core: pending`, so a reader sees the bar is out.
 - risks — a walk that passes one hold could pass others; the map names one pair and a second pair is
   a spec change.
-- testing — the criteria of §6 and the arm of §7.
+- testing — the criteria of §6 and the arms of §7.
 - migration — N/A — the walk lands in this same build and the lander's log keeps its path, so no
   installed state moves.
 - user docs — `help/deploy.md` says that the record step runs first while the bar runs.
@@ -135,9 +157,10 @@ named by its criterion.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `govkit selftest` · `record door fixtures` · `adopt instructions selftest` · `recall floor arms` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `measure-legs selftest` · `run-gates gov canary` · `run-gates canary`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `govkit selftest` · `record door fixtures` · `adopt instructions selftest` · `recall floor arms` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `measure-legs selftest` · `run-gates gov canary` · `run-gates canary` · `runtime bindings fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `engine-core-running`, its failing case the map emptied · none
+New arm: tools/lib/resolve-python.test.sh · covers none · a planted runner prints one status line per wording of §4, over the canonical block and one inlined copy, staged red by cutting the lost pattern back to `(stale info)` and `(fetch first)` · none
 
 ## 8. Open questions
 
@@ -150,6 +173,7 @@ none
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 138); no scope, design or criterion moved.
 - rev-4 · 2026-12-26 · §4, §10 · re-grounded on HEAD `04fefcde5c`: the bar's measurement is cited by the constant it sits above, the landed `item.deploy.core` row already waits on `running`, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-5 · 2026-12-27 · §4 Files touched, §5 migration and user docs, §6 lead and AC2, §7 · the built unit's deviation records folded, each checked against the pass commit `350a7e0cfe`: 2026-12-27-build-DEPL-dShippedRelease-56-deviation-887 (the two named cases run in the worlds `CASE_NAMES` maps them to, and AC2's second walk ends before `item.deploy.distill`), 2026-12-27-build-DEPL-dShippedRelease-56-deviation-888 (the help page and the loop kit's README say that the walk passes one hold), 2026-12-27-build-DEPL-dShippedRelease-56-deviation-889 (DEPL-dShippedRelease-153 rides this unit) and 2026-12-27-build-DEPL-dShippedRelease-56-deviation-890 (the lander creates the post-merge log itself); §7's leg line gains the legs whose guards the added paths trip; no status, label or number moved.
+- rev-6 · 2026-12-27 · §4 Files touched, §5 error states and testing, §7 · the fix pass's deviation record folded, checked against its commit `e09b2acf97`: 2026-12-27-build-DEPL-dShippedRelease-56-deviation-891 (DEPL-dShippedRelease-156 rides this unit: `write_gov_ref` and its inlined copies answer lost for a status line that names a moved or deleted ref); §7 gains that arm's line, and its leg line the legs whose guards the added paths trip; no status, label or number moved.
 
 ## 10. Reuse audit
 

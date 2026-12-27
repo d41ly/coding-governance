@@ -185,3 +185,10 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-27T06:18:04Z dispatch · item cf37f3ec DEPL-dShippedRelease-56 · reason tools/lib/gov-ref.sh tools/memory-tree/gov-claim.sh tools/run-gates/post-merge.sh tools/runtime/bindings.sh tools/unattended/unattended.sh tools/push-main.sh skills/session-kickoff/manifest-check.sh tools/lib/resolve-python.test.sh tools/memory-tree/door_fixture.py tools/loop/deploy_fixture.py tools/unattended/unattended.test.sh
 
 2026-12-27T06:18:05Z brief · item DEPL-dShippedRelease-56 · reason 09e3cf539aa2 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-fix-brief.md
+
+2026-12-27T06:42:50Z fix-pass · item DEPL-dShippedRelease-56 · reason reds 1
+2026-12-27T06:43:23Z draw · fix-pass · DEPL-dShippedRelease-56 · 10/256 · 20261227T064323Z-49ad26
+
+2026-12-27T06:43:23Z dispatch · item 8c412ffc DEPL-dShippedRelease-56 · reason tools/lib/resolve-python.test.sh
+
+2026-12-27T06:43:25Z brief · item DEPL-dShippedRelease-56 · reason 982bfc9d3156 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-fix-brief-2.md
