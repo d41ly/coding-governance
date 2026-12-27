@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-133 — `dispose-landing` reduces the harness's absolute `report` path to its repo-relative form
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -110,7 +110,7 @@ unit 83 S1 requires it directly under `memory/builds/<slug>/reviews/`, so an hon
 
 ## 7. Gates
 
-`recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · an absolute `report` copied from a real harness record, its failing case the value written as given · none
 
@@ -126,6 +126,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · an absolute `report` 
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 23 (HIGH, item H5) of the round-4 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 144); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §4, §6 AC1, §10 · re-grounded on HEAD `04fefcde5c`: the harness's return prompt is cited by name and still names no root, the fixture's build takes a slug the driver's grammar admits, and §10 names the two landed path folds and why neither strips a root; no scope moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

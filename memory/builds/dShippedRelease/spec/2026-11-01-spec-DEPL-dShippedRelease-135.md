@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-135 — `record-clean` admits only a return that says it reviewed this landing clean
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -115,7 +115,7 @@ landing on a return that is no clean review of it. This unit admits on what a cl
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · a success-shaped return with `confirmed` 2, its failing case the three keys of unit 113 S1 alone · none
 
@@ -128,6 +128,7 @@ none
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 56 (HIGH, item H7) of the round-4 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 142, 144); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §4, §6 AC3, §10 · re-grounded on HEAD `04fefcde5c`: the harness's clean returns, their notes and their `shape` line still read as S1 reads them, the shape line's later `shape=` field is named, line citations become names, and the retired reuse lookup gives way to the scout's record; no scope moved and AC3 observes what it did, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

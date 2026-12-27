@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-77 — the engine answers an empty environment, a named service and a failed restart
 
-**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -99,7 +99,7 @@ most needs it.
 
 ## 7. Gates
 
-`policy fixtures` · `recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`policy fixtures` · `recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release`
 
 New arm: tools/integrations/engines/compose_systemd.py · covers AC1 AC2 AC3 · the three cases, their failing case `read-current` on an empty E exiting non-zero · none
 
@@ -113,6 +113,7 @@ none
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 105, 106); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-4 · 2026-12-26 · §2 S2, §4, §7, §10 · re-grounded on HEAD `04fefcde5c`: the new catalogue row owes an `unnamed-keys` widening and a re-rendered reference page and owes `unsummarised-keys.txt` nothing, so Files touched and the leg line follow, the catalogue rule is cited by its heading, and the retired reuse lookup gives way to the scout's record; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §2 S2, §4: the eighth row also owes the presets' `never` list and `or = [""]`, as unit 6 S5 states of its seven.
+- rev-5 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

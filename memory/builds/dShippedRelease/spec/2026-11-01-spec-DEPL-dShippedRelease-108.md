@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-108 — `run_deploy_items` runs `--deploy review` at one fixed step, so a default landing reaches `not-placed`
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -110,7 +110,7 @@ the walk one unconditional step and proves the default through the real walk.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `review-first-walk`, its failing case the step keyed on a `derive_breakpoints` row · none
 
@@ -123,6 +123,7 @@ none
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 1 (BLOCKER, item B1) of the round-3 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 138); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 S2, §4, §10 · re-grounded on HEAD `04fefcde5c`: a landing review is placed before `item.deploy.notify` alone, so S2 says why no second place holds one, the breakpoint rule is cited as landed, and the reuse audit reads the landed loop kit and the scout's record; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

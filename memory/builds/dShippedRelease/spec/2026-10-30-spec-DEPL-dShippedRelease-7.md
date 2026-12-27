@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-7 — the adopter register read and the currency watch: `kits.currency` in each adopter, `kits.adopters` in gov
 
-**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 19 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 19 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0417@3e86117a whole
 **Carries:** node:item.kits.currency
@@ -437,7 +437,7 @@ is source mode, so gov's tick reads `source`.
 
 ## 7. Gates
 
-`govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `run-gates adopter e2e` · `python resolver (behaviour + inline parity + idiom ban)` · `policy check` · `policy fixtures` · `memory hygiene` · `recall floor` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest`
+`govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `run-gates adopter e2e` · `python resolver (behaviour + inline parity + idiom ban)` · `policy check` · `policy fixtures` · `memory hygiene` · `recall floor` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `integrations release`
 
 New arm: tools/run-gates/check_currency.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC11 · `--selftest` over every plant, its failing case the `no-tags` plant read `level` · none
 New arm: tools/govkit/selftest.py · covers AC10 · `adopter_reading.py --fixture` under each `deploy.currency` value, its failing case a dead remote offered · none
@@ -515,6 +515,7 @@ New arm: tools/lib/resolve-python.test.sh · covers AC12 · the `remote_probe_py
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
 - rev-3 · 2026-12-04 · §2 S9 · §3 Non-goals, Edges · §4 Data model, The cadence, The items, Inventory, Files touched · §6 AC8 · §8 F4, F6 · both asks of F6 are withdrawn: the rows sit in DEPL-dShippedRelease-10 S13's `kits` segment at `step = "none"` and route to TOOL-dLinkedLibrary-8 S13's `end`, and S9's rows take `period-key = "kits.watch-cadence"` over TOOL-dWellOiledMachine-13 S8's `every-session` and -59 S8's field, the `session` verb and its hook line no longer built and the record gaining `watch`, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 6, 7.
 - rev-4 · 2026-12-26 · §2 preconditions, S1, S3 to S6 and S8 to S11, §3, §4, §6 AC8, AC9, AC12 and AC14, §7, §8 F7 and F8, §10 · re-grounded on HEAD `04fefcde5c`: the parents read as landed, the mailbox refuses a slug with a hyphen (F7), the run-gates kit holds a policy read of its own, the shim journal sits in the working tree's git directory, a cadence row carries `kit`, `anchor` and an argv of tokens, the ref writer needs a door, a command row's verb is one segment, `routes` is inline and the offer route stands in until unit 16 (F8), the documented keys leave the docs ledger, the leg line gains the legs `tools/runtime/owner_items.py` trips, and line citations and the retired reuse lookup give way to names and the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-5 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

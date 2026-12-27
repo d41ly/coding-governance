@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-125 — the round-3 spec audit's 45 MEDIUM and 7 LOW findings, one batch
 
-**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 34 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 34 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -301,7 +301,7 @@ Read at `04fefcde5c`.
 
 ## 7. Gates
 
-`memory-hygiene self-test` · `build-index selftest` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `unattended kit gate` · `push-main self-test` · `run-gates adopter e2e` · `policy check` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `adopt instructions selftest` · `record door fixtures`
+`memory-hygiene self-test` · `build-index selftest` · `check-wiring self-test` · `recall floor` · `recall floor arms` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `govkit selftest` · `lexicon naming predicates` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `unattended kit gate` · `push-main self-test` · `run-gates adopter e2e` · `policy check` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `adopt instructions selftest` · `record door fixtures` · `integrations adapters` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC3 AC12 AC14 AC16 AC20 AC21 AC22 AC23 AC24 AC26 AC31 AC32 AC33 · one planted case per criterion, its failing case each item's change cut out in turn · none
 
@@ -353,6 +353,7 @@ New arm: tools/check-spec-tokens.test.sh · covers AC34 · a DEFERRED path carri
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 144); the bullet to unit 144 carries the sentence this unit's own pass needs, because that batch builds last, and no other section moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-26 · §2 S2, S4 to S6, S9, S12, S15, S17, S18, S26, S28, S37, S41 and S49, §4, §6 AC2, AC4, AC9, AC16 and AC25, §7, §8 F5, §10 · re-grounded on HEAD `04fefcde5c`: S9, S12, S15, S17, S26 and S28 narrow to what their targets do not state yet, S9 keys on the envelope and the store, S26 grades the epoch the landed lease read prints unchecked, the shell census reads `GK` and passes the lander by (F5), the VERBS read folds line breaks, leg rows sit in the registry, fixture slugs and the leg line follow the tree, and symbols and the scouts' records replace lines and the retired lookup, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-6 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

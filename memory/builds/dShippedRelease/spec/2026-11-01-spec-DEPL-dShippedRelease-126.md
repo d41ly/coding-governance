@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-126 — `mint` classifies a regenerate exit in the context that resolved its argv
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 31 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 31 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -113,7 +113,7 @@ None: `derive_home_ctx` is landed, and the plant of §8 F2 is a fixture's own ta
 
 ## 7. Gates
 
-`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release`
 
 New arm: tools/integrations/ci/ci_emit.py · covers AC3 · `mint-answer-dash`, its failing case `target_context` restored in `cmd_mint` · none
 
@@ -139,6 +139,7 @@ New arm: tools/integrations/ci/ci_emit.py · covers AC3 · `mint-answer-dash`, i
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 1 (BLOCKER, item B1) of the round-4 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 140, 145, 144); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §1, §2 S1 and S3, §3, §4, §5, §6 AC1 and AC3, §8 F2, §10 · re-grounded on HEAD `04fefcde5c`: `derive_home_ctx` has landed, so S1 is served and no second name is minted, `target_context` grades an answer only where the entry's descriptor names it, so the refusal is latent and AC3's fixture names one (F2), and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

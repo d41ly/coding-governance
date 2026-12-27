@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-112 — a report with no binding line or a symbolic range end is refused as unreadable
 
-**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -103,7 +103,7 @@ different, and a report with no binding line is bound to nothing.
 
 ## 7. Gates
 
-`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test`
+`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · a report with no binding line, its failing case `symbolic` read as `none` · none
 
@@ -122,6 +122,7 @@ New arm: tools/workflows/review_replay.py · covers AC3 · a 6-hex plant, its fa
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 130, 106, 138); no scope, design or criterion moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, whose guard Files touched's `tools/workflows/review_replay.py` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-26 · §2 S1, §4, §7, §10 · re-grounded on HEAD `04fefcde5c`: `read_record_kind` and `extract_range` moved to `replay_scorer.py`, so Files touched follows, the harness now writes the shas its probe resolved and refs only where it did not answer, and line citations become names; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-5 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-52 — a landing with no outcome record derives its prior tip from the nearest first-parent merge
 
-**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 12 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 12 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -94,7 +94,7 @@ says that it derived it.
 
 ## 7. Gates
 
-`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `govkit selftest`
+`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `govkit selftest` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `review-range-second-node`, its failing case `<sha>^1` · none
 
@@ -108,6 +108,7 @@ none
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 90, 106); no scope, design or criterion moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, whose guard Files touched's `tools/workflows/review_pin.py` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-26 · §4, §7, §10 · re-grounded on HEAD `04fefcde5c`: line citations become symbols, and the leg line gains the leg `tools/workflows/review_pin.py` trips, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-5 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

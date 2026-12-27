@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched
 
-**Status:** DEFERRED · rev-2 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 38 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 38 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -250,7 +250,7 @@ Each scope item names the unit it lands on and the sentence it restates, and eac
 
 ## 7. Gates
 
-`recall floor` · `recall floor arms` · `govkit selftest` · `adopt instructions selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`recall floor` · `recall floor arms` · `govkit selftest` · `adopt instructions selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `runlog selftest` · `pre-push run-log line` · `run-gates run-log line` · `push-main self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC4 AC5 AC8 AC12 AC19 AC20 AC22 AC24 · one planted case per criterion, its failing case each item's change cut out in turn · none
 
@@ -295,6 +295,7 @@ New arm: tools/lib/resolve-python.test.sh · covers none · the `path_key_py` ro
 
 - rev-1 · 2026-11-01 · initial draft, promoted from the 43 minors, one scope item per raw id of the round-5 spec audit.
 - rev-2 · 2026-12-26 · §2 S2, S12, S16 to S18, S20, S22, S23, S41 to S43, §4, §6 AC1, AC7, AC11, AC14, AC15 and AC26, §7, §8 F6, §10 · re-grounded on HEAD `04fefcde5c`: the three leg rows are registry rows, where an unguarded one holds no `guard` key, the landed path fold reads a drive on every platform, so the block takes a keyword (F6), the regenerate context is the landed `derive_home_ctx` and an answer is graded only where a descriptor names it, so S17's copy names each, a record's title is its third line, unit 137 already names the replay leg, arm 24's clone takes a watcher's conf out, the answers and the descriptor declarers are re-measured, a fixture slug is one the driver admits, line citations become symbols, Files touched and the leg line follow the registry, and the retired reuse lookup gives way to the scouts' records, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-3 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

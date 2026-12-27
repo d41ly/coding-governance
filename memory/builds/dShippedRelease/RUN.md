@@ -240,3 +240,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-27T16:14:18Z dispatch · item 5e478071 DEPL-dShippedRelease-15 · reason tools/integrations/kit.toml tools/integrations/adapters.py tools/integrations/release.py tools/integrations/release_fixture.py tools/integrations/README.md tools/govkit/registry.toml tools/runtime/points.toml tools/runtime/owner_items.py tools/loop/loop.toml tools/loop/loop_lib.py tools/loop/deploy_items.py tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt help/reference/policy.md memory/project/docs-undocumented.txt tools/policy/presets.toml memory/project/unnamed-keys.txt tools/memory-tree/record-kinds.toml tools/memory-tree/HYGIENE.template.md memory/HYGIENE.md tools/gate-legs.json help/release.md help/README.md
 
 2026-12-27T16:14:21Z brief · item DEPL-dShippedRelease-15 · reason c9fe3fa582e0 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-15-build-brief.md
+
+2026-12-27T18:25:32Z dispatch · item 67ada4db DEPL-dShippedRelease-94 · reason tools/loop/deploy_items.py tools/push-main.sh tools/push-main.test.sh tools/loop/deploy_fixture.py help/landing.md help/deploy.md
+
+2026-12-27T18:25:34Z brief · item DEPL-dShippedRelease-94 · reason 4fd918be5a93 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-94-build-brief.md

@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-113 — `record-clean` writes the landing review's record when the harness returned none
 
-**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -130,7 +130,7 @@ The harness returned no report: <note>.
 
 ## 7. Gates
 
-`recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `memory hygiene`
+`recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · a `report` null return, its failing case the record written with no `dispose-landing` · none
 
@@ -148,6 +148,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · a `report` null r
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 130, 135, 138); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 142, 144); no scope, design or criterion moved.
 - rev-4 · 2026-12-26 · §2 S2, §4, §10 · re-grounded on HEAD `04fefcde5c`: a new record owes a `**Caused-by:**` line, second in the harness's opening and graded by the landed causes check, so S2 writes it and the sample shows it, and line citations become names; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-5 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

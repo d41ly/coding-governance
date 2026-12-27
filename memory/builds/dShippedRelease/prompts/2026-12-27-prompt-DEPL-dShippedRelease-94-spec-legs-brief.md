@@ -96,6 +96,10 @@ The spec your handoff names is one of this batch. Revise every spec of the batch
 - `python tools/check-spec-tokens.py --spec` over the whole batch, in one call, prints no hit.
 - `--run-checks` over the batch exits 0, or each hit it prints stood before your edit and is named.
 
+### Gates
+
+The two calls of `tools/check-spec-tokens.py` named under Acceptance. Run no bar, no gate leg and no suite.
+
 ### Non-goals
 
 No spec outside the batch, no code, no index render, no commit.

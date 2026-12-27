@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-64 — `check_release_field` reds any userinfo a shipped receipt holds, through a block the run-gates kit carries
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 19 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 19 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -95,7 +95,7 @@ integrity check an adopter's own bar runs.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `govkit selftest`
 
 New arm: tools/run-gates/check-receipt.py · covers AC1 AC2 · the shape table, its failing case the password-only test · none
 
@@ -108,6 +108,7 @@ none
 - rev-1 · 2026-10-30 · initial draft, promoted from review id 92 (HIGH, item H8) of the round-1 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 97, 98, 106); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §4, §6, §10 · re-grounded on HEAD `04fefcde5c`: the predicate this block copies landed, the row's reader and the kit descriptor are DEPL-dShippedRelease-21's as revised, and the criteria state that the planted receipt holds a gradeable row, since the landed check exits 1 on a receipt with none, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-27 · §7 · the leg line gains `govkit selftest`, whose guards Files touched trips since DEPL-dShippedRelease-21 put `tools/lib/kit.toml` under that leg's guard, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

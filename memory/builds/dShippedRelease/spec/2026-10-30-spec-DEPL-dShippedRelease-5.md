@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-5 — the `deploy.released` wait: `build.release-ceiling` as its deadline and the release hold's one owner item
 
-**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0508@68f388b5 whole
 **Carries:** node:item.deploy.released
@@ -334,7 +334,7 @@ the landed revision.
 
 ## 7. Gates
 
-`policy fixtures` · `policy check` · `unattended kit gate` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `runtime waits fixtures` · `runtime owner fixtures` · `docs`
+`policy fixtures` · `policy check` · `unattended kit gate` · `recall floor` · `recall floor arms` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `runtime waits fixtures` · `runtime owner fixtures` · `docs` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC5 AC6 AC7 AC8 AC9 AC11 · each `--case` above, the failing case `release-ceiling-twice` with the duplicate rule bypassed · none
 New arm: tools/runtime/waits_fixture.py · covers AC4 · a declaration on `refs/gov/release-exit/` and one naming `no-such`, its failing case the `release-hold` outcome row cut · none
@@ -396,6 +396,7 @@ New arm: tools/runtime/waits_fixture.py · covers AC4 · a declaration on `refs/
 - rev-3 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-04 · §2 S11 · §3 Edges · §4 Evidence · §5 · §6 AC11 · §7 · §8 F3 · the ask for a refused park of a landed build's item is withdrawn and S11 builds it in `decide_owner_items`, observed by AC11; §8 F4's ask stands, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 4.
 - rev-5 · 2026-12-26 · §2 preconditions, S1, S2, S3, S5, S6, S7, S9, S11 and new S12, §3, §4, §5, §6 AC4, AC7, AC10 and AC11, §7, §8 F6, F7 and F8, §10 · re-grounded on HEAD `04fefcde5c`: the parents read as landed, the item row keeps its landed outcomes and holds no stand-in, so the adapter row's `owed` field is what leaves (F8), a wake and an outcome are functions of `waits.py`, whose namespace refusal and one wake per wait id S12 moves (F6), the park's finished-run refusal moves ahead of its tail tests and the ack carries no body (F7), the documented keys leave the docs ledger, one name follows the lexicon, the leg line gains the legs `tools/runtime/waits.py` trips, and line citations become symbols, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §2 S12, §3, §4, §6 AC4, §7, §8 F6, §10: the two bounds of `waits.py` move to DEPL-dShippedRelease-4 S18, which builds first, and S12 keeps the use of them on `refs/gov/release-exit/`.
+- rev-6 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

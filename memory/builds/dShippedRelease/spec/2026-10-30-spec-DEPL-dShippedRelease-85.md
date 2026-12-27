@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-85 — `disposed` re-derives its finding count from the report it names
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -115,7 +115,7 @@ printing `held · check_landing_review · forged · <term>`:
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · `review-forged-count`, its failing case the compare cut out · none
 
@@ -128,6 +128,7 @@ none
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 88 (BLOCKER, item B3) of the round-2 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 113, 114, 115, 116, 117, 118, 125); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §4, §10 · re-grounded on HEAD `04fefcde5c`: the appendix writer and the shape line are cited by symbol, and the reuse audit names the appendix reader that stands in the workflows kit, which DEPL-dShippedRelease-116 reaches, where it said none exists; no scope or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

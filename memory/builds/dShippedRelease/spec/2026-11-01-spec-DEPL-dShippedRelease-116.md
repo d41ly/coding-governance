@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-116 — one read of a report's appendix, reached through `review_replay.py`'s `--facts` door
 
-**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -140,7 +140,7 @@ stated-count refusal stays with the replay benchmark that needs it.
 
 ## 7. Gates
 
-`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `govkit selftest`
+`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `govkit selftest` · `integrations release`
 
 New arm: tools/workflows/review_replay.py · covers AC1 · `--facts` over the three table states, its failing case `read_appendix_table` returning only `confirmed` rows · `ARMS_DECLARED` there rises by the arms added
 
@@ -160,6 +160,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC2 AC3 · `review-no-workflows-
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 143); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, whose guard Files touched's `tools/workflows/review_replay.py` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-26 · §1, §2 S1 and S2, §4, §7, §10 · re-grounded on HEAD `04fefcde5c`: the appendix parser moved from `review_replay.py` to `replay_scorer.py`, so the split lands there and Files touched follows, its landed readers are named, unit 85 is quoted as it now reads, the leg line gains the leg `tools/loop/kit.toml` trips, and line citations become names; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-6 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-91 — A frozen environment says why, and a new environment takes the newest SHA once
 
-**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -90,7 +90,7 @@ This unit pins those two cases and makes the frozen state readable, since E now 
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release`
 
 New arm: tools/integrations/release_fixture.py · covers AC1 AC2 · both plants, their failing case the walk reading `verified` alone · none
 
@@ -104,6 +104,7 @@ none
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 124); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 134); no scope, design or criterion moved.
 - rev-4 · 2026-12-26 · §10 · re-grounded on HEAD `04fefcde5c`: the retired reuse lookup gives way to the scout's record, and no release reader has landed; no scope, design or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-5 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

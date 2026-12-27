@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-118 — a row left unadjudicated stops the disposal, so a degraded review certifies nothing
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -110,7 +110,7 @@ unit gives the outstanding rows their third state.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `review-unadjudicated`, its failing case `unverified` read as no row · none
 
@@ -128,6 +128,7 @@ New arm: tools/loop/deploy_items.py · covers AC4 · the scratch copy of the har
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 50 (HIGH, item H4) of the round-3 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 138); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §1, §2 S4, §4, §10 · re-grounded on HEAD `04fefcde5c`: a dead agent now defers the review, so an outstanding row comes from an unusable or `uncertain` verdict alone, S4 names the two literals it reads, the row tally is re-measured, and line citations become names; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

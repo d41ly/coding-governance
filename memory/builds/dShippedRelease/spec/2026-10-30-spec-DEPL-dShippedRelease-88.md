@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-88 — The `ci-not-declared` row keys on the reserved code, so exit 0 is a render again
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 29 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -90,7 +90,7 @@ keys the row on the reserved code, so a code-0 run declares nothing.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release`
 
 New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 · `apply-opting`, its failing case the row restored to `code = 0` · none
 
@@ -103,6 +103,7 @@ none
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 49 (HIGH, item H1) of the round-2 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 120, 125); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §1, §2 S2, §4, §10 · re-grounded on HEAD `04fefcde5c`: the apply, check and outcome sites are cited by symbol and the retired reuse lookup gives way to the scout's record; no scope or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

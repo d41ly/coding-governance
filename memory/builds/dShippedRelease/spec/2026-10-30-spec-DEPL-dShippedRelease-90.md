@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-90 — `disposed` names this landing: `dispose-landing` stamps the reviewed range and the term compares it with the pin
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -125,7 +125,7 @@ printing `held · check_landing_review · forged · <term>`:
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `review-forged-old-report`, its failing case the range compare cut out · none
 
@@ -141,6 +141,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `review-forged-ol
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 4 (HIGH, item H2) of the round-2 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 109, 110, 111, 112, 125); no scope, design or criterion moved. The edge naming the stamp reads DEPL-dShippedRelease-110, as report item H1 asks.
 - rev-3 · 2026-12-26 · §1, §4, §10 · re-grounded on HEAD `04fefcde5c`: the harness's prompt orders a range line in no fixed spelling, where the spec said none is written, the record count is re-measured, the harness is cited by symbol, and the landed range reader DEPL-dShippedRelease-109 extends is named; no scope or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

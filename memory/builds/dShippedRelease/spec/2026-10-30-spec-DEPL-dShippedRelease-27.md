@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-27 — `carries` on the landing record, the `landing` class, publications, `commits.squash` and Codex targets
 
-**Status:** DEFERRED · rev-6 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-7 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0437@bb284003 whole
 **Carries:** node:policy-key.commits.squash
@@ -331,7 +331,7 @@ where `runtime.harnesses` names `codex`.
 
 ## 7. Gates
 
-`policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `playbook render selftest` · `settings-merge selftest` · `push-main self-test` · `record door fixtures` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor` · `recall floor arms` · `playbook render selftest` · `settings-merge selftest` · `push-main self-test` · `record door fixtures` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · each `--case` above, the failing case `squash-refuse` with the refusal removed · none
 New arm: tools/loop/deploy_fixture.py · covers AC13 · `--case squash-filler`, its failing case a `Gov-Session:` line written on the squash commit · none
@@ -390,6 +390,7 @@ New arm: tools/govkit/selftest.py · covers AC10 AC11 AC12 · a scratch target w
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-04 · §2, §4, §6, §7, §8 · F6's ask withdrawn, and S10, AC13, the `squash-filler` case and its arm added, so this unit states its `squash` arm's scope beside TOOL-dWellOiledMachine-33 S4's filler, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-21-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 15.
 - rev-6 · 2026-12-26 · §2 S1, S2, S4 to S10, §3, §4, §5, §6 AC3, AC5, AC10 and AC13, §7, §8 F7 and F8, §10 · re-grounded on HEAD `04fefcde5c`: the external parents read as landed, the `[[trailer]]` table is in `edges.toml`, the native-class readers load from the memory-tree kit alone, so S2's class moves there (F7), every hook runs behind one dispatcher whose pack table stays under `.claude/`, so AC10 names the settings file (F8) and the rollback half joins S8, the absent Codex file is already created by the merge, the squash arm sits at the landed hook's opening exit and leaves the filler's four keys out of the union, `commits.squash` drains its docs row, the leg line gains `record door fixtures` and `recall floor`, and line citations become symbols, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-7 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

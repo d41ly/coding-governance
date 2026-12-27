@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-3 — `kits.cut`: the annotated release tag and its generated notes
 
-**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 17 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 17 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0414@d9d47e83 whole
 **Carries:** node:item.kits.cut
@@ -389,7 +389,7 @@ landing record exists. At an adopter the hook runs the tick, and `kits-cut` prin
 
 ## 7. Gates
 
-`policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `recall floor` · `hook destinations (every declared hook path ships)` · `runtime bindings fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest`
+`policy fixtures` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `recall floor arms` · `recall floor` · `hook destinations (every declared hook path ships)` · `runtime bindings fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `integrations release`
 
 New arm: tools/govkit/selftest.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC9 AC10 AC12 · `kit_release.py --fixture` for each case, its failing case planted notes missing a landing · none
 New arm: tools/runtime/selftest.py · covers AC11 · `hosts.py ready session-start` with the variable unset, and the host-row count · none
@@ -457,6 +457,7 @@ New arm: tools/runtime/cadence.py · covers AC14 · the `landed-wake` plant, sta
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
 - rev-3 · 2026-12-04 · §2 S7, S9, S13 · §3 Non-goals, Edges · §4 Evidence, Inventory, Files touched · §6 AC11, AC14 · §7 · §8 F3 · the ask for the `landed` wake is withdrawn and S13 builds it in `run_cadence_tick`, observed by AC14; the session period is re-cited to TOOL-dWellOiledMachine-13 S8 and -59 S8, S7's hook setting `GOV_SESSION_ID`; and S9's row sits in DEPL-dShippedRelease-10 S13's `kits` segment at `step = "none"`, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-3-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 1, 6, 7.
 - rev-4 · 2026-12-26 · §2 preconditions, S1, S3, S5 to S13, §3, §4, §5, §6 AC1, AC7, AC11 and AC12, §7, §8 F6 to F9, §10 · re-grounded on HEAD `04fefcde5c`: the parents read as landed, `read_releases` answers commits and so takes the reader's `sha` column, a host row and a hook pack carry the fields the landed checks demand, the session's id comes off the payload and is set for the lease and the mailbox, the mailbox refuses `kits-cut` as a slug (F6), a cadence argv is filled by the landed function (F7), a kind's home may be gov's tag (F8), the node tick holds no session (F9), a command row's verb is one segment, the routes are stated, the documented key and verb meet the `docs` leg, no version is typed, the leg line gains the legs `tools/runtime/hosts.py` trips, and line citations and the retired reuse lookup give way to names and the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-5 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

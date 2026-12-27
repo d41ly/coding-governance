@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-142 — `record-clean` compares the return's `key` with this landing, so a stale clean return is refused
 
-**Status:** DEFERRED · rev-2 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 16 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 16 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -115,7 +115,7 @@ Unit 135 §4's table, with its last row changed and this row added.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 · `record-clean-stale-key`, its failing case the `key` row cut from the admission · none
 
@@ -127,6 +127,7 @@ none
 
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 40 (HIGH, item H4) of the round-5 spec audit.
 - rev-2 · 2026-12-26 · §4, §10 · re-grounded on HEAD `04fefcde5c`: the key still opens with the kind, the round and both ends of the range on every return, unit 135 is cited by its headings, line citations become names, and the retired reuse lookup gives way to the scout's record; no scope or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-3 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

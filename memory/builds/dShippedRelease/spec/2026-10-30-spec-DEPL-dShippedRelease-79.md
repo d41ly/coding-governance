@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-79 — `review` starts `unfired`, so `pending` means fired and still open
 
-**Status:** DEFERRED · rev-2 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-3 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -112,7 +112,7 @@ never-fired state its own word. The walk that reads it is unit 80.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · the `review-` cases, their failing case `review: pending` written at the record · none
 
@@ -127,6 +127,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · the `review-` cas
 
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 1 (BLOCKER, item B1) of the round-2 spec audit.
 - rev-2 · 2026-12-26 · §4, §10 · re-grounded on HEAD `04fefcde5c`: the landed `--trigger`'s refusal is stated as what S2's non-zero exit reads, and the reuse audit reads the landed loop kit and the scout's record; no scope or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-3 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

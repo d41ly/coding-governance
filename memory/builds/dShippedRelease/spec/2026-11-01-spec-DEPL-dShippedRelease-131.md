@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-131 — a refused pin has one way out, and `dispose-landing` admits it
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 35 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 35 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -117,7 +117,7 @@ This unit states the one exception, keyed so it cannot admit anything else.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `review-none-pin-answers`, its failing case the admission keyed on the `BLOCKED` verdict alone · none
 
@@ -133,6 +133,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · `review-none-pin-
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 5 (HIGH, item H3) of the round-4 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 144); the bullet to unit 144 carries the sentence this unit's own pass needs, because that batch builds last, and no other section moved.
 - rev-3 · 2026-12-26 · §4, §10 · re-grounded on HEAD `04fefcde5c`: the units this one reconciles were re-read as revised, and the retired reuse lookup gives way to the scout's record; no scope, criterion or gate moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

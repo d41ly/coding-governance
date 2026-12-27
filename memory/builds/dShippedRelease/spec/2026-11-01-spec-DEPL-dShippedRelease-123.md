@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-123 — `handover-epoch` is no settable field, and the term asks the lease chain for it
 
-**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -150,7 +150,7 @@ None. The record is new in this build, so no landed record lacks the field.
 
 ## 7. Gates
 
-`unattended kit gate` · `recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test`
+`unattended kit gate` · `recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 · `engine-handover-forged`, its failing case S4's chain read cut out · none
 
@@ -169,6 +169,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 · `engine-hando
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 129, 138); no scope, design or criterion moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-26 · §2 S2 and S4, §4, §5, §6 AC4, §10 · re-grounded on HEAD `04fefcde5c`: the lease rules and the `--lease` verb are cited as landed, S4 names where the act dispatches and why no landed act answers it, S2's field joins the record-kind row its gate compares, the help page of the verb joins Files touched, and the close move is row T3, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §2 S2, §3: the epoch read it rests on refuses a malformed record, and that refusal is DEPL-dShippedRelease-95's.
+- rev-5 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

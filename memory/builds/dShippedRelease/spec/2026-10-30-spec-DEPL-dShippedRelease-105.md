@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-105 — A swap written and not running exits 5, and `release.promote` routes it as a red
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -107,7 +107,7 @@ SHA to roll back to, which is unstated too.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release`
 
 New arm: tools/integrations/release_fixture.py · covers AC2 AC3 · `promote-restart-fails`, its failing case exit 5 read as exit 2 · none
 
@@ -122,6 +122,7 @@ none
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 95 (HIGH, item H13) of the round-2 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §6 AC2, §10 · re-grounded on HEAD `04fefcde5c`: units 6, 15 and 77 were re-read as revised, unit 15 keeps the routing record as the release record's `route` key, so AC2 reads it there, and the retired reuse lookup gives way to the scout's record; no scope moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

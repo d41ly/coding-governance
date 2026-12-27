@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-30 — the patch build's shared budget: one red, one patch, a draw on the root's lease and the third keep-waiting
 
-**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 16 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 16 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0440@a7f19c9e whole
 
@@ -289,7 +289,7 @@ is the first use.
 
 ## 7. Gates
 
-`unattended kit gate` · `policy check` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `loop budget fixtures` · `loop placement fixtures` · `loop claim fixtures`
+`unattended kit gate` · `policy check` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `scratch-guard self-test` · `tier2-review self-test` · `loop budget fixtures` · `loop placement fixtures` · `loop claim fixtures` · `integrations adapters` · `integrations release`
 
 New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 AC9 · each `--case` above, the failing case `concurrent-draws` with the budget read moved before the acquisition · none
 New arm: tools/unattended/unattended.test.sh · covers AC9 · the `run_budget_draw` arms moved, their failing case the driver taking its own hold around the root draw · none
@@ -369,6 +369,7 @@ New arm: tools/loop/budget.py · covers none · the `patch-concurrent` and `patc
 - rev-2 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-3 · 2026-12-04 · §2, §3, §4, §8 · F5's and F6's asks withdrawn: S1, S2, S5, S6 and S7 consume `resolve_budget_root`, `release-retry`, `--lease draw`, `--for draw` over an absent ref and the landing-origin patch admission from DEPL-dShippedRelease-69, which builds them, so the Inventory and Files touched drop them, and the preconditions and Edges re-cite the landed `budget.py` and lease verb, by the brief 2026-12-04-prompt-DEPL-dShippedRelease-21-askfold-brief and the record 2026-12-04-build-DEPL-dShippedRelease-1-askfold, rows 16, 17.
 - rev-4 · 2026-12-26 · §2 preconditions, S2, S3, S7 and S8, §3, §4, §5, §6 AC1, AC5 and AC9, §7, §8 F8 to F11, §10 · re-grounded on HEAD `04fefcde5c`: a build slug holds letters alone, so S7 writes the key in letters (F8), the landed driver already holds the root around a draw and refuses a second live patch, so S2 takes that hold over (F9), a claim lost to another claimant owes a fresh slug and a cadence intake never ratifies, so S7 reads an already filed patch at both sites (F10), an ack carries no body (F11), a lease row carries no draw id, `state`'s line is stated, the parents read as landed, the leg line gains the loop kit's fixture legs, and line citations and the retired reuse lookup give way to names and the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-5 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

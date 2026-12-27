@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-127 — the proof of `mint`'s route runs on a clone carrying gov's tracked `.governance/deploy.toml`
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 31 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 31 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -100,7 +100,7 @@ descriptor names it, so the clone names it (DEPL-dShippedRelease-126 §8 F2).
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release`
 
 New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 AC3 · `mint-moved-kit` on a clone, its failing case a minimal `.governance/deploy.toml` written over the tracked one · none
 
@@ -113,6 +113,7 @@ none
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 21 (BLOCKER, item B1) of the round-4 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 140, 144); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §1, §2 S1 and S2, §3, §4, §6 AC1 and AC3, §10 · re-grounded on HEAD `04fefcde5c`: `target_context` grades an answer only where the entry's descriptor names it, so S2's clone plants one (DEPL-dShippedRelease-126 §8 F2) and AC2 keeps its red, the lander run names a slug the grammar admits and a bare remote for its ticket, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

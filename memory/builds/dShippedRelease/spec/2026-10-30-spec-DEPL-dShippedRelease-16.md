@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-16 — the unattended `kits.offer`: an update run in a mode that runs nothing from the adopter's tree, pushed through the adopter's own scoped grant
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 20 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 20 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0426@a52a5e6d whole
 **Carries:** node:item.kits.offer
@@ -367,7 +367,7 @@ re-render must name `GOVKIT_RERENDER` in the same sentence.
 
 ## 7. Gates
 
-`govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `memory hygiene`
+`govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `memory hygiene` · `integrations release`
 
 New arm: tools/govkit/offer.py · covers AC1 AC2 AC3 AC4 AC6 AC7 AC8 AC9 AC10 AC12 · `--selftest` over every plant, its failing case a canary written under `--stub mode-off` · none
 New arm: tools/govkit/selftest.py · covers AC5 · the census join and its two planted breaks, staged by a spawn added to a scratch copy of the engine · none
@@ -419,6 +419,7 @@ New arm: tools/govkit/selftest.py · covers AC5 · the census join and its two p
   I17.
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 76, 78); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §1, §2 S1 to S5 and S8 to S11, §3, §4, §5, §6 AC5 and AC9, §7, §8 F3, F6 and F7, §10 · re-grounded on HEAD `04fefcde5c`: the parents landed and are cited as symbols, the spawn census disagrees with its table at three functions and three rows more, so `OFFER_MODE` is re-derived, the isolation carries the parent's line endings and three child reads drop it, the item row takes `step = "none"` and inline routes, the owner item names a build the driver admits (F6) and the command row a verb of one segment (F7), and the leg line gains the legs `owner_items.py` trips, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

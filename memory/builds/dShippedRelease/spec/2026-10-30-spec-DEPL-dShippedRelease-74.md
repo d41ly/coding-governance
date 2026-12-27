@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-74 — a non-opting install of the integrations kit reads an accepted stop, not a missing render
 
-**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 28 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 28 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -82,7 +82,7 @@ HIGH, item H18. Unit 8 S3 exits 0 and writes no file with no `[gate_runner.ci]`,
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release`
 
 New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 · both cases, their failing case the outcome row taken out · none
 
@@ -99,6 +99,7 @@ New arm: tools/integrations/ci/ci_emit.py · covers AC1 AC2 · both cases, their
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 87, 88, 89, 106); no scope, design or criterion moved.
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 120); no scope, design or criterion moved.
 - rev-4 · 2026-12-26 · §1, §4, §10 · re-grounded on HEAD `04fefcde5c`: the OBSERVE step and the outcome grammar are cited by symbol, the probe has gained a third key this row does not need, and the retired reuse lookup gives way to the scout's record; no scope or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-5 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

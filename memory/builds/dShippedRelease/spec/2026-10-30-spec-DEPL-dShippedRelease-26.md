@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-26 — the platform matrix verified per release: runner rows for `platforms.supported` under `platforms.verify`, generalizing `run-held-wsl.sh`, and a Linux job in emitted CI at the floor
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 28 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 28 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0436@57841d5d whole
 **Carries:** node:policy-key.platforms.supported
@@ -325,7 +325,7 @@ reached, and nothing refuses. The leg prints its skip line on gov.
 
 ## 7. Gates
 
-`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `routed-commits selftest` · `process-monitor census selftest` · `recall floor` · `memory hygiene` · `spec tokens (a spec's own names resolve)`
+`govkit selftest` · `govkit refusal join` · `govkit acceptance matrix` · `policy fixtures` · `recall floor arms` · `measure-legs selftest` · `run-gates canary` · `run-gates gov canary` · `routed-commits selftest` · `process-monitor census selftest` · `recall floor` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `integrations adapters` · `integrations release`
 
 New arm: tools/run-gates/platform_matrix.py · covers AC1 AC4 AC5 AC6 AC7 AC8 · each value of both keys planted, a planted `half`, a stub `launch`, saved rows naming each verdict state · none
 New arm: tools/run-gates/held_halves.py · covers AC2 AC3 · the partition compared with its base shape, and a one-half record · none
@@ -371,6 +371,7 @@ that a real Linux node passes; or that a recorded verdict was truly earned, sinc
 - rev-1 · 2026-10-30 · initial draft.
 - rev-2 · 2026-10-30 · §3 · the Edges gain the mirror of each edge the round-1 spec audit's promoted units declare toward this unit (units 78); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 and S1 to S5, S8 to S10, §3, §4, §5, §6 AC2, AC3, AC7 and AC12, §7, §8 F1, F3 and F5 to F7 re-cited, §10 · re-grounded on HEAD `04fefcde5c`: the floor, the point registry, the remote reader and the leg factory are landed, the remote reader takes its job and step from the row it is handed and reads `HELD` with no pin, so AC7 plants the trust key and sees the unpinned read, its saved-answers directory is what `--ci-rows` names, both keys go through the run-gates kit's own policy adapter, a held run stands behind the owner's opt-in, a documented key drains its undocumented row, the leg line gains the legs `held_halves.py` trips, code is cited by symbol, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-17 — `kits.install` and `kits.update`: the walk that closes on dSafePassage's outcomes, the attended hooks, the backlog step, and a fresh install in one pass
 
-**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 22 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 22 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0427@e593e6b1 whole
 **Carries:** node:item.kits.install
@@ -351,7 +351,7 @@ existing arm reads the same. A new row turns `unclassified` into its `means` wor
 
 ## 7. Gates
 
-`govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `codebase-map adopter e2e` · `codebase-map gate coverage` · `codebase-map kit selftest` · `playbook render selftest` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `memory hygiene`
+`govkit selftest` · `govkit acceptance matrix` · `govkit refusal join` · `recall floor arms` · `policy fixtures` · `codebase-map adopter e2e` · `codebase-map gate coverage` · `codebase-map kit selftest` · `playbook render selftest` · `runtime session-binding fixtures` · `runtime workspace fixtures` · `commit-keys selftest` · `memory hygiene` · `integrations release`
 
 New arm: tools/govkit/kit_walk.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC8 · `--selftest` over every plant, its failing case a planted walk closing on a default word · none
 New arm: tools/govkit/selftest.py · covers AC1 · `KIT_WALK_OUTCOMES` compared with the routes of `item.kits.update`, staged by a word with no route · none
@@ -417,6 +417,7 @@ New arm: tools/govkit/selftest.py · covers AC1 · `KIT_WALK_OUTCOMES` compared 
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 106); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §7 · the leg line drops `agent-instructions self-test`, a leg PLAY-dOrderedCharter-31 retired with its kit, whose check the line's `playbook render selftest` now carries, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-26 · §2, §3, §4, §5, §6 AC2 to AC4, AC6 and AC10, §7, §8 F1 and F6 to F10, §10 · re-grounded on HEAD `04fefcde5c`: the parents landed; the `agent-instructions` kit is retired, so S7 is served; a fresh install re-run at HEAD gives other stops, so §4 "The stops" is re-derived, `then` leaves `ok` alone (F6), and a render left to a hand and a leg first read red are reported on the attended order (F7, F8); the item rows take `step = "none"`, inline routes, a deadline and an `applied` that ends (F9); an owner item needs a slug the mailbox admits and a command row a verb of one segment (F10); `attend` reads a step off the receipt's `steps`; and S4 writes the hook orders beside an attended stop too, since a fresh install's first update always meets one, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §2 S2, §4, §10: the selection is unit 67 S1's `resolve_selection`, and the update row names the outcome unit 29 adds and its route.
+- rev-6 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

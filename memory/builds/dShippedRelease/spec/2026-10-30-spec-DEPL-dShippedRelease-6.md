@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-6 — the first engine adapter, `compose-systemd`, for signed container images
 
-**Status:** DEFERRED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
 
 **Carries:** cl-dClosedLoop-0416@7154a42c whole
 
@@ -270,7 +270,7 @@ Dark: no environment is listed by default, so nothing calls the adapter until an
 
 ## 7. Gates
 
-`policy fixtures` · `policy check` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `recall floor` · `recall floor arms`
+`policy fixtures` · `policy check` · `run-gates canary` · `run-gates gov canary` · `measure-legs selftest` · `recall floor` · `recall floor arms` · `integrations adapters` · `integrations release`
 
 New arm: tools/integrations/engines/compose_systemd.py · covers AC1 AC2 AC3 AC4 AC5 AC6 AC7 AC10 · the fixture's `stale-rollback`, its failing case a compare that reads the env file · none
 New arm: tools/integrations/adapters.py · covers AC8 AC9 · a planted `cas = "none"` row under `landing-node` · none
@@ -307,6 +307,7 @@ New arm: tools/integrations/adapters.py · covers AC8 AC9 · a planted `cas = "n
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-2 spec audit's promoted units declare toward this unit (units 105, 106); no scope, design or criterion moved.
 - rev-4 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-5 · 2026-12-26 · §2, §3, §4, §6 AC7, §7, §10 · re-grounded on HEAD `04fefcde5c`: the parents read as landed, the adapter row gains the three fields the registry's check demands, the seven catalogue rows owe an `unnamed-keys` widening, a reader literal the coverage arm matches and a re-rendered reference page, a planted policy file is a committed one because the reader takes the landed revision, AC7 states the exit `policy.py check` gives, the leg line gains the legs `memory/project/` trips, and line citations become symbols and rows, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §2 S5, §4: the seven rows also owe the presets' `never` list and, where empty, `or = [""]`.
+- rev-6 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 

@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-134 — a release record off the local first-parent line reads as dead, so a stale clone promotes nothing
 
-**Status:** DEFERRED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 16 · advances DEPL-dShippedRelease-32
+**Status:** DEFERRED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 16 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -120,7 +120,7 @@ Unit 124 §4's table, with this unit's row last.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release`
 
 New arm: tools/integrations/release_fixture.py · covers AC1 AC2 AC3 · `pick-stale-clone`, its failing case the unplaceable SHA dropped · none
 
@@ -136,6 +136,7 @@ New arm: tools/integrations/release_fixture.py · covers AC1 AC2 AC3 · `pick-st
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 55 (HIGH, item H6) of the round-4 spec audit.
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 144); the bullet to unit 144 carries the sentence this unit's own pass needs, because that batch builds last, and no other section moved.
 - rev-3 · 2026-12-26 · §4, §10 · re-grounded on HEAD `04fefcde5c`: the parents were re-read as revised and still say what this spec quotes, and the retired reuse lookup gives way to the scout's record and the landed first-parent reads; no scope or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 
 ## 10. Reuse audit
 
