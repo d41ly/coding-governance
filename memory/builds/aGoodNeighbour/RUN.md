@@ -9,12 +9,13 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-gates-run: unattended-17984068420039224606-1577670 8ed5cb1c
+units-at-landing: TOOL-aGoodNeighbour-1
+gates-run: unattended-1798410058469495640-1696264 c7ba537b
 parked-surfaced: yes
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 437ab1d539fa3f133a77e883177ebd74174da72f
-phase: VERIFYING
+phase: LANDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/aGoodNeighbour

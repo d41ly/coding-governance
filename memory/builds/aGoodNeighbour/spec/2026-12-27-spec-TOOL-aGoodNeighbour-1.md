@@ -14,6 +14,7 @@
 | [2026-12-27-build-TOOL-aGoodNeighbour-1-reuse-scout.md](../build/2026-12-27-build-TOOL-aGoodNeighbour-1-reuse-scout.md) | research | — |
 | [2026-12-27-build-TOOL-aGoodNeighbour-1-runlog-8bd4d729.md](../build/2026-12-27-build-TOOL-aGoodNeighbour-1-runlog-8bd4d729.md) | log | — |
 | [2026-12-28-build-TOOL-aGoodNeighbour-1-flake-1.md](../build/2026-12-28-build-TOOL-aGoodNeighbour-1-flake-1.md) | flake | — |
+| [2026-12-28-build-TOOL-aGoodNeighbour-1-flake-2.md](../build/2026-12-28-build-TOOL-aGoodNeighbour-1-flake-2.md) | flake | — |
 | [2026-12-28-build-TOOL-aGoodNeighbour-1-leg-tail-1.md](../build/2026-12-28-build-TOOL-aGoodNeighbour-1-leg-tail-1.md) | leg-tail | — |
 | [2026-12-27-prompt-TOOL-aGoodNeighbour-1-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aGoodNeighbour-1-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aGoodNeighbour-1-10-reuse-scout.md](../prompts/2026-12-27-prompt-TOOL-aGoodNeighbour-1-10-reuse-scout.md) | log | — |
