@@ -1,6 +1,7 @@
 # Brief — aGoodNeighbour: a build of the tag index no longer deletes the rows another live worktree uses
 
 **Serves:** research TOOL-aGoodNeighbour-1
+**Caused-by:** TOOL-aGoodNeighbour-1
 
 ## The prompt
 
