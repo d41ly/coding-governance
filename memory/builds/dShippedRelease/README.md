@@ -92,7 +92,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** INPROGRESS · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
+**Build status:** DEFERRED · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
 ids DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12
 ids DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24
 ids DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-32 DEPL-dShippedRelease-33 DEPL-dShippedRelease-34 DEPL-dShippedRelease-35 DEPL-dShippedRelease-36
@@ -131,7 +131,7 @@ ids DEPL-dShippedRelease-153 DEPL-dShippedRelease-154
 | [DEPL-dShippedRelease-93 — A landing writes its queue exit from the lander, on either caller](spec/2026-10-30-spec-DEPL-dShippedRelease-93.md) | 7 | 2 | CLOSED | rev-4 | 2026-12-26 |
 | [DEPL-dShippedRelease-103 — An exit row is keyed by slug and tree, and an exited tree can queue again](spec/2026-10-30-spec-DEPL-dShippedRelease-103.md) | 8 | 2 | CLOSED | rev-4 | 2026-12-27 |
 | [DEPL-dShippedRelease-2 — `deploy.distill` unarmed, recording that it measured nothing](spec/2026-10-30-spec-DEPL-dShippedRelease-2.md) | 8 | 2 | CLOSED | rev-5 | 2026-12-27 |
-| [DEPL-dShippedRelease-13 — `deploy.core`: the core checks read on the landed tree, the per-SHA verdict and the patch a red files](spec/2026-10-30-spec-DEPL-dShippedRelease-13.md) | 9 | 2 | INPROGRESS | rev-6 | 2026-12-26 |
+| [DEPL-dShippedRelease-13 — `deploy.core`: the core checks read on the landed tree, the per-SHA verdict and the patch a red files](spec/2026-10-30-spec-DEPL-dShippedRelease-13.md) | 9 | 2 | CLOSED | rev-6 | 2026-12-26 |
 | [DEPL-dShippedRelease-4 — the deploy engine: `deploy.current` to `deploy.close`, `deploy.unlease` and the mailbox it closes](spec/2026-10-30-spec-DEPL-dShippedRelease-4.md) | 10 | 2 | DEFERRED | rev-8 | 2026-12-26 |
 | [DEPL-dShippedRelease-53 — `deploy.record` copies the core verdict at its write, and `deploy.core` never writes to an absent ref](spec/2026-10-30-spec-DEPL-dShippedRelease-53.md) | 10 | 2 | DEFERRED | rev-5 | 2026-12-26 |
 | [DEPL-dShippedRelease-14 — the landing review, blocking the build's close and never the push](spec/2026-10-30-spec-DEPL-dShippedRelease-14.md) | 11 | 2 | DEFERRED | rev-8 | 2026-12-26 |
@@ -239,7 +239,7 @@ ids DEPL-dShippedRelease-153 DEPL-dShippedRelease-154
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 306 bound to this build, across 4 record folder(s).
+Records: 308 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -356,11 +356,11 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-DEPL-dShippedRelease-2-fold.md`, `2026-12-27-prompt-DEPL-dShippedRelease-2-build-brief.md` and 123 more under prompts/ |
+| briefs | `2026-12-27-prompt-DEPL-dShippedRelease-2-fold.md`, `2026-12-27-prompt-DEPL-dShippedRelease-2-build-brief.md` and 124 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-27-build-DEPL-dShippedRelease-2-deviation-861.md`, `2026-12-27-build-DEPL-dShippedRelease-2-deviation-860.md` and 111 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
-| widen | `2026-12-27-build-DEPL-dShippedRelease-2-widen-14.md`, `2026-12-26-build-DEPL-dShippedRelease-93-widen-13.md` and 12 more under build/ |
+| widen | `2026-12-27-build-DEPL-dShippedRelease-2-widen-14.md`, `2026-12-27-build-DEPL-dShippedRelease-13-widen-15.md` and 13 more under build/ |
 | research | `2026-12-04-build-DEPL-dShippedRelease-1-askfold.md`, `2026-11-03-build-DEPL-dShippedRelease-78-lease-epoch-returns.md` and 20 more under build/ |
 | logs | `2026-12-27-build-DEPL-dShippedRelease-2-1-acceptance-ledger.md`, `2026-12-27-build-DEPL-dShippedRelease-13-1-acceptance-ledger.md` and 24 more under build/ |
 | open asks | `BACKLOG.md`, 6 open |
