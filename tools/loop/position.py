@@ -299,6 +299,9 @@ PLANTS = {"steps": "unit 1 deployed, unit 2 built, unit 3 designed: act at unit 
                            "where it read unread with no entry",
           "witness-armed-stand-in": "the same reader beside the kept stand-in row: invalid-input naming the item and "
                                     "the row's owner, exit 2",
+          "witness-real": "the shipped `WITNESS_READERS`, no stub: decompose held over a clean feature design with its "
+                          "commit and unheld over one naming a unit off the roster, re-entry unheld with no `diff` "
+                          "record and held with one committed, and no entry left ungraded",
           "deadlock": "the step's root item needs an item of a later step: stuck",
           "bar-wait": "every unit built, no gates-run fact, no ask: act, and the terminal next: shape",
           "frontier-chain": "A witnessed, B needs A, C needs B, D the next step's root: the frontier is B",
@@ -2138,6 +2141,35 @@ def run_boundary_plant():
     return misses
 
 
+def run_witness_plant(top):
+    """The `witness-real` case's misses: each entry of the shipped `WITNESS_READERS` over the memory-tree kit's own
+    decompose fixtures, once where its witness holds and once where it does not, its inputs read with it. An entry this
+    names no row for is a miss, so a reader armed later owes its two here."""
+    read_memory_tree("design_lib.py")
+    from design_lib import FIXTURE_DAY, write_decompose_fixture, write_scratch_commit
+    clean, broken = top / "feature", top / "unknown-unit"
+    write_decompose_fixture(broken, "unknown-unit")
+    designed = write_decompose_fixture(clean, "feature")
+
+    def write_diff_record():
+        """A committed `diff` record of the build in the clean repository, its commit returned."""
+        write_scratch_commit(clean, {"memory/builds/tFix/build/%s-build-TOOL-tFix-1-diff-1.md" % FIXTURE_DAY:
+                                     "# TOOL-tFix-1 diff 1 - a changed interface\n\n**Serves:** diff TOOL-tFix-1\n"
+                                     "**Caused-by:** TOOL-tFix-1\n"}, "a diff record")
+        return run_fixture_git(clean, "rev-parse", "HEAD")
+
+    misses, seen = [], {}
+    for tag, repo, arrange in (("item.design.decompose", clean, lambda: designed), ("item.design.decompose", broken, None),
+                               ("item.design.reentry", clean, None), ("item.design.reentry", clean, write_diff_record)):
+        want = (False, []) if arrange is None else (True, [arrange()])
+        got = read_item_witness(repo, "tFix", tag, WITNESS_READERS)
+        seen.setdefault(tag, set()).add(want[0])
+        print("%s: fixture · witness-real · %s over %s reads %s" % (SAY, tag, repo.name, "held" if got[0] else got[0]))
+        if got != want:
+            misses.append("%s over %s read %r, owed %r" % (tag, repo.name, got, want))
+    return misses + ["%s has no row here in both its answers" % tag for tag in WITNESS_READERS if seen.get(tag) != {True, False}]
+
+
 def run_plant(case):
     """One fixture case: its lines, then `held` or `MISSED`; the engine's exit where it held."""
     if case == "boundary":   # planted engine answers, so no scratch repository is built
@@ -2151,6 +2183,10 @@ def run_plant(case):
         (top / "empty.gitconfig").write_bytes(b"")
         os.environ.update(dict.fromkeys(kept, str(top / "empty.gitconfig")))
         root = next((d for d in (KIT, *KIT.parents) if (d / ".git").exists()), KIT)
+        if case == "witness-real":   # its repositories are the memory-tree kit's fixtures
+            misses = run_witness_plant(top)
+            print("%s: fixture · %s · %s" % (SAY, case, "held" if not misses else "MISSED " + "; ".join(misses)))
+            return 0 if not misses else 1
         repo, definition, handover = write_position_plant(top, case, root)
         if case == "plan-line":
             misses, rc = check_plan_line(repo), 0

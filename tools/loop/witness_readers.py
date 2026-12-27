@@ -8,7 +8,6 @@ is refused.
 
 WHAT THIS DOES NOT CHECK: that a reader's answer is true, that a stand-in row's owner landed, or that an item with
 neither an entry nor a row is armed, which reads `unread`."""
-import subprocess
 import sys
 
 
@@ -27,7 +26,7 @@ def read_decompose_witness(repo, slug):
     from loop_lib import read_memory_tree
     from loop_witness import read_clean_env
     home = read_memory_tree("design_lib.py")
-    from design_lib import DesignRefusal, read_feature_designs
+    from design_lib import DesignRefusal, read_feature_designs, run_bounded
     try:
         paths = sorted({d["path"] for d in read_feature_designs(repo, slug).values()})
     except DesignRefusal:
@@ -35,15 +34,9 @@ def read_decompose_witness(repo, slug):
     commits = read_record_commits(repo, paths)
     if not commits:
         return False, []
-    try:
-        said = subprocess.run([sys.executable, str(home / "design_lib.py"), "--decompose", slug], cwd=str(repo),
-                              capture_output=True, stdin=subprocess.DEVNULL, timeout=120,
-                              env=read_clean_env(PYTHONIOENCODING="utf-8"))
-    except subprocess.TimeoutExpired:
-        return False, []
-    if said.returncode != 0:
-        return False, []
-    return True, commits
+    status, _out, _err = run_bounded([sys.executable, str(home / "design_lib.py"), "--decompose", slug], str(repo), 120,
+                                     env=read_clean_env(PYTHONIOENCODING="utf-8"))
+    return (True, commits) if status == 0 else (False, [])
 
 
 def read_reentry_witness(repo, slug):

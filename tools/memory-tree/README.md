@@ -622,9 +622,9 @@ here; the verbs work without it.
 | Verb | What it does |
 |---|---|
 | `when <slug>` | prints `run — <why>`, exit 0, or `skip — <why>`, exit 1, by `design.streams-when`: `always` runs, `off` skips, and `opt-in`, the default, runs where the build README's front matter carries `stream-plan: <date>` |
-| `context <slug>` | prints the newest overlap record's path, a `unit` line per unit with its declared order and write set, a `meets` line per pair whose write sets meet, and a `foreign` line per overlap with another build's unit |
+| `context <slug>` | prints the newest overlap record's path, a `unit` line per unit with its declared order and write set, a `meets` line per pair whose write sets meet, and a `foreign` line per other build, counting its overlaps with this one and those nobody acknowledged |
 | `write <slug> --from <file>` | grades a TOML file of `[[stream]]` tables and, on no finding, writes the next `<date>-build-<first unit>-stream-plan-<n>.md`, its path the last line printed; on a finding it writes nothing and exits 1 |
-| `check <slug>` | grades the newest record again over the specs as they stand, exit 1 naming each finding |
+| `check <slug>` | grades the newest record again over the specs as they stand, a unit that closed since read as done, exit 1 naming each finding |
 | `--fixture [--plant <case>]` | runs one case over a scratch repository; `gen_build_index.py --selftest` runs every one |
 
 The units are the build's tracked specs whose status is neither `CLOSED` nor `WONTDO`. A finding opens with its arm:
@@ -862,10 +862,13 @@ between them, and the paths it may write. A unit joins its feature by `**Edges:*
 `python <kit>/design_lib.py --decompose [<slug>]` joins the records to the README's `roster:units` table and to the specs:
 a unit off the roster, a feature no record designs, a listed unit that declares no membership, an interface naming a unit
 of no such feature, a `**hands-off**` bullet or `### Interfaces` row between two units of one feature that backticks no
-interface it declares, and a declared write outside the feature's boundary. A build with no such record is graded by none
-of these. It also joins each resolved F-item of a spec dated on or after `SPEC_FORK_RECORD_CUTOFF` to its `fork` record as
-`design.forks` admits. A record's `Level`, `Class` and `Resolver` hold a value of the kind's closed set, its `Pick` is one of
-its `Options`, and its `Class` reads `fact` exactly where the F-item carries `FACT-QUESTION`. Exit 1 is a finding, 2 a record that cannot be read or a key that does not resolve.
+interface it declares, and a declared write outside the feature's boundary, a root file nobody has written yet included
+where its extension says it is a file. The last line names each other write word with no `/`, a policy key or a dotfile,
+which the boundary did not grade. A build with no such record is graded by none of these. It also joins each resolved
+F-item of a spec dated on or after `SPEC_FORK_RECORD_CUTOFF` to its `fork` record as `design.forks` admits. A record's
+`Level`, `Class` and `Resolver` hold a value of the kind's closed set, its `Pick` is one of its `Options`, and its
+`Class` reads `fact` exactly where the F-item carries `FACT-QUESTION`. Exit 1 is a finding, 2 a record that cannot be
+read or a key that does not resolve.
 `--decompose-fixture <dir> --plant <case>` writes a scratch build for each case.
 
 **Re-entry** (TOOL-dIndexedDesign-20). When a design changes, an additive interface change stays at the unit, and a
@@ -921,7 +924,8 @@ driver, and writes nothing. After a head line naming both policy values and the 
 an uncarried clause or an unnamed node, and `design-exit: lens <id>@rev-<N> · <none|past <M>|blocked>` for
 each unit whose coverage reading `design.coverage.semantic` owes and no tracked record gives. A reading is a
 `coverage-lens` record, or a `spec-audit` record whose review-shape line says `coverage=with`, pinning the
-spec's header revision with a verdict other than `BLOCKED`. Under `with-spec-audit` a reading is owed where
+spec's header revision with a verdict other than `BLOCKED`. A spec audit's `BLOCKED` is of the units its blockers name on
+their `**Specs:**` lines, and of every unit it pins where a blocker names none. Under `with-spec-audit` a reading is owed where
 `check_spec_audit_declared` says the build declares an audit: the policy key `review.design` first, read by the loop
 kit, and only under `opt-in` a dated `spec-audit:` key of the README, else a dated `SPEC_AUDIT_DEFAULT` of the
 `.unattended.conf` at the landed revision, else the owner's placed `spec audit` there. A key of either that is present and

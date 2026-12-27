@@ -1405,27 +1405,66 @@ def read_scout_classes(root, slug, unit) -> tuple:
     return rel, [row["name"] for row in sections["bug_classes"]][:BUG_CLASS_CAP]
 
 
-#: The line shapes that define a symbol `%s`, one pattern list per extension (TOOL-dIndexedDesign-38 S27); any other
-#: file defines one as a key, `KEY_SHAPES`, and a markdown file as a heading too.
-DEFINITION_SHAPES = {
-    ".py": (r"[ \t]*(?:async[ \t]+)?(?:def|class)[ \t]+%s", r"%s[ \t]*(?::[^=]*)?=(?!=)"),
-    ".sh": (r"[ \t]*function[ \t]+%s", r"[ \t]*%s[ \t]*\([ \t]*\)"),
-    ".js": (r"[ \t]*(?:export[ \t]+)?(?:default[ \t]+)?(?:async[ \t]+)?(?:function[ \t]*\*?|class)[ \t]*%s",
-            r"[ \t]*(?:export[ \t]+)?(?:const|let|var)[ \t]+%s[ \t]*="),
-}
+#: A JavaScript or TypeScript member's modifiers, and a parameter list holding at most one level of parentheses
+_JS_MODIFIERS = r"[ \t]*(?:(?:static|async|get|set|public|private|protected|readonly|override|abstract)[ \t]+)*[*#]?"
+_JS_PARAMS = r"\([^;()]*(?:\([^()]*\)[^;()]*)*\)"
+_JS_SHAPES = (
+    r"[ \t]*(?:export[ \t]+)?(?:default[ \t]+)?(?:declare[ \t]+)?(?:abstract[ \t]+)?(?:async[ \t]+)?"
+    r"(?:function[ \t]*\*?|class|interface|(?:const[ \t]+)?enum|type|namespace)[ \t]*%s",
+    r"[ \t]*(?:export[ \t]+)?(?:declare[ \t]+)?(?:const|let|var)[ \t]+(?:[^=;({\[]*,[ \t]*)?%s",
+    _JS_MODIFIERS + r"%s[ \t]*(?:<[^>]*>)?" + _JS_PARAMS + r"[^;=()]*\{",
+    _JS_MODIFIERS + r"[\"']?%s[\"']?[ \t]*[?!]?[ \t]*(?::(?!:)|=(?![=>]))")
+_SH_SHAPES = (r"[ \t]*function[ \t]+%s", r"[ \t]*%s[ \t]*\([ \t]*\)", r"[ \t]*%s\+?=",
+              r"[ \t]*(?:export|readonly|local|declare|typeset)[ \t]+(?:-\w+[ \t]+)*(?:\w+(?:=[\w./:-]*)?[ \t]+)*%s(?=\+?=|[ \t;]|$)")
+_PY_SHAPES = (r"[ \t]*(?:async[ \t]+)?(?:def|class)[ \t]+%s", r"[ \t]*%s[ \t]*(?::[^=]*)?=(?!=)", r"[ \t]*%s[ \t]*:[ \t]*\S")
+#: The line shapes that define a symbol `%s`, one pattern list per lexical profile (TOOL-dIndexedDesign-38 S27); a Python
+#: file is read by them only where it does not parse. A profile of `extract_code.py` that carries definitions and has no
+#: row here defines what its code holds; any other file defines a symbol as a key, `KEY_SHAPES`, and a markdown file as a
+#: heading too.
+DEFINITION_SHAPES = {**dict.fromkeys((".py", ".pyi"), _PY_SHAPES), **dict.fromkeys((".sh", ".bash", ".zsh"), _SH_SHAPES),
+                     **dict.fromkeys((".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx"), _JS_SHAPES)}
 KEY_SHAPES = (r"[ \t]*(?:[-*][ \t]+)?[\"'`*]*%s[\"'`*]*[ \t]*[=:]", r"[ \t]*\[\[?[ \t]*[\"']?%s[\"']?[ \t]*\]",
               r".*[{,][ \t]*\"%s\"[ \t]*:")
 
 
+def read_python_names(text) -> set:
+    """Every name `text`, a Python file's, defines at any scope: a function, a class, a type alias and a name an
+    assignment stores, annotated alone or not, so a call's keyword argument is none. SyntaxError or ValueError where it
+    does not parse."""
+    import ast
+    names = set()
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign, ast.NamedExpr, ast.TypeAlias)):
+            stored = node.targets if isinstance(node, ast.Assign) else [node.name if isinstance(node, ast.TypeAlias) else node.target]
+            names.update(n.id for t in stored for n in ast.walk(t) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store))
+    return names
+
+
 def check_symbol_defined(path, symbol, text) -> bool:
-    """Whether `text`, the file `path`'s, defines `symbol` (TOOL-dIndexedDesign-38 S27): a line outside a fence that holds it
-    as a whole token in a shape of `DEFINITION_SHAPES` for a `.py`, `.sh` or `.js` path, else as a key or, in a `.md`, in a
-    heading. Every shape opens at the line's start, so a comment defines nothing. WHAT IT DOES NOT CHECK: which scope a
-    definition sits in, or a line of a string that reads as one."""
-    token, ext = rf"(?<![\w.-]){re.escape(symbol)}(?![\w-])", os.path.splitext(path)[1]
-    shapes = DEFINITION_SHAPES.get(ext, KEY_SHAPES + ((r"#{1,6}[ \t].*%s",) if ext == ".md" else ()))
+    """Whether `text`, the file `path`'s, defines `symbol` (TOOL-dIndexedDesign-38 S27). `extract_code.py` names the file's
+    lexical profile, by its extension or its shebang. A Python file is parsed, `read_python_names`; one of another
+    language is read line by line for the symbol as a whole token in a shape of its `DEFINITION_SHAPES` row, or, with
+    no row, for the symbol among the identifiers of its code, comments and strings left out; and any other file, its
+    fenced lines left out, for the symbol as a key or, in a `.md`, in a heading. Every shape opens at the line's start,
+    so a comment defines nothing. WHAT IT DOES NOT CHECK: which scope a definition sits in, a line of a string that
+    reads as one, a JavaScript name a destructuring binds, or, in a language with no row, whether its code defines the
+    symbol or only uses it."""
+    lex, text = load_leg_module("extract_code"), text.replace("\r\n", "\n")
+    kind = lex.resolve_lex_profile(path, text) or os.path.splitext(path)[1]
+    if kind in (".py", ".pyi"):
+        try:
+            return symbol in read_python_names(text)
+        except (SyntaxError, ValueError):   # another Python's grammar, or no Python at all: its lines are read
+            pass
+    if kind in lex.DEFINITION_CARRYING_EXTS and kind not in DEFINITION_SHAPES:
+        return symbol in lex._identifier_tokens(text, kind)
+    token = rf"(?<![\w.-]){re.escape(symbol)}(?![\w-])"
+    shapes = DEFINITION_SHAPES.get(kind, KEY_SHAPES + ((r"#{1,6}[ \t].*%s",) if kind == ".md" else ()))
     found = re.compile("|".join(shape.replace("%s", token) for shape in shapes))
-    return any(line is not None and found.match(line) for _n, line in unfenced_lines(text.replace("\r\n", "\n")))
+    lines = text.split("\n") if kind in DEFINITION_SHAPES else [line for _n, line in unfenced_lines(text)]
+    return any(line is not None and found.match(line) for line in lines)
 
 
 def check_reuse_scout(rec, root) -> list:

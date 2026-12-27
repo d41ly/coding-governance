@@ -115,8 +115,9 @@ STEPS = """## Steps
    `## Needs`: `- <need>`, 3 to 10 of them.
    `## Sketch`: `- c<n> — <component>`, step 1's components.
    `## Anchors`: `- <named thing> — <path>[ :: <symbol>]`, each thing the request names, at its path in this
-   tree. Read a thing named as a tag through the memory-tree kit's `design_lib.py --bundle <tag>`; where that
-   does not answer, give the path alone and say so in `evidence`.
+   tree. Read a thing named as a tag through the memory-tree kit's `design_lib.py --bundle <tag>`,
+   given ten minutes: a clone holding no tag index builds it inside the first call. Where that does not
+   answer, give the path alone and say so in `evidence`.
    `## Census`: step 2's lines, its outliers in `evidence`.
    `## Matches`: at most 12, MUSTs first and at most 5 of them.
    `- MUST <path> :: <symbol> — <how> · duplicates c<n>[; not <stale copy>]`: an implementation that exists,

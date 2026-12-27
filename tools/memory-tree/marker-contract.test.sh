@@ -812,9 +812,13 @@ fi
 # another kit's, a slice of shipped bytes or awk inside the hygiene engine, spells its own title and tag pair. This table
 # is where the rule is data. Each row is one heading with the tag it is, or `none`: the ten titles numbered as Tier-2
 # numbers them, the five a Tier-1 spec numbers otherwise, the ten tagged, each of those again ending in the CR a CRLF
-# spec carries (TOOL-dIndexedDesign-38 S24), and for each title the five headings that are none. Each reader is handed the row in the place of the section it reads, every other section standing numbered, and
+# spec carries (TOOL-dIndexedDesign-38 S24), and for each title the five headings that are none. Four sections are also
+# read with a `## ` line quoted in a fence above their body, which ends none of them, and the Non-goals section under its
+# numbered title's prefix alone, `## 3. Non-goals`, which every reader of its Edges block admits and which is none under a
+# tag. Each reader is handed the row in the place of the section it reads, every other section standing numbered, and
 # must see that section exactly where the row's tag is its own. WHAT THIS DOES NOT CHECK: a reader nobody added here,
-# the title prefix some numbered readers admit, which no tracked spec spells, and the canon, which the hygiene suite arms.
+# the prefix some numbered readers admit of another title, which no tracked spec spells, and the canon, which the hygiene
+# suite arms.
 SECT="$T/sect"; mkdir -p "$SECT"
 RUNLOG_DIR=$(resolve_kit_dir "$PY" runlog model.py "$ROOT/$KIT_MT" 2>/dev/null) || RUNLOG_DIR=""
 RECALL_DIR=$(resolve_kit_dir "$PY" memory-recall check-recall.py "$ROOT/$KIT_MT" 2>/dev/null) || RECALL_DIR=""
@@ -859,6 +863,11 @@ for n, t in enumerate(TITLES, 1):
              (f"an unknown tag, {t}", t, f"## [section.nonsense] {t}", None),
              (f"indented, {t}", t, f"  ## [{TAGS[t]}] {t}", None),
              (f"fenced, {t}", t, f"{FENCE}\n## {n}. {t}\n{FENCE}", None)]
+# RED with the fence test dropped from a section's end, and with `NON_GOALS_PREFIX` read as the whole title.
+rows += [(f"a fenced heading above the body, {t}", t, f"## {TITLES.index(t) + 1}. {t}\n\n{FENCE}\n## Example heading\n{FENCE}", TAGS[t])
+         for t in ("Scope (IN)", "Non-goals (OUT)", "Gates", "Revision log")]
+rows += [(f"the prefix alone{cr and ', ending in CR'}", "Non-goals (OUT)", f"## 3. Non-goals{cr}", "section.non-goals") for cr in ("", "\r")]
+rows += [("the prefix alone under the tag", "Non-goals (OUT)", "## [section.non-goals] Non-goals", None)]
 
 
 def check(reader, name, heading, saw, want):
@@ -912,7 +921,8 @@ if scorer:
         bad.append(f"FAIL [section/table] replay_scorer.SPEC_TITLES is not design_lib.SPEC_SECTION_TAGS: {scorer.SPEC_TITLES!r}")
 
 # The shell readers' documents, and what each must say. `plan_state` reads THIN where one of its three sections is unseen
-# and FORKED where its Open questions is; `read_consumes_from` prints the edge's id or nothing.
+# and FORKED where its Open questions is; `read_consumes_from` prints the edge's id or nothing; `check_chain_fold` joins
+# the header's rev to its Revision log entry, or does not; and `print_owner_writes` prints the key its Scope names.
 top = pathlib.Path(out)
 PLAN = {"Scope (IN)": ("- s", "THIN"), "Acceptance criteria": ("- AC1", "THIN"), "Gates": ("a gate", "THIN"),
         "Open questions": ("- **F1** - q RESOLVED (owner, 2026-08-09): a", "FORKED")}
@@ -925,8 +935,8 @@ HYG = {"Scope (IN)": ("- **S1** - s, observed by nothing.", "scope items naming 
        "Open questions": ("- **F1 - q?** open.", "F-items carrying no conforming resolution mark", True),
        "Revision log": ("- rev-2 · 2026-08-09 · moved things.", "revision entries naming no section", True),
        "Reuse audit": ("no existing seam fits. Recall terms used: a b.", "§10 Reuse audit does not record", False)}
-plan, edges, hyg = [], [], []
-for folder in ("plan", "edges", "hyg/memory/builds/tSect/spec"):
+plan, edges, hyg, folds, keys = [], [], [], [], []
+for folder in ("plan", "edges", "folds", "keys", "hyg/memory/builds/tSect/spec"):
     (top / folder).mkdir(parents=True, exist_ok=True)
 for n, (name, title, heading, tag) in enumerate(rows, 1):
     want = tag == TAGS[title]
@@ -938,12 +948,17 @@ for n, (name, title, heading, tag) in enumerate(rows, 1):
         (top / f"edges/{n}.md").write_text(build_spec(title, heading, "- n\n\n### Edges\n\n- **consumes-from** `ARCH-tSect-9` - x"),
                                            encoding="utf-8", newline="\n")
         edges.append(f"{n}|{'ARCH-tSect-9' if want else ''}|{name}")
+    for told, reads, body, seen, held in (("Revision log", "folds", "- rev-2 · 2026-08-09 · §2 · s.", "joined", folds),
+                                          ("Scope (IN)", "keys", "- **S1** - sets `design.forks`.", "design.forks", keys)):
+        if title == told:
+            (top / f"{reads}/{n}.md").write_text(build_spec(title, heading, body), encoding="utf-8", newline="\n")
+            held.append(f"{n}|{seen if want else ''}|{name}")
     if title in HYG:
         body, reason, shows = HYG[title]
         text = build_spec(title, heading, body, "CLOSED").replace("# ARCH-tSect-1 ", f"# ARCH-tSect-{n} ", 1)
         (top / f"hyg/memory/builds/tSect/spec/2026-08-09-spec-ARCH-tSect-{n}.md").write_text(text, encoding="utf-8", newline="\n")
         hyg.append(f"{n}|{'red' if want == shows else 'clean'}|{reason}|{name}")
-for held, lines in (("plan", plan), ("edges", edges), ("hyg", hyg)):
+for held, lines in (("plan", plan), ("edges", edges), ("folds", folds), ("keys", keys), ("hyg", hyg)):
     (top / f"{held}.rows").write_text("".join(line + "\n" for line in lines), encoding="utf-8", newline="\n")
 print("\n".join(bad))
 (top / "ran").write_text(f"{ran}\n", encoding="utf-8", newline="\n")
@@ -966,6 +981,30 @@ while IFS='|' read -r _sc_n _sc_want _sc_name; do
   ncase=$((ncase+1)); _sc_got=$(r_consumes "$SECT/edges/$_sc_n.md")
   [ "$_sc_got" = "$_sc_want" ] || { echo "FAIL [section/$_sc_name] read_consumes_from said [$_sc_got], contract says [$_sc_want]"; st=1; }
 done < "$SECT/edges.rows"
+# The driver's two readers of one section each. `check_chain_fold` is sliced whole, its spec handed by the array it reads
+# and its fault line dropped. `print_owner_writes` is sliced to its awk program, since the rest of it asks git and the
+# spec table. RED with the `[section...]` alternative dropped from either pattern.
+_cf_start=$(read_start_line "$U" check_chain_fold)
+_cf_end=$(awk -v s="${_cf_start:-0}" 'NR>s && /^}/ {print NR; exit}' "$U")
+mk_awk r_fold "$U" "${_cf_start:-1}" "${_cf_end:-1}"
+declare -A SPEC_PATH=()
+check_chain_fault() { :; }
+print_env_failure() { echo "marker-contract: $2"; exit 2; }
+_cf_start=$(read_start_line "$U" print_owner_writes)
+awk -v s="${_cf_start:-0}" 's && NR > s && /^}/ { exit } on { if (sub(/\047 \$_ow_kept\)$/, "")) { print; exit } print } s && NR > s && /< <\(awk \047$/ { on = 1 }' "$U" > "$SECT/keys.awk"
+if ! grep -q 'inside = ' "$SECT/keys.awk"; then
+  echo "marker-contract: the Scope reader's awk was not sliced out of print_owner_writes in $U, so this leg would have tested nothing."
+  exit 2
+fi
+while IFS='|' read -r _sc_n _sc_want _sc_name; do
+  ncase=$((ncase+1)); SPEC_PATH[u]="$SECT/folds/$_sc_n.md"; _sc_got=""
+  if r_fold u 2; then _sc_got=joined; fi
+  [ "$_sc_got" = "$_sc_want" ] || { echo "FAIL [section/$_sc_name] check_chain_fold said [$_sc_got], contract says [$_sc_want]"; st=1; }
+done < "$SECT/folds.rows"
+while IFS='|' read -r _sc_n _sc_want _sc_name; do
+  ncase=$((ncase+1)); _sc_got=$(awk -f "$SECT/keys.awk" "$SECT/keys/$_sc_n.md" | cut -f2)
+  [ "$_sc_got" = "$_sc_want" ] || { echo "FAIL [section/$_sc_name] print_owner_writes said [$_sc_got], contract says [$_sc_want]"; st=1; }
+done < "$SECT/keys.rows"
 # The engine reads one fixture repository once, SPEC_TAGS_CUTOFF blank: its section arms take both forms whatever the
 # canon says, and only the finding each row plants is read back.
 if [ ! -f "$ROOT/$KIT_MT/check-memory-hygiene.sh" ]; then

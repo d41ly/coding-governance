@@ -4290,17 +4290,21 @@ AUDIT_DEFAULT_SH = ("set -u; _cf=$(cat); SPEC_AUDIT_DEFAULT=''; exec 3>&1; read_
 
 def run_audit_read(root: str, argv: list, what: str, blob: bytes | None = None):
     """One bounded child of the opt-in's reader at `root`, `blob` its stdin; one that outlives the kit's bound is a
-    Problem naming `what`."""
-    try:
-        return subprocess.run(argv, cwd=root, input=blob or b"", capture_output=True, timeout=design_lib.PROBE_TIMEOUT_SECONDS,
-                              env=dict(_build_git_env(), PYTHONIOENCODING="utf-8"))
-    except subprocess.TimeoutExpired:
-        raise Problem(f"{what}: its reader outlived {design_lib.PROBE_TIMEOUT_SECONDS}s") from None
+    Problem naming `what`. Its output goes to files, since the conf it evaluates may start a command that outlives it
+    and a pipe that command holds would hold this read past the bound."""
+    status, out, err = design_lib.run_bounded(argv, root, design_lib.PROBE_TIMEOUT_SECONDS, text=False,
+                                              env=dict(_build_git_env(), PYTHONIOENCODING="utf-8"),
+                                              stdin=None if blob is None else blob.decode("utf-8", "replace"))
+    if status == "TIMEOUT":
+        raise Problem(f"{what}: its reader outlived {design_lib.PROBE_TIMEOUT_SECONDS}s")
+    return subprocess.CompletedProcess(argv, status, out, err)
 
 
 def read_audit_default(root: str) -> tuple:
     """`(landed revision, SPEC_AUDIT_DEFAULT there, blank for none)`, the revision the policy kit's shim names. A revision
-    nobody can name, a conf not evaluated to its end and a value that is no date are each a Problem, never no default."""
+    nobody can name, a conf not evaluated to its end and a value that is no date are each a Problem, never no default. No
+    default is a revision whose tree lists no conf: a listing git refused, and a listed conf it could not show, are
+    Problems too, carrying what git said."""
     say, bash = "the project's SPEC_AUDIT_DEFAULT was not read", scan_bash()
     try:
         shim = backlog.resolve_kit_dir("policy", "policy-shim.sh", os.path.dirname(os.path.abspath(__file__))) / "policy-shim.sh"
@@ -4312,9 +4316,12 @@ def read_audit_default(root: str) -> tuple:
     if landed.returncode:
         raise Problem(f"{say}: {landed.stderr.decode('utf-8', 'replace').strip()}")
     rev = landed.stdout.decode("ascii", "replace").strip()
-    held = design_lib.run_git(root, "show", f"{rev}:.unattended.conf")
-    if held.returncode:
+    listed = design_lib.run_git(root, "ls-tree", "-z", rev, "--", ".unattended.conf")
+    if not listed.returncode and not listed.stdout:
         return rev, ""
+    held = listed if listed.returncode else design_lib.run_git(root, "show", f"{rev}:.unattended.conf")
+    if held.returncode:
+        raise Problem(f"{say}: git did not read .unattended.conf at {rev[:8]}: {held.stderr.decode('utf-8', 'replace').strip()}")
     said = run_audit_read(root, [bash[0], "-c", AUDIT_DEFAULT_SH], say, held.stdout).stdout.decode("utf-8", "replace")
     if not said.startswith("OK "):
         raise Problem(f"SPEC_AUDIT_DEFAULT is unknown, source project: the read of .unattended.conf at {rev[:8]} was cut short "
@@ -4328,11 +4335,14 @@ def read_audit_default(root: str) -> tuple:
 
 def check_placed_audit(root: str, rev: str, slug: str) -> bool:
     """Whether the build's `build/` folder at `rev` holds the owner's placed `spec audit`: a disposition record whose Item
-    is `item.entry.place`, its Disposition `breakpoint` and its Reason that name, whole or before ` · request `."""
+    is `item.entry.place`, its Disposition `breakpoint` and its Reason that name, whole or before ` · request `. A listed
+    record whose text was not read is a Problem naming it, since it may be the one that declares the audit."""
     folder = f"{load_conf(root)['MEMORY_ROOT']}/builds/{slug}/build/"
     paths = [p for p in read_tree_paths(root, rev) if p.startswith(folder) and re.search(r"-disposition-[0-9][^/]*\.md$", p)]
     for path, text in read_blobs_at_rev(root, rev, paths).items():
-        said = design_lib.read_record_lines(path, text or "", ())
+        if text is None:
+            raise Problem(f"the owner's placed spec audit was not read: {path} at {rev[:8]} is listed and git gave no text of it")
+        said = design_lib.read_record_lines(path, text, ())
         if ("item.entry.place" in said.get("Item", ()) and "breakpoint" in said.get("Disposition", ())
                 and any(re.match(r"spec audit(?: · request |$)", reason) for reason in said.get("Reason", ()))):
             return True
@@ -4378,12 +4388,36 @@ def check_spec_audit_declared(root: str, slug: str) -> bool:
     return bool(value) or check_placed_audit(root, rev, slug)
 
 
+#: A severity word of a review record's heading, and the line that names the units an item's fix would change
+SEVERITY_WORD_RE = re.compile(r"\b(blockers?|high|medium|low)\b", re.I)
+SPECS_LINE_RE = re.compile(r"\*\*Specs:\*\*[ \t]+(\S.*)")
+
+
+def read_blocked_units(text: str, count) -> set | None:
+    """The unit ids the blockers of a spec audit's record `text` name on their `**Specs:**` lines, or None where they
+    cannot be told apart: fewer such lines than `count`, the blockers its review-shape line tallies, or none at all. The
+    severity of a line is the outermost severity heading over it, since an item's own title may hold any word."""
+    open_heads, named, held = [], set(), 0
+    for _n, line in unfenced_lines(text.replace("\r\n", "\n")):
+        if line is None:
+            return None
+        if head := re.match(r"(#+)[ \t]", line):
+            open_heads = [h for h in open_heads if h[0] < len(head[1])]
+            if word := SEVERITY_WORD_RE.search(line):
+                open_heads.append((len(head[1]), word[1].lower().startswith("blocker")))
+        elif open_heads and open_heads[0][1] and (specs := SPECS_LINE_RE.match(line)):
+            held += 1
+            named.update(specs[1].replace("`", " ").replace(",", " ").split())
+    return named if held and str(count).isdigit() and held >= int(count) else None
+
+
 def read_lens_readings(root: str, conf: dict, slug: str) -> dict:
     """`{unit id: {revision: blocked}}` over the build's tracked coverage-lens readings (TOOL-dIndexedDesign-16
     S9): a `coverage-lens` record, or a `spec-audit` record whose review-shape line says `coverage=with`.
     Each pins the revisions its Serves line names. `blocked` is true where any record at that revision has
     the verdict `BLOCKED`, since a contradiction found stands until the spec moves; a record with no
-    `## Verdict` line judged nothing and is no reading."""
+    `## Verdict` line judged nothing and is no reading. A `spec-audit` record's `BLOCKED` is of the units its
+    blockers name alone (`read_blocked_units`), and of every unit it pins where that cannot be told."""
     import shape_run   # the review-shape line's one grammar; it reaches this module's siblings, so not at the top
     folder = f"{conf['MEMORY_ROOT']}/builds/{slug}/"
     tracked = [p for p in run("git", "ls-files", "--", folder, cwd=root).split("\n") if p]
@@ -4395,15 +4429,18 @@ def read_lens_readings(root: str, conf: dict, slug: str) -> dict:
         verdict = re.search(r"^## Verdict:[ \t]*(\S+)", text or "", re.M)
         if verdict is None:
             continue
+        blocked, named = verdict.group(1) == "BLOCKED", None
         if rec["kind"] == "spec-audit":
             try:
-                if shape_run.parse_shape_line(shape_run.read_shape_line(text)).get("coverage") != "with":
-                    continue
+                shape = shape_run.parse_shape_line(shape_run.read_shape_line(text))
             except ValueError:   # an audit from before the line, or one whose line does not read
                 continue
+            if shape.get("coverage") != "with":
+                continue
+            named = read_blocked_units(text, shape.get("blocker")) if blocked else None
         for unit, rev in rec["pins"].items():
             at = out.setdefault(unit, {})
-            at[int(rev)] = at.get(int(rev), False) or verdict.group(1) == "BLOCKED"
+            at[int(rev)] = at.get(int(rev), False) or (blocked and (named is None or unit in named))
     return out
 
 
@@ -7677,6 +7714,38 @@ def test_coverage_region(arm) -> None:
             lambda: read_exit() + "END")
         write_lens(1, kind="spec-audit", tail=shape % "skip")
         arm("TOOL-dIndexedDesign-16 S9 — and one that did not is none", f"rc=1 {lens_none}", read_exit)
+        # TOOL-dIndexedDesign-46, the closing review's M5 — a BLOCKED audit is of the units its blockers name, and a unit it
+        # does not name reads covered. RED with `named` left None, which holds both, and with every `**Specs:**` line taken
+        # for a blocker's, which holds the second.
+        reviews = os.path.join(t, "memory", "builds", "dAlpha", "reviews")
+
+        def write_audit(blockers, *more):
+            """One BLOCKED audit of both units whose one blocker names the first, its tally `blockers`, and each of `more`,
+            a `(name, text)` pair, beside it."""
+            text = ("## Verdict: BLOCKED\n\n**Serves:** spec-audit ARCH-dAlpha-1@rev-1 ARCH-dAlpha-2@rev-1\n"  # census: kept cause-writer fixture: a record head its fixture plants
+                    "**Caused-by:** ARCH-dAlpha-1\n\n## BLOCKER\n\n### B1. A high clause contradicts a low one\n\n"
+                    "**Specs:** ARCH-dAlpha-1\n\n## HIGH\n\n### H1. A blocker reworded\n\n**Specs:** ARCH-dAlpha-2\n\n"
+                    + (shape % "with").replace("blocker=0", f"blocker={blockers}"))
+            shutil.rmtree(reviews)
+            for name, body in (("audit", text), *more):
+                write_text(os.path.join(reviews, f"{cut}-review-ARCH-dAlpha-1-{name}.md"), body)
+            run("git", "add", "-A", cwd=t)
+
+        write_audit(1)
+        arm("TOOL-dIndexedDesign-46 M5 — a BLOCKED audit holds the unit its blocker names and covers the other",
+            "rc=1 lens ARCH-dAlpha-1@rev-1 · blocked END", lambda: read_exit() + " END")
+        write_audit(2)
+        arm("TOOL-dIndexedDesign-46 M5 — one with a blocker that names no unit holds every unit it pins",
+            "rc=1 lens ARCH-dAlpha-1@rev-1 · blocked | lens ARCH-dAlpha-2@rev-1 · blocked END", lambda: read_exit() + " END")
+        write_text(s1, read_text(s1).replace("rev-1", "rev-2"))
+        write_audit(1)
+        arm("TOOL-dIndexedDesign-46 M5 — the unit it names, folded, owes a reading of its new revision",
+            "rc=1 lens ARCH-dAlpha-1@rev-2 · past 1 END", lambda: read_exit() + " END")
+        write_audit(1, ("lens", "## Verdict: CLEAN\n\n**Serves:** coverage-lens ARCH-dAlpha-1@rev-2\n**Caused-by:** ARCH-dAlpha-1\n"))  # census: kept cause-writer fixture: a record head its fixture plants
+        arm("TOOL-dIndexedDesign-46 M5 — and that reading clears it", "rc=0 END", lambda: read_exit() + "END")
+        write_alpha("INPROGRESS")
+        os.remove(os.path.join(reviews, f"{cut}-review-ARCH-dAlpha-1-audit.md"))
+        write_lens(1, kind="spec-audit", tail=shape % "skip")
         semantic, clean = 'design.coverage.semantic = "with-spec-audit"\n', read_text(readme["dAlpha"])
 
         def read_optin(key=None, conf="", policy=""):
@@ -7703,6 +7772,24 @@ def test_coverage_region(arm) -> None:
                 ("refuses a project conf cut short", "SPEC_AUDIT_DEFAULT is unknown, source project: the read of", None,
                  "return 0\n" + dated)):
             arm(f"TOOL-dIndexedDesign-46 AC9 — with-spec-audit {said}", want, lambda key=key, conf=conf: read_optin(key, conf))
+
+        def read_unheld(path):
+            """The exit's answer with the loose object of HEAD's `path` taken out of the repository, put back after."""
+            sha = run("git", "rev-parse", f"HEAD:{path}", cwd=t).strip()
+            held = pathlib.Path(t, ".git", "objects", sha[:2], sha[2:])
+            body = held.read_bytes()
+            held.chmod(0o600)
+            held.unlink()
+            try:
+                return "rc=%s %s" % _read_mode(cmd_design_exit, t, conf_on, "dAlpha")
+            finally:
+                held.write_bytes(body)
+
+        # TOOL-dIndexedDesign-46, the closing review's M2 — a blob git lists and cannot give is no "declared nothing". RED with
+        # the failed `git show` answered as no default, and with the placed record's None text read as an empty one.
+        arm("TOOL-dIndexedDesign-46 M2 — a listed conf git cannot show refuses, never no default",
+            "the project's SPEC_AUDIT_DEFAULT was not read: git did not read .unattended.conf at",
+            lambda: (read_optin(None, dated), read_unheld(".unattended.conf"))[1])
         read_optin(" yes")
         _cli = subprocess.run([sys.executable, os.path.abspath(__file__), "--design-exit", "dAlpha"], cwd=t,
                               capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -7715,6 +7802,8 @@ def test_coverage_region(arm) -> None:
                    "- **Reason:** spec audit · request 0a1b\n- **Caused-by:** ARCH-dAlpha-1\n")
         arm("TOOL-dIndexedDesign-46 AC9 — with-spec-audit owes one where the owner placed a spec audit", f"rc=1 {lens_none} END",
             read_optin)
+        arm("TOOL-dIndexedDesign-46 M2 — a listed placed record git cannot give refuses, never no placement",
+            f"the owner's placed spec audit was not read: {placed} at ", lambda: (read_optin(), read_unheld(placed))[1])
         os.remove(os.path.join(t, *placed.split("/")))
         # TOOL-dIndexedDesign-38 AC3 — `review.design` outranks the build's own files both ways, through the loop kit's reader.
         # RED staged at the close by `check_spec_audit_declared` answering from the README first.
@@ -8081,6 +8170,60 @@ def test_front_matter_schema(arm) -> None:
     arm("TOOL-dTotalRecall-40 S1 — a log and a journal record in one build both route under logs",
         "| logs | `2026-08-02-build-ARCH-tR-1-journal.md`, `2026-08-01-build-ARCH-tR-1-log.md` |",
         lambda: render_routes(pair))
+
+
+#: The calls of each kit that bound a child and read it through a pipe, `subprocess.run` handed both `capture_output` and
+#: `timeout`: on Windows the bound ends the child, and the read waits for whatever it started. A count moves down alone,
+#: with its call moved to `run_bounded`; `.` holds the files of no kit.
+PIPED_BOUNDS = (".=6 branch-reconcile=2 codebase-map=2 drift-audit=8 gate-lint=4 govkit=37 lexicon=3 lib=8 loop=35 memory-recall=2 "
+                "memory-tree=34 playbook=14 policy=5 process-monitor=16 pytest-parallel-guardrails=1 roles=5 run-gates=38 runlog=2 "
+                "runtime=263 unattended=7 workflows=1")
+
+
+def test_bounded_reads(arm) -> None:
+    """TOOL-dIndexedDesign-46, the closing review's M1 — a bound that ends the read and not the verdict alone, by the clock:
+    a conf whose command outlives the shell that started it, RED with `run_audit_read` over pipes, which waits it out. Then
+    the class, over every tracked `.py` beside this kit, RED with one such call added; it needs gov's own tree, since an
+    adopter holds the kits it chose, and it runs where this kit's leg does, so a call added elsewhere waits for that. WHAT
+    THE COUNT DOES NOT SEE: a pipe spelled `stdout=PIPE`, `check_output`, a `communicate` bound, and a shell's `timeout`."""
+    kit = os.path.dirname(os.path.abspath(__file__))
+    bash = scan_bash()[0]
+    if bash:
+        def run_sleeping_conf():
+            kept, design_lib.PROBE_TIMEOUT_SECONDS, start = design_lib.PROBE_TIMEOUT_SECONDS, 2, time.monotonic()
+            try:
+                run_audit_read(kit, [bash, "-c", AUDIT_DEFAULT_SH], "the conf", b"sleep 15\n")
+                return "no refusal"
+            except Problem as exc:
+                return f"{exc} · {'in time' if time.monotonic() - start < 10 else 'late'}"
+            finally:
+                design_lib.PROBE_TIMEOUT_SECONDS = kept
+        arm("TOOL-dIndexedDesign-46 M1 — a conf that sleeps past the bound is refused at the bound", "the conf: its reader "
+            "outlived 2s · in time", run_sleeping_conf)
+    else:
+        print("arm unarmed TOOL-dIndexedDesign-46 M1 — no bash, so no conf was evaluated")
+    prefix = os.path.dirname(kit)
+    if not os.path.isfile(os.path.join(prefix, "lib", "run_bounded.py")):
+        print("arm unarmed TOOL-dIndexedDesign-46 M1 — no gov lib dir beside this kit, so no kit's calls were counted")
+        return
+
+    def scan_piped_bounds():
+        held: dict = {}
+        for rel in run("git", "ls-files", "-z", "--", "*.py", cwd=prefix).split("\0"):
+            path = os.path.join(prefix, rel)
+            text = read_text(path) if rel and os.path.isfile(path) else ""
+            if "capture_output" not in text or "timeout" not in text:
+                continue
+            found = sum(1 for node in ast.walk(ast.parse(text)) if isinstance(node, ast.Call)
+                        and isinstance(node.func, ast.Attribute) and node.func.attr == "run"
+                        and {"capture_output", "timeout"} <= {word.arg for word in node.keywords})
+            if found:
+                home = rel.split("/")[0] if "/" in rel else "."
+                held[home] = held.get(home, 0) + found
+        return " ".join(f"{home}={count}" for home, count in sorted(held.items())) + " END"
+
+    arm("TOOL-dIndexedDesign-46 M1 — no kit bounds a child through a pipe it did not before, and a call moved off one lowers "
+        "its count", f"{PIPED_BOUNDS} END", scan_piped_bounds)
 
 
 def test_seams_records(arm) -> None:
@@ -12190,6 +12333,7 @@ def cmd_selftest() -> int:
             check_expand_contract())))
     test_asbuilt_view(arm)
     test_front_matter_schema(arm)
+    test_bounded_reads(arm)
     test_seams_records(arm)
     test_reentry_joins(arm)
     test_forwarded_new_spec(arm)
