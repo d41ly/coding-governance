@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-34 — re-entry's `diff` and `inventory` kinds bind as typed kinds, and the diff record has one writer of the typed name
 
-**Status:** CLOSED · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-8 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -81,7 +81,8 @@ S3, which lands in this pass's commit (`TOOL-dIndexedDesign-53` S2).
   `required` and `closed`, so
   the `returns` unit 20 S10 writes, `record-kind.diff@1` and `record-kind.inventory@1`, name a pinned
   version. They land in this pass, with the table entries they hash: once a kind is typed the check refuses an
-  item's `returns` no row pins. `KIT_LOOP_VERSION` moves. Observed by AC5.
+  item's `returns` no row pins. The loop kit's version line stays as it is: the lander mints it once, over every
+  unit that lands with it. Observed by AC5.
 
 ## 3. Non-goals (OUT)
 
@@ -96,7 +97,7 @@ S3, which lands in this pass's commit (`TOOL-dIndexedDesign-53` S2).
 
 - **consumes-from** `TOOL-dIndexedDesign-20` — the `diff` and `inventory` kinds of its S4 and S7, `--reentry --write` and `check_inventory`, which read through `read_bindings` and see nothing until S1 binds, and whose own next-free `<n>` S2 replaces with the factory's (id 21); and S10's `@1` `returns`, which S3 pins
 - **consumes-from** external — `TYPED_RECORD_KINDS` and the file-name join of `tools/memory-tree/tree_lib.py`, `tools/memory-tree/build_records.py`, and the `[[record-version]]` table of `tools/loop/loop.toml` graded by `tools/loop/loop_items.py#check_record_versions`, each landed
-- **hands-off** `TOOL-dIndexedDesign-43` — S1's typed `inventory` row, to which that unit adds `Of` and `Verdict` as repeatable fields (id 13)
+- **hands-off** `TOOL-dIndexedDesign-43` — S1's typed `inventory` row, whose `Of` and `Verdict` that unit's S1 and S2 declare repeatable, written in this pass's commit (id 13)
 - **hands-off** `TOOL-dIndexedDesign-46` — S2's diff writer, whose number that unit scopes to the build and allocates over tracked and on-disk files, and AC3's fixture (ids 14, 35 and 34)
 - **hands-off** `TOOL-dIndexedDesign-53` — this unit's pass commit also carries `TOOL-dIndexedDesign-43`'s S1 to S3 and that unit's S14 list shape, so `inventory` is typed and admits repeated `Of` and `Verdict` in one commit (ids 4 and 29)
 
@@ -120,8 +121,15 @@ Read at `04fefcde5c`.
 
 ### Inventory
 
-Minted: two tuple members, two per-kind table rows and two `[[record-version]]` rows. No function,
-flag, file or constant. Naming cells: none apply.
+Minted: two tuple members, two per-kind table rows and two `[[record-version]]` rows. The table rows also carry
+the `repeatable` key, which `TOOL-dIndexedDesign-43` §4 mints, read and written as that unit's S1 to S3 and
+`TOOL-dIndexedDesign-53` S14 state. The `typed-kinds` plant that reads it back adds these. No flag, no file.
+
+| Minted | Kind | Lexicon cell |
+|---|---|---|
+| `REPEAT_FIELDS` | module constant, `build_records.py`: the plant's fields of each kind that declares a repeatable one | none, no `py.constant` cell is declared |
+| `derive_field_pairs` | Python function, `build_records.py`: a reader's answer as the pairs a writer takes | `py.function` |
+| `check_repeat_plant` | Python function, `build_records.py`: the plant's readings of the repeatable fields | `py.function` |
 
 ### Migration
 
@@ -136,12 +144,16 @@ land in the commit of S1's table rows, so no pinned hash precedes the fields it 
 ### Files touched (estimate)
 
 - `tools/memory-tree/tree_lib.py`: S1
-- `tools/memory-tree/build_records.py`: S1's table entries
+- `tools/memory-tree/build_records.py`: S1's table entries, with the `repeatable` key, its reading in `read_record`
+  and `check_field_keys`, and the `typed-kinds` plant's `REPEAT_FIELDS`, `derive_field_pairs` and `check_repeat_plant`
 - `tools/memory-tree/record-kinds.toml`: S1's two rows
 - `tools/memory-tree/HYGIENE.template.md`, render `memory/HYGIENE.md`: S1
 - `tools/memory-tree/design_lib.py`: S2
 - `tools/loop/loop.toml`: S3's two `[[record-version]]` rows
-- `tools/loop/loop_lib.py`: `KIT_LOOP_VERSION` only
+- `tools/memory-tree/gen_build_index.py`: the arms of `test_reentry_joins` stop lending the `inventory` token to the
+  bindings reader, which admits it once S1 types it
+- `tools/memory-tree/README.md`, `tools/loop/README.md` and the docstring of
+  `tools/loop/witness_readers.py#read_reentry_witness`: they stop saying the kinds are untyped
 
 ### Alternatives rejected
 
@@ -163,7 +175,7 @@ land in the commit of S1's table rows, so no pinned hash precedes the fields it 
 - testing — AC1 to AC4 by `python -c` and the CLI over a scratch repository, AC5 by the loop kit's
   check; the arm §7 declares.
 - migration — none.
-- user docs — none under `help/`; `memory/HYGIENE.md`'s kind list, S1.
+- user docs — none under `help/`; `memory/HYGIENE.md`'s kind list, S1, and the two kit readmes §4 Files touched names.
 
 ## 6. Acceptance criteria
 
@@ -194,7 +206,7 @@ land in the commit of S1's table rows, so no pinned hash precedes the fields it 
 
 ## 7. Gates
 
-`policy fixtures` · `memory hygiene` · `memory-hygiene self-test` · `build-index selftest` · `spec tokens (a spec's own names resolve)` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `record-kinds` · `kit/dogfood doc parity` · `branch-guard self-test` · `loop item kind` · `loop definition` · `kit version markers` · `recall floor` · `recall floor arms`
+`policy fixtures` · `memory hygiene` · `memory-hygiene self-test` · `build-index selftest` · `spec tokens (a spec's own names resolve)` · `codebase-map gate coverage` · `codebase-map kit selftest` · `drift-audit selftest` · `scratch-guard self-test` · `record-kinds` · `kit/dogfood doc parity` · `branch-guard self-test` · `loop item kind` · `loop definition` · `kit version markers` · `recall floor` · `recall floor arms` · `govkit selftest` · `tier2-review self-test`
 
 New arm: tools/memory-tree/build_records.py · covers AC1 AC2 AC4 · the `typed-kinds` plant, which writes both kinds by the tuple, gaining a `-diff-2.md` record bound `research` read back malformed, staged by dropping `diff` from `TYPED_RECORD_KINDS` · none
 
@@ -221,6 +233,7 @@ none
 - rev-5 · 2026-12-03 · §7 · the leg line gains `codebase-map gate coverage`, `codebase-map kit selftest`, `drift-audit selftest`, `scratch-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-6 · 2026-12-04 · §2 preamble · §3 Edges · the landed preconditions re-cite `tools/memory-tree/build_records.py`, `tools/memory-tree/tree_lib.py` and `tools/loop/loop_items.py#check_record_versions`, the version table read in `tools/loop/loop.toml`, and drop the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 35.
 - rev-7 · 2026-12-26 · §1 · §2 preamble, S1, S2, S3 · §3, its Edges · §4 Evidence, Files touched · §5 · AC5 · §7 · §10 · the `[[record-version]]` rows live in `tools/loop/loop.toml` and never in `item-schema.toml`; the factory's `write_record` already numbers over the build's folder and creates exclusively, so S2 calls it, lazily, with its `place` hook for the Serves line; the registry check asks each typed kind's row for its factory source and id-rule; the hygiene guide's kind list is hand-written; the leg line gains `record-kinds`, `kit/dogfood doc parity`, `branch-guard self-test`, `loop item kind`, `loop definition`, `kit version markers`, `recall floor` and `recall floor arms`, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-8 · 2026-12-27 · §2 S3 · §3 Edges · §4 Inventory, Files touched · §5 user docs · §7 · folds `2026-12-27-build-TOOL-dIndexedDesign-34-deviation-620`, `2026-12-27-build-TOOL-dIndexedDesign-34-deviation-621`, `2026-12-27-build-TOOL-dIndexedDesign-34-deviation-622` against the pass commit dc66952ac3: the loop kit's version line is left to the lander; the arms, the readmes and the witness docstring that waited on the typed kinds move with them; the `repeatable` key and the plant that reads it back are written here; §7's leg line gains the legs `tools/memory-tree/gen_build_index.py` trips, as the spec-token checker names them, by `2026-12-26-prompt-TOOL-dIndexedDesign-42-fold`.
 
 ## 10. Reuse audit
 
