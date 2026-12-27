@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-48 — the composed THIN site opens with a literal run no other `fail` message or arm line carries, and the THIN arms are re-pinned to it
 
-**Status:** INPROGRESS · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 19 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 19 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
