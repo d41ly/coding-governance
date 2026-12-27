@@ -6469,7 +6469,9 @@
       "{prefix}/playbook/",
       "{prefix}/roles/",
       "{prefix}/runlog/",
-      "{prefix}/memory-recall/"
+      "{prefix}/memory-recall/",
+      "{prefix}/unattended/SKILL.template.md",
+      ".claude/skills/"
     ],
     "chunk": "selftests",
     "subject": "kit",

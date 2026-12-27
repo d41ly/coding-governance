@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""model.py — one unattended run's sources joined into one account of it. gov:kit runlog@1.27
+"""model.py — one unattended run's sources joined into one account of it. gov:kit runlog@1.28
 
 A run's evidence is spread across its run-state file, three journals, git, its build folder and, where
 local, its session extracts. `build_run_model` joins them into ONE model of ONE run: a timeline, a
@@ -492,12 +492,13 @@ def derive_window(start, start_from, phases_at, terminal, term_end=None, last_ev
 
 
 def check_tree_claim(inv) -> bool:
-    """Whether a driver call makes the tree it ran in its run's (spec S3): a preflight always does, and
-    any other call does unless its verb is in `TREE_BLIND_VERBS` or its START read a phase at or past
-    the close, since a call made once the run has closed is the landing's, in the shared tree."""
+    """Whether a driver call makes the tree it ran in its run's (spec S3): a call that starts one,
+    `OPENING_VERBS`, always does, and any other call does unless its verb is in `TREE_BLIND_VERBS` or its
+    START read a phase at or past the close, since a call made once the run has closed is the landing's, in
+    the shared tree."""
     if not inv.get("wt") or inv.get("verb") in TREE_BLIND_VERBS:
         return False
-    return inv.get("verb") == "--preflight" or (inv.get("phase_from") or "") not in PHASES_CLOSED
+    return inv.get("verb") in ex.OPENING_VERBS or (inv.get("phase_from") or "") not in PHASES_CLOSED
 
 
 def derive_tree_holds(own_calls, other_calls) -> dict:
@@ -801,10 +802,10 @@ def derive_invocation(inv) -> dict:
 
 
 def check_record_creating(inv) -> bool:
-    """A successful preflight that CREATED a record: its START saw no phase or a terminal one (a fresh
-    build, or a rotation), and its END says it chose exit 0. A re-preflight of a live record resumes it
-    and starts nothing."""
-    return (inv["verb"] == "--preflight" and inv["state"] == "ended" and inv["rc"] == "0"
+    """A successful preflight, or an `--open-build` that ends in one, that CREATED a record: its START saw no
+    phase or a terminal one (a fresh build, or a rotation), and its END says it chose exit 0. A re-preflight
+    of a live record resumes it and starts nothing."""
+    return (inv["verb"] in ex.OPENING_VERBS and inv["state"] == "ended" and inv["rc"] == "0"
             and inv["exit"] == "clean" and (inv["phase_from"] or "") in ("",) + PHASES_TERMINAL)
 
 
