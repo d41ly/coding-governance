@@ -239,7 +239,6 @@ Cite ids, never line numbers.
 | [TOOL-aProppedDoor-11](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | THE LANDER LANDS A RUN WHOSE CLOSE REFUSED. push-main.sh --land --slug… |
 | [TOOL-aProppedDoor-12](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | MOST PAUSES OF AN ATTENDED BUILD ARE ASKED ONLY AT THE CLOSE. Under… |
 | [TOOL-aProppedDoor-13](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | A KEPT TAIL CAN RED THE BAR THAT READS IT NEXT. keep_tails.py writes a… |
-| [TOOL-aProppedDoor-14](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | TWO WORKTREES DELETE EACH OTHER'S TAG INDEX. Since TOOL-aSharedRows-1 a… |
 | [TOOL-aProppedDoor-15](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | loosening deviation: record… |
 | [TOOL-aProppedDoor-16](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | loosening deviation: record… |
 | [TOOL-aProvenReuse-6](../builds/aProvenReuse/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-31 | THE BOUNDED-OBSERVATION ARMS ARE WALL-CLOCK ASSERTIONS AND FLAKE UNDER… |

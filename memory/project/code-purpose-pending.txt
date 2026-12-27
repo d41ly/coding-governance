@@ -3065,6 +3065,14 @@ tools/playbook/gov_tag.py::run_check	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc3
 tools/playbook/gov_tag.py::run_fixture	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_git	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_kit_verb	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+tools/playbook/gov_tag.py::run_neighbour_plant.check_kept	none	1	9016f58c19afa426328ef704949b0150fbde8a18	seeded
+tools/playbook/gov_tag.py::run_neighbour_plant.check_refused	none	1	9016f58c19afa426328ef704949b0150fbde8a18	seeded
+tools/playbook/gov_tag.py::run_neighbour_plant.check_step	none	1	9016f58c19afa426328ef704949b0150fbde8a18	seeded
+tools/playbook/gov_tag.py::run_neighbour_plant.read_holders	none	1	9016f58c19afa426328ef704949b0150fbde8a18	seeded
+tools/playbook/gov_tag.py::run_neighbour_plant.read_ledgers	none	1	9016f58c19afa426328ef704949b0150fbde8a18	seeded
+tools/playbook/gov_tag.py::run_neighbour_plant.run_build	none	1	9016f58c19afa426328ef704949b0150fbde8a18	seeded
+tools/playbook/gov_tag.py::run_neighbour_plant.write_edit	none	1	9016f58c19afa426328ef704949b0150fbde8a18	seeded
+tools/playbook/gov_tag.py::run_neighbour_plant.write_worktree	none	1	9016f58c19afa426328ef704949b0150fbde8a18	seeded
 tools/playbook/gov_tag.py::run_plant	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.check_refused	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 tools/playbook/gov_tag.py::run_plant.check_step	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
