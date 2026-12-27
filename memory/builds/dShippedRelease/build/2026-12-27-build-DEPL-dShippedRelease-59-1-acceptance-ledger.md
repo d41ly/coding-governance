@@ -13,8 +13,7 @@ names below are other names of that case.
   `tNext` still queued: the records commit reaches the default branch and both entries stand where they stood.
 - AC2 — `engine-records-owner-orders` — under `landing.order = "owner-orders"` with no order given, `run_records_landing`
   through this tree's own lander ends on `records — landed · fixture`.
-- AC3 — `engine-records-unqueued` — the criterion's `python deploy_items.py admit --slug fy`, asked here for the fixture's own build:
-  `admit --slug tNext` with no entry and `fixtureTwo` the head exits 3, and the queue ref
+- AC3 — `engine-records-unqueued` — `python deploy_items.py admit --slug tNext` with no entry and `fixtureTwo` the head exits 3, and the queue ref
   ends on an entry of `tNext`.
 - AC4 — `engine-records-held` — a planted lander that exits 5 leaves `records — held · landing queue`, exit 3, and no
   `--release` in its log. One that exits 1 leaves exit 3 and one `--release --slug fixture`. The exit 6 is the real lander's,

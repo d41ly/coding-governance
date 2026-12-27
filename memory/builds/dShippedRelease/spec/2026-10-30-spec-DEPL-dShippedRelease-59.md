@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-59 — the records landing takes the turn and skips the queue's order, and a slug with no entry is enqueued at the call
 
-**Status:** CLOSED · rev-5 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-27-build-DEPL-dShippedRelease-59-deviation-900.md](../build/2026-12-27-build-DEPL-dShippedRelease-59-deviation-900.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-59-deviation-901.md](../build/2026-12-27-build-DEPL-dShippedRelease-59-deviation-901.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-59-widen-25.md](../build/2026-12-27-build-DEPL-dShippedRelease-59-widen-25.md) | widen | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-59-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-59-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-dShippedRelease-59-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-59-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-59-build-brief.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-59-build-brief.md) | research | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-59-fold.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-59-fold.md) | research | — |
 | [2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md](../reviews/2026-10-30-review-DEPL-dShippedRelease-49-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-65 DEPL-dShippedRelease-66 DEPL-dShippedRelease-49 DEPL-dShippedRelease-50 DEPL-dShippedRelease-70 DEPL-dShippedRelease-71 DEPL-dShippedRelease-72 DEPL-dShippedRelease-53 DEPL-dShippedRelease-56 DEPL-dShippedRelease-58 DEPL-dShippedRelease-68 DEPL-dShippedRelease-69 DEPL-dShippedRelease-51 DEPL-dShippedRelease-52 DEPL-dShippedRelease-60 DEPL-dShippedRelease-73 DEPL-dShippedRelease-55 DEPL-dShippedRelease-77 DEPL-dShippedRelease-61 DEPL-dShippedRelease-62 DEPL-dShippedRelease-63 DEPL-dShippedRelease-64 DEPL-dShippedRelease-76 DEPL-dShippedRelease-75 DEPL-dShippedRelease-67 DEPL-dShippedRelease-54 DEPL-dShippedRelease-57 DEPL-dShippedRelease-74 DEPL-dShippedRelease-78 |
@@ -34,14 +36,19 @@ route it, and unit 4 S8 holds with the mail refs unpruned.
 ## 2. Scope (IN)
 
 - **S1** — The rule. `test_records_landing(slug, root)` in `tools/loop/deploy_items.py` is true when
-  `git rev-list --no-merges <advertised tip>..HEAD` is one commit, carrying the `Pass: none`
-  trailer, touching only paths under `memory/builds/<slug>/`, for a slug whose landing record
-  `read_landing` reads. `check_landing_admitted` then exits 0 printing
+  the range `<advertised tip>..HEAD` holds at least one non-merge commit and each passes two tests,
+  for a slug whose landing record `read_landing` reads. The commit touches only paths under
+  `memory/builds/<slug>/`, and it carries the `Pass: none` trailer, or carries no `Pass:` trailer and
+  opens on the subject `loop transition(<slug>): `, which `tools/loop/loop_transition.py` gives the commit
+  of that build's move. The subject of a card snapshot is DEPL-dShippedRelease-92's to add.
+  `check_landing_admitted` then exits 0 printing
   `admit — <slug> · records-only · no queue order`. The landing still takes the turn (unit 12 S4).
   Observed by AC1, AC2.
-- **S2** — No entry. A slug with no entry that S1 does not admit is enqueued at the call through
-  `write_queue_entry`, then answered by position, so a direct `--land --slug` neither bypasses the
-  queue nor waits on a row nobody wrote. Observed by AC3.
+- **S2** — No standing entry. A slug that S1 does not admit and that `test_queue_entry_owed` says is owed
+  an entry is enqueued at the call through `write_queue_entry`, then answered by position, so a direct
+  `--land --slug` neither bypasses the queue nor waits on a row nobody wrote. Two slugs are owed one: a
+  slug the queue holds no entry of, and a slug whose every entry left by an exit row, unless the default
+  branch already holds the HEAD that asked, so a landed build is not put back. Observed by AC3.
 - **S3** — The route. `run_records_landing` reads the lander's exit 6, the landing ticket kept by another
   landing past the wait, from `--prepare` as from `--land`, as `records — held · landing turn`, and its
   exit 5, the queue's refusal, as `records — held · landing queue`, each exit 3, so the walk holds and a
@@ -59,7 +66,7 @@ route it, and unit 4 S8 holds with the mail refs unpruned.
 - **consumes-from** `DEPL-dShippedRelease-12` — `check_landing_admitted`, `write_queue_entry` and the turn
 - **hands-off** `DEPL-dShippedRelease-68` — `test_records_landing`, the same test that unit's late landing passes
 - **hands-off** `DEPL-dShippedRelease-78` — the no-entry rule of S2, which that unit re-reads for review id 79
-- **hands-off** `DEPL-dShippedRelease-92` — S1's one-commit rule, which that unit reads over the range (review id 6)
+- **hands-off** `DEPL-dShippedRelease-92` — S1's range rule, to which that unit adds the subject of a card snapshot (review id 6)
 - **consumes-from** `DEPL-dShippedRelease-103` — `write_queue_entry`'s re-entry, which this unit's enqueue-at-the-call inherits (review id 91)
 - **hands-off** `DEPL-dShippedRelease-106` — the text and code which the round-2 minors batch repairs (review ids 23, 27, 58, 60, 92, 107, 108)
 - **hands-off** `DEPL-dShippedRelease-125` — the text and code which the round-3 minors batch repairs (round-3 ids 7, 56); this unit's pass mints `records-landing --slug` beside `test_records_landing`
@@ -69,6 +76,9 @@ route it, and unit 4 S8 holds with the mail refs unpruned.
 ### Evidence
 
 - Unit 4 S7 spells the commit `records(<slug>): landing records for <sha8>` with a `Pass: none` trailer.
+- One landing holds more than one commit: `tools/loop/deploy_items.py#run_landing_records` commits the mailbox
+  copies and then, where the close is due, the move of row T3, which carries no `Pass:` trailer, and a held
+  landing leaves its commits for the next run.
 - The turn is TOOL-aQueuedLanding-1's landing ticket (unit 12 S4): `tools/push-main.sh#run_ticket_take` exits 6 past the
   wait, `--prepare` and `--land` both take it, and exit 5 is the queue's refusal, which drops the ticket (unit 12 S6).
 - Unit 12 §5's "an empty queue admits its only entry" covers neither a non-empty queue nor a slug with no entry (report id 79).
@@ -84,6 +94,8 @@ route it, and unit 4 S8 holds with the mail refs unpruned.
 - `tools/loop/deploy_items.py`: S1, S2
 - `tools/unattended/unattended.sh`: S3
 - `tools/loop/deploy_fixture.py`: the cases of §6
+- `help/loop.md`: that asking puts a build in the queue, and that records land out of order
+- `tools/loop/README.md`: the rules of S1 and S2, and the verb `records-landing`
 
 ### Alternatives rejected
 
@@ -92,8 +104,8 @@ route it, and unit 4 S8 holds with the mail refs unpruned.
 
 ## 5. Production-readiness checklist
 
-- security — the exemption reads the commit's paths and trailer, so a product change cannot pass as
-  records.
+- security — the exemption reads the paths, and the trailer or subject, of every non-merge commit in the
+  range, so a product change cannot pass as records.
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
 - error / empty / loading states — the criteria of §6 name each refused and empty state.
 - observability — each state prints the line §2 names, on green and red.
@@ -101,7 +113,8 @@ route it, and unit 4 S8 holds with the mail refs unpruned.
   safe reading.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `help/loop.md` says that asking puts a build in the queue and that records land out of
+  order, since it tells a person to run `admit`, which S2 makes a write.
 
 ## 6. Acceptance criteria
 
@@ -112,8 +125,10 @@ route it, and unit 4 S8 holds with the mail refs unpruned.
 - **AC2** — When `--case engine-records-owner-orders` runs under `landing.order = "owner-orders"`
   with no order given, the records landing lands.
   Red when: a build's own close needs an owner's `land-next`.
-- **AC3** — When `python deploy_items.py admit --slug fy` runs with no entry and a head queued, it
-  exits 3 and the queue ref gains `fy`.
+- **AC3** — When `python deploy_items.py admit --slug tNext` runs with no entry and a head queued, under
+  `--case engine-records-unqueued`, it exits 3 and the queue ref gains `tNext`. The slug is one the slug
+  grammar takes: for a name of two letters, such as `fy`, `check_slug` in `tools/loop/breakpoints.py`
+  refuses the write of the entry and `admit` exits 2.
   Red when: an unqueued `--land --slug` passes the queue.
 - **AC4** — When a planted lander exits 5, and when it exits 6, under `--case engine-records-held`,
   `run_records_landing` exits 3 printing `records — held`, the queue named on the first and the turn on the
@@ -138,6 +153,7 @@ none
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 125); no scope, design or criterion moved.
 - rev-4 · 2026-12-03 · §7 · the leg line gains `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `scratch-guard self-test` and `tier2-review self-test`, whose guards Files touched's `tools/unattended/unattended.sh` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-26 · §2 S3, §4, §6 AC4, §10 · re-grounded on HEAD `04fefcde5c`: the turn is the landed landing ticket, kept past the wait on exit 6, and exit 5 is the queue's refusal, so S3 routes both and gives the ticket back on a failure, and the retired reuse lookup gives way to the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-6 · 2026-12-27 · §2 S1 and S2, §3 Edges, §4 Evidence and Files touched, §5 security and user docs, §6 AC3 · the built unit's deviation records folded, each checked against the pass commit `02ef7df246`: 2026-12-27-build-DEPL-dShippedRelease-59-deviation-898 (a records landing is judged over its range, and the commit of the build's move is one of it), 2026-12-27-build-DEPL-dShippedRelease-59-deviation-899 (a build that left the queue is enqueued at the call too, unless the default branch holds the HEAD that asked), 2026-12-27-build-DEPL-dShippedRelease-59-deviation-900 (AC3 asks for `tNext`, since the slug grammar refuses `fy`), 2026-12-27-build-DEPL-dShippedRelease-59-deviation-901 (`help/loop.md` and the loop kit's `README.md` state the new rules); no status and no criterion's label moved.
 
 ## 10. Reuse audit
 
