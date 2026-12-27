@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-41 — the design-exit refusals add no net `fail` site, so `unattended.sh` stays within its refusal ceiling at every pass tip
 
-**Status:** INPROGRESS · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 18 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 18 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 

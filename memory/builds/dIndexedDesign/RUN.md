@@ -190,3 +190,11 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-27T03:51:43Z brief · item TOOL-dIndexedDesign-41 · reason 7b91af9e4adc memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-41-build-brief.md
 
 2026-12-27T04:05:01Z brief · item TOOL-dIndexedDesign-41 · reason dacbc627b89c memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-41-build-brief.md
+
+2026-12-27T04:42:16Z dispatch · item 065b9159 TOOL-dIndexedDesign-46 · reason memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-46-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-46.md memory/guides/BUILD-METHOD.md memory/guides/UNATTENDED-VERBS.md tools/check-spec-tokens.py tools/memory-tree/BUILD-METHOD.template.md tools/memory-tree/README.md tools/memory-tree/backlog.py tools/memory-tree/build_records.py tools/memory-tree/check-memory-hygiene.test.sh tools/memory-tree/design_lib.py tools/memory-tree/gen_build_index.py tools/memory-tree/plan_streams.py tools/memory-tree/record-kinds.toml tools/memory-tree/tree_lib.py tools/roles/README.md tools/roles/kit.toml tools/unattended/VERBS.template.md tools/workflows/replay_scorer.py tools/workflows/tier2-review.js tools/workflows/tier2-review.template.js tools/workflows/tier2-review.test.sh
+
+2026-12-27T04:42:18Z brief · item TOOL-dIndexedDesign-46 · reason c08c69762618 memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-46-build-brief.md
+
+2026-12-27T04:43:15Z dispatch · item 065b9159 TOOL-dIndexedDesign-48 · reason memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-48-1-acceptance-ledger.md memory/builds/dIndexedDesign/spec/2026-10-28-spec-TOOL-dIndexedDesign-48.md tools/unattended/unattended.sh tools/unattended/unattended.test.sh
+
+2026-12-27T04:43:18Z brief · item TOOL-dIndexedDesign-48 · reason b67ac7eac908 memory/builds/dIndexedDesign/prompts/2026-12-26-prompt-TOOL-dIndexedDesign-48-build-brief.md
