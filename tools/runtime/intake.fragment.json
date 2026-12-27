@@ -10,7 +10,7 @@
   "owner": "dWellOiledMachine",
   "class": "record",
   "failure": "closed",
-  "budget-ms": 5000,
+  "budget-ms": 30000,
   "key": "none",
   "witness": {"record": "requests/<key>.intake", "reader": "intake.py show"}
 }
