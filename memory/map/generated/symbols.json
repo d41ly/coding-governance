@@ -3963,6 +3963,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "build_commit_tree",
+      "kind": "function",
+      "file": "tools/loop/composition.py"
+    },
+    {
       "id": "build_comparable",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
@@ -13741,6 +13746,11 @@
       "id": "check_review_ended",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_review_field",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "check_review_owed",
@@ -67246,6 +67256,11 @@
       "id": "test_report_only_signal_is_judged_against_its_pin",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
+    },
+    {
+      "id": "test_report_path",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "test_require_adopted_root_refuses",

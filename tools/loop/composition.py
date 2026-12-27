@@ -46,6 +46,7 @@ WHAT THIS DOES NOT CHECK: any kind but the item and scenario kinds at a pin; the
 tables at a pin, which are read from this kit's own file; that the owner acted on an order; a successor
 chain longer than one record, since the resolver answers the record that ended the tag.
 """
+import contextlib
 import json
 import os
 import pathlib
@@ -111,10 +112,30 @@ def read_step_composition(root, moves):
     return sha, PINNED
 
 
+@contextlib.contextmanager
+def build_commit_tree(root, sha, *paths):
+    """A scratch worktree of the repository at `root`, detached at the commit `sha`, for the length of the block -> its path.
+    With `paths`, pathspecs from its top, it holds and tracks what they name and nothing else, which spares a read of one
+    folder the checkout of the whole tree. ValueError where git cannot check it out, a pathspec that names nothing included."""
+    root = pathlib.Path(root).absolute()
+    scratch = pathlib.Path(tempfile.mkdtemp(prefix="pin-")).absolute()
+    try:
+        bare = ["--no-checkout"] if paths else []
+        if read_git(root, "worktree", "add", "--detach", *bare, str(scratch), sha)[0] != 0 or (
+                paths and read_git(scratch, "checkout", sha, "--", *paths)[0] != 0):
+            raise ValueError("git could not check out %s in a scratch worktree of %s" % (sha[:8], root.as_posix()))
+        yield scratch
+    finally:
+        read_git(root, "worktree", "remove", "--force", str(scratch))
+        if scratch.exists():
+            remove_tree(scratch)
+            read_git(root, "worktree", "prune")
+
+
 def read_composition_at(root, rev, kind="item", rows=None):
     """`(exit, payload, lines)` of `read_composition` of `kind` composed at `rev`, `rows` the activated
-    rows it hands on (TOOL-dDeclaredLoop-27): in place where `rev` is HEAD's commit, otherwise in a scratch
-    worktree detached at it and removed in a `finally`. ValueError where `rev` names no commit or git
+    rows it hands on (TOOL-dDeclaredLoop-27): in place where `rev` is HEAD's commit, otherwise in the
+    scratch worktree of `build_commit_tree`. ValueError where `rev` names no commit or git
     cannot check it out."""
     root = pathlib.Path(root).absolute()
     sha = resolve_commit(root, rev)
@@ -122,16 +143,8 @@ def read_composition_at(root, rev, kind="item", rows=None):
         raise ValueError("the pin %s names no commit in %s" % (rev, root.as_posix()))
     if sha == derive_composition_revision(root):
         return read_composition(root, kind, rows)
-    scratch = pathlib.Path(tempfile.mkdtemp(prefix="pin-")).absolute()
-    try:
-        if read_git(root, "worktree", "add", "--detach", str(scratch), sha)[0] != 0:
-            raise ValueError("git could not check out %s in a scratch worktree of %s" % (sha[:8], root.as_posix()))
+    with build_commit_tree(root, sha) as scratch:
         return read_composition(scratch, kind, rows)
-    finally:
-        read_git(root, "worktree", "remove", "--force", str(scratch))
-        if scratch.exists():
-            remove_tree(scratch)
-            read_git(root, "worktree", "prune")
 
 
 # ------------------------------------------------------------------------------------------ the carry
@@ -233,18 +246,19 @@ def write_ended_orders(root, build, moves):
     return paths, None
 
 
-def read_tag_policy(key, root, build):
-    """The members of the tag-valued policy `key` at `build`'s pin, read through the policy kit's
-    `resolve`, each absent from the composition at the pin and redirected read as its successor, with
-    one `policy-renamed` order filed per redirected member. ValueError on a policy refusal or a pin
-    naming no commit; LookupError where a kit or the resolver does not answer."""
+def read_tag_policy(key, root, build, at=None):
+    """The members of the tag-valued policy `key` at `build`'s pin, or at the commit `at` where one is
+    given, read through the policy kit's `resolve`, each absent from the composition at the pin and
+    redirected read as its successor, with one `policy-renamed` order filed per redirected member.
+    ValueError on a policy refusal or a pin naming no commit; LookupError where a kit or the resolver
+    does not answer."""
     root = pathlib.Path(root).absolute()
     rev = read_step_composition(root, read_transitions(build, root))[0]
     policy, _guard = read_policy_kit()
     try:
-        value = policy.resolve(key, str(root), rev).value
+        value = policy.resolve(key, str(root), at or rev).value
     except policy.Refusal as e:
-        raise ValueError("%s does not resolve at %s: %s" % (key, rev[:8], e)) from None
+        raise ValueError("%s does not resolve at %s: %s" % (key, (at or rev)[:8], e)) from None
     members = list(value) if isinstance(value, (list, tuple, set, frozenset)) else [value]
     tags = {r.get("tag") for r in read_composed_items(root, rev)}
     out = []
@@ -252,7 +266,7 @@ def read_tag_policy(key, root, build):
         heir = derive_successor(root, member, tags)[0] if isinstance(member, str) else None
         if heir:
             write_loop_order(root, POLICY_RENAMED, "%s-%s" % (key, member), render_loop_order(
-                POLICY_RENAMED, [("Key", key), ("Tag", member), ("Successor", heir), ("At", rev[:8])],
+                POLICY_RENAMED, [("Key", key), ("Tag", member), ("Successor", heir), ("At", (at or rev)[:8])],
                 "%s names %s, which a change record renamed to %s: re-pin the key in the policy file to %s." % (
                     key, member, heir, heir)))
         out.append(heir or member)

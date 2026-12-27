@@ -10,8 +10,8 @@ which takes the turn and skips the queue's order (DEPL-dShippedRelease-59) with 
 (DEPL-dShippedRelease-92), or comes after its build's lease is over (DEPL-dShippedRelease-68), and a landing that carries
 units forward, which hands its lease to the next run, with a draw on a closed build's (DEPL-dShippedRelease-69), its late close
 landed past the lease it handed over (DEPL-dShippedRelease-94), and the review of a landing, placed, fired, disposed and holding the close (DEPL-dShippedRelease-14), its range from the tip the lander
-recorded (DEPL-dShippedRelease-51) and its walk run again after the disposal (DEPL-dShippedRelease-60), each over a scratch
-world of its own.
+recorded (DEPL-dShippedRelease-51), its walk run again after the disposal (DEPL-dShippedRelease-60) and its field forged
+(DEPL-dShippedRelease-73), each over a scratch world of its own.
 
     python deploy_fixture.py --all
     python deploy_fixture.py --case <name>
@@ -610,9 +610,9 @@ def check_two_runs(w):
         got = (di.read_build_leases(w.b).get(di.FX_BUILD), w.run_verb(w.b, "admit", "--slug", di.FX_TWO)[0])
         w.check("%s the build behind is admitted" % when, got == (lease, 0), got)
     check_step("after the landing", di.LEASE_LIVE)
-    check_carried_close(w, sha)
+    report = check_carried_close(w, sha)
     check_step("after the hand-over", di.LEASE_HANDED)
-    late = check_late_carried(w)
+    late = check_late_carried(w, report)
     di.run_runtime_verb(w.b, "session_binding.py", "set", FX_SID_NEXT, "node", "a")
     rc, said = w.run_script(w.b, DRIVER, "--lease", "acquire", "build", di.FX_BUILD, CLAUDE_CODE_SESSION_ID=FX_SID_NEXT)
     w.check("DEPL-dShippedRelease-69 AC1: the build run acquires the lease the spec run left", rc == 0 and
@@ -632,7 +632,7 @@ def check_carried_close(w, sha):
     `deploy.unlease` closes the mailbox and hands the build lease and a deferred unit's over, a unit it did not defer
     ending `landed`, and `deploy.close` passes on the released lease. Both are asked twice, as a walk run again asks. The
     landing's review is owed, so it is fired and disposed first, and both are reached by the walk run again after it
-    (DEPL-dShippedRelease-60 AC1)."""
+    (DEPL-dShippedRelease-60 AC1) -> the path of its report, which the default branch then holds."""
     write_core_plant(w, sha, "GREEN")
     write_landing_plant(w, sha, core="green")
     report, fired = check_review_owed(w, sha)
@@ -659,6 +659,8 @@ def check_carried_close(w, sha):
     w.check("DEPL-dShippedRelease-14 AC6: the report is on the default branch, in the one landing that carries the transition",
             made and read_git(w.a, "log", "--format=%s", "--diff-filter=A", main, "--", report)[1] ==
             "records(%s): landing records for %s" % (di.FX_BUILD, sha[:8]) and "records — landed" in unleased, unleased[-600:])
+    w.check("DEPL-dShippedRelease-73 S2: the landing that brings the report is not held for want of it", "deploy — item.deploy.unlease"
+            in unleased and "its close waits" not in unleased, unleased[-1500:])
     w.check("DEPL-dShippedRelease-69 AC2: check_unleased passes on the released lease, and the default branch holds row T3",
             (term, rc) == ((True, "unleased"), 0) and "close — %s · closed · %s" % (di.FX_BUILD, sha[:8]) in said and
             line.startswith("deploying -> landed · build=%s · item=%s" % (di.FX_BUILD, di.CLOSE_ITEM)), (term, rc, said[-400:], line))
@@ -668,17 +670,27 @@ def check_carried_close(w, sha):
     w.check("asked again it is handed over already, and no notice opens the mailbox again", (rc, said.strip().splitlines()[-1:], told) == (
         0, ["unlease — %s · already handed over" % di.FX_BUILD], (0, "notify — %s · the mailbox is closed\n" % sha[:8])) and
         w.read_ref(leases + "build") == tip and w.read_ref(di.FX_MAIN) == main, (rc, said[-400:], told))
+    return report
 
 
-def check_late_carried(w):
+def check_late_carried(w, report):
     """DEPL-dShippedRelease-94 AC1 in the clone `a`, over the lease `deploy.unlease` handed over: a further landing of the
     fixture build that defers both its units, its close not due while its verdict is out, then due and landed past the fence
-    -> the commit of that landing."""
+    -> the commit of that landing. Its review is owed, and between the two its field is planted
+    (DEPL-dShippedRelease-73 AC1 and AC2): each forgery holds the close, and `report`, on the default branch, lets it by."""
     name, lease = di.FX_BUILD, "refs/gov/leases/%s/build" % di.FX_BUILD
     sha = write_main_commit(w, {"memory/builds/%s/more.txt" % name: "a later landing\n"}, "TOOL-%s-1: more" % name)
     write_landing_plant(w, sha, review=FX_REVIEWED)
     early = w.run_verb(w.a, "close", name, sha)
     write_core_plant(w, sha, "GREEN")
+    disposed = "disposed · 0 finding(s) · "
+    for ac, value in (("AC1", "not-placed · x"), ("AC1", FX_REVIEWED), ("AC2", disposed + report.replace("landing", "none")),
+                      ("AC2", disposed + "memory/builds/%s/README.md" % name)):
+        write_landing_plant(w, sha, review=value)
+        rc, said = w.run_verb(w.a, "close", name, sha)
+        w.check("DEPL-dShippedRelease-73 %s: %s under owed holds the close as forged" % (ac, value), rc == 3 and
+                "close — %s · held · check_landing_review · forged\n" % name in said and "not placed" not in said, (rc, said))
+    write_landing_plant(w, sha, review=disposed + report)
     tip, stood = w.read_ref(di.FX_MAIN), w.read_ref(lease)
     rc, said = run_deploy(w, w.a, "close", name, sha)
     made = di.read_close_commit(name, sha, FIXTURE_REMOTE + "/main", w.a)
@@ -832,9 +844,9 @@ def check_review_owed(w, sha):
     w.check("DEPL-dShippedRelease-14 AC2: and it holds the close, named", rc == 3 and "close — %s · held · check_landing_review · pending\n" %
             di.FX_BUILD in said, (rc, said))
     fields = {key: "x" for key in di.LANDING_FIELDS}
-    for value, want in (("lgtm", "unreadable field"), ("disposed", "unreadable field"), ("disposed · x finding(s) · r.md", "unreadable field"),
-                        ("disposed · 0 finding(s) · ", "unreadable field"), ("not-placed", "unreadable field"), ("", "unreadable field"),
-                        (None, "unreadable field"), ("pending", "pending"), ("unfired", "unfired")):
+    for value, want in (("lgtm", "forged"), ("disposed", "forged"), ("disposed · x finding(s) · r.md", "forged"),
+                        ("disposed · 0 finding(s) · ", "forged"), ("not-placed", "forged"), ("", "forged"), (None, "forged"),
+                        ("pending", "pending"), ("unfired", "unfired")):
         kept = {k: v for k, v in fields.items() if k != "review"} if value is None else {**fields, "review": value}
         with mock.patch.object(di, "read_landing", lambda *_args, kept=kept: (di.RECORDED, kept)):
             got = di.check_landing_review(di.FX_BUILD, sha, w.a)
@@ -845,7 +857,7 @@ def check_review_owed(w, sha):
         w.check("DEPL-dShippedRelease-14 S2: so does a record that reads %s" % state, not got[0] and "the landing record is " + state in got[1], got)
     write_landing_plant(w, sha, core="green", review="lgtm")
     rc, said = run_reviewed_close(w, sha)
-    w.check("DEPL-dShippedRelease-14 AC2: a planted lgtm holds it", rc == 3 and "held · check_landing_review · unreadable field" in said, (rc, said))
+    w.check("DEPL-dShippedRelease-14 AC2: a planted lgtm holds it", rc == 3 and "held · check_landing_review · forged" in said, (rc, said))
     write_landing_plant(w, sha, core="green", review="pending")
     report = write_review_report(w, "## Verdict: CLEAN")
     rc, said = w.run_verb(w.a, "dispose-landing", sha, report)
@@ -853,7 +865,8 @@ def check_review_owed(w, sha):
     w.check("DEPL-dShippedRelease-14 AC6: a clean report disposes it with no finding", (rc, held) == (
         0, "disposed · 0 finding(s) · " + report), (rc, held, said))
     rc, said = run_reviewed_close(w, sha)
-    w.check("DEPL-dShippedRelease-14 AC2: and a disposed field lets the close pass, saying nothing of its own", (rc, said) == (0, ""), (rc, said))
+    w.check("DEPL-dShippedRelease-73 S2: a report no landing has brought to the default branch yet holds the close", rc == 3 and
+            "held · check_landing_review · forged" in said, (rc, said))
     return report, fired
 
 
@@ -861,7 +874,8 @@ def check_review_values(w):
     """DEPL-dShippedRelease-14 AC3: which value of `review.deploy` fires a landing's review, over a build with a Tier-2 unit and
     one with none, and with what cause; and a breakpoint placed before the notice under `off`. Then what the verb does with each
     value the field can hold, and where the trigger or the write of the field fails (DEPL-dShippedRelease-60 S1). The policy, the
-    tiers and the record are planted, the breakpoints derived by the loop kit's own rule."""
+    tiers and the record are planted, the breakpoints derived by the loop kit's own rule. Then the placement read at each of
+    two landed commits, and the spellings of a report's path (DEPL-dShippedRelease-73 S1 and S2)."""
     import breakpoints
     sha, values = "1" * 40, breakpoints.read_policy_values(w.a)
     record = {**dict.fromkeys(di.LANDING_FIELDS, "x"), "builds": di.FX_BUILD, "review": "unfired"}
@@ -870,6 +884,7 @@ def check_review_values(w):
         fired, set_to = [], []
         with mock.patch.multiple(breakpoints, read_policy_values=lambda *_args: {**values, "review.deploy": value},
                                  read_build_headers=lambda *_args: [("TOOL-fixture-1", "CLOSED", tier)],
+                                 build_commit_tree=lambda root, *_args: contextlib.nullcontext(root),
                                  read_attendance_override=lambda _build, _root, value, _known: value,
                                  read_tag_policy=lambda *_args: list(members)), \
                 mock.patch.multiple(di, read_landing=lambda *_args: (di.RECORDED, {**record, "review": held}),
@@ -911,6 +926,21 @@ def check_review_values(w):
             (2, [call], ["pending"]) and head not in got[3], got)
     got = run_review("owed", "2", pin=(2, ["REFUSED, planted"]))
     w.check("DEPL-dShippedRelease-60 S1: a landing nobody can pin fires no review", got[:3] == (2, [], []) and "planted" in got[3], got)
+    folder, stood = "memory/builds/%s/" % di.FX_BUILD, read_git(w.a, "rev-parse", "HEAD")[1]
+    spelled = [name for name in ("reviews/r.md", "../%s/reviews/r.md" % di.FX_TWO, "reviews/./r.md", "reviews//r.md", "reviews/", "a:r.md",
+                                 "a\\r.md", "r.md\nx") if di.test_report_path(folder + name, di.FX_BUILD, w.a)]
+    spelled += [path for path in ("r.md", "./%sr.md" % folder, folder.replace("/%s/" % di.FX_BUILD, "/%s/r.md" % di.FX_TWO))
+                if di.test_report_path(path, di.FX_BUILD, w.a)]
+    w.check("DEPL-dShippedRelease-73 S2: a report is named by a plain path under its build's folder", spelled == ["reviews/r.md"], spelled)
+    run_fixture_git(w.a, "checkout", "-q", "--detach")
+    specs = di.render_fixture_specs(di.FX_BUILD, ["CLOSED"])
+    shas = [di.write_fixture_commit(w.a, files, "a landing") for files in (
+        {**specs, ".governance/policy.toml": '[review]\ndeploy = "owed-above-tier"\n'},
+        {path: text.replace("Tier-1", "Tier-2") for path, text in specs.items()})]
+    causes = [di.read_review_cause(di.FX_BUILD, landed, w.a) for landed in (stood, *shas)]
+    w.check("DEPL-dShippedRelease-73 S1: the placement is read of the landed commit, its policy and its build's tiers, and not of the "
+            "tree as it is", causes == [None, None, "owed"], causes)
+    run_fixture_git(w.a, "checkout", "-q", "-f", stood)
 
 
 def check_review_trigger(w, sha, loose):
@@ -945,6 +975,10 @@ def check_review_disposed(w, sha):
         w.check("DEPL-dShippedRelease-14 AC5: a report with %s is refused, the field as it was" % what, rc == 2 and why in said and
                 read_filed() == before and dict(read_record(w, w.a, sha)[2])["review"] == "unfired", (rc, said))
     report = write_review_report(w, "## Verdict: CLEAN WITH FIXES", (1, "confirmed"), (2, "refuted"), (3, "confirmed"))
+    rc, said = w.run_verb(w.a, "dispose-landing", sha, "./" + report)
+    w.check("DEPL-dShippedRelease-73 S2: a path the close would call forged is refused before anything is filed", rc == 2 and
+            "by its path from the root" in said and read_filed() == before and dict(read_record(w, w.a, sha)[2])["review"] == "unfired",
+            (rc, said))
     first = w.run_verb(w.a, "dispose-landing", sha, report)
     filed = {key: text for key, text in read_filed().items() if key not in before}
     held = dict(read_record(w, w.a, sha)[2])["review"]
@@ -2036,7 +2070,8 @@ def check_late_close(w, sha):
     w.check("DEPL-dShippedRelease-68 AC1: unleased with no verdict yet, its close is not due", rc == 0 and
             read_lease_word(w, w.a) == di.LEASE_OVER and early[0] == 3 and "held · check_core_settled" in early[1], (rc, said[-600:], early))
     write_core_plant(w, sha, "GREEN")
-    write_main_commit(w, {".githooks/gate-env.sh": "GATE_POST_MERGE=local\n"})
+    write_main_commit(w, {".githooks/gate-env.sh": "GATE_POST_MERGE=local\n", ".governance/policy.toml":
+                          '[landing]\norder = "%s"\n[review]\ndeploy = "owed"\n' % di.OWNER_ORDER})
     (alone, tree), tip, stood = write_wake_state(w), w.read_ref(di.FX_MAIN), w.read_ref(lease)
     write_fixture_files(w.a, {".git/gov/close-wake/%s/.git" % name: "gitdir: %s\n" % (w.a / ".git/worktrees/gone").as_posix()})
     rc, said = run_deploy(w, w.a, "close", name, sha, "--release-outcome", "verified")
@@ -2048,6 +2083,8 @@ def check_late_close(w, sha):
             "notice —" not in said and made and "release-outcome=verified" in read_git(
                 w.a, "log", "-1", "--format=%(trailers:key=Gov-Transition,valueonly)", made)[1] and
             paths and all(p.startswith("memory/builds/%s/" % name) for p in paths), (rc, said[-1500:], made, paths))
+    w.check("DEPL-dShippedRelease-73 S1: a review owed since the landing leaves its honest not-placed as it was",
+            "landing review — %s · not placed · review.deploy=opt-in\n" % sha[:8] in said, said[:900])
     w.check("DEPL-dShippedRelease-68 S2: the turn is given back, the lease unmoved, its worktree gone, a killed one's too, the other "
             "one and the session's tree as they were, and the post-merge bar asked for from there", (w.read_ref(di.FX_TICKET),
             w.read_ref(lease), read_wake_state(w), read_session_tree(w)) == ("", stood, alone, tree) and
@@ -2301,6 +2338,7 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "engine-two-runs": "engine-two-runs-queue", "engine-unlease": "engine-landed", "draw-absent-ref": "lease-draw",
               "review-not-placed": "engine-landed", "review-owed": "engine-two-runs-queue", "review-clean": "engine-two-runs-queue",
               "review-range": "engine-two-runs-queue", "review-rewalk": "engine-two-runs-queue",
+              "review-forged-not-placed": "engine-two-runs-queue", "review-forged-disposed": "engine-two-runs-queue",
               "review-values": "engine-walk", "review-disposed": "core-routes", "review-trigger-landed": "core-routes",
               "engine-land-order": "landing-written", "engine-recommend-rewalk": "engine-records", "engine-wired": "engine-walk"}
 
