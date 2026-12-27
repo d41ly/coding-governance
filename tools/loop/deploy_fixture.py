@@ -6,10 +6,10 @@ bar's verdict on a landed commit, written, read, routed and settled (DEPL-dShipp
 a record (DEPL-dShippedRelease-53), and the walk over the items around a landing, to the build's close
 (DEPL-dShippedRelease-4) and past a bar that still runs (DEPL-dShippedRelease-56), and the documented order, which lands
 through the queue, with the recommendation a walk records once (DEPL-dShippedRelease-58), and a landing of records alone,
-which takes the turn and skips the queue's order (DEPL-dShippedRelease-59), or comes after its build's lease is over
-(DEPL-dShippedRelease-68), and a landing that carries units forward, which hands its lease to the next run, with a draw on a
-closed build's (DEPL-dShippedRelease-69), and the review of a landing, placed, fired, disposed and holding the close
-(DEPL-dShippedRelease-14), each over a scratch world of its own.
+which takes the turn and skips the queue's order (DEPL-dShippedRelease-59) with the card's snapshot in it
+(DEPL-dShippedRelease-92), or comes after its build's lease is over (DEPL-dShippedRelease-68), and a landing that carries
+units forward, which hands its lease to the next run, with a draw on a closed build's (DEPL-dShippedRelease-69), and the review
+of a landing, placed, fired, disposed and holding the close (DEPL-dShippedRelease-14), each over a scratch world of its own.
 
     python deploy_fixture.py --all
     python deploy_fixture.py --case <name>
@@ -1649,7 +1649,8 @@ def write_note(w):
 
 def check_recommend_once(w):
     """DEPL-dShippedRelease-58 AC5 after a landing of the clone `a`: a recommendation whose commit is refused stays staged, the
-    next run commits that one, a third writes nothing, and the card's snapshot finds an index it can commit from."""
+    next run commits that one, a third writes nothing, and the card's snapshot finds an index it can commit from -> the
+    branch's tip, which holds those two commits past the landing."""
     tip, hook = read_git(w.a, "rev-parse", "HEAD")[1], w.a / ".git/gov/hooks/pre-commit"
     write_fixture_files(w.a, {".git/gov/hooks/pre-commit": "#!/bin/sh\nexit 1\n"})
     hook.chmod(0o755)
@@ -1671,6 +1672,7 @@ def check_recommend_once(w):
     carded = read_git(w.a, "diff", "--name-only", made[0], "HEAD")[1].split() if made else []
     w.check("DEPL-dShippedRelease-58 AC5: the snapshot then commits its card", rc == 0 and len(carded) == 1 and "-card-" in carded[0],
             (rc, said, carded))
+    return read_git(w.a, "rev-parse", "HEAD")[1]
 
 
 def check_records_held(w, sha, mail):
@@ -1706,12 +1708,46 @@ def check_unqueued_ask(w):
             "default branch lacks", again == (True, [di.LEFT_LANDED]), again)
 
 
-def check_records_order(w, sha):
+def check_records_range(w, held, tip):
+    """DEPL-dShippedRelease-92 over the clone `a`, whose records past the landing `tip` end at `held`: AC1's range, which holds
+    what each item of the walk committed at the policy's defaults, and AC2's commits planted on it one at a time, each read by
+    a call of the test and each gone again."""
+    folder, name = "memory/builds/%s/" % di.FX_BUILD, di.FX_BUILD
+    policy = di.read_policy_kit()[0]
+    origins = [policy.resolve(key, str(w.a)).source for key in ("card.store", "card.snapshot")]
+    subjects = read_git(w.a, "log", "--format=%s", "%s..%s" % (tip, held))[1].splitlines()
+    with mock.patch.object(di, "read_records_commits", wraps=di.read_records_commits) as read:
+        alone = di.test_records_landing(name, w.a)
+    w.check("DEPL-dShippedRelease-92 AC1: at the default card.store and card.snapshot the range holds the records commit, the "
+            "snapshot and the recommendation, the test is true, and it read the range once", (origins, alone, read.call_count) ==
+            (["default"] * 2, True, 1) and len(subjects) == 3 and all(s.startswith(b) for s, b in zip(subjects, (
+                "records(%s): a note" % name, di.CARD_SUBJECT % name + "landed",
+                "records(%s): the deploy recommendation" % name))), (origins, alone, read.call_count, subjects))
+    # no product path under the kits' folder, which the git of this clone does not see
+    own, card, product = {folder + "own.md": "x\n"}, di.CARD_SUBJECT, {"own/x": "x\n"}
+    got = []
+    for label, files, message in (
+            ("a snapshot of the build", own, card % name + "landed"),
+            ("a product path under Pass: none", product, "records(%s): x\n\nPass: none" % name),
+            ("another build's snapshot", own, card % di.FX_TWO + "landed"),
+            ("a snapshot with a path outside the folder", {**own, **product}, card % name + "landed"),
+            ("a slug that only begins like the build's", own, card % (name + "x") + "landed"),
+            ("a snapshot that names a unit", own, card % name + "landed\n\nPass: TOOL-%s-1" % name)):
+        sha = di.write_fixture_commit(w.a, files, message)
+        got.append((label, di.test_records_commit(sha, name, w.a), di.test_records_landing(name, w.a)))
+        run_fixture_git(w.a, "reset", "-q", "--hard", held)
+    w.check("DEPL-dShippedRelease-92 AC2: one more snapshot of the build is records, and a commit of any other shape makes the "
+            "test false, alone and in its range", [row[1:] for row in got] == [(True, True)] + [(False, False)] * 5, got)
+
+
+def check_records_order(w, sha, carded):
     """DEPL-dShippedRelease-59 AC1 and AC2 after the landing of `sha` from the clone `a`, `fixtureTwo` the queue's head: what
     is a landing of records alone and what is not, then one admitted by position and landed by the driver under `owner-orders`
-    with no order given. The core verdict goes first, so no close is due and no card is saved beside it."""
+    with no order given. It lands what the items before it committed, `carded` the tip they left (DEPL-dShippedRelease-92 S3).
+    The core verdict goes first, so no close is due."""
     def write_records(files, subject="records(%s): a note" % di.FX_BUILD, trailer="\n\nPass: none"):
         return di.write_fixture_commit(w.a, files, subject + trailer)
+    run_fixture_git(w.a, "reset", "-q", "--hard", carded)
     run_fixture_git(w.hub, "update-ref", "-d", "refs/gov/%s/%s" % (di.CORE_NS, sha))
     folder = "memory/builds/%s/" % di.FX_BUILD
     held = write_records({folder + "note.md": "one\n"})
@@ -1727,6 +1763,7 @@ def check_records_order(w, sha):
     w.check("DEPL-dShippedRelease-59 S1: records alone, of a build with a landing record, and the build's move beside them; "
             "neither another build's, a commit with no trailer nor one outside the folder",
             got == [False, True, False, True, False, False], got)
+    check_records_range(w, held, sha)
     rc, said = w.run_verb(w.a, "admit", "--slug", di.FX_BUILD)
     w.check("DEPL-dShippedRelease-59 AC1: by position it is admitted past the build ahead of it", rc == 0 and said.splitlines() ==
             ["admit — %s · records-only · no queue order" % di.FX_BUILD], (rc, said))
@@ -1738,6 +1775,9 @@ def check_records_order(w, sha):
             "admit — %s · records-only · no queue order" % di.FX_BUILD in said and
             read_git(w.hub, "merge-base", "--is-ancestor", held, "main")[0] == 0 and
             entries == [(di.FX_BUILD, di.LEFT_LANDED), (di.FX_TWO, ""), (di.FX_NEXT, "")], (rc, said[-6:], entries))
+    paths = read_git(w.hub, "diff", "--name-only", sha, "main", "--", "memory")[1].splitlines()
+    w.check("DEPL-dShippedRelease-92 AC1: the snapshot and the recommendation reach main in that landing, a build queued ahead",
+            [sum(kind in p for p in paths) for kind in ("-card-", "-recommendation-")] == [1, 1], paths)
 
 
 def read_wake_state(w):
@@ -1838,8 +1878,8 @@ def check_engine_records(w):
     """DEPL-dShippedRelease-93 AC1 and DEPL-dShippedRelease-4 AC4, AC6 and AC7 over one landing typed by hand, `--land --slug`
     and no `land` verb: it leaves the queue, its notice is found or posted, its recommendation is recorded once
     (DEPL-dShippedRelease-58 AC5), its lease stays while its records cannot land, they land ahead of the build queued behind
-    it (DEPL-dShippedRelease-59), its close comes after its lease is over (DEPL-dShippedRelease-68), and a build is withdrawn
-    beside it."""
+    it (DEPL-dShippedRelease-59) with its card's snapshot (DEPL-dShippedRelease-92), its close comes after its lease is over
+    (DEPL-dShippedRelease-68), and a build is withdrawn beside it."""
     write_engine_world(w, "in-place")
     write_note(w)
     w.write_queue(di.FX_BUILD, di.FX_TWO)
@@ -1858,7 +1898,7 @@ def check_engine_records(w):
     rc, said = run_deploy(w, w.a, "notify", di.FX_BUILD, sha)
     count = read_git(w.hub, "log", "--format=%H", "--fixed-strings", "--grep=subject: landing %s" % di.FX_BUILD, mail)[1].split()
     w.check("AC4: a missing one is posted, once", rc == 0 and "%s · posted" % sha[:8] in said and len(count) == 1, (said, count))
-    check_recommend_once(w)
+    carded = check_recommend_once(w)
     write_core_plant(w, sha, "GREEN")
     before, stood = w.read_ref(di.FX_MAIN), w.read_ref(mail)
     w.write_ticket("build:elsewhere")
@@ -1877,7 +1917,7 @@ def check_engine_records(w):
     w.check("AC6: with a copy git does not see, and so nothing to land, it holds by reading the default branch", rc == 3 and
             "records — nothing to land" in said and "is not on main at" in said and w.read_ref(mail) == stood and
             read_lease_word(w, w.a) == di.LEASE_LIVE, (rc, said[-600:]))
-    check_records_order(w, sha)
+    check_records_order(w, sha, carded)
     check_late_close(w, sha)
     before = w.read_ref(di.FX_MAIN)
     w.write_lease(di.FX_TWO)
@@ -2064,6 +2104,7 @@ CASES = {
 CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", "engine-notify": "engine-records",
               "engine-records-queued": "engine-records", "engine-records-owner-orders": "engine-records",
               "engine-records-unqueued": "engine-records", "engine-records-held": "engine-records",
+              "engine-records-snapshot": "engine-records", "engine-records-foreign": "engine-records",
               "engine-late-close": "engine-records", "engine-late-close-held": "engine-close",
               "engine-mailbox": "engine-records", "engine-land-direct": "engine-records", "engine-order": "engine-landed",
               "engine-tombstone": "engine-landed", "engine-core-killed": "engine-landed", "engine-red-wait": "engine-close",

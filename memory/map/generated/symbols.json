@@ -13158,6 +13158,11 @@
       "file": "tools/loop/deploy_fixture.py"
     },
     {
+      "id": "check_records_range",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_records_tree",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
@@ -40688,6 +40693,11 @@
       "file": "tools/runlog/extract.py"
     },
     {
+      "id": "read_records_commits",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_red_counts",
       "kind": "function",
       "file": "tools/run-gates/pass_legs.py"
@@ -66621,6 +66631,11 @@
       "id": "test_record_time_population",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "test_records_commit",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "test_records_landing",
