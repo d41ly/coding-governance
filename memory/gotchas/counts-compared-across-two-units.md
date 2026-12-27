@@ -45,4 +45,6 @@ No machine gate: that two integers count two populations is meaning and not shap
 comparison of two counts, name what each one counts, and find the writer of each. Where the nouns differ, plant the record
 in which one of the first holds two of the second. The arms of the instance stand in `test_coverage_region`, beside the
 reader. [[parser-drops-rows-it-cannot-place]] is the sibling where no second count is taken at all, and
-[[an-attested-count-must-count-what-the-grader-counts]] the one where a person writes the tally.
+[[an-attested-count-must-count-what-the-grader-counts]] the one where a person writes the tally. It coexists-with
+[[a-combined-diff-read-as-what-a-merge-changed]], whose merge is git's: that class reads a list too short, and this one compares
+two counts that were never of one thing.
