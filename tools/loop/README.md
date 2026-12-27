@@ -613,6 +613,11 @@ write that failed leaves the newer one in the copy alone.
 | none | the bar started, or found running; past `runtime.act-ceiling` hours the owner item | 3, then 4 |
 | a refused read, a dead probe, a field not written | nothing | 2 |
 
+Asked before the landing has a record, it finds the driver's `--deploy field` answering `absent`, ends its line on
+`record pending` and keeps the verdict's exit. `run_deploy_record` then copies the verdict as it renders the record, through
+`derive_core_fields(sha, root)` (DEPL-dShippedRelease-53), so the first answer is not lost. A red's `patch-key` is copied only
+where this node filed the patch, because `core-settled` reads that field as the filing; the next `core` sets it otherwise.
+
 A `published: failed` beside either verdict is published once more after the verdict took its route, then raises the
 item. What was spent, the re-run and the second publication, is marked in `<common-dir>/gate-post-merge.d/`, so each node
 spends its own. `derive_red_key(sha)` is the key of the text `default-branch-red <sha>`, so two filings of one red, from

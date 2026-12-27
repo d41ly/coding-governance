@@ -93,10 +93,12 @@ does not count as proof, or when no CI reader is set up and `policy-file.on-miss
 | `running` | the bar has not finished | 3 |
 | `refused` | the bar could not judge the commit. It is run once more after a fetch | 3 |
 | `refused · twice` | `core` reads `refused`, and you get a question to answer | 4 |
+| `… · record pending` | a `green`, `red` or `refused · twice` line ends so when the landing has no record yet. `--deploy record` copies the answer when it creates one | that line's |
 | `no verdict` | the bar has run longer than the policy key `runtime.act-ceiling` allows, and you get a question to answer | 4 |
 | `no answer`, `dead probe`, `not started`, `not recorded` | nothing is known or nothing was written. Run it again | 2 |
 
-Exit 0 means that the answer is on the record, not that the bar was green. Read the line.
+Exit 0 means that the answer is on the record, or that `--deploy record` will put it there. It does not mean that the bar was
+green. Read the line.
 
 The answer also stops later pushes, if your project sets `GATE_POST_MERGE`: a red is published on the remote as
 `refs/gov/bar-red`. If that publication fails, the command tries it once more and then asks you.
