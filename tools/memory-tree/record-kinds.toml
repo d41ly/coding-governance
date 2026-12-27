@@ -1241,8 +1241,8 @@ name = "diff"
 tag = "record.diff"
 layer = "layer.memory"
 home = "memory/builds/*/build/*-diff-[0-9]*.md"
-id-rule = ""
-schema = { form = "fields", fields = ["Feature", "Base", "Head", "Change", "Affected", "Triggers", "Level", "Route"] }
+id-rule = "<date>-build-<unit id>-diff-<n>.md"
+schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.diff.required", fields = ["Feature", "Base", "Head", "Change", "Affected", "Triggers", "Level", "Route"] }
 writer = "design_lib.py --reentry --write"
 readers = []
 readers-none = "no work-order read key hands a diff record; the loop reads its printed route"
@@ -1256,8 +1256,8 @@ name = "inventory"
 tag = "record.inventory"
 layer = "layer.memory"
 home = "memory/builds/*/build/*-inventory-[0-9]*.md"
-id-rule = ""
-schema = { form = "fields", fields = ["Input", "Of", "Verdict"] }
+id-rule = "<date>-build-<unit id>-inventory-<n>.md"
+schema = { form = "fields", source = "{prefix}/memory-tree/build_records.py:KINDS.inventory.required", fields = ["Input", "Of", "Verdict"] }
 writer = "hand"
 readers = []
 readers-none = "no work-order read key hands an inventory; gen_build_index.py --inventory joins it"
