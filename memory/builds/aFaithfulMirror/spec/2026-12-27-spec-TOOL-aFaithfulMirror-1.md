@@ -6,6 +6,8 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-27-build-TOOL-aFaithfulMirror-1-1-acceptance-ledger.md](../build/2026-12-27-build-TOOL-aFaithfulMirror-1-1-acceptance-ledger.md) | journal | — |
+| [2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-1.md](../build/2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-1.md) | deviation | — |
 | [2026-12-27-build-TOOL-aFaithfulMirror-1-live-worktrees-instruments.md](../build/2026-12-27-build-TOOL-aFaithfulMirror-1-live-worktrees-instruments.md) | research | — |
 | [2026-12-27-build-TOOL-aFaithfulMirror-1-research-live-worktrees.md](../build/2026-12-27-build-TOOL-aFaithfulMirror-1-research-live-worktrees.md) | research | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-1-prompt-writer.md) | log | — |

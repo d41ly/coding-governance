@@ -55788,6 +55788,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "run_kit_child",
+      "kind": "function",
+      "file": "tools/playbook/gov_tag.py"
+    },
+    {
       "id": "run_kit_copies",
       "kind": "function",
       "file": "tools/policy/check_policy.py"

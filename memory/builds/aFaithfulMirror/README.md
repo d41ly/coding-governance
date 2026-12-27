@@ -47,7 +47,7 @@ ids TOOL-aFaithfulMirror-1
 | [TOOL-aFaithfulMirror-1 — a worktree derives another's extractor versions exactly as that one derives its own](spec/2026-12-27-spec-TOOL-aFaithfulMirror-1.md) | — | 2 | INPROGRESS | rev-1 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 5 bound to this build, across 3 record folder(s).
+Records: 7 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -72,6 +72,8 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 |---|---|
 | the units | the units table above |
 | briefs | `2026-12-27-prompt-TOOL-aFaithfulMirror-1-brief.md`, `2026-12-27-prompt-TOOL-aFaithfulMirror-1-2-spec-writer.md` and 1 more under prompts/ |
+| deviation | `2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-1.md` |
 | research | `2026-12-27-build-TOOL-aFaithfulMirror-1-research-live-worktrees.md`, `2026-12-27-build-TOOL-aFaithfulMirror-1-live-worktrees-instruments.md` |
+| logs | `2026-12-27-build-TOOL-aFaithfulMirror-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aFaithfulMirror/card` |
 <!-- /gen:build-routes -->
