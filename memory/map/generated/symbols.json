@@ -11153,6 +11153,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "check_merger_rerender",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_message_attribution",
       "kind": "function",
       "file": "tools/lib/commit_trailers.py"
@@ -39313,6 +39318,11 @@
       "file": "tools/playbook/positional.py"
     },
     {
+      "id": "read_prompt_timeout",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "read_proof_tree",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -62556,6 +62566,11 @@
       "id": "set_profile_field",
       "kind": "function",
       "file": "tools/runtime/profile.py"
+    },
+    {
+      "id": "set_prompt_pack",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "set_reads",

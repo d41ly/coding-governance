@@ -6736,14 +6736,45 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
     `.claude/settings.json`. One line per fragment. Returns {kit: [fragment]} for the entries this
     run ADDED — not the ones it found wired, and not a stale command it rewrote in place — which
     is exactly what a rollback of that kit may take back out (`remove_wired_fragments`).
+
+    TOOL-aFittedClock-1 S2: where the run landed `settings-merge.py` itself, every fragment ALREADY
+    WIRED joins the merge, so the entries are rendered by the landed vintage. Wired is a pack row of
+    the fragment's name: one with no row is an owner's unwire and stays out.
     """
     frags = sorted((str(f["path"]), str(f.get("kit"))) for f in rows
                    if str(f.get("path", "")).endswith(".fragment.json")
                    and f.get("path") in landed and f.get("kit") not in skip)
-    if not frags:
-        return {}
     sm = next((str(f["path"]) for f in rows if f.get("kit") == "settings-merge"
                and str(f.get("path", "")).endswith("settings-merge.py")), None)
+    # TOOL-dWellOiledMachine-94 S17: the table is the target root's `.claude/hook-packs.json` whatever
+    # the settings path, the one place settings-merge writes it and the dispatcher reads it.
+    table = target / ".claude" / "hook-packs.json"
+
+    def read_pack_rows() -> dict:
+        try:
+            events = json.loads(table.read_text(encoding="utf-8")).get("events") or {}
+        except (OSError, ValueError, AttributeError):
+            return {}
+        return {r.get("name"): r for rows in events.values() if isinstance(rows, list)
+                for r in rows if isinstance(r, dict)}
+
+    def read_frag_name(p: str) -> str:
+        try:
+            return str(json.loads((target / p).read_text(encoding="utf-8")).get("name"))
+        except (OSError, ValueError, AttributeError):
+            return ""
+
+    if sm in landed and "settings-merge" not in skip:
+        wired = read_pack_rows()
+        joined = {(str(f["path"]), str(f.get("kit"))) for f in rows
+                  if str(f.get("path", "")).endswith(".fragment.json") and f.get("kit") not in skip
+                  and read_frag_name(str(f["path"])) in wired  # a missing file names nothing
+                  } - set(frags)
+        if joined:
+            print(f"govkit {verb} — hooks: {sm} landed, so {len(joined)} wired fragment(s) are rendered again")
+            frags = sorted([*frags, *joined])
+    if not frags:
+        return {}
     declared = os.environ.get("GOV_SETTINGS_JSON") or ""
     settings = declared or ".claude/settings.json"
     why = ("the target's receipt names no settings-merge.py, so nothing here may write its settings "
@@ -6771,25 +6802,7 @@ def run_fragment_merges(target: pathlib.Path, rows: list[dict], landed: set[str]
     # TOOL-dWellOiledMachine-10 S3: ONE settings-merge call with every fragment, which sets each one's
     # pack row in the table and renders one dispatcher entry per event. The table read before and after
     # says which packs this run ADDED — not one it found wired, and not a stale one it rewrote — which is
-    # exactly what a rollback of that kit may take back out. TOOL-dWellOiledMachine-94 S17: the table is
-    # the target root's `.claude/hook-packs.json` whatever the settings path, the one place
-    # settings-merge writes it and the dispatcher reads it.
-    table = target / ".claude" / "hook-packs.json"
-
-    def read_pack_rows() -> dict:
-        try:
-            events = json.loads(table.read_text(encoding="utf-8")).get("events") or {}
-        except (OSError, ValueError, AttributeError):
-            return {}
-        return {r.get("name"): r for rows in events.values() if isinstance(rows, list)
-                for r in rows if isinstance(r, dict)}
-
-    def read_frag_name(p: str) -> str:
-        try:
-            return str(json.loads((target / p).read_text(encoding="utf-8")).get("name"))
-        except (OSError, ValueError, AttributeError):
-            return ""
-
+    # exactly what a rollback of that kit may take back out.
     before = read_pack_rows()
     # TOOL-dWellOiledMachine-82 S2: a target adopted before the table wires each hook as its OWN settings
     # entry, which the merge below takes out. A fragment with no row is asked of settings-merge first, so
@@ -13043,12 +13056,15 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
     _wired_new: dict[str, list[str]] = {}
     if write:
         _fr_landed = set(changed) | set(renamed) | set(_landed_new)
+        # TOOL-aFittedClock-1 S3: an UNTOUCHED claimed kit is not skipped. None of its fragments landed,
+        # so only a landed settings-merge.py reaches them, and skipping them here would undo that join.
         _fr_skip = read_inert_kits(deploy) | {str(f.get("kit")) for f in receipt.get("files") or []
-                                              if f.get("kit") not in touched_kits}
+                                              if f.get("kit") not in claimed}
         # TOOL-aRoutedQuill-5 S4. THE RUN WHOSE WRITES ADD settings-merge TO THE RECEIPT wires every
         # fragment the receipt claims, because each one landed UNWIRED for want of it — the card
         # fragments a default install has carried since kickoff-manifest shipped them. Later runs
-        # wire only what they land, so an adopter's deliberate unwire stays unwired (owner D7).
+        # wire only what they land, so an adopter's deliberate unwire stays unwired (owner D7); one
+        # that lands settings-merge.py also renders again what is already wired, and nothing else.
         if "settings-merge" in gained:
             _fr_landed |= {str(f.get("path")) for f in receipt.get("files") or []
                            if str(f.get("path", "")).endswith(".fragment.json")}
@@ -13073,6 +13089,12 @@ def _cmd_update(root: pathlib.Path, target: pathlib.Path, to_rev: str, write: bo
             for _fp in sorted(p for p in _fr_landed if p.endswith(".fragment.json")):
                 print(f"govkit update — hooks: {_fp} landed UNWIRED — GOVKIT_RERENDER=0 is exported, "
                       f"and wiring runs the target's own settings-merge.py")
+            for _sp in sorted(str(f.get("path")) for f in receipt.get("files") or []
+                              if f.get("kit") == "settings-merge" and "settings-merge" not in _fr_skip
+                              and f.get("path") in _fr_landed
+                              and str(f.get("path")).endswith("settings-merge.py")):
+                print(f"govkit update — hooks: {_sp} landed and the wired entries were NOT rendered "
+                      f"again — GOVKIT_RERENDER=0 is exported")
         # TOOL-aRoutedQuill-5 S4. A GAINED entry's ADOPTER runs once, as `apply`'s CONFIGURE runs it:
         # `update` never re-runs an installed kit's adopter, but a gained kit was never configured.
         # `agent-cap`'s is what wires its built-in `Workflow|Agent` entry, which is no fragment. Same

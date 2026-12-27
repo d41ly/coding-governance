@@ -1364,8 +1364,12 @@ same notice, and a `limit-hold` journal line names the unmeasured row.
 
 **The hook entry's timeout.** The dispatcher runs an event's packs one after another, so `settings-merge.py`
 writes `"timeout"` on each event's dispatcher entry as the SUM of its packs' `budget-ms`, in seconds rounded up,
-plus 10 for the dispatcher, wherever that passes the harness's default hook timeout (60 s, UNVERIFIED), so no
-hold is cut short. Packs of 300000 and 400000 on one event render `"timeout": 710`.
+plus 10 for the dispatcher, wherever that passes the harness's default for that event, so no hold is cut short.
+The default is 600 s, except 30 s for `UserPromptSubmit`, `Interrupt`, `PreModelSwitch` and `PostModelSwitch`,
+10 s for `MessageDisplay` and 1.5 s for `SessionEnd`, whose hooks share it. Packs of 300000 and 400000 on one event
+render `"timeout": 710`; packs of 20000 and 15000 render 45 on `UserPromptSubmit` and nothing on `PreToolUse`. An
+`update` that lands `settings-merge.py` renders the wired entries again, unless `GOVKIT_RERENDER=0` is exported,
+and leaves an unwired hook unwired.
 
 ## The node ledgers: `runtime.admission-scope`, the shares and `ledgers.py status`
 

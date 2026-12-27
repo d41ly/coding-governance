@@ -6,6 +6,7 @@
 
 | Record | Kind | Also serves |
 |---|---|---|
+| [2026-12-27-build-TOOL-aFittedClock-1-deviation-1.md](../build/2026-12-27-build-TOOL-aFittedClock-1-deviation-1.md) | deviation | — |
 | [2026-12-27-prompt-TOOL-aFittedClock-1-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aFittedClock-1-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFittedClock-1-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aFittedClock-1-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFittedClock-1-3-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aFittedClock-1-3-prompt-writer.md) | log | — |

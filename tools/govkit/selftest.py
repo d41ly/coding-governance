@@ -3781,14 +3781,15 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
     fg = f"{PFX}{KIT_NAMES['hooks']}/format-guard.fragment.json"
     srow = [{"path": f"{PFX}settings-merge.py", "kit": "settings-merge"}, {"path": sg, "kit": "runtime"}]
 
-    def run_merges_quiet(h: pathlib.Path, rows_: list, settings: str = "") -> tuple:
-        """`run_fragment_merges` over `sg` in `h`, GOV_SETTINGS_JSON naming `settings` where given -> (added, said)."""
+    def run_merges_quiet(h: pathlib.Path, rows_: list, settings: str = "", landed_: tuple = (sg,),
+                         skip: tuple = ()) -> tuple:
+        """`run_fragment_merges` over `landed_` in `h`, GOV_SETTINGS_JSON naming `settings` where given -> (added, said)."""
         saved = os.environ.get("GOV_SETTINGS_JSON")
         if settings:
             os.environ["GOV_SETTINGS_JSON"] = settings
         try:
             with contextlib.redirect_stdout(io.StringIO()) as out:
-                got = gk.run_fragment_merges(h, rows_, {sg}, set(), "update")
+                got = gk.run_fragment_merges(h, rows_, set(landed_), set(skip), "update")
         finally:
             if saved is None:
                 os.environ.pop("GOV_SETTINGS_JSON", None)
@@ -3841,6 +3842,112 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
     check("fragment wiring: corrupt-table records a fragment whose legacy probe failed as stale, never added",
           added == {} and f"hooks: {sg} wired (a stale pack rewritten)" in said and "stop-guard" in read_pack_names(h),
           str(added) + said)
+
+    # landed-merger (TOOL-aFittedClock-1 AC3): settings-merge.py alone lands over a target whose one wired
+    # UserPromptSubmit entry lost its `timeout`, as an older vintage rendered it. Beside it, stall-recorder is
+    # unwired and a receipt row names a fragment file that does not exist.
+    h = build_hook_target("frag-merger")
+    set_prompt_pack(h / sg)
+    subprocess.run([sys.executable, f"{PFX}settings-merge.py", "--fragment", sg], cwd=h, capture_output=True,
+                   text=True, encoding="utf-8")
+    sfile = h / ".claude" / "settings.json"
+    fresh = read_prompt_timeout(h)
+    sfile.write_text(_re.sub(r',\s*"timeout": 45', "", sfile.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+    stale = sfile.read_bytes()
+    check("fragment wiring: landed-merger LIVENESS the render carries 45 and the staged entry carries none",
+          fresh == 45 and read_prompt_timeout(h) is None, str(fresh) + stale.decode("utf-8"))
+    smp = f"{PFX}settings-merge.py"
+    mrows = [*srow, {"path": sr, "kit": "runtime"},
+             {"path": f"{PFX}{KIT_NAMES['runtime']}/gone.fragment.json", "kit": "runtime"}]
+    for skipped in ("runtime", "settings-merge"):
+        added, said = run_merges_quiet(h, mrows, landed_=(smp,), skip=(skipped,))
+        check(f"fragment wiring: landed-merger renders nothing again with the {skipped} kit in the skip set",
+              added == {} and sfile.read_bytes() == stale and "rendered again" not in said, str(added) + said)
+    added, said = run_merges_quiet(h, mrows, landed_=(smp,))
+    check("fragment wiring: landed-merger renders the wired entry again past a missing fragment file",
+          added == {} and read_prompt_timeout(h) == 45 and "1 wired fragment(s) are rendered again" in said,
+          str(added) + said)
+    check("fragment wiring: landed-merger leaves a fragment with no pack row unwired",
+          read_pack_names(h) == {"stop-guard"}, str(read_pack_names(h)))
+    added, said = run_merges_quiet(h, mrows, landed_=(smp, sg))
+    check("fragment wiring: landed-merger joins no fragment that landed itself",
+          "rendered again" not in said and said.count(f"hooks: {sg} already wired") == 1, said)
+
+
+def set_prompt_pack(frag: pathlib.Path) -> None:
+    """The fragment at `frag` made a UserPromptSubmit pack of 35 s, whose entry needs 45 over a default of 30."""
+    body = json.loads(frag.read_text(encoding="utf-8"))
+    frag.write_text(json.dumps(dict(body, event="UserPromptSubmit", **{"budget-ms": 35000})), encoding="utf-8")
+
+
+def read_prompt_timeout(t: pathlib.Path) -> int | None:
+    """The `timeout` of the target's one UserPromptSubmit entry, None where it carries none."""
+    hooks = json.loads((t / ".claude" / "settings.json").read_text(encoding="utf-8"))["hooks"]
+    return hooks["UserPromptSubmit"][0]["hooks"][0].get("timeout")
+
+
+def check_merger_rerender(tmp: pathlib.Path) -> None:
+    """TOOL-aFittedClock-1 AC2 AC4 — `update` over a scratch gov of two entries whose only change is
+    settings-merge.py: the wired UserPromptSubmit entry goes from no `timeout` to 45 though its own kit is
+    untouched, the hook its owner unwired stays unwired, and GOVKIT_RERENDER=0 says what it left. The first
+    vintage is this settings-merge.py with the one 60 s default it held before, staged by replacing the test."""
+    rt = KIT_NAMES["runtime"]
+    gkn = KIT_NAMES["govkit"]
+    new = (HERE.parent / "settings-merge.py").read_text(encoding="utf-8")
+    old = new.replace("budget > _EVENT_DEFAULT_SECONDS.get(ev, _HOOK_DEFAULT_SECONDS)", "budget > 60")
+    check("[aFC-1] LIVENESS the first vintage differs from this settings-merge.py", old != new)
+    tail = ('version_from = { none = "fixture" }\n\n[check]\nnone = "fixture"\n\n[[files]]\n%srole = "engine"\n\n'
+            '[adopt]\nargv = []\nmutates_index = false\n')
+    g = tmp / "merger-gov"
+    files = {f"{gkn}/registry.toml": (
+                 '[surface]\nglobs = ["{prefix}/*"]\n\n[selection]\ndefault = ["runtime", "settings-merge"]\n\n'
+                 f'[[entry]]\nid = "runtime"\ndescriptor = "{{prefix}}/{rt}/kit.toml"\n\n'
+                 f'[[entry]]\nid = "settings-merge"\ndescriptor = "{{prefix}}/{gkn}/entries/settings-merge.kit.toml"\n\n'
+                 f'[[exempt]]\npath = "{{prefix}}/{gkn}"\nwhy = "the deployer itself"\n'),
+             f"{gkn}/entries/settings-merge.kit.toml": 'id = "settings-merge"\nkind = "flat"\nhome = "."\n' + tail % (
+                 'include = ["settings-merge.py"]\nto = "{prefix}/settings-merge.py"\n'),
+             f"{rt}/kit.toml": f'id = "runtime"\nhome = "{rt}"\n' + tail % 'include = "**"\n',
+             "settings-merge.py": old}
+    for n in ("dispatch.js", "stop-guard.js", "stop-guard.fragment.json", "stall-recorder.js",
+              "stall-recorder.fragment.json"):
+        files[f"{rt}/{n}"] = (KIT_DIRS["runtime"] / n).read_text(encoding="utf-8")
+    build_steps_gov(g, files)
+    set_prompt_pack(g / PFX / rt / "stop-guard.fragment.json")
+    settle(g, "the 35 s pack")
+
+    def run_gov(*args: str, **extra: str) -> subprocess.CompletedProcess:
+        env = {k: v for k, v in os.environ.items() if k not in ("GOVKIT_RERENDER", "GOV_SETTINGS_JSON")}
+        return subprocess.run([sys.executable, str(g / PFX / gkn / "govkit.py"), *args], capture_output=True,
+                              text=True, encoding="utf-8", env=dict(env, GOVKIT_NO_REMOTE_PROBE="1", **extra))
+
+    def read_packs(t: pathlib.Path) -> set:
+        events = json.loads((t / ".claude" / "hook-packs.json").read_text(encoding="utf-8"))["events"]
+        return {r["name"] for rows in events.values() for r in rows}
+
+    t = build_target(tmp / "merger-t", f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["runtime", "settings-merge"]\n')
+    p = run_gov("apply", "--target", str(t))
+    settle(t, "the install")
+    subprocess.run([sys.executable, f"{PFX}settings-merge.py", "--unwire", "--fragment",
+                    f"{PFX}{rt}/stall-recorder.fragment.json"], cwd=t, capture_output=True, text=True, encoding="utf-8")
+    settle(t, "the owner unwires one hook")
+    check("[aFC-1] LIVENESS the install holds one wired pack whose entry carries no timeout",
+          p.returncode == 0 and read_packs(t) == {"stop-guard"} and read_prompt_timeout(t) is None,
+          p.stdout[-900:] + p.stderr[-600:])
+    off = tmp / "merger-off"
+    shutil.copytree(t, off)
+    (g / PFX / "settings-merge.py").write_bytes(new.encode("utf-8"))
+    settle(g, "settings-merge.py alone")
+    p = run_gov("update", "--target", str(t), "--write")
+    check("[aFC-1 AC2] an update landing settings-merge.py alone renders the untouched kit's wired entry again",
+          p.returncode == 0 and read_prompt_timeout(t) == 45 and "1 wired fragment(s) are rendered again" in p.stdout,
+          p.stdout[-1500:] + p.stderr[-600:])
+    check("[aFC-1 AC2] ...and the hook its owner unwired has no pack row", read_packs(t) == {"stop-guard"},
+          str(read_packs(t)))
+    before = (off / ".claude" / "settings.json").read_bytes()
+    p = run_gov("update", "--target", str(off), "--write", GOVKIT_RERENDER="0")
+    check("[aFC-1 AC4] under GOVKIT_RERENDER=0 the same update says the entries were not rendered and leaves them",
+          "the wired entries were NOT rendered again" in p.stdout
+          and (off / ".claude" / "settings.json").read_bytes() == before, p.stdout[-1500:] + p.stderr[-600:])
 
 
 def measure_mode_carry(tmp: pathlib.Path, source: str, arms: set) -> dict:
@@ -9803,6 +9910,7 @@ def main() -> int:
 
         # TOOL-aRepatriatedFork-11 S3/S4. Needs no git and no verb, so it runs first and cheaply.
         check_fragment_wiring(tmp)
+        check_merger_rerender(tmp)  # TOOL-aFittedClock-1: two `update` runs over a scratch gov
 
         # --- selfcheck runs green in this repo. The positive arm: without it, every negative arm
         # --- below could pass because the tool is broken rather than because the input is bad.
