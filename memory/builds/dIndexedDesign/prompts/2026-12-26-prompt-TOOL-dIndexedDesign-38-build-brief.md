@@ -28,12 +28,13 @@ Build the one unit your task names, from its spec, on this branch, and commit it
 8. S2 is the main loop's after the landing: the owner set `design.coverage` to `warn` for this window. Build nothing for it, and never touch `.governance/policy.toml`.
 9. The ceiling of `tools/unattended/unattended.sh` holds: no edit adds a `fail` site to that file.
 10. A widen record of this build takes the next build-wide number: read the highest `-widen-<n>` under the build folder.
-11. A page under `help/` that spells a command needs that command's `[[usage]]` row in `tools/govkit/usage.toml` and its usage anchor on the page: `python tools/govkit/docs_leg.py --fingerprints` prints the anchor's hash.
-12. Do not write the build's `BACKLOG.md`: return each ask the spec has you file as its text in your summary, and the main loop files it.
-13. An assertion of a `fail` branch spells its whole signature, as `python tools/memory-tree/check-arms.py --report` prints it, and no loop in a shell file is fed by a here-string or heredoc over a command substitution.
-14. The commit subject names `TOOL-dIndexedDesign-38` and no other unit id.
-15. A `FLOOR_ASSERTIONS=<n>` line carries no comment, no shipped file names an adopter, and `.governance/instructions.toml` is never staged: save a change to it as a patch in the scratch root and name it first in your return.
-16. A plant added to a `PLANTS` table owes a new count in `tools/run-gates/selftest-budgets.txt`, which this pass does not write: name the module and its new plant count in your return, and the main loop re-prices the row.
+11. Two repairs of unit 42 ride this pass, both in `tools/memory-tree/check-memory-hygiene.test.sh`. The shell-hygiene scan reads the escaped backticks of the `fork-unrecorded` row, inside the heredoc that feeds the `DCP` loop, as a command substitution: spell that row with no backtick, so it still proves the file name, the bound unit and the `Fork` field, or feed the loop from a scratch file. The file also stands one code line over its row of `memory/project/shell-role.txt`: widen the row once, for that line and your own growth together.
+12. A page under `help/` that spells a command needs that command's `[[usage]]` row in `tools/govkit/usage.toml` and its usage anchor on the page: `python tools/govkit/docs_leg.py --fingerprints` prints the anchor's hash.
+13. Do not write the build's `BACKLOG.md`: return each ask the spec has you file as its text in your summary, and the main loop files it.
+14. An assertion of a `fail` branch spells its whole signature, as `python tools/memory-tree/check-arms.py --report` prints it, and no loop in a shell file is fed by a here-string or heredoc over a command substitution.
+15. The commit subject names `TOOL-dIndexedDesign-38` and no other unit id.
+16. A `FLOOR_ASSERTIONS=<n>` line carries no comment, no shipped file names an adopter, and `.governance/instructions.toml` is never staged: save a change to it as a patch in the scratch root and name it first in your return.
+17. A plant added to a `PLANTS` table owes a new count in `tools/run-gates/selftest-budgets.txt`, which this pass does not write: name the module and its new plant count in your return, and the main loop re-prices the row.
 
 ### Acceptance
 
