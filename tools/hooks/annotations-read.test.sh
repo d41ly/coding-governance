@@ -210,7 +210,7 @@ check_true "dLightToll-6 AC9: ...keeps its answer in the common dir's gov folder
 check_true "dLightToll-6 AC9: ...and creates no annotations entry in the common dir" [ ! -e "$V/.git/annotations" ]
 
 # ---- TOOL-aSparedStart-2: which refs the key holds, and the item a started read leaves. Labels name that unit's
-# criteria. NOT CHECKED HERE: a run killed during the config listing, two calls at once, a reftable clone, and the
+# criteria, and M1, M2, M3 and L1 the findings of its build's first diff review. NOT CHECKED HERE: a run killed during the config listing, two calls at once, a reftable clone, and the
 # time a kept call takes.
 # Rewrites the kept value of the repository $1 in place to the grammar's other value, so the next call's output
 # shows whether the file or the policy answered.
@@ -268,13 +268,31 @@ for W in PUSHED_AT QUIET_AT; do
   esac
 done
 
-# The policy kit of this stage counts each read outside itself and then kills its own process, as the dispatcher
-# kills a run at its budget, so every started item below is one a killed run left; only its age is altered.
+# A replaced landed commit moves no ref the key holds but its own under refs/replace. The second replacement is packed
+# before the next call, so only the packed read can show it.
+for W in loose packed; do
+  git -C "$R" replace "$QUIET_AT" "$PUSHED_AT"
+  [ "$W" = loose ] || git -C "$R" pack-refs --all
+  read_noted "r-replace-$W" "$RW"
+  check_pushed "aSparedStart-2 M3: a landed commit replaced by one of another value, $W, is seen on the next call"
+  git -C "$R" replace -d "$QUIET_AT" >/dev/null
+  read_noted "r-restored-$W" "$RW"
+  check_silent "aSparedStart-2 M3: ...and so is that replacement, $W, taken away"
+done
+
+# The policy kit of this stage counts each read outside itself, then answers or throws where CUT_END says so, and
+# else kills its own process, as the dispatcher kills a run at its budget. So every started item below is one a killed
+# or refused run left; only its age is altered.
 C="$TMP/cut"; CHOOK="$C/${HERE##*/}/${HOOK##*/}"; C_POLICY="$C/${POLICY_DIR##*/}"
 mkdir -p "${CHOOK%/*}" "$C_POLICY"
 cp "$HOOK" "$HERE/scratch-guard.js" "${CHOOK%/*}/"
 cat > "$C_POLICY/policy-mirror.js" <<'JS'
-exports.readPolicy = () => { require('fs').appendFileSync(process.env.CUT_READS, 'read\n'); process.kill(process.pid, 'SIGKILL') }
+exports.readPolicy = () => {
+  require('fs').appendFileSync(process.env.CUT_READS, 'read\n')
+  if (process.env.CUT_END === 'answer') return { value: 'voluntary' }
+  if (process.env.CUT_END === 'refuse') throw new Error('policy: refused')
+  process.kill(process.pid, 'SIGKILL')
+}
 JS
 D="$TMP/held"; build_fixture "$D" pushed-at-read
 DW=$(read_native_dir "$D")
@@ -310,6 +328,43 @@ set_grammar "$D" voluntary
 read_cut c-landed
 check_reads "aSparedStart-2 AC4: a landed commit ends the hold" 4
 
+# Starts the stage again with nothing kept and no read counted.
+remove_cut() { rm -f "$TMP/cut-reads" "$D"/.git/gov/annotations-grammar-*.json; }
+remove_cut
+CUT_END=refuse read_cut l-refused
+check_silent "aSparedStart-2 L1: a refused read ends in silence with exit 0"
+CUT_END=refuse read_cut l-held
+check_reads "aSparedStart-2 L1: a second call inside the hold of a refused read reads no policy" 1
+set_started -300001
+CUT_END=refuse read_cut l-expired
+check_reads "aSparedStart-2 L1: a call past that hold reads it again" 2
+
+# Two environments of one worktree: the answer of the first, then a read killed under another GOV_ variable.
+remove_cut
+CUT_END=answer read_cut m-first
+GOV_FIXTURE=other read_cut m-killed
+check_reads "aSparedStart-2 M2 liveness: a call under another environment reads the policy, which kills it" 2
+check_true "aSparedStart-2 M2: ...and the answer kept under the first is still there" grep -qF '"value":"voluntary"' "$D"/.git/gov/annotations-grammar-*.json
+read_cut m-again
+check_reads "aSparedStart-2 M2: ...so the first environment's next call reads no policy" 2
+GOV_FIXTURE=other read_cut m-held
+check_reads "aSparedStart-2 M2: ...and a second call under the other is inside its own hold" 2
+
+# git's config listing fails and nothing else does, by a preload, since node starts no script as git on Windows.
+cat > "$TMP/no-listing.js" <<'JS'
+const cp = require('child_process'), run = cp.spawnSync
+cp.spawnSync = (cmd, args, options) => (cmd === 'git' && args[0] === 'config' && args.includes('--list') ? { status: 1, stdout: '' } : run(cmd, args, options))
+JS
+L="$TMP/unlisted"; build_fixture "$L" pushed-at-read
+LW=$(read_native_dir "$L")
+export NODE_OPTIONS="--require \"$(read_native_dir "$TMP")/no-listing.js\""
+for W in first second; do
+  read_noted "u-$W" "$LW"
+  check_pushed "aSparedStart-2 M1: with no config listing and a policy that answers, the $W call pushes"
+done
+unset NODE_OPTIONS
+check_true "aSparedStart-2 M1: ...and neither an answer nor a started item is left" [ -z "$(read_kept_path "$L")" ]
+
 # Two states git can resolve and the key cannot name: the policy answers, and neither item is kept.
 Y="$TMP/symbolic"; build_fixture "$Y" pushed-at-read
 git -C "$Y" branch -m trunk
@@ -329,9 +384,10 @@ n=$((pass+fail))
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count. 17 = the suite as TOOL-dLinkedLibrary-7 landed
 # it: 9 AC4 assertions and 8 AC5 assertions; 18 with TOOL-dLinkedLibrary-52's AC23 arm; 40 with the 22 of
 # TOOL-dLightToll-6's kept-answer arms; 43 with its 3 AC9 assertions, the answer kept under `gov/`.
-# 64 with the 21 of TOOL-aSparedStart-2: 5 AC1, 5 AC2, 7 AC3 and AC4, and 4 AC5.
+# 64 with the 21 of TOOL-aSparedStart-2: 5 AC1, 5 AC2, 7 AC3 and AC4, and 4 AC5; 78 with the 14 of its fix pass:
+# 4 M3, 3 L1, 4 M2 and 3 M1.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=64
+FLOOR_ASSERTIONS=78
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

@@ -232,6 +232,13 @@ function readLandedRefs(common, local) {
   return [...refs].sort()
 }
 
+/** The variables of GRAMMAR_KEY_VARS this process carries, less git's location ones, as sorted `[NAME, value]` pairs:
+ * a part of the kept answer's key, and of its file's name. */
+function readGrammarVars() {
+  return Object.entries(process.env).map(([k, v]) => [k.toUpperCase(), v])
+    .filter(([k]) => GRAMMAR_KEY_VARS.test(k) && !GIT_LOCATION_VARS.has(k)).sort()
+}
+
 /** The sha1 of every input the landed `annotations.grammar` is read from, `files` and `local` being
  * `readConfigFiles`' answer: what chooses the landed commit, the refs that can name it, and the policy kit's own
  * files. The commit's content cannot move under its sha, so it is no input. It throws, which is no key, where no
@@ -256,9 +263,7 @@ function deriveGrammarKey(hit, common, files, local) {
       else if (deep) addFolder(path.join(dir, e.name), deep)
     }
   }
-  const vars = Object.entries(env).map(([k, v]) => [k.toUpperCase(), v])
-    .filter(([k]) => GRAMMAR_KEY_VARS.test(k) && !GIT_LOCATION_VARS.has(k)).sort()
-  hash.update(JSON.stringify([top, vars, files, local, readLandedRefs(common, local)]))
+  hash.update(JSON.stringify([top, readGrammarVars(), files, local, readLandedRefs(common, local)]))
   const gitDir = hit.isFile ? path.resolve(top, /gitdir:\s*(.+)/.exec(fs.readFileSync(hit.gitPath, 'utf8'))[1].trim()) : hit.gitPath
   // a config file git did not name, because it was absent at the read, is an input the day it is created
   const homes = [env.HOME, env.USERPROFILE].filter(Boolean).flatMap((h) => [`${h}/.gitconfig`, `${h}/.config/git/config`])
@@ -271,16 +276,18 @@ function deriveGrammarKey(hit, common, files, local) {
   return hash.digest('hex')
 }
 
-/** Writes `item` as the kept grammar file, whole: beside it first and then by rename. A failure leaves the file as it
- * was, and the next call reads the policy again. */
+/** Writes `item` as the kept grammar file, whole: beside it first and then by rename. False where that failed, which
+ * leaves the file as it was. */
 function writeGrammarItem(file, item) {
   const temp = `${file}.${process.pid}`
   try {
     fs.mkdirSync(path.dirname(file), { recursive: true })
     fs.writeFileSync(temp, JSON.stringify(item) + '\n', 'utf8')
     fs.renameSync(temp, file)
+    return true
   } catch {
     try { fs.rmSync(temp, { force: true }) } catch { /* a stray temporary file answers nothing */ }
+    return false
   }
 }
 
@@ -289,10 +296,12 @@ function writeGrammarItem(file, item) {
  * policy's own, then kept (TOOL-dLightToll-6). `gov/` is a home every branch's record-kinds registers. A started item
  * is written before the first process starts, so a run killed at its budget costs one call: one with a matching key
  * and under GRAMMAR_HOLD_MS old is silence (TOOL-aSparedStart-2), and its key leaves out the config files only git
- * can name. A torn, misshapen, foreign or expired item is a miss. Nothing is kept from a refused or absent read,
- * with no key, or where the key moved during the read. One file per worktree, HEAD being an input. */
+ * can name. A torn, misshapen, foreign or expired item is a miss. A refused or absent read leaves its started item.
+ * A sound value that cannot be kept, with no key, a moved key or a failed write, removes it, since that read is
+ * over. One file per worktree, HEAD being an input, and per environment, so that no call replaces the item of one
+ * whose `readGrammarVars` differ. */
 function readGrammar(hit, common) {
-  const id = crypto.createHash('sha1').update(hit.toplevel).digest('hex').slice(0, 16)
+  const id = crypto.createHash('sha1').update(JSON.stringify([hit.toplevel, readGrammarVars()])).digest('hex').slice(0, 16)
   const file = path.join(common, 'gov', `annotations-grammar-${id}.json`)
   /** True where `v` is a value a file may keep. */
   const checkValue = (v) => typeof v === 'string' && v !== ''
@@ -310,10 +319,12 @@ function readGrammar(hit, common) {
   let config = null, key = ''
   try { config = readConfigFiles(hit.toplevel); key = deriveGrammarKey(hit, common, config.files, config.local) } catch { key = '' }
   const value = readPolicyValue('annotations.grammar', hit.toplevel).value
-  if (!key || !checkValue(value)) return value
+  if (!checkValue(value)) return value
+  let written = false
   try {
-    if (deriveGrammarKey(hit, common, config.files, config.local) === key) writeGrammarItem(file, { key, ...config, value })
+    written = key !== '' && deriveGrammarKey(hit, common, config.files, config.local) === key && writeGrammarItem(file, { key, ...config, value })
   } catch { /* an input went unreadable during the read: nothing is kept */ }
+  try { if (!written) fs.rmSync(file, { force: true }) } catch { /* held open by another call: the item stands until its hold ends */ }
   return value
 }
 

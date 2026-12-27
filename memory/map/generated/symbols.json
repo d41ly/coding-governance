@@ -31693,6 +31693,11 @@
       "file": "tools/hooks/annotations-read.js"
     },
     {
+      "id": "readGrammarVars",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "readGrantAuthority",
       "kind": "function",
       "file": "tools/runtime/gate-guard.js"
@@ -44111,6 +44116,11 @@
       "id": "remove_copy_check",
       "kind": "function",
       "file": "tools/run-gates/pass-legs.sh"
+    },
+    {
+      "id": "remove_cut",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
     },
     {
       "id": "remove_dead_copies",
