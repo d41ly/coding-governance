@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-42 — fork records are numbered within their build and joined by their `Fork` field, so two units' F1 forks never collide under the factory's per-build key
 
-**Status:** INPROGRESS · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 10 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 

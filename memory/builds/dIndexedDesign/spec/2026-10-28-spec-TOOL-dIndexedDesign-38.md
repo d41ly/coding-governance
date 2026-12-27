@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-38 — the round-1 spec audit's 42 minors batched: shared budgets priced, one resolver and one path rule, readers that refuse what they cannot read, and every unbuildable criterion restated
 
-**Status:** DEFERRED · rev-8 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 17 · advances TOOL-dIndexedDesign-17 · ratified 2026-10-28
+**Status:** INPROGRESS · rev-8 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 17 · advances TOOL-dIndexedDesign-17 · ratified 2026-10-28
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -27,6 +27,7 @@
 | [2026-11-05-prompt-TOOL-dIndexedDesign-38-1-spec-writer.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-38-1-spec-writer.md) | journal | — |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-38-owner-forks.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-38-owner-forks.md) | research | — |
 | [2026-12-26-prompt-TOOL-dIndexedDesign-38-1-spec-writer.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-38-1-spec-writer.md) | log | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-38-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-38-build-brief.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-35-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-37 |
 
 <!-- /gen:spec-records -->
