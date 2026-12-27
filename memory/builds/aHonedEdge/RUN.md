@@ -63,3 +63,7 @@ base: b27853ec2fa5e5c54cb26e0f3cd4caf44e3b23d4
 2026-12-27T22:15:18Z rescope · item add TOOL-aHonedEdge-11 · reason a repair of the closing review's round 1, which was BLOCKED: its items are named in the unit's brief
 
 2026-12-27T22:15:21Z rescope · item add TOOL-aHonedEdge-12 · reason a repair of the closing review's round 1, which was BLOCKED: its items are named in the unit's brief
+
+2026-12-27T22:37:12Z dispatch · item bf41044c TOOL-aHonedEdge-10 · reason tools/improve/prove.py tools/improve/selftest.py tools/improve/README.md help/improve.md memory/map/generated/symbols.json
+
+2026-12-27T22:37:16Z brief · item TOOL-aHonedEdge-10 · reason e9d998bfc953 memory/builds/aHonedEdge/prompts/2026-12-28-prompt-TOOL-aHonedEdge-10-spec-brief.md
