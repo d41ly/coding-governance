@@ -1837,8 +1837,10 @@ def check_fork_records(root, slug, forks, held=None):
     `SPEC_FORK_RECORD_CUTOFF`, [] while that key is blank, `held` the build's `fork` records already read. A resolved
     F-item owes a record of its unit and `F<n>` whose `Resolver` is its mark's, whose `Options` and `Pick` equal those of
     the record in its span, and whose `Class` the value `forks` of `design.forks` admits for that mark; a record owes a
-    resolved F-item. A record of a spec before the key is passed over. What it does not check is the CLI's population
-    line."""
+    resolved F-item. A record is keyed by its Serves unit and its `Fork` field, never by its file's `<n>`, which is unique
+    within the build (TOOL-dIndexedDesign-42): each absent record is named at the next number free on disk, tracked or not,
+    counted on from finding to finding, and none is written. A record of a spec before the key is passed over. What it does
+    not check is the CLI's population line."""
     cutoff = read_fork_cutoff(root)
     if not cutoff:
         return []
@@ -1847,6 +1849,10 @@ def check_fork_records(root, slug, forks, held=None):
     memory_root = (read_design_conf(root).get("MEMORY_ROOT") or "memory").replace("\\", "/").strip("/")
     if held is None:
         held = read_kind_records(root, ("fork",), slug).get(slug, {}).get("fork", [])
+    from build_records import derive_stem   # noqa: E402  the factory reads this module, so here and not at the top
+    name, folder = re.compile(derive_stem("fork") + r"([0-9]+)\.md"), pathlib.Path(root, memory_root, "builds", slug, "build")
+    taken = [int(m[1]) for p in folder.glob("*-fork-*.md") if (m := name.fullmatch(p.name))]
+    numbers = itertools.count(max(taken, default=0) + 1)
     records, out = {}, []
     for path, ids, text in held:
         said = {f: v[0] for f, v in read_record_lines(path, text, FORK_FIELDS).items()}
@@ -1865,7 +1871,8 @@ def check_fork_records(root, slug, forks, held=None):
             if path is None:
                 if resolver:
                     out.append(("fork", spec, f"{uid} {fid} carries an {resolver} mark of {date} and no fork record: write "
-                                f"{memory_root}/builds/{slug}/build/{date}-build-{uid}-fork-{fid[1:]}.md, bound `fork {uid}`"))
+                                f"{memory_root}/builds/{slug}/build/{date}-build-{uid}-fork-{next(numbers)}.md, bound "
+                                f"`fork {uid}`, with `Fork: {fid}`"))
                 continue
             if resolver is None:
                 out.append(("fork", path, f"{uid} {fid} is recorded as resolved, and {spec} carries no mark in its span"))
@@ -2003,9 +2010,9 @@ def read_input_kinds(root):
 
 DECOMPOSE_PLANTS = ("feature", "unknown-unit", "undesigned", "unclaimed-unit", "foreign-party", "undeclared-interface",
                     "undeclared-interface-row", "boundary", "boundary-wide", "fork-unrecorded", "fork-recorded", "fork-resolver",
-                    "fork-pick", "fork-stray", "fork-classes", "fork-classes-park", "fork-classes-held", "fork-classes-owner",
-                    "reentry-additive", "reentry-consumer", "reentry-breaking", "reentry-held", "input", "inventory",
-                    "inventory-missing", "inventory-unbuilt", "inventory-amender", "inventory-of")
+                    "fork-pick", "fork-stray", "fork-two-units", "fork-classes", "fork-classes-park", "fork-classes-held",
+                    "fork-classes-owner", "reentry-additive", "reentry-consumer", "reentry-breaking", "reentry-held", "input",
+                    "inventory", "inventory-missing", "inventory-unbuilt", "inventory-amender", "inventory-of")
 #: The `design.forks` value a plant's own policy file sets; every other plant holds none, so the catalogue default answers
 DECOMPOSE_FORKS = {"fork-classes-park": "preference-forks-park", "fork-classes-held": "owner-decides-all",
                    "fork-classes-owner": "owner-decides-all"}
@@ -2072,24 +2079,31 @@ def write_decompose_fixture(top, plant):
     """`--decompose-fixture`: a scratch repository at `top` holding the build `tFix`, its feature `feature.record-door`
     and one planted case of `DECOMPOSE_PLANTS`, committed on `main`, HEAD's commit returned. `feature` is the clean case,
     `fork-recorded` the clean twin of the three fork faults, and each `fork-classes` case one preference and one fact fork,
-    both recorded, under agent marks, or the owner's in `fork-classes-owner`, and the value `DECOMPOSE_FORKS` plants. A
-    re-entry, input or inventory case takes its two commits from `write_reentry_fixture`."""
+    both recorded, under agent marks, or the owner's in `fork-classes-owner`, and the value `DECOMPOSE_FORKS` plants.
+    `fork-two-units` records an F1 of two units, each ranking its options its own way, and `fork-unrecorded` records the
+    third unit's F1 alone, leaving three forks of the first two without a record; every fork file is numbered within the
+    build. A re-entry, input or inventory case takes its two commits from `write_reentry_fixture`."""
     root, resolver = write_scratch_repo(top), "owner" if plant == "fork-classes-owner" else "agent"
     one, two, three = (f"TOOL-tFix-{n}" for n in (1, 2, 3))
     mark = f"RESOLVED ({resolver}, {FIXTURE_DAY}" + (", delegated)" if resolver == "agent" else ")")
-    classes = {"F1": "preference", "F2": "fact"} if plant.startswith("fork-classes") else {"F1": "fact"}
-    forks = "\n".join(f"- **{fid} — which door does {fid} open?** Options: (a) one door; (b) two. {mark}: (a).\n"
-                      "  options: (a) > (b) · pick: (a) · admitted-by: principle.p18" for fid in classes)
+    fact = {"F1": "fact"}
+    held = {one: {"F1": "preference", "F2": "fact"} if plant.startswith("fork-classes") else fact} if plant.startswith("fork-") else {}
+    held = {"fork-two-units": {one: fact, two: fact}, "fork-unrecorded": {three: fact}}.get(plant, held)
+    asked = {one: ("F1", "F2"), two: ("F1",), three: ("F1",)} if plant == "fork-unrecorded" else held
+    ranked = {one: "(a) > (b)", two: "(b) > (a)", three: "(a) > (b)"}
+    forks = {uid: "\n".join(f"- **{fid} — which door does {fid} open?** Options: (a) one door; (b) two. {mark}: "
+                            f"{ranked[uid][:3]}.\n  options: {ranked[uid]} · pick: {ranked[uid][:3]} · admitted-by: principle.p18"
+                            for fid in asked.get(uid, ())) or "none" for uid in ranked}
     door, use = "**Edges:** implements=feature.record-door", {"boundary": "tools/other/use.py",
                                                                "boundary-wide": "tools/fix/"}.get(plant, "tools/fix/use.py")
     taken = "close_record" if plant == "undeclared-interface-row" else "open_record"
     handed = "close_record" if plant == "undeclared-interface" else "open_record"
     specs = [build_agreement_spec(one, 2, ["tools/fix/door.py"], edges=[f"- **hands-off** `{two}` — `{handed}`, the door it calls"],
-                                  forks=forks if plant.startswith("fork-") else "none", head=door),
+                                  forks=forks[one], head=door),
              build_agreement_spec(two, 2, [use], edges=[f"- **consumes-from** `{one}` — `{taken}`, the door it calls"], head=door,
                                   design="### Interfaces\n\n| Interface | Direction | Spelling | Counterpart |\n|---|---|---|---|\n"
-                                         f"| the door | takes | `{taken}` | `{one}` |\n\n"),
-             build_agreement_spec(three, 2, ["docs/three.md"],
+                                         f"| the door | takes | `{taken}` | `{one}` |\n\n", forks=forks[two]),
+             build_agreement_spec(three, 2, ["docs/three.md"], forks=forks[three],
                                   head="**Edges:** implements=feature.ghost" if plant == "undesigned" else "")]
     units = f"{one} {two}" + {"unknown-unit": " TOOL-tFix-9", "unclaimed-unit": f" {three}"}.get(plant, "")
     consumers = f"{two}, {three}" if plant == "foreign-party" else two
@@ -2101,12 +2115,12 @@ def write_decompose_fixture(top, plant):
              "memory/builds/tFix/README.md": "---\nslug: tFix\n---\n\n# tFix\n\n<!-- roster:units -->\n\n| # | Unit |\n|---|---|\n"
              + "".join(f"| {n} | `{u}` |\n" for n, u in enumerate((one, two, three), 1)) + "\n<!-- /roster:units -->\n",
              **build_feature_record(units, ("record door", one, consumers, "open_record"), bound=bound), **dict(specs)}
-    for fid, kind in classes.items() if plant.startswith("fork-") and plant != "fork-unrecorded" else ():
-        files[f"memory/builds/tFix/build/{FIXTURE_DAY}-build-{one}-fork-{fid[1:]}.md"] = (
-            f"# {one} fork {fid[1:]} — which door {fid} opens\n\n**Serves:** fork {one}\n**Caused-by:** {one}\n\n"
+    for n, (uid, fid, kind) in enumerate(((u, f, k) for u, own in held.items() for f, k in own.items()), 1):
+        files[f"memory/builds/tFix/build/{FIXTURE_DAY}-build-{uid}-fork-{n}.md"] = (
+            f"# {uid} fork {n} — which door {fid} opens\n\n**Serves:** fork {uid}\n**Caused-by:** {uid}\n\n"
             f"- **Fork:** {'F7' if plant == 'fork-stray' else fid}\n"
             f"- **Level:** unit\n- **Class:** {kind}\n- **Resolver:** {'owner' if plant == 'fork-resolver' else resolver}\n"
-            f"- **Options:** (a) > (b)\n- **Pick:** {'(b)' if plant == 'fork-pick' else '(a)'}\n")
+            f"- **Options:** {ranked[uid]}\n- **Pick:** {'(b)' if plant == 'fork-pick' else ranked[uid][:3]}\n")
     if plant in DECOMPOSE_FORKS:
         files[".governance/policy.toml"] = f'[design]\nforks = "{DECOMPOSE_FORKS[plant]}"\n'
     if plant.startswith(("reentry-", "input", "inventory")):
