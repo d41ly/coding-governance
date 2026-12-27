@@ -17,6 +17,12 @@
 | [2026-12-27-prompt-TOOL-aHonedEdge-4-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-4-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-4-fold.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-fold.md) | research | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-look-1-aimed.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-look-1-aimed.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-look-1-plain.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-look-1-plain.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-look-2-aimed.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-look-2-aimed.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-look-2-plain.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-look-2-plain.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-look-3-aimed.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-look-3-aimed.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-4-look-3-plain.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-look-3-plain.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-4-spec-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
