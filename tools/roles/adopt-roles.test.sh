@@ -64,7 +64,9 @@
 # copied nor pinned, a card append admitted and a spec append refused by the spawn guard (arm 50, which SKIPs out
 # loud as arm 6 does), an item's `### inputs` naming the role's own inputs on one `Handed above:` line (arm 51),
 # and `handoff.py facts` cutting as `render` hands (arm 52); and every role that reads a brief handed its
-# `### Limitations` verbatim, an absent or unfilled section named not supplied (arm 77). Arms 34, 36, 37, 38, 40, 42 and 48, whose subject is
+# `### Limitations` verbatim, an absent or unfilled section named not supplied (arm 77); and the texts
+# of a spec writer's order over an unfilled scaffold, their conditions, and a scaffold filled by them alone (arm 79,
+# which SKIPs out loud with no spec-tokens checker beside this kit). Arms 34, 36, 37, 38, 40, 42 and 48, whose subject is
 # copied content, commit `roles.handoff-inputs = "content"` in their fixture through `write_fixture_policy`.
 # Every arm is a self-contained block below the prologue, so a
 # slice of the prologue and one block runs that arm alone; arm 20 reads arm 19's fixture, and arm 25
@@ -265,7 +267,8 @@ printf '%s\n' '---' 'name: gov-fx-off' 'description: A fixture role no agent typ
 # +1 for arm 70's command case, +1 for arm 68's twohomes case and -1 for arm 65's excerpt case (TOOL-dFurnishedOrders-73).
 # +3 for arm 77 (TOOL-dUncutBrief-1).
 # +1 for arm 6's check of its copy of the policy kit (TOOL-dFullSatchel-3).
-FLOOR_ASSERTIONS=444
+# +11 for arm 79 (TOOL-aLeanOrder-1).
+FLOOR_ASSERTIONS=455
 n=0; fail=0
 check_arm() { n=$((n+1)); if [ "$2" = 1 ]; then echo "ok   $1"; else echo "FAIL $1"; fail=$((fail+1)); fi; }
 # THE LOOP KIT (TOOL-dDeclaredLoop-1): the adopter and the catalogue checker read each workflow's order
@@ -6563,6 +6566,150 @@ _v=0; [[ $A77 == *$'\nfilled 1\n'* ]] && _v=1; _a77+=$_v; check_arm "arm 77 fill
 _v=0; [[ $A77 == *$'\nabsent 1\n'* ]] && _v=1; _a77+=$_v; check_arm "arm 77 absent: with no limitations section each still renders, the key named on its Not supplied line" "$_v"
 _v=0; [[ $A77 == *$'\nplaceholder 1\n'* ]] && _v=1; _a77+=$_v; check_arm "arm 77 placeholder: ...and so with the skeleton's slot left unfilled" "$_v"
 [ "$_a77" = 111 ] || printf '    %s\n' "${A77//$'\n'/$'\n'    }"
+
+# ---- arm 79 (TOOL-aLeanOrder-1 AC1 AC3 AC5): the order of a spec writer over an unfilled scaffold. The fixture holds the
+# ---- spec-tokens checker and the memory-tree, playbook, lexicon and policy kits beside its roles kit, and its scaffold
+# ---- comes from `gov_record.py new spec`, never typed here. `placed`: the paragraph that says the order is complete leads
+# ---- the opening, `### closing the pass` stands before `### return-schema` and `### your budget` closes the task. Six
+# ---- cases, one per condition of `render_scaffold_texts`: a finished spec, one showing the marker in a fence, an item, the
+# ---- builder, a second spec of the unit and no checker beside the kit each render the bytes a render without the helper
+# ---- gives. `filled`: a scaffold filled by the form lines of the rendered text alone, one resolved fork among them, and
+# ---- by plain words in every other slot, passes every check of the command the text's `summary` names, none of them
+# ---- `not run`. `closed`: check 12 passes it at CLOSED too, where it reads the fork's record. `cut-red-when` and
+# ---- `cut-record`: the same fill from the text without its `Red when:` shape, and without the fork's record, is refused,
+# ---- so neither pass is a check that read nothing. The failing cases: a form line cut from `CLOSING_TEXT`, the record cut from
+# ---- its fork line, `SCAFFOLD_MARKER` changed, and each condition dropped from the helper in turn.
+# ---- WHAT IT DOES NOT CHECK: that an agent obeys the texts, that a dispatcher runs the command, that what a filled line says is
+# ---- true, or the planning verb's grade of the fork, whose grammar check 12 shares.
+A79T="$HERE/.."
+if ! [ -f "$A79T/check-spec-tokens.py" ] || ! [ -f "$MT_SRC/gov_record.py" ] || ! [ -f "$A79T/lexicon/lexicon.py" ] || ! [ -f "$A79T/policy/policy.py" ] || ! [ -f "$REPO/$MR/TEMPLATE-SPEC.md" ]; then
+  echo "SKIP arm 79 — no spec-tokens checker with its memory-tree, lexicon and policy kits and a spec template were found from $KREL"; FLOOR_ASSERTIONS=$((FLOOR_ASSERTIONS-11))
+else
+build_fixture; _rc79=$?
+A79R=$FX; [[ $FXK == */* ]] && A79R=$FX/${FXK%/*}
+cp -R "$MT_SRC"/. "$A79R/memory-tree"/ && cp -R "$LAYERS_SRC"/. "$FX/$FXP"/ && cp -R "$A79T/lexicon" "$A79R/" \
+  && cp "$A79T/check-spec-tokens.py" "$A79R/" && mkdir -p "$FX/$MR/builds/tFix" "$FX/$MR/project" \
+  && cp "$REPO/$MR/TEMPLATE-SPEC.md" "$FX/$MR/" || _rc79=2
+# the legs each shipped role's `gates` names, which a manifest beside the kit has to hold, and one of the fixture's own
+"$PY" -B -c 'import json, pathlib, sys
+kit = pathlib.Path(sys.argv[1]); sys.path.insert(0, str(kit))
+import roles_lib as lib
+held = {g.strip().rstrip("?") for r in lib.load_roles(kit).values() for g in r["keys"].get("gates", "").split(",")}
+pathlib.Path(sys.argv[2]).write_text(json.dumps([{"name": n} for n in sorted(held - {"", "none"}) + ["real leg"]]) + "\n",
+                                     encoding="utf-8", newline="\n")' "$FX/$FXK" "$A79R/gate-legs.json" || _rc79=2
+: > "$FX/$MR/project/unpinned-facts.txt"; printf '# waivers\n' > "$FX/$MR/project/spec-token-waivers.txt"
+printf -- '---\nslug: tFix\nopened: 2026-01-02\nids: TOOL-tFix-1\n---\n\n# tFix\n' > "$FX/$MR/builds/tFix/README.md"
+printf '%s="2026-01-01"\n' SPEC_FORMAT_CUTOFF STREAMS_CUTOFF FORK_MARK_CUTOFF FORK_ITEM_CUTOFF FORK_RECORD_CUTOFF \
+  SPEC_WITNESS_CUTOFF SCOPE_JOIN_CUTOFF SPEC_FAILURE_MODE_CUTOFF SPEC_LEGLINE_CUTOFF >> "$FX/.memory-tree.conf"
+printf 'DISCIPLINES="tooling"\nFAMILIES="tooling:TOOL"\n' >> "$FX/.memory-tree.conf"
+write_fixture_policy 'roles.handoff-inputs = "reference"' || _rc79=2
+A79=$(unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE; cd "$FX" && "$PY" -B -c 'import datetime, os, pathlib, re, subprocess, sys
+fx, kit, mr, bash = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]).resolve(), sys.argv[3], sys.argv[4]
+sys.path.insert(0, str(kit))
+import handoff, roles_lib as lib
+def run(*argv):
+    p = subprocess.run([str(a) for a in argv], cwd=str(fx), capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       stdin=subprocess.DEVNULL, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    return p.returncode, p.stdout + p.stderr
+def say(case, ok, got=""):
+    print("%s %d" % (case, bool(ok)))
+    if not ok:
+        print("  got: %s" % str(got)[-1500:])
+rc, said = run(sys.executable, "-B", kit.parent / "memory-tree/gov_record.py", "new", "spec", "TOOL-tFix-1", "--tier", "2")
+folder = fx / mr / "builds/tFix/spec"
+spec = next(iter(sorted(folder.glob("*.md"))), None)
+if spec is None:
+    sys.exit("the scaffold exited %d: %s" % (rc, said))
+scaffold, rel = spec.read_text(encoding="utf-8"), spec.relative_to(fx).as_posix()
+roles, own, date = lib.load_roles(handoff.KIT_DIR), handoff.render_scaffold_texts, datetime.date.today().isoformat()
+def render(role="gov-spec-writer", item=None):
+    text = handoff.render_handoff(fx, mr, lib.resolve_charter_path(fx), role, dict(roles[role]["keys"], reads="input:spec?"),
+                                  "tFix", "TOOL-tFix-1", None, {"spec": rel}, None, item=item)[2]
+    return text[handoff.TASK_HEAD_RE.search(text).start():]
+order = render()
+heads = [ln for _n, ln in lib.read_unfenced_lines(order) if ln and ln.startswith("### ")]
+say("placed", handoff.COMPLETE_TEXT + "\n\nThis handoff is for build" in order and handoff.CLOSING_HEAD in heads
+    and heads.index(handoff.CLOSING_HEAD) == heads.index(handoff.RETURN_SCHEMA_HEAD) - 1 and heads[-1] == handoff.BUDGET_HEAD, heads)
+def compare(case, **how):   # the order equals the one a render without the helper gives
+    try:
+        got = render(**how)
+        handoff.render_scaffold_texts = lambda *_a: ("", [])
+        want = render(**how)
+    except lib.RolesError as e:
+        got, want = "refused: %s" % e, None
+    finally:
+        handoff.render_scaffold_texts = own
+    say(case, got == want, got if want is None else "the order moved")
+done = scaffold.replace(handoff.SCAFFOLD_MARKER, "<done:")
+spec.write_text(done, encoding="utf-8", newline="\n")
+compare("finished")
+spec.write_text(done + "\n```text\n%s x>\n```\n" % handoff.SCAFFOLD_MARKER, encoding="utf-8", newline="\n")
+compare("fenced")
+spec.write_text(scaffold, encoding="utf-8", newline="\n")
+declare = handoff.read_item_declaration   # the item as the loop kit declares it, less its inputs, which need a kickoff checker
+handoff.read_item_declaration = lambda *a: dict(declare(*a), inputs=[])
+compare("item", item="item.design.unit-spec")
+compare("builder", role="gov-builder")
+(folder / "second.md").write_text(scaffold, encoding="utf-8", newline="\n")
+compare("two-specs")
+(folder / "second.md").unlink()
+checker = kit.parent / handoff.SPEC_CHECKER
+checker.rename(checker.with_suffix(".away"))
+compare("no-checker")
+checker.with_suffix(".away").rename(checker)
+
+def fill(text):   # the scaffold filled by the form lines of `text`, plain words in every `<...>` part of a shape
+    forms = dict(re.findall(r"(?m)^- \*\*([A-Z][a-z ]+)\*\*: (.*(?:\n  .*)*)", text))
+    def shapes(name):
+        found = re.findall(r"`((?:- \*\*|  Red when: ).*?(?:\.|p18))`", forms.get(name, ""))
+        return "\n".join(re.sub(r"<([^<>]+)>", lambda m: date if m[1] == "date" else "the plain " + m[1], s) for s in found)
+    out = scaffold
+    was, now = re.search(r"status ([A-Z]+) becomes ([A-Z]+)", forms.get("Header", "status OPEN becomes OPEN")).groups()
+    out = out.replace("**Status:** %s " % was, "**Status:** %s " % now, 1)
+    out = re.sub(r"(?m)^- \*\*S1\*\* .*$", lambda m: shapes("Scope"), out)
+    out = re.sub(r"(?m)^- \*\*AC1\*\* .*\n  Red when: .*$", lambda m: shapes("Acceptance"), out)
+    out = re.sub(r"(?m)^(## [0-9]+\. Open questions.*\n\n)none$", lambda m: m[1] + shapes("Open questions"), out)
+    out = re.sub(r"<fill: each path[^>]*>", "`%s`" % (kit.parent / "gate-legs.json").relative_to(fx).as_posix(), out)
+    return re.sub(r"<fill: ([^>]*)>", lambda m: "real leg" if m[1] == "leg" else "words", out)
+def grade(text, closed=False):   # the printed command over the filled scaffold, or check 12 alone at CLOSED
+    body = fill(text)
+    spec.write_text(re.sub(r"(?m)^(\*\*Status:\*\* )[A-Z]+", r"\1CLOSED", body, count=1) if closed else body, encoding="utf-8", newline="\n")
+    run("git", "add", "-A")
+    if closed:
+        return run(bash, (kit.parent / "memory-tree/check-memory-hygiene.sh").relative_to(fx).as_posix(), "--only", "12", "--spec", rel)
+    script, named = re.search(r"python (\S+) --run-checks (\S+)\. Send", text).groups()
+    return run(sys.executable, "-B", script, "--run-checks", named)
+rc, said = grade(order)
+ran = re.findall(r"(?m)^spec-tokens: run-checks · .* · (exit [0-9]+|not run)", said)
+say("filled", rc == 0 and set(ran) == {"exit 0"} and "**Status:** SPECCED " in spec.read_text(encoding="utf-8")
+    and "- **F1** " in spec.read_text(encoding="utf-8"), said)
+rc, said = grade(order, closed=True)
+say("closed", rc == 0 and said.strip(), said)
+cut = re.sub(r" and under it `  Red when: [^`]*`", "", order)
+rc, said = grade(cut)
+say("cut-red-when", cut != order and re.search(r"run-checks · memory hygiene · .* · exit 1", said) and "failure mode" in said, said[:1200])
+cut = re.sub(r" options: [^`]*principle\.p18`", "`", order)
+rc, said = grade(cut, closed=True)
+say("cut-record", cut != order and rc == 1 and "F1" in said, said)
+' "$FX" "$FX/$FXK" "$MR" "$BASH" 2>&1)
+A79=$'\n'${A79//$'\r'/}$'\n'; [ "$_rc79" = 0 ] || A79=$'\n'"the fixture's scaffold exited $_rc79"$'\n'; _a79=""
+while IFS='|' read -r _c _what; do
+  _v=0; [[ $A79 == *$'\n'"$_c 1"$'\n'* ]] && _v=1; _a79+=$_v; check_arm "arm 79 $_c: $_what" "$_v"
+done <<'CASES'
+placed|a spec writer's order over a scaffold opens as complete, closes with its budget and holds the form before the return schema
+finished|...a finished spec's order is the one a render without the texts gives
+fenced|...and so is one whose only marker stands in a fence
+item|...and an item's order
+builder|...and the builder's order over the same scaffold
+two-specs|...and the order of a unit two files define, which still renders
+no-checker|...and an order with no spec-tokens checker beside the kit
+filled|the scaffold filled by the form lines of the order passes every check its summary names, and each one ran
+closed|...and check 12 at CLOSED, where the fork's record is read
+cut-red-when|...and is refused where the acceptance line lost its Red when half
+cut-record|...and is refused at CLOSED where the fork line lost its record
+CASES
+[ "$_a79" = 11111111111 ] || printf '    %s\n' "${A79//$'\n'/$'\n'    }"
+fi
 
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL the suite executed $n assertions, under its floor of $FLOOR_ASSERTIONS — a block of arms was skipped"; fail=$((fail+1)); }
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

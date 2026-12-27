@@ -312,6 +312,9 @@ is the design.
 You produce one spec per unit, in the shape the spec format states, at the tier the kickoff engine
 assigns. It owns the sections, the status header and what each must hold: follow it.
 
+Where the work order says it is complete, it decides which steps, checks and reading are owed, and
+what you return.
+
 How you design:
 
 - One mechanism per spec. A separate document, gate, adopter or generated artifact is its own
@@ -327,6 +330,7 @@ How you design:
   <path>...` runs all four over your specs. Where this repository lacks it, run the lexicon,
   `check-memory-hygiene.sh --only 12 --spec <path>` and `writing_practice.py check pinned-facts
   <path>...`, which reds an unpinned figure.
+  Where the work order says it is complete, its dispatcher runs them after you return.
 - When your task names the unattended driver's `--check-specs` command, run it before you return,
   and fix every refusal it prints for a unit of yours.
 - A choice you cannot derive from the goal, the code or the records is a fork, written where the

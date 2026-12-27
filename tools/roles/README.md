@@ -499,6 +499,15 @@ key `prompts.author` is `prompt-writer`, this kit's spawn guard admits a spawn o
 with that framing (its `checkFraming`). WHAT THIS DOES NOT CHECK: that the framing says anything the work
 order supports, of which TOOL-dBoundRoles-24's anchor check grades only that each anchor resolves to a handed fact,
 nor that a line following a field was meant for it.
+THE COMPLETE ORDER (TOOL-aLeanOrder-1): an order of `gov-spec-writer` for one unit whose spec is still the scaffold
+`gov_record.py new spec` writes opens with a paragraph saying it is complete, and carries `### closing the pass`, the form
+of every section and the return object, and `### your budget`, the calls a pass takes. `handoff.render_scaffold_texts`
+adds them on both routes and in the prompt writer's copy, where no `--item` is given, `check-spec-tokens.py` stands beside
+this kit and an unfenced line of the one spec holds `handoff.SCAFFOLD_MARKER`; any other order is what it was without them.
+The writer then runs no checker. The return's `summary` names the command that is owed, and
+THE DISPATCHER RUNS IT, `python <prefix>/check-spec-tokens.py --run-checks <spec path>`: where it exits other than 0, the
+dispatcher sends the red lines back to the same agent and runs it again after the fix. NOT CHECKED: that the dispatcher runs it, nor that the agent obeys the
+texts; the commit hook's hygiene check refuses a spec whose form is broken, and the bar runs the rest.
 THE ENTRY POINTS (TOOL-aCountedHours-27): the framing's `open` lists what the destination opens first, `- <path>` or
 `- <path>#<symbol>` a line, placed as `### framing:open` after the handed inputs. `handoff.check_entry_points`, at the
 one site both routes place a framing, refuses with exit 1 a path git does not track or the working tree lacks, a
@@ -546,7 +555,7 @@ skeleton. `roles_lib.FRAME_SLOTS` names its nine slots in order, `role`, `materi
 `population`, `upstream`, `contract`, `added`, `no-stop` and `return`; every block the render adds carries
 one, `handoff.FRAME_BLOCK_SLOTS` naming each fixed block's (`### item` and `### framing:job` in `role`, each
 `reads` block, `### inputs` and `### framing:open` in `material`, `### upstream:rows` in `upstream`, `### allowance`, `### script` and
-`### allow` in `boundaries` with `### bug-classes` and `### instructions`, `### return-schema` in `contract`, `### return` and `### witness` in `return`), and `roles_lib.derive_frame` sorts the fill by
+`### allow` in `boundaries` with `### bug-classes` and `### instructions`, `### closing the pass` and `### return-schema` in `contract`, `### return`, `### witness` and `### your budget` in `return`), and `roles_lib.derive_frame` sorts the fill by
 slot, stably, so blocks of one slot keep their arrival order and the return contract is last. A block with
 no slot, or one outside `FRAME_SLOTS`, is a RolesError naming it; a slot with no block renders nothing. The
 practices, the card's block and the opening line stay ahead of the frame in their own template slots and

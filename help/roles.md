@@ -278,6 +278,13 @@ reference; this page is the short version.
    pointer at a handed fact by its key: the render refuses a work order whose framing or other
    authored text points at a fact it does not hand, or spells an anchor malformed, one
    `anchor <span>` line each, and writes nothing. Handed content itself is never graded.
+
+   An order that hands `gov-spec-writer` one unit whose spec is still an unfilled scaffold says that it is complete. It
+   opens with that, and adds `### closing the pass`, which holds the form of each section and the return, and
+   `### your budget`, the number of calls a pass takes. The writer runs no checker, and its `summary` names the one that is owed.
+   You, the dispatcher, run it: `python <prefix>/check-spec-tokens.py --run-checks <spec path>`. When it exits other than 0, send
+   the red lines to the same agent, which still holds its context, and run the command again after the fix. An order for a written spec, for an item or for any other role has none of
+   this, and neither has one in a repository without `check-spec-tokens.py`.
 6. **The agent runs as a native type.** Each role is rendered into `.claude/agents/gov-<role>.md`,
    which starts without the full charter and at the reasoning effort the policy file sets, held to
    the floor `medium` that only your own policy key goes below (see "The effort floor" below). It
@@ -441,7 +448,8 @@ same key read as 1,024 bytes a `k`; see "How a task reaches an agent".
   where the repository has that checker: memory hygiene's check 12, the spec tokens, the lexicon and
   the pinned-facts arm of `writing practice (records and units)`, side by side, with one verdict line
   each. That arm reds a figure with no PINNED, DERIVED or id mark, and it reads the specs it is
-  handed, so it grades a spec the writer has just created and not yet committed.
+  handed, so it grades a spec the writer has just created and not yet committed. Where its order says it is
+  complete, the writer runs none of them and you run that command after it returns.
 - **Give a model its own levels:** add one `[effort.profiles.<name>]` table to the same file, with
   `match`, the words of the model id it answers, and `default`; `roles` and `stages.<workflow>`
   tables under it are optional. No code changes. The seeded `[effort.profiles.fable]` runs every

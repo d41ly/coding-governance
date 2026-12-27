@@ -13473,6 +13473,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "check_scaffold_case",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
+    },
+    {
       "id": "check_scenario_policy",
       "kind": "function",
       "file": "tools/loop/scenario.py"
@@ -47576,6 +47581,11 @@
       "id": "render_scaffold",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "render_scaffold_texts",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "render_scan_witness",

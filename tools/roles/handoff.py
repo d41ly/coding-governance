@@ -577,13 +577,52 @@ ROW_CONTRACT_HEAD = "### row contract"
 RETURN_SCHEMA_HEAD = "### return-schema"
 RETURN_SCHEMA_LEAD = ("The JSON of your return passes this schema, and a return with no JSON holds its rows as `- ` lines "
                       "of a `## %s` section, empty where you establish none.")
+#: What says a spec is still the scaffold `gov_record.py new spec` writes (TOOL-aLeanOrder-1): the slot opener the
+#: memory-tree kit's `gen_build_index.FILL_MARKER` names, spelled here since that import loads the whole index
+#: generator. Arm 79 of this kit's adopter self-test reads a real scaffold, so a marker that moves reds it.
+SCAFFOLD_MARKER = "<fill:"
+#: The program `render_scaffold_texts` looks for beside this kit, whose commands the texts below name.
+SPEC_CHECKER = "check-spec-tokens.py"
+#: The three texts of a spec writer's order over an unfilled scaffold (TOOL-aLeanOrder-1 §4 "The texts"), as they were
+#: tested: that unit's trial-instruments record holds the originals and its spec lists every departure, so a reworded line
+#: is an untested one. Arm 79 fills a scaffold by `CLOSING_TEXT`.
+COMPLETE_TEXT = """\
+This order is complete. Your role text says who you are. No step, check, record or reading that it names is owed for this job unless this order
+names it too, and where the two differ this order wins."""
+CLOSING_HEAD = "### closing the pass"
+CLOSING_TEXT = CLOSING_HEAD + """
+
+The spec file is scaffolded with every heading it needs. Replace each `%(marker)s ...>` and add bullets where a section needs more; add, rename and
+drop no `##` heading. You run no checker and write no other file. The harness runs every check on the spec after you return, and comes back
+to you only with a fault. Read no guide, no template and no older spec to learn the form. These lines are all of it:
+
+- **Header**: the status OPEN becomes SPECCED, and nothing else on that line changes.
+- **Scope**: `- **S1** — <what is built>. Observed by AC1.`, or `NOT OBSERVED: <why>` in place of the criterion.
+- **Files touched**: one backticked path a bullet, all of them, tests and help pages too.
+- **Acceptance**: `- **AC1** — When `<command>` runs, <what it shows>.` and under it `  Red when: <the break that turns it red>.` No criterion runs
+  a whole suite. No other line of the file starts with `AC1` or another criterion's label.
+- **Gates**: one line of backticked leg names and `·`, holding every leg that `python %(checker)s --legs-for <each file touched>` prints without the word `broad`. A new test arm adds a line
+  `New arm: <suite path> · covers <AC ids> · <what stages its failing case> · <floor to move, or none>`.
+- **Open questions**: `none`, or the one shape below, with the options ranked most feature-rich first and the pick the first of them.
+  `- **F1** — <question> (a) <option>. (b) <option>. RESOLVED (agent, <date>, delegated): (a) — <why>. options: (a) > (b) · pick: (a) · admitted-by: principle.p18`
+- A claim about code cites `path#symbol`. Every number with a unit, a second or a count of files, has PINNED and its date on its own line.
+
+Return one JSON object, and nothing after it:
+`{"outcome": "done", "authored": ["%(unit)s"], "alreadyPresent": [], "refused": [], "summary": "<two sentences> Owed by the dispatcher: python %(checker)s --run-checks %(spec)s. Send red lines back to this same agent.", "establishes": []}`"""
+BUDGET_HEAD = "### your budget"
+BUDGET_TEXT = BUDGET_HEAD + """
+
+A pass like this takes 15 to 25 calls. At call 30 stop: return what stands, with `summary` opening `blocked:` and naming what is missing and what it needs.
+Read what the order names and what the design changes. Probe a claim where the design falls if it is wrong, and take the rest from the
+code you read. A fixture that runs for minutes is the builder's: name it in the criterion and do not run it whole."""
 FRAME_BLOCK_SLOTS = {**dict(zip(lib.WORK_ORDER_BLOCKS, ("role", "material", "boundaries", "return", "return"))),
                      **dict.fromkeys(lib.WORK_ORDER_LAUNCH_BLOCKS, "boundaries"), "### bug-classes": "boundaries",
                      "### instructions": "boundaries",
                      "### framing:job": "role", "### framing:open": "material",
                      "### framing:population": "population",
                      "### framing:added": "added", "### framing:no-stop": "no-stop",
-                     ROW_CONTRACT_HEAD: "contract", RETURN_SCHEMA_HEAD: "contract", "### " + UPSTREAM_KEY: "upstream"}
+                     ROW_CONTRACT_HEAD: "contract", RETURN_SCHEMA_HEAD: "contract", "### " + UPSTREAM_KEY: "upstream",
+                     CLOSING_HEAD: "contract", BUDGET_HEAD: "return"}
 #: A population entry is a line opening with this (main-loop decision 2026-11-23, item 1); past
 #: `lib.FRAME_LIST_BOUND` entries the block closes with the overflow line, naming where the full list is.
 POPULATION_ENTRY = "- "
@@ -1458,6 +1497,27 @@ def resolve_unit_spec(root, memory_root, slug, unit):
     return found[0] if found else None
 
 
+def render_scaffold_texts(root, memory_root, slug, role, unit, item):
+    """`(opening, blocks)`, what a spec writer's order over an unfilled scaffold adds (TOOL-aLeanOrder-1): the paragraph
+    its opening leads with, `COMPLETE_TEXT`, and `CLOSING_TEXT` and `BUDGET_TEXT` as `render_handoff`'s authored blocks.
+    `("", [])`, which leaves the order as it was, unless `role` is the spec writer, `unit` names one unit, `item` is
+    None, `SPEC_CHECKER` stands beside this kit and `resolve_unit_spec` finds one spec holding `SCAFFOLD_MARKER` on a line
+    outside every fence. Two specs of the unit are no refusal here, since such an order renders."""
+    checker = KIT_DIR.parent / SPEC_CHECKER
+    if role != "gov-spec-writer" or not unit or item is not None or not checker.is_file():
+        return "", []
+    try:
+        spec = resolve_unit_spec(root, memory_root, slug, unit)
+    except lib.RolesError:
+        return "", []
+    if spec is None or not any(SCAFFOLD_MARKER in (line or "")
+                               for _n, line in lib.read_unfenced_lines(lib.load_text(root / spec))):
+        return "", []
+    closing = CLOSING_TEXT % {"marker": SCAFFOLD_MARKER, "unit": unit, "checker": lib.render_script_path(root, checker),
+                              "spec": lib.render_script_path(root, root / spec)}
+    return COMPLETE_TEXT, [(FRAME_BLOCK_SLOTS[CLOSING_HEAD], closing, None), (FRAME_BLOCK_SLOTS[BUDGET_HEAD], BUDGET_TEXT, None)]
+
+
 def check_batch_bound(root, dest, item, units, inputs):
     """RolesError unless one prompt-writer call may frame every unit of `units` for the role `dest`
     (TOOL-dFurnishedOrders-2 S1 S2 S5): `prompts.batch` reads `per-batch`, a missing policy kit reading `per-task`; the
@@ -2077,7 +2137,8 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     since no reader maps an order to its features yet, and no flag takes one (TOOL-dFurnishedOrders-18 S3).
     `batch` the units of a `--for` render framing several, `unit` then None (TOOL-dFurnishedOrders-2 S1): one
     `### input:work-order:<unit>` block each, in that order, its spec `resolve_unit_spec`'s, once `check_batch_bound`
-    admits them."""
+    admits them. An order for the spec writer over an unfilled scaffold carries `render_scaffold_texts`' texts too
+    (TOOL-aLeanOrder-1)."""
     if item is not None and not lib.ITEM_VALUE_RE.match(item):
         raise lib.RolesError("--item '%s' is not an item tag item.<step>.<name>, each segment lowercase "
                              "letters, digits and '-'" % item)
@@ -2466,6 +2527,8 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
     blocks += [(FRAME_BLOCK_SLOTS.get(text.split("\n", 1)[0]), text, None) for text in framing]
     if any(b[0] == "population" for b in blocks):
         blocks.append((FRAME_BLOCK_SLOTS[ROW_CONTRACT_HEAD], render_row_contract(template), None))
+    complete, texts = render_scaffold_texts(root, memory_root, slug, role, unit, item)   # TOOL-aLeanOrder-1
+    blocks += texts
     if template:   # TOOL-dFurnishedOrders-19 S7: after the row contract, over the rows this order's own block hands
         handed = row_ids if any(b[0] == "upstream" for b in blocks) else []
         handed = list(dict.fromkeys(handed + problem_ids))   # as `lib.read_upstream_rows` reads them back
@@ -2504,6 +2567,8 @@ def render_handoff(root, memory_root, charter_path, role, keys, slug, unit, card
                else "This handoff is for build `%s`, and frames one task for each of the units %s."
                % (slug, ", ".join("`%s`" % uid for uid in batch)) if batch
                else "This handoff is for build `%s`, and names no single unit." % slug)
+    if complete:
+        opening = complete + "\n\n" + opening
     # TOOL-dTotalRecall-4 S6: the agent's root, by `builds.agent-root`.
     agent_root = read_agent_root(root, notes)
     opening += "\n" + (AGENT_ROOT_LINES[agent_root] % ("%s/builds/%s/README.md" % (memory_root, slug))
