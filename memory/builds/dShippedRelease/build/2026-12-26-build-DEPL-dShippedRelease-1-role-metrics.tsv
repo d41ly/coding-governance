@@ -593,3 +593,7 @@ gov-spec-writer	-	00cff3335fc8	a44540ef65634b708	state	5
 gov-spec-writer	-	00cff3335fc8	a44540ef65634b708	locate	0
 gov-spec-writer	-	00cff3335fc8	a44540ef65634b708	method	0
 gov-spec-writer	-	00cff3335fc8	a44540ef65634b708	content	5
+gov-builder	-	-	a4702b604b435245d	state	10
+gov-builder	-	-	a4702b604b435245d	locate	1
+gov-builder	-	-	a4702b604b435245d	method	4
+gov-builder	-	-	a4702b604b435245d	content	49
