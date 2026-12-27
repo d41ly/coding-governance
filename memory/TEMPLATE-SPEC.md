@@ -295,7 +295,7 @@ column 0, under the `**Carries:**` and `**Derived:**` binding lines of its heade
 **Edges:** decides=<target>[,<target>]
 ```
 
-- `implements=` takes three forms and no other: a unit id (`TOOL-dFix-2`), a feature tag
+- `implements=` takes three forms and no other: a unit id (`FAMILY-<slug>-<seq>`), a feature tag
   (`feature.<seg>`), or a pinned clause id (`cl-d<Build>-NNNN@<hash8>`).
 - `decides=` takes any target the edge grammar reads: the node, record or section the decision is about.
 
