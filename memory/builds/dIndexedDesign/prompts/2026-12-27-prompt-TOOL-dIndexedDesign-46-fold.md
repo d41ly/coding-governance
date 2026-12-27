@@ -26,6 +26,7 @@ FOLD: bring the specs these records name under `memory/builds/dIndexedDesign/spe
 - `memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-38-deviation-658.md`
 - `memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-53-deviation-660.md`
 - `memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-670.md`
+- `memory/builds/dIndexedDesign/build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-680.md`
 
 ### Items
 

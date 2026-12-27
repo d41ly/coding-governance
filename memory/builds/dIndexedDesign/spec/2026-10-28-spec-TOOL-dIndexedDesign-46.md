@@ -29,6 +29,7 @@
 | [2026-12-27-build-TOOL-dIndexedDesign-46-fix-round1.md](../build/2026-12-27-build-TOOL-dIndexedDesign-46-fix-round1.md) | log | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-46-red-fix-7.md](../build/2026-12-27-build-TOOL-dIndexedDesign-46-red-fix-7.md) | red-fix | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-46-widen-36.md](../build/2026-12-27-build-TOOL-dIndexedDesign-46-widen-36.md) | widen | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-46-widen-39.md](../build/2026-12-27-build-TOOL-dIndexedDesign-46-widen-39.md) | widen | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-41-promoted-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-41-promoted-fix-brief.md) | research | TOOL-dIndexedDesign-41 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-46-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-46-1-spec-writer.md) | journal | — |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 |
