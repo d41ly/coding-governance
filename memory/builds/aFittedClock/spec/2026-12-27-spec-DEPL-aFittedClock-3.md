@@ -19,6 +19,8 @@
 | [2026-12-27-prompt-DEPL-aFittedClock-3-11-builder.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-11-builder.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-12-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-12-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-13-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-13-spec-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-14-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-14-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-15-builder.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-15-builder.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-3-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-3-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-4-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-4-prompt-writer.md) | log | — |
@@ -29,6 +31,7 @@
 | [2026-12-27-prompt-DEPL-aFittedClock-3-9-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-9-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-fix-2.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-fix-2.md) | research | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-fix.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-fix.md) | research | TOOL-aFittedClock-1 |
+| [2026-12-27-prompt-DEPL-aFittedClock-3-fold-2.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-fold-2.md) | research | — |
 | [2026-12-27-prompt-DEPL-aFittedClock-3-fold.md](../prompts/2026-12-27-prompt-DEPL-aFittedClock-3-fold.md) | research | TOOL-aFittedClock-1 PLAY-aFittedClock-2 |
 | [2026-12-27-prompt-TOOL-aFittedClock-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aFittedClock-1-brief.md) | research | TOOL-aFittedClock-1 PLAY-aFittedClock-2 |
 | [2026-12-27-review-DEPL-aFittedClock-3-diff-review-round1.md](../reviews/2026-12-27-review-DEPL-aFittedClock-3-diff-review-round1.md) | diff-review | TOOL-aFittedClock-1 PLAY-aFittedClock-2 |

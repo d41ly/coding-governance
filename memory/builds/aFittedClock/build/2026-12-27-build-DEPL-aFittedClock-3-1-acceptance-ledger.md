@@ -24,3 +24,4 @@ observation is of 2026-12-27 on node a, in scratch repositories outside this tre
 - AC7 — `govkit.py apply` — `logo.bin` and `flat.json` pass, and `crlf.md` is named alone.
 - seen-red — `govkit selftest` — red `444ea8d9` — green `67d22c68c0` — both guards of the base, then each term of the new rule taken out in turn
 - seen-red — `govkit selftest` — red `a8f6d2ac1f` — green `e4c2a55daa` — the first read that counts an earlier run's seed as somebody's work
+- seen-red — `govkit selftest` — red `c5abc911c0` — green `eab994276d` — a first `apply` over an edited `.gitattributes`, and over a hidden untracked one
