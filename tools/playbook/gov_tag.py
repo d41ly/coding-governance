@@ -520,7 +520,7 @@ PLANTS = ("none", "rebuild", "two-paths", "dirty", "one-commit", "slice", "retir
           "released-cost", "gc-predates", "held-key", "repeat-heading",
           "memory-records", "hook-member", "point-member", "layer-point", "hook-filename",
           "edges-annotation", "edges-class-from", "edges-dossier", "edges-decision-row", "outside-kit",
-          "shared-rows", "dead-on-build")
+          "shared-rows", "dead-on-build", "neighbour-version")
 #: TOOL-aPrunedIndex-17 S3: the plants `run_fixture` runs inside `set_git_held`; every other asks git each time
 HELD_PLANTS = ("dead-versions", "named-probe", "released-rows", "released-cost", "gc-predates")
 #: S1: the one full object id a held read names, alone or naming its tree, and every flag it may carry before its paths
@@ -930,6 +930,78 @@ def write_commit(root, files: dict, msg: str) -> str:
     return run_git(root, "rev-parse", "HEAD").strip()
 
 
+#: TOOL-aFaithfulMirror-1's child: the versions the kit of the worktree it runs in derives for each worktree of its
+#: arguments, then the blobs that worktree's own build parsed, as one JSON line
+KIT_CHILD = '''import json, os, pathlib, sys
+rel, *tops = sys.argv[1:]
+sys.path.insert(0, os.path.join(os.getcwd(), rel))
+import tag_index as ti
+registries = [pathlib.Path(top, rel, "namespaces.toml") for top in tops]
+versions = [ti.derive_extractor_versions(ti.read_namespaces(r), r.parent) for r in registries]
+root = pathlib.Path.cwd()
+con = ti.load_index(root)
+parsed = ti.load_view(con, root, ti.derive_context(root, root / rel / "namespaces.toml"))["parsed"]
+con.close()
+print(json.dumps([versions, parsed]))
+'''
+
+
+#: the known answer of `neighbour-version`: a playbook kit and a memory-tree of fixed bytes, no path of this install in
+#: them, then the `INDEX_SCHEMA` number and the versions, conf key and versions digest that number's rules derive.
+#: Each import reaches a module no other one does; `known_relative`, `known_dynamic` and memory-tree's `known_shared`
+#: stay out. So the answer moves with each kind of import, each field `scan_static_names` walks and the order of `dirs`
+KNOWN_KITS = {f"{home}/{name}": text for home, files in {
+    "kit": {
+        "tag_index.py": "import tree_lib\n",
+        "known_extractor.py": '''import known_helper, known_shared, known_dotted.sub
+from known_from import a
+from known_from_dotted.sub import b
+from .known_relative import c
+__import__("known_dynamic")
+def extract_known():
+    import known_body
+try:
+    pass
+except ImportError:
+    import known_handlers
+else:
+    import known_orelse
+finally:
+    import known_finalbody
+match a:
+    case 1:
+        import known_cases
+''',
+        "known_relative.py": "RELATIVE = 1\n",
+        "known_shared.py": "SHARED = 1\n",
+        "namespaces.toml": derive_fixture_row("known", "known_extractor:extract_known"),
+    },
+    "memory-tree": {
+        "tree_lib.py": "ANCHOR = 1\n",
+        "known_helper.py": "import known_deep\n",
+        "known_shared.py": "SHARED = 2\n",
+        **{f"known_{name}.py": f"{name.upper()} = 1\n" for name in (
+            "deep", "dotted", "from", "from_dotted", "dynamic", "body", "handlers", "orelse", "finalbody", "cases")},
+    },
+}.items() for name, text in files.items()}
+KNOWN_CONF = ("records", "CHARTER.md", "kits/known")
+KNOWN_ANSWER = (5, {"tag_index:extract_citations": "8c251e32a645", "known_extractor:extract_known": "df12d0c01d9e"},
+                "feacda7860b5", "5ddcefc45530")
+
+
+def run_kit_child(where, tops) -> tuple:
+    """`KIT_CHILD` run in the worktree `where` by that worktree's own copy of the kit, over the worktrees `tops`.
+    -> ([its versions map for each], blobs parsed, its stderr). `-B`, so a module edited between two runs is
+    never read from the bytecode of the last one."""
+    p = subprocess.run([sys.executable, "-B", "-c", KIT_CHILD, FIXTURE_KIT, *map(str, tops)], cwd=where,
+                       capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if p.returncode:
+        print(p.stderr, end="", file=sys.stderr)
+        raise ti.TagError(f"fixture: the kit of {pathlib.Path(where).name} exited {p.returncode}")
+    versions, parsed = json.loads(p.stdout)
+    return versions, parsed, p.stderr
+
+
 def build_tags_fixture(top: pathlib.Path, plant: str) -> pathlib.Path:
     """A scratch repository at `top`/repo: the conf, a charter, one guide, a three-row registry beside its
     extractor and a layer register, a core kit declaring `practice.*` and `layer.*`, an expansion kit, and
@@ -1023,6 +1095,10 @@ def build_tags_fixture(top: pathlib.Path, plant: str) -> pathlib.Path:
         files[f"{kit}/namespaces.toml"] += derive_fixture_row("kind", "fixture_named:extract_named")
         files.update({f"{kit}/fixture_named.py": NAMED_EXTRACTOR, "tools/corekit/one.page": "a page\n",
                       "tools/corekit/other.tags": "practice.other\n"})
+    if plant == "neighbour-version":  # both running kits' modules, so a worktree can run its own copy of each
+        mt = pathlib.Path(ti.load_memory_tree()[0].__file__).parent
+        for rel, home in ((kit, KIT_DIR), (instruction_units.derive_tool_rel("memory-tree"), mt)):
+            files.update({f"{rel}/{p.name}": p.read_bytes().decode("utf-8") for p in sorted(home.glob("*.py"))})
     if plant == "tagless":  # a blob the extractor reads and takes no row from
         files["tools/corekit/none.tags"] = "# declares nothing\n"
     if plant == "queued-writers":  # TOOL-aQueuedIndex-1 S5: a blob holding `pause` parses for 3 s
@@ -2058,6 +2134,81 @@ def run_plant(root, top, plant, sets) -> int:
             say("dead versions left with the build that added one")
             return 0
         return 1
+    # TOOL-aFaithfulMirror-1: the versions one worktree derives for another are that one's own, the right answer always
+    # a child's of the worktree in question. What it does not check: kits differing in more than one module, a
+    # receipt that renames memory-tree, and the node's own worktrees
+    if plant == "neighbour-version":
+        import import_walk
+        mt = instruction_units.derive_tool_rel("memory-tree")
+        lib, own = f"{mt}/tree_lib.py", "fixture_tags:extract_declared"
+        # by absolute path a-wt's playbook kit sorts before z-wt's memory-tree; inside each one memory-tree is first
+        one, two = tops = top / "a-wt", top / "z-wt"
+        for where, branch in ((one, "one"), (two, "two")):
+            run_git(root, "worktree", "add", "-q", str(where), "-b", branch)
+        base, bad = (root / lib).read_bytes().decode("utf-8"), []
+
+        def check_step(step, held, *words):
+            bad.extend([] if held else [step])
+            say(f"step {step}:", *words, "held" if held else "FAILED")
+
+        def read_ledgers(pairs):  # -> every ledger row at the (extractor, version) `pairs`
+            con = ti.load_index(root)
+            try:
+                return {(t, *r) for t in LEDGERS for ex, version in pairs for r in
+                        con.execute(f"SELECT * FROM {t} WHERE extractor=? AND version=?", (ex, version))}
+            finally:
+                con.close()
+        pairs = [(str(kit / FIXTURE_KIT / "tag_index.py"), [str(kit / FIXTURE_KIT), str(lib_of / mt)])
+                 for kit in tops for lib_of in tops]
+        import_walk.scan_static_names.cache_clear()
+        found = {import_walk.derive_closure_version([src], dirs) for src, dirs in pairs}
+        parses = import_walk.scan_static_names.cache_info().misses  # read before the closures below are walked again
+        texts = {pathlib.Path(p).read_text(encoding="utf-8")
+                 for src, dirs in pairs for p in import_walk.derive_module_closure(src, dirs)}
+        check_step(1, len(found) == 1 and parses == len(texts) > 0,
+                   f"the four pairings of the two kits give {', '.join(sorted(found))};",
+                   f"{parses} parses of {len(texts)} distinct texts;")
+        for where in tops:
+            write_files(where, {lib: base + f"# {where.name}\n"})
+        (a_own, a_for_z), a_parsed, _err = run_kit_child(one, tops)
+        (z_for_a, z_own), z_parsed, _err = run_kit_child(two, tops)
+        moved = sorted(ex for ex in a_own if a_own[ex] != z_own[ex])
+        check_step(2, a_for_z == z_own and z_for_a == a_own and min(a_parsed, z_parsed) > 0 and own in a_own
+                   and moved == ["tag_index:extract_citations", "tag_index:extract_doc"],
+                   f"a-wt reads z-wt {'right' if a_for_z == z_own else 'WRONG'}, z-wt reads a-wt",
+                   f"{'right' if z_for_a == a_own else 'WRONG'}; their own differ at {', '.join(moved)};",
+                   f"{a_parsed} and {z_parsed} blobs parsed;")
+        left = {(ex, a_own[ex]) for ex in moved}
+        before, dead = read_ledgers(z_own.items()), read_ledgers(left)
+        write_files(one, {lib: base + "# a-wt again\n"})
+        _versions, _parsed, err = run_kit_child(one, tops)
+        lines = [ln for ln in err.splitlines() if "collected" in ln]
+        gone, stale = before - read_ledgers(z_own.items()), read_ledgers(left)
+        _versions, parsed, _err = run_kit_child(two, tops)
+        check_step(3, bool(before) and bool(dead) and not gone and not stale and parsed == 0 and len(lines) == 1
+                   and " collected: " in lines[0] and " of 2 versions" in lines[0],
+                   f"{len(gone)} of {len(before)} ledger rows of z-wt gone, {len(stale)} of {len(dead)} left at the",
+                   f"versions a-wt left, {len(lines)} collection line; z-wt's next build parsed {parsed};")
+        write_files(two, {lib: base + "def (\n"})
+        registry = two / FIXTURE_KIT / "namespaces.toml"
+        try:
+            ti.derive_extractor_versions(ti.read_namespaces(registry), registry.parent)
+            told = "no refusal"
+        except ti.TagError as exc:
+            told = str(exc)
+        check_step(4, "tree_lib.py" in told, f"{told};")
+        write_files(top / "known", {".git": "", **KNOWN_KITS})  # `.git` ends the search for a receipt here
+        registry = top / "known" / "kit" / "namespaces.toml"
+        versions = ti.derive_extractor_versions(ti.read_namespaces(registry), registry.parent)
+        conf = ti.derive_conf_key(*KNOWN_CONF)
+        answer = (ti.INDEX_SCHEMA, versions, conf, ti.derive_versions_digest(versions, conf))
+        held = answer == KNOWN_ANSWER
+        check_step(5, held, f"the known answer of schema {ti.INDEX_SCHEMA} derived;" if held else
+                   f"derived {answer}, pinned {KNOWN_ANSWER}: move INDEX_SCHEMA and pin the new values;")
+        if bad:
+            return 1
+        say("each worktree read as it reads itself")
+        return 0
     # TOOL-aPrunedIndex-3: a build clears only the rows of what it let go of, an overlay keys an edit by the
     # bytes it parses, and a replaced edit's rows wait for `--gc`. What the two do not check: wall time, disk
     # reads, and a planner holding `sqlite_stat` tables

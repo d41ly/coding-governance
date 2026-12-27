@@ -58,7 +58,9 @@ rebuilt in place, never deleted, so a session reading it keeps it, printing
 delete it. Deleting the file costs one rebuild. The same file holds memory-recall's full-text rows
 beside the tags, so a rebuild drops them too and the next recall query extracts them again. It holds the memory legs' rows too: the build index and the id walk the memory-hygiene check runs read each unchanged memory file's parse from it instead of parsing the file again, and each prints a `leg rows:` line naming how many files it read from the index and how many it parsed. Two worktrees whose
 extractor code differs keep their rows side by side in the one file, and each is served only the rows
-its own extractor code wrote, so switching between them re-parses nothing.
+its own extractor code wrote, so switching between them re-parses nothing. To know which rows are still in
+use, a build reads each worktree's extractor code with that worktree's own copy of memory-tree. A change in
+how a version is worked out starts a file of its own too, as a new format does.
 An open that finds an SQL index missing from the file builds it once, under the write lock, printing
 `tag-index — building: <names>, once, under the write lock`: seconds on a small file, some minutes on a
 large one. `python tools/playbook/gov_tag.py where doc.build-method`, run by hand before the first merge

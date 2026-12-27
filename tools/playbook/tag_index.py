@@ -62,10 +62,11 @@ names its own conf gives, and a kit outside the repository is served its own sho
 Two confs that give one path the same names share its `path_row` set; `blob_row` holds no name a path gives.
 
 AN EXTRACTOR'S VERSION is derived, never typed: the first 12 hex of the SHA-256 over the bytes of the
-module file defining it and of every module of its import closure, in path order, the closure from
+module file defining it and of every module of its import closure, ordered by file name, the closure from
 memory-tree's `import_walk.derive_module_closure` over the module's own directory, then memory-tree's
-(PLAY-dOrderedCharter-55 S15), so a helper's edit re-runs every extractor importing it. `--gc` reads
-another worktree's modules through this worktree's memory-tree directory.
+(PLAY-dOrderedCharter-55 S15), so a helper's edit re-runs every extractor importing it. The memory-tree is
+the one the registry's own directory finds, so a collection reads another worktree's extractors with that
+worktree's own copy and derives the versions that worktree derives for itself (TOOL-aFaithfulMirror-1).
 
 AN EXTRACTOR is `<module>:<function>`, called `fn(ctx, path, None)` to ask whether it reads `path` (the
 path's name, `""` for none, or None when it does not read it) and `fn(ctx, path, text)` for the rows,
@@ -158,8 +159,14 @@ CREATE TABLE IF NOT EXISTS path_named(extractor TEXT NOT NULL, version TEXT NOT 
                                       PRIMARY KEY(extractor, version, conf, path, blob)) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS path_named_key ON path_named(path, blob);
 """
-#: the index file's `PRAGMA user_version` and the number in its name; a file stamped otherwise is rebuilt in place
-INDEX_SCHEMA = 4
+#: the index file's `PRAGMA user_version` and the number in its name; a file stamped otherwise is rebuilt in place.
+#: It moves with the tables, and also with how a version (memory-tree's `derive_closure_version` included), a conf
+#: key or a versions digest is derived: `read_live_versions` derives all three for a neighbour by this worktree's
+#: rule, so two rules in one file collect each other's rows (TOOL-aFaithfulMirror-1 S4). `KNOWN_ANSWER`, read by
+#: `gov_tag.py`'s `neighbour-version` plant, pins the three over fixed inputs beside this number. It does not see a
+#: rule those inputs never reach (an install receipt, the fallback, a tie of file names, what a caller hands
+#: `derive_conf_key`), nor new values pinned with this number left alone.
+INDEX_SCHEMA = 5
 #: SQLite's busy timeout, seconds: a second writer waits this long for the first, which outlasts a full tree
 #: build, then the verb exits 2 (TOOL-aQueuedIndex-1 S4).
 BUSY_TIMEOUT = 600
@@ -232,11 +239,18 @@ def resolve_extractor_module(mod_name, registry_dir) -> pathlib.Path:
 
 def derive_extractor_versions(namespaces, registry_dir) -> dict:
     """{'<module>:<function>': version} for every row's extractor and extract_citations, each module file
-    hashed once (PLAY-dOrderedCharter-44 S3) with its import closure (PLAY-dOrderedCharter-55 S15). An
-    unreadable or unparsable module of a closure refuses, naming the row."""
+    hashed once (PLAY-dOrderedCharter-44 S3) with its import closure (PLAY-dOrderedCharter-55 S15). The closure
+    reaches the memory-tree `registry_dir` finds, the one a process of that kit loads, so a worktree derives for
+    another what that one derives for itself (TOOL-aFaithfulMirror-1 S1). Where it finds none, as a fixture's
+    registry does, the running kit's own is read, which can be the wrong answer for a worktree whose memory-tree
+    is gone from disk. An unreadable or unparsable module of a closure refuses, naming the row."""
+    from policy_value import resolve_kit_dir
     tree_lib, _ = load_memory_tree()
     import import_walk  # memory-tree's, on the path load_memory_tree put it on
-    mt = str(pathlib.Path(tree_lib.__file__).parent)
+    try:
+        mt = str(resolve_kit_dir("memory-tree", "tree_lib.py", registry_dir))
+    except LookupError:
+        mt = str(pathlib.Path(tree_lib.__file__).parent)
     by_file: dict = {}
     out = {}
     for name, ns in [(CITATIONS, "")] + [(r["extractor"], r["ns"]) for r in namespaces]:
