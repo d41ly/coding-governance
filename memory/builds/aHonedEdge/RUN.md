@@ -47,3 +47,7 @@ base: b27853ec2fa5e5c54cb26e0f3cd4caf44e3b23d4
 2026-12-27T08:12:21Z brief · item TOOL-aHonedEdge-4 · reason 79bb88741384 memory/builds/aHonedEdge/prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-spec-brief.md
 
 2026-12-27T15:28:49Z rescope · item add TOOL-aHonedEdge-7 · reason a defect of prove.py met by the trial: it leaves folders in a copy's git folder and so refuses a commit that changed nothing; the trial's verdicts need the repair
+
+2026-12-27T16:07:13Z dispatch · item 0693d490 TOOL-aHonedEdge-7 · reason tools/improve/prove.py tools/improve/selftest.py memory/map/generated/symbols.json
+
+2026-12-27T16:07:19Z brief · item TOOL-aHonedEdge-7 · reason bcc5e666200f memory/builds/aHonedEdge/prompts/2026-12-27-prompt-TOOL-aHonedEdge-7-spec-brief.md
