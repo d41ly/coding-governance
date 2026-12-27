@@ -217,3 +217,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-27T11:07:14Z dispatch · item 7dbcdf4f DEPL-dShippedRelease-69 · reason tools/unattended/unattended.sh tools/unattended/STOPS.template.md memory/guides/UNATTENDED-STOPS.md tools/loop/deploy_items.py tools/loop/budget.py tools/loop/placement.py tools/loop/deploy_fixture.py
 
 2026-12-27T11:07:16Z brief · item DEPL-dShippedRelease-69 · reason 3c1da1634a32 memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-69-build-brief.md
+
+2026-12-27T13:58:54Z dispatch · item 68a226e2 DEPL-dShippedRelease-14 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/workflows/review_pin.py tools/workflows/README.md tools/unattended/unattended.sh tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md help/deploy.md
+
+2026-12-27T13:59:01Z brief · item DEPL-dShippedRelease-14 · reason b7c5cd189edf memory/builds/dShippedRelease/prompts/2026-12-27-prompt-DEPL-dShippedRelease-14-build-brief.md
