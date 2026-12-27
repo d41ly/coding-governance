@@ -29,6 +29,9 @@ a lower-case `d`.
   the clause and `design.coverage refuse`, the phase unmoved; `--dispatch` of a READY unit with a stale pin was refused
   at check 49; under `warn` both admitted, each finding a `WARN` line naming the ask's file. A design view that was not
   there refused the dispatch as unread, and a blank cutoff printed that nothing is read.
+  Note, TOOL-dIndexedDesign-49 S3: `design.coverage refuse holds the Design exit` is armed by its own words, in the `hit` on the
+  stale pin at `--dispatch` and the `hit` on the uncarried clause at `--phase`; `design.coverage could not be read` by the `hit`
+  after the design view is pointed at a missing file; `whose spec grades THIN` by the THIN arms at `--dispatch`.
 - AC8 — `--design-exit` — a clause carried by `implements=` alone read carried whole; a `**Carries:**` line at the same
   hash beside it, one carrier; at another hash, `ambiguous`. An edge dropped in a later revision read `stopped`.
 - AC9 — `tier2-review.js` — under a stub runtime: `only` handed the coverage agent alone, its synthesis prompt carrying
