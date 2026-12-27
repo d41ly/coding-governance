@@ -403,14 +403,15 @@ def remove_changes(bench, side):
 
 
 def scan_copy(copy):
-    """Return (status lines, files in .git that are not objects), what a run can leave behind."""
+    """Return (status lines, files in .git, folders of .git), what a run can leave behind; .git/objects is not read."""
     status = run_git(copy, "status", "--porcelain", "-uall", "--ignored")[1].decode("utf-8", "replace").splitlines()
-    inside = set()
+    inside, folders = set(), set()
     for folder, names, files in os.walk(copy / ".git"):
+        folders.add(folder)
         if pathlib.Path(folder) == copy / ".git":
             names.remove("objects")
         inside.update(os.path.join(folder, name) for name in files)
-    return set(status), inside
+    return set(status), inside, folders
 
 
 def derive_text(raw, copy, temp):
@@ -455,6 +456,11 @@ def run_command(bench, side, argv, observed=True, limit=None):
         for name in fresh)
     for name in fresh:  # a file kept in .git would serve the next run
         pathlib.Path(name).unlink(missing_ok=True)
+    for name in sorted(after[2] - before[2]):  # and a folder kept there would show in the next run's listing of .git
+        if not remove_tree(name):
+            raise Refused(f"a folder the run made cannot be removed: {pathlib.Path(name).relative_to(copy).as_posix()}")
+    for name in before[2] - after[2]:
+        os.makedirs(name, exist_ok=True)
     reading = {"exit": code, "stdout": derive_text(stdout, copy, temp), "stderr": derive_text(stderr, copy, temp),
                "left": left, "seconds": round(seconds, 3)}
     if observed:

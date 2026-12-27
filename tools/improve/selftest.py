@@ -898,7 +898,7 @@ def check_command_line(expect):
 
 
 def check_runs(expect):
-    """Opens counted per path, a child that is no Python counted as such, and a timeout that leaves no child."""
+    """Opens counted per path, a child that is no Python, the folders of .git kept, and a timeout that leaves no child."""
     made = build_fixture()
     bench, marker = made["bench"], made["folder"] / "outlived"
     code = ("import subprocess\nfor _ in range(3):\n    open('data/rows.txt').close()\n"
@@ -906,6 +906,18 @@ def check_runs(expect):
     run = prove.run_command(bench, "old", ["-c", code])
     expect(run["opens"].get("data/rows.txt") == 3, "three opens of one path", run["opens"])
     expect(run["spawn"] == 1 and run["not_counted"] == 1, "one start that is no Python", run["spawn"], run["not_counted"])
+    lister = ["-c", "import os; print(sorted(os.listdir('.git')))"]
+    writer = ("import os\nos.makedirs('.git/planted/deep')\nopen('.git/planted/deep/row', 'w').close()\n"
+              "os.rmdir('.git/refs/tags')")
+    kept = prove.run_command(bench, "old", lister)
+    before = {path for path in (bench["new"] / ".git").rglob("*") if path.is_dir()}
+    run = prove.run_command(bench, "new", ["-c", writer])
+    after = {path for path in (bench["new"] / ".git").rglob("*") if path.is_dir()}
+    expect(run["exit"] == 0 and run["left"] == [".git/planted/deep/row"], "a file in a new folder of .git is named",
+           run["exit"], run["left"], run["stderr"])
+    expect(before == after, "a run leaves the folders of .git as it found them", *sorted(map(str, before ^ after)))
+    difference = prove.scan_difference(kept, prove.run_command(bench, "new", lister))
+    expect(difference is None, "a listing of .git does not show the run before it", difference)
     child = f"import time; time.sleep(6); open({str(marker)!r}, 'w').close()"
     code = f"import subprocess, sys, time\nsubprocess.Popen([sys.executable, '-c', {child!r}])\ntime.sleep(60)"
     run = prove.run_command(bench, "old", ["-c", code], limit=2)
