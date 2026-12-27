@@ -528,7 +528,8 @@ def read_record(path, text, kind, check_line=None, check_fields=None):
     name = derive_record_name(kind).search(path)
     if not name:
         bad.append(("file name", f"is not <date>-build-<unit id>-{kind}-<n>.md in a build's build/ folder"))
-    bad += [(k, "is missing") for k in spec["required"] if k not in fields]
+    bad += [(k, "is missing") for k in spec["required"]
+            if k not in fields or isinstance(fields[k], list) and not any(fields[k])]
     for key, allowed in spec["closed"]:
         if key in fields and fields[key] not in allowed:
             bad.append((key, f"{fields[key]} is outside {' · '.join(allowed)}"))
@@ -2034,7 +2035,8 @@ def derive_field_pairs(fields, most=None):
 def check_repeat_plant(root, written):
     """TOOL-dIndexedDesign-43 S1, S2 and TOOL-dIndexedDesign-53 S14 over `written`'s record of each `REPEAT_FIELDS`
     kind: read back whole with no refusal, a list per repeatable field, a list of one where a line stands alone,
-    and a field the kind does not name still refused twice, at the read and at the write. -> the failures."""
+    a field of blank lines alone missing, and a field the kind does not name still refused twice, at the read and
+    at the write. -> the failures."""
     bad = []
     for kind, fields in REPEAT_FIELDS.items():
         if kind not in written:
@@ -2047,6 +2049,10 @@ def check_repeat_plant(root, written):
             got, refused, _name = read_record(rel, text, kind)
             if refused or got != want:
                 bad.append(f"{kind}: {said}, it read back {got} refused {refused}, not {want}")
+        for many in (k for k, v in fields.items() if isinstance(v, list)):
+            blank = "\n".join(f"- **{k}:** {'  ' if k == many else v}" for k, v in derive_field_pairs(fields))
+            if read_record(rel, blank, kind)[1] != [(many, "is missing")]:
+                bad.append(f"{kind}: two blank {many} lines are not refused as missing")
         key = next(iter(fields))
         if [k for k, why in read_record(rel, f"{alone}\n- **{key}:** x", kind)[1] if "is given twice" in why] != [key]:
             bad.append(f"{kind}: a second {key} line is not refused as given twice")
