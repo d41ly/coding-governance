@@ -55,7 +55,7 @@ python tools/loop/deploy_items.py read-landing <sha>
 | `patch-key` | the key of the red that a patch should fix, else `-` |
 | `closes` | when the build closes, the policy key `build.closes` at the landing |
 | `distill` | what that deploy step said, `pending` until it runs |
-| `review` | `not-placed` and the policy value that asked for no review, `pending` until a review is finished, or `disposed` with its count of findings and its report: see [Review a landing](#review-a-landing) |
+| `review` | `unfired` until the walk reaches the review, then `not-placed` and the policy value that asked for no review, `pending` while a review runs, or `disposed` with its count of findings and its report: see [Review a landing](#review-a-landing) |
 | `carries` | what the landing brought in, `-` until it is worked out |
 
 Three answers are not a record:
@@ -255,16 +255,19 @@ The step `review` of the walk decides, just before `notify`. You can also run it
 |---|---|---|
 | `review — <sha> · not-placed · review.deploy=<value>` | 0 | nobody asked for a review, so nobody reviewed this landing. The walk goes on |
 | `review — <sha> · pending · <cause>` | 3 | a review was started. The walk stops here |
+| `review — <sha> · pending · fired already` | 3 | a review was started before and its report is not filed yet. No second one starts |
+| `review — <sha> · disposed · <n> finding(s) · <report>` | 0 | the review is finished. The walk goes on |
 | `UNATTENDED check 26 FAILED` or `check 37 FAILED` | 1 | the review could not be started, and the line says why. `review` keeps its value |
 | `landing — <sha> · absent` | 1 | there is no landing record yet. Run `--deploy record` first |
-| `deploy.review — refused · <why>` | 2 | the policy or the range did not read, or the landing is another build's. Nothing was started |
+| `deploy.review — refused · <why>` | 2 | the policy or the range did not read, the landing is another build's, or `review` holds a value that no step writes. Nothing was started |
 
 **`not-placed` is not a clean review.** `close` then prints `landing review — <sha> · not placed · <value>`, so you can see that
 nobody looked, and it lets the build close.
 
 On exit 3 the last line holds what the review needs, as JSON: the range from `base` to `head`, the folder for the report,
 and `lenses`, the questions it asks. Pass `base`, `head`, `kind` and `reviewDir` to the review harness, with the values
-the line above it prints. The report goes to `memory/builds/<slug>/reviews/`.
+the line above it prints. After `fired already`, that last line can instead say why this machine cannot tell the range: only the
+machine that landed the commit knows it. The report goes to `memory/builds/<slug>/reviews/`.
 
 When the report is there, file what it found:
 
@@ -280,8 +283,8 @@ not `CLEAN` and that lists no findings.
 
 You do not commit the report. `unlease` commits it and lands it with the other records of the build.
 
-A walk that you run again from the top starts a wanted review again. So after `dispose-landing`, run the steps that are
-left one by one: `notify`, `snapshot`, `unlease`, `close`.
+After `dispose-landing`, run the walk again with `--deploy run <slug> <sha>`. It passes the finished review and goes on to
+`close`. A review starts once for each landing. Only a crash between the start and the write of `pending` starts it twice.
 
 ### When the close waits
 

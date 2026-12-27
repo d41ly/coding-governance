@@ -752,8 +752,10 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     its own exit, 1, the field as it was; 2 is a read or a write that did not complete. Run the review into the build's
     `reviews/`, then the loop kit's `deploy_items.py dispose-landing <sha> <report>`: it files each confirmed finding as a patch
     request, by the text `landing-review <sha> <finding id>`, and sets `disposed · <n> finding(s) · <report>`; a report with
-    no `## Verdict` line is exit 2. The report rides the records landing of `--deploy unlease`. The walk run again fires a
-    placed review again (DEPL-dShippedRelease-60), so after the disposal run the items left by name.
+    no `## Verdict` line is exit 2. The report rides the records landing of `--deploy unlease`. The field is read first
+    (DEPL-dShippedRelease-60): `disposed` and `not-placed` are printed, exit 0; `pending` is held on again, exit 3, and
+    prints `fired already` with the pin; `unfired`, its first value, goes on as above; any other is exit 2. So after the
+    disposal run `--deploy run` again.
   - `--deploy notify <slug> [<sha>]`: each dependent's `landed` notice found, as the landing's push carried it,
     `already posted`, or posted once. A build whose lease is over is sent nothing: its mailbox is closed.
   - `--deploy snapshot <slug>`: the card's terminal snapshot, one commit in this tree.
