@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-40 — the three new cutoff keys ship blank in the passes that add them, so `cutoff_keys_armed` holds its pin at every pass tip
 
-**Status:** INPROGRESS · rev-2 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 18 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-2 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 18 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
