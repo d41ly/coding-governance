@@ -14,6 +14,9 @@
 | [2026-12-26-build-TOOL-aProppedDoor-4-deviation-25.md](../build/2026-12-26-build-TOOL-aProppedDoor-4-deviation-25.md) | deviation | — |
 | [2026-12-26-build-TOOL-aProppedDoor-4-reader-trial.md](../build/2026-12-26-build-TOOL-aProppedDoor-4-reader-trial.md) | log | — |
 | [2026-12-26-build-TOOL-aProppedDoor-4-widen-6.md](../build/2026-12-26-build-TOOL-aProppedDoor-4-widen-6.md) | widen | — |
+| [2026-12-27-build-TOOL-aProppedDoor-4-2-acceptance.md](../build/2026-12-27-build-TOOL-aProppedDoor-4-2-acceptance.md) | journal | TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 |
+| [2026-12-27-build-TOOL-aProppedDoor-4-3-acceptance-script.txt](../build/2026-12-27-build-TOOL-aProppedDoor-4-3-acceptance-script.txt) | journal | — |
+| [2026-12-27-build-TOOL-aProppedDoor-4-4-stop-copy-script.txt](../build/2026-12-27-build-TOOL-aProppedDoor-4-4-stop-copy-script.txt) | journal | — |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-1-spec-brief.md) | research | TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 |
 | [2026-12-26-prompt-TOOL-aProppedDoor-4-1-prompt-writer.md](../prompts/2026-12-26-prompt-TOOL-aProppedDoor-4-1-prompt-writer.md) | log | — |

@@ -2294,8 +2294,9 @@ later record can end it, so it stops with exit 2 and prints the way out. If the 
 the refusal prints your line, with one `--confirm <item tag>` for each gate. It writes the value in force again with
 the tags you confirm and the commit the build stands at. A tag that no gate is held at is refused, naming the ones
 that are. Only this record releases such a gate, and only in the run it was given in.
-One pause comes late: a run that goes straight from its opening into building asks you to confirm the design at the
-close, and not before the build (TOOL-aProppedDoor-12).
+Some pauses come late. A run that goes straight from its opening into building asks you to confirm the design at the
+close, and under `confirm-acts` the acts before the close go on and are confirmed there together. Nothing lands before
+your confirmation where the session heeds the close (TOOL-aProppedDoor-12).
 
 - `attendance --build <slug> --confirms` lists the confirmations, newest first: `confirm · <tag> · <commit> · <record>`.
 - `attendance --build <slug> --adds ask-live` exits 0 while you attend under a value that lets a session ask you.
