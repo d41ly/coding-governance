@@ -240,6 +240,8 @@ Cite ids, never line numbers.
 | [TOOL-aProppedDoor-12](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | MOST PAUSES OF AN ATTENDED BUILD ARE ASKED ONLY AT THE CLOSE. Under… |
 | [TOOL-aProppedDoor-13](../builds/aProppedDoor/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | A KEPT TAIL CAN RED THE BAR THAT READS IT NEXT. keep_tails.py writes a… |
 | [TOOL-aProppedDoor-14](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | TWO WORKTREES DELETE EACH OTHER'S TAG INDEX. Since TOOL-aSharedRows-1 a… |
+| [TOOL-aProppedDoor-15](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | loosening deviation: record… |
+| [TOOL-aProppedDoor-16](../builds/aProppedDoor/BACKLOG.md) | OPEN | HIGH | — | 2026-12-27 | loosening deviation: record… |
 | [TOOL-aProvenReuse-6](../builds/aProvenReuse/BACKLOG.md) | DEFERRED | — | TOOL-aMendedFleet-106 | 2026-08-31 | THE BOUNDED-OBSERVATION ARMS ARE WALL-CLOCK ASSERTIONS AND FLAKE UNDER… |
 | [TOOL-aPrunedIndex-5](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS rule-stated-with-no-check-that-fails EARNED A GATE AT ITS… |
 | [TOOL-aPrunedIndex-6](../builds/aPrunedIndex/BACKLOG.md) | OPEN | LOW | — | 2026-11-26 | THE CLASS two-answers-to-one-question EARNED A GATE AT ITS SECOND… |

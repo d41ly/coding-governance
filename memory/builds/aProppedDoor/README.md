@@ -2,7 +2,7 @@
 slug: aProppedDoor
 slug-grammar: words=1-3 style=humorous date=none
 opened: 2026-12-26
-ids: TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 TOOL-aProppedDoor-9 TOOL-aProppedDoor-10 TOOL-aProppedDoor-11 TOOL-aProppedDoor-12 TOOL-aProppedDoor-13 TOOL-aProppedDoor-14
+ids: TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 TOOL-aProppedDoor-9 TOOL-aProppedDoor-10 TOOL-aProppedDoor-11 TOOL-aProppedDoor-12 TOOL-aProppedDoor-13 TOOL-aProppedDoor-14 TOOL-aProppedDoor-15 TOOL-aProppedDoor-16
 authorized-by: prompt
 ---
 
@@ -55,6 +55,7 @@ none
 <!-- gen:build-index -->
 **Build status:** CLOSED · 8 unit(s) · node a · opened 2026-12-26 · streams tooling
 ids TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-4 TOOL-aProppedDoor-5 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-8 TOOL-aProppedDoor-9 TOOL-aProppedDoor-10 TOOL-aProppedDoor-11 TOOL-aProppedDoor-12 TOOL-aProppedDoor-13 TOOL-aProppedDoor-14
+ids TOOL-aProppedDoor-15 TOOL-aProppedDoor-16
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
@@ -69,7 +70,7 @@ ids TOOL-aProppedDoor-1 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoo
 | [TOOL-aProppedDoor-8 — the stop guard's refusals start again when the run makes a commit](spec/2026-12-26-spec-TOOL-aProppedDoor-8.md) | 5 | 1 | CLOSED | rev-2 | 2026-12-26 |
 <!-- /gen:build-units -->
 
-Records: 130 bound to this build, across 4 record folder(s).
+Records: 131 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -108,8 +109,8 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | red-fix | `2026-12-27-build-TOOL-aProppedDoor-3-red-fix-8.md`, `2026-12-27-build-TOOL-aProppedDoor-3-red-fix-7.md` and 6 more under build/ |
 | widen | `2026-12-26-build-TOOL-aProppedDoor-8-widen-7.md`, `2026-12-26-build-TOOL-aProppedDoor-5-widen-5.md` and 8 more under build/ |
 | leg-tail | `2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-9.md`, `2026-12-27-build-TOOL-aProppedDoor-1-leg-tail-8.md` and 7 more under build/ |
-| flake | `2026-12-27-build-TOOL-aProppedDoor-1-flake-3.md`, `2026-12-27-build-TOOL-aProppedDoor-1-flake-2.md` and 1 more under build/ |
+| flake | `2026-12-27-build-TOOL-aProppedDoor-1-flake-4.md`, `2026-12-27-build-TOOL-aProppedDoor-1-flake-3.md` and 2 more under build/ |
 | logs | `2026-12-27-build-TOOL-aProppedDoor-4-4-stop-copy-script.txt`, `2026-12-27-build-TOOL-aProppedDoor-4-3-acceptance-script.txt` and 11 more under build/ |
-| open asks | `BACKLOG.md`, 6 open |
+| open asks | `BACKLOG.md`, 8 open |
 | card ref | `refs/gov/builds/aProppedDoor/card` |
 <!-- /gen:build-routes -->

@@ -9,12 +9,14 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-gates-run: unattended-179837058730544823976-285628 7c8dcfaf
+asks-at-landing: TOOL-aProppedDoor-9=OPEN TOOL-aProppedDoor-10=OPEN TOOL-aProppedDoor-11=OPEN TOOL-aProppedDoor-12=OPEN TOOL-aProppedDoor-13=OPEN TOOL-aProppedDoor-14=OPEN
+units-at-landing: TOOL-aProppedDoor-1 TOOL-aProppedDoor-6 TOOL-aProppedDoor-7 TOOL-aProppedDoor-2 TOOL-aProppedDoor-3 TOOL-aProppedDoor-5 TOOL-aProppedDoor-4 TOOL-aProppedDoor-8
+gates-run: unattended-179837546550280712637-413143 fb28fa3f
 parked-surfaced: yes
 keepalive-reaped: yes
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: c271627c97ea0bf5015795d92204ac46e5af280d
-phase: VERIFYING
+phase: LANDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/aProppedDoor
@@ -108,3 +110,5 @@ base: b6ce1ea539aae838f5cdd45623970f3d264f2820
 2026-12-26T23:09:46Z brief · item TOOL-aProppedDoor-4 · reason 34075c0aee36 memory/builds/aProppedDoor/prompts/2026-12-27-prompt-TOOL-aProppedDoor-4-fix-guide.md
 
 2026-12-26T23:29:41Z fix-pass · item TOOL-aProppedDoor-4 · reason reds 0 · CONVERGED
+
+2026-12-27T13:49:25Z override · item reuse-probed · reason no gov-reuse-scout ran for this build, so it holds no scout record; the five Tier-2 specs carry a reuse audit their writer took from the code, and the three Tier-1 specs carry none
