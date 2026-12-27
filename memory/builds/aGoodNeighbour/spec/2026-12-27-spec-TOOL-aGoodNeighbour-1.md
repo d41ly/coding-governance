@@ -1,6 +1,6 @@
 # TOOL-aGoodNeighbour-1 — an extractor's version is derived from the kit its registry sits in
 
-**Status:** CLOSED · rev-2 · 2026-12-27 · node a · Tier-2 · base 8bd4d729 · streams tooling
+**Status:** CLOSED · rev-2 · 2026-12-27 · node a · Tier-2 · base ba648934 · streams tooling
 
 <!-- gen:spec-records -->
 
