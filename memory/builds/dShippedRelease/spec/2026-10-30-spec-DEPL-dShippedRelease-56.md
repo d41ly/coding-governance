@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-56 — a `running` core passes to `deploy.record`, so a landing record exists for the length of the bar
 
-**Status:** INPROGRESS · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-153 DEPL-dShippedRelease-156
+**Status:** CLOSED · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 11 · advances DEPL-dShippedRelease-32 · closes DEPL-dShippedRelease-153 DEPL-dShippedRelease-156
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -18,6 +18,7 @@
 | [2026-12-27-build-DEPL-dShippedRelease-56-deviation-891.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-deviation-891.md) | deviation | — |
 | [2026-12-27-build-DEPL-dShippedRelease-56-widen-19.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-widen-19.md) | widen | — |
 | [2026-12-27-build-DEPL-dShippedRelease-56-widen-20.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-widen-20.md) | widen | — |
+| [2026-12-27-build-DEPL-dShippedRelease-56-widen-21.md](../build/2026-12-27-build-DEPL-dShippedRelease-56-widen-21.md) | widen | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-1-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-2-spec-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-2-spec-writer.md) | log | — |
 | [2026-12-27-prompt-DEPL-dShippedRelease-56-3-prompt-writer.md](../prompts/2026-12-27-prompt-DEPL-dShippedRelease-56-3-prompt-writer.md) | log | — |
