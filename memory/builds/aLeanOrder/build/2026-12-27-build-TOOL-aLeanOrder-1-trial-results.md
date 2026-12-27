@@ -5,7 +5,7 @@
 
 kind: research-return
 
-Every figure is PINNED, measured on node a on 2026-12-26 and 2026-12-27 over 102 counted runs of `gov-builder` and `gov-spec-writer`. The protocol
+Every figure is PINNED, measured on node a on 2026-12-26 and 2026-12-27 over 106 counted runs of `gov-builder` and `gov-spec-writer`. The protocol
 beside this record names the tasks, the forms and what makes each lose. Each part of it was committed before the runs it governs.
 
 ## The answer
@@ -15,7 +15,8 @@ It does not need the paperwork steps, the checks, the first command or a worked 
 
 - **Spec writer: the lean order wins, confirmed on held-out tasks.** It is today's order with three texts added: this order is complete; the form of a
   spec in seven lines, with the checks left to the harness; a call budget. Two runs a side on each of two unseen tasks, every grade of the list equal. One fault
-  of the tested text shows only outside that list, in the last section but one, and is mended in what ships.
+  of the tested text shows only outside that list, in the last section but one, and is mended in what ships. The order the built renderer prints was then replayed four
+  times, and beat both the tested form and today's.
 - **Builder: the lean order beats today on every task, and is not confirmed over straight**, the form that waits unlanded in aStraightErrand at `3925cfe265`. It
   made fewer calls than straight on both unseen tasks, but on b4 it wrote more output tokens. The rule asked for less of both on both.
 - **The builder's form cannot ship yet in any case.** Its close needs aStraightErrand's `close_pass.py`. The form that needs nothing, where the agent closes the pass
@@ -171,17 +172,39 @@ The runs that count nowhere: k201 and k202, whose returns the harness's own chec
 scaffold was overwritten; k411, a straight run that a fault of this trial's stand-in for `close_pass.py` stopped. Each was run again. Four faults of the harness's own
 close were mended and not sent to the agent, so they are not in the tables.
 
+### Round 4, the shipped order
+
+`tools/roles/handoff.py` at `426510c92a` rendered these orders over the two held-out scaffolds, with what the first prompt writers of those units returned.
+
+| Task, form | Calls | Off the job | Wall, s | Output, thousand | Faults sent back | Grade |
+|---|---|---|---|---|---|---|
+| s3 shipped | 26, 24 | 14, 8 | 598, 540 | 41.6, 42.0 | 0 | 17/17, 17/17 |
+| s4 shipped | 18, 15 | 7, 7 | 380, 397 | 18.9, 18.1 | 1 | 13/13, 13/13 |
+
+| Mean a run | Today | Lean, as tested | Shipped |
+|---|---|---|---|
+| s3, calls | 83.5 | 33.5 | 25.0 |
+| s3, output tokens | 94,000 | 44,700 | 41,800 |
+| s3, wall | 3,098 s | 887 s | 569 s (PINNED) |
+| s4, calls | 29.0 | 21.5 | 16.5 |
+| s4, output tokens | 28,500 | 19,900 | 18,500 |
+| s4, wall | 1,271 s | 840 s | 389 s (PINNED) |
+
+All four specs grade READY by the plan's fork grader. The two of s3 settle six forks, each with its record. One of the four came back with a fault, the line of prose that opens
+with a criterion's label, and its author mended it in one call. Two things were not as they will be in use. The agents still held the role text of the session's start, so the one
+sentence the role file gained was not in front of them. And the s4 order was rendered from a kit in another folder, so the checker's path was cut to the clone's own afterwards.
+
 ## What the lean form missed
 
 - **The fork record.** Every fork a spec settles owes a line with its options and the principle it was picked by. The form text of the trial left that line out, and
   the grading list did not ask for it. The plan's own grader was run over the kept specs afterwards: of the eight lean specs at high effort it holds five back as
   FORKED, and of today's eight none. So "every grade equal" is true of the list and not of the plan. None of the spec writer's four checks reads the record before a unit closes,
-  so the harness could not see it. The text that ships carries the record's form, and the replay of the shipped form is graded for it.
+  so the harness could not see it. The text that ships carries the record's form, and round 4 was graded for it.
 - **s1's hidden hole.** `git merge-tree` reads the worktree's `.gitattributes`. The first spec missed it, and its closing review found it. Both lean runs
   saw it, and neither of today's two did.
 - **s3's hidden hole.** `tools/playbook/tag_index.py#derive_extractor_versions` reads memory-tree beside the running code, so one worktree misreads the version of another.
-  One of today's two runs found it, with 93 calls (PINNED), and neither lean run did. The landed unit missed it as well.
-- So a shorter search can miss what a long one finds, and here it went both ways. Four runs do not settle it.
+  One of today's two runs found it, with 93 calls (PINNED), and none of the six lean runs did, the shipped ones among them. The landed unit missed it as well.
+- So a shorter search can miss what a long one finds, and here it went both ways. Eight runs do not settle it.
 - Straight left AC4 of b4, the traced guard run, to the main loop in all three runs. Its order allows that. The lean runs took it.
 
 ## What this does not show

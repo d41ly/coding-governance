@@ -1,0 +1,14 @@
+# TOOL-aLeanOrder-1 — acceptance ledger
+
+**Serves:** log TOOL-aLeanOrder-1
+**Caused-by:** TOOL-aLeanOrder-1
+
+**Evidences:** TOOL-aLeanOrder-1
+- AC1 — `### closing the pass` — in the order `handoff.py render` prints over a real scaffold it stands before `### return-schema`, the complete paragraph opens the task and `### your budget` is last; with the call removed the arm is red · PINNED 2026-12-27
+- AC2 — `python -c` — the opening and the budget are the tested texts line for line, and the closing block differs by the changes the spec lists and no other · PINNED 2026-12-27
+- AC3 — `gov-builder` — on the scaffold, and in the five other cases the spec names, the kit at b8985a24 and the changed one give equal tasks, run again by the builder; the builder case differed once in a first run whose cause was not found · PINNED 2026-12-27
+- AC4 — `run_frame_routes` — both routes give equal tasks that hold the three texts, and the prompt writer's copy holds them inside its fence; two assertions are red with the helper emptied · PINNED 2026-12-27
+- AC5 — `check-spec-tokens.py --run-checks` — the scaffold filled by the text alone passes every check it runs, and the spec passes at CLOSED; red with the `Red when:` half or the fork record cut. The main loop then dropped each condition of the helper alone, and each turned its own case red · PINNED 2026-12-27
+- AC6 — `grep -c` — the sentence is counted twice in the role's source and twice in the rendered agent file · PINNED 2026-12-27
+- AC7 — `grep -n "run-checks"` — help/roles.md and tools/roles/README.md each name the dispatcher · PINNED 2026-12-27
+- AC8 — `unattended.sh --check-specs` — its grader, `plan_state`, run alone on each of the four specs, reads READY and none FORKED; every grade is full, and mean calls are 25.0 on s3 and 16.5 on s4 against 83.5 and 29.0 · PINNED 2026-12-27

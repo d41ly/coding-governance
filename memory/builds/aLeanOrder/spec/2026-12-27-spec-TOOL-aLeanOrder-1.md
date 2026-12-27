@@ -1,6 +1,6 @@
 # TOOL-aLeanOrder-1 — the spec writer's order says it is complete, what a spec's form is, and its call budget
 
-**Status:** SPECCED · rev-1 · 2026-12-27 · node a · Tier-2 · base b8985a24 · streams tooling
+**Status:** CLOSED · rev-1 · 2026-12-27 · node a · Tier-2 · base b8985a24 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -8,6 +8,7 @@
 |---|---|---|
 | [2026-12-26-build-TOOL-aLeanOrder-1-replay-sheet.md](../build/2026-12-26-build-TOOL-aLeanOrder-1-replay-sheet.md) | research | — |
 | [2026-12-26-build-TOOL-aLeanOrder-1-trial-protocol.md](../build/2026-12-26-build-TOOL-aLeanOrder-1-trial-protocol.md) | research | — |
+| [2026-12-27-build-TOOL-aLeanOrder-1-1-acceptance-ledger.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-1-acceptance-ledger.md) | log | — |
 | [2026-12-27-build-TOOL-aLeanOrder-1-reuse-scout.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-reuse-scout.md) | research | — |
 | [2026-12-27-build-TOOL-aLeanOrder-1-trial-instruments.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-trial-instruments.md) | research | — |
 | [2026-12-27-build-TOOL-aLeanOrder-1-trial-results.md](../build/2026-12-27-build-TOOL-aLeanOrder-1-trial-results.md) | research | — |
@@ -23,6 +24,9 @@
 | [2026-12-27-prompt-TOOL-aLeanOrder-1-2-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aLeanOrder-1-2-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aLeanOrder-1-3-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aLeanOrder-1-3-spec-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aLeanOrder-1-4-reuse-scout.md](../prompts/2026-12-27-prompt-TOOL-aLeanOrder-1-4-reuse-scout.md) | log | — |
+| [2026-12-27-prompt-TOOL-aLeanOrder-1-5-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aLeanOrder-1-5-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aLeanOrder-1-6-builder.md](../prompts/2026-12-27-prompt-TOOL-aLeanOrder-1-6-builder.md) | log | — |
+| [2026-12-27-prompt-TOOL-aLeanOrder-1-7-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aLeanOrder-1-7-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 

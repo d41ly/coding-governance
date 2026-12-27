@@ -46,16 +46,16 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** SPECCED · 1 unit(s) · node a · opened 2026-12-26 · streams tooling
+**Build status:** CLOSED · 1 unit(s) · node a · opened 2026-12-26 · streams tooling
 ids TOOL-aLeanOrder-1
 
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aLeanOrder-1 — the spec writer's order says it is complete, what a spec's form is, and its call budget](spec/2026-12-27-spec-TOOL-aLeanOrder-1.md) | — | 2 | SPECCED | rev-1 | 2026-12-27 |
+| [TOOL-aLeanOrder-1 — the spec writer's order says it is complete, what a spec's form is, and its call budget](spec/2026-12-27-spec-TOOL-aLeanOrder-1.md) | — | 2 | CLOSED | rev-1 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 17 bound to this build, across 3 record folder(s).
+Records: 21 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -80,8 +80,9 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-TOOL-aLeanOrder-1-4-reuse-scout.md`, `2026-12-27-prompt-TOOL-aLeanOrder-1-3-spec-writer.md` and 9 more under prompts/ |
+| briefs | `2026-12-27-prompt-TOOL-aLeanOrder-1-7-spec-writer.md`, `2026-12-27-prompt-TOOL-aLeanOrder-1-6-builder.md` and 12 more under prompts/ |
 | widen | `2026-12-27-build-TOOL-aLeanOrder-1-widen-1.md` |
 | research | `2026-12-27-build-TOOL-aLeanOrder-1-trial-results.md`, `2026-12-27-build-TOOL-aLeanOrder-1-trial-instruments.md` and 3 more under build/ |
+| logs | `2026-12-27-build-TOOL-aLeanOrder-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aLeanOrder/card` |
 <!-- /gen:build-routes -->

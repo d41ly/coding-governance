@@ -10,8 +10,8 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 
 ## Run facts
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
-witness: d1e0eb5d597aa90904e9f7ac4d180b67d40d7112
-phase: RESEARCHING
+witness: 142e1760dbc38b344795c23f231bd0176feec95b
+phase: BUILDING
 may: none
 mode: prompt
 run-branch: refs/heads/branch/straight-to-task-efa03a
@@ -31,3 +31,5 @@ base: ecb1e197e719c705c724a65dfb7630a1c95d0523
 ## Parked
 
 2026-12-27T05:08:32Z brief · item TOOL-aLeanOrder-1 · reason eefbe608b46c memory/builds/aLeanOrder/prompts/2026-12-26-prompt-TOOL-aLeanOrder-1-brief.md
+
+2026-12-27T05:24:22Z dispatch · item 142e1760 TOOL-aLeanOrder-1 · reason tools/roles/handoff.py tools/roles/agents/gov-spec-writer.agent.md tools/roles/render_agents.py tools/roles/adopt-roles.test.sh tools/roles/README.md help/roles.md memory/project/shell-role.txt
