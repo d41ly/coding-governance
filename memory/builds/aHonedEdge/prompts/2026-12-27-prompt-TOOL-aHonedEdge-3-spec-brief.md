@@ -71,3 +71,13 @@ nothing leaves a record and no refusal.
 - By unit 1's rule each file a leg names is a gate file. In this repository nearly every picked file is one, so the
   gate batch is the common case here and not the exception.
 - `check_judging_file(path)` says which files an improver may never touch. The improver's task names that rule.
+
+## What unit 2 settled, added 2026-12-27
+
+- `measure_range(repo, base, head, order, work, budget)` and `render_table(found)` of `tools/improve/measure.py` stand
+  at `20de7da222`. A refusal raises `prove.Refused`.
+- The self-test's leg has a ceiling of 600 s, which this build set in `tools/govkit/registry.toml` before the suite had
+  its later parts. Unit 2 read about 1107 s for the parts by direct calls on the loaded node (PINNED, its budget row).
+  This unit adds parts again, so it sets the ceiling once more, from what the parts take, in the registry row and in the
+  leg manifest its generator writes. The figure is this build's own and has not landed, so no owner ceiling moves.
+- Keep the planted builds cheap: the stand-in for `measure_commit` is the default, and one case uses the shipped one.

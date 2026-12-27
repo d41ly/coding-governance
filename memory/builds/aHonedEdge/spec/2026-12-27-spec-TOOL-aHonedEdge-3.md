@@ -1,6 +1,6 @@
 # TOOL-aHonedEdge-3 — the improvement unit: one look at the end of a build, and only what is proved lands with it
 
-**Status:** SPECCED · rev-1 · 2026-12-27 · node a · Tier-2 · base a030d58b · streams tooling · order 3
+**Status:** INPROGRESS · rev-1 · 2026-12-27 · node a · Tier-2 · base a030d58b · streams tooling · order 3
 
 <!-- gen:spec-records -->
 

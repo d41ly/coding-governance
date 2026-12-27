@@ -61,11 +61,11 @@ ids TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
 | [TOOL-aHonedEdge-1 — the proof command: one commit graded against its parent](spec/2026-12-27-spec-TOOL-aHonedEdge-1.md) | 1 | 2 | CLOSED | rev-2 | 2026-12-27 |
-| [TOOL-aHonedEdge-2 — the measurements: a build's touched files read by commands and ranked into one pick](spec/2026-12-27-spec-TOOL-aHonedEdge-2.md) | 2 | 2 | INPROGRESS | rev-1 | 2026-12-27 |
-| [TOOL-aHonedEdge-3 — the improvement unit: one look at the end of a build, and only what is proved lands with it](spec/2026-12-27-spec-TOOL-aHonedEdge-3.md) | 3 | 2 | SPECCED | rev-1 | 2026-12-27 |
+| [TOOL-aHonedEdge-2 — the measurements: a build's touched files read by commands and ranked into one pick](spec/2026-12-27-spec-TOOL-aHonedEdge-2.md) | 2 | 2 | CLOSED | rev-2 | 2026-12-27 |
+| [TOOL-aHonedEdge-3 — the improvement unit: one look at the end of a build, and only what is proved lands with it](spec/2026-12-27-spec-TOOL-aHonedEdge-3.md) | 3 | 2 | INPROGRESS | rev-1 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 24 bound to this build, across 3 record folder(s).
+Records: 28 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -96,9 +96,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-TOOL-aHonedEdge-4-spec-brief.md`, `2026-12-27-prompt-TOOL-aHonedEdge-3-spec-brief.md` and 10 more under prompts/ |
+| briefs | `2026-12-27-prompt-TOOL-aHonedEdge-4-spec-brief.md`, `2026-12-27-prompt-TOOL-aHonedEdge-3-spec-brief.md` and 13 more under prompts/ |
 | deviation | `2026-12-27-build-TOOL-aHonedEdge-2-deviation-7.md`, `2026-12-27-build-TOOL-aHonedEdge-2-deviation-6.md` and 5 more under build/ |
 | research | `2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md`, `2026-12-27-build-TOOL-aHonedEdge-1-dossier-improve.md` |
-| logs | `2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv`, `2026-12-27-build-TOOL-aHonedEdge-1-agent-ledger.md` and 1 more under build/ |
+| logs | `2026-12-27-build-TOOL-aHonedEdge-2-acceptance-ledger.md`, `2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv` and 2 more under build/ |
 | card ref | `refs/gov/builds/aHonedEdge/card` |
 <!-- /gen:build-routes -->

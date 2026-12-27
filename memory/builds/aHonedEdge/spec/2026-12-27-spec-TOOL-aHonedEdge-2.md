@@ -1,6 +1,6 @@
 # TOOL-aHonedEdge-2 — the measurements: a build's touched files read by commands and ranked into one pick
 
-**Status:** INPROGRESS · rev-1 · 2026-12-27 · node a · Tier-2 · base a030d58b · streams tooling · order 2
+**Status:** CLOSED · rev-2 · 2026-12-27 · node a · Tier-2 · base a030d58b · streams tooling · order 2
 
 <!-- gen:spec-records -->
 
@@ -10,10 +10,14 @@
 | [2026-12-27-build-TOOL-aHonedEdge-1-dossier-improve.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-dossier-improve.md) | research | TOOL-aHonedEdge-1 |
 | [2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md](../build/2026-12-27-build-TOOL-aHonedEdge-1-reuse-scout-a.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 |
 | [2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv](../build/2026-12-27-build-TOOL-aHonedEdge-1-role-metrics.tsv) | log | TOOL-aHonedEdge-1 TOOL-aHonedEdge-3 |
+| [2026-12-27-build-TOOL-aHonedEdge-2-acceptance-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-2-acceptance-ledger.md) | log | — |
 | [2026-12-27-build-TOOL-aHonedEdge-2-deviation-5.md](../build/2026-12-27-build-TOOL-aHonedEdge-2-deviation-5.md) | deviation | — |
 | [2026-12-27-build-TOOL-aHonedEdge-2-deviation-6.md](../build/2026-12-27-build-TOOL-aHonedEdge-2-deviation-6.md) | deviation | — |
 | [2026-12-27-build-TOOL-aHonedEdge-2-deviation-7.md](../build/2026-12-27-build-TOOL-aHonedEdge-2-deviation-7.md) | deviation | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-3 TOOL-aHonedEdge-4 |
+| [2026-12-27-prompt-TOOL-aHonedEdge-2-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-2-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-2-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-2-2-spec-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-aHonedEdge-2-fold.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-2-fold.md) | research | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-2-spec-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-2-spec-brief.md) | research | — |
 
 <!-- /gen:spec-records -->
@@ -56,8 +60,8 @@ costs no agent tokens, and the plain look the trial compares it with.
 
 - **consumes-from** `TOOL-aHonedEdge-1` — `build_bench`, `read_commands`, `measure_command`, `check_judging_file` and
   the readings they return; without them there is no run and no count
-- **hands-off** `TOOL-aHonedEdge-3` — the pick and its readings, by the `--json` object of §4. The caller names the base:
-  after a merge of the default branch, `git merge-base <default branch> <head>` leaves the merged files out
+- **hands-off** `TOOL-aHonedEdge-3` — the pick and its readings, by `measure_range`, and their text, by `render_table`.
+  The caller names the base, and after a merge of the default branch it names one that leaves the merged files out
 - **hands-off** `TOOL-aHonedEdge-4` — both orders from one command, by `--order`
 
 ## 4. Design
@@ -151,8 +155,8 @@ The budget is a clock that starts when the bench is ready, and it is looked at b
 begun inside it finishes, so a run can pass the budget by three runs of the limit. Past it, each side left is `not read`
 with the reason `the budget of <n> s was spent`, and `budget_reached` is true.
 
-A `Refused` raised while one command is measured is that command's `not read`, with the reason `prove.py refused the
-run` and the detail on stderr. The next command is still read.
+A `Refused` or an `OSError` raised while one command is measured is that command's `not read`, with the reason `prove.py
+refused the run` and the detail on stderr. The next command is still read.
 
 ### Limits and budgets
 
@@ -218,10 +222,12 @@ counts repeat and the budget is not reached, and the output says when it was.
 ### Inventory
 
 The module `tools/improve/measure.py`. Its functions `read_range`, `read_population`, `read_touches`, `read_sources`,
-`scan_unused`, `measure_files`, `derive_order`, `measure_range`, `render_table` and `main`, led by verbs of
-`.lexicon.conf`'s `VERBS` and graded by its `py.function` cell. `measure_range(repo, base, head, order, work, budget)`
-returns the object `--json` prints and is the one name other tools import. In the self-test, `run_range`. The usage
-row `script:{prefix}/improve/measure.py`. No leg, kit, version or conf key is added; the lander mints the kit's version.
+`scan_unused`, `measure_files`, `derive_order`, `derive_over`, `measure_range`, `render_table` and `main`, led by verbs
+of `.lexicon.conf`'s `VERBS` and graded by its `py.function` cell. `derive_over` returns the limits one file passes.
+`measure_range(repo, base, head, order, work, budget)` returns the object `--json` prints; it and `render_table` are the
+names other tools import. In `prove.py`, `render_plain`, the control-character rule taken out of `render_line`. In the
+self-test, `run_range`. The usage row `script:{prefix}/improve/measure.py`. No leg, kit, version or conf key is added;
+the lander mints the kit's version.
 
 ### The self-test
 
@@ -240,6 +246,7 @@ object, which is the direct check a builder uses.
 | `busy.py` | is changed by the most commits of those with a command | nothing |
 | `fresh.py` | is new in the range | the head's counts, no run limit |
 | `mended.py` | its check exits 1 at the base and 0 at the head | the head's counts, no run limit |
+| `moody.py` | its check prints its process id at the base and not at the head | the head's counts, no run limit |
 | `sour.py` | its check exits 1 at the head | the `no command` list |
 | `bare.py` | has no command and more commits than `busy.py` | the `no command` list |
 
@@ -392,6 +399,12 @@ New arm: tools/improve/selftest.py · covers AC5 AC7 AC8 · a temp path left in 
 ## 9. Revision log
 
 - rev-1 · 2026-12-27 · initial draft.
+- rev-2 · 2026-12-27 · §3 §4 · folds `2026-12-27-build-TOOL-aHonedEdge-2-deviation-5`,
+  `2026-12-27-build-TOOL-aHonedEdge-2-deviation-6` and `2026-12-27-build-TOOL-aHonedEdge-2-deviation-7`. The inventory
+  lists `derive_over` and `render_plain`. An `OSError` in one command is `not read`, as a `Refused` is. The range
+  `limits` holds `moody.py`, whose reason at the base has a tail for AC5 to see cut. The §3 edge to `TOOL-aHonedEdge-3`
+  names `measure_range` and `render_table`, which that unit consumes, and no longer the `--json` object or a git command.
+  The inventory says that these two are the names other tools import.
 
 ## 10. Reuse audit
 

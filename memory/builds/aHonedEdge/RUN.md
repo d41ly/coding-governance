@@ -37,3 +37,7 @@ base: b27853ec2fa5e5c54cb26e0f3cd4caf44e3b23d4
 2026-12-27T04:49:45Z dispatch · item 888ae53f TOOL-aHonedEdge-2 · reason tools/improve/measure.py tools/improve/prove.py tools/improve/selftest.py tools/improve/README.md tools/govkit/usage.toml tools/run-gates/selftest-budgets.txt help/improve.md help/README.md WIRE-INTO-PROJECT.md memory/map/features/improve.md
 
 2026-12-27T04:52:20Z brief · item TOOL-aHonedEdge-2 · reason 551ca29b54f1 memory/builds/aHonedEdge/prompts/2026-12-27-prompt-TOOL-aHonedEdge-2-spec-brief.md
+
+2026-12-27T06:05:59Z dispatch · item 20de7da2 TOOL-aHonedEdge-3 · reason tools/improve/improve.py tools/improve/selftest.py tools/improve/README.md tools/improve/kit.toml tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/kit.toml tools/unattended/VERBS.template.md memory/guides/UNATTENDED-VERBS.md tools/policy/catalogue.toml tools/policy/presets.toml help/reference/policy.md memory/project/unnamed-keys.txt tools/memory-tree/gen_build_index.py tools/memory-tree/record-kinds.toml tools/govkit/usage.toml tools/govkit/registry.toml tools/gate-legs.json tools/run-gates/selftest-budgets.txt help/improve.md help/README.md WIRE-INTO-PROJECT.md memory/map/features/improve.md
+
+2026-12-27T06:06:10Z brief · item TOOL-aHonedEdge-3 · reason e593da8cec40 memory/builds/aHonedEdge/prompts/2026-12-27-prompt-TOOL-aHonedEdge-3-spec-brief.md
