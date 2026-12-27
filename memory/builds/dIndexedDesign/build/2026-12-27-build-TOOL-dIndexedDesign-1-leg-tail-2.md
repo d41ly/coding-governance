@@ -43,7 +43,7 @@ memory-hygiene: check 25 did not grade `maintain.py` — READER NOT IN TREE cove
 memory-hygiene: check 25 did not grade `read_maintain_items` — READER NOT IN TREE covers it, on memory/builds/dTendedCadence/spec/2026-11-01-spec-TOOL-dTendedCadence-74.md S15
 HYGIENE advisory check 15: 7 dead repo-path citation(s) in 7 of 34 live build README(s) — corpus_ids.py --report lists them
 HYGIENE advisory leg rows: id-harvest 23494 from the index, 0 parsed
-HYGIENE check 14: id TOOL-dFix-2 is cited but never defined, and is not in memory/project/id-orphan-waiver.txt
+HYGIENE [check 14]: id TOOL-dFix-2 is cited but never defined, and is not in memory/project/id-orphan-waiver.txt
 gotchas: platform values unchecked — policy.py get --allowed is not built
 gotchas: 53 class(es) partly-gated — gotchas.py --report lists them
 BUDGET WARN — universal-gotchas · memory/gotchas · 7 count over 6 · budgets.enforce is warn

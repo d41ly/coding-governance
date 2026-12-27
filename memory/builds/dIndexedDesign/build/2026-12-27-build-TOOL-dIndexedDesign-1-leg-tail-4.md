@@ -17,6 +17,6 @@ review-join: live.length — then let that count decide what the run is allowed 
 review-join: SCOPE — this gate checks only that the count EXISTS and IS READ, per FILE rather
 review-join: than per WAVE. It is a source scan: it CANNOT see whether the count guards the
 review-join: clean note, nor that a SECOND wave is counted too.
-    tools/workflows/experiment.js:83: drops dead agents with a falsy filter and never counts them
-    tools/workflows/experiment.template.js:83: drops dead agents with a falsy filter and never counts them
+    tools/workflows/experiment.js@a6c2c830:83: drops dead agents with a falsy filter and never counts them
+    tools/workflows/experiment.template.js@9b938523:83: drops dead agents with a falsy filter and never counts them
 ```
