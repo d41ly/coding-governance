@@ -1329,7 +1329,7 @@ def check_review_values(w):
         with mock.patch.multiple(breakpoints, read_policy_values=lambda *_args: {**values, "review.deploy": value},
                                  read_build_headers=lambda *_args: [("TOOL-fixture-1", "CLOSED", tier)],
                                  build_commit_tree=lambda root, *_args: contextlib.nullcontext(root),
-                                 read_attendance_override=lambda _build, _root, value, _known: value,
+                                 read_attendance_override=lambda _build, _root, value, _known: (value, []),
                                  read_tag_policy=lambda *_args: list(members)), \
                 mock.patch.multiple(di, read_landing=lambda *_args: (di.RECORDED, {**record, "review": held}),
                                     run_kit_verb=lambda *_args: pin,
