@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-84 — `disposed` reads one verdict from the closed set, and `BLOCKED` with no finding is forged
 
-**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
+**Status:** INPROGRESS · rev-5 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,7 +17,10 @@
 | [2026-12-28-build-DEPL-dShippedRelease-84-deviation-972.md](../build/2026-12-28-build-DEPL-dShippedRelease-84-deviation-972.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-84-deviation-973.md](../build/2026-12-28-build-DEPL-dShippedRelease-84-deviation-973.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-84-deviation-974.md](../build/2026-12-28-build-DEPL-dShippedRelease-84-deviation-974.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-84-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-84-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-84-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-84-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-84-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-84-build-brief.md) | research | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-84-fix-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-84-fix-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-84-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-84-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
 
@@ -36,13 +39,30 @@ already grades.
 - **S1** — The read. `read_report_verdict(text)` in `tools/loop/deploy_items.py` returns the member of
   the one `## Verdict: <member>` line in the blob, the member one of `REPORT_VERDICTS`, `CLEAN`,
   `CLEAN WITH FIXES` and `BLOCKED`, with trailing space stripped. No such line, two, or any other
-  text is `forged · verdict`. Observed by AC1.
+  text is `None`. It is the one reader of a report's verdict, and each asker says what `None` means:
+  - `check_review_field` names the term, `forged · verdict`.
+  - `dispose-landing` asks it through `parse_confirmed_findings`, before it files anything. It refuses
+    the report, exit 2, with nothing filed and `review` as it was, so it writes no field which the
+    close then calls forged.
+
+  Observed by AC1, and `dispose-landing`'s refusals by `check_review_disposed` in
+  `tools/loop/deploy_fixture.py`.
 - **S2** — `BLOCKED` is a disposal of its findings. Unit 14 S4 files each confirmed finding as a
   patch, so a `BLOCKED` report with `<n>` above 0 passes this term, and `BLOCKED` with `<n>` 0 is
-  `forged · verdict`. Observed by AC2.
-- **S3** — One fact. `--selftest` compares `REPORT_VERDICTS` with the three literals of
-  `tools/memory-tree/check-memory-hygiene.sh`, reached by `resolve_kit_dir("memory-tree", "check-memory-hygiene.sh", here)`, and
-  prints `not graded · no memory-tree kit` where the kit is absent. Observed by AC3.
+  `forged · verdict`. `test_verdict_borne_out(verdict, count)` holds that rule. `check_review_field` asks
+  it with the count the field states, and `parse_confirmed_findings` with the count of findings the
+  report confirms, so `dispose-landing` refuses a `BLOCKED` report that confirms none, as S1 states.
+  Observed by AC2, and `dispose-landing`'s refusal by `check_review_disposed`.
+- **S3** — One fact. `check_verdict_set` compares `REPORT_VERDICTS` with the three literals of
+  `tools/memory-tree/check-memory-hygiene.sh`, reached by `resolve_kit_dir("memory-tree", "check-memory-hygiene.sh", here)`,
+  names `REPORT_VERDICTS` where the two sets differ, and answers `not graded · no memory-tree kit`
+  where the kit is absent. Two callers ask it:
+  - `deploy_items.py --selftest`, as its case `verdicts-one-set`, over this tree. No leg runs that self-test.
+  - `check_verdict_reads` in `tools/loop/deploy_fixture.py`, over this tree, over scratch copies of the
+    hygiene script that respell a verdict, add one and hold no compare, and with no such kit. Its case
+    `engine-walk` is one the `deploy items` leg runs, and that leg has no guard, so every bar asks it.
+
+  Observed by AC3.
 
 ## 3. Non-goals (OUT)
 
@@ -66,7 +86,7 @@ already grades.
 - Check 22 of `tools/memory-tree/check-memory-hygiene.sh` grades `CLEAN`, `CLEAN WITH FIXES` and `BLOCKED`, one `v != "<member>"` compare each on one line, and fails a missing line, a second line and a member outside the set.
 - `tools/runlog/model.py#VERDICT_RE` holds the same line shape, and any member.
 - `tools/workflows/tier2-review.js` orders the synthesis agent to write exactly one such heading, a closed-set token and nothing after it.
-- Unit 14 S4 refuses a report with no `## Verdict` line and files each confirmed finding as a patch, so a landing review that blocks has a disposal and the landing stands.
+- Unit 14 S4 refuses a report with no `## Verdict` line, a refusal S1 and S2 widen, and files each confirmed finding as a patch, so a landing review that blocks has a disposal and the landing stands.
 
 ### The read, as units 83, 84, 85 and 90 leave it
 
@@ -75,10 +95,16 @@ printing `held · check_landing_review · forged · <term>`:
 
 | Term | Test | Unit |
 |---|---|---|
-| `path` | the path sits directly under `memory/builds/<slug>/reviews/` and its blob is on the advertised tip | 83 |
-| `verdict` | the blob holds exactly one `## Verdict:` line, a member of the closed set | 84 |
+| `path` | the path sits directly under `memory/builds/<slug>/reviews/`, ends in `.md`, and its blob is on the advertised tip | 83, and 84 for the ending |
+| `verdict` | the blob holds exactly one `## Verdict:` line, a member of the closed set, and not `BLOCKED` where `<n>` is 0 | 84 |
 | `count` | `<n>` equals `derive_report_count` over the blob | 85 |
 | `landing` | the blob's `**Reviewed range:**` line equals this landing's pin | 90 |
+
+`test_report_path` holds the whole path rule, so `dispose-landing` refuses a report of another ending
+too. The records landing carries only the `.md` files of that folder, by `LANDING_RECORDS`: a report of
+another name would be disposed on the node and never reach the default branch, and its close would be
+held for ever. `check_review_values` in `tools/loop/deploy_fixture.py` reads the endings, a name with
+none, `.txt`, `.md.bak` and `.MD` among those refused.
 
 ### Supersedes
 
@@ -89,12 +115,17 @@ printing `held · check_landing_review · forged · <term>`:
 | Minted | Kind | Naming cell |
 |---|---|---|
 | `read_report_verdict` | function, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at writing |
+| `test_verdict_borne_out` | function, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at the fold |
+| `check_verdict_set` | function, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at the fold |
+| `check_verdict_reads` | function, `tools/loop/deploy_fixture.py` | `py.function`, OK by `--suggest` at the fold |
 | `REPORT_VERDICTS` | module constant, `tools/loop/deploy_items.py` | none |
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`: S1, S2, S3
-- `tools/loop/deploy_fixture.py`: the cases of §6
+- `tools/loop/deploy_items.py`: S1, S2, S3, and the ending `test_report_path` asks for
+- `tools/loop/deploy_fixture.py`: the cases of §6, `check_verdict_reads`, the endings of `check_review_values`, and `dispose-landing`'s refusals in `check_review_disposed`
+- `help/deploy.md`: when `close` prints `forged · path` and `forged · verdict`, and which reports `dispose-landing` refuses
+- `tools/loop/README.md`: the reader, the `BLOCKED` rule and the compare
 
 ## 5. Production-readiness checklist
 
@@ -105,7 +136,7 @@ printing `held · check_landing_review · forged · <term>`:
 - risks — check 22 reads records at or after `REVIEW_VERDICT_CUTOFF` and this term reads every report; an older report fails here, and an older report names no landing either.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `help/deploy.md`, under its heading on the review of a landing, says when `close` prints `forged · path` and `forged · verdict`, and which reports `dispose-landing` refuses; `tools/loop/README.md` states the reader, the `BLOCKED` rule and the compare.
 
 ## 6. Acceptance criteria
 
@@ -124,9 +155,11 @@ printing `held · check_landing_review · forged · <term>`:
 
 `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
-New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · both plants, their failing case the read by prefix · none
+New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · the plants of both; AC1's failing case is the reader answering the first line whatever it says, which lets both its plants by, and AC2's is the `BLOCKED` rule of `test_verdict_borne_out` cut out, since `BLOCKED` is a member either way · none
 
 New arm: tools/loop/deploy_items.py · covers AC3 · the scratch copy of the hygiene script, its failing case the compare cut out · none
+
+New arm: tools/loop/deploy_fixture.py · covers AC3 · `check_verdict_reads`, the compare over this tree and over the changed scratch copies, its failing case the compare cut out · none
 
 ## 8. Open questions
 
@@ -138,6 +171,7 @@ none
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 116, 118, 125); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §2 S3, §4, §10 · re-grounded on HEAD `04fefcde5c`: check 22 and the runlog reader are cited by name, the resolver's anchor is spelled, and the retired reuse lookup gives way to the scout's record; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-28 · §2 S1, S2 and S3, §4 Evidence, the table of the read and the paragraph under it, Inventory and Files touched, §5 user docs, §7 · the built unit's deviation records folded, each checked against the pass commit `56472876f2`: 2026-12-28-build-DEPL-dShippedRelease-84-deviation-970 (the reader answers a member or `None`, the caller names the term, `test_verdict_borne_out` holds the `BLOCKED` rule, and `dispose-landing` asks both), 2026-12-28-build-DEPL-dShippedRelease-84-deviation-971 (a report's path ends in `.md`), 2026-12-28-build-DEPL-dShippedRelease-84-deviation-972 (the `deploy items` leg asks the compare too, by `check_verdict_reads`), 2026-12-28-build-DEPL-dShippedRelease-84-deviation-973 (AC2 has a failing case of its own), 2026-12-28-build-DEPL-dShippedRelease-84-deviation-974 (`help/deploy.md` and the kit's README say which verdicts count). No status, and no criterion's label, number or text, moved.
 
 ## 10. Reuse audit
 
