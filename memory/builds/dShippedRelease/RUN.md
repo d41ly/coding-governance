@@ -331,3 +331,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-28T05:19:53Z dispatch · item be810702 DEPL-dShippedRelease-110 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/loop/README.md help/deploy.md
 
 2026-12-28T05:19:55Z brief · item DEPL-dShippedRelease-110 · reason 75dd93882e58 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-110-build-brief.md
+
+2026-12-28T05:50:22Z dispatch · item 60e941c6 DEPL-dShippedRelease-111 · reason tools/loop/deploy_fixture.py
+
+2026-12-28T05:50:24Z brief · item DEPL-dShippedRelease-111 · reason 73d1d34b7b8b memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-111-build-brief.md

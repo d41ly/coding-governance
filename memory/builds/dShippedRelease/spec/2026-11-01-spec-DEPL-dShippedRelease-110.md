@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-110 — `dispose-landing` writes nothing into a report and refuses one stating another range
 
-**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -15,6 +15,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-110-deviation-996.md](../build/2026-12-28-build-DEPL-dShippedRelease-110-deviation-996.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-110-deviation-997.md](../build/2026-12-28-build-DEPL-dShippedRelease-110-deviation-997.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-110-deviation-998.md](../build/2026-12-28-build-DEPL-dShippedRelease-110-deviation-998.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-110-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-110-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-110-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-110-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-110-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-110-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-110-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-110-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-122 DEPL-dShippedRelease-125 |
@@ -34,9 +36,14 @@ wrote.
 
 - **S1** — No write. `dispose-landing <sha> <report>` writes no byte into the report: unit 90 S1's stamp
   is not built. Observed by AC1.
-- **S2** — The refusal. A report whose `range` differs from `read_pin_range` is refused, exit 2, printing
-  `dispose — <sha8> · report states <base8>...<head8>`, and `review` keeps its value. A `range` of `none`
-  or `ambiguous` is refused the same way, printing that word. Observed by AC1, AC2.
+- **S2** — The refusal. A report whose `range` is not this landing's, by `test_report_names_landing`, is
+  refused, exit 2, printing `dispose — <sha8> · report states <base8>...<head8>`, and `review` keeps its
+  value. A `range` of `none` or `ambiguous` is refused the same way, printing that word. On the node whose
+  lander recorded the tip, a report that starts at the tip derived from the graph is disposed too: a node
+  with no record pins its review from that tip, and unit 90 S2 has the report pass at the close. Any other
+  start there, and another end, is refused by the same line. A range this node cannot tell keeps unit 109
+  S5's refusal. Observed by AC1, AC2, and the two tips by `check_range_reads` in
+  `tools/loop/deploy_fixture.py`.
 - **S3** — The order. S2 runs ahead of `write_review_patches`, so a refused report files nothing.
   Observed by AC2.
 - **S4** — The binding is the review's. With no write, the `landing` term reads bytes the review agent
@@ -81,6 +88,7 @@ wrote.
 
 - `tools/loop/deploy_items.py`: S1, S2, S3
 - `tools/loop/deploy_fixture.py`: the cases of §6
+- `help/deploy.md`, `tools/loop/README.md`: the user docs of §5
 
 ### Alternatives rejected
 
@@ -95,7 +103,7 @@ wrote.
 - risks — a report from before the harness's opening rule states no range and is refused; a landing review is always newer than that rule.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `help/deploy.md` and `tools/loop/README.md` state the line a refused report prints, and its two words, `none` and `ambiguous`.
 
 ## 6. Acceptance criteria
 
@@ -104,7 +112,8 @@ wrote.
   `git status --porcelain` lists no change to the report.
   Red when: a foreign report gets this landing's range and passes every term.
 - **AC2** — When it runs on a report stating no range, and on one stating two, it exits 2 printing `none`
-  and `ambiguous`, and the intake stub's log is empty.
+  and `ambiguous`, and every patch request under the clone's own `.git/requests` is the same before and
+  after each refusal.
   Red when: a refused report files findings, or an unbound report is disposed.
 - **AC3** — When it runs twice on an honest report, `git hash-object <report>` prints one value before
   and after.
@@ -126,6 +135,7 @@ none
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 130, 131, 132, 135, 138); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §10 · re-grounded on HEAD `04fefcde5c`: the retired reuse lookup gives way to the scout's record, and units 14 and 90 were re-read and still say what this spec quotes; no scope, design or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-28 · §2 S2, §4 Files touched, §5 user docs, §6 AC2 · the built unit's deviation records folded, each checked against the pass commit `36246a9009`: 2026-12-28-build-DEPL-dShippedRelease-110-deviation-996 (a report that starts at the derived tip is disposed on the node whose lander recorded a later one), 2026-12-28-build-DEPL-dShippedRelease-110-deviation-997 (`help/deploy.md` and the loop kit's README state the refusal's line), 2026-12-28-build-DEPL-dShippedRelease-110-deviation-998 (nothing filed is read off the clone's own patch requests, not a stub's log); by the brief 2026-12-28-prompt-DEPL-dShippedRelease-110-fold. No status, and no criterion's label or number, moved.
 
 ## 10. Reuse audit
 
