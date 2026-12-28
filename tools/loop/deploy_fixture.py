@@ -18,7 +18,8 @@ run again after the disposal (DEPL-dShippedRelease-60), its field forged
 report read through the review harness kit's own parser or where no such kit is
 (DEPL-dShippedRelease-116), and that field before any review was fired (DEPL-dShippedRelease-79), walked from there for the first
 time (DEPL-dShippedRelease-80) by the walk itself, to its close or held ahead of the notice (DEPL-dShippedRelease-108), and the
-record of a review that found nothing, whose harness returns no report (DEPL-dShippedRelease-113), each
+record of a review that found nothing, whose harness returns no report (DEPL-dShippedRelease-113), walked from that return to
+its close, and from the return of a review that deferred nowhere (DEPL-dShippedRelease-114), each
 over a scratch world of its own. Every review report that a case plants is `render_review_report`'s, whose opening is the one the
 review harness orders (DEPL-dShippedRelease-111), and one that is wrong on purpose is that text with one thing altered.
 
@@ -1590,9 +1591,9 @@ def check_clean_record(w, sha):
     stood = read_state()
     got = {what: run_record(text) for what, text in (
         ("report", render_clean_return(report="r.md")), ("pending", render_clean_return(pending=["lens-a"])),
-        ("exit", render_clean_return(exit="deferred-platform", pending=["lens-a"])), ("round", render_clean_return(round="1")))}
-    w.check("DEPL-dShippedRelease-113 AC3: a return with a report, one with an agent that did not come back and one that was deferred "
-            "are refused by the key that says so, and write nothing", got == {
+        ("exit", render_clean_return(exit="halted")), ("round", render_clean_return(round="1")))}
+    w.check("DEPL-dShippedRelease-113 AC3: a return with a report, one with an agent that did not come back and one that did not run to "
+            "its end are refused by the key that says so, and write nothing", got == {
                 what: (2, "%snot a clean return · %s\n" % (head, what)) for what in got} and read_state() == stood, got)
     got = [run_record(text) for text in ("{not json", "[]", "")]
     w.check("DEPL-dShippedRelease-113 AC3: and so is a file that does not parse or holds no return", [rc for rc, _said in got] == [2] * 3
@@ -1653,6 +1654,18 @@ def check_clean_record(w, sha):
             di.read_report_verdict(kept) == "CLEAN" and di.read_report_facts(kept, w.a)["rows"][0]["verdict"] == "refuted" and
             dict(read_record(w, w.a, sha)[2])["review"] == "disposed · 0 finding(s) · " + folder + name, (rc, said, kept))
     (w.a / folder / name).unlink()
+    write_landing_plant(w, sha, units=unit, core="green", review="pending")
+    with mock.patch.object(di, "write_core_fields", lambda *_args: di.NOT_RECORDED):
+        rc, said = run_record(render_clean_return())
+    left = read_records()
+    w.check("DEPL-dShippedRelease-114: where the disposal answers 2 since the field's write failed, the record stays beside a field "
+            "that is pending", (rc, list(left.values())) == (2, [record]) and dict(read_record(w, w.a, sha)[2])["review"] == "pending", (
+                rc, said, left))
+    rc, said = run_record(render_clean_return())
+    w.check("DEPL-dShippedRelease-114: and a second run disposes that one, and writes no other", (rc, read_records()) == (0, left) and dict(
+        read_record(w, w.a, sha)[2])["review"] == "disposed · 0 finding(s) · " + folder + next(iter(left), ""), (rc, said, read_records()))
+    for name in left:
+        (w.a / folder / name).unlink()
 
 
 def check_count_reads(w):
@@ -1939,6 +1952,58 @@ def check_review_first_walk(w, sha):
             (again[0], held, log) == (3, "pending", []) and "review — %s · pending · owed\n" % owed[:8] in first and
             again[1].splitlines() == ["review — %s · pending · fired already" % owed[:8], first.splitlines()[-2]],
             (first[-1500:], again, held, log))
+    check_review_returned(w, owed)
+
+
+def check_review_returned(w, sha):
+    """DEPL-dShippedRelease-114 AC1 and AC2 over the landing of `sha`, whose own tree owes it a review, one the walk fired and is held
+    on: what the harness returned, driven from there. A review whose agents died is no result: its return writes no record and moves
+    no field, and the close is held on. The one that is run again and finds nothing is written down, and the walk run again passes
+    it, lands its record and closes the build, with no owner item. A deferred return that comes after that changes nothing.
+    WHAT IT DOES NOT CHECK: that a harness whose agents died returns these keys, by `render_clean_return`."""
+    given, folder = w.top / "return.json", "memory/builds/%s/reviews/" % di.FX_BUILD
+
+    def run_record(harness_return):
+        """The verb's `(exit, output)` over that return, saved outside the clone."""
+        given.write_text(json.dumps(harness_return), encoding="utf-8")
+        return w.run_verb(w.a, "record-clean", sha, str(given))
+
+    def read_state():
+        """What a refusal has to leave as it was: the clone's commit and status, and the landing record's ref."""
+        return read_session_tree(w), w.read_ref("%s/%s" % (di.LANDING_NS, sha))
+    held, stood = "landing review — %s · deferred-platform · " % sha[:8], read_state()
+    dead = render_clean_return(exit="deferred-platform", pending=["find:deploy", "verify:batch-1"], lensesDead=1, roundCount=None,
+                               note="DEFERRED: 1/3 lenses died and the survivors found nothing")
+    got = [run_record(said) for said in (dead, {**dead, "pending": ["synth"], "confirmed": 2, "round": None}, {**dead, "pending": []})]
+    printed = read_record(w, w.b, sha)[1]
+    w.check("DEPL-dShippedRelease-114 AC2: a deferred return is held, exit 3, whatever else it says, the agents that did not come back "
+            "named, and it writes no record and leaves the field pending", got == [
+                (3, held + named + "\n") for named in ("find:deploy, verify:batch-1", "synth", "-")] and read_state() == stood and
+            "review\tpending" in printed.splitlines(), (got, printed, read_state(), stood))
+    got = [run_record(said) for said in ({**dead, "report": "r.md"}, {k: v for k, v in dead.items() if k != "report"})]
+    w.check("DEPL-dShippedRelease-114 S1: and one that holds a report, or does not say that there is none, is refused by that key", got ==
+            [(2, "record-clean — %s · not a clean return · report\n" % sha[:8])] * 2 and read_state() == stood, got)
+    rc, said = run_reviewed_close(w, sha)
+    w.check("DEPL-dShippedRelease-114 AC2: and the close is held on the review", rc == 3 and "close — %s · held · check_landing_review · "
+            "pending\n" % di.FX_BUILD in said, (rc, said))
+    rc, said = run_record(render_clean_return())
+    field = dict(read_record(w, w.b, sha)[2])["review"]
+    report = field.rpartition(" · ")[2]
+    w.check("DEPL-dShippedRelease-114 AC1: the review run again, which found nothing, is on record and disposed", rc == 0 and field ==
+            "disposed · 0 finding(s) · " + report and report.startswith(folder) and (w.a / report).is_file(), (rc, said, field))
+    stood = read_state()
+    got = run_record(dead)
+    w.check("DEPL-dShippedRelease-114 S1: a deferred return that comes after it changes nothing, and what stands is printed", got == (
+        0, "record-clean — %s · %s\n" % (sha[:8], field)) and read_state() == stood, got)
+    rc, said = run_deploy(w, w.a, "run", di.FX_BUILD, sha)
+    run_fixture_git(w.a, "fetch", "-q", FIXTURE_REMOTE)
+    made = di.read_close_commit(di.FX_BUILD, sha, w.read_ref(di.FX_MAIN), w.a)
+    w.check("DEPL-dShippedRelease-114 AC1: the walk run again lands that record with the build's transition and closes on it, nothing "
+            "called forged", rc == 0 and "review — %s · %s\n" % (sha[:8], field) in said and "close — %s · closed · %s\n" % (
+                di.FX_BUILD, sha[:8]) in said and "forged" not in said and made and di.read_report_verdict(read_git(
+                    w.hub, "show", "main:" + report)[1]) == "CLEAN", (rc, said[-1500:], made))
+    raised = [row for row in di.read_mail_table("project", w.a) if row["kind"] == "question" and row["from-build"] == di.FX_BUILD]
+    w.check("DEPL-dShippedRelease-114 AC1 and S3: and no owner item was raised on the way", not raised, raised)
 
 
 def check_review_pin(w, sha, bare):
@@ -3264,7 +3329,8 @@ CASES = {
                       check_engine_landed, {}),
     "engine-close": ("one red landing walked under its bar, its close held by each term, waited on, and recorded",
                      check_engine_close, {}),
-    "landing-written": ("a landing recorded in one clone, read in the other, and walked to its close, and one its review holds",
+    "landing-written": ("a landing recorded in one clone, read in the other, and walked to its close, and one its review holds "
+                        "until a return of that review disposes it",
                         check_landing_written, {}),
     "core-republish": ("a failed publication and a refused bar planted", check_core_republish, {}),
     "engine-records": ("one queued landing by the lander typed by hand, its notice, and its records held from landing",
@@ -3319,7 +3385,8 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "review-no-workflows-kit": "core-routes", "review-range-spellings": "core-routes", "review-values": "engine-walk",
               "review-disposed": "core-routes", "review-report-unwritten": "core-routes", "review-unbound-report": "core-routes",
               "review-symbolic-range": "core-routes", "review-trigger-landed": "core-routes",
-              "review-initial": "landing-written", "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",
+              "review-harness-return": "landing-written", "review-initial": "landing-written",
+              "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",
               "record-clean": "core-routes", "record-clean-refused": "core-routes", "record-clean-again": "core-routes",
               "review-first-walk": "landing-written", "review-field-corrupt": "landing-written", "review-no-record": "landing-written",
               "engine-land-order": "landing-written", "engine-recommend-rewalk": "engine-records", "engine-wired": "engine-walk"}

@@ -13978,6 +13978,11 @@
       "file": "tools/loop/deploy_fixture.py"
     },
     {
+      "id": "check_review_returned",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_review_rounds_step",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -19421,6 +19426,11 @@
       "id": "derive_default_tip",
       "kind": "function",
       "file": "tools/runtime/ratify.py"
+    },
+    {
+      "id": "derive_deferred_agents",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "derive_defined_ids",

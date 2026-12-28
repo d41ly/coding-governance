@@ -374,12 +374,19 @@ table of the refuted findings where there were any. Then it files that record as
 |---|---|---|
 | `record-clean — <sha> · <record>`, then `dispose — <sha> · disposed · 0 finding(s) · <record>` | 0 | the clean review is on record |
 | `record-clean — <sha> · disposed · …` | 0 | the review of this landing was finished before. Nothing changed |
+| `landing review — <sha> · deferred-platform · <names>` | 3 | a part of the review never came back, and `<names>` says which, or `-` where the return does not. That is no result: no record is written, and `review` stays as it was |
 | `record-clean — <sha> · not a clean return · report` | 2 | the review wrote a report. File it with `dispose-landing` |
-| `record-clean — <sha> · not a clean return · exit`, or `· pending` | 2 | the review did not finish, so it says nothing about the landing. Run the review again |
+| `record-clean — <sha> · not a clean return · exit`, or `· pending` | 2 | the review did not say that it finished, or it names a part that did not. Run the review again |
 | `record-clean — <sha> · not a clean return · round`, `· note` or `· appendix` | 2 | the file is not what the review harness returned, or not all of it. Save the whole return |
 | `deploy.record-clean — refused · <why>` | 2 | the file does not read, this machine cannot tell the range of the landing, or another record of this landing is there already. The line says which |
 
-On exit 2 no record is written. If a run stops halfway, run it again: it takes the record that it left, and writes no second one.
+**A review that deferred is not a clean one.** The harness returns `exit: "deferred-platform"` where one of its agents died or hit a
+usage limit, with `report: null` as a clean review has. `close` keeps waiting on it. Run the review again with the same arguments,
+save the new return, and run `record-clean` on that one.
+
+A return that is refused leaves no record. One can stay where the command got as far as `record-clean — <sha> · <record>` and the last
+step did not finish: the write of the `review` field failed, or the run was stopped. Then `review` is still `pending`. Run the same
+command again: it takes the record that is there and writes no second one.
 
 You do not commit the report, or the record. `unlease` commits it and lands it with the other records of the build.
 
