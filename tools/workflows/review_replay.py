@@ -61,13 +61,16 @@ defect in the range. A candidate-only finding may be a real defect the past revi
 listed and never counted as a false positive: there is no precision figure here. The tool decides
 nothing — a scored run exits 0 at any recall.
 
-THE FACTS (DEPL-dShippedRelease-116). `--facts` scores nothing: it prints what a report's appendix says as
-one line of JSON, for a kit that imports no sibling and so reads this process. `table` is `ok`,
+THE FACTS (DEPL-dShippedRelease-116). `--facts` scores nothing: it prints what a report states as one line of
+JSON, for a kit that imports no sibling and so reads this process. `table` is what its appendix is, `ok`,
 `no-appendix` or `malformed`; `rows` holds EVERY row by its column names, a refuted one too, and is empty
-beside the other two; `why` says what is wrong, empty beside `ok`. A null cell is the appendix's `-`. The
+beside the other two; `why` says what is wrong, empty beside `ok`. A null cell is the appendix's `-`.
+`range` is the range its opening states, by `read_report_range` (DEPL-dShippedRelease-109): `[base, head]` in
+lower case and as long as the report spells them, `none`, or `ambiguous` where it states two. The
 report is a path, or `-` for its bytes on stdin, read as UTF-8 either way, and the line is ASCII, so no
 console code page touches either end. It exits 0 on any report it could read, since each state is an answer.
 It holds no count against the one the report states: that is the replay's refusal, in `parse_appendix_rows`.
+Nor does it know which range the report should state: that is the caller's.
 
 THE SCORING CORE lives in `replay_scorer.py`, the replay scorer factory, as its `review-replay`
 instance; this file is that instance's adapter: the CLI, the printer, the corpus listing and the
@@ -92,13 +95,13 @@ import replay_scorer  # noqa: E402
 from replay_scorer import (  # noqa: E402 -- the review-replay instance's scoring core, which lives in the factory
     SERVES_PREFIX, SPEC_SERVES_PREFIX, check_same_file, extract_line_ref, extract_range, extract_section_ref,
     extract_stated_count, extract_subject_pins, extract_tag_ref, measure_recall, measure_replay, parse_appendix_rows,
-    parse_candidates, parse_record_findings, read_appendix_table, read_record_kind)
+    parse_candidates, parse_record_findings, read_appendix_table, read_record_kind, read_report_range)
 
 ROUND_LINE = re.compile(r"\bRound:\W{0,4}(\d+)")
 ROUND_FILE = re.compile(r"round(\d+)\.md$", re.IGNORECASE)
 #: The arm count `--selftest` must reach. An arm stranded past an early exit is the one defect a
 #: per-arm verdict cannot see, so the runner compares what ran against this.
-ARMS_DECLARED = 28
+ARMS_DECLARED = 30
 
 
 def print_score(known_path, known, candidate_path, candidates, window, score, mode="diff-review"):
@@ -217,11 +220,13 @@ def print_report_facts(src):
     """`--facts`: the one line of JSON over the report at the path `src`, or `-` for stdin -> 0, or 2 where it does not read."""
     try:
         raw = sys.stdin.buffer.read() if src == "-" else pathlib.Path(src).read_bytes()
-        rows, err = read_appendix_table(raw.decode("utf-8"))
+        text = raw.decode("utf-8")
     except (OSError, UnicodeDecodeError) as exc:
         print(f"replay: REFUSED — {exc}", file=sys.stderr)
         return 2
-    print(json.dumps({"table": err.split(":", 1)[0] if err else "ok", "why": err or "", "rows": rows or []}))
+    rows, err = read_appendix_table(text)
+    print(json.dumps({"table": err.split(":", 1)[0] if err else "ok", "why": err or "", "rows": rows or [],
+                      "range": read_report_range(text)}))
     return 0
 
 
@@ -345,6 +350,21 @@ def run_selftest():
 
     # Its stated count disagrees with its rows, which `--facts` leaves to the replay.
     facts_text = APPENDIX.format(stated=9, rows=CANDIDATE_ROWS.replace("not reachable", "not reach" + chr(0xe9) + " \\| -"))
+
+    def run_range(*opening, body=""):
+        """The `range` that `--facts` prints for a report whose opening holds the lines `opening`, and its body `body`."""
+        text = "\n".join([SERVES_PREFIX + " X-1", "", *opening, "", "## Verdict: CLEAN", "", body, "## Appendix"])
+        rc, facts, _line = run_facts(text.encode("utf-8"))
+        return facts["range"] if rc == 0 else rc
+
+    base, head, foreign = "1234567890" * 4, "abcdef0123" * 4, "9" * 40
+    whole = f"{base}...{head}"
+    # Each label and tail is one the harness's synthesis wrote: its prompt orders the line and spells no label.
+    spellings = {
+        f"**Reviewed range:** `{whole}`. **ROUND 1.**": [base, head], f"Range reviewed: {whole}": [base, head],
+        f"Range: {base}..{head}": [base, head], f"Reviewed range: `{whole.upper()}` · ROUND 1": [base, head],
+        f"Reviewed range: `{base[:8]}...{head[:8]}` · ROUND 1": [base[:8], head[:8]],
+        f"Range `{base[:8]}..{head[:7]}`, whole `{whole}`": [base, head]}
     arms = [
         ("known-legacy-parse", lambda: None if known3 and [i["id"] for i in known3["items"]] == ["F1", "M1"]
             and known3["items"][0]["path"] == "src/a.sh" else f"got {known3!r}"),
@@ -451,6 +471,13 @@ def run_selftest():
             run_facts(facts_text.encode("utf-8")), run_facts(facts_text.replace("\n", "\r\n").encode("utf-8")))),
         ("facts-refusals", lambda: (lambda undecoded, mixed: None if undecoded == mixed == (2, None, "")
             else f"got {undecoded!r} / {mixed!r}")(run_facts(b"\xff"), run_facts(b"", "--known", "k.md"))),
+        ("facts-range-spellings", lambda: next((f"{said!r} read as {got!r}, not {want!r}" for said, want in spellings.items()
+            for got in (run_range(said),) if got != want), None)),
+        ("facts-range-opening", lambda: (lambda got: None if got == [[base, head], "ambiguous", "ambiguous", "none", "none", "none"]
+            else f"got {got!r}")([
+            run_range(f"Range: {whole}", body=f"it quotes {foreign}...{head}"),
+            run_range(f"Range: {whole}", f"after {foreign}...{base}"), run_range(f"Range: {whole}, not {foreign}...{head}"),
+            run_range("no range here", body=whole), run_range(f"Range: {base}...HEAD"), run_range(f"Range: {base[:6]}...{head}")])),
     ]
     passed = ran = 0
     for name, arm in arms:
@@ -476,7 +503,7 @@ def main(argv):
     ap.add_argument("--known", metavar="RECORD")
     ap.add_argument("--candidate", metavar="REPORT")
     ap.add_argument("--corpus", nargs="+", metavar="DIR")
-    ap.add_argument("--facts", metavar="REPORT", help="print the appendix's state and every row of it as one JSON line; - reads stdin")
+    ap.add_argument("--facts", metavar="REPORT", help="print the appendix's state, every row of it and the range the opening states as one JSON line; - reads stdin")
     ap.add_argument("--known-set", metavar="SRC")
     ap.add_argument("--matched", metavar="SRC")
     ap.add_argument("--window", type=int, default=10)

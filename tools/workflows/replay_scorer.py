@@ -276,22 +276,37 @@ def read_record_kind(text):
     return None
 
 
+def extract_opening_lines(text, stop):
+    """The lines after the first non-blank one, the binding line, and ahead of the first that starts with `stop`, or to the
+    end where none does."""
+    lines = text.replace("\r\n", "\n").split("\n")
+    start = next((i for i, line in enumerate(lines) if line.strip()), len(lines)) + 1
+    return lines[start:next((i for i, line in enumerate(lines) if i >= start and line.startswith(stop)), len(lines))]
+
+
 def extract_subject_pins(text):
     """Every `(path, hex)` pin AFTER the binding line and before the first `## `, one line or one per bullet."""
-    lines = text.replace("\r\n", "\n").split("\n")
-    start = next((i for i, line in enumerate(lines) if line.strip()), len(lines))
-    pins = []
-    for line in lines[start + 1:]:
-        if line.startswith("## "):
-            break
-        pins += SUBJECT_PIN.findall(line)
-    return pins
+    return [pin for line in extract_opening_lines(text, "## ") for pin in SUBJECT_PIN.findall(line)]
 
 
 def extract_range(text):
     """`(base, head)` from the first hex..hex or hex...hex token; a symbolic end matches nothing."""
     m = RANGE.search(text)
     return (m.group(1).lower(), m.group(2).lower()) if m else None
+
+
+def read_report_range(text):
+    """The range a review report says it read, a lower-case `(base, head)`, or `none`, or `ambiguous` where it states two.
+
+    Read from the opening alone, the lines between the binding line and the first `## Verdict:`, so a range the body quotes
+    is never the report's, and by the `RANGE` token whatever the label beside it (DEPL-dShippedRelease-109). One range
+    written in two lengths is one, answered by its longest ends.
+    """
+    pairs = {(base.lower(), head.lower()) for line in extract_opening_lines(text, "## Verdict:") for base, head in RANGE.findall(line)}
+    if not pairs:
+        return "none"
+    whole = tuple(max(ends, key=len) for ends in zip(*pairs))
+    return whole if all(end.startswith(cut) for pair in pairs for end, cut in zip(whole, pair)) else "ambiguous"
 
 
 def extract_stated_count(text):

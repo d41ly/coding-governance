@@ -1093,13 +1093,18 @@ scores nothing and prints what a report's appendix says:
   the liveness check below and whose range resolves in this clone, with its round, range and scorable
   count. The summary line puts every scanned record in exactly one bucket. Ranges resolve through
   ONE `git cat-file --batch-check` for the whole corpus.
-- `python3 {kit}/review_replay.py --facts <path|->` — the appendix of one report as one line of JSON, for a
-  kit that imports no sibling (DEPL-dShippedRelease-116). `table` is `ok`, `no-appendix` or `malformed`,
+- `python3 {kit}/review_replay.py --facts <path|->` — what one report states as one line of JSON, for a kit
+  that imports no sibling (DEPL-dShippedRelease-116). Of its appendix, `table` is `ok`, `no-appendix` or `malformed`,
   `rows` holds every row by its column names whatever its verdict, a `-` cell `null`, and `why` says what is
   wrong with a table that is not `ok`. `-` reads the report's bytes on stdin. It exits 0 on any report it could
   read and 2 on one it could not, or beside another mode. It does not hold the rows to the count the report
   states. `read_appendix_table` of `replay_scorer.py` is the one parser under it and under the score, and the
-  loop kit's `read_report_facts` is its caller.
+  loop kit's `read_report_facts` is its caller. `range` is the range the report says it read, by
+  `read_report_range` there (DEPL-dShippedRelease-109): `[base, head]` in lower case and as long as the report
+  spells them, `none`, or `ambiguous` where it states two. It reads the `RANGE` token and never the label beside
+  it, which the synthesis agent words freely, and only in the opening: the lines between the binding line and the
+  first `## Verdict:`, so a range the body quotes binds nothing. A symbolic end such as `HEAD` is no end. Whether
+  the range is the right one is the caller's to know.
 - `python3 {kit}/review_replay.py --selftest` — named arms over inline fixtures, no file
   or git access, then the factory's runner below; red when an arm of either fails or either ran fewer
   arms than its own `ARMS_DECLARED` states. It is the held leg `review-replay selftest`.
