@@ -1,0 +1,29 @@
+// **Serves:** log TOOL-aHonedEdge-4
+// **Caused-by:** TOOL-aHonedEdge-15
+{
+ "bafa90bd9a": {
+  "proven": true,
+  "verdicts": [
+   "proven-less-work"
+  ],
+  "reason": "each part of the proof holds",
+  "seconds": 3910.6
+ },
+ "93846cce2f": {
+  "proven": true,
+  "verdicts": [
+   "proven-smaller"
+  ],
+  "reason": "each part of the proof holds",
+  "seconds": 1161.3
+ },
+ "4fd06d1fad": {
+  "proven": true,
+  "verdicts": [
+   "proven-less-work",
+   "proven-smaller"
+  ],
+  "reason": "each part of the proof holds",
+  "seconds": 668.1
+ }
+}

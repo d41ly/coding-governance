@@ -24,6 +24,10 @@
 | [2026-12-27-build-TOOL-aHonedEdge-4-acceptance-ledger.md](../build/2026-12-27-build-TOOL-aHonedEdge-4-acceptance-ledger.md) | log | — |
 | [2026-12-27-build-TOOL-aHonedEdge-4-deviation-12.md](../build/2026-12-27-build-TOOL-aHonedEdge-4-deviation-12.md) | deviation | — |
 | [2026-12-27-build-TOOL-aHonedEdge-4-deviation-13.md](../build/2026-12-27-build-TOOL-aHonedEdge-4-deviation-13.md) | deviation | — |
+| [2026-12-28-build-TOOL-aHonedEdge-4-10-regrade-result.md](../build/2026-12-28-build-TOOL-aHonedEdge-4-10-regrade-result.md) | log | — |
+| [2026-12-28-build-TOOL-aHonedEdge-4-11-moved-lines.json](../build/2026-12-28-build-TOOL-aHonedEdge-4-11-moved-lines.json) | log | — |
+| [2026-12-28-build-TOOL-aHonedEdge-4-12-regrade-reading.md](../build/2026-12-28-build-TOOL-aHonedEdge-4-12-regrade-reading.md) | log | — |
+| [2026-12-28-build-TOOL-aHonedEdge-4-9-regrade-verdicts.json](../build/2026-12-28-build-TOOL-aHonedEdge-4-9-regrade-verdicts.json) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-1-brief.md) | research | TOOL-aHonedEdge-1 TOOL-aHonedEdge-2 TOOL-aHonedEdge-3 |
 | [2026-12-27-prompt-TOOL-aHonedEdge-4-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aHonedEdge-4-10-builder.md](../prompts/2026-12-27-prompt-TOOL-aHonedEdge-4-10-builder.md) | log | — |
