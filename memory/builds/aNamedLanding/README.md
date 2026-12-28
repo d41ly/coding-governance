@@ -53,7 +53,7 @@ ids TOOL-aNamedLanding-1 TOOL-aNamedLanding-2 TOOL-aNamedLanding-3
 | [TOOL-aNamedLanding-3 — the pre-push hook refuses a push that changes the landing declaration on the remote's default branch](spec/2026-12-28-spec-TOOL-aNamedLanding-3.md) | 3 | 2 | SPECCED | rev-2 | 2026-12-28 |
 <!-- /gen:build-units -->
 
-Records: 26 bound to this build, across 3 record folder(s).
+Records: 34 bound to this build, across 3 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -85,9 +85,9 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 | run state | `RUN.md` |
 | the units | the units table above |
 | briefs | `2026-12-28-prompt-TOOL-aNamedLanding-3-2-spec-writer.md`, `2026-12-28-prompt-TOOL-aNamedLanding-3-1-prompt-writer.md` and 14 more under prompts/ |
-| deviation | `2026-12-28-build-TOOL-aNamedLanding-1-deviation-5.md`, `2026-12-28-build-TOOL-aNamedLanding-1-deviation-4.md` and 3 more under build/ |
+| deviation | `2026-12-28-build-TOOL-aNamedLanding-2-deviation-5.md`, `2026-12-28-build-TOOL-aNamedLanding-2-deviation-4.md` and 8 more under build/ |
 | red-fix | `2026-12-28-build-TOOL-aNamedLanding-1-red-fix-2.md`, `2026-12-28-build-TOOL-aNamedLanding-1-red-fix-1.md` |
-| widen | `2026-12-28-build-TOOL-aNamedLanding-1-widen-2.md`, `2026-12-28-build-TOOL-aNamedLanding-1-widen-1.md` |
-| logs | `2026-12-28-build-TOOL-aNamedLanding-1-1-acceptance-ledger.md` |
+| widen | `2026-12-28-build-TOOL-aNamedLanding-2-widen-4.md`, `2026-12-28-build-TOOL-aNamedLanding-2-widen-3.md` and 2 more under build/ |
+| logs | `2026-12-28-build-TOOL-aNamedLanding-2-1-acceptance-ledger.md`, `2026-12-28-build-TOOL-aNamedLanding-1-1-acceptance-ledger.md` |
 | card ref | `refs/gov/builds/aNamedLanding/card` |
 <!-- /gen:build-routes -->

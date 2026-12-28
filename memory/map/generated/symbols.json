@@ -11803,6 +11803,11 @@
       "file": "tools/memory-tree/ratchet.py"
     },
     {
+      "id": "check_nl_refused",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "check_no_runstate",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
@@ -26038,6 +26043,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "init_nl_fixture",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "init_ob_arm",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -35723,6 +35733,11 @@
       "file": "tools/run-gates/pass_legs.py"
     },
     {
+      "id": "read_declared_tip",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
       "id": "read_declared_utc",
       "kind": "function",
       "file": "tools/runtime/waits.py"
@@ -37348,6 +37363,11 @@
       "file": "tools/govkit/steps/memory_retag.py"
     },
     {
+      "id": "read_heads_status",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.sh"
+    },
+    {
       "id": "read_health_detail",
       "kind": "function",
       "file": "tools/check-wiring.test.sh"
@@ -38405,7 +38425,7 @@
     {
       "id": "read_landing_sh",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "read_landing_ticket",
@@ -39666,6 +39686,11 @@
       "id": "read_next_line",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.test.sh"
+    },
+    {
+      "id": "read_nl_quiet",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "read_no_progress",
@@ -53470,7 +53495,7 @@
     {
       "id": "resolve_remote_sh",
       "kind": "function",
-      "file": "tools/unattended/unattended.sh"
+      "file": "tools/unattended/lib-unattended.sh"
     },
     {
       "id": "resolve_render_inputs",
@@ -56258,6 +56283,11 @@
       "file": "tools/loop/loop_items.py"
     },
     {
+      "id": "run_declared",
+      "kind": "function",
+      "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
       "id": "run_declared_python",
       "kind": "function",
       "file": "tools/codebase-map/gen_map.py"
@@ -57968,6 +57998,11 @@
       "file": "tools/runtime/resume-tick.sh"
     },
     {
+      "id": "run_history_remote",
+      "kind": "function",
+      "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
       "id": "run_ho",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -58871,6 +58906,11 @@
       "id": "run_next",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "run_nl",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "run_no_kit_cases",
@@ -70853,6 +70893,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "write_front",
+      "kind": "function",
+      "file": "tools/unattended/check-pass-order.test.sh"
+    },
+    {
       "id": "write_fx_commit",
       "kind": "function",
       "file": "tools/govkit/steps/kickoff_facts_to_overlay.py"
@@ -71816,6 +71861,11 @@
       "id": "write_new_record",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "write_nl_main",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
     },
     {
       "id": "write_node_fact",

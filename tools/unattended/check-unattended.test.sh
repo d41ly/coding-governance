@@ -7232,6 +7232,41 @@ miss "$out" "a first-commit DATE is read with --diff-filter=A and no --follow"
 rm -f "$TMP/$KIT_REL/probe-date.sh"
 reset_tree
 
+# ---- TOOL-aNamedLanding-2: where the commit the remote advertises for its HEAD declares a landing branch, the
+# ---- records are graded against THAT branch's tip. The remote's HEAD moves to `front`, an unrelated commit
+# ---- holding the declaration alone, so a LANDING record on `main` derives LANDED only for a leg that follows
+# ---- the file. A declaration nobody can follow is one check 9 failure naming the file, never a silent pass;
+# ---- the tip comes out of the `--heads` answer, so each run asks the remote twice, as it always did.
+nl_git=$(command -v git); mkdir -p "$TMPBIN"
+printf '#!/bin/sh\ncase " $* " in *" ls-remote --get-url "*) ;; *" ls-remote "*) echo x >> "%s" ;; esac\nexec "%s" "$@"\n' "$ORIGIN_DIR/nl.log" "$nl_git" > "$TMPBIN/git"
+chmod +x "$TMPBIN/git"
+run_declared() { # the declaration's bytes, for printf %b -> `out` and `rc` of the leg over a remote whose HEAD declares them
+  local _b
+  _b=$(printf '%b' "$1" | git hash-object -w --stdin); _b=$(printf '100644 blob %s\tlanding-branch\n' "$_b" | git mktree)
+  _b=$(printf '040000 tree %s\t.governance\n' "$_b" | git mktree); _b=$(git commit-tree "$_b" -m "the default branch")
+  git push -q -f origin "$_b":refs/heads/front; git --git-dir="$ORIGIN" symbolic-ref HEAD refs/heads/front
+  : > "$ORIGIN_DIR/nl.log"; out=$(PATH="$TMPBIN:$PATH" run); rc=$?
+  same "a declared landing branch costs the leg no third call" "$(grep -c . "$ORIGIN_DIR/nl.log")" "2"
+}
+sed -i 's/^phase: .*/phase: LANDING/' memory/builds/tRun/RUN.md
+git add -A && git commit -q -m "tRun lands" --no-verify
+git push -q -f origin HEAD:main
+run_declared 'main\n'
+hit  "$out" "is an ancestor of the advertised default-branch tip $(git rev-parse HEAD), so the record the push carried is on the remote"
+miss "$out" "UNATTENDED check 9 FAILED"
+miss "$out" "UNATTENDED check 15 FAILED"
+run_declared 'main\nfront\n'
+same "a declaration in two lines fails the leg" "$rc" "1"
+hit  "$out" "UNATTENDED check 9 FAILED — the landing branch this remote declares cannot be followed, so no record was graded against the tip runs land on, and the default branch is no substitute for it: .governance/landing-branch at "
+same "a declaration in two lines is one check 9 line" "$(grep -c 'UNATTENDED check 9 FAILED' <<<"$out")" "1"
+run_declared 'gone\n'
+same "a declared branch the remote does not hold fails the leg" "$rc" "1"
+hit  "$out" "names gone, and the remote origin holds no refs/heads/gone"
+same "a declared branch the remote does not hold is one check 9 line" "$(grep -c 'UNATTENDED check 9 FAILED' <<<"$out")" "1"
+rm -f "$TMPBIN/git"
+git --git-dir="$ORIGIN" symbolic-ref HEAD refs/heads/main; git push -q origin :refs/heads/front; git push -q -f origin "$ANCHOR0":main
+reset_tree
+
 fi   # ---- a re-cut seam of the region-8 span (TOOL-aGraftedHelix-34 S7): the section below is region 7's
 if in_shard 7; then
 cd "$TMP" || exit 2; anchor_restore; read_topo s9   # every section after a re-cut seam starts from the prologue's fixture, refs and remote
@@ -7911,12 +7946,15 @@ fi   # ---- end of the region-8 span, re-cut across the eight regions by TOOL-aG
 # ---- RAISED 1207 -> 1208 by exactly the arm, TOOL-dFullSatchel-3: the check of the policy kit's copy at R1 in region
 # ---- 6, one `same`, so FLOOR_SHARD_6 carries the same +1 and the other seven are untouched. COUNTED off the diff;
 # ---- this pass runs no suite, and its RED-first observation is the close's.
-FLOOR_ASSERTIONS=1208
+# ---- RAISED 1208 -> 1220 by exactly the arms, TOOL-aNamedLanding-2: a leg that follows a declared landing branch and
+# ---- refuses one it cannot follow, 12 in region 1, so FLOOR_SHARD_1 carries the same +12. COUNTED off the block's own
+# ---- lines, and run alone; no suite ran.
+FLOOR_ASSERTIONS=1220
 # THE FLOOR IS MODE-SELECTED, or every shard leg reds forever against the unsharded floor. The
 # per-shard floors carry the SAME proportional discount the unsharded pin does rather than pinning
 # at 100 % of observation, which would red on the first arm anyone legitimately removes. The
 # figure every floor reads is the FLOOR-GRADED count — `$n` at the grade below — never the PASS line.
-FLOOR_SHARD_1=136
+FLOOR_SHARD_1=148
 FLOOR_SHARD_2=160
 FLOOR_SHARD_3=127
 FLOOR_SHARD_4=101

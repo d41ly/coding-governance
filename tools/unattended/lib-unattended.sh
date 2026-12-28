@@ -29,7 +29,9 @@
 # anchored id tests; path containment; the kit's own place in its repository, `derive_self_rel`, which
 # the generated-output resolver and the commit-time remedy both read; "has this pass committed yet";
 # and `read_advertised_head` with `read_history_range`, the one observation of the remote's tip and the
-# one range rule the two history legs share. The same rule admits the resume tick as a third sourcer,
+# one range rule the two history legs share; the remote ladder, and `read_declared_tip` over it, the one
+# step by which every live read of the remote's HEAD follows a declared landing branch. The same rule
+# admits the resume tick as a third sourcer,
 # and the health log's appender, the `health_log_sh` block the driver and the tick both write through,
 # with the `gov_feed_sh` block after it, whose directory lock the driver's locks and the tick's
 # supervisor start claim both take (TOOL-dWellOiledMachine-83); and the adopter's `--check` as a fourth for `read_tick_registration`, the one probe of whether the
@@ -2137,10 +2139,129 @@ read_run_commits() {  # endpoint · base · exclusion-tip…
   GIT rev-list "$_rrc_end" "^$_rrc_base" $_rrc_ex 2>/dev/null
 }
 
+# ------------------------------------------------- the remote ladder, and the declared landing branch's tip
+# The remote ladder (TOOL-dLadderedRemote-2), INLINED byte-identically from the canonical copy
+# named on its marker line and gated by the resolve-python self-test.
+# >>> remote_ladder_sh -- canonical copy: resolve-remote.sh in the gov lib dir (byte-identical; gated)
+# resolve_remote_sh -> RR_REMOTE RR_BRANCH RR_OBSERVED RR_WHY, rc 0; rc 1 with RR_WHY on a refusal.
+# The ladder, row for row, is resolve_remote.py in the gov lib dir: GOV_REMOTE, else the current
+# branch remote unless it is ".", else the ONLY remote; several and none chosen, or a name that is
+# no remote here, refuses naming GOV_REMOTE; no remote at all is RR_REMOTE="" and rc 0. RR_OBSERVED
+# is what <remote>/HEAD names; RR_BRANCH is GOV_DEFAULT_BRANCH, else RR_OBSERVED. Fetches nothing.
+# RR_GIT names the git command, so a caller holding a pinned wrapper function passes it.
+read_landing_sh() { # <rev> -> rc 0 and RR_LANDING, the branch .governance/landing-branch names at <rev>, empty where it holds no file
+  # rc 1 on a refusal, RR_LANDING empty and the reason in RR_WHY. A failed read is never "no file", and a
+  # refusal never prints the content.
+  local _rl_git=${RR_GIT:-git} _rl_row _rl_text _rl_eol _rl_at=".governance/landing-branch at $1"
+  RR_LANDING=""; RR_WHY="$_rl_at cannot be read in this clone. Fetch that commit first."
+  # --full-tree: without it the path is taken from the current directory, and a subdirectory reads "no file".
+  _rl_row=$("$_rl_git" ls-tree --full-tree "$1" -- .governance/landing-branch 2>/dev/null) || return 1
+  [ -n "$_rl_row" ] || { RR_WHY=""; return 0; }
+  case "$_rl_row" in
+    100*" blob "*)
+      _rl_row=${_rl_row#* blob }
+      _rl_text=$("$_rl_git" cat-file blob "${_rl_row%%[[:space:]]*}" 2>/dev/null) || return 1 ;;
+    *) _rl_text="" ;;
+  esac
+  printf -v _rl_eol "\r\n"
+  _rl_text=${_rl_text%"${_rl_text##*[!"$_rl_eol"]}"}
+  # The comparison matters: check-ref-format expands @{-1} to another branch and exits 0.
+  if [ -z "$_rl_text" ] || [ "$("$_rl_git" check-ref-format --branch "$_rl_text" 2>/dev/null)" != "$_rl_text" ]; then
+    RR_WHY="$_rl_at does not hold one line naming one branch. A person corrects it on the remote, then this clone fetches."
+    return 1
+  fi
+  RR_LANDING=$_rl_text; RR_WHY=""
+}
+resolve_remote_sh() {
+  local _rr_git=${RR_GIT:-git} _rr_names _rr_n _rr_list _rr_cur _rr_where _rr_how=GOV_REMOTE _rr_head _rr_bad
+  RR_REMOTE=${GOV_REMOTE:-}; RR_BRANCH=""; RR_OBSERVED=""; RR_LANDING=""; RR_WHY=""
+  _rr_names=$("$_rr_git" remote 2>/dev/null) || _rr_names=""
+  _rr_n=$(printf "%s" "$_rr_names" | grep -c . || true)
+  _rr_list=$(printf "%s" "$_rr_names" | tr "\n" " ")
+  [ -n "$_rr_list" ] || _rr_list=none
+  # FULL refs, never `--short`: a tag or branch sharing the name makes the short form ambiguous.
+  _rr_cur=$("$_rr_git" symbolic-ref --quiet HEAD 2>/dev/null) || _rr_cur=""
+  case "$_rr_cur" in refs/heads/?*) _rr_cur=${_rr_cur#refs/heads/} ;; *) _rr_cur="" ;; esac
+  if [ -z "$RR_REMOTE" ] && [ -n "$_rr_cur" ]; then
+    RR_REMOTE=$("$_rr_git" config "branch.$_rr_cur.remote" 2>/dev/null) || RR_REMOTE=""
+    _rr_how="branch.$_rr_cur.remote"
+    [ "$RR_REMOTE" != . ] || RR_REMOTE=""
+  fi
+  if [ -z "$RR_REMOTE" ] && [ "$_rr_n" -eq 1 ]; then RR_REMOTE=$_rr_names; fi
+  if [ -z "$RR_REMOTE" ] && [ "$_rr_n" -gt 1 ]; then
+    _rr_where="a detached HEAD"; [ -z "$_rr_cur" ] || _rr_where="branch $_rr_cur"
+    RR_WHY="cannot choose a remote: GOV_REMOTE is unset, $_rr_where has no configured remote, and this repository has $_rr_n remotes ($_rr_list). Name it: export GOV_REMOTE=<remote>."
+    return 1
+  fi
+  # A name holding whitespace is no remote: `grep -F` would split it into several patterns.
+  case "$RR_REMOTE" in *[[:space:]]*) _rr_bad=1 ;; *) _rr_bad=0 ;; esac
+  if [ -n "$RR_REMOTE" ] && { [ "$_rr_bad" = 1 ] || ! printf "%s\n" "$_rr_names" | grep -qxF -- "$RR_REMOTE"; }; then
+    RR_WHY="$_rr_how names $RR_REMOTE, which is no remote of this repository ($_rr_list). Name one that is: export GOV_REMOTE=<remote>."
+    RR_REMOTE=""
+    return 1
+  fi
+  if [ -n "$RR_REMOTE" ]; then
+    _rr_head=$("$_rr_git" symbolic-ref --quiet "refs/remotes/$RR_REMOTE/HEAD" 2>/dev/null) || _rr_head=""
+    case "$_rr_head" in "refs/remotes/$RR_REMOTE"/?*) RR_OBSERVED=${_rr_head#"refs/remotes/$RR_REMOTE"/} ;; esac
+  fi
+  # THE ONE HOP: the branch .governance/landing-branch names at that ref is the observed one in its place, and
+  # RR_LANDING is it, else empty. The copy of the file on the named branch is never read.
+  if [ -n "$RR_OBSERVED" ]; then
+    if read_landing_sh "$_rr_head"; then
+      if [ -n "$RR_LANDING" ] && ! "$_rr_git" rev-parse --verify --quiet "refs/remotes/$RR_REMOTE/$RR_LANDING^{commit}" >/dev/null 2>&1; then
+        RR_WHY=".governance/landing-branch at $_rr_head names $RR_LANDING, and this clone holds no refs/remotes/$RR_REMOTE/$RR_LANDING. Fetch it: git fetch $RR_REMOTE +refs/heads/$RR_LANDING:refs/remotes/$RR_REMOTE/$RR_LANDING."
+      fi
+      RR_OBSERVED=${RR_LANDING:-$RR_OBSERVED}
+    elif ! "$_rr_git" rev-parse --verify --quiet "$_rr_head^{commit}" >/dev/null 2>&1; then
+      RR_WHY=""   # a default branch this clone never fetched declares nothing here, and its readers say the ref is missing
+    fi
+    if [ -n "$RR_WHY" ]; then RR_REMOTE=""; RR_OBSERVED=""; RR_LANDING=""; return 1; fi
+  fi
+  RR_BRANCH=${GOV_DEFAULT_BRANCH:-$RR_OBSERVED}
+  return 0
+}
+# <<< remote_ladder_sh
+# TOOL-aNamedLanding-2. THE ONE STEP by which the kit's four live reads of the remote's HEAD follow
+# `.governance/landing-branch`: `observe_anchor` and `read_advertised_tip` in the driver, `read_advertised_head`
+# below, and the kit gate's observation. The file is read AT THE COMMIT THE REMOTE ADVERTISES FOR ITS OWN HEAD,
+# never at a local ref and never on the branch it names, so a run's branch cannot choose the run's anchor.
+# Where a branch is declared the remote is asked ONCE more, for that branch's tip, through the caller's own
+# bounded runner and scratch file; where none is, nothing is asked. A name the remote does not hold is a refusal
+# and never the default branch.
+#
+# A COMMIT THIS CLONE LACKS answers 0 with nothing declared, because its file cannot be read. Every caller then
+# tests that the tip is here and refuses it in its own words, which is why no caller may drop that test.
+#
+# THE ROW IS MATCHED WHOLE: git matches an `ls-remote` pattern at the tail of a ref, so a pushed branch named
+# `x/refs/heads/land` is listed beside `land`, and ahead of it wherever its name sorts first.
+LT_REF=""; LT_SHA=""; LT_WHY=""
+read_declared_tip() { # <runner> <outfile> <remote> <sha of HEAD> -> 0, LT_REF and LT_SHA set, or both empty where nothing is declared
+  # 1 with LT_WHY: the declaration is refused, or the remote holds no such branch. 5: the remote did not answer.
+  # 124: the runner's wall-clock bound fired. The runner takes `<outfile> <git args…>` and prints nothing.
+  local RR_GIT=GIT RR_LANDING="" RR_WHY="" _dt_rc
+  LT_REF=""; LT_SHA=""; LT_WHY=""
+  GIT cat-file -e "$4^{commit}" 2>/dev/null || return 0
+  read_landing_sh "$4" || { LT_WHY=${RR_WHY%.}; return 1; }
+  [ -n "$RR_LANDING" ] || return 0
+  "$1" "$2" ls-remote --exit-code "$3" "refs/heads/$RR_LANDING"; _dt_rc=$?
+  case "$_dt_rc" in
+    0|2) ;;   # 2 is git's own "answered, no matching ref"
+    124) LT_WHY="the observation of refs/heads/$RR_LANDING, the declared landing branch, was killed by this kit's own wall-clock bound, so its tip is unknown"; return 124 ;;
+    *) LT_WHY="the remote $3 did not answer for refs/heads/$RR_LANDING, the declared landing branch, so its tip is unknown"; return 5 ;;
+  esac
+  LT_SHA=$(awk -F'\t' -v ref="refs/heads/$RR_LANDING" '{ sub(/\r$/, "", $2) } $2 == ref && $1 ~ /^[0-9a-f]+$/ { print $1; exit }' "$2" 2>/dev/null)
+  if [ -z "$LT_SHA" ]; then
+    LT_WHY=".governance/landing-branch at $4 names $RR_LANDING, and the remote $3 holds no refs/heads/$RR_LANDING"; return 1
+  fi
+  LT_REF="refs/heads/$RR_LANDING"
+  return 0
+}
+
 # ------------------------------------------------- the advertised tip, for the two history legs
 # TOOL-dUnstuckLanding-17 S1. `pass-order history` and `brief-recorded` grade only the commits the
 # closing run adds on top of the tip the REMOTE advertises, and this is the one place either learns
-# that tip. ONE bounded `ls-remote --symref --exit-code <remote> HEAD`, and nothing else names the tip:
+# that tip. ONE bounded `ls-remote --symref --exit-code <remote> HEAD`, and a second for the landing branch
+# the advertised commit declares, where it declares one (`read_declared_tip`). Nothing else names the tip:
 # never a local ref, never `refs/remotes/<remote>/HEAD`, never an environment variable. Every one of
 # those is a value the graded run controls, and a range the run names is a range the run can empty.
 # The one variable read, GATE_PUSH_BASE, can only refuse the tip, never supply one (M6 below).
@@ -2155,8 +2276,8 @@ read_run_commits() {  # endpoint · base · exclusion-tip…
 # WHOLE history, never to an empty range. An unanswered observation that narrowed the range would be a
 # probe reading zero. The refusals: no remote or more than one, a constant that does not read, a fetch
 # URL that is not the push URL, no working `timeout -k` (the bound would be inert), the bound firing, a
-# remote advertising no HEAD, a tip the push's own ref line contradicts, and an advertised object this
-# clone does not hold.
+# remote advertising no HEAD, a landing declaration that cannot be followed, a tip the push's own ref
+# line contradicts, and an advertised object this clone does not hold.
 #
 # THE FETCH URL MUST BE THE PUSH URL, and in pre-push the tip must be GATE_PUSH_BASE (closing review
 # round 1, M6). `ls-remote` follows `remote.<name>.url` and `insteadOf`, so a run pointing the fetch URL
@@ -2170,6 +2291,19 @@ read_run_commits() {  # endpoint · base · exclusion-tip…
 # defeat a run that points BOTH URLs at one seeded relay, outside pre-push, where nothing ties the tip
 # to the push: both are config the run writes, protocol section 9's limit for a check under its uid.
 ADVH_SHA=""; ADVH_WHY=""
+# CAPTURED THROUGH A FILE, never a command substitution, for the driver's measured reason: a
+# substitution waits for the last inherited write end, which a surviving descendant holds while
+# `timeout` reports on schedule.
+run_history_remote() { # <outfile> <git args…> -> rc (124 = the bound fired); the bounds are its caller's _ah_ locals
+  local _hr_out=$1; shift
+  timeout -k 5s "$_ah_b" \
+    env GIT_TERMINAL_PROMPT=0 \
+        "GIT_SSH_COMMAND=ssh -o ConnectTimeout=$_ah_cb -o BatchMode=yes" \
+    git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" \
+        -c credential.interactive=never \
+        -c "http.lowSpeedLimit=$_ah_lb" -c "http.lowSpeedTime=$_ah_b" \
+        "$@" >"$_hr_out" 2>/dev/null
+}
 read_advertised_head() { # driver path -> 0 with ADVH_SHA set · 1 with ADVH_WHY set
   local _ah_drv=${1:-} _ah_k _ah_l _ah_v _ah_b="" _ah_cb="" _ah_lb="" _ah_rems _ah_n _ah_rem _ah_fu _ah_pu _ah_f _ah_rc _ah_sha
   ADVH_SHA=""; ADVH_WHY=""
@@ -2211,18 +2345,14 @@ read_advertised_head() { # driver path -> 0 with ADVH_SHA set · 1 with ADVH_WHY
     ADVH_WHY="this node has no working 'timeout -k', so the remote observation cannot be bounded"; return 1
   fi
   _ah_f=$(mktemp 2>/dev/null) || { ADVH_WHY="no scratch file could be created to capture the remote advertisement"; return 1; }
-  # CAPTURED THROUGH A FILE, never a command substitution, for the driver's measured reason: a
-  # substitution waits for the last inherited write end, which a surviving descendant holds while
-  # `timeout` reports on schedule.
-  timeout -k 5s "$_ah_b" \
-    env GIT_TERMINAL_PROMPT=0 \
-        "GIT_SSH_COMMAND=ssh -o ConnectTimeout=$_ah_cb -o BatchMode=yes" \
-    git -c "$GIT_PIN_REPLACE" -c "$GIT_PIN_GRAFTADV" \
-        -c credential.interactive=never \
-        -c "http.lowSpeedLimit=$_ah_lb" -c "http.lowSpeedTime=$_ah_b" \
-        ls-remote --symref --exit-code "$_ah_rem" HEAD >"$_ah_f" 2>/dev/null
+  run_history_remote "$_ah_f" ls-remote --symref --exit-code "$_ah_rem" HEAD
   _ah_rc=$?
   _ah_sha=$(awk -F'\t' '{ sub(/\r$/, "", $2) } $2 == "HEAD" && $1 ~ /^[0-9a-f]+$/ { print $1; exit }' "$_ah_f" 2>/dev/null)
+  # FOLLOWED BEFORE THE COMPARISON BELOW: a push moves the declared branch, so GATE_PUSH_BASE is its tip.
+  if [ "$_ah_rc" = 0 ] && [ -n "$_ah_sha" ]; then
+    read_declared_tip run_history_remote "$_ah_f" "$_ah_rem" "$_ah_sha" || { rm -f "$_ah_f"; ADVH_WHY=$LT_WHY; return 1; }
+    _ah_sha=${LT_SHA:-$_ah_sha}
+  fi
   rm -f "$_ah_f"
   case "$_ah_rc" in
     0) ;;

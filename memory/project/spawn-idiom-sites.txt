@@ -256,7 +256,7 @@ tools/runtime/stop-guard.test.sh	cat-file	3	ef4d5554d8e7475fc1fe2e78af0a2fbf83a5
 tools/runtime/stop-guard.test.sh	path-subst	4	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/runtime/stop-guard.test.sh	var-pipe	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/lib-unattended.sh	path-subst	6	ea0c6868d78283c542daa710e6678851292b9c86	widened:2026-11-22-build-TOOL-dWitnessedBar-1-widen-37
-tools/unattended/lib-unattended.sh	var-pipe	6	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
+tools/unattended/lib-unattended.sh	var-pipe	9	9e8c7fda7a939933deafae78ff0b81db5e874249	widened:2026-12-28-build-TOOL-aNamedLanding-2-widen-4
 tools/unattended/pass-tree.test.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/pass-tree.test.sh	printf-subst	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/resume-tick.sh	path-subst	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
@@ -271,7 +271,7 @@ tools/unattended/unattended.sh	date-fmt	7	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d
 tools/unattended/unattended.sh	path-subst	12	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.sh	printf-subst	7	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.sh	pure-fn-subst	41	4e4acaa11ca0be70e9fe729dcb0ebadd9482da8f	widened:2026-12-24-build-TOOL-dFurnishedOrders-72-widen-73
-tools/unattended/unattended.sh	var-pipe	62	ee37d2433ae0c6ebfa7617c9bf5cc251413fa310	widened:2026-12-23-build-TOOL-dMendedMail-15-widen-2
+tools/unattended/unattended.sh	var-pipe	59	ee37d2433ae0c6ebfa7617c9bf5cc251413fa310	widened:2026-12-23-build-TOOL-dMendedMail-15-widen-2
 tools/unattended/unattended.test.sh	cat-file	17	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.test.sh	date-fmt	2	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 tools/unattended/unattended.test.sh	path-subst	12	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

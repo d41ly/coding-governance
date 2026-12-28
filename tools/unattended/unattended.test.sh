@@ -18927,6 +18927,136 @@ hit  "$out" "COMMIT the run-state file"
 same "the primary close freezes no roster" "$(grep -c '^units-at-landing:' "$dl_dir/$DL_R")" "0"
 same "the primary close freezes no asks" "$(grep -c '^asks-at-landing:' "$dl_dir/$DL_R")" "0"
 
+# ================== TOOL-aNamedLanding-2 — A DECLARED LANDING BRANCH IS THE ANCHOR ===============
+# ---- The fixture above with its kit on `land`: the bare remote's HEAD is `main`, which holds the
+# ---- declaration alone and shares no history with the run, so a reader that still answers `main` REFUSES
+# ---- and cannot pass by luck. GOV_DEFAULT_BRANCH and GOV_REMOTE are unset in every call, since an exported
+# ---- one would decide these arms. The stub lander pushes to `main`, so the landing push is made by hand.
+# ---- WHAT THESE DO NOT CHECK: the real lander over the same remote, which its own suite holds.
+nl_shim=$(mktemp -d); nl_git=$(command -v git)
+# Logs each network `ls-remote`, and fails or stalls the call whose number NL_FAIL or NL_STALL names.
+cat > "$nl_shim/git" <<NLG
+#!/usr/bin/env bash
+case " \$* " in
+  *" ls-remote --get-url "*) ;;
+  *" ls-remote "*)
+    printf '%s\n' "\$*" >> "$dl_out/ls.log"; nl_k=\$(grep -c . "$dl_out/ls.log")
+    [ "\${NL_FAIL:-0}" != "\$nl_k" ] || exit 128
+    [ "\${NL_STALL:-0}" != "\$nl_k" ] || sleep 30 ;;
+esac
+exec "$nl_git" "\$@"
+NLG
+chmod +x "$nl_shim/git"
+run_nl() { ( cd "$dl_dir" && unset GATE_SELFTESTS GOV_DEFAULT_BRANCH GOV_REMOTE && export DLOUT="$dl_out" PATH="$nl_shim:$PATH" \
+  && : > "$dl_out/ls.log" && run_main_at_head run_driver "$@" 2>&1 ); }
+read_nl_quiet() { # [an assignment to make after the source] -> `<status>|<ref>|<why>` of the quiet reader, and whatever it printed
+  ( cd "$dl_dir" && unset GOV_DEFAULT_BRANCH GOV_REMOTE && export PATH="$nl_shim:$PATH" && : > "$dl_out/ls.log" \
+    && . "$SCRIPT" && eval "${1:-:}" && read_advertised_tip; printf '%s|%s|%s' "$?" "$ADVQ_REF" "$ADVQ_WHY" )
+}
+write_nl_main() { # the file's bytes for printf %b, or no argument for no file -> the remote's main holds that, fetched
+  local _t _c
+  _t=$(if [ "$#" -gt 0 ]; then
+         _c=$(printf '%b' "$1" | run_dl_git hash-object -w --stdin)
+         _c=$(printf '100644 blob %s\tlanding-branch\n' "$_c" | run_dl_git mktree)
+         printf '040000 tree %s\t.governance\n' "$_c"
+       fi | run_dl_git mktree)
+  _c=$(run_dl_git commit-tree "$_t" -m "the default branch")
+  run_dl_git push -q -f origin "$_c":refs/heads/main; run_dl_git fetch -q origin main
+}
+init_dl_fixture
+run_dl_git checkout -q --detach "$dl_base"
+printf '#!/usr/bin/env bash\nprintf "%%s\\n" "${GATE_PUSH_BASE:-unset}" >> "$DLOUT/bar.env"\necho "bar-stub ran"\n' > "$dl_dir/bin/bar.sh"
+run_dl_git commit -q -a -m "land: the bar records its push base" --no-verify
+nl_land=$(run_dl_git rev-parse HEAD)
+init_nl_fixture() { # write_nl_main's argument -> the run branch at land's tip, and the remote as declared
+  run_dl_git checkout -qf --detach "$nl_land"; run_dl_git clean -qfd
+  run_dl_git branch -qf unit "$nl_land"; run_dl_git checkout -q unit
+  run_dl_git push -q -f origin "$nl_land":refs/heads/land
+  write_nl_main "$@"
+}
+
+# ---- AC1: preflight, close, landing push and `--landed` all name `land`, and `main` never moves.
+init_nl_fixture 'land\n'
+nl_main=$(git --git-dir="$dl_origin" rev-parse main)
+out=$(run_nl --preflight tRun --keepalive-id k1); rc=$?
+same "AC1 the preflight over a declared landing branch exits 0" "$rc" "0"
+same "AC1 the record's anchor is the declared branch and its tip" \
+  "$(sed -n 's/^anchor-\(ref\|sha\): //p' "$dl_dir/$DL_R" | sort | tr '\n' ' ')" "$(printf '%s\n' refs/heads/land "$nl_land" | sort | tr '\n' ' ')"
+add_facts "$dl_dir/$DL_R" "$(printf 'keepalive-reaped: yes\nparked-surfaced: yes\n')"
+run_dl_git add -A >/dev/null && run_dl_git commit -q -m "run state" --no-verify
+nl_c=$(run_dl_git rev-parse HEAD)
+run_dl_git checkout -q --detach "$nl_land"
+run_dl_git merge -q --no-ff "$nl_c" -m "merge: tRun - land onto origin/land" >/dev/null
+run_dl_git update-ref refs/heads/unit "$(run_dl_git rev-parse HEAD)"; run_dl_git checkout -q unit
+rm -f "$dl_out/bar.env"
+out=$(run_nl --close tRun $DLOVR)
+hit  "$out" "phase LANDING, committed at"
+same "AC1 the bar's push base is the declared branch's tip" "$(tail -1 "$dl_out/bar.env" 2>/dev/null)" "$nl_land"
+nl_c=$(run_dl_git rev-parse HEAD)
+run_dl_git push -q origin HEAD:refs/heads/land
+out=$(run_nl --landed tRun); rc=$?
+same "AC1 --landed exits 0" "$rc" "0"
+hit  "$out" "phase LANDED (derived: ${nl_c:0:8} on refs/heads/land at ${nl_c:0:8})"
+same "AC1 the default branch did not move" "$(git --git-dir="$dl_origin" rev-parse main)" "$nl_main"
+
+# ---- AC2: with no file the default branch is the anchor again, and nothing asks for another branch.
+init_nl_fixture
+out=$(run_nl --preflight tRun --keepalive-id k1)
+hit  "$out" "no merge-base against the tip the remote advertises"
+n=$((n+1)); grep -q ' HEAD$' "$dl_out/ls.log" || { echo "FAIL AC2 the shim logged no read of the remote's HEAD, so the count below proves nothing"; st=1; }
+same "AC2 an undeclared remote is asked for no landing branch" "$(grep -c 'refs/heads/land$' "$dl_out/ls.log")" "0"
+
+# ---- AC3: the run's own branch, pushed, names itself. The file is read on the default branch alone.
+init_nl_fixture 'land\n'
+run_nl --preflight tRun --keepalive-id k1 >/dev/null
+mkdir -p "$dl_dir/.governance"; printf 'unit\n' > "$dl_dir/.governance/landing-branch"
+run_dl_git add -A >/dev/null && run_dl_git commit -q -m "a branch that names itself" --no-verify
+run_dl_git push -q -f origin HEAD:refs/heads/unit
+out=$(run_nl --preflight tRun --keepalive-id k1)
+hit  "$out" "anchor refs/heads/land at $nl_land"
+same "AC3 a branch that names itself is not the anchor" "$(read_nl_quiet)" "0|refs/heads/land|"
+run_dl_git push -q origin :refs/heads/unit
+
+# ---- AC4: a declaration nobody can follow is refused as itself, never as another state and never by
+# ---- falling back to `main`; the record gains no anchor and the quiet reader says why, printing nothing else.
+check_nl_refused() { # label · what the preflight prints · what the quiet reader's reason holds · [an assignment for its shell]
+  out=$(run_nl --preflight tRun --keepalive-id k1); rc=$?
+  same "AC4 $1: the preflight refuses" "$rc" "1"
+  hit  "$out" "$2"
+  n=$((n+1)); ! grep -qs '^anchor-' "$dl_dir/$DL_R" || { echo "FAIL AC4 $1: the refused preflight recorded an anchor"; st=1; }
+  out=$(read_nl_quiet "${4:-}")
+  same "AC4 $1: the quiet reader refuses and names no ref" "${out%|*}" "1|${5:-}"
+  hit  "$out" "$3"
+}
+nl_28="UNATTENDED check 28 FAILED — the remote answered and its declared landing branch cannot be followed: .governance/landing-branch at "
+init_nl_fixture 'land\nmain\n'
+check_nl_refused "two lines" "$nl_28" "does not hold one line naming one branch"
+init_nl_fixture ''
+check_nl_refused "an empty file" "$nl_28" "does not hold one line naming one branch"
+init_nl_fixture 'gone\n'
+run_dl_git push -q -f origin "$nl_land":refs/heads/x/refs/heads/gone
+check_nl_refused "a branch the remote does not hold" "names gone, and the remote origin holds no refs/heads/gone" "names gone, and the remote origin holds no refs/heads/gone"
+run_dl_git push -q origin :refs/heads/x/refs/heads/gone
+init_nl_fixture 'land\n'
+export NL_FAIL=2
+check_nl_refused "no answer to the second ask" "UNATTENDED check 27 FAILED — the remote did not answer" "the remote origin did not answer for refs/heads/land"
+unset NL_FAIL
+# The bound is the driver's own constant, so the process under test is a pinned copy with a short one.
+nl_drv="$nl_shim/unattended.sh"; write_pinned_driver "$nl_drv"; mutate "$nl_drv" 's/^REMOTE_BOUND=.*/REMOTE_BOUND="3"/'
+export NL_STALL=2
+nl_script=$SCRIPT; SCRIPT=$nl_drv; nl_mode=$UNATTENDED_HARNESS; UNATTENDED_HARNESS=process
+check_nl_refused "the bound fires on the second ask" "UNATTENDED check 27 FAILED — the remote observation was KILLED by this kit's own wall-clock bound" "was killed by this kit's own wall-clock bound"
+SCRIPT=$nl_script; UNATTENDED_HARNESS=$nl_mode; unset NL_STALL
+# Committed INSIDE the bare remote, so the object is not here. The quiet reader keeps the pair it observed.
+nl_c=$(git --git-dir="$dl_origin" commit-tree "$nl_land^{tree}" -p "$nl_land" -m ahead)
+git --git-dir="$dl_origin" update-ref refs/heads/land "$nl_c"
+check_nl_refused "an unfetched landing tip" "fetch and re-run: refs/heads/land at $nl_c" "the remote advertises refs/heads/land at ${nl_c:0:8}, a tip this clone does not have" "" refs/heads/land
+init_nl_fixture 'land\n'
+out=$( cd "$dl_dir" && env -u GATE_SELFTESTS -u GOV_REMOTE GOV_DEFAULT_BRANCH=main DLOUT="$dl_out" bash "$SCRIPT" --preflight tRun --keepalive-id k1 2>&1 ); rc=$?
+same "AC4 GOV_DEFAULT_BRANCH naming the default branch: the preflight refuses" "$rc" "1"
+hit  "$out" "GOV_DEFAULT_BRANCH names a branch the remote does not declare as its landing branch, and a branch the run can create with one push is not an anchor: env main against advertised refs/heads/land"
+rm -rf "$nl_shim"
+
 cd "$TMP" || exit 2
 rm -rf "$dl_dir" "$dl_out" "$dl_oroot"
 # ---- TOOL-dDerivedDocket-24 — THE INHERITED-RED POLICY at gates-green, the two escape routes and the
@@ -29369,7 +29499,10 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # RAISED 5314 -> 5335 by TOOL-aHonedEdge-12: 21 region-four assertions in the same block, 2 on a trigger that owes
 # nothing and 19 counted either way by its skip branch: 11 over the three stubs, 5 on the held trigger and 3 on the
 # owner's key at the BASE. Counted by reading; no suite ran, and the arms' RED-first observation is the close's.
-FLOOR_ASSERTIONS=5335
+# RAISED 5335 -> 5381 by TOOL-aNamedLanding-2: its declared landing branch block on the in-place fixture, 46
+# region-eight assertions, every one unconditional. COUNTED by a direct run of the block alone, which read 45, and
+# one `hit` added after it; no suite ran.
+FLOOR_ASSERTIONS=5381
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -29779,7 +29912,8 @@ FLOOR_SHARD_7=305
 # RAISED 1658 -> 1659 by TOOL-dRedeemedHarness-8: the same 1 region-eight child-beat assertion, see FLOOR_ASSERTIONS.
 # RAISED 1659 -> 1668 by TOOL-dRedeemedHarness-7: the same 8 region-eight assertions and the tail's 1, see FLOOR_ASSERTIONS.
 # RAISED 1668 -> 1672 by TOOL-dRedeemedHarness-3's fix pass: the same 4 region-eight h9c assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_8=1672
+# RAISED 1672 -> 1718 by TOOL-aNamedLanding-2: the same 46 region-eight declared landing branch assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_8=1718
 # MERGED with local main's reconcile (a30f4589), which raised the unsharded region two's floor by
 # aMendedFleet's 28 arms (2350 -> 2378). Those arms now fall inside regions 2 to 8 and are not
 # re-apportioned here: each shard floor above is a MINIMUM, so arms added on top of it cannot red it.

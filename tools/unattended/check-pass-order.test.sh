@@ -847,6 +847,7 @@ seed_range_fixture() { # -> prints the fixture root; the clone is <root>/work, i
     git checkout -q -b main
     mkdir -p ${PFX}${KIT_NAME} memory/builds/tRange/spec
     cp "$KIT/lib-unattended.sh" "$KIT/unattended.sh" "$KIT/check-pass-order.sh" ${PFX}${KIT_NAME}/
+    seed_fixture_kits "${PFX}$KIT_NAME" memory-tree || exit 2
     printf 'MEMORY_ROOT=memory\nPASS_ORDER_CUTOFF="2026-01-01"\nSHARED_RECORDS="memory/DECISIONS.md memory/backlog"\n' > .unattended.conf
     { printf -- '---\nslug: tRange\nnode: t\nopened: 2026-06-01\nstreams: tooling\nroster: ARCH\nids: ARCH-tRange-1\n---\n# tRange\n'
       printf '<!-- gen:build-index -->\n<!-- gen:build-units -->\n| Unit | Order | Tier | Status | Rev | Last change |\n|---|---|---|---|---|---|\n'
@@ -950,6 +951,33 @@ has   "range push line disagrees: the summary names the reason" "$o" "range whol
 o=$(cd "$T/work" && GATE_PUSH_BASE=$RG_TIP bash "$LEG" 2>&1); rc=$?
 same  "range push line agrees: RANGE mode, exit code" "$rc" "0"
 has   "range push line agrees: the summary names the mode and the tip" "$o" "range ${RG_TIP:0:8}.."
+rm -rf "$T"
+
+# ---- TOOL-aNamedLanding-2: where the commit the remote advertises for its HEAD declares a landing branch, the
+# ---- range starts at THAT branch's tip, and the push's ref line is compared with it. The remote's HEAD moves to
+# ---- `front`, an unrelated commit holding the declaration alone, so a reader that starts there grades the pushed
+# ---- unit and reds. A declaration nobody can follow widens, as every other refusal of the tip does.
+T=$(seed_range_fixture)
+RG_TIP=$(git -C "$T/work" rev-parse origin/main)
+write_front() { # the declaration's bytes, for printf %b -> the remote's HEAD branch holds it, fetched; its commit
+  ( cd "$T/work" || exit 2
+    b=$(printf '%b' "$1" | git hash-object -w --stdin); b=$(printf '100644 blob %s\tlanding-branch\n' "$b" | git mktree)
+    b=$(printf '040000 tree %s\t.governance\n' "$b" | git mktree); b=$(git commit-tree "$b" -m "the default branch")
+    git push -q -f origin "$b":refs/heads/front; git --git-dir=../origin.git symbolic-ref HEAD refs/heads/front; printf '%s' "$b" ) 2>/dev/null
+}
+RG_FRONT=$(write_front 'main\n')
+o=$(cd "$T/work" && env -u GATE_PUSH_BASE bash "$LEG" 2>&1); rc=$?
+same  "range declared: the pushed unit is not re-graded, exit code" "$rc" "0"
+has   "range declared: the range starts at the landing branch's tip" "$o" "range ${RG_TIP:0:8}..$(git -C "$T/work" rev-parse --short=8 HEAD)"
+o=$(cd "$T/work" && GATE_PUSH_BASE=$RG_TIP bash "$LEG" 2>&1); rc=$?
+same  "range declared, push line at the landing branch: exit code" "$rc" "0"
+has   "range declared, push line at the landing branch: the same range" "$o" "range ${RG_TIP:0:8}.."
+o=$(cd "$T/work" && GATE_PUSH_BASE=$RG_FRONT bash "$LEG" 2>&1)
+has   "range declared, push line at the default branch: WHOLE, the two disagree" "$o" "range whole (the tip did not resolve: the remote advertises ${RG_TIP:0:8} and the push's own ref line names ${RG_FRONT:0:8}"
+write_front 'main\nfront\n' >/dev/null
+check_range_whole "declared in two lines" ".governance/landing-branch at "
+write_front 'gone\n' >/dev/null
+check_range_whole "declared and not held" ".governance/landing-branch at "
 rm -rf "$T"
 
 # ---- TOOL-dWitnessedBar-2 AC6: THE UNWITNESSED PASS COMMIT, under each value of `hooks.bypass`. The
