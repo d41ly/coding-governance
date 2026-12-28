@@ -6,10 +6,7 @@ annotations.delivery
 attendance.scope
 autonomy
 budgets.*
-build.closes
 build.push
-build.release-ceiling
-build.release-hold
 build.reuse-check.second-pass
 build.scope
 build.spend-cap

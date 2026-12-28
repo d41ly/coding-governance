@@ -2052,6 +2052,8 @@ tools/loop/deploy_fixture.py::check_review_unjudged.render_words	none	1	198ca4b4
 tools/loop/deploy_fixture.py::check_review_values.run_review	none	1	9ac9fb334e423767d6ee8f42b179645e1be30a3b	seeded
 tools/loop/deploy_fixture.py::check_two_runs.check_step	none	1	e5e19fd6756b9b360516b4a236c3a132958162a0	seeded
 tools/loop/deploy_fixture.py::remove_tree.set_writable	none	1	164c563f09916049ed80f82799b732c8b62169ef	seeded
+tools/loop/deploy_fixture.py::run_hold_sweep.run_loop_verb	none	1	c1c89672a182de932b91d72747dd32442264d01a	seeded
+tools/loop/deploy_fixture.py::run_node_death	none	1	c1c89672a182de932b91d72747dd32442264d01a	seeded
 tools/loop/deploy_items.py::LandingWorld.__init__	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
 tools/loop/deploy_items.py::LandingWorld.write_lease	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
 tools/loop/deploy_items.py::check_two_enqueue.run_beaten	none	1	f29cf71a30fd8d5648b09932643b40bb8d4c800e	seeded
@@ -5235,6 +5237,7 @@ tools/runtime/waits_fixture.py::WaitWorld.run_git	none	1	2a8455a8a737cd33be6609f
 tools/runtime/waits_fixture.py::WaitWorld.run_waits	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/waits_fixture.py::build_wait_world	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/waits_fixture.py::main	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
+tools/runtime/waits_fixture.py::run_case_release_wait.run_released	none	1	c1c89672a182de932b91d72747dd32442264d01a	seeded
 tools/runtime/waits_fixture.py::run_child.write_wake_record	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/waits_fixture.py::run_fixture	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 tools/runtime/waits_fixture.py::set_plant.write_won	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded

@@ -18,10 +18,11 @@ the run ends `waits-fixture: PASS|FAIL — <n> failed`. A case past CASE_BOUND_S
 THE PLANTS, each a break the cases it names must catch, red: `no-cas-no-raised-check`, a sweep whose lost
 compare-and-swap reads as won, whose `raised` check is removed and whose owner item is keyed by the run's time (AC4,
 AC5, AC8); `id-by-time`, a wait id keyed by the run's time (AC1); `wake-unchanged`, a wait read as arrived with its
-`on` tip unchanged (AC2); `wake-ignores-lease`, a wake run with no lease read and none taken (AC3); and
+`on` tip unchanged (AC2); `wake-ignores-lease`, a wake run with no lease read and none taken (AC3);
 `wake-keyed-by-id`, every wake of a wait under one lease name, so its second never runs (`woken-twice`,
-DEPL-dShippedRelease-4 AC15). A dry run that
-writes is a break of `resume-tick.sh`, staged there by whoever observes this arm (AC6).
+DEPL-dShippedRelease-4 AC15); `no-release-hold`, the outcome of a release's wait gone (`release-wait`,
+DEPL-dShippedRelease-5 AC4); and `outcome-once`, a raise whose outcome did not end its wait never run again (the same case).
+A dry run that writes is a break of `resume-tick.sh`, staged there by whoever observes this arm (AC6).
 
 The builds are `fxWait`, `fxFree` and `fxHeld`, not the spec's `fx`: the slug grammar refuses a two-letter slug.
 
@@ -378,11 +379,44 @@ def run_case_woken_twice(w):
             ("AC15 a sweep with nothing declared again runs none", again[0] == 0 and len(w.read_wakes(wid)) == 2, again)]
 
 
+def run_case_release_wait(w):
+    """DEPL-dShippedRelease-5 AC4: a wait on every release's end is declared with its own outcome, and one naming no outcome
+    or the cache's namespace is refused. Its build has no landing record, so the loop kit's program answers exit 1 each time:
+    the outcome is run again by the next sweep, and so is the wake."""
+    sha, on = w.run_git(w.clone, "rev-parse", "HEAD"), "refs/gov/release-exit/"
+
+    def run_released(build, *flags):
+        return w.run_waits("a", "declare", "deploy.released", sha, build, *flags)
+    ok = run_released(FX, "--on", on, "--seconds", "0", "--outcome", "release-hold")
+    bad = [run_released(FREE, "--on", on, "--seconds", "0", "--outcome", "no-such"),
+           run_released(FREE, "--on", "refs/gov/remote/", "--seconds", "0", "--outcome", "release-hold")]
+    refused = w.read_refs(FREE)
+    wid = waits.derive_wait_id("deploy.released", sha, FX)
+    time.sleep(PAST_S)
+    raised = [w.run_waits("a", "sweep") for _ in (1, 2)]
+    state = w.read_wait(wid).get("state")
+    run_released(FREE, "--on", on, "--seconds", str(LONG_S))
+    w.write_on(on + "0" * 40)
+    woken = [w.run_waits("a", "sweep") for _ in (1, 2)]
+    wake = f"wait — wake · deploy.released · {sha} · {FREE} · not done, so the next sweep runs it again"
+    ask = f"deploy.released — {FX} · landing — {sha[:8]} · absent"
+    return [("AC4 the kind, its outcome and the whole namespace are admitted",
+             ok[0] == 0 and f"wait — deploy.released · {sha} · {FX} · deadline " in ok[1], ok),
+            ("AC4 an outcome outside the table and the cache's namespace each exit 2 before any write",
+             [rc for rc, _out in bad] == [2, 2] and not refused, (bad, refused)),
+            ("S2 a raise whose outcome did not end the wait is run again by the next sweep, and raised once",
+             ask in raised[0][1] and "wait — raised" in raised[0][1] and ask in raised[1][1] and "wait — again" in raised[1][1]
+             and "raised 0" in raised[1][1] and state == "raised", (raised, state)),
+            ("S2 a wake that did not get done is run again by the next sweep, and woken once",
+             wake in woken[0][1] and "woken 1" in woken[0][1] and wake in woken[1][1] and "woken 0" in woken[1][1], woken)]
+
+
 CASES = {"declare": run_case_declare, "wake": run_case_wake, "unleased-request": run_case_unleased_request,
          "owner-request-past": run_case_owner_request_past, "two-nodes": run_case_two_nodes,
          "dry-run-tick": run_case_dry_run_tick, "closed-and-holder": run_case_closed_and_holder,
-         "parent-landing": run_case_parent_landing, "woken-twice": run_case_woken_twice}
-PLANTS = ("no-cas-no-raised-check", "id-by-time", "wake-unchanged", "wake-ignores-lease", "wake-keyed-by-id")
+         "parent-landing": run_case_parent_landing, "woken-twice": run_case_woken_twice, "release-wait": run_case_release_wait}
+PLANTS = ("no-cas-no-raised-check", "id-by-time", "wake-unchanged", "wake-ignores-lease", "wake-keyed-by-id",
+          "no-release-hold", "outcome-once")
 
 
 def set_plant(plant):
@@ -404,9 +438,13 @@ def set_plant(plant):
         waits.check_wait_arrived = lambda wait, tip: True
     elif plant == "wake-ignores-lease":
         waits.check_wake_due = lambda wait, claims, name: wait["state"] == "woken"
-        waits.write_wake_lease = lambda repo, wid, act: (0, "planted")
+        waits.write_wake_lease = lambda *_args: (0, "planted")
     elif plant == "wake-keyed-by-id":
         waits.derive_wake_name = lambda repo, wait: wait["id"]
+    elif plant == "no-release-hold":
+        del waits.WAIT_OUTCOMES["release-hold"]
+    elif plant == "outcome-once":
+        waits.WAIT_OUTCOMES["release-hold"].pop("again")
 
 
 def run_child(plant, wakes, argv) -> int:

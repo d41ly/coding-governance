@@ -68,10 +68,7 @@ hook:stop-guard	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:annotations.delivery	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:attendance.scope	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:autonomy	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:build.closes	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:build.push	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:build.release-ceiling	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:build.release-hold	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:build.reuse-check.second-pass	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:build.scope	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:build.spend-cap	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

@@ -857,6 +857,16 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
     any other is exit 2. So after the disposal run `--deploy run` again.
   - `--deploy notify <slug> [<sha>]`: each dependent's `landed` notice found, as the landing's push carried it,
     `already posted`, or posted once. A build whose lease is over is sent nothing: its mailbox is closed.
+  - `--deploy released <slug> [<sha>]` (DEPL-dShippedRelease-5): the release that `build.closes`, as the landing record holds
+    it, waits for. `released — <sha8> · pass · <why>` exit 0: the value waits for none, the release of `<sha>` or of a later
+    commit that contains it verified, the owner answered `close-unreleased`, or no release can come and
+    `policy-file.on-missing-expansion` reads `fallback-reported`; under `refuse` that is exit 2, naming the key. Otherwise it
+    declares the wait `deploy.released`, its deadline the seconds left of `build.release-ceiling`, and `build.release-hold`
+    says what waits: under `close-only`, `released — waiting · close held` exit 0, so the walk ends the leases and `close` is
+    held on `check_released`; under `whole-close`, `released — waiting · whole-close held` exit 3, leases, mail and card as they
+    were, and the holder runs the walk again. Past the deadline, or once a release ended otherwise, the owner gets one item,
+    `release-hold`, answered `keep-waiting` or `close-unreleased`. The node tick's sweep wakes a build whose lease is over and
+    closes it, so nothing of this is run by hand. The answers are the commits of `refs/gov/release-hold/<slug>/<sha>`.
   - `--deploy snapshot <slug>`: the card's terminal snapshot, one commit in this tree.
   - `--deploy unlease <slug> [<sha>]`, under `GOV_DOOR_VERB=deploy.unlease`: the build's mail is copied into its
     folder and, with the snapshot, the review records and, where the close is due, its transition, landed as one records-only
@@ -872,7 +882,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   - `--deploy close <slug> [<sha>]`: the build's transition into `landed`, recorded once every lease and the
     mailbox are over, or, for a landing that handed the lease over, once that lease is at or past the record's
     `handover-epoch`, whatever run holds it, where that epoch is no earlier than `record-epoch` and is the one at which the
-    lease's own history hands this landing over, `forged` else (DEPL-dShippedRelease-123), `build.closes` lets it, the full bar on the landed commit is settled, and the
+    lease's own history hands this landing over, `forged` else (DEPL-dShippedRelease-123), `build.closes` lets it, now or once its release ended, the full bar on the landed commit is settled, and the
     landing's review is disposed or was not placed, which it prints as `landing review — <sha8> · not placed · <value>`. `close — <slug> ·
     held · <term> · <why>` exit 3 names the first that does not hold. A filed red declares one wait, `core-settled`,
     to `flow.wait-ceiling` hours after the landing was recorded: a core verdict of any landing asks the close again,
@@ -888,7 +898,7 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   **`--close` and `--deploy close` are two acts, and neither runs the other.** `--close` is before the push: it
   grades the Definition of Done on the graded merge and commits `LANDING`. `--deploy close` is after the push and
   after `--deploy unlease`: it records that the build is over. Dark behind `RUN_CLAIMS`: `recommend`, `review`, `notify`,
-  `snapshot`, `unlease`, `close` and the walk after the landing print `deploy — dark: RUN_CLAIMS is off` and exit 0;
+  `released`, `snapshot`, `unlease`, `close` and the walk after the landing print `deploy — dark: RUN_CLAIMS is off` and exit 0;
   the items before the landing answer either way, and `land` lands with no queue.
 - `--deploy` — the landing record, `refs/gov/landing/<sha>`, one ref per landed SHA over the empty tree
   (DEPL-dShippedRelease-1). `--deploy record <slug> <sha>` creates it: what landed, how it was gated,

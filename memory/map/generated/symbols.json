@@ -568,6 +568,11 @@
       "file": "tools/runtime/wait_graph.py"
     },
     {
+      "id": "NodeDied",
+      "kind": "class",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "Note",
       "kind": "class",
       "file": "tools/memory-tree/annotations.py"
@@ -11363,6 +11368,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "check_landed_park",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_lander_mint",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
@@ -14043,14 +14053,29 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "check_release_answers",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_release_due",
       "kind": "function",
       "file": "tools/runtime/wait_graph.py"
     },
     {
+      "id": "check_release_hold",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "check_release_pin",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "check_release_walk",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "check_released",
@@ -23383,9 +23408,19 @@
       "file": "tools/memory-tree/row_grammar.py"
     },
     {
+      "id": "derive_release_clock",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "derive_release_engine",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "derive_release_gap",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "derive_release_ref",
@@ -30386,6 +30421,11 @@
       "id": "measure_join",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
+    },
+    {
+      "id": "measure_keep_waiting",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "measure_killed",
@@ -38738,6 +38778,11 @@
       "file": "tools/memory-tree/routed_commits.py"
     },
     {
+      "id": "read_hold_answers",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_hold_beacon",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
@@ -38748,6 +38793,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_hold_item",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "read_hold_mark",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -38756,6 +38806,16 @@
       "id": "read_hold_seconds",
       "kind": "function",
       "file": "tools/runtime/inflight.py"
+    },
+    {
+      "id": "read_hold_waits",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "read_hold_word",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "read_holder_decisions",
@@ -43011,6 +43071,11 @@
       "id": "read_release_count",
       "kind": "function",
       "file": "tools/run-gates/verdict_flow.py"
+    },
+    {
+      "id": "read_release_exit_for",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_release_line",
@@ -57143,6 +57208,11 @@
       "file": "tools/runtime/progress_fixture.py"
     },
     {
+      "id": "run_case_release_wait",
+      "kind": "function",
+      "file": "tools/runtime/waits_fixture.py"
+    },
+    {
       "id": "run_case_render",
       "kind": "function",
       "file": "tools/runtime/beat.py"
@@ -57919,6 +57989,11 @@
     },
     {
       "id": "run_deploy_record",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "run_deploy_released",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
     },
@@ -59668,6 +59743,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "run_hold_sweep",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "run_holder_cases",
       "kind": "function",
       "file": "tools/runtime/unit_holder.py"
@@ -60636,6 +60716,11 @@
       "id": "run_node",
       "kind": "function",
       "file": "tools/workflows/check_by_design_parity.py"
+    },
+    {
+      "id": "run_node_death",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
     },
     {
       "id": "run_node_facts",
@@ -62468,6 +62553,16 @@
       "file": "tools/integrations/release.py"
     },
     {
+      "id": "run_release_hold",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "run_release_hold_outcome",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
       "id": "run_release_items",
       "kind": "function",
       "file": "tools/integrations/release.py"
@@ -62481,6 +62576,11 @@
       "id": "run_release_pick",
       "kind": "function",
       "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "run_release_program",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
     },
     {
       "id": "run_release_promote",
@@ -62508,6 +62608,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "run_release_step",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "run_release_tick",
       "kind": "function",
       "file": "tools/integrations/release.py"
@@ -62516,6 +62621,16 @@
       "id": "run_release_verify",
       "kind": "function",
       "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "run_release_wake",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
+    },
+    {
+      "id": "run_released_wake",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "run_remote",
@@ -64133,9 +64248,19 @@
       "file": "tools/runtime/lifecycle.py"
     },
     {
+      "id": "run_wait_declare",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "run_wait_graph",
       "kind": "function",
       "file": "tools/runtime/wait_graph.py"
+    },
+    {
+      "id": "run_wait_outcome",
+      "kind": "function",
+      "file": "tools/runtime/waits.py"
     },
     {
       "id": "run_wait_wakes",
@@ -66968,6 +67093,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "set_feed_age",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "set_field",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -67223,6 +67353,11 @@
       "file": "tools/runlog/prose.py"
     },
     {
+      "id": "set_release_policy",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "set_reservation_act",
       "kind": "function",
       "file": "tools/runtime/slots.py"
@@ -67306,6 +67441,11 @@
       "id": "set_wait_closed",
       "kind": "function",
       "file": "tools/runtime/waits.py"
+    },
+    {
+      "id": "set_waits_closed",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "set_wake_age",
@@ -69878,6 +70018,11 @@
       "file": "tools/process-monitor/selftest.py"
     },
     {
+      "id": "test_release_held",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "test_remedy_paths_are_real",
       "kind": "function",
       "file": "tools/codebase-map/selftest.py"
@@ -72303,6 +72448,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "write_exit_plant",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
       "id": "write_extract",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
@@ -73203,6 +73353,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "write_hold_answer",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "write_hold_rounds",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -74075,6 +74230,11 @@
     {
       "id": "write_owner_answer",
       "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "write_owner_answer",
+      "kind": "function",
       "file": "tools/runtime/lifecycle.py"
     },
     {
@@ -74781,6 +74941,11 @@
       "id": "write_release_plant",
       "kind": "function",
       "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "write_release_wait",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "write_relocated",

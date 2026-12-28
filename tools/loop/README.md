@@ -726,6 +726,7 @@ holds the verb the field is refused. It does not check that a verb does its item
 | `current` | `run_deploy_current` | HEAD's place on the advertised tip under `verdict.tree`, and the run-gates kit's `verdict_backends.py read`; it writes the `comparison` record |
 | `mandate` | `run_deploy_mandate` | `autonomy`, then the driver's `--authorization`, a placed patch's ratification or its held gates |
 | `notify` | `run_deploy_notify` | the build's sent mail, for the `landed` message each dependent is owed |
+| `released` | `run_deploy_released` | `closes` of the landing record, `build.release-hold`, and what `run_release_step` reads |
 | `snapshot` | `run_deploy_snapshot` | nothing: the kickoff engine's terminal card follow |
 | `close` | `run_deploy_close` | `check_unleased`, `check_released`, `check_core_settled`, `check_landing_review`, in that order |
 
@@ -1038,6 +1039,40 @@ lease's history, which any push grant can.
 `build-status --slug <slug> --sha <sha>` prints a build's status word at a commit, exit 0 where
 that is closed, for the driver's `--lease acquire --for draw`.
 
+THE WAIT FOR A RELEASE (DEPL-dShippedRelease-5). A landing whose record reads `closes: after-release-verifies` closes once its
+release ended. `run_release_step(build, sha, root)` moves that hold as far as the records on the remote let it go, and every caller asks
+that one function: `--deploy released`, the walk's item; `released-wake`, which the runtime kit's sweep runs where the end of a
+release or an owner's answer arrived; `release-hold`, which it runs past the deadline; and `close`, held on `check_released`. The
+first line that fits is what it does:
+
+| what the remote holds | what it does |
+|---|---|
+| the hold's chain ends on `verified` or `close-unreleased` | nothing more: the close may go on |
+| the newest end of a release that contains the commit reads `verified` | writes `verified`, with that record's id |
+| no environment in `release.environments`, or no integrations kit | what `policy-file.on-missing-expansion` says: exit 2, or a reported pass |
+| the owner's item is answered | writes the answer once, and reads again |
+| the item is open, a release ended otherwise and no answer names that end yet, or the deadline passed | the item raised, or found, and the wait `release-hold` on the answer |
+| anything else | the wait `deploy.released`, with the seconds `derive_release_clock` leaves |
+
+The chain is `refs/gov/release-hold/<build>/<sha>`, one commit per answer, `write_hold_answer` its one writer and
+`read_hold_answers` its one reader. `measure_keep_waiting`, the verb `measure-keep-waiting <slug> <sha>`, counts its `keep-waiting` answers, and
+one more than that count is in the item's key, so an answer counted twice writes nothing the second time, and each ceiling asks one
+question. An answer is mail to the project, posted under the project's name and not the build's, so the wait on it looks at
+`refs/gov/mail/project/`.
+
+`derive_release_clock` counts `build.release-ceiling` from this node's first sighting of the landing record, or of the last
+`keep-waiting`, by the change feed. A node that never saw it counts nothing as elapsed.
+
+No step holds a hold in memory. The sweep writes the wait `raised` before it runs the outcome, and `run_release_hold` closes that wait last, after
+the item and the wait on its answer, so a node that dies in between leaves a `raised` wait, which the next sweep runs again to the
+same item. Under `close-only` the item `released` raises none, since `unlease` is about to prune the build's mail with it: `close`
+asks, after that. A hold that ended goes on to the close by the walk from past `item.deploy.snapshot`, as the items before it
+commit in the tree they run in, and a sweep's tree is anybody's. A close another term holds, exit 3, is asked again
+`CLOSE_AGAIN_S` seconds on.
+
+What this does not check: who wrote the end of a release or an answer, which any push grant can; and an answer whose text names none
+of the two options, which only `--mail answer` typed by hand can post: it reads as no answer, and nothing takes a second one.
+
 `close` judges the terms and writes nothing: exit 0 says the default branch is owed row T3, exit 5 that it holds it. The
 driver then has `landing-records --closing` record that row through `loop_transition.py record`, `release-outcome` a field
 of it where one is given, in a worktree of its own, and lands it by the lander's `--records-after-close`, since the lease
@@ -1081,6 +1116,7 @@ python <prefix>/loop/deploy_items.py check-distill <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py read-core-verdict <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py core-settled <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py derive-red-key <sha> [--root <path>]
+python <prefix>/loop/deploy_items.py released | released-wake | release-hold | measure-keep-waiting <slug> <sha> [--root <path>]
 python <prefix>/loop/deploy_items.py dispose-landing <sha> <report> [--root <the return's root>]
 python <prefix>/loop/deploy_items.py record-clean <sha> <return.json> [--root <path>]
 python <prefix>/loop/deploy_items.py dispose-with-reason <sha> --reason <text> [--root <path>]
@@ -1090,6 +1126,7 @@ python <prefix>/loop/deploy_fixture.py --all
 python <prefix>/loop/deploy_fixture.py --case distill-empty-join
 python <prefix>/loop/deploy_fixture.py --case squash-refuse
 python <prefix>/loop/deploy_fixture.py --case engine-walk
+python <prefix>/loop/deploy_fixture.py --case release-ceiling-twice
 ```
 
 ## The transition record
