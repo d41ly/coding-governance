@@ -43,3 +43,8 @@ it speaks of has already ended.
 
 The M1 arms of `tools/hooks/annotations-read.test.sh`, where the config listing fails or the landed ref moves and the policy
 answers. A failed rename takes the same branch and has no arm. Another kit's mark is not covered.
+
+## What this does NOT say
+
+- It coexists-with `procedure-omits-a-step-its-gate-demands`: there a text people follow leaves out a step, and here a
+  program's own exit leaves its mark in place.
