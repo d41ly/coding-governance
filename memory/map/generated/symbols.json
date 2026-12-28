@@ -15378,6 +15378,11 @@
       "file": "tools/policy/policy.py"
     },
     {
+      "id": "check_unnamed_names",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_unpurposed_list",
       "kind": "function",
       "file": "tools/policy/policy.py"
@@ -20611,6 +20616,11 @@
       "id": "derive_move_scenarios",
       "kind": "function",
       "file": "tools/loop/scenario.py"
+    },
+    {
+      "id": "derive_moved",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "derive_moved_artifacts",
@@ -61323,11 +61333,6 @@
       "file": "tools/runtime/wait_graph.py"
     },
     {
-      "id": "scan_dead",
-      "kind": "function",
-      "file": "tools/improve/prove.py"
-    },
-    {
       "id": "scan_dead_anchors",
       "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
@@ -62520,7 +62525,7 @@
     {
       "id": "scan_unnamed",
       "kind": "function",
-      "file": "tools/improve/selftest.py"
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "scan_unpurposed",

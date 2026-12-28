@@ -8,7 +8,7 @@
 `owed` says whether the build owes the step. `open` measures the build's range, picks the files, makes a clone and
 writes the unit's spec and the improver's task. `settle` grades each commit of that clone with prove.py, puts the
 proven ones into an ordinary batch and a gate batch, and grades each batch again. `settle --apply` stages one batch.
-`settle --drop` ends the step, unless a batch of it is staged or stands on the branch with its unit not CLOSED. None of
+`settle --drop` ends the step, unless a batch whose unit is not CLOSED stands on the branch or a file of it is staged. None of
 them starts an agent, commits, or writes the run-state file: they print those lines. The kit's README holds the record's
 parts and the rules.
 
@@ -25,7 +25,6 @@ What it does NOT see:
   that lands between the staging and the commit.
 """
 import argparse
-import contextlib
 import copy
 import datetime
 import json
@@ -33,6 +32,7 @@ import os
 import pathlib
 import platform
 import re
+import shlex
 import sys
 import tempfile
 import time
@@ -917,22 +917,22 @@ def run_apply(repo, slug, work, unit):
 def derive_landing(top, record, batch):
     """Return the commit by which a batch stands on the branch, or None: the newest one that made or took back its change decides.
 
-    Such a commit has the recorded patch id over the batch's files, forward for a landing and in reverse for a revert.
+    Such a commit has the recorded patch id over the batch's files, forward for a landing and in reverse for a revert. A read
+    of git that fails is a refusal, since it says nothing of the commit.
     """
     files = ["--", *batch["files"]]
     for sha in prove.read_git(top, "rev-list", "--topo-order", "--no-merges", f"{record['Range'].split('..')[1]}..HEAD", *files).split():
         for landed, args in ((True, ("show", "--format=", sha)), (False, ("diff", sha, f"{sha}^"))):
-            with contextlib.suppress(prove.Refused):  # a change with no patch id matches nothing
-                if derive_patch_id(top, *args, *files) == batch["patch"]:
-                    return sha if landed else None
+            if derive_patch_id(top, *args, *files) == batch["patch"]:
+                return sha if landed else None
     return None
 
 
 def run_drop(repo, slug, work, why):
     """End the step with a reason: a settled record, each open unit retired. It needs no clone and no record.
 
-    It refuses while a batch whose unit is not CLOSED is staged or stands on the branch, since the record would say that it
-    was dropped.
+    It refuses while a batch whose unit is not CLOSED stands on the branch or a file of it holds a staged change, since the
+    record would say that it was dropped. The command it prints for a staged change leaves the working tree alone.
     """
     top, folder = resolve_build(repo, slug)
     if not (why := prove.render_plain(why).strip()):
@@ -948,9 +948,13 @@ def run_drop(repo, slug, work, why):
         raise prove.Refused(f"{closed[-1]} is CLOSED, so its batch has landed: revert its commit instead")
     for batch in (batch for batch in record["batches"] if batch["unit"] not in closed):
         unit, files = batch["unit"], batch["files"]
-        if staged := prove.read_git_paths(top, "diff", "--cached", "--name-only", "-z", "--", *files):
-            raise prove.Refused(f"{staged[0]} of the batch of {unit} is staged: commit it, or take it out with "
-                                f"git restore --staged --worktree {' '.join(files)}")
+        if staged := prove.read_git_paths(top, "diff", "--cached", "--no-renames", "--name-only", "-z", "--", *files):
+            held = f"{staged[0]} of the batch of {unit} holds a staged change"
+            if later := prove.read_git_paths(top, "diff", "--name-only", "-z", "--", *files):
+                raise prove.Refused(f"{held}, and {later[0]} a later one: commit them, or sort them out by hand")
+            # the staged files alone, since git refuses the whole command for a path it does not know
+            raise prove.Refused(f"{held}: commit it, or unstage it with git restore --staged -- {shlex.join(staged)}, "
+                                "which keeps it in the working tree")
         if sha := derive_landing(top, record, batch):
             raise prove.Refused(f"the batch of {unit} has landed in {sha[:10]}: set its spec to CLOSED, or revert that commit")
     for batch in record["batches"]:
