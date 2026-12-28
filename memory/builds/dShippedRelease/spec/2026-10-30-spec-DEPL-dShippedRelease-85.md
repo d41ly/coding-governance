@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-85 — `disposed` re-derives its finding count from the report it names
 
-**Status:** INPROGRESS · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,6 +17,7 @@
 | [2026-12-28-build-DEPL-dShippedRelease-85-deviation-977.md](../build/2026-12-28-build-DEPL-dShippedRelease-85-deviation-977.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-85-deviation-978.md](../build/2026-12-28-build-DEPL-dShippedRelease-85-deviation-978.md) | deviation | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-85-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-85-build-brief.md) | research | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-85-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-85-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
 
 <!-- /gen:spec-records -->
