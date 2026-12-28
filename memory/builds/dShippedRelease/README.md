@@ -92,7 +92,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** DEFERRED · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
+**Build status:** INPROGRESS · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
 ids DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12
 ids DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24
 ids DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-32 DEPL-dShippedRelease-33 DEPL-dShippedRelease-34 DEPL-dShippedRelease-35 DEPL-dShippedRelease-36
@@ -168,8 +168,8 @@ ids DEPL-dShippedRelease-164
 | [DEPL-dShippedRelease-115 — no appendix is valid only on a clean verdict, so the guard reads what the count does not](spec/2026-11-01-spec-DEPL-dShippedRelease-115.md) | 14 | 2 | CLOSED | rev-6 | 2026-12-28 |
 | [DEPL-dShippedRelease-116 — one read of a report's appendix, reached through `review_replay.py`'s `--facts` door](spec/2026-11-01-spec-DEPL-dShippedRelease-116.md) | 14 | 2 | CLOSED | rev-7 | 2026-12-28 |
 | [DEPL-dShippedRelease-117 — a report's shape line is compared with its rows where that line exists](spec/2026-11-01-spec-DEPL-dShippedRelease-117.md) | 14 | 2 | CLOSED | rev-6 | 2026-12-28 |
-| [DEPL-dShippedRelease-118 — a row left unadjudicated stops the disposal, so a degraded review certifies nothing](spec/2026-11-01-spec-DEPL-dShippedRelease-118.md) | 14 | 2 | CLOSED | rev-4 | 2026-12-27 |
-| [DEPL-dShippedRelease-129 — a planted `handover-epoch` reaches the chain read, so unit 123 S4's exit 1 is observed](spec/2026-11-01-spec-DEPL-dShippedRelease-129.md) | 14 | 2 | DEFERRED | rev-3 | 2026-12-26 |
+| [DEPL-dShippedRelease-118 — a row left unadjudicated stops the disposal, so a degraded review certifies nothing](spec/2026-11-01-spec-DEPL-dShippedRelease-118.md) | 14 | 2 | CLOSED | rev-5 | 2026-12-28 |
+| [DEPL-dShippedRelease-129 — a planted `handover-epoch` reaches the chain read, so unit 123 S4's exit 1 is observed](spec/2026-11-01-spec-DEPL-dShippedRelease-129.md) | 14 | 2 | INPROGRESS | rev-3 | 2026-12-26 |
 | [DEPL-dShippedRelease-27 — `carries` on the landing record, the `landing` class, publications, `commits.squash` and Codex targets](spec/2026-10-30-spec-DEPL-dShippedRelease-27.md) | 14 | 2 | DEFERRED | rev-7 | 2026-12-27 |
 | [DEPL-dShippedRelease-77 — the engine answers an empty environment, a named service and a failed restart](spec/2026-10-30-spec-DEPL-dShippedRelease-77.md) | 14 | 2 | CLOSED | rev-9 | 2026-12-28 |
 | [DEPL-dShippedRelease-86 — `release.pick` stops at the newest SHA carrying any record for E](spec/2026-10-30-spec-DEPL-dShippedRelease-86.md) | 14 | 2 | CLOSED | rev-6 | 2026-12-28 |
@@ -240,7 +240,7 @@ ids DEPL-dShippedRelease-164
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-3 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 723 bound to this build, across 4 record folder(s).
+Records: 726 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -360,7 +360,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-28-prompt-DEPL-dShippedRelease-95-fold.md`, `2026-12-28-prompt-DEPL-dShippedRelease-95-2-spec-writer.md` and 307 more under prompts/ |
+| briefs | `2026-12-28-prompt-DEPL-dShippedRelease-95-fold.md`, `2026-12-28-prompt-DEPL-dShippedRelease-95-2-spec-writer.md` and 310 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-28-build-DEPL-dShippedRelease-95-deviation-954.md`, `2026-12-28-build-DEPL-dShippedRelease-95-deviation-953.md` and 279 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
