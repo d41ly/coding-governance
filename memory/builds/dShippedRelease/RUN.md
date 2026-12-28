@@ -363,3 +363,7 @@ base: bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f
 2026-12-28T10:47:45Z dispatch · item fb7c9f4f DEPL-dShippedRelease-129 · reason tools/loop/deploy_fixture.py
 
 2026-12-28T10:47:46Z brief · item DEPL-dShippedRelease-129 · reason 21fe2eb2845f memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-129-build-brief.md
+
+2026-12-28T11:15:36Z dispatch · item e4a869f4 DEPL-dShippedRelease-27 · reason tools/loop/deploy_items.py tools/loop/deploy_fixture.py tools/loop/README.md tools/unattended/unattended.sh tools/unattended/unattended.test.sh tools/unattended/README.md tools/push-main.sh tools/push-main.test.sh .githooks/prepare-commit-msg tools/playbook/namespaces.toml tools/playbook/edges.toml tools/memory-tree/record_causes.py tools/runtime/harnesses/codex.toml tools/govkit/govkit.py tools/govkit/selftest.py tools/govkit/codex_targets.py tools/govkit/usage.toml tools/govkit/README.md tools/policy/catalogue.toml tools/policy/unsummarised-keys.txt help/reference/policy.md memory/project/docs-undocumented.txt help/deploy.md
+
+2026-12-28T11:15:38Z brief · item DEPL-dShippedRelease-27 · reason 0b159a308b68 memory/builds/dShippedRelease/prompts/2026-12-28-prompt-DEPL-dShippedRelease-27-build-brief.md
