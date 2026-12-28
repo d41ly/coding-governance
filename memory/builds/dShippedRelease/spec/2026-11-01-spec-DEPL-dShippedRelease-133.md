@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-133 — `dispose-landing` reduces the harness's absolute `report` path to its repo-relative form
 
-**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -19,6 +19,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-133-deviation-1050.md](../build/2026-12-28-build-DEPL-dShippedRelease-133-deviation-1050.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-133-deviation-1051.md](../build/2026-12-28-build-DEPL-dShippedRelease-133-deviation-1051.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-133-deviation-1052.md](../build/2026-12-28-build-DEPL-dShippedRelease-133-deviation-1052.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-133-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-133-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-133-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-133-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-133-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-133-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-133-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-133-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-132 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-134 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-131 DEPL-dShippedRelease-138 |
@@ -39,12 +41,15 @@ unit 83 S1 requires it directly under `memory/builds/<slug>/reviews/`, so an hon
   reads `C:/x`, `c:/x` and `/c/x` as one drive spelling, and for an absolute path strips `base_dir`, the drive
   letter compared without case. A relative path stands, and an absolute path outside `base_dir` raises.
   Observed by AC1, AC2, AC3.
-- **S2** — The argument. `dispose-landing <sha> <report> [--root <dir>]` runs S1 first, `<dir>` the return's `root`
-  key and by default the walk's own toplevel. It reads the file at the reduced path under the walk's root, and
-  writes that reduced path into `disposed · <n> finding(s) · <report path>`. Observed by AC1.
+- **S2** — The argument. `dispose-landing <sha> <report> [--root <dir>]` runs S1 first, `<dir>` the tree the review
+  ran in, the return's `root` key, and by default the tree the verb works on. That tree is the git toplevel of the
+  working directory: the verb's `--root`, which stood before this unit and named it, names the review's tree instead.
+  The verb reads the file at the reduced path under its own tree, and writes that reduced path into
+  `disposed · <n> finding(s) · <report path>`. The fixture's `run_verb` calls this one verb from inside the clone.
+  Observed by AC1.
 - **S3** — The refusal. A path outside `<dir>`, and a reduced path absent from the walk's tree, each refuse, exit 2,
-  printing `dispose — <sha8> · report outside <dir>` or `dispose — <sha8> · report not in this tree`, with `review`
-  keeping its value. Observed by AC2.
+  with `review` keeping its value. The first prints `dispose — <sha8> · report outside <dir> · <report>`, the path as
+  given, and the second `dispose — <sha8> · report not in this tree · <path>`, the reduced one. Observed by AC2.
 - **S4** — The table. Unit 114's row 1 reads `dispose-landing <sha> <path> --root <the return's root>`. Observed by AC1.
 
 ## 3. Non-goals (OUT)
@@ -79,13 +84,17 @@ unit 83 S1 requires it directly under `memory/builds/<slug>/reviews/`, so an hon
 | Minted | Kind | Naming cell |
 |---|---|---|
 | `derive_report_path` | function, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at writing |
-| `--root` | flag of `dispose-landing` | none |
+
+No flag is minted: `--root` of `dispose-landing` stood before this unit, and S2 changes which tree it names.
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`: S1, S2, S3
+- `tools/loop/deploy_items.py`: S1, S2, S3, the fixture's `run_verb` with them
 - `tools/loop/deploy_fixture.py`: the cases of §6
 - `tools/unattended/VERBS.template.md`, rendered to `memory/guides/UNATTENDED-VERBS.md`: the flag
+- `tools/loop/README.md`: how each spelling of a path is answered
+- `help/deploy.md`: the command with `--root`, and what to do on each refusal
+- `memory/map/generated/symbols.json`: the generated symbol list, re-rendered
 
 ### Alternatives rejected
 
@@ -98,29 +107,33 @@ unit 83 S1 requires it directly under `memory/builds/<slug>/reviews/`, so an hon
 - perf / scale — N/A — one string fold per disposal.
 - error / empty / loading states — S3 names the two refused states, and AC2 plants each.
 - observability — each refusal prints the path it read.
-- risks — a review run in another worktree returns that worktree's `root`, and its report must reach this tree by the records landing before disposal; S3's second line says so.
+- risks — a review run in another worktree returns that worktree's `root`, and its report stands only there: the records landing carries a report after its disposal, so none brings it here ahead of one. S3's second line says that the report is not in this tree, and `help/deploy.md` tells a person to copy the file to the same path here and to run the command again. The verb copies nothing; a copy by the verb is `DEPL-dShippedRelease-144`'s.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — `tools/unattended/VERBS.template.md` states the flag.
+- user docs — `help/deploy.md` gives the command with `--root` and what to do on each refusal, `tools/unattended/VERBS.template.md` states the flag, and `tools/loop/README.md` states how each spelling is answered.
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python deploy_fixture.py --case review-harness-return` drives a return whose `report` reads
-  C:/.../memory/builds/fxLand/reviews/<file>.md, `read-landing` prints `review<TAB>disposed · <n> finding(s) · ...`
-  ending in the repo-relative memory/builds/fxLand/reviews/<file>.md, and `--deploy close` passes `path`.
+- **AC1** — When `python deploy_fixture.py --case review-harness-return`, a name of `CASE_NAMES` over the case
+  `landing-written`, drives a return whose `report` is the absolute path of memory/builds/<slug>/reviews/<file>.md in
+  another clone and whose `root` is that clone, over that case's landing, planted `pending` again once its own walk has
+  ended, `read-landing` prints `review<TAB>disposed · <n> finding(s) · ...` ending in the repo-relative
+  memory/builds/<slug>/reviews/<file>.md. The report is pushed by git, and the `close` verb of `deploy_items.py`, asked
+  in the case's process, passes `path`.
   Red when: an honest review with findings prints `forged · path`.
 - **AC2** — When `python deploy_items.py dispose-landing <sha> <report> --root <other>` runs on a path outside
   `<other>`, and on a reduced path absent from the tree, each exits 2 and `review` keeps its value.
   Red when: a report from outside the repo is disposed, or a missing one reads as an empty report.
-- **AC3** — When `python -c` calls `derive_report_path` on C:\x\memory\a.md, c:/x/memory/a.md and
-  /c/x/memory/a.md with `base_dir` C:/x, each returns memory/a.md.
+- **AC3** — When `python deploy_fixture.py --case engine-walk` asks `derive_report_path` in its own process for each
+  row of the table `FX_SPELLINGS`, the rows C:\x\memory\a.md, c:/x/memory/a.md and /c/x/memory/a.md with `base_dir`
+  C:/x each return memory/a.md.
   Red when: a spelling this node's own shells write reads as outside the tree.
 
 ## 7. Gates
 
 `recall floor` · `recall floor arms` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
-New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · an absolute `report` copied from a real harness record, its failing case the value written as given · none
+New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 AC3 · an absolute `report` in another clone over `landing-written`, and the table `FX_SPELLINGS` in `engine-walk`, the failing case of each the value written as given · none
 
 ## 8. Open questions
 
@@ -135,6 +148,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · an absolute `report` 
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 144); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §4, §6 AC1, §10 · re-grounded on HEAD `04fefcde5c`: the harness's return prompt is cited by name and still names no root, the fixture's build takes a slug the driver's grammar admits, and §10 names the two landed path folds and why neither strips a root; no scope moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-28 · §2 S2 and S3, §4 Inventory and Files touched, §5 risks and user docs, §6 AC1 and AC3, §7 · the built unit's deviation records folded, each checked against the pass commit `380c92828a`: 2026-12-28-build-DEPL-dShippedRelease-133-deviation-1048 (each refusal of S3 ends on the path it read, the given one or the reduced one), 2026-12-28-build-DEPL-dShippedRelease-133-deviation-1049 (no landing brings a report here ahead of its disposal, so a person copies it and the verb copies nothing), 2026-12-28-build-DEPL-dShippedRelease-133-deviation-1050 (the loop kit's README, the help page and the generated symbol list), 2026-12-28-build-DEPL-dShippedRelease-133-deviation-1051 (AC1's case is a name over `landing-written`, its landing planted pending again, and AC3's spellings are a table in `engine-walk`) and 2026-12-28-build-DEPL-dShippedRelease-133-deviation-1052 (`--root` stood before and named the tree the verb works on, which is now the git toplevel of the working directory). §5 user docs follows §4, §7's arm line follows §6, and AC1 names the fixture's build as a slug, since no build `fxLand` exists there; by the brief 2026-12-28-prompt-DEPL-dShippedRelease-133-fold. No status, and no criterion's label or number, moved.
 
 ## 10. Reuse audit
 

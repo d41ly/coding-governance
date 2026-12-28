@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-132 — two spellings of one range read as one pair, and what stays ambiguous is priced
 
-**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -14,6 +14,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-132-1-acceptance-ledger.md](../build/2026-12-28-build-DEPL-dShippedRelease-132-1-acceptance-ledger.md) | log | — |
 | [2026-12-28-build-DEPL-dShippedRelease-132-deviation-1047.md](../build/2026-12-28-build-DEPL-dShippedRelease-132-deviation-1047.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-132-deviation-1048.md](../build/2026-12-28-build-DEPL-dShippedRelease-132-deviation-1048.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-132-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-132-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-132-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-132-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-132-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-132-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-132-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-132-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-133 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-134 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-131 DEPL-dShippedRelease-138 |
@@ -26,14 +28,17 @@ Close finding id 22 of `reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-
 id 60 in the minors batch. Unit 109 §5 says the harness's opening holds one range, but S1's read over tracked
 diff-review records gave 7 ambiguous. Three of those state one range twice, at 8 hex in a quoted
 `gotchas.py --for-diff` command and at 40 hex on the range line, and S1's "distinct" does not fold spellings.
-Such a report is refused at exit 2 and the landing holds until an owner answers. This unit folds spellings
-and prices the refusal that remains.
+Left so, such a report is refused at exit 2 and the landing holds until an owner answers. Unit 109 landed the
+fold with its read, so this unit holds it by an arm of its own, states its rule and prices the refusal that remains.
 
 ## 2. Scope (IN)
 
-- **S1** — The fold. In `read_report_range`, two pairs are one when each end of one is a case-insensitive
-  prefix of the same end of the other, and the longer pair is kept. Unit 109 S4's prefix compare then reads one
-  pair however the report spells it. Observed by AC1, AC2.
+- **S1** — The fold, which unit 109 landed in `read_report_range`; no line of that read moves here. Each end is
+  compared on its own, case aside: two pairs are one when each end of either is a cut of the same end of the other,
+  whichever is the shorter, and the longest of each end is kept. Where one spelling cuts the base and the other cuts
+  the head, the pair answered is written whole by neither. Unit 109 S4's prefix compare then reads one pair however
+  the report spells it. This unit adds the arm of §7 that holds the fold, and the docstrings and
+  `tools/workflows/README.md` state its rule and what stays `ambiguous`. Observed by AC1, AC2.
 - **S2** — What remains. Pairs still distinct after S1 read `ambiguous`, unit 110 S2 refuses them at exit 2, and
   `dispose-with-reason` is the way out. The read picks no first pair and no labelled line, because unit 109 S2
   takes the token and never the label. Observed by AC3.
@@ -83,8 +88,9 @@ round 2.
 
 ### Files touched (estimate)
 
-- `tools/workflows/replay_scorer.py`: S1, S2
-- `tools/workflows/review_replay.py`: the arms of §7
+- `tools/workflows/replay_scorer.py`: the docstring of `read_report_range`, which states S1 and S2; the read does not move
+- `tools/workflows/review_replay.py`: the arm of §7, and the module docstring's account of `range`
+- `tools/workflows/README.md`: the rule of S1, and what S2 leaves `ambiguous`
 
 ### Alternatives rejected
 
@@ -99,7 +105,7 @@ round 2.
 - risks — an honest report quoting a second range in its opening is refused, 5 of 419 at `04fefcde5c` (PINNED), and it costs an owner's answer; a first-pair read would bind a report to a range nobody chose.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `tools/workflows/README.md`, whose account of `--facts` states the fold and what stays `ambiguous`; no surface a reader of `help/` meets changes.
 
 ## 6. Acceptance criteria
 
@@ -116,9 +122,9 @@ round 2.
 
 ## 7. Gates
 
-`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `review-replay selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test`
+`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `review-replay selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `govkit selftest`
 
-New arm: tools/workflows/review_replay.py · covers AC1 AC3 · the two inline plants, their failing case the pairs compared whole · `ARMS_DECLARED` rises by one
+New arm: tools/workflows/review_replay.py · covers AC1 AC3 · `facts-range-fold`, whose inline plants hold the quoted `--for-diff` command, two spellings that each cut another end, and a second range that shares one end or ends where this one starts, their failing case the pairs compared whole · `ARMS_DECLARED` rises by one
 
 ## 8. Open questions
 
@@ -133,10 +139,12 @@ New arm: tools/workflows/review_replay.py · covers AC1 AC3 · the two inline pl
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 144); the bullet to unit 144 carries the sentence this unit's own pass needs, because that batch builds last, and no other section moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, whose guard Files touched's `tools/workflows/review_replay.py` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-26 · §2 S3, §4, §5, §10 · re-grounded on HEAD `04fefcde5c`: the range grammar moved from `review_replay.py` to `replay_scorer.py`, so the fold lands there and Files touched follows, and the tally is re-measured, a fifth ambiguous record and three more folded ones; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §7: the leg line gains `review-replay selftest`, the leg the arm of `tools/workflows/review_replay.py` runs in.
+- rev-5 · 2026-12-28 · §1, §2 S1, §4 Files touched, §5 user docs, §7, §10 · the built unit's deviation records folded, each checked against the pass commit `264aedd09c`: 2026-12-28-build-DEPL-dShippedRelease-132-deviation-1047 (each end of a range is compared on its own and the longest of each is kept, so neither spelling has to be the longer pair) and 2026-12-28-build-DEPL-dShippedRelease-132-deviation-1048 (unit 109 landed the fold, so this unit adds the arm `facts-range-fold` and states the rule in the docstrings and the kit's README, whose path trips the guard of `govkit selftest`, so §7's leg line gains it). No status, and no criterion's label, number or text, moved.
 
 ## 10. Reuse audit
 
-The seam extended is `read_report_range` (unit 109 S1), over `RANGE` in `tools/workflows/replay_scorer.py`. The
+The seam is `read_report_range` (unit 109 S1), over `RANGE` in `tools/workflows/replay_scorer.py`. It held the fold
+before this unit's pass, so what is extended is `run_selftest` of `tools/workflows/review_replay.py`, by one arm. The
 scout's record, `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names no range reader, and
 `extract_range` beside that grammar answers the first token alone, so no existing seam fits outside that
 function. The recall probe surfaced unit 109 and this round's report, which agree with this reading.
