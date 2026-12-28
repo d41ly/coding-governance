@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-110 — `dispose-landing` writes nothing into a report and refuses one stating another range
 
-**Status:** INPROGRESS · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,7 @@
 | [2026-12-28-build-DEPL-dShippedRelease-110-deviation-997.md](../build/2026-12-28-build-DEPL-dShippedRelease-110-deviation-997.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-110-deviation-998.md](../build/2026-12-28-build-DEPL-dShippedRelease-110-deviation-998.md) | deviation | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-110-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-110-build-brief.md) | research | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-110-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-110-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-116 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-122 DEPL-dShippedRelease-125 |
 
 <!-- /gen:spec-records -->
