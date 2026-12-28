@@ -54,3 +54,4 @@ workflows/steps-own-recorded-text	1	a98a76be8c0dedc436329da702a37cd730355b77	car
 unattended/retire-pass-checklist	1	8d07fb0a5f9382c9078da043b7f6a3362951895c	carried:TOOL-dFurnishedOrders-4
 review-harness/retire-prebuild	1	8d07fb0a5f9382c9078da043b7f6a3362951895c	carried:TOOL-dFurnishedOrders-4
 memory-tree/routed-commit-waivers-retired	1	11b9fec34c6bb1770e6570d575f6f61f4bc97c5f	carried:TOOL-aLapsedWaiver-3
+govkit/receipt-schema-5	1	8abd22de8e42d9bd7d1cec6fcd06dbbb5f91ac53	carried:DEPL-dShippedRelease-25

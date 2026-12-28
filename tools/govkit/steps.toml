@@ -2,7 +2,9 @@
 #
 # Each row is an `[[upgrade]]` table in the one grammar a descriptor's `[[upgrade]]` rows use, read
 # by `upgrade_steps.py` beside this file and by nothing else: `id = "<entry>/<slug>"`, where
-# `<entry>` names NO registry entry (`govkit`, `lib`); `up`, `down` and `witness` argvs; an optional
+# `<entry>` names no registry entry a target receives: `govkit` and `lib` are entries marked
+# `installable = false`, which no receipt claims, so their steps live here and every target owes them
+# (DEPL-dShippedRelease-166); `up`, `down` and `witness` argvs; an optional
 # `resume`; an optional `reverted`, "down-exit" or an argv, judging the down; `surfaces`; and
 # `needs-target`. The introducing commit is derived from the default branch's first-parent history
 # and is never typed here. Within one commit this file's rows run before every descriptor's. A
@@ -48,4 +50,17 @@ up = ["python", "{gov}/govkit/steps/inherited_red.py", "up", "{target}"]
 down = ["python", "{gov}/govkit/steps/inherited_red.py", "down", "{target}"]
 witness = ["python", "{gov}/govkit/steps/inherited_red.py", "witness", "{target}"]
 surfaces = ["conf-key:.githooks/gate-env.sh#INHERITED_RED"]
+needs-target = false
+
+# DEPL-dShippedRelease-25: the receipt's schema 5, which says where the install came from: `release`,
+# `install_from` and `source_remote` in place of `gov_source`, the supersession fields and the floor. It
+# takes no before-image: the walk writes the receipt again after every step, so its down undoes the up's own edit.
+# On a receipt below 4 the step govkit/receipt-schema-4 runs first.
+[[upgrade]]
+id = "govkit/receipt-schema-5"
+up = ["python", "{gov}/govkit/steps/receipt_schema_5.py", "up", "{target}"]
+down = ["python", "{gov}/govkit/steps/receipt_schema_5.py", "down", "{target}"]
+witness = ["python", "{gov}/govkit/steps/receipt_schema_5.py", "witness", "{target}"]
+resume = "atomic"
+surfaces = []
 needs-target = false

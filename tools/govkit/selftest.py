@@ -10013,7 +10013,8 @@ def check_receipt_schema(tmp: pathlib.Path) -> None:
     def build_schema_plant(schema: int):
         def set_schema(rec: dict) -> None:
             rec["schema"] = schema
-            rec.pop("steps", None)
+            for k in (*us.SOURCE_RECEIPT_KEYS, *(("steps",) if schema < 4 else ())):
+                rec.pop(k, None)
         return set_schema
 
     def run_step(verb: str, t: pathlib.Path) -> subprocess.CompletedProcess:
@@ -10027,19 +10028,20 @@ def check_receipt_schema(tmp: pathlib.Path) -> None:
             return str(e)
         return ""
 
-    # ---- AC4: a first install is born at schema 4 with an empty `steps` as its last key, by either verb.
+    # ---- AC4: a first install is born at the engine's schema with an empty `steps` as its last key, by either verb.
+    born = gk.RECEIPT_SCHEMA
     t, p = build_installed("rs-ac4a")
     rec = read(t)
-    check("[dSP-3 AC4] a first `apply` writes schema 4 with `\"steps\": []` as the receipt's last key",
-          p.returncode == 0 and rec.get("schema") == 4 and rec.get("steps") == [] and list(rec)[-1] == "steps"
-          and "schema 4" in p.stdout, f"{p.returncode} {list(rec)} {p.stdout[-300:]}")
+    check("[dSP-3 AC4] a first `apply` writes RECEIPT_SCHEMA with `\"steps\": []` as the receipt's last key",
+          p.returncode == 0 and rec.get("schema") == born and rec.get("steps") == [] and list(rec)[-1] == "steps"
+          and f"schema {born}" in p.stdout, f"{p.returncode} {list(rec)} {p.stdout[-300:]}")
     t, _p = build_installed("rs-ac4b")
     derive_receipt_path(t).unlink()
     settle(t, "the receipt gone, the files kept: a first adopt")
     p = run("adopt", "--target", str(t), "--write")
     rec = read(t) if derive_receipt_path(t).is_file() else {}
-    check("[dSP-3 AC4] a first `adopt --write` writes the same: schema 4, `\"steps\": []` last",
-          p.returncode == 0 and rec.get("schema") == 4 and rec.get("steps") == [] and list(rec)[-1] == "steps",
+    check("[dSP-3 AC4] a first `adopt --write` writes the same: RECEIPT_SCHEMA, `\"steps\": []` last",
+          p.returncode == 0 and rec.get("schema") == born and rec.get("steps") == [] and list(rec)[-1] == "steps",
           f"{p.returncode} {list(rec)} {(p.stdout + p.stderr)[-400:]}")
 
     # ---- AC1 / AC2: the `gov_oid` back-fill runs below schema 3 only.
@@ -10055,8 +10057,8 @@ def check_receipt_schema(tmp: pathlib.Path) -> None:
     b1 = write_plant(t, cut)
     p = run("update", "--target", str(t))
     check("[dSP-3 AC1] a schema-3 receipt whose engine row keeps `commit` with no `gov_oid` refuses by name, "
-          "never back-filled, with RECEIPT_SCHEMA at 4",
-          gk.RECEIPT_SCHEMA == 4 and bool(cut.oid) and p.returncode == 2
+          "never back-filled, with RECEIPT_SCHEMA above 3",
+          born > 3 and bool(cut.oid) and p.returncode == 2
           and any("`commit` and no `gov_oid`" in ln and cut.path in ln for ln in p.stderr.splitlines())
           and derive_receipt_path(t).read_bytes() == b1, p.stdout[-300:] + p.stderr)
     _steps = lambda q: [ln for ln in q.stdout.splitlines() if ln.startswith("govkit update — steps:")]
@@ -10077,13 +10079,13 @@ def check_receipt_schema(tmp: pathlib.Path) -> None:
           and any("the receipt is at schema 2" in ln for ln in _steps(p)),
           f"{_steps(pv)} != {_steps(p)}")
 
-    # ---- TOOL-dSafePassage-84 AC5: a write run over a schema-4 receipt that already has a finding (the
+    # ---- TOOL-dSafePassage-84 AC5: a write run over a receipt that can hold steps and has a finding (the
     # ---- unknown-role refusal) walks no step: the findings hold `derive_walk_hold` carries.
     t, _p = build_installed("rs-84f")
     write_plant(t, lambda rec: next(f for f in rec["files"] if f.get("role", "engine") == "engine")
           .update(role="gk-unknown-role"))
     p = run("update", "--target", str(t), "--write")
-    check("[dSP-84 AC5] a write run over a schema-4 receipt that already has a finding walks no step "
+    check("[dSP-84 AC5] a write run over a receipt that can hold steps and already has a finding walks no step "
           "and names the finding",
           p.returncode == 1 and read(t).get("steps") == []
           and any("steps: not walked — this run already has 1 finding(s)" in ln for ln in _steps(p)),
@@ -10091,13 +10093,15 @@ def check_receipt_schema(tmp: pathlib.Path) -> None:
 
     # ---- AC9: a clean `update --write` that walks no step, a `--kits` run, never moves a receipt past
     # ---- 3 by itself, and keeps a 4.
-    for tag, fn, want in (("rs-ac9a", build_schema_plant(3), 3), ("rs-ac9b", lambda rec: None, 4)):
+    # DEPL-dShippedRelease-25 AC2: with no step applied, a schema-4 receipt stays 4 and holds none of schema 5's fields.
+    for tag, fn, want in (("rs-ac9a", build_schema_plant(3), 3), ("rs-ac9b", build_schema_plant(4), 4)):
         t, _p = build_installed(tag)
         write_plant(t, fn)
         p = run("update", "--target", str(t), "--write", "--kits", kit)
         rec = read(t)
         check(f"[dSP-3 AC9] a clean `update --write` over a schema-{want} receipt leaves it at {want}",
-              p.returncode == 0 and rec.get("schema") == want and ("steps" in rec) == (want == 4),
+              p.returncode == 0 and rec.get("schema") == want and ("steps" in rec) == (want == 4)
+              and not [k for k in us.SOURCE_RECEIPT_KEYS if k in rec],
               f"{p.returncode} {rec.get('schema')} " + (p.stdout + p.stderr)[-300:])
 
     # ---- AC5: the step's witness, up and down over a receipt `apply` wrote, forced back to 3.
@@ -10128,7 +10132,7 @@ def check_receipt_schema(tmp: pathlib.Path) -> None:
           down.returncode == 1 and "lib/python-floor-3.15" in down.stderr and derive_receipt_path(t).read_bytes() == b4,
           down.stdout + down.stderr)
     t, _p = build_installed("rs-ac6c")
-    write_plant(t, lambda rec: rec.pop("steps"))
+    write_plant(t, lambda rec: (build_schema_plant(4)(rec), rec.pop("steps")))
     down = run_step("down", t)
     rec = read(t)
     check("[dSP-3 AC6] the down over a schema-4 receipt with no `steps` leaves schema 3 without the field",
@@ -10306,7 +10310,8 @@ def check_receipt_schema(tmp: pathlib.Path) -> None:
     # ---- AC14: a re-run keeps an existing receipt's schema and `steps`, by either verb.
     row = {"id": "govkit/receipt-schema-4", "introduced": None, "state": "applied"}
     for verb in ("apply", "adopt"):
-        for label, fn in (("schema-4", lambda rec: rec.__setitem__("steps", [dict(row)])), ("schema-3", build_schema_plant(3))):
+        for label, fn in (("schema-4", lambda rec: (build_schema_plant(4)(rec), rec.__setitem__("steps", [dict(row)]))),
+                          ("schema-3", build_schema_plant(3))):
             t, _p = build_installed(f"rs-ac14{verb[:2]}{label[-1]}")
             write_plant(t, fn)
             p = (run("apply", "--target", str(t), "--kits", kit) if verb == "apply"
@@ -10318,8 +10323,131 @@ def check_receipt_schema(tmp: pathlib.Path) -> None:
                   + f", and prints `schema {want}`",
                   p.returncode == 0 and rec.get("schema") == want
                   and (json.dumps(rec.get("steps")) == json.dumps([row]) if want == 4 else "steps" not in rec)
+                  and rec.get("gov_source") == str(GOV_ROOT) and not [k for k in us.SOURCE_RECEIPT_KEYS if k in rec]
                   and f"schema {want}" in p.stdout, f"{p.returncode} {rec.get('schema')} {rec.get('steps')} "
                   + (p.stdout + p.stderr)[-400:])
+
+
+def check_receipt_source(tmp: pathlib.Path) -> None:
+    """DEPL-dShippedRelease-25 — schema 5, which says where an install came from. The step program's own cases
+    (AC3, AC4, AC9 to AC13, AC15, AC16), each a scratch gov and target of its own; the address a receipt may carry
+    (AC5); `check`'s reading of a planted receipt (S6); and the tag glob `govkit.py` asks first."""
+    gk = govkit_module()
+    spec = importlib.util.spec_from_file_location("gk_receipt_schema_5", HERE / "steps" / "receipt_schema_5.py")
+    rs5 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rs5)
+    for name in rs5.CASES:
+        began = time.monotonic()
+        said = rs5.run_case(name)
+        for what, ok, seen in said:
+            check(f"[dSR-25] {name}: {what}", ok, seen)
+        check(f"[dSR-25] {name}: the case observed something", bool(said))
+        print(f"receipt source: {name} · {len(said)} observation(s) · {time.monotonic() - began:.1f}s")
+
+    # AC5 — each address planted as a scratch repository's one remote.
+    g = build_target(tmp, None, "rs-remote")
+    # Built from parts: gov's own scanners read a whole userinfo here as a credential in the file.
+    user, secret, host = "user", "s3cr" + "etpw", "example.invalid"
+    for url, want in ((None, None), ((tmp / "gov.git").as_posix(), None), ("../gov.git", None), (f"http://{host}/g", None),
+                      (f"https://{host}/g", f"https://{host}/g"), (f"git@{host}:g.git", f"git@{host}:g.git"),
+                      (f"ssh://git@{host}/g", f"ssh://git@{host}/g"),
+                      (f"https://{user}:{secret}@{host}/g", f"https://{host}/g"),
+                      (f"https://{secret}@{host}/g", f"https://{host}/g"),
+                      (f"ssh://{user}:{secret}@{host}/g", f"ssh://{host}/g")):
+        run_gov_git(g, "remote", "remove", "origin") if "origin" in run_gov_git(g, "remote") else None
+        if url:
+            run_gov_git(g, "remote", "add", "origin", url)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), set_environ({"GOV_REMOTE": "the-targets-own"}):
+            got = gk.derive_public_remote(g)
+        shown = str(url).replace(secret, "<secret>")
+        check(f"[dSR-25 AC5] the remote {shown} is recorded as {want}, no secret in it or in what is printed",
+              got == want and secret not in f"{got}{out.getvalue()}"
+              and ("source_remote — not recorded · " in out.getvalue()) == (want is None), f"{got} · {out.getvalue()}")
+
+    # S6 — `check` counts a receipt that contradicts itself, and grades nothing below schema 5.
+    t = build_target(tmp / "rs-check", DEPLOY_FULL, template=TEMPLATES)
+    run("apply", "--target", str(t), "--kits", "check-wiring")
+    rp = t / ".governance" / "install.json"
+    held = json.loads(rp.read_text(encoding="utf-8"))
+    for why, over, want in (("as apply wrote it", {}, ""),
+                            ("a release-tag receipt with no release", {"install_from": "release-tag"},
+                             "install_from is release-tag, and the receipt names no release"),
+                            ("at schema 4", {"schema": 4}, "receipt source: not graded, a schema 4 receipt")):
+        rp.write_text(json.dumps({**held, **over}, indent=2) + "\n", encoding="utf-8", newline="\n")
+        p = run("check", "--target", str(t))
+        lines = [ln for ln in p.stdout.splitlines() if "install_from" in ln or "receipt source" in ln]
+        check(f"[dSR-25 S6] `check` over a receipt {why} " + (f"says {want!r}" if want else "says nothing of its source"),
+              (len(lines) == 1 and want in lines[0]) if want else not lines, str(lines))
+
+    sys.path.insert(0, str(HERE))
+    import kit_release  # noqa: E402, PLC0415
+    check("[dSR-25] the glob govkit asks first is the tag reader's own", gk.RELEASE_TAG_GLOB == kit_release.TAG_GLOB,
+          f"{gk.RELEASE_TAG_GLOB} != {kit_release.TAG_GLOB}")
+    lone = tmp / "rs-lone"
+    lone.mkdir()
+    got = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import govkit\n"
+                          "try:\n    govkit.load_sibling('no_such_sibling')\nexcept govkit.Refusal as e:\n    print(e)", str(HERE)],
+                         capture_output=True, text=True, encoding="utf-8", cwd=str(lone)).stdout
+    check("[dSR-25] an engine without a sibling it needs refuses naming it", "no no_such_sibling.py beside" in got, got)
+
+
+def check_unreceived_entries(tmp: pathlib.Path) -> None:
+    """DEPL-dShippedRelease-166 — an entry marked `installable = false` claims no step id. Gov's own registry and
+    `steps.toml`, read whole: the ids named after `govkit` and `lib` are among the rows, each owed over a receipt claiming the
+    default kits. Then the refusals over a scratch registry, and its control: without the mark the id is refused
+    as before. Each earlier fixture wrote a registry of its own, so none saw that every read of gov's rows refused."""
+    gk = govkit_module()
+    us, gkn = gk.upgrade_steps, KIT_NAMES["govkit"]
+    reg = gk.load_registry(GOV_ROOT)
+    marked = {e["id"] for e in reg["entry"] if e.get("installable") is False}
+    try:
+        rows, said = {r.id: r for r in us.read_steps(GOV_ROOT, None, None)}, ""
+    except us.Refusal as e:
+        rows, said = {}, str(e)
+    receipt = {"schema": 4, "kits": list(gk.default_kits(reg)), "steps": []}
+    own = [i for i in rows if i.split("/")[0] in marked]
+    check("[dSR-166] gov's own rows read, those of its entries no target receives among them",
+          {"govkit/receipt-schema-4", "lib/python-floor-3.15", "govkit/receipt-schema-5"} <= set(own), said or str(own))
+    check("[dSR-166] each of them belongs to no entry and is owed by a target claiming the default kits",
+          bool(own) and all(rows[i].entry is None and us.test_step_owed(rows[i], receipt) for i in own),
+          str([(i, rows[i].entry) for i in own]))
+
+    def render_row(sid: str, extra: str = "") -> str:
+        argv = '["python", "-c", "pass"]'
+        return f'\n[[upgrade]]\nid = "{sid}"\nup = {argv}\ndown = {argv}\nwitness = {argv}\nsurfaces = []\nneeds-target = false\n{extra}'
+
+    entries = "".join(f'\n[[entry]]\nid = "{k}"\ndescriptor = "{{prefix}}/{k}/kit.toml"\n%s' for k in ("demo", "stays"))
+    base = {f"{gkn}/registry.toml": entries % ("", "installable = false\n"), "demo/kit.toml": 'id = "demo"\n',
+            "stays/kit.toml": 'id = "stays"\n', f"{gkn}/steps.toml": render_row("stays/one")}
+    g = tmp / "unreceived"
+    build_steps_gov(g, base)
+    kits, regf = f"{PFX}stays/kit.toml", f"{PFX}{gkn}/registry.toml"
+    for why, rel, body, want in (
+            ("CONTROL a steps.toml row named after a marked entry", None, None, ""),
+            ("a row in a marked entry's own descriptor", "stays/kit.toml", 'id = "stays"\n' + render_row("stays/two"),
+             f"{kits} [[upgrade]] row 1: 'stays' is marked not installable in {regf}, so no receipt claims it and no target "
+             f"would owe the step; declare it in {PFX}{gkn}/steps.toml"),
+            ("a needs-kit naming a marked entry", "demo/kit.toml", 'id = "demo"\n' + render_row("demo/x", 'needs-kit = "stays"\n'),
+             f"{PFX}demo/kit.toml [[upgrade]] row 1 key needs-kit: 'stays' is marked not installable, so no target claims it "
+             "and none would ever owe the step"),
+            ("a kit retired to a marked entry", f"{gkn}/registry.toml",
+             base[f"{gkn}/registry.toml"] + '\n[[retired]]\nid = "gone"\nsuccessor = "stays"\nsurfaces = []\n',
+             f"{regf} [[retired]] row 1 key successor: 'stays' is marked not installable, so no target could claim what 'gone' "
+             "leaves it"),
+            ("a steps.toml row named after an entry without the mark", f"{gkn}/registry.toml", entries % ("", ""),
+             f"{PFX}{gkn}/steps.toml [[upgrade]] row 1 key id: 'stays/one' names the registry entry 'stays', whose own descriptor "
+             "declares its steps")):
+        if rel:
+            (g / PFX / rel).write_bytes(body.encode("utf-8"))
+        try:
+            got, said = [r.id for r in us.read_steps(g, None, None)], ""
+            us.read_retired(g, None, None)
+        except us.Refusal as e:
+            said = str(e)
+        check(f"[dSR-166] {why} " + ("is refused, naming its file, its row and why" if want else "reads"),
+              said == want and (want != "" or got == ["stays/one"]), said or str(got))
+        git(g, "checkout", "-q", "--", ".")
 
 
 def check_source_mode(tmp: pathlib.Path) -> None:
@@ -10327,7 +10455,7 @@ def check_source_mode(tmp: pathlib.Path) -> None:
     gov's checkout exits 0 and writes nothing (AC1); a scratch target carrying gov's own deploy file
     refuses a metacharacter in an answer a template interpolates and ignores one in an answer none
     does (AC2). A clone of this checkout, carrying this suite's govkit and upgrade_steps, updated in
-    source mode writes a schema-4 source receipt whose steps are the declared ids, applied, and whose
+    source mode writes a source receipt at the engine's schema whose steps are the declared ids, applied, and whose
     files are the plan's destinations, unhashed (AC3); a re-run runs no up and leaves its bytes (AC8);
     check-wiring and check-install-prefix read it as no receipt (AC9); `check_gov_first` names an
     applied step whose witness is planted red, and a planted row whose witness never holds stops the
@@ -10383,8 +10511,9 @@ def check_source_mode(tmp: pathlib.Path) -> None:
     pl = run_gk(gk, "plan", "--target", str(clone), cwd=clone)
     dests = extract_plan_writes(pl.stdout, with_kept=True)
     files = [f for f in rec.get("files") or []]
-    check("[dSP-8] AC3 update --write on a clone of gov exits 0 and writes a schema-4 source receipt, no gov_commit",
-          p.returncode == 0 and rec.get("schema") == 4 and rec.get("mode") == "source" and "gov_commit" not in rec,
+    check("[dSP-8] AC3 update --write on a clone of gov exits 0 and writes a source receipt at RECEIPT_SCHEMA, no gov_commit",
+          p.returncode == 0 and rec.get("schema") == us.load_govkit().RECEIPT_SCHEMA and rec.get("mode") == "source"
+          and "gov_commit" not in rec,
           (p.stdout + p.stderr)[-2000:])
     check("[dSP-8] AC3 its steps are the declared ids both ways, each applied",
           bool(declared) and states == {r.id: "applied" for r in declared}, f"{states}")
@@ -10634,6 +10763,7 @@ def main() -> int:
         check_hold_region()
         check_adopter_register(tmp / "adr")
         check_upgrade_steps(tmp / "dsp")
+        check_unreceived_entries(tmp / "due")
         check_succession(tmp / "dsc")
         check_fanout_step(tmp / "dfs")
         check_reviewer_merge(tmp / "drm")
@@ -10650,6 +10780,7 @@ def main() -> int:
         check_routed_waivers_step(tmp / "drw")
         check_inherited_red_step(tmp / "dir")
         check_receipt_schema(tmp / "drs")
+        check_receipt_source(tmp / "drs5")
         check_kit_attestations(tmp / "dka")
         check_blob_batch(tmp / "dbb")
         check_steps_recordable()
@@ -20329,8 +20460,9 @@ user_skills = "/tmp/gk-fake-skills"
         # ---- why the absent set is asserted as hard as the present one: a receipt carrying
         # ---- `orders` or `gate_runner` would be claiming an install this verb never performed.
         check("[-13] AC10 the envelope carries every key a later verb reads",
-              all(k in _rec13 for k in ("schema", "gov_source", "gov_commit", "prefix", "kits",
-                                        "files")), str(sorted(_rec13)))
+              all(k in _rec13 for k in ("schema", "gov_commit", "prefix", "kits", "files",
+                                        *govkit_module().upgrade_steps.SOURCE_RECEIPT_KEYS))
+              and "gov_source" not in _rec13, str(sorted(_rec13)))
         check("[-13] AC10 ...and NONE of the keys that record what an install DID",
               not any(k in _rec13 for k in ("orders", "baseline", "after", "hook_block",
                                             "gate_runner")), str(sorted(_rec13)))

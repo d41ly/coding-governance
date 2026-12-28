@@ -3,7 +3,8 @@
 **What it is.** An upgrade step is a declared, reversible move of something an installed repository
 holds — a conf key, a file — to where gov keeps it now. Each step is one `[[upgrade]]` row: in the
 descriptor (`kit.toml`) of the kit that owns the surface, or in `tools/govkit/steps.toml` for a
-surface no kit owns. The row names three commands, `up`, `down` and `witness`, the `surfaces` it
+surface no kit owns. The steps of gov's two entries that no target receives, `govkit` and `lib`, are in that file too, and
+every repository owes them. The row names three commands, `up`, `down` and `witness`, the `surfaces` it
 moves, and whether it runs the target's own code (`needs-target`). A row may also name one kit more whose
 files it reads (`needs-kit`), and is then owed only where that kit is installed too. The commit that introduced a row
 is never written in it: it is the first commit on the default branch's first-parent line that holds
@@ -179,10 +180,11 @@ A `failure` is absent, `null` (read as absent) or a non-empty text; any other va
 say, is malformed in every state. `govkit.py check` reports a malformed `steps` field as a problem
 naming the row.
 
-A first install, by `apply` or `adopt`, is born at schema 4 with an empty `steps`. An existing
-receipt at schema 4 keeps its schema and its `steps` across a re-apply, an `adopt --re-adopt` or an
-`update`; one below 4 is never raised past 3 by them, and an existing receipt
-reaches 4 only by the step `govkit/receipt-schema-4`, the first row of `steps.toml`. Its up takes
+A first install, by `apply` or `adopt`, is born at schema 5 with an empty `steps`. An existing
+receipt at schema 4 or 5 keeps its schema and its `steps` across a re-apply, an `adopt --re-adopt` or an
+`update`; one below 4 is never raised past 3 by them. An existing receipt reaches 5 only by the step
+`govkit/receipt-schema-5` ([where your install came from](#where-your-install-came-from)), and
+4 only by the step `govkit/receipt-schema-4`, the first row of `steps.toml`. Its up takes
 a schema-3 receipt to 4 with an empty `steps` (a receipt below 3 is refused: run `update` first,
 which lifts it to 3); its down takes the field out again and refuses while any other step reads
 `applied`.
@@ -199,6 +201,44 @@ python tools/govkit/steps/receipt_schema_4.py up <repo>       # schema 3 -> 4
 python tools/govkit/steps/receipt_schema_4.py witness <repo>  # exit 0 at schema 4
 python tools/govkit/steps/receipt_schema_4.py down <repo>     # schema 4 -> 3
 ```
+
+## Where your install came from
+
+From schema 5 on, the receipt says which gov your files came from, so you can tell without asking anyone. An older
+receipt held only a path on the disk of whoever ran the install, `gov_source`, and that path is gone from it.
+
+| Field | What it holds |
+|---|---|
+| `release` | the [release](releases.md) you installed, such as `gov/v2026-10-30.1`, or `null` |
+| `install_from` | `release-tag` where that release was found, `any-commit` where the commit had none, `source` in gov's own repository |
+| `source_remote` | the address of gov's repository, `https`, `ssh` or `git@host:path`, any user name and password taken out, or `null` |
+| `superseded` | each kit your receipt claimed that a successor took over, as its `id` and its `successor` |
+| `deprecations` | each command or file your install still has under a name gov has moved, as `id`, `from` and `to` |
+| `prior_commit` | the gov commit your last `update` moved you from, or `null` |
+| `python_floor` | the oldest Python this gov supports |
+
+An address that is a path, or no remote at all, is recorded as `null`, and the run prints `source_remote — not recorded · <why>`.
+If you see it, the person who installs should clone gov from an address you can reach too.
+
+**Which gov you may be given.** The policy key `install.from`, in your `.governance/policy.toml`, decides. Under `release-tag`, the
+default, `apply`, `adopt --write` and `update --write` take a release alone. Any other commit is refused, exit 2, before
+anything is written, and the message names the newest release. Commit this to take any commit:
+
+```toml
+install.from = "any-commit"
+```
+
+Gov cuts its first release some time after this key exists. Until then there is nothing to hold you to, so either value installs, the
+receipt reads `any-commit`, and the run prints `install.from — no release cut yet`. The first `update` after that release is
+the first one that can be refused. A rollback never is, or you could not leave a release you do not want.
+
+**Check it.** `python <prefix>/run-gates/check-receipt.py`, which your own gate runs, prints one `receipt source:` line. It fails when <!-- usage: script:tools/run-gates/check-receipt.py 99e4a4a5 -->
+the fields cannot all be true: a `release-tag` receipt that names no release, or an address that is a path or holds a password. Under schema 5
+it says that nothing was graded. It does not ask whether the release exists.
+
+**The step.** `govkit/receipt-schema-5` takes a schema-4 receipt to 5 in the next `update --write`, and a rollback past it puts schema 4 and
+`gov_source` back. `gov_source` then names the gov checkout that ran the rollback, which may not be the one that installed you. The step
+writes no before-image, and its down refuses while a later step reads `applied`.
 
 ## What `update` does with steps
 
@@ -529,8 +569,12 @@ Then commit the result, `.governance/steps/govkit/` included.
 
 ## What this release's steps do to your repository
 
-Seven moves reach an installed repository through `update`, each named here with what it leaves
+Eight moves reach an installed repository through `update`, each named here with what it leaves
 behind.
+
+- **Your receipt says where it came from.** The step `govkit/receipt-schema-5` puts the release, gov's address and five more fields into
+  `.governance/install.json`, in place of `gov_source`. See [where your install came from](#where-your-install-came-from). Commit the
+  receipt. If you read `gov_source` anywhere, read `gov_commit` or `source_remote` instead.
 
 - **Your kickoff manifest's facts move into the overlay.** The step
   `kickoff-manifest/facts-to-overlay` reads the manifest at your `manifest_path` answer and turns

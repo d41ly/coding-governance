@@ -2257,13 +2257,21 @@ def derive_withheld_names(kit):
             for n in (r.get("include") if isinstance(r.get("include"), list) else [r.get("include")])]
 
 
+def check_installed_commit(receipt, head):
+    """Why `receipt` was not installed from the snapshot whose HEAD is `head`, or "": its `gov_commit` is another
+    commit, so the tree under test is not what installed the target (DEPL-dShippedRelease-25 S5)."""
+    said = receipt.get("gov_commit")
+    return "" if said == head else (f"the receipt's gov_commit is {said!r}, not the snapshot's HEAD {head}, so the tree "
+                                    "under test is not what installed the target")
+
+
 def run_fresh_target(name):
     """This kit installed by the deployer into a fresh target (TOOL-dGroundRules-24, -26): by
     `build_install_target`, then the deployer's `apply` through `run_govkit` with this kit's id and `run-gates`, and the closure
     of their `requires` read as registry ids (TOOL-dGroundRules-25 S6, S7). Every file under the
     target's tool root must be a receipt row's `path`, the deployer's `check` must print no `is in the
-    receipt and not on disk` line (TOOL-dGroundRules-32 S18), the receipt's `gov_source` must be the
-    snapshot root (TOOL-dGroundRules-34 S29), and no withheld file, each name `derive_withheld_names`
+    receipt and not on disk` line (TOOL-dGroundRules-32 S18), the receipt's `gov_commit` must be the
+    snapshot's HEAD (TOOL-dGroundRules-34 S29, DEPL-dShippedRelease-25 S5), and no withheld file, each name `derive_withheld_names`
     reads, may be installed (S5, TOOL-dLandedOwners-4 S3). Then the installed `adopt-policy.sh`, found through
     its receipt row: `--scaffold`, exit 0 printing `mirror deferred` and writing no mirror, the
     install being staged (TOOL-dGroundRules-31); `--check` with the install staged; the install
@@ -2316,12 +2324,16 @@ def run_fresh_target(name):
                              f"grade: {out.strip()}")
             else:
                 rows = read_receipt_rows(t)
-                # TOOL-dGroundRules-34 S29: the checkout that installed the target is the snapshot.
-                said = json.loads(Path(t, RECEIPT_REL).read_text(encoding="utf-8")).get("gov_source")
-                asserted += 1
-                if not isinstance(said, str) or Path(said).resolve() != s.resolve():
-                    wrong.append(f"the receipt's gov_source is {said!r}, not the snapshot {s.as_posix()}, so the "
-                                 "tree under test is not what installed the target")
+                # TOOL-dGroundRules-34 S29: what installed the target is the snapshot, by its commit, which no
+                # other checkout holds. The snapshot's parent, planted in its place, must be named.
+                head, over = (policy.run_git(s, "rev-parse", "HEAD", "HEAD^") or "? ?").split()
+                said = json.loads(Path(t, RECEIPT_REL).read_text(encoding="utf-8"))
+                asserted += 2
+                why = check_installed_commit(said, head)
+                if why:
+                    wrong.append(why)
+                if over not in check_installed_commit({**said, "gov_commit": over}, head):
+                    wrong.append(f"a receipt planted at {over} reads as installed from the snapshot's HEAD {head}")
         except (RuntimeError, OSError, subprocess.CalledProcessError) as exc:
             wrong.append(str(exc))
         if rows is not None:

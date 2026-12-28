@@ -441,6 +441,14 @@ What a failed verify does: roll back and ask, halt and alert, or roll forward.
 deploy.on-verify-fail = "roll-forward"
 ```
 
+## `install.from`
+<!-- usage: policy:install.from b4a039d5 -->
+Which commits of the kits an install or an update may take: a release's alone, any other being refused by name, or any commit, the receipt then saying that it came from no release. Until the first release is cut, every install is recorded as any commit.
+
+```text
+install.from = "any-commit"
+```
+
 ## `build.closes`
 <!-- usage: policy:build.closes 9f971a9a -->
 When a build closes: once its commit has landed; or once a release that carries that commit was verified, read off the release's exit record; or at the landing, with what breaks afterwards left to Maintain. The value is read when the landing is recorded, so a later change does not move a build that has landed.
@@ -784,6 +792,14 @@ Documented on [help/shims.md](../shims.md).
 ## `install.retired-edits`
 Documented on [help/update-edits.md](../update-edits.md).
 
+## `install.steps`
+<!-- usage: policy:install.steps 335cc29b -->
+Whether an update that nobody attends may walk the pending upgrade steps, or they wait for a run you start yourself. A step that needs your own code waits for you under either value.
+
+```text
+install.steps = "attended"
+```
+
 ## `install.baseline`
 <!-- usage: policy:install.baseline aefb04bc -->
 Whether govkit apply's two reads of your runner, before and after it writes, reuse each leg your runner's reuse cache holds green for unchanged inputs, or execute every leg as before; a runner with no observed_reused template reads as run.
@@ -814,7 +830,7 @@ Documented on [help/improve.md](../improve.md).
 ## `improve.gates`
 Documented on [help/improve.md](../improve.md).
 
-## Not yet summarised (173)
+## Not yet summarised (171)
 - `preset`
 - `autonomy`
 - `attendance.scope`
@@ -922,7 +938,6 @@ Documented on [help/improve.md](../improve.md).
 - `deploy.currency`
 - `currency.max-behind`
 - `currency.on-behind`
-- `install.from`
 - `install.guards`
 - `kits.host`
 - `kits.watch-cadence`
@@ -987,4 +1002,3 @@ Documented on [help/improve.md](../improve.md).
 - `runtime.act-auth`
 - `platforms.supported`
 - `platforms.verify`
-- `install.steps`

@@ -99,9 +99,7 @@ policy:flow.scenario-default	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:flow.wait-ceiling	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:help.atlas	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:help.explanation	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:install.from	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:install.guards	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
-policy:install.steps	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:instructions.slices	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:instructions.task-charter	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded
 policy:integrations.tracker	1	ef4d5554d8e7475fc1fe2e78af0a2fbf83a53d84	seeded

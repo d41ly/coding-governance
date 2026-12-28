@@ -19,9 +19,15 @@ write boundary, so it DENIES BY DEFAULT and a refusal names the file, the row an
 unknown key; an authored `introduced` or `retired`; a placeholder other than `{gov}`, `{target}`,
 `{prefix}` and, in a `down` alone, `{to}` (TOOL-dSafePassage-26 S10); an interpreter other than python and bash; a `{gov}/` program git does not track at the
 revision read; a duplicate id; a descriptor row whose `<entry>` is not that descriptor's own id, or
-a steps-file row whose `<entry>` IS a registry entry; a `surfaces` item that is not
+a steps-file row whose `<entry>` IS a registry entry a target receives; a `surfaces` item that is not
 `<class>:<name>`; a `reverted` that is neither `"down-exit"` nor an argv; a `needs-kit` that is not
-the id of a registry entry; and a succession row whose id is still live or whose successor is not.
+the id of a registry entry a target receives; and a succession row whose id is still live or whose
+successor is not, or is an entry no target receives.
+
+AN ENTRY NO TARGET RECEIVES (DEPL-dShippedRelease-166). A registry row reading `installable = false`,
+the deployer's own and gov's lib directory's, is claimed by no receipt, so a step its descriptor held
+would be owed by nobody. Its steps stay in `steps.toml` under its own id, each read with `entry` None
+and so owed by every target, and an `[[upgrade]]` row in its descriptor is refused naming that file.
 
 THE KITS A STEP NEEDS (TOOL-aSkippedRung-1, DEPL-dShippedRelease-10). A descriptor's step needs its own
 entry, and a row may name one kit more in `needs-kit`, which is how a step that moves another kit's files
@@ -195,6 +201,13 @@ STEPS_FILE = "steps.toml"
 REGISTRY_FILE = "registry.toml"
 IMAGE_DIR = ".governance/steps"
 STEP_STATES = ("applied", "failed", "rolled-back")
+# What a receipt says of its source from schema 5 on, in the order it holds them (DEPL-dShippedRelease-25 S2).
+SOURCE_RECEIPT_KEYS = ("release", "install_from", "source_remote", "superseded", "deprecations", "prior_commit",
+                       "python_floor")
+# The receipt keys a step may write (DEPL-dShippedRelease-25 S8): the two the walk itself records in, what the step
+# govkit/receipt-schema-5 puts in and takes out, and the path it replaces. `run_step_reread` hands them on, and a
+# step that writes another key has it written over by the walk's next record.
+STEP_RECEIPT_KEYS = ("schema", "steps", *SOURCE_RECEIPT_KEYS, "gov_source")
 # The openings of a stopped down's `failure`, the one `failure` an `applied` row may carry
 # (TOOL-dSafePassage-43); every down-stop text is built from an entry here, never retyped.
 DOWN_STOP_PREFIXES = ("down interrupted:", "down exit ", "witness still holds after down",
@@ -950,10 +963,10 @@ def parse_table_rows(text: str, rel: str, table: str, where: str) -> list[dict]:
     return rows
 
 
-def read_registry_at(root, sha: str | None) -> tuple[str, str, list[dict], list[tuple[str, str]]]:
-    """(the tool root, the registry's repo-relative path, its `[[retired]]` rows, [(entry id,
-    descriptor path)]) at `sha`, each descriptor path's `{prefix}` resolved through govkit's own
-    resolver, so the reader and the deployer cannot place a descriptor in two places."""
+def read_registry_at(root, sha: str | None) -> tuple[str, str, list[dict], list[tuple[str, str, bool]]]:
+    """(the tool root, the registry's repo-relative path, its `[[retired]]` rows,
+    `read_registry_entries`' rows) at `sha`, each descriptor path's `{prefix}` resolved through govkit's
+    own resolver, so the reader and the deployer cannot place a descriptor in two places."""
     gk = load_govkit()
     tr = gk.derive_tool_root(root)
     rel = f"{tr}/{HERE.name}/{REGISTRY_FILE}" if tr else f"{HERE.name}/{REGISTRY_FILE}"
@@ -964,11 +977,13 @@ def read_registry_at(root, sha: str | None) -> tuple[str, str, list[dict], list[
     return tr, rel, parse_table_rows(text, rel, "retired", where), read_registry_entries(text, rel, tr, where)
 
 
-def read_registry_entries(text: str, rel: str, tr: str, where: str) -> list[tuple[str, str]]:
-    """[(entry id, descriptor path)] of one registry text, each `{prefix}` resolved through govkit's
-    own resolver against the tool root `tr`."""
+def read_registry_entries(text: str, rel: str, tr: str, where: str) -> list[tuple[str, str, bool]]:
+    """[(entry id, descriptor path, whether a target receives it)] of one registry text, each `{prefix}`
+    resolved through govkit's own resolver against the tool root `tr`. The third is false on a row reading
+    `installable = false` alone, which `selfcheck` holds equal to the descriptor's own mark; a registry
+    written before the mark holds none, and every entry of it reads true (DEPL-dShippedRelease-166)."""
     gk = load_govkit()
-    return [(e["id"], gk.resolve_prefix_token(e["descriptor"], tr))
+    return [(e["id"], gk.resolve_prefix_token(e["descriptor"], tr), e.get("installable") is not False)
             for e in parse_table_rows(text, rel, "entry", where)
             if isinstance(e.get("id"), str) and isinstance(e.get("descriptor"), str)]
 
@@ -1017,8 +1032,10 @@ def read_steps(root, rev: str | None, landed_ref: str | None) -> list[StepRow]:
     sha = resolve_rev(root, rev)
     where = sha[:8] if sha else "the working tree"
     tr, reg_rel, _retired, entries = read_registry_at(root, sha)
-    entry_ids = {eid for eid, _p in entries}
-    files = [(reg_rel[:-len(REGISTRY_FILE)] + STEPS_FILE, None)] + [(p, eid) for eid, p in entries]
+    # DEPL-dShippedRelease-166: only an entry a target receives owns step ids and answers a `needs-kit`.
+    received = {eid for eid, _p, lands in entries if lands}
+    steps_rel = reg_rel[:-len(REGISTRY_FILE)] + STEPS_FILE
+    files = [(steps_rel, None)] + [(p, eid) for eid, p, _lands in entries]
     tracked: set[str] = set()
 
     def read_tracked() -> set[str]:
@@ -1038,6 +1055,9 @@ def read_steps(root, rev: str | None, landed_ref: str | None) -> list[StepRow]:
             raise Refusal(f"{rel}: the registry names this descriptor for '{eid}' and it is absent at {where}")
         for n, d in enumerate(parse_table_rows(text, rel, "upgrade", where), 1):
             at = f"{rel} [[upgrade]] row {n}"
+            if eid is not None and eid not in received:
+                raise Refusal(f"{at}: '{eid}' is marked not installable in {reg_rel}, so no receipt claims it and "
+                              f"no target would owe the step; declare it in {steps_rel}")
             for k in d:
                 if k == "introduced":
                     raise Refusal(f"{at} key introduced: the introducing commit is derived from the "
@@ -1050,7 +1070,7 @@ def read_steps(root, rev: str | None, landed_ref: str | None) -> list[StepRow]:
                 raise Refusal(f"{at} key id: '{sid}' is not `<entry>/<slug>`, slug [a-z0-9][a-z0-9.-]*")
             if eid is not None and m[1] != eid:
                 raise Refusal(f"{at} key id: '{sid}' names entry '{m[1]}', and this descriptor is '{eid}'s")
-            if eid is None and m[1] in entry_ids:
+            if eid is None and m[1] in received:
                 raise Refusal(f"{at} key id: '{sid}' names the registry entry '{m[1]}', whose own "
                               f"descriptor declares its steps")
             if sid in seen:
@@ -1074,8 +1094,11 @@ def read_steps(root, rev: str | None, landed_ref: str | None) -> list[StepRow]:
             if not isinstance(d.get("needs-target"), bool):
                 raise Refusal(f"{at} key needs-target: required, true or false")
             needs_kit = d.get("needs-kit")
-            if "needs-kit" in d and (not isinstance(needs_kit, str) or needs_kit not in entry_ids):
-                raise Refusal(f"{at} key needs-kit: '{needs_kit}' is not the id of a registry entry at {where}")
+            if "needs-kit" in d and (not isinstance(needs_kit, str) or needs_kit not in received):
+                held = isinstance(needs_kit, str) and any(needs_kit == e for e, _p, _lands in entries)
+                raise Refusal(f"{at} key needs-kit: '{needs_kit}' " + (
+                    "is marked not installable, so no target claims it and none would ever owe the step" if held else
+                    f"is not the id of a registry entry at {where}"))
             rows.append(StepRow(sid, d["up"], d["down"], d["witness"], resume, d["surfaces"],
                                 d["needs-target"], rel, n, None, reverted, needs_kit, eid))
     if landed_ref is None:
@@ -1096,7 +1119,8 @@ def read_retired(root, rev: str | None, landed_ref: str | None) -> list[RetiredR
     names one. With `landed_ref` each row's `retired` is derived like a step's introducing commit."""
     sha = resolve_rev(root, rev)
     _tr, reg_rel, raw, entries = read_registry_at(root, sha)
-    entry_ids = {eid for eid, _p in entries}
+    entry_ids = {eid for eid, _p, _lands in entries}
+    received = {eid for eid, _p, lands in entries if lands}
     step_ids: set[str] | None = None
     out: list[RetiredRow] = []
     for n, d in enumerate(raw, 1):
@@ -1126,6 +1150,9 @@ def read_retired(root, rev: str | None, landed_ref: str | None) -> list[RetiredR
             if succ not in live:
                 raise Refusal(f"{at} key successor: '{succ}' is not live at "
                               f"{sha[:8] if sha else 'the working tree'}")
+            if not is_step and succ not in received:
+                raise Refusal(f"{at} key successor: '{succ}' is marked not installable, so no target could "
+                              f"claim what '{rid}' leaves it")
         out.append(RetiredRow(rid, succ, d["surfaces"], reg_rel, n, None))
     if landed_ref is None:
         return out
@@ -1155,7 +1182,7 @@ def derive_introduced(root, landed_ref: str, files: list[str], table: str,
             for c in (run_git(root, "log", "--first-parent", "--format=%H", landed_ref, "--", reg_rel) or b"").split():
                 data = blob_at(root, c.decode("ascii"), reg_rel, cat)
                 try:
-                    walked += [d for _e, d in read_registry_entries((data or b"").decode("utf-8"), reg_rel, tr, "")]
+                    walked += [d for _e, d, _lands in read_registry_entries((data or b"").decode("utf-8"), reg_rel, tr, "")]
                 except (Refusal, UnicodeDecodeError):
                     continue  # an unreadable vintage declares nothing
             walked = sorted(set(walked)) + [reg_rel]
@@ -1178,7 +1205,7 @@ def derive_introduced(root, landed_ref: str, files: list[str], table: str,
                 text = data.decode("utf-8", "replace")
                 if registry and path == registry[0]:
                     try:  # this commit's registry: the declaring files from here on
-                        declared = set(files) | {d for _e, d in read_registry_entries(text, path, registry[1], "")}
+                        declared = set(files) | {d for _e, d, _lands in read_registry_entries(text, path, registry[1], "")}
                     except Refusal:
                         pass
                     if path not in files:
@@ -1752,6 +1779,18 @@ def derive_step_mode(row: StepRow) -> str:
     return "attended" if row.needs_target else "isolated"
 
 
+def derive_step_modes(rows: list[StepRow], target) -> dict[str, str]:
+    """`{step id: "offer" | "attended"}` of `rows` over `target`, as its `install.steps` says (DEPL-dShippedRelease-25
+    S10). A row whose `derive_step_mode` is `attended` stays so under every value, since its code needs the target's.
+    Otherwise `offer` lets a run nobody attends walk the step, and `attended` holds it for the adopter's own run. A
+    target with no policy to read is a refusal: nobody's steps are run on a guess."""
+    try:
+        said = load_govkit().read_policy_value("install.steps", target, rev="HEAD")[0]
+    except LookupError as exc:
+        raise Refusal(f"install.steps could not be read: {exc}") from None
+    return {r.id: "offer" if said == "offer" and derive_step_mode(r) != "attended" else "attended" for r in rows}
+
+
 def test_path_linked(path) -> bool:
     """True when `path` is a symlink or a junction (TOOL-dSafePassage-56 S1), which `S_ISLNK` alone
     reads False on: one `lstat`, so no link is followed, its reparse tag refusing a junction and any
@@ -2245,21 +2284,27 @@ def write_step_record(receipt_path, receipt: dict, row: StepRow, state: str,
 
 def run_step_reread(row: StepRow, phase: str, target, gov_root, receipt_path, receipt: dict,
                     to: str | None = None) -> dict:
-    """`run_step_isolated`, then the receipt hand-off (TOOL-dSafePassage-2 S3): `schema` and `steps`
+    """`run_step_isolated`, then the receipt hand-off (TOOL-dSafePassage-2 S3): each of `STEP_RECEIPT_KEYS`
     re-read from `receipt_path` into `receipt`, a key the step took away dropped here too, since a
-    step may rewrite the receipt. A receipt that does not read back is a refusal naming the step."""
+    step may rewrite the receipt and the walk's next record writes this copy over the file. The keys take the
+    file's order, `steps` last, so a down's bytes survive that record. A receipt that does not read back is a
+    refusal naming the step."""
     got = run_step_isolated(row, phase, target, gov_root, to)
     receipt_path = pathlib.Path(receipt_path)
     try:
         disk = json.loads(receipt_path.read_text(encoding="utf-8"))
+        if not isinstance(disk, dict):
+            raise ValueError("it is not an object")
     except (OSError, ValueError) as e:
         raise Refusal(f"{row.id} {phase}: the receipt {receipt_path.as_posix()} does not read back "
                       f"after the spawn ({e}), so the walk records nothing over it") from None
-    for k in ("schema", "steps"):
-        if k in disk:
-            receipt[k] = disk[k]
-        else:
-            receipt.pop(k, None)
+    kept = {k: v for k, v in receipt.items() if k not in STEP_RECEIPT_KEYS}
+    merged = {k: disk[k] if k in STEP_RECEIPT_KEYS else kept[k] for k in disk if k in STEP_RECEIPT_KEYS or k in kept}
+    merged.update(kept)
+    if "steps" in merged:
+        merged["steps"] = merged.pop("steps")
+    receipt.clear()
+    receipt.update(merged)
     return got
 
 
@@ -2329,7 +2374,7 @@ def run_step_walk(gov_root, target, receipt_path, receipt: dict, rows: list[Step
     in one atomic write (S3), and only where `test_steps_recordable` holds on `receipt`: below schema
     4 none is made, nothing is written, and the step line ends `NOT_RECORDED_SUFFIX`, so a schema-3
     receipt walks to `govkit/receipt-schema-4`, whose `applied` row lands after its up
-    (TOOL-dSafePassage-15). After each spawn `schema` and `steps` are re-read from disk, since a
+    (TOOL-dSafePassage-15). After each spawn `STEP_RECEIPT_KEYS` are re-read from disk, since a
     step may rewrite them. Returns `{"pending", "applied", "skipped", "stopped", "failure",
     "order"}`, `applied` counting the ups run and `skipped` the steps passed by their witness."""
     target, receipt_path = pathlib.Path(target).resolve(), pathlib.Path(receipt_path)
@@ -3009,7 +3054,7 @@ def write_atomic(dest, text: str) -> None:
 
 def load_govkit():
     """The deployer beside this file: the running module where it is the program, else imported by
-    its path, for the eleven names this module borrows, govkit's `update` state and deployer readers:
+    its path, for the names this module borrows, govkit's `update` state and deployer readers:
     `derive_tool_root`, `resolve_prefix_token`, `load_deploy`, `git_pathspec`, `write_row_order`,
     `ATTENDED_ORDER_PREFIX`, `STAGING_JOURNAL_REL`, `RECLAIM_GUARD_SUFFIX`, `WRITE_LOCK_REL` and
     `take_write_lock` (TOOL-dSafePassage-35 S24), and `read_policy_value` (TOOL-dWellOiledMachine-14 S6). The remote ladder, the landing base, the
@@ -4786,7 +4831,8 @@ def build_update_gov(tmp: pathlib.Path, names, slugs, fails: list[str],
             rp = t / ".governance" / "install.json"
             rec = json.loads(rp.read_text(encoding="utf-8"))
             rec["schema"] = 3
-            rec.pop("steps", None)
+            for k in ("steps", *SOURCE_RECEIPT_KEYS):
+                rec.pop(k, None)
             rp.write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8", newline="\n")
         run_fixture_git(t, "add", "-A")
         run_fixture_git(t, "commit", "-qm", "install")
@@ -5593,7 +5639,7 @@ def run_rollback_update_fixture(plant: str | None) -> int:
             print("".join(f"rollback-update: record · {ln}\n" for ln in text), end="")
             check_ok(early, "s1's down did not run before the write loop moved the file rows")
             check_ok(one == b"v1\n", "the file rows did not return to A's bytes")
-            check_ok(rec.get("gov_commit") == sha_a and rec.get("schema") == 4,
+            check_ok(rec.get("gov_commit") == sha_a and rec.get("schema") == load_govkit().RECEIPT_SCHEMA,
                    "the stamp is not gov_commit A with the schema the downs left")
             check_ok("down fx/s1: rolled-back" in text and f"gov_commit: moved to {sha_a[:8]}" in text
                    and not any(ln.endswith("not finished") for ln in text), "the record does not name s1 rolled-back and the stamp moved")

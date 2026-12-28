@@ -93,6 +93,11 @@
       "file": "tools/runtime/admission.py"
     },
     {
+      "id": "CaseWorld",
+      "kind": "class",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
       "id": "CensusRefused",
       "kind": "class",
       "file": "tools/playbook/practice_census.py"
@@ -5331,6 +5336,11 @@
       "id": "build_ok",
       "kind": "function",
       "file": "tools/check-testsuite-counts.test.sh"
+    },
+    {
+      "id": "build_old_receipt",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
     },
     {
       "id": "build_one_batch",
@@ -11303,6 +11313,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "check_installed_commit",
+      "kind": "function",
+      "file": "tools/policy/check_policy.py"
+    },
+    {
       "id": "check_instances",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -14023,6 +14038,11 @@
       "file": "tools/govkit/selftest.py"
     },
     {
+      "id": "check_receipt_source",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_recipient_bound",
       "kind": "function",
       "file": "tools/runtime/session_node.py"
@@ -14371,6 +14391,11 @@
       "id": "check_release_due",
       "kind": "function",
       "file": "tools/runtime/wait_graph.py"
+    },
+    {
+      "id": "check_release_field",
+      "kind": "function",
+      "file": "tools/run-gates/receipt_fields.py"
     },
     {
       "id": "check_release_hold",
@@ -15601,6 +15626,11 @@
       "id": "check_slug_shape",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "check_source_arms",
+      "kind": "function",
+      "file": "tools/run-gates/check-receipt.py"
     },
     {
       "id": "check_source_mode",
@@ -17118,6 +17148,11 @@
       "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
+      "id": "check_unreceived_entries",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_unset_image",
       "kind": "function",
       "file": "tools/integrations/engines/compose_systemd.py"
@@ -17970,6 +18005,11 @@
     {
       "id": "cmd_down",
       "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
+      "id": "cmd_down",
+      "kind": "function",
       "file": "tools/govkit/steps/registry_to_ledger.py"
     },
     {
@@ -18610,6 +18650,11 @@
     {
       "id": "cmd_up",
       "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
+      "id": "cmd_up",
+      "kind": "function",
       "file": "tools/govkit/steps/registry_to_ledger.py"
     },
     {
@@ -18706,6 +18751,11 @@
       "id": "cmd_witness",
       "kind": "function",
       "file": "tools/govkit/steps/receipt_schema_4.py"
+    },
+    {
+      "id": "cmd_witness",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
     },
     {
       "id": "cmd_witness",
@@ -21838,6 +21888,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "derive_install_source",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "derive_instance_key",
       "kind": "function",
       "file": "tools/loop/position.py"
@@ -22206,6 +22261,11 @@
       "id": "derive_last_record",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
+    },
+    {
+      "id": "derive_later_steps",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
     },
     {
       "id": "derive_launch_env",
@@ -23448,6 +23508,11 @@
       "file": "tools/playbook/instruction_units.py"
     },
     {
+      "id": "derive_public_remote",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "derive_purpose",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -23631,6 +23696,11 @@
       "id": "derive_recall_export_plant",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
+    },
+    {
+      "id": "derive_receipt_fields",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "derive_receipt_homes",
@@ -25203,6 +25273,11 @@
       "file": "tools/govkit/upgrade_steps.py"
     },
     {
+      "id": "derive_step_modes",
+      "kind": "function",
+      "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
       "id": "derive_step_phases",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -25256,6 +25331,11 @@
       "id": "derive_successors",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "derive_superseded",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "derive_supersession_map",
@@ -28743,6 +28823,11 @@
       "file": "tools/memory-tree/record_find.py"
     },
     {
+      "id": "load_receipt_fields",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "load_records_at",
       "kind": "function",
       "file": "tools/memory-tree/gotchas.py"
@@ -28866,6 +28951,11 @@
       "id": "load_session_calls",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "load_sibling",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "load_sibling",
@@ -29396,6 +29486,11 @@
       "id": "main",
       "kind": "function",
       "file": "tools/govkit/steps/receipt_schema_4.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
     },
     {
       "id": "main",
@@ -34223,6 +34318,11 @@
       "file": "tools/codebase-map/house_index.py"
     },
     {
+      "id": "print_source",
+      "kind": "function",
+      "file": "tools/run-gates/check-receipt.py"
+    },
+    {
       "id": "print_span_share",
       "kind": "function",
       "file": "tools/memory-tree/annotations.py"
@@ -37243,6 +37343,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "read_commit_release",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "read_commit_rules",
       "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
@@ -37816,6 +37921,11 @@
       "id": "read_deploy_verbs",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "read_deprecations",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "read_derivation",
@@ -38761,6 +38871,11 @@
       "id": "read_floor",
       "kind": "function",
       "file": "tools/loop/floor.py"
+    },
+    {
+      "id": "read_floor_text",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "read_flow_layer",
@@ -39926,6 +40041,11 @@
       "id": "read_input_kinds",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "read_install_from",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "read_installable_members",
@@ -43495,6 +43615,11 @@
     {
       "id": "read_receipt",
       "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
+      "id": "read_receipt",
+      "kind": "function",
       "file": "tools/run-gates/check-receipt.py"
     },
     {
@@ -43506,6 +43631,11 @@
       "id": "read_receipt_path",
       "kind": "function",
       "file": "tools/govkit/steps/spawn_guard_pack.py"
+    },
+    {
+      "id": "read_receipt_release",
+      "kind": "function",
+      "file": "tools/run-gates/receipt_fields.py"
     },
     {
       "id": "read_receipt_rows",
@@ -57980,6 +58110,11 @@
     {
       "id": "run_case",
       "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
+      "id": "run_case",
+      "kind": "function",
       "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
@@ -59675,6 +59810,11 @@
     {
       "id": "run_fixture",
       "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
+      "id": "run_fixture",
+      "kind": "function",
       "file": "tools/integrations/engines/compose_systemd.py"
     },
     {
@@ -60800,6 +60940,11 @@
     {
       "id": "run_gov_first",
       "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
+      "id": "run_gov_first",
+      "kind": "function",
       "file": "tools/push-main.sh"
     },
     {
@@ -61138,6 +61283,11 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "run_install_from",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
       "id": "run_instrument",
       "kind": "function",
       "file": "tools/chain-packet.py"
@@ -61256,6 +61406,11 @@
       "id": "run_killed",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "run_killed_walk",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
     },
     {
       "id": "run_killed_walk",
@@ -64158,6 +64313,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "run_role_pair",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
       "id": "run_roles_verb",
       "kind": "function",
       "file": "tools/runtime/launch.py"
@@ -64913,6 +65073,11 @@
       "file": "tools/runtime/lifecycle.py"
     },
     {
+      "id": "run_source_receipt",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
       "id": "run_sourced",
       "kind": "function",
       "file": "tools/loop/breakpoints.py"
@@ -65068,6 +65233,11 @@
       "file": "tools/runtime/lifecycle.py"
     },
     {
+      "id": "run_step_bytes",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
       "id": "run_step_gate_fixture",
       "kind": "function",
       "file": "tools/govkit/step_gate.py"
@@ -65076,6 +65246,11 @@
       "id": "run_step_isolated",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "run_step_modes",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
     },
     {
       "id": "run_step_plant",
@@ -65493,6 +65668,11 @@
       "file": "tools/govkit/fixtures/retired_edits.py"
     },
     {
+      "id": "run_update_fields",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
       "id": "run_update_fixture",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -65611,6 +65791,11 @@
       "id": "run_walk_case",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "run_walk_fields",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
     },
     {
       "id": "run_walk_fixture",
@@ -68698,6 +68883,11 @@
       "file": "tools/chain-packet.py"
     },
     {
+      "id": "set_receipt_fields",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "set_record_bound",
       "kind": "function",
       "file": "tools/runtime/spend.py"
@@ -68751,6 +68941,11 @@
       "id": "set_release_policy",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "set_remote_aside",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "set_reservation_act",
@@ -69431,6 +69626,11 @@
       "id": "test_app_alias",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "test_applied",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
     },
     {
       "id": "test_archive_segment_after_archive_is_durable",
@@ -71093,6 +71293,11 @@
       "file": "tools/unattended/history_store.py"
     },
     {
+      "id": "test_public_remote",
+      "kind": "function",
+      "file": "tools/run-gates/receipt_fields.py"
+    },
+    {
       "id": "test_purposes",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
@@ -71186,6 +71391,16 @@
       "id": "test_readme_mechanism_drift",
       "kind": "function",
       "file": "tools/drift-audit/selftest.py"
+    },
+    {
+      "id": "test_receipt_fields",
+      "kind": "function",
+      "file": "tools/run-gates/receipt_fields.py"
+    },
+    {
+      "id": "test_receipt_sourced",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
     },
     {
       "id": "test_record_ac10_unknown_counts",
@@ -71701,6 +71916,11 @@
       "id": "test_session_tick",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
+    },
+    {
+      "id": "test_shape",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
     },
     {
       "id": "test_shell_constructs",
@@ -75688,6 +75908,11 @@
       "file": "tools/memory-tree/build_records.py"
     },
     {
+      "id": "write_own_deploy",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
+    },
+    {
       "id": "write_owned_receipt",
       "kind": "function",
       "file": "tools/check-wiring.test.sh"
@@ -76266,6 +76491,11 @@
       "id": "write_receipt",
       "kind": "function",
       "file": "tools/check-wiring.test.sh"
+    },
+    {
+      "id": "write_receipt",
+      "kind": "function",
+      "file": "tools/govkit/steps/receipt_schema_5.py"
     },
     {
       "id": "write_receipt_pin",

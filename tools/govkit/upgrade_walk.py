@@ -190,6 +190,9 @@ FIXTURE_FILES = {"plant": "plants.toml", "gov_plant": "plants.toml", "condition"
 CASES = ("up", "down", "reup", "plants", "skip", "kill", "fail", "shims", "isolation")
 PER_STEP = ("skip", "kill", "fail", "isolation")
 SCHEMA_STEP = "govkit/receipt-schema-4"
+# The step whose up starts from SCHEMA_STEP's schema, not release-0's: every walk runs SCHEMA_STEP before it, and it
+# refuses a receipt no walk hands it (DEPL-dShippedRelease-25).
+SOURCE_STEP = "govkit/receipt-schema-5"
 # TOOL-dKeyedImage-1 S7: the step whose before-image and listed paths the up and down cases find staged
 STAGED_STEP = "memory-tree/row-duplicate-pin-to-ledger-2"
 RECEIPT, SUMS, OUTBOX = ".governance/install.json", ".governance/install.sums", ".governance/outbox"
@@ -769,7 +772,8 @@ def check_shim_paths(ctx: dict, tree, extra_rows: list[dict]) -> tuple[list[str]
 
 
 def check_step_isolation(ctx: dict, row) -> tuple[str, str]:
-    """S10: `check_needs_target` for `row` over a scratch copy of release-0, its verdict and line."""
+    """S10: `check_needs_target` for `row` over a scratch copy of release-0, its verdict and line. SOURCE_STEP's copy
+    is lifted by SCHEMA_STEP's up first, run under the same contract."""
     import contextlib
     import io
     us, _shims, _gk = load_engine()
@@ -777,6 +781,9 @@ def check_step_isolation(ctx: dict, row) -> tuple[str, str]:
     if scratch.exists():
         remove_tree(scratch)
     shutil.copytree(ctx["r0"], scratch, symlinks=True)
+    for first in (r for r in ctx["declared"] if row.id == SOURCE_STEP and r.id == SCHEMA_STEP):
+        if us.run_step_isolated(first, "up", scratch, ctx["clone"])["verdict"] != "ok":
+            raise Stop(f"{first.id}: its up did not lift the copy {row.id} starts from")
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         verdict = us.check_needs_target(row, scratch, ctx["clone"])

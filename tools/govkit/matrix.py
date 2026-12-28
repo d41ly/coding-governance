@@ -518,6 +518,9 @@ def build_role_pair(tmp: pathlib.Path, tag: str, *, schema: int, edits: dict[str
         data["schema"] = schema
         if schema < 4:
             data.pop("steps", None)  # a receipt below schema 4 carries no `steps` (TOOL-dSafePassage-3)
+        if schema < 5:  # nor one below schema 5 what schema 5 says of its source (DEPL-dShippedRelease-25)
+            for k in govkit.upgrade_steps.SOURCE_RECEIPT_KEYS:
+                data.pop(k, None)
         rec.write_text(json.dumps(data, indent=2) + NL, encoding="utf-8", newline=NL)
     # THE AGEING. The descriptor moves AFTER the receipt was written, which is the one ordering
     # that produces a disagreement at all.

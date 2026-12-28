@@ -1242,6 +1242,8 @@ owner = "dShippedRelease"
 name = "install.from"
 allowed = ["release-tag", "any-commit"]
 default = "release-tag"
+summary = "Which commits of the kits an install or an update may take: a release's alone, any other being refused by name, or any commit, the receipt then saying that it came from no release. Until the first release is cut, every install is recorded as any commit."
+usage = 'install.from = "any-commit"'
 owner = "dShippedRelease"
 
 [[key]]
@@ -2052,6 +2054,8 @@ owner = "dSafePassage"
 name = "install.steps"
 allowed = ["offer", "attended"]
 default = "offer"
+summary = "Whether an update that nobody attends may walk the pending upgrade steps, or they wait for a run you start yourself. A step that needs your own code waits for you under either value."
+usage = 'install.steps = "attended"'
 owner = "dShippedRelease"
 
 [[key]]
