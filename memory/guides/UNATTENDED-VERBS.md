@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.167 -->
+<!-- gov:kit unattended@1.168 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -521,10 +521,20 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   row under a value other than the default records ` · findings <value>` after its counts and before
   ` · to <target>`, the exit note names that value's clause, and check 2 computes the row's floor from the field,
   an absent one reading the default.
+  THE IMPROVEMENT STEP (TOOL-aHonedEdge-3) comes before a round on the BUILD SLUG alone. Where the improve kit is
+  installed, the verb asks `improve.py owed` with its derived BASE, and refuses the round while the answer is `owed`,
+  naming the next command: nothing is recorded, no budget is drawn, and the review has to run again over the head that
+  holds the step's commits. `--trigger` on the slug asks first, so that no review is paid for before it. The step is
+  owed under `improve.close: every`, or under `opt-in`, the default, where the README at BASE carries `improve: <date>`
+  and the owner asked, by the rule of `spec-audit:`. Run the command it names and go on from the steps that one prints; `improve.py settle <slug> --drop
+  "<why>"` ends the step at any time. Any answer but `owed` lets the round go on, and all but the bare `not owed` print
+  one `unattended: improve: …` line.
 - `--trigger` — `--trigger <slug> --subject <s> --cause owed|opt-in|recommendation|placement [--pin <path>]...`
   fires ONE review (TOOL-dDeclaredLoop-20) and prints what its call takes, so no caller types a pin value. It
   refuses a cause outside `TRIGGER_CAUSES` and a subject whose review loop already ended, by `--review`'s own
-  terminal predicate, and relays a review policy or pin that does not read. It reads the four `review.dispose`
+  terminal predicate, and relays a review policy or pin that does not read. On the build slug it first asks for the
+  improvement step, as `--review` does, and fires nothing while the step is owed; the step's line, if any, goes to
+  stderr, so stdout holds the JSON lines alone (TOOL-aHonedEdge-12). It reads the four `review.dispose`
   keys through `review_bounds.py show` and the five pin values through `review_bounds.py pin`, refusing a
   non-empty `review.opt-in`. With a `--pin`, it runs the workflows kit's `review_pin.py` with one `--subject` per
   path and prints each line that prints with `"trigger"` and `"reviewPolicy"` added; with none, a diff
@@ -1545,7 +1555,8 @@ one are two acts with two authorizations.
    not a date is a refusal. **The opt-in is the OWNER's, never yours** (`TOOL-aWardedAudit-4`): do
    not write `spec-audit:` into a README you author, which preflight refuses under `authorized-by:
    prompt` or `recipe` (check 89), except a `prompt` README whose prompt record at BASE quotes the
-   owner asking for the audit (owner, 2026-10-05). `not owed` names the owner's cue, two or more
+   owner asking for the audit (owner, 2026-10-05). An `improve:` key is the owner's in the same way: one you author is
+   ignored at the closing review and never refused. `not owed` names the owner's cue, two or more
    units or a FORKED spec: carry it to the wrap-up and decide nothing. Keep the line: the harness
    call needs it, and after a compaction `--status` carries it as `· spec-audit <date>`.
    The lines after it list the owner-only writes, read in one call out of the build's live specs, or out of

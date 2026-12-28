@@ -1,0 +1,192 @@
+// **Serves:** log PLAY-aKeenWhetstone-3
+// **Caused-by:** PLAY-aKeenWhetstone-3
+{
+ "base": "04dc1950eb612ad229c83946d44a7804d1092e3d",
+ "node": "DESKTOP-V6FBSJD",
+ "params": {
+  "seed": 20261226,
+  "subjects": 4,
+  "pick_limit_seconds": 300,
+  "run_limit_seconds": 900,
+  "work_runs": 3,
+  "trees": 3,
+  "trees_moved": 2,
+  "tries": 12,
+  "pairs": 5,
+  "resamples": 10000,
+  "interval": 0.95,
+  "profile_rows": 25,
+  "code": "\\.(py|js|mjs|cjs|ts|sh|ps1)$|^\\.githooks/",
+  "banned": "selftest|\\.test\\.|fixture|test_|waiver|baseline|^memory/project/[^/]+\\.txt$",
+  "gate": "^(tools/gate-legs\\.json$|tools/run-gates/|\\.githooks/|\\.github/)|(^|/)check[-_][^/]*$"
+ },
+ "subjects": [
+  {
+   "path": "tools/memory-tree/gen_build_index.py",
+   "touches": 23,
+   "commands": [
+    {
+     "argv": [
+      "tools/memory-tree/gen_build_index.py",
+      "--check-format"
+     ],
+     "seconds": 2.076
+    },
+    {
+     "argv": [
+      "tools/memory-tree/gen_build_index.py",
+      "--check"
+     ],
+     "seconds": 95.707
+    }
+   ]
+  },
+  {
+   "path": "tools/policy/check_policy.py",
+   "touches": 23,
+   "commands": [
+    {
+     "argv": [
+      "tools/policy/check_policy.py"
+     ],
+     "seconds": 93.082
+    }
+   ]
+  },
+  {
+   "path": "tools/govkit/govkit.py",
+   "touches": 19,
+   "commands": [
+    {
+     "argv": [
+      "tools/govkit/govkit.py",
+      "selfcheck"
+     ],
+     "seconds": 51.379
+    },
+    {
+     "argv": [
+      "tools/govkit/govkit.py",
+      "epoch"
+     ],
+     "seconds": 12.896
+    }
+   ]
+  },
+  {
+   "path": "tools/memory-tree/tree_lib.py",
+   "touches": 15,
+   "commands": [
+    {
+     "argv": [
+      "tools/memory-tree/tree_lib.py",
+      "--check"
+     ],
+     "seconds": 0.146
+    }
+   ]
+  }
+ ],
+ "passed_over": [
+  {
+   "path": "tools/roles/handoff.py",
+   "command": null,
+   "reason": "the manifest and its source give it no command"
+  },
+  {
+   "path": "tools/roles/roles_lib.py",
+   "command": null,
+   "reason": "the manifest and its source give it no command"
+  },
+  {
+   "path": "tools/memory-tree/adopt_program.py",
+   "command": null,
+   "reason": "the manifest and its source give it no command"
+  },
+  {
+   "path": "tools/runtime/supervise.py",
+   "command": null,
+   "reason": "the manifest and its source give it no command"
+  },
+  {
+   "path": "tools/roles/render_agents.py",
+   "command": [
+    "tools/roles/render_agents.py",
+    "--check"
+   ],
+   "reason": "it ran past 300 s"
+  },
+  {
+   "path": "tools/roles/render_agents.py",
+   "command": null,
+   "reason": "no command of it qualifies"
+  },
+  {
+   "path": "tools/policy/check_policy.py",
+   "command": [
+    "tools/policy/check_policy.py",
+    "--check"
+   ],
+   "reason": "exit code 2"
+  },
+  {
+   "path": "tools/govkit/govkit.py",
+   "command": [
+    "tools/govkit/govkit.py",
+    "--check"
+   ],
+   "reason": "exit code 2"
+  },
+  {
+   "path": "tools/playbook/gov_tag.py",
+   "command": [
+    "tools/playbook/gov_tag.py",
+    "check"
+   ],
+   "reason": "it ran past 300 s"
+  },
+  {
+   "path": "tools/playbook/gov_tag.py",
+   "command": null,
+   "reason": "no command of it qualifies"
+  },
+  {
+   "path": "tools/roles/check_roles.py",
+   "command": [
+    "tools/roles/check_roles.py"
+   ],
+   "reason": "it ran past 300 s"
+  },
+  {
+   "path": "tools/roles/check_roles.py",
+   "command": null,
+   "reason": "no command of it qualifies"
+  },
+  {
+   "path": "tools/memory-tree/gov_record.py",
+   "command": [
+    "tools/memory-tree/gov_record.py",
+    "--check"
+   ],
+   "reason": "exit code 2"
+  },
+  {
+   "path": "tools/memory-tree/gov_record.py",
+   "command": null,
+   "reason": "no command of it qualifies"
+  },
+  {
+   "path": "tools/memory-tree/build_records.py",
+   "command": [
+    "tools/memory-tree/build_records.py",
+    "--check"
+   ],
+   "reason": "exit code 2"
+  },
+  {
+   "path": "tools/memory-tree/build_records.py",
+   "command": null,
+   "reason": "no command of it qualifies"
+  }
+ ]
+}

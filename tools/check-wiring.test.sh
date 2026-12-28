@@ -2605,6 +2605,35 @@ f=json.load(open(sys.argv[1],encoding="utf-8")); open(sys.argv[2],"w",encoding="
   ck "DW21 AC8 a renderRefusal call naming an undeclared rule is UNWIRED, naming the rule" \
      "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'scratch-guard.js spells refusal rule stray-call, which no refusing pack .*(scratch-guard) declares' && echo 1 || echo 0)"
   git checkout -q -- "./${KP}$HOOKS/scratch-guard.js"
+  # TOOL-aSkippedRung-2 AC2 AC3 AC4: the stub holds each rule once as a quoted string and composes its rule line,
+  # in each of the four spellings. RED against the base check, which reads a literal line or a key only: every
+  # rule reads unspelled. Not seen here: a fifth spelling, which reads UNWIRED.
+  write_composing_stub() { # <composed line, empty for none> [rule left out] -> the stub, each other rule quoted once
+    "$py" -c 'import json,sys
+f=json.load(open(sys.argv[1],encoding="utf-8")); open(sys.argv[2],"w",encoding="utf-8",newline="\n").write("".join("deny(\"%s\")\n" % d["rule"] for d in f["refusal"] if d["rule"] != sys.argv[4])+sys.argv[3].replace("@","rule \u2014 ")+"\n")' \
+      "./${KP}$HOOKS/scratch-guard.fragment.json" "./${KP}$HOOKS/scratch-guard.js" "$1" "${2:-}"
+  }
+  for _c in 'x("@" + d.rule)' 'x("@%s" % r)' 'x(f"@{r}")' 'x(`@${d.rule}`)'; do
+    write_composing_stub "$_c"
+    ck "SR2 AC2 every rule quoted beside the composed line $_c reads ok, each counted" \
+       "$(out=$(read_pack_lines); ! grep -q '^UNWIRED' <<<"$out" \
+          && grep -q "^ok       packs     — $_nr refusal rule(s) over 1 refusing pack(s)" <<<"$out" && echo 1 || echo 0)"
+  done
+  printf 'x("rule \342\200\224 stray-rule%s")\n' '\n' >> "./${KP}$HOOKS/scratch-guard.js"
+  ck "SR2 AC4 a literal line naming an undeclared rule in a composing source is UNWIRED" \
+     "$(read_pack_lines | grep '^UNWIRED  packs' | grep -q 'scratch-guard.js spells refusal rule stray-rule, which no refusing pack .*(scratch-guard) declares' && echo 1 || echo 0)"
+  _r1=$("$py" -c 'import json,sys; sys.stdout.write(json.load(open(sys.argv[1],encoding="utf-8"))["refusal"][0]["rule"])' "./${KP}$HOOKS/scratch-guard.fragment.json")
+  write_composing_stub 'x("@" + d.rule)' "$_r1"
+  ck "SR2 AC3 a declared rule the composing source does not hold is the one UNWIRED line" \
+     "$(out=$(read_pack_lines | grep '^UNWIRED'); [ "$(grep -c '' <<<"$out")" = 1 ] && [[ $out == *"declares refusal rule $_r1, which no source"* ]] && echo 1 || echo 0)"
+  printf 'deny("%s")\n' "$_r1" > "./${KP}$HOOKS/sibling.js"; git add "./${KP}$HOOKS/sibling.js"
+  ck "SR2 AC3 ...and stays so where only a sibling that composes no line quotes it" \
+     "$(out=$(read_pack_lines | grep '^UNWIRED'); [ "$(grep -c '' <<<"$out")" = 1 ] && [[ $out == *"declares refusal rule $_r1, which no source"* ]] && echo 1 || echo 0)"
+  git rm -q -f "./${KP}$HOOKS/sibling.js"
+  write_composing_stub ''
+  ck "SR2 AC3 a source that quotes every rule and composes no line spells none" \
+     "$([ "$(read_pack_lines | grep -c '^UNWIRED  packs .*, which no source')" = "$_nr" ] && echo 1 || echo 0)"
+  git checkout -q -- "./${KP}$HOOKS/scratch-guard.js"
   # AC1: five malformed declarations each refused at --resolve-pack, naming the file and the field; a sound
   # one prints one refusal line per rule.
   _bad="./${KP}$HOOKS/bad.fragment.json"
@@ -2734,6 +2763,57 @@ open(p,"w",encoding="utf-8").write(s[:a]+s[b:])' "./${KP}${RT_KIT}/witnesses.tom
   cleanup
 else
   echo "skip DW10 pack and trusted-copy cases — the scratch-guard fragment, settings-merge.py or the runtime kit's witnesses.toml is not beside this suite; no pass counted"
+fi
+
+# ---- TOOL-aSkippedRung-2 AC1 AC4: the REAL packs whose sources compose the rule line, act-binding.js and
+# ---- inflight.py, merged as an adopter merges them. RED against the base check: each of their rules reads
+# ---- unspelled. The count is read from the fragments. Not seen here: a pack this list does not name.
+# ---- breaker.py and act_binding.py stand beside the scripts that refuse: each composes a line and quotes a
+# ---- sibling's rules, so the two loss cases are RED against the check of ff05716b37, which read any source.
+_missing=""
+for _f in dispatch.js witnesses.toml baseline.settings.json pyrun.sh act-binding.js act_binding.py inflight.py \
+          breaker-gate.js breaker.py act-binding.fragment.json act-binding-early.fragment.json \
+          inflight-admit.fragment.json breaker-gate.fragment.json; do
+  [ -f "$REPO/$RUNTIME_DIR/$_f" ] || _missing="$_missing $_f"
+done
+if [ -f "$SMERGE" ] && [ -z "$_missing" ]; then
+  newrepo wired
+  mkdir -p "./${KP}$RT_KIT" .claude; cp "$SCRIPT" "$SMERGE" "./${KP}"
+  for _f in dispatch.js witnesses.toml baseline.settings.json pyrun.sh act-binding.js act_binding.py inflight.py \
+            breaker-gate.js breaker.py; do
+    cp "$REPO/$RUNTIME_DIR/$_f" "./${KP}$RT_KIT/"
+  done
+  for _f in act-binding act-binding-early inflight-admit breaker-gate; do
+    cp "$REPO/$RUNTIME_DIR/$_f.fragment.json" "./${KP}$RT_KIT/"
+    "$py" "./${KP}settings-merge.py" --fragment "./${KP}$RT_KIT/$_f.fragment.json" >/dev/null 2>&1
+  done
+  git add -A; git commit -q -m "the composing packs, rendered"
+  _nr=$("$py" -c 'import json,sys; print(sum(len(json.load(open(p,encoding="utf-8"))["refusal"]) for p in sys.argv[1:]))' "./${KP}$RT_KIT/"*.fragment.json)
+  out=$(bash "./${KP}check-wiring.sh" --check 2>/dev/null | grep '  packs  ')
+  ck "SR2 AC1 the real act-binding, inflight-admit and breaker packs read ok, each declared rule counted" \
+     "$(! grep -q '^UNWIRED' <<<"$out" \
+        && grep -q "^ok       packs     — $_nr refusal rule(s) over 4 refusing pack(s)" <<<"$out" && echo 1 || echo 0)"
+  write_source_edit() { # file, regex, replacement -> the file rewritten; no match writes nothing, so its case fails
+    "$py" -c 'import re,sys
+p=sys.argv[1]; s,n=re.subn(sys.argv[2],sys.argv[3],open(p,encoding="utf-8").read()); assert n
+open(p,"w",encoding="utf-8",newline="\n").write(s)' "./${KP}$RT_KIT/$1" "$2" "$3"
+  }
+  write_source_edit inflight.py '"held-past-hold"' '"another-rule"'
+  ck "SR2 AC4 a rule the real inflight.py no longer holds is UNWIRED, naming it" \
+     "$(bash "./${KP}check-wiring.sh" --check 2>/dev/null | grep '^UNWIRED  packs' | grep -q 'pack inflight-admit declares refusal rule held-past-hold, which no source' && echo 1 || echo 0)"
+  git checkout -q -- "./${KP}$RT_KIT"
+  write_source_edit breaker-gate.js '.nrule . breaker-open' ''
+  out=$(bash "./${KP}check-wiring.sh" --check 2>/dev/null | grep '^UNWIRED  packs')
+  ck "SR2 the rule line gone from the real breaker-gate.js is the one UNWIRED line, though breaker.py quotes the rule" \
+     "$([ "$(grep -c '' <<<"$out")" = 1 ] && [[ $out == *"pack breaker declares refusal rule breaker-open, which no source"* ]] && echo 1 || echo 0)"
+  git checkout -q -- "./${KP}$RT_KIT"
+  write_source_edit act-binding.js 'buildDeny\("agent-call"' 'buildDeny("renamed-call"'
+  out=$(bash "./${KP}check-wiring.sh" --check 2>/dev/null | grep '^UNWIRED  packs')
+  ck "SR2 a deny renamed in the real act-binding.js is UNWIRED for both packs, though act_binding.py quotes the rule" \
+     "$([ "$(grep -c 'declares refusal rule agent-call, which no source' <<<"$out")" = 2 ] && [ "$(grep -c '' <<<"$out")" = 2 ] && echo 1 || echo 0)"
+  cleanup
+else
+  echo "skip SR2 AC1 the real composing packs — settings-merge.py or, in the runtime kit,${_missing:- nothing} is not beside this suite; no pass counted"
 fi
 
 # TOOL-dWellOiledMachine-12 AC2 — every SessionStart source reaches a pack: the runtime kit's shipped

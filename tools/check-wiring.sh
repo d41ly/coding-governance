@@ -48,7 +48,7 @@
 # GIT_SSH, which the `ok` and `note` cases grade as they find it because the arm cannot tell who
 # wrote it; HTTPS remotes, which hold no ssh socket; and whether the remote's own idle timeout is
 # shorter than the silence the keepalive tolerates.
-KIT_CHECK_WIRING_VERSION=1.46   # gov:kit check-wiring@1.46 — the deployer's read
+KIT_CHECK_WIRING_VERSION=1.47   # gov:kit check-wiring@1.47 — the deployer's read
 set -u
 # ---- S6: this file's own install prefix, DERIVED ------------------------------------------------
 # TOOL-dRetiredFork-8. Six `tools/<kit>/` literals were spelled here, and `govkit apply` ships these
@@ -1231,13 +1231,23 @@ else:
 # TOOL-dWellOiledMachine-31 S4: the refusal rules both ways, per directory of a refusing row's script. The
 # sources are the tracked files directly in that directory, *.test.* excluded (§8 F3); a rule line is a
 # "rule — <rule>" string literal, the rule followed by an escaped newline or a closing quote, so prose that
-# merely says "a rule — the ..." is no line. WHAT THIS DOES NOT CHECK: which file or site spells a rule, or
-# whether a remedy is one its actor can perform.
+# merely says "a rule — the ..." is no line. WHAT THIS DOES NOT CHECK: which file or site spells a rule,
+# whether a remedy is one its actor can perform, or, in a source that composes its rule line (COMPOSED below):
+# - an undeclared rule: a composing source that holds one is not seen;
+# - what a quoted string is for: in a composing source, one that merely equals a declared rule's name counts as
+#   its spelling. act-binding.js also returns ["shape"], so the loss of its shape deny would not be seen.
 RULE_LIT = re.compile(r"rule \u2014 ([a-z][a-z0-9-]*)(?=\\n|[\"'\x60])")
 # TOOL-dWellOiledMachine-21 S8: a refusal rendered from a message table spells its rule as the third segment
 # of the quoted key opening a renderRefusal( or render_refusal( call, `hooks.<pack>.<rule>`, any `.<site>`
 # after it ignored. A renderMessage( call ends in no rule line, so it spells none.
 REFUSAL_CALL = re.compile(r"\b(?:renderRefusal|render_refusal)\(\s*[\"'\x60]hooks\.[a-z0-9][a-z0-9-]*\.([a-z][a-z0-9-]*)(?:\.[a-z0-9-]+)*[\"'\x60]")
+# TOOL-aSkippedRung-2: a source composes its rule line where the rule joins it at run time: "rule — " then a
+# closing quote and a plus sign, a %s, or a { or ${ placeholder. There a declared rule is spelled where the source
+# holds it whole between two equal quotes, and only if the command of a pack declaring that rule names the source
+# as a whole path segment or word: act-binding.js by its script, inflight.py as the argument of pyrun.sh. A sibling
+# no such command names spells nothing by a quoted name: breaker.py quotes "breaker-open", act_binding.py every
+# act-binding rule, and neither is the source that refuses.
+COMPOSED = re.compile(r"rule \u2014 (?:[\"'\x60]\s*\+|%s|\$?\{)")
 declared, rule_n, refusing = {}, 0, 0
 for ev, rows in events.items():
     for r in rows if isinstance(rows, list) else []:
@@ -1250,7 +1260,8 @@ for ev, rows in events.items():
             reds.append(f"the {ev} pack {r.get('name')} refuses and " + ("names no script" if not found else "declares no refusal rule"))
             continue
         rule_n += len(rules)
-        declared.setdefault(os.path.dirname(found[0]), []).extend((r.get("name"), x) for x in rules)
+        words = set(re.findall(r"[^/\\\s\"']+", str(r["command"])))
+        declared.setdefault(os.path.dirname(found[0]), []).extend((r.get("name"), x, words) for x in rules)
 if declared:
     import subprocess
     ls = subprocess.run(["git", "ls-files", "-z", "--", *declared], capture_output=True, text=True, encoding="utf-8")
@@ -1260,14 +1271,15 @@ if declared:
             try:
                 with open(f, encoding="utf-8", errors="replace") as fh:
                     src = fh.read()
-                    for x in RULE_LIT.findall(src) + REFUSAL_CALL.findall(src):
+                    held = [x for _p, x, words in declared[os.path.dirname(f)] if os.path.basename(f) in words and any(f"{q}{x}{q}" in src for q in "\"'\x60")] if COMPOSED.search(src) else []
+                    for x in RULE_LIT.findall(src) + REFUSAL_CALL.findall(src) + held:
                         spelled.setdefault((os.path.dirname(f), x), f)
             except OSError:
                 pass
     for d, pairs in declared.items():
-        names = {x for _p, x in pairs}
-        reds += [f"the pack {p} declares refusal rule {x}, which no source in {d} spells as a rule line" for p, x in pairs if (d, x) not in spelled]
-        reds += [f"{f} spells refusal rule {x}, which no refusing pack whose script sits in {d} ({', '.join(sorted({p for p, _x in pairs}))}) declares"
+        names = {x for _p, x, _w in pairs}
+        reds += [f"the pack {p} declares refusal rule {x}, which no source in {d} spells as a rule line" for p, x, _w in pairs if (d, x) not in spelled]
+        reds += [f"{f} spells refusal rule {x}, which no refusing pack whose script sits in {d} ({', '.join(sorted({p for p, _x, _w in pairs}))}) declares"
                  for (sd, x), f in sorted(spelled.items()) if sd == d and x not in names]
 refusal_pop = f"{rule_n} refusal rule(s) over {refusing} refusing pack(s)"
 for m in reds:

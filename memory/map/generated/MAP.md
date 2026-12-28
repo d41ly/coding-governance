@@ -4,7 +4,7 @@
 
 Every machine-enumerable moving part, annotated with its claimant (`<feature>` dossier · `foundation` · `baseline` · `UNCLAIMED`). Claims live in the map tree; this file just renders them.
 
-Inventories: gate-legs: 252 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 20 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 231 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
+Inventories: gate-legs: 253 · kits: 23 · git-hooks: 5 · harness-hooks: 24 · workflow-scripts: 20 · skill-engines: 2 · rendered-skills: 7 · gotcha-classes: 240 · guides: 10 · backlog-shards: 4 · lexicon-verbs: 23
 
 ## gate-legs
 
@@ -74,6 +74,7 @@ Inventories: gate-legs: 252 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `history-store selftest` | foundation |
 | `hook destinations (every declared hook path ships)` | agent-cap |
 | `hook destinations self-test` | agent-cap |
+| `improve selftest` | improve |
 | `install-prefix (shipped surface)` | install-prefix |
 | `install-prefix self-test` | install-prefix |
 | `instruction edits (manifest checks)` | playbook |
@@ -273,6 +274,7 @@ Inventories: gate-legs: 252 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `gate-lint` | gate-lint |
 | `govkit` | govkit |
 | `hooks` | agent-cap |
+| `improve` | improve |
 | `integrations` | integrations |
 | `lexicon` | lexicon |
 | `lib` | baseline |
@@ -397,6 +399,7 @@ Inventories: gate-legs: 252 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `ab-arm-never-did-the-work.md` | run-gates |
 | `absence-assertion-over-whole-file-text.md` | baseline |
 | `absence-read-from-one-of-several-homes.md` | build-method |
+| `added-witness-vetoes-a-sufficient-one.md` | improve |
 | `adopter-migration-sweep.md` | review-harnesses |
 | `advisory-line-no-caller-relays.md` | memory-tree-hygiene |
 | `agent-output-interpolated-into-an-instruction.md` | unattended |
@@ -412,6 +415,7 @@ Inventories: gate-legs: 252 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `assertion-between-two-derived-values.md` | unattended |
 | `async-job-starts-with-sigint-ignored.md` | run-gates |
 | `bash-c-multiline-flattens-under-msys.md` | agent-cap |
+| `batch-staged-without-its-graded-base.md` | improve |
 | `beacon-published-before-it-is-complete.md` | run-gates-turnstile |
 | `borrowed-seed-inherits-its-head-state.md` | unattended |
 | `boundary-arm-sits-past-its-margin.md` | unattended-stops |
@@ -429,6 +433,7 @@ Inventories: gate-legs: 252 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `comment-claims-a-complete-list.md` | build-method |
 | `commit-time-diff-blind-to-amend.md` | memory-tree-hygiene |
 | `compare-sides-read-a-moving-ref.md` | spec-tokens |
+| `composed-name-escapes-a-name-search.md` | improve |
 | `concurrency-is-not-a-budget.md` | baseline |
 | `concurrent-runs-are-announced-not-refused.md` | unattended-mandate |
 | `conf-value-interpolated-into-a-regex.md` | agent-cap |
@@ -505,6 +510,7 @@ Inventories: gate-legs: 252 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `naming-leg-grades-what-python-named.md` | lexicon |
 | `new-record-overwrites-the-one-of-its-name.md` | unattended |
 | `node-check-is-not-a-syntax-gate.md` | review-harnesses |
+| `normaliser-hides-a-changed-figure.md` | improve |
 | `nt-against-a-missing-file-is-true.md` | runlog |
 | `observation-before-the-last-fold-of-the-same-commit.md` | build-method |
 | `observed-by-claim-no-arm-discharges.md` | review-harnesses |
@@ -528,6 +534,7 @@ Inventories: gate-legs: 252 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `pin-copied-from-another-corpus.md` | baseline |
 | `pin-gated-checks-arm-nothing-without-a-pin.md` | memory-tree-hygiene |
 | `pipe-in-a-code-span-splits-a-table-cell.md` | memory-tree-hygiene |
+| `policy-answer-frozen-at-an-earlier-step.md` | improve |
 | `policy-value-with-no-route.md` | build-method |
 | `porcelain-diff-names-a-rename-by-its-destination.md` | unattended |
 | `portability-sweep.md` | review-harnesses |
@@ -535,6 +542,7 @@ Inventories: gate-legs: 252 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `predicate-designed-without-a-run-over-the-tree.md` | build-method |
 | `prefix-allowance-guard-speaks-one-shell.md` | runtime |
 | `printed-command-fails-as-spelled.md` | roles |
+| `printed-remedy-discards-unchecked-work.md` | improve |
 | `procedure-omits-a-step-its-gate-demands.md` | build-method |
 | `process-creation-is-the-suite-cost.md` | unattended |
 | `ratchet-migration-ignores-how-each-source-grows.md` | build-method |
@@ -548,6 +556,7 @@ Inventories: gate-legs: 252 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `refinement-replaces-the-rule-it-refines.md` | codebase-map |
 | `reflowed-prompt-string-reads-as-a-deleted-stop.md` | unattended |
 | `refusal-branch-with-no-arm.md` | unattended |
+| `refusal-counted-as-a-finding.md` | improve |
 | `refusal-message-prints-a-figure-its-check-does-not-compare.md` | process-monitor |
 | `remedy-offered-before-the-check-that-refuses-it.md` | session-kickoff |
 | `remedy-probe-opens-an-unchecked-path.md` | session-kickoff |
@@ -561,6 +570,7 @@ Inventories: gate-legs: 252 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `retirement-inventory-misses-readers-by-value.md` | runlog |
 | `route-names-an-output-its-actor-never-emits.md` | build-method |
 | `row-driver-emits-a-plausible-file-with-rows-missing.md` | memory-tree-merge-driver |
+| `rule-driven-below-its-call-site.md` | improve |
 | `rule-stated-with-no-check-that-fails.md` | build-method |
 | `second-implementation-is-not-a-second-opinion.md` | unattended |
 | `settings-edit-takes-effect-mid-session.md` | agent-cap |
@@ -601,6 +611,7 @@ Inventories: gate-legs: 252 · kits: 22 · git-hooks: 5 · harness-hooks: 24 · 
 | `usage-exit-list-lags-its-function.md` | unattended |
 | `vacuous-any-over-an-empty-input.md` | process-monitor |
 | `vacuous-selector-empty-population.md` | baseline |
+| `values-compared-without-their-place.md` | improve |
 | `verdict-printed-before-the-step-that-reverts-it.md` | govkit |
 | `verdict-reads-unpinned-git-settings.md` | push-main |
 | `waiver-row-that-hides-nothing-reds.md` | memory-tree-hygiene |

@@ -110,6 +110,17 @@ govkit — a declared kit population, and the selfcheck that keeps it honest
 - gotcha-classes 5: `fixture-lacks-a-gate-the-consumer-has.md`, `a-new-local-collides-in-a-long-function.md`, `guard-above-a-fold-makes-its-fallback-dead.md`, `verdict-printed-before-the-step-that-reverts-it.md`, `a-suite-types-a-count-the-tree-grows.md`
 - globs 4: `tools/govkit/*`, `tools/govkit/entries/*`, `tools/*/kit.toml`, `skills/deploy-governance/*`
 
+## improve
+
+A command that runs a commit's old and new code over the same inputs and says whether it is proven smaller, faster or cheaper to run, with a planted red for ...
+
+- status `shipped` · streams `tooling` · dossier `memory/map/features/improve.md`
+- decisions 3: `TOOL-aHonedEdge-1`, `TOOL-aHonedEdge-2`, `TOOL-aHonedEdge-3`
+- gate-legs 1: `improve selftest`
+- kits 1: `improve`
+- gotcha-classes 9: `added-witness-vetoes-a-sufficient-one.md`, `batch-staged-without-its-graded-base.md`, `composed-name-escapes-a-name-search.md`, `normaliser-hides-a-changed-figure.md`, `policy-answer-frozen-at-an-earlier-step.md`, `printed-remedy-discards-unchecked-work.md`, `refusal-counted-as-a-finding.md`, `rule-driven-below-its-call-site.md`, `values-compared-without-their-place.md`
+- globs 1: `tools/improve/**`
+
 ## install-prefix
 
 dead paths in shipped text — the wrong-prefix half and the deleted-file half, and the two gates that hold them

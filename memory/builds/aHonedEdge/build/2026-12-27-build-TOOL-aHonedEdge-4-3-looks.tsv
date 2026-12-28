@@ -1,0 +1,10 @@
+# **Serves:** log TOOL-aHonedEdge-4
+# **Caused-by:** TOOL-aHonedEdge-4
+# PINNED on 2026-12-27, node DESKTOP-V6FBSJD
+look	agent	run	model	effort	start	minutes	input	cache_write	cache_read	output	all_tokens	ended
+1-aimed	a7201000520bd06b3	direct	claude-opus-5-6	high	2026-12-27T10:47:19+00:00	23m27s	70	253747	5975967	40865	6270649	returned
+1-plain	a2b2e2c6a54d5f573	direct	claude-opus-5-6	high	2026-12-27T10:47:23+00:00	23m28s	88	423838	12133093	62140	12619159	returned
+2-aimed	abaeb433b865580ca	direct	claude-opus-5-6	high	2026-12-27T11:11:33+00:00	36m39s	72	286673	7422404	57184	7766333	returned
+2-plain	a6c800e4619277c90	direct	claude-opus-5-6	high	2026-12-27T11:11:36+00:00	42m15s	80	857474	29334923	57956	30250433	returned
+3-aimed	a3cea5e6853543bff	direct	claude-opus-5-6	high	2026-12-27T11:54:04+00:00	27m51s	72	361872	9232878	51461	9646283	returned
+3-plain	a1a71ba0aa640a725	direct	claude-opus-5-6	high	2026-12-27T11:54:06+00:00	13m00s	60	480884	9251957	62336	9795237	returned

@@ -10751,6 +10751,91 @@ same "a round under a refused bound wrote nothing" "$(grep -c 'review · item R1
 git update-ref refs/remotes/origin/main "$BASE"
 reset_tree
 
+# ---- TOOL-aHonedEdge-3 AC2 AC3: THE IMPROVEMENT STEP HOLDS A CLOSING ROUND AND NOTHING ELSE. A build that never
+# ---- asked prints no line of it, and neither does a key that stands in the working tree alone, which the call reads
+# ---- at the derived BASE. Under a landed `improve.close = "every"` the slug's round is refused in the site the review
+# ---- bounds share, its record byte for byte as it was, a spec subject's round is recorded, and once a settled record
+# ---- stands the slug's is too, its answer printed. The failing cases, owed at the close: the refusal taken out of
+# ---- `verb_review`, and the bare answer printed. WHAT IT DOES NOT CHECK: who may write the key, which the improve
+# ---- kit's own suite plants, and an install with no improve kit, whose arms skip here.
+# ---- TOOL-aHonedEdge-12: `--trigger` ON THE SLUG ASKS TOO, before the review is paid for, with its line on stderr so
+# ---- that stdout stays the JSON lines, and a subject that is not the slug is fired. Three stubs stand for the kit, a
+# ---- crash, a refusal and a call past its bound: each is one line and the round is recorded. Last, the owner's key in
+# ---- the README at the derived BASE, with no policy, owes the step. The failing cases, owed at the close: the call taken
+# ---- out of `run_trigger`, the old sentence of `--review`, and `--anchor=` and the prefix test taken out of
+# ---- `check_improvement` in turn.
+bcopen; crdrop
+out=$(run_main_at_head run_driver --trigger tRun --subject tRun --cause owed 2>"$TMP/.git/ah12.err")
+same "a trigger of a build that never asked prints one JSON line" "$(grep -c . <<<"$out") ${out%%:*}" '1 {"unclassed"'
+miss "$(cat "$TMP/.git/ah12.err")" "improve"
+out=$(run --review tRun --subject tRun --verdict BLOCKED --blockers 3)
+miss "$out" "improve"
+same "a build that never asked has its closing round recorded" "$(grep -c ' review · item tRun · reason' memory/builds/tRun/RUN.md)" "1"
+if ! resolve_kit_dir "$_rkd_py" improve improve.py "$HERE" >/dev/null 2>&1; then
+  n=$((n+29))
+  echo "  SKIP slot point.runtime.cadence · not-installed: the improvement step arms skip, no improve kit resolving beside this one; their 29 assertions are counted, not run"
+else
+  crdrop; mutate memory/builds/tRun/README.md '/^slug: tRun$/a improve: 2026-08-20'
+  miss "$(run --review tRun --subject tRun --verdict BLOCKED --blockers 3)" "improve"
+  eval "$(declare -f resolve_position_engine | sed '1s/^resolve_position_engine/resolve_ah12_engine/')"
+  run_ah12_stub() { # seconds of the bound · the stub's text · argv... -> one in-process call with that stub as improve.py
+    local _ah_b=$1; printf '%s\n' "$2" > "$TMP/.git/ah12-stub.py"; shift 2
+    ( GATE_BOUND_LIVE=$REMOTE_BOUND_LIVE
+      resolve_position_engine() { # the stub for improve.py, the real engine for every other script
+        resolve_ah12_engine "$@" || return 1
+        [ "${1:-}" != improve.py ] || PE_PATH="$TMP/.git/ah12-stub.py"; }
+      load_driver_conf && IMPROVE_BOUND=$_ah_b && main "$@" )
+  }
+  # bound | the stub | the line it has to give; the short bound is the sleeper's alone, since a python can start slowly
+  for _ah in "120|raise RuntimeError('planted')|unattended: improve.py owed exited 1: Traceback (most recent call last):" \
+             "120|print('improve: REFUSING - planted'); raise SystemExit(2)|unattended: improve: REFUSING - planted" \
+             "1|import time; time.sleep(5)|unattended: improve.py owed ran past its 1s bound"; do
+    crdrop; _ah_t=${_ah#*|}
+    out=$(run_ah12_stub "${_ah%%|*}" "${_ah_t%%|*}" --review tRun --subject tRun --verdict BLOCKED --blockers 3 2>&1)
+    hit "$out" "${_ah_t#*|}"
+    same "a step that gives no answer prints one line" "$(grep -c '^unattended: improve' <<<"$out")" "1"
+    hit "$out" "tRun · round 1"
+  done
+  out=$(run_ah12_stub 120 "raise RuntimeError('planted')" --trigger tRun --subject tRun --cause owed 2>"$TMP/.git/ah12.err")
+  same "a trigger over a crashed step prints one JSON line" "$(grep -c . <<<"$out") ${out%%:*}" '1 {"unclassed"'
+  same "and the line of the step stands on stderr" "$(grep -c '^unattended: improve.py owed exited 1: ' "$TMP/.git/ah12.err")" "1"
+  write_tracking_policy '[improve]\nclose = "every"\n'
+  crdrop; before=$(sum)
+  out=$(run --review tRun --subject tRun --verdict BLOCKED --blockers 3)
+  hit "$out" "UNATTENDED check 37 FAILED — --review records no round here: "
+  hit "$out" "the improvement step this build asked for is still owed, so nothing is recorded: finish it, then run the closing review again over the head that holds its commits: improve: owed"
+  hit "$out" "improve.py open tRun --base "
+  same "a round held for the improvement step wrote nothing" "$(sum)" "$before"
+  hit "$(run --review tRun --subject S9 --verdict BLOCKED --blockers 3)" "S9 · round 1"
+  before=$(sum); out=$(run --trigger tRun --subject tRun --cause owed)
+  hit "$out" "UNATTENDED check 37 FAILED — --trigger fires no review here: the improvement step this build asked for is still owed, and it comes before the closing review: improve: owed"
+  hit "$out" "improve.py open tRun --base "
+  miss "$out" '{"unclassed"'
+  same "a trigger held for the improvement step wrote nothing" "$(sum)" "$before"
+  hit "$(run --trigger tRun --subject tRun-specs --cause owed)" '{"unclassed": '
+  mkdir -p memory/builds/tRun/build
+  printf '# ARCH-tRun-1 — the step\n\n- State: settled\n- Units: none\n- Range: not read\n- Outcome: dropped: a probe\n' \
+    > memory/builds/tRun/build/2026-08-20-build-ARCH-tRun-1-improvement.md
+  out=$(run --review tRun --subject tRun --verdict BLOCKED --blockers 3)
+  hit "$out" "unattended: improve: done · memory/builds/tRun/build/2026-08-20-build-ARCH-tRun-1-improvement.md"
+  hit "$out" "tRun · round 1"
+  same "a settled step lets the closing round be recorded" "$(grep -c ' review · item tRun · reason' memory/builds/tRun/RUN.md)" "1"
+  git update-ref refs/remotes/origin/main "$BASE"
+  # the owner's key on the default branch, merged into the run's, so it stands in the README at the derived BASE
+  ah12_bcp=$BCP; ah12_main=$(git rev-parse main); ah12_origin=$(git --git-dir="$ORIGIN" rev-parse refs/heads/main)
+  git checkout -qf main
+  mutate memory/builds/tRun/README.md '/^slug: tRun$/a improve: 2026-08-20'
+  git commit -q -am improve-opt-in --no-verify && git push -q -f origin main
+  git checkout -qf unit && git reset -q --hard "$ah12_bcp" && git merge -q --no-edit main >/dev/null 2>&1
+  BCP=$(git rev-parse HEAD); bcopen; crdrop
+  out=$(run --review tRun --subject tRun --verdict BLOCKED --blockers 3)
+  hit "$out" "UNATTENDED check 37 FAILED — --review records no round here: the improvement step this build asked for is still owed"
+  hit "$out" "improve.py open tRun --base "
+  BCP=$ah12_bcp; git branch -qf main "$ah12_main"; git push -q -f origin "$ah12_origin:refs/heads/main"
+  git update-ref refs/remotes/origin/main "$BASE"
+fi
+reset_tree
+
 # ---- TOOL-dDeclaredLoop-30: THE REWORK BUDGET REFUSES A ROUND AND A DISPATCH. A policy file at HEAD setting
 # ---- flow.rework-budget = 0 leaves nothing to draw, through this tree's budget.py: the build slug's second
 # ---- round is refused in verb_review's `fail 37` and a unit's second dispatch in verb_dispatch's `fail 49`,
@@ -11013,9 +11098,9 @@ same "AC2 a trigger on an ended subject exits 1" "$rc" "1"
 hit "$out" "--trigger takes no subject whose review loop already ended, because its findings went where the terminal round disposed them and the review is never fired again: tRun"
 same "AC2 a trigger writes no row" "$(grep -c 'review · item tRun · ' memory/builds/tRun/RUN.md)" "1"
 write_tracking_policy '[review]\nmax-rounds = 3\n\n[review.design]\nrounds = "fixed-count"\nround-count = 4\n'
-hit "$(run --trigger tRun --subject S20 --cause owed)" "--trigger cannot read the review policy or the pin, so no review is fired: review-bounds: refused"
+hit "$(run --trigger tRun --subject S20 --cause owed)" "--trigger fires no review here: the review policy or the pin does not read: review-bounds: refused"
 write_tracking_policy '[review]\nopt-in = ["fresh-eyes"]\n'
-hit "$(run --trigger tRun --subject S20 --cause opt-in)" "--trigger cannot read the review policy or the pin, so no review is fired: review-bounds: refused · review.opt-in is fresh-eyes"
+hit "$(run --trigger tRun --subject S20 --cause opt-in)" "--trigger fires no review here: the review policy or the pin does not read: review-bounds: refused · review.opt-in is fresh-eyes"
 git update-ref refs/remotes/origin/main "$BASE"
 reset_tree
 # ...AC5: one blocker, one high and three minors at the closing review's first and only round owe 3 units
@@ -29463,7 +29548,13 @@ FLOOR_ASSERTIONS=675  # SHADOWED - the effective pin is the one below, and a bum
 # block alone; no suite ran, and the arm's RED-first observation is the close's.
 # RAISED 5295 -> 5302 by the fix pass of the closing review of TOOL-dIndexedDesign-16: the preflight line's tail, 7 region-three
 # assertions. COUNTED by a probe that ran the design exit's block alone.
-FLOOR_ASSERTIONS=5302
+# RAISED 5302 -> 5314 by TOOL-aHonedEdge-3: 12 region-four assertions, the improvement step before a closing round, 10
+# of them counted either way by the skip branch above them. Counted by reading; no suite ran, and the arms' RED-first
+# observation is the close's.
+# RAISED 5314 -> 5335 by TOOL-aHonedEdge-12: 21 region-four assertions in the same block, 2 on a trigger that owes
+# nothing and 19 counted either way by its skip branch: 11 over the three stubs, 5 on the held trigger and 3 on the
+# owner's key at the BASE. Counted by reading; no suite ran, and the arms' RED-first observation is the close's.
+FLOOR_ASSERTIONS=5335
 # RAISED 845 -> 871 by TOOL-dDerivedDocket-49: the `next:` ladder's arms execute 26 assertions
 # (2 source arms for the retired accumulation, 6 for the declared rung order, 2 for the two
 # terminal literals, and 16 across the four runtime rung and boundary fixtures), all of them in
@@ -29770,7 +29861,9 @@ FLOOR_SHARD_3=804
 # RAISED 638 -> 658 by TOOL-aProppedDoor-2's fix pass: the same 20 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 658 -> 664 by TOOL-aProppedDoor-3's fix pass: the same 6 region-four assertions, see FLOOR_ASSERTIONS.
 # RAISED 664 -> 674 by TOOL-dIndexedDesign-3: the same 10 region-four assertions, see FLOOR_ASSERTIONS.
-FLOOR_SHARD_4=674
+# RAISED 674 -> 686 by TOOL-aHonedEdge-3: the same 12 region-four improvement-step assertions, see FLOOR_ASSERTIONS.
+# RAISED 686 -> 707 by TOOL-aHonedEdge-12: the same 21 region-four improvement-step assertions, see FLOOR_ASSERTIONS.
+FLOOR_SHARD_4=707
 # RAISED 331 -> 332 by TOOL-dRedeemedHarness-7: the tail's 1 shadowed-name assertion, see FLOOR_ASSERTIONS.
 # RAISED 332 -> 343 by TOOL-aProppedDoor-3: the same 11 region-five assertions, see FLOOR_ASSERTIONS.
 # RAISED 343 -> 349 by TOOL-aProppedDoor-3's fix pass: the same 6 region-five assertions, see FLOOR_ASSERTIONS.

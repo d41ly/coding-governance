@@ -832,6 +832,29 @@ unattended kits, so `govkit` refuses a selection naming `integrations` without t
 4. **Without it.** A build closes at its landing. The release slot prints
    `release slot — release-runner · unarmed`, and the daily tick's row prints `not installed`.
 
+<!-- govkit:entry improve -->
+## 3m — Adopt the improve kit (optional)
+
+Three commands: one grades one commit against its parent, is it a proven improvement and which kind, one ranks the
+code files of a range by where to look for one, and one runs the improvement step of a build.
+`help/improve.md` is its page. It needs git and Python 3.12 or newer, no conf and no wiring: it runs
+by path and works in copies outside the repository. The third alone writes into it, in the build's own folder.
+
+1. `cp -r <gov>/<prefix>/improve <project>/<prefix>/improve`, then
+   `rm -f <project>/<prefix>/improve/selftest.py`, gov's own suite, which `kit.toml` withholds from
+   `govkit apply` but a `cp -r` does not. A selection adds `improve` to `kits` in
+   `.governance/deploy.toml`.
+2. `python <prefix>/improve/prove.py <commit>`. It finds the commands that exercise a changed Python
+   file in `<prefix>/gate-legs.json` and in the file's own `--check`; with no manifest, in the second
+   alone. A changed file with neither reads `unproven`.
+3. `python <prefix>/improve/measure.py <base>..<head>`. It ranks the code files the range changed and names
+   the four to look at first. It finds the commands in the same way, at the head, and starts one only under
+   `--order aimed`.
+4. **The improvement step of a build, optional.** Beside the unattended kit, a build whose README carries `improve: <date>`
+   owes one step before its closing review, and the driver finds `improve.py` by itself. The policy keys `improve.close`
+   and `improve.gates` say when it is owed and whether a proven gate change waits for you. With no policy kit their
+   defaults hold, `opt-in` and `auto`.
+
 <!-- govkit:entry branch-reconcile -->
 ## 3h — Adopt the branch-reconcile kit (optional)
 

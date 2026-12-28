@@ -14,8 +14,9 @@ imports were not read.
 `derive_module_closure(path, dirs)` is one module's own closure, the tag index's extractor version
 (PLAY-dOrderedCharter-55 S15): each static import's first name `<n>` resolves to the first `<dir>/<n>.py`
 among `dirs`, as `sys.path` would, a dynamic one is skipped, and a module that does not parse raises.
-`derive_closure_version(paths, dirs, key="")` hashes those closures' bytes and a key: the one version rule
-every closure-keyed cache reads (TOOL-dTotalRecall-43 S21).
+`derive_closure_version(paths, dirs, key="")` hashes those closures' bytes, in an order that holds nothing of
+where the checkout lies, and a key: the one version rule every closure-keyed cache reads
+(TOOL-dTotalRecall-43 S21, TOOL-aFaithfulMirror-1 S2).
 
 WHAT IT DOES NOT SEE: a module loaded by a computed name or path, and a shell invocation.
 """
@@ -55,7 +56,8 @@ def scan_imports(path):
 def scan_static_names(source, path):
     """-> the first name of each static import in `source`, once each: `scan_imports`' rows less the dynamic
     ones, read off the statements alone, since no expression holds an import (TOOL-dLightToll-3 S3). Kept per
-    process on the text, so an edited module is read again. Raises what `ast.parse` raises, naming `path`."""
+    process on the text and the path, so an edited module is read again, and a caller handing every text one
+    path parses equal texts once. Raises what `ast.parse` raises, naming `path`."""
     names, queue = {}, [ast.parse(source, filename=path)]
     for node in queue:
         if isinstance(node, ast.Import):
@@ -70,14 +72,20 @@ def scan_static_names(source, path):
 def derive_module_closure(path, dirs):
     """-> the sorted paths of `path` and of every module its static imports reach, each walked the same
     way: an import's first name `<n>` is the first `<dir>/<n>.py` among `dirs`, and one no dir holds, the
-    standard library's, is skipped. Raises what the read or `scan_static_names` raises on a module that cannot
-    be read or parsed."""
+    standard library's, is skipped. A text is parsed once per process whatever number of paths holds it, so
+    `scan_static_names` is handed one constant for a path, and a `SyntaxError` is given the module's own.
+    Raises what the read or `scan_static_names` raises on a module that cannot be read or parsed."""
     start = os.path.normpath(path)
     seen, queue = {start}, [start]
     for mod in queue:
         with open(mod, encoding="utf-8") as fh:
             source = fh.read()
-        for name in scan_static_names(source, mod):
+        try:
+            names = scan_static_names(source, "<module>")
+        except SyntaxError as exc:
+            exc.filename = mod
+            raise
+        for name in names:
             first = name + ".py"
             hit = next((os.path.normpath(os.path.join(d, first)) for d in dirs
                         if os.path.isfile(os.path.join(d, first))), None)
@@ -90,12 +98,17 @@ def derive_module_closure(path, dirs):
 def derive_closure_version(paths, dirs, key=""):
     """-> the ONE closure-version rule (TOOL-dTotalRecall-43 S21): the first 12 hex of the SHA-256 over the
     bytes of every module the `derive_module_closure` of each of `paths` reaches under `dirs`, each module
-    once and in path order, then `key`'s UTF-8 bytes. The tag index's extractor versions (`key` empty),
-    the leg readers' versions (a reader's params key) and recall's row digest (its inputs' key) are each
-    this rule. Raises what `derive_module_closure` or the read raises."""
-    digest = hashlib.sha256()
-    for path in sorted({p for src in paths for p in derive_module_closure(src, dirs)}):
+    once, ordered by file name and then by bytes, then `key`'s UTF-8 bytes. No directory is in that order, so
+    one set of modules gives one version wherever its checkouts lie. The tag index's extractor versions
+    (`key` empty), the leg readers' versions (a reader's params key) and recall's row digest (its inputs'
+    key) are each this rule. A change to it moves `INDEX_SCHEMA` in the playbook kit's `tag_index.py`, since
+    each worktree reads its neighbours' versions by its own rule. Raises what `derive_module_closure` or the
+    read raises."""
+    digest, modules = hashlib.sha256(), []
+    for path in {p for src in paths for p in derive_module_closure(src, dirs)}:
         with open(path, "rb") as fh:
-            digest.update(fh.read())
+            modules.append((os.path.basename(path), fh.read()))
+    for _name, data in sorted(modules):
+        digest.update(data)
     digest.update(key.encode("utf-8"))
     return digest.hexdigest()[:12]

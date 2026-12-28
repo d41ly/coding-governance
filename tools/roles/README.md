@@ -1,4 +1,4 @@
-<!-- gov:kit roles@1.43 -->
+<!-- gov:kit roles@1.44 -->
 # roles — the role catalogue: one agent definition per role, the workflow table, and the checker
 
 A governed session runs its LLM work through thirteen declared WORKFLOWS — `orient`, `research`, `reuse`,
@@ -511,6 +511,17 @@ key `prompts.author` is `prompt-writer`, this kit's spawn guard admits a spawn o
 with that framing (its `checkFraming`). WHAT THIS DOES NOT CHECK: that the framing says anything the work
 order supports, of which TOOL-dBoundRoles-24's anchor check grades only that each anchor resolves to a handed fact,
 nor that a line following a field was meant for it.
+THE COMPLETE ORDER (TOOL-aLeanOrder-1): an order of `gov-spec-writer` for one unit whose spec is still the scaffold
+`gov_record.py new spec` writes opens with a paragraph saying it is complete, and carries `### closing the pass`, the form
+of every section and the return object, and `### your budget`, the calls a pass takes. `handoff.render_scaffold_texts`
+adds them on both routes and in the prompt writer's copy, where no `--item` is given, `check-spec-tokens.py` stands beside
+this kit and an unfenced line of the one spec holds `handoff.SCAFFOLD_MARKER`; any other order is what it was without them.
+The writer then runs no checker. The return's `summary` names the command that is owed, and
+THE DISPATCHER RUNS IT, `python <prefix>/check-spec-tokens.py --run-checks <spec path>`: where it exits other than 0, the
+dispatcher sends the red lines back to the same agent and runs it again after the fix.
+Where the return holds the unit in `refused` as blocked, the dispatcher reads what is missing, supplies it and sends the same agent on.
+For a fork it left open, which `summary` names, ask `handoff.py owner-question --kind fork --build <slug>` again. On `resolve`, settle it by `principle.p18` with its record. On any other answer it is the owner's. NOT CHECKED: that the dispatcher runs it, nor that the agent obeys the
+texts; the commit hook's hygiene check refuses a spec whose form is broken, and the bar runs the rest.
 THE ENTRY POINTS (TOOL-aCountedHours-27): the framing's `open` lists what the destination opens first, `- <path>` or
 `- <path>#<symbol>` a line, placed as `### framing:open` after the handed inputs. `handoff.check_entry_points`, at the
 one site both routes place a framing, refuses with exit 1 a path git does not track or the working tree lacks, a
@@ -558,7 +569,7 @@ skeleton. `roles_lib.FRAME_SLOTS` names its nine slots in order, `role`, `materi
 `population`, `upstream`, `contract`, `added`, `no-stop` and `return`; every block the render adds carries
 one, `handoff.FRAME_BLOCK_SLOTS` naming each fixed block's (`### item` and `### framing:job` in `role`, each
 `reads` block, `### inputs` and `### framing:open` in `material`, `### upstream:rows` in `upstream`, `### allowance`, `### script` and
-`### allow` in `boundaries` with `### bug-classes` and `### instructions`, `### return-schema` in `contract`, `### return` and `### witness` in `return`), and `roles_lib.derive_frame` sorts the fill by
+`### allow` in `boundaries` with `### bug-classes` and `### instructions`, `### closing the pass` and `### return-schema` in `contract`, `### return`, `### witness` and `### your budget` in `return`), and `roles_lib.derive_frame` sorts the fill by
 slot, stably, so blocks of one slot keep their arrival order and the return contract is last. A block with
 no slot, or one outside `FRAME_SLOTS`, is a RolesError naming it; a slot with no block renders nothing. The
 practices, the card's block and the opening line stay ahead of the frame in their own template slots and
@@ -1219,6 +1230,8 @@ leaves one `repairs unread:` note. `facts`, and so the unit harness that takes i
 <source>`: `run.on-owner-question`'s answer while the owner is away, `owner` while he attends, `roles_lib.derive_attended`'s
 reading. With `--since`, the run's start as `YYYY-MM-DDTHH:MM:SSZ`, he attends only by a turn after the run started, never by
 the prompt that launched it, unless the `attendance` value in force adds `ask-live`; a value of another shape exits 2.
+With `--build` and no `--since`, `handoff.read_run_start` takes the start from `lease-utc` of that build's `RUN.md`, only while its
+phase is neither held, landing nor terminal and its `session` is the one that asks; nothing checks that such a run is running.
 
 ## The `/build` Skill
 

@@ -74,6 +74,7 @@ help reference pages	repo	declarations
 history-store selftest	kit	selftests
 hook destinations (every declared hook path ships)	repo	product
 hook destinations self-test	kit	selftests
+improve selftest	kit	selftests
 install-prefix (shipped surface)	repo	product
 install-prefix self-test	kit	selftests
 instruction edits (manifest checks)	repo	declarations

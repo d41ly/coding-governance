@@ -103,6 +103,11 @@
       "file": "tools/process-monitor/census.py"
     },
     {
+      "id": "Changed",
+      "kind": "class",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "CheckRefused",
       "kind": "class",
       "file": "tools/memory-recall/check-recall.py"
@@ -821,6 +826,11 @@
       "id": "RefuseRedirect",
       "kind": "class",
       "file": "tools/run-gates/remote_verdict.py"
+    },
+    {
+      "id": "Refused",
+      "kind": "class",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "Refused",
@@ -3888,6 +3898,11 @@
       "file": "tools/drift-audit/drift_report.py"
     },
     {
+      "id": "build_batch",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
       "id": "build_batched_run",
       "kind": "function",
       "file": "tools/chain-packet.py"
@@ -3901,6 +3916,11 @@
       "id": "build_beat",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "build_bench",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "build_bench_tree",
@@ -4033,6 +4053,11 @@
       "file": "tools/runlog/selftest.py"
     },
     {
+      "id": "build_clone",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
       "id": "build_closable_run",
       "kind": "function",
       "file": "tools/unattended/runlog-writer.test.sh"
@@ -4046,6 +4071,11 @@
       "id": "build_code_fixture",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
+    },
+    {
+      "id": "build_commit",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "build_commit",
@@ -4330,6 +4360,11 @@
     {
       "id": "build_fixture",
       "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
+      "id": "build_fixture",
+      "kind": "function",
       "file": "tools/lib/commit_trailers.py"
     },
     {
@@ -4531,6 +4566,11 @@
       "id": "build_floor_only",
       "kind": "function",
       "file": "tools/check-testsuite-counts.test.sh"
+    },
+    {
+      "id": "build_folder",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "build_folder_age",
@@ -5183,6 +5223,11 @@
       "file": "tools/gate-lint/sh_hygiene.py"
     },
     {
+      "id": "build_merge",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
       "id": "build_merge_argv",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -5271,6 +5316,11 @@
       "id": "build_ok",
       "kind": "function",
       "file": "tools/check-testsuite-counts.test.sh"
+    },
+    {
+      "id": "build_one_batch",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "build_open_asks_cited_by_source",
@@ -5433,6 +5483,11 @@
       "file": "tools/runtime/stop-guard.test.sh"
     },
     {
+      "id": "build_perturbations",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "build_pf_fixture",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -5473,6 +5528,11 @@
       "file": "tools/memory-tree/retrofit_progress.py"
     },
     {
+      "id": "build_plant_bench",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "build_plant_calls",
       "kind": "function",
       "file": "tools/runlog/follow_through.py"
@@ -5491,6 +5551,11 @@
       "id": "build_planted",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "build_planted_commit",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "build_pm_commit",
@@ -5576,6 +5641,11 @@
       "id": "build_pushed_fixture",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
+    },
+    {
+      "id": "build_ranges",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "build_reader_coverage_repo",
@@ -5966,6 +6036,16 @@
       "id": "build_scratch_dir",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "build_scratch_dir",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
+      "id": "build_scratch_dir",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "build_scratch_dir",
@@ -6441,6 +6521,11 @@
       "id": "build_step_env",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
+      "id": "build_step_repository",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "build_steps_gov",
@@ -7303,6 +7388,11 @@
       "file": "tools/hooks/annotations-read.js"
     },
     {
+      "id": "checkHeldLeg",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "checkItemBinding",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
@@ -8088,6 +8178,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "check_answers",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_answers_parity",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -8096,6 +8191,11 @@
       "id": "check_app_alias",
       "kind": "function",
       "file": "tools/run-gates/measure_legs.py"
+    },
+    {
+      "id": "check_applies",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_apply_owned",
@@ -8461,6 +8561,11 @@
       "id": "check_breakpoint",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "check_breaks",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_brief",
@@ -9078,6 +9183,11 @@
       "file": "tools/runtime/supervise.py"
     },
     {
+      "id": "check_command_line",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_command_runners",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
@@ -9146,6 +9256,11 @@
       "id": "check_compose_promote",
       "kind": "function",
       "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
+      "id": "check_composed_lookup",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "check_composed_run",
@@ -9468,6 +9583,11 @@
       "file": "tools/loop/scenario.py"
     },
     {
+      "id": "check_defaults",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_delegated_fork",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -9733,6 +9853,11 @@
       "file": "tools/runtime/gate-guard.test.sh"
     },
     {
+      "id": "check_drops",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_edge_bounds",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
@@ -9771,6 +9896,11 @@
       "id": "check_encoding",
       "kind": "function",
       "file": "tools/gate-lint/encoding_posture.py"
+    },
+    {
+      "id": "check_endings",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_enforces",
@@ -10403,6 +10533,11 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "check_gate_file",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "check_gate_laps",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -10833,6 +10968,11 @@
       "file": "tools/memory-tree/backlog.py"
     },
     {
+      "id": "check_hold_live",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "check_hold_plant",
       "kind": "function",
       "file": "tools/loop/loop_witness.py"
@@ -11026,6 +11166,11 @@
       "id": "check_import_line",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "check_improvement",
+      "kind": "function",
+      "file": "tools/unattended/unattended.sh"
     },
     {
       "id": "check_in_era",
@@ -11248,6 +11393,16 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "check_judging_file",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
+      "id": "check_judging_name",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_kappa_plant",
       "kind": "function",
       "file": "tools/memory-tree/decision_rubric.py"
@@ -11336,6 +11491,11 @@
       "id": "check_kit_markers",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "check_kit_path_arms",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
     },
     {
       "id": "check_kits",
@@ -11481,6 +11641,11 @@
       "id": "check_landing_written",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_landings",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_late_answer",
@@ -11676,6 +11841,11 @@
       "id": "check_legacy_pairs",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "check_legs",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_level_tags",
@@ -12063,6 +12233,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "check_merger_rerender",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "check_message_attribution",
       "kind": "function",
       "file": "tools/lib/commit_trailers.py"
@@ -12193,6 +12368,11 @@
       "file": "tools/process-monitor/reap.py"
     },
     {
+      "id": "check_name_alone",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_named_rows",
       "kind": "function",
       "file": "tools/playbook/kit_factory.py"
@@ -12246,6 +12426,11 @@
       "id": "check_native_classes",
       "kind": "function",
       "file": "tools/playbook/edge_grammar.py"
+    },
+    {
+      "id": "check_needs_kit_rows",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "check_needs_target",
@@ -12468,9 +12653,19 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "check_openings",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_operand",
       "kind": "function",
       "file": "tools/run-gates/regen.py"
+    },
+    {
+      "id": "check_opt_in",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "check_order_fa12",
@@ -12988,6 +13183,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "check_place_wait",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "check_placed_audit",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -13011,6 +13211,11 @@
       "id": "check_placement_scenarios",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "check_places",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_plain_guard",
@@ -13121,6 +13326,11 @@
       "id": "check_planted_policy",
       "kind": "function",
       "file": "tools/integrations/engines/compose_systemd.py"
+    },
+    {
+      "id": "check_plants",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_playbook_hole_modes",
@@ -13593,6 +13803,16 @@
       "file": "tools/memory-tree/door_fixture.py"
     },
     {
+      "id": "check_range_breaks",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
+      "id": "check_range_command",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_range_reads",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
@@ -13601,6 +13821,11 @@
       "id": "check_range_whole",
       "kind": "function",
       "file": "tools/unattended/check-pass-order.test.sh"
+    },
+    {
+      "id": "check_ranges",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_ranked",
@@ -13631,6 +13856,11 @@
       "id": "check_reachable",
       "kind": "function",
       "file": "tools/loop/termination.py"
+    },
+    {
+      "id": "check_reached",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "check_reaches",
@@ -13888,6 +14118,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "check_red_by_exit",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_red_fix_join",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
@@ -13986,6 +14221,11 @@
       "id": "check_refusal_switch",
       "kind": "function",
       "file": "tools/memory-tree/check-arms.py"
+    },
+    {
+      "id": "check_refusals",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_refusals",
@@ -14156,6 +14396,11 @@
       "id": "check_renderers",
       "kind": "function",
       "file": "tools/playbook/instruction_units.py"
+    },
+    {
+      "id": "check_renormalize_guard",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "check_repair_fields",
@@ -14583,6 +14828,11 @@
       "file": "tools/process-monitor/scope.py"
     },
     {
+      "id": "check_roots",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_rotated_dates",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
@@ -14723,6 +14973,11 @@
       "file": "tools/roles/roles_lib.py"
     },
     {
+      "id": "check_rules",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_run",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -14781,6 +15036,11 @@
       "id": "check_runner_job",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "check_runs",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_runs",
@@ -14861,6 +15121,11 @@
       "id": "check_sc_value",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "check_scaffold_case",
+      "kind": "function",
+      "file": "tools/roles/render_agents.py"
     },
     {
       "id": "check_scenario_policy",
@@ -14986,6 +15251,11 @@
       "id": "check_serves_line",
       "kind": "function",
       "file": "tools/runlog/record.py"
+    },
+    {
+      "id": "check_session",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_session_id",
@@ -15543,6 +15813,11 @@
       "file": "tools/hooks/scratch-guard.test.sh"
     },
     {
+      "id": "check_step_breaks",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_step_census",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -15771,6 +16046,11 @@
       "id": "check_suite_grant",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.test.sh"
+    },
+    {
+      "id": "check_suite_grant",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_suite_grant",
@@ -16703,9 +16983,19 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "check_unnamed",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "check_unnamed_list",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "check_unnamed_names",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_unpurposed_list",
@@ -16791,6 +17081,11 @@
       "id": "check_user_clash",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "check_utc_stamp",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "check_value",
@@ -17016,6 +17311,11 @@
       "id": "check_witness_sha",
       "kind": "function",
       "file": "tools/unattended/check-unattended.sh"
+    },
+    {
+      "id": "check_work",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "check_work_landed",
@@ -19245,6 +19545,11 @@
     {
       "id": "derive_answer",
       "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
+      "id": "derive_answer",
+      "kind": "function",
       "file": "tools/loop/position.py"
     },
     {
@@ -19511,6 +19816,11 @@
       "id": "derive_bullet_placeholders",
       "kind": "function",
       "file": "tools/govkit/fixture_target.py"
+    },
+    {
+      "id": "derive_by_touches",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "derive_byte_cut",
@@ -19806,6 +20116,11 @@
       "id": "derive_cli_line",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
+    },
+    {
+      "id": "derive_clocks",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "derive_closure",
@@ -20166,6 +20481,11 @@
       "id": "derive_destination_args",
       "kind": "function",
       "file": "tools/roles/handoff.py"
+    },
+    {
+      "id": "derive_digest",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "derive_digest",
@@ -20626,6 +20946,11 @@
       "id": "derive_field_tag",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "derive_first",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "derive_first_bound",
@@ -21685,6 +22010,11 @@
     {
       "id": "derive_landing",
       "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
+      "id": "derive_landing",
+      "kind": "function",
       "file": "tools/memory-tree/routed_commits.py"
     },
     {
@@ -21786,6 +22116,11 @@
       "id": "derive_lease_renews",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "derive_left",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "derive_leg_argv",
@@ -22058,6 +22393,11 @@
       "file": "tools/workflows/replay_scorer.py"
     },
     {
+      "id": "derive_mark",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
       "id": "derive_marker_basis",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
@@ -22196,6 +22536,11 @@
       "id": "derive_move_scenarios",
       "kind": "function",
       "file": "tools/loop/scenario.py"
+    },
+    {
+      "id": "derive_moved",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "derive_moved_artifacts",
@@ -22360,6 +22705,11 @@
     {
       "id": "derive_number",
       "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
+      "id": "derive_number",
+      "kind": "function",
       "file": "tools/playbook/row_checks.py"
     },
     {
@@ -22386,6 +22736,11 @@
       "id": "derive_opted_out",
       "kind": "function",
       "file": "tools/govkit/govkit.py"
+    },
+    {
+      "id": "derive_order",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
     },
     {
       "id": "derive_order",
@@ -22453,6 +22808,11 @@
       "file": "tools/policy/check_policy.py"
     },
     {
+      "id": "derive_over",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
+    },
+    {
       "id": "derive_overlaps_line",
       "kind": "function",
       "file": "skills/session-kickoff/manifest-check.sh"
@@ -22471,6 +22831,11 @@
       "id": "derive_owed_rows",
       "kind": "function",
       "file": "tools/run-gates/owed_rows.py"
+    },
+    {
+      "id": "derive_owed_suites",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "derive_owed_units",
@@ -22616,6 +22981,11 @@
       "id": "derive_patch_class",
       "kind": "function",
       "file": "tools/playbook/row_checks.py"
+    },
+    {
+      "id": "derive_patch_id",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "derive_patch_origin",
@@ -22983,6 +23353,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "derive_range",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
       "id": "derive_range_hash",
       "kind": "function",
       "file": "tools/codebase-map/extract_code.py"
@@ -23031,6 +23406,11 @@
       "id": "derive_reached",
       "kind": "function",
       "file": "tools/memory-tree/record_causes.py"
+    },
+    {
+      "id": "derive_reaching_legs",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "derive_read_by",
@@ -23281,6 +23661,11 @@
       "id": "derive_red_blocks",
       "kind": "function",
       "file": "tools/run-gates/lib-verdict.sh"
+    },
+    {
+      "id": "derive_red_fault",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "derive_red_key",
@@ -24613,6 +24998,11 @@
       "file": "tools/run-gates/pass_legs.py"
     },
     {
+      "id": "derive_state_file",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
       "id": "derive_status",
       "kind": "function",
       "file": "tools/memory-tree/gen_build_index.py"
@@ -24763,6 +25153,11 @@
       "file": "tools/playbook/tag_index.py"
     },
     {
+      "id": "derive_tails",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "derive_tally_code",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
@@ -24881,6 +25276,11 @@
       "id": "derive_tether_reads",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "derive_text",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "derive_text_lines",
@@ -25088,14 +25488,14 @@
       "file": "tools/playbook/render_playbook.py"
     },
     {
-      "id": "derive_unclaimed_steps",
-      "kind": "function",
-      "file": "tools/govkit/upgrade_steps.py"
-    },
-    {
       "id": "derive_unclean_key",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "derive_unfit",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "derive_unit_class",
@@ -25106,6 +25506,11 @@
       "id": "derive_unit_composition",
       "kind": "function",
       "file": "tools/playbook/overlay.py"
+    },
+    {
+      "id": "derive_unit_id",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "derive_unit_key",
@@ -25221,6 +25626,11 @@
       "id": "derive_verdict",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "derive_verdict",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "derive_verdict",
@@ -25386,6 +25796,11 @@
       "id": "derive_witness_adapter",
       "kind": "function",
       "file": "tools/runtime/ratify.py"
+    },
+    {
+      "id": "derive_work",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "derive_work_builds",
@@ -27096,6 +27511,11 @@
       "id": "init_owned_tempdir",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "init_owned_tempdir",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "init_owned_tempdir",
@@ -28890,6 +29310,26 @@
     {
       "id": "main",
       "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
+      "id": "main",
+      "kind": "function",
       "file": "tools/integrations/adapters.py"
     },
     {
@@ -30183,6 +30623,11 @@
       "file": "tools/memory-recall/query.py"
     },
     {
+      "id": "measure_batches",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
       "id": "measure_blob",
       "kind": "function",
       "file": "tools/playbook/load_sets.py"
@@ -30191,6 +30636,11 @@
       "id": "measure_builds_over_budget",
       "kind": "function",
       "file": "tools/drift-audit/drift_report.py"
+    },
+    {
+      "id": "measure_by_name",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "measure_bytes_before_act",
@@ -30263,9 +30713,24 @@
       "file": "tools/playbook/code_record.py"
     },
     {
+      "id": "measure_command",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
+      "id": "measure_commit",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "measure_commitment",
       "kind": "function",
       "file": "tools/runlog/record.py"
+    },
+    {
+      "id": "measure_commits",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "measure_context_fill",
@@ -30361,6 +30826,11 @@
       "id": "measure_failures",
       "kind": "function",
       "file": "tools/runtime/dispatch.test.sh"
+    },
+    {
+      "id": "measure_files",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
     },
     {
       "id": "measure_fixture",
@@ -30603,6 +31073,11 @@
       "file": "tools/runtime/limits_fixture.py"
     },
     {
+      "id": "measure_pairs",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "measure_parity",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
@@ -30653,9 +31128,19 @@
       "file": "tools/run-gates/run-gates.runlog.test.sh"
     },
     {
+      "id": "measure_range",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
+    },
+    {
       "id": "measure_raw37",
       "kind": "function",
       "file": "tools/push-main.test.sh"
+    },
+    {
+      "id": "measure_reach",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "measure_read_files",
@@ -30753,6 +31238,11 @@
       "file": "tools/memory-recall/check-recall.py"
     },
     {
+      "id": "measure_same",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "measure_scalar_pins",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
@@ -30786,6 +31276,11 @@
       "id": "measure_served",
       "kind": "function",
       "file": "tools/memory-recall/check-recall.py"
+    },
+    {
+      "id": "measure_size",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "measure_slot_sizes",
@@ -30823,6 +31318,11 @@
       "file": "tools/run-gates/run-gates.runlog.test.sh"
     },
     {
+      "id": "measure_speed",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "measure_stale_records",
       "kind": "function",
       "file": "tools/codebase-map/map_diff.py"
@@ -30841,6 +31341,11 @@
       "id": "measure_suite_legs",
       "kind": "function",
       "file": "tools/unattended/runlog-writer.test.sh"
+    },
+    {
+      "id": "measure_swapped",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "measure_timeline_events",
@@ -30881,6 +31386,11 @@
       "id": "measure_widened_rows",
       "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
+    },
+    {
+      "id": "measure_work",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "merge",
@@ -34068,6 +34578,11 @@
       "file": "tools/hooks/scratch-guard.js"
     },
     {
+      "id": "readGateAllowance",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
+    },
+    {
       "id": "readGateLegs",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -36448,6 +36963,11 @@
       "file": "tools/gate-lint/sh_hygiene.py"
     },
     {
+      "id": "read_code_lines",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "read_code_notes",
       "kind": "function",
       "file": "tools/roles/handoff.py"
@@ -36503,9 +37023,19 @@
       "file": "tools/govkit/steps/unattended_dissolve.py"
     },
     {
+      "id": "read_commands",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "read_comment_lines",
       "kind": "function",
       "file": "tools/playbook/code_enrich.py"
+    },
+    {
+      "id": "read_commit",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "read_commit_binding",
@@ -36746,6 +37276,11 @@
       "id": "read_container",
       "kind": "function",
       "file": "tools/integrations/engines/compose-systemd-host.sh"
+    },
+    {
+      "id": "read_content",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "read_contract_registry",
@@ -37006,6 +37541,11 @@
       "id": "read_default_value",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "read_defaults",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "read_deferred_units",
@@ -38203,6 +38743,11 @@
       "file": "tools/runtime/conformance.py"
     },
     {
+      "id": "read_gates",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "read_gates_record",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -38221,6 +38766,11 @@
       "id": "read_git",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "read_git",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "read_git",
@@ -38301,6 +38851,11 @@
       "id": "read_git_path",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "read_git_paths",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "read_git_range",
@@ -38603,6 +39158,11 @@
       "file": "tools/codebase-map/house_index.py"
     },
     {
+      "id": "read_head_diff",
+      "kind": "function",
+      "file": "tools/govkit/govkit.py"
+    },
+    {
       "id": "read_head_sha",
       "kind": "function",
       "file": "tools/gate-lint/legacy_ledger.py"
@@ -38621,6 +39181,11 @@
       "id": "read_head_text",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "read_header",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "read_header",
@@ -38833,6 +39398,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "read_hold_message",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "read_hold_seconds",
       "kind": "function",
       "file": "tools/runtime/inflight.py"
@@ -39001,6 +39571,11 @@
       "id": "read_hub_record",
       "kind": "function",
       "file": "tools/integrations/release_fixture.py"
+    },
+    {
+      "id": "read_hunks",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "read_hv_record",
@@ -39686,6 +40261,11 @@
       "id": "read_landing_pin",
       "kind": "function",
       "file": "tools/workflows/review_pin.py"
+    },
+    {
+      "id": "read_landing_places",
+      "kind": "function",
+      "file": "tools/push-main.sh"
     },
     {
       "id": "read_landing_prior",
@@ -40505,6 +41085,11 @@
     {
       "id": "read_manifest",
       "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
+      "id": "read_manifest",
+      "kind": "function",
       "file": "tools/run-gates/leg_factory.py"
     },
     {
@@ -40603,6 +41188,11 @@
       "file": "tools/run-gates/run-selftests.sh"
     },
     {
+      "id": "read_marked",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "read_marked_results",
       "kind": "function",
       "file": "tools/runtime/conformance.py"
@@ -40671,6 +41261,11 @@
       "id": "read_memory_root",
       "kind": "function",
       "file": "tools/govkit/steps/reviewer_merge.py"
+    },
+    {
+      "id": "read_memory_root",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "read_memory_root",
@@ -41063,6 +41658,11 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "read_not_shown",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "read_note_purposes",
       "kind": "function",
       "file": "tools/playbook/code_enrich.py"
@@ -41076,6 +41676,11 @@
       "id": "read_noted",
       "kind": "function",
       "file": "tools/hooks/annotations-read.test.sh"
+    },
+    {
+      "id": "read_nothing_missed",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "read_notice_line",
@@ -41141,6 +41746,11 @@
       "id": "read_old_secret_tool",
       "kind": "function",
       "file": "tools/runtime/commit_keys.py"
+    },
+    {
+      "id": "read_old_side",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "read_old_spellings",
@@ -41695,6 +42305,11 @@
     {
       "id": "read_pid_alive",
       "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
+      "id": "read_pid_alive",
+      "kind": "function",
       "file": "tools/lexicon/selftest.py"
     },
     {
@@ -41896,6 +42511,11 @@
       "id": "read_pl_token",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "read_place_lines",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "read_placed_breakpoints",
@@ -42190,6 +42810,11 @@
     {
       "id": "read_population",
       "kind": "function",
+      "file": "tools/improve/measure.py"
+    },
+    {
+      "id": "read_population",
+      "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
     },
     {
@@ -42458,6 +43083,11 @@
       "file": "tools/playbook/positional.py"
     },
     {
+      "id": "read_prompt_timeout",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
+    },
+    {
       "id": "read_proof_tree",
       "kind": "function",
       "file": "tools/workflows/replay_scorer.py"
@@ -42546,6 +43176,11 @@
       "id": "read_quiesce_leases",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "read_range",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
     },
     {
       "id": "read_range",
@@ -42646,6 +43281,11 @@
       "id": "read_reconcile_class",
       "kind": "function",
       "file": "tools/memory-tree/merge-rows.py"
+    },
+    {
+      "id": "read_record",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "read_record",
@@ -42936,6 +43576,11 @@
       "id": "read_refs",
       "kind": "function",
       "file": "tools/runlog/model.py"
+    },
+    {
+      "id": "read_refusal",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "read_refusal_actors",
@@ -43918,6 +44563,11 @@
       "file": "tools/loop/adapt.py"
     },
     {
+      "id": "read_run_files",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "read_run_host",
       "kind": "function",
       "file": "tools/runtime/facts.py"
@@ -43941,6 +44591,11 @@
       "id": "read_run_session",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
+    },
+    {
+      "id": "read_run_start",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "read_run_state",
@@ -44260,6 +44915,11 @@
     {
       "id": "read_session",
       "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
+      "id": "read_session",
+      "kind": "function",
       "file": "tools/runtime/waits.py"
     },
     {
@@ -44543,6 +45203,11 @@
       "file": "tools/branch-reconcile/branch_reconcile.py"
     },
     {
+      "id": "read_side_text",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "read_signal_blob",
       "kind": "function",
       "file": "tools/process-monitor/reap.py"
@@ -44743,6 +45408,11 @@
       "file": "tools/playbook/overlay_rows.py"
     },
     {
+      "id": "read_sources",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
+    },
+    {
       "id": "read_sp_key",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
@@ -44916,6 +45586,11 @@
       "id": "read_spec_writes",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "read_specs",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "read_spelling_map",
@@ -45111,6 +45786,11 @@
       "id": "read_state_listing",
       "kind": "function",
       "file": "tools/playbook/extract_code.py"
+    },
+    {
+      "id": "read_statements",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "read_stats",
@@ -45530,6 +46210,11 @@
     {
       "id": "read_texts",
       "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
+      "id": "read_texts",
+      "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
     },
     {
@@ -45681,6 +46366,11 @@
       "id": "read_touched_shell",
       "kind": "function",
       "file": "tools/run-gates/pass_shell.py"
+    },
+    {
+      "id": "read_touches",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
     },
     {
       "id": "read_trace_events",
@@ -46326,6 +47016,11 @@
       "id": "read_unit_usage_members",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "read_units",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "read_units",
@@ -47573,6 +48268,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "remove_changes",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "remove_claim_landing",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -47591,6 +48291,11 @@
       "id": "remove_clock_refs",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "remove_clocks",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "remove_clone_conf",
@@ -47838,6 +48543,11 @@
       "file": "tools/unattended/pass-tree.sh"
     },
     {
+      "id": "remove_place_refs",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
+    },
+    {
       "id": "remove_procs_ledger",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -48041,6 +48751,16 @@
       "id": "remove_tree",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "remove_tree",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
+      "id": "remove_tree",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "remove_tree",
@@ -48491,6 +49211,11 @@
       "id": "renderBrief",
       "kind": "function",
       "file": "tools/workflows/tier2-review.template.js"
+    },
+    {
+      "id": "renderBrokenIndex",
+      "kind": "function",
+      "file": "tools/hooks/scratch-guard.js"
     },
     {
       "id": "renderCanonical",
@@ -50405,6 +51130,11 @@
     {
       "id": "render_line",
       "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
+      "id": "render_line",
+      "kind": "function",
       "file": "tools/runlog/runlog_lib.py"
     },
     {
@@ -50673,6 +51403,11 @@
       "file": "tools/unattended/unattended.sh"
     },
     {
+      "id": "render_parts",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
       "id": "render_pass_field",
       "kind": "function",
       "file": "tools/run-gates/pass_legs.py"
@@ -50776,6 +51511,11 @@
       "id": "render_placement_facts",
       "kind": "function",
       "file": "tools/loop/placement.py"
+    },
+    {
+      "id": "render_plain",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "render_plan_lines",
@@ -50951,6 +51691,11 @@
       "id": "render_range_respelled",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "render_readme",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "render_readme",
@@ -51235,6 +51980,11 @@
     {
       "id": "render_row",
       "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
+      "id": "render_row",
+      "kind": "function",
       "file": "tools/integrations/release_fixture.py"
     },
     {
@@ -51331,6 +52081,11 @@
       "id": "render_scaffold",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "render_scaffold_texts",
+      "kind": "function",
+      "file": "tools/roles/handoff.py"
     },
     {
       "id": "render_scan_witness",
@@ -51623,6 +52378,11 @@
       "file": "tools/runtime/step.py"
     },
     {
+      "id": "render_steps",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
       "id": "render_stop",
       "kind": "function",
       "file": "tools/integrations/release_fixture.py"
@@ -51660,6 +52420,11 @@
     {
       "id": "render_table",
       "kind": "function",
+      "file": "tools/improve/measure.py"
+    },
+    {
+      "id": "render_table",
+      "kind": "function",
       "file": "tools/memory-tree/ratchet.py"
     },
     {
@@ -51676,6 +52441,11 @@
       "id": "render_target",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "render_task",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "render_task_section",
@@ -51826,6 +52596,11 @@
       "id": "render_unit_slots",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "render_unit_spec",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "render_units",
@@ -52528,6 +53303,11 @@
       "file": "tools/memory-tree/decision_rubric.py"
     },
     {
+      "id": "resolve_build",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
       "id": "resolve_build_anchor",
       "kind": "function",
       "file": "tools/loop/loop_transition.py"
@@ -52801,6 +53581,11 @@
       "id": "resolve_drift_at",
       "kind": "function",
       "file": "tools/runlog/selftest.py"
+    },
+    {
+      "id": "resolve_driver",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "resolve_driver",
@@ -53410,6 +54195,11 @@
     {
       "id": "resolve_kit_dir",
       "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
+      "id": "resolve_kit_dir",
+      "kind": "function",
       "file": "tools/integrations/adapters.py"
     },
     {
@@ -53776,6 +54566,11 @@
       "id": "resolve_kit_path",
       "kind": "function",
       "file": "tools/govkit/fixtures/retired_edits.py"
+    },
+    {
+      "id": "resolve_kit_paths",
+      "kind": "function",
+      "file": "tools/playbook/render_playbook.py"
     },
     {
       "id": "resolve_kit_rel",
@@ -54145,6 +54940,11 @@
     {
       "id": "resolve_owned_work",
       "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
+      "id": "resolve_owned_work",
+      "kind": "function",
       "file": "tools/lexicon/selftest.py"
     },
     {
@@ -54308,6 +55108,11 @@
       "file": "tools/unattended/lib-unattended.sh"
     },
     {
+      "id": "resolve_policy_value",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
       "id": "resolve_position_engine",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -54366,6 +55171,11 @@
       "id": "resolve_prefix_token",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
+    },
+    {
+      "id": "resolve_prefix_token",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "resolve_prefix_token",
@@ -55608,6 +56418,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "resolve_tool_root",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "resolve_top",
       "kind": "function",
       "file": "tools/runtime/act_binding.py"
@@ -56328,9 +57143,19 @@
       "file": "tools/memory-tree/design_lib.py"
     },
     {
+      "id": "run_ah12_stub",
+      "kind": "function",
+      "file": "tools/unattended/unattended.test.sh"
+    },
+    {
       "id": "run_ak_leg",
       "kind": "function",
       "file": "tools/unattended/check-unattended.test.sh"
+    },
+    {
+      "id": "run_altered",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "run_answer",
@@ -56338,9 +57163,19 @@
       "file": "tools/runtime/owner_items.py"
     },
     {
+      "id": "run_answers",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "run_apply",
       "kind": "function",
       "file": "tools/codebase-map/dossier_move.py"
+    },
+    {
+      "id": "run_apply",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "run_arm",
@@ -56546,6 +57381,11 @@
       "id": "run_bounded",
       "kind": "function",
       "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
+      "id": "run_bounded",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "run_bounded",
@@ -57086,6 +57926,11 @@
       "id": "run_case_journal_only",
       "kind": "function",
       "file": "tools/runtime/progress_fixture.py"
+    },
+    {
+      "id": "run_case_key_bound",
+      "kind": "function",
+      "file": "tools/runtime/intake.py"
     },
     {
       "id": "run_case_leaked_slot",
@@ -57700,6 +58545,11 @@
     {
       "id": "run_cli",
       "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
+      "id": "run_cli",
+      "kind": "function",
       "file": "tools/playbook/instructions_edit.py"
     },
     {
@@ -57731,6 +58581,11 @@
       "id": "run_combine",
       "kind": "function",
       "file": "tools/run-gates/held_halves.py"
+    },
+    {
+      "id": "run_command",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "run_command",
@@ -58216,6 +59071,11 @@
       "id": "run_driver_verb",
       "kind": "function",
       "file": "tools/unattended/landing_run.py"
+    },
+    {
+      "id": "run_drop",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "run_dx",
@@ -58925,6 +59785,11 @@
     {
       "id": "run_fixture_git",
       "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
+      "id": "run_fixture_git",
+      "kind": "function",
       "file": "tools/loop/loop_witness.py"
     },
     {
@@ -59331,6 +60196,11 @@
       "id": "run_git",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "run_git",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "run_git",
@@ -60083,6 +60953,11 @@
       "file": "tools/govkit/govkit.py"
     },
     {
+      "id": "run_kit_child",
+      "kind": "function",
+      "file": "tools/playbook/gov_tag.py"
+    },
+    {
       "id": "run_kit_copies",
       "kind": "function",
       "file": "tools/policy/check_policy.py"
@@ -60738,6 +61613,11 @@
       "file": "tools/playbook/core.py"
     },
     {
+      "id": "run_new_side",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "run_next",
       "kind": "function",
       "file": "tools/runtime/selftest.py"
@@ -60831,6 +61711,11 @@
       "id": "run_one_pass",
       "kind": "function",
       "file": "tools/integrations/release.py"
+    },
+    {
+      "id": "run_open",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "run_open_build",
@@ -61106,6 +61991,11 @@
       "id": "run_plant",
       "kind": "function",
       "file": "tools/govkit/fixtures/retired_edits.py"
+    },
+    {
+      "id": "run_plant",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "run_plant",
@@ -62353,6 +63243,11 @@
       "file": "tools/loop/policy_edit.py"
     },
     {
+      "id": "run_range",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "run_rank",
       "kind": "function",
       "file": "tools/memory-tree/record_origin.py"
@@ -63470,6 +64365,11 @@
     {
       "id": "run_settle",
       "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
+      "id": "run_settle",
+      "kind": "function",
       "file": "tools/unattended/unattended.sh"
     },
     {
@@ -63771,6 +64671,11 @@
       "id": "run_start",
       "kind": "function",
       "file": "tools/runtime/inflight.py"
+    },
+    {
+      "id": "run_step",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "run_step",
@@ -64091,6 +64996,11 @@
       "id": "run_tree_kill",
       "kind": "function",
       "file": "tools/govkit/steps/unattended_dissolve.py"
+    },
+    {
+      "id": "run_tree_kill",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "run_tree_kill",
@@ -65168,6 +66078,11 @@
       "file": "tools/check-kit-placeholders.py"
     },
     {
+      "id": "scan_constant",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "scan_constructs",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
@@ -65176,6 +66091,11 @@
       "id": "scan_consumes_cycles",
       "kind": "function",
       "file": "tools/unattended/lib-unattended.sh"
+    },
+    {
+      "id": "scan_copy",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "scan_corpus",
@@ -65241,6 +66161,11 @@
       "id": "scan_dead_scratch",
       "kind": "function",
       "file": "tools/govkit/upgrade_walk.py"
+    },
+    {
+      "id": "scan_dead_scratch",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "scan_dead_scratch",
@@ -65378,6 +66303,11 @@
       "file": "tools/check-spec-tokens.py"
     },
     {
+      "id": "scan_difference",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "scan_directives",
       "kind": "function",
       "file": "tools/playbook/memory_index.py"
@@ -65396,6 +66326,11 @@
       "id": "scan_door_calls",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "scan_durations",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "scan_engine_imports",
@@ -65663,6 +66598,11 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "scan_legs",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "scan_literal_inputs",
       "kind": "function",
       "file": "tools/govkit/selftest.py"
@@ -65720,12 +66660,22 @@
     {
       "id": "scan_named",
       "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
+      "id": "scan_named",
+      "kind": "function",
       "file": "tools/runlog/selftest.py"
     },
     {
       "id": "scan_non_goal_bullets",
       "kind": "function",
       "file": "tools/memory-tree/design_lib.py"
+    },
+    {
+      "id": "scan_one_way",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "scan_open_calls",
@@ -66418,6 +67368,11 @@
       "file": "tools/runlog/model.py"
     },
     {
+      "id": "scan_unnamed",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "scan_unpurposed",
       "kind": "function",
       "file": "tools/runtime/purposes.py"
@@ -66431,6 +67386,11 @@
       "id": "scan_unrotated",
       "kind": "function",
       "file": "tools/runtime/graph_fixture.py"
+    },
+    {
+      "id": "scan_unused",
+      "kind": "function",
+      "file": "tools/improve/measure.py"
     },
     {
       "id": "scan_values",
@@ -67103,6 +68063,11 @@
       "file": "tools/run-gates/post-merge.sh"
     },
     {
+      "id": "set_defaults",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "set_docs_stamp",
       "kind": "function",
       "file": ".githooks/pre-push.test.sh"
@@ -67336,6 +68301,11 @@
       "id": "set_profile_field",
       "kind": "function",
       "file": "tools/runtime/profile.py"
+    },
+    {
+      "id": "set_prompt_pack",
+      "kind": "function",
+      "file": "tools/govkit/selftest.py"
     },
     {
       "id": "set_reads",
@@ -68965,6 +69935,11 @@
     {
       "id": "test_held",
       "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
+      "id": "test_held",
+      "kind": "function",
       "file": "tools/run-gates/held_halves.py"
     },
     {
@@ -70528,6 +71503,11 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "test_step_owed",
+      "kind": "function",
+      "file": "tools/govkit/upgrade_steps.py"
+    },
+    {
       "id": "test_step_row",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -71553,6 +72533,11 @@
       "file": "tools/drift-audit/selftest.py"
     },
     {
+      "id": "write_batch_end",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
       "id": "write_before_image",
       "kind": "function",
       "file": "tools/govkit/upgrade_steps.py"
@@ -72040,6 +73025,11 @@
     {
       "id": "write_commit",
       "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
+      "id": "write_commit",
+      "kind": "function",
       "file": "tools/memory-tree/research_returns.py"
     },
     {
@@ -72061,6 +73051,11 @@
       "id": "write_comparison",
       "kind": "function",
       "file": "tools/loop/deploy_items.py"
+    },
+    {
+      "id": "write_composing_stub",
+      "kind": "function",
+      "file": "tools/check-wiring.test.sh"
     },
     {
       "id": "write_conf",
@@ -73403,6 +74398,11 @@
       "file": "tools/loop/deploy_items.py"
     },
     {
+      "id": "write_hold_commit",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "write_hold_rounds",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -73693,6 +74693,11 @@
       "file": "tools/push-main.sh"
     },
     {
+      "id": "write_landing_place",
+      "kind": "function",
+      "file": "tools/push-main.sh"
+    },
+    {
       "id": "write_landing_plant",
       "kind": "function",
       "file": "tools/loop/deploy_fixture.py"
@@ -73701,6 +74706,11 @@
       "id": "write_landing_record",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
+    },
+    {
+      "id": "write_landing_ref",
+      "kind": "function",
+      "file": "tools/push-main.sh"
     },
     {
       "id": "write_landing_ref",
@@ -74303,6 +75313,11 @@
       "file": "skills/session-kickoff/manifest-check.test.sh"
     },
     {
+      "id": "write_owner_policy",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "write_owner_record",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
@@ -74461,6 +75476,11 @@
       "id": "write_pl_verdict",
       "kind": "function",
       "file": "tools/run-gates/run-gates.test.sh"
+    },
+    {
+      "id": "write_place_plant",
+      "kind": "function",
+      "file": "tools/push-main.test.sh"
     },
     {
       "id": "write_placement",
@@ -74855,6 +75875,11 @@
     {
       "id": "write_record",
       "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
+      "id": "write_record",
+      "kind": "function",
       "file": "tools/integrations/release.py"
     },
     {
@@ -75106,6 +76131,11 @@
       "id": "write_retained_lines",
       "kind": "function",
       "file": "tools/runtime/journal.py"
+    },
+    {
+      "id": "write_retired",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "write_retired_health_log",
@@ -75633,6 +76663,11 @@
       "file": "tools/run-gates/run-gates.test.sh"
     },
     {
+      "id": "write_source_edit",
+      "kind": "function",
+      "file": "tools/check-wiring.test.sh"
+    },
+    {
       "id": "write_sp_big",
       "kind": "function",
       "file": "tools/run-gates/run-gates.evidence.test.sh"
@@ -75808,6 +76843,16 @@
       "file": "tools/unattended/unattended.test.sh"
     },
     {
+      "id": "write_state",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
+    },
+    {
+      "id": "write_status",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "write_stdout_bytes",
       "kind": "function",
       "file": "tools/memory-tree/annotations.py"
@@ -75921,6 +76966,11 @@
       "id": "write_template",
       "kind": "function",
       "file": "tools/playbook/render_playbook.py"
+    },
+    {
+      "id": "write_text",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "write_text",
@@ -76101,6 +77151,11 @@
       "id": "write_wait_state",
       "kind": "function",
       "file": "tools/runtime/waits.py"
+    },
+    {
+      "id": "write_waiting_batch",
+      "kind": "function",
+      "file": "tools/improve/improve.py"
     },
     {
       "id": "write_waiting_row",

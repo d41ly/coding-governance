@@ -811,7 +811,13 @@ bytes, a rule declared twice, or when a `warn` or `record` pack carries one. To 
 declares, run `python <prefix>/settings-merge.py --resolve-pack <fragment>`: it prints one
 `refusal.<rule>=<actor> · <remedy>` line per rule, or the refusal naming the file and the field.
 `check-wiring.sh` checks both ways that every declared rule is spelled as a `rule —` line in the pack
-script's directory and that every such line is declared.
+script's directory and that every such line is declared. A source may also compose the line, joining the
+rule to it at run time: `"rule — " + rule`, `"rule — %s"`, or a `{rule}` or `${rule}` placeholder after
+the dash. In that source a declared rule counts as spelled where it stands whole between two equal
+quotes, such as `"no-binding"`, and only if the command of a pack that declares the rule names the
+source: `act-binding.js` as its script, or `inflight.py` as the argument of `pyrun.sh`. A quoted name in
+any other file of the directory does not count. The check cannot see an undeclared rule in a composing
+source, nor tell a rule's name quoted there for another purpose from its spelling.
 
 **How a hook or a harness adds a message.** A hook's message text, and a Workflow harness's prompt
 text, is never written in its code. It is a section of a template in the playbook kit's `templates/`
@@ -1414,8 +1420,12 @@ same notice, and a `limit-hold` journal line names the unmeasured row.
 
 **The hook entry's timeout.** The dispatcher runs an event's packs one after another, so `settings-merge.py`
 writes `"timeout"` on each event's dispatcher entry as the SUM of its packs' `budget-ms`, in seconds rounded up,
-plus 10 for the dispatcher, wherever that passes the harness's default hook timeout (60 s, UNVERIFIED), so no
-hold is cut short. Packs of 300000 and 400000 on one event render `"timeout": 710`.
+plus 10 for the dispatcher, wherever that passes the harness's default for that event, so no hold is cut short.
+The default is 600 s, except 30 s for `UserPromptSubmit`, `Interrupt`, `PreModelSwitch` and `PostModelSwitch`,
+10 s for `MessageDisplay` and 1.5 s for `SessionEnd`, whose hooks share it. Packs of 300000 and 400000 on one event
+render `"timeout": 710`; packs of 20000 and 15000 render 45 on `UserPromptSubmit` and nothing on `PreToolUse`. An
+`update` that lands `settings-merge.py` renders the wired entries again, unless `GOVKIT_RERENDER=0` is exported,
+and leaves an unwired hook unwired.
 
 ## The node ledgers: `runtime.admission-scope`, the shares and `ledgers.py status`
 
@@ -3099,9 +3109,9 @@ command the line ends with.
   prints one line per held run naming the durable tasks an agent may have filed, which sit in your harness's
   scheduler and must be deleted by hand.
 
-The first two read the unattended kit's files, so each names it in `needs-kits`: where your receipt does not claim
-both kits, `update` passes over them and says so. Hook entries left in your settings by an unattended kit you dropped
-are not looked for.
+The two `runtime/` steps carry `needs-kit = "unattended"`: `update` owes them only where your receipt
+claims both this kit and the unattended kit, and leaves them out of the walk everywhere else. Hook entries left
+in your settings by an unattended kit you dropped are not looked for.
 
 A fourth step, `runtime/node-salt-to-secret-ref` (`govkit/steps/node_salt.py`), carries a node salt stored
 under the old names to the secret reference `node_salt`, printing `upgrade — node_salt carried from the old

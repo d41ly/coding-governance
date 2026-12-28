@@ -74,8 +74,8 @@ import session_binding  # noqa: E402
 SAY = "intake"
 #: The cap on one prompt's stored text, a KiB-round figure as this repository's caps are (§8 F2).
 INTAKE_CAP_BYTES = 65536
-#: The bound on `request.py key -`, inside the pack's 5000 ms budget.
-KEY_TIMEOUT_S = 4
+#: The bound on `request.py key -`, inside the pack's `budget-ms`: the fixture's `key-bound` case holds it there.
+KEY_TIMEOUT_S = 25
 KEY_RE = re.compile(r"[0-9a-f]{12}")
 #: Each origin's receipt cells after `origin`, in order (TOOL-dWellOiledMachine-27 S1); every receipt then carries
 #: `received-utc`, `redacted`, `bytes` and `capped`.
@@ -654,6 +654,14 @@ def run_case_bad_json(_plant):
     return check_hook_payloads((("stdin that is no JSON", "{not json", 1),))
 
 
+def run_case_key_bound(_plant):
+    """TOOL-aRoomierLatch-1 AC2: KEY_TIMEOUT_S fits under the `budget-ms` of the fragment the kit ships. It does not
+    check that the hook's other work fits in the time left beside the bound."""
+    budget = json.loads((HERE / "intake.fragment.json").read_text(encoding="utf-8"))["budget-ms"]
+    return [("AC2 KEY_TIMEOUT_S fits under the shipped fragment's budget-ms",
+             KEY_TIMEOUT_S * 1000 < budget, (KEY_TIMEOUT_S * 1000, budget))]
+
+
 def run_case_unwritable(_plant):
     """The hook's half of AC5: a file in place of `requests/`, so the record cannot be written: exit 1, a failed
     pack, one line (TOOL-dWellOiledMachine-75 AC1)."""
@@ -885,7 +893,8 @@ CASE_RUNS = {"owner": run_case_owner, "secret": run_case_secret, "oversize": run
              "unbound": run_case_unbound, "unwritable": run_case_unwritable, "origins": run_case_origins,
              "proof": run_case_proof, "borrowed-proof": run_case_borrowed_proof, "act-proposes": run_case_act_proposes,
              "drain": run_case_drain, "intake-keys": run_case_intake_keys, "multiline": run_case_multiline,
-             "no-prompt-field": run_case_no_prompt_field, "bad-json": run_case_bad_json}
+             "no-prompt-field": run_case_no_prompt_field, "bad-json": run_case_bad_json,
+             "key-bound": run_case_key_bound}
 # Each case's planted break, the arm's red: the text rewritten on a repeat, the redaction skipped, the cap skipped,
 # the binding check skipped; TOOL-dWellOiledMachine-27's: a receipt written with no origin, a forged proof accepted,
 # the native row missing; TOOL-dWellOiledMachine-76's: a ratification that checks only the named ref.

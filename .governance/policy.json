@@ -374,6 +374,16 @@
       "source": "default",
       "value": "allowed"
     },
+    "improve.close": {
+      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
+      "source": "default",
+      "value": "opt-in"
+    },
+    "improve.gates": {
+      "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
+      "source": "default",
+      "value": "auto"
+    },
     "install.baseline": {
       "reason": "not set in .governance/policy.toml at {rev}; the catalogue default",
       "source": "default",

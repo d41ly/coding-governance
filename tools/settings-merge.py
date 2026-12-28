@@ -2,7 +2,7 @@
 """settings-merge.py — idempotently wire a hook into a target repo's .claude/settings.json.
 Stdlib only (json, argparse, pathlib), at the interpreter floor python-floor.txt in gov's lib dir declares.
 
-# gov:kit settings-merge@1.24
+# gov:kit settings-merge@1.25
 
 The default fragment, with no --fragment, is the roles kit's `spawn-guard.fragment.json`, READ FROM ITS
 FILE and never typed here (TOOL-dBoundRoles-25 §8 F4), found through the sibling-kit resolver: the
@@ -219,7 +219,7 @@ def scan_bash(script="", host=""):
                        + "; ".join(tried) + "; set GOV_BASH to Git's bash")
 # <<< resolve_bash_py
 
-KIT_SETTINGS_MERGE_VERSION = "1.24"  # gov:kit settings-merge@1.24 — engine identity
+KIT_SETTINGS_MERGE_VERSION = "1.25"  # gov:kit settings-merge@1.25 — engine identity
 def _kit_rel() -> str:
     """Where this kit sits, relative to the target repo root — DERIVED, never spelled.
 
@@ -740,6 +740,14 @@ def read_policy_value(key: str, default: str) -> str:
     return got or default
 
 
+# What the harness gives a command hook whose entry holds no `timeout`, in seconds, and the events with a default of
+# their own: the hooks page of the Claude Code docs, https://code.claude.com/docs/en/hooks, section Timeouts (PINNED
+# 2026-12-27). No gate compares these with the live page. `SessionEnd`'s is a budget its hooks share.
+_HOOK_DEFAULT_SECONDS = 600
+_EVENT_DEFAULT_SECONDS = {"UserPromptSubmit": 30, "Interrupt": 30, "PreModelSwitch": 30,
+                          "PostModelSwitch": 30, "MessageDisplay": 10, "SessionEnd": 1.5}
+
+
 def render_dispatch_entries(obj: dict, table: dict, dispatcher_rel: str, on_failure: bool,
                             permission_matcher: str) -> dict:
     """Every event's dispatcher entry, rendered from the table: one group per event, its matcher the union
@@ -771,10 +779,10 @@ def render_dispatch_entries(obj: dict, table: dict, dispatcher_rel: str, on_fail
             entry["onFailure"] = "block"
         # TOOL-dWellOiledMachine-45 S8, as TOOL-dWellOiledMachine-79 S45 corrects it: the dispatcher runs an event's
         # packs in sequence, so an entry's time is the SUM of their budgets, in seconds rounded up, plus 10 for the
-        # dispatcher itself; an entry whose sum passes the harness's default hook timeout (60 s, UNVERIFIED, PINNED
-        # 2026-12-14) carries it, so no hold is cut short.
+        # dispatcher itself; an entry whose time passes its own event's default carries it, so no hold is cut short
+        # (TOOL-aFittedClock-1 S1).
         budget = -(-sum(r.get("budget-ms", 0) for r in table["events"].get(ev) or ()) // 1000) + 10
-        if budget > 60:
+        if budget > _EVENT_DEFAULT_SECONDS.get(ev, _HOOK_DEFAULT_SECONDS):
             entry["timeout"] = budget
         hooks.setdefault(ev, []).insert(0, {"matcher": matcher, "hooks": [entry]})
     for ev in [e for e, pre in hooks.items() if pre == []]:
@@ -1141,7 +1149,7 @@ def check_render_arms(root, rel, kit, capf, cmd, recall, policy, render_fixture,
 
     # 7d) TOOL-dWellOiledMachine-45 AC8, as 79 S45 corrects it: a PreToolUse pack of budget-ms 600000 renders
     #     `"timeout": 610` on its event's entry, its sum plus 10, and the PostToolUse entry, whose packs stay under
-    #     the 60 s default with the 10 added, carries none.
+    #     that event's default with the 10 added, carries none.
     sf7d = root / "f7d" / "settings.json"
     assert render_fixture(sf7d, dict(capf, **{"budget-ms": 600000})) == 0 and render_fixture(sf7d, rf) == 0
     h7d = read_settings(sf7d)["hooks"]
@@ -1155,6 +1163,15 @@ def check_render_arms(root, rel, kit, capf, cmd, recall, policy, render_fixture,
                                      hook_path=".claude/hooks/spawn-guard-2.js", **{"budget-ms": 400000})) == 0
     h7e = read_settings(sf7e)["hooks"]
     assert h7e["PreToolUse"][0]["hooks"][0].get("timeout") == 710, h7e
+    # 7f) TOOL-aFittedClock-1 AC1: each entry's time is compared with its OWN event's default, so 35 s of packs
+    #     carry 45 on UserPromptSubmit and nothing on PreToolUse, and a time equal to the default is not written.
+    for ev, packs, want in (("UserPromptSubmit", (20000, 15000), 45), ("PreToolUse", (20000, 15000), None),
+                            ("UserPromptSubmit", (20000,), None), ("SessionEnd", (1000,), 11),
+                            ("PreToolUse", (600000,), 610), ("PreToolUse", (300000, 400000), 710),
+                            ("PreToolUse", (590000,), None)):
+        rows7f = [{"matcher": "*", "budget-ms": b} for b in packs]
+        got = render_dispatch_entries({}, {"events": {ev: rows7f}}, f"k/{DISPATCHER}", True, "")
+        assert got["hooks"][ev][0]["hooks"][0].get("timeout") == want, (ev, packs, want, got)
 
     # 7c) TOOL-dWellOiledMachine-71 AC2: stop-guard's fragment then format-guard's, one call each, write the
     #     table and settings byte-identical to ONE call over both in fragment-path order, the Stop rows

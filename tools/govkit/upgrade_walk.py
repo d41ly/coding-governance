@@ -1415,13 +1415,15 @@ def main(argv: list[str]) -> int:
             raise Stop("no step is declared at the tip, so there is nothing to walk")
         if step is not None and step not in {r.id for r in ctx["rows"]} | {r.id for r in ctx["arm_rows"].values()}:
             raise Stop(f"--step {step}: no declared step has that id")
-        # DEPL-dShippedRelease-10: `update` passes over a step whose kit the target does not claim, so the
-        # walk cases read the rest. `isolation` runs a step's argv itself, over every declared step.
+        # DEPL-dShippedRelease-10, TOOL-aSkippedRung-1 S8: `update` passes over a step whose kit the target
+        # does not claim, and the adopter leaves kits out on purpose, so the walk cases read the rest.
+        # `isolation` runs a step's argv itself, over every declared step.
         reg, why = _gk.read_registry_at(ctx["clone"], ctx["tip"])
         if reg is None:
             raise Stop(f"the tip's default set is unread: {why}")
         claims = json.loads((ctx["r0"] / RECEIPT).read_text(encoding="utf-8")).get("kits") or []
-        passed = us.derive_unclaimed_steps(ctx["clone"], ctx["tip"], ctx["rows"], {}, [*claims, *_gk.default_kits(reg)])
+        claims = [*claims, *_gk.default_kits(reg)]
+        passed = {r.id for r in ctx["rows"] if not us.test_step_owed(r, {}, claims)}
         ctx["declared"], ctx["rows"] = ctx["rows"], [r for r in ctx["rows"] if r.id not in passed]
         print_line(f"not graded here · {len(passed)} step(s) of kits release-0 does not claim: {', '.join(sorted(passed)) or 'none'}")
         if not ctx["rows"]:

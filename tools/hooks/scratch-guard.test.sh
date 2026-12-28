@@ -698,7 +698,9 @@ check_stderr() {
   mode=${expect%%;;*}; rest=${expect#*;;}
   case "$mode" in
     empty) [ -z "$err" ] || bad="stderr is not byte-empty" ;;
-    one)   [ "$(printf '%s' "$err" | grep -c .)" = 1 ] || bad="stderr is not exactly one line" ;;
+    one|end) # one line; under `end` the last needle also ends it
+           if [ "$(printf '%s' "$err" | grep -c .)" != 1 ]; then bad="stderr is not exactly one line"
+           elif [ "$mode" = end ]; then case "$err" in *"${rest##*;;}") ;; *) bad="stderr does not end in '${rest##*;;}'" ;; esac; fi ;;
     any)   ;;
     *)     bad="unknown stderr expectation '$mode'" ;;
   esac
@@ -1943,6 +1945,42 @@ else echo "FAIL BR8-AC3 resolveRoleRoot with no candidates from a cwd in no chec
 run_role_bash "BR8-AC4 a suite path assigned to a variable and read with sed -> allow, stderr EMPTY" 0 empty gov-builder Bash "f=kit/$SG_K_ROLES/adopt-roles.test.sh && sed -n 1,5p \"\$f\""
 run_role_bash "BR8-AC4 a grep -E whose quoted alternation names the bar runner -> allow, stderr EMPTY" 0 empty gov-builder Bash "grep -E 'serve.sh|run-gates.sh|await.sh' AGENTS.md"
 run_role_bash "BR8-AC4 a sed read of a suite file -> allow, stderr EMPTY" 0 empty gov-builder Bash "sed -n 5p kit/$SG_K_HOOKS/format-guard.test.sh"
+# ---- TOOL-aDistantLatch-1: row G1 at the checkout holding the script. Five checkouts beside the fixture, -
+# ---- each named for its state; the leg names differ from the fixture's own, so a row names the index it --
+# ---- met. Against the hook that reads one index, the four a rows and d1 exit 0, d2 and d3 print nothing --
+# ---- and g1 reads no file; b1, c1, c2, e1, e2 and f2 pass there too, as the controls beside them. ---------
+SG_FAR="$TMP/sgfar"
+for sgd1_t in far bare gone torn mute; do mkdir -p "$SG_FAR/$sgd1_t/.git" "$SG_FAR/$sgd1_t/.claude" "$SG_FAR/$sgd1_t/kit"; done
+for sgd1_t in far mute; do
+  printf '{"gates":{"manifest":"kit/gate-legs.json"},"harnesses":[],"roles":{"gov-builder":{"agent":true,"writes":"product","gates":["granted leg","granted suite"]}}}\n' > "$SG_FAR/$sgd1_t/.claude/roles.json"
+done
+printf '[{"name":"granted leg","argv":["python","{prefix}/granted.py"]},{"name":"held leg","argv":["python","{prefix}/held.py"]},{"name":"sized leg","argv":["bash","{prefix}/size.sh","memory/a.md"]},{"name":"granted suite","argv":["bash","{prefix}/granted.test.sh"]}]\n' > "$SG_FAR/far/kit/gate-legs.json"
+printf '{' > "$SG_FAR/torn/.claude/roles.json"
+mkdir "$SG_FAR/gone/.claude/agents"
+printf -- '---\nname: gov-builder\nworkflow: build\nwrites: product\n---\n' > "$SG_FAR/gone/.claude/agents/gov-builder.md"
+SG_FAR_N=$(cd "$SG_FAR" && node -p 'process.cwd()'); SG_FAR_N=${SG_FAR_N//\\//}
+SG_FAR_C=$(build_comparable "$SG_FAR_N")
+run_role_bash "DL1-AC1 a1 a leg by absolute path into another checkout -> deny naming G1, the leg and that index" 2 "any;;G1 leg;;\"held leg\";;$SG_FAR_C/far/.claude/roles.json" gov-builder Bash "python $SG_FAR_N/far/kit/held.py"
+run_role_bash "DL1-AC1 a2 a leg whose row carries a path argument, typed as the row has it -> deny naming it" 2 "any;;G1 leg;;\"sized leg\";;$SG_FAR_C/far/.claude/roles.json" gov-builder Bash "bash $SG_FAR_N/far/kit/size.sh memory/a.md"
+run_role_bash "DL1-AC1 a3 the same leg from a checkout with no index -> deny naming G1 and that index" 2 "any;;G1 leg;;\"held leg\";;$SG_FAR_C/far/.claude/roles.json" gov-builder Bash "python $SG_FAR_N/far/kit/held.py" "$SG_FAR_N/bare"
+run_role_bash "DL1-AC1 a4 the same leg behind an allowlisted leg of the own checkout -> deny naming G1 and that index" 2 "any;;G1 leg;;\"held leg\";;$SG_FAR_C/far/.claude/roles.json" gov-builder Bash "python $SG_CWD_WT_FWD/kit/$SG_K_LEXICON/lexicon.py; python $SG_FAR_N/far/kit/held.py"
+run_role_bash "DL1-AC2 b1 a leg the other checkout's allowlist names -> allow, stderr EMPTY" 0 empty gov-builder Bash "python $SG_FAR_N/far/kit/granted.py"
+run_role_bash "DL1-AC3 c1 a script in a checkout with no index -> allow, stderr EMPTY" 0 empty gov-builder Bash "python $SG_FAR_N/bare/kit/held.py"
+run_role_bash "DL1-AC3 c2 a script in a checkout with rendered role agents and no index -> allow, stderr EMPTY" 0 empty gov-builder Bash "python $SG_FAR_N/gone/kit/held.py"
+run_role_bash "DL1-AC4 d1 a script in a checkout whose index holds { -> deny naming that index" 2 "any;;$SG_FAR_C/torn/.claude/roles.json;;is not JSON" gov-builder Bash "python $SG_FAR_N/torn/kit/held.py"
+run_role_bash "DL1-AC4 d2 a script in a checkout whose manifest is missing -> allow, one witness naming it, G2 and G3 bind" 0 "end;;G1 leg unarmed;;$SG_FAR_C/mute/kit/gate-legs.json;;G3 suite still bind" gov-builder Bash "python $SG_FAR_N/mute/kit/held.py"
+run_role_bash "DL1-AC4 d3 the same from a checkout with no index -> allow, one witness claiming no G2 or G3" 0 "end;;G1 leg unarmed;;$SG_FAR_C/mute/kit/gate-legs.json does not read (ENOENT)" gov-builder Bash "python $SG_FAR_N/mute/kit/held.py" "$SG_FAR_N/bare"
+run_role_bash "DL1-AC5 e1 a suite the other checkout's allowlist names -> deny naming G3 and the own index" 2 "any;;G3 suite;;$SG_ROLES_SHOWN" gov-builder Bash "bash $SG_FAR_N/far/kit/granted.test.sh"
+run_role_bash "DL1-AC5 e2 the bar runner in the other checkout -> deny naming G2 and the own index" 2 "any;;G2 runner;;$SG_ROLES_SHOWN" gov-builder Bash "bash $SG_FAR_N/far/kit/run-gates.sh"
+run_role_bash "DL1-AC6 f2 a leg by absolute path into the own checkout -> deny naming G1 and the own index" 2 "any;;G1 leg;;roles catalogue;;$SG_ROLES_SHOWN" gov-builder Bash "python $SG_CWD_WT_FWD/kit/$SG_K_ROLES/check_roles.py"
+sgd1_reads=$(node -e 'const [, hook, far, cwd] = process.argv, fs = require("fs"), real = fs.readFileSync, seen = []
+fs.readFileSync = (p, ...a) => { const s = String(p).replace(/\\/g, "/"); if (s.includes("/sgfar/far/")) seen.push(s.split("/sgfar/far/")[1]); return real(p, ...a) }
+const cmd = ["granted.py", "granted.py --x", "other.py"].map((w) => `python ${far}/far/kit/${w}`).join("; ")
+const got = require(hook).checkRoleGate(cmd, { agent_type: "gov-builder", tool_name: "Bash", cwd }, {})
+console.log(`${JSON.stringify(got)} ${seen.join(" ")}`)' "$HOOK" "$SG_FAR_N" "$SG_CWD_WT" 2>&1)
+if [ "$sgd1_reads" = "null .claude/roles.json kit/gate-legs.json" ]; then echo "ok   DL1-AC7 g1 three candidates in one other checkout -> its index and its manifest read once each"; pass=$((pass+1))
+else echo "FAIL DL1-AC7 g1 three candidates in one other checkout read '$sgd1_reads'"; fail=$((fail+1)); fi
+rm -rf "$SG_FAR"
 # ---- AC3: arming — no index, a broken index, a manifest that does not read ------------------------
 write_roles absent
 run_role_bash "G-AC3 no index: gov-builder runs the bar -> allow, stderr EMPTY" 0 empty gov-builder Bash "bash kit/$RUN_GATES/run-gates.sh"
@@ -3963,8 +4001,10 @@ n=$((pass+fail))
 # subject-reads rows, joined at the merge of the two builds.
 # 1427 = 1409 + 18: TOOL-dMendedShelf-1's closing fix, the 8 B1 rows of the SW94 program at 2 verdicts each,
 # its unread row and its body row, joined at dMendedShelf's reconcile with origin/main 0639f352; no suite ran.
+# 1441 = 1427 + 14: TOOL-aDistantLatch-1's 13 run_role_bash rows and its one read-count row, counted by hand under the
+# same rule.
 # The pin sits alone on its line because the testsuite-counts leg reads it anchored.
-FLOOR_ASSERTIONS=1427
+FLOOR_ASSERTIONS=1441
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 [ "$fail" = 0 ] && echo "PASS ($n assertions)"

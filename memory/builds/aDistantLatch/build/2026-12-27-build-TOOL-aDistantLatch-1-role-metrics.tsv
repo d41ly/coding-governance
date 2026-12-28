@@ -1,0 +1,27 @@
+# **Serves:** log TOOL-aDistantLatch-1
+# **Caused-by:** TOOL-aDistantLatch-1
+role	item	task-sha	agent	class	count
+gov-prompt-writer	-	61de978aded7	a229d41c5cad26706	state	0
+gov-prompt-writer	-	61de978aded7	a229d41c5cad26706	locate	0
+gov-prompt-writer	-	61de978aded7	a229d41c5cad26706	method	1
+gov-prompt-writer	-	61de978aded7	a229d41c5cad26706	content	9
+gov-spec-writer	-	c20708adbad0	a6792c8eb3434619e	state	4
+gov-spec-writer	-	c20708adbad0	a6792c8eb3434619e	locate	2
+gov-spec-writer	-	c20708adbad0	a6792c8eb3434619e	method	3
+gov-spec-writer	-	c20708adbad0	a6792c8eb3434619e	content	18
+gov-prompt-writer	-	c38a1762055f	af5ac763a247d4b38	state	1
+gov-prompt-writer	-	c38a1762055f	af5ac763a247d4b38	locate	0
+gov-prompt-writer	-	c38a1762055f	af5ac763a247d4b38	method	0
+gov-prompt-writer	-	c38a1762055f	af5ac763a247d4b38	content	3
+gov-builder	-	26a35f50ec2a	a77eb20ab646816d8	state	9
+gov-builder	-	26a35f50ec2a	a77eb20ab646816d8	locate	0
+gov-builder	-	26a35f50ec2a	a77eb20ab646816d8	method	0
+gov-builder	-	26a35f50ec2a	a77eb20ab646816d8	content	15
+gov-prompt-writer	-	a76c1d479674	abb41b64d600bc375	state	1
+gov-prompt-writer	-	a76c1d479674	abb41b64d600bc375	locate	0
+gov-prompt-writer	-	a76c1d479674	abb41b64d600bc375	method	0
+gov-prompt-writer	-	a76c1d479674	abb41b64d600bc375	content	5
+gov-builder	-	1d864e6db227	a52fc3e1a96b51964	state	3
+gov-builder	-	1d864e6db227	a52fc3e1a96b51964	locate	0
+gov-builder	-	1d864e6db227	a52fc3e1a96b51964	method	0
+gov-builder	-	1d864e6db227	a52fc3e1a96b51964	content	5

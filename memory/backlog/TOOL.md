@@ -135,6 +135,11 @@ Cite ids, never line numbers.
 | [TOOL-aHoistedPass-40](../builds/aHoistedPass/BACKLOG.md) | OPEN | — | — | 2026-09-06 | THE KIT GATE'S IMPORT ALLOW-LIST IS A FOURTH HAND-TYPED SPELLING OF ITS… |
 | [TOOL-aHoistedPass-41](../builds/aHoistedPass/BACKLOG.md) | OPEN | — | — | 2026-09-06 | THE ONE NAMEABLE VERB DEBT THIS BUILD ADDED IS DEFERRED, NOT TAKEN. Of… |
 | [TOOL-aHoistedPass-42](../builds/aHoistedPass/BACKLOG.md) | OPEN | — | — | 2026-09-06 | TWO FILES THIS BUILD LANDED HAVE NO RUNNER ANYWHERE, which is… |
+| [TOOL-aHonedEdge-5](../builds/aHonedEdge/BACKLOG.md) | OPEN | LOW | — | 2026-12-27 | THREE CHAIN BUILDS TAKE OVER PARTS OF THE IMPROVEMENT STEP, AND NONE OF… |
+| [TOOL-aHonedEdge-6](../builds/aHonedEdge/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | A GATE COMMAND BEHIND A SHELL FUNCTION PASSES THE ROLE GUARD.… |
+| [TOOL-aHonedEdge-8](../builds/aHonedEdge/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | THE POSITION ENGINE DOES NOT SEE A UNIT BUILT IN ITS OWN PASS TREE.… |
+| [TOOL-aHonedEdge-9](../builds/aHonedEdge/BACKLOG.md) | OPEN | MED | — | 2026-12-27 | THE AIM OFFERS A FILE WHOSE COMMAND CANNOT JUDGE A CHANGE.… |
+| [TOOL-aHonedEdge-15](../builds/aHonedEdge/BACKLOG.md) | OPEN | MED | — | 2026-12-28 | A MOVED LINE NUMBER READS AS CHANGED BEHAVIOUR. Some gates print places… |
 | [TOOL-aHonedLegs-6](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Give the three speed-ups standing checks and bring their prose into… |
 | [TOOL-aHonedLegs-7](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Replace the deviation join's per-row pickaxe logs with one history walk… |
 | [TOOL-aHonedLegs-8](../builds/aHonedLegs/BACKLOG.md) | DEFERRED | MED | TOOL-aDietedBar-4 | 2026-12-03 | Run the acceptance matrix's install shapes concurrently, each in its… |
@@ -164,6 +169,9 @@ Cite ids, never line numbers.
 | [TOOL-aLapsedWaiver-4](../builds/aLapsedWaiver/BACKLOG.md) | OPEN | LOW | — | 2026-12-25 | HAND THE REMOTE TO THE GOV-FIRST WALK. In a clone with two remotes, no… |
 | [TOOL-aLeakedHandle-4](../builds/aLeakedHandle/BACKLOG.md) | OPEN | — | — | 2026-09-10 | THE CARRIED SITES IN memory/project/substitution-fed-loops.txt ARE A… |
 | [TOOL-aLeakedHandle-5](../builds/aLeakedHandle/BACKLOG.md) | OPEN | — | — | 2026-09-10 | A LEG KILLED WITH **NO DECLARED CEILING** STILL NAMES ONLY AN EXIT… |
+| [TOOL-aLeanOrder-2](../builds/aLeanOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-28 | held red: suite loop budget fixtures red at f995d2c6 on the daily held… |
+| [TOOL-aLeanOrder-3](../builds/aLeanOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-28 | held red: suite loop termination red at f995d2c6 on the daily held job,… |
+| [TOOL-aLeanOrder-4](../builds/aLeanOrder/BACKLOG.md) | OPEN | HIGH | — | 2026-12-28 | held red: suite row-grammar selftest red at f995d2c6 on the daily held… |
 | [TOOL-aLevelledCopy-4](../builds/aLevelledCopy/BACKLOG.md) | OPEN | LOW | — | 2026-10-09 | tools/push-main.sh sets GIT_SSH_COMMAND whenever the environment has… |
 | [TOOL-aLevelledCopy-5](../builds/aLevelledCopy/BACKLOG.md) | OPEN | LOW | — | 2026-10-09 | the eol-only predicate is spelled twice:… |
 | [TOOL-aLevelledCopy-6](../builds/aLevelledCopy/BACKLOG.md) | OPEN | LOW | — | 2026-10-09 | WIRE-INTO-PROJECT.md's wiring-health paragraph lists what… |
