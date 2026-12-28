@@ -7088,6 +7088,11 @@
       "file": "tools/roles/spawn-guard.js"
     },
     {
+      "id": "checkHead",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "checkHeadAt",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
@@ -7096,6 +7101,11 @@
       "id": "checkHeartbeat",
       "kind": "function",
       "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
+      "id": "checkHeld",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "checkItemBinding",
@@ -12558,6 +12568,11 @@
       "file": "tools/memory-tree/record_kinds.py"
     },
     {
+      "id": "check_reads",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
+    },
+    {
       "id": "check_reaped_twice",
       "kind": "function",
       "file": "tools/runtime/progress.py"
@@ -17161,6 +17176,11 @@
       "id": "deriveFnv1a",
       "kind": "function",
       "file": "tools/workflows/unattended-unit.js"
+    },
+    {
+      "id": "deriveFoldedName",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "deriveGrammarKey",
@@ -31658,6 +31678,11 @@
       "file": "tools/runtime/breaker-gate.js"
     },
     {
+      "id": "readBudgetMs",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
+    },
+    {
       "id": "readBytes",
       "kind": "function",
       "file": "tools/runtime/stop-guard.js"
@@ -31783,6 +31808,11 @@
       "file": "tools/hooks/annotations-read.js"
     },
     {
+      "id": "readGrammarVars",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "readGrantAuthority",
       "kind": "function",
       "file": "tools/runtime/gate-guard.js"
@@ -31903,6 +31933,11 @@
       "file": "tools/workflows/unattended-unit.js"
     },
     {
+      "id": "readLandedRefs",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
+    },
+    {
       "id": "readLandedRevision",
       "kind": "function",
       "file": "tools/policy/policy-mirror.js"
@@ -31971,6 +32006,11 @@
       "id": "readMode",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "readNames",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "readOnce",
@@ -32191,6 +32231,11 @@
       "id": "readTaskBlocks",
       "kind": "function",
       "file": "tools/roles/spawn-guard.js"
+    },
+    {
+      "id": "readText",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "readThrottleSeconds",
@@ -34326,6 +34371,11 @@
       "id": "read_ctags_defs",
       "kind": "function",
       "file": "tools/playbook/code_record.py"
+    },
+    {
+      "id": "read_cut",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
     },
     {
       "id": "read_cutoff",
@@ -44298,6 +44348,11 @@
       "file": "tools/run-gates/pass-legs.sh"
     },
     {
+      "id": "remove_cut",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
+    },
+    {
       "id": "remove_dead_copies",
       "kind": "function",
       "file": "tools/run-gates/pass-legs.sh"
@@ -45726,6 +45781,11 @@
       "id": "renderRouteText",
       "kind": "function",
       "file": "tools/hooks/scratch-guard.js"
+    },
+    {
+      "id": "renderSeconds",
+      "kind": "function",
+      "file": "tools/process-monitor/procmon-hook.js"
     },
     {
       "id": "renderSettingsDeny",
@@ -56613,6 +56673,11 @@
       "file": "tools/run-gates/py_reads.py"
     },
     {
+      "id": "run_need",
+      "kind": "function",
+      "file": "tools/runtime/dispatch.test.sh"
+    },
+    {
       "id": "run_neighbour_plant",
       "kind": "function",
       "file": "tools/playbook/gov_tag.py"
@@ -62788,6 +62853,11 @@
       "file": "tools/memory-tree/migrate_backlog.py"
     },
     {
+      "id": "set_other_value",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
+    },
+    {
       "id": "set_pack_rows",
       "kind": "function",
       "file": "tools/settings-merge.py"
@@ -62971,6 +63041,11 @@
       "id": "set_sr_landed",
       "kind": "function",
       "file": "tools/unattended/unattended.test.sh"
+    },
+    {
+      "id": "set_started",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.test.sh"
     },
     {
       "id": "set_step_state",
@@ -64474,6 +64549,11 @@
     },
     {
       "id": "test_hook_counts_and_silence",
+      "kind": "function",
+      "file": "tools/process-monitor/selftest.py"
+    },
+    {
+      "id": "test_hook_ends_inside_its_budget",
       "kind": "function",
       "file": "tools/process-monitor/selftest.py"
     },
@@ -66641,6 +66721,11 @@
       "id": "writeAnsweredCall",
       "kind": "function",
       "file": "tools/roles/answered-calls.js"
+    },
+    {
+      "id": "writeGrammarItem",
+      "kind": "function",
+      "file": "tools/hooks/annotations-read.js"
     },
     {
       "id": "writeHookFailure",

@@ -6,7 +6,7 @@ universal: false
 cause: method
 language: none
 platform: any
-from: 2026-12-03-review-TOOL-dUnclaimedCitation-2-diff-review-round2#3
+from: 2026-12-03-review-TOOL-dUnclaimedCitation-2-diff-review-round2#3, 2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1#M3
 ---
 
 # A filter term no fixture reaches
@@ -34,6 +34,9 @@ self-test arm whose `spec` row only that term excludes.
 TOOL-aPunctualDriver-4 added a pattern test to `derive_live_readers` in `tools/policy/check_policy.py`, and no sub-case declared the
 catalogue by a pattern. The closing review of that build found it, L1 of
 memory/builds/aPunctualDriver/reviews/2026-12-23-review-TOOL-aPunctualDriver-1-diff-review-round1.md.
+
+The aSparedStart closing review of 2026-12-27 (`memory/builds/aSparedStart/reviews/2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1.md`, M3): the filter of `tools/hooks/annotations-read.js#readLandedRefs`
+holds every ref under `refs/replace`, and no arm made one. The term could be dropped with 64 assertions green.
 
 ## The fix
 

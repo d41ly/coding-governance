@@ -78,6 +78,12 @@ CREATED `aborted`, leaving one it renewed or took. The precondition the rotation
 is "nothing after me refuses", which no probe answers, so the remedy is an undo rather than an
 order.
 
+## The fourth instance: a shared file removed by its name
+
+The aSparedStart closing review of 2026-12-27 (`memory/builds/aSparedStart/reviews/2026-12-27-review-TOOL-aSparedStart-1-diff-review-round2.md`, M1): a call of `tools/hooks/annotations-read.js#readGrammar` whose answer
+was not kept removed the shared file to clear its own mark, and never read whose item the file held by then. Another call's
+sound answer went with it.
+
 ## Where this repo's killers live
 
 The catalogue anchors by PATH and cannot read a verb, so this record names the files where an

@@ -1,6 +1,6 @@
 # process-monitor — find, report and kill the processes an agent session forgot
 
-<!-- gov:kit process-monitor@0.33 -->
+<!-- gov:kit process-monitor@0.34 -->
 
 Every deadline a repo like this owns bounds a command a CHECKER launched. Nothing bounds a process
 an AGENT launched — a `Bash run_in_background` job, a `Monitor` pipeline, a suite invoked by hand —
@@ -138,6 +138,11 @@ because a monitor that seems to cover more than it does is worse than one that c
   not a pass: the engine exits 3, `--check` prints the line naming the unexercised arm and still
   exits 0. Only a declaration fault or a census that cannot run refuses. A verdict that went the
   other way would withdraw a correctly installed kit for what happened to be running at the time.
+- **The hook reports no old process where a census is slower than its budget.** The hook ends inside the
+  `budget-ms` of the fragment that serves the event, and a census cut off there, or not started for want
+  of time, is one `could NOT run` line and no list. After a call that budget is the smaller one; at
+  session start it is larger, so a slow machine may get its list only there. The next try comes after
+  `PROCMON_THROTTLE_S`, and `reap.py --sweep --dry-run` has no such bound.
 - **It never restarts, reschedules or cleans up after anything it killed.**
 - **The POSIX backend is unexercised on the machine this was built on.** MSYS `ps` rejects `-o`
   entirely, so that path is graded by captured fixtures only, and its arms say so.
