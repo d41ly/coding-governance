@@ -289,6 +289,8 @@ The step `review` of the walk decides, just before `notify`. You can also run it
 | `review — <sha> · disposed · <n> finding(s) · <report>` | 0 | the review is finished. The walk goes on |
 | `UNATTENDED check 26 FAILED` or `check 37 FAILED` | 1 | the review could not be started, and the line says why. `review` keeps its value |
 | `landing — <sha> · absent` | 1 | there is no landing record yet. Run `--deploy record` first |
+| `landing — <sha> · refused · <why>` | 1 | the landing record cannot be trusted, and the line says why. Nothing was started |
+| `landing — <sha> · dead probe · <why>` | 2 | the remote did not answer. Nothing was started. Run it again |
 | `deploy.review — refused · <why>` | 2 | the policy or the range did not read, the landing is another build's, or `review` holds a value that no step writes. Nothing was started |
 
 **`not-placed` is not a clean review.** `close` then prints `landing review — <sha> · not placed · <value>`, so you can see that

@@ -12,7 +12,8 @@ units forward, which hands its lease to the next run, with a draw on a closed bu
 landed past the lease it handed over (DEPL-dShippedRelease-94) and past the next run that holds it (DEPL-dShippedRelease-95), and the review of a landing, placed, fired, disposed and holding the close (DEPL-dShippedRelease-14), its range from the tip the lander
 recorded (DEPL-dShippedRelease-51) or from the one the graph answers where no record is (DEPL-dShippedRelease-52), its walk
 run again after the disposal (DEPL-dShippedRelease-60), its field forged
-(DEPL-dShippedRelease-73) and that field before any review was fired (DEPL-dShippedRelease-79), each over a scratch world of its own.
+(DEPL-dShippedRelease-73) and that field before any review was fired (DEPL-dShippedRelease-79), walked from there for the first
+time (DEPL-dShippedRelease-80), each over a scratch world of its own.
 
     python deploy_fixture.py --all
     python deploy_fixture.py --case <name>
@@ -329,7 +330,8 @@ def read_documented_order():
 
 def check_landing_written(w):
     """AC1: a landing made by this tree's lander, recorded in one clone and read in the other. DEPL-dShippedRelease-58 AC2: it
-    is landed by the command the documented order names between the close and `--landed`, and the queue holds its entry."""
+    is landed by the command the documented order names between the close and `--landed`, and the queue holds its entry. Its
+    review is then walked for the first time (DEPL-dShippedRelease-80)."""
     steps = read_documented_order()
     w.check("DEPL-dShippedRelease-58 AC2: the documented order lands through the deploy item", steps == [
         "--prepare", "--deploy run <slug> --to-land", "--close <slug>", "--deploy land <slug>", "--landed <slug>",
@@ -355,9 +357,12 @@ def check_landing_written(w):
     w.check("the other clone prints every field in order", rc == 0 and rows == list(want.items()), (rc, rows))
     w.check("DEPL-dShippedRelease-79 AC1: a record no item has touched says that no review was fired, and its other verdicts are "
             "pending", rc == 0 and {"review\tunfired", "distill\tpending", "core\tpending"} <= set(printed.splitlines()), printed)
-    wrote = read_git(w.hub, "log", "-1", "--format=%B", "%s/%s" % (di.LANDING_NS, sha))[1]
+    stood = w.read_ref("%s/%s" % (di.LANDING_NS, sha))
+    wrote = read_git(w.hub, "log", "-1", "--format=%B", stood)[1]
     planted = read_git(w.hub, "log", "-1", "--format=%B", write_landing_plant(w, sha))[1]
     w.check("the record the other cases plant is the one it writes", planted == wrote != "", (wrote, planted))
+    run_fixture_git(w.hub, "update-ref", "%s/%s" % (di.LANDING_NS, sha), stood)
+    check_review_first_walk(w, sha)
 
 
 def check_landing_idempotent(w):
@@ -1234,8 +1239,12 @@ def check_review_values(w):
     specs = di.render_fixture_specs(di.FX_BUILD, ["CLOSED"])
     shas = [di.write_fixture_commit(w.a, files, "a landing") for files in (
         {**specs, ".governance/policy.toml": '[review]\ndeploy = "owed-above-tier"\n'},
-        {path: text.replace("Tier-1", "Tier-2") for path, text in specs.items()})]
-    causes = [di.read_review_cause(di.FX_BUILD, landed, w.a) for landed in (stood, *shas)]
+        {path: text.replace("Tier-1", "Tier-2") for path, text in specs.items()},
+        {".governance/policy.toml": '[review]\ndeploy = "off"\nbreakpoints = ["item.deploy.notify"]\n'})]
+    *causes, placed = [di.read_review_cause(di.FX_BUILD, landed, w.a) for landed in (stood, *shas)]
+    named = [b["name"] for b in breakpoints.read_breakpoints(di.FX_BUILD, w.a, at=shas[-1]) if b["position"] == "item.deploy.notify"]
+    w.check("DEPL-dShippedRelease-80 S1: a member of review.breakpoints places the landing's review under off, known by its place and its "
+            "disposer, its row being named otherwise", (placed, named) == ("placement", ["breakpoint"]), (placed, named))
     w.check("DEPL-dShippedRelease-73 S1: the placement is read of the landed commit, its policy and its build's tiers, and not of the "
             "tree as it is", causes == [None, None, "owed"], causes)
     run_fixture_git(w.a, "checkout", "-q", "-f", stood)
@@ -1305,6 +1314,54 @@ def check_review_unfired(w, sha):
     rc, said = run_deploy(w, w.a, "close", di.FX_BUILD, sha)
     w.check("DEPL-dShippedRelease-79 AC3: a landing nobody walked holds the close by that word, and never as forged", rc == 3 and
             "close — %s · held · check_landing_review · unfired\n" % di.FX_BUILD in said and "forged" not in said, (rc, said))
+
+
+def check_review_first_walk(w, sha):
+    """DEPL-dShippedRelease-80 AC1 to AC4. The landing of `sha`, its record the one `--deploy record` wrote, is walked at the
+    default policy. Then one whose own tree owes it a review is asked with no record, over a dead remote, and with a record that
+    is refused or holds a word no item writes, none of which fires, and walked twice from the record the driver then writes. The
+    log is of each call of the driver's `--trigger`, which runs."""
+    rc, said = run_deploy(w, w.a, "review", di.FX_BUILD, sha)
+    printed = read_record(w, w.b, sha)[1]
+    w.check("DEPL-dShippedRelease-80 AC1: a first walk at the default places no review, says so on the record and fires none", (rc, said) ==
+            (0, "landing — %s · review set\nreview — %s · %s\n" % (sha[:8], sha[:8], FX_REVIEWED)) and "review\t" + FX_REVIEWED in
+            printed.splitlines(), (rc, said, printed))
+    owed, log, real = write_core_landing(w, files=FX_OWED, record=False), [], di.run_queue_driver
+    ref = "%s/%s" % (di.LANDING_NS, owed)
+
+    def run_logged(root, script, *args):
+        log.extend([args] if script == di.TRIGGER_REVIEW_SH else [])
+        return real(root, script, *args)
+
+    def run_review():
+        with mock.patch.object(di, "run_queue_driver", run_logged):
+            return w.run_verb(w.a, "review", di.FX_BUILD, owed)
+    got = run_review()
+    w.check("DEPL-dShippedRelease-80 AC4: a landing with no record is absent, exit 1, and fires none", (got, log) == (
+        (1, "landing — %s · absent\n" % owed[:8]), []), (got, log))
+    hub = run_fixture_git(w.a, "remote", "get-url", FIXTURE_REMOTE)
+    run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, (w.top / "gone.git").as_posix())
+    rc, said = run_review()
+    run_fixture_git(w.a, "remote", "set-url", FIXTURE_REMOTE, hub)
+    w.check("DEPL-dShippedRelease-80 AC4: a remote that does not answer is a dead probe, exit 2, and fires none", (rc, log) == (2, []) and
+            said.startswith("landing — %s · dead probe · " % owed[:8]), (rc, said, log))
+    for what, field, want, why in (
+            ("S3: a record that is refused is exit 1", {"outcome": "held"}, 1, "landing — %s · refused · " % owed[:8]),
+            ("AC3: a planted lgtm is exit 2, named", {"review": "lgtm"}, 2, "holds the review 'lgtm', which no item writes")):
+        write_landing_plant(w, owed, **field)
+        stood = w.read_ref(ref)
+        rc, said = run_review()
+        w.check("DEPL-dShippedRelease-80 %s, and fires and writes nothing" % what, (rc, log) == (want, []) and why in said and
+                w.read_ref(ref) == stood != "", (rc, said, log))
+    run_fixture_git(w.hub, "update-ref", "-d", ref)
+    rc = run_deploy(w, w.a, "record", di.FX_BUILD, owed)[0]
+    first, again = run_review(), run_review()
+    held = dict(read_record(w, w.b, owed)[2]).get("review")
+    w.check("DEPL-dShippedRelease-80 AC2: under owed the first walk fires one review and holds, and the second holds and fires none",
+            (rc, first[0], again[0], held, log) == (0, 3, 3, "pending", [(di.FX_BUILD, owed, "owed")]) and
+            "review — %s · pending · owed\n" % owed[:8] in first[1] and
+            again[1].splitlines() == ["review — %s · pending · fired already" % owed[:8], first[1].splitlines()[-1]],
+            (rc, first, again, held, log))
 
 
 def check_review_pin(w, sha, bare):
@@ -2632,6 +2689,8 @@ CASES = {
     "engine-two-runs-late-close": ("a spec run whose closer is killed, closed late beside the build run that took its lease",
                                    check_late_beside, {}),
     "engine-walk": ("a build before its landing: the walk's order, its verdict and its owner's word", check_engine_walk, {}),
+    "landing-written": ("a landing recorded in one clone, read in the other, and its review walked for the first time",
+                        check_landing_written, {}),
     "lease-draw": ("a closed build drawn on over no lease, a tombstone and a lost one", check_lease_draw,
                    {"parent": di.FX_PARENT}),
     "core-routes": ("a green, a red and a running bar planted, the red landing's review pinned, fired and disposed, and the "
@@ -2646,7 +2705,6 @@ CASES = {
                                 {"parent": di.FX_PARENT}),
     "core-undeclared": ("the core item on a tree that declares no post-merge bar", check_core_undeclared, {}),
     "core-record": ("three landed commits run through a stub bar, one publication refused", check_core_record, {}),
-    "landing-written": ("a landing recorded in one clone, read in the other", check_landing_written, {}),
     "landing-idempotent": ("one landing recorded twice, and commits that are no landing", check_landing_idempotent, {}),
     "landing-takeover": ("a landing recorded from the clone that never landed it", check_landing_takeover, {}),
     "landing-forged": ("records any push grant could write", check_landing_forged, {}),
@@ -2676,6 +2734,7 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "review-forged-not-placed": "engine-two-runs-queue", "review-forged-disposed": "engine-two-runs-queue",
               "review-values": "engine-walk", "review-disposed": "core-routes", "review-trigger-landed": "core-routes",
               "review-initial": "landing-written", "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",
+              "review-first-walk": "landing-written", "review-field-corrupt": "landing-written", "review-no-record": "landing-written",
               "engine-land-order": "landing-written", "engine-recommend-rewalk": "engine-records", "engine-wired": "engine-walk"}
 
 
