@@ -72,7 +72,8 @@ terminal by the memory-tree kit's `derive_status`, and whose build lease the una
 status` prints free, released, stale or held under this node's fleet tag and this session
 (TOOL-dPlacedRequest-34 S22), never `--claims`, which names no session; `new` the request's words held, its local
 text or a prompt record of the named build whose `## The prompt` keys alike; `patch` a terminal build;
-`repeat` a playbook path present at HEAD; `unit` refused while `build.unit-holders` is unlanded; `breakpoint`
+`repeat` a path that names a `record-kind.playbook` record at HEAD, as the unattended kit's playbook leg answers
+under `--resolve` (TOOL-dIndexedDesign-10); `unit` refused while `build.unit-holders` is unlanded; `breakpoint`
 by `check_breakpoint` (TOOL-dPlacedRequest-5): a `breakpoint:` name `breakpoints.py`'s
 `derive_placed_position` reads, `spec audit`, `gate review`, `closing review`, `landing review` or `item
 <tag>`, a live build as `continue` reads one, an `item <tag>` among the build's composed rows, and the
@@ -207,6 +208,8 @@ ENTRY_FACTS = {"new": "feature", "amend": "amendment", "patch": "patch", "repeat
 DEFAULT_MARK = " (default)"
 #: The kit home of the kinds register and the namespaces table the fixture's scenario composition copies.
 PLAYBOOK_HOME = "playbook"
+#: The unattended kit's playbook leg, whose `--resolve` answers whether a path is a playbook record
+PLAYBOOK_LEG = "check-playbook.sh"
 #: The byte cap on `reason` and `evidence`, after redaction.
 VALUE_CAP = 240
 #: The item an owner's placement record names, and the item an owner's release of a held placement names.
@@ -253,6 +256,9 @@ PLANTS = {"each-disposition": "one request placed per member of the set, each wi
           "prompt-continue": "the driver's prompt-mode check refuses a continue placement and admits a new one",
           "refusals": "each refusal branch the other plants do not reach: a bad key, an unreadable return, a bad "
                       "slug or path, a mismatched mode, each disposition's failing fact and a bad owner record",
+          "repeat-playbook": "a repeat naming a playbook its repository tracks passed the check",
+          "repeat-not-playbook": "a repeat naming the tracked README.md refused no step_selector line, then one naming a "
+                                 "canon template and one naming no path",
           "late-answer": "a re-entering amend kept by check and printed after disposition; a malformed item refused",
           "late-placed": "place --late over a fork an agent mark decided: the amend block, its reenters line kept by "
                          "check and printed by record, one route-back lap drawn on the unit id; a spent budget exit 3; "
@@ -942,6 +948,25 @@ def read_session_route(common):
     return units
 
 
+def check_playbook_record(root, path):
+    """None where `path` names a `record-kind.playbook` record at HEAD, as the unattended kit's playbook leg answers
+    under `--resolve` (TOOL-dIndexedDesign-10 S4), else the leg's own reason line; the fact where the block names no
+    path, and where no unattended kit resolves beside this one."""
+    if path == NO_VALUE:
+        return "names no playbook"
+    try:
+        leg = resolve_kit_dir("unattended", PLAYBOOK_LEG, KIT) / PLAYBOOK_LEG
+    except LookupError:
+        return "no unattended kit, so no playbook record can resolve"
+    try:
+        rc, lines, err = run_unattended_verb(root, VERB_BOUND, "--resolve", path, "--at", "HEAD", driver=leg)
+    except subprocess.TimeoutExpired:
+        return "the playbook resolver passed its bound of %d seconds" % VERB_BOUND
+    if rc == 0 and lines == ["playbook: %s" % path]:   # a leg older than `--resolve` grades the tree and exits 0
+        return None
+    return lines[-1] if rc and lines else err or "the playbook resolver exited %d and named no playbook" % rc
+
+
 def check_disposition_fact(root, common, store, key, block):
     """None where the facts `block`'s disposition rests on hold, read from their sources now, else the fact."""
     word, build = block.get("disposition", ""), block.get("build", NO_VALUE)
@@ -962,10 +987,7 @@ def check_disposition_fact(root, common, store, key, block):
             return None
         return "the request's words are held neither as requests/%s.md nor as a prompt record of %s" % (key, build)
     if word == "repeat":
-        path = block.get("playbook", NO_VALUE)
-        p = subprocess.run(["git", "cat-file", "-e", "HEAD:%s" % path], cwd=str(root), capture_output=True,
-                           env=read_clean_env())
-        return None if path != NO_VALUE and p.returncode == 0 else "the playbook %s is not in the tree at HEAD" % path
+        return check_playbook_record(root, block.get("playbook", NO_VALUE))
     if word == "unit":
         return "build.unit-holders is not landed, so the build's driver alone drives its units"
     if word == "breakpoint":
@@ -1735,7 +1757,7 @@ def check_placement_plant(case, top, seen, bad):
         for n, (fields, fact) in enumerate((
                 ({"disposition": "unit", "build": FX_LIVE}, "build.unit-holders is not landed"),
                 ({"disposition": "breakpoint", "build": FX_LIVE}, "names no breakpoint"),
-                ({"disposition": "repeat", "playbook": "playbooks/none.md"}, "not in the tree at HEAD"),
+                ({"disposition": "repeat", "playbook": "playbooks/none.md"}, "not tracked at"),
                 ({"disposition": "ask", "build": FX_LIVE, "evidence": "TOOL-%s-8" % FX_LIVE}, "no ask of %s" % FX_LIVE),
                 ({"disposition": "none"}, "routes %s" % FX_UNIT),
                 ({"disposition": "new", "build": FX_NEW}, "held neither"),
@@ -1754,6 +1776,19 @@ def check_placement_plant(case, top, seen, bad):
         rel = read_build_records().write_disposition(str(root), FX_LIVE, FX_UNIT, OWNER_ITEM, "adopt", "terminal")
         check_case("owner word", run_placement_command(root, "place", "--request", FX_KEY, "--owner", str(root / rel)),
                    1, "disposes adopt, no member")
+    elif case in ("repeat-playbook", "repeat-not-playbook"):   # TOOL-dIndexedDesign-10 AC7
+        text = "# a playbook\n\n```toml\nstep_selector = \"^x\"\n```\n"
+        write_fixture_files(root, {"playbooks/pb.md": text, "playbooks/pb.template.md": text, "README.md": "# the tree\n"})
+        run_fixture_git(root, "add", "-A")
+        run_fixture_git(root, "commit", "-q", "-m", "a playbook, its template and a README")
+        cases = [("playbooks/pb.md", 0, "held-owner — repeat")] if case == "repeat-playbook" else [
+            ("README.md", 1, "no step_selector line"), ("playbooks/pb.template.md", 1, "a template is the canon"),
+            (NO_VALUE, 1, "names no playbook")]
+        for n, (path, rc, owed) in enumerate(cases):
+            key = "%012x" % (0xd00 + n)
+            run_placed_return(key, disposition="repeat", playbook=path, reason="run it again")
+            check_case(path, run_placement_command(root, "check", "--request", key), rc, owed,
+                       *(["placement: refused — repeat ·"] if rc else []))
     elif case == "late-answer":   # AC12
         try:
             add_placement(store, FX_KEY, {"disposition": "amend", "build": FX_LIVE, "reason": "r"}, "owner",

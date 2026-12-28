@@ -44,10 +44,10 @@ ids TOOL-aFaithfulMirror-1
 <!-- gen:build-units -->
 | Unit | Order | Tier | Status | Rev | Last change |
 |---|---|---|---|---|---|
-| [TOOL-aFaithfulMirror-1 — a worktree derives another's extractor versions exactly as that one derives its own](spec/2026-12-27-spec-TOOL-aFaithfulMirror-1.md) | — | 2 | CLOSED | rev-2 | 2026-12-27 |
+| [TOOL-aFaithfulMirror-1 — a worktree derives another's extractor versions exactly as that one derives its own](spec/2026-12-27-spec-TOOL-aFaithfulMirror-1.md) | — | 2 | CLOSED | rev-3 | 2026-12-28 |
 <!-- /gen:build-units -->
 
-Records: 25 bound to this build, across 4 record folder(s).
+Records: 29 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -71,9 +71,9 @@ Ids whose spec moved past its audited revision: none — 0 of 1 unit id(s) carry
 | Purpose | Read |
 |---|---|
 | the units | the units table above |
-| briefs | `2026-12-27-prompt-TOOL-aFaithfulMirror-1-fold.md`, `2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix.md` and 12 more under prompts/ |
+| briefs | `2026-12-28-prompt-TOOL-aFaithfulMirror-1-fold-join.md`, `2026-12-28-prompt-TOOL-aFaithfulMirror-1-2-spec-writer.md` and 15 more under prompts/ |
 | reviews | `2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round3.md`, `2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round2.md` and 1 more under reviews/ |
-| deviation | `2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-4.md`, `2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-3.md` and 2 more under build/ |
+| deviation | `2026-12-28-build-TOOL-aFaithfulMirror-1-deviation-5.md`, `2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-4.md` and 3 more under build/ |
 | red-fix | `2026-12-27-build-TOOL-aFaithfulMirror-1-red-fix-1.md` |
 | research | `2026-12-27-build-TOOL-aFaithfulMirror-1-research-live-worktrees.md`, `2026-12-27-build-TOOL-aFaithfulMirror-1-live-worktrees-instruments.md` |
 | logs | `2026-12-27-build-TOOL-aFaithfulMirror-1-1-acceptance-ledger.md` |

@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.166 -->
+<!-- gov:kit unattended@1.167 -->
 [memory/guides/UNATTENDED-VERBS.md · Level 3 · Binding with the unattended protocol, the verbs a run calls; yields to levels 0 to 2]
 # Unattended runs — the verbs
 
@@ -67,6 +67,16 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   written, while an owner gate at that exit reads `held` in the loop kit's breakpoint list, or while
   that kit's phase map refuses either phase; the refusal names the gate and the act that releases it,
   as at `--close`. Where the loop kit does not resolve, nothing is read and the move goes on.
+  The move into `BUILDING` is the build's Design exit: under `design.coverage` `refuse` it is refused, check 19,
+  while a design clause of the build is carried by no spec or carried wrongly, or a unit's coverage reading is
+  missing, naming the first finding and `design.coverage`; `warn` and `off` read as at `--dispatch`, and so does
+  a `--design-exit` of any exit but 0 and 1, which is refused.
+  The hand-off is graded there too, over every unit of the roster whose spec exists and is neither `CLOSED` nor
+  `WONTDO`, by `design.handoff`: `derived-ready` refuses a unit that grades THIN, FORKED or UNCARRIED;
+  `ready-plus-audit` refuses those and a Tier-2 unit with no spec audit pinning its current revision, or one that
+  reads `blocked` there;
+  `status-and-tier` refuses THIN alone. A `DEFERRED` unit is graded too. The refusal, check 19, names the unit, its
+  state, the value and the remedy.
   While the owner attends, by `handoff.py owner-question` asked with the run's session and lease start, each held
   gate is also written as a `decision` row
   ending ` · asked live · withheld policy`, and `owner question — asked live · <item tag> · owner-gate` prints
@@ -104,7 +114,9 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   shape. `--plan` then prints the frontier on a `frontier:` line beneath `next:`: the unwitnessed items
   of the build's step whose needs are witnessed, the refused instance still among them.
   Beneath `frontier:`, `--plan <slug>` prints the build's breakpoints, the loop kit's
-  `breakpoints.py list` verbatim (`TOOL-dDeclaredLoop-19`): one
+  `breakpoints.py list` verbatim (`TOOL-dDeclaredLoop-19`), its `review.design` read at the default-branch
+  side of the run-state file's pinned BASE and every other key at the landed revision, so a landing under a
+  live run changes no review of it (`TOOL-dIndexedDesign-3`): one
   `breakpoint: <name> · <before|at|after> <item tag> · <reviewer|owner> · <cause>[ · <release>]` line each,
   the reviews `review.<stage>` places, the owner gates `autonomy` and `attendance` place, each `review.breakpoints`
   member, and under `decisions.major = "author-owner-ratifies"` the owner item at `item.build.ratify`
@@ -147,8 +159,8 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   no run at all, which is what makes it a second CALLER rather than a second implementation. Without
   that flag the verb resolves a slug and requires a run-state file. An earlier revision of this line
   called the verb "unattended-only", which contradicted its own first half and the code.
-- `--record-set` — writes one leg's verdict for the WHOLE set of pieces, over an ordered hash list
-  naming which pieces it covers. That population is the one a per-piece review structurally cannot
+- `--record-set` — writes one leg's verdict for the WHOLE set of pieces, over a hash list, sorted in the C
+  locale, naming which pieces it covers. That population is the one a per-piece review structurally cannot
   see, and a verdict not naming its members cannot be re-checked.
 - `--plan` — takes its unit SET and its ORDER from the GENERATED units region, which is why its
   "next" and `--status`'s are the same unit by construction rather than by coincidence. It prints
@@ -381,6 +393,20 @@ run log `UNATTENDED-PROTOCOL.md` §2 describes, and no verb reads it.
   its spec and the build's README as the brief. A route that cannot be written costs one stderr line with the
   reason, and the dispatch stands. A later unit is admitted by its dispatch row and needs no append, except where
   a spawn's marker names an `item=` tag, whose unit must stand on the card.
+  The Design exit is read here for this unit, after the FORKED hold below. Under `design.coverage` `refuse`,
+  its spec's own finding, a clause carried stale, dropped or in conflict, or a coverage reading its revision
+  owes and lacks, is refused at check 49 naming the first one and `design.coverage`. Under `warn` each prints
+  as a `WARN` line and the dispatch stands: file the ask the line names. Under `off` nothing is read, and it
+  says so. A coverage that cannot be read refuses, and so does a `gen_build_index.py --design-exit` that exits neither
+  0 nor 1: the refusal quotes its exit and what it printed. Only a build the design view names is read.
+  The hand-off follows in every build: `design.handoff` reads `derived-ready`, `ready-plus-audit` or `status-and-tier`.
+  `derived-ready`, the default, admits a unit whose derived state is READY and refuses UNCARRIED;
+  `ready-plus-audit` also refuses a Tier-2 unit unless a `spec-audit` record pins its spec's current revision, or
+  only that audit's own fold moved it since, and one whose audit at that revision reads `blocked`, its verdict being
+  `BLOCKED`, until the spec is revised and audited again; `status-and-tier` refuses neither. No value admits a THIN unit, and the
+  FORKED hold below stands under all three.
+  The refusal, check 49, reads `hand-off refused — <unit> · <state> · design.handoff <value>` and the remedy. A key
+  or an audit that cannot be read refuses; `gen_build_index.py --audit-pins <build>` prints what each audit pins.
   A unit whose spec grades FORKED is refused at check 49, `run.on-owner-question` naming the next act. While the
   owner attends, by `handoff.py owner-question` asked with the run's session and lease start,
   that act is theirs whatever the key reads: each open F-item is
@@ -1077,6 +1103,12 @@ only, the reach `check_claim_writable`'s `mine` row grants.
   card calls: it joins the specs this branch's diff changed against the unmerged remote refs as of
   the last fetch, read from the LOCAL `refs/remotes/<remote>/HEAD`, so no network. It takes no slug,
   writes nothing and always exits 0; other than one remote, or no symref, is one UNAVAILABLE line.
+  Ahead of the probe it prints the design-index block, at most three lines, as the policy key
+  `design.overlap` says: under `warn` and `refuse`, how many pairs of live specs in different builds
+  declare one path with no `**overlaps**` acknowledgement, for the specs this branch's diff changed, the
+  first two pairs named, or for every LIVE spec where it changed none; under `index-only`, one line naming
+  that value. `memory/LIVE.md` lists the pairs by build. A policy or a join that does not read is one
+  UNAVAILABLE line (TOOL-dIndexedDesign-2).
 - `--path-tokens` — the one path-token rule, read-only: with no flag it prints each backticked span of
   the text on stdin that is one word of letters, digits, dot, underscore, slash and dash holding a `/`
   or ending in an extension, one per line; `--path-tokens --files-touched <rev> <spec> ...` prints
@@ -1328,10 +1360,15 @@ one are two acts with two authorizations.
    by policy review.design: <value> · <date>` under `owed` or a Tier-2 spec under `owed-above-tier`,
    the date BASE's, and `unattended: spec-audit — not owed by policy review.design: <value>` under
    `off` or `owed-above-tier` with no Tier-2 spec; a policy file that does not read there is check 55.
+   Where no default-branch side of BASE is observed, `unattended: spec-audit — review.design unread: no
+   default-branch side of BASE was observed` comes first and the key reads `opt-in`.
    Where none of those owes it and the build's folder at BASE holds the owner's placed `spec audit`, a
    disposition record of `item.entry.place` disposed `breakpoint` that `placement.py breakpoint`
    writes (`TOOL-dPlacedRequest-5`), the line reads `unattended: spec-audit — opted in by placement,
    the owner's placed spec audit at BASE, so it is owed: <date>`, the date BASE's; it only adds.
+   Each ends ` · design.coverage.semantic <value>`, which says when a Design exit owes a coverage reading: `every-exit`,
+   `with-spec-audit` or `off`. Where `SPEC_CARRIES_CUTOFF` is blank or the design view does not name the build, it is
+   `off` whatever the policy says, and ` · no coverage reading is owed, <why>` comes before it.
    The audit is OPT-IN per build (owner ruling of
    2026-09-20, `TOOL-aBlindedTrial-6`); the README key is read at BASE and the project default at
    the default-branch side of it, so a working-copy edit opts nothing in or out, and a value that is
@@ -1555,13 +1592,16 @@ the proposals acted on, and say which were declined and why.
 
 An owner is in the loop: no authorization, run-state file, phase, idle-wake or Definition of Done.
 The merge bar still sees what was PRODUCED: the per-piece and set records are tracked files the
-playbook leg reads without knowing who wrote them. That leg CLASSIFIES and reports; what BLOCKS on
-its counts is `--close`, which this path never calls, so on this path they are evidence a human
-reads, and only a record shape the leg refuses reds the bar. Both writers take a records ROOT instead
+playbook leg reads without knowing who wrote them. That leg CLASSIFIES and reports the pieces; what
+BLOCKS on its counts is `--close`, which this path never calls. The set record is graded here too: the
+`playbook set check` leg reds one that is superseded, failed or an orphan, so record the set again
+after any piece is recorded again. Both writers take a records ROOT instead
 of a slug — `--record-piece - --records-root <root> ... --run <label>` and `--record-set -
---records-root <root> ... --run <label> --set <hash,hash>` — the root being the playbook's own
-`records` declaration. `--set` is a CLAIM here rather than a derivation: take the hashes from the
-piece records just written, not from memory. The code-build CHECK binds here with no machine half at
+--records-root <root> ... --run <label>` — the root being the playbook's own `records` declaration.
+Leave `--set` out and the driver derives the set, that run's piece hashes sorted in the C locale and
+comma-joined. `--set <hash,hash>` is a CLAIM instead: take the hashes from the piece records just
+written, not from memory; they are trimmed and sorted the same way before the write, so their order
+is free, and the set check reds a list naming other hashes. The code-build CHECK binds here with no machine half at
 all, and the kickoff engine's exit list has no entry for this path, deliberately.
 
 ### While it runs
@@ -1663,7 +1703,8 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   back the ordered roster on a terminal `--review` verdict, or at SPEC completion when the audit is
   off. Pass `specAudit: <date>` when the preflight line read `opted in by README spec-audit: <date>`
   or `opted in by project default SPEC_AUDIT_DEFAULT: <date>`, or any other `opted in by` line, and omit
-  it on `not owed (opt-in)`;
+  it on `not owed (opt-in)`; pass `coverageSemantic`, the value that same line ends on after
+  `design.coverage.semantic`, so the coverage lens runs where the next Design exit owes its reading;
   the fan-out hook compares the value with the run's pinned `spec-audit` fact and refuses any other.
   A caller passes `disposal`, the value of the `spec-disposal:` line `--plan <slug> --paths` prints,
   and omits the arg on `absent`. That line is the one answer `SPEC_FOLD_CUTOFF`, the run's first-commit
@@ -1699,7 +1740,9 @@ all, and the kickoff engine's exit list has no entry for this path, deliberately
   or, for the closing review M8 composes, `tier2-review`. **It also carries `efforts`**: the JSON
   `handoff.py stage-efforts <workflow> --model <id>` prints for the workflow that call runs —
   `spec-write` for the build harness, `build` for the unit harness, `closing-review` for the closing
-  review. **The build and review harness calls also carry `retries`** beside `efforts`: the integer
+  review. The policy key `review.design.effort`, where set, is the level of the spec audit's three stages there,
+  below a `roles.effort.<workflow>.<stage>` key alone, and the build harness forwards it to the audit
+  (`TOOL-dIndexedDesign-3`). **The build and review harness calls also carry `retries`** beside `efforts`: the integer
   `policy.py get roles.retries` prints, how often a stage that only reads and returns nothing is spawned
   again; the build harness forwards it to the audit. A stage that writes is spawned once. `<id>` is the model in use: the session's own model id, exactly as the session's
   environment states it, read again at each call. A direct role spawn's `Agent` call carries `effort`

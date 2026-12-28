@@ -115,7 +115,7 @@ seed() { # dir
   export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
   ( cd "$1" && git init -q -b main . && git config user.email t@t.test && git config user.name t \
       && git config core.autocrlf false )
-  cp "$HERE/check-playbook.sh" "$HERE/PLAYBOOK-TEMPLATE.template.md" "$1/${PFX}${KIT_NAME}/"
+  cp "$HERE/check-playbook.sh" "$HERE/lib-unattended.sh" "$HERE/PLAYBOOK-TEMPLATE.template.md" "$1/${PFX}${KIT_NAME}/"
   cp "$HERE/playbook.fixture.md" "$1/${PFX}${KIT_NAME}/"
   # The PIECES and their records. Without them the reader's population is empty in the scratch tree,
   # its five states are unreachable, and the arms below would each pass by finding nothing — which is
@@ -868,12 +868,131 @@ grep -qF -- "a playbook declares a piece grain and no records root" <<<"$out" \
 ( cd "$W" && git rm -q content/pb-first.md && git commit -qm "drop second playbook" )
 cp "$KEEP" "$F"
 
+# ---- `--resolve` (TOOL-dIndexedDesign-10): the one answer to whether a path is a playbook, which the recipe
+# ---- preflight and the `repeat` placement check ask. Each case names its exit and the line it opens with.
+# ---- Staged red at the close by `check_is_playbook` admitting a `*.template.md`.
+resolve_case() { # label · wanted exit · wanted opening of the output · the leg's arguments... -> one assertion
+  local l=$1 w=$2 t=$3 o r; shift 3
+  o=$( cd "$W" && bash "$KIT_REL/check-playbook.sh" "$@" 2>&1 ); r=$?
+  if [ "$r" = "$w" ] && [[ $o == "$t"* ]]; then ok; else bad "--resolve, $l: want exit $w opening [$t], got $r [$o]"; fi
+}
+( cd "$W" && mkdir -p pbr && printf '# nothing declared\n' > pbr/plain.md && : > pbr/empty.md \
+    && printf 'step_selector = "^x"\n' > pbr/nofence.md && printf '```toml\nstep_selector = "^x"\n```\n' > pbr/pb.txt \
+    && cp pbr/pb.txt pbr/PLAYBOOK-TEMPLATE.md && git add -A && git commit -qm "the resolver's cases" ) >/dev/null
+PBR_OLD=$( cd "$W" && git rev-parse --short=8 HEAD~1 )
+resolve_case "the kit's fixture" 0 "playbook: $KIT_REL/playbook.fixture.md" --resolve "$KIT_REL/playbook.fixture.md"
+resolve_case "the canon" 1 "not a playbook: $KIT_REL/PLAYBOOK-TEMPLATE.template.md — a template is the canon, never a playbook" --resolve "$KIT_REL/PLAYBOOK-TEMPLATE.template.md"
+resolve_case "the canon's render" 1 "not a playbook: pbr/PLAYBOOK-TEMPLATE.md — a template is the canon, never a playbook" --resolve pbr/PLAYBOOK-TEMPLATE.md
+resolve_case "no selector" 1 "not a playbook: pbr/plain.md — no step_selector line" --resolve pbr/plain.md
+resolve_case "a tracked empty file" 1 "not a playbook: pbr/empty.md — no step_selector line" --resolve pbr/empty.md
+resolve_case "no fence" 1 "not a playbook: pbr/nofence.md — no toml declaration block" --resolve pbr/nofence.md
+resolve_case "both lines and no Markdown name" 1 "not a playbook: pbr/pb.txt — not a Markdown file" --resolve pbr/pb.txt
+resolve_case "absent at the named commit" 1 "not a playbook: pbr/plain.md — not tracked at $PBR_OLD" --resolve pbr/plain.md --at HEAD~1
+resolve_case "a ref naming nothing" 2 "check-playbook: --at names no commit" --resolve "$KIT_REL/playbook.fixture.md" --at no-such-ref
+for _c in ../x.md pbr/../x.md -x.md $'a\nb.md' ''; do
+  resolve_case "the path [$_c]" 2 "check-playbook: --resolve takes a repo-relative path" --resolve "$_c"
+done
+resolve_case "an empty --at" 2 "check-playbook: --at takes a commit" --resolve pbr/plain.md --at ''
+resolve_case "no path" 2 "usage: check-playbook.sh --resolve" --resolve
+resolve_case "beside --counts" 2 "check-playbook: --resolve and --counts are two modes" --counts pbr/plain.md --resolve pbr/plain.md
+# ...the COMMITTED bytes and never the tree's, and the population is what `--resolve` admits, path by path.
+printf 'gutted\n' > "$F"
+resolve_case "a playbook gutted on disk alone" 0 "playbook: $KIT_REL/playbook.fixture.md" --resolve "$KIT_REL/playbook.fixture.md"
+cp "$KEEP" "$F"
+( cd "$W" && git add -A && { git diff --cached --quiet || git commit -qm "the fixture restored"; } ) >/dev/null
+PBR_SET=0; PBR_ALL=0
+while IFS= read -r -d '' _c; do
+  PBR_ALL=$((PBR_ALL+1))
+  ( cd "$W" && bash "$KIT_REL/check-playbook.sh" --resolve "$_c" ) >/dev/null 2>&1 && PBR_SET=$((PBR_SET+1))
+done < <(cd "$W" && git ls-files -z -- '*.md')
+n=$((n+1))
+grep -qF -- "population $PBR_SET playbook(s)" <<<"$(run)" && [ "$PBR_SET" -gt 0 ] && [ "$PBR_ALL" -gt "$PBR_SET" ] \
+  || bad "the population is not the paths --resolve admits: it admitted $PBR_SET of $PBR_ALL"
+
+# ---- `--sets` (TOOL-dIndexedDesign-11): the set check, which reds a superseded, failed or orphaned set record and
+# ---- only notes a run that owes one. Staged red at the close by `check_set_records` comparing nothing under strict.
+SET_REL="${PFX}${KIT_NAME}/fixture-records/set-dScriptedRepeat.md"
+check_sets() { # wanted exit · what the case stages · the leg's arguments... -> OUT, and one assertion on the exit
+  local w=$1 l=$2 r; shift 2
+  OUT=$( cd "$W" && bash "$KIT_REL/check-playbook.sh" "$@" 2>&1 ); r=$?
+  if [ "$r" = "$w" ]; then ok; else bad "the set check over $l: want exit $w, got $r [$OUT]"; fi
+}
+check_sets_line() { # what the case stages · a line's text -> one assertion that OUT holds it
+  n=$((n+1)); grep -qF -- "$2" <<<"$OUT" || { st=1; echo "FAIL the set check over $1 did not print [$2]: [$OUT]"; }
+}
+remove_sets_edits() { ( cd "$W" && git reset -q --hard && git clean -qfd ); }
+( cd "$W" && git add -A && { git diff --cached --quiet || git commit -qm "before the set cases"; } ) >/dev/null
+check_sets 0 "the shipped fixture" --sets
+check_sets_line "the shipped fixture" "sets 1 record(s) read · superseded 0 · failed 0 · orphan 0"
+
+sed -i 's/^set: \(.*\),\(.*\)$/set: \2,\1/' "$SR"
+check_sets 1 "a member list whose hashes are swapped" --sets
+n=$((n+1)); grep -qF -- "a set record is superseded - its member list is not its run's pieces as they now stand, so its verdicts were taken over another set; run the set checks again and record them with the driver's --record-set, which re-stamps the list - record, recorded list and derived list follow: $SET_REL" <<<"$OUT" \
+  || bad "a superseded set record passed the set check, or was refused without its path"
+check_sets 0 "the same record in the plain mode"
+check_sets_line "the same record in the plain mode" "set superseded — $SET_REL"
+remove_sets_edits
+
+# ---- THE ATTENDED WRITER'S OWN RECORD (the closing review's M7, over TOOL-dIndexedDesign-16): the fixture run's two pieces
+# ---- and then their set are recorded by the driver's records-root form, so the check is graded on what that writer
+# ---- produces. A caller's hashes come in any order, spaced or not at all, and another piece's hash still reds. RED staged
+# ---- at the close by the writer storing `--set` as it was given.
+AT_LIST=$(sed -n 's/^set: //p' "$SR")
+printf -v AT_NONE 'f%.0s' {1..40}   # a hash no piece carries
+write_attended() { ( cd "$W" && bash "$HERE/unattended.sh" "$@" --records-root "${SET_REL%/*}" --run dScriptedRepeat --verdict PASS 2>&1 ); }   # a verb, a dash for its slug and its own flags -> what the driver said
+for _c in 'the other order|0|--set|'"${AT_LIST#*,},${AT_LIST%,*}" 'a space after the comma|0|--set|'"${AT_LIST%,*}, ${AT_LIST#*,}" 'no --set|0' \
+  'a hash no piece carries|1|--set|'"${AT_LIST%,*},$AT_NONE"; do
+  IFS='|' read -r -a _at <<< "$_c"
+  ( cd "$W" && git rm -q "$SET_REL" ) >/dev/null
+  for _p in one two; do write_attended --record-piece - --path "${PFX}${KIT_NAME}/fixture-pieces/$_p/piece.md" --leg fixture-shape >/dev/null; done
+  OUT=$(write_attended --record-set - --leg fixture-distinct ${_at[@]:2:1} ${_at[3]+"${_at[3]}"})
+  check_sets_line "an attended record with ${_at[0]}: the write" "set verdict recorded — fixture-distinct PASS for dScriptedRepeat"
+  check_sets "${_at[1]}" "an attended record with ${_at[0]}" --sets
+  check_sets_line "an attended record with ${_at[0]}" "sets 1 record(s) read · superseded ${_at[1]} · failed 0 · orphan 0"
+  remove_sets_edits
+done
+
+sed -i 's/^leg fixture-distinct · verdict PASS$/leg fixture-distinct · verdict FAIL/' "$SR"
+check_sets 1 "a FAIL verdict" --sets
+n=$((n+1)); grep -qF -- "a set record holds a failed set check - its verdict is over all of the run's pieces, which each piece passing alone does not answer; record and playbook follow: $SET_REL" <<<"$OUT" \
+  || bad "a failing set verdict passed the set check, or was refused without its path"
+remove_sets_edits
+
+printf 'run: ghost\nset: abc\n\n## Verdicts\nleg fixture-distinct · verdict PASS\n' > "$W/${PFX}${KIT_NAME}/fixture-records/set-ghost.md"
+( cd "$W" && git add -A ) >/dev/null
+check_sets 1 "a set no piece belongs to" --sets
+n=$((n+1)); grep -qF -- "a set record is an orphan - no piece record under its records root carries its run, so its verdicts describe pieces this tree does not hold; record and playbook follow: ${PFX}${KIT_NAME}/fixture-records/set-ghost.md" <<<"$OUT" \
+  || bad "a set record whose run has no piece record passed the set check"
+check_sets_line "a set no piece belongs to" "sets 2 record(s) read · superseded 0 · failed 0 · orphan 1"
+check_sets 0 "the same orphan in the plain mode"
+check_sets_line "the same orphan in the plain mode" "set orphan — ${PFX}${KIT_NAME}/fixture-records/set-ghost.md"
+remove_sets_edits
+
+( cd "$W" && git rm -q "$SET_REL" )
+check_sets 0 "a run that has recorded no set" --sets
+check_sets_line "a run that has recorded no set" "no set record — run dScriptedRepeat"
+check_sets_line "a run that has recorded no set" "sets 0 record(s) read — no playbook run has recorded a set, so this check graded nothing"
+remove_sets_edits
+
+# ...a piece record whose name holds a space stays in the identity, and a conf that aborts reds the plain mode alone.
+( cd "$W" && git mv "$PREC" "${PFX}${KIT_NAME}/fixture-records/tools~a b~c.md" && printf 'exit 0\nBYPASS_BAN="--no-verify"\n' > .unattended.conf )
+check_sets 0 "a spaced piece record beside a conf that does not source" --sets
+remove_sets_edits
+check_sets 2 "an argument after the mode" --sets extra
+( cd "$W" && rm -f "$KIT_REL/lib-unattended.sh" )
+check_sets 2 "a kit missing its library" --sets
+check_sets_line "a kit missing its library" "the kit library is missing beside this script"
+remove_sets_edits
+
 # FLOOR_ASSERTIONS — a shrink-only pin on the EXECUTED count, in the shape the bar's
 # `check-testsuite-counts.sh` leg requires of every self-test. Without it a block of arms stranded
 # past an exit leaves the suite reporting success over the arms it never reached, which is the same
 # green-by-absence this leg's own subject is about. RE-MEASURED at the round-3 fold: 72 executed,
 # same absolute headroom as the pin it replaces. RE-MEASURED again at the round-4 fold: 86 executed, and at the round-5 fold: 90.
-FLOOR_ASSERTIONS=82
+# RAISED 82 -> 101 by TOOL-dIndexedDesign-10: the resolver block's 19, COUNTED by a probe that ran it alone.
+# RAISED 101 -> 121 by TOOL-dIndexedDesign-11: the set check block's 20, COUNTED by a probe that ran it alone.
+# RAISED 121 -> 133 by the fix pass of the closing review of TOOL-dIndexedDesign-16: the attended writer's 12, COUNTED the same way.
+FLOOR_ASSERTIONS=133
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent; look for a block stranded past an exit or a return"; st=1; }
 # THE TRAILER IS UNCONDITIONAL: a red-but-complete run must still carry one, or the pooled runner
 # reads it as untrailed and writes no reading (aBatchedArm closing D4).

@@ -139,6 +139,39 @@ verb = "roster"
 flags = []
 
 [[usage]]
+id = "script:{prefix}/roles/handoff.py#experiment-args"
+shape = "verb"
+entry = "{prefix}/roles/handoff.py"
+verb = "experiment-args"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/roles/handoff.py#harness-args"
+shape = "verb"
+entry = "{prefix}/roles/handoff.py"
+verb = "harness-args"
+flags = []
+
+[[usage]]
+id = "script:{prefix}/roles/handoff.py#stage-efforts"
+shape = "verb"
+entry = "{prefix}/roles/handoff.py"
+verb = "stage-efforts"
+flags = ["--model="]
+
+[[usage]]
+id = "script:{prefix}/workflows/replay_scorer.py"
+shape = "verb"
+entry = "{prefix}/workflows/replay_scorer.py"
+flags = ["--instance=", "--cases=", "--results=", "--grade=", "--compare=", "--judged=", "--known=", "--candidate=", "--window=", "--experiment=", "--blind=", "--trees=", "--repo=", "--design-recall", "--key=", "--seed=", "--corpus", "--fixture", "--plant=", "--selftest"]
+
+[[usage]]
+id = "script:{prefix}/codebase-map/house_index.py"
+shape = "verb"
+entry = "{prefix}/codebase-map/house_index.py"
+flags = ["--host=", "--out=", "--slot=", "--role=", "--graded-scouts=", "--bench=", "--src-root=", "--only=", "--fixture", "--plant="]
+
+[[usage]]
 id = "script:{prefix}/roles/check_roles.py"
 shape = "verb"
 entry = "{prefix}/roles/check_roles.py"
@@ -163,6 +196,12 @@ shape = "verb"
 entry = "{prefix}/memory-tree/annotations.py"
 verb = "lookup"
 flags = ["--tag=", "--path=", "--json"]
+
+[[usage]]
+id = "script:{prefix}/memory-tree/design_lib.py"
+shape = "verb"
+entry = "{prefix}/memory-tree/design_lib.py"
+flags = ["--parse", "--design", "--build=", "--chain-specs=", "--section=", "--section-table", "--edges", "--bundle", "--overlaps", "--record="]
 
 [[usage]]
 id = "script:{prefix}/memory-tree/record_origin.py"
@@ -760,7 +799,7 @@ id = "script:{prefix}/loop/breakpoints.py#list"
 shape = "verb"
 entry = "{prefix}/loop/breakpoints.py"
 verb = "list"
-flags = ["--build=", "--spec-audit", "--delegated-fork"]
+flags = ["--build=", "--rev=", "--spec-audit", "--delegated-fork"]
 
 [[usage]]
 id = "script:{prefix}/loop/breakpoints.py#stage"

@@ -520,7 +520,7 @@ PLANTS = ("none", "rebuild", "two-paths", "dirty", "one-commit", "slice", "retir
           "released-cost", "gc-predates", "held-key", "repeat-heading",
           "memory-records", "hook-member", "point-member", "layer-point", "hook-filename",
           "edges-annotation", "edges-class-from", "edges-dossier", "edges-decision-row", "outside-kit",
-          "shared-rows", "dead-on-build", "neighbour-version")
+          "shared-rows", "dead-on-build", "neighbour-version", "neighbour-kit")
 #: TOOL-aPrunedIndex-17 S3: the plants `run_fixture` runs inside `set_git_held`; every other asks git each time
 HELD_PLANTS = ("dead-versions", "named-probe", "released-rows", "released-cost", "gc-predates")
 #: S1: the one full object id a held read names, alone or naming its tree, and every flag it may carry before its paths
@@ -1242,6 +1242,8 @@ def run_plant(root, top, plant, sets) -> int:
         return run_positional_plant(root, top, plant, say, lambda: run_verb(root, "check", None, sets=sets))
     if plant in EDGES_SITES:
         return run_edges_plant(root, plant, say, run_verb)
+    if plant == "neighbour-kit":
+        return run_neighbour_plant(root, say)
     if plant.startswith("bundle-"):
         import contextlib
         import io
@@ -2818,6 +2820,138 @@ def write_forked_record(root, kit, records: dict) -> None:
     run_git(root, "checkout", "-q", "main")
     write_commit(root, {f"{kit}/positional.py": "# the check\n"}, "the check lands")
     run_git(root, "merge", "-q", "--no-ff", "side", "-m", "the side branch merged")
+
+
+#: TOOL-aGoodNeighbour-1's `neighbour-kit`: one build of a worktree by its own copy of the kit, in a process of its own
+NEIGHBOUR_BUILD = '''import json, pathlib, sys
+sys.path.insert(0, sys.argv[1])
+import tag_index as ti
+root = pathlib.Path(sys.argv[2])
+ctx = ti.derive_context(root, ti.KIT_DIR / "namespaces.toml")
+con = ti.load_index(root)
+try:
+    parsed = ti.load_view(con, root, ctx)["parsed"]
+    rows = len(ti.resolve_address(con, "practice.land"))
+finally:
+    con.close()
+print(json.dumps([parsed, rows, ctx["versions"]]))
+'''
+
+
+def run_neighbour_plant(root, say) -> int:
+    """TOOL-aGoodNeighbour-1's six steps: worktrees whose kits differ build in turn over the one index, and none
+    loses the rows its own kit stores. Each holds the shipped modules a build loads, and only a process running
+    that worktree's copies derives its versions here: never this process's kit. 0 only when every step held."""
+    kit_dir, mt_dir = FIXTURE_KIT, instruction_units.derive_tool_rel("memory-tree")
+    shipped_mt = pathlib.Path(ti.load_memory_tree()[0].__file__).parent
+    module, tree_lib = f"{kit_dir}/fixture_tags.py", f"{mt_dir}/tree_lib.py"
+    shipped = {f"{kit_dir}/{n}": (KIT_DIR / n).read_text(encoding="utf-8") for n in ("tag_index.py", "policy_value.py")}
+    shipped.update({f"{mt_dir}/{n}": (shipped_mt / n).read_text(encoding="utf-8")
+                    for n in ("tree_lib.py", "id_grammar.py", "import_walk.py")})
+    tops, edits, bad = {}, [], []
+
+    def write_worktree(name):  # linked, holding the kit untracked, and spelled as the live read spells it
+        run_git(root, "worktree", "add", "-q", str(root.parent / name), "-b", name)
+        tops[name] = next(t for t, _head in ti.read_worktree_heads(root) if t.endswith(f"/{name}"))
+        write_files(pathlib.Path(tops[name]), shipped)
+
+    def write_edit(name, rel):  # one comment line of its own on the module's end: a version no other edit gives
+        edits.append(rel)
+        with open(pathlib.Path(tops[name]) / rel, "a", encoding="utf-8", newline="\n") as fh:
+            fh.write(f"# edit {len(edits)}\n")
+
+    def run_build(name):  # -> (blobs parsed, rows of a tag, {extractor: version}, the collection's lines)
+        p = subprocess.run([sys.executable, "-B", "-X", "utf8", "-c", NEIGHBOUR_BUILD, f"{tops[name]}/{kit_dir}",
+                            tops[name]], cwd=tops[name], capture_output=True, text=True, encoding="utf-8",
+                           stdin=subprocess.DEVNULL)
+        print(p.stderr, end="")
+        if p.returncode:
+            raise ti.TagError(f"fixture: the build of {tops[name]} by its own kit failed")
+        return (*json.loads(p.stdout), [ln for ln in p.stderr.splitlines() if "collected" in ln])
+
+    def read_ledgers():  # every ledger row
+        con = ti.load_index(root)
+        try:
+            return {(t, *r) for t in LEDGERS for r in con.execute(f"SELECT * FROM {t}")}
+        finally:
+            con.close()
+
+    def read_holders(version):  # the ledgers holding a row of the citation extractor at `version`
+        con = ti.load_index(root)
+        try:
+            return [t for t in LEDGERS if con.execute(f"SELECT 1 FROM {t} WHERE extractor=? AND version=? LIMIT 1",
+                                                      (ti.CITATIONS, version)).fetchone()]
+        finally:
+            con.close()
+
+    def check_step(step, held, *words):
+        bad.extend([] if held else [step])
+        say(f"step {step}:", *words, "held" if held else "FAILED")
+
+    def check_kept(step, name, lines, staged, *words):  # `lines`: a collection refused would keep any row
+        parsed, tags, _versions, _lines = run_build(name)
+        refused = any("collected nothing" in ln for ln in lines)
+        check_step(step, staged and not refused and parsed == 0 and tags == 1, *words,
+                   *(["the collection refused,"] if refused else []),
+                   f"{name}'s next build parsed {parsed} blobs and answered {tags} row;")
+
+    def check_refused(step, *named):  # `one` adds a version while `two` cannot be read: nothing goes, `two` is named
+        write_edit("one", module)
+        before = read_ledgers()
+        _parsed, tags, _versions, lines = run_build("one")
+        gone = len(before - read_ledgers())
+        check_step(step, len(lines) == 1 and lines[0].startswith("tag-index — collected nothing:") and before
+                   and f"worktree {tops['two']} cannot be read" in lines[0] and all(w in lines[0] for w in named)
+                   and not gone and tags == 1, f"{len(lines)} lines, {gone} ledger rows gone, {tags} row answered;")
+
+    write_worktree("one")
+    write_worktree("two")
+    # 1: the collector sorts last and its memory-tree bytes differ
+    first = run_build("one")[2]
+    write_edit("two", tree_lib)
+    _parsed, _tags, versions, lines = run_build("two")
+    check_kept(1, "one", lines, versions != first, f"the version maps {'differ' if versions != first else 'are EQUAL'},")
+    # 2: the collector sorts first, so the bytes alone are at fault
+    run_build("two")
+    write_edit("one", module)
+    check_kept(2, "two", run_build("one")[3], True)
+    # 3: equal memory-tree bytes, so the order alone is at fault; `one`'s tag_index.py differs, or `two` would
+    # derive the very versions `one` stored and count them live as its own
+    write_files(pathlib.Path(tops["two"]), {tree_lib: shipped[tree_lib]})
+    write_edit("one", f"{kit_dir}/tag_index.py")
+    first = run_build("one")[2]
+    write_edit("two", module)
+    _parsed, _tags, versions, lines = run_build("two")
+    same = all((pathlib.Path(tops["one"]) / rel).read_bytes() == (pathlib.Path(tops["two"]) / rel).read_bytes()
+               for rel in shipped if rel.startswith(f"{mt_dir}/"))
+    apart = versions[ti.CITATIONS] != first[ti.CITATIONS]
+    check_kept(3, "one", lines, same and apart, f"memory-tree files {'equal' if same else 'DIFFER'},",
+               f"tag_index versions {'differ' if apart else 'are EQUAL'},")
+    # 4: a version only a removed worktree derived still leaves; the collector's memory-tree bytes differ again
+    write_worktree("three")
+    write_edit("three", tree_lib)
+    dead = run_build("three")[2][ti.CITATIONS]
+    held = read_holders(dead)
+    run_git(root, "worktree", "remove", "--force", tops["three"])
+    run_git(root, "worktree", "prune")
+    run_build("two")
+    write_edit("one", tree_lib)
+    lines = run_build("one")[3]
+    left = read_holders(dead)
+    check_kept(4, "two", lines, held == list(LEDGERS) and not left,
+               f"three's version in {len(held)} ledgers, then in {len(left)},")
+    # 5: a kit that finds no memory-tree, and 6: one that lacks a module its registry names
+    run_build("two")
+    mt = pathlib.Path(tops["two"]) / mt_dir
+    mt.rename(mt.with_name("moved"))
+    check_refused(5, "memory-tree")
+    mt.with_name("moved").rename(mt)
+    run_build("two")
+    write_files(pathlib.Path(tops["two"]), {module: None})
+    check_refused(6, f"{tops['two']}/{module}")
+    if not bad:
+        say("each worktree kept the rows its own kit stores")
+    return 1 if bad else 0
 
 
 def run_positional_plant(root, top, plant, say, check) -> int:

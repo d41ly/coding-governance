@@ -6,7 +6,7 @@ universal: false
 cause: method
 language: none
 platform: any
-from: 2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1#M6, 2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1#M7
+from: 2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1#M6, 2026-12-24-review-TOOL-dFurnishedOrders-1-closing-diff-review-round1#M7, 2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1#H1
 ---
 
 # A consumer armed against a stub of its producer
@@ -24,6 +24,10 @@ The closing review of dFurnishedOrders (`memory/builds/dFurnishedOrders/reviews/
 M6 and M7), twice in one consumer. The work order slots of `tools/roles/roles_lib.py` read
 `registrations --json` of `tools/memory-tree/legacy_ledger.py` and `namespaces --json` of `tools/playbook/gov_tag.py`.
 Arms 68 and 69 of `tools/roles/adopt-roles.test.sh` stub both, and no arm ran either verb for real.
+
+The aSparedStart closing review of 2026-12-27 (`memory/builds/aSparedStart/reviews/2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1.md`, H1) found it in a copied row. The fixture of `tools/runtime/breaker.py`
+typed the breaker's pack row from the shipped fragment and left out `needs-env`, the field that decides whether the pack
+starts. A wrong variable name there admitted an ended act's calls, and every suite stayed green.
 
 ## The fix
 

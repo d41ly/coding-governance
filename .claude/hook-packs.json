@@ -266,6 +266,7 @@
             "remedy-call": "none"
           }
         ],
+        "needs-env": "GOV_ACT",
         "fragment": "tools/runtime/breaker-gate.fragment.json"
       },
       {

@@ -407,8 +407,8 @@ and builds.
   ```
 
   A disposition no single row fires prints `?`, and each break is refused on a line opening `entry
-  rows · `. A `repeat` request names its playbook by path, a repo-relative path the placement check
-  holds, until the playbook record kind lands. It exits 2
+  rows · `. A `repeat` request names a `record-kind.playbook` record by its repo-relative path, which
+  the placement check holds. It exits 2
   when the file holds no transition row, so it never admits a move over nothing. `check --selftest`
   runs `check`, every case below and each kind of answer, and the `loop transition tables` gate
   runs it on every push and landing.
@@ -1401,7 +1401,8 @@ routes = { done = "item.test.exit" }
 **Records at a version.** An input that reads a record is written `<layer tag>:record-kind.<name>`, or
 with `@<n>` for a version, and a `returns` names the record kind it writes the same way. The definition
 pins each typed record kind an item returns at its current version with a `[[record-version]]` row,
-whose `fields` is a hash of the kind's required and closed fields. If the kind's fields change while its
+whose `fields` is a hash of the kind's required and closed fields, and may pin an untyped kind by the fields
+its row of the record-kind registry declares. If the kind's fields change while its
 version does not, `check` refuses it: the meaning moved with no bump. An input without `@<n>` reads the
 current version. One with it must be met by an item in its needs closure returning that kind at that
 version, so after a bump an input still pinned at the old version is refused until it moves.
@@ -2050,12 +2051,15 @@ README path it looked for and the conf the root came from: your `.unattended.con
 that file exists, as the unattended driver reads it, else your `.memory-tree.conf`'s. A misread root
 shows instead of reading as an ordinary hold; a build with no held gate prints no such line.
 
-- **List a build's breakpoints:** `python tools/loop/breakpoints.py list --build <slug>` runs at your <!-- usage: script:tools/loop/breakpoints.py#list 74c047ff -->
+- **List a build's breakpoints:** `python tools/loop/breakpoints.py list --build <slug>` runs at your <!-- usage: script:tools/loop/breakpoints.py#list 55c1735d -->
   repository's top level and prints one line per breakpoint, in item order:
   `breakpoint: <name> · <before|at|after> <item tag> · <reviewer|owner> · <cause>`, and for an owner
   line ` · authorization`, ` · held`, ` · released <record> <word>`, ` · confirmed <record>` or
   ` · passed before placement`.
-  `--spec-audit` lists Design's opted-in audit, and `--delegated-fork` the owner item. Under an
+  `--spec-audit` lists Design's opted-in audit, and `--delegated-fork` the owner item. `--rev <rev>` reads
+  `review.design` at that revision and every other key at your default branch's landed one; the unattended
+  driver passes the default-branch side of the run's pinned base, so an owed spec audit you land under a
+  running build waits for the next run while an owner gate you land holds this one. Under an
   `attendance` value that adds anything, one more line follows the breakpoints,
   `breakpoints: attendance · <value> · adds <members>`, naming what the value adds; under `unattended`
   none prints. Before it, `breakpoints: confirm · <item tags>` names the gates that wait for your
@@ -2073,7 +2077,8 @@ shows instead of reading as an ordinary hold; a build with no held gate prints n
   `driver-plan`, `pre-placement`, `driver-pre-placement`, `pre-placement-records-root`, `unattended-root`,
   `confs-disagree`, `readded`, the module taken out of a scratch repository and committed back, its
   placement still the first commit that added it, `attendance-values`, each `attendance` value's list,
-  `attendance-missing`, a value whose row is left out refused, `attendance-confirm`, your confirmation
+  `attendance-missing`, a value whose row is left out refused, `list-pinned-rev`, an owed spec audit landed
+  past the revision `--rev` names, `attendance-confirm`, your confirmation
   releasing a gate that a disposition record does not, `attendance-plan`, the driver's `--plan`
   and `--phase` hold under `confirm-steps`, or `no-own-conf-read`, the one that reads the module's own file and no scratch
   repository, naming each conf name or conf reader call in its code. `--selftest` runs them all, and gov's own `loop breakpoint fixtures` gate runs them.
@@ -2123,7 +2128,9 @@ block written. Where the return names an observation and `probe.observations` re
 **The check**, `placement.py check --request <key>`, re-reads every fact the disposition rests on from
 its source, never from the scout's text: the build exists and is live, and its build lease is free or
 yours, for `continue` and `amend`; the request's words are held for `new`; the build is terminal for
-`patch`; the playbook is in the tree for `repeat`; the ask is filed for `ask`; your session card routes
+`patch`; for `repeat`, the path names a `record-kind.playbook` record at `HEAD`, a tracked Markdown file with
+a `step_selector` line and a `toml` declaration block that is no template, as the unattended kit's playbook
+gate answers, and a path that names none is refused with the gate's reason; the ask is filed for `ask`; your session card routes
 no unit for `none`; and for `breakpoint`, the block's `breakpoint:` line names one review, `spec audit`,
 `gate review`, `closing review` or `landing review`, or `item <tag>` for a tag the build's composed rows
 declare, the build is live, and the request is your own words, typed in this session on this machine:

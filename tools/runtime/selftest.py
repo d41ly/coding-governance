@@ -2095,7 +2095,7 @@ def test_breaker():
     with its act, rule and actor, or its session; a planted pre-commit gate's refusal journaled under an act and none
     at a terminal; three calls of one rule tripping the breaker and the act's next call refused by the breaker pack;
     an `owner` rule opening at once and the strict preset at two. Red against each `--plant`: the count keyed on the
-    call itself, and a gate pack that reads no return."""
+    call itself, a gate pack that reads no return, and a fragment whose `needs-env` names the wrong variable."""
     def run_breaker(*args):
         p = subprocess.run([sys.executable, str(HERE / "breaker.py"), "fixture", *args], cwd=HERE, env=SCRATCH_ENV,
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
@@ -2103,10 +2103,10 @@ def test_breaker():
     rc, out = run_breaker()
     check("49 AC1-AC5 breaker.py fixture holds every case, exit 0",
           rc == 0 and "breaker: PASS — 0 failed" in out and "breaker: FAIL" not in out, (rc, out[-1200:]))
-    for plant, case in (("input-key", "trip"), ("no-marker", "trip")):
+    for plant, case in (("input-key", "trip"), ("no-marker", "trip"), ("wrong-env", "trip")):
         rc, out = run_breaker("--case", case, "--plant", plant)
         check(f"49 breaker.py fixture --case {case} reds under --plant {plant}, exit 1",
-              rc == 1 and f"breaker: FAIL · {case} · " in out, (rc, out[-800:]))
+              rc == 1 and f"breaker: FAIL · {case} · AC" in out, (rc, out[-800:]))
 
 
 def test_spend():

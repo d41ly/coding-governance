@@ -390,6 +390,7 @@ held-key|0|held keys as listed, failures asked again, every flag read
 shared-rows|0|equal answers stored once, and each served its own
 dead-on-build|0|dead versions left with the build that added one
 neighbour-version|0|each worktree read as it reads itself
+neighbour-kit|0|each worktree kept the rows its own kit stores
 """
 
 

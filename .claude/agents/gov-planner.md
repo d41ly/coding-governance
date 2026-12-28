@@ -139,5 +139,5 @@ Where you finish instead, declare it in `establishes` as a `repair` row, its tex
   - return: outcome:select|defer|retire|refuse|drafted|research|owner-question|review|no-review|grouped, record:path?, reason:text
 - item.design.streams
   - inputs: field.input.question, field.brief.goal?, field.brief.non-goals?, field.brief.limitations?, field.card.route?
-  - return: outcome:select|defer|retire|refuse|drafted|research|owner-question|review|no-review|grouped, record:path?, reason:text
+  - return: record-kind.stream-plan
 [/.claude/agents/gov-planner.md]

@@ -118,7 +118,7 @@ grant = { service = "local", scopes = [], secret = "anonymous" }
 [[point]]
 name = "point.hook-packs"
 purpose = "a fragment with its owner, class, failure mode, budget and key"
-contract = "a fragment carries name, event, matcher, marker and hook_path, and owner, class (refuse, warn or record), failure (closed or open), budget-ms, key and an optional witness {record, reader}, and a refuse pack its refusal [{rule, remedy, actor}], graded by settings-merge.py load_fragment (TOOL-dWellOiledMachine-10 S1, TOOL-dWellOiledMachine-31 S1)"
+contract = "a fragment carries name, event, matcher, marker and hook_path, and owner, class (refuse, warn or record), failure (closed or open), budget-ms, key and an optional witness {record, reader}, an optional needs-env naming the environment variable it needs, and a refuse pack its refusal [{rule, remedy, actor}], graded by settings-merge.py load_fragment (TOOL-dWellOiledMachine-10 S1, TOOL-dWellOiledMachine-31 S1)"
 
 # The host adapters (TOOL-dWellOiledMachine-13 S1, S2): both are the node tick. `tick` names the task the
 # tick is registered under and `remote-time` the reader of the remote host's clock, one of hosts.py's
@@ -305,6 +305,26 @@ point = "point.role-harnesses"
 name = "unattended-unit"
 script = "{prefix}/workflows/unattended-unit.js"
 fan = { builder = 1 }
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.role-harnesses"
+name = "experiment"
+script = "{prefix}/workflows/experiment.js"
+fan = { researcher = 1, subject = 4 }   # subject: every experiment entry's table fan (TOOL-dIndexedDesign-5)
+tenancy = "local"
+retention = "none"
+region = "local"
+grant = { service = "local", scopes = [], secret = "anonymous" }
+
+[[adapter]]
+point = "point.role-harnesses"
+name = "plan-streams"
+script = "{prefix}/workflows/plan-streams.js"
+fan = { planner = 1 }
 tenancy = "local"
 retention = "none"
 region = "local"

@@ -3,6 +3,7 @@
   "purpose": "refuses every gated call of an act the refusal breaker ended, naming its typed refusal return",
   "event": "PreToolUse",
   "matcher": "Bash|PowerShell|Write|Edit|MultiEdit|NotebookEdit|Agent|Workflow",
+  "needs-env": "GOV_ACT",
   "marker": "breaker-gate.js",
   "hook_path": "{here}/breaker-gate.js",
   "interpreter": "node",

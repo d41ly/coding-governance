@@ -1,6 +1,6 @@
 # TOOL-aFaithfulMirror-1 — a worktree derives another's extractor versions exactly as that one derives its own
 
-**Status:** CLOSED · rev-2 · 2026-12-27 · node a · Tier-2 · base 7a43f147 · streams tooling
+**Status:** CLOSED · rev-3 · 2026-12-28 · node a · Tier-2 · base 7a43f147 · streams tooling
 
 <!-- gen:spec-records -->
 
@@ -14,6 +14,7 @@
 | [2026-12-27-build-TOOL-aFaithfulMirror-1-live-worktrees-instruments.md](../build/2026-12-27-build-TOOL-aFaithfulMirror-1-live-worktrees-instruments.md) | research | — |
 | [2026-12-27-build-TOOL-aFaithfulMirror-1-red-fix-1.md](../build/2026-12-27-build-TOOL-aFaithfulMirror-1-red-fix-1.md) | red-fix | — |
 | [2026-12-27-build-TOOL-aFaithfulMirror-1-research-live-worktrees.md](../build/2026-12-27-build-TOOL-aFaithfulMirror-1-research-live-worktrees.md) | research | — |
+| [2026-12-28-build-TOOL-aFaithfulMirror-1-deviation-5.md](../build/2026-12-28-build-TOOL-aFaithfulMirror-1-deviation-5.md) | deviation | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-1-prompt-writer.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-10-builder.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-10-builder.md) | log | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-2-spec-writer.md) | log | — |
@@ -28,6 +29,9 @@
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix-round2.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix-round2.md) | research | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-fix.md) | research | — |
 | [2026-12-27-prompt-TOOL-aFaithfulMirror-1-fold.md](../prompts/2026-12-27-prompt-TOOL-aFaithfulMirror-1-fold.md) | research | — |
+| [2026-12-28-prompt-TOOL-aFaithfulMirror-1-1-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aFaithfulMirror-1-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aFaithfulMirror-1-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aFaithfulMirror-1-2-spec-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aFaithfulMirror-1-fold-join.md](../prompts/2026-12-28-prompt-TOOL-aFaithfulMirror-1-fold-join.md) | research | — |
 | [2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round1.md) | diff-review | — |
 | [2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round2.md](../reviews/2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round2.md) | diff-review | — |
 | [2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round3.md](../reviews/2026-12-27-review-TOOL-aFaithfulMirror-1-diff-review-round3.md) | diff-review | — |
@@ -43,9 +47,9 @@ dead versions are collected.
 
 ## 2. Scope (IN)
 
-- **S1** — `derive_extractor_versions` in `tools/playbook/tag_index.py` finds memory-tree from the `registry_dir` it is
-  handed, through `policy_value.resolve_kit_dir`. Where that finds none it uses `load_memory_tree`'s directory, as
-  section 4's Fallback says. Observed by AC2, AC3 and AC5.
+- **S1** — `derive_extractor_versions` in `tools/playbook/tag_index.py` finds memory-tree by
+  `resolve_memory_tree(resolve_registry_kit(registry_dir))`, from the `registry_dir` it is handed. A kit that finds none is
+  refused by name, as section 4's Fallback says. Observed by AC2, AC3 and AC5.
 - **S2** — `derive_closure_version` in `tools/memory-tree/import_walk.py` hashes the closure in the order of section 4's
   The order, which holds nothing of where the checkout lies. Its signature stands. Observed by AC1 and AC6.
 - **S3** — `derive_module_closure` parses each distinct module text once per process, whatever number of worktrees holds
@@ -61,7 +65,8 @@ dead versions are collected.
 ## 3. Non-goals (OUT)
 
 - A narrower import closure, or any other change to what a version covers. Module names stay outside the hash.
-- Any change to when a build collects, or to what `read_live_versions` refuses.
+- Any change to when a build collects, or to what `read_live_versions` refuses, but for a worktree whose kit finds no
+  memory-tree, as section 4's Fallback says.
 - A move of rows between index files, a delete of `index-s4.db`, and any change to the hooks' budgets.
 - Running another worktree's code to ask it for its version, outside the plant and the measurement of AC7.
 - A changed signature in either kit, and a floor on one kit's version in the other's descriptor.
@@ -98,29 +103,33 @@ and leaves the two worktrees in disagreement. Neither half stands in for the oth
 
 ### Finding memory-tree
 
-`derive_extractor_versions` calls `resolve_kit_dir("memory-tree", "tree_lib.py", registry_dir)`. The function is imported
-from `policy_value` inside the body, as `load_memory_tree` does. The directory it answers takes the place of `mt` in the
-`dirs` of the closure. `load_memory_tree` is still called first, since the hashing code itself is the running process's.
+`derive_extractor_versions` calls `resolve_memory_tree(resolve_registry_kit(registry_dir))`. The inner call answers the kit
+the registry is run by: the registry's own directory where that holds `tag_index.py`, else the running kit's. The outer one
+calls `resolve_kit_dir("memory-tree", "tree_lib.py", kit_dir)`, imported from `policy_value` inside its body, and turns
+that call's `LookupError` into a `TagError`. The directory it answers takes the place of `mt` in the `dirs` of the closure.
+`load_memory_tree` is still called first, since the hashing code itself is the running process's.
 
-It is the same call `load_memory_tree` makes for the running kit, with the registry's directory in the place of `KIT_DIR`.
+It is the same call `load_memory_tree` makes for the running kit, with the registry's kit in the place of `KIT_DIR`.
 A worktree's own process hands it that same directory. So both processes take the same steps: the install receipt of the
 worktree that holds the registry, then the two sibling places. An adopter that renamed the kit's folder is covered by
 the receipt, each worktree by its own.
 
 ### Fallback
 
-The fallback answers a `LookupError` of that call and nothing else, and it prints nothing.
+Only a registry with no `tag_index.py` beside it, a fixture's, is read with the running kit's memory-tree, and nothing is
+printed for it. A kit that finds no memory-tree is refused by name.
 
-| Who has no memory-tree beside the registry | What the fallback gives |
+| Who has no memory-tree beside the registry | What happens |
 |---|---|
-| a fixture's registry | the running kit's memory-tree, in every process that reads it, as today |
-| a playbook kit copied somewhere alone | the same |
-| a live worktree whose memory-tree is gone from disk | the reader's own, which can be the wrong answer |
+| a fixture's registry, with no `tag_index.py` beside it | the running kit's memory-tree, in every process that reads it, as today |
+| a playbook kit copied somewhere alone | a `TagError` that names memory-tree |
+| a live worktree whose memory-tree is gone from disk | the same, and `read_live_versions` names the worktree |
 
-The third row is a known limit. The kit of such a worktree refuses to run, in `load_memory_tree`, so it stores nothing
-while it is in that state. Rows it stored before can be collected, and it then parses once more. It is never served a
-wrong row, since a worktree is served by its own derivation alone. A refusal there would also refuse every standing
-fixture with several worktrees, because none of them holds a memory-tree.
+The collection that met such a kit removes nothing, so the rows that worktree stored before stand until its memory-tree is
+back. The test is `tag_index.py` and not memory-tree, because the fixtures of AC5's plants hold neither, and a refusal of
+every registry without a memory-tree would refuse them all.
+
+No criterion of this unit observes the refusal. Step 5 of the plant `neighbour-kit` does, which is TOOL-aGoodNeighbour-1's.
 
 ### The order
 
@@ -252,7 +261,8 @@ the next build that adds one collects them. The lander mints the kit versions, s
 ### Bug classes
 
 - `decision-re-derived-by-a-second-process` — this defect: the reader derives a neighbour's version from inputs of its own.
-- `fallback-fabricates-the-passing-value` — the fallback must answer `LookupError` alone, or it hides a wrong directory.
+- `fallback-fabricates-the-passing-value` — the running kit's memory-tree stands in for a fixture's registry alone.
+  Given to a kit that finds none, it would pass a wrong version for a right one.
 - `adopter-migration-sweep` — an adopter can hold one of the two kits at the prior version.
 - `fixture-passes-by-finding-nothing` — equal answers prove nothing where the two own answers are equal too.
 - `staged-break-runs-stale-bytecode` — the plant edits a module and runs it again, and so do its staged breaks.
@@ -271,8 +281,8 @@ the next build that adds one collects them. The lander mints the kit versions, s
 
 - security: N/A — no new input, grant or egress. Another worktree's modules are read and parsed, as today, and never run.
 - perf / scale: S1 makes the live read dearer and S3 takes more than that back. AC8 holds the total to the base's.
-- error / empty / loading states: no memory-tree beside the registry falls back. A module that cannot be read or parsed
-  refuses with its name, and the build then collects nothing and answers.
+- error / empty / loading states: a kit that finds no memory-tree is refused by name, and so is a module that cannot be
+  read or parsed. The build then collects nothing and answers. A fixture's registry is read with the running kit's.
 - observability: none added. The collection's two stderr lines stand.
 - risks: a later change of the derivation that leaves the schema's number alone. Step 5 of the plant reds
   where its fixed inputs reach that change, and only the two comments guard the rest. Then the mixed installs of section 4.
@@ -297,7 +307,8 @@ the next build that adds one collects them. The lander mints the kit versions, s
   Red when: `derive_module_closure` does not set the error's `filename`, so the refusal names `<module>`.
 - **AC5** — When `python tools/playbook/gov_tag.py --fixture --plant <case>` runs for `extractor-edit`, `helper-edit`,
   `two-versions`, `served-across`, `schema`, `outside-kit`, `shared-rows` and `dead-on-build`, each exits 0.
-  Red when: the `LookupError` of a registry with no memory-tree beside it leaves `derive_extractor_versions`.
+  Red when: memory-tree is looked for from the directory of a registry with no `tag_index.py` beside it, so a fixture's
+  registry is refused.
 - **AC6** — When a clone of this branch under the scratch directory takes `tools/memory-tree/import_walk.py` from 7a43f147,
   and a second clone takes `tools/playbook/` from it instead, `gov_tag.py --fixture --plant shared-rows` exits 0 in each.
   Red when: either kit passes or needs an argument the other's prior version does not have.
@@ -346,6 +357,7 @@ none
 
 - rev-1 · 2026-12-27 · initial draft.
 - rev-2 · 2026-12-27 · §2 · §4 · §5 · §6 AC1, AC8 and AC9 · §7 · folds `2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-1`, `2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-2`, `2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-3` and `2026-12-27-build-TOOL-aFaithfulMirror-1-deviation-4`
+- rev-3 · 2026-12-28 · §2 S1 · §3 · §4 · §5 · §6 AC5 · folds `2026-12-28-build-TOOL-aFaithfulMirror-1-deviation-5`
 
 ## 10. Reuse audit
 
