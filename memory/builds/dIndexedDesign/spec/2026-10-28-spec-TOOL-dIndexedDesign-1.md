@@ -48,6 +48,7 @@
 | [2026-12-27-build-TOOL-dIndexedDesign-1-seen-red.md](../build/2026-12-27-build-TOOL-dIndexedDesign-1-seen-red.md) | journal | — |
 | [2026-12-27-build-TOOL-dIndexedDesign-1-widen-41.md](../build/2026-12-27-build-TOOL-dIndexedDesign-1-widen-41.md) | widen | — |
 | [2026-12-28-build-TOOL-dIndexedDesign-1-departures-build.md](../build/2026-12-28-build-TOOL-dIndexedDesign-1-departures-build.md) | journal | — |
+| [2026-12-28-build-TOOL-dIndexedDesign-1-flake-2.md](../build/2026-12-28-build-TOOL-dIndexedDesign-1-flake-2.md) | flake | — |
 | [2026-12-28-build-TOOL-dIndexedDesign-1-widen-44.md](../build/2026-12-28-build-TOOL-dIndexedDesign-1-widen-44.md) | widen | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-1-reuse-scout.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-1-reuse-scout.md) | journal | — |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-2-reuse-scout.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-2-reuse-scout.md) | journal | — |

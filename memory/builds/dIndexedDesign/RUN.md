@@ -9,10 +9,10 @@ session and pid holding the run — the pinned BASE with its anchor evidence, an
 <!-- /run:generated -->
 
 ## Run facts
-gates-run: unattended-17983812595974444880-294053 6fcd3feb
+gates-run: unattended-17984181201363373152-3035066 ac6a3919
 parked-surfaced: yes, 8 surfaced
 keepalive-reaped: yes
-asks-at-landing: TOOL-dIndexedDesign-17=DEFERRED TOOL-dIndexedDesign-18=CLOSED TOOL-dIndexedDesign-19=CLOSED TOOL-dIndexedDesign-21=CLOSED TOOL-dIndexedDesign-22=CLOSED TOOL-dIndexedDesign-23=CLOSED TOOL-dIndexedDesign-24=CLOSED TOOL-dIndexedDesign-25=CLOSED TOOL-dIndexedDesign-26=CLOSED TOOL-dIndexedDesign-27=CLOSED TOOL-dIndexedDesign-28=CLOSED TOOL-dIndexedDesign-29=DEFERRED TOOL-dIndexedDesign-30=DEFERRED TOOL-dIndexedDesign-54=CLOSED TOOL-dIndexedDesign-55=OPEN TOOL-dIndexedDesign-56=OPEN TOOL-dIndexedDesign-57=OPEN TOOL-dIndexedDesign-58=OPEN TOOL-dIndexedDesign-59=OPEN TOOL-dIndexedDesign-60=OPEN TOOL-dIndexedDesign-61=OPEN TOOL-dIndexedDesign-62=OPEN TOOL-dIndexedDesign-63=OPEN
+asks-at-landing: TOOL-dIndexedDesign-17=CLOSED TOOL-dIndexedDesign-18=CLOSED TOOL-dIndexedDesign-19=CLOSED TOOL-dIndexedDesign-21=CLOSED TOOL-dIndexedDesign-22=CLOSED TOOL-dIndexedDesign-23=CLOSED TOOL-dIndexedDesign-24=CLOSED TOOL-dIndexedDesign-25=CLOSED TOOL-dIndexedDesign-26=CLOSED TOOL-dIndexedDesign-27=CLOSED TOOL-dIndexedDesign-28=CLOSED TOOL-dIndexedDesign-29=CLOSED TOOL-dIndexedDesign-30=OPEN TOOL-dIndexedDesign-54=CLOSED TOOL-dIndexedDesign-55=OPEN TOOL-dIndexedDesign-56=OPEN TOOL-dIndexedDesign-57=OPEN TOOL-dIndexedDesign-58=OPEN TOOL-dIndexedDesign-59=OPEN TOOL-dIndexedDesign-60=OPEN TOOL-dIndexedDesign-61=OPEN TOOL-dIndexedDesign-62=OPEN TOOL-dIndexedDesign-63=OPEN TOOL-dIndexedDesign-64=OPEN TOOL-dIndexedDesign-65=OPEN TOOL-dIndexedDesign-66=OPEN TOOL-dIndexedDesign-67=OPEN
 units-at-landing: TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53
 hold-run: 
 hold-streak: 1 · at 1a6dcc52
@@ -25,7 +25,7 @@ held-from: BUILDING
 refreshed-at: a030d58b0df7daac535555a8e1aa62ffe3fa8f43 · handoff · 0 touching
 gate-backstop: 29400 (wall 21600 + queue 7200 + margin 600)
 witness: 88ac16c68ff55cf03c55e60dceb36c606692a89c
-phase: VERIFYING
+phase: LANDING
 may: PLAY-dClosedLoop-3
 mode: slug
 run-branch: refs/heads/branch/elastic-wozniak-8c02fd
