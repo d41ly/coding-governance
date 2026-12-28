@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-105 — A swap written and not running exits 5, and `release.promote` routes it as a red
 
-**Status:** CLOSED · rev-5 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-6 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,6 +17,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-105-deviation-1039.md](../build/2026-12-28-build-DEPL-dShippedRelease-105-deviation-1039.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-105-deviation-1040.md](../build/2026-12-28-build-DEPL-dShippedRelease-105-deviation-1040.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-105-widen-46.md](../build/2026-12-28-build-DEPL-dShippedRelease-105-widen-46.md) | widen | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-105-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-105-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-105-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-105-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-105-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-105-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-105-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-105-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
@@ -35,13 +37,24 @@ SHA to roll back to, which is unstated too.
 ## 2. Scope (IN)
 
 - **S1** — The exit. A swap whose override is written and whose restart fails exits 5, printing
-  `swap written · restart failed`, and leaves the override; unit 6's table gains that row. Observed by
-  AC1.
+  `swap written · restart failed`, and leaves the override; unit 6's table gains that row. So does any
+  swap that is written and whose image does not run, for one a compose file that does not take its image
+  from `GOV_IMAGE`, its line opening with `swap written` and saying why. A swap after which nothing could
+  say what runs exits 4, its line with `swap written` in it: a daemon that fell silent, and a service that
+  `release.engine.compose-systemd.<environment>.service` does not name. Exit 2 is then always a refusal
+  from before the write. Observed by AC1.
 - **S2** — The route. `run_release_promote` reads exit 5 as a red: straight to `release.route`, no retry
-  and no `release-retry`, `<id>` unread again. Observed by AC2.
-- **S3** — An empty rollback target. `release.route` with no verified SHA for E ends `halted`, as unit
-  15 S10 says, and a `halted` ending reached from exit 5 raises `release-halted` under every
-  `deploy.on-verify-fail`, since E is down. Observed by AC3.
+  and no `release-retry`. No promote is tried again, so the id of the pick is not read for one. The
+  rollback reads E's deployment id again before it names it, and drops the pass where the lease no longer
+  stands after that read: E holds the old deployment, still running, or the new one, down, and an id read
+  after a take-over is the next holder's. It always asks for the swap, and never takes a read-back of a
+  target that still runs for a rollback done, since the engine's file names the failed image. Observed by
+  AC2.
+- **S3** — An empty rollback target. Reached from exit 5 with no verified SHA for E, `release.route` ends
+  `halted` under `rollback-and-ask` and under `halt-and-alert`, each with its `release-halted` item, as unit
+  15 S10 built it, so the halt needs no code here. Under `roll-forward` it ends `rolled-forward` with the
+  ask alone, verified SHA or not, and `help/release.md` says that E may stay down until a later landing.
+  Observed by AC3.
 - **S4** — A failed rollback. `rollback` exiting 5 ends `halted` the same way. Observed by AC3.
 
 ## 3. Non-goals (OUT)
@@ -71,22 +84,30 @@ SHA to roll back to, which is unstated too.
 | 0 | done, or `already there` | `release.verify` |
 | 3 | `--expect` differs from the live digest | nothing promoted and nothing recorded |
 | 2 | refused: nothing swapped | refused → retry, then an owner item |
-| 4 | unreachable, or `locked` | retry, then an owner item |
-| 5 | written, not running | `release.route`, as a red |
+| 4 | unreachable, or `locked`; with `swap written` in its line, swapped and nothing could say what runs | retry, then an owner item |
+| 5 | written, and its image not running | `release.route`, as a red |
 
 ### Supersedes
 
-- Unit 77 S3's "exits 2", its AC3's `promote` exit, and unit 6's table by the row above.
+- Unit 77 S3's "exits 2", its AC3's `promote` exit, and unit 6's table by the rows for 4 and 5 above.
 - Unit 15 S8's exit list gains 5.
-- Unit 15 S10: `halted` raises `release-halted` from this path under every value.
+- Unit 15's items table: `item.release.promote` gains the outcome `red`, routed to `item.release.route`.
+- Unit 15 S10's `--expect <current id>`: after exit 5 it is the id read again by S2. What each value of
+  `deploy.on-verify-fail` ends as stands, `roll-forward` halting nothing.
 
 ### Files touched (estimate)
 
 - `tools/integrations/engines/compose_systemd.py`: S1
 - `tools/integrations/engines/compose-systemd-host.sh`: S1
-- `tools/integrations/release.py`: S2, S3, S4
+- `tools/integrations/release.py`: S2, S4
 - `tools/integrations/release_fixture.py`: the cases of §6
-- `help/release.md`: exit 5 and what an operator reads
+- `tools/integrations/README.md`: the kit's table of an engine's exits, with 5
+- `tools/loop/loop.toml`: `item.release.promote` gains the outcome `red`, routed to `item.release.route`, which
+  may then follow the promote
+- `tools/runtime/points.toml`: the contract of `point.flow.release` states exit 5
+- `memory/project/shell-role.txt`: the host script at its new count of code lines, by the widening record
+  2026-12-28-build-DEPL-dShippedRelease-105-widen-46
+- `help/release.md`: exit 5, what an operator reads, and that under `roll-forward` E may stay down
 
 ## 5. Production-readiness checklist
 
@@ -94,10 +115,10 @@ SHA to roll back to, which is unstated too.
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
 - error / empty / loading states — a down environment with no verified SHA is the worst case here, and AC3 plants it.
 - observability — each state prints the line §2 names, on green and red.
-- risks — under `roll-forward` a failed restart files the ask and E stays down until a landing; `deploy.on-verify-fail` is the owner's choice, and S3 raises the item when nothing else will.
+- risks — under `roll-forward` a failed restart files the ask and E stays down until a landing; `deploy.on-verify-fail` is the owner's choice, no owner item says that E is down, and `help/release.md` says so.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — `help/release.md` states exit 5 and that it routes as a failed verify.
+- user docs — `help/release.md` states exit 5, that it routes as a failed verify, and that under `roll-forward` the environment may stay down until a later landing.
 
 ## 6. Acceptance criteria
 
@@ -115,7 +136,7 @@ SHA to roll back to, which is unstated too.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations adapters` · `integrations release` · `compose-systemd engine fixtures` · `recall floor` · `recall floor arms`
 
 New arm: tools/integrations/release_fixture.py · covers AC2 AC3 · `promote-restart-fails`, its failing case exit 5 read as exit 2 · none
 
@@ -132,6 +153,7 @@ none
 - rev-3 · 2026-12-26 · §6 AC2, §10 · re-grounded on HEAD `04fefcde5c`: units 6, 15 and 77 were re-read as revised, unit 15 keeps the routing record as the release record's `route` key, so AC2 reads it there, and the retired reuse lookup gives way to the scout's record; no scope moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
 - rev-5 · 2026-12-28 · §7 · the leg line gains compose-systemd engine fixtures, whose guard Files touched trips since DEPL-dShippedRelease-6's engine, as the spec-token checker named it at 738ecd3097, by the brief 2026-12-28-prompt-DEPL-dShippedRelease-77-spec-legs-brief; nothing else moved.
+- rev-6 · 2026-12-28 · §2 S1, S2 and S3, §4 the table, Supersedes and Files touched, §5 risks and user docs, §7 · the built unit's deviation records folded, each checked against the pass commit `f9c31e00a8`: 2026-12-28-build-DEPL-dShippedRelease-105-deviation-1037 (the red of a promotion is an outcome of its own in the release program, and the contract, the kit README and the shell-role ledger follow), 2026-12-28-build-DEPL-dShippedRelease-105-deviation-1038 (every swap written whose image does not run exits 5, and one after which nothing could say what runs exits 4), 2026-12-28-build-DEPL-dShippedRelease-105-deviation-1039 (the rollback reads the id anew under the lease and always asks for the swap), 2026-12-28-build-DEPL-dShippedRelease-105-deviation-1040 (the halt needed no code, and `roll-forward` halts nothing). The leg line gains `recall floor` and `recall floor arms`, whose guard the folded `memory/project/shell-role.txt` trips, as the spec-token checker named them; by the brief 2026-12-28-prompt-DEPL-dShippedRelease-105-fold. No status, and no criterion's label or number, moved.
 
 ## 10. Reuse audit
 

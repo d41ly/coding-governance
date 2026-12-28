@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-130 — `dispose-with-reason`'s report has one home and one set of bytes, and a parser test replaces AC4's grep
 
-**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -17,6 +17,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-130-deviation-1039.md](../build/2026-12-28-build-DEPL-dShippedRelease-130-deviation-1039.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-130-deviation-1040.md](../build/2026-12-28-build-DEPL-dShippedRelease-130-deviation-1040.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-130-deviation-1041.md](../build/2026-12-28-build-DEPL-dShippedRelease-130-deviation-1041.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-130-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-130-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-130-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-130-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-130-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-130-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-130-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-130-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-129 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-137 DEPL-dShippedRelease-134 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-131 DEPL-dShippedRelease-138 |
@@ -34,29 +36,37 @@ states its bytes once, and turns AC4 into a test of what it was for: a second pa
 
 ## 2. Scope (IN)
 
-- **S1** — The home. `render_landing_record(units, base, sha, round, verdict, body)` in
+- **S1** — The home. `render_landing_record(units, base, sha, round, verdict, title, body)` in
   `tools/loop/deploy_items.py` returns the record in the order the `harness.tier2-review.synth-record-diff` prompt
   of `tools/workflows/tier2-review.js` states: `**Serves:** diff-review <units>`, `**Caused-by:** <the first of
-  units>`, a title, the range line
+  units>`, `# <title>`, the range line
   ``**Reviewed range:** `<base8>...<sha8>`. **ROUND <round>.**``, `## Verdict: <verdict>`, then `body`. With `base`
-  None it writes no range line. Observed by AC1, AC2.
-- **S2** — The report's bytes. `write_reason_record(sha, reason, ref, root)` writes
-  `render_landing_record(<the record's units>, <the pin's base>, sha, 1, "BLOCKED", body)` at unit 113 S1's path.
+  None it writes no range line. It is the one writer of a report's opening in that file, the clean record's
+  included. Observed by AC1, AC2.
+- **S2** — The report's bytes. `write_reason_record(sha, reason, ref, root, base)` writes
+  `render_landing_record(<the record's units>, base, sha, 1, "BLOCKED", title, body)` at unit 113 S1's path, and
+  reads no pin: `base` is its caller's, None where the caller could tell none. `title` is the one §4 shows.
   `body` is one sentence and `## Appendix — every finding` with the columns `id`, `lens`, `ref`, `verdict` and
   `reason`, and one row: `1`, `owner`, `ref`, `confirmed`, and the reason. `ref` reads `landing:<sha8>`, and the
-  reason is folded as `renderCell` folds a cell, line breaks to a space and `|` to `\|`. Observed by AC1, AC2.
-- **S3** — The verb. `python deploy_items.py dispose-with-reason <sha> --reason <text>` runs S2 and then
-  `dispose-landing <sha> <that path>`. An empty reason refuses, exit 2, writing nothing. On a `review` already
-  reading `disposed · …` it prints that value and exits 0, writing nothing. Observed by AC1, AC3.
+  reason is folded as `renderCell` folds a cell, line breaks to a space and `|` to `\|`. A report with no
+  range is written only where `test_report_names_landing` admits one, which it does for no landing until
+  DEPL-dShippedRelease-131; otherwise the writer says so, exit 2, writing nothing. Observed by AC1, AC2.
+- **S3** — The verb. `python deploy_items.py dispose-with-reason <sha> --reason <text>` reads the pin,
+  runs S2 with its base, and disposes the record as `dispose-landing <sha> <that path>` does. A blank reason, and
+  one that reads `-`, the harness's word for an empty cell, refuses, exit 2, writing nothing. On a `review`
+  already reading `disposed · …` it prints that value and exits 0, writing nothing. Where the pin refuses, it
+  prints why and passes S2 a `base` of None. A record of the landing that says something else is not written
+  over, exit 2. Observed by AC1, AC3.
 - **S4** — The parser test. Unit 116 AC4 reads: an `ast` walk of `deploy_items.py`, run by its `--selftest`, finds
   the heading literal in `write_reason_record` alone and in no comparison, so a writer stands and a second
-  parser reds. Observed by AC4.
+  parser reds. The walk leaves no function out, since the selftest spells no heading: its plant is made at run
+  time from the heading the walk found. Observed by AC4.
 - **S5** — One route. Unit 106 S49's option `dispose-with-reason` is S3's verb, and its bytes are S2's.
   Observed by AC3.
 
 ## 3. Non-goals (OUT)
 
-- `write_clean_record` calling this function: review id 34, in the minors batch.
+- Any change to the bytes of a clean record. `render_clean_record` calls S1's function, which is review id 34, and `record-clean` and S3's verb share `read_undisposed_landing`, `read_landing_units` and `write_landing_report`; those bytes stay as they were.
 - The report's reach when the pin refuses: DEPL-dShippedRelease-131.
 - The binding's edge to unit 106: review id 52, in the minors batch.
 - The `landing-review-stalled` item and `re-fire`: unit 106 S49 stands.
@@ -71,7 +81,7 @@ states its bytes once, and turns AC4 into a test of what it was for: a second pa
 - **hands-off** `DEPL-dShippedRelease-106` — S49's report and option, which read as S2 and S3 state
 - **hands-off** `DEPL-dShippedRelease-131` — `write_reason_record` with no base, the report of a refused pin
 - **hands-off** `DEPL-dShippedRelease-138` — `render_landing_record`, which ids 3, 34 and 52 read
-- **hands-off** `DEPL-dShippedRelease-144` — S1's signature reads `render_landing_record(units, base, sha, round, verdict, title, body)`, S2's writer reads `write_reason_record(sha, reason, ref, root, base)`, and S4's walk excludes `run_selftest` by name, its plant read at run time from the literal the walk found (round-5 ids 5, 6, 7, 12, 28, 36, 37, 42, 53)
+- **hands-off** `DEPL-dShippedRelease-144` — the signatures of S1 and S2 stand here as that batch states them, and S4's walk stands with no function left out, its plant read at run time from the literal the walk found; the batch restates the rest (round-5 ids 5, 6, 7, 12, 28, 36, 37, 42, 53)
 
 ## 4. Design
 
@@ -117,7 +127,9 @@ The owner disposed this landing's review with the reason below.
 ### Files touched (estimate)
 
 - `tools/loop/deploy_items.py`: S1 to S5
-- `tools/loop/deploy_fixture.py`: the case of §6
+- `tools/loop/deploy_fixture.py`: the checks of §6 in the case `engine-walk`, and its other name `review-reason-record`
+- `tools/govkit/usage.toml`: the usage row of `dispose-with-reason`, whose fingerprint `help/deploy.md` anchors
+- `help/deploy.md`, `tools/loop/README.md`: the user docs of §5
 
 ### Alternatives rejected
 
@@ -127,26 +139,28 @@ The owner disposed this landing's review with the reason below.
 
 - security — the verb writes one record under the build's own folder from text an owner supplies. The reason is folded into one cell, so it cannot forge a row or a heading, and the record is self-asserted, as units 85 and 90 §5 concede.
 - perf / scale — N/A — a path an owner takes once per stalled landing.
-- error / empty / loading states — S3 names the empty reason and the disposed value.
+- error / empty / loading states — S3 names the blank reason, the disposed value, the refused pin and the record that says something else.
 - observability — the verb prints the record's path, and `dispose-landing` its own line.
 - risks — the `ast` test reads this module alone; a parser reached through another module is unit 116 §4's door by construction.
 - testing — the criteria of §6 and the arms of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — unit 106 S49's item is what an operator meets, and DEPL-dShippedRelease-113 writes `help/deploy.md`.
+- user docs — `help/deploy.md` and `tools/loop/README.md` state what the verb writes and what it refuses, and `tools/govkit/usage.toml` holds the row the help page's command is graded against.
 
 ## 6. Acceptance criteria
 
 - **AC1** — When `python deploy_items.py dispose-with-reason <sha> --reason 'a | b'` runs on a landing reading
   `pending`, the record's first line opens `**Serves:** diff-review`, `read-landing` prints
-  `review<TAB>disposed · 1 finding(s) · <path>`, and the intake stub's log holds one line.
+  `review<TAB>disposed · 1 finding(s) · <path>`, and the real intake has written
+  one request file more than stood there before. The case `engine-walk` counts those files.
   Red when: the report reads `no-appendix` or `no diff-review binding`, so the way out is refused.
 - **AC2** — When `python tools/workflows/review_replay.py --facts <that record>` runs, it prints `table` `ok`,
   `kind` `diff-review`, the landing's `range`, and one row whose `verdict` reads `confirmed` and whose `reason`
   reads `a | b`.
   Red when: a raw `|` in a reason shifts the verdict cell.
-- **AC3** — When `python deploy_fixture.py --case review-reason-record` walks that record through the records
-  landing, `--deploy close` records its transition and prints no `forged`; a second run of the verb prints the
-  value and writes nothing.
+- **AC3** — When `python deploy_fixture.py --case review-reason-record` runs, a name `CASE_NAMES` gives the case
+  `engine-walk`, a second run of the verb prints the value and writes nothing. `landing-records`, the program of
+  the records landing, then commits that record with the build's transition, git pushes its commits with no
+  lander, and `--deploy close`, asked through the driver, passes over the record and prints no `forged`.
   Red when: the route the owner item offers reads as a forgery.
 - **AC4** — When `python deploy_items.py --selftest` runs, its `ast` arm prints `write_reason_record` as the one
   site of the heading, and on a scratch copy adding a function comparing a line with it the arm exits 1 naming
@@ -155,9 +169,9 @@ The owner disposed this landing's review with the reason below.
 
 ## 7. Gates
 
-`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
+`spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release` · `recall floor arms` · `govkit selftest` · `govkit refusal join` · `govkit acceptance matrix`
 
-New arm: tools/loop/deploy_fixture.py · covers AC1 AC3 · `review-reason-record`, its failing case the appendix cut from `body` · none
+New arm: tools/loop/deploy_fixture.py · covers AC1 AC3 · `engine-walk`, which `review-reason-record` also names, its failing case the appendix cut from `body` · none
 
 New arm: tools/loop/deploy_items.py · covers AC4 · a scratch copy holding a second reader, its failing case a grep for the literal in place of the walk · none
 
@@ -175,6 +189,7 @@ New arm: tools/loop/deploy_items.py · covers AC4 · a scratch copy holding a se
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 144); the bullet to unit 144 carries the sentence this unit's own pass needs, because that batch builds last, and no other section moved.
 - rev-3 · 2026-12-26 · §1, §2 S1, §4, §10 · re-grounded on HEAD `04fefcde5c`: a review record owes a `**Caused-by:**` second line, by the harness's opening and the landed causes check, so S1 and the sample carry it, the appendix parser is cited where it moved, and line citations become names; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-28 · §2 S1 to S4, §3 Non-goals and Edges, §4 Files touched, §5 error states and user docs, §6 AC1 and AC3, §7 · the built unit's deviation records folded, each checked against the pass commit `2ccce59faf`: 2026-12-28-build-DEPL-dShippedRelease-130-deviation-1037 (the title and the base are arguments, the verb reads the pin and the writer none, and the walk leaves no function out), 2026-12-28-build-DEPL-dShippedRelease-130-deviation-1038 (the clean record is written by the same renderer and the same road, its bytes as they were), 2026-12-28-build-DEPL-dShippedRelease-130-deviation-1039 (a reason that reads `-` is refused, a refused pin's report is written only where one with no range is admitted, and a record that says something else is not written over), 2026-12-28-build-DEPL-dShippedRelease-130-deviation-1040 (the usage row, the help page and the loop kit's README) and 2026-12-28-build-DEPL-dShippedRelease-130-deviation-1041 (the case is another name of `engine-walk`, which counts the real intake's request files, and its records landing is pushed by git with no lander). §5 follows §2 and §4, and the leg line gains the legs whose guards the folded `tools/govkit/usage.toml` trips, as the spec-token checker named them; by the brief 2026-12-28-prompt-DEPL-dShippedRelease-130-fold. No status, and no criterion's label or number, moved.
 
 ## 10. Reuse audit
 
