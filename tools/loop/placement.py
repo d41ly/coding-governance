@@ -885,9 +885,9 @@ def read_lease_class(root, build, session=None):
     `CLAUDE_CODE_SESSION_ID`: the record door's node writer passes its build run's session
     (TOOL-dWellOiledMachine-32 S12)."""
     import shlex
-    from breakpoints import run_sourced   # it runs the driver, so here and only for the facts that read a lease
+    from breakpoints import ONE_STREAM, run_sourced   # it runs the driver, so here and only for the facts that read a lease
     try:
-        rc, out = run_sourced(root, '( load_driver_conf && main --lease status build %s ); rc=$?; '
+        rc, out = run_sourced(root, ONE_STREAM + '( load_driver_conf && main --lease status build %s ); rc=$?; '
                                     't=$(resolve_fleet_tag 2>/dev/null) || t=-; printf "fleet-tag\\t%%s\\n" "$t"; exit $rc'
                                     % shlex.quote(build))
     except (LookupError, OSError, subprocess.TimeoutExpired) as e:

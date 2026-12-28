@@ -250,7 +250,8 @@ PLANTS = {"mint-each-lap": "frozen at two units, a unit minted and fix-pass draw
                             "alone, then two claims naming each other, a chain past the walk's length and a claim "
                             "that names no origin",
           "release-retry-cause": "a draw given the cause release-retry, then one given no-such",
-          "driver-draws": "the driver's two review rounds of one subject, a second generation, two dispatches",
+          "driver-draws": "flow.rework-budget = 0+1 over three units: the driver's two review rounds of one subject, a "
+                          "second generation, two dispatches, then a third over the spent budget",
           "spent-spec-round": "flow.rework-budget = 0, a spec subject's and the build slug's second rounds",
           "re-entry": "designing to building at three units, back, then building again at four",
           "pre-spec": "two draws before any spec or move, then a spec, the first move and a third draw",
@@ -1134,7 +1135,8 @@ def run_budget_plant(case):
             from position import FX_IDS, FX_SLUG, run_driver, write_position_plant
             root = next((d for d in (KIT, *KIT.parents) if (d / ".git").exists()), KIT)
             policy = '[review.design]\nrounds = "fixed-count"\nround-count = 3\n'
-            policy += "\n[flow]\nrework-budget = 0\n" if case == "spent-spec-round" else ""
+            policy += {"spent-spec-round": "\n[flow]\nrework-budget = 0\n",
+                       "driver-draws": '\n[flow]\nrework-budget = "0+1"\n'}.get(case, "")
 
             def write_driver_plant(at, text):
                 """The position plant under `at` with the policy `text` committed and landed: `(repo, run-state file)`."""
@@ -1143,6 +1145,12 @@ def run_budget_plant(case):
                 write_fixture_files(repo, {".governance/policy.toml": text})
                 with open(repo / ".unattended.conf", "a", encoding="utf-8", newline="\n") as fh:
                     fh.write('\nSPEC_TOKENS_CLI=""\nRUN_CLAIMS="off"\n')
+                # The copied conf names a design this repository does not hold, so an armed carries join refuses every
+                # dispatch at check 49 before its draw. The key is blanked on its own line, as the driver's test of it
+                # reads any line with a value.
+                conf = repo / ".memory-tree.conf"
+                conf.write_text(re.sub(r"(?m)^SPEC_CARRIES_CUTOFF=.*$", 'SPEC_CARRIES_CUTOFF=""',
+                                       conf.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
                 run_fixture_git(repo, "add", "-A")
                 run_fixture_git(repo, "commit", "-q", "-m", "the budget plant's policy")
                 # the review bounds read the landed revision
@@ -1169,17 +1177,21 @@ def run_budget_plant(case):
                 check_one = read_count("draw · ")
                 run_round(unit, 2)
                 run_round("%s-spec-set-r2" % FX_SLUG, 1)
-                for _n in range(2):
+                for n in (1, 2, 3):   # the second dispatch draws the budget's last, so the third finds it spent
                     out, rc = run_driver(repo, "--dispatch", FX_SLUG, "--pass", unit, "--writes", "work/a.txt")
-                    print("%s: fixture · dispatch · exit %d · %s" % (SAY, rc, out.strip().replace("\n", " / ")[:300]))
+                    print("%s: fixture · dispatch %d · exit %d · %s" % (SAY, n, rc, out.strip().replace("\n", " / ")[:300]))
+                    if rc != (n == 3) or read_count(" dispatch · item ") != min(n, 2):
+                        missed.append("dispatch %d exited %d over %d dispatch row(s)" % (n, rc, read_count(" dispatch · item ")))
+                if "budget · exhausted · %s · 3/3" % FX_SLUG not in out:
+                    missed.append("the third dispatch was not refused naming the spent budget")
                 cut = [parse_draw_id(ln.split(" ", 1)[1]) for ln in run.read_text(encoding="utf-8").split("\n")
                        if RUN_ROW.fullmatch(ln)]
                 rows = [r for r, _i in cut]
                 print("%s: fixture · rows %s · %s" % (SAY, FX_SLUG, " | ".join(rows) or "none"))
                 if not all(i for r, i in cut if r.startswith("draw · ")):
                     missed.append("a draw row carries no draw id")
-                owed = [FREEZE_ROW % (3, 10), "draw · review-round · %s · 1/10" % unit,
-                        "draw · review-round · %s-spec-set-r2 · 2/10" % FX_SLUG, "draw · re-dispatch · %s · 3/10" % unit]
+                owed = [FREEZE_ROW % (3, 3), "draw · review-round · %s · 1/3" % unit,
+                        "draw · review-round · %s-spec-set-r2 · 2/3" % FX_SLUG, "draw · re-dispatch · %s · 3/3" % unit]
                 if check_one != 0:
                     missed.append("the first round drew")
                 if rows != owed:

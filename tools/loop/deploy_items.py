@@ -1006,10 +1006,11 @@ def check_head_verdict(root):
 # ------------------------------------------------------------------------- the landing queue and the landing
 def run_queue_driver(root, script, *args):
     """`(exit, its lines)` of `script` run after the unattended driver is sourced, in `root`, by `run_sourced`;
-    `args` are its `$2` onward. ValueError past `WAIT_BOUND_S`; LookupError where the driver does not resolve."""
-    from breakpoints import run_sourced
+    `args` are its `$2` onward. It is opened by `ONE_STREAM`, so the last line is its answer, or why there is none, whatever notice the
+    driver gave ahead of it. ValueError past `WAIT_BOUND_S`; LookupError where the driver does not resolve."""
+    from breakpoints import ONE_STREAM, run_sourced
     try:
-        rc, out = run_sourced(root, script, args=args, timeout=WAIT_BOUND_S)
+        rc, out = run_sourced(root, ONE_STREAM + script, args=args, timeout=WAIT_BOUND_S)
     except subprocess.TimeoutExpired:
         raise ValueError("the unattended driver did not answer within %d s" % WAIT_BOUND_S) from None
     return rc, [ln for ln in out.replace("\r", "").splitlines() if ln.strip()] or ["no output, exit %d" % rc]
