@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-52 — the standalone `--design-exit` opt-in reader refuses a present undated value and a conf it cannot evaluate, as the driver does
 
-**Status:** DEFERRED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 20 · advances TOOL-dIndexedDesign-17
+**Status:** CLOSED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 20 · advances TOOL-dIndexedDesign-17
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -15,9 +15,15 @@
 | [2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-reground-returns.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
 | [2026-11-05-build-TOOL-dIndexedDesign-52-deviation-522.md](../build/2026-11-05-build-TOOL-dIndexedDesign-52-deviation-522.md) | deviation | — |
 | [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-53 |
+| [2026-12-27-build-TOOL-dIndexedDesign-52-1-acceptance-ledger.md](../build/2026-12-27-build-TOOL-dIndexedDesign-52-1-acceptance-ledger.md) | log | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-52-deviation-642.md](../build/2026-12-27-build-TOOL-dIndexedDesign-52-deviation-642.md) | deviation | — |
+| [2026-12-28-build-TOOL-dIndexedDesign-1-runlog-5d8f444b.md](../build/2026-12-28-build-TOOL-dIndexedDesign-1-runlog-5d8f444b.md) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-53 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-47-promoted-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-47-promoted-fix-brief.md) | research | TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-53 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-52-1-spec-writer.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-52-1-spec-writer.md) | journal | — |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-52-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-52-build-brief.md) | research | — |
+| [2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md) | diff-review | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-53 |
+| [2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round2.md](../reviews/2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round2.md) | diff-review | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-16 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-53 |
 
 <!-- /gen:spec-records -->
 
@@ -147,7 +153,7 @@ unit's own pass at order 20, alone at that order.
 
 ## 6. Acceptance criteria
 
-- **AC1** — When `python tools/memory-tree/gen_build_index.py --design-exit tFix` runs under
+- **AC1** — When `python tools/memory-tree/gen_build_index.py --design-exit dFix` runs under
   `with-spec-audit` over a fixture README carrying `spec-audit: yes`, and again over one carrying a bare
   `spec-audit:`, it exits 2 each time, printing `spec-audit`, `readme` and the value, `(empty)` for the
   bare line. Over a README carrying `spec-audit: 2026-10-01` it prints a lens line. Over the
@@ -155,7 +161,8 @@ unit's own pass at order 20, alone at that order.
   exits 2 nor prints a lens line.
   Red when: an undated value reads absent or declared, a dated one refuses, or a README value refuses
   under `off`.
-  fixture: scratch repositories under `%TEMP%/tfix-52`, which the tree does not hold today.
+  fixture: scratch repositories under `%TEMP%/tfix-52`, which the tree does not hold today, their build `dFix`,
+  since the design view admits a build whose slug opens with `d` alone and the opt-in of any other is never read.
 - **AC2** — When the fixture README carries no `spec-audit:` line and its `.unattended.conf` declares
   `SPEC_AUDIT_DEFAULT="soon"`, `--design-exit` exits 2 naming `SPEC_AUDIT_DEFAULT` and `project`. When the
   conf holds `return 0` before the key, it exits 2 naming the read as cut short. When the conf declares
@@ -191,6 +198,7 @@ New arm: tools/memory-tree/gen_build_index.py · covers AC1 AC2 · the undated R
   README key, by the brief prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-reground.md
 - rev-3 · 2026-12-04 · §3 Edges · the opt-in edge re-cites `tools/loop/breakpoints.py#read_stage_review`, landed, and drops the wait, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 39.
 - rev-4 · 2026-12-26 · §1 · §2 S1 · §3 Non-goals · §4 Evidence, Data model, Alternatives rejected · §7 · §8 F1 · §10 · the driver's reads re-cited by symbol; it refuses a malformed key before `review.design` is read, which F1 states and leaves, and it reads a fourth source, the owner's placed `spec audit`; the third conf reader is `tools/hooks/scratch-guard.js#readConfKey`; the leg line gains `branch-guard self-test` and `govkit selftest`, by the brief 2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief.
+- rev-5 · 2026-12-27 · §6 AC1 · folds `2026-12-27-build-TOOL-dIndexedDesign-52-deviation-642` against the pass commit f8d6de0bd5: the probe reads the chain build `dFix`, whose slug the design view's row grammar admits, in place of one it refuses, and the code is unchanged, by `2026-12-26-prompt-TOOL-dIndexedDesign-53-fold`.
 
 ## 10. Reuse audit
 

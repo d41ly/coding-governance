@@ -13,6 +13,10 @@
 // `refusal —` line (TOOL-dWellOiledMachine-31 S3), and a rule it does not declare is a failed pack; `warn`
 // and `record` packs never block; contexts are joined in order.
 //
+// A pack whose row names a `needs-env` variable that is unset or empty here is passed over: no process starts and
+// nothing is journalled, so it can neither refuse nor fail (TOOL-aSparedStart-1 S1). A pack inherits this process's
+// environment, so the answer is the one the pack would have read.
+//
 // A FAILED PACK (S6) is one that cannot start, exits other than 0 or 2, overruns `budget-ms`, or prints
 // output that opens with `{` and does not parse. `runtime.hook-failure` decides: `closed` refuses the call,
 // `open` journals a `hook-failure` line and continues. Read in process through the policy kit's
@@ -312,6 +316,8 @@ function runPacks(event, packs, payload, payloadText, root) {
   let ask = null, permission = null;
   for (const pack of packs) {
     if (!pack || !checkMatcher(pack.matcher, subject)) continue;
+    const need = pack["needs-env"];  // a value that is no string was edited by hand, and its pack runs
+    if (need && typeof need === "string" && !process.env[need]) continue;
     let v = readVerdict(pack, payloadText, root, event);
     if (v.kind === "refuse" && pack.class === "refuse") v = resolveRefusal(pack, v);
     if (v.kind === "failed") {

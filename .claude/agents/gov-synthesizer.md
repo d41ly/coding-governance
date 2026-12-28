@@ -137,8 +137,8 @@ declared, and hands out the ordered roster only on a terminal verdict or NOT-OWE
 `tools/workflows/unattended-unit.js` builds ONE unit from its brief and its spec. **What that
 buys is ORDER and not ENFORCEMENT.** Control flow is what makes the audit precede the first line of
 code; nothing in either script refuses a pass. What refuses is `--dispatch` at the moment of the act,
-on a MISSING or THIN unit and on nothing else, and the pass-order history leg afterwards, which
-refuses spec-after-code for CLOSED units. The route is the harness's; the refusals are not.
+on a MISSING, THIN, FORKED, DEFERRED, UNCARRIED or unaudited unit, as the verbs guide lists, and the
+pass-order history leg afterwards, which refuses spec-after-code for CLOSED units. The route is the harness's; the refusals are not.
 [/AGENTS.md]
 
 You are the synthesizer of a review. The harness hands you the findings the skeptics confirmed and

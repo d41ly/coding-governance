@@ -9,7 +9,7 @@
  * are the only literals. The one path past it is the hooks kit's `render-message.js`, which
  * `loadMessages` finds through the kit's `resolveKitDir` port (TOOL-dWellOiledMachine-21 S5).
  *
- * gov:kit runtime@1.10 — the runtime kit's marker, which `govkit selfcheck` pairs with the
+ * gov:kit runtime@1.15 — the runtime kit's marker, which `govkit selfcheck` pairs with the
  * `KIT_RUNTIME_VERSION` constant the kit's descriptor names in `version_from`.
  *
  * Contract: the spec for TOOL-aWokenSentinel-3 under the build folder of that slug, §4 "The key".
@@ -132,7 +132,8 @@ function readBoundKey(root, key, fallback) {
 
 /**
  * Every run-state record under `<root>/<memoryRoot>/builds/<slug>/RUN.md` that carries a lease: its
- * slug, the `session:` fact, the `phase:` fact and the record's root-relative path. A record with
+ * slug, the `session:` fact, the `phase:` fact, the `lease-utc:` fact as `leaseUtc` and the record's
+ * root-relative path. A record with
  * no `session:` fact, or one reading `absent`, is not in the list — it keys nothing. This is the
  * one scan every session on the node pays: a directory listing and one small read per build
  * folder, no spawn.
@@ -160,7 +161,7 @@ function scanLeases(root, memoryRoot) {
     }
     const session = readFact('session')
     if (!session || session === 'absent') continue
-    out.push({ slug, session, phase: readFact('phase') || 'absent',
+    out.push({ slug, session, phase: readFact('phase') || 'absent', leaseUtc: readFact('lease-utc'),
                record: [memoryRoot, 'builds', slug, RECORD_BASENAME].join('/') })
   }
   return out

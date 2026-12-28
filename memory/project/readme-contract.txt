@@ -294,3 +294,12 @@ memory/builds/aKeenWhetstone/README.md	bound	1	04fefcde5c7c891fe1cff6781731507e2
 memory/builds/aSharedRows/README.md	bound	1	ad3434953fc3575d2cfcca286ad18f6a331d43bd	seeded
 memory/builds/aStandingOrder/README.md	bound	1	ccbb7bf1e83239cf8225a97f2be3ebe1c4787199	seeded
 memory/builds/aLeanOrder/README.md	bound	1	da3702138d26e98cf333e15dca76bb095bd51215	seeded
+memory/builds/aHonedEdge/README.md	bound	1	b27853ec2fa5e5c54cb26e0f3cd4caf44e3b23d4	seeded
+memory/builds/aSkippedRung/README.md	bound	1	444ea8d9556784215fe8154f3136508d3a82a23f	seeded
+memory/builds/aFaithfulMirror/README.md	bound	1	7a43f14791bff407b431e5b94272416488d4b413	seeded
+memory/builds/aFittedClock/README.md	bound	1	444ea8d9556784215fe8154f3136508d3a82a23f	seeded
+memory/builds/aRoomierLatch/README.md	bound	1	7a43f14791bff407b431e5b94272416488d4b413	seeded
+memory/builds/aDistantLatch/README.md	bound	1	ceaf112cfab3e0ee85cfbf2ac3012effa121b2c4	seeded
+memory/builds/aSparedStart/README.md	bound	1	7bc5c93dee232fba7fc82a34c0177cef23bb65b2	seeded
+memory/builds/aGoodNeighbour/README.md	bound	1	a030d58b0df7daac535555a8e1aa62ffe3fa8f43	seeded
+memory/builds/aProppedDoor/README.md	bound	1	bafb40d45d5be4dfc1e8d1bc1501e3119e468a4f	seeded

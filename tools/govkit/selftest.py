@@ -3660,6 +3660,202 @@ def check_update_safety(tmp: pathlib.Path) -> None:
           and f"--pin {PFX}demo/other.py" not in p.stdout, p.stdout[-1500:])
 
 
+def check_renormalize_guard(tmp: pathlib.Path) -> None:
+    """DEPL-aFittedClock-3 AC1-AC5, AC7 — over a target whose own attributes pin EVERY path to LF, the
+    renormalize guards of `apply` and `update --write` refuse only what was dirty before the run, the
+    receipt pair is never staged, and the index check names only a CRLF or mixed blob. A seed an
+    uncommitted install staged refuses neither verb, and an operator's unstaged edit to it refuses both.
+    A first `apply` refuses over a `.gitattributes` the operator edited or left untracked.
+
+    WHAT THIS DOES NOT CHECK: `update`'s own-writes term alone, an edit made while a run is going, and a
+    STAGED edit to a seed, which refuses once and then reads as gov's own staging.
+
+    MODULE-LEVEL so a pass can run it alone."""
+    env = dict(os.environ, GOVKIT_NO_REMOTE_PROBE="1")
+    receipt_pair = {".governance/install.json", ".governance/install.sums"}
+    kit = (SAFE_HEAD + 'version_from = { none = "fixture" }\n\n[check]\nnone = "fixture"\n\n'
+           '[[files]]\ninclude = "**"\nrole = "engine"\n\n'
+           '[[lf_pin]]\npattern = "{kit}/*.sh"\nwhy = "a fixture pin"\n\n'
+           '[[regenerate]]\nargv = ["bash", "{kit}/run.sh"]\nwrites = ["made.md"]\n\n'
+           '[adopt]\nargv = ["bash", "{kit}/run.sh"]\nmutates_index = false\n')
+    # The kit's program rewrites `made.md` where the target has one, and only the `six` target does.
+    program = 'if [ -f made.md ]; then echo %s > made.md; fi\n'
+    g = build_scratch_gov(tmp / "gov")
+    engine = g / PFX / KIT_NAMES["govkit"]
+    engine.mkdir(parents=True)
+    for src in (GOVKIT, GOVKIT.parent / "adopters.toml", GOVKIT.parent / "upgrade_steps.py"):
+        shutil.copy2(src, engine / src.name)
+    (engine / "registry.toml").write_text(SAFE_REG, encoding="utf-8", newline="\n")
+    (g / PFX / "demo").mkdir()
+    (g / PFX / "demo" / "run.sh").write_text(program % "v1", encoding="utf-8", newline="\n")
+    (g / PFX / "demo" / "kit.toml").write_text(kit, encoding="utf-8", newline="\n")
+    settle(g, "A")
+
+    def run_verb(t: pathlib.Path, *args: str) -> subprocess.CompletedProcess:
+        return subprocess.run([sys.executable, str(engine / "govkit.py"), *args, "--target", str(t)],
+                              capture_output=True, text=True, encoding="utf-8", env=env)
+
+    def build_pinned(tag: str, *paths: str, files: dict | None = None) -> pathlib.Path:
+        """A target pinning every path, with the liveness of the pin asserted per path."""
+        t = build_target(tmp / tag, SAFE_DEPLOY, template=TEMPLATES, files={
+            ".gitattributes": "* text=auto eol=lf\n", "notes.md": "notes\n", **(files or {})})
+        for path in (".gitattributes", "notes.md", *sorted(receipt_pair), *paths):
+            check(f"[aFC-3] LIVENESS git resolves eol=lf for {path} in the {tag} target",
+                  run_gov_git(t, "check-attr", "eol", "--", path) == f"{path}: eol: lf",
+                  run_gov_git(t, "check-attr", "eol", "--", path))
+        return t
+
+    def write_crlf_blob(t: pathlib.Path, path: str, body: bytes) -> None:
+        """Commit `body` as `path`'s blob from the index, past the clean filter `git add` applies."""
+        oid = subprocess.run(["git", "-C", str(t), "hash-object", "-w", "--stdin"], input=body,
+                             capture_output=True).stdout.decode().strip()
+        git(t, "update-index", "--add", "--cacheinfo", f"100644,{oid},{path}")
+        git(t, "commit", "-qm", f"a CRLF blob at {path}")
+        check(f"[aFC-3] LIVENESS the committed {path} blob holds CRLF",
+              run_gov_git(t, "ls-files", "--eol", "--", path).startswith("i/crlf"),
+              run_gov_git(t, "ls-files", "--eol", "--", path))
+
+    def read_refused(p: subprocess.CompletedProcess) -> list[str]:
+        """The paths the guard's refusal names, one list over every such line."""
+        return [n for m in _re.findall(r"not clean relative to HEAD \(([^)]*)\)", p.stdout + p.stderr)
+                for n in m.split(", ")]
+
+    def read_staged(t: pathlib.Path) -> set[str]:
+        return set(run_gov_git(t, "diff", "--cached", "--name-only").splitlines())
+
+    # ---- AC1, and AC7's first half in the same first install: both blobs git leaves alone.
+    t = build_pinned("one", "logo.bin", "flat.json", files={
+        "logo.bin": b"\x89PNG\r\n\x1a\n\x00\x01\r\n", "flat.json": '{"a": 1}'})
+    fields = [run_gov_git(t, "ls-files", "--eol", "--", n).split()[0] for n in ("logo.bin", "flat.json")]
+    check("[aFC-3 AC7] LIVENESS git reports the binary i/-text and the unterminated file i/none",
+          fields == ["i/-text", "i/none"], str(fields))
+    p = run_verb(t, "apply")
+    check("[aFC-3 AC1] a first apply over a target pinning every path exits 0 and refuses nothing",
+          p.returncode == 0 and not read_refused(p), p.stdout[-1500:] + p.stderr[-600:])
+    check("[aFC-3 AC7] ...and reports neither the binary nor the file with no line ending",
+          "/RENORMALIZE]" in p.stdout and "INDEX blob is not LF" not in p.stdout,
+          p.stdout[-1500:])
+    p = run_verb(t, "apply")
+    check("[aFC-3 AC1] the same apply again, nothing committed, exits 0 and refuses nothing",
+          p.returncode == 0 and not read_refused(p), p.stdout[-1500:] + p.stderr[-600:])
+    settle(t, "the install")
+
+    # ---- AC5. The committed receipt blob holds CRLF, and `apply` neither stages nor grades it.
+    five = tmp / "five"
+    shutil.copytree(t, five)
+    rcpt = ".governance/install.json"
+    write_crlf_blob(five, rcpt, (five / rcpt).read_bytes().replace(b"\n", b"\r\n"))
+    p = run_verb(five, "apply")
+    check("[aFC-3 AC5] apply over a committed CRLF receipt blob exits 0 and does not stage it",
+          p.returncode == 0 and rcpt not in read_staged(five),
+          p.stdout[-1500:] + p.stderr[-600:] + str(read_staged(five)))
+
+    # ---- S2, `apply`. A tracked, pinned path the kit's adopter writes is in no list of own writes, so
+    # ---- only the read before the first write tells it from an operator's edit.
+    six = build_pinned("six", "made.md", files={"made.md": "before\n"})
+    p = run_verb(six, "apply")
+    check("[aFC-3 S2] apply passes over a clean pinned path its adopter wrote",
+          p.returncode == 0 and not read_refused(p) and (six / "made.md").read_bytes() == b"v1\n",
+          p.stdout[-1500:] + p.stderr[-600:])
+    settle(six, "the install")
+
+    # ---- AC2, AC3. Gov's pin block moves; the same install is updated clean, then with an edit.
+    three = tmp / "three"
+    shutil.copytree(t, three)
+    (g / PFX / "demo" / "kit.toml").write_text(
+        kit.replace("[adopt]", '[[lf_pin]]\npattern = "{kit}/*.py"\nwhy = "a second pin"\n\n[adopt]'),
+        encoding="utf-8", newline="\n")
+    (g / PFX / "demo" / "run.sh").write_text(program % "v2", encoding="utf-8", newline="\n")
+    settle(g, "B")
+    p = run_verb(t, "update", "--write")
+    check("[aFC-3 AC2] update --write over a moved pin block exits 0 and renormalizes",
+          p.returncode == 0 and "renormalize: re-staged" in p.stdout, p.stdout[-1500:] + p.stderr[-600:])
+    check("[aFC-3 AC2] ...and stages the block it wrote and neither file of the receipt pair",
+          ".gitattributes" in read_staged(t) and not receipt_pair & read_staged(t), str(read_staged(t)))
+    (three / "notes.md").write_text("notes\nan operator edit\n", encoding="utf-8", newline="\n")
+    p = run_verb(three, "update", "--write")
+    check("[aFC-3 AC3] update --write refuses over an operator's earlier edit, naming it alone",
+          p.returncode == 1 and read_refused(p) == ["notes.md"], p.stdout[-1500:] + p.stderr[-600:])
+    check("[aFC-3 AC3] ...and does not stage it", "notes.md" not in read_staged(three),
+          str(read_staged(three)))
+
+    p = run_verb(six, "update", "--write")
+    check("[aFC-3 S2] update --write passes over a clean pinned path its regenerate wrote",
+          p.returncode == 0 and "renormalize: re-staged" in p.stdout
+          and (six / "made.md").read_bytes() == b"v2\n", p.stdout[-1500:] + p.stderr[-600:])
+
+    # ---- AC4, and AC7's second half: the refusal leaves the CRLF blob in place, so it is reported.
+    t = build_pinned("four", "crlf.md", files={
+        "logo.bin": b"\x89PNG\r\n\x1a\n\x00\x01\r\n", "flat.json": '{"a": 1}'})
+    (t / "crlf.md").write_bytes(b"one\r\ntwo\r\n")
+    write_crlf_blob(t, "crlf.md", b"one\r\ntwo\r\n")
+    (t / "notes.md").write_text("notes\nan operator edit\n", encoding="utf-8", newline="\n")
+    p = run_verb(t, "apply")
+    check("[aFC-3 AC4] a first apply refuses over an operator's earlier edit, naming it alone",
+          p.returncode == 1 and read_refused(p) == ["notes.md"], p.stdout[-1500:] + p.stderr[-600:])
+    check("[aFC-3 AC4] ...and does not stage it", "notes.md" not in read_staged(t), str(read_staged(t)))
+    named = _re.findall(r"'([^']*)' is pinned eol=lf and its INDEX blob is not LF", p.stdout + p.stderr)
+    check("[aFC-3 AC7] the index check names the CRLF blob and nothing else", named == ["crlf.md"],
+          str(named))
+
+    # ---- Fix pass 2. The operator's own `.gitattributes`, uncommitted before a FIRST `apply`: edited, then
+    # ---- untracked in a target whose config hides untracked files, which the first read cannot list.
+    t = build_pinned("ga-edited")
+    (t / ".gitattributes").write_text("* text=auto eol=lf\n*.dat binary\n", encoding="utf-8", newline="\n")
+    check("[aFC-3 GA] LIVENESS the edit to the tracked .gitattributes is uncommitted",
+          run_gov_git(t, "diff", "--name-only", "HEAD") == ".gitattributes",
+          run_gov_git(t, "diff", "--name-only", "HEAD"))
+    p = run_verb(t, "apply")
+    check("[aFC-3 GA] a first apply refuses over an edited .gitattributes, naming it alone",
+          p.returncode == 1 and read_refused(p) == [".gitattributes"], p.stdout[-1500:] + p.stderr[-600:])
+    t = build_pinned("ga-untracked")
+    git(t, "rm", "-q", "--cached", "--", ".gitattributes")
+    git(t, "commit", "-qm", "the attributes file leaves the index")
+    git(t, "config", "status.showUntrackedFiles", "no")
+    shown = [run_gov_git(t, "status", "--porcelain", *flag) for flag in ((), ("--untracked-files=all",))]
+    check("[aFC-3 GA] LIVENESS the .gitattributes is untracked and the target's config hides it",
+          (t / ".gitattributes").is_file() and shown == ["", "?? .gitattributes"], str(shown))
+    p = run_verb(t, "apply")
+    check("[aFC-3 GA] a first apply refuses over a hidden untracked .gitattributes, naming it alone",
+          p.returncode == 1 and read_refused(p) == [".gitattributes"], p.stdout[-1500:] + p.stderr[-600:])
+
+    # ---- The closing review's F2. The first run stages a seed and the next one skips it, so the seed is
+    # ---- dirty before that run and no write of it: only its receipt `oid` says gov staged it.
+    seed = f"{PFX}demo/seed.txt"
+    seeded = kit.replace("[[lf_pin]]", '[[files]]\ninclude = ["seed.txt"]\nrole = "seed"\n\n[[lf_pin]]')
+    (g / PFX / "demo" / "kit.toml").write_text(seeded, encoding="utf-8", newline="\n")
+    (g / seed).write_text("seed\n", encoding="utf-8", newline="\n")
+    settle(g, "C, with a seed")
+    t = build_pinned("seeded", seed)
+    p = run_verb(t, "apply")
+    row = next((f for f in json.loads((t / rcpt).read_text(encoding="utf-8"))["files"] if f["path"] == seed), {})
+    check("[aFC-3 F2] LIVENESS the first apply lands and stages the seed, and its row records the oid",
+          p.returncode == 0 and row.get("role") == "seed" and bool(row.get("oid")) and seed in read_staged(t),
+          str(row) + p.stdout[-900:] + p.stderr[-600:])
+    edited = tmp / "edited"
+    shutil.copytree(t, edited)
+    for args in (("apply",), ("apply", "--resume")):
+        p = run_verb(t, *args)
+        check(f"[aFC-3 F2] {' '.join(args)} over the uncommitted install exits 0 and refuses nothing",
+              p.returncode == 0 and not read_refused(p), p.stdout[-1500:] + p.stderr[-600:])
+    # UNSTAGED, and run twice: a refused run rewrites the receipt, and must not turn the edit into gov's.
+    (edited / seed).write_text("seed\nan operator edit\n", encoding="utf-8", newline="\n")
+    for nth in ("first", "second"):
+        p = run_verb(edited, "apply")
+        check(f"[aFC-3 F2] an unstaged edit to the seed refuses the {nth} apply over it, naming it alone",
+              p.returncode == 1 and read_refused(p) == [seed], p.stdout[-1500:] + p.stderr[-600:])
+    (g / PFX / "demo" / "kit.toml").write_text(
+        seeded.replace("[adopt]", '[[lf_pin]]\npattern = "{kit}/*.py"\nwhy = "a second pin"\n\n[adopt]'),
+        encoding="utf-8", newline="\n")
+    settle(g, "D, the pin block moves")
+    p = run_verb(edited, "update", "--write")
+    check("[aFC-3 F2] update --write refuses over the unstaged edit to the seed, naming it alone",
+          p.returncode == 1 and read_refused(p) == [seed], p.stdout[-1500:] + p.stderr[-600:])
+    p = run_verb(t, "update", "--write")
+    check("[aFC-3 F2] update --write over the uncommitted install exits 0 and renormalizes",
+          p.returncode == 0 and "renormalize: re-staged" in p.stdout, p.stdout[-1500:] + p.stderr[-600:])
+
+
 def check_fragment_wiring(tmp: pathlib.Path) -> None:
     """TOOL-aRepatriatedFork-11 S3/S4, driven through the two helpers `update` calls: a target with
     only gate-guard wired lands stall-recorder and stop-guard, the step wires exactly those two and
@@ -3781,14 +3977,15 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
     fg = f"{PFX}{KIT_NAMES['hooks']}/format-guard.fragment.json"
     srow = [{"path": f"{PFX}settings-merge.py", "kit": "settings-merge"}, {"path": sg, "kit": "runtime"}]
 
-    def run_merges_quiet(h: pathlib.Path, rows_: list, settings: str = "") -> tuple:
-        """`run_fragment_merges` over `sg` in `h`, GOV_SETTINGS_JSON naming `settings` where given -> (added, said)."""
+    def run_merges_quiet(h: pathlib.Path, rows_: list, settings: str = "", landed_: tuple = (sg,),
+                         skip: tuple = ()) -> tuple:
+        """`run_fragment_merges` over `landed_` in `h`, GOV_SETTINGS_JSON naming `settings` where given -> (added, said)."""
         saved = os.environ.get("GOV_SETTINGS_JSON")
         if settings:
             os.environ["GOV_SETTINGS_JSON"] = settings
         try:
             with contextlib.redirect_stdout(io.StringIO()) as out:
-                got = gk.run_fragment_merges(h, rows_, {sg}, set(), "update")
+                got = gk.run_fragment_merges(h, rows_, set(landed_), set(skip), "update")
         finally:
             if saved is None:
                 os.environ.pop("GOV_SETTINGS_JSON", None)
@@ -3841,6 +4038,156 @@ def check_fragment_wiring(tmp: pathlib.Path) -> None:
     check("fragment wiring: corrupt-table records a fragment whose legacy probe failed as stale, never added",
           added == {} and f"hooks: {sg} wired (a stale pack rewritten)" in said and "stop-guard" in read_pack_names(h),
           str(added) + said)
+
+    # landed-merger (TOOL-aFittedClock-1 AC3): settings-merge.py alone lands over a target whose one wired
+    # UserPromptSubmit entry lost its `timeout`, as an older vintage rendered it. Beside it, stall-recorder is
+    # unwired and a receipt row names a fragment file that does not exist.
+    h = build_hook_target("frag-merger")
+    set_prompt_pack(h / sg)
+    subprocess.run([sys.executable, f"{PFX}settings-merge.py", "--fragment", sg], cwd=h, capture_output=True,
+                   text=True, encoding="utf-8")
+    sfile = h / ".claude" / "settings.json"
+    fresh = read_prompt_timeout(h)
+    sfile.write_text(_re.sub(r',\s*"timeout": 45', "", sfile.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+    stale = sfile.read_bytes()
+    check("fragment wiring: landed-merger LIVENESS the render carries 45 and the staged entry carries none",
+          fresh == 45 and read_prompt_timeout(h) is None, str(fresh) + stale.decode("utf-8"))
+    smp = f"{PFX}settings-merge.py"
+    mrows = [*srow, {"path": sr, "kit": "runtime"},
+             {"path": f"{PFX}{KIT_NAMES['runtime']}/gone.fragment.json", "kit": "runtime"}]
+    for skipped in ("runtime", "settings-merge"):
+        added, said = run_merges_quiet(h, mrows, landed_=(smp,), skip=(skipped,))
+        check(f"fragment wiring: landed-merger renders nothing again with the {skipped} kit in the skip set",
+              added == {} and sfile.read_bytes() == stale and "rendered again" not in said, str(added) + said)
+    added, said = run_merges_quiet(h, mrows, landed_=(smp,))
+    check("fragment wiring: landed-merger renders the wired entry again past a missing fragment file",
+          added == {} and read_prompt_timeout(h) == 45 and "1 wired fragment(s) are rendered again" in said,
+          str(added) + said)
+    check("fragment wiring: landed-merger leaves a fragment with no pack row unwired",
+          read_pack_names(h) == {"stop-guard"}, str(read_pack_names(h)))
+    added, said = run_merges_quiet(h, mrows, landed_=(smp, sg))
+    check("fragment wiring: landed-merger joins no fragment that landed itself",
+          "rendered again" not in said and said.count(f"hooks: {sg} already wired") == 1, said)
+
+    # own-pack (the closing review's F1): the adopter wired its own `stop-guard` from its own fragment, and
+    # gov's receipt also names one. settings-merge.py alone lands: the adopter's row and entry stay, and the
+    # wired stall-recorder, the prompt pack here, is rendered again, with and without a `fragment` key.
+    # NOT CHECKED: a later `apply`, which counts gov's stop-guard as landed and replaces the adopter's pack.
+    h = build_hook_target("frag-own-pack")
+    set_prompt_pack(h / sr)
+    (h / "own").mkdir()
+    shutil.copy(h / PFX / KIT_NAMES["runtime"] / "stop-guard.js", h / "own" / "stop-guard.js")
+    own = "own/stop-guard.fragment.json"
+    (h / own).write_text(json.dumps(dict(json.loads((h / sg).read_text(encoding="utf-8")),
+                                         hook_path="own/stop-guard.js")), encoding="utf-8")
+    sfile, table = h / ".claude" / "settings.json", h / ".claude" / "hook-packs.json"
+
+    def read_stop() -> tuple:
+        """The `Stop` event as the table and the settings file hold it."""
+        return (json.loads(table.read_text(encoding="utf-8"))["events"].get("Stop"),
+                json.loads(sfile.read_text(encoding="utf-8"))["hooks"].get("Stop"))
+
+    def remove_prompt_timeout() -> None:
+        sfile.write_text(_re.sub(r',\s*"timeout": 45', "", sfile.read_text(encoding="utf-8")),
+                         encoding="utf-8", newline="\n")
+
+    p = subprocess.run([sys.executable, smp, "--fragment", own, "--fragment", sr], cwd=h, capture_output=True,
+                       text=True, encoding="utf-8")
+    mine = read_stop()
+    remove_prompt_timeout()
+    check("fragment wiring: own-pack LIVENESS the stop-guard row names the adopter's fragment, and the prompt "
+          "entry carries no timeout", [r.get("fragment") for r in mine[0] or []] == [own] and bool(mine[1])
+          and read_prompt_timeout(h) is None, str(mine) + p.stderr)
+    orows = [*srow, {"path": sr, "kit": "runtime"}]
+    added, said = run_merges_quiet(h, orows, landed_=(smp,))
+    check("fragment wiring: own-pack leaves the adopter's row and settings entry as they are",
+          added == {} and read_stop() == mine, str(read_stop()) + said)
+    check("fragment wiring: own-pack still renders the pack wired from the receipt's own fragment",
+          read_prompt_timeout(h) == 45 and "1 wired fragment(s) are rendered again" in said, said)
+    body = json.loads(table.read_text(encoding="utf-8"))
+    body["events"]["UserPromptSubmit"][0].pop("fragment")
+    table.write_text(json.dumps(body), encoding="utf-8")
+    remove_prompt_timeout()
+    added, said = run_merges_quiet(h, orows, landed_=(smp,))
+    check("fragment wiring: own-pack renders a row of an older vintage, which holds no fragment key",
+          read_prompt_timeout(h) == 45 and "1 wired fragment(s) are rendered again" in said
+          and read_stop() == mine, said)
+
+
+def set_prompt_pack(frag: pathlib.Path) -> None:
+    """The fragment at `frag` made a UserPromptSubmit pack of 35 s, whose entry needs 45 over a default of 30."""
+    body = json.loads(frag.read_text(encoding="utf-8"))
+    frag.write_text(json.dumps(dict(body, event="UserPromptSubmit", **{"budget-ms": 35000})), encoding="utf-8")
+
+
+def read_prompt_timeout(t: pathlib.Path) -> int | None:
+    """The `timeout` of the target's one UserPromptSubmit entry, None where it carries none."""
+    hooks = json.loads((t / ".claude" / "settings.json").read_text(encoding="utf-8"))["hooks"]
+    return hooks["UserPromptSubmit"][0]["hooks"][0].get("timeout")
+
+
+def check_merger_rerender(tmp: pathlib.Path) -> None:
+    """TOOL-aFittedClock-1 AC2 AC4 — `update` over a scratch gov of two entries whose only change is
+    settings-merge.py: the wired UserPromptSubmit entry goes from no `timeout` to 45 though its own kit is
+    untouched, the hook its owner unwired stays unwired, and GOVKIT_RERENDER=0 says what it left. The first
+    vintage is this settings-merge.py with the one 60 s default it held before, staged by replacing the test."""
+    rt = KIT_NAMES["runtime"]
+    gkn = KIT_NAMES["govkit"]
+    new = (HERE.parent / "settings-merge.py").read_text(encoding="utf-8")
+    old = new.replace("budget > _EVENT_DEFAULT_SECONDS.get(ev, _HOOK_DEFAULT_SECONDS)", "budget > 60")
+    check("[aFC-1] LIVENESS the first vintage differs from this settings-merge.py", old != new)
+    tail = ('version_from = { none = "fixture" }\n\n[check]\nnone = "fixture"\n\n[[files]]\n%srole = "engine"\n\n'
+            '[adopt]\nargv = []\nmutates_index = false\n')
+    g = tmp / "merger-gov"
+    files = {f"{gkn}/registry.toml": (
+                 '[surface]\nglobs = ["{prefix}/*"]\n\n[selection]\ndefault = ["runtime", "settings-merge"]\n\n'
+                 f'[[entry]]\nid = "runtime"\ndescriptor = "{{prefix}}/{rt}/kit.toml"\n\n'
+                 f'[[entry]]\nid = "settings-merge"\ndescriptor = "{{prefix}}/{gkn}/entries/settings-merge.kit.toml"\n\n'
+                 f'[[exempt]]\npath = "{{prefix}}/{gkn}"\nwhy = "the deployer itself"\n'),
+             f"{gkn}/entries/settings-merge.kit.toml": 'id = "settings-merge"\nkind = "flat"\nhome = "."\n' + tail % (
+                 'include = ["settings-merge.py"]\nto = "{prefix}/settings-merge.py"\n'),
+             f"{rt}/kit.toml": f'id = "runtime"\nhome = "{rt}"\n' + tail % 'include = "**"\n',
+             "settings-merge.py": old}
+    for n in ("dispatch.js", "stop-guard.js", "stop-guard.fragment.json", "stall-recorder.js",
+              "stall-recorder.fragment.json"):
+        files[f"{rt}/{n}"] = (KIT_DIRS["runtime"] / n).read_text(encoding="utf-8")
+    build_steps_gov(g, files)
+    set_prompt_pack(g / PFX / rt / "stop-guard.fragment.json")
+    settle(g, "the 35 s pack")
+
+    def run_gov(*args: str, **extra: str) -> subprocess.CompletedProcess:
+        env = {k: v for k, v in os.environ.items() if k not in ("GOVKIT_RERENDER", "GOV_SETTINGS_JSON")}
+        return subprocess.run([sys.executable, str(g / PFX / gkn / "govkit.py"), *args], capture_output=True,
+                              text=True, encoding="utf-8", env=dict(env, GOVKIT_NO_REMOTE_PROBE="1", **extra))
+
+    def read_packs(t: pathlib.Path) -> set:
+        events = json.loads((t / ".claude" / "hook-packs.json").read_text(encoding="utf-8"))["events"]
+        return {r["name"] for rows in events.values() for r in rows}
+
+    t = build_target(tmp / "merger-t", f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = ["runtime", "settings-merge"]\n')
+    p = run_gov("apply", "--target", str(t))
+    settle(t, "the install")
+    subprocess.run([sys.executable, f"{PFX}settings-merge.py", "--unwire", "--fragment",
+                    f"{PFX}{rt}/stall-recorder.fragment.json"], cwd=t, capture_output=True, text=True, encoding="utf-8")
+    settle(t, "the owner unwires one hook")
+    check("[aFC-1] LIVENESS the install holds one wired pack whose entry carries no timeout",
+          p.returncode == 0 and read_packs(t) == {"stop-guard"} and read_prompt_timeout(t) is None,
+          p.stdout[-900:] + p.stderr[-600:])
+    off = tmp / "merger-off"
+    shutil.copytree(t, off)
+    (g / PFX / "settings-merge.py").write_bytes(new.encode("utf-8"))
+    settle(g, "settings-merge.py alone")
+    p = run_gov("update", "--target", str(t), "--write")
+    check("[aFC-1 AC2] an update landing settings-merge.py alone renders the untouched kit's wired entry again",
+          p.returncode == 0 and read_prompt_timeout(t) == 45 and "1 wired fragment(s) are rendered again" in p.stdout,
+          p.stdout[-1500:] + p.stderr[-600:])
+    check("[aFC-1 AC2] ...and the hook its owner unwired has no pack row", read_packs(t) == {"stop-guard"},
+          str(read_packs(t)))
+    before = (off / ".claude" / "settings.json").read_bytes()
+    p = run_gov("update", "--target", str(off), "--write", GOVKIT_RERENDER="0")
+    check("[aFC-1 AC4] under GOVKIT_RERENDER=0 the same update says the entries were not rendered and leaves them",
+          "the wired entries were NOT rendered again" in p.stdout
+          and (off / ".claude" / "settings.json").read_bytes() == before, p.stdout[-1500:] + p.stderr[-600:])
 
 
 def measure_mode_carry(tmp: pathlib.Path, source: str, arms: set) -> dict:
@@ -4910,6 +5257,14 @@ def check_upgrade_steps(tmp: pathlib.Path) -> None:
               p.returncode == want_rc and (not want_rc or f"{kit} 1 key reverted" in p.stderr),
               f"rc={p.returncode} " + p.stdout + p.stderr)
         git(g, "checkout", "-q", "--", ".")
+    # ---- TOOL-aSkippedRung-1 AC1: `needs-kit` is the id of an entry of that registry, or refused.
+    for value, want_rc in (('"nosuch"', 2), ("3", 2), ('"other"', 0)):
+        write_file(g, "demo/kit.toml", demo_head + render_row("demo/first", f"needs-kit = {value}\n"))
+        p = run_steps(g, "list")
+        check(f"[aSR-1 AC1] needs-kit = {value} exits {want_rc}" + (" naming its file, row and key" if want_rc else ""),
+              p.returncode == want_rc and (not want_rc or f"{kit} 1 key needs-kit" in p.stderr),
+              f"rc={p.returncode} " + p.stdout + p.stderr)
+        git(g, "checkout", "-q", "--", ".")
     p = subprocess.run([sys.executable, str(g / PFX / gkn / "upgrade_steps.py"), "list"], capture_output=True,
                        text=True, encoding="utf-8", env={**STEPS_ENV, "GOV_REMOTE": "nosuch"})
     check("[dSP-1 S3] a remote ladder that refuses refuses `list`, naming GOV_REMOTE, at exit 2",
@@ -5174,6 +5529,9 @@ def check_upgrade_steps(tmp: pathlib.Path) -> None:
     p = run_frozen_on("demo/kit.toml", landed + 'reverted = "down-exit"\n')
     check("[dSP-17 AC7] an edited landed `reverted` exits 1 naming the id and the field",
           p.returncode == 1 and "demo/first: its landed `reverted` was edited" in p.stdout, p.stdout + p.stderr)
+    p = run_frozen_on("demo/kit.toml", landed + 'needs-kit = "other"\n')
+    check("[aSR-1 AC2] a needs-kit added to a landed row exits 0, since it says where a step is owed",
+          p.returncode == 0 and "1 landed row(s)" in p.stdout and "0 problem(s)" in p.stdout, p.stdout + p.stderr)
     p = run_frozen_on("demo/kit.toml", demo_head)
     check("[dSP-1 AC4] a removed landed row exits 1 naming the id",
           p.returncode == 1 and "demo/first: the landed [[upgrade]] row is gone" in p.stdout, p.stdout + p.stderr)
@@ -7045,6 +7403,47 @@ def check_unattended_dissolve_steps(tmp: pathlib.Path) -> None:
           got == (124, "") and took < 15, f"{got} after {took:.1f} s")
 
 
+def check_needs_kit_rows(tmp: pathlib.Path) -> None:
+    """TOOL-aSkippedRung-1 S7 — over gov's REAL rows: no `needs-target` step a default install owes has a
+    witness that refuses there, since the walk reads a refusal as an attended step and stops for ever.
+    The target is gov's default selection laid out from `planned_writes`, never by `apply`, under a
+    receipt claiming those kits, and committed, because the node-salt witness reads the policy file at
+    the target's default branch. A witness refuses where it exits non-zero with stderr; an answer of not
+    applied exits 1 with none. The rows `test_step_owed` drops go through the same call and must read a
+    refusal, so the judge is seen to read one. WHAT IT DOES NOT SEE: a witness that prints its refusal on
+    stdout, or answers not applied for an absent kit; a selection other than the default; whether a
+    not-applied answer would hold on a wired install; a row with `needs-target = false`. A witness that
+    answers not applied and warns on stderr reds too."""
+    gk = govkit_module()
+    us = gk.upgrade_steps
+    reg = gk.load_registry(GOV_ROOT)
+    kits = list(gk.default_kits(reg))
+    t = build_target(tmp, f'gov_source = "local"\nprefix = "{PFX[:-1]}"\nkits = {json.dumps(kits)}\n')
+    descs = gk.read_descriptors(GOV_ROOT, reg, gk.Report())
+    for row in gk.planned_writes(GOV_ROOT, t, gk.load_deploy(t), descs, kits, gk.Report()):
+        if row["kind"] == "write" and not row["missing"]:
+            dest = us.check_contained(t, row["dest"])
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(GOV_ROOT / row["src"], dest)
+    receipt = {"schema": 4, "gov_commit": run_gov_git(GOV_ROOT, "rev-parse", "HEAD"), "kits": kits, "files": [],
+               "steps": []}
+    (t / ".governance" / "install.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8",
+                                                    newline="\n")
+    settle(t, "the default install")
+    rows = [r for r in us.read_steps(GOV_ROOT, None, None) if r.needs_target]
+    refused, owed = {}, [r.id for r in rows if us.test_step_owed(r, receipt)]
+    for r in rows:
+        got = us.run_step_isolated(r._replace(needs_target=False), "witness", t, GOV_ROOT)
+        if got["rc"] != 0 and got["tail"].strip():
+            refused[r.id] = got["tail"].strip().splitlines()[-1]
+    dropped = [r.id for r in rows if r.id not in owed]
+    check("[aSR-1 AC6] LIVENESS a default install owes some attended step and is spared another whose witness refuses",
+          bool(owed) and any(sid in refused for sid in dropped), f"owed {owed} · dropped {dropped} · refused {refused}")
+    bad = {sid: why for sid, why in refused.items() if sid in owed}
+    check("[aSR-1 AC6] no attended step a default install owes has a witness that refuses there",
+          not bad, "declare `needs-kit` on " + " | ".join(f"{sid}: {why}" for sid, why in bad.items()))
+
+
 def check_kickoff_facts_step() -> None:
     """TOOL-dPlacedRequest-9 AC1 AC3 AC4 AC5 AC6 AC7 AC9, and the step's and the verb's refusals — the step's `--fixture --plant <case>` for every
     case it declares, each under `-I` as the runner runs a step, each in its own throwaway repository: an
@@ -8513,7 +8912,9 @@ def check_step_walk() -> None:
     are TOOL-dSafePassage-15's AC1 to AC4: a schema-3 receipt walks through the schema step, recording
     nothing until its up lands schema 4. `lock-live-slow-census` is TOOL-dSafePassage-22's AC1: a live
     holder behind a census three seconds slow still reads live. `kill-after-up` is TOOL-dSafePassage-40's
-    AC1 and AC3: a row a record or an image says an up wrote is never marked `via` `witness`. Each plant's failing case is staged by the plant; the fixture
+    AC1 and AC3: a row a record or an image says an up wrote is never marked `via` `witness`. `needs-kit` is
+    TOOL-aSkippedRung-1's AC3 and AC4: a step whose kit the receipt does not claim is neither walked nor
+    rolled back. Each plant's failing case is staged by the plant; the fixture
     prints `<family>: FAILED` on any unmet expectation."""
     us_py = HERE / "upgrade_steps.py"
     for family, plant, want, needles in (
@@ -8532,6 +8933,15 @@ def check_step_walk() -> None:
                                    "walk: fx/s3 up spawned 1 time(s) · resume spawned")),
             ("walk", "attended", 1, ("step fx/s2 · failed · attended: the step needs the target's code",
                                      "up canary absent", "step fx/s2 · skipped (witness holds)")),
+            # TOOL-aSkippedRung-1 AC3, AC4: a step whose kit the receipt does not claim is not walked.
+            ("walk", "needs-kit", 0, ("step fx/s1 · applied\nstep fx/s3 · applied\nstep fx/s4 · applied\n"
+                                      "walk: 3 pending · 3 applied · 0 skipped · stopped at none",
+                                      "walk: 4 pending · 1 applied · 0 skipped · stopped at fx/s2",
+                                      "walk: pending · source mode, empty kits · fx/s1 fx/s2 fx/s3 fx/s4",
+                                      "walk: pending · no kits · fx/s1 fx/s2 fx/s3 fx/s4",
+                                      "walk: pending · the kit installed later · fx/s2",
+                                      "rollback: 3 reached · stopped at none",
+                                      "walk: reverse · fx/s2 recorded applied, not owed · fx/s4 fx/s3 fx/s2 fx/s1")),
             ("walk", "schema-3", 0, ("step govkit/receipt-schema-4 · applied\nstep fx/s1 · applied\n"
                                      "step fx/s2 · applied\nstep fx/s3 · applied\nstep fx/s4 · applied",
                                      "walk: the receipt reads schema 4 · first row govkit/receipt-schema-4 applied")),
@@ -8618,6 +9028,7 @@ def check_step_walk() -> None:
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=600)
         out = p.stdout + p.stderr
         tag = ("dSP-15" if (plant or "").startswith("schema-3")
+               else "aSR-1" if plant == "needs-kit"
                else "dSP-40" if plant == "kill-after-up"
                else "dSP-76" if plant == "kill-before-stage"
                else "dSP-84" if plant == "scoped-read-only"
@@ -9803,6 +10214,7 @@ def main() -> int:
 
         # TOOL-aRepatriatedFork-11 S3/S4. Needs no git and no verb, so it runs first and cheaply.
         check_fragment_wiring(tmp)
+        check_merger_rerender(tmp)  # TOOL-aFittedClock-1: two `update` runs over a scratch gov
 
         # --- selfcheck runs green in this repo. The positive arm: without it, every negative arm
         # --- below could pass because the tool is broken rather than because the input is bad.
@@ -9942,6 +10354,7 @@ def main() -> int:
         check_apply_owned(tmp / "ao")
         check_pytest_ini_probe(tmp / "pi")
         check_update_safety(tmp / "us")
+        check_renormalize_guard(tmp / "rg")
         check_mode_carry(tmp / "mc")
         check_mode_never_down(tmp / "nd")
         check_hold_region()
@@ -9956,6 +10369,7 @@ def main() -> int:
         check_receipt_home_parity(tmp / "dhp")
         check_memory_tree_steps(tmp / "dmt")
         check_unattended_dissolve_steps(tmp / "dud")
+        check_needs_kit_rows(tmp / "dnk")
         check_kickoff_facts_step()
         check_review_rounds_step(tmp / "drr")
         check_routed_waivers_step(tmp / "drw")
@@ -12633,15 +13047,12 @@ user_skills = "/tmp/gk-fake-skills"
         # earlier refusal and the guard it names was unreachable. Appended AFTER the close marker,
         # which leaves the block byte-identical and keeps `current` the right answer above.
         #
-        # THE SECOND RULE ARMS THE SUBTRACTION. With `.gitattributes` itself inside the pinned
-        # population, gov's OWN write lands there — so a run that fails to subtract its own writes
-        # refuses its own renormalize, and the AC1/AC2 arms below go red instead of passing while
-        # the guard is broken. Observed both ways on a scratch fixture: with the subtraction removed
-        # the write run exits non-zero naming `.gitattributes`, with it in place every arm is green.
-        # ADDED AFTER `apply`, not before, because `apply`'s own `ours` set is its `staged` list and
-        # never carries this path, so a target holding this rule at install time makes `apply` refuse
-        # its own renormalize. That is `apply`'s defect and is left where it is rather than repaired
-        # from a unit scoped to move a write between verbs.
+        # THE SECOND RULE PUTS GOV'S OWN WRITE IN THE PINNED POPULATION. `.gitattributes` is clean
+        # when the run starts and dirty at the guard. Two terms each pass it (DEPL-aFittedClock-3): the
+        # guard refuses only a path that was dirty before the run's first write, and `update` takes its
+        # own writes off. So the AC1/AC2 arms below go red only where both are gone, and no arm observes
+        # `update`'s own-writes term alone. `check_renormalize_guard` observes the first term, over a
+        # path a kit's own program writes.
         _ga.write_text(_ga.read_text(encoding="utf-8")
                        + "*.md text eol=lf\n.gitattributes text eol=lf\n",
                        encoding="utf-8", newline="\n")
@@ -12740,10 +13151,9 @@ user_skills = "/tmp/gk-fake-skills"
         check("[-2] ...and its mode names the splice rather than apply's original create",
               _arow.get("mode") == "spliced", str(_arow))
 
-        # ---- AC5. A PINNED PATH THIS RUN DID NOT WRITE, left dirty. The subtraction is what makes
-        # ---- this arm mean anything: without it every run above would have refused its own
-        # ---- renormalize and this one would pass for the wrong reason, which is the defect
-        # ---- `apply`'s own `ours` set was measured to have.
+        # ---- AC5. A PINNED PATH DIRTY BEFORE THE RUN, which this run did not write. The guard refuses
+        # ---- that and nothing else: the runs above wrote pinned paths that were clean before they
+        # ---- started and passed, so a refusal here is about the operator's edit.
         settle(ap, "after the pin-block write")
         _ga.write_text(
             _ga.read_text(encoding="utf-8").replace(
@@ -21738,8 +22148,8 @@ user_skills = "/tmp/gk-fake-skills"
         # conflicts on something that is not the harness (W4).
         _pvLOCAL_A = "line one\nline two\nline three\n"
         # TOOL-aRepatriatedFork-7 made the real kit's review and drift-audit harnesses renders too,
-        # so the real renderer holds five pairs and refuses a kit missing any template. The fixture
-        # ships the three new templates; no install here tracks their renders, so `--tracked-only`
+        # so the real renderer holds a pair per template and refuses a kit missing any. The fixture
+        # ships each of them; no install here tracks their renders, so `--tracked-only`
         # SKIPS each by name. The consumer-edited engine row is `review-step.js` for that reason:
         # `tier2-review.js` is a render now, and an edited render is not the engine row these arms
         # grade.
@@ -21773,6 +22183,8 @@ user_skills = "/tmp/gk-fake-skills"
                                                ("tier2-review.template.js", _pvCAP_T),
                                                ("drift-audit-code.template.js", _pvCAP_T),
                                                ("drift-audit-state.template.js", _pvCAP_T),
+                                               ("experiment.template.js", _pvCAP_T),
+                                               ("plan-streams.template.js", _pvCAP_T),
                                                ("check-local.sh", _pvLOCAL_A),
                                                ("check-review-join.sh", "echo join\n"),
                                                ("unattended-build.test.sh", "echo suite\n"),

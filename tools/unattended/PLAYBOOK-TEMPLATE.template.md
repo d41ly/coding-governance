@@ -1,4 +1,4 @@
-<!-- gov:kit unattended@1.165 -->
+<!-- gov:kit unattended@1.168 -->
 [memory/guides/PLAYBOOK-TEMPLATE.md · Level 3 · Read before writing a playbook a recipe run follows; yields to levels 0 to 2]
 # The playbook template — the canon a playbook is written from
 
@@ -36,6 +36,11 @@ that follow from that are the ones most often lost:
 One fenced TOML block, immediately after section 1's heading. Every machine-read value lives here so
 a reader sees the whole contract at once and the checker has one parse.
 
+A playbook is a record of the registry's `record-kind.playbook`, keyed by its repo-relative path: a tracked
+Markdown file that is no template and carries a `step_selector` line and this fenced block.
+`check-playbook.sh --resolve <path>` is the one answer to whether a path is a playbook: it prints `playbook:
+<path>` and exits 0, or `not a playbook: <path> — <reason>` and exits 1.
+
 ```toml
 step_selector = ""   # a regex; every line it matches IS a step. You declare it because
                      # no two playbooks agree on what a step looks like, and a kit-fixed
@@ -55,7 +60,9 @@ records      = ""    # where per-piece evidence records are written. DECLARED, b
                      # new subdir there and a new top-level directory.
 piece_checks = []    # the checks that run over ONE piece.
 set_checks   = []    # the checks that run over ALL N. See section 8; this is the one
-                     # population a per-piece review structurally cannot see.
+                     # population a per-piece review structurally cannot see. The
+                     # `playbook set check` leg reds a set record that is superseded
+                     # (its pieces changed since), failed, or an orphan (no pieces).
 legs         = {}    # leg NAME -> something runnable: an argv, or a path that resolves
                      # in this repo. Every `GATE <leg>` tag names a key here.
 coverage     = ""    # how completely `legs` can decide runnability. One of:
@@ -110,7 +117,7 @@ and you will ship one register five times.
 | 5 | The step checklist | the numbered steps, each tagged, in the order they run |
 | 6 | The producer recipe | the scaffold and which slots vary; `none — <why>` where there is no fixed recipe |
 | 7 | Per-piece checks | the passes over ONE piece, each with a binary anchored verdict |
-| 8 | Set-scoped checks | the passes over ALL N |
+| 8 | Set-scoped checks | the passes over ALL N, their verdicts in the run's set record; the `playbook set check` leg reds a record that is superseded, failed or an orphan |
 | 9 | Declared gate legs | what each leg name in section 5 actually runs |
 | 10 | Ruled out — do not re-try | what was tried, what it cost, who ruled, and when |
 | 11 | Measured failure modes | failure classes with observed RATES, not impressions |

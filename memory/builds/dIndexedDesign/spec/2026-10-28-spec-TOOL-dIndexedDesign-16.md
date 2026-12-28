@@ -1,6 +1,6 @@
 # TOOL-dIndexedDesign-16 — design coverage by policy: the carries join read at each Design exit and each spec revision, `UNCARRIED`, and the coverage lens
 
-**Status:** DEFERRED · rev-7 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams tooling · order 3 · advances TOOL-dIndexedDesign-17 · closes TOOL-dIndexedDesign-18
+**Status:** CLOSED · rev-12 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams tooling · order 3 · advances TOOL-dIndexedDesign-17 · closes TOOL-dIndexedDesign-18
 
 **Carries:** cl-dClosedLoop-0398@f6f6546a whole
 **Carries:** node:policy-key.design.coverage
@@ -19,11 +19,39 @@
 | [2026-11-05-build-TOOL-dIndexedDesign-1-crosscheck-returns.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-crosscheck-returns.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
 | [2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md](../build/2026-11-05-build-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-52 |
 | [2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv](../build/2026-12-26-build-TOOL-dIndexedDesign-1-role-metrics.tsv) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
+| [2026-12-26-build-TOOL-dIndexedDesign-16-1-acceptance-ledger.md](../build/2026-12-26-build-TOOL-dIndexedDesign-16-1-acceptance-ledger.md) | log | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-16-deviation-537.md](../build/2026-12-26-build-TOOL-dIndexedDesign-16-deviation-537.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-16-deviation-538.md](../build/2026-12-26-build-TOOL-dIndexedDesign-16-deviation-538.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-16-deviation-539.md](../build/2026-12-26-build-TOOL-dIndexedDesign-16-deviation-539.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-16-deviation-540.md](../build/2026-12-26-build-TOOL-dIndexedDesign-16-deviation-540.md) | deviation | — |
+| [2026-12-26-build-TOOL-dIndexedDesign-16-widen-7.md](../build/2026-12-26-build-TOOL-dIndexedDesign-16-widen-7.md) | widen | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-664.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-664.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-670.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-670.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-680.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-680.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-701.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-701.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-702.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-702.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-16-deviation-725.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-deviation-725.md) | deviation | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-16-fix-round1-2.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-fix-round1-2.md) | log | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-16-fix-round1.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-fix-round1.md) | log | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-16-fix-round2.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-fix-round2.md) | log | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-16-widen-38.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-widen-38.md) | widen | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-16-widen-40.md](../build/2026-12-27-build-TOOL-dIndexedDesign-16-widen-40.md) | widen | — |
+| [2026-12-27-build-TOOL-dIndexedDesign-46-reuse-scout.md](../build/2026-12-27-build-TOOL-dIndexedDesign-46-reuse-scout.md) | research | TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-37 |
+| [2026-12-28-build-TOOL-dIndexedDesign-1-runlog-5d8f444b.md](../build/2026-12-28-build-TOOL-dIndexedDesign-1-runlog-5d8f444b.md) | log | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-fix-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-fix-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-20 |
 | [2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md](../prompts/2026-10-28-prompt-TOOL-dIndexedDesign-1-spec-brief.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-1-parents-crosscheck.md) | research | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-46 |
 | [2026-11-05-prompt-TOOL-dIndexedDesign-16-1-spec-reviewer.md](../prompts/2026-11-05-prompt-TOOL-dIndexedDesign-16-1-spec-reviewer.md) | journal | — |
+| [2026-12-26-prompt-TOOL-dIndexedDesign-16-build-brief.md](../prompts/2026-12-26-prompt-TOOL-dIndexedDesign-16-build-brief.md) | research | — |
+| [2026-12-27-prompt-TOOL-dIndexedDesign-16-1-prompt-writer.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-16-1-prompt-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-dIndexedDesign-16-2-spec-writer.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-16-2-spec-writer.md) | log | — |
+| [2026-12-27-prompt-TOOL-dIndexedDesign-16-fix-round1-2.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-16-fix-round1-2.md) | research | — |
+| [2026-12-27-prompt-TOOL-dIndexedDesign-16-fix-round1.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-16-fix-round1.md) | research | — |
+| [2026-12-27-prompt-TOOL-dIndexedDesign-16-fix-round2.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-16-fix-round2.md) | research | — |
+| [2026-12-27-prompt-TOOL-dIndexedDesign-16-fold.md](../prompts/2026-12-27-prompt-TOOL-dIndexedDesign-16-fold.md) | research | — |
 | [2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md](../reviews/2026-10-28-review-TOOL-dIndexedDesign-9-spec-audit-round1.md) | spec-audit | TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-3 |
+| [2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md](../reviews/2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round1.md) | diff-review | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
+| [2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round2.md](../reviews/2026-12-27-review-TOOL-dIndexedDesign-1-diff-review-round2.md) | diff-review | TOOL-dIndexedDesign-1 TOOL-dIndexedDesign-2 TOOL-dIndexedDesign-3 TOOL-dIndexedDesign-4 TOOL-dIndexedDesign-5 TOOL-dIndexedDesign-6 TOOL-dIndexedDesign-7 TOOL-dIndexedDesign-8 TOOL-dIndexedDesign-9 TOOL-dIndexedDesign-10 TOOL-dIndexedDesign-11 TOOL-dIndexedDesign-12 TOOL-dIndexedDesign-13 TOOL-dIndexedDesign-14 TOOL-dIndexedDesign-15 TOOL-dIndexedDesign-20 TOOL-dIndexedDesign-31 TOOL-dIndexedDesign-32 TOOL-dIndexedDesign-33 TOOL-dIndexedDesign-34 TOOL-dIndexedDesign-35 TOOL-dIndexedDesign-36 TOOL-dIndexedDesign-37 TOOL-dIndexedDesign-38 TOOL-dIndexedDesign-39 TOOL-dIndexedDesign-40 TOOL-dIndexedDesign-41 TOOL-dIndexedDesign-42 TOOL-dIndexedDesign-43 TOOL-dIndexedDesign-44 TOOL-dIndexedDesign-45 TOOL-dIndexedDesign-46 TOOL-dIndexedDesign-47 TOOL-dIndexedDesign-48 TOOL-dIndexedDesign-49 TOOL-dIndexedDesign-50 TOOL-dIndexedDesign-51 TOOL-dIndexedDesign-52 TOOL-dIndexedDesign-53 |
 
 <!-- /gen:spec-records -->
 
@@ -104,9 +132,12 @@ today; set, `design.coverage` decides.
 - **S8** — The lens, shared interface I17: a `coverage` lens in
   `tools/workflows/tier2-review.template.js`, its brief written straight into `COVERAGE_BRIEF` as
   TOOL-dIndexedDesign-39 S1 rules and never as a sixth `unit-spec` row of `tools/workflows/lenses.toml`,
-  whose render `check-verifier-fanout.js` holds to exactly `LENS_SLOTS` elements. The brief reads each clause a subject spec carries,
-  by `**Carries:**` or `implements=`, through `design_lib.py --design --build <slug>`, with the sections
-  it rests on (Scope, Design, Acceptance criteria, by `design_lib.py --section`), and reports a carrier
+  whose render `check-verifier-fanout.js` holds to exactly `LENS_SLOTS` elements. For each clause a subject spec carries,
+  by `**Carries:**` or `implements=`, the brief runs `design_lib.py --design` with no build named, since a clause
+  id names the build that wrote the clause, which the view need not hold as a chain build and the verb's build
+  flag would then refuse; it takes the view file from the first line printed and reads the clause's text from its
+  row there, since the verb prints no text; it reads the sections
+  the clause rests on (Scope, Design, Acceptance criteria, by `design_lib.py --section`), and reports a carrier
   that keeps the clause's tokens and contradicts it as a blocker. A new argument `coverage`, `with`,
   `only` or `skip`, default `skip`, is checked like `intensity`, a closed set refused before any agent, and `with` and `only`
   are refused on a diff review and under any `preset` but `unit-spec` (§8 F6). `skip` dispatches no
@@ -116,7 +147,22 @@ today; set, `design.coverage` decides.
   gains as an optional field, since it refuses a line holding a field it does not name today. `unattended-build.template.js` takes `coverageSemantic` (`every-exit`,
   `with-spec-audit` or `off`; absent, announced and taken as `off`) and passes `with` to its audit under
   `every-exit` or `with-spec-audit`, and under `every-exit` with no `specAudit` runs one `only` review
-  before the hand-out. The driver's preflight line naming `spec-audit` also prints
+  before the hand-out. No review runs where every unit is terminal, nor where the caller passes
+  `commitSpecs: false` and a spec was authored, since no blob pins an uncommitted spec: `nextAction` then
+  orders the reading after the caller's commit. The review harness writes a record only through its
+  synthesis, which a run confirming nothing never reaches, so there `nextAction` hands the caller the
+  `coverage-lens` record to write, its lines and the review-shape line spelled, and the record already
+  asked of the caller after a clean audit gains that shape line. Where an audit that read coverage promoted a
+  blocker, and no fold or sibling edit moved the spec that blocker is about, the hand-out orders that spec's
+  revision bumped, its revision-log line naming the promoted unit and citing the audit's record by its file stem,
+  and lists it in the `only` review it orders before the first `--dispatch`, since a promotion edits no spec but
+  the new one; a built unit is left out, its spec being frozen. Where the return, its `disposal` declared, shows a
+  blocker outside the BLOCKER items, or a BLOCKER item about no audited unit, the blocked units cannot be told
+  apart, so the hand-out orders that bump and reading for every unbuilt audited unit no fold or sibling edit moved,
+  the revision-log line naming a promoted unit only where one took the blocker. After any audit that read coverage,
+  confirmed a blocker and left an audited unit unbuilt, it also orders `--design-exit` read before the first
+  `--dispatch`, once the disposal is committed, since the return does not carry the report's own lines, with a
+  revision bump and a coverage reading for each unit printed as `blocked`. The driver's preflight line naming `spec-audit` also prints
   `design.coverage.semantic <value>`, read by the literal `policy.py get design.coverage.semantic`.
   Renders `tier2-review.js` and `unattended-build.js`. Observed by AC9 and AC10.
 - **S9** — The lens reading at the exit: `coverage-lens` joins `RECORD_KIND_TOKENS`
@@ -124,8 +170,15 @@ today; set, `design.coverage` decides.
   `SPEC_AUDIT_PIN_CUTOFF` (`tools/memory-tree/gen_build_index.py#cmd_print_bindings`). S5 owes a reading under `every-exit` for every
   unit, and under `with-spec-audit` only where the build declares a spec audit: a `coverage-lens`
   record, or a `spec-audit` record whose review-shape line says `coverage=with`, pinning the unit's
-  header revision. A reading missing (`none`), below the revision (`past <M>`), or whose record's
-  verdict is `BLOCKED` (`blocked`) is a lens line. Under `off` nothing is owed. No audit counter reads a
+  header revision. A reading missing (`none`), below the revision (`past <M>`), or blocked (`blocked`) is a
+  lens line. A `coverage-lens` record whose verdict is `BLOCKED` blocks every unit it pins; a `BLOCKED`
+  `spec-audit` record blocks the units its blockers name on their `**Specs:**` lines, and every unit it pins
+  where those cannot be told apart (`tools/memory-tree/gen_build_index.py#read_blocked_units`). They are told apart
+  only where each blocker item has a `**Specs:**` line of its own, read whole where it wraps; every such line under a
+  blocker holds known unit ids alone, at least one of them pinned by the record; and the review-shape line's
+  blocker tally reads, is not below the number of items and, where an item's heading lists raw finding ids, is not
+  above their total, an item listing none counted as one. A revision pin or a trailing mark on an id leaves it unread,
+  which holds every pinned unit. Under `off` nothing is owed. No audit counter reads a
   `coverage-lens` record. Observed by AC11.
 - **S10** — The index renders coverage under the policy: `tools/memory-tree/gen_build_index.py#render_coverage`
   heads its region with `design.coverage <value>` and adds the bullet `uncarried units: <ids or none>`,
@@ -248,7 +301,7 @@ review-shape kind=spec-audit round=1 intensity=full coverage=only at=synth raw=2
 None forced. Under a blank `SPEC_CARRIES_CUTOFF`, an adopter's state, nothing reads policy. This repo's
 chain builds read `refuse` and `every-exit`, the catalogue defaults; a build run entering `BUILDING`
 after this lands needs a lens reading pinned to its specs' revisions, which its spec run's audit or one
-`only` review gives.
+`only` review gives, its record the caller's where nothing was confirmed (S8).
 
 ### Rollout
 
@@ -264,8 +317,10 @@ nothing until S7 lands.
 - `tools/memory-tree/gen_build_index.py`: S3, S5, S9, S10
 - `tools/memory-tree/tree_lib.py`: S9
 - `tools/memory-tree/shape_run.py`: S8's optional `coverage` field
-- `tools/memory-tree/check-memory-hygiene.sh`: check 29's comment block and `KIT_MEMORY_TREE_VERSION`
-- `tools/unattended/unattended.sh`: S6, S7, S8's preflight line, `KIT_UNATTENDED_VERSION`
+- `tools/memory-tree/check-memory-hygiene.sh`: check 29's comment block
+- `tools/memory-tree/check-memory-hygiene.test.sh`: check 29's fixture copies the policy kit, S1
+- `tools/memory-tree/README.md`: S3 and S5
+- `tools/unattended/unattended.sh`: S6, S7, S8's preflight line
 - `tools/unattended/unattended.test.sh`: S6, S7 arms
 - `tools/unattended/kit.toml`: S12
 - `tools/workflows/instructions.toml`, `tools/playbook/templates/harness-prompt.template.md`: S8's brief
@@ -277,6 +332,11 @@ nothing until S7 lands.
 - `help/policy.md`: S12
 - `tools/unattended/VERBS.template.md`, and `memory/guides/UNATTENDED-VERBS.md` its render: S12
 - `tools/memory-tree/HYGIENE.template.md`, and `memory/HYGIENE.md` its render: S12
+- `memory/project/shell-role.txt`: the grown shell files' rows, through a widen record
+- `memory/guides/SESSION-KICKOFF.md`: its audit stamp
+- `memory/map/generated/symbols.json` and the build READMEs: rendered
+
+The two kits' version lines are the lander's.
 
 ### Alternatives rejected
 
@@ -438,8 +498,8 @@ New arm: tools/workflows/tier2-review.js · covers AC10 · a live `coverage: 'on
   unit before the hold can park or ask, and so leaves the owner's question unasked; (c) retires another
   build's landed refusal. Under (a) the exit reads READY units alone at a dispatch, where `UNCARRIED` and
   the hand-off's audit arm still bind, and grades FORKED at the move into `BUILDING`. options: a > b > c ·
-  pick: a · admitted-by: principle.p18 · RESOLVED (agent, 2026-12-26, delegated): (a). widens: none ·
-  relaxes: none
+  pick: a · admitted-by: principle.p18 ·
+  RESOLVED (agent, 2026-12-26, delegated): (a). widens: none · relaxes: none
 - **F6 — What does `coverage` do beside a `preset`, whose other lens literals read no unit spec?**
   Options: (a) `with` and `only` are refused on a diff review and under any preset but `unit-spec`;
   (b) the argument is ignored there, with a warning. The lens reads a spec's `**Carries:**` lines, which
@@ -462,6 +522,14 @@ New arm: tools/workflows/tier2-review.js · covers AC10 · a live `coverage: 'on
 - rev-5 · 2026-12-03 · §7 · the leg line gains `codebase-map gate coverage`, `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)`, `branch-guard self-test`, `codebase-map kit selftest`, `drift-audit selftest`, `scratch-guard self-test`, `spawn-guard self-test`, each tripped by a path Files touched already names, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-TOOL-dIndexedDesign-1-spec-tokens-brief; nothing else moved.
 - rev-6 · 2026-12-04 · §2 preamble, S1, S13 · §3 Edges · §4 Inventory, Files touched, Alternatives rejected · §6 AC15 · §8 F4 · §10 · the precondition on TOOL-dTotalRecall-8's adapter is dropped: S1 reads through the landed `tools/memory-tree/tree_lib.py#read_policy_value`, which S13 widens to a list, by the brief 2026-12-04-prompt-TOOL-dIndexedDesign-1-askfold-brief and the record 2026-12-04-build-TOOL-dIndexedDesign-1-askfold, rows 28.
 - rev-7 · 2026-12-26 · §1 · §2 preamble, S1 to S3, S5 to S11, S13 · §3 Edges · §4 · §6 AC6, AC7, AC9, AC15 · §7 · §8 F5, F6 · §10 · code re-cited by symbol; S13's list form is landed as `many` and narrows to its caller; `derive_ready_state` drops its cutoff argument, since `plan_state` takes two; the exit sits after `--dispatch`'s FORKED hold; the lens moves to `COVERAGE_BRIEF` and `shape_run.py` admits its field; check 29's INPROGRESS window is restated; the leg line gains `govkit selftest`; the fold TOOL-dIndexedDesign-41 makes in this pass is the `fail 9` pair, the `fail 31` pair being one site already, by `2026-12-26-prompt-TOOL-dIndexedDesign-1-reground-brief`.
+- rev-8 · 2026-12-26 · §2 S8 · §4 Migration, Files touched · folds `2026-12-26-build-TOOL-dIndexedDesign-16-deviation-537`,
+  `2026-12-26-build-TOOL-dIndexedDesign-16-deviation-538`, `2026-12-26-build-TOOL-dIndexedDesign-16-deviation-539`
+  and `2026-12-26-build-TOOL-dIndexedDesign-16-deviation-540`: the files the pass wrote; the lens reads clause text
+  from the view file; an empty reading is the caller's to record; and one waits on the caller's commit.
+- rev-9 · 2026-12-27 · §2 S8 · folds `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-670` against the pass commit 5995f738bb and `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-680` against the pass commit c778f83c5a: the coverage brief names no build for its design read, and the audited hand-out orders the bump a promoted blocker leaves unmade, by `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
+- rev-10 · 2026-12-27 · §2 S9 · folds `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-664` against TOOL-dIndexedDesign-46's pass commit 10dfe6bade: a blocked spec audit holds the units its blockers name, not each unit it read, by the main loop's follow-up to the fold `2026-12-27-prompt-TOOL-dIndexedDesign-46-fold`.
+- rev-11 · 2026-12-27 · §2 S8, S9 · folds `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-701` and `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-702` against the pass commit 3c71f4f323: S9 states when the units a blocked audit names can be told apart, and S8's hand-out orders the bump for every unit held where they cannot, and the Design exit read before the first dispatch, by `2026-12-27-prompt-TOOL-dIndexedDesign-16-fold`.
+- rev-12 · 2026-12-27 · §8 F5 · folds `2026-12-27-build-TOOL-dIndexedDesign-16-deviation-725`: the mark's `widens:` and `relaxes:` values stand on its RESOLVED line, so the departures instrument reads both, and no word of the fork changed.
 
 ## 10. Reuse audit
 

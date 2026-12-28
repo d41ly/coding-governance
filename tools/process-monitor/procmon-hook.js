@@ -2,7 +2,7 @@
 /**
  * procmon-hook — put the process monitor's verdict where a session actually reads it.
  *
- * gov:kit process-monitor@0.33
+ * gov:kit process-monitor@0.34
  *
  * Contract: memory/builds/aReapedSpinner/spec/2026-09-08-spec-TOOL-aReapedSpinner-5.md, and for the
  * owner half memory/builds/aTetheredBrood/spec/2026-11-25-spec-TOOL-aTetheredBrood-6.md
@@ -55,6 +55,14 @@ const path = require('path')
 const DEFAULT_THROTTLE_S = 300
 const CENSUS_BOUND_MS = 90000
 const TETHER_BOUND_MS = 20000
+// One deadline covers the run: the budget of the pack that serves the event, less this margin. Past the
+// budget the dispatcher kills this hook, so nothing is said, no stamp is left and the next call pays the
+// whole wait again (TOOL-aSparedStart-3). The margin covers what the dispatcher counts and this process's
+// clock does not, its own start and the kill of a child, and then the end of the run.
+const MARGIN_MS = 2000
+// Below this a python start and a process-table read cannot both fit, so the child is not started.
+const LEAST_CHILD_MS = 1000
+const DEFAULT_BUDGET_MS = 10000 // what dispatch.js#readVerdict gives a pack that declares none
 const YOUNG_S = 60
 const NAMED_UNSURE = 8
 const NAMED_BLIND = 3
@@ -89,6 +97,17 @@ function readThrottleSeconds(root) {
     return hit ? Number(hit[1]) : DEFAULT_THROTTLE_S
   } catch {
     return DEFAULT_THROTTLE_S
+  }
+}
+
+/** The `budget-ms` of the pack that serves this event, off the fragment beside this hook. Never throws. */
+function readBudgetMs(sessionStart) {
+  try {
+    const name = sessionStart ? 'procmon-session.fragment.json' : 'procmon-hook.fragment.json'
+    const budget = Number(JSON.parse(fs.readFileSync(path.join(__dirname, name), 'utf8'))['budget-ms'])
+    return budget > 0 ? budget : DEFAULT_BUDGET_MS
+  } catch {
+    return DEFAULT_BUDGET_MS
   }
 }
 
@@ -138,20 +157,32 @@ const PYTHON_LAUNCHERS = 'python3 python py'.split(' ')
  * spawnSync of `args` under the first python launcher that runs: PROCMON_PYTHON, GOV_PYTHON, then
  * PYTHON_LAUNCHERS. A launcher failing ENOENT or exiting 9009, the Microsoft Store stub's exit, is passed
  * over; any other outcome is the answer, and the last launcher's is returned where none ran.
+ * Each child gets the smaller of `opts.timeout` and what is left until `deadline`, in ms of
+ * `process.uptime()`, and `timeout` of the answer is the bound it had. With under LEAST_CHILD_MS left
+ * nothing is started and the error is NO_TIME: spawnSync reads a timeout of 0 as no bound, and throws
+ * on a negative or a fractional one.
  */
-function runPython(args, opts) {
+function runPython(args, opts, deadline) {
   const launchers = [process.env.PROCMON_PYTHON, process.env.GOV_PYTHON, ...PYTHON_LAUNCHERS]
     .filter((c) => typeof c === 'string' && c)
   let done
   for (const exe of launchers) {
-    done = spawnSync(exe, args, { ...opts, encoding: 'utf8' })
+    const timeout = Math.min(opts.timeout, Math.floor(deadline - process.uptime() * 1000))
+    if (timeout < LEAST_CHILD_MS) return { error: { code: 'NO_TIME' } }
+    done = spawnSync(exe, args, { ...opts, timeout, encoding: 'utf8' })
+    done.timeout = timeout
     if (!((done.error && done.error.code === 'ENOENT') || done.status === 9009)) return done
   }
   return done
 }
 
+/** A bound as the seconds a line prints, cut to one decimal and never rounded up past the bound. */
+function renderSeconds(ms) {
+  return `${Math.floor(ms / 100) / 10} s`
+}
+
 /** Runs one verb of the tether.py beside this hook: "" or the first line of what went wrong. */
-function runTether(root, args) {
+function runTether(root, args, deadline) {
   const tether = path.join(__dirname, 'tether.py')
   if (!fs.existsSync(tether)) return 'there is no tether.py beside this hook'
   const done = runPython([tether, ...args, '--root', root], {
@@ -159,11 +190,12 @@ function runTether(root, args) {
     encoding: 'utf8',
     timeout: TETHER_BOUND_MS,
     stdio: ['ignore', 'ignore', 'pipe'],
-  })
+  }, deadline)
   // The code and never the message: node spells the program it was given into it.
   if (done.error) {
-    return done.error.code === 'ETIMEDOUT' ? `no answer within ${TETHER_BOUND_MS / 1000} s`
-      : `python did not start (${done.error.code})`
+    return done.error.code === 'ETIMEDOUT' ? `no answer within ${renderSeconds(done.timeout)}`
+      : done.error.code === 'NO_TIME' ? 'no time was left to start it'
+        : `python did not start (${done.error.code})`
   }
   const said = done.stderr.split('\n').map((l) => l.trim()).filter(Boolean)
   if (done.status !== 0) return said[0] || `exit ${done.status}`
@@ -268,7 +300,7 @@ function renderHeartbeat(state, hb, age, again) {
 }
 
 /** The owner half: registers, reads the heartbeat, prints. It computes no count and ends nothing. */
-function runOwnerHalf(root, stamp, input, sessionStart) {
+function runOwnerHalf(root, stamp, input, sessionStart, deadline) {
   const writeLines = (lines) => lines.forEach((l) => process.stdout.write(`${l}\n`))
   // The presence of a key and never its value: `read_owner_conf` in tether.py is the one reader.
   const conf = fs.readFileSync(path.join(root, '.process-monitor.conf'), 'utf8')
@@ -281,7 +313,7 @@ function runOwnerHalf(root, stamp, input, sessionStart) {
     writeLines(['process-monitor: this session cannot be watched, it has no valid id or no git common dir'])
     return
   }
-  const runRegister = () => runTether(root, ['register', '--watch', `--session=${session}`])
+  const runRegister = () => runTether(root, ['register', '--watch', `--session=${session}`], deadline)
   // Once per run: a SessionStart that then finds no live watcher has already registered again.
   let again = sessionStart ? runRegister() : null
   const { state, hb, age } = readHeartbeat(path.join(path.dirname(stamp), 'procmon'), session)
@@ -306,8 +338,9 @@ function main() {
   // and would otherwise report nothing, which is precisely how a two-day-old orphan goes unseen.
   if (!sessionStart && stamp && checkThrottled(stamp, windowS)) return 0
 
+  const deadline = readBudgetMs(sessionStart) - MARGIN_MS
   try {
-    runOwnerHalf(root, stamp, input, sessionStart)
+    runOwnerHalf(root, stamp, input, sessionStart, deadline)
   } catch (err) {
     const what = (err && (err.code || err.name)) || 'unknown failure'
     process.stdout.write(`process-monitor: the owner half could NOT run — ${what}\n`)
@@ -321,12 +354,14 @@ function main() {
     encoding: 'utf8',
     timeout: CENSUS_BOUND_MS,
     env: { ...process.env, PROCMON_ROOT: root, PROCMON_REAP_MODE: 'report' },
-  })
+  }, deadline)
   if (census.error || census.status !== 0) {
     const err = census.error
-    const why = (err && err.code === 'ETIMEDOUT') || census.signal === 'SIGTERM' ? 'the census did not answer within its bound'
-      : err ? `python did not start (${err.code})`
-        : (String(census.stderr || '').trim().split('\n')[0] || `exit ${census.status}`)
+    const why = (err && err.code === 'ETIMEDOUT') || census.signal === 'SIGTERM'
+      ? `the census did not answer within ${renderSeconds(census.timeout)}`
+      : err && err.code === 'NO_TIME' ? 'no time was left to start the census'
+        : err ? `python did not start (${err.code})`
+          : (String(census.stderr || '').trim().split('\n')[0] || `exit ${census.status}`)
     // A named failure, never silence, and never a non-zero exit.
     process.stdout.write(`process-monitor: could NOT run — ${why}\n`)
     writeStamp(stamp)
@@ -363,5 +398,5 @@ function writeStamp(stamp) {
   }
 }
 
-module.exports = { readHeartbeat, renderHeartbeat }
+module.exports = { readBudgetMs, readHeartbeat, renderHeartbeat }
 if (require.main === module) process.exit(main())

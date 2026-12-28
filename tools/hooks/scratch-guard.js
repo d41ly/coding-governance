@@ -168,12 +168,19 @@
  * payload `cwd` (TOOL-dBoundRoles-8 S1), so a gate run by absolute path from outside every checkout
  * reads the index of the checkout holding the script. None resolving, G2 and G3 still refuse with an
  * empty allowlist, saying no checkout root was found, and G1 and the polling rows are unarmed with one
- * witness line naming the three starts. THE FIELD MEASUREMENT (TOOL-dBoundRoles-8, gap-orient-09):
+ * witness line naming the three starts. A candidate no row refuses there, and that is no allowlisted leg
+ * there, is graded by G1 once more, by the index and the manifest of the checkout holding its own script,
+ * where that is another checkout (TOOL-aDistantLatch-1, `checkHeldLeg`): that index absent, the verdict
+ * stands; broken, it refuses; its manifest not reading, it admits with one witness line. That checkout's
+ * allowlist admits nothing G2 or G3 refuses. NOT CHECKED THERE: whether that checkout is of the same
+ * repository; one whose index was deleted, its rendered agents left or not; a script reached through a
+ * variable; a leg with an argument its row does not carry; and a Git Bash spelling, `/c/<path>`, of a leg
+ * of the root's own checkout. THE FIELD MEASUREMENT (TOOL-dBoundRoles-8, gap-orient-09):
  * the typed gate runs a field count found admitted were commands naming a gate script as an
  * argument, a `sed` read, a `grep` alternation inside quotes, a path assigned to a variable, which
  * this arm correctly admits; a census of role gate runs replays the recorded commands through the
  * exported `checkRoleGate` and `scanCommandHeads`, never a regex of its own. An absent
- * index adds no arm, except in a governed tree, where it refuses a candidate naming the re-render
+ * index adds no row of its own checkout, except in a governed tree, where it refuses a candidate naming the re-render
  * (TOOL-dBoundRoles-6 S3); a broken one refuses a candidate; a manifest that does not read leaves G1
  * unarmed with one witness line while G2 and G3 bind; a throw refuses a role agent. THE CEILING:
  * the match is textual, so a gate reached through an interpreter, an alias, a function, an
@@ -329,10 +336,10 @@
 // The one module-wide `path`: loadMessages, a byte copy of run-lease.js's, reads it at the top level.
 const path = require('path')
 
-const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.66 — ships inside the hooks kit entry
+const KIT_SCRATCH_GUARD_VERSION = '1.2' // gov:kit agent-cap@1.68 — ships inside the hooks kit entry
 // TOOL-dBoundRoles-25 S8: the hooks kit's version, which the retired hook file carried until TOOL-dBoundRoles-25; the kit keeps its
 // registry id `agent-cap` (§8 F5), and its `version_from` reads this constant.
-const KIT_AGENT_CAP_VERSION = '1.66' // gov:kit agent-cap@1.66 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
+const KIT_AGENT_CAP_VERSION = '1.68' // gov:kit agent-cap@1.68 — engine identity (this file is deployed verbatim; the constant is the deployer's version marker)
 
 const TOOLS = ['Bash', 'PowerShell']
 const MAX_FINDINGS = 6
@@ -3373,6 +3380,42 @@ function resolveRoleRoot(cwd, env, cands) {
   return null
 }
 
+/** The refusal of a candidate over a role index that does not read, naming that index. */
+function renderBrokenIndex(type, index) {
+  return loadMessages().renderRefusal('hooks.scratch-guard.role-gate.index-broken', { type, index: index.shown, why: index.why }, __dirname)
+}
+
+/** The leg names <index> lets <type> run: its `gates` list, else none. */
+function readGateAllowance(index, type) {
+  const role = index.roles[type]
+  return role && Array.isArray(role.gates) ? role.gates : []
+}
+
+/**
+ * Row G1 at the checkout holding the script of <c> (TOOL-aDistantLatch-1), where that is not <top>: `{ deny }`,
+ * `{ why }` where its manifest does not read, or null. The script resolves against <from>, and the words after it
+ * against the holding checkout, as that manifest's own rows do. <reads> keeps each checkout's index and legs for
+ * the one call of checkRoleGate. An absent index is null, checkRoleGoverned not asked.
+ */
+function checkHeldLeg(c, type, from, top, reads) {
+  const path = require('path')
+  const script = path.resolve(buildNativePath(from), buildNativePath(c.head))
+  const root = resolveRoleRoot('', {}, [{ head: script }])
+  const key = buildComparablePath(root)
+  if (!root || key === buildComparablePath(top)) return null
+  if (!reads.has(key)) {
+    const index = loadRoleIndex(root)
+    reads.set(key, { index, g: index.state === 'ok' ? readGateLegs(root, index) : null })
+  }
+  const { index, g } = reads.get(key)
+  if (index.state === 'absent') return null
+  if (index.state === 'broken') return { deny: renderBrokenIndex(type, index) }
+  if (!g.legs) return { why: g.why }
+  const leg = checkGateLeg({ head: script, argv: [script, ...c.argv.slice(1)] }, g.legs, root, root)
+  const allow = readGateAllowance(index, type)
+  return leg && !allow.includes(leg.name) ? { deny: renderGateDeny(type, c, 'G1 leg', leg, allow, index.shown) } : null
+}
+
 /**
  * THE ONE EVALUATION ORDER of the role-gate arm. Returns null to admit, `{ witness }` to admit with
  * one stderr line, `{ deny }` to refuse.
@@ -3383,15 +3426,21 @@ function resolveRoleRoot(cwd, env, cands) {
  *     launched script's directory, TOOL-dBoundRoles-8 S1) → each candidate tried against G2 and G3
  *     with an empty allowlist, a match refusing and saying no checkout root was found; otherwise one
  *     witness naming the three starts and that G1 and the polling rows are unarmed (§8 F4)
- *  4. loadRoleIndex: absent → null, or deny naming the index and its re-render where the tree is
- *     governed (checkRoleGoverned, TOOL-dBoundRoles-6 S3); broken → deny naming the index
+ *  4. loadRoleIndex at the root: absent → deny naming the index and its re-render where the tree is
+ *     governed (checkRoleGoverned, TOOL-dBoundRoles-6 S3), else steps 5, 6, 7 and 9 are skipped and
+ *     each candidate meets step 8 alone; broken → deny naming the index
  *  5. the allowlist: the index's `gates` list for the type, else empty — `workflow-subagent` and
  *     every type the index does not name may run nothing
  *  6. readGateLegs: no manifest, an absent one or one that does not parse leaves G1 unarmed and
  *     returns a witness naming it; G2 and G3 still bind
  *  7. each simple command: an allowlisted G1 leg is admitted whole; else G2, G3, then G1 refuses
- *  8. a polling hit refuses with renderPollDeny, so a gate row refusing the same command wins
- *  9. G1 unarmed → its witness; else null
+ *  8. ...and one still standing meets G1 at the checkout holding its script, where that is not the root
+ *     (checkHeldLeg, TOOL-aDistantLatch-1), by that checkout's index, allowlist and manifest: index
+ *     absent → no verdict; broken → deny naming it; manifest not read → its reason joins the witness.
+ *     It runs after G2 and G3, so that allowlist admits nothing they refuse
+ *  9. a polling hit refuses with renderPollDeny, so a gate row refusing the same command wins
+ * 10. G1 unarmed at the root or at a holding checkout → one witness naming each reason, and G2 and G3
+ *     as binding only where the root has an index; else null
  */
 function checkRoleGate(cmd, data, env) {
   const path = require('path')
@@ -3413,24 +3462,29 @@ function checkRoleGate(cmd, data, env) {
   // G1 resolves the command's paths against the payload cwd, and against the root when it has none.
   const cwd = raw ? path.resolve(raw) : top
   const index = loadRoleIndex(top)
-  if (index.state === 'absent') {
-    if (!checkRoleGoverned(top)) return null
+  if (index.state === 'absent' && checkRoleGoverned(top)) {
     return { deny: loadMessages().renderRefusal('hooks.scratch-guard.role-gate.index-absent', { type, index: index.shown }, __dirname) }
   }
-  if (index.state === 'broken') {
-    return { deny: loadMessages().renderRefusal('hooks.scratch-guard.role-gate.index-broken', { type, index: index.shown, why: index.why }, __dirname) }
-  }
-  const role = index.roles[type]
-  const allow = role && Array.isArray(role.gates) ? role.gates : []
-  const g = readGateLegs(top, index)
+  if (index.state === 'broken') return { deny: renderBrokenIndex(type, index) }
+  const armed = index.state === 'ok'
+  const allow = armed ? readGateAllowance(index, type) : []
+  const g = armed ? readGateLegs(top, index) : {}
+  const unarmed = new Set(g.why ? [g.why] : [])
+  const reads = new Map()
   for (const c of cands) {
-    const leg = checkGateLeg(c, g.legs, cwd, top)
-    if (leg && allow.includes(leg.name)) continue
-    const row = checkGateRunner(c) ? 'G2 runner' : checkGateSuite(c) ? 'G3 suite' : leg ? 'G1 leg' : null
-    if (row) return { deny: renderGateDeny(type, c, row, leg, allow, index.shown) }
+    if (armed) {
+      const leg = checkGateLeg(c, g.legs, cwd, top)
+      if (leg && allow.includes(leg.name)) continue
+      const row = checkGateRunner(c) ? 'G2 runner' : checkGateSuite(c) ? 'G3 suite' : leg ? 'G1 leg' : null
+      if (row) return { deny: renderGateDeny(type, c, row, leg, allow, index.shown) }
+    }
+    const held = checkHeldLeg(c, type, raw || top, top, reads)
+    if (held && held.deny) return held
+    if (held) unarmed.add(held.why)
   }
-  if (poll) return { deny: renderPollDeny(type, poll.c, poll.row) }
-  return g.legs ? null : { witness: `role-gate row G1 leg unarmed — ${g.why}; rows G2 runner and G3 suite still bind` }
+  if (armed && poll) return { deny: renderPollDeny(type, poll.c, poll.row) }
+  if (unarmed.size === 0) return null
+  return { witness: `role-gate row G1 leg unarmed — ${[...unarmed].join('; ')}${armed ? '; rows G2 runner and G3 suite still bind' : ''}` }
 }
 
 // ---- the frame caller (TOOL-aCountedHours-26) ----------------------------------------------------

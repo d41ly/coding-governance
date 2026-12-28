@@ -728,7 +728,9 @@ stopped. <!-- usage: verb:unattended.sh:--request-publish ee8ebc41 -->
 Every kit's `*.fragment.json` is a pack. Besides its name, event, matcher, marker and hook path, a pack
 names its `owner`, its `class` (`refuse`: its refusal blocks the call; `warn` and `record`: never
 block), its `failure` mode (`closed` or `open`), its `budget-ms` and the policy `key` it reads, or
-`none`. A Stop-time pack may name a `witness`, the record it leaves and the tool that reads it.
+`none`. A Stop-time pack may name a `witness`, the record it leaves and the tool that reads it. A pack
+that does nothing without some environment variable may name it as `needs-env`, in upper-case letters,
+digits and underscores: the pack is not started where that variable is unset or empty.
 
 `settings-merge.py` renders them: the packs go into the target root's `.claude/hook-packs.json`,
 whatever settings file `GOV_SETTINGS_JSON` names, which is where `check-wiring.sh --check` reads it,
@@ -751,6 +753,10 @@ The dispatcher runs the packs whose matcher takes the call, in fragment-path ord
 `refuse` pack ends the run and is the answer; the contexts the packs add are joined. On `UserPromptSubmit` a
 refusal is emitted as the pack gave it, and its context joined; `PostToolUse` packs record and add context
 but never refuse; `StopFailure` and `SessionEnd` packs only record, so nothing they print is emitted.
+
+A pack whose `needs-env` variable is unset or empty is passed over without a journal line, so it can neither
+refuse nor fail. The render grades only the shape of the name: a misspelled one passes, and that pack then
+never runs.
 
 **How a pack says why it refused.** A `refuse` pack declares a `refusal` list, one entry per rule it
 refuses under: `rule` (lowercase words joined by `-`, once per pack), `remedy` (one line, at most 200
@@ -777,7 +783,13 @@ bytes, a rule declared twice, or when a `warn` or `record` pack carries one. To 
 declares, run `python <prefix>/settings-merge.py --resolve-pack <fragment>`: it prints one
 `refusal.<rule>=<actor> · <remedy>` line per rule, or the refusal naming the file and the field.
 `check-wiring.sh` checks both ways that every declared rule is spelled as a `rule —` line in the pack
-script's directory and that every such line is declared.
+script's directory and that every such line is declared. A source may also compose the line, joining the
+rule to it at run time: `"rule — " + rule`, `"rule — %s"`, or a `{rule}` or `${rule}` placeholder after
+the dash. In that source a declared rule counts as spelled where it stands whole between two equal
+quotes, such as `"no-binding"`, and only if the command of a pack that declares the rule names the
+source: `act-binding.js` as its script, or `inflight.py` as the argument of `pyrun.sh`. A quoted name in
+any other file of the directory does not count. The check cannot see an undeclared rule in a composing
+source, nor tell a rule's name quoted there for another purpose from its spelling.
 
 **How a hook or a harness adds a message.** A hook's message text, and a Workflow harness's prompt
 text, is never written in its code. It is a section of a template in the playbook kit's `templates/`
@@ -969,7 +981,8 @@ machine only, as `<utc> <line> · attendance <value>`.
 
 ## Starting a build: `run.py`, its client, and the hosted path
 
-The supervisor drives a build whether you attend it or not; your session is its client. Start a build,
+The supervisor drives a build whether you attend it or not, wherever this node can start one; your session is
+then its client. Start a build,
 from the runtime kit's directory or by its path: <!-- usage: script:tools/runtime/run.py f87d01c9 -->
 
 ```text
@@ -979,23 +992,35 @@ python run.py <slug>
 **The verb.** It decides who drives, takes the build lease (`unattended.sh --lease acquire build
 <slug>`; a refusal prints the lease's own line and exits 1), and hands the build over. When the
 supervisor drives, it runs the node tick for that build alone, `resume-tick.sh --build <slug>`, which
-starts the build's supervisor or finds it live, and prints `run — <slug> · supervisor · epoch <n>`. No
+starts the build's supervisor or finds it live, and then prints one `run —` line that names the driver. No
 other build's supervisor is started, and the tick's other steps wait for the scheduled tick. Its last line
 is always the `next —` line `next.py --tail` prints. Running it again is safe: the lease is yours already
 and the tick finds the supervisor live, so a second one never starts.
 
-The line `run — <slug> · supervisor · epoch <n>` says who drives the build, not that its supervisor
-started. Read all the lines above it together. If any reads `· started` or `· live`, the supervisor runs,
-whatever else is printed. If none does, `· starting elsewhere` means another tick is starting it,
-`· liveness unknown` means the tick could not tell whether it runs and started none, and `resume-tick:
-timed out` means the tick outlasted its bound and may have started it all the same, so run the verb again
-and look for `· live`. Otherwise the remaining `supervisor —` and `resume-tick:` lines say why none was
-started; `resume-tick: exited <n>` carries the tick's own reason.
+**The `run —` line** says who drives, as the tick answered. It takes one of three forms:
+
+```text
+run — aFoo · supervisor · epoch 1
+run — aFoo · this session drives · not started: run.host requesting-node not registered · next: python <path>/next.py aFoo
+run — aFoo · driver not known · resume-tick: timed out after 600 s · next: python <path>/run.py aFoo
+```
+
+- **`supervisor`**: the build's supervisor started, was live already, or is being started by another tick. Your
+  session is its client.
+- **`this session drives`**: no supervisor started, for the reason the line gives. Your session drives the build
+  itself, from the command after `next:`. `run.py` writes the marker described under "The hosted path" with the
+  one line `driver session`, so a tick registered later starts no second driver.
+- **`driver not known`**: the tick could not tell whether a supervisor runs, or it outlasted its bound and may
+  have started one. Run the verb again, as the line says.
+
+Once you have repaired what the reason names, `run.py <slug>` removes the marker, asks the tick again and hands
+the build to the supervisor. The lines above the `run —` line are the tick's own;
+`resume-tick: exited <n>` carries its reason when it refused.
 
 **Who drives.** `run.py` reads `runtime.act-harness` through the policy kit and then two rows of that
 harness's capability table, `subagent-start` and `schema-return`: the spike's proof that a role-typed
 Workflow agent runs inside a headless act session and that its return reaches the session. Both `yes`,
-the supervisor drives. Any other value, `unmeasured` included, or a `runtime.act-harness` the policy kit
+the build is handed to the supervisor, and the `run —` line above says whether one drives. Any other value, `unmeasured` included, or a `runtime.act-harness` the policy kit
 refuses, and your session hosts the driver instead, printing which row decided it:
 
 ```text
@@ -1018,13 +1043,15 @@ prints the `step —` line while you attend with `announce`, and prints the harn
 its last line; the Skill passes them unchanged. The act-binding pack then judges that `Workflow` call in
 your session against the act's binding, named call and the marker's epoch: a call after the lease's
 epoch moved is denied `stale-epoch`, and a call carrying no `act` is your own and keeps
-`runtime.attended-judge`'s answer. The hosted path still runs the build harness's attended mode, with
-the checks that mode loses, until the spike's rows read `yes`.
+`runtime.attended-judge`'s answer. A marker reading `driver session` names no epoch, so no act is hosted
+there: `--host-act` refuses, exit 2, `run — refused · <slug> · this session drives the build, so no hosted act
+is minted · next: python <path>/next.py <slug>`. A hosted build with a run passes `mode: 'unattended'` in each
+harness call. Only a build with no run uses the harness's attended mode, and loses the checks that mode leaves out.
 
 **One driver per build.** The node tick skips a slug whose hosted marker exists, printing `supervisor —
 <slug> · hosted in session`; `run.py --host-act` refuses, exit 2, `run — refused · <slug> · supervisor
 <pid> drives it`, while the slug's supervisor is alive; and `run.py <slug>` under the supervisor clears
-a marker an earlier hosted run left. So a model session never drives a build a supervisor can drive.
+a marker an earlier run left. So a model session never drives a build a supervisor can drive.
 
 **The actor kinds.** Every item names an actor of one of five kinds, registered as `point.actor-kinds`:
 the supervisor launches a role act for `role`, runs a command item through its adapter row for `command`
@@ -1364,8 +1391,12 @@ same notice, and a `limit-hold` journal line names the unmeasured row.
 
 **The hook entry's timeout.** The dispatcher runs an event's packs one after another, so `settings-merge.py`
 writes `"timeout"` on each event's dispatcher entry as the SUM of its packs' `budget-ms`, in seconds rounded up,
-plus 10 for the dispatcher, wherever that passes the harness's default hook timeout (60 s, UNVERIFIED), so no
-hold is cut short. Packs of 300000 and 400000 on one event render `"timeout": 710`.
+plus 10 for the dispatcher, wherever that passes the harness's default for that event, so no hold is cut short.
+The default is 600 s, except 30 s for `UserPromptSubmit`, `Interrupt`, `PreModelSwitch` and `PostModelSwitch`,
+10 s for `MessageDisplay` and 1.5 s for `SessionEnd`, whose hooks share it. Packs of 300000 and 400000 on one event
+render `"timeout": 710`; packs of 20000 and 15000 render 45 on `UserPromptSubmit` and nothing on `PreToolUse`. An
+`update` that lands `settings-merge.py` renders the wired entries again, unless `GOVKIT_RERENDER=0` is exported,
+and leaves an unwired hook unwired.
 
 ## The node ledgers: `runtime.admission-scope`, the shares and `ledgers.py status`
 
@@ -1456,10 +1487,10 @@ none. `--json` prints the hash and the three parts. Run it twice and it prints t
 one stage's `fan`, role or effort level and it prints another.
 
 **The role-harness rows.** `point.role-harnesses` in this kit's `points.toml` holds one row per harness
-script the roles kit's `workflows.toml` names (`tier2-review`, `unattended-build`, `unattended-unit`):
+script the roles kit's `workflows.toml` names (`tier2-review`, `unattended-build`, `unattended-unit`, `experiment`, `plan-streams`):
 its `script`, spelled as the `harness` token, and its `fan`, the most agents the script spawns at each
 stage key, which is what the script's own literals spawn. `shape.py --check-rows` grades them and
-prints `3 row(s) · 0 finding(s)` over a clean tree; it exits 1 naming a declared harness with no row, a
+prints `5 row(s) · 0 finding(s)` over a clean tree; it exits 1 naming a declared harness with no row, a
 row naming no declared harness, and a stage key whose `fan` differs from the stage row's. A harness
 with no row has no known fan, so every call to it differs in `fan`.
 
@@ -2158,7 +2189,8 @@ reason and the instruction to give it as the act's final answer. Its own refusal
 `handoff.py route-refusal --return <file>`, which draws one `re-dispatch` on the build's rework budget and ends its
 line `draw none · budget drawn`. It reads the build from the work order the return's `answers` names. The file the
 breaker writes has no `answers`, so over that file, or any return without one, it exits 2 and draws nothing. The
-pack reads one file and starts no process. It ships with the runtime kit and is wired like any pack:
+pack reads one file and starts no process. It declares `"needs-env": "GOV_ACT"`, so a session that holds no act
+never starts it. It ships with the runtime kit and is wired like any pack:
 `python <prefix>/settings-merge.py --fragment <prefix>/runtime/breaker-gate.fragment.json`. The dispatcher runs
 packs in fragment-path order, so a pack that sorts before it may answer an ended act's call first; that call is refused all the same.
 
@@ -2199,8 +2231,12 @@ python lifecycle.py resume <slug>
 python lifecycle.py withdraw <slug>
 python lifecycle.py supersede <slug> --by <successor slug>
 python lifecycle.py attend <slug> [--value announce|confirm-steps|confirm-acts]
+python lifecycle.py attend <slug> --confirm <item tag> [--confirm <item tag> ...]
 python lifecycle.py unattend <slug>
 ```
+
+Add `--repo <path>`, the folder of the worktree the build is in, and the command runs from any folder. The lines a
+held run prints for you carry it already.
 
 **The terminal proof.** Every verb first checks that standard error is your interactive terminal. Without that
 proof it prints `life — proposal · …` with the record it would have written, and exits 2 having written nothing.
@@ -2253,7 +2289,39 @@ build's mail, and the holder's ack wakes it.
 - `repository`: in force for every build.
 
 `python lifecycle.py attendance --build <slug>` prints the newest override in force, or the policy value of
-`attendance` when none is. The breakpoints read their `attendance` value through it.
+`attendance` when none is. The breakpoints read their `attendance` value through it. A terminal belongs to no
+session, so while `attendance.scope` reads `session`, `attend` and `unattend` typed there are refused, naming the
+key: the record could never be in force.
+
+**A run that waits for you.** Ask in chat to attend a build, and the session opens it held
+([opening a build](open-build.md)). The hold prints one line for you. Copy it into any terminal, from any folder:
+
+```text
+python "C:/repo/.claude/worktrees/aFoo/tools/runtime/lifecycle.py" attend aFoo --value confirm-steps --repo "C:/repo/.claude/worktrees/aFoo"
+```
+
+The run goes on once your record is there, and only then. `unattend` in place of `attend`, with no `--value`, lets
+it go on without you. The session learns of it from a command it leaves running in the background, the
+`attendance --build <slug> --since <commit> --wait` line the hold prints beside yours. That command reads this
+clone's copy every 15 seconds and asks the remote every 5 minutes (both PINNED). It says once what does not answer
+and goes on, and gives up after `flow.wait-ceiling` hours. If somebody rewrote the ref of your records since the hold, no
+later record can end it, so it stops with exit 2 and prints the way out. If the session was closed meanwhile, ask any session to resume the build.
+
+**Confirming a pause.** Under `confirm-steps` and `confirm-acts` the build stops at each gate the value adds, and
+the refusal prints your line, with one `--confirm <item tag>` for each gate. It writes the value in force again with
+the tags you confirm and the commit the build stands at. A tag that no gate is held at is refused, naming the ones
+that are. Only this record releases such a gate, and only in the run it was given in.
+Some pauses come late. A run that goes straight from its opening into building asks you to confirm the design at the
+close, and under `confirm-acts` the acts before the close go on and are confirmed there together. Nothing lands before
+your confirmation where the session heeds the close (TOOL-aProppedDoor-12).
+
+- `attendance --build <slug> --confirms` lists the confirmations, newest first: `confirm · <tag> · <commit> · <record>`.
+- `attendance --build <slug> --adds ask-live` exits 0 while you attend under a value that lets a session ask you.
+- `--cached` on any of these reads fetches nothing.
+
+**Questions while you attend.** A session with a run in progress may not ask you a question. The guard that refuses it
+allows one while you attend the build under a value that adds `ask-live`, and once this node saw the run land. It
+answers both without starting the driver.
 
 **Witnesses.** `python lifecycle.py witness <slug> item.life.request` answers whether the build holds a request.
 `python lifecycle.py witness <slug> item.life.close` answers whether its close is recorded with no lease of it
@@ -2920,6 +2988,8 @@ a skill over the unattended kit's driver, `unattended.sh`, until the build that 
 `run-lease.js` module they share, live in the runtime kit's folder. Each fragment names `{kit}/runtime/` and the
 owner `runtime`, and `settings-merge.py` renders all four into `.claude/hook-packs.json`, behind the one
 `dispatch.js` entry of `PreToolUse`, `PostToolUse`, `Stop` and `StopFailure`. `check-wiring.sh` grades them.
+The stop guard refuses a run's turn end at most `STOP_GUARD_BLOCKS` times between two commits, six by default, so
+each new commit starts the count again and a session that commits nothing is let out.
 
 **`driver.sh`.** A pack reaches the unattended kit's driver only through `driver.sh` beside it.
 `bash driver.sh --dir` prints the unattended kit's folder, read from the install receipt first, then found
@@ -2963,7 +3033,9 @@ restart, do not register `gov-resume-tick`. A conf that still sets one of the ke
 
 **`/unattended` is a client of `run`.** After preflight and kickoff, the skill's slug path ends with
 `run <slug>` (`python <prefix>/runtime/run.py <slug>`), which hands the build to the node's supervisor. The
-supervisor drives every pass, and the session watches with `unattended.sh --status <slug>`.
+supervisor drives every pass, and the session watches with `unattended.sh --status <slug>`. Where the `run —`
+line reads `this session drives`, no supervisor started and the session goes on itself, from the `next.py`
+command the line ends with.
 
 **The upgrade steps.** Three steps carry an existing install across. All three run
 `govkit/steps/unattended_dissolve.py`, and each has a `down` that restores its files byte-identical:
@@ -2975,6 +3047,9 @@ supervisor drives every pass, and the session watches with `unattended.sh --stat
 - `unattended/resume-schedule-retired` removes the five keys and their comments from `.unattended.conf`. It
   prints one line per held run naming the durable tasks an agent may have filed, which sit in your harness's
   scheduler and must be deleted by hand.
+
+The two `runtime/` steps carry `needs-kit = "unattended"`: `update` owes them only where your receipt
+claims the unattended kit, and leaves them out of the walk everywhere else.
 
 A fourth step, `runtime/node-salt-to-secret-ref` (`govkit/steps/node_salt.py`), carries a node salt stored
 under the old names to the secret reference `node_salt`, printing `upgrade — node_salt carried from the old

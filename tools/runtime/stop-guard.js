@@ -3,7 +3,7 @@
  * stop-guard — a `Stop` hook that refuses the turn end of a session bound to a non-terminal
  * unattended run, and continues the conversation with the absent-owner instruction instead.
  *
- * gov:kit runtime@1.10 — the runtime kit's marker, which `govkit selfcheck` pairs with the
+ * gov:kit runtime@1.15 — the runtime kit's marker, which `govkit selfcheck` pairs with the
  * `KIT_RUNTIME_VERSION` constant the kit's descriptor names in `version_from`.
  *
  * Contract: the spec for TOOL-aWokenSentinel-3 under the build folder of that slug.
@@ -43,9 +43,9 @@
  *
  * THE LIVENESS CACHE (TOOL-aLightenedLoop-5). The driver's stdout is kept in
  * `<git-dir>/unattended/liveness.<slug>.json` under a sha256 of every input its verdict reads but
- * the clock and the moves: the session, the run-state file, HEAD, `git show-ref --head` (this
- * hook's one git spawn), the common dir's landed log, the conf, the git config and the driver's
- * own two files. A stored LIVE expires before a fresh read could say STALE; STALE and any failed
+ * the clock and the moves: the session, the run-state file, HEAD, `git show-ref --head` (a git
+ * spawn of its own beside `readHead`'s), the common dir's landed log, the conf, the git config and
+ * the driver's own two files. A stored LIVE expires before a fresh read could say STALE; STALE and any failed
  * read are never stored. A cache hit does not reproduce a probe fault: while an entry is valid, a
  * stop is served the last good verdict where a dead or slow driver would have allowed with
  * `liveness-unreadable`. `STOP_GUARD_LIVENESS_CACHE=off` in the hook's environment restores the
@@ -63,10 +63,14 @@
  *
  * TWO BOUNDS, SIDE BY SIDE. The HARNESS ends a turn after 8 consecutive stop-hook blocks
  * (HARNESS_CONSECUTIVE_CAP, measured in the aReplayedCard orientation record cited beside it), so
- * inside one turn no knob above 8 is reachable. THE HOOK bounds the session's LIFETIME blocks:
- * the count is derived from the sidecar and persists across resumes, so BLOCKS_DEFAULT = 6 sits
- * below the harness cap and the hook's ANNOUNCED exhaustion — a sidecar line and a reason naming
- * `--abort` — precedes the harness's silent one.
+ * inside one turn no knob above 8 is reachable. THE HOOK bounds the session's blocks BETWEEN TWO
+ * COMMITS (TOOL-aProppedDoor-8): the count is derived from the sidecar, persists across resumes and
+ * starts again once the worktree stands on another commit, so a run that goes on working keeps its
+ * guard for weeks and a session that commits nothing is let out. BLOCKS_DEFAULT = 6 sits below the
+ * harness cap, so at one commit the hook's ANNOUNCED exhaustion — a sidecar line and a reason naming
+ * `--abort` — precedes the harness's silent one. Who made the commit is not read: a merge into the
+ * branch and a reset renew the count too. A commit that cannot be read renews nothing, so there
+ * every block of the session counts.
  *
  * THE KNOB diverges from the driver's `read_bound_key` in ONE way: a declared value that is not a
  * positive integer ALLOWS with reason `knob-malformed` and one stderr line. The driver exits 2 on
@@ -76,10 +80,11 @@
  * THE SIDECAR. Every stop on a bound session, allowed or blocked, appends one compact JSON line to
  * `<git-dir>/unattended/stop.<slug>.log` carrying the payload's `session_crons` VERBATIM — the
  * harness's own listing of the cron store no script can reach, which is what `--landed` checks
- * `keepalive-reaped` against (TOOL-aWokenSentinel-7). The block count is derived from that file
- * and from nothing else. An UNWRITABLE sidecar allows with `sidecar-unwritable` on stderr: a
- * bound the hook cannot derive is a bound it cannot enforce, and a hook that blocks without one
- * loops.
+ * `keepalive-reaped` against (TOOL-aWokenSentinel-7). That key stays LAST: the driver's
+ * `read_stop_listing` takes everything after it. The block count is derived from that file and the
+ * worktree's commit, and from nothing else. An UNWRITABLE sidecar allows with `sidecar-unwritable` on
+ * stderr: a bound the hook cannot derive is a bound it cannot enforce, and a hook that blocks without
+ * one loops.
  *
  * WHAT THIS DOES NOT CHECK. It does not fire for a sub-agent (`Stop` is the main agent's event;
  * a payload carrying `agent_id`, or any event but `Stop`, exits 0 silently). It does not grade the
@@ -335,10 +340,30 @@ function parseLiveness(stdout) {
   return { verdict, phase: read('phase') || 'unknown' }
 }
 
-/** The block count for this session: lines of the sidecar with its `session` and decision `block`. */
-function measureBlocks(sidecar, sessionId) {
-  return lease.readSidecarLines(sidecar)
-    .filter((l) => l && l.session === sessionId && l.decision === 'block').length
+/**
+ * The commit the worktree of `gitDir` stands on, or '' where git reads none. `--git-dir` is explicit
+ * for the reason `deriveLivenessKey` gives: git must never walk up and answer for another repository.
+ */
+function readHead(gitDir) {
+  const r = spawnSync('git', ['--git-dir=' + gitDir, 'rev-parse', '--verify', '--quiet', 'HEAD'],
+                      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true })
+  return !r.error && r.status === 0 ? String(r.stdout || '').trim() : ''
+}
+
+/**
+ * The block count for this session at commit `head`: its sidecar lines of decision `block`, newest
+ * first, back to the first one made at another commit. A line with no `head`, or an empty one, is
+ * counted, and with an empty `head` every line is, so an unreadable commit never renews the count
+ * and the guard always lets go.
+ */
+function measureBlocks(sidecar, sessionId, head) {
+  let blocks = 0
+  for (const l of lease.readSidecarLines(sidecar).reverse()) {
+    if (!l || l.session !== sessionId || l.decision !== 'block') continue
+    if (head && l.head && l.head !== head) break
+    blocks++
+  }
+  return blocks
 }
 
 /**
@@ -433,7 +458,7 @@ function checkSession(data, sessionId) {
   const knob = lease.readBoundKey(repo.root, KNOB, BLOCKS_DEFAULT)
   if (knob.source === 'default') {
     process.stderr.write(`unattended: NOTE - this project declares no ${KNOB}, so a bound session is ` +
-      `blocked at most ${BLOCKS_DEFAULT} times per run and session. Declare one in ${lease.CONF_BASENAME} to change it.\n`)
+      `blocked at most ${BLOCKS_DEFAULT} times between two commits. Declare one in ${lease.CONF_BASENAME} to change it.\n`)
   } else if (knob.source === 'malformed') {
     process.stderr.write(`stop-guard: ${KNOB} is declared as '${knob.raw}', which is not a positive integer, ` +
       'so this stop is allowed with reason knob-malformed rather than refused — a conf typo must not ' +
@@ -443,6 +468,7 @@ function checkSession(data, sessionId) {
   // The unattended kit's directory, resolved once per stop through driver.sh (TOOL-dWellOiledMachine-28 S3).
   const driverDir = readDriverDir(__dirname, repo.root)
   const driverRel = driverDir ? path.relative(repo.root, driverDir).replace(/\\/g, '/') || '.' : ''
+  const head = readHead(repo.gitDir)
   let first = null
   // Two records claiming one session cannot come from the driver; a hand-edited tree that produces
   // them is read whole, and the first that is open is the one named.
@@ -450,13 +476,13 @@ function checkSession(data, sessionId) {
     const sidecar = lease.deriveSidecarPath(repo.gitDir, 'stop', l.slug)
     const run = readLiveness(__dirname, repo, l, sessionId, driverDir)
     const liveness = run.ok ? parseLiveness(run.stdout) : null
-    const before = measureBlocks(sidecar, sessionId)
+    const before = measureBlocks(sidecar, sessionId, head)
     const verdict = checkStop(liveness, tasks, knob, before)
     const blocks = verdict.decision === 'block' ? before + 1 : before
     const line = {
       utc: lease.renderUtc(), session: sessionId, decision: verdict.decision, reason: verdict.reason,
       phase: liveness ? liveness.phase : 'unknown', verdict: liveness ? liveness.verdict : 'unreadable',
-      blocks, background_tasks: tasks, stop_hook_active: active,
+      blocks, background_tasks: tasks, stop_hook_active: active, head,
       session_crons: data.session_crons === undefined ? null : data.session_crons,
     }
     try {
@@ -475,6 +501,7 @@ function checkSession(data, sessionId) {
 
 if (require.main === module) main()
 module.exports = {
-  runLiveness, readDriverDir, deriveLivenessKey, readLiveness, parseLiveness, measureBlocks, checkStop, renderBlock, checkSession, main,
+  runLiveness, readDriverDir, deriveLivenessKey, readLiveness, parseLiveness, readHead, measureBlocks,
+  checkStop, renderBlock, checkSession, main,
   KIT_STOP_GUARD_VERSION, BLOCKS_DEFAULT, HARNESS_CONSECUTIVE_CAP, LIVENESS_BOUND_MS, REASONS, KNOB,
 }

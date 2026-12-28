@@ -1,6 +1,6 @@
 # run-gates kit
 
-`gov:kit run-gates@1.87` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
+`gov:kit run-gates@1.89` — the marker a deployer greps; paired with `KIT_RUN_GATES_VERSION` in
 `run-gates.sh` and asserted EQUAL by `<prefix>/check-kit-versions.sh`. Presence of a marker is not
 agreement between a marker and a constant, and this repo has twice had a half-bumped pair pass a
 presence-only check.
@@ -264,7 +264,7 @@ file that had one, byte-identically, under the markers `<prefix>/lib/resolve-pyt
 | `run-held-wsl.sh` | the held tier split in two: its Linux-safe legs in WSL2 from an ext4 mirror, the declared Windows-only legs natively, one combined verdict; see below |
 | `held_halves.py` | the split's partition, host resolution, combiner and parity record, with a `--selftest` that builds its own synthetic halves |
 | `windows-only-legs.txt` | gov's declaration of the held legs that run natively, one `<leg> TAB <reason>` row each; withheld from the payload |
-| `regen.py` | the generated-output verb behind `--regen`, `--regen-check` and `--regen-list`: it reads the staged `[[generated]]` and `[[regenerate]]` rows of every tracked kit descriptor and regenerates them in stage order, or proves each fresh without writing; `regen.py --fresh <rev>` says which of the paths on its standard input are generated files that equal their render in one commit; see "Generated outputs" below |
+| `regen.py` | the generated-output verb behind `--regen`, `--regen-check` and `--regen-list`: it reads the staged `[[generated]]` and `[[regenerate]]` rows of every tracked kit descriptor and regenerates them in stage order, or proves each fresh without writing; `regen.py --fresh <rev>` says which of the paths on its standard input are generated files that equal their render in one commit, and `regen.py --expected <base> <tree> <folder>` which of them hold the bytes one commit's renderers give over another tree's build folder; see "Generated outputs" below |
 | `pass_legs.py` | the pass-leg declaration: derives which legs a unit pass runs from recorded reds per evidenced second and writes `pass_leg` onto their manifest rows; see "The pass legs" below |
 | `pass-legs.sh` | the pass-leg runner: runs the declared pass legs over one pass's diff through `run-gates.sh`, in this tree or with `--at` in a copy of a finished commit, writes a run record and prints an overrun or a held leg as a finding; see "The pass-leg runner" below |
 | `pass-leg-evidence.txt` | gov's recorded reds per leg, written by `pass_legs.py --write`; withheld from the payload |
@@ -386,6 +386,46 @@ started with. `GATE_REGEN_JOBS` and `GATE_REGEN_BOUND` bind here too.
 
 **What it does not check:** what the declared check does not compare, and whether the generator is honest. The
 checkout runs the commit's own programs, so a commit that changes a generator and its output to match reads fresh.
+
+### `regen.py --expected <base> <tree> <folder>` — did the opening of a build write only its render?
+
+The unattended kit asks this of the files a new build's branch changed outside its own folder
+(TOOL-aProppedDoor-1). Where `--fresh` asks each file's declared check, this compares the bytes, so an edit a
+check does not grade is found too. The paths come on standard input, one per line, relative to the repository root:
+
+```bash
+printf '%s\n' <path> <path> | python <prefix>/run-gates/regen.py --expected <base> <tree> <memory root>/builds/<slug>
+```
+
+```text
+regen: expected · memory/LIVE.md
+regen: differs · memory/backlog/TOOL.md · the render gives 1a2b3c4d and the tree holds 5e6f7a8b
+regen: --expected bafb40d4 + memory/builds/aFoo · 2 asked · 1 expected · 1 item(s) written
+```
+
+`<base>` is a commit and `<tree>` a commit or a tree, such as the output of `git write-tree`. The verb checks
+`<base>` out in the kind of scratch repository `--fresh` makes, lays `<tree>`'s `<folder>` over it and commits that
+on a second branch. Then it runs the `write` of each row that covers an asked path, in stage order, and compares the
+blob and the mode of every asked path with `<tree>`'s:
+
+- the rows, the programs and the hook fragments are `<base>`'s. `<tree>`'s are not read, since they could declare
+  or render their own hand edit;
+- an asked path under `<memory root>/builds/` that no row covers selects the row of `<memory root>/LIVE.md`, whose
+  generator also writes the README of each build;
+- `.claude/hook-packs.json` and `.claude/settings.json` are rendered last, by `settings-merge.py`, over each fragment
+  that `<tree>`'s pack table names and `<base>` tracks. A fragment the table does not name is left out, because a
+  project may leave a hook unwired.
+
+`GATE_REGEN_JOBS` and `GATE_REGEN_BOUND` bind here too, and the clone gains nothing, as with `--fresh`. The checkout
+is of the whole of `<base>`, so a question costs that and one run of each write.
+
+| exit | when |
+|---|---|
+| 0 | the question was answered, whatever the answer |
+| 2 | REFUSED: a `<base>` that is no commit, a `<tree>` that is no tree, a `<folder>` that is absolute, holds `..`, is absent from `<tree>` or is not one build's own, a write that fails while its own check does not read fresh, and each refusal of `--fresh` but its revision's |
+
+**What it does not check:** whether `<base>`'s renderers are honest, and a generated file nobody asked about, such as
+an index the opening left stale.
 
 ### Every bar proves them fresh before it queues
 

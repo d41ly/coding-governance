@@ -539,8 +539,9 @@ its first run of the new gate. Skip this whole section if you are scaffolding fr
    renders `LIVE.md` and the `ledger/<month>.md` shards from each build's `README.md` front matter plus
    every spec's `**Status:**` header. Nothing about work state is authored after this, so nothing about
    it can rot.
-3. **Front matter is the prerequisite, and it is per build.** `slug` · `node` · `opened` · `streams` ·
-   `roster` · `ids` are ALL REQUIRED on every `builds/<slug>/README.md`. `status:` is required *only*
+3. **Front matter is the prerequisite, and it is per build.** `slug` · `opened` · `ids` are
+   REQUIRED on every `builds/<slug>/README.md`. Type no `node`, `roster` or `streams`: the generator
+   derives them, and refuses them typed on a new README. `status:` is required *only*
    when no spec under that build carries a parseable `**Status:**` header. Once one does,
    `gen_build_index.py --write` takes the scaffold's `status: OPEN` out, and `--check` names the README
    as drift until it has. Any other `status:` value beside such a spec is refused, because that is two
@@ -735,7 +736,7 @@ exits 0, so an installed-but-undeclared kit is a legal state rather than a red.
 ## 3g — The roles kit (default)
 
 The role catalogue: one agent definition per governed role, the workflow table that says which role
-drives which workflow, and the `/build` Skill an attended session follows after kickoff's go. It is
+drives which workflow, and the `/build` Skill, which opens and follows a build its owner asked to attend. It is
 in the default selection, so `govkit apply` installs it, and `govkit update --write` installs it into
 a tree whose receipt predates it, printing `default-gained`.
 
@@ -755,8 +756,8 @@ a tree whose receipt predates it, printing `default-gained`.
 3. **Restart before spawning.** A Claude Code session reads its agent registry when it starts, so
    a session that ran the install or the update cannot spawn a newly rendered agent type. Start a
    new session first.
-4. **`/build` needs the review harness.** The Skill drives the three harnesses the workflow table
-   names, and they ship in the `review-harness` kit, which is not a default. Without it the role
+4. **`/build` needs the review harness.** The Skill drives harnesses the workflow table names,
+   and they all ship in the `review-harness` kit, which is not a default. Without it the role
    agents, the handoffs and the gates still work, and `check-wiring.sh` prints one `note` per absent
    harness. Add `review-harness` to `kits` in `.governance/deploy.toml` to use `/build`.
 
@@ -807,6 +808,29 @@ it reads at each launch, so `govkit` refuses a selection naming `runtime` withou
    and 2 naming `policy` where none does.
 3. **Its suite is gov's.** `selftest.py` and its fixtures are withheld from the install, so the
    `runtime selftest` leg runs on gov's bar and not yours.
+
+<!-- govkit:entry improve -->
+## 3l — Adopt the improve kit (optional)
+
+Three commands: one grades one commit against its parent, is it a proven improvement and which kind, one ranks the
+code files of a range by where to look for one, and one runs the improvement step of a build.
+`help/improve.md` is its page. It needs git and Python 3.12 or newer, no conf and no wiring: it runs
+by path and works in copies outside the repository. The third alone writes into it, in the build's own folder.
+
+1. `cp -r <gov>/<prefix>/improve <project>/<prefix>/improve`, then
+   `rm -f <project>/<prefix>/improve/selftest.py`, gov's own suite, which `kit.toml` withholds from
+   `govkit apply` but a `cp -r` does not. A selection adds `improve` to `kits` in
+   `.governance/deploy.toml`.
+2. `python <prefix>/improve/prove.py <commit>`. It finds the commands that exercise a changed Python
+   file in `<prefix>/gate-legs.json` and in the file's own `--check`; with no manifest, in the second
+   alone. A changed file with neither reads `unproven`.
+3. `python <prefix>/improve/measure.py <base>..<head>`. It ranks the code files the range changed and names
+   the four to look at first. It finds the commands in the same way, at the head, and starts one only under
+   `--order aimed`.
+4. **The improvement step of a build, optional.** Beside the unattended kit, a build whose README carries `improve: <date>`
+   owes one step before its closing review, and the driver finds `improve.py` by itself. The policy keys `improve.close`
+   and `improve.gates` say when it is owed and whether a proven gate change waits for you. With no policy kit their
+   defaults hold, `opt-in` and `auto`.
 
 <!-- govkit:entry branch-reconcile -->
 ## 3h — Adopt the branch-reconcile kit (optional)

@@ -1,0 +1,536 @@
+# **Serves:** log TOOL-aHonedEdge-4
+# **Caused-by:** TOOL-aHonedEdge-4
+From d89de02127e321203579cea22c6b0087915e2160 Mon Sep 17 00:00:00 2001
+From: 1-plain <1-plain@example.invalid>
+Date: Sun, 27 Dec 2026 12:53:47 +0200
+Subject: [PATCH] refactor(gov-tag): the mock library loads for the fixture
+ alone
+
+Every verb of the tag resolver loaded unittest.mock, which only the four
+plants of --fixture use. main imports it once the parsed flags name the fixture.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: repeated reads or parses
+Predicted: a check, show, where or refs opens none of the files of unittest, its mock module and what that module imports
+Claims: work
+---
+ tools/playbook/gov_tag.py | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/tools/playbook/gov_tag.py b/tools/playbook/gov_tag.py
+index 6ad7d394e2..d8256989c2 100644
+--- a/tools/playbook/gov_tag.py
++++ b/tools/playbook/gov_tag.py
+@@ -45,7 +45,6 @@ import subprocess
+ import sys
+ import tempfile
+ import types
+-import unittest.mock
+ 
+ KIT_DIR = pathlib.Path(os.path.abspath(__file__)).parent
+ sys.path.insert(0, str(KIT_DIR))
+@@ -2709,6 +2708,7 @@ def print_heading_anchors(path) -> int:
+ 
+ 
+ def main(argv=None) -> int:
++    global unittest
+     ap = argparse.ArgumentParser(prog="gov_tag.py", description="the tag resolver (gov tag)")
+     ap.add_argument("verb", nargs="?", choices=("show", "where", "refs", "check", "bundle", "anchors", "namespaces"))
+     ap.add_argument("address", nargs="?")
+@@ -2725,6 +2725,7 @@ def main(argv=None) -> int:
+     ap.add_argument("--plant", default="none")
+     ap.add_argument("--set", action="append", default=[], metavar="KEY=VALUE")
+     a = ap.parse_args(argv)
++    if a.fixture: import unittest.mock  # noqa: E701  the plants alone patch, so no other verb loads it
+     sets = {}
+     for item in a.set:
+         key, eq, value = item.partition("=")
+-- 
+2.56.1.windows.1
+
+From 322f5a56419bad6f2765562377f80585b369645c Mon Sep 17 00:00:00 2001
+From: 1-plain <1-plain@example.invalid>
+Date: Sun, 27 Dec 2026 12:54:56 +0200
+Subject: [PATCH] refactor(policy): the arms of one run share their reads
+
+Sixteen arms grade one tree, and each asked git for the landed revision and the
+file lists, parsed the catalogue and opened the tracked code files for itself.
+main now keeps each answer for the run. The fixture calls run_arm and never
+main's loop, so the trees it edits between arms are still read afresh, and a
+refusal, being an exception, is never kept.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: repeated reads or parses
+Predicted: each tracked code file is opened by the size-cap, mirror and copy arms once and not up to four times, the catalogue is parsed once, and each repeated git read starts one process
+Claims: speed, work
+---
+ tools/policy/check_policy.py | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/tools/policy/check_policy.py b/tools/policy/check_policy.py
+index db685f9c62..cbe3f3b6a7 100644
+--- a/tools/policy/check_policy.py
++++ b/tools/policy/check_policy.py
+@@ -304,6 +304,7 @@ Later units add arms to ARMS and cases to CASES.
+ import ast
+ import contextlib
+ import fnmatch
++import functools
+ import hashlib
+ import importlib.util
+ import io
+@@ -8798,6 +8799,9 @@ def main(argv):
+     if not repo or not Path(repo).is_dir():
+         print(f"policy-check: no repository to grade ({repo or 'the working directory is in none'})", file=sys.stderr)
+         return 2
++    # the arms grade one tree and write nothing, so a read two of them make is made once
++    for reader in ("derive_landed_revision", "load_catalogue", "read_blob_at", "read_text_or_none", "run_git"):
++        setattr(policy, reader, functools.cache(getattr(policy, reader)))
+     red = 0
+     for arm in ARMS:
+         verdict, findings = run_arm(arm, repo, KIT)
+-- 
+2.56.1.windows.1
+
+From 9e36b787ea9d25d0e48916b2240983a8a636f6a6 Mon Sep 17 00:00:00 2001
+From: 1-plain <1-plain@example.invalid>
+Date: Sun, 27 Dec 2026 12:57:51 +0200
+Subject: [PATCH] refactor(policy): arm_mirror_landed reads the landed revision
+ once
+
+policy.resolve finds the landed revision and reads its policy file, overlay and
+catalogue again for every key. The arm now makes that one read and answers each
+key from it, as render_mirror does. A read that refuses is not kept, so each key
+still meets its own refusal.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: needless process spawns
+Predicted: the reader's git processes in this arm no longer grow with the keys the policy file sets; one read's worth is started in place of one per key
+Claims: work
+---
+ tools/policy/check_policy.py | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/tools/policy/check_policy.py b/tools/policy/check_policy.py
+index db685f9c62..3ae62e663a 100644
+--- a/tools/policy/check_policy.py
++++ b/tools/policy/check_policy.py
+@@ -632,10 +632,11 @@ def arm_mirror_landed(repo, kit):
+         return 0, f"no landed revision: {exc.why}", []
+     except tomllib.TOMLDecodeError:
+         return 0, f"{POLICY_REL} at {sha[:8]} is not TOML, so it sets no key to compare", []
+-    out = []
++    out, read = [], None  # one read of L answers every key; one that refuses is asked, and refuses, again
+     for key in keys:
+         try:
+-            want = (0, render_get(policy.resolve(key, repo).value))
++            path, read = policy.parse_key(key), read or policy.read_revision(repo)
++            want = (0, render_get(policy.resolve_read(path, policy.read_catalogue_row(path, read["rows"]), read).value))
+         except policy.Refusal as exc:
+             want = (2, str(exc))
+         try:
+-- 
+2.56.1.windows.1
+
+From 7c8b9ee7c71cb1c9aba71e102fecc9de3d5a8fda Mon Sep 17 00:00:00 2001
+From: 1-plain <1-plain@example.invalid>
+Date: Sun, 27 Dec 2026 12:58:59 +0200
+Subject: [PATCH] refactor(build-index): --check-format reads each file once
+
+Every bound README was read for the slot rules and again for its budget, and
+each one read the two slot tables again. The verb now reads the tables once,
+through the reader scan_slot_budget keeps for its other caller, and hands both
+the text and the tables over.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: repeated reads or parses
+Predicted: --check-format opens three files fewer for every README the contract registry binds
+Claims: work
+---
+ tools/memory-tree/gen_build_index.py | 44 ++++++++++++----------------
+ 1 file changed, 19 insertions(+), 25 deletions(-)
+
+diff --git a/tools/memory-tree/gen_build_index.py b/tools/memory-tree/gen_build_index.py
+index ef6db074d9..bb836fd786 100644
+--- a/tools/memory-tree/gen_build_index.py
++++ b/tools/memory-tree/gen_build_index.py
+@@ -3426,12 +3426,8 @@ def read_slot_mode(root: str) -> tuple:
+     return _SLOT_MODE
+ 
+ 
+-def scan_slot_budget(root: str, conf: dict, rel: str) -> tuple:
+-    """`(hard, advisory)` for one build README. Hard fails the bar; advisory never does. A slot over
+-    its declared ceiling is hard under the `readme-slot` cap's `refuse` and a `BUDGET WARN` advisory
+-    under `warn` (TOOL-dGroundRules-9), `read_slot_mode` deciding. Each advisory is `(line, marker)`,
+-    the marker the runner's `gate-warn` line its printer prints after it (TOOL-dWitnessedBar-29 S2),
+-    built by the policy kit's `render_warn_marker`, and empty where no policy kit loads."""
++def read_slot_tables() -> tuple:
++    """`(limits, highs)`, the declared ceilings, checked against the canon, and the high-water marks."""
+     here = resolve_slot_data_dir()
+     limits_p, hw_p = str(here / SLOT_LIMITS), str(here / SLOT_HIGHWATER)
+     if not os.path.exists(limits_p):
+@@ -3440,8 +3436,19 @@ def scan_slot_budget(root: str, conf: dict, rel: str) -> tuple:
+     limits = read_slot_table(limits_p)
+     highs = read_slot_table(hw_p) if os.path.exists(hw_p) else {}
+     check_slot_table(limits, SLOT_LIMITS)
++    return limits, highs
++
++
++def scan_slot_budget(root: str, conf: dict, rel: str, text: str | None = None, tables: tuple = ()) -> tuple:
++    """`(hard, advisory)` for one build README. Hard fails the bar; advisory never does. A slot over
++    its declared ceiling is hard under the `readme-slot` cap's `refuse` and a `BUDGET WARN` advisory
++    under `warn` (TOOL-dGroundRules-9), `read_slot_mode` deciding. Each advisory is `(line, marker)`,
++    the marker the runner's `gate-warn` line its printer prints after it (TOOL-dWitnessedBar-29 S2),
++    built by the policy kit's `render_warn_marker`, and empty where no policy kit loads. A caller grading
++    many READMEs hands over each one's `text` and the `read_slot_tables` answer; else both are read here."""
++    limits, highs = tables or read_slot_tables()
+     hard, adv = [], []
+-    for head, size in measure_slot_sizes(read_text(os.path.join(root, rel))):
++    for head, size in measure_slot_sizes(read_text(os.path.join(root, rel)) if text is None else text):
+         cap, hw = limits.get(head), highs.get(head)
+         if cap is not None and size > cap:
+             mode, rule = read_slot_mode(root)
+@@ -3460,16 +3467,6 @@ def scan_slot_budget(root: str, conf: dict, rel: str) -> tuple:
+     return hard, adv
+ 
+ 
+-def scan_unarmed_slots() -> list:
+-    """Canonical slots whose declared ceiling is blank — the ANNOUNCED unarmed state."""
+-    here = resolve_slot_data_dir()
+-    p = str(here / SLOT_LIMITS)
+-    if not os.path.exists(p):
+-        return []
+-    limits = read_slot_table(p)
+-    return [h for h, _e, _b in SLOT_CANON if limits.get(h) is None]
+-
+-
+ def read_contract_registry(root: str, conf: dict) -> set:
+     """The build READMEs the heading canon BINDS. Bound rows only; see `read_contract_rows` for both.
+ 
+@@ -4304,17 +4301,14 @@ def cmd_check_format(root: str, conf: dict) -> int:
+     bound = read_contract_registry(root, conf)
+     # The declaration is asserted on EVERY run, bound population or not. Its integrity is not
+     # conditional on anything using it.
+-    _here = resolve_slot_data_dir()
+-    if not (_here / SLOT_LIMITS).exists():
+-        raise Problem(f"{SLOT_LIMITS} is absent at {_here / SLOT_LIMITS}; a slot budget with no "
+-                      f"declared ceilings would grade nothing and report clean")
+-    check_slot_table(read_slot_table(str(_here / SLOT_LIMITS)), SLOT_LIMITS)
++    tables = read_slot_tables()
+     bad, adv = [], []
+     for rel in sorted(tracked):
+-        for line, why in slot_violations(read_text(os.path.join(root, rel)), rel, canon=rel in bound):
++        text = read_text(os.path.join(root, rel))
++        for line, why in slot_violations(text, rel, canon=rel in bound):
+             bad.append(f"    {rel}:{line} — {why}")
+         if rel in bound:
+-            h, a = scan_slot_budget(root, conf, rel)
++            h, a = scan_slot_budget(root, conf, rel, text, tables)
+             bad += h
+             adv += a
+     # The advisory prints BEFORE the verdict and never changes it. It also reaches nobody through the
+@@ -4331,7 +4325,7 @@ def cmd_check_format(root: str, conf: dict) -> int:
+             print(line)
+         return 1
+     graded = len([r for r in tracked if r in bound])
+-    unarmed = scan_unarmed_slots()
++    unarmed = [h for h, _e, _b in SLOT_CANON if tables[0].get(h) is None]
+     if unarmed:
+         print(f"build-index: NOTE {len(unarmed)} canonical slot(s) ship UNARMED — no declared "
+               f"ceiling: {', '.join(unarmed)}")
+-- 
+2.56.1.windows.1
+
+From 2237a3b87b998dc8636bd4c97b37538ee9596e9b Mon Sep 17 00:00:00 2001
+From: 1-plain <1-plain@example.invalid>
+Date: Sun, 27 Dec 2026 13:00:21 +0200
+Subject: [PATCH] refactor(build-index): the drift check reuses the render's
+ own reads
+
+plan reads every build README and every spec holding a records region, and
+--check then opened each of them again to compare it with its render. plan now
+says which texts already equal their render, and the drift check opens the rest.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: repeated reads or parses
+Predicted: --check opens one file fewer for every README and every spec whose text is its render
+Claims: work
+---
+ tools/memory-tree/gen_build_index.py | 19 ++++++++++++++-----
+ 1 file changed, 14 insertions(+), 5 deletions(-)
+
+diff --git a/tools/memory-tree/gen_build_index.py b/tools/memory-tree/gen_build_index.py
+index ef6db074d9..cc785314d1 100644
+--- a/tools/memory-tree/gen_build_index.py
++++ b/tools/memory-tree/gen_build_index.py
+@@ -3812,7 +3812,7 @@ def remove_dead_regions(readme_text: str) -> str:
+     return readme_text
+ 
+ 
+-def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> tuple:
++def plan(root: str, conf: dict, create_missing: bool = False, resolve=None, fresh: set | None = None) -> tuple:
+     """Return (artifacts, orphans, unmanaged) — the whole render, computed without touching disk.
+ 
+     `create_missing` is the ONE asymmetry between the two verbs (S7). `--write` passes true and adds
+@@ -3820,8 +3820,11 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
+     call this function, so without the flag a create-if-missing step would fire under `--check` and
+     report every un-paired README stale — which would force a corpus-wide re-render into the commit
+     of every unit that registers a region, and is the outcome S1c exists to forbid.
++
++    `fresh`, when passed, is FILLED with each README and spec whose text, as read here, is its render.
+     """
+     m = conf["MEMORY_ROOT"]
++    fresh = set() if fresh is None else fresh
+     reading: dict = {}
+     builds = collect(root, conf, backlog_out=reading)
+     # DERIVE every inverse by inverting the declared relations, `parents:`'s child set among them.
+@@ -3894,7 +3897,8 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
+     artifacts = {}
+     for b in builds:
+         path = os.path.join(root, b["readme"])
+-        text = remove_dead_regions(read_text(path))
++        was = read_text(path)
++        text = remove_dead_regions(was)
+         text = apply_front_matter_ids(text, b["roster"], b["readme"])
+         if b["status_retired"]:
+             text = remove_front_matter_status(text, b["readme"])
+@@ -3934,6 +3938,8 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
+                 continue  # a region this README has not adopted — S1c
+             text = apply_region(text, renderer(b), b["readme"], mo, mc)
+         artifacts[b["readme"]] = text
++        if text == was:
++            fresh.add(b["readme"])
+     if unpaired or stray:
+         raise Problem("coverage — the build-coverage region is out of place while "
+                       f"{CARRIES_KEY} is set:\n"
+@@ -3958,7 +3964,7 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
+             marker = "/builds/" + b["slug"] + "/"
+             tail = u["path"].replace(os.sep, "/").split(marker, 1)[1]
+             rel = base + "/" + tail
+-            stext = read_text(os.path.join(root, rel))
++            stext = was = read_text(os.path.join(root, rel))
+             lines = stext.split("\n")
+             has = _marker_index(lines, SPEC_RECORDS_OPEN) is not None
+             if not has and not create_missing:
+@@ -3968,6 +3974,8 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
+             artifacts[rel] = apply_region(
+                 stext, render_spec_records(u["id"], inverted.get(u["id"], []), rel), rel,
+                 SPEC_RECORDS_OPEN, SPEC_RECORDS_CLOSE)
++            if artifacts[rel] == was:
++                fresh.add(rel)
+     record = read_landed_unclosed(root, conf, resolve)
+     grammar = read_slug_grammar(root)
+     artifacts[f"{m}/LIVE.md"] = render_live(
+@@ -4053,8 +4061,9 @@ def read_library_switch(root: str) -> None:
+ def cmd_check(root: str, conf: dict) -> int:
+     read_library_switch(root)
+     check_archives_tracked(root, conf)
+-    artifacts, orphans, unmanaged, verdicts, guarded = plan(root, conf)
+-    bad = check_artifact_drift(root, artifacts)
++    fresh: set = set()
++    artifacts, orphans, unmanaged, verdicts, guarded = plan(root, conf, fresh=fresh)
++    bad = check_artifact_drift(root, {rel: text for rel, text in artifacts.items() if rel not in fresh})
+     for p in orphans:
+         bad.append(f"{p} (orphaned ledger shard — no build opened in that month; --write deletes it)")
+     for p in unmanaged:
+-- 
+2.56.1.windows.1
+
+From d029e923b2887672f1401b788fe85821dff7a676 Mon Sep 17 00:00:00 2001
+From: 1-plain <1-plain@example.invalid>
+Date: Sun, 27 Dec 2026 13:02:48 +0200
+Subject: [PATCH] refactor(build-index): the ledger scan reads the listing plan
+ already holds
+
+plan lists every tracked path for the record bindings, then asked git for the
+paths under ledger/ alone. The orphan scan filters the first listing.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: needless process spawns
+Predicted: --check starts one git process fewer and plan is one line shorter
+Claims: work, size
+---
+ tools/memory-tree/gen_build_index.py | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/tools/memory-tree/gen_build_index.py b/tools/memory-tree/gen_build_index.py
+index ef6db074d9..0fe4eac554 100644
+--- a/tools/memory-tree/gen_build_index.py
++++ b/tools/memory-tree/gen_build_index.py
+@@ -3976,10 +3976,9 @@ def plan(root: str, conf: dict, create_missing: bool = False, resolve=None) -> t
+     artifacts.update(render_shards(builds, m, grammar))
+     # Orphans: a tracked file under ledger/ that this render does not produce. The DELETABLE set is
+     # bounded to the month-shard NAME; anything else is reported and left alone.
+-    tracked = [p for p in run("git", "ls-files", "--", f"{m}/ledger/", cwd=root).split("\n") if p]
+     orphans, unmanaged = [], []
+-    for p in tracked:
+-        if p in artifacts:
++    for p in tracked_all:
++        if not p.startswith(f"{m}/ledger/") or p in artifacts:
+             continue
+         (orphans if SHARD_RE.match(os.path.basename(p)) and p.count("/") == 2 else unmanaged).append(p)
+     # THE VIEWS ARE RENDERED AFTER THE ORPHAN SCAN, whose population is the ledger directory alone:
+-- 
+2.56.1.windows.1
+
+From fa194819d7bacfae9d57aa0c5862f8ad62230796 Mon Sep 17 00:00:00 2001
+From: 1-plain <1-plain@example.invalid>
+Date: Sun, 27 Dec 2026 13:05:33 +0200
+Subject: [PATCH] refactor(roles): each agent type's static block is rendered
+ once
+
+run_mode rendered every role's block to price it for the load-set check, then
+render_agent_file rendered the same block again for the file. The file now
+takes the block that was priced; a role the check names a missing unit for is
+rendered again with it, as before. Each render reads the overlay through git.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: repeated reads or parses
+Predicted: --check starts one git show fewer and reads the role file one time fewer for every agent type, and the renderer is a few lines shorter
+Claims: work, size
+---
+ tools/roles/render_agents.py | 46 ++++++++++++++++--------------------
+ 1 file changed, 20 insertions(+), 26 deletions(-)
+
+diff --git a/tools/roles/render_agents.py b/tools/roles/render_agents.py
+index 222e2521cc..e9e257d293 100644
+--- a/tools/roles/render_agents.py
++++ b/tools/roles/render_agents.py
+@@ -196,25 +196,16 @@ def load_catalogue(kit_dir, target_root):
+             "notes": notes, "charter": charter, "charter_doc": doc, "charter_text": charter_text}
+ 
+ 
+-def render_agent_file(kit_dir, slot, role, memory_root, charter, notes, effort, missing=(), rows=None,
+-                      charter_doc="", gates=(), model=None, slices=(), mode=lib.SLICE_MODES[0],
+-                      posture=lib.ROLE_POSTURE):
+-    """One agent type's text: Claude keys, its effort, the trim, gov's two keys, then the body. `model`,
+-    where given, is the `model:` line's value, `roles_lib.resolve_role_model`'s for `claude-code`
+-    (TOOL-dBoundRoles-21 S5); else the role's declared one. The body is `roles_lib.render_static_block`'s,
+-    the one composition R5 measures against the role's `budget` (TOOL-dBoundRoles-15 S1): with `rows`, the
+-    document registry, ranked, `## Charter` first in the charter row's envelope, then the rendered role and
+-    each `Missing required unit:` line of `missing`, all in the agent file's own envelope; with `rows`
+-    None, the role first and the charter after it, unenveloped. `gates` is the role's granted gate legs,
+-    which its `## Ceiling` names. `slices` are the role's resolved protocol sections, `lib.resolve_slices`', and
+-    `mode` how they render, `lib.read_slice_mode`'s; `posture` the pair its `## Trust` block states,
+-    `lib.read_role_posture`'s."""
++def render_agent_file(role, effort, model, block):
++    """One agent type's text: Claude keys, its effort, the trim, gov's two keys, then `block`, the role's
++    static block, `roles_lib.render_static_block`'s, the one composition R5 measures against the role's
++    `budget` (TOOL-dBoundRoles-15 S1). `model`, where not None, is the `model:` line's value,
++    `roles_lib.resolve_role_model`'s for `claude-code` (TOOL-dBoundRoles-21 S5); else the declared one."""
+     keys = dict(role["keys"], **({"model": model} if model is not None else {}))
+     head = ["---"] + ["%s: %s" % (k, keys[k]) for k in CLAUDE_KEYS if k in keys]
+     head += ["effort: %s" % effort, "omitClaudeMd: true", "workflow: %s" % keys.get("workflow", ""),
+              "writes: %s" % keys.get("writes", ""), "---"]
+-    return "\n".join(head) + "\n" + lib.render_static_block(kit_dir, slot, role, memory_root, charter, notes,
+-                                                            gates, missing, rows, charter_doc, slices, mode, posture)
++    return "\n".join(head) + "\n" + block
+ 
+ 
+ def derive_harness_paths(workflows, tool_root, target_root):
+@@ -396,24 +387,27 @@ def run_mode(mode, kit_dir, tool_root, target_root):
+         slices = lib.resolve_role_slices(target_root, {s: cat["roles"][s] for s in agents}, kit_dir, cat["notes"])
+         # PLAY-dOrderedCharter-11 S4: every agent type's load set and static block, ONE check before writing;
+         # the block is the whole one its `budget` prices, charter included (TOOL-dBoundRoles-15 §8 F7)
+-        refused, gate = lib.check_load_set(target_root, kit_dir, [
+-            (slot, len(lib.render_static_block(kit_dir, slot, cat["roles"][slot], cat["memory_root"],
+-                                               cat["charter"], None, granted.get(slot, ()), (), rows,
+-                                               cat["charter_doc"], slices[slot], slice_mode, posture).encode("utf-8")))
+-            for slot in agents])
++        def render_block(slot, notes, missing=()):
++            return lib.render_static_block(kit_dir, slot, cat["roles"][slot], cat["memory_root"], cat["charter"], notes,
++                                           granted.get(slot, ()), missing, rows, cat["charter_doc"], slices[slot],
++                                           slice_mode, posture)
++
++        said = []   # the blocks' notes, printed after the load-set check's
++        blocks = {slot: render_block(slot, said) for slot in agents}
++        refused, gate = lib.check_load_set(target_root, kit_dir,
++                                           [(slot, len(blocks[slot].encode("utf-8"))) for slot in agents])
+         if refused:
+             raise lib.RolesError("\n".join(gate))
+         missing = {slot: [ln for ln in gate if ln.startswith("Missing required unit:")
+                           and ln.endswith(" · role." + slot)] for slot in agents}
+         cat["notes"].extend(ln for ln in gate if not ln.startswith("Missing required unit:"))
+         rendered = {}
+-        for slot in agents:
++        cat["notes"].extend(said)
++        for slot in agents:   # the block just measured, rendered again only where a missing unit joins it
+             rendered["%s/%s.md" % (AGENTS_REL, slot)] = render_agent_file(
+-                kit_dir, slot, cat["roles"][slot], cat["memory_root"], cat["charter"], cat["notes"],
+-                lib.resolve_effort(cat["policy"], slot, None, target_root), missing[slot], rows,
+-                cat["charter_doc"], granted.get(slot, ()),
+-                lib.resolve_role_model(slot, "claude-code", target_root, kit_dir), slices[slot], slice_mode,
+-                posture)
++                cat["roles"][slot], lib.resolve_effort(cat["policy"], slot, None, target_root),
++                lib.resolve_role_model(slot, "claude-code", target_root, kit_dir),
++                render_block(slot, None, missing[slot]) if missing[slot] else blocks[slot])
+         harnesses, absent = derive_harness_paths(cat["workflows"], tool_root, target_root)
+         manifest = resolve_gate_manifest(tool_root, target_root)
+         # TOOL-dBoundRoles-6 S5: each role's `role-sha`, the hash of the `## Role` section a handoff of it
+-- 
+2.56.1.windows.1
+
+From 3b625169fbd4eeb968392a2e6304c36f5bdb9716 Mon Sep 17 00:00:00 2001
+From: 1-plain <1-plain@example.invalid>
+Date: Sun, 27 Dec 2026 13:06:24 +0200
+Subject: [PATCH] perf(roles): the render reads its policy keys side by side
+
+Each policy key is a process of its own, and a render asks one for the effort
+and one for the model of every agent type, and one for every driven stage, one
+after another. read_ahead asks the keys every render asks, eight at a time, and
+the reader's own per-process answers serve the render, as read_slice_rows reads
+its tags.
+
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Class: algorithmic cost
+Predicted: the per-key policy reads take about an eighth of their serial time on a machine with eight free cores, with the same processes started
+Claims: speed
+---
+ tools/roles/render_agents.py | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/tools/roles/render_agents.py b/tools/roles/render_agents.py
+index 222e2521cc..1c41dd29ac 100644
+--- a/tools/roles/render_agents.py
++++ b/tools/roles/render_agents.py
+@@ -94,6 +94,7 @@ home, which the misplaced scan does not count, nor whether a marked copy holds t
+ """
+ import argparse
+ import ast
++import concurrent.futures
+ import contextlib
+ import inspect
+ import io
+@@ -376,6 +377,21 @@ def print_drift(offenders, remedy):
+     print("render_agents: remedy — %s" % remedy)
+ 
+ 
++def read_ahead(target_root, agents, workflows):
++    """Have `roles_lib.read_policy_setting` hold, before the render asks one by one, the keys every render
++    asks: each agent's effort and model and each driven stage's effort. Every read is a policy process, so
++    eight run side by side. A refusal is left for the read in its own place, which raises it again."""
++    def read_one(key):
++        with contextlib.suppress(lib.RolesError):
++            lib.read_policy_setting(key, target_root)
++
++    keys = [k for s in agents for k in ("roles.effort." + s, "roles.model.%s.claude-code" % s)]
++    keys += ["roles.effort.%s.%s" % (w["name"], stage) for w in workflows if w.get("driver") == "workflow"
++             for stage in lib.derive_stage_map(w)]
++    with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
++        list(pool.map(read_one, keys))
++
++
+ def run_mode(mode, kit_dir, tool_root, target_root):
+     """Render the catalogue at kit_dir into target_root and `--write` or `--check` it; the exit code."""
+     try:
+@@ -406,6 +422,7 @@ def run_mode(mode, kit_dir, tool_root, target_root):
+         missing = {slot: [ln for ln in gate if ln.startswith("Missing required unit:")
+                           and ln.endswith(" · role." + slot)] for slot in agents}
+         cat["notes"].extend(ln for ln in gate if not ln.startswith("Missing required unit:"))
++        read_ahead(target_root, agents, cat["workflows"])
+         rendered = {}
+         for slot in agents:
+             rendered["%s/%s.md" % (AGENTS_REL, slot)] = render_agent_file(
+-- 
+2.56.1.windows.1
+

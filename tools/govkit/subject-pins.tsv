@@ -75,6 +75,7 @@ help reference pages	repo	declarations
 history-store selftest	kit	selftests
 hook destinations (every declared hook path ships)	repo	product
 hook destinations self-test	kit	selftests
+improve selftest	kit	selftests
 install-prefix (shipped surface)	repo	product
 install-prefix self-test	kit	selftests
 instruction edits (manifest checks)	repo	declarations
@@ -148,6 +149,7 @@ playbook parity selftest	kit	selftests
 playbook placeholder catalogue	repo	product
 playbook render selftest	kit	selftests
 playbook render wiring	repo	wiring
+playbook set check	repo	declarations
 playbook validity gate	repo	declarations
 policy check	repo	declarations
 policy fixtures	kit	selftests

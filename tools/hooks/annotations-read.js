@@ -39,6 +39,9 @@ const GIT_LOCATION_VARS = new Set(['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE',
 const GIT_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !GIT_LOCATION_VARS.has(k.toUpperCase())))
 /** The variables the remote ladder, git's config and git's search for a repository read (TOOL-dLightToll-6). */
 const GRAMMAR_KEY_VARS = /^(GOV_.*|GIT_.*|HOME|HOMEDRIVE|HOMEPATH|USERPROFILE|XDG_CONFIG_HOME)$/
+/** How long a started item stands for the read it announces, PINNED by TOOL-aSparedStart-2 F1. It exceeds the
+ * pack's budget, since its age counts from the start of a run that may use all of it. */
+const GRAMMAR_HOLD_MS = 300000
 
 // >>> resolve_bash_js -- canonical copy: resolve_bash.js in the gov lib dir (byte-identical; gated)
 // `{found, tried, refusal}`: resolve_bash.py's `scan_bash`, the same candidates, walk and acceptance.
@@ -161,87 +164,169 @@ function runLookup(cwd, args) {
   return Array.isArray(rows) ? rows : null
 }
 
-/** The git config files in force in `top`, absolute, sorted and once each. Git alone knows where its system file
- * sits and what an include names, so this asks it, once per read; a throw where it does not answer. */
+/** The git config files in force in `top`, absolute, sorted and once each, and `local`, true where that config names
+ * no remote, so the landed revision is a local branch's. git lists a remote for any `remote.<name>.<variable>` whose
+ * name does not start with `/`. Git alone knows where its system file sits and what an include names, so this asks
+ * it, once per read; a throw where it does not answer. */
 function readConfigFiles(top) {
   const r = spawnSync('git', ['config', '--list', '--show-origin', '--name-only', '-z'],
     { cwd: top, env: GIT_ENV, encoding: 'utf8', timeout: ANNOTATIONS_READ_BOUND_MS, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] })
   if (r.error || r.status !== 0) throw new Error('git config gave no answer')
-  const named = r.stdout.split('\0').filter((w) => w.startsWith('file:')).map((w) => path.resolve(top, buildNativePath(w.slice(5))))
-  return [...new Set(named)].sort()
+  const words = r.stdout.split('\0')
+  const named = words.filter((w) => w.startsWith('file:')).map((w) => path.resolve(top, buildNativePath(w.slice(5))))
+  return { files: [...new Set(named)].sort(), local: !words.some((w) => /^remote\.[^/].*\./.test(w)) }
 }
 
-/** The sha1 of every input the landed `annotations.grammar` is read from, `files` being `readConfigFiles`' list:
- * what chooses the landed commit, the refs that can name it, and the policy kit's own files. The commit's content
- * cannot move under its sha, so it is no input. It throws, which is no key, where no policy kit is installed,
- * where an input cannot be read, and on a symbolic ref, which names a ref this may not hold. */
-function deriveGrammarKey(hit, common, files) {
+/** True where `e` says nothing is there to read; any other failure throws on. */
+function checkAbsent(e) {
+  if (['ENOENT', 'ENOTDIR', 'EISDIR'].includes(e.code)) return true
+  throw e
+}
+
+/** The refs that can name the landed revision, as sorted `[name, value]` pairs, loose or packed (TOOL-aSparedStart-2):
+ * under every remote its `HEAD`, the branch that names, and `GOV_DEFAULT_BRANCH` or `main`; that local branch where
+ * `local`; and `refs/replace` whole. The names match by suffix with letter case folded, because one ref too many
+ * costs a read and one too few serves a stale answer. The loose files are read before `packed-refs`, so a
+ * `git pack-refs` between the two leaves the value in one of them. It throws, which is no key, on a symbolic ref
+ * other than a `HEAD`, and where no branch is held, bar a reftable clone, whose refs are in neither place. */
+function readLandedRefs(common, local) {
+  const branch = process.env.GOV_DEFAULT_BRANCH || 'main'
+  /** A ref name with its letter case folded. */
+  const deriveFoldedName = (name) => name.toLowerCase()
+  /** True where `name` is a `HEAD`, whose symbolic value is expected. */
+  const checkHead = (name) => deriveFoldedName(name).endsWith('/head')
+  /** One file of the common dir as text, or null where it is absent. */
+  const readText = (name) => { try { return fs.readFileSync(path.join(common, name), 'utf8').trim() } catch (e) { return checkAbsent(e) && null } }
+  /** The names below one folder of refs, its own folders among them, which read as absent. */
+  const readNames = (dir) => {
+    try { return fs.readdirSync(path.join(common, dir), { recursive: true }).map((n) => `${dir}/${n.split(path.sep).join('/')}`) } catch (e) { return checkAbsent(e) && [] }
+  }
+  const loose = [...readNames('refs/remotes'), ...readNames('refs/replace')]
+  if (local) loose.push(`refs/heads/${branch}`)
+  const refs = new Map(), targets = new Set()
+  for (const name of loose.filter((n) => n.startsWith('refs/remotes/') && checkHead(n))) {
+    const value = readText(name)
+    if (value === null) continue
+    refs.set(name, value)
+    const target = process.env.GOV_DEFAULT_BRANCH ? null : /^ref:\s*(refs\/remotes\/.+)$/.exec(value)
+    if (target) targets.add(deriveFoldedName(target[1]))
+  }
+  /** True where `name` can name the landed revision. */
+  const checkHeld = (name) => {
+    const f = deriveFoldedName(name)
+    return f.startsWith('refs/replace/') || targets.has(f) || (f.startsWith('refs/remotes/') && f.endsWith(deriveFoldedName(`/${branch}`))) ||
+      (local && f === deriveFoldedName(`refs/heads/${branch}`))
+  }
+  for (const name of loose.filter((n) => checkHeld(n) && !refs.has(n))) {
+    const value = readText(name)
+    if (value === null) continue
+    if (value.startsWith('ref:')) throw new Error(`${name} is a symbolic ref`)
+    refs.set(name, value)
+  }
+  for (const line of (readText('packed-refs') || '').split('\n')) {
+    const m = /^([0-9a-f]{40,}) (refs\/.+)$/.exec(line)
+    if (m && checkHeld(m[2]) && !refs.has(m[2])) refs.set(m[2], m[1])
+  }
+  const named = [...refs.keys()].some((n) => !n.startsWith('refs/replace/') && !checkHead(n))
+  if (!named && readText('reftable/tables.list') === null) throw new Error('no ref here can name the landed revision')
+  return [...refs].sort()
+}
+
+/** The variables of GRAMMAR_KEY_VARS this process carries, less git's location ones, as sorted `[NAME, value]` pairs:
+ * a part of the kept answer's key, and of its file's name. */
+function readGrammarVars() {
+  return Object.entries(process.env).map(([k, v]) => [k.toUpperCase(), v])
+    .filter(([k]) => GRAMMAR_KEY_VARS.test(k) && !GIT_LOCATION_VARS.has(k)).sort()
+}
+
+/** The sha1 of every input the landed `annotations.grammar` is read from, `files` and `local` being
+ * `readConfigFiles`' answer: what chooses the landed commit, the refs that can name it, and the policy kit's own
+ * files. The commit's content cannot move under its sha, so it is no input. It throws, which is no key, where no
+ * policy kit is installed, where an input cannot be read, and where `readLandedRefs` throws. */
+function deriveGrammarKey(hit, common, files, local) {
   const env = process.env
   const top = hit.toplevel
   const hash = crypto.createHash('sha1')
-  /** True where `e` says nothing is there to read; any other failure throws on. */
-  const checkAbsent = (e) => { if (['ENOENT', 'ENOTDIR', 'EISDIR'].includes(e.code)) return true; throw e }
   /** Adds one file: its path, its length or `absent`, and its bytes. */
-  const addFile = (file, ref) => {
+  const addFile = (file) => {
     let bytes = null
     try { bytes = fs.readFileSync(file) } catch (e) { checkAbsent(e) }
-    if (ref && bytes && path.basename(file) !== 'HEAD' && bytes.toString('latin1', 0, 4) === 'ref:') throw new Error(`${file} is a symbolic ref`)
     hash.update(JSON.stringify([file, bytes ? bytes.length : 'absent']))
     if (bytes) hash.update(bytes)
   }
-  /** Adds each file of `dir` in name order, and with `deep`, a folder of refs, those of its folders too. */
+  /** Adds each file of `dir` in name order, and with `deep` those of its folders too. */
   const addFolder = (dir, deep) => {
     let entries = []
     try { entries = fs.readdirSync(dir, { withFileTypes: true }) } catch (e) { checkAbsent(e) }
     for (const e of entries.sort((a, b) => (a.name < b.name ? -1 : 1))) {
-      if (!e.isDirectory()) addFile(path.join(dir, e.name), deep)
+      if (!e.isDirectory()) addFile(path.join(dir, e.name))
       else if (deep) addFolder(path.join(dir, e.name), deep)
     }
   }
-  const vars = Object.entries(env).map(([k, v]) => [k.toUpperCase(), v])
-    .filter(([k]) => GRAMMAR_KEY_VARS.test(k) && !GIT_LOCATION_VARS.has(k)).sort()
-  hash.update(JSON.stringify([top, vars, files]))
+  hash.update(JSON.stringify([top, readGrammarVars(), files, local, readLandedRefs(common, local)]))
   const gitDir = hit.isFile ? path.resolve(top, /gitdir:\s*(.+)/.exec(fs.readFileSync(hit.gitPath, 'utf8'))[1].trim()) : hit.gitPath
   // a config file git did not name, because it was absent at the read, is an input the day it is created
   const homes = [env.HOME, env.USERPROFILE].filter(Boolean).flatMap((h) => [`${h}/.gitconfig`, `${h}/.config/git/config`])
   const named = [...homes, env.XDG_CONFIG_HOME && `${env.XDG_CONFIG_HOME}/git/config`, env.GIT_CONFIG_GLOBAL, env.GIT_CONFIG_SYSTEM]
-  for (const f of [...files, ...named.filter(Boolean).map((p) => path.resolve(top, buildNativePath(p)))]) addFile(f, false)
-  for (const f of ['HEAD', 'config.worktree', 'reftable/tables.list']) addFile(path.join(gitDir, f), false)
-  for (const f of ['config', 'packed-refs', 'reftable/tables.list']) addFile(path.join(common, f), false)
-  addFile(path.join(common, 'refs', 'heads', env.GOV_DEFAULT_BRANCH || 'main'), true)
-  for (const d of ['refs/remotes', 'refs/replace', 'remotes', 'branches']) addFolder(path.join(common, d), true)
+  for (const f of [...files, ...named.filter(Boolean).map((p) => path.resolve(top, buildNativePath(p)))]) addFile(f)
+  for (const f of ['HEAD', 'config.worktree', 'reftable/tables.list']) addFile(path.join(gitDir, f))
+  for (const f of ['config', 'reftable/tables.list']) addFile(path.join(common, f))
+  for (const d of ['remotes', 'branches']) addFolder(path.join(common, d), true)
   addFolder(resolveKitDir('policy', 'policy-mirror.js', __dirname), false)
   return hash.digest('hex')
 }
 
-/** The landed `annotations.grammar` of `hit`'s worktree, or undefined where the policy read is refused or absent:
- * the answer kept in the common dir's `gov/` folder where its key still matches, else the policy's own, then kept
- * (TOOL-dLightToll-6). `gov/` is a home every branch's record-kinds registers, so the file adds no top-level entry
- * to the shared common dir. A torn, misshapen or foreign item is a miss. Nothing is kept from a refused or absent
- * read, with no key, or where the key moved during the read. One file per worktree, HEAD being an input. */
+/** Writes `item` as the kept grammar file, whole: beside it first and then by rename. The text it wrote, or an empty
+ * string where that failed, which leaves the file as it was. */
+function writeGrammarItem(file, item) {
+  const temp = `${file}.${process.pid}`, text = JSON.stringify(item) + '\n'
+  try {
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(temp, text, 'utf8')
+    fs.renameSync(temp, file)
+    return text
+  } catch {
+    try { fs.rmSync(temp, { force: true }) } catch { /* a stray temporary file answers nothing */ }
+    return ''
+  }
+}
+
+/** The landed `annotations.grammar` of `hit`'s worktree, or undefined where the policy read is refused, absent or
+ * begun by another call: the answer kept in the common dir's `gov/` folder where its key still matches, else the
+ * policy's own, then kept (TOOL-dLightToll-6). `gov/` is a home every branch's record-kinds registers. A started item
+ * is written before the first process starts, so a run killed at its budget costs one call: one with a matching key
+ * and under GRAMMAR_HOLD_MS old is silence (TOOL-aSparedStart-2), and its key leaves out the config files only git
+ * can name. A torn, misshapen, foreign or expired item is a miss. A refused or absent read leaves its started item.
+ * A sound value that cannot be kept, with no key, a moved key or a failed write, removes it, since that read is
+ * over, but only while the file still holds that very item: another call may have put its own there since, and
+ * `pid` tells two calls of one millisecond apart. One file per worktree, HEAD being an input, and per environment,
+ * so that no call replaces the item of one whose `readGrammarVars` differ. */
 function readGrammar(hit, common) {
-  const id = crypto.createHash('sha1').update(hit.toplevel).digest('hex').slice(0, 16)
+  const id = crypto.createHash('sha1').update(JSON.stringify([hit.toplevel, readGrammarVars()])).digest('hex').slice(0, 16)
   const file = path.join(common, 'gov', `annotations-grammar-${id}.json`)
   /** True where `v` is a value a file may keep. */
   const checkValue = (v) => typeof v === 'string' && v !== ''
   try {
     const kept = JSON.parse(fs.readFileSync(file, 'utf8'))
-    if (checkValue(kept.value) && kept.files.every((f) => typeof f === 'string') &&
-      kept.key === deriveGrammarKey(hit, common, kept.files)) return kept.value
+    if (kept.files.every((f) => typeof f === 'string') && kept.key === deriveGrammarKey(hit, common, kept.files, kept.local)) {
+      if (checkValue(kept.value)) return kept.value
+      const age = typeof kept.started === 'number' ? Date.now() - kept.started : -1
+      if (age >= 0 && age < GRAMMAR_HOLD_MS) return undefined
+    }
   } catch { /* a miss: the policy answers */ }
-  let files = [], key = ''
-  try { files = readConfigFiles(hit.toplevel); key = deriveGrammarKey(hit, common, files) } catch { key = '' }
-  const value = readPolicyValue('annotations.grammar', hit.toplevel).value
-  if (!key || !checkValue(value)) return value
-  const temp = `${file}.${process.pid}`
+  let begun = ''
   try {
-    if (deriveGrammarKey(hit, common, files) !== key) return value
-    fs.mkdirSync(path.dirname(file), { recursive: true })
-    fs.writeFileSync(temp, JSON.stringify({ key, files, value }) + '\n', 'utf8')
-    fs.renameSync(temp, file)
-  } catch {
-    try { fs.rmSync(temp, { force: true }) } catch { /* the next call reads the policy again */ }
-  }
+    begun = writeGrammarItem(file, { key: deriveGrammarKey(hit, common, [], true), files: [], local: true, pid: process.pid, started: Date.now() })
+  } catch { /* no key, so no call can be told that this read began */ }
+  let config = null, key = ''
+  try { config = readConfigFiles(hit.toplevel); key = deriveGrammarKey(hit, common, config.files, config.local) } catch { key = '' }
+  const value = readPolicyValue('annotations.grammar', hit.toplevel).value
+  if (!checkValue(value)) return value
+  let written = ''
+  try {
+    if (key !== '' && deriveGrammarKey(hit, common, config.files, config.local) === key) written = writeGrammarItem(file, { key, ...config, value })
+  } catch { /* an input went unreadable during the read: nothing is kept */ }
+  try { if (!written && begun && fs.readFileSync(file, 'utf8') === begun) fs.rmSync(file, { force: true }) } catch { /* gone, or held open by another call: then it stands until its hold ends */ }
   return value
 }
 

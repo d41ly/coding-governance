@@ -475,7 +475,7 @@ const PROMPTS = {
     "slots": []
   },
   "harness.unattended-build.ground": {
-    "text": "You are one stage of a harnessed {mode} build in the repository at {repo}. Read `memory/guides/BUILD-METHOD.md` WHOLE before acting; it is the procedure you are bound by. No stage of this program runs the merge bar or a self-test suite, and neither does any agent it spawns: a role agent runs no gate beyond what its role allows, and a hook refuses the rest. A unit verifies with a fixture or a probe of its own code. The bar runs once at the main loop after the last unit is terminal; a new arm is observed RED by a direct check, and a slow suite runs only on the owner's typed opt-in.\nThe build is `{slug}` and its record is `{build-folder}`. Every temporary file, backup, probe or log this run makes goes under {scratch}, spelled absolute; never $TMPDIR, $TMP, $TEMP, /tmp, a bare mktemp, or any OTHER path outside the repository.\nThe ONE exception is a git clone or a fixture repository, which needs a SHORT path on Windows because that scratchpad path is long enough that a clone under it fails with Filename too long: it goes under %TEMP%/<short-name>, never inside the worktree and never at a drive root. {mode-line} No gate, suite or bar runs inside a unit pass: the merge bar runs ONCE, at the close, so a spec's section 7 lists what the close runs and declares each new arm on a `New arm:` line, and a pass verifies with a fixture or a probe of the code it changed.\n{mode}\n{repo}\n{slug}\n{build-folder}\n{scratch}\n{mode-line}",
+    "text": "You are one stage of a harnessed {mode} build in the repository at {repo}. Read `memory/guides/BUILD-METHOD.md` WHOLE before acting; it is the procedure you are bound by. No stage of this program runs the merge bar or a self-test suite, and neither does any agent it spawns: a role agent runs no gate beyond what its role allows, and a hook refuses the rest. A unit verifies with a fixture or a probe of its own code. The bar runs once at the main loop after the last unit is terminal; a new arm is observed RED by a direct check, and a slow suite runs only on the owner's typed opt-in.\nThe build is `{slug}` and its record is `{build-folder}`. Every temporary file, backup, probe or log this run makes goes under {scratch}, spelled absolute; never $TMPDIR, $TMP, $TEMP, /tmp, a bare mktemp, or any OTHER path outside the repository.\nThe ONE exception is a git clone or a fixture repository, which needs a SHORT path on Windows because that scratchpad path is long enough that a clone under it fails with Filename too long: it goes under %TEMP%/<short-name>, never inside the worktree and never at a drive root. {mode-line} No gate, suite or bar runs inside a unit pass: the merge bar runs ONCE, at the close, so a spec's `[section.gates]` section lists what the close runs and declares each new arm on a `New arm:` line, and a pass verifies with a fixture or a probe of the code it changed.\n{mode}\n{repo}\n{slug}\n{build-folder}\n{scratch}\n{mode-line}",
     "slots": [
       "mode",
       "repo",
@@ -635,7 +635,7 @@ const PROMPTS = {
     ]
   },
   "harness.unattended-build.spec-criteria": {
-    "text": "Every acceptance criterion names an observation a pass can make without a gate, with its command — a probe of the unit's own code, a fixture, a grep over a rendered file — never the merge bar, a GATE_*= prefix, a *.test.sh suite or a `--selftest` run: a role agent runs no gate, so a criterion naming one stalls for hours. A new suite arm goes on a `New arm:` line in section 7, its RED observed by a direct check; a slow suite runs only on the owner's typed opt-in. DO NOT WRITE PRODUCT CODE in this stage.\nIt authors designs and nothing else — a unit built here would be the exact defect this harness exists to remove. ",
+    "text": "Every acceptance criterion names an observation a pass can make without a gate, with its command — a probe of the unit's own code, a fixture, a grep over a rendered file — never the merge bar, a GATE_*= prefix, a *.test.sh suite or a `--selftest` run: a role agent runs no gate, so a criterion naming one stalls for hours. A new suite arm goes on a `New arm:` line in `[section.gates]`, its RED observed by a direct check; a slow suite runs only on the owner's typed opt-in. DO NOT WRITE PRODUCT CODE in this stage.\nIt authors designs and nothing else — a unit built here would be the exact defect this harness exists to remove. ",
     "slots": []
   },
   "harness.unattended-build.spec-each": {
@@ -650,7 +650,7 @@ const PROMPTS = {
     ]
   },
   "harness.unattended-build.spec-template": {
-    "text": " against `memory/TEMPLATE-SPEC.md` at the tier the kickoff engine assigns, satisfy its section 10 reuse obligation with a real probe rather than a claim",
+    "text": " against `memory/TEMPLATE-SPEC.md` at the tier the kickoff engine assigns, satisfy its `[section.reuse-audit]` obligation with a real probe rather than a claim",
     "slots": []
   },
   "harness.unattended-build.spec-write": {
@@ -717,6 +717,11 @@ function renderHarnessPrompt(key, slots) {
 //   specAudit: "<YYYY-MM-DD>",                      // the README front-matter `spec-audit:` override the
 //                                                   //   driver's preflight pinned; ABSENT = the audit is
 //                                                   //   OFF by declaration and the roster follows SPEC
+//   coverageSemantic: "every-exit" | "with-spec-audit" | "off", // optional: `design.coverage.semantic` as the
+//                                                   //   driver's preflight prints it. Beside `specAudit`, any
+//                                                   //   value but `off` runs the audit with the coverage stage;
+//                                                   //   `every-exit` with no `specAudit` runs one coverage-only
+//                                                   //   review before the hand-out. ABSENT reads `off`, logged
 //   disposal: "by-nature" | "promote-all",          // optional: the `spec-disposal:` line of `--plan --paths`,
 //                                                   //   which this runtime cannot read. ABSENT = a run
 //                                                   //   preflighted before SPEC_FOLD_CUTOFF: today's prompt,
@@ -918,6 +923,7 @@ const TYPED = [
   ['disposal', a.disposal === 'by-nature' || a.disposal === 'promote-all', 'one of by-nature, promote-all'],
   ['specTarget', ['blockers', 'highs', 'all'].indexOf(a.specTarget) !== -1, 'one of blockers, highs, all'],
   ['commitSpecs', typeof a.commitSpecs === 'boolean', 'true or false'],
+  ['coverageSemantic', ['every-exit', 'with-spec-audit', 'off'].indexOf(a.coverageSemantic) !== -1, 'one of every-exit, with-spec-audit, off'],
 ]
 for (const t of TYPED) {
   if (a[t[0]] !== undefined && !t[1]) {
@@ -2146,6 +2152,25 @@ if (!specAudit) {
     'the roster is handed out on SPEC completion. No sub-workflow is awaited, no round is recorded, and ' +
     'the verdict below reads NOT-OWED rather than a clean bill nothing earned.')
 }
+// TOOL-dIndexedDesign-16 S8 - THE COVERAGE READING. A declared audit reads coverage beside its lenses under any value
+// but `off`; with none declared, `every-exit` owes one coverage-only review, pinned by the resolver below as an audit
+// is. The callee reads carried clauses under preset unit-spec alone, so an audit on another preset runs without it.
+const coverageSemantic = a.coverageSemantic === undefined ? 'off' : a.coverageSemantic
+if (a.coverageSemantic === undefined)
+  log('coverage: off — no `coverageSemantic` was passed, so no coverage reading runs; pass the value the driver\'s preflight prints as design.coverage.semantic')
+const auditCoverage = specAudit && coverageSemantic !== 'off' && (a.preset === undefined || a.preset === 'unit-spec')
+if (specAudit && coverageSemantic !== 'off' && !auditCoverage)
+  log('WARNING: coverage ' + coverageSemantic + ' — the audit runs preset ' + a.preset + ', whose subjects carry no clause lines, so it reads no coverage')
+const coverageOwed = !specAudit && coverageSemantic === 'every-exit' && ordered.some(function (u) {
+  return authoredIds.indexOf(u.id) !== -1 || typeof u.planState !== 'string' || !checkPlanDone(u.planState)
+})
+// A review is pinned at a blob history holds, and under `commitSpecs: false` the caller commits after this returns.
+const coverageHeld = coverageOwed && a.commitSpecs === false && authoredIds.length > 0
+const coverageReads = coverageOwed && !coverageHeld
+if (coverageHeld)
+  log('WARNING: coverage every-exit — ' + authoredIds.join(', ') + ' is left to the caller to commit, so no blob pins it and the coverage reading is owed after that commit')
+// What the resolver and the pin checks below serve: an audit, or that one coverage-only review.
+const reviewsSpecs = specAudit || coverageReads
 // ============================ TOOL-dRatifiedSeam-1 S1 — THE SPAWN MOVED TO WHERE THE TOOL IS ====
 // WHAT WAS WRONG. This stage used to spawn an AGENT whose prompt said: run the shipped harness as
 // a Workflow, with `scriptPath: tools/workflows/tier2-review.js`. That agent is a SIDECHAIN agent,
@@ -2214,7 +2239,7 @@ if (typeof a.checklist === 'string') {
 const auditUnits = auditIds.length
   ? ordered.filter(function (u) { return auditIds.indexOf(u.id) !== -1 })
   : ordered
-if (specAudit && !subjects) {
+if (reviewsSpecs && !subjects) {
   // LOGGED HERE, where the scoping is APPLIED, and not beside the filter above: the line used to fire
   // on `auditIds.length` alone and asserted a scoping a supplied `subjects` had bypassed. The pair is
   // refused at the args block now, so this branch is the only one `auditIds` can reach.
@@ -2331,7 +2356,7 @@ if (specAudit && !subjects) {
 // REFUSED HERE RATHER THAN DOWNSTREAM. `tier2-review.js` would refuse an empty set too, but its
 // message is about its own arguments; this one can say which stage failed to produce them, which is
 // the difference between a diagnosable refusal and a puzzling one.
-if (specAudit && !subjects.length) {
+if (reviewsSpecs && !subjects.length) {
   throw new Error(
     'unattended-build: no spec subjects could be pinned at round ' + roundNo + '. A spec-audit over ' +
       'an empty subject set would grade nothing and report it as a clean round, which is the exact ' +
@@ -2347,7 +2372,7 @@ if (specAudit && !subjects.length) {
       resumeRemedy,
   )
 }
-const badSubject = !specAudit ? -1 : subjects.findIndex(function (s) {
+const badSubject = !reviewsSpecs ? -1 : subjects.findIndex(function (s) {
   return !s || typeof s.path !== 'string' || !s.path || !/^[0-9a-f]{7,40}$/.test(String(s.blob || ''))
 })
 if (badSubject !== -1) {
@@ -2361,7 +2386,7 @@ if (badSubject !== -1) {
 // caller-supplied set is refused here, naming the field and the stage, before the callee is spawned.
 // A unit id; its slug is the slug grammar's class, rendered as `[a-z][A-Za-z]{2,}|[a-z]([A-Z][a-z]+){1,3}` (TOOL-dTotalRecall-5 S5).
 const UNIT_ID = /^[A-Z]+-([a-z][A-Za-z]{2,}|[a-z]([A-Z][a-z]+){1,3})-[0-9]+$/
-const unpinned = !specAudit ? null : subjects.reduce(function (hit, s, i) {
+const unpinned = !reviewsSpecs ? null : subjects.reduce(function (hit, s, i) {
   if (hit) return hit
   if (typeof s.id !== 'string' || !UNIT_ID.test(s.id)) return { i: i, field: 'id', got: s.id }
   if (!Number.isInteger(s.rev) || s.rev < 1) return { i: i, field: 'rev', got: s.rev }
@@ -2378,7 +2403,7 @@ if (unpinned) {
 
 // TOOL-aEvidencedLens-5 - what the audit's lenses are primed with. Each input this stage could not
 // produce is ANNOUNCED and left out, never passed empty (S8).
-const subjectPaths = specAudit ? subjects.map(function (s) { return s.path }) : []
+const subjectPaths = reviewsSpecs ? subjects.map(function (s) { return s.path }) : []
 // S5 - a fold re-invoke hands each subject the blob the previous round pinned; one already carrying a
 // `prevBlob` keeps it.
 const prevSubjects = Array.isArray(a.prevSubjects) ? a.prevSubjects : []
@@ -2457,6 +2482,8 @@ const auRaw = !specAudit ? null : await workflow(
     // TOOL-dFoldedAudit-15 S8 - the callee asks for an address only under this, so an undeclared audit
     // keeps today's synthesis. No key when none.
     ...(disposalDeclared ? { disposal: a.disposal } : {}),
+    // TOOL-dIndexedDesign-16 S8 - the coverage stage beside the lenses; no key where it is not read.
+    ...(auditCoverage ? { coverage: 'with' } : {}),
     // TOOL-aMendedFleet-111 S7 - `none`, so every judge writes its lens or verify file and the
     // deferred `next` below, which promises the re-run reuses them, is true. The callee's absent
     // default is Plan, under which no judge writes one and a re-run dispatches every judge again.
@@ -2537,9 +2564,10 @@ if (specAudit && (!auRaw || typeof auRaw !== 'object' ||
 // GUARDED ON `specAudit` like every other read of `auRaw` (VERIFYING, dDerivedDocket): with the
 // audit OFF by declaration `auRaw` is null, and an unguarded `.exit` threw a TypeError on every
 // OFF run before its Disposal stage and its NOT-OWED exit could be reached.
-if (specAudit && auRaw.exit === 'deferred-platform') {
-  const pending = Array.isArray(auRaw.pending) ? auRaw.pending : []
-  log('audit round ' + roundNo + ': DEFERRED by the platform — ' + (pending.length ? pending.join(', ') : 'no label named') +
+// TOOL-dIndexedDesign-16 S8 - one return for both reviews this stage can run, `what` naming the one that died.
+function buildDeferredReturn(raw, what) {
+  const pending = Array.isArray(raw.pending) ? raw.pending : []
+  log(what + ': DEFERRED by the platform — ' + (pending.length ? pending.join(', ') : 'no label named') +
     ' did not return; no round recorded, no unit built')
   return {
     identity: identity,
@@ -2547,7 +2575,7 @@ if (specAudit && auRaw.exit === 'deferred-platform') {
     mode: mode,
     base: base,
     stage: 'Audit',
-    ...renderDeferral(typeof auRaw.key === 'string' ? auRaw.key : '', pending, auRaw.durable !== false),
+    ...renderDeferral(typeof raw.key === 'string' ? raw.key : '', pending, raw.durable !== false),
     round: roundNo,
     units: ordered.length,
     specced: speccedCount,
@@ -2558,7 +2586,7 @@ if (specAudit && auRaw.exit === 'deferred-platform') {
     next:
       'Re-run this workflow ONCE with identical args: ' +
       // TOOL-aOrientedCast-4 S13 - a judge that ran under a role wrote no file, so no reuse is promised.
-      (auRaw.durable === false
+      (raw.durable === false
         ? 'this audit ran its judges under a role, so none wrote a lens or verify file and the re-run dispatches every judge again'
         : 'the review reuses every lens and skeptic batch that ' +
           'returned and dispatches only ' + (pending.length ? pending.join(', ') : 'what is missing')) + '. ' +
@@ -2571,6 +2599,49 @@ if (specAudit && auRaw.exit === 'deferred-platform') {
     note: 'DEFERRED AT AUDIT — ' + pending.length + ' review agent(s) did not return, so the round is unrecorded and no unit was built' +
       (attended ? ' · ATTENDED, so no driver-side check ran' : ''),
   }
+}
+if (specAudit && auRaw.exit === 'deferred-platform') return buildDeferredReturn(auRaw, 'audit round ' + roundNo)
+// TOOL-dIndexedDesign-16, closing review H1 - ONE READING OF A CLEAN RETURN, for both reviews this stage can run: the
+// callee confirmed nothing, no finder died and nothing is unverified. A missing report never reads as one, since a
+// synthesis that returns an empty path leaves none beside real findings.
+function checkCleanReturn(raw) {
+  return Array.isArray(raw.confirmed) && raw.confirmed.length === 0 && raw.blockers === null && raw.lensesDead === 0 &&
+    (raw.unverified === 0 || raw.unverified === undefined)
+}
+// TOOL-dIndexedDesign-16 S8 - THE COVERAGE-ONLY REVIEW, `every-exit` with no audit declared: one agent and its
+// skeptics over the pinned specs, whose record serves `coverage-lens` and so is no audit. It gates nothing here:
+// what refuses a unit with no current reading is the driver's Design exit, which reads the record.
+let coverageReading = null
+if (coverageReads) {
+  log('coverage reading: every-exit with no spec audit declared, so one coverage-only review runs over ' + subjects.length + ' spec(s)')
+  const cov = await workflow(
+    { scriptPath: 'tools/workflows/tier2-review.js' },
+    {
+      kind: 'spec-audit', coverage: 'only', repo: repo, round: 1, reviewDir: reviewDir, scratch: scratch, subjects: subjects,
+      workerType: 'none', // as the audit's call above: every judge writes its file, so a deferred re-run reuses it
+      ...(auditRoles ? { roles: auditRoles } : {}),
+      ...(auditEfforts ? { efforts: auditEfforts } : {}),
+      ...(a.retries !== undefined ? { retries: retries } : {}),
+      context: auditContext, specs: auditSpecs,
+      ...(a.unclassed !== undefined ? { unclassed: a.unclassed } : {}),
+      ...(a.fixJudge !== undefined ? { fixJudge: a.fixJudge } : {}),
+    },
+  )
+  if (!cov || typeof cov !== 'object' || typeof cov.exit !== 'string') {
+    throw new Error('unattended-build: the coverage-only review returned nothing. That is no reading: a unit ' +
+      'whose reading is missing is refused at its Design exit, so this stops rather than hand out a roster over it.')
+  }
+  if (cov.exit === 'deferred-platform') return buildDeferredReturn(cov, 'coverage reading')
+  const coverageClean = checkCleanReturn(cov)
+  if (!coverageClean && !cov.report) {
+    throw new Error('unattended-build: the coverage-only review returned no report path beside confirmed ' +
+      JSON.stringify(cov.confirmed) + ', unverified ' + JSON.stringify(cov.unverified) + ' and lensesDead ' +
+      JSON.stringify(cov.lensesDead) + '. Only a review that confirmed nothing, with no finder dead and nothing ' +
+      'unverified, leaves none, so this is no clean reading, and the hand-out would order a CLEAN record over it.')
+  }
+  coverageReading = { clean: coverageClean, report: cov.report || '', shape: cov.shape || '', blockers: Number.isInteger(cov.blockers) ? cov.blockers : null,
+    confirmed: Array.isArray(cov.confirmed) ? cov.confirmed.length : cov.confirmed, note: cov.note || '' }
+  log('coverage reading: ' + (coverageReading.report || 'no report written') + ' · confirmed ' + coverageReading.confirmed + ' · ' + coverageReading.note)
 }
 // TOOL-dFairHearing-48 S4 - A GAPPED WALK IS A BLOCKED VERDICT, NOT A DEGRADED RUN. `tier2-review.js`
 // returns `blockers: null` beside the gaps, so the non-integer refusal below would misname it. It is
@@ -2600,9 +2671,7 @@ if (walkGaps.length > 0) {
 // AND A CLEAN ROUND NEEDS AN AUDIT TO HAVE RUN. With the audit off there is no callee return to read,
 // and `false` here is what keeps the OFF path off the clean-round log, the record-at-0 and the
 // withheld hand-out below: an audit that did not run is not a clean one.
-const cleanRound = specAudit && Array.isArray(auRaw.confirmed) && auRaw.confirmed.length === 0 &&
-  auRaw.blockers === null && auRaw.lensesDead === 0 &&
-  (auRaw.unverified === 0 || auRaw.unverified === undefined)
+const cleanRound = specAudit && checkCleanReturn(auRaw)
 if (cleanRound) {
   log('audit round ' + roundNo + ': the callee confirmed nothing and no lens died — a clean round at 0' +
     ', with no report written (' + (typeof auRaw.note === 'string' ? auRaw.note : 'no note') + ')')
@@ -2915,7 +2984,7 @@ if (verdict === 'CONVERGING') {
       ? buildUnits.map(function (u) { return { id: u.id, order: u.order, specPath: u.specPath || '', briefPath: u.briefPath || '' } })
       : [],
     nextAction:
-      'FOLD the confirmed findings in ' + lastReport + ' as rev-N bumps with their section 9 lines, ' +
+      'FOLD the confirmed findings in ' + lastReport + ' as rev-N bumps with their `[section.revision-log]` lines, ' +
       'then re-invoke this harness with round: ' + (roundNo + 1) + ', subjectRound: ' + subjectRound +
       (auditIds.length ? ', auditIds: ' + JSON.stringify(auditIds) : '') +
       ', and copy this return\'s prevSubjects' + (handPrior ? ' and priorFindings' : '') + ' as those args. Do not build. ' +
@@ -3739,6 +3808,7 @@ const handOut = {
   dispositions: dispositions,
   siblingEdits: siblingEdits,
   ...(chainRecord ? { chainRecord: chainRecord } : {}),
+  ...(coverageReading ? { coverageReading: coverageReading } : {}),
   nextAction: chainRecord
     ? renderChainAction('dispatch the roster below' + startOrder + ', one main-loop Workflow call per unit')
     : promotedIds.length
@@ -3868,6 +3938,80 @@ const handOut = {
     'prologue complete; ' + buildUnits.length + ' unit(s) to dispatch',
 }
 if (!specAudit && specCommit) handOut.specCommit = specCommit
+// TOOL-dIndexedDesign-16 S8 - WHAT THE COVERAGE READING OWES THE CALLER, ahead of the dispatch it precedes. The callee
+// writes a record only through its synthesis, so a reading that found nothing is the caller's to record, as a clean
+// audit round is below; one with findings wrote its own.
+if (coverageReading) {
+  const pins = subjects.map(function (s) { return s.id + '@rev-' + s.rev }).join(' ')
+  handOut.nextAction = (!coverageReading.clean
+    ? 'COMMIT the coverage reading ' + coverageReading.report + ' under the recording filename grammar. ' + (coverageReading.confirmed
+      ? 'Fold each contradiction it confirms into the spec it names, with a revision bump, and read that spec again with ' +
+        '`coverage: only` before its unit is dispatched: a reading below the header revision, or one whose verdict is BLOCKED, clears no unit. ' : '')
+    : 'WRITE the coverage reading, which confirmed nothing and so left no record, as `' + reviewDir + '/<date>-review-' + subjects[0].id +
+      '-coverage-lens.md`: line 1 exactly `**Serves:** coverage-lens ' + pins + '`; line 2 exactly `**Caused-by:** ' + subjects[0].id +
+      '`; a title line; a line that is exactly `Reviewed: ' + subjects.map(function (s) { return s.path + '@' + s.blob }).join(', ') +
+      '`; the heading `## Verdict: CLEAN`; then the line `' + coverageReading.shape + '`. Commit it before the first --dispatch. ') + 'Then: ' + handOut.nextAction
+} else if (coverageHeld) {
+  handOut.nextAction = 'READ COVERAGE once the authored specs are committed: `tools/workflows/tier2-review.js` with kind spec-audit and ' +
+    '`coverage: only` over them, its record committed, before the first of their units is dispatched. Then: ' + handOut.nextAction
+} else if (auditCoverage) {
+  // TOOL-dIndexedDesign-16, closing review M5 - AN AUDIT'S OWN DISPOSAL MOVES SPECS PAST ITS PINS. `--audit-pins` exempts
+  // that fold and the Design exit's coverage read does not, so a fold, a sibling edit or a promotion the audit never
+  // pinned at its present revision owes a reading of its own, or the driver refuses the dispatch ordered here.
+  const pastPin = dispositions.concat(siblingEdits).filter(function (e) {
+    return !!e && !subjects.some(function (s) { return s.id === e.unit && Number(s.rev) >= Number(e.rev) })
+  }).map(function (e) { return e.unit }).concat(promotedIds)
+    .filter(function (id, i, all) { return !!id && all.indexOf(id) === i })
+  // A PROMOTED BLOCKER LEAVES ITS OWN SUBJECT WHERE IT STOOD (the review's round 1, M5): the Design exit holds each unit a
+  // BLOCKED audit's blockers name until its revision moves, a promotion edits no spec but the new one, and a further
+  // reading at the same revision clears nothing. So the hand-out orders the bump, whose line cites the audit too, since
+  // `--audit-pins` takes a revision for the audit's own by that citation. With no `disposal` declared the return joins no
+  // finding to a unit, so the units are the report's to name. A unit a fold or a sibling edit moved is owed no bump, and
+  // neither is a built one, whose spec is frozen and which nothing dispatches.
+  const confirmed = disposalDeclared && Array.isArray(auRaw.confirmedFindings) ? auRaw.confirmedFindings.map(function (f) { return f && f.id }) : []
+  const taken = dispositions.filter(function (e) {
+    return !!e && e.severity === 'BLOCKER' && e.nature === 'new-mechanism' && confirmed.indexOf(e.id) !== -1
+  })
+  const waiting = auditedIds.filter(function (id) { return buildUnits.some(function (u) { return u.id === id }) })
+  // WHERE THE READER CANNOT TELL THE BLOCKED UNITS APART IT HOLDS EVERY UNIT THE AUDIT PINS (the review's round 2, M1), and so
+  // does the hand-out where the return shows it: fewer blocker ids inside the BLOCKER items than the audit counts, one of
+  // them under another item, or a BLOCKER item about no unit the audit read. What the report's own lines say this return
+  // does not carry, so a blocked audit's hand-out also orders the Design exit read before the first dispatch.
+  const blockerItems = Array.isArray(auRaw.addresses) ? auRaw.addresses.filter(function (it) {
+    return !!it && it.severity === 'BLOCKER' && Array.isArray(it.ids) && Array.isArray(it.specs)
+  }) : []
+  const untold = disposalDeclared && au.blockers > 0 && (
+    blockerItems.reduce(function (n, it) { return n + it.ids.length }, 0) < au.blockers ||
+    blockerItems.some(function (it) { return !it.specs.some(function (id) { return auditedIds.indexOf(id) !== -1 }) }))
+  const held = waiting.filter(function (id) {
+    return pastPin.indexOf(id) === -1 && (untold || taken.some(function (e) { return e.specs.indexOf(id) !== -1 }))
+  })
+  const unjoined = !disposalDeclared && au.blockers > 0 && promotedIds.length > 0 && waiting.length > 0
+  const bumpOrder = !held.length && !unjoined ? ''
+    : 'BUMP the revision of the spec of each unit a promoted blocker is about, since this audit\'s BLOCKED verdict holds that unit until its revision moves: ' +
+      (unjoined
+        ? 'this return joins no blocker to a unit, so read them from ' + lastReport + ', on the `**Specs:**` line of each BLOCKER item, and where one has no such line take every unbuilt unit the audit read (' +
+          waiting.join(', ') + ')'
+        : held.map(function (id) {
+          const by = taken.filter(function (e) { return e.specs.indexOf(id) !== -1 }).map(function (e) { return e.unit })
+          return id + (by.length ? ', whose blocker went to ' + by.filter(function (u, i) { return by.indexOf(u) === i }).join(' and ')
+            : ', held because the audit\'s blockers cannot be told apart by unit')
+        }).join('; ')) +
+      '. Each bump adds a revision-log line that names the promoted unit which took the blocker, where one did, and cites the audit\'s record, ' + lastReport + ', by its file stem. ' +
+      (unjoined ? 'Add each unit so bumped to the coverage reading ordered next. ' : '')
+  pastPin.push(...held)
+  if (au.blockers > 0 && waiting.length) {
+    handOut.nextAction = 'READ THE DESIGN EXIT before the first --dispatch, once the disposal\'s edits and records are committed: run `python tools/memory-tree/gen_build_index.py ' +
+      '--design-exit ' + slug + '`, which reads the blocked units from the report\'s own lines, and give each unit it prints as `blocked` a revision ' +
+      'bump citing that report and a coverage reading of its own. Then: ' + handOut.nextAction
+  }
+  if (pastPin.length) {
+    handOut.nextAction = bumpOrder + 'READ COVERAGE before the first --dispatch, once the disposal\'s folds and specs are committed: ' + pastPin.join(', ') +
+      ' stand' + (pastPin.length === 1 ? 's' : '') + ' past this audit\'s pin, and the Design exit refuses a revision no reading pins. Run ' +
+      '`tools/workflows/tier2-review.js` with kind spec-audit and `coverage: only` over those specs and commit its record; one that a further audit ' +
+      'round reads needs no such review. Then: ' + handOut.nextAction
+  }
+}
 // A CLEAN ROUND LEAVES NO RECORD, AND THE ROSTER IS WITHHELD UNTIL ONE EXISTS (closing review round
 // 2, cluster D). `tier2-review.js` returns `report: null` on both clean paths — zero findings, every
 // finding refuted — and writes the `**Serves:** spec-audit` binding line only in the synthesis pass  // census: kept cause-writer a comment naming the binding line
@@ -3919,7 +4063,7 @@ if (cleanRound && !attended) {
     'reads: line 1 exactly `' + pinnedLine + '`; line 2 exactly `**Caused-by:** ' + owed[0] +
     '`, the cause line; a title line; a line that is exactly `' + reviewedLine +
     '`, with nothing added to it; a line stating the round; then a heading that is exactly ' +
-    '`## Verdict: CLEAN`; then the body quoting the callee (the callee said: ' +
+    '`## Verdict: CLEAN`; ' + (auditCoverage ? 'then a line that is exactly `' + auRaw.shape + '`, which records that the audit read coverage; ' : '') + 'then the body quoting the callee (the callee said: ' +
     (typeof auRaw.note === 'string' ? auRaw.note : 'no note') + '). ' +
     (uncovered.length
       ? 'NOT covered by this round and NOT to be named on that line: ' + uncovered.join(', ') +

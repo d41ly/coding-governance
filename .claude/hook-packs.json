@@ -9,7 +9,7 @@
         "owner": "agent-cap",
         "class": "record",
         "failure": "open",
-        "budget-ms": 10000,
+        "budget-ms": 30000,
         "key": "none",
         "fragment": "tools/hooks/annotations-read.fragment.json"
       },
@@ -266,6 +266,7 @@
             "remedy-call": "none"
           }
         ],
+        "needs-env": "GOV_ACT",
         "fragment": "tools/runtime/breaker-gate.fragment.json"
       },
       {

@@ -6,7 +6,7 @@ universal: false
 cause: method
 language: none
 platform: any
-from: 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#12, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round2#1
+from: 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1#12, 2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round2#1, 2026-12-26-review-TOOL-aProppedDoor-1-diff-review-round1#11, 2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1#M4
 ---
 
 # A restated rule drops its other arms
@@ -22,9 +22,14 @@ The comparison rule of `tools/unattended/VERBS.template.md`, found by the closin
 (`memory/builds/aBusyIdler/reviews/2026-12-25-review-TOOL-aBusyIdler-1-closing-diff-review-round1.md`, item 3). The design said that one comparison takes the whole remaining set, and that only a corrected or moved
 unit is read again. The guide asked for the comparison before every dispatch, with no bound. It would have cost the time the unit was written to save.
 
+The aSparedStart closing review of 2026-12-27 (`memory/builds/aSparedStart/reviews/2026-12-27-review-TOOL-aSparedStart-1-diff-review-round1.md`, M4): the spec said that nothing is kept where no ref can be named, and
+`help/annotations.md` promised the five-minute hold with no exception.
+
 ## The fix
 
 - Carry the bound into the text in the same edit, or say in the spec why it is left out.
+- When the condition a mode holds under changes, search every text that names the mode. The `/build` Skill moved a hosted
+  build with a run to `mode: 'unattended'`, while a help page and a module docstring still gave it the attended mode.
 - When a unit's product is text, walk the design section sentence by sentence and point at the shipped line for each limit.
 
 ## Its gate

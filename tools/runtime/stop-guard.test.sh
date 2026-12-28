@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runnable check for stop-guard.js — the `Stop` hook that refuses the turn end of a session bound
-# to a non-terminal unattended run, bounded per session, with a sidecar line per bound stop.
+# to a non-terminal unattended run, bounded between two commits, with a sidecar line per bound stop.
 # Run: bash <prefix>/runtime/stop-guard.test.sh   (exit 0 = all pass)
 #
 # WITHHELD FROM THE BAR AND FROM ADOPTERS, like every suite in this kit (kit.toml `project-owned`):
@@ -379,6 +379,8 @@ extract_reason() { printf '%s' "$1" | "$TESTPY" -c 'import json,sys;d=json.loads
 read_reason() { printf '%s' "$1" | node -e 'let s = ""; process.stdin.on("data", (c) => { s += c }).on("end", () => { const d = JSON.parse(s || "{}"); process.stdout.write(d.decision === "block" ? d.reason : "") })'; }
 read_message() { node -e 'const m = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")).messages[process.argv[2]]; process.stdout.write(m ? m.text : "")' "$(resolve_native "$KIT/messages.json")" "$1"; }
 read_now_ms() { "$TESTPY" -c 'import time;print(int(time.time()*1000))'; }
+# run_fxgit <args> — git in the fixture `$F`, with no host config and no output.
+run_fxgit() { GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null git -C "$F" -c user.name=t -c user.email=t@t "$@" >/dev/null 2>&1; }
 # ---- arms ----------------------------------------------------------------------------------------
 
 # ---- AC1: an unbound session — no record names it — exits 0 silently and writes nothing. The
@@ -418,7 +420,7 @@ derive_sidecar "$F" >/dev/null; check_same "AC2 line phase" "$(read_field "$_sid
 derive_sidecar "$F" >/dev/null; check_same "AC2 line session" "$(read_field "$_sidecar" session)" "$SID"
 # the key order is the spec's table, asserted once on the raw line
 derive_sidecar "$F" >/dev/null; check_same "AC2 key order" "$("$TESTPY" -c 'import json,sys;print(" ".join(json.loads(open(sys.argv[1]).read().splitlines()[0]).keys()))' "$_sidecar")" \
-  "utc session decision reason phase verdict blocks background_tasks stop_hook_active session_crons"
+  "utc session decision reason phase verdict blocks background_tasks stop_hook_active head session_crons"
 # a second stop counts 2, from the file
 run_hook "$(build_payload "$F")"
 check_hit "$(extract_reason "$OUT")" "block 2/6" "AC2 the second stop counts from the sidecar"
@@ -493,6 +495,41 @@ derive_sidecar "$F" >/dev/null; check_same "AC5 two lines seeded for another ses
 run_hook "$(build_payload "$F")"
 check_hit "$(extract_reason "$OUT")" "block 1/2" "AC5 another session's lines are not counted"
 derive_sidecar "$F" >/dev/null; check_same "AC5 three lines after the third stop" "$(measure_lines "$_sidecar")" "3"
+
+# ---- TOOL-aProppedDoor-8: the bound counts the refusals since the last commit. The fixture is made a
+# ---- repository with a commit, because a `.git` holding only HEAD names no commit and tests the old
+# ---- count alone. P8-AC1 and P8-AC2: six stops at one commit are refused, every later one there is
+# ---- allowed, and the first stop at the next commit is `block 1/6` again. RED against a count that
+# ---- ignores `head`, which allows it with `blocks-exhausted`.
+F=$(build_fixture BUILDING "$SID" 'STOP_GUARD_BLOCKS="6"'); set_liveness BUILDING LIVE; rm -rf "$F/.git"
+run_fxgit init -q -b main; run_fxgit add -A; run_fxgit commit -q -m seed
+P=$(build_payload "$F"); derive_sidecar "$F" >/dev/null
+for N in 1 2 3 4 5 6; do run_hook "$P"; done
+check_hit "$(extract_reason "$OUT")" "block 6/6" "P8-AC2 the sixth stop at one commit is refused"
+check_same "P8-AC1 the line's head is the commit" "$(read_field "$_sidecar" head)" "$(git -C "$F" rev-parse HEAD)"
+for N in 7 8; do
+  run_hook "$P"
+  check_same "P8-AC2 stop $N at that commit is allowed" "$RC|$OUT|$(read_field "$_sidecar" reason)" "0||blocks-exhausted"
+done
+run_fxgit commit -q --allow-empty -m work
+run_hook "$P"
+check_hit "$(extract_reason "$OUT")" "block 1/6" "P8-AC1 the first stop after a commit is refused as 1 of 6"
+check_same "P8-AC1 the line's head is the new commit" "$(read_field "$_sidecar" head)" "$(git -C "$F" rev-parse HEAD)"
+# ---- P8-AC3: measureBlocks over the spec's five rows, then the row of a commit that cannot be read,
+# ---- which counts every line. RED when lines at an older commit are summed with those at the current one.
+check_same "P8-AC3 measureBlocks over the table's rows" "$(node -e 'const m=require(process.argv[1]),fs=require("fs"),f=process.argv[2]
+const row=(...runs)=>runs.flatMap(([n,head])=>Array(n).fill({session:"s",decision:"block",head})).map((l)=>JSON.stringify(l)+"\n").join("")
+const rows=[[row([6,"A"]),"A"],[row([6,"A"]),"B"],[row([6,"A"],[2,"B"]),"B"],[row([6]),"B"],[row([6],[1,"A"]),"B"],[row([6,"A"],[2,"B"]),""]]
+console.log(rows.map(([text,head])=>{fs.writeFileSync(f,text);return m.measureBlocks(f,"s",head)}).join(" "))' \
+  "$(resolve_native "$HOOK")" "$(resolve_native "$TMP/rows.log")")" "6 0 2 6 0 8"
+# ---- P8-AC4: a `.git` holding no commit writes an empty head, and the stop after the bound is allowed.
+# ---- RED when an empty head is read as a new commit: the guard then never lets go.
+F=$(build_fixture BUILDING "$SID" 'STOP_GUARD_BLOCKS="6"'); set_liveness BUILDING LIVE
+P=$(build_payload "$F"); derive_sidecar "$F" >/dev/null
+for N in 1 2 3 4 5 6; do run_hook "$P"; done
+check_same "P8-AC4 the sixth stop is refused with an empty head" "$(read_field "$_sidecar" decision)|$(read_field "$_sidecar" head)" "block|"
+run_hook "$P"
+check_same "P8-AC4 the stop after the bound is allowed" "$RC|$OUT|$(read_field "$_sidecar" reason)" "0||blocks-exhausted"
 
 # ---- AC6: no knob declared — the NOTE once on stderr and the default 6 in the reason; a malformed
 # ---- knob ALLOWS with knob-malformed at rc 0, never the driver's exit 2, which is a block.
@@ -726,9 +763,9 @@ derive_sidecar "$F" >/dev/null; check_same "AC19 hung liveness line reason" "$(r
 # ---- TOOL-aLightenedLoop-5: THE LIVENESS CACHE. Each arm runs on a `git init` fixture, whose real
 # ---- git dir lets `show-ref` answer, with the stub counting its own spawns into STOP_GUARD_TEST_COUNT:
 # ---- a stop served from `liveness.fxFix.json` leaves the counter where it was. The stub fixtures above
-# ---- carry a `.git` holding only HEAD, so the key is null there and every arm above runs uncached.
+# ---- carry a `.git` holding only HEAD, so the key is null there and every arm above runs uncached; the
+# ---- one repository among them, TOOL-aProppedDoor-8's, prints a LIVE with no clock lines, never stored.
 COUNT="$TMP/count"; export STOP_GUARD_TEST_COUNT="$COUNT"
-run_fxgit() { GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null git -C "$F" -c user.name=t -c user.email=t@t "$@" >/dev/null 2>&1; }
 # build_gitfixture -> build_fixture's tree at BUILDING bound to $SID, made a repository with one
 # commit on main; the spawn counter is emptied.
 build_gitfixture() {
@@ -828,7 +865,7 @@ set_live_clock unknown 3600; test_nostore "LIVE without a digit last-move"
 set_live_clock 0 unknown; test_nostore "LIVE without a digit stale-bound"
 
 # ---- L5-AC7: a torn cache file, and a cache path that cannot hold the file, each stop exactly as a
-# ---- run with no cache: stdout, exit code, stderr and the sidecar line but its utc, by cmp. RED when
+# ---- run with no cache: stdout, exit code, stderr and the sidecar line but its utc and head, by cmp. RED when
 # ---- a parse error escapes readLiveness, so main's fail-open catch exits with no sidecar line.
 # write_capture <prefix> — the last run_hook's four outputs, as files cmp can compare.
 write_capture() {
@@ -836,7 +873,7 @@ write_capture() {
   derive_sidecar "$F" >/dev/null
   "$TESTPY" -c 'import json,sys
 ls=[json.loads(l) for l in open(sys.argv[1],encoding="utf-8").read().splitlines() if l.strip()]
-[l.pop("utc") for l in ls]
+[(l.pop("utc"), l.pop("head")) for l in ls]  # each capture has a fixture, and so a commit, of its own
 print(json.dumps(ls))' "$_sidecar" > "$1.line" 2>&1
 }
 set_live_clock 0 3600
@@ -963,7 +1000,9 @@ n=$((pass+fail))
 # margin's two arms, 3 (2 1), COUNTED off their own lines; the main loop observes it at the close.
 # RAISED 164 -> 169 by TOOL-dWellOiledMachine-28: the AC4 arm's 5 assertions, COUNTED off its own `check_*` lines
 # (DERIVED), every one unconditional. The pass that wrote them ran no suite; the main loop's first reading re-derives it.
-FLOOR_ASSERTIONS=169
+# RAISED 169 -> 178 by TOOL-aProppedDoor-8: the between-two-commits arm's 9 assertions (6 1 2), COUNTED off its own
+# `check_*` lines (DERIVED), every one unconditional. The pass that wrote them ran no suite; the main loop observes it.
+FLOOR_ASSERTIONS=178
 [ "$n" -ge "$FLOOR_ASSERTIONS" ] || { echo "FAIL executed $n assertions against a floor of $FLOOR_ASSERTIONS — arms are UNREACHABLE rather than absent"; fail=$((fail+1)); }
 echo "---- $pass passed, $fail failed ----"
 # THE TRAILER IS UNCONDITIONAL. `run-selftests.sh --pooled` reads a completed run by its trailer
