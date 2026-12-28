@@ -227,11 +227,8 @@ def resolve_build(repo, slug):
     """Return (top directory, the build's folder in it, relative), or refuse a slug that names none."""
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]*", slug):
         raise prove.Refused(f"{slug!r} is no build slug")
-    top, root = pathlib.Path(prove.read_git(repo, "rev-parse", "--show-toplevel")), "memory"
-    for name in (".memory-tree.conf", ".unattended.conf"):
-        hit = re.search(r"(?m)^MEMORY_ROOT=[\"']?([^\"'\s#]+)", prove.read_side_text(top, name) or "")
-        root = hit[1].strip("/") if hit else root
-    folder = f"{root}/builds/{slug}"
+    top = pathlib.Path(prove.read_git(repo, "rev-parse", "--show-toplevel"))
+    folder = f"{prove.read_memory_root(lambda name: prove.read_side_text(top, name))}/builds/{slug}"
     if not (top / folder).is_dir():
         raise prove.Refused(f"{folder} is no build folder of {top}")
     return top, folder

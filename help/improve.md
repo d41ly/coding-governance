@@ -58,10 +58,11 @@ The first revision has to be an ancestor of the second. After a merge of `main` 
 `$(git merge-base main HEAD)`, or the files that came with the merge are listed too.
 
 - `not read` means a figure could not be taken, with the reason. It is never a zero.
-- `no command` lists the files no command can prove a change to. They are never picked, since `prove.py` would refuse
-  each change to them.
-- An unused definition is one whose name stands nowhere else outside `memory/`. A name composed at run time is listed
-  wrongly, and `prove.py` can still read the removal as `unproven`, because it searches `memory/` too.
+- `no command` lists the files with no command of their own. They are never picked. `prove.py` can still prove a change to
+  one that a gate uses, by a leg that reaches it.
+- An unused definition is one whose name stands nowhere else outside the memory tree. A name composed at run time is listed
+  wrongly. `prove.py` can still read the removal as `unproven`: it searches the memory tree too, and it excuses no
+  method, no decorated function and nothing in a module that a file looks composed names up in.
 
 ## Let a build improve itself before its closing review
 
@@ -122,21 +123,39 @@ and one ask names it. <!-- usage: policy:improve.gates 8bcde6c4 -->
 | `no-gain` | behaviour is the same, and nothing is better or a count is higher | drop the commit, or say what else it is for |
 | `unproven` | a part of the proof is missing, and the line names it | add a command that reaches the line, or have a person review it |
 | `behaviour-changed` | the same input gives another exit or output, a printed limit such as `300 s` included, or a file is dropped, added or left with other contents; the line shows the first difference | fix the commit, or land it as a change of behaviour |
-| `does-not-apply` | the commit is empty, or edits a test, fixture, waiver, limit, manifest or this tool | split the commit: what judges a change cannot be part of it |
+| `does-not-apply` | the commit is empty, edits a test, a fixture, this tool or any file that is no code, or changes a constant of a gate file; the line names the file or the line | split the commit: what judges a change cannot be part of it |
 
 The three proven verdicts combine, as in `proven-less-work + proven-smaller`.
 
 ## Gate files
 
-The line says `gate` when the commit touches a check: a script a leg of `gate-legs.json` runs, a git hook, a
-`check-*` file. A check that never fails proves nothing, so its commit owes one thing more: an altered input on which the
-old check fails and the new one fails in the same way. The command looks for one itself. `no planted red for <path>`
-means it found none, and the commit reads `unproven`.
+The line says `gate` when the commit touches a check, and how the file came to be one:
+
+```
+gate: tools/policy/policy.py <- .githooks/pre-commit
+```
+
+A check is a script that `gate-legs.json` names, a git hook or a `check-*` file, and each script that one of them names or
+imports. The legs that use such a file run as well, the two nearest ones.
+
+A check that never fails proves nothing, so its commit owes one thing more, a **planted red**: an altered input on which the
+old check finds something and the new one says the same. The command looks for one itself. `no planted red for <path>`
+means it found none, and the commit reads `unproven`. The line counts what each altered input lacked:
+
+- `the old gate passes`: the check found nothing wrong with it.
+- `it refuses`: the check stopped with another exit than 1, or crashed. It could not read its input, so its rule never ran.
+- `the file is gone or halved`, `it prints what it prints without the file`: the same, seen another way.
+- `a changed line did not run`: the check failed before it came to the lines the commit changed.
+- `the commit changes no old line of it`: nothing old was changed, so no failure can be tied to the commit.
+
+A commit that changes a limit, a list or a pattern of a check reads `does-not-apply`, and so does one that changes a number
+inside its functions. A 0 or a 1 that is only added or only removed passes, since an index is written with one.
 
 ## What is owed
 
 The command starts no held suite. `owed: suite <name>` names each one whose guard covers a touched file, and
-`owed: timing` a change of the kind that should also be timed, with `--time`. A proven commit still owes them.
+`owed: timing` a change of the kind that should also be timed, with `--time`. `owed: legs: 3 more reach <path>` counts the
+legs that use a touched check and were not run here; your merge bar runs them. A proven commit still owes all of these.
 
 ## What it does not see
 
@@ -146,6 +165,11 @@ The command starts no held suite. `owed: suite <name>` names each one whose guar
   files, the logs are not compared, and the index only by its entries.
 - A file's time or mode, an empty folder, and what stands inside a repository the command made.
 - The figure of a clock. A printed duration that differed between runs of the old code is not compared, and any other is.
+- A check that runs its changed lines and then fails for another reason. That failure counts as the planted red.
+- In a check, a text or a pattern inside a function, a comparison turned round, and a 0 or a 1 that only comes or only goes.
+- A check that no other names in full: one named in parts, by `python -m`, or only in a data file. It is graded as ordinary
+  code, and so is one that a self-test alone runs.
+- A removed function that nothing names but a framework calls by itself, or one whose name another language puts together.
 - An input nobody tried. It alters files the command read, a few of them, and no argument or environment variable.
 - How the change behaves on another machine or operating system.
 

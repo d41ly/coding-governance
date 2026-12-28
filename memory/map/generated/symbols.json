@@ -5383,6 +5383,11 @@
       "file": "tools/memory-tree/retrofit_progress.py"
     },
     {
+      "id": "build_plant_bench",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "build_plant_calls",
       "kind": "function",
       "file": "tools/runlog/follow_through.py"
@@ -8838,6 +8843,11 @@
       "file": "tools/govkit/steps/fanout_cap.py"
     },
     {
+      "id": "check_composed_lookup",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "check_composed_run",
       "kind": "function",
       "file": "tools/memory-tree/deviation_join.py"
@@ -10638,6 +10648,11 @@
       "file": "tools/improve/prove.py"
     },
     {
+      "id": "check_judging_name",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_kappa_plant",
       "kind": "function",
       "file": "tools/memory-tree/decision_rubric.py"
@@ -11401,6 +11416,11 @@
       "id": "check_msys_addressable",
       "kind": "function",
       "file": "tools/process-monitor/reap.py"
+    },
+    {
+      "id": "check_name_alone",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_names",
@@ -12183,11 +12203,6 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
-      "id": "check_planted_red",
-      "kind": "function",
-      "file": "tools/improve/prove.py"
-    },
-    {
       "id": "check_plants",
       "kind": "function",
       "file": "tools/improve/selftest.py"
@@ -12853,6 +12868,11 @@
       "file": "tools/run-gates/run-gates.sh"
     },
     {
+      "id": "check_red_by_exit",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "check_red_fix_join",
       "kind": "function",
       "file": "tools/memory-tree/build_records.py"
@@ -13511,6 +13531,11 @@
       "id": "check_rule_tags",
       "kind": "function",
       "file": "tools/roles/roles_lib.py"
+    },
+    {
+      "id": "check_rules",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
     },
     {
       "id": "check_run",
@@ -15316,6 +15341,11 @@
       "id": "check_unmerged_live",
       "kind": "function",
       "file": "tools/branch-reconcile/branch_reconcile.py"
+    },
+    {
+      "id": "check_unnamed",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "check_unnamed_list",
@@ -21378,6 +21408,11 @@
       "file": "tools/memory-tree/record_causes.py"
     },
     {
+      "id": "derive_reaching_legs",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "derive_read_by",
       "kind": "function",
       "file": "tools/memory-tree/record_kinds.py"
@@ -21616,6 +21651,11 @@
       "id": "derive_red_blocks",
       "kind": "function",
       "file": "tools/run-gates/lib-verdict.sh"
+    },
+    {
+      "id": "derive_red_fault",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "derive_redacted",
@@ -23011,6 +23051,11 @@
       "id": "derive_tag_rows",
       "kind": "function",
       "file": "tools/playbook/tag_index.py"
+    },
+    {
+      "id": "derive_tails",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "derive_target_class",
@@ -35828,6 +35873,11 @@
       "file": "tools/runtime/conformance.py"
     },
     {
+      "id": "read_gates",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "read_gates_record",
       "kind": "function",
       "file": "tools/unattended/unattended.sh"
@@ -37988,6 +38038,11 @@
       "file": "tools/run-gates/run-selftests.sh"
     },
     {
+      "id": "read_marked",
+      "kind": "function",
+      "file": "tools/improve/selftest.py"
+    },
+    {
       "id": "read_marked_results",
       "kind": "function",
       "file": "tools/runtime/conformance.py"
@@ -38056,6 +38111,11 @@
       "id": "read_memory_root",
       "kind": "function",
       "file": "tools/govkit/steps/reviewer_merge.py"
+    },
+    {
+      "id": "read_memory_root",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "read_memory_root",
@@ -41063,6 +41123,11 @@
       "file": "tools/loop/adapt.py"
     },
     {
+      "id": "read_run_files",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "read_run_host",
       "kind": "function",
       "file": "tools/runtime/facts.py"
@@ -42591,6 +42656,11 @@
       "id": "read_text_or_none",
       "kind": "function",
       "file": "tools/policy/policy.py"
+    },
+    {
+      "id": "read_texts",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "read_texts",
@@ -61148,6 +61218,11 @@
       "file": "tools/check-kit-placeholders.py"
     },
     {
+      "id": "scan_constant",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
+    },
+    {
       "id": "scan_constructs",
       "kind": "function",
       "file": "tools/process-monitor/leak_shapes.py"
@@ -61696,6 +61771,11 @@
       "id": "scan_moved",
       "kind": "function",
       "file": "tools/chain-packet.py"
+    },
+    {
+      "id": "scan_named",
+      "kind": "function",
+      "file": "tools/improve/prove.py"
     },
     {
       "id": "scan_named",

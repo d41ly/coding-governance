@@ -26,7 +26,17 @@ What it does NOT see:
   of the index;
 - a file's time or mode, an empty folder, and what stands inside a repository the command made;
 - a tracked file rewritten at the same size with its old time put back, which git does not list;
-- the figure of a clock itself, at a place where the old side's runs printed different ones.
+- the figure of a clock itself, at a place where the old side's runs printed different ones;
+- a gate that runs its changed lines and then refuses with exit 1 and other words, or whose finding on that altered tree
+  is another rule's: either counts as a planted red;
+- in a gate file's constants: a text, a truth value or a pattern inside a function or outside any assignment, a changed
+  sign, a comparison turned round, and a 0 or a 1 that alone comes or goes;
+- a gate file that is named in parts, by `python -m`, by `require` without its ending, or only by a data file, and one
+  that a self-test alone runs: it is graded as ordinary code;
+- the legs that reach a gate file and that `owed` counts: they were not run;
+- behind a removed definition that nothing names: a name composed in another language or by a lookup that is not in
+  LOOKUPS, a lookup on a module that is itself found by a composed name, and a definition that a framework or a base class
+  finds by itself.
 
 Two cases read as changed, or as not repeating, although behaviour may be the same: a clock whose line first appears on
 an altered tree, or that printed one figure in all three old runs; and a command that commits, whose ids hold the time.
@@ -36,11 +46,13 @@ import ast
 import collections
 import contextlib
 import io
+import itertools
 import json
 import math
 import os
 import pathlib
 import platform
+import posixpath
 import random
 import re
 import shutil
@@ -66,15 +78,29 @@ PARAMS = {
     "pairs": 5,
     "resamples": 10000,
     "interval": 0.95,
+    "reaching_legs": 2,       # how many of the legs that reach a gate file become its commands
+    "legs_asked": 12,         # how many are run once to see whether they run a line of it
     "code": r"\.(py|js|mjs|cjs|ts|sh|ps1)$|^\.githooks/",
-    # a file that judges a change: a test, a fixture, a waiver or baseline list, a threshold, a policy or a conf file
+    # a code file that judges a change by its name: a test, a fixture. A file that is no code judges unless JUDGE_NOTHING
+    # names it, and what else this pattern holds keeps a file that has always judged from being let off by that table
     "judges": r"selftest|fixture|waiver|baseline|\.test\.|(^|/)test_|_test\.|(^|/)tests?/|(^|/)conftest\.py$"
-              r"|^memory/project/[^/]+\.txt$|^\.governance/|(^|/)\.[\w-]+\.conf$"
+              r"|^\.governance/|(^|/)\.[\w-]+\.conf$"
               r"|(budget|limit|ceiling|cutoff|threshold|floor|pins?|pending|debt|legacy|exempt)[^/]*"
               r"\.(txt|tsv|toml|json|conf)$",
     # <root> is the tool root with its slash
     "gate": r"^(<root>gate-legs\.json$|<root>run-gates/|\.githooks/|\.github/)|(^|/)check[-_][^/]*$",
 }
+# a file that is no code and judges nothing: its pattern, where <memory> is the memory root, and the reason
+JUDGE_NOTHING = (
+    (r"^<memory>/map/generated/", "a gate compares it with a fresh render, so an edit of it loosens nothing"),
+    (r"^<memory>/builds/[^/]+/build/[^/]+\.(tsv|txt|jsonl?|log|out|patch)$",
+     "the measured evidence of a build, which holds no rule of a gate"),
+)
+# a script's name in a text, and an import, which is read by line and so inside a function too
+NAMED = r"[\w.${}*/-]*[\w-]\.(?:py|[mc]?js|ts|sh|ps1)\b"
+IMPORTED = r"(?m)^[ \t]*(?:from[ \t]+([.\w]+)[ \t]+import[ \t]+(\([^)]*\)|[^\n]*)|import[ \t]+([^\n]+))"
+# the words by which a module looks a name up that it composes
+LOOKUPS = ("globals", "vars", "locals", "dir", "getmembers", "__dict__")
 # a printed duration; only one that `derive_clocks` finds to vary is taken out of a comparison
 DURATION = r"\b(?:(?:\d+h)?\d+m\d+s|\d+(?:\.\d+)? ?(?:ms|s|secs?|seconds?))\b"
 # the files git keeps for itself, with stat data or times in them: their contents are not compared
@@ -267,12 +293,13 @@ class Changed(Exception):
 
 # --- the repository -----------------------------------------------------------------------------------------------
 
-def run_git(repo, *args, check=True):
-    """Return (exit code, output bytes) of one bounded git command, or refuse with its error."""
+def run_git(repo, *args, check=True, stdin=None):
+    """Return (exit code, output bytes) of one bounded git command, or refuse with its error; `stdin` is a text for it."""
     env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
     env.update(GIT_NO_REPLACE_OBJECTS="1", GIT_NO_LAZY_FETCH="1")  # one history for both copies, and no fetch into the caller's
     status, out, err = run_bounded(["git", "-C", str(repo), "--no-optional-locks", "-c", "core.quotepath=off",
-                                    "-c", "core.hooksPath=", *args], None, PARAMS["git_seconds"], env=env, text=False)
+                                    "-c", "core.hooksPath=", *args], None, PARAMS["git_seconds"], env=env, stdin=stdin,
+                                   text=False)
     verb = args[2] if args[0] == "-c" else args[0]
     if status == "TIMEOUT":
         raise Refused(f"git {verb} ran past {PARAMS['git_seconds']} s in {repo}")
@@ -289,6 +316,27 @@ def read_git(repo, *args):
 def read_git_paths(repo, *args, errors="replace"):
     """The paths a git command prints under -z, which quotes no name."""
     return [path for path in run_git(repo, *args)[1].decode("utf-8", errors).split("\0") if path]
+
+
+def read_texts(repo, names):
+    """Return the text of each named blob, in order, by one git process; None where a name is no blob git holds."""
+    out, found, at = run_git(repo, "cat-file", "--batch", stdin="".join(f"{name}\n" for name in names))[1], [], 0
+    for _ in names:
+        end = out.index(b"\n", at)
+        _, kind, *size = out[at:end].split()  # `<id> <kind> <size>`, or `<name> missing`
+        size, at = int(size[0]) if size else 0, end + 1
+        found.append(out[at:at + size].decode("utf-8", "replace") if kind == b"blob" else None)
+        at += size + 1 if kind != b"missing" else 0
+    return found
+
+
+def read_memory_root(read):
+    """The folder of the memory tree, as the two conf files name it; `read(name)` gives the text of one, or None."""
+    root = "memory"
+    for name in (".memory-tree.conf", ".unattended.conf"):
+        hit = re.search(r"(?m)^MEMORY_ROOT=[\"']?([^\"'\s#]+)", read(name) or "")
+        root = hit[1].strip("/") if hit else root
+    return root
 
 
 def read_commit(repo, name):
@@ -328,9 +376,15 @@ ROOT_SLASH = "" if TOOL_ROOT == "." else TOOL_ROOT + "/"
 MANIFEST = ROOT_SLASH + "gate-legs.json"
 
 
-def check_judging_file(path):
-    """Whether a path judges the change: a test, a fixture, a list or limit a gate reads, the manifest or this kit."""
-    return bool(path == MANIFEST or path.startswith(f"{ROOT_SLASH}{KIT.name}/") or re.search(PARAMS["judges"], path))
+def check_judging_file(path, memory="memory"):
+    """Whether a path judges the change: a test, a fixture, the manifest, this kit, or any file that is no code.
+
+    A row of JUDGE_NOTHING lets a file that is no code off; `memory` is the memory root.
+    """
+    if path == MANIFEST or path.startswith(f"{ROOT_SLASH}{KIT.name}/") or re.search(PARAMS["judges"], path):
+        return True
+    return not re.search(PARAMS["code"], path) and not any(
+        re.search(pattern.replace("<memory>", re.escape(memory)), path) for pattern, _ in JUDGE_NOTHING)
 
 
 def read_manifest(bench):
@@ -350,6 +404,153 @@ def check_gate_file(path, legs):
     """Whether a path is a gate file: its name says so, or a leg of the parent's manifest names it."""
     pattern = PARAMS["gate"].replace("<root>", re.escape(ROOT_SLASH))
     return bool(re.search(pattern, path)) or any(path in leg["argv"] for leg in legs or ())
+
+
+def derive_tails(paths):
+    """Return {each end of a path that starts at a folder or at the name: the paths that end so}."""
+    found = {}
+    for path in paths:
+        parts = path.split("/")
+        for n in range(len(parts)):
+            found.setdefault("/".join(parts[n:]), []).append(path)
+    return found
+
+
+def scan_named(path, text, tails):
+    """Return the tracked code files that the text of `path` names or imports; `tails` is derive_tails of the code files.
+
+    A name counts from its last variable, glob or `..` on, and a comment counts as well. It is sought as a tracked path,
+    then beside `path`, then as the end of any tracked path, where all matches count.
+    """
+    found = {}
+
+    def add_files(name, anywhere=True):
+        """Add what one name means."""
+        name = posixpath.normpath(name.lstrip("/") or ".")
+        beside = posixpath.normpath(posixpath.join(posixpath.dirname(path), name))
+        exact = next(([place] for place in (name, beside) if place in tails.get(place, ())), None)
+        found.update(dict.fromkeys(exact or (tails.get(name, ()) if anywhere else ())))
+
+    for name in dict.fromkeys(re.findall(NAMED, text)):
+        add_files(re.sub(r"^.*(?:\$\w+|[${}*]|\.\.)", "", name))
+    for source, names, modules in re.findall(IMPORTED, text):
+        listed = re.findall(r"(?:^|,)\s*([.\w]+)", re.sub(r"#[^\n]*", "", names or modules).strip("( \t"))
+        for module in [source, *(f"{source}.{name}" for name in listed)] if source else listed:
+            module = module.strip(".")
+            place, own = module.replace(".", "/"), module.split(".")[0] not in sys.stdlib_module_names
+            for form in (f"{place}.py", f"{place}/__init__.py") if module else ():
+                add_files(form, own)
+    found.pop(path, None)
+    return tuple(found)
+
+
+def read_gates(repo, revision, legs):
+    """Return ({gate file: the paths from it to a file check_gate_file marks}, {file read: the code files it names}).
+
+    The gate files are a closure at one revision: what check_gate_file marks, then each tracked code file that the text of
+    a gate file names or imports, nearest first. A judging code file that no unheld leg runs names nothing, or a self-test
+    would make a gate of all it tests.
+    """
+    rows = (row.split("\t", 1) for row in read_git_paths(repo, "ls-tree", "-r", "-z", "--full-tree", revision))
+    tracked = {path: cells.split() for cells, path in rows}
+    read = [path for path, (mode, kind, _) in tracked.items() if kind == "blob" and mode != "120000"
+            and (re.search(PARAMS["code"], path) or path.startswith(".github/"))]
+    texts = dict(zip(read, read_texts(repo, [tracked[path][2] for path in read])))
+    if lost := next((path for path, text in texts.items() if text is None), None):
+        raise Refused(f"git cannot read {lost} at {revision[:10]} in {repo}")
+    tails = derive_tails(path for path in tracked if re.search(PARAMS["code"], path))
+    run = {word for leg in legs or () if not test_held(leg) for word in leg["argv"]}
+    chains, names = {path: (path,) for path in tracked if check_gate_file(path, legs)}, {}
+    queue = list(chains)
+    for path in queue:
+        if path not in texts or path not in run and not path.startswith(".github/") and check_judging_file(path):
+            continue
+        names[path] = scan_named(path, texts[path], tails)
+        for named in names[path]:
+            if named not in chains:
+                chains[named] = (named, *chains[path])
+                queue.append(named)
+    return chains, names
+
+
+def derive_reaching_legs(names, legs, path):
+    """Return the unheld legs whose words lead to a gate file by `names`, the shortest way first, then by the manifest."""
+    away, queue = {path: 0}, [path]
+    for near in queue:
+        for file in (file for file, named in names.items() if near in named and file not in away):
+            away[file] = away[near] + 1
+            queue.append(file)
+    ways = [(min(away[word] for word in leg["argv"] if word in away), n) for n, leg in enumerate(legs or ())
+            if not test_held(leg) and any(word in away for word in leg["argv"])]
+    return [legs[n] for _, n in sorted(ways)]
+
+
+def scan_constant(old, new):
+    """Return (old line, new line) of the first constant that differs between two texts of a gate file, or None.
+
+    A line is None on a side that has no such constant. Outside any function each target has the values bound to it. Every
+    other number is counted; a 0 or a 1 that only comes, or only goes, is an index or a counter and no change.
+    """
+    simple = (0, 1, None, "")
+
+    def read_side(text):
+        """Return ({(class, target): {value: (line, node)}}, {number: its lines}, the literals) of one text."""
+        bound, numbers, tree = {}, {}, ast.parse(text)
+
+        def add_node(node, place):
+            """Take one node; `place` is None inside a function, else the classes around the node."""
+            loop = isinstance(node, (ast.For, ast.AsyncFor))
+            value = node.iter if loop else getattr(node, "value", None)
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target] if value and isinstance(
+                node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr, ast.For, ast.AsyncFor)) else ()
+            if targets and place is not None:
+                sign = type(node.op).__name__ if isinstance(node, ast.AugAssign) else ""
+                for target in targets:
+                    held = bound.setdefault((place, ast.unparse(target)), {})
+                    held.setdefault(sign + ast.dump(value), (value.lineno, value))
+                for child in [*node.body, *node.orelse] if loop else ():
+                    add_node(child, place)
+                return
+            if isinstance(node, ast.Constant) and type(node.value) in (int, float, complex):
+                numbers.setdefault(repr(node.value), []).append(node.lineno)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+                place = None
+            elif isinstance(node, ast.ClassDef) and place is not None:
+                place = f"{place}{node.name}."
+            for child in ast.iter_child_nodes(node):
+                add_node(child, place)
+        add_node(tree, "")
+        return bound, numbers, {repr(node.value) for node in ast.walk(tree) if isinstance(node, ast.Constant)}
+    try:
+        (was, old_numbers, known), (now, new_numbers, _) = read_side(old), read_side(new)
+    except (SyntaxError, ValueError):
+        return None
+    for key in dict.fromkeys([*was, *now]):
+        a, b = was.get(key, {}), now.get(key, {})
+        inside = [part for _, value in (*a.values(), *b.values()) for part in ast.walk(value)]
+        literals = [part for part in inside if isinstance(part, ast.Constant)]
+        if a.keys() == b.keys() or not literals and not any(isinstance(part, (ast.List, ast.Tuple, ast.Set, ast.Dict))
+                                                            for part in inside):
+            continue
+        # a fresh plain name is no changed constant, unless it brings a literal that the old text does not hold
+        if key[1].isidentifier() and not re.search(rf"\b{key[1]}\b", old) and all(
+                part.value in simple or repr(part.value) in known for part in literals):
+            continue
+        return tuple(next((line for value, (line, _) in side.items() if value not in other), None)
+                     for side, other in ((a, b), (b, a)))
+    gone, fresh = ([number for number, lines in side.items() if len(lines) > len(other.get(number, ()))]
+                   for side, other in ((old_numbers, new_numbers), (new_numbers, old_numbers)))
+    if not (gone and fresh or {*gone, *fresh} - {"0", "1"}):
+        return None
+
+    def derive_line(changed, lines, text, other):
+        """The line of a changed number, on a source line the other text does not hold where there is one."""
+        if not changed:
+            return None
+        rows, others = text.split("\n"), {row.strip() for row in other.split("\n")}
+        places = lines[min(changed, key=lambda number: number in ("0", "1"))]
+        return next((line for line in places if rows[line - 1].strip() not in others), places[0])
+    return derive_line(gone, old_numbers, old, new), derive_line(fresh, new_numbers, new, old)
 
 
 def read_commands(bench, paths):
@@ -622,6 +823,23 @@ def measure_command(bench, side, argv):
     return runs, reason
 
 
+def read_run_files(bench, argv):
+    """Return the Python files one leg ran a line of on the unaltered old copy, none where that run does not qualify.
+
+    The leg runs once for a bench.
+    """
+    ran = bench.setdefault("ran", {})
+    if tuple(argv) not in ran:
+        print(f"prove: old · {' '.join(argv)} · which files does it run?", file=sys.stderr, flush=True)
+        remove_changes(bench, "old")
+        run = run_command(bench, "old", argv, limit=bench["limit"])
+        changed = any(not name.startswith(".git/") for name, _ in run["left"])
+        if changed or run["exit"]:
+            remove_changes(bench, "old")
+        ran[tuple(argv)] = frozenset() if changed or run["exit"] else frozenset(run["lines"])
+    return ran[tuple(argv)]
+
+
 # --- the altered trees --------------------------------------------------------------------------------------------
 
 def build_perturbations(copy, opened, argv):
@@ -675,40 +893,81 @@ def run_altered(bench, side, argv, path, made):
     return run
 
 
-def check_planted_red(trees):
-    """Whether one altered tree made the old gate exit non-zero; the unaltered tree gave exit 0, so the alteration did."""
-    return any(tree["run"]["exit"] != 0 for tree in trees)
+def derive_red_fault(tree, path, lines, statements, read_deleted):
+    """Return None where an altered tree made the old gate find something, or else the first condition it lacks.
 
-
-def read_old_side(bench, argv, gate):
-    """Return the old command's readings on the unaltered tree and on the altered ones, taken once for a bench.
-
-    It stops at two moved trees and three in all. For a gate it goes on, inside the same bound of tries, until one tree
-    made it exit non-zero, and keeps that tree.
+    `lines` are the changed old code lines of the gate file at `path`, `statements` those of its old text, and
+    `read_deleted` gives the gate's reading with an altered file deleted. Exit 1 alone is no finding: some gates refuse
+    with it too.
     """
-    if tuple(argv) in bench["kept"]:
-        return bench["kept"][tuple(argv)]
-    runs, reason = measure_command(bench, "old", argv)
-    side = {"runs": runs, "clocks": derive_clocks(runs), "reason": reason, "tried": 0, "unfit": 0, "moved": 0, "trees": []}
-    moved, still, red = [], [], None
-    for path, operation, made in build_perturbations(bench["old"], runs[0]["opens"], argv) if not reason else ():
-        run = run_altered(bench, "old", argv, path, made)
+    run = tree["run"]
+    if run["exit"] != 1:
+        return "the old gate passes" if run["exit"] == 0 else "it refuses"
+    if tree["operation"] in OPERATIONS[:2]:
+        return "the file is gone or halved"
+    ran = run["lines"].get(path, ())
+    if not lines or not all(check_reached(line, statements, ran) for line in lines):
+        return "a changed line did not run"
+    found, gone = ([re.sub(DURATION, "<TIME>", side[name]) for name in ("stdout", "stderr")]
+                   for side in (run, read_deleted(tree["path"])))
+    return "it prints what it prints without the file" if found == gone else None
+
+
+def read_old_side(bench, argv, changed=None):
+    """Return the old command's readings on the unaltered tree and on the altered ones.
+
+    `changed` is (path, changed old lines, statements) for a gate file. The walk stops at two moved trees, three in all
+    and, for a gate file with a changed line, a planted red, which joins the three where it is not among them. The bench
+    keeps each reading and never what a commit made of it, so a verdict does not depend on the commits graded before.
+    """
+    if tuple(argv) not in bench["kept"]:
+        runs, reason = measure_command(bench, "old", argv)
+        bench["kept"][tuple(argv)] = {"runs": runs, "clocks": derive_clocks(runs), "reason": reason, "tried": [], "deleted": {}}
+    kept = bench["kept"][tuple(argv)]
+    side = {**{key: kept[key] for key in ("runs", "clocks", "reason")}, "tried": 0, "unfit": 0, "moved": 0, "trees": [],
+            "red": False if changed else None, "lacked": collections.Counter()}
+    if kept["reason"]:
+        return side
+
+    def scan_trees():
+        """Yield the trees already tried, then new ones; the perturbations are the same each time, so a count skips them."""
+        yield from list(kept["tried"])
+        for path, operation, made in itertools.islice(build_perturbations(bench["old"], kept["runs"][0]["opens"], argv),
+                                                      len(kept["tried"]), None):
+            tree = {"path": path, "operation": operation, "made": made, "run": run_altered(bench, "old", argv, path, made)}
+            kept["tried"].append(tree)
+            print(f"prove: old · {' '.join(argv)} · altered tree {len(kept['tried'])} · {path}, {operation}", file=sys.stderr,
+                  flush=True)
+            yield tree
+
+    def read_deleted(path):
+        """The kept reading with one file deleted, from a tried tree or from one run more."""
+        if path not in kept["deleted"]:
+            tried = (tree["run"] for tree in kept["tried"] if (tree["path"], tree["operation"]) == (path, OPERATIONS[0]))
+            kept["deleted"][path] = next(tried, None) or run_altered(bench, "old", argv, path, None)
+        return kept["deleted"][path]
+    moved, still, red, wanted = [], [], None, bool(changed and changed[1])
+    for tree in scan_trees():
         side["tried"] += 1
-        print(f"prove: old · {' '.join(argv)} · altered tree {side['tried']} · {path}, {operation}", file=sys.stderr, flush=True)
+        run = tree["run"]
         if run["exit"] == "TIMEOUT" or "Traceback (most recent call last)" in run["stderr"]:
             side["unfit"] += 1  # a traceback prints line numbers, so an unchanged behaviour would read as changed
+            side["lacked"]["it refuses"] += wanted
             continue
-        tree = {"path": path, "operation": operation, "made": made, "run": run}
-        (moved if scan_difference(runs[0], run, side["clocks"]) else still).append(tree)
-        if red is None and check_planted_red([tree]):
-            red = tree
-        if len(moved) >= PARAMS["trees_moved"] and len(moved + still) >= PARAMS["trees"] and (red or not gate):
+        (moved if scan_difference(kept["runs"][0], run, side["clocks"]) else still).append(tree)
+        if wanted and red is None:
+            if fault := derive_red_fault(tree, *changed, read_deleted):
+                side["lacked"][fault] += 1
+            else:
+                red = tree
+        if len(moved) >= PARAMS["trees_moved"] and len(moved + still) >= PARAMS["trees"] and (red or not wanted):
             break
     side["moved"] = len(moved)
     side["trees"] = (moved + still)[:PARAMS["trees"]]
-    if gate and red and not any(tree is red for tree in side["trees"]):
-        side["trees"][-1] = red
-    bench["kept"][tuple(argv)] = side
+    if red:
+        side["red"] = True
+        if not any(tree is red for tree in side["trees"]):
+            side["trees"].append(red)
     return side
 
 
@@ -801,11 +1060,56 @@ def read_side_text(copy, path):
         return None
 
 
+def check_composed_lookup(text):
+    """Whether a module may look a name up that it composes, or does not parse; a `getattr` with a literal name is none."""
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return True
+    literal = {id(node.func) for node in ast.walk(tree) if isinstance(node, ast.Call) and len(node.args) > 1
+               and isinstance(node.args[1], ast.Constant)}
+    for node in ast.walk(tree):
+        # `args.dir` is no use of `dir`, and `builtins.dir` is one
+        plain = isinstance(node, ast.Attribute) and node.attr not in ("getmembers", "__dict__") and not (
+            isinstance(node.value, ast.Name) and node.value.id == "builtins")
+        name = "" if plain else getattr(node, "id", None) or getattr(node, "attr", None) or (
+            node.name if isinstance(node, ast.alias) else "")
+        if name in LOOKUPS or name == "getattr" and id(node) not in literal:
+            return True
+    return False
+
+
+def check_unnamed(bench, path, names, old, standing):
+    """Whether a removed definition that no run reached may go: nothing names it and nothing can compose its name.
+
+    `names` are the definitions around the line, `old` the parsed old module and `standing` the definitions of the new
+    file. It is asked of the outermost definition, which has to be an undecorated one in the module's own body.
+    """
+    held = [node for node in old.body if names and getattr(node, "name", None) == names[0]]
+    if not held or names[:1] in standing or any(node.decorator_list for node in held):
+        return False
+    copy = bench["new"]
+    if run_git(copy, "grep", "-qwF", "-e", names[0], check=False)[0] != 1:
+        return False
+    listed = read_git_paths(copy, "ls-files", "-z")
+    tails = derive_tails({path, *(file for file in listed if re.search(PARAMS["code"], file))})
+    # git picks the files to parse, and exits 1 where it finds none
+    words = [part for word in (*LOOKUPS, "getattr") for part in ("-e", word)]
+    status, out = run_git(copy, "grep", "-lzwF", *words, "--", "*.py", check=False)
+    if status > 1:
+        raise Refused(f"git grep failed in {copy}")
+    for file in filter(None, out.decode("utf-8", "replace").split("\0")):
+        text = read_side_text(copy, file)
+        if text is None or (file == path or path in scan_named(file, text, tails)) and check_composed_lookup(text):
+            return False
+    return True
+
+
 def measure_reach(bench, hunks, old_runs, new_runs):
     """Return how many changed lines a run reached, and those it did not.
 
-    A changed or removed old code line needs an old run, or a removed definition whose name stands nowhere else. Every
-    added code line needs a new run. A file that is no Python counts as one line, reached when a run opened it.
+    A changed or removed old code line needs an old run, or a removed definition that check_unnamed excuses. Every added
+    code line needs a new run. A file that is no Python counts as one line, reached when a run opened it.
     """
     changed, missed = 0, []
     for path, spans in hunks.items():
@@ -827,16 +1131,19 @@ def measure_reach(bench, hunks, old_runs, new_runs):
             except (SyntaxError, tokenize.TokenError):
                 return {"changed": 1, "reached": 0, "missed": [f"{path}, which does not parse"]}
         (old_code, old_nodes, old_ran), (new_code, new_nodes, new_ran) = sides
-        standing = {names for _, names in new_nodes.values()}
+        standing, module = {names for _, names in new_nodes.values()}, ast.parse(read_side_text(bench["old"], path) or "")
+        excused = {}  # per outermost definition
         for old_at, old_count, new_at, new_count in spans:
             before = [n for n in range(old_at, old_at + old_count) if n in old_code]
             after = [n for n in range(new_at, new_at + new_count) if n in new_code]
             changed += len(before) + len(after)
             for line in before:
-                gone = [names[-1] for names in (old_nodes[line][1][:n] for n in range(1, len(old_nodes[line][1]) + 1))
-                        if names not in standing]
-                if not check_reached(line, old_nodes, old_ran) and not any(
-                        run_git(bench["new"], "grep", "-qwF", "-e", name, check=False)[0] == 1 for name in gone):
+                if check_reached(line, old_nodes, old_ran):
+                    continue
+                names = old_nodes[line][1]
+                if names[:1] not in excused:
+                    excused[names[:1]] = check_unnamed(bench, path, names, module, standing)
+                if not excused[names[:1]]:
                     missed.append(f"{path} old line {line}")
             missed += [f"{path} new line {line}" for line in after if not check_reached(line, new_nodes, new_ran)]
     return {"changed": changed, "reached": changed - len(missed), "missed": missed}
@@ -929,10 +1236,11 @@ def measure_commit(repo, commit, work=None, limit=None, timed=False, bench=None)
     `bench` is one a caller built at the same parent; it is used again, with its old readings, and stays.
     """
     sha, parent, files, kind, claims = read_commit(repo, commit)
+    memory = read_memory_root(lambda name: read_texts(repo, [f"{parent}:{name}"])[0])
     limit = bench["limit"] if bench else limit or PARAMS["limit_seconds"]
     found = {"commit": sha, "parent": parent, "class": kind, "claims": claims, "verdicts": [], "proven": False, "reason": "",
-             "files": files, "gate": [], "manifest": None, "commands": [], "passed_over": [], "reach": None, "size": None,
-             "speed": None, "owed": [], "not_counted": 0, "node": platform.node(), "python": platform.python_version(),
+             "files": files, "gate": [], "chains": {}, "manifest": None, "commands": [], "passed_over": [], "reach": None,
+             "size": None, "speed": None, "owed": [], "not_counted": 0, "node": platform.node(), "python": platform.python_version(),
              "params": {**PARAMS, "limit_seconds": limit}}
     settled = {}
 
@@ -943,19 +1251,54 @@ def measure_commit(repo, commit, work=None, limit=None, timed=False, bench=None)
         if legs is None:
             print(f"prove: the parent has no {MANIFEST} · commands by --check alone, gate files by name alone",
                   file=sys.stderr, flush=True)
-        gates = found["gate"] = [path for path in files if check_gate_file(path, legs)]
+        if "gates" not in bench:
+            bench["gates"] = read_gates(bench["repo"], bench["sha"]["old"], legs)
+        chains, names = bench["gates"]
+        gates = found["gate"] = [path for path in files if path in chains]
+        found["chains"] = {path: list(chains[path]) for path in gates}
         found["owed"] = derive_owed_suites(files, legs)
         candidates = read_commands(bench, files)
+        reaching = {}
+        for path in (path for path in gates if path.endswith(".py")):
+            reaching[path] = [leg for leg in derive_reaching_legs(names, legs, path) if leg["argv"][1:] not in candidates[path]]
+            texts = [read_side_text(bench[side], path) or "" for side in ("old", "new")]
+            if constant := scan_constant(*texts):
+                at = ", ".join(f"{side} line {line}" for side, line in zip(("old", "new"), constant) if line)
+                settled.setdefault("does-not-apply", f"it changes a constant of a gate file: {path} {at}")
+        if settled:
+            return
+        for path, legs_left in reaching.items():
+            own, asked, taken = candidates[path], 0, 0
+            for leg in legs_left:
+                argv = leg["argv"][1:]
+                if leg.get("subject") != "repo" or not leg["argv"][0].startswith("python") or not argv or argv in own:
+                    continue
+                if taken == PARAMS["reaching_legs"] or asked == PARAMS["legs_asked"]:
+                    break
+                asked += 1
+                if path in read_run_files(bench, argv):
+                    own.append(argv)
+                    taken += 1
+                else:
+                    found["passed_over"].append({"path": path, "argv": argv, "reason": f"it runs no line of {path}"})
+            if left := sum(leg["argv"][1:] not in own for leg in legs_left):
+                found["owed"].append(f"legs: {left} more reach {path}")
         bare = [path for path in files if re.search(PARAMS["code"], path) and not candidates[path]]
         if bare or not any(candidates.values()):
-            settled["unproven"] = (f"no command exercises {', '.join(bare)}" if bare else
-                                   f"no planted red for {gates[0]}: no command runs it" if gates else
-                                   f"no command exercises the change to {files[0]}")
+            settled["unproven"] = f"no command exercises {', '.join(bare) or f'the change to {files[0]}'}"
             return
+        hunks, changed_lines, lacked = read_hunks(bench, files), {}, collections.defaultdict(collections.Counter)
+        for path in gates:
+            text = read_side_text(bench["old"], path) or ""
+            try:
+                code, statements = read_code_lines(text), read_statements(text)
+            except (SyntaxError, tokenize.TokenError):  # the reach step refuses the commit
+                code, statements = (), {}
+            changed_lines[path] = path, [n for at, count, *_ in hunks[path] for n in range(at, at + count) if n in code], statements
         old_runs, new_runs = [], []
         for path in files:
             for argv in candidates[path]:
-                old = read_old_side(bench, argv, path in gates)
+                old = read_old_side(bench, argv, changed_lines.get(path))
                 if old["reason"]:
                     found["passed_over"].append({"path": path, "argv": argv, "reason": old["reason"]})
                     continue
@@ -963,7 +1306,8 @@ def measure_commit(repo, commit, work=None, limit=None, timed=False, bench=None)
                        "trees": {"tried": old["tried"], "unfit": old["unfit"], "moved": old["moved"],
                                  "used": [{"path": tree["path"], "operation": tree["operation"], "exit": tree["run"]["exit"]}
                                           for tree in old["trees"]]},
-                       "red": None, "work": {}}
+                       "red": old["red"], "work": {}}
+                lacked[path] += old["lacked"]
                 found["commands"].append(row)
                 runs, difference = run_new_side(bench, argv, old)
                 found["not_counted"] = max([found["not_counted"], *(run["not_counted"] for run in runs)])
@@ -971,21 +1315,23 @@ def measure_commit(repo, commit, work=None, limit=None, timed=False, bench=None)
                     settled["behaviour-changed"] = difference
                     return
                 row["work"] = measure_work(old["runs"], runs[:PARAMS["work_runs"]])
-                row["red"] = check_planted_red(old["trees"]) if path in gates else None
                 old_runs += old["runs"] + [tree["run"] for tree in old["trees"]]
                 new_runs += runs
                 if old["moved"] < PARAMS["trees_moved"] or len(old["trees"]) < PARAMS["trees"]:
                     settled.setdefault("unproven", f"{' '.join(argv)} · {old['moved']} of {old['tried']} altered trees changed "
                                                    f"the old output, {PARAMS['trees_moved']} are needed")
             if candidates[path] and not any(row["path"] == path for row in found["commands"]):
-                why = next(row["reason"] for row in found["passed_over"] if row["path"] == path)
+                why = next(row["reason"] for row in found["passed_over"]
+                           if row["path"] == path and row["argv"] in candidates[path])
                 settled.setdefault("unproven", f"no command of {path} qualifies: {why}")
-        reach = found["reach"] = measure_reach(bench, read_hunks(bench, files), old_runs, new_runs)
+        reach = found["reach"] = measure_reach(bench, hunks, old_runs, new_runs)
         if reach["missed"]:
             settled.setdefault("unproven", f"no run reached {reach['missed'][0]}")
         for path in gates:
             if not any(row["path"] == path and row["red"] for row in found["commands"]):
-                settled.setdefault("unproven", f"no planted red for {path}")
+                why = ", ".join(f"{count} {words}" for words, count in lacked[path].most_common())
+                settled.setdefault("unproven", f"no planted red for {path}: " + (
+                    "the commit changes no old line of it" if not changed_lines[path][1] else why or "no tree could be altered"))
         found["size"] = measure_size([(read_side_text(bench["old"], path), read_side_text(bench["new"], path))
                                       for path in files if path.endswith(".py")])
         higher = any(cell["reading"] == "higher" for row in found["commands"] for cell in row["work"].values())
@@ -995,7 +1341,7 @@ def measure_commit(repo, commit, work=None, limit=None, timed=False, bench=None)
             except Changed as err:
                 settled["behaviour-changed"] = str(err)
 
-    judging = [path for path in files if check_judging_file(path)]
+    judging = [path for path in files if check_judging_file(path, memory)]
     if judging or not files:
         settled["does-not-apply"] = f"it edits a file that judges it: {judging[0]}" if judging else "the commit changes nothing"
     elif bench:
@@ -1026,8 +1372,9 @@ def render_plain(text):
 
 
 def render_line(found):
-    """The one line a person reads, with no control character in it."""
-    return render_plain(f"prove: {found['commit'][:10]} · {' + '.join(found['verdicts'])}{' · gate' if found['gate'] else ''} · "
+    """The one line a person reads, with no control character in it; it says what made each gate file one."""
+    gates = "; ".join(" <- ".join(found["chains"][path]) for path in found["gate"])
+    return render_plain(f"prove: {found['commit'][:10]} · {' + '.join(found['verdicts'])}{gates and f' · gate: {gates}'} · "
                         f"{found['reason']} · owed: {', '.join(found['owed']) or 'none'} · "
                         f"not counted: {found['not_counted']} child(ren) not Python")
 
