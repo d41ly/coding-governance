@@ -32,6 +32,8 @@
 .githooks/pre-push.test.sh::build_ss_plant	none	1	2a8455a8a737cd33be6609fe7768b7b45054f38c	seeded
 .githooks/pre-push.test.sh::build_template_clone	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::check_knob_classes	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+.githooks/pre-push.test.sh::check_ld_lands	none	1	4af8cafad60779337b2106e191933a8dc11bcb6b	seeded
+.githooks/pre-push.test.sh::check_ld_refused	none	1	4af8cafad60779337b2106e191933a8dc11bcb6b	seeded
 .githooks/pre-push.test.sh::derive_template_key	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::ok	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::read_b1_token	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
@@ -69,6 +71,7 @@
 .githooks/pre-push.test.sh::run_floor_read.resolve_python	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::run_h49_push	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::run_ir_push	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
+.githooks/pre-push.test.sh::run_ld_push	none	1	4af8cafad60779337b2106e191933a8dc11bcb6b	seeded
 .githooks/pre-push.test.sh::run_lin_push	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::run_pfx_push	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded
 .githooks/pre-push.test.sh::run_pm_decide	none	1	a052fc6b1c3de8f630a8aa83d1662f22bfc33513	seeded

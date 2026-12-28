@@ -1,6 +1,6 @@
 # TOOL-aNamedLanding-3 — the pre-push hook refuses a push that changes the landing declaration on the remote's default branch
 
-**Status:** SPECCED · rev-2 · 2026-12-28 · node a · Tier-2 · base 47e25dab · streams tooling · order 3
+**Status:** CLOSED · rev-3 · 2026-12-29 · node a · Tier-2 · base b917efc7 · streams tooling · order 3
 
 <!-- gen:spec-records -->
 
@@ -12,6 +12,10 @@
 | [2026-12-28-prompt-TOOL-aNamedLanding-1-brief.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-1-brief.md) | research | TOOL-aNamedLanding-1 TOOL-aNamedLanding-2 |
 | [2026-12-28-prompt-TOOL-aNamedLanding-3-1-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-3-1-prompt-writer.md) | log | — |
 | [2026-12-28-prompt-TOOL-aNamedLanding-3-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-3-2-spec-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aNamedLanding-3-1-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-3-1-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aNamedLanding-3-2-builder.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-3-2-builder.md) | log | — |
+| [2026-12-29-prompt-TOOL-aNamedLanding-3-3-prompt-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-3-3-prompt-writer.md) | log | — |
+| [2026-12-29-prompt-TOOL-aNamedLanding-3-4-spec-writer.md](../prompts/2026-12-29-prompt-TOOL-aNamedLanding-3-4-spec-writer.md) | log | — |
 
 <!-- /gen:spec-records -->
 
@@ -171,8 +175,9 @@ still goes red. The last two files follow the code.
 
 ## 5. Production-readiness checklist
 
-- security: deny by default. No answer, no scratch file and no common tip each refuse. The limit is said in the message, the
-  header and the help page: `--no-verify` skips the hook, and only protection on the remote stops that.
+- security: deny by default. Once a branch differs, no answer and no scratch file each refuse. A remote tip this clone lacks
+  counts as differing where the pushed commit or the tracking ref holds the file. The limit is said in the message, the header
+  and the help page: `--no-verify` skips the hook, and only protection on the remote stops that.
 - perf / scale: one local spawn on a push of an existing branch. One remote read, only where the
   file differs, under the wall-clock bound that `read_post_merge_red` holds today.
 - error / empty / loading states: the three answers of the ask, and the failed batch, are in section 4.
@@ -186,25 +191,28 @@ still goes red. The last two files follow the code.
 
 ## 6. Acceptance criteria
 
-The fixture for AC1 to AC6 and AC9: a scratch clone whose `core.hooksPath` holds a copy of the hook, and a bare remote whose HEAD is
-`main`, with a second branch `land` and `GOV_DEFAULT_BRANCH` unset. `main` holds the file naming `land`, unless a criterion says
-otherwise. Each token is read from `pre-push-refusal` in the clone's git directory.
+The fixture for AC1 to AC6 and AC9: a scratch clone, and a bare remote whose HEAD is `main`, with a second branch `land` and
+`GOV_DEFAULT_BRANCH` unset. `main` holds the file naming `land`, unless a criterion says otherwise. The clone's `core.hooksPath`
+holds a two-line hook that puts a `git` shim first on `PATH` and then runs a copy of the hook with the same arguments and stdin.
+The shim logs the arguments of each call and passes it on, and the pushes stay real pushes. Git runs a hook with its own
+directories first on `PATH`, so a shim set outside the push never sees a call of the hook, and a count of no `ls-remote` would
+pass by finding nothing. Each token is read from `pre-push-refusal` in the clone's git directory.
 
 - **AC1** — When `git push origin HEAD:refs/heads/main` carries a commit that adds the file to a `main` without it, changes it,
   or removes it, and when `git push origin :refs/heads/main` deletes the branch, each push exits non-zero, `main` does not move,
   the token is `landing-declaration`, and the output names `.governance/landing-branch` and `--no-verify`. The END line of
   the push journal reads `decision=refuse-landing-declaration`. The clone's `origin/HEAD` names `land`.
-  Red when: the guard is absent, as at 47e25dab, where the first three pushes land.
+  Red when: the guard is absent, as at 374a6d4f, the commit the build started from, where the first three pushes land.
 - **AC2** — When the change and the removal of AC1 are pushed after `git remote set-head origin main`, the token is again
   `landing-declaration`.
   Red when: the guard skips the branch the clone's pointer names, or takes D from that pointer.
 - **AC3** — When a commit that leaves the file alone is pushed to `main`, and when a build branch the remote holds gains the file,
-  `git push` exits 0 and both branches move. With a `git` shim on `PATH` that logs its arguments, the first push logs no
-  `ls-remote` and the second logs one.
+  `git push` exits 0 and both branches move. The fixture's `git` shim logs no `ls-remote` for the first push and one for the
+  second.
   Red when: the guard refuses by the file alone, or asks the remote on every push.
 - **AC4** — When the remote's HEAD is detached by `git update-ref --no-deref HEAD <sha>` and the change of AC1 is pushed, the push
-  is refused with `landing-declaration`, and the output says that the remote did not name its default branch. The same holds with
-  a `git` shim whose `ls-remote` exits 128.
+  is refused with `landing-declaration`, and the output says that the remote did not name its default branch. The same holds
+  where the fixture's `git` shim makes `ls-remote` exit 128.
   Red when: an unanswered ask lets the push through.
 - **AC5** — When `git push --force origin HEAD:refs/heads/main` runs for a commit without the file, over a remote tip this
   clone does not hold, while `refs/remotes/origin/main` holds the file, the token is `landing-declaration` and the output names a
@@ -222,7 +230,7 @@ otherwise. Each token is read from `pre-push-refusal` in the clone's git directo
   Red when: the page is not updated.
 - **AC9** — When no branch holds the file and `git push --force origin HEAD:refs/heads/main` runs over a remote tip this clone
   does not hold, the push exits 0 and `main` moves, once with `refs/remotes/origin/main` present and once without it. The output
-  equals that of the hook of 47e25dab over the same push, and the `git` shim logs no `ls-remote`.
+  equals that of the hook of 47e25dab over the same push, and the fixture's `git` shim logs no `ls-remote`.
   Red when: an unknown tip alone makes the case one that cannot be compared, as rev-1 had it.
 
 ## 7. Gates
@@ -231,7 +239,7 @@ The held suites run only on the owner's typed opt-in. Each new arm is observed r
 
 `memory hygiene` · `codebase-map coverage + freshness` · `pre-push self-test` · `pre-push run-log line` · `pre-push bar self-test` · `lexicon naming predicates` · `remote literals (kit code names no remote)` · `remote literals self-test` · `python resolver (behaviour + inline parity + idiom ban)` · `govkit selftest` · `run-gates gov canary` · `measure-legs selftest` · `straggler-guard arms` · `docs` · `recall floor` · `recall floor arms`
 
-New arm: .githooks/pre-push.test.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 AC9 · one block with its own bare remote and clone, holding the pushes of section 6; staged by the hook of 47e25dab, and for AC9 by the tracking-ref test cut, so that an unknown tip always asks · none
+New arm: .githooks/pre-push.test.sh · covers AC1 AC2 AC3 AC4 AC5 AC6 AC9 · one block with its own bare remote and clone, holding the pushes of section 6; staged by the hook of 374a6d4f, for AC3 by the test for equal ids cut, for AC6 by the guard run in that mode, and for AC9 by the tracking-ref test cut, so that an unknown tip always asks · none
 New arm: .githooks/pre-push.runlog.test.sh · covers none · one row of `exits.tsv` for the new exit site, count 1, exempt because this suite builds no declaration and `pre-push.test.sh` arms it; staged by the table without the row, which reads the site as unknown · none
 
 ## 8. Open questions
@@ -253,6 +261,9 @@ New arm: .githooks/pre-push.runlog.test.sh · covers none · one row of `exits.t
 - rev-2 · 2026-12-28 · S1 · §3 · §4 · §5 · AC5 · AC9 · §7 · the coordinator's correction: over a remote tip this clone lacks, the
   tracking ref stands in, so an undeclared repository keeps today's behaviour. The residual is stated. The remote-literals row is
   named on the edge to TOOL-aNamedLanding-1, and the shared read spells its command once.
+- rev-3 · 2026-12-29 · §5 · §6 · §7 · the build's departure folded, from 2026-12-29-build-TOOL-aNamedLanding-3-deviation-1: the
+  fixture's hook puts the `git` shim on `PATH` itself, in the fixture paragraph, AC3, AC4 and AC9. The base is b917efc7, over
+  which the unit was laid; AC1 and §7 name the hook and the staged breaks the reds ran over, and §5 says when a missing tip refuses.
 
 ## 10. Reuse audit
 
