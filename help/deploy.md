@@ -302,8 +302,8 @@ the default branch. If `review` does not match, `close` prints `held · check_la
 | `review` reads | `close` prints | When |
 |---|---|---|
 | `not-placed · …` | `forged` | the policy, or your request, asked for a review of this landing |
-| `disposed · …` | `forged · path` | it names no report, the report is not on the default branch, or it is not directly in `memory/builds/<slug>/reviews/` of this build |
-| `disposed · …` | `forged · verdict` | the report has no `## Verdict:` line |
+| `disposed · …` | `forged · path` | it names no report, the report is not on the default branch, its name does not end in `.md`, or it is not directly in `memory/builds/<slug>/reviews/` of this build |
+| `disposed · …` | `forged · verdict` | the report does not have exactly one `## Verdict:` line, that line says something other than `CLEAN`, `CLEAN WITH FIXES` or `BLOCKED`, or it says `BLOCKED` and `review` counts 0 findings |
 | anything else but `unfired` or `pending` | `forged` | always: no step writes it |
 
 To repair it, set the field back with `--deploy field <sha> review unfired` and run the walk again. If a review is placed, that
@@ -323,9 +323,15 @@ python tools/loop/deploy_items.py dispose-landing <sha> <report>
 
 Each confirmed finding becomes one patch request. Then `review` reads `disposed`, and the build can close. Running it
 again files nothing. <!-- usage: script:tools/loop/deploy_items.py#dispose-landing 7feb745d -->
-A report with no `## Verdict:` line is refused, exit 2, and `review` stays as it was. So is a report whose verdict is
-not `CLEAN` and that lists no findings, and a report that is not directly in the build's `reviews` folder. Give its path from the root of the
-repository, with `/`: `memory/builds/<slug>/reviews/<file>`.
+These reports are refused, exit 2, and `review` stays as it was:
+
+- one that does not have exactly one `## Verdict:` line, or whose line says anything but `CLEAN`, `CLEAN WITH FIXES` or
+  `BLOCKED`
+- one whose verdict is not `CLEAN` and that lists no findings
+- one that says `BLOCKED` and confirms no finding
+- one that is not directly in the build's `reviews` folder, or whose name does not end in `.md`
+
+Give the path from the root of the repository, with `/`: `memory/builds/<slug>/reviews/<file>.md`.
 
 You do not commit the report. `unlease` commits it and lands it with the other records of the build.
 

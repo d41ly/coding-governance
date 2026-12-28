@@ -16103,6 +16103,16 @@
       "file": "tools/run-gates/measure_legs.py"
     },
     {
+      "id": "check_verdict_reads",
+      "kind": "function",
+      "file": "tools/loop/deploy_fixture.py"
+    },
+    {
+      "id": "check_verdict_set",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
+    },
+    {
       "id": "check_verify",
       "kind": "function",
       "file": "tools/integrations/release_fixture.py"
@@ -41681,6 +41691,11 @@
       "id": "read_report",
       "kind": "function",
       "file": "tools/branch-reconcile/selftest.py"
+    },
+    {
+      "id": "read_report_verdict",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "read_request_chain",
@@ -68391,6 +68406,11 @@
       "id": "test_verbatim_files",
       "kind": "function",
       "file": "tools/memory-recall/selftest.py"
+    },
+    {
+      "id": "test_verdict_borne_out",
+      "kind": "function",
+      "file": "tools/loop/deploy_items.py"
     },
     {
       "id": "test_version_carriers_agree",

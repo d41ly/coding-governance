@@ -248,8 +248,11 @@ FINDING_TEXT, APPENDIX_HEADING = "landing-review %s %s", "## Appendix — every 
 #: The two values of a landing record's `review` field that let its build close: no review placed, by the policy it names, and
 #: one disposed, with its count and its report (DEPL-dShippedRelease-14).
 REVIEW_PASSES = re.compile(r"not-placed · (?P<policy>\S.*)|disposed · (?P<count>\d+) finding\(s\) · (?P<report>\S.*)")
-#: The line a review report states its verdict on.
-VERDICT_LINE = re.compile(r"^## Verdict:[ \t]*(\S.*?)[ \t]*$", re.M)
+#: The line a review report states its verdict on, whatever it says, and the verdicts it may state: the set a review record is
+#: graded by, which `check_verdict_set` reads out of the memory-tree kit's script (DEPL-dShippedRelease-84).
+VERDICT_LINE = re.compile(r"^## Verdict:(.*)$", re.M)
+REPORT_VERDICTS = ("CLEAN", "CLEAN WITH FIXES", "BLOCKED")
+HYGIENE_SCRIPT, GRADED_VERDICT = "check-memory-hygiene.sh", re.compile(r'\bv != "([^"]*)"')
 #: The backend `GATE_POST_MERGE=ci` reads, and the one line its `read` prints.
 REMOTE_BACKEND = "remote-ci"
 REMOTE_LINE = re.compile(r"verdict: remote-ci · (GREEN|RED|NONE|HELD|DEAD PROBE) · [0-9a-f]+ · (.*)")
@@ -2280,27 +2283,60 @@ def run_deploy_review(slug, sha, root):
     return EXITS["awaiting"]
 
 
+def read_report_verdict(text):
+    """The one verdict the review report `text` states, a member of `REPORT_VERDICTS`; None where it has no `VERDICT_LINE`, more
+    than one, or one that says anything else, a member with a tally after it among them (DEPL-dShippedRelease-84)."""
+    stated = [said.strip(" \t\r\v\f") for said in VERDICT_LINE.findall(text)]
+    return stated[0] if len(stated) == 1 and stated[0] in REPORT_VERDICTS else None
+
+
+def test_verdict_borne_out(verdict, count):
+    """Whether `verdict`, `read_report_verdict`'s answer, may dispose a review of `count` findings: None never, and BLOCKED only
+    where there is a finding to file, since a review that blocks on nothing has disposed nothing."""
+    return verdict is not None and (verdict != "BLOCKED" or count > 0)
+
+
+def check_verdict_set(here=KIT):
+    """`(held, why)`: whether `REPORT_VERDICTS` is the set `HYGIENE_SCRIPT` grades a review record by, read as the literals of its
+    `GRADED_VERDICT` compares, the script being that of the install `here` is a kit of. A tree with no such kit is not graded, and
+    a script with no such compare holds another set.
+    WHAT IT DOES NOT CHECK: that the script finds and trims the line as `read_report_verdict` does."""
+    try:
+        text = (resolve_kit_dir("memory-tree", HYGIENE_SCRIPT, here) / HYGIENE_SCRIPT).read_text(encoding="utf-8")
+    except LookupError:
+        return True, "not graded · no memory-tree kit"
+    graded = GRADED_VERDICT.findall(text)
+    if sorted(graded) == sorted(REPORT_VERDICTS):
+        return True, "held"
+    return False, "MISSED · REPORT_VERDICTS holds %s and %s grades %s" % (
+        " / ".join(REPORT_VERDICTS), HYGIENE_SCRIPT, " / ".join(graded) or "none")
+
+
 def parse_confirmed_findings(text):
     """The id of each confirmed finding of the review report `text`, by the rows of its `APPENDIX_HEADING` table, whose cells
-    spell a bar `\\|`. ValueError where it has no `## Verdict` line, where a verdict other than CLEAN comes with no such table,
-    since nothing found and nothing listed are two answers, and on a table whose rows do not name each finding once."""
-    verdict = VERDICT_LINE.search(text)
-    if not verdict:
-        raise ValueError("it holds no ## Verdict line")
+    spell a bar `\\|`. ValueError where `read_report_verdict` finds no verdict, where a verdict other than CLEAN comes with no such
+    table, since nothing found and nothing listed are two answers, on a table whose rows do not name each finding once, and where
+    `test_verdict_borne_out` denies the verdict: the close would call that review forged."""
+    verdict = read_report_verdict(text)
+    if verdict is None:
+        raise ValueError("it does not state one verdict: it needs one ## Verdict: line, and that line one of %s" % ", ".join(
+            REPORT_VERDICTS))
     table = []
     for line in (ln.strip() for ln in text.partition("\n%s\n" % APPENDIX_HEADING)[2].split("\n")):
         if line.startswith("|"):
             table.append([cell.strip() for cell in re.split(r"(?<!\\)\|", line)[1:-1]])
         elif table:
             break
-    if not table and verdict[1] == "CLEAN":
+    if not table and verdict == "CLEAN":
         return []
     if len(table) < 2 or not {"id", "verdict"} <= set(table[0]) or any(len(row) != len(table[0]) for row in table):
-        raise ValueError("its verdict is %s and it holds no readable table under %s" % (verdict[1], APPENDIX_HEADING))
+        raise ValueError("its verdict is %s and it holds no readable table under %s" % (verdict, APPENDIX_HEADING))
     rows = [dict(zip(table[0], row)) for row in table[2:]]
     found = [row["id"] for row in rows if row["verdict"] == "confirmed"]
     if not all(found) or len(set(found)) != len(found):
         raise ValueError("a confirmed finding of its table has no id of its own")
+    if not test_verdict_borne_out(verdict, len(found)):
+        raise ValueError("its verdict is %s and it confirms no finding" % verdict)
     return found
 
 
@@ -2317,11 +2353,11 @@ def derive_reviews_folder(slug, root):
 
 
 def test_report_path(report, slug, root):
-    """Whether `report` spells a path directly under `derive_reviews_folder`, from the root with `/` between its parts: none of
-    them empty, `.` or `..`, and no colon, backslash or control character in it. What stands at that path is the caller's to
-    read."""
+    """Whether `report` spells a path directly under `derive_reviews_folder` that ends in `.md`, the only file of that folder
+    `LANDING_RECORDS` lands, from the root with `/` between its parts: none of them empty, `.` or `..`, and no colon, backslash or
+    control character in it. What stands at that path is the caller's to read."""
     folder = derive_reviews_folder(slug, root)
-    return (report.startswith(folder) and "/" not in report[len(folder):] and report.isprintable()
+    return (report.startswith(folder) and "/" not in report[len(folder):] and report.endswith(".md") and report.isprintable()
             and not {":", "\\"} & set(report) and not {"", ".", ".."} & set(report.split("/")))
 
 
@@ -2330,8 +2366,7 @@ def run_review_disposal(sha, report, root):
     the build that landed `sha`, and only then the landing record's `review` set to `disposed`, its count and that path -> 0; 2
     where the field was not written. A second run files nothing and writes nothing. ValueError on a report that does not read
     or states no verdict, and on a path the close would call forged, by `test_report_path`, the field as it was.
-    WHAT IT DOES NOT CHECK: that the report reviewed this landing (DEPL-dShippedRelease-90), or is a `.md` file, the only one of
-    that folder `LANDING_RECORDS` lands."""
+    WHAT IT DOES NOT CHECK: that the report reviewed this landing (DEPL-dShippedRelease-90)."""
     full = resolve_full_sha(sha, root)
     state, got = read_landing(full, root)
     if state != RECORDED:
@@ -2339,7 +2374,7 @@ def run_review_disposal(sha, report, root):
         return LANDING_EXITS[state]
     slug = got["builds"].split()[0]
     if not test_report_path(report, slug, root):
-        raise ValueError("the report %s disposes nothing: name a file directly under %s by its path from the root, with / "
+        raise ValueError("the report %s disposes nothing: name a .md file directly under %s by its path from the root, with / "
                          "between its parts" % (report, derive_reviews_folder(slug, root)))
     try:
         findings = parse_confirmed_findings((root / report).read_bytes().decode("utf-8").replace("\r\n", "\n"))
@@ -2467,19 +2502,19 @@ def check_review_field(slug, sha, value, root, rev=None):
     """'' where `value`, the `review` field of the landing of the full `sha` by `slug`, stands by what no writer of the field
     controls, else `forged`, and for a `disposed` one `forged · <term>`, the first term that fails (DEPL-dShippedRelease-73).
     `not-placed` stands where `read_review_cause` places no review of that landing. `disposed` stands where each term does, in this
-    order: `path`, `read_landing_report` finds its report in the commit `rev` (DEPL-dShippedRelease-83); `verdict`, that report has
-    a `VERDICT_LINE`. Any other value is forged. ValueError where the placement or the advertised tip does not read: no answer,
-    so neither a pass nor a forgery.
-    WHAT IT DOES NOT CHECK: that the report reviewed this landing, what its verdict says, and its count
-    (DEPL-dShippedRelease-84, DEPL-dShippedRelease-85, DEPL-dShippedRelease-90)."""
+    order: `path`, `read_landing_report` finds its report in the commit `rev` (DEPL-dShippedRelease-83); `verdict`, the one
+    `read_report_verdict` finds in it is `test_verdict_borne_out` by the count stated (DEPL-dShippedRelease-84). Any other value
+    is forged. ValueError where the placement or the advertised tip does not read: no answer, so neither a pass nor a forgery.
+    WHAT IT DOES NOT CHECK: that the report reviewed this landing, and its count (DEPL-dShippedRelease-85,
+    DEPL-dShippedRelease-90)."""
     if value.partition(" · ")[0] != "disposed":
         passed = REVIEW_PASSES.fullmatch(value)
         return "" if passed and read_review_cause(slug, sha, root) is None else "forged"
     report = read_landing_report(slug, value, root, rev)
     if report is None:
         return "forged · path"
-    _count, _path, text = report
-    return "" if VERDICT_LINE.search(text) else "forged · verdict"
+    count, _path, text = report
+    return "" if test_verdict_borne_out(read_report_verdict(text), count) else "forged · verdict"
 
 
 def check_landing_review(slug, sha, root, rev=None):
@@ -2701,7 +2736,8 @@ PLANTS = {
     "decides-no-branch": "decides-clear, the kept branch on no ref",
     "decides-remote-kept": "decides-carries, the kept branch on the remote alone, unfetched here",
     "loose-after-valid": "a landed policy file that was valid, then set deps.landing outside its values",
-    "parents-one-rule": "a table of plants, the verb's exit beside test_parents_admit's answer over each"}
+    "parents-one-rule": "a table of plants, the verb's exit beside test_parents_admit's answer over each",
+    "verdicts-one-set": "no plant: REPORT_VERDICTS beside the set this tree's hygiene script grades a review record by"}
 #: The plants whose parent landed a run: whether its base specs every roster unit, which with an open ask there
 #: tells a build run from a spec run, then the status of each unit the run left.
 RUN_PLANTS = {"parent-spec-run-landed": (False, ("DEFERRED", "DEFERRED")),
@@ -2721,6 +2757,8 @@ ONE_RULE = "parents-one-rule"
 RULE_ROWS = (("parent-landed", None, 0), ("parent-superseded", None, 0), ("parent-held", None, 3),
              ("parent-withdrawn", None, 4), ("spec-run-landing", None, 0), ("spec-run-one-closed", None, 3),
              ("decides-clear", "test-decides", 0), ("decides-red", "test-decides", 3), ("supersede-cycle", None, 2))
+#: The case that runs `check_verdict_set` over this tree and builds no repository.
+ONE_SET = "verdicts-one-set"
 #: The plants naming two parents, `FX_NEXT` the one that landed a run.
 HEAD_PLANTS = ("parents-at-head", "parents-at-head-forced")
 
@@ -3815,7 +3853,8 @@ def run_landing_fixture(case):
 def run_fixture(case, value):
     """The plant `case` built, `read_parent_state`'s answer printed, then the verb run over it -> its exit, and
     the build's parent line as the verb left it. A plant of `HEAD_PLANTS` runs `check_parents_at_head` alone, and one
-    of `LANDING_PLANTS` its own check, and `ONE_RULE` runs `check_parents_rule` over every row of `RULE_ROWS`."""
+    of `LANDING_PLANTS` its own check, `ONE_RULE` runs `check_parents_rule` over every row of `RULE_ROWS`, and `ONE_SET` runs
+    `check_verdict_set`."""
     from unittest import mock
     if case in LANDING_PLANTS:
         return run_landing_fixture(case)
@@ -3823,6 +3862,10 @@ def run_fixture(case, value):
         missed = [row[0] for row in RULE_ROWS if not check_parents_rule(*row)]
         print("deploy: fixture · %s · %s" % (case, "MISSED · " + " ".join(missed) if missed else "held"))
         return 1 if missed else 0
+    if case == ONE_SET:
+        held, why = check_verdict_set()
+        print("deploy: fixture · %s · %s" % (case, why))
+        return 0 if held else 1
     top = pathlib.Path(tempfile.mkdtemp(prefix="dp-"))
     try:
         repo, build = write_deploy_plant(top, case, value)
@@ -3891,6 +3934,7 @@ def run_selftest():
               rc, opening, needle) for plant, value, rc, opening, needle in owed]
     cases += [(plant, ["--fixture", "--plant", plant], 0, "deploy: fixture · %s · held" % plant, "")
               for plant in (ONE_RULE, *LANDING_PLANTS)]
+    cases.append((ONE_SET, ["--fixture", "--plant", ONE_SET], 0, "deploy: fixture · %s · " % ONE_SET, ""))
     return run_selftest_cases(main, cases, "deploy: selftest")
 
 

@@ -12,7 +12,8 @@ units forward, which hands its lease to the next run, with a draw on a closed bu
 landed past the lease it handed over (DEPL-dShippedRelease-94) and past the next run that holds it (DEPL-dShippedRelease-95), and the review of a landing, placed, fired, disposed and holding the close (DEPL-dShippedRelease-14), its range from the tip the lander
 recorded (DEPL-dShippedRelease-51) or from the one the graph answers where no record is (DEPL-dShippedRelease-52), its walk
 run again after the disposal (DEPL-dShippedRelease-60), its field forged
-(DEPL-dShippedRelease-73), by a report out of its build's folder too (DEPL-dShippedRelease-83), and that field before any review was fired (DEPL-dShippedRelease-79), walked from there for the first
+(DEPL-dShippedRelease-73), by a report out of its build's folder too (DEPL-dShippedRelease-83) and by one with no verdict of the closed set
+(DEPL-dShippedRelease-84), and that field before any review was fired (DEPL-dShippedRelease-79), walked from there for the first
 time (DEPL-dShippedRelease-80), each over a scratch world of its own.
 
     python deploy_fixture.py --all
@@ -1179,7 +1180,7 @@ def check_review_values(w):
     one with none, and with what cause; and a breakpoint placed before the notice under `off`. Then what the verb does with each
     value the field can hold, and where the trigger or the write of the field fails (DEPL-dShippedRelease-60 S1). The policy, the
     tiers and the record are planted, the breakpoints derived by the loop kit's own rule. Then the placement read at each of
-    two landed commits, and the spellings of a report's path (DEPL-dShippedRelease-73 S1 and S2)."""
+    two landed commits, and the spellings of a report's path (DEPL-dShippedRelease-73 S1 and S2) and of its verdict."""
     import breakpoints
     sha, values = "1" * 40, breakpoints.read_policy_values(w.a)
     record = {**dict.fromkeys(di.LANDING_FIELDS, "x"), "builds": di.FX_BUILD, "review": "unfired"}
@@ -1232,12 +1233,14 @@ def check_review_values(w):
     w.check("DEPL-dShippedRelease-60 S1: a landing nobody can pin fires no review", got[:3] == (2, [], []) and "planted" in got[3], got)
     folder, stood = "memory/builds/%s/reviews/" % di.FX_BUILD, read_git(w.a, "rev-parse", "HEAD")[1]
     spelled = [name for name in ("r.md", "../../%s/reviews/r.md" % di.FX_TWO, "../reviews/r.md", "../README.md", "deep/r.md", "./r.md",
-                                 "/r.md", "", "..", "a:r.md", "a\\r.md", "r.md\nx") if di.test_report_path(folder + name, di.FX_BUILD, w.a)]
+                                 "/r.md", "", "..", "a:r.md", "a\\r.md", "r.md\nx", "r", "r.txt", "r.md.bak", "r.MD")
+               if di.test_report_path(folder + name, di.FX_BUILD, w.a)]
     spelled += [path for path in ("r.md", "./%sr.md" % folder, folder.replace("reviews/", "r.md"), folder.replace("reviews/", "reviews.md"),
                                   folder.replace("/%s/" % di.FX_BUILD, "/%s/" % di.FX_TWO) + "r.md")
                 if di.test_report_path(path, di.FX_BUILD, w.a)]
     w.check("DEPL-dShippedRelease-73 S2 and DEPL-dShippedRelease-83 S1: a report is named by a plain path directly under its build's "
             "reviews folder", spelled == ["r.md"], spelled)
+    check_verdict_reads(w)
     run_fixture_git(w.a, "checkout", "-q", "--detach")
     specs = di.render_fixture_specs(di.FX_BUILD, ["CLOSED"])
     shas = [di.write_fixture_commit(w.a, files, "a landing") for files in (
@@ -1251,6 +1254,35 @@ def check_review_values(w):
     w.check("DEPL-dShippedRelease-73 S1: the placement is read of the landed commit, its policy and its build's tiers, and not of the "
             "tree as it is", causes == [None, None, "owed"], causes)
     run_fixture_git(w.a, "checkout", "-q", "-f", stood)
+
+
+def check_verdict_reads(w):
+    """DEPL-dShippedRelease-84 S1 and S3 with no landing: what `read_report_verdict` makes of each spelling of the line, then AC3,
+    the closed set held equal to the one the hygiene script grades, over this tree, over a scratch copy of that script changed in
+    each way the two could drift, and with no such kit."""
+    clean, spelled = "## Verdict: CLEAN", {
+        "## Verdict: CLEAN": "CLEAN", "## Verdict: CLEAN WITH FIXES \t": "CLEAN WITH FIXES", "## Verdict:BLOCKED\r": "BLOCKED",
+        "": None, "## Verdict": None, "## Verdict:": None, "## Verdict: ": None, "## Verdict: fine": None, "## Verdict: clean": None,
+        "## Verdict: BLOCKED - 2 blockers": None, "## Verdict: CLEAN CLEAN": None, "### Verdict: CLEAN": None, " ## Verdict: CLEAN": None}
+    spelled.update({"%s\n%s" % pair: None for pair in ((clean, clean), (clean, "## Verdict: BLOCKED"), (clean, "## Verdict:"))})
+    got = {line: di.read_report_verdict("# r\n\n%s\n\ntext" % line) for line in spelled}
+    w.check("DEPL-dShippedRelease-84 S1: a report states a verdict by one line alone, and only a member of the closed set", got == spelled, {
+        line: said for line, said in got.items() if said != spelled[line]})
+    text = (di.resolve_kit_dir("memory-tree", di.HYGIENE_SCRIPT, KIT) / di.HYGIENE_SCRIPT).read_text(encoding="utf-8")
+    got = {}
+    for what, old, new in (("as it is", "", ""), ("CLEAN respelled", 'v != "CLEAN" ', 'v != "CLEANED" '),
+                           ("a fourth verdict", 'v != "CLEAN" ', 'v != "CLEAN" && v != "HELD" '), ("no compare", 'v != "', 'v == "')):
+        home = w.top / "verdict-set" / what.replace(" ", "-")
+        (home / "memory-tree").mkdir(parents=True)
+        (home / "memory-tree" / di.HYGIENE_SCRIPT).write_text(text.replace(old, new) if old else text, encoding="utf-8")
+        got[what] = di.check_verdict_set(home / "loop")
+    got["no kit"] = di.check_verdict_set(w.top / "verdict-set" / "none" / "loop")
+    w.check("DEPL-dShippedRelease-84 AC3: the closed set is the one this tree's hygiene script grades", di.check_verdict_set() == got[
+        "as it is"] == (True, "held"), (di.check_verdict_set(), got))
+    w.check("DEPL-dShippedRelease-84 AC3: a scratch copy of the script that grades another set is a miss that names REPORT_VERDICTS",
+            all(not got[what][0] and "REPORT_VERDICTS" in got[what][1] for what in ("CLEAN respelled", "a fourth verdict", "no compare")), got)
+    w.check("DEPL-dShippedRelease-84 S3: with no memory-tree kit it says that it graded nothing", got["no kit"] == (
+        True, "not graded · no memory-tree kit"), got["no kit"])
 
 
 def check_review_trigger(w, sha, loose):
@@ -1275,15 +1307,27 @@ def check_review_trigger(w, sha, loose):
 
 def check_review_disposed(w, sha):
     """DEPL-dShippedRelease-14 AC5 over the landing of `sha`, whose red filed a patch already: a report with no verdict, one that
-    lists nothing beside a verdict that is not clean, then two confirmed findings filed once each however often it is asked."""
+    lists nothing beside a verdict that is not clean, then two confirmed findings filed once each however often it is asked. The
+    verdicts the close would call forged (DEPL-dShippedRelease-84) are read off the parse that the verb files by."""
     def read_filed():
         return {p.stem: p.read_text(encoding="utf-8") for p in (w.a / ".git/requests").glob("*.md")}
     before = read_filed()
-    for what, verdict, why in (("no verdict line", "no verdict here", "it holds no ## Verdict line"),
+    for what, verdict, why in (("no verdict line", "no verdict here", "it does not state one verdict"),
                                ("findings said and none listed", "## Verdict: BLOCKED", "its verdict is BLOCKED and it holds no readable table")):
         rc, said = w.run_verb(w.a, "dispose-landing", sha, write_review_report(w, verdict))
         w.check("DEPL-dShippedRelease-14 AC5: a report with %s is refused, the field as it was" % what, rc == 2 and why in said and
                 read_filed() == before and dict(read_record(w, w.a, sha)[2])["review"] == "unfired", (rc, said))
+    refused = []
+    for verdict, word in (("## Verdict: fine", "confirmed"), ("## Verdict: CLEAN\n\n## Verdict: BLOCKED", "confirmed"),
+                          ("## Verdict: BLOCKED", "refuted")):
+        text = (w.a / write_review_report(w, verdict, (1, word))).read_text(encoding="utf-8")
+        try:
+            refused.append(di.parse_confirmed_findings(text))
+        except ValueError as e:
+            refused.append(str(e))
+    unread = "it does not state one verdict: it needs one ## Verdict: line, and that line one of CLEAN, CLEAN WITH FIXES, BLOCKED"
+    w.check("DEPL-dShippedRelease-84 S1 and S2: a verdict outside the set, two of them, and BLOCKED with nothing confirmed file nothing",
+            refused == [unread, unread, "its verdict is BLOCKED and it confirms no finding"], refused)
     report = write_review_report(w, "## Verdict: CLEAN WITH FIXES", (1, "confirmed"), (2, "refuted"), (3, "confirmed"))
     rc, said = w.run_verb(w.a, "dispose-landing", sha, "./" + report)
     w.check("DEPL-dShippedRelease-73 S2: a path the close would call forged is refused before anything is filed", rc == 2 and
@@ -1323,18 +1367,29 @@ def check_review_report(w, sha):
     """DEPL-dShippedRelease-83 AC1 and AC2 over the green landing of `sha`, whose review is owed and whose leases are over: a real
     report of another build on the default branch, named by its own path and by one that climbs to it out of this build's
     reviews folder, each holds the close by the term `path`. That the same report passes where its folder is its build's own
-    keeps either from passing by a report nobody could read. Then the reads no path test decides, at that commit."""
+    keeps either from passing by a report nobody could read. Then the reads no path test decides, at that commit. The reports of
+    DEPL-dShippedRelease-84 AC1 and AC2 stand in the build's own folder, and each holds the close by the term `verdict`: one that
+    says `fine`, one of two verdicts, and one that blocks beside a count of 0. The last passes beside a count of 1."""
     folder, name = "memory/builds/%s/reviews/", "2026-01-01-review-%s.md"
     other = folder % di.FX_TWO + name % "real"
     whole, none = (FX_REPORT % (verdict, "") for verdict in ("## Verdict: CLEAN", "no verdict here"))
     own = folder % di.FX_BUILD
-    tip = write_main_commit(w, {other: whole, own + name % "real": whole, own + name % "mute": none, own + "deep/r.md": whole})
+    stated = {"fine": "## Verdict: fine", "twice": "## Verdict: CLEAN\n\n## Verdict: CLEAN", "blocked": "## Verdict: BLOCKED"}
+    tip = write_main_commit(w, {other: whole, own + name % "real": whole, own + name % "mute": none, own + "deep/r.md": whole, **{
+        own + name % what: FX_REPORT % (line, "") for what, line in stated.items()}})
     value = "disposed · 0 finding(s) · "
     for ac, path in (("AC1", other), ("AC2", own + "../../%s/reviews/%s" % (di.FX_TWO, name % "real"))):
         write_landing_plant(w, sha, core="green", review=value + path)
         rc, said = w.run_verb(w.a, "close", di.FX_BUILD, sha)
         w.check("DEPL-dShippedRelease-83 %s: %s holds the close as no report of this build" % (ac, path), rc == 3 and
                 "close — %s · held · check_landing_review · forged · path\n" % di.FX_BUILD in said, (rc, said))
+    for ac, what in (("AC1", "fine"), ("AC1", "twice"), ("AC2", "blocked")):
+        write_landing_plant(w, sha, core="green", review=value + own + name % what)
+        rc, said = w.run_verb(w.a, "close", di.FX_BUILD, sha)
+        w.check("DEPL-dShippedRelease-84 %s: %r beside no finding holds the close as no verdict" % (ac, stated[what]), rc == 3 and
+                "close — %s · held · check_landing_review · forged · verdict\n" % di.FX_BUILD in said, (rc, said))
+    got = di.check_review_field(di.FX_BUILD, sha, "disposed · 1 finding(s) · " + own + name % "blocked", w.a, tip)
+    w.check("DEPL-dShippedRelease-84 S2: a review that blocks and filed what it found is disposed", got == "", got)
     got = [di.check_review_field(slug, sha, value + path, w.a, tip) for slug, path in (
         (di.FX_TWO, other), (di.FX_BUILD, other), (di.FX_BUILD, own + name % "real"), (di.FX_BUILD, own + name % "none"),
         (di.FX_BUILD, own + "deep/r.md"), (di.FX_BUILD, own + "deep"), (di.FX_BUILD, own + name % "mute"))]
@@ -2763,6 +2818,7 @@ CASE_NAMES = {"engine-current": "engine-walk", "engine-mandate": "engine-walk", 
               "review-range-no-merge": "core-routes", "review-rewalk": "engine-two-runs-queue",
               "review-forged-not-placed": "engine-two-runs-queue", "review-forged-disposed": "engine-two-runs-queue",
               "review-forged-other-build": "core-routes", "review-forged-traversal": "core-routes",
+              "review-forged-verdict": "core-routes", "review-forged-blocked": "core-routes",
               "review-values": "engine-walk", "review-disposed": "core-routes", "review-trigger-landed": "core-routes",
               "review-initial": "landing-written", "review-trigger-fails": "core-routes", "review-close-unfired": "core-routes",
               "review-first-walk": "landing-written", "review-field-corrupt": "landing-written", "review-no-record": "landing-written",

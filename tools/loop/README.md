@@ -737,13 +737,22 @@ count, the path and the text of the report, or `None`. `check_review_field` test
 
 | the term | it holds where |
 |---|---|
-| `path` | the value parses, its path sits directly under the build's `reviews` folder, by `test_report_path`, and a file is there in the commit read |
-| `verdict` | the report has a `## Verdict:` line |
+| `path` | the value parses, its path sits directly under the build's `reviews` folder and ends in `.md`, by `test_report_path`, and a file is there in the commit read |
+| `verdict` | the report states one member of `REPORT_VERDICTS`, by `read_report_verdict`, and `test_verdict_borne_out` holds: `BLOCKED` with no finding is refused |
 
 The two askers of the close's terms read the report in two places. `--deploy close` reads the tip the
 remote advertises. The records landing that brings the report reads its own HEAD, since no tip holds the report before that push.
 
-What this does not check: that the report reviewed this landing, what its verdict says or whether its count is right; and
+`read_report_verdict(text)` (DEPL-dShippedRelease-84) is the one read of a report's verdict: the text after the report's only
+`## Verdict:` line, or `None` where there is no such line, a second one, or a text outside `REPORT_VERDICTS`. `dispose-landing`
+asks it and `test_verdict_borne_out` before it files anything, so it writes no field that the close then calls forged. The set
+is the one the memory-tree kit's `check-memory-hygiene.sh` grades review records by in its check 22, and `check_verdict_set`
+holds the two equal: it reads that script's own compares and names `REPORT_VERDICTS` where they differ. Where that kit does not
+resolve it prints `not graded · no memory-tree kit`. Two callers ask it: `--fixture --plant verdicts-one-set`, a case of `--selftest`,
+and the case `engine-walk` of `deploy_fixture.py`, which the `deploy items` leg runs.
+
+What this does not check: that the report reviewed this landing, or whether its count is right; that the hygiene script reads
+the line as this kit does, since the compare is of the two sets alone; and
 a trigger that fired where the field was then not written, or two walks at once, each of which fires a second review of the
 one landing.
 
