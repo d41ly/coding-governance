@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-91 — A frozen environment says why, and a new environment takes the newest SHA once
 
-**Status:** CLOSED · rev-5 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-6 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -14,6 +14,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-91-1-acceptance-ledger.md](../build/2026-12-28-build-DEPL-dShippedRelease-91-1-acceptance-ledger.md) | log | — |
 | [2026-12-28-build-DEPL-dShippedRelease-91-deviation-988.md](../build/2026-12-28-build-DEPL-dShippedRelease-91-deviation-988.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-91-deviation-989.md](../build/2026-12-28-build-DEPL-dShippedRelease-91-deviation-989.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-91-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-91-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-91-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-91-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-91-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-91-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-91-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-91-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
@@ -37,8 +39,12 @@ This unit pins those two cases and makes the frozen state readable, since E now 
 - **S2** — The floored environment. A record above the floor stops the walk at that record, so an
   unrecorded SHA below it is superseded in E. Observed by AC2.
 - **S3** — The line. A tick with nothing to pick because of a stop prints
-  `nothing · stopped at <sha8> · <outcome>`, and `help/release.md` states what moves E on. Observed by
-  AC1, AC2.
+  `nothing · stopped at <sha8> · <outcome>` where that outcome is `verified`, `held`, `rolled-forward`,
+  `rolled-back` or `unverified`, and where it is `halted` once the owner answered `resume`. Until that
+  answer a halted E keeps unit 15's line, `skip · halted at <sha8>, and no owner answered resume`, since
+  a halt waits for an answer and not for a landing. `help/release.md` gives both lines and what each
+  waits for. Observed by AC1, AC2; the line of every outcome, `halted` before and after `resume`
+  included, by the case `pick-stop` of DEPL-dShippedRelease-86.
 
 ## 3. Non-goals (OUT)
 
@@ -47,7 +53,7 @@ This unit pins those two cases and makes the frozen state readable, since E now 
 
 ### Edges
 
-- **consumes-from** `DEPL-dShippedRelease-86` — `derive_pick_stop`, whose stop this unit prints and pins on a new environment
+- **consumes-from** `DEPL-dShippedRelease-86` — its S1's stop, the second value of `read_pick_candidate`, which this unit prints and pins on a new environment
 - **consumes-from** `DEPL-dShippedRelease-55` — S4 and §5's sentence, which this unit makes true
 - **consumes-from** `DEPL-dShippedRelease-15` — S7's `held` record and S6's `nothing` line
 - **hands-off** `DEPL-dShippedRelease-124` — S1's new-environment reading, which only an answered none now reaches (round-3 id 67)
@@ -63,8 +69,11 @@ This unit pins those two cases and makes the frozen state readable, since E now 
 ### Supersedes
 
 - Unit 55 S4's "An environment with no `verified` record has no floor": S1 here.
-- Unit 55 §5's risk line stands as written, and is true only with `derive_pick_stop`.
-- Unit 15 S6's `nothing` line gains its tail where a stop caused it; AC reads of `nothing` stay true.
+- Unit 55 §5's risk line stands as written, and is true only with the stop, the second value of
+  `read_pick_candidate`: the commit and the fields of the release record that ended the walk. The walk
+  reads that way already, so S1 and S2 change no line of it and gain their cases.
+- Unit 15 S6's `nothing` line gains its tail where a stop caused it, which `run_release_pick` prints from
+  that second value; AC reads of `nothing` stay true. Unit 15's `skip` line of a halted E stands.
 
 ### Files touched (estimate)
 
@@ -81,7 +90,8 @@ This unit pins those two cases and makes the frozen state readable, since E now 
 - risks — the stated repair is the unit's only change; a wrong reading reds at its own fixture.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — `help/release.md` states that a recorded outcome holds E until a later landing.
+- user docs — `help/release.md` states that a recorded outcome holds E until a later landing, and that a
+  halted E waits for the owner's `resume` first.
 
 ## 6. Acceptance criteria
 
@@ -110,10 +120,12 @@ none
 - rev-3 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-4 spec audit's promoted units declare toward this unit (units 134); no scope, design or criterion moved.
 - rev-4 · 2026-12-26 · §10 · re-grounded on HEAD `04fefcde5c`: the retired reuse lookup gives way to the scout's record, and no release reader has landed; no scope, design or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-5 · 2026-12-27 · §7 · the leg line gains `integrations adapters` and `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-6 · 2026-12-28 · §2 S3, §3 Edges, §4 Supersedes, §5 user docs, §10 · the built unit's deviation records folded, each checked against the pass commit `a5d0dd86a9`: 2026-12-28-build-DEPL-dShippedRelease-91-deviation-988 (the stop is the second value of `read_pick_candidate`, no function of its own is minted, and S1 and S2 gain cases and change no line of the walk), 2026-12-28-build-DEPL-dShippedRelease-91-deviation-989 (a halted environment keeps its `skip` line until the owner answers `resume`, and the help page gives both lines); by the brief 2026-12-28-prompt-DEPL-dShippedRelease-91-fold. No status, and no criterion, moved.
 
 ## 10. Reuse audit
 
-The seam extended is `run_release_pick` and unit 86's `derive_pick_stop`. The scout's record,
+The seam extended is `run_release_pick`, in `tools/integrations/release.py`, which prints the stop that
+`read_pick_candidate` answers as its second value; that walk is read as it stood. The scout's record,
 `2026-10-30-build-DEPL-dShippedRelease-3-reuse-scout-c.md`, names no release reader at its base, and none has landed at
 `04fefcde5c`, so no existing seam fits outside those units. The recall probe surfaced unit 55 and report item
 B4, which names this finding's fix as its own.

@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-116 — one read of a report's appendix, reached through `review_replay.py`'s `--facts` door
 
-**Status:** CLOSED · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-7 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 14 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-116-deviation-989.md](../build/2026-12-28-build-DEPL-dShippedRelease-116-deviation-989.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-116-deviation-990.md](../build/2026-12-28-build-DEPL-dShippedRelease-116-deviation-990.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-116-deviation-991.md](../build/2026-12-28-build-DEPL-dShippedRelease-116-deviation-991.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-116-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-116-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-116-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-116-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-116-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-116-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-116-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-116-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-108-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-123 DEPL-dShippedRelease-108 DEPL-dShippedRelease-109 DEPL-dShippedRelease-110 DEPL-dShippedRelease-111 DEPL-dShippedRelease-112 DEPL-dShippedRelease-113 DEPL-dShippedRelease-114 DEPL-dShippedRelease-115 DEPL-dShippedRelease-117 DEPL-dShippedRelease-118 DEPL-dShippedRelease-124 DEPL-dShippedRelease-119 DEPL-dShippedRelease-121 DEPL-dShippedRelease-120 DEPL-dShippedRelease-122 DEPL-dShippedRelease-125 |
@@ -41,11 +43,15 @@ This unit keeps one read and gives `tools/loop/` a door to it.
   `parse_appendix_rows` answers what it answered.
 - **S2** — The door. `python review_replay.py --facts <path|->`, a verb of its own beside `--known` and
   `--corpus`, prints one JSON line holding `table`,
-  which reads `ok`, `no-appendix` or `malformed`, and `rows`. It exits 0 on any report it could read,
+  which reads `ok`, `no-appendix` or `malformed`, `rows`, and `why`, which is empty beside `ok` and
+  else the parser's own words for the table it could not read, so `dispose-landing` can tell a person
+  which column or row is wrong. It exits 0 on any report it could read,
   and 2 on an argument error. Observed by AC1.
 - **S3** — The reach. `read_report_facts(text, root)` in `tools/loop/deploy_items.py` resolves the file by
   `resolve_kit_dir("workflows", "review_replay.py", here)`, spawns the door over the blob on stdin and
-  parses the line. `tools/loop/kit.toml`'s `resolves` row names `workflows`. Observed by AC1, AC4.
+  parses the line. The `resolves` row of `tools/loop/kit.toml` lists kit ids, and it held
+  `review-harness`, the `id` of the kit homed at `tools/workflows/`, before this unit, so that file is
+  unchanged. Observed by AC1, AC4.
 - **S4** — Rows are the count. `derive_report_count(facts)` counts the `confirmed` rows of S3, and
   `write_review_patches` takes those same rows, so `<n>` is what was filed. Observed by AC2.
 - **S5** — No kit. With no workflows kit `dispose-landing` refuses, exit 2, printing
@@ -83,7 +89,7 @@ This unit keeps one read and gives `tools/loop/` a door to it.
 - `tools/workflows/replay_scorer.py#parse_appendix_rows` holds `CELL_SPLIT` and the `\|` inversion, and it returns only `confirmed` rows and refuses `no-count` and a `liveness` mismatch.
 - Report id 30 ran it over 72 records: 14 `CLEAN WITH FIXES` and 42 `BLOCKED` read `no-appendix`, 16 ok, no `liveness` and no `no-count` failure. PINNED at the audit.
 - `tools/workflows/tier2-review.js#renderCell` escapes `|` as `\|`, and `ref` sits left of `verdict` in the ten columns `#renderAppendix` there prints.
-- Unit 10's `resolves` key lists the sibling homes a kit's probes name, and the row `leg.review-harness.review-replay-selftest` of `tools/workflows/kit.toml` runs `review_replay.py --selftest`, which runs the scorer's own arms after its own.
+- Unit 10's `resolves` key lists, by kit id, the siblings whose homes a kit's probes name, and the row `leg.review-harness.review-replay-selftest` of `tools/workflows/kit.toml` runs `review_replay.py --selftest`, which runs the scorer's own arms after its own.
 
 ### Why `read_appendix_table` and not `parse_appendix_rows`
 
@@ -111,8 +117,8 @@ stated-count refusal stays with the replay benchmark that needs it.
 - `tools/workflows/replay_scorer.py`: S1
 - `tools/workflows/review_replay.py`: S2
 - `tools/loop/deploy_items.py`: S3, S4, S5
-- `tools/loop/kit.toml`: S3's `resolves` row
 - `tools/loop/deploy_fixture.py`: the cases of §6
+- `help/deploy.md`, `tools/loop/README.md`, `tools/workflows/README.md`: the user docs of §5
 
 ### Alternatives rejected
 
@@ -127,7 +133,7 @@ stated-count refusal stays with the replay benchmark that needs it.
 - risks — a confirmed count of 0 from a report with a table is a result, and DEPL-dShippedRelease-115 and -118 grade what surrounds it.
 - testing — the criteria of §6 and the arms of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `help/deploy.md` and `tools/loop/README.md` state the close's `no workflows kit` line and the disposal's refusals where that kit is absent or its reader fails, and `tools/workflows/README.md` states the `--facts` flag.
 
 ## 6. Acceptance criteria
 
@@ -136,7 +142,9 @@ stated-count refusal stays with the replay benchmark that needs it.
   `no-appendix`; on a table with no `verdict` column, `malformed`.
   Red when: a row the verdict column can hold is dropped before the term reads it.
 - **AC2** — When `python deploy_items.py dispose-landing <sha> <report>` runs on a report of two confirmed
-  rows, the field reads `disposed · 2 finding(s)` and the intake stub's log holds two lines.
+  rows, the field reads `disposed · 2 finding(s)` and the shipped intake, no stub of it, leaves in the
+  clone two patch requests, one per confirmed row, each with the text `landing-review <sha> <finding id>`.
+  The count and the two texts are read together.
   Red when: the count and the filing read two parsers.
 - **AC3** — When `python deploy_fixture.py --case review-no-workflows-kit` hides the kit, `dispose-landing`
   exits 2 and `--deploy close` exits 3, each printing `no workflows kit`, neither printing `forged`.
@@ -168,6 +176,7 @@ New arm: tools/loop/deploy_fixture.py · covers AC2 AC3 · `review-no-workflows-
 - rev-4 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, whose guard Files touched's `tools/workflows/review_replay.py` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-5 · 2026-12-26 · §1, §2 S1 and S2, §4, §7, §10 · re-grounded on HEAD `04fefcde5c`: the appendix parser moved from `review_replay.py` to `replay_scorer.py`, so the split lands there and Files touched follows, its landed readers are named, unit 85 is quoted as it now reads, the leg line gains the leg `tools/loop/kit.toml` trips, and line citations become names; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-6 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-7 · 2026-12-28 · §2 S2 and S3, §4 Evidence and Files touched, §5 user docs, §6 AC2 · the built unit's deviation records folded, each checked against the pass commit `30741a4bf4`: 2026-12-28-build-DEPL-dShippedRelease-116-deviation-988 (the `resolves` row lists kit ids and held `review-harness` already, so `tools/loop/kit.toml` is unchanged and leaves Files touched), 2026-12-28-build-DEPL-dShippedRelease-116-deviation-989 (the `--facts` line holds a third key, `why`), 2026-12-28-build-DEPL-dShippedRelease-116-deviation-990 (AC2 reads the two patch requests the shipped intake leaves, and no stub's log), 2026-12-28-build-DEPL-dShippedRelease-116-deviation-991 (`help/deploy.md` and the README of each of the two kits state the new line, refusals and flag); by the brief 2026-12-28-prompt-DEPL-dShippedRelease-116-fold. No status, and no criterion's label or number, moved.
 
 ## 10. Reuse audit
 

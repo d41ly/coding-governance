@@ -92,7 +92,7 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** DEFERRED · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
+**Build status:** INPROGRESS · 126 unit(s) · node d · opened 2026-10-21 · streams deployer
 ids DEPL-dShippedRelease-1 DEPL-dShippedRelease-2 DEPL-dShippedRelease-3 DEPL-dShippedRelease-4 DEPL-dShippedRelease-5 DEPL-dShippedRelease-6 DEPL-dShippedRelease-7 DEPL-dShippedRelease-8 DEPL-dShippedRelease-9 DEPL-dShippedRelease-10 DEPL-dShippedRelease-11 DEPL-dShippedRelease-12
 ids DEPL-dShippedRelease-13 DEPL-dShippedRelease-14 DEPL-dShippedRelease-15 DEPL-dShippedRelease-16 DEPL-dShippedRelease-17 DEPL-dShippedRelease-18 DEPL-dShippedRelease-19 DEPL-dShippedRelease-20 DEPL-dShippedRelease-21 DEPL-dShippedRelease-22 DEPL-dShippedRelease-23 DEPL-dShippedRelease-24
 ids DEPL-dShippedRelease-25 DEPL-dShippedRelease-26 DEPL-dShippedRelease-27 DEPL-dShippedRelease-28 DEPL-dShippedRelease-29 DEPL-dShippedRelease-30 DEPL-dShippedRelease-31 DEPL-dShippedRelease-32 DEPL-dShippedRelease-33 DEPL-dShippedRelease-34 DEPL-dShippedRelease-35 DEPL-dShippedRelease-36
@@ -159,21 +159,21 @@ ids DEPL-dShippedRelease-164
 | [DEPL-dShippedRelease-85 — `disposed` re-derives its finding count from the report it names](spec/2026-10-30-spec-DEPL-dShippedRelease-85.md) | 13 | 2 | CLOSED | rev-5 | 2026-12-28 |
 | [DEPL-dShippedRelease-90 — `disposed` names this landing: `dispose-landing` and the close hold a report to the range its opening states](spec/2026-10-30-spec-DEPL-dShippedRelease-90.md) | 13 | 2 | CLOSED | rev-5 | 2026-12-28 |
 | [DEPL-dShippedRelease-108 — `run_deploy_items` runs `--deploy review` at one fixed step, so a default landing reaches `not-placed`](spec/2026-11-01-spec-DEPL-dShippedRelease-108.md) | 14 | 2 | CLOSED | rev-5 | 2026-12-28 |
-| [DEPL-dShippedRelease-109 — the landing term reads the range the report's own opening states](spec/2026-11-01-spec-DEPL-dShippedRelease-109.md) | 14 | 2 | DEFERRED | rev-6 | 2026-12-27 |
+| [DEPL-dShippedRelease-109 — the landing term reads the range the report's own opening states](spec/2026-11-01-spec-DEPL-dShippedRelease-109.md) | 14 | 2 | INPROGRESS | rev-6 | 2026-12-27 |
 | [DEPL-dShippedRelease-110 — `dispose-landing` writes nothing into a report and refuses one stating another range](spec/2026-11-01-spec-DEPL-dShippedRelease-110.md) | 14 | 2 | DEFERRED | rev-4 | 2026-12-27 |
 | [DEPL-dShippedRelease-111 — the fixture renders a planted review report from the harness's real opening](spec/2026-11-01-spec-DEPL-dShippedRelease-111.md) | 14 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 | [DEPL-dShippedRelease-112 — a report with no binding line or a symbolic range end is refused as unreadable](spec/2026-11-01-spec-DEPL-dShippedRelease-112.md) | 14 | 2 | DEFERRED | rev-5 | 2026-12-27 |
 | [DEPL-dShippedRelease-113 — `record-clean` writes the landing review's record when the harness returned none](spec/2026-11-01-spec-DEPL-dShippedRelease-113.md) | 14 | 2 | DEFERRED | rev-5 | 2026-12-27 |
 | [DEPL-dShippedRelease-114 — a deferred review writes no record, and the walk is driven from a harness return](spec/2026-11-01-spec-DEPL-dShippedRelease-114.md) | 14 | 2 | DEFERRED | rev-5 | 2026-12-27 |
 | [DEPL-dShippedRelease-115 — no appendix is valid only on a clean verdict, so the guard reads what the count does not](spec/2026-11-01-spec-DEPL-dShippedRelease-115.md) | 14 | 2 | DEFERRED | rev-5 | 2026-12-27 |
-| [DEPL-dShippedRelease-116 — one read of a report's appendix, reached through `review_replay.py`'s `--facts` door](spec/2026-11-01-spec-DEPL-dShippedRelease-116.md) | 14 | 2 | CLOSED | rev-6 | 2026-12-27 |
+| [DEPL-dShippedRelease-116 — one read of a report's appendix, reached through `review_replay.py`'s `--facts` door](spec/2026-11-01-spec-DEPL-dShippedRelease-116.md) | 14 | 2 | CLOSED | rev-7 | 2026-12-28 |
 | [DEPL-dShippedRelease-117 — a report's shape line is compared with its rows where that line exists](spec/2026-11-01-spec-DEPL-dShippedRelease-117.md) | 14 | 2 | DEFERRED | rev-5 | 2026-12-27 |
 | [DEPL-dShippedRelease-118 — a row left unadjudicated stops the disposal, so a degraded review certifies nothing](spec/2026-11-01-spec-DEPL-dShippedRelease-118.md) | 14 | 2 | DEFERRED | rev-4 | 2026-12-27 |
 | [DEPL-dShippedRelease-129 — a planted `handover-epoch` reaches the chain read, so unit 123 S4's exit 1 is observed](spec/2026-11-01-spec-DEPL-dShippedRelease-129.md) | 14 | 2 | DEFERRED | rev-3 | 2026-12-26 |
 | [DEPL-dShippedRelease-27 — `carries` on the landing record, the `landing` class, publications, `commits.squash` and Codex targets](spec/2026-10-30-spec-DEPL-dShippedRelease-27.md) | 14 | 2 | DEFERRED | rev-7 | 2026-12-27 |
 | [DEPL-dShippedRelease-77 — the engine answers an empty environment, a named service and a failed restart](spec/2026-10-30-spec-DEPL-dShippedRelease-77.md) | 14 | 2 | CLOSED | rev-9 | 2026-12-28 |
 | [DEPL-dShippedRelease-86 — `release.pick` stops at the newest SHA carrying any record for E](spec/2026-10-30-spec-DEPL-dShippedRelease-86.md) | 14 | 2 | CLOSED | rev-6 | 2026-12-28 |
-| [DEPL-dShippedRelease-91 — A frozen environment says why, and a new environment takes the newest SHA once](spec/2026-10-30-spec-DEPL-dShippedRelease-91.md) | 14 | 2 | CLOSED | rev-5 | 2026-12-27 |
+| [DEPL-dShippedRelease-91 — A frozen environment says why, and a new environment takes the newest SHA once](spec/2026-10-30-spec-DEPL-dShippedRelease-91.md) | 14 | 2 | CLOSED | rev-6 | 2026-12-28 |
 | [DEPL-dShippedRelease-105 — A swap written and not running exits 5, and `release.promote` routes it as a red](spec/2026-10-30-spec-DEPL-dShippedRelease-105.md) | 15 | 2 | DEFERRED | rev-5 | 2026-12-28 |
 | [DEPL-dShippedRelease-124 — a read of E's release records answers a stop, none, or dead, and dead promotes nothing](spec/2026-11-01-spec-DEPL-dShippedRelease-124.md) | 15 | 2 | DEFERRED | rev-5 | 2026-12-27 |
 | [DEPL-dShippedRelease-130 — `dispose-with-reason`'s report has one home and one set of bytes, and a parser test replaces AC4's grep](spec/2026-11-01-spec-DEPL-dShippedRelease-130.md) | 15 | 2 | DEFERRED | rev-4 | 2026-12-27 |
@@ -240,7 +240,7 @@ ids DEPL-dShippedRelease-164
 | [DEPL-dShippedRelease-144 — the round-5 spec audit's 32 MEDIUM and 11 LOW findings, batched](spec/2026-11-01-spec-DEPL-dShippedRelease-144.md) | 38 | 2 | DEFERRED | rev-3 | 2026-12-27 |
 <!-- /gen:build-units -->
 
-Records: 640 bound to this build, across 4 record folder(s).
+Records: 645 bound to this build, across 4 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
@@ -357,7 +357,7 @@ A step's `Parallel` yes means its units share an order; `doc.build-method#m6-pas
 |---|---|
 | run state | `RUN.md` |
 | the units | the units table above |
-| briefs | `2026-12-28-prompt-DEPL-dShippedRelease-95-fold.md`, `2026-12-28-prompt-DEPL-dShippedRelease-95-2-spec-writer.md` and 266 more under prompts/ |
+| briefs | `2026-12-28-prompt-DEPL-dShippedRelease-95-fold.md`, `2026-12-28-prompt-DEPL-dShippedRelease-95-2-spec-writer.md` and 271 more under prompts/ |
 | reviews | `2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md` (BLOCKED), `2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md` (CLEAN WITH FIXES) and 3 more under reviews/ |
 | deviation | `2026-12-28-build-DEPL-dShippedRelease-95-deviation-954.md`, `2026-12-28-build-DEPL-dShippedRelease-95-deviation-953.md` and 246 more under build/ |
 | change | `2026-12-26-build-DEPL-dShippedRelease-23-change-1.md` |
