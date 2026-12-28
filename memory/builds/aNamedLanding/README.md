@@ -2,7 +2,6 @@
 slug: aNamedLanding
 opened: 2026-12-28
 ids: TOOL-aNamedLanding-1 TOOL-aNamedLanding-2 TOOL-aNamedLanding-3
-status: OPEN
 ---
 
 # aNamedLanding — a repository names the branch its builds land on, and every reader follows it
@@ -43,25 +42,35 @@ none
 <!-- /roster:units -->
 
 <!-- gen:build-index -->
-**Build status:** OPEN · 0 unit(s) · node a · opened 2026-12-28 · streams tooling
+**Build status:** SPECCED · 3 unit(s) · node a · opened 2026-12-28 · streams tooling
 ids TOOL-aNamedLanding-1 TOOL-aNamedLanding-2 TOOL-aNamedLanding-3
 
 <!-- gen:build-units -->
-*No spec under this build carries a status header; the status above is declared in the front matter.*
+| Unit | Order | Tier | Status | Rev | Last change |
+|---|---|---|---|---|---|
+| [TOOL-aNamedLanding-1 — the remote ladder and every offline reader follow the declared landing branch, and a gate stops a new direct read](spec/2026-12-28-spec-TOOL-aNamedLanding-1.md) | 1 | 2 | SPECCED | rev-2 | 2026-12-28 |
+| [TOOL-aNamedLanding-2 — the unattended kit's live reads of the remote follow the declared landing branch](spec/2026-12-28-spec-TOOL-aNamedLanding-2.md) | 2 | 2 | SPECCED | rev-1 | 2026-12-28 |
+| [TOOL-aNamedLanding-3 — the pre-push hook refuses a push that changes the landing declaration on the remote's default branch](spec/2026-12-28-spec-TOOL-aNamedLanding-3.md) | 3 | 2 | SPECCED | rev-2 | 2026-12-28 |
 <!-- /gen:build-units -->
 
-Records: 1 bound to this build, across 1 record folder(s).
+Records: 7 bound to this build, across 2 record folder(s).
 
 Ids no record names: none — every unit id is named by a record.
 
-Ids no `spec-audit` record has ever named: none — every unit id has one.
+Ids no `spec-audit` record has ever named: TOOL-aNamedLanding-1 TOOL-aNamedLanding-2 TOOL-aNamedLanding-3.
 
-Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry a pin.
+Ids whose spec moved past its audited revision: none — 0 of 3 unit id(s) carry a pin.
 <!-- /gen:build-index -->
 
 <!-- gen:build-order -->
 
-*No spec under this build declares an `order` verb; the build order is whatever its authored plan states.*
+| Step | Units | Parallel |
+|---|---|---|
+| 1 | `TOOL-aNamedLanding-1` | no |
+| 2 | `TOOL-aNamedLanding-2` | no |
+| 3 | `TOOL-aNamedLanding-3` | no |
+
+A step's `Parallel` yes means its units share an order; `doc.build-method#m6-passes-commits-parallelism` still sequences two of them whose write sets intersect at dispatch.
 <!-- /gen:build-order -->
 
 <!-- gen:build-edges -->
@@ -73,6 +82,8 @@ Ids whose spec moved past its audited revision: none — 0 of 0 unit id(s) carry
 
 | Purpose | Read |
 |---|---|
-| briefs | `2026-12-28-prompt-TOOL-aNamedLanding-1-brief.md` |
+| run state | `RUN.md` |
+| the units | the units table above |
+| briefs | `2026-12-28-prompt-TOOL-aNamedLanding-3-2-spec-writer.md`, `2026-12-28-prompt-TOOL-aNamedLanding-3-1-prompt-writer.md` and 5 more under prompts/ |
 | card ref | `refs/gov/builds/aNamedLanding/card` |
 <!-- /gen:build-routes -->

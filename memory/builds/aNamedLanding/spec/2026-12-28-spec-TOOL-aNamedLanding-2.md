@@ -1,0 +1,302 @@
+# TOOL-aNamedLanding-2 — the unattended kit's live reads of the remote follow the declared landing branch
+
+**Status:** SPECCED · rev-1 · 2026-12-28 · node a · Tier-2 · base 47e25dabd9 · streams tooling · order 2
+
+<!-- gen:spec-records -->
+
+| Record | Kind | Also serves |
+|---|---|---|
+| [2026-12-28-prompt-TOOL-aNamedLanding-1-brief.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-1-brief.md) | research | TOOL-aNamedLanding-1 TOOL-aNamedLanding-3 |
+| [2026-12-28-prompt-TOOL-aNamedLanding-2-1-prompt-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-2-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-TOOL-aNamedLanding-2-2-spec-writer.md](../prompts/2026-12-28-prompt-TOOL-aNamedLanding-2-2-spec-writer.md) | log | — |
+
+<!-- /gen:spec-records -->
+
+## 1. Goal
+
+The unattended kit asks the remote for its HEAD in four places and takes that branch as the one a run
+is anchored on and lands on. Where the default branch declares a landing branch in
+`.governance/landing-branch`, each of the four answers with that branch instead. A repository whose
+default branch is not its landing branch can then run unattended, and one that declares nothing sees
+no change.
+
+## 2. Scope (IN)
+
+- **S1** — `tools/unattended/lib-unattended.sh` carries the ladder block, moved there from
+  `tools/unattended/unattended.sh`, and one new function, `read_declared_tip`. It reads the
+  declaration at the advertised commit and asks the remote for the declared branch's tip. Observed by
+  AC1, AC4 and AC5.
+- **S2** — `observe_anchor` sets `AREF` and `ASHA` to the declared branch and its tip. Checks 27, 28,
+  29 and 30 judge that answer, and the driver gains no `fail` call site. Observed by AC1, AC3 and AC4.
+- **S3** — `read_advertised_tip` answers the same, silently, in `ADVQ_REF`, `ADVQ_SHA` and `ADVQ_WHY`.
+  Observed by AC1 and AC4.
+- **S4** — `read_advertised_head` answers the declared branch's tip, and compares that tip with
+  `GATE_PUSH_BASE`. Observed by AC5.
+- **S5** — `tools/unattended/check-unattended.sh` sets `ADV_HEAD` and `ADV_NAME` to the declared branch
+  and its tip, and refuses under check 9 a declaration it cannot follow. Observed by AC6.
+- **S6** — With no declaration, each of the four prints what it prints today and asks the remote no
+  more often. Observed by AC2.
+- **S7** — `tools/unattended/PROTOCOL.template.md` states the rule and its limit, and
+  `memory/guides/UNATTENDED-PROTOCOL.md` is re-rendered from it. Observed by AC7.
+
+## 3. Non-goals (OUT)
+
+- The parse of the file and every offline reader, the driver's own offline sites among them. Those are
+  TOOL-aNamedLanding-1's, and so is the help page.
+- The refusal of a push that changes the file, which is TOOL-aNamedLanding-3's.
+- `branch_tip_quiet`. It asks for the run's own branch and never for HEAD.
+- Check 3 on the remote's default branch. `check_branch` refuses a run standing on the landing branch.
+  A run started on the default branch itself is not refused once another branch is declared. In the
+  adopter this build serves that branch holds no kit to start.
+- A second hop, a configuration key, and any message that proposes changing the remote's default.
+
+### Edges
+
+- **consumes-from** `TOOL-aNamedLanding-1` — `read_landing_sh <rev>` inside the ladder block, and the
+  offline readers. Without the first, nothing here can parse the file; without the second, the lander
+  pushes to a branch the run is not anchored on. Its remote-literals gate must admit the
+  `ls-remote --symref` these three kit files keep
+
+## 4. Design
+
+### The shared step
+
+The driver, the gate and both history legs already source `lib-unattended.sh`, so the ladder block
+moves there and the driver's copy is deleted. The number of copies stays the same.
+
+```
+read_declared_tip <runner> <outfile> <remote> <sha of HEAD>
+  0    LT_REF and LT_SHA hold the declared ref and its tip, or are both empty: nothing is declared
+  1    LT_WHY says why: the declaration is refused, or the remote holds no such branch
+  5    the remote did not answer
+  124  the runner's wall-clock bound fired
+```
+
+It calls `read_landing_sh` with the sha and `RR_GIT=GIT`, so the read keeps the kit's object pins. It
+never reads a local ref, and a refusal's reason goes into `LT_WHY`. When a branch is declared it makes one call through the runner,
+`ls-remote --exit-code <remote> refs/heads/<X>`, into the caller's own scratch file. The runner takes
+`<outfile> <git args…>`, which is `observe_remote`'s shape in the driver and `GOVREF_RUNNER`'s in
+`tools/lib/gov-ref.sh`.
+
+The answer is the row whose second field equals `refs/heads/<X>` exactly. Git matches the pattern at
+the tail of a ref, so a pushed branch named `x/refs/heads/land` is listed beside `land`. This was seen
+in a scratch repository on 2026-12-28. Status 2, or no such row, is status 1 here: the reason names the
+file, the branch, and that the remote holds no such branch. Nothing falls back to the default branch.
+
+### The four readers
+
+Each asks for HEAD as today. Each follows the declaration only where the advertised commit is in this
+clone, since its file cannot be read otherwise.
+
+| Reader | Where the commit is absent | Declared and followed | Refused or unanswered |
+|---|---|---|---|
+| `observe_anchor` | checks 29 and 30, as today | ref and sha replaced before check 29 | 1 is check 28; 5 and 124 are check 27 |
+| `read_advertised_tip` | today's reason, ref and sha kept | ref and sha replaced, then today's test that the tip is here | `ADVQ_WHY` says which, ref and sha emptied |
+| `read_advertised_head` | today's comparison, then today's reason | sha replaced, then compared with `GATE_PUSH_BASE`, then tested | `ADVH_WHY` says which, and the caller widens |
+| `check-unattended.sh` | `ADV_HEAD_OK` stays 0, as today | `ADV_HEAD` and `ADV_NAME` replaced before `ADV_HEAD_OK` is set | see below |
+
+`read_advertised_tip` empties the ref and sha on a refusal because `derive_refreshed_at` reads a filled
+pair as "observed, not in this clone".
+
+**`observe_anchor`** has no room for a new refusal: the driver stands at its ceiling, 352 of 352
+(PINNED, `REFUSAL_CEILINGS`, read 2026-12-28). So the step runs between the parse and check 27, and
+the existing sites serve both calls:
+
+- Its status 5 or 124 becomes the `rc` that check 27's two sites already read.
+- Check 28 reads `the remote answered $_an: $rem at $uf`. `_an` holds today's words unless the step
+  answered 1, when it holds `LT_WHY`.
+- Check 29's words "advertise as its default" become a variable, which reads "declare as its landing
+  branch" where a branch is declared. `GOV_DEFAULT_BRANCH` is compared with the declared ref and can
+  still only refuse.
+- Check 30 tests the declared tip, and names the declared ref and sha.
+
+**`read_advertised_head`** spells its bounded command inline. That command becomes a function, so it is
+the runner for both calls.
+
+**The gate** already makes a second bounded call, `ls-remote --heads`, whose answer holds every
+branch's tip. It calls `read_landing_sh` alone and takes the declared row from that file, by the same
+exact match, so it makes no third call. A refused declaration, or a branch the answer does not hold,
+empties `ADV_HEAD` and `ADV_NAME` and is one new check 9 refusal, printed once and outside the
+per-record loop. The gate stands at 263 of 266 (PINNED, read 2026-12-28), so one site fits. Without
+that refusal the arms that stay silent on an unknown tip would pass. Where the `--heads` call itself
+failed, both are emptied and today's check 9 message for that fault is printed.
+
+### Who uses the answer, and why none changes
+
+Each was read at the base for this spec.
+
+| Consumer | How it names the declared branch |
+|---|---|
+| recorded `anchor-ref`, `anchor-sha` | `--preflight` writes them from `AREF` and `ASHA` |
+| the BASE and the authorization | `resolve_base` takes the merge-base of `ASHA` and HEAD |
+| check 3 and the build opening | `default_branch` answers from `AREF` first; `run_open_build` compares with `AREF` |
+| `GATE_PUSH_BASE` and `GATE_ATTRIBUTE` | the `gates-green` arm sets both from `ASHA` |
+| `--landed`, in place | `read_derived_phase` through `read_advertised_tip`, which takes `AREF` and `ASHA` when set |
+| `--landed`, primary | the local arm's branch is `AREF`, the remote arm's tip is `ASHA` |
+| the gate's anchor scope | `ORIGIN_SCOPE` reads `.unattended.conf` at `ADV_HEAD`, now the landing branch's |
+
+### The protocol
+
+Section 1 gains one paragraph after its four properties:
+
+> **A declared landing branch stands for the default branch throughout.** Where
+> `.governance/landing-branch` at the tip the remote advertises for its own HEAD names a branch, the
+> anchor is that branch and its advertised tip. The file is read on the default branch alone, one hop,
+> so a branch that names itself gains nothing. The limit: where the remote does not protect its default
+> branch, a run holding the push credential can change the file there, and only the local hook refuses it.
+
+Section 2's fact on the anchor ref name says "for its own HEAD, or for the declared landing branch". The
+render stands 26 bytes under its row of 68374 in `tools/template-size-limits.txt` (PINNED, read
+2026-12-28), so this unit raises the row to the render's measured size. It does so on the four terms
+that file states, with this unit's row in `memory/DECISIONS.md`.
+
+### Inventory
+
+`read_declared_tip`, `LT_REF`, `LT_SHA`, `LT_WHY` in the library; the lexicon's naming predicates grade
+the function. The runner function inside `read_advertised_head` is the builder's to name. No verb, flag,
+key or record fact is minted.
+
+### Files touched (estimate)
+
+- `tools/unattended/lib-unattended.sh`
+- `tools/unattended/unattended.sh`
+- `tools/unattended/check-unattended.sh`
+- `tools/unattended/PROTOCOL.template.md`
+- `memory/guides/UNATTENDED-PROTOCOL.md`
+- `tools/template-size-limits.txt`
+- `memory/DECISIONS.md`
+- `tools/unattended/unattended.test.sh`
+- `tools/unattended/check-unattended.test.sh`
+- `tools/unattended/check-pass-order.test.sh`
+
+### Bug classes
+
+- `fixture-passes-by-finding-nothing` — a fixture whose declaration is never read passes every arm that
+  expects no change
+- `two-answers-to-one-question` — four readers of one advertisement, of which three would follow the file
+- `fixture-inherits-ambient-machine-state` — an exported `GOV_DEFAULT_BRANCH` or `GOV_REMOTE` decides
+  these arms
+
+### Alternatives rejected
+
+- **A second copy of the block in the library.** The driver sources the library, so its own copy would
+  only redefine the same functions.
+- **A new driver refusal with a raised ceiling.** The existing sites can say it.
+- **Reading `<remote>/HEAD` or a tracking ref for the declared branch.** The run can write both.
+
+## 5. Production-readiness checklist
+
+- security — the declaration is read at the commit the remote advertises for its own HEAD, so a run's
+  branch cannot choose its anchor. The limit on an unprotected default branch is stated in the protocol.
+- perf / scale — one more bounded call per observation where a branch is declared, none otherwise, and
+  none in the gate.
+- error / empty / loading states — a bad file, a missing branch, an unfetched tip, no answer and a fired
+  bound each have their own row in §4.
+- observability — the preflight line and the record name the declared ref and sha.
+- risks — an unfetched default branch hides the declaration; F1 says what is printed then.
+- testing — each criterion runs in a scratch repository, and the suites are owed by name.
+- migration — N/A — a record pins its own anchor and no recorded fact changes shape.
+- user docs — the protocol, S7. The help page is TOOL-aNamedLanding-1's.
+
+## 6. Acceptance criteria
+
+The fixture is one scratch adopter, built by the builder's script in the scratch directory. Its bare
+remote's HEAD is `main`, which holds one plain file and `.governance/landing-branch` naming `land`.
+`land` holds the kit, its conf with `LANDER_MODE="in-place"`, the real `tools/push-main.sh` as `LANDER`,
+a stub bar that records its environment, and a build README. The clone's pointer names `main`, and
+`GOV_DEFAULT_BRANCH` and `GOV_REMOTE` are unset. "At base" means the same fixture with the kit files of
+`47e25dabd9`.
+
+- **AC1** — When `unattended.sh --preflight`, the unit commits, `push-main.sh --prepare`,
+  `unattended.sh --close`, `push-main.sh --land` and `unattended.sh --landed` run in turn, each exits 0.
+  The record's `anchor-ref` is `refs/heads/land`, the bar saw `GATE_PUSH_BASE` equal to `land`'s
+  advertised tip, `--landed` names `refs/heads/land`, and `git ls-remote` shows `main` unmoved.
+  Red when: any reader still answers `main`. At base the preflight refuses.
+- **AC2** — When the file is removed from `main`, `unattended.sh --preflight` refuses with the output it
+  gives at base, byte for byte. In a second fixture whose default branch holds the kit and no file,
+  `--preflight` succeeds and `check-unattended.sh` and `check-pass-order.sh` run. Each prints what it
+  prints at base, times and process ids apart, and a `git` shim on `PATH` counts the same number of
+  `ls-remote` calls.
+  Red when: a message changed for a repository that declares nothing, or a second call is made.
+- **AC3** — When the run's branch commits a `.governance/landing-branch` naming itself and pushes it,
+  `unattended.sh --preflight` still records `anchor-ref: refs/heads/land`.
+  Red when: the file is read anywhere but at the commit advertised for HEAD.
+- **AC4** — When `unattended.sh --preflight` runs over each state below, it exits non-zero, records no
+  anchor and prints the check named. Over each state but the last, a sourced call of
+  `read_advertised_tip` returns non-zero with its reason in `ADVQ_WHY` and prints nothing.
+
+  | State | Check |
+  |---|---|
+  | the file holds two lines, or is empty | 28, naming the file |
+  | the file names a branch the remote does not hold, while it holds `x/refs/heads/<that name>` | 28, naming the branch |
+  | a `git` shim exits 128 on the second `ls-remote` | 27, did not answer |
+  | the shim sleeps past a lowered `REMOTE_BOUND` on the second `ls-remote` | 27, killed by the bound |
+  | `land`'s tip was committed in the bare remote and never fetched | 30, naming `refs/heads/land` |
+  | `GOV_DEFAULT_BRANCH=main` is exported | 29, naming the declared branch |
+
+  `grep -cE 'fail [0-9]+ "' tools/unattended/unattended.sh` prints the count it prints at the unit's
+  parent commit.
+  Red when: a state falls back to `main`, is reported as another, or costs the driver a new site.
+  figure: the count is DERIVED at observation.
+- **AC5** — When `check-pass-order.sh` runs on the unit branch, its summary reads
+  `range <land's tip>..<HEAD>`. It reads the same with `GATE_PUSH_BASE` set to `land`'s tip, and
+  `range whole` with it set to `main`'s tip.
+  Red when: the range starts at `main`, or the push base is compared before the file is followed.
+- **AC6** — When `check-unattended.sh` runs over the landed record of AC1, no check 9 or 15 line
+  names that record, and the summary names `land`'s tip as the advertised one. With the file holding two lines, or naming a branch the remote does not
+  hold, it exits 1 with one check 9 line naming the file. The shim counts two `ls-remote` network calls
+  each time.
+  Red when: the record is graded against `main`, a bad file passes in silence, or a third call is made.
+- **AC7** — When `cmp tools/unattended/PROTOCOL.template.md memory/guides/UNATTENDED-PROTOCOL.md` runs, it
+  exits 0, `grep -c 'governance/landing-branch'` over the render prints at least 1, and
+  `tr -d '\r' < memory/guides/UNATTENDED-PROTOCOL.md | wc -c` prints the number in that file's row of
+  `tools/template-size-limits.txt`.
+  Red when: the guide is not re-rendered, or the row and the render disagree.
+  figure: DERIVED at observation.
+
+## 7. Gates
+
+`unattended kit gate` · `unattended protocol size` · `remote literals (kit code names no remote)` · `lexicon naming predicates` · `python resolver (behaviour + inline parity + idiom ban)` · `memory hygiene` · `spec tokens (a spec's own names resolve)` · `writing practice (records and units)` · `driver populations (verbs rowed, free-text verbs driven, conf keys defaulted)` · `routed-commits selftest` · `scratch-guard self-test` · `tier2-review self-test` · `policy fixtures` · `recall floor` · `recall floor arms`
+
+New arm: tools/unattended/unattended.test.sh · covers AC1 AC2 AC3 AC4 · the fixture above over the parent's driver, where the preflight refuses · none
+New arm: tools/unattended/check-pass-order.test.sh · covers AC5 · the parent's library, whose range starts at the default branch · none
+New arm: tools/unattended/check-unattended.test.sh · covers AC6 · a two-line declaration, which the parent's gate does not read · none
+
+The last seven legs are owed by their guards alone. The suites are held: each arm is seen red and green by running its own commands directly, and the
+suites are named owed.
+
+What these checks do not see: a remote that answers the two calls from different states, and a default
+branch that anyone may push to.
+
+## 8. Open questions
+
+- **F1 — which refusal comes first where the default branch's tip is not in this clone?** The brief says
+  an unfetched tip is refused as today and that the variable is checked against the declared branch. In
+  the code the variable's check, 29, stands before the fetch check, 30. With the tip absent the
+  declaration is unknown, so a node exporting the declared branch's name is told by check 29 that the
+  remote does not advertise it, when the cure is a fetch.
+  (a) Keep the order, and follow the file before 29 only where the tip is here. (b) Move 30 ahead of 29.
+  RESOLVED (agent, 2026-12-28): (a). Under (b) a repository that declares nothing prints a different
+  refusal, which the brief forbids. The cost of (a) is one misleading refusal until the clone fetches.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+- **F2 — does the gate ask the remote once more?** The brief has every reader ask again for the declared
+  branch. (a) The gate takes the tip from the `--heads` answer it already holds. (b) It makes a third call.
+  RESOLVED (agent, 2026-12-28): (a). The bytes are the same remote's, under the same bound, and a third
+  call would lengthen every push.
+  options: (a) > (b) · pick: (a) · admitted-by: principle.p18
+
+## 9. Revision log
+
+- rev-1 · 2026-12-28 · initial draft.
+
+## 10. Reuse audit
+
+No scout ran for this unit. The seams were found by reading the kit. `read_landing_sh`, from
+TOOL-aNamedLanding-1, is the parse. `observe_remote` is the bounded runner, passed by name as
+`tools/lib/gov-ref.sh` already does with `GOVREF_RUNNER`. `lib-unattended.sh` is the home, because all
+four readers' files source it. No existing seam fits the second ask itself: `branch_tip_quiet` asks for
+one named branch, but it derives the name from the checkout and requires the tip to be an ancestor of HEAD.
+
+Recall terms used: `python tools/memory-recall/query.py "how does the unattended driver observe the
+remote's default branch as its anchor" --terms "observe_anchor advertised tip symref ls-remote default
+branch anchor GOV_DEFAULT_BRANCH landing branch remote HEAD bounded observation GATE_PUSH_BASE"`
