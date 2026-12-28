@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-85 — `disposed` re-derives its finding count from the report it names
 
-**Status:** CLOSED · rev-4 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-85-deviation-976.md](../build/2026-12-28-build-DEPL-dShippedRelease-85-deviation-976.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-85-deviation-977.md](../build/2026-12-28-build-DEPL-dShippedRelease-85-deviation-977.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-85-deviation-978.md](../build/2026-12-28-build-DEPL-dShippedRelease-85-deviation-978.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-85-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-85-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-85-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-85-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-85-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-85-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-85-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-85-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-80 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
@@ -34,9 +36,22 @@ is filed. This unit derives the count once, for both the writer and the term.
 - **S1** — The count. `derive_report_count(text)` in `tools/loop/deploy_items.py` counts the rows of
   the report's `## Appendix — every finding` table whose verdict cell reads `confirmed`; a report with
   no such table counts 0. `dispose-landing` takes `<n>` from it, so the writer and the term read one
-  rule. Observed by AC2.
+  rule. `parse_appendix_findings(text)` is the one read of that table and answers the ids of those rows.
+  `derive_report_count` is their number, and `parse_confirmed_findings` gives `dispose-landing` the same
+  ids to file, once the verdict is tested. A table that is there and does not read has no count: the
+  read raises, and its message says which of these it met:
+  - a head with no `id` or no `verdict` column;
+  - a row that is not as long as the head;
+  - `confirmed` in another spelling, such as `Confirmed`;
+  - a confirmed finding with no id of its own, an id twice included.
+
+  Over such a table `dispose-landing` files nothing, exit 2, with `review` as it was, and the term
+  reads `forged · count`.
+
+  Observed by AC2, and the tables by `check_count_reads` in `tools/loop/deploy_fixture.py`.
 - **S2** — The term. `check_review_field` fails a `<n>` differing from S1 over the blob, printing
-  `forged · count`. Observed by AC1.
+  `forged · count`, and every `<n>` over a table that S1 gives no count. Observed by AC1, and the
+  second half by `check_count_reads`.
 
 ## 3. Non-goals (OUT)
 
@@ -75,12 +90,12 @@ printing `held · check_landing_review · forged · <term>`:
 |---|---|---|
 | `path` | the path sits directly under `memory/builds/<slug>/reviews/` and its blob is on the advertised tip | 83 |
 | `verdict` | the blob holds exactly one `## Verdict:` line, a member of the closed set | 84 |
-| `count` | `<n>` equals `derive_report_count` over the blob | 85 |
+| `count` | `<n>` equals `derive_report_count` over the blob, which a table that does not read has none of | 85 |
 | `landing` | the blob's `**Reviewed range:**` line equals this landing's pin | 90 |
 
 ### Supersedes
 
-- Unit 14 S4's unspecified reader of the confirmed findings: S1 names it.
+- Unit 14 S4's unspecified reader of the confirmed findings: S1 names it, `parse_appendix_findings`, which `parse_confirmed_findings` asks for the ids it files.
 - Unit 73 S2's silence on `<n>`.
 
 ### Inventory
@@ -88,11 +103,15 @@ printing `held · check_landing_review · forged · <term>`:
 | Minted | Kind | Naming cell |
 |---|---|---|
 | `derive_report_count` | function, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at writing |
+| `parse_appendix_findings` | function, `tools/loop/deploy_items.py` | `py.function`, OK by `--suggest` at the fold |
+| `check_count_reads` | function, `tools/loop/deploy_fixture.py` | `py.function`, OK by `--suggest` at the fold |
 
 ### Files touched (estimate)
 
 - `tools/loop/deploy_items.py`: S1, S2
-- `tools/loop/deploy_fixture.py`: the cases of §6
+- `tools/loop/deploy_fixture.py`: the cases of §6, and `check_count_reads`
+- `help/deploy.md`: when `close` prints `forged · count`, and which tables `dispose-landing` refuses
+- `tools/loop/README.md`: the count, the one read behind it, and what neither checks
 
 ### Alternatives rejected
 
@@ -102,12 +121,12 @@ printing `held · check_landing_review · forged · <term>`:
 
 - security — the term reads the tip's tree and the landing's own pin, and a session still writes the field. Unit 73 §5's "outside the reviewed session's reach" is corrected to that: a session able to land a new report naming this landing passes, in the open on the default branch, and unit 73 §8 F1 keeps a signature out.
 - perf / scale — N/A — a read or a compare on a path that already runs once per landing.
-- error / empty / loading states — the criteria of §6 name each refused and empty state.
+- error / empty / loading states — §2 S1 names each table that is refused, and the report with no table, which counts 0; the criteria of §6 name the forged count.
 - observability — each state prints the line §2 names, on green and red.
 - risks — a harness that renames the appendix makes every report count 0, and a report with findings then reads `forged · count` at the close, the loud direction.
 - testing — the criteria of §6 and the arm of §7.
 - migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `help/deploy.md`, under its heading on the review of a landing, says when `close` prints `forged · count` and which tables `dispose-landing` refuses; `tools/loop/README.md` states the count, the one read behind it and what neither checks.
 
 ## 6. Acceptance criteria
 
@@ -124,7 +143,7 @@ printing `held · check_landing_review · forged · <term>`:
 
 `spec tokens (a spec's own names resolve)` · `memory hygiene` · `integrations release`
 
-New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · `review-forged-count`, its failing case the compare cut out · none
+New arm: tools/loop/deploy_fixture.py · covers AC1 AC2 · `review-forged-count`; AC1's failing case is the compare cut out, which turns the reading of the term over each table in `check_count_reads` red too, and AC2's, which stands without the compare, is a table read by the place of a cell and not by the name of its column, which `check_count_reads` turns red · none
 
 ## 8. Open questions
 
@@ -136,6 +155,7 @@ none
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-3 spec audit's promoted units declare toward this unit (units 113, 114, 115, 116, 117, 118, 125); no scope, design or criterion moved.
 - rev-3 · 2026-12-26 · §4, §10 · re-grounded on HEAD `04fefcde5c`: the appendix writer and the shape line are cited by symbol, and the reuse audit names the appendix reader that stands in the workflows kit, which DEPL-dShippedRelease-116 reaches, where it said none exists; no scope or criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
 - rev-4 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-5 · 2026-12-28 · §2 S1 and S2, §4 the table of the read, Supersedes, Inventory and Files touched, §5 error states and user docs, §7 · the built unit's deviation records folded, each checked against the pass commit `4336d4c4fe`: 2026-12-28-build-DEPL-dShippedRelease-85-deviation-975 (a table that does not read has no count and is refused by what is wrong with it), 2026-12-28-build-DEPL-dShippedRelease-85-deviation-976 (`parse_appendix_findings` is the one read, and the count is the number of its ids), 2026-12-28-build-DEPL-dShippedRelease-85-deviation-977 (AC2 has a failing case of its own), 2026-12-28-build-DEPL-dShippedRelease-85-deviation-978 (`help/deploy.md` and the kit's README say what the count is held to). No status, and no criterion's label, number or text, moved.
 
 ## 10. Reuse audit
 
