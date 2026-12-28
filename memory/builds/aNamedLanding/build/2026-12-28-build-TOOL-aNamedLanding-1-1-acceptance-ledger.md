@@ -10,18 +10,18 @@ AC4 to AC10 ran in one scratch clone whose remote is named `proj`, its `main` de
 scratch repositories only.
 
 **Evidences:** TOOL-aNamedLanding-1
-- AC1 — `2d: 58 assertions, st=0` — the 25 rows (PINNED, 2026-12-28), each through both canonicals. Red over the base: the rows 13, 14 and 16 to 24 do not follow the file.
+- AC1 — `2d: 58 assertions, st=0` — the 25 rows (PINNED, 2026-12-28), each through both canonicals, `resolve_remote` and `resolve_remote_sh`. Red over the base: the rows 13, 14 and 16 to 24 do not follow the file.
 - AC2 — `land|` — both parsers over the three commits, from a subdirectory. Red with `--full-tree` dropped (row 18 and the first commit), and red with a failed `ls-tree` read as no file (the commit the clone lacks).
 - AC3 — `sh 12 copies 0 differ` — and `py 15 copies 0 differ`, by a byte compare of every copy with its canonical; `tools/check-wiring.sh` is among the 12 and `tools/improve/prove.py` among the 15. The parity loop of the resolver suite, run over these two rows alone, holds too.
 - AC4 — `proj/land, the landed revision` — and the shim prints land's tip. Over the base the first names `proj/main` and the second prints main's tip.
 - AC5 — `on 'land', which IS 'land'` — and the hook prints `refusing a raw push to land`. Over the base the hook lets that push through, exit 0.
-- AC6 — `the hooks of refs/remotes/incms/land` — said in the arm's own repository, and in the scratch clone the copy is land's hook. Over the base, in the clone: `refs/remotes/proj/main tracks no file under .githooks/`.
+- AC6 — `the hooks of refs/remotes/proj/land` — said in the arm's own repository, and in the scratch clone the copy is land's hook. Over the base, in the clone: `refs/remotes/proj/main tracks no file under .githooks/`.
 - AC7 — `refs/remotes/proj/land` — over the base `refs/remotes/proj/main`.
 - AC8 — `('witnessed', 0)` — no lander started. Over the base the lander starts.
 - AC9 — `proj/other` — named with `1 shared: shared.txt (diff)`, against five shared paths over the base, which measures from main; the straggler guard answers `0 refs/remotes/proj/land` and land's tip, against `1` over the base.
 - AC10 — `.governance/landing-branch at refs/remotes/proj/main does not hold one line` — the commit is refused, `read_refs` raises it, and `derive_default_branch` answers an empty string. Over the base the commit lands and both name main.
-- AC11 — `keep (the default branch)` — for main and land, local and remote. Red with the pointer's own target left out of the kept names: `delete branch` and `delete remote branch (--remote)`.
-- AC12 — `12 passed, 0 failed` — a new read, a live read, a TOML row and a line over the count are named, and a missing line is a stale row. Red over the base's gate, 7 of 12. OWED to the main loop: the exit 0 over the built tree; a count of the shape found the table's ten files, `tools/improve/prove.py` the tenth, at the table's counts.
+- AC11 — `keep (the default branch)` — what `branch_reconcile.py` prints for `main` and `land`, local and remote. Red with the pointer's own target left out of the kept names: `delete branch` and `delete remote branch (--remote)`.
+- AC12 — `12 passed, 0 failed` — a new read, a live read, a TOML row and a line over the count are named, and a missing line is a stale row. Red over the base's gate, 7 of 12. The main loop then ran `check-remote-literals.sh` over the built tree at `a2ec29926f`: `remote-literals: clean`, exit 0. With the count of `tools/improve/prove.py` set one too high it fails, naming that row.
 - AC13 — `help/landing.md` — listed with the other three pages of S7, and its section says who can change the file.
 - AC14 — `F0 diff rc 0 · 107 lines` — output and exit codes of the commands of AC4 to AC10 with no declaration, base against built, in one directory with one tracked hook, the landing ticket's expiry time left out.
 

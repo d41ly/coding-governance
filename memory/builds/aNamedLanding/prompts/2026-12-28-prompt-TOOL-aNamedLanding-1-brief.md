@@ -44,8 +44,8 @@ One small file on the remote's default branch names the branch builds land on, a
 
 **Unit 1, what was found**
 
-- The ladder has two canonical blocks and 25 files that carry a copy, held byte-identical by `resolve-python.test.sh`, whose truth
-  table has 12 rows. `RR_OBSERVED` and `observed` mean the branch the clone observes builds landing on, so the hop belongs there,
+- The ladder has two canonical blocks and 25 files (PINNED, 2026-12-28) that carry a copy, held byte-identical by `resolve-python.test.sh`, whose truth
+  table has 12 rows (PINNED, 2026-12-28). `RR_OBSERVED` and `observed` mean the branch the clone observes builds landing on, so the hop belongs there,
   and `RR_BRANCH` keeps `GOV_DEFAULT_BRANCH` first.
 - The parse is one function of its own inside each block, given a revision, since units 2 and 3 read a commit and not a ref.
 - `git show <rev>:.governance/...` can be mangled by a POSIX-emulation shell: `check-wiring.sh#write_trusted_hooks` says so and uses
