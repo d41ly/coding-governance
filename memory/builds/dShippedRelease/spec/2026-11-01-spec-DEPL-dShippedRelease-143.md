@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-143 — `read_appendix_table` reads `malformed` on a table with no separator line
 
-**Status:** CLOSED · rev-3 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 16 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-4 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 16 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -15,6 +15,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-143-deviation-1080.md](../build/2026-12-28-build-DEPL-dShippedRelease-143-deviation-1080.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-143-deviation-1081.md](../build/2026-12-28-build-DEPL-dShippedRelease-143-deviation-1081.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-143-deviation-1082.md](../build/2026-12-28-build-DEPL-dShippedRelease-143-deviation-1082.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-143-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-143-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-143-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-143-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-143-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-143-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-143-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-143-fold.md) | research | — |
 
@@ -32,9 +34,14 @@ finding goes unfiled and writer and term agree. This unit tests the line it disc
 
 ## 2. Scope (IN)
 
-- **S1** — The test. `read_appendix_table` reads `malformed` unless every cell of `table[1]` matches `:?-+:?` whole, the
-  error reading `malformed: the appendix has no separator line`. The `len(table) < 2` no-appendix reading stands.
-  Observed by AC1.
+- **S1** — The test. Where a line stands under the head, `read_appendix_table` reads `malformed` unless that line,
+  `table[1]`, holds a cell and every cell of it matches `:?-+:?` whole, the error reading
+  `malformed: the appendix has no separator line`. A line that holds no cell at all is refused too, such as a bar alone or a
+  row cut after its first cell: a test of every cell passes over no cell, and a row cut that short is a finding. A head cut
+  off from its rows has no such line, so the test is not asked of it: it keeps the error of unit 137 S2, which names the row
+  further below, and a head with nothing below it still reads `no-appendix`. Observed by AC1; the line that holds no cell
+  is NOT OBSERVED by a criterion of §6, and the first arm of §7 plants it, while unit 137's arm `facts-row-unplaced` plants
+  the head cut off.
 - **S2** — Unit 115 S4 reads the rest, as it does for unit 137 S3: `check_report_table` fails a `malformed` table under
   any verdict, so `dispose-landing` refuses, exit 2, filing nothing. Observed by AC2.
 - **S3** — The replay stands. `parse_appendix_rows` carries this error as unit 137 S4 carries the other two.
@@ -58,7 +65,7 @@ finding goes unfiled and writer and term agree. This unit tests the line it disc
 
 ### Evidence
 
-- `tools/workflows/replay_scorer.py#parse_appendix_rows` builds rows from `table[2:]`, and its `len(table) < 2` is the two-line floor. Its landed cell-count refusal grades `table[2:]` alone, so neither the discarded line nor its absence reaches it.
+- `tools/workflows/replay_scorer.py#parse_appendix_rows` at `04fefcde5c` builds rows from `table[2:]`, and its `len(table) < 2` is the two-line floor, which unit 137 S2 then narrowed to a head with no row further below. Its landed cell-count refusal grades `table[2:]` alone, so neither the discarded line nor its absence reaches it.
 - `tools/workflows/tier2-review.js#renderAppendix` writes the separator as one `---` per column, and a comment beside the prompt that orders the appendix copied says the copy is not verified, and unit 116 leaves the stated-count check in `parse_appendix_rows`, out of `read_appendix_table`.
 - A read-only walk of `git ls-files 'memory/**/reviews/*.md'` found 245 appendix tables and 0 whose second line is not a separator. PINNED at `e4c33972`. At `04fefcde5c` it found 458 and 0. PINNED there, re-derivable by AC4.
 
@@ -73,6 +80,9 @@ finding goes unfiled and writer and term agree. This unit tests the line it disc
 - `tools/workflows/replay_scorer.py`: S1, S3
 - `tools/workflows/review_replay.py`: the inline plant
 - `tools/loop/deploy_fixture.py`: the case of §6
+- `help/deploy.md`: the reason and its remedy, beside the others of a table that does not read
+- `tools/workflows/README.md`: the state, and what the line under the head has to be
+- `tools/loop/README.md`: the state, among what makes a table `malformed`
 
 ### Alternatives rejected
 
@@ -83,12 +93,12 @@ finding goes unfiled and writer and term agree. This unit tests the line it disc
 
 - security — closes a count that agrees with itself on a damaged report; no new surface.
 - perf / scale — N/A — one regex over one line per report.
-- error / empty / loading states — S1 names the third damaged shape, and AC1 plants it.
+- error / empty / loading states — S1 names the third damaged shape, and AC1 plants it. The first arm of §7 plants the line that holds no cell.
 - observability — `--facts` prints `malformed`, and the error names the line.
 - risks — what stays unseen is a copy truncated at the last row: every line left has its place, so only unit 117's shape line can catch it.
 - testing — the criteria of §6 and the arms of §7.
 - migration — N/A — no tracked report holds this shape, as §4's walk shows.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- user docs — `help/deploy.md` lists each reason `dispose-landing` gives for a table that does not read, so it names this one and its remedy: put the separator back only if no finding went with it. `tools/workflows/README.md` and `tools/loop/README.md` name the state.
 
 ## 6. Acceptance criteria
 
@@ -108,9 +118,9 @@ finding goes unfiled and writer and term agree. This unit tests the line it disc
 
 ## 7. Gates
 
-`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `review-replay selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test`
+`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `review-replay selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `govkit selftest`
 
-New arm: tools/workflows/review_replay.py · covers AC1 AC3 · the inline plant, its failing case the existing `table[2:]` · `ARMS_DECLARED` there rises by one
+New arm: tools/workflows/review_replay.py · covers AC1 AC3 · the inline plant, its failing case the existing `table[2:]`, and beside it a line under the head that holds no cell · `ARMS_DECLARED` there rises by one
 
 New arm: tools/loop/deploy_fixture.py · covers AC2 · a report holding that plant, its failing case `malformed` meaning unit 137's two states alone · none
 
@@ -123,6 +133,7 @@ none
 - rev-1 · 2026-11-01 · initial draft, promoted from review id 41 (HIGH, item H5) of the round-5 spec audit.
 - rev-2 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, whose guard Files touched's `tools/workflows/review_replay.py` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-3 · 2026-12-26 · §1, §2 S4, §4, §6 AC4, §7, §10 · re-grounded on HEAD `04fefcde5c`: the parser moved to `replay_scorer.py`, so S1 lands there and Files touched follows, S4 names the scorer's own fixtures, the landed cell-count refusal is shown not to reach this shape, the walk is re-measured, and line citations and the retired reuse lookup give way to names and the scout's record; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-4 · 2026-12-28 · §2 S1, §4 Evidence and Files touched, §5 error and user docs, §7 · the built unit's deviation records folded, each checked against the pass commit `d846c39e8a`: 2026-12-28-build-DEPL-dShippedRelease-143-deviation-1080 (a line under the head that holds no cell is refused too; §5 and the first arm of §7 follow), 2026-12-28-build-DEPL-dShippedRelease-143-deviation-1081 (the test is asked only where a line stands under the head, so a head cut off from its rows keeps the error of unit 137; the first Evidence bullet follows), 2026-12-28-build-DEPL-dShippedRelease-143-deviation-1082 (the help page and the two kits' READMEs name the state; the leg line gains `govkit selftest`, whose guard `tools/workflows/README.md` trips); no criterion moved, by the brief 2026-12-28-prompt-DEPL-dShippedRelease-143-fold.
 
 ## 10. Reuse audit
 
