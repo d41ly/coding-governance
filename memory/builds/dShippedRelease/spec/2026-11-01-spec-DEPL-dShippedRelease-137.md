@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-137 — `read_appendix_table` reads `malformed` on a row it cannot place
 
-**Status:** CLOSED · rev-4 · 2026-12-26 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-5 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 15 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-137-deviation-1064.md](../build/2026-12-28-build-DEPL-dShippedRelease-137-deviation-1064.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-137-deviation-1065.md](../build/2026-12-28-build-DEPL-dShippedRelease-137-deviation-1065.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-137-deviation-1066.md](../build/2026-12-28-build-DEPL-dShippedRelease-137-deviation-1066.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-137-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-137-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-137-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-137-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-137-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-137-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-137-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-137-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-126-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-129 DEPL-dShippedRelease-130 DEPL-dShippedRelease-132 DEPL-dShippedRelease-133 DEPL-dShippedRelease-135 DEPL-dShippedRelease-136 DEPL-dShippedRelease-134 DEPL-dShippedRelease-126 DEPL-dShippedRelease-127 DEPL-dShippedRelease-128 DEPL-dShippedRelease-131 DEPL-dShippedRelease-138 |
@@ -37,8 +39,13 @@ read one door. This is the class `memory/gotchas/parser-drops-rows-it-cannot-pla
   `parse_appendix_rows` makes today, `malformed: row <id> holds <n> cells against <m> columns`, so the door reads
   `malformed` on such a row and `zip` never truncates one. Where unit 116's pass already moved the test with the loop,
   nothing is left of S1 but its arm. Observed by AC1.
-- **S2** — A table cut in two. Any `|` line after the table ended reads `malformed`, so the `break` never hides a row.
-  Observed by AC1.
+- **S2** — A table cut in two. The table ends at its first line that opens on no bar. From there to the end of the
+  report, a line that opens or closes on an unescaped bar reads `malformed: line <n> is a row below the end of the table`,
+  `<n>` the line of the first such row, so the `break` never hides a row. So a last row that lost its leading
+  bar is refused too. A bar inside a sentence is no row. A head with a blank line under it and rows below that reads the same error,
+  and a head with nothing below it still reads `no-appendix`. Observed by AC1, which plants the blank line between two
+  rows; the forms a lost edge bar and a cut head take are NOT OBSERVED by a criterion of §6, and the arms
+  `facts-row-unplaced` and `replay-row-unplaced` of `tools/workflows/review_replay.py` plant them.
 - **S3** — Unit 115 S4 reads the rest. A `malformed` table fails `check_report_table` under any verdict, so
   `dispose-landing` refuses, exit 2, and the term prints `forged · count`. Observed by AC2.
 - **S4** — The replay stands. `parse_appendix_rows` carries the `malformed:` error to its callers, the refusal shape
@@ -68,20 +75,24 @@ read one door. This is the class `memory/gotchas/parser-drops-rows-it-cannot-pla
 - `tools/workflows/replay_scorer.py#parse_appendix_rows` holds the kept loop, its `elif table: break`, the cell-count refusal and the `zip`. `review_replay.py` imports it.
 - Its docstring records that "one cut row ends the table and drops every row after it".
 - `tools/workflows/tier2-review.js` says, beside the prompt that orders the appendix copied, that the copy is not verified, so a wrapped row is a real input.
-- A wrapped row in the middle of a table is refused today by its own short cell count. What still passes is a blank or prose line between two whole rows, S2's shape.
-- A read-only probe over the 244 tracked reports holding an appendix found no row whose cell count differs from its header's, and no `|` line after a table's end. PINNED at `e8ced8ac`. At `04fefcde5c` the same walk over 458 reports finds neither. PINNED there.
+- A wrapped row in the middle of a table is refused today by its own short cell count. What passed before this unit was a blank or prose line between two whole rows, and a last row with no leading bar; a head cut off from its rows read `no-appendix`. The three are S2's shapes.
+- A read-only probe over the 244 tracked reports holding an appendix found no row whose cell count differs from its header's, and no `|` line after a table's end. PINNED at `e8ced8ac`. At `04fefcde5c` the same walk over 458 reports finds neither. PINNED there. Over the 948 review records tracked at `99f06c7bb5`, the built parser answers as the one before it did, and calls no table `malformed`. PINNED there.
 
 ### Supersedes
 
 - Unit 116 S1's "every table row": each row is returned, or the table reads `malformed`.
-- Unit 116 S2's `malformed` holds these two states, the first landed in `parse_appendix_rows`.
+- Unit 116 S2's `malformed` holds these two states, the first landed in `parse_appendix_rows`. A head cut off from its rows moves to it from `no-appendix`.
 - Unit 115 S4's "A table the door calls `malformed`, a missing column" reads with both.
+- Unit 85's entry of `tools/loop/deploy_fixture.py#check_count_reads` that counted a report without the row under its blank line: it holds that report to a refusal now, under the name `a row under a blank line`.
 
 ### Files touched (estimate)
 
 - `tools/workflows/replay_scorer.py`: S1, S2, S4
 - `tools/workflows/review_replay.py`: the arms of §7
-- `tools/loop/deploy_fixture.py`: the case of §6
+- `tools/loop/deploy_fixture.py`: the case of §6, and the entry of `check_count_reads` that Supersedes names
+- `help/deploy.md`: the refusal and its remedy, beside the other reasons a table does not read
+- `tools/workflows/README.md`: where a table ends, and what a row below that end does
+- `tools/loop/README.md`: the row below the end, among what makes a table `malformed`
 
 ### Alternatives rejected
 
@@ -92,12 +103,12 @@ read one door. This is the class `memory/gotchas/parser-drops-rows-it-cannot-pla
 
 - security — closes a count that agrees with itself on a damaged report; no new surface.
 - perf / scale — N/A — one length compare per row.
-- error / empty / loading states — S1 and S2 name the two damaged shapes, and AC1 plants each.
-- observability — `--facts` prints `malformed`, and the error names the row.
+- error / empty / loading states — S1 and S2 name the two damaged shapes, a row of another length and a row below the table's end. AC1 plants one of each, and the arms S2 names plant its other forms.
+- observability — `--facts` prints `malformed`, and the error names the row, by its id in S1 and by its line in S2.
 - risks — a harness that wraps one honest row reds its landing, and `dispose-with-reason` is the way out; a silent low count is the alternative.
 - testing — the criteria of §6 and the arms of §7.
-- migration — N/A — no tracked report holds either shape, as §4's probe shows.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- migration — N/A — no tracked report holds either shape, as §4's probes show.
+- user docs — `help/deploy.md` lists the refusal and its remedy beside the other reasons a table does not read; `tools/workflows/README.md` states where a table ends, and `tools/loop/README.md` names the row below that end.
 
 ## 6. Acceptance criteria
 
@@ -113,7 +124,7 @@ read one door. This is the class `memory/gotchas/parser-drops-rows-it-cannot-pla
 
 ## 7. Gates
 
-`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `review-replay selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test`
+`verifier fan-out self-test` · `tier2-review self-test` · `unattended-build self-test` · `review-join self-test` · `review-replay selftest` · `spec tokens (a spec's own names resolve)` · `memory hygiene` · `spawn-guard self-test` · `govkit selftest`
 
 New arm: tools/workflows/review_replay.py · covers AC1 AC3 · the two inline plants, their failing case the existing `break`, and a split that leaves the cell-count refusal behind · `ARMS_DECLARED` there rises by two
 
@@ -129,6 +140,7 @@ none
 - rev-2 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 143, 144); the bullet to unit 144 carries the sentence this unit's own pass needs, because that batch builds last, and no other section moved.
 - rev-3 · 2026-12-03 · §7 · the leg line gains `spawn-guard self-test`, whose guard Files touched's `tools/workflows/review_replay.py` trips, as the spec-token checker named it at 7c685cecc, by the brief 2026-12-03-prompt-DEPL-dShippedRelease-1-spec-tokens-brief; nothing else moved.
 - rev-4 · 2026-12-26 · §1, §2 S1 and S4, §3, §4, §6 AC1, §7, §10 · re-grounded on HEAD `04fefcde5c`: the cell-count refusal landed in `parse_appendix_rows` (TOOL-dFairHearing-48), so S1 narrows to carrying it through unit 116's split and S2 is what is left to build, the parser is cited in `replay_scorer.py` with its readers and joins Files touched, the tracked population is re-measured, the leg line gains `review-replay selftest`, and line citations and the retired reuse lookup give way to names and the scout's record, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief.
+- rev-5 · 2026-12-28 · §2 S2, §4 Evidence, Supersedes and Files touched, §5 error, observability, migration and user docs, §7 · the built unit's deviation records folded, each checked against the pass commit `31c6c6a24a`: 2026-12-28-build-DEPL-dShippedRelease-137-deviation-1063 (a line below the table that opens or closes on a bar is a row there, and a bar inside a sentence is none), 2026-12-28-build-DEPL-dShippedRelease-137-deviation-1064 (a head cut off from its rows reads `malformed` and no longer `no-appendix`), 2026-12-28-build-DEPL-dShippedRelease-137-deviation-1065 (unit 85's entry of `check_count_reads` holds a report with a row under a blank line to a refusal) and 2026-12-28-build-DEPL-dShippedRelease-137-deviation-1066 (the help page and two kits' READMEs say what a misplaced row does). The leg line gains `govkit selftest`, whose guard `tools/workflows/README.md` trips now that Files touched names it. No status, and no criterion's label, number or text, moved.
 
 ## 10. Reuse audit
 
