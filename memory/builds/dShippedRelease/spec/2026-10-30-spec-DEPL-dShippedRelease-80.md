@@ -1,6 +1,6 @@
 # DEPL-dShippedRelease-80 — `run_deploy_review` branches on `unfired` before it reads a row, so a first walk fires or says not placed
 
-**Status:** CLOSED · rev-6 · 2026-12-27 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
+**Status:** CLOSED · rev-7 · 2026-12-28 · node d · Tier-2 · base 04fefcde · streams deployer · order 13 · advances DEPL-dShippedRelease-32
 
 **Derived:** PLAY-dClosedLoop-2
 
@@ -16,6 +16,8 @@
 | [2026-12-28-build-DEPL-dShippedRelease-80-deviation-962.md](../build/2026-12-28-build-DEPL-dShippedRelease-80-deviation-962.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-80-deviation-963.md](../build/2026-12-28-build-DEPL-dShippedRelease-80-deviation-963.md) | deviation | — |
 | [2026-12-28-build-DEPL-dShippedRelease-80-deviation-964.md](../build/2026-12-28-build-DEPL-dShippedRelease-80-deviation-964.md) | deviation | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-80-1-prompt-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-80-1-prompt-writer.md) | log | — |
+| [2026-12-28-prompt-DEPL-dShippedRelease-80-2-spec-writer.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-80-2-spec-writer.md) | log | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-80-build-brief.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-80-build-brief.md) | research | — |
 | [2026-12-28-prompt-DEPL-dShippedRelease-80-fold.md](../prompts/2026-12-28-prompt-DEPL-dShippedRelease-80-fold.md) | research | — |
 | [2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md](../reviews/2026-11-01-review-DEPL-dShippedRelease-79-spec-audit-round1.md) | spec-audit | DEPL-dShippedRelease-100 DEPL-dShippedRelease-81 DEPL-dShippedRelease-82 DEPL-dShippedRelease-93 DEPL-dShippedRelease-103 DEPL-dShippedRelease-92 DEPL-dShippedRelease-94 DEPL-dShippedRelease-95 DEPL-dShippedRelease-79 DEPL-dShippedRelease-83 DEPL-dShippedRelease-84 DEPL-dShippedRelease-85 DEPL-dShippedRelease-90 DEPL-dShippedRelease-86 DEPL-dShippedRelease-91 DEPL-dShippedRelease-105 DEPL-dShippedRelease-101 DEPL-dShippedRelease-102 DEPL-dShippedRelease-104 DEPL-dShippedRelease-96 DEPL-dShippedRelease-97 DEPL-dShippedRelease-98 DEPL-dShippedRelease-99 DEPL-dShippedRelease-87 DEPL-dShippedRelease-88 DEPL-dShippedRelease-89 DEPL-dShippedRelease-106 |
@@ -34,8 +36,9 @@ nobody planted.
 ## 2. Scope (IN)
 
 - **S1** — The arms. `run_deploy_review` reads `review` through `read_landing` and branches on the
-  value alone: `disposed · …` and `not-placed · …` print it and exit 0; `pending` prints the pin and
-  exits 3 with no `--trigger`; `unfired` goes on to unit 14 S1's row test over
+  value alone: `disposed · …` and `not-placed · …` print it and exit 0; `pending` exits 3 with
+  no `--trigger`, its last line the pin, or the refusal of `review_pin.py` where this node cannot pin the
+  landing; `unfired` goes on to unit 14 S1's row test over
   `tools/loop/breakpoints.py#read_breakpoints`, which writes `not-placed` on no row and fires on a row. That
   test is by position, a row whose disposer is `reviewer` standing before `item.deploy.notify`, and never by
   the name `landing review`, since a `review.breakpoints` member places a row named `breakpoint` there.
@@ -80,7 +83,7 @@ nobody planted.
 | Field value | Row read | `--trigger` | Exit |
 |---|---|---|---|
 | `disposed · …`, `not-placed · …` | no | no | 0, value printed |
-| `pending` | no | no | 3, pin printed |
+| `pending` | no | no | 3, pin printed, or the refusal of `review_pin.py` in its place |
 | `unfired`, no row | yes | no | 0, `not-placed · review.deploy=<value>` written |
 | `unfired`, a row | yes | once | 3, `pending` written after exit 0 |
 | any other | no | no | 2, naming it |
@@ -93,8 +96,11 @@ nobody planted.
 
 ### Files touched (estimate)
 
-- `tools/loop/deploy_items.py`: S1, S2, S3
-- `tools/loop/deploy_fixture.py`: S4's case
+- `tools/loop/deploy_fixture.py`: the first walk of S4 and a reading for each criterion, the case names of §6 being names of the case `landing-written`, and one in the case `engine-walk` that a `review.breakpoints` member read from a landed commit places the review
+- `help/deploy.md`: the rows `refused` and `dead probe` in the table of what `--deploy review` prints
+
+The driver's landing items are not edited: the arms of S1, S2 and S3 stood already, built by unit 60's
+pass `1b9d6c0c0b` in the order of the table above.
 
 ## 5. Production-readiness checklist
 
@@ -104,23 +110,26 @@ nobody planted.
 - observability — each state prints the line §2 names, on green and red.
 - risks — unit 60 §5's duplicate trigger on a kill between `--trigger` and the write stands, since the field still reads `unfired` there.
 - testing — the criteria of §6 and the arm of §7.
-- migration — N/A — the code it changes lands in this same build, so no installed state moves.
-- user docs — N/A — no surface a reader of `help/` meets changes.
+- migration — N/A — no product code changes, so no installed state moves.
+- user docs — the table of what `--deploy review` prints, in `help/deploy.md`, gains a row for `refused`, exit 1, and one for `dead probe`, exit 2, beside its row for `absent`, so it names each answer of S3.
 
 ## 6. Acceptance criteria
 
 - **AC1** — When `python deploy_fixture.py --case review-first-walk` runs at the default
-  `review.deploy`, `read-landing` prints `review<TAB>not-placed · review.deploy=opt-in`, the verb
-  exits 0 and the stub's log holds no `--trigger`.
+  `review.deploy`, `read-landing` prints `review<TAB>not-placed · review.deploy=opt-in`, and the
+  verb, asked through the driver, exits 0, its whole output compared and holding no line that a fired
+  `--trigger` prints.
   Red when: a landing with no row takes the `pending` arm and holds at exit 3.
 - **AC2** — When the same case runs under `review.deploy = "owed"`, the first `--deploy review` exits
-  3 and the log holds one `--trigger`, and a second run exits 3 with the log unchanged.
+  3 and the log holds one `--trigger`, and a second run exits 3 with the log unchanged. The log is of
+  each call that `run_deploy_review` makes of the driver's `--trigger`, and the call goes through to this
+  tree's own driver, with no stub of it.
   Red when: no landing review ever fires, or a re-walk fires a second.
 - **AC3** — When `--case review-field-corrupt` plants `review: lgtm`, `--deploy review` exits 2 naming
-  `lgtm` and the log holds no `--trigger`.
+  `lgtm` and the log of AC2 holds no `--trigger`.
   Red when: an unknown value reads as unfired and fires a review.
 - **AC4** — When `--case review-no-record` runs with no ref, `--deploy review` exits 1 printing
-  `absent`, and with a dead remote it exits 2; the log holds no `--trigger` in either.
+  `absent`, and with a dead remote it exits 2; the log of AC2 holds no `--trigger` in either.
   Red when: a landing with no record fires a review about nothing.
 
 ## 7. Gates
@@ -141,10 +150,12 @@ none
 - rev-4 · 2026-11-01 · §3 · the Edges gain the mirror of each edge the round-5 spec audit's promoted units declare toward this unit (units 144); no scope, design or criterion moved.
 - rev-5 · 2026-12-26 · §2 S1, §4, §10 · re-grounded on HEAD `04fefcde5c`: the row read is the landed `read_breakpoints`, whose raise is no answer and never no row, and the reuse audit reads the landed loop kit and the scout's record; no criterion moved, by the brief 2026-12-26-prompt-DEPL-dShippedRelease-1-reground-brief. Correction pass, the same day, §1, §2 S1: the row test is stated by position, as unit 14 S1 makes it.
 - rev-6 · 2026-12-27 · §7 · the leg line gains `integrations release`, whose guards Files touched trips since DEPL-dShippedRelease-15's kit, as the spec-token checker named it at 25a6a4b691, by the brief 2026-12-27-prompt-DEPL-dShippedRelease-94-spec-legs-brief; nothing else moved.
+- rev-7 · 2026-12-28 · §2 S1, §4 the table of the arms and Files touched, §5 migration and user docs, §6 AC1, AC2, AC3 and AC4, §10 · the built unit's deviation records folded, each checked against the pass commit `c3c1ba83ab`: 2026-12-28-build-DEPL-dShippedRelease-80-deviation-961 (the arms of S1, S2 and S3 stood already, so the pass adds the first walk and the readings, and no product code), 2026-12-28-build-DEPL-dShippedRelease-80-deviation-962 (the log is of each call of the driver's own trigger, which runs, and AC1 compares the whole output of a walk asked through the driver), 2026-12-28-build-DEPL-dShippedRelease-80-deviation-963 (a review fired already is held on where this node cannot pin it), 2026-12-28-build-DEPL-dShippedRelease-80-deviation-964 (the help page's table names the refused record and the dead probe). No status, label or number moved.
 
 ## 10. Reuse audit
 
-The seam extended is `run_deploy_review` (unit 14 S1, unit 60 S1), and `read_landing`'s exits are unit 1 S4's. The
+The seam is `run_deploy_review` (unit 14 S1, unit 60 S1), and `read_landing`'s exits are unit 1 S4's. Unit 60's pass
+extended it, and this unit's extends `tools/loop/deploy_fixture.py#CASE_NAMES` over it. The
 scout's record, `2026-10-30-build-DEPL-dShippedRelease-1-reuse-scout-a.md`, names the landing review's placement
 and no state walk; the landed breakpoint reader is `tools/loop/breakpoints.py#read_breakpoints`, which unit 14 S1
 calls, and `tools/loop/` has landed and holds no `deploy_items.py` at `04fefcde5c`, so no existing seam fits outside the
