@@ -2943,7 +2943,7 @@ def main(argv):
     ended_rows = dict.fromkeys(held, 0)
     stale += [("ENDED", tok, f"{why}; repair the row in {ENDED_LEGS}") for tok, why in ended_bad]
     for tok, (_on, successor, _unit) in sorted(ended.items()):
-        kind, still, absent = (("path", files, "tracked by git ls-files") if check_path_shaped(tok, files)
+        kind, still, absent = (("path", files, "tracked by git ls-files") if load_design_lib().check_path_shaped(tok, files)
                                else ("leg", legs, f"a name in {LEGS}"))
         ended_rows[kind] += 1
         if tok in still:
