@@ -259,6 +259,8 @@ FACTS_SCRIPT, FACTS_TABLES = "review_replay.py", ("ok", "no-appendix", "malforme
 FACTS_RANGES, RANGE_END = ("none", "ambiguous", "symbolic"), re.compile(r"[0-9a-f]{7,40}")
 FACTS_KINDS = ("diff-review", "spec-audit", None)
 FACTS_SHAPES = ("-", None)
+#: What a table of findings that nobody can count by is refused on, ahead of what is wrong with it.
+TABLE_UNREAD = "its table of findings does not read: "
 #: The review harness kit's script that pins the review of a landing, what its refusal opens on, and where a pin's base is from:
 #: the lander's record on this node, or the graph.
 PIN_SCRIPT, PIN_REFUSED, PIN_RECORDED = "review_pin.py", "review_pin: REFUSED, --landing: ", "recorded"
@@ -370,6 +372,10 @@ class RangeUnreadable(ValueError):
 class ShapeDiffers(ValueError):
     """The table of a review report confirms more findings than the line the review harness stated their count on, or fewer: a
     copy that lost a row, or gained one."""
+
+
+class AppendixMissing(ValueError):
+    """A review report holds no table of findings, and its verdict or the review harness's own line says that there are some."""
 
 
 def read_policy_value(key, root):
@@ -2384,48 +2390,58 @@ def read_report_facts(text, root):
     return facts
 
 
-def derive_confirmed_rows(facts):
+def check_report_table(facts, verdict):
+    """Whether the table of a review report, by its `facts` and its `verdict`, is one its findings can be read off: nothing on a
+    pass, else ValueError. A table that is there passes unless it is malformed, whatever the verdict. A report with none passes only
+    where the review says twice that it found nothing: its verdict is CLEAN, and the harness's own line, where the report has it,
+    states 0. AppendixMissing on every other one, a line with no count among them, since a table lost on the way and a review that
+    found nothing leave the same 0 rows (DEPL-dShippedRelease-115).
+    WHAT IT DOES NOT CHECK: a CLEAN report that lost that line with its table, and a table that is there and has no row, or none
+    confirmed beside another verdict than CLEAN (DEPL-dShippedRelease-136)."""
+    if facts["table"] == "malformed":
+        raise ValueError(TABLE_UNREAD + str(facts.get("why")))
+    if facts["table"] == "no-appendix" and (verdict != "CLEAN" or facts["shape"] not in (None, 0)):
+        raise AppendixMissing("no appendix under %s" % verdict)
+
+
+def derive_confirmed_rows(facts, verdict):
     """The rows of `facts`, `read_report_facts`' answer, whose verdict is `confirmed`, none for a report with no table: the ones
-    `derive_report_count` counts and `dispose-landing` files. ValueError on a table nobody can count by, and what is wrong with
-    it: one that is malformed, a verdict that says `confirmed` in any other spelling, and a confirmed finding with no id of its own.
-    ShapeDiffers, a ValueError too, where the harness's own line states another count than the table has such rows
+    `derive_report_count` counts and `dispose-landing` files. `verdict` is the report's own, and `check_report_table` is asked of
+    both ahead of any row, so nobody has a count of a report that lost its table. ValueError where that raises, and on a table
+    nobody can count by, with what is wrong with it: a verdict that says `confirmed` in any other spelling, and a confirmed finding
+    with no id of its own. ShapeDiffers, a ValueError too, where the harness's own line states another count than the table has such rows
     (DEPL-dShippedRelease-117). The rows are the count, and that line only a guard on it: a report with no such line, or none with a
     count, takes its rows as they are.
     WHAT IT DOES NOT CHECK: that a verdict which says anything else is `refuted` (DEPL-dShippedRelease-118), that the line
-    under the head is no finding (DEPL-dShippedRelease-143), what that line says over no table (DEPL-dShippedRelease-115), and a
-    line that was changed with the table, or that lost its own spelling."""
-    unread = "its table of findings does not read: "
-    if facts["table"] == "malformed":
-        raise ValueError(unread + str(facts.get("why")))
+    under the head is no finding (DEPL-dShippedRelease-143), and a harness's line that was changed with the table, or that lost its
+    own spelling."""
+    check_report_table(facts, verdict)
     for word in (row["verdict"] or "" for row in facts["rows"]):
         if word != "confirmed" and "confirmed" in word.casefold():
-            raise ValueError(unread + "a verdict reads %r, and only confirmed is counted" % word)
+            raise ValueError(TABLE_UNREAD + "a verdict reads %r, and only confirmed is counted" % word)
     found = [row for row in facts["rows"] if row["verdict"] == "confirmed"]
     if not all(row["id"] for row in found) or len({row["id"] for row in found}) != len(found):
-        raise ValueError(unread + "a confirmed finding has no id of its own")
+        raise ValueError(TABLE_UNREAD + "a confirmed finding has no id of its own")
     if facts["table"] == "ok" and facts["shape"] not in (*FACTS_SHAPES, len(found)):
         raise ShapeDiffers("%d row(s) against confirmed=%d" % (len(found), facts["shape"]))
     return found
 
 
-def derive_report_count(facts):
-    """How many findings a report confirms by its `facts`, 0 where it lists none: the count `dispose-landing` writes and the one
+def derive_report_count(facts, verdict):
+    """How many findings a report of that `verdict` confirms by its `facts`: the count `dispose-landing` writes and the one
     `check_review_field` holds that field to (DEPL-dShippedRelease-85). ValueError where `derive_confirmed_rows` raises it."""
-    return len(derive_confirmed_rows(facts))
+    return len(derive_confirmed_rows(facts, verdict))
 
 
 def parse_confirmed_findings(text, facts):
     """The rows of `derive_confirmed_rows`, for `dispose-landing` to file, `facts` being those of the report `text`. ValueError where
-    that raises, where `read_report_verdict` finds no verdict, where a verdict other than CLEAN comes with no table, since nothing
-    found and nothing listed are two answers, and where `test_verdict_borne_out` denies the verdict: the close would call that
-    review forged."""
+    that raises, where `read_report_verdict` finds no verdict, and where `test_verdict_borne_out` denies the verdict: the close would
+    call that review forged."""
     verdict = read_report_verdict(text)
     if verdict is None:
         raise ValueError("it does not state one verdict: it needs one ## Verdict: line, and that line one of %s" % ", ".join(
             REPORT_VERDICTS))
-    rows = derive_confirmed_rows(facts)
-    if facts["table"] == "no-appendix" and verdict != "CLEAN":
-        raise ValueError("its verdict is %s and it holds no table of findings: %s" % (verdict, facts.get("why")))
+    rows = derive_confirmed_rows(facts, verdict)
     if not test_verdict_borne_out(verdict, len(rows)):
         raise ValueError("its verdict is %s and it confirms no finding" % verdict)
     return rows
@@ -2521,8 +2537,9 @@ def run_review_disposal(sha, report, root):
     tell the landing's range, the field as it was. A report whose opening does not state that range, by
     `test_report_names_landing`, files nothing either: what it states is printed, exit 2, the field as it was
     (DEPL-dShippedRelease-110). So does one that is no `test_report_bound` one, asked before its verdict and its table are read, and
-    one whose range has an end that is a name, each on a line of its own (DEPL-dShippedRelease-112), and one whose table is
-    `ShapeDiffers`, both counts on that line (DEPL-dShippedRelease-117). No byte is written into the
+    one whose range has an end that is a name, each on a line of its own (DEPL-dShippedRelease-112), one whose table is
+    `ShapeDiffers`, both counts on that line (DEPL-dShippedRelease-117), and one that is `AppendixMissing`, its verdict on that line
+    (DEPL-dShippedRelease-115). No byte is written into the
     report, so the range the close reads there is the review's own (DEPL-dShippedRelease-90). The report is read with each of its line ends as one newline, as git's own output is for the close.
     The rows it files are the ones it counts, from one `read_report_facts`; an install without that reader's kit disposes nothing and says so, exit 2 (DEPL-dShippedRelease-116)."""
     full = resolve_full_sha(sha, root)
@@ -2549,7 +2566,7 @@ def run_review_disposal(sha, report, root):
     except RangeUnreadable as e:
         print("dispose — %s · %s · symbolic end" % (full[:8], e))
         return EXIT_REFUSED
-    except ShapeDiffers as e:
+    except (ShapeDiffers, AppendixMissing) as e:
         print("dispose — %s · %s" % (full[:8], e))
         return EXIT_REFUSED
     except (OSError, ValueError) as e:
@@ -2559,7 +2576,7 @@ def run_review_disposal(sha, report, root):
         print("dispose — %s · report states %s" % (full[:8], stated if stated in FACTS_RANGES else "...".join(end[:8] for end in stated)))
         return EXIT_REFUSED
     write_review_patches(slug, full, rows, root)
-    value = "disposed · %d finding(s) · %s" % (derive_report_count(facts), report)
+    value = "disposed · %d finding(s) · %s" % (derive_report_count(facts, read_report_verdict(text)), report)
     if write_core_fields(full, {"review": value}, got, root):
         return EXIT_REFUSED
     print("dispose — %s · %s" % (full[:8], value))
@@ -2771,14 +2788,15 @@ def check_review_field(slug, sha, value, root, rev=None):
     order: `path`, `read_landing_report` finds its report in the commit `rev` (DEPL-dShippedRelease-83); `verdict`, the one
     `read_report_verdict` finds in it is `test_verdict_borne_out` by the count stated (DEPL-dShippedRelease-84); `count`, that one
     is the report's `derive_report_count`, which a table nobody can count by has none of (DEPL-dShippedRelease-85), nor one that the
-    harness's own line counts otherwise (DEPL-dShippedRelease-117); `landing`, it is
+    harness's own line counts otherwise (DEPL-dShippedRelease-117), nor a report whose verdict or whose line says that it lost its
+    table (DEPL-dShippedRelease-115); `landing`, it is
     a diff's review and its opening states the range of this landing, by `test_report_names_landing` (DEPL-dShippedRelease-90). Where
     this node cannot tell that range the answer is `unpinned` and why, and `range unreadable` where the report's own has an end that is
     a name (DEPL-dShippedRelease-112): neither is a pass or a forgery. It is `NO_REVIEW_KIT` where this install has no
     reader of the report (DEPL-dShippedRelease-116). Any other value is forged. ValueError where the placement, the advertised tip,
     that reader or the pin does not answer: no answer either.
-    WHAT IT DOES NOT CHECK: that a report which lists no finding beside another verdict than CLEAN found none
-    (DEPL-dShippedRelease-115)."""
+    WHAT IT DOES NOT CHECK: that a report whose table confirms no finding beside CLEAN WITH FIXES found none
+    (DEPL-dShippedRelease-136)."""
     if value.partition(" · ")[0] != "disposed":
         passed = REVIEW_PASSES.fullmatch(value)
         return "" if passed and read_review_cause(slug, sha, root) is None else "forged"
@@ -2786,15 +2804,16 @@ def check_review_field(slug, sha, value, root, rev=None):
     if report is None:
         return "forged · path"
     count, _path, text = report
-    if not test_verdict_borne_out(read_report_verdict(text), count):
+    verdict = read_report_verdict(text)
+    if not test_verdict_borne_out(verdict, count):
         return "forged · verdict"
     try:
         facts = read_report_facts(text, root)
     except LookupError:   # what this install holds says nothing of who wrote the field
         return NO_REVIEW_KIT
     try:
-        listed = derive_report_count(facts)
-    except ValueError:   # `dispose-landing` refuses that table, so it never wrote this field
+        listed = derive_report_count(facts, verdict)
+    except ValueError:   # `dispose-landing` refuses that report, so it never wrote this field
         listed = None
     if listed != count:
         return "forged · count"

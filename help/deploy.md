@@ -304,7 +304,7 @@ the default branch. If `review` does not match, `close` prints `held · check_la
 | `not-placed · …` | `forged` | the policy, or your request, asked for a review of this landing |
 | `disposed · …` | `forged · path` | it names no report, the report is not on the default branch, its name does not end in `.md`, or it is not directly in `memory/builds/<slug>/reviews/` of this build |
 | `disposed · …` | `forged · verdict` | the report does not have exactly one `## Verdict:` line, that line says something other than `CLEAN`, `CLEAN WITH FIXES` or `BLOCKED`, or it says `BLOCKED` and `review` counts 0 findings |
-| `disposed · <n> finding(s) · …` | `forged · count` | the report's table confirms more findings than `<n>`, or fewer, or the table does not read. Or the report's own `review-shape` line, above the table, says `confirmed=` another number than the table has confirmed rows |
+| `disposed · <n> finding(s) · …` | `forged · count` | the report's table confirms more findings than `<n>`, or fewer, or the table does not read. Or the report's own `review-shape` line, above the table, says `confirmed=` another number than the table has confirmed rows. Or the report has no table, and either its verdict is not `CLEAN` or that line says anything but `confirmed=0` |
 | `disposed · …` | `forged · landing` | the opening of the report, below its first line and above its `## Verdict:` line, does not state the range of this landing, or it states another range too. Or its first line does not start with `**Serves:** diff-review`, so it is not the review of a change |
 | `disposed · …` | `range unreadable` | the opening of the report states a range with a name at one end, such as `<base>...HEAD`. A name moves, so no machine can say which commits were read. Repair it as a `forged` one. Running `close` on another machine does not help |
 | `disposed · …` | `unpinned · <why>` | this machine did not land the commit and cannot tell where the range starts. The report may be sound: run `close` on the machine that landed it. If that machine is gone, repair it as a `forged` one. A landing that changed no `RUN.md` of a build has no range on any machine: `--deploy review` starts no review of it, and no report disposes one |
@@ -332,7 +332,11 @@ These reports are refused, exit 2, and `review` stays as it was:
 
 - one that does not have exactly one `## Verdict:` line, or whose line says anything but `CLEAN`, `CLEAN WITH FIXES` or
   `BLOCKED`
-- one whose verdict is not `CLEAN` and that lists no findings
+- one that has no table under `## Appendix — every finding`, where the report itself says that something was found. That is one whose
+  verdict is `CLEAN WITH FIXES` or `BLOCKED`, and one that says `CLEAN` beside a `review-shape` line of `confirmed=2`, or of any
+  value but 0, `-` among them. The line reads `dispose — <sha> · no appendix under <verdict>`. The table was lost on the way, so bring
+  it back from the review's own findings, or review the landing again. Do not change the verdict or the number to fit. A `CLEAN`
+  report with no table is accepted where that line says `confirmed=0`, or where there is no such line
 - one that says `BLOCKED` and confirms no finding
 - one whose table under `## Appendix — every finding` does not read: it has no `id`, `lens`, `ref` or `verdict` column, a row has
   more or fewer cells than the head, a verdict spells `confirmed` another way, such as `Confirmed`, or a confirmed finding has no id

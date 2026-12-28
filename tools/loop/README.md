@@ -724,7 +724,8 @@ A report that `test_report_bound` finds bound as no review of a diff is refused 
 printing `dispose — <sha8> · report carries no diff-review binding`, and one whose range has a name for an end prints
 `dispose — <sha8> · range unreadable · symbolic end`, exit 2 (DEPL-dShippedRelease-112). One whose table confirms another number of
 findings than the harness's own `review-shape` line states prints `dispose — <sha8> · <rows> row(s) against confirmed=<n>`, exit 2
-(DEPL-dShippedRelease-117).
+(DEPL-dShippedRelease-117). One that holds no table where `check_report_table` asks for one prints
+`dispose — <sha8> · no appendix under <verdict>`, exit 2 (DEPL-dShippedRelease-115).
 It writes no byte into the report: a range it stamped there would be its own word, which the close would then read back as the
 review's.
 
@@ -783,7 +784,7 @@ count, the path and the text of the report, or `None`. `check_review_field` test
 |---|---|
 | `path` | the value parses, its path sits directly under the build's `reviews` folder and ends in `.md`, by `test_report_path`, and a file is there in the commit read |
 | `verdict` | the report states one member of `REPORT_VERDICTS`, by `read_report_verdict`, and `test_verdict_borne_out` holds: `BLOCKED` with no finding is refused |
-| `count` | the count the field states is `derive_report_count` of the report |
+| `count` | the count the field states is `derive_report_count` of the report, which one that lost its table has none of |
 | `landing` | the report's first line binds it as a `diff-review`, by `test_report_bound`, and the one range its opening states is this landing's, by `test_report_names_landing` |
 
 The two askers of the close's terms read the report in two places. `--deploy close` reads the tip the
@@ -811,10 +812,10 @@ bounded by `WAIT_BOUND_S`. Its answers and its failures are three kinds, and non
 | is not in this install | raises `LookupError` | held, `no workflows kit`, exit 3 | `no workflows kit`, exit 2 |
 | does not start, exits other than 0, runs past its bound, or prints no JSON or JSON without those facts | raises `ValueError`, `dead probe` and why | refused, exit 2 | refused, exit 2 |
 
-`derive_report_count(facts)` (DEPL-dShippedRelease-85) is how many findings a report confirms, and `dispose-landing` writes its
-answer into the field that the term `count` then holds to it. It counts what `derive_confirmed_rows(facts)` lists, the rows whose
-`verdict` cell reads `confirmed`, and those same rows are what `write_review_patches` files. A report with no such table counts none.
-One that cannot be counted by raises, and says why: a table that is `malformed`, which has no `id`, `lens`, `ref` or `verdict` column
+`derive_report_count(facts, verdict)` (DEPL-dShippedRelease-85) is how many findings a report confirms, and `dispose-landing` writes its
+answer into the field that the term `count` then holds to it. It counts what `derive_confirmed_rows(facts, verdict)` lists, the rows whose
+`verdict` cell reads `confirmed`, and those same rows are what `write_review_patches` files.
+A table that cannot be counted by raises, and says why: one that is `malformed`, which has no `id`, `lens`, `ref` or `verdict` column
 or a row that is not as long as the head, `confirmed` in another spelling, or a confirmed finding with no id of its own.
 `dispose-landing` then files nothing, exit 2, and the close reads `forged · count`.
 
@@ -828,6 +829,21 @@ rows to the one number the report states apart from them, `shape` (DEPL-dShipped
 | `-`, a line with no count, or `null`, no such line | are the count, and nothing compares them |
 
 The line is never the count itself: the rows are what gets filed.
+
+A report that lost its table and one that never had a finding both hold no row, so the count cannot tell them apart.
+`derive_confirmed_rows` therefore asks `check_report_table(facts, verdict)` first, which goes by the report's verdict and by that same
+line (DEPL-dShippedRelease-115). Both callers ask it through that one function:
+
+| the table | the verdict | `shape` | the report |
+|---|---|---|---|
+| reads | any | any | passes, and the compare above follows |
+| none | `CLEAN` | `null`, no such line, or 0 | passes, and counts none |
+| none | `CLEAN` | another number, or `-` | `AppendixMissing` |
+| none | `CLEAN WITH FIXES`, `BLOCKED` | any | `AppendixMissing` |
+| `malformed` | any | any | raises, and says what is wrong with the table |
+
+On `AppendixMissing` `dispose-landing` prints the verdict, files nothing and exits 2, and the close reads `forged · count`. A field that
+counts 0 over a `BLOCKED` report is held ahead of it, by the term `verdict`.
 
 `test_report_names_landing(facts, sha, root)` (DEPL-dShippedRelease-90) ties a report to its landing by the words of the review. The
 `range` of its facts is stated between the report's first line and its `## Verdict:` line, by two hex ends and whatever its label, and
@@ -854,8 +870,8 @@ A node that has no record and derives no tip answers `unpinned` for every report
 node is never called forged on another. `dispose-landing` refuses what reads `unpinned` too, exit 2, and says why.
 
 What this does not check: that whoever wrote the range read it, since a session able to land a report can state any range in it;
-that one with no such table, and a verdict other than `CLEAN`,
-found nothing (DEPL-dShippedRelease-115), which `dispose-landing` refuses and the term lets by beside a count of none; that the
+that a `CLEAN` report which lost both its table and the harness's line had no finding; that a table with no row, or with none
+confirmed under `CLEAN WITH FIXES`, was copied whole (DEPL-dShippedRelease-136); that the
 harness's line and the table were not changed together, or that a line which lost its own spelling was meant as one; that a
 verdict which says anything but `confirmed` is `refuted` (DEPL-dShippedRelease-118); that the hygiene script reads
 the line as this kit does, since the compare is of the two sets alone; and
